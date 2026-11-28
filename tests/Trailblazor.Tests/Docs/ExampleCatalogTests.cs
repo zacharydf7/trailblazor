@@ -79,7 +79,8 @@ public partial class ExampleCatalogTests
     {
         var example = ExampleCatalog.Find(name)!;
 
-        Assert.False(example.Pattern is not null && example.NoPattern is not null, $"{name} sets both Pattern and NoPattern.");
+        Assert.False(example.Pattern is not null && example.NoPattern is not null,
+            $"{name} sets both Pattern and NoPattern.");
         if (example.Target is { } target && PatternRoles.Contains(target.Role))
         {
             Assert.True(example.Pattern is not null || example.NoPattern is not null,

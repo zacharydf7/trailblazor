@@ -1,6 +1,7 @@
 # Toast
 
-Pattern: none; a toast is read out through live regions, as an [alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/) is
+Pattern: none; a toast is read out through live regions, as an
+[alert](https://www.w3.org/WAI/ARIA/apg/patterns/alert/) is
 
 Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notifications
 

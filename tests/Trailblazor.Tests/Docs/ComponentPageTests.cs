@@ -241,7 +241,8 @@ public class ComponentPageTests : DocsTest
 
         Assert.Contains("It follows no pattern from the", text);
         Assert.Contains("The panel is a dialog that isn't modal", text);
-        Assert.DoesNotContain(cut.FindAll("a"), link => link.TextContent.EndsWith(" pattern", StringComparison.Ordinal));
+        Assert.DoesNotContain(cut.FindAll("a"),
+            link => link.TextContent.EndsWith(" pattern", StringComparison.Ordinal));
     }
 
     [Fact]

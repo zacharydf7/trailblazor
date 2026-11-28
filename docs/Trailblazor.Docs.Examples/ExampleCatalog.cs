@@ -8738,6 +8738,8 @@ public static class ExampleCatalog
                 "Helper text and validation messages are linked to the field with `aria-describedby`, an error sets "
                     + "`aria-invalid`, and `Required` sets `aria-required`; the asterisk it adds is hidden from screen "
                     + "readers.",
+                "Unlike the spinbutton pattern, Home and End move the caret in the box rather than setting the "
+                    + "value to `Min` and `Max`, since the box holds typed text.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -8751,8 +8753,6 @@ public static class ExampleCatalog
             [
                 new("A press anywhere in the box outside its controls, such as its padding or a start "
                     + "icon, focuses the input."),
-                new("Unlike the spinbutton pattern, Home and End move the caret in the box rather than setting the "
-                    + "value to `Min` and `Max`, since the box holds typed text."),
                 new("What the user types stays as typed until they leave the field, press Enter, step the value or "
                     + "click a step button that's off at a limit, and an error waits until then too."),
                 new("`ClampToRange` also moves a number too large or small for the value's type to the nearer limit."),
@@ -9896,8 +9896,6 @@ public static class ExampleCatalog
             [
                 new("`Start` and `End` hold content before and after the trigger, such as an icon or a unit, as on a "
                     + "[text field](components/text-field#start-and-end). `End` comes before the field's own buttons."),
-                new("Its combobox opens a dialog holding a tree, one of the popups the combobox pattern allows, and "
-                    + "focus moves into the dialog instead of staying on the field with an active descendant."),
                 new("A press anywhere in the box outside the trigger, such as its padding or a `Start` icon, focuses "
                     + "the trigger without opening the tree, unless it lands on a button or another control."),
                 new("After changing `Items`, or the children it holds, in place, call `RefreshAsync`. A new collection, "
@@ -9932,6 +9930,8 @@ public static class ExampleCatalog
                 "A filter that matches nothing shows \"No matches\" and announces it.",
                 "A required field with nothing chosen is invalid, and says so once the form validates, as any field "
                     + "does.",
+                "Its combobox opens a dialog holding a tree, one of the popups the combobox pattern allows, and "
+                    + "focus moves into the dialog instead of staying on the field with an active descendant.",
             ],
             BeforeInteractive =
             [
@@ -13028,6 +13028,9 @@ public static class ExampleCatalog
                 "A `Minimizable` modal leaves the page, and the app's other windows, usable while it is minimized, "
                     + "and blocks them again once restored. Its toasts and announcements aren't held in it "
                     + "meanwhile, and focus stays on the button that restored it.",
+                "`ConfirmAsync` and `AlertAsync` dialogs take the `alertdialog` role and follow the alert "
+                    + "dialog pattern. A non-modal dialog has no pattern of its own: it doesn't "
+                    + "make the page inert or hold Tab, and Escape cancels it only while it has focus.",
             ],
             AppDuties =
             [
@@ -13047,9 +13050,6 @@ public static class ExampleCatalog
                     + "`var(--tb-scroll-lock-offset-left, 0px)` to its `left`."),
                 new("A non-modal dialog comes to the front when it's pressed or takes focus, along with any dialog "
                     + "nested in it."),
-                new("`ConfirmAsync` and `AlertAsync` dialogs take the `alertdialog` role and follow the alert "
-                    + "dialog pattern. A non-modal dialog has no pattern of its own: it doesn't "
-                    + "make the page inert or hold Tab, and Escape cancels it only while it has focus."),
                 new("A dialog opened through `IDialogService` is canceled when the app goes to another page, by a "
                     + "link, from code or with the browser's Back button. That closes it as from code, so nothing "
                     + "is asked first. A new query string or fragment is the same page and leaves it open, and so "
@@ -15094,9 +15094,10 @@ public static class ExampleCatalog
                     + "its heading row is.",
                 "When a group from a `DataProvider` fails to load its rows, the grid reads out that the rows "
                     + "failed to load.",
-                "With `CellNavigation`, `CellSelection`, an `Editable` column, `CanAdd` or child rows, the table takes "
-                    + "the ARIA grid role and follows the grid pattern in place of the table pattern, "
-                    + "and rows say whether they are selected with `aria-selected`.",
+                "With `CellNavigation`, `CellSelection`, an `Editable` column or `CanAdd`, the table takes the ARIA "
+                    + "grid role and follows the grid pattern in place of the table pattern; with child rows it takes "
+                    + "the treegrid role and follows the treegrid pattern. Either way, rows say whether they are "
+                    + "selected with `aria-selected`.",
                 "A grid's form takes focus in the field of the cell it was opened from, or a new row's first field. "
                     + "When it closes, focus goes back to that cell; after a new row is saved, to the saved row's "
                     + "first editable cell, and after a new row is canceled, to the Add row button.",
@@ -16522,7 +16523,8 @@ public static class ExampleCatalog
                 "`Danger` and `Warning` toasts are read assertively, interrupting what the screen reader is saying; "
                     + "the others are read politely, after it.",
                 "Updating an open toast, through its `Key` or `Update`, reads its new message.",
-                "A toast is read out as soon as it's shown, even one waiting behind `MaxVisible` before it appears.",
+                "A toast is read out as soon as `Show` is called, even one waiting behind `MaxVisible` that isn't on "
+                    + "screen yet.",
             ],
             Accessibility =
             [
