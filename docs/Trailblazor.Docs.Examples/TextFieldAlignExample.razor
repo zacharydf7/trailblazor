@@ -1,9 +1,9 @@
 <TbStack Gap="4" Style="max-inline-size: 24rem">
     <TbNumberField Label="Amount" @bind-Value="_amount" TextAlign="TextAlign.End" />
-    <TbTextField Label="Page" @bind-Value="_page" TextAlign="TextAlign.Center" Style="max-inline-size: 8rem" />
+    <TbTextField Label="Map sheet" @bind-Value="_sheet" TextAlign="TextAlign.Center" Style="max-inline-size: 8rem" />
 </TbStack>
 
 @code {
     private decimal? _amount = 1249.50m;
-    private string? _page = "3";
+    private string? _sheet = "3";
 }
