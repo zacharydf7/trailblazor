@@ -167,8 +167,9 @@ internal static class ContractRules
     public static async Task UseEveryControlAsync(IRenderedComponent<DynamicComponent> cut)
     {
         // A browser sends no events to a control turned off by the disabled attribute, but bUnit would, so those
-        // controls are skipped. A read-only box can be clicked but not typed in, and read-only.js holds the native
-        // controls that ignore readonly still, so neither gets change or input events here.
+        // controls are skipped. A read-only box can be clicked but not typed in, and read-only.js holds read-only
+        // checkboxes, sliders and selects still, so neither gets change or input events here. Read-only radios still get
+        // them, which tests their own guards.
         const string usable = ":is(button, input, textarea, select, [role=option], [contenteditable]):not([disabled], "
             + "fieldset[disabled] *)";
         const string readOnlyBox = ":is(input:not([type=checkbox], [type=radio]), textarea)[readonly], "

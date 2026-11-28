@@ -1,9 +1,13 @@
-// Native checkboxes, range inputs and selects ignore readonly, so a field marks them aria-readonly and they are held
-// still here. The JS initializer imports this at startup, so static pages are covered too.
+// Native checkboxes, radios, range inputs and selects ignore readonly, so a field marks them aria-readonly (a radio
+// through its group) and they are held still here. The JS initializer imports this at startup, so static pages are
+// covered too.
 const steppingKeys = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End']);
+const arrowKeys = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const readOnlyRadio = '[role=radiogroup][aria-readonly=true] input[type=radio]';
 
 document.addEventListener('click', event => {
-    if (/** @type {Element} */ (event.target).matches?.('input[type=checkbox][aria-readonly=true]')) {
+    if (/** @type {Element} */ (event.target).matches?.(
+        `input[type=checkbox][aria-readonly=true], ${readOnlyRadio}`)) {
         event.preventDefault();
     }
 }, { capture: true });
@@ -20,8 +24,15 @@ document.addEventListener('input', event => {
 }, { capture: true });
 
 document.addEventListener('keydown', event => {
-    if (steppingKeys.has(event.key)
-        && /** @type {Element} */ (event.target).matches?.('input[type=range][aria-readonly=true]')) {
+    const target = /** @type {HTMLInputElement} */ (event.target);
+    if (steppingKeys.has(event.key) && target.matches?.('input[type=range][aria-readonly=true]')) {
         event.preventDefault();
+    } else if (arrowKeys.has(event.key) && target.matches?.(readOnlyRadio)) {
+        // The arrows still move focus through the options, wrapping as most browsers do, but choose nothing.
+        event.preventDefault();
+        const radios = [...target.closest('[role=radiogroup]').querySelectorAll('input[type=radio]:not(:disabled)')];
+        const back = event.key === 'ArrowUp'
+            || event.key === (getComputedStyle(target).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft');
+        radios[(radios.indexOf(target) + (back ? radios.length - 1 : 1)) % radios.length].focus();
     }
 }, { capture: true });

@@ -8,8 +8,6 @@ internal interface IRadioGroup
 
     ChoiceClasses? Classes { get; }
 
-    bool ReadOnly { get; }
-
     string GroupName { get; }
 
     bool Accepts(object? value);

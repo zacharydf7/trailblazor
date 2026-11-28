@@ -146,7 +146,7 @@ public class TbRatingTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldTurnOffEveryStarButTheChosenOne_WhenReadOnly()
+    public void Render_ShouldKeepEveryStarFocusable_WhenReadOnly()
     {
         var changes = new List<int>();
         var cut = RenderRating(2, changes, parameters => parameters.Add(rating => rating.ReadOnly, true)
@@ -155,8 +155,7 @@ public class TbRatingTests : BunitContext
         cut.FindAll("input[type=radio]")[1].Click();
 
         Assert.Equal("true", cut.Find("fieldset").GetAttribute("aria-readonly"));
-        Assert.Equal([true, false, true, true, true], cut.FindAll("input[type=radio]")
-            .Select(input => input.HasAttribute("disabled")));
+        Assert.All(cut.FindAll("input[type=radio]"), input => Assert.False(input.HasAttribute("disabled")));
         Assert.Empty(changes);
     }
 

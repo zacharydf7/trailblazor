@@ -53,7 +53,7 @@ public class RadioGroupExampleTests : DocsTest
     }
 
     [Fact]
-    public void StatesExample_ShouldHoldTheChosenOptionAndDisableTheOtherGroup_WhenRendered()
+    public void StatesExample_ShouldMarkOneGroupReadOnlyAndDisableTheOther_WhenRendered()
     {
         var cut = Render<RadioGroupStatesExample>();
         var groups = cut.FindAll("fieldset");
@@ -61,8 +61,7 @@ public class RadioGroupExampleTests : DocsTest
         var plan = Group("Current plan");
 
         Assert.Equal("true", plan.GetAttribute("aria-readonly"));
-        Assert.True(Option(plan, "Free").HasAttribute("disabled"));
-        Assert.False(Option(plan, "Hiker").HasAttribute("disabled"));
+        Assert.False(Option(plan, "Free").HasAttribute("disabled"));
         Assert.True(Group("Shipping").HasAttribute("disabled"));
     }
 
@@ -71,7 +70,8 @@ public class RadioGroupExampleTests : DocsTest
     {
         var cut = ComponentPage("radio-group");
 
-        Assert.Equal(["Tab", "Down", "Right", "Up", "Left", "Space"], cut.FindAll("kbd").Select(key => key.TextContent));
+        Assert.Equal(["Tab", "Down", "Right", "Up", "Left", "Space", "Down", "Right", "Up", "Left"],
+            cut.FindAll("kbd").Select(key => key.TextContent));
         Assert.DoesNotContain("ReadOnly", cut.Find("ul[aria-label=Accessibility]").TextContent);
         Assert.DoesNotContain("FocusAsync", cut.Find("ul[aria-label=Accessibility]").TextContent);
     }

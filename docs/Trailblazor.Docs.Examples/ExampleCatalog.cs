@@ -4115,7 +4115,7 @@ public static class ExampleCatalog
                     + "same way.", typeof(SegmentedControlExample)),
                 new("states", "Size, tone, disabled and read-only", "`Size` and `Tone` work as on a radio group, the "
                     + "tone filling the chosen segment. `Disabled` on an option turns off that segment alone, and "
-                    + "`ReadOnly` turns off every segment but the chosen one.",
+                    + "`ReadOnly` keeps every segment focusable but stops the choice from changing.",
                     typeof(SegmentedControlStatesExample)),
             ],
             Api = [typeof(TbRadioGroup<>), typeof(TbRadio<>), typeof(ChoiceClasses)],
@@ -4134,6 +4134,8 @@ public static class ExampleCatalog
                 new(["Left", "Up"], "Moves to the previous segment that isn't disabled and chooses it, wrapping the "
                     + "same way."),
                 new(["Space"], "Chooses the focused segment, when nothing is chosen yet."),
+                new(["Right", "Down", "Left", "Up"], "Moves focus to the next or previous segment without choosing it; "
+                    + "Space chooses nothing.") { When = "In a read-only control" },
             ],
             Labeling =
             [
@@ -4162,6 +4164,8 @@ public static class ExampleCatalog
                 "Native radios give the tab stop and the arrow keys, and CSS fills the chosen segment from its checked "
                     + "radio. So choosing works before the page is interactive, and a static form posts the chosen "
                     + "value.",
+                "`ReadOnly` works on a static page too: Trailblazor's startup script stops a click, Space or an arrow "
+                    + "key from changing the choice.",
             ],
             Target = new("radiogroup", "Trail difficulty"),
             Blocks = ["tb-radio-group", "tb-radio"],
@@ -9396,9 +9400,10 @@ public static class ExampleCatalog
                     + "as a chip, and is its label in place of `Text`. All of it names the radio, so keep it short. "
                     + "Give the option a `Text` as well where a [smart paste](components/smart-paste) should be "
                     + "able to choose it.", typeof(RadioGroupContentExample)),
-                new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` turns off every option but the "
-                    + "chosen one, which stays a tab stop and still posts; with nothing chosen, every option is off. "
-                    + "`Disabled` on the group turns off every option.", typeof(RadioGroupStatesExample)),
+                new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` stops the choice from changing "
+                    + "but keeps every option focusable, so even a group with nothing chosen can be reached and read. "
+                    + "The chosen option still posts. `Disabled` on the group turns off every option.",
+                    typeof(RadioGroupStatesExample)),
                 new("tone-and-size", "Tone and size", "`Tone` colors the chosen radio, and `Size` scales the radios, "
                     + "their labels and the space between them.", typeof(RadioGroupToneExample)),
             ],
@@ -9412,6 +9417,8 @@ public static class ExampleCatalog
                 new(["Up", "Left"], "Moves to the previous option that isn't disabled and chooses it, wrapping the same "
                     + "way."),
                 new(["Space"], "Chooses the focused radio, when nothing is chosen yet."),
+                new(["Down", "Right", "Up", "Left"], "Moves focus to the next or previous option without choosing it; "
+                    + "Space chooses nothing.") { When = "In a read-only group" },
             ],
             Labeling =
             [
@@ -9447,7 +9454,8 @@ public static class ExampleCatalog
             [
                 "Native radios give the tab stop and the arrow keys, so choosing works before the page is interactive, "
                     + "and a static form posts the chosen value.",
-                "`ReadOnly` already works on a static page, since the other options render disabled.",
+                "`ReadOnly` works on a static page too: Trailblazor's startup script stops a click, Space or an arrow "
+                    + "key from changing the choice.",
             ],
             Target = new("radiogroup", "Paper size"),
             Blocks = ["tb-radio-group", "tb-radio"],
@@ -9504,8 +9512,8 @@ public static class ExampleCatalog
                     + "`RequiredMessage` replaces the default message.", typeof(RatingRequiredExample)),
                 new("states", "Scale, look and states", "`Max` sets how many stars there are, `Icon` their shape, "
                     + "`Tone` their color and `Size` how big they are. `StarLabel` names each star for screen readers. "
-                    + "`ReadOnly` shows a rating people can't change; with nothing chosen it turns off every star, so "
-                    + "it leaves the tab order. `Disabled` turns the rating off.",
+                    + "`ReadOnly` shows a rating people can't change but can still reach with Tab, even with no stars "
+                    + "chosen. `Disabled` turns the rating off.",
                     typeof(RatingStatesExample)),
             ],
             Api = [typeof(TbRating), typeof(ChoiceClasses)],
@@ -9518,6 +9526,8 @@ public static class ExampleCatalog
                 new(["Left", "Up"], "Chooses the previous star, wrapping the same way."),
                 new(["Space"], "Chooses the focused star, or takes it back with `Clearable` when it is the chosen "
                     + "one."),
+                new(["Right", "Down", "Left", "Up"], "Moves focus to the next or previous star without choosing it; "
+                    + "Space changes nothing.") { When = "In a read-only rating" },
             ],
             Labeling =
             [
@@ -9546,6 +9556,8 @@ public static class ExampleCatalog
                 "Native radios give the tab stop and the arrow keys, so choosing works before the page is interactive, "
                     + "and a static form posts the chosen number. The stars follow their radios, so they show the "
                     + "choice too.",
+                "`ReadOnly` works on a static page too: Trailblazor's startup script stops a click, Space or an arrow "
+                    + "key from changing the rating.",
             ],
             Target = new("radiogroup", "Rate the ridge loop"),
             Blocks = ["tb-rating"],

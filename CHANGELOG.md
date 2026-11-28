@@ -105,6 +105,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-28
 
+- A read-only `TbRadioGroup` or `TbRating` keeps every option focusable instead of disabling all but the chosen one, so a group with nothing chosen can still be reached and read. The arrow keys move focus between the options without choosing one, and Trailblazor's startup script cancels the clicks and keys that would change the choice, on static pages too.
 - `TbTour`'s step is described by its position as well as its body, and the position has an `id`.
 - `TbLightbox`'s stage no longer has an `aria-label`, so the alt text is read once.
 - `TbCarousel`'s slide picker is a `group` named "Choose slide to display" (`Labels.Picker`).

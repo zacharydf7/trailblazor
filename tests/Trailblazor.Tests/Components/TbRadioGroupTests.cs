@@ -33,7 +33,7 @@ public class TbRadioGroupTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldTurnOffEveryRadioButTheCheckedOne_WhenReadOnly()
+    public void Render_ShouldKeepEveryRadioFocusable_WhenReadOnly()
     {
         var cut = Render<TbRadioGroup<string>>(parameters => parameters.Add(group => group.Value, "A4")
             .Add(group => group.ReadOnly, true)
@@ -44,7 +44,7 @@ public class TbRadioGroupTests : BunitContext
             })));
 
         Assert.Equal("true", cut.Find("fieldset").GetAttribute("aria-readonly"));
-        Assert.True(cut.Find("input[value=Letter]").HasAttribute("disabled"));
+        Assert.False(cut.Find("input[value=Letter]").HasAttribute("disabled"));
         Assert.False(cut.Find("input[value=A4]").HasAttribute("disabled"));
     }
 

@@ -5101,6 +5101,10 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         cursor: default;
     }
 
+    .tb-radio-group[aria-readonly=true] .tb-radio {
+        cursor: default;
+    }
+
     /* Forced colors drop the drawn boxes, so the native controls come back. */
     @media (forced-colors: active) {
         .tb-checkbox__input,
@@ -5320,7 +5324,8 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         font-weight: var(--tb-font-weight-medium);
     }
 
-    .tb-radio-group--segmented .tb-radio:not(:has(.tb-radio__input:checked, .tb-radio__input:disabled)):hover {
+    .tb-radio-group--segmented:not([aria-readonly=true])
+        .tb-radio:not(:has(.tb-radio__input:checked, .tb-radio__input:disabled)):hover {
         background: var(--tb-color-hover);
     }
 

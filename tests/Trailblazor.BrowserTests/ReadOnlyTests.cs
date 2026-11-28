@@ -116,20 +116,42 @@ public class ReadOnlyTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator("[data-part=end-thumb]")).ToHaveValueAsync("60");
     }
 
-    [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother(string browser)
+    [Theory, MemberData(nameof(PagesInEachBrowser))]
+    public async Task ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother(string browser, string path)
     {
-        var page = await OpenAsync(browser, "/read-only");
+        var page = await OpenReadOnlyPageAsync(browser, path);
         var fast = page.GetByRole(AriaRole.Radio, new() { Name = "Fast" });
 
         await fast.FocusAsync();
         await fast.PressAsync("ArrowUp");
-        await Expect(fast).ToBeFocusedAsync();
-        await page.GetByText("Slow").ClickAsync(new() { Force = true });
+        await Expect(page.GetByRole(AriaRole.Radio, new() { Name = "Slow" })).ToBeFocusedAsync();
+        await page.GetByText("Slow").ClickAsync();
 
         await Expect(fast).ToBeCheckedAsync();
+        await Expect(page.GetByRole(AriaRole.Radio, new() { Name = "Slow" })).ToBeEnabledAsync();
         await Expect(page.GetByRole(AriaRole.Radiogroup, new() { Name = "Pace" }))
             .ToHaveAttributeAsync("aria-readonly", "true");
+    }
+
+    // A read-only rating with no stars still takes focus, so screen readers can tell it's unrated.
+    [Theory, MemberData(nameof(PagesInEachBrowser))]
+    public async Task ReadOnlyRating_ShouldTakeFocusButStayUnrated_WhenNothingIsChosen(string browser, string path)
+    {
+        var page = await OpenReadOnlyPageAsync(browser, path);
+        var stars = page.GetByRole(AriaRole.Radiogroup, new() { Name = "Score" }).GetByRole(AriaRole.Radio);
+
+        await page.GetByRole(AriaRole.Radio, new() { Name = "Fast" }).FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(stars.First).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(stars.Nth(1)).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Space");
+        await stars.Nth(2).ClickAsync();
+
+        foreach (var star in await stars.AllAsync())
+        {
+            await Expect(star).Not.ToBeCheckedAsync();
+        }
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

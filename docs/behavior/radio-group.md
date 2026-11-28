@@ -13,7 +13,7 @@ Familiar apps: the browser's own radio buttons, the shipping choice at a checkou
 - [x] Arrows wrap at the ends of the group in Chromium and Firefox. `TbRadioGroup.razor`
 - [x] Space chooses the focused radio when nothing is chosen yet. `TbRadio.razor`
 - [x] Fast presses leave the group showing the value the server holds. `CheckboxTests.Controls_ShouldShowTheStateTheServerHolds_WhenEachUpdateIsSlowToComeBack`
-- [x] Arrows in a read-only group change nothing. `ReadOnlyTests.ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother`
+- [x] Arrows in a read-only group move focus but choose nothing. `ReadOnlyTests.ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother`
 - [ ] In Safari, arrows wrap at the ends of the group too. UNCONFIRMED
 - [x] In right-to-left text, Left moves to the next option and Right to the previous one in Chromium and Firefox. The arrows are the browser's own, so WebKit's radios still keep Left as the previous option. `RadioGroupTests.RadioGroup_ShouldMoveWithLeftToTheNextOption_WhenTheTextIsRightToLeft`
 
@@ -36,12 +36,11 @@ Familiar apps: the browser's own radio buttons, the shipping choice at a checkou
 - [x] `FocusAsync` moves focus to the chosen radio, or else the first enabled one. `FieldFocusTests.FocusAsync_ShouldMoveFocusToTheFieldsInput_WhenCalled`
 - [x] A failed submit moves focus the same way when the group holds the first error. `FormTests.Form_ShouldFocusTheGroupsFirstRadio_WhenASubmitFailsOnARadioGroupFirst`
 - [x] `AutoFocus` marks the group, and focus goes to the chosen radio, or else the first one. `FieldFocusAndNameTests.Render_ShouldMarkTheGroupAndNotEachItem_WhenARadioGroupHasAutoFocus`
-- [x] A read-only group's chosen radio takes focus. `ReadOnlyTests.ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother`
+- [x] A read-only group's radios stay focusable and can't be changed, on a static page too, so a group with nothing chosen can still be reached and read. `TbRadioGroupTests.Render_ShouldKeepEveryRadioFocusable_WhenReadOnly`, `ReadOnlyTests.ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother`
 - [x] Each radio shows a focus ring for keyboard focus. `trailblazor.css`
 - [x] A click on another option's label doesn't raise `OnFocus` or `OnBlur`, in a dialog or tab panel too. `GroupFocusEventsTests.RadioGroup_ShouldRaiseNoBlurOrFocus_WhenAnotherOptionsLabelIsClicked`
 
 ## Not applicable
 
-- Focus on a read-only group with nothing chosen: there is nothing to read or copy, as its page says.
 - Clearing a choice by clicking it again: native radios don't, and the pattern doesn't ask for it. A null option can stand for no choice.
 - Home and End: the pattern has no use for them in a radio group.

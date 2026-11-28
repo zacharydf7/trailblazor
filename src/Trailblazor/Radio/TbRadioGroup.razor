@@ -101,6 +101,11 @@
     // The change event belongs to the chosen TbRadio, so the group re-renders itself for its messages.
     async Task IRadioGroup.SelectAsync(object? value)
     {
+        if (ReadOnly)
+        {
+            return;
+        }
+
         await SetValueAsync(GroupValues.Fit<TValue>(value));
         StateHasChanged();
     }

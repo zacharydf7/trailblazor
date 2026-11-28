@@ -27,10 +27,8 @@
         {
             var value = star;
             <label data-part="star" class="tb-rating__star">
-                @* A read-only rating turns off every star but the chosen one, which stays focusable and still
-                   posts. *@
                 <input @attributes="InputAttributes" type="radio" name="@RadioGroupName" value="@value"
-                       data-part="input" checked="@(Value == value)" disabled="@(ReadOnly && Value != value)"
+                       data-part="input" checked="@(Value == value)"
                        class="@ClassNames.Join("tb-rating__input", Classes?.Input)" @onclick="_clear.For(value)"
                        @onkeyup="_space.For(value)" @onkeyup:preventDefault="@ClearsOn(value)"
                        @onchange="_choose.For(value)" />
@@ -53,7 +51,7 @@
     {
         _clear = new(star => () => ClearAsync(star));
         _space = new(star => args => SpaceAsync(args, star));
-        _choose = new(star => () => SetValueAsync(star));
+        _choose = new(star => () => ReadOnly ? Task.CompletedTask : SetValueAsync(star));
     }
 
     /// <summary>How many stars there are, from 1. Defaults to 5.</summary>
