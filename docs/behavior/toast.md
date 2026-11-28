@@ -43,6 +43,8 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] While the toasts show in a dock panel's window, their timers pause when that window is hidden, not when the page is; CI also runs `ToastTests` inside a panel's window. `DockManagerPopOutTests.Toast_ShouldRunItsTime_WhenThePageIsHiddenAndTheUserWorksInAPanelsWindow`, `ToastTests.Toast_ShouldStayOpen_WhileThePageIsHidden`
 - [x] A toaster that changes windows forgets that the pointer or the focus was on it, so its toasts' time runs on. `DockManagerPopOutTests.Toast_ShouldRunItsTime_WhenItLeavesTheWindowWhereThePointerAndTheFocusWereOnIt`
 - [x] In forced colors, each toast has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
+- [x] The announcer's live regions, which toasts are announced through, aren't atomic, so a screen reader reads only the new message, not the ones still in the region. `AnnouncerTests.AnnouncerHost_ShouldMarkBothRegionsNotAtomic_WhenRendered`
+- [ ] With NVDA and Firefox, and VoiceOver and Safari, a second message said within seven seconds of the first is the only one spoken. UNCONFIRMED
 
 ## Not applicable
 

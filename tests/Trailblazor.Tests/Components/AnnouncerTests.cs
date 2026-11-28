@@ -28,6 +28,15 @@ public class AnnouncerTests : BunitContext
     }
 
     [Fact]
+    public void AnnouncerHost_ShouldMarkBothRegionsNotAtomic_WhenRendered()
+    {
+        var host = Render<AnnouncerHost>();
+
+        Assert.Equal("false", host.Find("[role=status]").GetAttribute("aria-atomic"));
+        Assert.Equal("false", host.Find("[role=alert]").GetAttribute("aria-atomic"));
+    }
+
+    [Fact]
     public void Polite_ShouldAddANewElement_WhenTheSameMessageIsAnnouncedAgain()
     {
         var host = Render<AnnouncerHost>();

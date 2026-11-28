@@ -47,12 +47,14 @@ internal sealed class AnnouncerHost : ComponentBase, IDisposable
         builder.AddAttribute(sequence + 1, "role", role);
         builder.AddAttribute(sequence + 2, "aria-live", live);
         builder.AddAttribute(sequence + 3, "data-part", live);
+        // Both roles are atomic by default, so each new message would bring back every message still in the region.
+        builder.AddAttribute(sequence + 4, "aria-atomic", "false");
         foreach (var announcement in messages.Where(announcement => (Dialog is null || _shown)
             && announcement.Dialog == Dialog))
         {
-            builder.OpenElement(sequence + 4, "p");
+            builder.OpenElement(sequence + 5, "p");
             builder.SetKey(announcement.Handle);
-            builder.AddContent(sequence + 5, announcement.Message);
+            builder.AddContent(sequence + 6, announcement.Message);
             builder.CloseElement();
         }
 
