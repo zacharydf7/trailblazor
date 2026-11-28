@@ -11858,6 +11858,8 @@ public static class ExampleCatalog
                     + "filled, and `OnComplete` runs when the last box is. A partly typed code isn't a value: the "
                     + "bound value keeps the last full code, and the field shows an error once it loses focus.",
                     typeof(CodeFieldExample)),
+                new("masked", "Hiding the code", "`Masked` shows dots in place of what's typed, as a password field "
+                    + "does, for a code such as a PIN that others nearby shouldn't see.", typeof(CodeFieldMaskedExample)),
             ],
             Api = [typeof(TbCodeField), typeof(CodeCharacters), typeof(CodeFieldLabels), typeof(FieldClasses)],
             Keyboard =
@@ -11878,13 +11880,15 @@ public static class ExampleCatalog
                 "A partly typed code shows \"Verification code needs all 6 characters.\" once the field loses focus "
                     + "or Enter is pressed, not while the code is being typed. `Labels.Incomplete` rewords it.",
                 "In forced-colors mode, such as Windows high contrast, the boxes are drawn in the system's text color.",
+                "A `Masked` field is a password input, so screen readers say it's protected and don't read out what's "
+                    + "typed.",
             ],
             BeforeInteractive =
             [
-                "It is a single text box with a `name`, so a static form posts the code as typed. Nothing filters "
-                    + "what's typed or pasted until the page is interactive, so a dash or space in a pasted code "
-                    + "counts toward the field's length and cuts off the code's last characters, and other characters "
-                    + "are rejected only when the form posts.",
+                "It is a single text box, or a password box when `Masked`, with a `name`, so a static form posts "
+                    + "the code as typed. Nothing filters what's typed or pasted until the page is interactive, so a "
+                    + "dash or space in a pasted code counts toward the field's length and cuts off the code's last "
+                    + "characters, and other characters are rejected only when the form posts.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             Ready = new("[data-part=input]", "the input"),
@@ -11908,6 +11912,9 @@ public static class ExampleCatalog
                     + "Expect(code).ToHaveAttributeAsync(\"data-ready\", \"\"); await code.FillAsync(\"246810\");`.",
                 "In bUnit, raise one input event with the whole code, as the browser reports it: "
                     + "`cut.Find(\"[data-part=input]\").Input(\"246810\")`.",
+                "A `Masked` field is a password input, which has no `textbox` role, so find it by its label rather "
+                    + "than by role, for example with `page.Tb().TextField(\"Locker PIN\")`. Its `TextAsync()` reads "
+                    + "the PIN, not the dots.",
             ],
         },
         new("property-grid", "Property grid", ExampleCategory.Inputs,

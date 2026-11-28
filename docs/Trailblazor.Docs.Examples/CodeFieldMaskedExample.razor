@@ -1,0 +1,11 @@
+<TbStack Gap="3">
+    <TbCodeField Label="Locker PIN" Length="4" Masked @bind-Value="_pin" OnComplete="Check" />
+    <output aria-label="Locker">@_result</output>
+</TbStack>
+
+@code {
+    private string? _pin;
+    private string _result = "Locked.";
+
+    private void Check(string pin) => _result = pin == "2468" ? "Unlocked." : "That PIN doesn't open this locker.";
+}

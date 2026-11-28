@@ -34,6 +34,20 @@ public class CodeFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Masked_ShouldTakeOnlyTheCodesCharactersWhileHidingThem_WhenTyped(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/code-field/masked");
+        var pin = page.GetByLabel("Locker PIN");
+        await Expect(pin).ToHaveAttributeAsync("data-ready", "");
+
+        await pin.PressSequentiallyAsync("24a6-8");
+
+        await Expect(page.GetByLabel("Locker", new() { Exact = true })).ToHaveTextAsync("Unlocked.");
+        await Expect(pin).ToHaveAttributeAsync("type", "password");
+        Assert.Equal("2468", await page.Tb().TextField("Locker PIN").TextAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldEnterOnlyWhatTheFieldTakes_WhenTheTextHasOtherCharacters(string browser)
     {
         var page = await OpenAsync(browser, "/examples/code-field");

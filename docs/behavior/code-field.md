@@ -7,6 +7,7 @@ Familiar apps: the sign-in code steps of banking apps, GitHub's two-factor promp
 ## Keyboard
 
 - [x] Typing fills the boxes in turn, and a key outside the code's characters, such as a letter in a code of digits, does nothing, even with the caret mid-code. `CodeFieldTests.Field_ShouldTakeOnlyTheCodesCharacters_WhenTyped`
+- [x] A `Masked` field shows dots for what's typed, and still takes only the code's characters. `CodeFieldTests.Masked_ShouldTakeOnlyTheCodesCharactersWhileHidingThem_WhenTyped`
 - [x] Backspace removes the character before the caret, whichever box it is in. `CodeFieldTests.Field_ShouldTakeOnlyTheCodesCharacters_WhenTyped`
 - [x] Typing the last character raises `OnComplete`, and so does changing a full code to another or retyping its last character after deleting it, but not an input that leaves the full code unchanged. `TbCodeFieldTests.Input_ShouldKeepOnlyTheCodesCharactersAndRaiseOnComplete_WhenTyped`, `TbCodeFieldTests.Input_ShouldRaiseOnCompleteAgain_WhenAFullCodeChangesToAnother`, `TbCodeFieldTests.Input_ShouldRaiseOnCompleteAgain_WhenTheLastCharacterIsDeletedAndRetyped`
 - [x] A code of letters and digits shows them in capitals. `TbCodeFieldTests.Input_ShouldTakeLettersInCapitals_WhenLettersAreAllowed`
@@ -30,6 +31,7 @@ Familiar apps: the sign-in code steps of banking apps, GitHub's two-factor promp
 
 ## Screen readers
 
+- [x] A `Masked` field is a password input, so screen readers don't read out what's typed. `TbCodeFieldTests.Render_ShouldMakeTheInputAPasswordField_WhenMasked`
 - [x] The whole code has one name, its label, and is read as one value. `TbCodeFieldTests.Render_ShouldOfferOneInputForAOneTimeCode_WhenShown`
 - [x] The input is described by its length, such as "6 digits" or "8 characters", which otherwise only its boxes show. `Labels.Length` and `Labels.Incomplete` reword the description and the error. `TbCodeFieldTests.Render_ShouldDescribeTheInputByItsLength_WhenShown`, `TbCodeFieldTests.Labels_ShouldWordTheLengthAndTheIncompleteMessage_WhenGiven`
 - [x] A partly typed code is invalid and says how many characters it needs once the field commits, not while it is typed. `TbCodeFieldTests.Validate_ShouldAskForEveryCharacter_WhenAPartlyTypedCodeCommits`

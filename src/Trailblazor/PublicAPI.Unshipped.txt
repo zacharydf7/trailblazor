@@ -8859,3 +8859,5 @@ Trailblazor.TbCheckboxGroup<TItem>.LabelPlacement.get -> Trailblazor.ChoiceLabel
 Trailblazor.TbCheckboxGroup<TItem>.LabelPlacement.set -> void
 Trailblazor.TbRadioGroup<TValue>.LabelPlacement.get -> Trailblazor.ChoiceLabelPlacement
 Trailblazor.TbRadioGroup<TValue>.LabelPlacement.set -> void
+Trailblazor.TbCodeField.Masked.get -> bool
+Trailblazor.TbCodeField.Masked.set -> void

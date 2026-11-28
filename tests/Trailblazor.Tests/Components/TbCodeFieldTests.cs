@@ -37,6 +37,18 @@ public class TbCodeFieldTests : BunitContext
         Assert.Single(cut.FindAll("input"));
     }
 
+    [Fact]
+    public void Render_ShouldMakeTheInputAPasswordField_WhenMasked()
+    {
+        var cut = RenderCode(parameters => parameters.Add(field => field.Masked, false));
+        var plain = cut.Find("[data-part=input]").GetAttribute("type");
+
+        cut.Render(parameters => parameters.Add(field => field.Masked, true));
+
+        Assert.Equal(("text", "password"), (plain, cut.Find("[data-part=input]").GetAttribute("type")));
+        Assert.Equal("one-time-code", cut.Find("[data-part=input]").GetAttribute("autocomplete"));
+    }
+
     [Theory]
     [InlineData(CodeCharacters.Digits, 6, "6 digits")]
     [InlineData(CodeCharacters.Digits, 1, "1 digit")]

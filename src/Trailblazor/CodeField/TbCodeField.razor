@@ -23,7 +23,7 @@
         builder.AddAttribute(2, "data-part", "input");
         builder.AddAttribute(3, "id", InputId);
         builder.AddAttribute(4, "name", InputNameAttribute);
-        builder.AddAttribute(5, "type", "text");
+        builder.AddAttribute(5, "type", Masked ? "password" : "text");
         builder.AddAttribute(6, "dir", "ltr");
         builder.AddAttribute(7, "value", Text);
         builder.AddAttribute(8, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTypedAsync));
@@ -63,6 +63,11 @@
     /// pasted, such as the dash in "123-456", is left out.</summary>
     [Parameter]
     public CodeCharacters Characters { get; set; }
+
+    /// <summary>Hides what's typed behind dots, as a password field does, for a code such as a PIN. Screen readers
+    /// don't read the characters out either.</summary>
+    [Parameter]
+    public bool Masked { get; set; }
 
     /// <summary>Raised when the code reaches all <see cref="Length"/> characters, for example to check it without a
     /// submit button.</summary>

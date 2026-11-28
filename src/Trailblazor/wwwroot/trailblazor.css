@@ -5239,6 +5239,11 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
             calc(var(--_tb-code-field-length) * var(--_tb-code-field-slot)) 2px no-repeat;
     }
 
+    /* Edge's own show-password button would reveal a masked code and crowd its last box. */
+    .tb-code-field .tb-code-field__input::-ms-reveal {
+        display: none;
+    }
+
     /* Forced colors drop the slots' color, so the input opts out and draws the slots, its text and its background in
        system colors. */
     @media (forced-colors: active) {
