@@ -31,6 +31,8 @@
                 <div role="status" data-part="no-results" class="tb-select__no-results"
                      data-text="@(Labels.NoResults ?? Localizer[TbStrings.SelectNoResults])">
                 </div>
+                <div role="status" data-part="result-count" class="tb-visually-hidden"
+                     data-text="@(Labels.Results ?? Localizer[TbStrings.SelectResults])"></div>
             </div>
         }
         else

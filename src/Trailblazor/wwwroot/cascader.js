@@ -31,9 +31,13 @@ export function createCascader(input, popup, events) {
         if (active) {
             active.setAttribute('data-active', '');
             input.setAttribute('aria-activedescendant', active.id);
+            // The text box controls the list the active option is in, as the keys move between levels.
+            input.setAttribute('aria-controls', listOf(active).id);
             active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         } else {
             input.removeAttribute('aria-activedescendant');
+            // With nothing active, the first list: the top level, or the results while the user searches.
+            input.setAttribute('aria-controls', popup.querySelector('[role="listbox"]').id);
         }
     };
     // With nothing active, the keys start at the deepest open choice, or the chosen one, or the first.

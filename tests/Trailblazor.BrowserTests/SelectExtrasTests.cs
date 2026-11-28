@@ -180,6 +180,25 @@ public class SelectExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Filter_ShouldReadOutHowManyOptionsMatch_WhenTheCountChanges(string browser)
+    {
+        var page = await OpenExtrasAsync(browser);
+        await Park(page).ClickAsync();
+        var filter = page.GetByRole(AriaRole.Combobox, new() { Name = "Filter" });
+        var listbox = page.GetByRole(AriaRole.Listbox, new() { Name = "Park", Exact = true });
+        var results = page.Locator($"#{await Park(page).GetAttributeAsync("aria-controls")} [data-part=result-count]");
+
+        await Expect(results).ToBeEmptyAsync();
+        await filter.FillAsync("ridge");
+        await Expect(listbox.GetByRole(AriaRole.Group)).ToHaveCountAsync(1);
+        await Expect(results).ToHaveTextAsync($"Results: {await listbox.GetByRole(AriaRole.Option).CountAsync()}");
+        await Expect(results).ToHaveAttributeAsync("role", "status");
+        await filter.FillAsync("zz");
+
+        await Expect(results).ToBeEmptyAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Filter_ShouldHideEmptyGroupsSayNoMatchesAndClearOnClose_WhenNothingMatches(string browser)
     {
         var page = await OpenExtrasAsync(browser);

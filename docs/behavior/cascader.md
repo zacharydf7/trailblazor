@@ -11,6 +11,7 @@ Familiar apps: the country, region and city pickers on shipping forms, Ant Desig
 - [x] Enter on a choice with more opens its list, and with `AllowParents` also chooses it; on the end of a path, Enter chooses it and closes the lists. `CascaderTests.Cascader_ShouldChooseAPathWithTheKeys_WhenRightOpensEachLevel`, `CascaderTests.Cascader_ShouldOpenWithoutChoosing_WhenRightBrowsesAParentThatCanBeChosen`
 - [x] Right opens a list without choosing it, even with `AllowParents`, and moves into the new list even when it has the same number and kinds of choices as the one it replaced. `CascaderTests.Cascader_ShouldOpenWithoutChoosing_WhenRightBrowsesAParentThatCanBeChosen`, `CascaderTests.Cascader_ShouldMoveIntoTheNewList_WhenRightOpensASiblingOfTheSameShape`
 - [x] In a right-to-left page, Left opens the next list and Right goes back. `CascaderTests.Cascader_ShouldSwapTheArrows_WhenThePageIsRightToLeft`
+- [x] While a choice is active, Home and End move to the first and last choice of its list, and Left and Right move between levels; with none active, all four stay with the text box and move its caret. `CascaderTests.Cascader_ShouldMoveToTheEndsOfTheActiveList_WhenHomeOrEndIsPressedWithAChoiceActive`, `CascaderTests.Cascader_ShouldChooseAPathWithTheKeys_WhenRightOpensEachLevel`, `CascaderTests.Cascader_ShouldLeaveTheCaretKeysToTheText_WhenNoChoiceIsActive`
 - [x] Escape closes the lists, and closed lists stay hidden. `CascaderTests.Cascader_ShouldHideItsLists_WhenClosed`
 - [x] Typing searches every level, ignoring case and accents, and lists the matching paths. `TbCascaderTests.Typing_ShouldSearchEveryLevelIgnoringAccents_WhenTheUserTypes`
 
@@ -28,7 +29,7 @@ Familiar apps: the country, region and city pickers on shipping forms, Ant Desig
 
 ## Focus
 
-- [x] Focus stays in the input, and `aria-activedescendant` names the active choice in whichever list it's in. `CascaderTests.Cascader_ShouldChooseAPathWithTheKeys_WhenRightOpensEachLevel`
+- [x] Focus stays in the input, and `aria-activedescendant` names the active choice in whichever list it's in, with `aria-controls` naming that list, or the results while the user searches. `CascaderTests.Cascader_ShouldChooseAPathWithTheKeys_WhenRightOpensEachLevel`, `TbCascaderTests.Typing_ShouldSearchEveryLevelIgnoringAccents_WhenTheUserTypes`, `CascaderTests.Helper_ShouldChooseAgain_WhenTheNextPathTakesAnotherBranch`
 - [x] A value given from code shows its path and opens its levels. `TbCascaderTests.Render_ShouldShowTheValuesPathAndOpenItsLevels_WhenGivenAValue`
 - [x] Leaving the field takes a path typed in full, and otherwise puts the value's path back. `TbCascaderTests.Change_ShouldTakeAPathTypedInFull_WhenTheFieldIsLeft`, `TbCascaderTests.Change_ShouldPutTheValuesPathBack_WhenTheTextIsNoPath`
 - [x] `Start` and `End` content sit in the box before and after the input, with `End` before the field's own buttons, on a static page too. `FieldAdornmentTests.Render_ShouldPutTheAppsStartAndEndFirstInTheBoxsSlots_WhenGivenStartAndEnd`

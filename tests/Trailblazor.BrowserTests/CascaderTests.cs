@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -77,11 +78,67 @@ public class CascaderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Active(page)).ToHaveAccessibleNameAsync("Lower lot");
         var active = (await Active(page).GetAttributeAsync("id"))!;
         await Expect(field).ToHaveAttributeAsync("aria-activedescendant", active);
+        var list = (await page.Locator("[data-part=column][data-level='2']").GetAttributeAsync("id"))!;
+        await Expect(field).ToHaveAttributeAsync("aria-controls", list);
         await field.PressAsync("Enter");
 
         await Expect(field).ToHaveValueAsync("North ridge / Pine Hollow / Lower lot");
         await Expect(field).ToHaveAttributeAsync("aria-expanded", "false");
         await Expect(field).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Cascader_ShouldMoveToTheEndsOfTheActiveList_WhenHomeOrEndIsPressedWithAChoiceActive(
+        string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var field = Field(page);
+        await field.FocusAsync();
+
+        await field.PressAsync("ArrowDown");
+        await field.PressAsync("End");
+        await Expect(Active(page)).ToHaveAccessibleNameAsync("River valley, more choices");
+        await field.PressAsync("Home");
+
+        await Expect(Active(page)).ToHaveAccessibleNameAsync("North ridge, more choices");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Cascader_ShouldLeaveTheCaretKeysToTheText_WhenNoChoiceIsActive(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var field = Field(page);
+        await field.FocusAsync();
+
+        await field.PressSequentiallyAsync("ridge");
+        await Expect(field).ToHaveAttributeAsync("aria-expanded", "true");
+        await field.PressAsync("Home");
+        Assert.Equal(0, await field.EvaluateAsync<int>("input => input.selectionStart"));
+        await field.PressAsync("ArrowRight");
+        await field.PressAsync("ArrowRight");
+        Assert.Equal(2, await field.EvaluateAsync<int>("input => input.selectionStart"));
+        await field.PressAsync("End");
+
+        Assert.Equal(5, await field.EvaluateAsync<int>("input => input.selectionStart"));
+        await Expect(field).Not.ToHaveAttributeAsync("aria-activedescendant", new Regex("."));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldChooseAgain_WhenTheNextPathTakesAnotherBranch(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/cascader/basic");
+        var trailhead = page.Tb().Cascader("Trailhead");
+
+        await trailhead.ChooseAsync("North ridge", "Pine Hollow", "Upper lot");
+        await trailhead.ChooseAsync("River valley", "Cedar Flats", "Boat ramp");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Trailhead value: cedar-ramp");
+        var field = page.GetByRole(AriaRole.Combobox, new() { Name = "Trailhead" });
+        var first = (await page.Locator("[data-part=column][data-level='0']").GetAttributeAsync("id"))!;
+        await Expect(field).ToHaveAttributeAsync("aria-controls", first);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Clear" }).ClickAsync();
+        await trailhead.ChooseAsync("North ridge", "Eagle Ridge", "Main lot");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Trailhead value: eagle-main");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

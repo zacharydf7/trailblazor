@@ -67,6 +67,7 @@ Familiar apps: a native `<select>`, the dropdowns in Windows and macOS settings
 - [x] Pressing a disabled option or a group heading keeps focus on the combobox or filter, so the keys keep working. `SelectLongTests.Select_ShouldKeepFocusAndItsKeys_WhenADisabledOptionIsPressed`, `SelectLongTests.Select_ShouldKeepFocusInTheFilter_WhenAGroupHeadingIsPressed`
 - [x] A press in the filter's text box still moves its caret. `SelectLongTests.Filter_ShouldMoveItsCaret_WhenItsTextBoxIsPressed`
 - [x] `Start` and `End` content sit in the box before and after the input, with `End` before the field's own buttons, on a static page too. `FieldAdornmentTests.Render_ShouldPutTheAppsStartAndEndFirstInTheBoxsSlots_WhenGivenStartAndEnd`
+- [x] As the filter changes how many options match, the new count is read out, such as "Results: 3"; "No matches" is read when none do. A virtualized list's count isn't read. `SelectExtrasTests.Filter_ShouldReadOutHowManyOptionsMatch_WhenTheCountChanges`
 
 ## Not applicable
 

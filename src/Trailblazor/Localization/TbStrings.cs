@@ -971,6 +971,10 @@ public static class TbStrings
     /// <summary>"No matches": shown when a select's or a list box's filter finds nothing.</summary>
     public const string SelectNoResults = "Select.NoResults";
 
+    /// <summary>"Results: {0}": read out with the number of options that contain what was typed in a select's filter
+    /// box; {0} is the number.</summary>
+    public const string SelectResults = "Select.Results";
+
     /// <summary>"Nothing to choose from": shown in a select's list when it has no options.</summary>
     public const string SelectEmpty = "Select.Empty";
 
@@ -2417,6 +2421,7 @@ public static class TbStrings
         [SignaturePadDrawn] = "{0}, signed",
         [SelectFilter] = "Filter",
         [SelectNoResults] = "No matches",
+        [SelectResults] = "Results: {0}",
         [SelectEmpty] = "Nothing to choose from",
         [SelectClear] = "Clear",
         [DockGroup] = "Panel group {0}",

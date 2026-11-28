@@ -8729,3 +8729,6 @@ Trailblazor.DateRangePickerLabels.InRange.get -> string?
 Trailblazor.DateRangePickerLabels.InRange.init -> void
 const Trailblazor.TbStrings.CalendarSelected = "Calendar.Selected" -> string!
 const Trailblazor.TbStrings.DateRangePickerInRange = "DateRangePicker.InRange" -> string!
+Trailblazor.SelectLabels.Results.get -> string?
+Trailblazor.SelectLabels.Results.init -> void
+const Trailblazor.TbStrings.SelectResults = "Select.Results" -> string!

@@ -36,10 +36,9 @@ public class TbCascaderTests : BunitContext
         var cut = RenderPlaces();
 
         var input = cut.Find("input");
-        var popup = cut.Find("[data-part=popup]");
-        Assert.Equal(("combobox", "listbox", popup.Id), (input.GetAttribute("role"),
-            input.GetAttribute("aria-haspopup"), input.GetAttribute("aria-controls")));
         var column = cut.Find("[data-part=column]");
+        Assert.Equal(("combobox", "listbox", column.Id), (input.GetAttribute("role"),
+            input.GetAttribute("aria-haspopup"), input.GetAttribute("aria-controls")));
         Assert.Equal("Place", cut.Find($"#{column.GetAttribute("aria-labelledby")}").TextContent.Trim());
         Assert.Equal(["Canada, more choices", "Iceland, more choices", "Japan, more choices"],
             column.QuerySelectorAll("[role=option]").Select(option => option.GetAttribute("aria-label")));
@@ -114,6 +113,7 @@ public class TbCascaderTests : BunitContext
         Assert.Equal(["Canada / Quebec / Montréal"], cut.FindAll("[data-part=results] [role=option]")
             .Select(option => option.TextContent.Trim()));
         Assert.Equal("Results: 1", Announcer.Polite[^1]);
+        Assert.Equal(cut.Find("[data-part=results]").Id, cut.Find("input").GetAttribute("aria-controls"));
         await cut.Find("[data-part=results] [role=option]").ClickAsync(new());
         Assert.Equal(("mtl", "Canada / Quebec / Montréal"), (_value, cut.Find("input").GetAttribute("value")));
         Assert.Empty(cut.FindAll("[data-part=results]"));

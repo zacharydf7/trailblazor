@@ -93,6 +93,11 @@ public sealed class TbCascaderLocator(ILocator scope, ILocator field) : TbFieldL
         return popup;
     }
 
-    private async Task<ILocator> PopupAsync() =>
-        Scope.Document(scope).Locator($"[id='{await Control.GetAttributeAsync("aria-controls")}']");
+    // The text box controls one of the popup's lists, which come and go, so the popup is found by its own id.
+    private async Task<ILocator> PopupAsync()
+    {
+        var id = await Control.EvaluateAsync<string>("input => input.ownerDocument"
+            + ".getElementById(input.getAttribute('aria-controls')).closest('[data-part=popup]').id");
+        return Scope.Document(scope).Locator($"[id='{id}']");
+    }
 }

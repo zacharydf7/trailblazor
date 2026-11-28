@@ -89,6 +89,10 @@ public partial class TbCascader<[DynamicallyAccessedMembers(DynamicallyAccessedM
 
     private string PopupId => $"{FieldId}-popup";
 
+    private string ResultsId => $"{PopupId}-results";
+
+    private string ColumnId(int level) => $"{PopupId}-list-{level}";
+
     // Any text other than the value's own path starts a search; that path, or no text, shows the lists.
     private bool Searching => _text.Length > 0 && _text != PathText(Value);
 

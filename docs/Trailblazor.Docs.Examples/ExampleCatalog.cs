@@ -9580,8 +9580,8 @@ public static class ExampleCatalog
                 new("size-and-variant", "Size and variant", "`Variant` is `Outlined` or `Filled`, and `Size` is "
                     + "`Small`, `Medium` or `Large`.", typeof(SelectSizeExample)),
                 new("labels", "Built-in text", "`Labels` replaces the select's built-in text: the filter box's "
-                    + "name, the no-results message, the clear button, the chip removal announcement and the \"Select "
-                    + "all\" option.", typeof(SelectLabelsExample)),
+                    + "name, the match count, the no-results message, the empty-list message, the clear button, the chip "
+                    + "removal announcement and the \"Select all\" option.", typeof(SelectLabelsExample)),
             ],
             Api = [typeof(TbSelect<>), typeof(TbMultiSelect<>), typeof(TbOption<>), typeof(TbOptionGroup),
                 typeof(SelectLabels), typeof(FieldClasses)],
@@ -9671,7 +9671,9 @@ public static class ExampleCatalog
                 "The field is marked `aria-invalid`, and once an error is fixed, its message leaves the live region, "
                     + "so no one comes across it there later.",
                 "With `Chips`, a removal is announced.",
-                "With `Filterable`, `Labels.NoResults` is announced when nothing matches.",
+                "With `Filterable`, the number of matches is announced as it changes, such as \"Results: 3\" "
+                    + "(`Labels.Results`), except past 100 `Items`, where only the options in view are in the page, "
+                    + "and `Labels.NoResults` when nothing matches.",
                 "A `ReadOnly` select is heard as read only.",
             ],
             Accessibility =
@@ -9735,6 +9737,7 @@ public static class ExampleCatalog
                 new("check", "The check beside a chosen option."),
                 new("select-all", "The option that chooses every option."),
                 new("no-results", "The message shown when the filter matches nothing."),
+                new("result-count", "The hidden status that reads out how many options match the filter."),
                 new("status", "The message the list shows when it has no options."),
             ],
             Anatomy = """
@@ -10152,14 +10155,16 @@ public static class ExampleCatalog
                 new(["Right"], "Opens the active choice's list and moves into it, without choosing it.")
                     { When = "On a choice with more" },
                 new(["Left"], "Moves back to the choice that opened this list.") { When = "In a list after the first" },
-                new(["Home", "End"], "Moves to the first or last choice in the list.") { When = "While open" },
+                new(["Home", "End"], "Moves to the first or last choice in the list.") { When = "With a choice active" },
+                new(["Home", "End", "Left", "Right"], "Moves within the text.") { When = "With no choice active" },
                 new(["Enter"], "Chooses the active choice, or opens its list when it has more and can't be chosen.")
                     { When = "While open" },
                 new(["Escape"], "Closes the lists.") { When = "While open" },
             ],
             Labeling =
             [
-                "The input is a `combobox` named by the field's label, and its `aria-controls` names the popup.",
+                "The input is a `combobox` named by the field's label. Its `aria-controls` names the list the active "
+                    + "choice is in (the first list until one is active), or the results while the user searches.",
                 "The first list is named by the label, and each list after it by the choice that opened it. A choice "
                     + "with more under it is named with \"more choices\" after its text, or by `Labels.More`.",
             ],

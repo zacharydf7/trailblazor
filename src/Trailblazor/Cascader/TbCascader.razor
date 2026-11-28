@@ -11,8 +11,8 @@
              data-searching="@(Searching ? "" : null)" class="tb-select__popup tb-cascader__popup">
             @if (Searching)
             {
-                <div role="listbox" aria-labelledby="@(ShownLabel is null ? null : LabelId)" data-part="results"
-                     class="tb-cascader__list">
+                <div id="@ResultsId" role="listbox" aria-labelledby="@(ShownLabel is null ? null : LabelId)"
+                     data-part="results" class="tb-cascader__list">
                     @if (_results.Count == 0)
                     {
                         @* A listbox must hold options, so the message is one that can't be chosen. *@
@@ -39,8 +39,8 @@
                 {
                     var at = level++;
                     var opener = at == 0 ? null : _trail[at - 1];
-                    <div @key="@((object?)opener ?? Items)" role="listbox" data-part="column" data-level="@at"
-                         aria-labelledby="@(at == 0 && ShownLabel is not null ? LabelId : null)"
+                    <div @key="@((object?)opener ?? Items)" id="@ColumnId(at)" role="listbox" data-part="column"
+                         data-level="@at" aria-labelledby="@(at == 0 && ShownLabel is not null ? LabelId : null)"
                          aria-label="@opener?.Text" class="tb-cascader__list">
                         @for (var index = 0; index < column.Count; index++)
                         {
@@ -90,7 +90,7 @@
         builder.AddAttribute(15, "aria-autocomplete", interactive ? "list" : null);
         builder.AddAttribute(16, "aria-haspopup", interactive ? "listbox" : null);
         builder.AddAttribute(17, "aria-expanded", interactive ? "false" : null);
-        builder.AddAttribute(18, "aria-controls", interactive ? PopupId : null);
+        builder.AddAttribute(18, "aria-controls", interactive ? Searching ? ResultsId : ColumnId(0) : null);
         builder.AddAttribute(19, "aria-required", AriaRequired);
         builder.AddAttribute(20, "aria-invalid", ShowsInvalid ? "true" : null);
         builder.AddAttribute(21, "aria-describedby", InputDescribedBy);

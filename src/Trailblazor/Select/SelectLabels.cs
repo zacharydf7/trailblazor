@@ -11,6 +11,10 @@ public sealed record SelectLabels
     /// <see cref="TbStrings.SelectNoResults"/>.</summary>
     public string? NoResults { get; init; }
 
+    /// <summary>Read out with the number of options that contain the filter's text, with <c>{0}</c> for the number.
+    /// Leave it null for the app's text for <see cref="TbStrings.SelectResults"/>.</summary>
+    public string? Results { get; init; }
+
     /// <summary>Shown and read out in the list when it has no options, such as "You haven't saved a route yet". Leave
     /// it null for the app's text for <see cref="TbStrings.SelectEmpty"/>.</summary>
     public string? Empty { get; init; }

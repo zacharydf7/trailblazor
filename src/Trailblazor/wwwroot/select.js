@@ -1,7 +1,7 @@
 import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
 import { createTypeahead } from './typeahead.js';
 import { watchForUnnamedOptions } from './unnamed-options.js';
-import { filterOptions } from './option-filter.js';
+import { filterOptions, localeOf } from './option-filter.js';
 import { isComposing } from '../Trailblazor.Primitives/composing.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 import { viewOf } from '../Trailblazor.Primitives/pages.js';
@@ -20,6 +20,7 @@ export function createSelect(combobox, listbox, toggle) {
     const popup = listbox.closest('[popover]');
     const filter = popup.querySelector('[data-part="filter"]');
     const status = popup.querySelector('[data-part="no-results"]');
+    const results = popup.querySelector('[data-part="result-count"]');
     const label = combobox.ownerDocument.getElementById(combobox.getAttribute('aria-labelledby'));
     // Marks that the keys work, which tests wait for.
     combobox.dataset.ready = '';
@@ -115,8 +116,21 @@ export function createSelect(combobox, listbox, toggle) {
     // server filters a virtualized list.
     const ruleFor = option => option.dataset.part === 'status' || place(option) !== null ? false
         : option.dataset.part === 'select-all' ? filter.value.trim() !== '' : null;
-    const applyFilter = () =>
+    const applyFilter = () => {
         filterOptions(listbox, filter.value.trim(), status, ruleFor, () => virtual() && count() > 0);
+        announceCount();
+    };
+    // Only a changed count is read out, so typing doesn't announce on every key, and nothing is read while
+    // "No matches" is. A virtualized list's count comes from the server a moment later, so it isn't read.
+    const announceCount = () => {
+        const shown = filter.value.trim() && !virtual()
+            ? listbox.querySelectorAll('[data-part="option"]:not([hidden])').length : 0;
+        const number = shown.toLocaleString(localeOf(listbox));
+        const text = shown > 0 ? results.dataset.text.replace('{0}', number) : '';
+        if (results.textContent !== text) {
+            results.textContent = text;
+        }
+    };
     // Opening from code leaves focus where it is; the user opening it moves focus to the filter.
     const open = (target, focus = true) => {
         if (combobox.getAttribute('aria-disabled') === 'true' || combobox.getAttribute('aria-readonly') === 'true') {

@@ -7,7 +7,7 @@ export const fold = (text, locale) => text.toLocaleLowerCase(locale).replace(/ς
     .replace(/[\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g, '');
 
 // The list's culture, or the browser's when it has none or the browser doesn't know it.
-const localeOf = listbox => {
+export const localeOf = listbox => {
     try {
         return Intl.getCanonicalLocales(listbox.dataset.culture || [])[0];
     } catch {

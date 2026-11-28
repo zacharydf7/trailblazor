@@ -4097,7 +4097,9 @@ public sealed class TbCascaderDriver : TbFieldDriver
 
     }
 
-    private IElement Popup() => _findAll($"#{_find().GetAttribute("aria-controls")}").Single();
+    // The text box controls one of the popup's lists.
+    private IElement Popup() =>
+        _findAll($"#{_find().GetAttribute("aria-controls")}").Single().Closest("[data-part=popup]")!;
 }
 
 /// <summary>A <c>TbAutocomplete</c>, found by its label.</summary>
