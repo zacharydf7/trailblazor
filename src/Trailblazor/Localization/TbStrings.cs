@@ -1613,6 +1613,21 @@ public static class TbStrings
     /// <summary>"Stopped listening": said when the dictation button stops listening.</summary>
     public const string SpeechToTextStopped = "SpeechToText.Stopped";
 
+    /// <summary>"The microphone isn't allowed.": said when the person or the browser doesn't allow the microphone and the app doesn't handle a dictation button's errors.</summary>
+    public const string SpeechToTextNotAllowed = "SpeechToText.NotAllowed";
+
+    /// <summary>"Nothing was heard.": said when nothing was said before the browser gave up waiting and the app doesn't handle a dictation button's errors.</summary>
+    public const string SpeechToTextNoSpeech = "SpeechToText.NoSpeech";
+
+    /// <summary>"No microphone was found.": said when no microphone was found or it couldn't be used, and the app doesn't handle a dictation button's errors.</summary>
+    public const string SpeechToTextNoMicrophone = "SpeechToText.NoMicrophone";
+
+    /// <summary>"Speech recognition couldn't be reached.": said when the browser's recognition service couldn't be reached and the app doesn't handle a dictation button's errors.</summary>
+    public const string SpeechToTextNetwork = "SpeechToText.Network";
+
+    /// <summary>"Speech recognition failed.": said when recognition failed for another reason and the app doesn't handle a dictation button's errors.</summary>
+    public const string SpeechToTextOther = "SpeechToText.Other";
+
     /// <summary>"Smart paste": the button that fills a form from text on the clipboard.</summary>
     public const string SmartPasteLabel = "SmartPaste.Label";
 
@@ -2629,6 +2644,11 @@ public static class TbStrings
         [SpeechToTextLabel] = "Dictate",
         [SpeechToTextListening] = "Listening",
         [SpeechToTextStopped] = "Stopped listening",
+        [SpeechToTextNotAllowed] = "The microphone isn't allowed.",
+        [SpeechToTextNoSpeech] = "Nothing was heard.",
+        [SpeechToTextNoMicrophone] = "No microphone was found.",
+        [SpeechToTextNetwork] = "Speech recognition couldn't be reached.",
+        [SpeechToTextOther] = "Speech recognition failed.",
         [SmartPasteLabel] = "Smart paste",
         [SmartPasteTitle] = "Paste text to fill the form",
         [SmartPasteText] = "Text to fill from",

@@ -8758,3 +8758,18 @@ Trailblazor.ChatLabels.Messages.get -> string?
 Trailblazor.ChatLabels.Messages.init -> void
 const Trailblazor.TbStrings.CarouselPicker = "Carousel.Picker" -> string!
 const Trailblazor.TbStrings.ChatMessages = "Chat.Messages" -> string!
+Trailblazor.SpeechToTextLabels.NotAllowed.get -> string?
+Trailblazor.SpeechToTextLabels.NotAllowed.init -> void
+const Trailblazor.TbStrings.SpeechToTextNotAllowed = "SpeechToText.NotAllowed" -> string!
+Trailblazor.SpeechToTextLabels.NoSpeech.get -> string?
+Trailblazor.SpeechToTextLabels.NoSpeech.init -> void
+const Trailblazor.TbStrings.SpeechToTextNoSpeech = "SpeechToText.NoSpeech" -> string!
+Trailblazor.SpeechToTextLabels.NoMicrophone.get -> string?
+Trailblazor.SpeechToTextLabels.NoMicrophone.init -> void
+const Trailblazor.TbStrings.SpeechToTextNoMicrophone = "SpeechToText.NoMicrophone" -> string!
+Trailblazor.SpeechToTextLabels.Network.get -> string?
+Trailblazor.SpeechToTextLabels.Network.init -> void
+const Trailblazor.TbStrings.SpeechToTextNetwork = "SpeechToText.Network" -> string!
+Trailblazor.SpeechToTextLabels.Other.get -> string?
+Trailblazor.SpeechToTextLabels.Other.init -> void
+const Trailblazor.TbStrings.SpeechToTextOther = "SpeechToText.Other" -> string!

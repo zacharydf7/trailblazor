@@ -1,7 +1,8 @@
 namespace Trailblazor;
 
-/// <summary>The words a <see cref="TbSpeechToText"/> says to screen readers as it starts and stops listening. Each one
-/// left null uses the app's text.</summary>
+/// <summary>The words a <see cref="TbSpeechToText"/> says to screen readers as it starts and stops listening, and why
+/// it stopped when the app doesn't handle <see cref="TbSpeechToText.OnError"/>. Each one left null uses the app's text.
+/// </summary>
 public sealed record SpeechToTextLabels
 {
     /// <summary>Said as it starts listening. Leave it null for the app's text for
@@ -11,4 +12,29 @@ public sealed record SpeechToTextLabels
     /// <summary>Said as it stops listening. Leave it null for the app's text for
     /// <see cref="TbStrings.SpeechToTextStopped"/>.</summary>
     public string? Stopped { get; init; }
+
+    /// <summary>Said when the person or the browser doesn't allow the microphone, unless the app handles
+    /// <see cref="TbSpeechToText.OnError"/>. Leave it null for the app's text for
+    /// <see cref="TbStrings.SpeechToTextNotAllowed"/>.</summary>
+    public string? NotAllowed { get; init; }
+
+    /// <summary>Said when nothing was said before the browser gave up waiting, unless the app handles
+    /// <see cref="TbSpeechToText.OnError"/>. Leave it null for the app's text for
+    /// <see cref="TbStrings.SpeechToTextNoSpeech"/>.</summary>
+    public string? NoSpeech { get; init; }
+
+    /// <summary>Said when no microphone was found or it couldn't be used, unless the app handles
+    /// <see cref="TbSpeechToText.OnError"/>. Leave it null for the app's text for
+    /// <see cref="TbStrings.SpeechToTextNoMicrophone"/>.</summary>
+    public string? NoMicrophone { get; init; }
+
+    /// <summary>Said when the browser's recognition service couldn't be reached, unless the app handles
+    /// <see cref="TbSpeechToText.OnError"/>. Leave it null for the app's text for
+    /// <see cref="TbStrings.SpeechToTextNetwork"/>.</summary>
+    public string? Network { get; init; }
+
+    /// <summary>Said when recognition failed for another reason (<see cref="SpeechToTextError.Other"/>), unless the
+    /// app handles <see cref="TbSpeechToText.OnError"/>. Leave it null for the app's text for
+    /// <see cref="TbStrings.SpeechToTextOther"/>.</summary>
+    public string? Other { get; init; }
 }

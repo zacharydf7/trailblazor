@@ -3755,8 +3755,9 @@ public static class ExampleCatalog
             [
                 new("basic", "Speech to text", "Pressing the button starts listening, and `OnText` is raised with "
                     + "each phrase heard, which the app adds to its field. It stops after one phrase or, with "
-                    + "`Continuous`, when pressed again. `OnError` says why it stopped without hearing anything, such "
-                    + "as a microphone that isn't allowed. `Language` sets the language spoken.",
+                    + "`Continuous`, when pressed again. `OnError` hands the app why it stopped without hearing "
+                    + "anything, such as a microphone that isn't allowed; without one, the button says why itself. "
+                    + "`Language` sets the language spoken.",
                     typeof(SpeechToTextExample)),
             ],
             Api = [typeof(TbSpeechToText), typeof(SpeechToTextError), typeof(SpeechToTextLabels)],
@@ -3771,6 +3772,8 @@ public static class ExampleCatalog
             Announcements =
             [
                 "\"Listening\" when it starts, and \"Stopped listening\" when it stops, unless `Labels` words them.",
+                "Without an `OnError`, it also says why it stopped, such as \"The microphone isn't allowed.\" or "
+                    + "\"Nothing was heard.\", unless `Labels` words them. With an `OnError`, the app says it instead.",
             ],
             Accessibility =
             [
@@ -3779,7 +3782,8 @@ public static class ExampleCatalog
             AppDuties =
             [
                 "Keep the field usable by typing, since many browsers have no speech recognition.",
-                "Say what went wrong from `OnError`, such as asking to allow the microphone.",
+                "With an `OnError`, say what went wrong yourself, such as asking to allow the microphone, since the "
+                    + "button then leaves it to you.",
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =

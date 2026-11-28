@@ -197,6 +197,49 @@ public class TbSpeechToTextTests : BunitContext
     }
 
     [Fact]
+    public async Task Errors_ShouldBeSaid_WhenTheAppDoesntHandleThem()
+    {
+        Recognizes();
+        var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes")
+            .Add(button => button.OnText, text => _said.Add(text))
+            .Add(button => button.Labels, new() { Other = "Dictation failed." }));
+        var events = (DotNetObjectReference<SpeechToTextEvents>)JSInterop.Invocations["attachSpeechToText"]
+            .Single().Arguments[1]!;
+
+        string[] errors = ["not-allowed", "no-speech", "audio-capture", "network", "aborted", "bad-grammar"];
+        foreach (var error in errors)
+        {
+            await cut.InvokeAsync(() => events.Value.OnError(error));
+        }
+
+        Assert.Equal(["The microphone isn't allowed.", "Nothing was heard.", "No microphone was found.",
+            "Speech recognition couldn't be reached.", "Dictation failed."],
+            Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task Labels_ShouldWordWhyItStopped_WhenTheAppDoesntHandleErrors()
+    {
+        Recognizes();
+        var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes")
+            .Add(button => button.OnText, text => _said.Add(text)).Add(button => button.Labels, new()
+            {
+                NotAllowed = "Allow the microphone.", NoSpeech = "Say something.", NoMicrophone = "Plug in a microphone.",
+                Network = "Check the connection.", Other = "Try again.",
+            }));
+        var events = (DotNetObjectReference<SpeechToTextEvents>)JSInterop.Invocations["attachSpeechToText"]
+            .Single().Arguments[1]!;
+
+        foreach (var error in new[] { "not-allowed", "no-speech", "audio-capture", "network", "bad-grammar" })
+        {
+            await cut.InvokeAsync(() => events.Value.OnError(error));
+        }
+
+        Assert.Equal(["Allow the microphone.", "Say something.", "Plug in a microphone.", "Check the connection.",
+            "Try again."], Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
     public async Task Errors_ShouldReachTheApp_WhenRecognitionFails()
     {
         Recognizes();
@@ -211,6 +254,7 @@ public class TbSpeechToTextTests : BunitContext
 
         Assert.Equal([SpeechToTextError.NotAllowed, SpeechToTextError.NoSpeech, SpeechToTextError.NoMicrophone,
             SpeechToTextError.Network, SpeechToTextError.Other], _errors);
+        Assert.Empty(Services.GetRequiredService<FakeAnnouncer>().Polite);
     }
 
     [Fact]
