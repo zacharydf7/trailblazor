@@ -281,8 +281,9 @@ export function keepFocusNear(element, wait = 10000) {
             }
         }
     });
-    // A browser that fires it as a focused element is removed leaves the element out of the page by then.
-    const onFocusOut = () => queueMicrotask(() => element.isConnected && stop());
+    // A browser that fires it as a focused element is removed leaves the element out of the page by then, and one
+    // that fires it as the window loses focus leaves the element focused.
+    const onFocusOut = () => queueMicrotask(() => element.isConnected && page.activeElement !== element && stop());
     const timer = setTimeout(() => stop(), wait);
     const stop = () => {
         observer.disconnect();
