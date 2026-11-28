@@ -1,0 +1,12 @@
+@* A first-visit hint, held open until it's dismissed with Escape or "Got it"; after that, hover and focus show it. *@
+<TbStack Row Gap="3" Align="Align.Center">
+    <TbTooltip Text="Filter trails by difficulty" @bind-Open="_hint" Placement="Placement.Bottom">
+        <TbIconButton Icon="ExampleIcons.Filter" AriaLabel="Filter trails" />
+    </TbTooltip>
+    <TbButton Variant="Variant.Outlined" OnClick="() => _hint = true">Show the hint</TbButton>
+    <TbButton Variant="Variant.Text" OnClick="() => _hint = null">Got it</TbButton>
+</TbStack>
+
+@code {
+    private bool? _hint;
+}

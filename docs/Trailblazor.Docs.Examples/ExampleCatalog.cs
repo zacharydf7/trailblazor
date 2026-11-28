@@ -12270,7 +12270,7 @@ public static class ExampleCatalog
             ],
         },
         new("tooltip", "Tooltip", ExampleCategory.Overlays,
-            "A short description that appears on hover or keyboard focus.")
+            "A short description that appears on hover or keyboard focus, or when the app shows it.")
         {
             FullWidth = true,
             WhenToUse =
@@ -12311,6 +12311,10 @@ public static class ExampleCatalog
                 new("turning-off", "Turning a tooltip off", "`Disabled`, or `Text` left blank, shows no tooltip and "
                     + "adds no description, so a tooltip that only sometimes applies needs no `@if`. The switch here "
                     + "turns the delete button's tooltip off.", typeof(TooltipDisabledExample)),
+                new("from-code", "Showing it from code", "`@bind-Open` holds a tooltip open or shut from code, such as "
+                    + "a first-visit hint held open until it's dismissed; null hands it back to hover and focus. While "
+                    + "it's held, hover and focus leave it alone. Escape, or another tooltip showing, still hides one "
+                    + "held open and sets `Open` back to null.", typeof(TooltipOpenExample)),
                 new("width", "Width and styling", "`MaxWidth` sets how wide a tooltip grows before wrapping, 18rem "
                     + "unless set. `BubbleClass` styles the bubble, and `Class` styles the anchor around the control.",
                     typeof(TooltipWidthExample)),
@@ -12319,7 +12323,8 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Moving focus to the control shows its tooltip, and moving away hides it."),
-                new(["Escape"], "Hides the tooltip, without also closing a dialog it is in."),
+                new(["Escape"], "Hides the tooltip, without also closing a dialog it is in, and sets a bound `Open` "
+                    + "back to null."),
             ],
             Labeling =
             [
@@ -12332,6 +12337,9 @@ public static class ExampleCatalog
             [
                 "A tooltip that only repeats its control's `aria-label` isn't added, so it isn't read twice.",
                 "The arrow from `ShowArrow` is decoration and isn't read out.",
+                "Showing a tooltip from code announces nothing, and its text describes the trigger even while hidden. "
+                    + "For a result such as \"Copied\", use a [copy button](components/copy-button), which announces "
+                    + "it, or a [toast](components/toast).",
             ],
             Accessibility =
             [
@@ -12343,7 +12351,7 @@ public static class ExampleCatalog
                     + "someone on a touch screen can read it; the press does nothing else anyway.",
                 "Moving the pointer onto the tooltip keeps it open.",
                 "Only one tooltip shows at a time: showing one, by hover or focus, hides any other, including one "
-                    + "shown for keyboard focus.",
+                    + "shown for keyboard focus or held open with `Open`.",
                 "In forced-colors mode, such as Windows high contrast, the tooltip loses its dark fill, so it takes a "
                     + "border.",
             ],
@@ -12381,6 +12389,9 @@ public static class ExampleCatalog
                 "`ToHaveAccessibleDescriptionAsync` on the trigger checks what screen readers hear.",
                 "In bUnit, `cut.Tb().Tooltip(\"Add\").Text` reads the tooltip's text, which the markup holds from "
                     + "the start, with `role=\"tooltip\"`.",
+                "A tooltip held with `Open` shows without a hover, so check its `Bubble` with `ToBeVisibleAsync`; "
+                    + "`TextAsync` can't show one held shut. `OpenAsync()`, or `Open` in bUnit, reads what `Open` holds "
+                    + "it at. Escape's dismissal needs a browser.",
             ],
         },
         new("menu", "Menu", ExampleCategory.Overlays,

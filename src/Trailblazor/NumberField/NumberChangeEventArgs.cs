@@ -91,6 +91,7 @@ public sealed class CharactersLeftEventArgs : EventArgs
 [EventHandler("ontbrowextend", typeof(RowExtendEventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("ontbselectall", typeof(EventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("ontbhotkey", typeof(EventArgs), enableStopPropagation: true, enablePreventDefault: true)]
+[EventHandler("ontbtooltipdismiss", typeof(EventArgs), enableStopPropagation: true, enablePreventDefault: true)]
 [EventHandler("ontbcharactersleft", typeof(CharactersLeftEventArgs), enableStopPropagation: true,
     enablePreventDefault: true)]
 [EventHandler("ontbtreefilterdown", typeof(EventArgs), enableStopPropagation: true, enablePreventDefault: true)]

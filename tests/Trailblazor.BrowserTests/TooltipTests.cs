@@ -662,4 +662,50 @@ public class TooltipTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.GetByText("Already saved")).ToBeVisibleAsync();
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Open_ShouldHoldTheTooltipUntilEscapeHandsItBack_WhenTheAppSetsIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/tooltip-open");
+        var copied = page.GetByRole(AriaRole.Tooltip, new() { Name = "Copied" });
+        var copy = page.GetByRole(AriaRole.Button, new() { Name = "Copy link" });
+
+        await copy.ClickAsync();
+        await Expect(copied).ToBeVisibleAsync();
+        Assert.True(await page.Tb().Tooltip("Copy link").OpenAsync());
+        Assert.False(await page.Tb().Tooltip("Held shut").OpenAsync());
+        await page.GetByRole(AriaRole.Button, new() { Name = "Held shut" }).HoverAsync();
+        // The held-shut tooltip has no show delay, so a hover it heeded would have shown it by now.
+        await page.WaitForTimeoutAsync(300);
+        await Expect(page.GetByRole(AriaRole.Tooltip, new() { Name = "Shut by the app" })).ToBeHiddenAsync();
+        await Expect(copied).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(copied).ToBeHiddenAsync();
+        await Expect(page.GetByTestId("copied")).ToHaveTextAsync("unset");
+        await copy.HoverAsync();
+
+        await Expect(copied).ToBeVisibleAsync();
+        Assert.Null(await page.Tb().Tooltip("Copy link").OpenAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Open_ShouldHideTheHeldTooltip_WhenReleasedOrAnotherShows(string browser)
+    {
+        var page = await OpenAsync(browser, "/tooltip-open");
+        var copied = page.GetByRole(AriaRole.Tooltip, new() { Name = "Copied" });
+        var copy = page.GetByRole(AriaRole.Button, new() { Name = "Copy link" });
+
+        await copy.ClickAsync();
+        await Expect(copied).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Release" }).ClickAsync();
+        await Expect(copied).ToBeHiddenAsync();
+        await copy.ClickAsync();
+        await Expect(copied).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Plain" }).HoverAsync();
+
+        await Expect(page.GetByRole(AriaRole.Tooltip, new() { Name = "A plain hint" })).ToBeVisibleAsync();
+        await Expect(copied).ToBeHiddenAsync();
+        await Expect(page.GetByTestId("copied")).ToHaveTextAsync("unset");
+    }
+
 }

@@ -8846,3 +8846,7 @@ Trailblazor.TbBackToTop.ChildContent.get -> Microsoft.AspNetCore.Components.Rend
 Trailblazor.TbBackToTop.ChildContent.set -> void
 Trailblazor.TbHighlight.WholePhrase.get -> bool
 Trailblazor.TbHighlight.WholePhrase.set -> void
+Trailblazor.TbTooltip.Open.get -> bool?
+Trailblazor.TbTooltip.Open.set -> void
+Trailblazor.TbTooltip.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool?>
+Trailblazor.TbTooltip.OpenChanged.set -> void

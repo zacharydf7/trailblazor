@@ -243,6 +243,7 @@ function registerEvents(blazor) {
     });
     register('tbselectall', { browserEventName: 'tb-select-all', createEventArgs: () => ({}) });
     register('tbhotkey', { browserEventName: 'tb-hotkey', createEventArgs: () => ({}) });
+    register('tbtooltipdismiss', { browserEventName: 'tb-tooltip-dismiss', createEventArgs: () => ({}) });
     register('tbcharactersleft',
         { browserEventName: 'tb-characters-left', createEventArgs: event => ({ left: event.detail }) });
     register('tbtreefilterdown', {

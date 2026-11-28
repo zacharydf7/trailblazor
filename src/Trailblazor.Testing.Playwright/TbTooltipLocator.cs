@@ -13,6 +13,15 @@ public sealed class TbTooltipLocator(ILocator trigger)
     /// <summary>The tooltip's bubble.</summary>
     public ILocator Bubble => Anchor.Locator(":scope > [role=tooltip]");
 
+    /// <summary>What the tooltip's <c>Open</c> holds it at: true or false, or null while hover and focus decide.
+    /// </summary>
+    public async Task<bool?> OpenAsync() => await Bubble.GetAttributeAsync("data-open") switch
+    {
+        "true" => true,
+        "false" => false,
+        _ => null,
+    };
+
     /// <summary>Rests the pointer on the trigger, waits for the tooltip to show and returns its text. Another tooltip
     /// already showing is closed first.</summary>
     public async Task<string> TextAsync()

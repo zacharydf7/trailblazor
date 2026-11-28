@@ -29,6 +29,8 @@ const skipWindow = 500;
 let hidAt = -Infinity;
 
 const bubbleOf = anchor => anchor?.querySelector(':scope > [data-part="tooltip"]') ?? null;
+// A tooltip the app holds open or shut with Open has "true" or "false" here, and hover and focus leave it alone.
+const heldOf = anchor => bubbleOf(anchor)?.dataset.open;
 const anchorOf = target => {
     const anchor = target?.closest?.(anchorSelector);
     return bubbleOf(anchor) ? anchor : null;
@@ -44,10 +46,16 @@ const heldTextOf = target => {
     return texts.length === 1 ? texts[0] : null;
 };
 
+// When something else, such as Escape or another tooltip, hides a tooltip the app holds open, it tells the app so Open
+// can follow.
 const hideShown = () => {
     if (shown) {
-        const { tooltip, position } = shown;
+        const { anchor, tooltip, position } = shown;
         shown = null;
+        if (heldOf(anchor) === 'true') {
+            anchor.dispatchEvent(new CustomEvent('tb-tooltip-dismiss', { bubbles: true }));
+        }
+
         position.dispose();
         if (tooltip.matches(':popover-open')) {
             tooltip.hidePopover();
@@ -74,6 +82,23 @@ const hide = anchor => {
     }
 };
 
+// Shows or hides a tooltip as the app's Open says. Released to null, it stays only while the pointer or keyboard focus
+// is still on it, as hover and focus would have it.
+const follow = anchor => {
+    const held = heldOf(anchor);
+    if (held === 'true') {
+        show(anchor);
+        // Held now, so a press elsewhere no longer hides it, even if the pointer showed it first.
+        if (shown?.anchor === anchor) {
+            shown.byPointer = false;
+        }
+    } else if (held === 'false') {
+        hide(anchor);
+    } else if (shown?.anchor === anchor && !anchor.matches(':hover') && !anchor.querySelector(':focus-visible')) {
+        hide(anchor);
+    }
+};
+
 const later = (anchor, action, delay) => {
     clearTimeout(timers.get(anchor));
     timers.set(anchor, setTimeout(() => action(anchor), +delay));
@@ -96,13 +121,15 @@ const showSoon = anchor => {
 // else, so a touch neither starts a tooltip's show delay nor hides one when it leaves the trigger.
 document.addEventListener('pointerover', event => {
     const anchor = anchorOf(event.target);
-    if (anchor && event.pointerType !== 'touch' && !anchor.contains(event.relatedTarget)) {
+    if (anchor && heldOf(anchor) === undefined && event.pointerType !== 'touch'
+        && !anchor.contains(event.relatedTarget)) {
         showSoon(anchor);
     }
 });
 document.addEventListener('pointerout', event => {
     const anchor = anchorOf(event.target);
-    if (anchor && event.pointerType !== 'touch' && !anchor.contains(event.relatedTarget)) {
+    if (anchor && heldOf(anchor) === undefined && event.pointerType !== 'touch'
+        && !anchor.contains(event.relatedTarget)) {
         later(anchor, leaving => {
             if (shown?.anchor === leaving && shown.byPointer) {
                 hidAt = performance.now();
@@ -117,12 +144,17 @@ document.addEventListener('pointerout', event => {
 // control, not its description. A text field is, since its user is about to type.
 document.addEventListener('focusin', event => {
     const anchor = anchorOf(event.target) ?? heldTextOf(event.target);
-    if (anchor && /** @type {Element} */ (event.target).matches(':focus-visible')) {
+    if (anchor && heldOf(anchor) === undefined && /** @type {Element} */ (event.target).matches(':focus-visible')) {
         // Focus a closing popup hands back arrives mid-hide, when showPopover() throws, so the show waits a task.
         later(anchor, show, 0);
     }
 });
-document.addEventListener('focusout', event => hide(anchorOf(event.target) ?? heldTextOf(event.target)));
+document.addEventListener('focusout', event => {
+    const anchor = anchorOf(event.target) ?? heldTextOf(event.target);
+    if (heldOf(anchor) === undefined) {
+        hide(anchor);
+    }
+});
 // A press on a trigger that's off, or on one that isn't a control, such as a relative timestamp, does nothing else,
 // so it shows the tooltip, on touch too; the next press anywhere else hides it. A tooltip shown for keyboard focus stays, as focus
 // does.
@@ -130,6 +162,10 @@ document.addEventListener('pointerdown', event => {
     const anchor = anchorOf(event.target);
     if (shown?.byPointer && !shown.anchor.contains(event.target)) {
         hideShown();
+    }
+
+    if (heldOf(anchor) !== undefined) {
+        return;
     }
 
     const trigger = anchor && described.get(bubbleOf(anchor))?.trigger;
@@ -185,9 +221,11 @@ function describe(tooltip) {
     }
 
     // A bubble that arrives under focus or the pointer, as when its text appears, shows as if the focus or pointer had
-    // just arrived.
+    // just arrived, unless the app holds it.
     const focused = anchor.ownerDocument.activeElement;
-    if (isNew && anchor.contains(focused) && focused.matches(':focus-visible')) {
+    if (isNew && heldOf(anchor) !== undefined) {
+        follow(anchor);
+    } else if (isNew && anchor.contains(focused) && focused.matches(':focus-visible')) {
         show(anchor);
     } else if (isNew && anchor.matches(':hover')) {
         showSoon(anchor);
@@ -239,7 +277,14 @@ const onChanges = records => {
             }
         }
 
-        anchors.add(anchorOf(record.target));
+        // Menus and selects mark data-open too, so only a tooltip's bubble counts.
+        if (record.attributeName === 'data-open') {
+            if (record.target.matches(bubbleSelector)) {
+                follow(record.target.parentElement);
+            }
+        } else {
+            anchors.add(anchorOf(record.target));
+        }
     }
 
     for (const anchor of anchors) {
@@ -252,6 +297,7 @@ const onChanges = records => {
 onEachPage(page => {
     const observer = new MutationObserver(onChanges);
     observer.observe(page,
-        { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-describedby', 'aria-hidden'] });
+        { childList: true, subtree: true, attributes: true,
+            attributeFilter: ['aria-describedby', 'aria-hidden', 'data-open'] });
     page.querySelectorAll(bubbleSelector).forEach(describe);
 });

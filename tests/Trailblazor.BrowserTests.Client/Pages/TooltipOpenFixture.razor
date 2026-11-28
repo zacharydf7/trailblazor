@@ -1,0 +1,19 @@
+@page "/tooltip-open"
+
+<div style="padding: 4rem; display: flex; gap: 2rem">
+    <TbTooltip Text="Copied" @bind-Open="_copied">
+        <TbButton OnClick="() => _copied = true">Copy link</TbButton>
+    </TbTooltip>
+    <TbTooltip Text="Shut by the app" Open="false" ShowDelay="TimeSpan.Zero">
+        <TbButton>Held shut</TbButton>
+    </TbTooltip>
+    <TbTooltip Text="A plain hint" ShowDelay="TimeSpan.Zero">
+        <TbButton>Plain</TbButton>
+    </TbTooltip>
+    <TbButton OnClick="() => _copied = null">Release</TbButton>
+    <output data-testid="copied">@(_copied?.ToString() ?? "unset")</output>
+</div>
+
+@code {
+    private bool? _copied;
+}

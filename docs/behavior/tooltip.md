@@ -10,6 +10,7 @@ Familiar apps: Windows and macOS toolbar tips, VS Code's toolbar, a browser's `t
 - [x] Tabbing away hides it. `TooltipTests.Tooltip_ShouldClose_WhenFocusMovesAway`
 - [x] Escape hides it while the trigger has focus. `TooltipTests.Tooltip_ShouldDescribeTheTriggerAndCloseOnEscape_WhenTheTriggerHasFocus`
 - [x] Escape also hides a tooltip the pointer opened, wherever focus is. `tooltip.js`
+- [x] Escape hides a tooltip held open with `Open` and sets `Open` back to null, and so does another tooltip showing. A tooltip held open or shut ignores hover and focus (focus: `tooltip.js`). Released to null, it hides unless the pointer or focus is on it. `TooltipTests.Open_ShouldHoldTheTooltipUntilEscapeHandsItBack_WhenTheAppSetsIt`, `TbTooltipTests.Open_ShouldMarkTheBubbleAndReportADismissal_WhenTheAppHoldsItOpen`, `TooltipTests.Open_ShouldHideTheHeldTooltip_WhenReleasedOrAnotherShows`
 - [x] Escape also stops a tooltip still waiting out its show delay. `TooltipTests.Tooltip_ShouldStayHidden_WhenEscapeIsPressedDuringItsShowDelay`
 - [x] The Escape that hides a tooltip doesn't also close the dialog around it. `DialogTests.Dialog_ShouldHideTheTooltipFirstAndCancelNext_WhenEscapeIsPressedWithATooltipOpen`
 - [x] A disabled button that stays focusable shows its tooltip on Tab. `ButtonTests.Button_ShouldStayInTheTabOrderAndShowItsTooltip_WhenDisabledButFocusable`

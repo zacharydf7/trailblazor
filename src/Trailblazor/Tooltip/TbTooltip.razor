@@ -8,7 +8,7 @@
 @* tooltip.js serves every tooltip from the settings on its bubble, and sets data-ready once it describes the
    trigger. *@
 <span @attributes="AdditionalAttributes" class="@ClassNames.Join("tb-tooltip-anchor", Class)"
-      style="@AnchorStyle">
+      style="@AnchorStyle" @ontbtooltipdismiss="DismissAsync" @ontbtooltipdismiss:stopPropagation>
     @ChildContent
     @if (Active)
     {
@@ -17,7 +17,7 @@
         <span id="@_id" popover="manual" role="tooltip" data-part="tooltip"
               aria-hidden="@(Describes ? null : "true")"
               data-placement="@Anchors.Side(Placement)" data-align="@Anchors.Align(Align)"
-              data-offset="@(ShowArrow ? 9 : 6)"
+              data-offset="@(ShowArrow ? 9 : 6)" data-open="@(Open is { } open ? open ? "true" : "false" : null)"
               data-show-delay="@Milliseconds(ShowDelay ?? TrailblazorOptions.Value.Tooltips.ShowDelay)"
               data-hide-delay="@Milliseconds(HideDelay ?? TrailblazorOptions.Value.Tooltips.HideDelay)"
               class="@ClassNames.Join("tb-tooltip", BubbleClass)">
@@ -98,6 +98,18 @@
     [Parameter]
     public string? MaxWidth { get; set; }
 
+    /// <summary>Holds the tooltip open or shut from code, such as an onboarding hint held open until it's dismissed.
+    /// While it's set, hover and focus leave the tooltip alone; null leaves it to them. Escape, or another tooltip
+    /// showing, still hides a tooltip held open and raises <see cref="OpenChanged"/> with null, handing it back to hover
+    /// and focus. Bind it with <c>@bind-Open</c>, so it can show again after that.</summary>
+    [Parameter]
+    public bool? Open { get; set; }
+
+    /// <summary>Raised with null when Escape or another tooltip hides a tooltip that <see cref="Open"/> holds open.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool?> OpenChanged { get; set; }
+
     /// <summary>The element the tooltip describes, usually a button.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
@@ -114,6 +126,8 @@
         static bool Fits(TimeSpan? delay) =>
             delay is null || (delay >= TimeSpan.Zero && delay <= TooltipSettings.MaxDelay);
     }
+
+    private Task DismissAsync() => OpenChanged.InvokeAsync(null);
 
     private bool Active => !Disabled && (TextContent is not null || !string.IsNullOrWhiteSpace(Text));
 

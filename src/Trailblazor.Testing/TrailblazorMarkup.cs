@@ -3106,6 +3106,15 @@ public sealed class TbTooltipDriver
     public string Text => _find().QuerySelector(":scope > [role=tooltip]") is { } bubble
         ? Notices.Collapsed(bubble.TextContent)
         : throw new InvalidOperationException("This tooltip shows nothing: it's disabled or has no text.");
+
+    /// <summary>What the tooltip's <c>Open</c> holds it at: true or false, or null while hover and focus decide.
+    /// </summary>
+    public bool? Open => _find().QuerySelector(":scope > [role=tooltip]")?.GetAttribute("data-open") switch
+    {
+        "true" => true,
+        "false" => false,
+        _ => null,
+    };
 }
 
 /// <summary>A <c>TbPopconfirm</c>, found by its trigger's name.</summary>

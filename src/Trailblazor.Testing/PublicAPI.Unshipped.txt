@@ -717,3 +717,4 @@ static Trailblazor.Testing.HotkeyInfo.operator ==(Trailblazor.Testing.HotkeyInfo
 Trailblazor.Testing.HotkeyInfo.Deconstruct(out string! Group, out string! Keys, out string! Description) -> void
 Trailblazor.Testing.HotkeyInfo.HotkeyInfo(string! Group, string! Keys, string! Description) -> void
 Trailblazor.Testing.HotkeyInfo.Keys.get -> string!
+Trailblazor.Testing.TbTooltipDriver.Open.get -> bool?

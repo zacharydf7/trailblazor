@@ -785,3 +785,4 @@ static Trailblazor.Testing.Playwright.HotkeyInfo.operator ==(Trailblazor.Testing
 Trailblazor.Testing.Playwright.HotkeyInfo.Deconstruct(out string! Group, out string! Keys, out string! Description) -> void
 Trailblazor.Testing.Playwright.HotkeyInfo.HotkeyInfo(string! Group, string! Keys, string! Description) -> void
 Trailblazor.Testing.Playwright.HotkeyInfo.Keys.get -> string!
+Trailblazor.Testing.Playwright.TbTooltipLocator.OpenAsync() -> System.Threading.Tasks.Task<bool?>!
