@@ -234,6 +234,17 @@ public class ComponentPageTests : DocsTest
     }
 
     [Fact]
+    public void ComponentPage_ShouldSayWhyNoPatternFits_WhenTheEntryGivesAReason()
+    {
+        var cut = ComponentPage("popover");
+        var text = string.Concat(cut.Nodes.Select(node => node.TextContent));
+
+        Assert.Contains("It follows no pattern from the", text);
+        Assert.Contains("The panel is a dialog that isn't modal", text);
+        Assert.DoesNotContain(cut.FindAll("a"), link => link.TextContent.EndsWith(" pattern", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void ComponentPage_ShouldSplitAccessibilityIntoHeadingsAndLinkThePattern_WhenTheEntryFillsThem()
     {
         var cut = ComponentPage("select");

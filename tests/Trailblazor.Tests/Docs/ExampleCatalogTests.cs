@@ -68,6 +68,25 @@ public partial class ExampleCatalogTests
         }
     }
 
+    // The roles an Authoring Practices pattern is built around. Button is left out: many entries' targets are a button
+    // inside a larger component, such as a countdown's, which the component's own pattern covers.
+    private static readonly string[] PatternRoles = ["alert", "alertdialog", "checkbox", "combobox", "dialog", "feed",
+        "grid", "link", "listbox", "menu", "menubar", "meter", "radiogroup", "separator", "slider", "spinbutton",
+        "switch", "tab", "table", "tablist", "toolbar", "tooltip", "tree", "treegrid"];
+
+    [Theory, MemberData(nameof(Names))]
+    public void Example_ShouldLinkAnAuthoringPracticesPattern_WhenItsRoleHasOne(string name)
+    {
+        var example = ExampleCatalog.Find(name)!;
+
+        Assert.False(example.Pattern is not null && example.NoPattern is not null, $"{name} sets both Pattern and NoPattern.");
+        if (example.Target is { } target && PatternRoles.Contains(target.Role))
+        {
+            Assert.True(example.Pattern is not null || example.NoPattern is not null,
+                $"{name} has the {target.Role} role: link its pattern, or say in NoPattern why none fits.");
+        }
+    }
+
     [Theory, MemberData(nameof(Names))]
     public void Example_ShouldGiveATestingTip_WhenATestCanFindItsComponent(string name)
     {

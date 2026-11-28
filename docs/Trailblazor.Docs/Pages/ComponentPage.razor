@@ -51,6 +51,13 @@
                     Practices.
                 </TbText>
             }
+            else if (example.NoPattern is { } reason)
+            {
+                <TbText>
+                    It follows no pattern from the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/">WAI-ARIA
+                    Authoring Practices</a>. @DocsText.Render(reason)
+                </TbText>
+            }
             @if (example.Keyboard.Count > 0)
             {
                 <DocsHeading Id="keyboard" Text="Keyboard" Level="TextElement.H3" TextStyle="TextStyle.Subtitle" />

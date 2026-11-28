@@ -99,6 +99,7 @@ shows the slots in this order:
 | `WhenToUse`, `WhenNotToUse` | Usage | When it fits, and which look-alike to use instead, linked |
 | `Sections` | A heading each | One feature each, with its demo |
 | `Pattern` | Accessibility | The WAI-ARIA Authoring Practices pattern it follows, by name and URL |
+| `NoPattern` | Accessibility | Why no Authoring Practices pattern fits, for a component whose role usually has one |
 | `Keyboard` | Accessibility: Keyboard | Keys per action, grouped by `When` |
 | `RightToLeftKeys` | Accessibility: under the keyboard table, or after the accessibility notes when there is none | Keys that swap in RTL |
 | `Labeling` | Accessibility: Labeling | How it and each of its parts get their accessible names |
@@ -191,7 +192,7 @@ mark it "n/a" with a reason (a layout component has no keys, for example). Some 
       (`AriaLabel`) is acceptable.
 - [ ] What screen readers announce is stated: on focus, on change, on error and for live updates.
 - [ ] What the app must still do (name it, choose heading levels, return focus, word messages) is listed apart from
-      what the component does, and the WAI-ARIA pattern it follows is linked.
+      what the component does, and the WAI-ARIA pattern it follows is linked, or `NoPattern` says why none fits.
 - [ ] Forced colors, reduced motion and touch or single-pointer alternatives are covered where they apply.
 - [ ] The page says what renders before it's interactive, what already works then, and what a static form posts.
 - [ ] The Accessibility section holds only accessibility: feature behavior, styling and caveats are in their sections

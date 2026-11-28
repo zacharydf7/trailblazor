@@ -56,6 +56,9 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
     // The WAI-ARIA Authoring Practices pattern the component follows.
     public AriaPattern? Pattern { get; init; }
 
+    // Why no Authoring Practices pattern fits, for a component whose role usually has one.
+    public string? NoPattern { get; init; }
+
     // Every key the component handles, in the order a table shows them.
     public IReadOnlyList<KeyboardRow> Keyboard { get; init; } = [];
 
@@ -6504,6 +6507,7 @@ public static class ExampleCatalog
                 "For a problem with one field, use that field's `Error`.",
             ],
             Related = ["toast", "dialog", "badge"],
+            Pattern = new("alert", "https://www.w3.org/WAI/ARIA/apg/patterns/alert/"),
             Sections =
             [
                 new("tones", "Tones", "`Tone` says what kind of message an alert carries. Success, Warning, Danger and "
@@ -7609,6 +7613,8 @@ public static class ExampleCatalog
                 "Blazor's own `ValidationSummary` lists the same messages as text, with no links to their fields.",
             ],
             Related = ["form", "alert"],
+            NoPattern = "It's a list of links to the fields with errors, which no pattern covers; each one is an "
+                + "ordinary link.",
             Sections =
             [
                 new("basic", "Validation summary", "Put it inside a [form](components/form). It shows only while the "
@@ -8656,6 +8662,7 @@ public static class ExampleCatalog
                     + "(components/slider).",
             ],
             Related = ["text-field", "slider", "form"],
+            Pattern = new("spinbutton", "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/"),
             Sections =
             [
                 new("limits-and-steps", "Limits and steps", "`Min` and `Max` set the limits. A typed value outside them, or "
@@ -8744,6 +8751,8 @@ public static class ExampleCatalog
             [
                 new("A press anywhere in the box outside its controls, such as its padding or a start "
                     + "icon, focuses the input."),
+                new("Unlike the spinbutton pattern, Home and End move the caret in the box rather than setting the "
+                    + "value to `Min` and `Max`, since the box holds typed text."),
                 new("What the user types stays as typed until they leave the field, press Enter, step the value or "
                     + "click a step button that's off at a limit, and an error waits until then too."),
                 new("`ClampToRange` also moves a number too large or small for the value's type to the nearer limit."),
@@ -9832,6 +9841,7 @@ public static class ExampleCatalog
                 "For a tree that stays on the page, such as a folder pane, use a [tree view](components/tree-view).",
             ],
             Related = ["select", "tree-view", "autocomplete"],
+            Pattern = new("combobox", "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"),
             Sections =
             [
                 new("choose-one", "Choosing one item", "`Items`, `KeySelector`, `ItemText` and `ChildrenSelector` "
@@ -9886,6 +9896,8 @@ public static class ExampleCatalog
             [
                 new("`Start` and `End` hold content before and after the trigger, such as an icon or a unit, as on a "
                     + "[text field](components/text-field#start-and-end). `End` comes before the field's own buttons."),
+                new("Its combobox opens a dialog holding a tree, one of the popups the combobox pattern allows, and "
+                    + "focus moves into the dialog instead of staying on the field with an active descendant."),
                 new("A press anywhere in the box outside the trigger, such as its padding or a `Start` icon, focuses "
                     + "the trigger without opening the tree, unless it lands on a button or another control."),
                 new("After changing `Items`, or the children it holds, in place, call `RefreshAsync`. A new collection, "
@@ -12084,6 +12096,7 @@ public static class ExampleCatalog
                 "For an icon button's name, use the [icon button](components/icon-button)'s `ShowTooltip`.",
             ],
             Related = ["popover", "icon-button", "button"],
+            Pattern = new("tooltip", "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/"),
             Sections =
             [
                 new("description", "Describing a control", "Wrap a tooltip around a control, and `Text` appears when "
@@ -12189,6 +12202,7 @@ public static class ExampleCatalog
                 "For an action that deserves its own button, use a [button](components/button).",
             ],
             Related = ["select", "popover", "button"],
+            Pattern = new("menu button", "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/"),
             RightToLeftKeys = "Left opens a submenu and Right closes it.",
             Sections =
             [
@@ -12817,6 +12831,7 @@ public static class ExampleCatalog
                 "For a message that belongs to part of the page, use an [alert](components/alert).",
             ],
             Related = ["popover", "toast", "alert"],
+            Pattern = new("dialog (modal)", "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"),
             Sections =
             [
                 new("try-it", "Try it", "Use the controls, then open the dialog to see what each parameter does.",
@@ -13002,19 +13017,9 @@ public static class ExampleCatalog
             [
                 "A modal dialog makes the rest of the page inert, so focus and screen readers stay inside; a non-modal "
                     + "one leaves the page usable.",
-                "A field that takes focus behind the buttons in `TbDialogActions` scrolls clear of them as long as "
-                    + "they fit on one row; a second row of buttons can cover part of it.",
-                "A modal stops the page from scrolling behind it and makes up for the width of the scrollbar it takes "
-                    + "away, so the page doesn't shift sideways. An element of your own with `position: fixed` against "
-                    + "the window's right edge holds still too if it adds `var(--tb-scroll-lock-offset, 0px)` to its "
-                    + "`right`. Firefox can draw the scrollbar on the left, on a right-to-left page or in a right-to-left "
-                    + "Firefox, so an element against the left edge holds still if it adds "
-                    + "`var(--tb-scroll-lock-offset-left, 0px)` to its `left`.",
                 "A click that starts and ends on the backdrop cancels a modal. `ConfirmAsync`, `AlertAsync` and "
                     + "`PromptAsync` dialogs ignore it, so a stray click can't answer them, unless their options set "
                     + "`DismissOnBackdrop`.",
-                "A non-modal dialog comes to the front when it's pressed or takes focus, along with any dialog nested "
-                    + "in it.",
                 "A dialog fades in and out with the motion tokens; reduced motion opens and closes it at once. As it "
                     + "starts to fade out, the page takes input again and focus goes back to its opener, unless focus "
                     + "had already left the dialog.",
@@ -13024,8 +13029,27 @@ public static class ExampleCatalog
                     + "and blocks them again once restored. Its toasts and announcements aren't held in it "
                     + "meanwhile, and focus stays on the button that restored it.",
             ],
+            AppDuties =
+            [
+                "Word the buttons in `TbDialogActions` by what they do, such as \"Delete trail\" rather than "
+                    + "\"OK\", so they make sense when read out on their own.",
+                "Keep a dialog short enough to read and answer; a long task belongs on a page of its own.",
+            ],
             Notes =
             [
+                new("A field that takes focus behind the buttons in `TbDialogActions` scrolls clear of them as long as "
+                    + "they fit on one row; a second row of buttons can cover part of it."),
+                new("A modal stops the page from scrolling behind it and makes up for the width of the scrollbar it "
+                    + "takes away, so the page doesn't shift sideways. An element of your own with `position: fixed` "
+                    + "against the window's right edge holds still too if it adds `var(--tb-scroll-lock-offset, 0px)` "
+                    + "to its `right`. Firefox can draw the scrollbar on the left, on a right-to-left page or in a "
+                    + "right-to-left Firefox, so an element against the left edge holds still if it adds "
+                    + "`var(--tb-scroll-lock-offset-left, 0px)` to its `left`."),
+                new("A non-modal dialog comes to the front when it's pressed or takes focus, along with any dialog "
+                    + "nested in it."),
+                new("`ConfirmAsync` and `AlertAsync` dialogs take the `alertdialog` role and follow the alert "
+                    + "dialog pattern. A non-modal dialog has no pattern of its own: it doesn't "
+                    + "make the page inert or hold Tab, and Escape cancels it only while it has focus."),
                 new("A dialog opened through `IDialogService` is canceled when the app goes to another page, by a "
                     + "link, from code or with the browser's Back button. That closes it as from code, so nothing "
                     + "is asked first. A new query string or fragment is the same page and leaves it open, and so "
@@ -13548,6 +13572,9 @@ public static class ExampleCatalog
                 "For a decision people must make before going on, use a [dialog](components/dialog).",
             ],
             Related = ["menu", "tooltip", "dialog"],
+            NoPattern = "The panel is a dialog that isn't modal, and the Authoring Practices cover only modal ones. "
+                + "Focus moves into the panel as it opens and Escape sends it back to the trigger, as in the modal "
+                + "dialog pattern, but Tab past the last control closes the panel instead of being held inside.",
             Sections =
             [
                 new("trigger", "The trigger", "`Label` is the text on a popover's trigger, and an `Icon` with it shows "
@@ -13657,6 +13684,10 @@ public static class ExampleCatalog
                 "For an action that can be undone, act at once and offer Undo in a [toast](components/toast).",
             ],
             Related = ["popover", "dialog", "toast"],
+            NoPattern = "The panel is a dialog that isn't modal, so neither the modal dialog nor the alert dialog "
+                + "pattern fits. Focus moves to Cancel as it opens and Escape sends it back to the trigger, as the "
+                + "alert dialog pattern advises, but Tab past the confirm button closes the panel instead of being "
+                + "held inside.",
             Sections =
             [
                 new("basic", "Popconfirm", "`Title` asks the question and `Description` adds a sentence under it. "
@@ -13912,6 +13943,7 @@ public static class ExampleCatalog
                 "For tabs of commands, use a [ribbon](components/ribbon).",
             ],
             Related = ["accordion", "toggle-group", "pagination", "ribbon"],
+            Pattern = new("tabs", "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/"),
             Sections =
             [
                 new("try-it", "Try it", "Use the controls to see what each parameter does.",
@@ -14130,6 +14162,7 @@ public static class ExampleCatalog
                 "For a section nearly everyone needs, leave it on the page.",
             ],
             Related = ["tabs", "surface", "divider"],
+            Pattern = new("accordion", "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/"),
             Sections =
             [
                 new("items", "Items", "Each `TbAccordionItem` is a section with a `Title`. Opening one closes the "
@@ -14603,6 +14636,7 @@ public static class ExampleCatalog
                     + "[tree grid](components/tree-grid) when they share columns of data.",
             ],
             Related = ["table", "list", "tree-view", "tree-grid", "pagination"],
+            Pattern = new("table", "https://www.w3.org/WAI/ARIA/apg/patterns/table/"),
             Sections =
             [
                 new("sort-page-and-select", "Sort, page and select", "Click a header to sort by it: the next click "
@@ -15060,8 +15094,9 @@ public static class ExampleCatalog
                     + "its heading row is.",
                 "When a group from a `DataProvider` fails to load its rows, the grid reads out that the rows "
                     + "failed to load.",
-                "With `CellNavigation`, or an `Editable` column, the table takes the ARIA grid role, and rows say "
-                    + "whether they are selected with `aria-selected`.",
+                "With `CellNavigation`, `CellSelection`, an `Editable` column, `CanAdd` or child rows, the table takes "
+                    + "the ARIA grid role and follows the grid pattern in place of the table pattern, "
+                    + "and rows say whether they are selected with `aria-selected`.",
                 "A grid's form takes focus in the field of the cell it was opened from, or a new row's first field. "
                     + "When it closes, focus goes back to that cell; after a new row is saved, to the saved row's "
                     + "first editable cell, and after a new row is canceled, to the Add row button.",
@@ -16005,6 +16040,7 @@ public static class ExampleCatalog
                 "For an action that stands on its own, use a [button](components/button).",
             ],
             Related = ["button", "pagination", "table-of-contents"],
+            Pattern = new("link", "https://www.w3.org/WAI/ARIA/apg/patterns/link/"),
             Sections =
             [
                 new("basic", "Links", "`Href` is where the link goes. A link is always underlined, so it doesn't rely "
@@ -16441,10 +16477,13 @@ public static class ExampleCatalog
                 "For a decision people must make before going on, use a [dialog](components/dialog).",
             ],
             Related = ["alert", "dialog", "progress"],
+            NoPattern = "The Authoring Practices have no toast pattern. A toast is read out through the app's live "
+                + "regions, assertively for `Danger` and `Warning`, as an alert is, and politely for the rest, so "
+                + "the toast itself has no alert role.",
             Sections =
             [
                 new("tones", "Tones", "`IToastService.Show` shows a toast, and `Tone` says what kind of message it is. "
-                    + "Toasts are read out as they appear: Danger and Warning interrupt, the others wait.",
+                    + "Toasts are read out as they're shown: Danger and Warning interrupt, the others wait.",
                     typeof(ToastExample)),
                 new("title", "Title", "`Title` adds a heading above a toast's message, read out before the message.",
                     typeof(ToastTitleExample)),
@@ -16474,10 +16513,28 @@ public static class ExampleCatalog
             [
                 "The toasts sit in a region named \"Notifications\".",
             ],
+            Announcements =
+            [
+                "A toast's title and message are read as one message, such as \"Upload failed. The file is too "
+                    + "large.\"",
+                "A toast with an action then names it and the key that reaches it, such as \"Undo available, press "
+                    + "F8.\"",
+                "`Danger` and `Warning` toasts are read assertively, interrupting what the screen reader is saying; "
+                    + "the others are read politely, after it.",
+                "Updating an open toast, through its `Key` or `Update`, reads its new message.",
+                "A toast is read out as soon as it's shown, even one waiting behind `MaxVisible` before it appears.",
+            ],
             Accessibility =
             [
                 "Toasts never take focus themselves.",
                 "Toasts fade in and out; with reduced motion they appear and go at once.",
+            ],
+            AppDuties =
+            [
+                "Keep each message short, since it is read out whole as soon as it's shown.",
+                "Don't let a critical error disappear on a timer: show it on the page too, or use a `Danger` toast, "
+                    + "which stays until it's closed unless you give it a `Duration` (WCAG 2.2.1).",
+                "Put an action that matters somewhere else as well, since a toast can be closed before it's reached.",
             ],
             Notes =
             [

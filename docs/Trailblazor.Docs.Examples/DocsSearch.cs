@@ -148,7 +148,7 @@ public static class DocsSearch
         }
 
         yield return page.Passage("Accessibility", $"{path}#accessibility", "Accessibility", Plain([
-            example.Pattern?.Name ?? "",
+            example.Pattern?.Name ?? "", example.NoPattern ?? "",
             .. example.Keyboard.Select(row => $"{string.Join(' ', row.Keys)} {row.Action}"),
             example.RightToLeftKeys ?? "", .. example.LabelingNotes, .. example.Announcements, .. example.Accessibility,
             .. example.AppDuties, .. example.BeforeInteractive]), SearchMatch.Heading);
