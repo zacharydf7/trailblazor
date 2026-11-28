@@ -177,6 +177,16 @@ public class TbCarouselTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldGroupThePickerUnderAName_WhenItShows()
+    {
+        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.ShowPicker, true));
+
+        var picker = cut.Find("[data-part=picker]");
+        Assert.Equal(("group", "Choose slide to display"),
+            (picker.GetAttribute("role"), picker.GetAttribute("aria-label")));
+    }
+
+    [Fact]
     public void Render_ShouldTurnOffTheButtonsAtTheEnds_WhenItDoesntLoop()
     {
         var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.Loop, false)

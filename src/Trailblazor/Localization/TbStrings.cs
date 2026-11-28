@@ -34,6 +34,9 @@ public static class TbStrings
     /// <summary>"Start slide rotation": names the button that starts a carousel turning its slides again.</summary>
     public const string CarouselStart = "Carousel.Start";
 
+    /// <summary>"Choose slide to display": names a carousel's group of buttons that pick a slide.</summary>
+    public const string CarouselPicker = "Carousel.Picker";
+
     /// <summary>"Data table": the control under a chart that opens its values as a table.</summary>
     public const string ChartTable = "Chart.Table";
 
@@ -156,6 +159,9 @@ public static class TbStrings
 
     /// <summary>"Newest messages": the button that goes back to the newest message after scrolling up.</summary>
     public const string ChatNewest = "Chat.Newest";
+
+    /// <summary>"Messages": names a chat's feed of messages, inside its region.</summary>
+    public const string ChatMessages = "Chat.Messages";
 
     /// <summary>"Generate": an AI prompt's button that sends the prompt.</summary>
     public const string AiPromptGenerate = "AiPrompt.Generate";
@@ -2158,6 +2164,7 @@ public static class TbStrings
         [CarouselSlideOf] = "{0} of {1}",
         [CarouselStop] = "Stop slide rotation",
         [CarouselStart] = "Start slide rotation",
+        [CarouselPicker] = "Choose slide to display",
         [ChartTable] = "Data table",
         [ChartEmpty] = "No data",
         [ChartAllHidden] = "Every series is hidden",
@@ -2194,6 +2201,7 @@ public static class TbStrings
         [ChatTyping] = "{0} is typing…",
         [ChatTypingMany] = "{0} and {1} are typing…",
         [ChatNewest] = "Newest messages",
+        [ChatMessages] = "Messages",
         [AiPromptGenerate] = "Generate",
         [AiPromptStop] = "Stop",
         [AiPromptSuggestions] = "Suggestions",

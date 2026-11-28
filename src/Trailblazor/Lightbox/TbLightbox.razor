@@ -36,7 +36,7 @@
             <div class="tb-lightbox__stage" data-part="stage" style="@StageStyle"
                  data-zoom="@Zoom.ToString(CultureInfo.InvariantCulture)" data-turns="@_turns"
                  data-zoomed="@(_zoom > 0 ? "" : null)" tabindex="@(_zoom > 0 ? "0" : "-1")" role="group"
-                 aria-label="@image.Alt" @ondblclick="ToggleZoom">
+                 @ondblclick="ToggleZoom">
                 <div @key="Current" class="tb-lightbox__frame" data-part="frame" data-index="@Current">
                     <img class="tb-lightbox__image" data-part="image" src="@image.Src" alt="@image.Alt"
                          draggable="false" />

@@ -26,7 +26,8 @@ public class TbChatTests : BunitContext
 
         var feed = cut.Find("[role=feed]");
         var articles = cut.FindAll("article[data-part=message]");
-        Assert.Equal("Trip planning", feed.GetAttribute("aria-label"));
+        Assert.Equal(("Trip planning", "Messages"),
+            (cut.Find("section").GetAttribute("aria-label"), feed.GetAttribute("aria-label")));
         Assert.Equal([("1", "2", false), ("2", "2", true)], articles.Select(article => (article.GetAttribute(
             "aria-posinset"), article.GetAttribute("aria-setsize"), article.HasAttribute("data-own"))));
         var names = articles[0].GetAttribute("aria-labelledby")!.Split(' ')

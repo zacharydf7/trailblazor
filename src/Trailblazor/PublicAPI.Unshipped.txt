@@ -8752,3 +8752,9 @@ Trailblazor.RichTextEditorLabels.Leave.get -> string?
 Trailblazor.RichTextEditorLabels.Leave.init -> void
 const Trailblazor.TbStrings.ChatAttachments = "Chat.Attachments" -> string!
 const Trailblazor.TbStrings.RichTextEditorLeave = "RichTextEditor.Leave" -> string!
+Trailblazor.CarouselLabels.Picker.get -> string?
+Trailblazor.CarouselLabels.Picker.init -> void
+Trailblazor.ChatLabels.Messages.get -> string?
+Trailblazor.ChatLabels.Messages.init -> void
+const Trailblazor.TbStrings.CarouselPicker = "Carousel.Picker" -> string!
+const Trailblazor.TbStrings.ChatMessages = "Chat.Messages" -> string!

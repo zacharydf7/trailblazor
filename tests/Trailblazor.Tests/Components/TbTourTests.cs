@@ -36,9 +36,9 @@ public class TbTourTests : BunitContext
         var cut = RenderTour();
 
         var step = cut.Find("[role=dialog]");
-        Assert.Equal(("Add a trail", "Start here to map a new trail."),
-            (cut.Find($"#{step.GetAttribute("aria-labelledby")}").TextContent,
-                cut.Find($"#{step.GetAttribute("aria-describedby")}").TextContent));
+        var described = step.GetAttribute("aria-describedby")!.Split(' ').Select(id => cut.Find($"#{id}").TextContent);
+        Assert.Equal("Add a trail", cut.Find($"#{step.GetAttribute("aria-labelledby")}").TextContent);
+        Assert.Equal(["Start here to map a new trail.", "1 of 3"], described);
         Assert.Equal(("#new-trail", "Bottom", "Start", "-1"), (step.GetAttribute("data-target"),
             step.GetAttribute("data-side"), step.GetAttribute("data-align"), step.GetAttribute("tabindex")));
         Assert.Equal("1 of 3", cut.Find("[data-part=position]").TextContent);
@@ -57,7 +57,8 @@ public class TbTourTests : BunitContext
         await tour.BackAsync();
 
         Assert.Equal((1, "Find trails"), (tour.Step, tour.Title));
-        Assert.Null(cut.Find("[role=dialog]").GetAttribute("aria-describedby"));
+        // A step with no body is described by its position alone.
+        Assert.Equal(cut.Find("[data-part=position]").Id, cut.Find("[role=dialog]").GetAttribute("aria-describedby"));
         Assert.Equal([1, 2, 1], _steps);
         Assert.Equal(4, _handle.Invocations["show"].Count);
     }

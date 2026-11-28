@@ -8,7 +8,7 @@
          data-ready="@(_handle is not null ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
          class="@ClassNames.Join("tb-chat", Class)">
     @* The messages are a feed of articles; screen readers hear new ones through the announcer, not a live region. *@
-    <div role="feed" aria-label="@AriaLabel"
+    <div role="feed" aria-label="@Text(Labels.Messages, TbStrings.ChatMessages)"
          aria-busy="@(Messages.Any(message => message.IsStreaming) ? "true" : "false")" tabindex="-1" data-part="messages" class="tb-chat__messages">
         @for (var index = 0; index < Messages.Count; index++)
         {

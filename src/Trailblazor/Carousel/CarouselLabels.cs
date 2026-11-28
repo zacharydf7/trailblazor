@@ -26,4 +26,8 @@ public sealed record CarouselLabels
     /// <summary>Names the button that starts the slides turning again. Leave it null for the app's text for
     /// <see cref="TbStrings.CarouselStart"/>.</summary>
     public string? Start { get; init; }
+
+    /// <summary>Names the group of buttons that pick a slide. Leave it null for the app's text for
+    /// <see cref="TbStrings.CarouselPicker"/>.</summary>
+    public string? Picker { get; init; }
 }

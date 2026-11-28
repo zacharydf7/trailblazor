@@ -2253,7 +2253,8 @@ public static class ExampleCatalog
                     + "announced as a slide and named by its place, such as \"2 of 3\", or by its `AriaLabel`.",
                 "The buttons are named \"Previous slide\", \"Next slide\", \"Slide 2\" and \"Stop slide rotation\" "
                     + "(\"Start slide rotation\" once stopped), or by `Labels`; the shown slide's button is marked as "
-                    + "the current one.",
+                    + "the current one. The slide buttons are a `group` named \"Choose slide to display\" "
+                    + "(`Labels.Picker`).",
             ],
             Announcements =
             [
@@ -2300,7 +2301,7 @@ public static class ExampleCatalog
                 new("next", "The next button."),
                 new("slides", "The slides."),
                 new("slide", "One slide."),
-                new("picker", "The buttons for each slide."),
+                new("picker", "The group of buttons for each slide, named \"Choose slide to display\"."),
                 new("pick", "The button that shows one slide."),
             ],
             Scenario = new("basic", "it steps to the next slide and jumps to the last, and checks which slide shows "
@@ -2484,8 +2485,9 @@ public static class ExampleCatalog
             ],
             Labeling =
             [
-                "The chat is a region named by `AriaLabel`. Its messages are a `feed` with the same name, and each "
-                    + "message is an `article` named by its author and time, with its place and the total.",
+                "The chat is a region named by `AriaLabel`. Its messages are a `feed` named \"Messages\" "
+                    + "(`Labels.Messages`), so the feed doesn't repeat the region's name, and each message is an "
+                    + "`article` named by its author and time, with its place and the total.",
                 "The box is named \"Message\", the buttons \"Attach files\" and \"Send\", and the chosen files' list "
                     + "\"Attachments\", all changeable with `Labels`.",
             ],
@@ -2539,6 +2541,8 @@ public static class ExampleCatalog
                 + "and waits for Robin's reply to stream in."),
             TestingTips =
             [
+                "The messages are a feed named \"Messages\": `GetByRole(AriaRole.Feed, new() { Name = \"Messages\" })` "
+                    + "inside the chat.",
                 "`page.Tb().Chat(\"Trip planning\")` in Playwright, or `cut.Tb().Chat(...)` in bUnit, finds the chat "
                     + "by its `AriaLabel`.",
                 "`SendAsync(text)` writes and sends a message, and in Playwright waits until `OnSend` has run, which "
@@ -13486,7 +13490,8 @@ public static class ExampleCatalog
             Labeling =
             [
                 "A modal `<dialog>` named by its `Title`. Each image keeps its alt text, and the area it sits in is "
-                    + "a `group` named by that alt text, which joins the tab order while the image is zoomed.",
+                    + "a `group` with no name of its own, so the alt text isn't read twice; it joins the tab order "
+                    + "while the image is zoomed.",
                 "The buttons are named \"Previous image\", \"Next image\", \"Zoom in\", \"Zoom out\", \"Rotate "
                     + "left\", \"Rotate right\" and \"Fit to window\", unless `Labels` names them.",
             ],
@@ -13930,13 +13935,14 @@ public static class ExampleCatalog
             ],
             Labeling =
             [
-                "Each step is a modal `dialog` named by its title and described by its body. The buttons are named "
-                    + "\"Next\", \"Back\", \"Done\" and \"Skip tour\", unless `Labels` names them.",
+                "Each step is a modal `dialog` named by its title and described by its body and its position, such "
+                    + "as \"2 of 5\". The buttons are named \"Next\", \"Back\", \"Done\" and \"Skip tour\", unless "
+                    + "`Labels` names them.",
             ],
             Accessibility =
             [
-                "Each new step gets focus, so screen readers read its title and body, and focus stays in it until the "
-                    + "tour ends.",
+                "Each new step gets focus, so screen readers read its title, body and position, and focus stays in it "
+                    + "until the tour ends.",
                 "The page behind the tour is inert while it shows, so it can't be clicked and screen readers can't "
                     + "reach it.",
                 "For someone who asks for reduced motion, the highlight moves to each target at once.",

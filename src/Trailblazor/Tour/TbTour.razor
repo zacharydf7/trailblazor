@@ -18,7 +18,8 @@
          data-ready="@(_handle is null ? null : "")" class="@ClassNames.Join("tb-tour", Class)">
         <div class="tb-tour__shade" data-part="shade" aria-hidden="true"></div>
         <div @key="Current" role="dialog" aria-modal="true" aria-labelledby="@TitleId"
-             aria-describedby="@(step.Body is null && step.Content is null ? null : BodyId)" tabindex="-1"
+             aria-describedby="@(step.Body is null && step.Content is null ? PositionId : $"{BodyId} {PositionId}")"
+             tabindex="-1"
              data-part="step" data-target="@step.Target" data-side="@step.Placement" data-align="@step.Align"
              class="tb-tour__step">
             <h2 id="@TitleId" data-part="title" class="tb-tour__title">@step.Title</h2>
@@ -28,7 +29,7 @@
                     body.AddContent(0, step.Body)))</div>
             }
             <div class="tb-tour__footer" data-part="footer">
-                <span data-part="position" class="tb-tour__position">@Position</span>
+                <span id="@PositionId" data-part="position" class="tb-tour__position">@Position</span>
                 <TbButton Variant="Variant.Text" OnClick="() => EndAsync(TourEnd.Skipped)" data-part="skip">
                     @(Labels.Skip ?? Localizer[TbStrings.TourSkip])
                 </TbButton>
@@ -106,6 +107,8 @@
     private string TitleId => $"{_id}-title";
 
     private string BodyId => $"{_id}-body";
+
+    private string PositionId => $"{_id}-position";
 
     private string Position => string.Format(CultureInfo.CurrentCulture,
         Labels.Position ?? Localizer[TbStrings.TourPosition], Current + 1, Steps.Count);

@@ -59,5 +59,5 @@ Familiar apps: the browser's number box, the Windows number up-down control, the
 
 ## Not applicable
 
-- Home, End, Page Up and Page Down: optional in the pattern, and the browser's number box doesn't use them to step either.
+- Home and End: optional in the pattern, and the browser's number box doesn't use them to step either.
 - The browser's own spinners: hidden, since the field draws its own step buttons.

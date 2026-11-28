@@ -30,4 +30,8 @@ public sealed record ChatLabels
     /// <summary>The button that goes back to the newest message after scrolling up. Leave it null for the app's text
     /// for <see cref="TbStrings.ChatNewest"/>.</summary>
     public string? Newest { get; init; }
+
+    /// <summary>Names the feed of messages inside the chat's region. Leave it null for the app's text for
+    /// <see cref="TbStrings.ChatMessages"/>.</summary>
+    public string? Messages { get; init; }
 }

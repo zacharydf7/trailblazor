@@ -87,7 +87,8 @@ public class TbLightboxTests : BunitContext
         await lightbox.ZoomInAsync();
         var stage = cut.Find("[data-part=stage]");
         Assert.Equal((1.5, "150%"), (lightbox.Zoom, cut.Find("[data-part=zoom]").TextContent));
-        Assert.Equal(("0", "group", "Eagle Ridge at dawn"),
+        // The image inside names itself, so the stage doesn't repeat its alt text.
+        Assert.Equal(("0", "group", null),
             (stage.GetAttribute("tabindex"), stage.GetAttribute("role"), stage.GetAttribute("aria-label")));
         await lightbox.ZoomInAsync();
         await lightbox.ZoomInAsync();
