@@ -106,6 +106,7 @@ they run by version. The docs site's Upgrading page is built from both.
 #### 2026-11-28
 
 - `TbCodeField.Masked` hides what's typed, such as a PIN, by making the input `type="password"`.
+- `TbTextField` gains `Format` and `Culture`, so a date, a number or another formattable value shows in that format and culture and typed text is read back the same way; a date is read only in its format, with one digit allowed where the format has two. A static page ignores both, since Blazor reads a static form's post in the invariant culture.
 - `TbTooltip.Open` (bindable, `bool?`) holds a tooltip open or shut from code through `data-open` on its bubble; null leaves it to hover and focus. Escape, or another tooltip showing, hides one held open and raises `OpenChanged(null)`, handing it back to hover and focus.
 - `LabelPlacement` on `TbCheckbox`, `TbSwitch`, `TbRadioGroup` and `TbCheckboxGroup` takes `ChoiceLabelPlacement.Start` to put each label before its control and the control at the end edge, so the controls line up down a settings list. Start and end follow the reading direction. The root takes a `--label-start` modifier.
 - `TbBackToTop.ChildContent` puts the app's own button in place of the round one; its context takes the page back to the top. The hidden state now hides any child of `.tb-back-to-top`, not only `.tb-fab`, and the testing helpers' `BackToTop()` press the first button of `ChildContent` when there is one. `TbHighlight.WholePhrase` marks only the whole search.

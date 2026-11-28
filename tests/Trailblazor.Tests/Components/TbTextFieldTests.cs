@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Bunit;
 using Microsoft.AspNetCore.Components;
@@ -628,6 +629,128 @@ public class TbTextFieldTests : BunitContext
         Assert.Equal(cut.Find("[data-part=error]").Id, input.GetAttribute("aria-describedby"));
         Assert.Equal("Age isn't valid.", cut.Find("[data-part=error]").TextContent.Trim());
         Assert.False(raised);
+    }
+
+    [Fact]
+    public void Format_ShouldShowTheDateInItAndReadItBack_WhenGivenADateFormat()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var changed = new List<DateTime>();
+        var cut = Render<TbTextField<DateTime>>(parameters => parameters.Add(field => field.Label, "Start")
+            .Add(field => field.Value, new DateTime(2026, 11, 28)).Add(field => field.Format, "dd/MM/yyyy")
+            .Add(field => field.Culture, CultureInfo.GetCultureInfo("en-US"))
+            .Add(field => field.ValueChanged, (DateTime date) => changed.Add(date)));
+        var shown = cut.Find("input").GetAttribute("value");
+
+        cut.Find("input").Change("03/04/2026");
+        cut.Find("input").Change("5/6/2026");
+        cut.Find("input").Change("May 5, 2026");
+
+        Assert.Equal("28/11/2026", shown);
+        Assert.Equal([new DateTime(2026, 4, 3), new DateTime(2026, 6, 5)], changed);
+        Assert.Equal("true", cut.Find("input").GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public void Culture_ShouldShowTheNumberInItAndReadItBack_WhenGivenAGermanCulture()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var changed = new List<decimal>();
+        var cut = Render<TbTextField<decimal>>(parameters => parameters.Add(field => field.Label, "Price")
+            .Add(field => field.Value, 1234.5m).Add(field => field.Culture, CultureInfo.GetCultureInfo("de-DE"))
+            .Add(field => field.ValueChanged, (decimal price) => changed.Add(price)));
+        var shown = cut.Find("input").GetAttribute("value");
+
+        cut.Find("input").Change("2.000,75");
+        cut.Find("input").Change("zwei");
+
+        Assert.Equal("1234,5", shown);
+        Assert.Equal([2000.75m], changed);
+        Assert.Equal("true", cut.Find("input").GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public void Format_ShouldShowAndReadEachDateType_WhenGivenATimeOrDateFormat()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var us = CultureInfo.GetCultureInfo("en-US");
+        DateOnly? day = null;
+        TimeOnly? time = null;
+        DateTimeOffset? offset = null;
+        DateTime? nullable = null;
+        var days = Render<TbTextField<DateOnly>>(parameters => parameters.Add(field => field.Label, "Day")
+            .Add(field => field.Value, new DateOnly(2026, 11, 28)).Add(field => field.Format, "dd.MM.yyyy")
+            .Add(field => field.Culture, us).Add(field => field.ValueChanged, (DateOnly next) => day = next));
+        var times = Render<TbTextField<TimeOnly>>(parameters => parameters.Add(field => field.Label, "Time")
+            .Add(field => field.Value, new TimeOnly(9, 5)).Add(field => field.Format, "HH:mm")
+            .Add(field => field.Culture, us).Add(field => field.ValueChanged, (TimeOnly next) => time = next));
+        var offsets = Render<TbTextField<DateTimeOffset>>(parameters => parameters.Add(field => field.Label, "Sent")
+            .Add(field => field.Value, new DateTimeOffset(2026, 11, 28, 0, 0, 0, TimeSpan.Zero))
+            .Add(field => field.Format, "yyyy/MM/dd zzz").Add(field => field.Culture, us)
+            .Add(field => field.ValueChanged, (DateTimeOffset next) => offset = next));
+        var nullables = Render<TbTextField<DateTime?>>(parameters => parameters.Add(field => field.Label, "Due")
+            .Add(field => field.Format, "dd/MM/yyyy").Add(field => field.Culture, us)
+            .Add(field => field.ValueChanged, (DateTime? next) => nullable = next));
+        var shown = (days.Find("input").GetAttribute("value"), times.Find("input").GetAttribute("value"));
+
+        days.Find("input").Change("3.4.2026");
+        times.Find("input").Change("7:30");
+        offsets.Find("input").Change("2026/04/03 +02:00");
+        nullables.Find("input").Change("03/04/2026");
+
+        Assert.Equal(("28.11.2026", "09:05"), shown);
+        Assert.Equal((new DateOnly(2026, 4, 3), new TimeOnly(7, 30)), (day, time));
+        Assert.Equal(new DateTimeOffset(2026, 4, 3, 0, 0, 0, TimeSpan.FromHours(2)), offset);
+        Assert.Equal(new DateTime(2026, 4, 3), nullable);
+    }
+
+    [Fact]
+    public void Format_ShouldReadAStandardFormatAsTheCultureWritesIt_WhenGivenOne()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var changed = new List<DateOnly>();
+        var cut = Render<TbTextField<DateOnly>>(parameters => parameters.Add(field => field.Label, "Day")
+            .Add(field => field.Format, "d").Add(field => field.Culture, CultureInfo.GetCultureInfo("de-DE"))
+            .Add(field => field.ValueChanged, (DateOnly next) => changed.Add(next)));
+
+        var iso = Render<TbTextField<DateOnly>>(parameters => parameters.Add(field => field.Label, "Since")
+            .Add(field => field.Format, "o").Add(field => field.Culture, CultureInfo.GetCultureInfo("de-DE"))
+            .Add(field => field.ValueChanged, (DateOnly next) => changed.Add(next)));
+
+        cut.Find("input").Change("5.6.2026");
+        cut.Find("input").Change("5");
+        iso.Find("input").Change("2026-11-28");
+
+        Assert.Equal([new DateOnly(2026, 6, 5), new DateOnly(2026, 11, 28)], changed);
+        Assert.Equal("true", cut.Find("input").GetAttribute("aria-invalid"));
+    }
+
+    [Fact]
+    public async Task Paste_ShouldKeepWhatTheFormatRoundsOff_WhenTheFieldHasAFormat()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var price = 0m;
+        var cut = Render<TbTextField<decimal>>(parameters => parameters.Add(field => field.Label, "Price")
+            .Add(field => field.Format, "N0").Add(field => field.Culture, CultureInfo.GetCultureInfo("en-US"))
+            .Add(field => field.ValueChanged, (decimal next) => price = next));
+
+        await cut.InvokeAsync(() => ((IFormField)cut.Instance).PasteAsync("1234.56"));
+
+        Assert.Equal(1234.56m, price);
+    }
+
+    [Fact]
+    public void Format_ShouldLeaveTheInvariantText_WhenThePageIsStatic()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        var plain = Render<TbTextField<decimal>>(parameters => parameters.Add(field => field.Label, "Price")
+            .Add(field => field.Value, 1234.5m));
+        var formatted = Render<TbTextField<decimal>>(parameters => parameters.Add(field => field.Label, "Price")
+            .Add(field => field.Value, 1234.5m).Add(field => field.Format, "N2")
+            .Add(field => field.Culture, CultureInfo.GetCultureInfo("de-DE")));
+
+        Assert.Equal("1234.5", plain.Find("input").GetAttribute("value"));
+        Assert.Equal("1234.5", formatted.Find("input").GetAttribute("value"));
     }
 
     [Fact]

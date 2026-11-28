@@ -107,6 +107,20 @@
     [Parameter]
     public bool IncludeMaskLiterals { get; set; }
 
+    /// <summary>The format a date, a number or another formattable value is shown in, such as <c>"dd MMM yyyy"</c>
+    /// or <c>"N2"</c>. A date is read back only in this format, as the culture writes it for a standard format such
+    /// as <c>"d"</c>, with one digit allowed where the format has two, such as "3/4/2026" for <c>"dd/MM/yyyy"</c>;
+    /// other values are read in the <see cref="Culture"/>'s usual way. A static page ignores it, since Blazor reads a
+    /// static form's post in the invariant culture.</summary>
+    [Parameter]
+    public string? Format { get; set; }
+
+    /// <summary>The culture a date, a number or another formattable value is shown and read in, such as
+    /// <c>CultureInfo.GetCultureInfo("de-DE")</c> for "1234,5"; null uses the current culture. A static page ignores
+    /// it, as it does <see cref="Format"/>.</summary>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
+
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) => _input.FocusAsync(preventScroll);
 
@@ -120,8 +134,6 @@
     private string BindEvent => UpdateOnInput ? "oninput" : "onchange";
 
     private bool Grows => Lines > 1 && MaxLines > Lines;
-
-    private bool StaticPage => AssignedRenderMode is null && !RendererInfo.IsInteractive;
 
     // A mask of digits brings up a number keyboard, unless the page asked for another.
     private object? InputMode =>
@@ -176,7 +188,7 @@
         builder.AddAttribute(20, "class", ClassNames.Join("tb-field__input", Classes?.Input));
         // Tests wait for data-ready before typing, since a prerendered field is replaced and loses the text. With a mask,
         // the mask's script sets it once it has attached.
-        builder.AddAttribute(21, "data-static", StaticPage ? "" : null);
+        builder.AddAttribute(21, "data-static", PostsInvariant ? "" : null);
         builder.AddAttribute(22, "data-ready", RendererInfo.IsInteractive && Mask is null ? "" : null);
         if (!area && OnEnter.HasDelegate)
         {
@@ -185,7 +197,7 @@
 
         // A shown password is still a password, so the browser mustn't check, correct or capitalize it. A static page's
         // script shows it without a render, so there the attributes are set from the start.
-        if (_revealed || (Revealable && StaticPage))
+        if (_revealed || (Revealable && PostsInvariant))
         {
             builder.AddAttribute(24, "spellcheck", "false");
             builder.AddAttribute(25, "autocorrect", "off");
@@ -257,7 +269,7 @@
                               AriaLabel="@(Labels.ShowPassword ?? Localizer[TbStrings.TextFieldShowPassword])"
                               aria-describedby="@ClearDescribedBy" Size="Size.Small" Pressed="_revealed"
                               PressedChanged="Reveal" Disabled="@(Disabled || ReadOnly)" data-part="reveal"
-                              data-other-icon="@(StaticPage ? BuiltInIcons.EyeOff.Svg : null)" />
+                              data-other-icon="@(PostsInvariant ? BuiltInIcons.EyeOff.Svg : null)" />
             }
             @if (Copyable)
             {
@@ -350,8 +362,64 @@
 
     private protected override string? FormatValue(TValue? value)
     {
-        var text = base.FormatValue(value);
+        var text = OwnFormat && value is IFormattable formattable
+            ? formattable.ToString(Format, Culture ?? CultureInfo.CurrentCulture) : base.FormatValue(value);
         return _mask is null || string.IsNullOrEmpty(text) ? text : _mask.Fit(text, IncludeMaskLiterals).Text;
+    }
+
+    private static Type ValueType => Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
+
+    private bool OwnFormat => (Format is not null || Culture is not null)
+        && typeof(IFormattable).IsAssignableFrom(ValueType) && !PostsInvariant;
+
+    // A date with a Format is read only in it, since the culture's own order could swap its day and month; anything
+    // else is read in the culture as usual.
+    private bool TryParseOwn(string text, out TValue? value)
+    {
+        var culture = Culture ?? CultureInfo.CurrentCulture;
+        if (Format is null || !IsDate)
+        {
+            return BindConverter.TryConvertTo(text, culture, out value);
+        }
+
+        var formats = CalendarDates.LooseFormats(Format, culture);
+        const DateTimeStyles none = DateTimeStyles.None;
+        if (ValueType == typeof(DateTime))
+        {
+            return Took(DateTime.TryParseExact(text, formats, culture, none, out var dateTime), dateTime, out value);
+        }
+
+        if (ValueType == typeof(DateTimeOffset))
+        {
+            return Took(DateTimeOffset.TryParseExact(text, formats, culture, none, out var offset), offset, out value);
+        }
+
+        if (ValueType == typeof(DateOnly))
+        {
+            return Took(DateOnly.TryParseExact(text, formats, culture, none, out var day), day, out value);
+        }
+
+        return Took(TimeOnly.TryParseExact(text, formats, culture, none, out var time), time, out value);
+    }
+
+    private static bool Took(bool read, object date, out TValue? value)
+    {
+        value = read ? (TValue)date : default;
+        return read;
+    }
+
+    private static bool IsDate => ValueType == typeof(DateTime) || ValueType == typeof(DateTimeOffset)
+        || ValueType == typeof(DateOnly) || ValueType == typeof(TimeOnly);
+
+    // A pasted value keeps what the display format would round off or leave out, such as N0's decimals or a time.
+    private protected override bool TryTakePasted(string text, out TValue? taken)
+    {
+        if (OwnFormat && _mask is null)
+        {
+            return TryReadPasted(text, out taken);
+        }
+
+        return base.TryTakePasted(text, out taken);
     }
 
     // A value set from code can be longer than the browser lets anyone type.
@@ -366,7 +434,7 @@
     {
         if (_mask is null || string.IsNullOrEmpty(text))
         {
-            return base.TryParse(text, out value, out error);
+            return ParseText(text, out value, out error);
         }
 
         var (shown, slotted) = _mask.Fit(text, hasLiterals: true);
@@ -377,7 +445,18 @@
             return false;
         }
 
-        return base.TryParse(IncludeMaskLiterals ? shown : slotted, out value, out error);
+        return ParseText(IncludeMaskLiterals ? shown : slotted, out value, out error);
+    }
+
+    private bool ParseText(string? text, out TValue? value, out string? error)
+    {
+        if (!OwnFormat || string.IsNullOrEmpty(text))
+        {
+            return base.TryParse(text, out value, out error);
+        }
+
+        error = TryParseOwn(text, out value) ? null : Message(TbStrings.FieldInvalid);
+        return error is null;
     }
 
     private void Reveal(bool shown)

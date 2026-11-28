@@ -8861,3 +8861,7 @@ Trailblazor.TbRadioGroup<TValue>.LabelPlacement.get -> Trailblazor.ChoiceLabelPl
 Trailblazor.TbRadioGroup<TValue>.LabelPlacement.set -> void
 Trailblazor.TbCodeField.Masked.get -> bool
 Trailblazor.TbCodeField.Masked.set -> void
+Trailblazor.TbTextField<TValue>.Culture.get -> System.Globalization.CultureInfo?
+Trailblazor.TbTextField<TValue>.Culture.set -> void
+Trailblazor.TbTextField<TValue>.Format.get -> string?
+Trailblazor.TbTextField<TValue>.Format.set -> void

@@ -300,19 +300,20 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private protected virtual bool TryTakePasted(string text, out TValue? taken)
     {
         taken = default;
-        TValue? value;
+        return TryReadPasted(text, out var value) && TryParse(FormatValue(value), out taken, out _);
+    }
+
+    private protected static bool TryReadPasted(string text, out TValue? value)
+    {
         // A date-time keeps the time as written, whatever offset follows it; BindConverter would convert it to local time.
         if ((Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue)) == typeof(DateTime)
             && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var read))
         {
             value = (TValue)(object)read.DateTime;
-        }
-        else if (!BindConverter.TryConvertTo(text, CultureInfo.InvariantCulture, out value))
-        {
-            return false;
+            return true;
         }
 
-        return TryParse(FormatValue(value), out taken, out _);
+        return BindConverter.TryConvertTo(text, CultureInfo.InvariantCulture, out value);
     }
 
     private string? IdOfControl => IdNamesControl ? GivenId : null;
@@ -658,8 +659,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // Blazor reads a static form's post in the invariant culture, so a static page writes its numbers and dates that
     // way. Text needs no culture, which also leaves RendererInfo unread where a test renderer never sets it.
     private protected CultureInfo CultureFor(Type type) =>
-        typeof(IFormattable).IsAssignableFrom(Nullable.GetUnderlyingType(type) ?? type) && AssignedRenderMode is null
-            && !RendererInfo.IsInteractive ? CultureInfo.InvariantCulture : CultureInfo.CurrentCulture;
+        typeof(IFormattable).IsAssignableFrom(Nullable.GetUnderlyingType(type) ?? type) && PostsInvariant
+            ? CultureInfo.InvariantCulture : CultureInfo.CurrentCulture;
+
+    private protected bool PostsInvariant => AssignedRenderMode is null && !RendererInfo.IsInteractive;
 
     /// <summary>Turns a value into the text the input shows.</summary>
     private protected virtual string? FormatValue(TValue? value) =>

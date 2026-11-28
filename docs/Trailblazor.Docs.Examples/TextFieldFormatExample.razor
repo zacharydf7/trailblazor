@@ -1,0 +1,18 @@
+@using System.Globalization
+
+<TbStack Gap="3" Style="max-inline-size: 20rem">
+    <TbTextField Label="Permit starts" @bind-Value="_starts" Format="dd MMM yyyy" Culture="_english"
+                 HelperText="Such as 28 Nov 2026" />
+    <output>Starts as a DateTime: @_starts.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</output>
+    <TbTextField Label="Hut fee" @bind-Value="_fee" Format="N2" Culture="_german" HelperText="Such as 1.250,00">
+        <End>€</End>
+    </TbTextField>
+    <output>Fee as a decimal: @_fee.ToString(CultureInfo.InvariantCulture)</output>
+</TbStack>
+
+@code {
+    private static readonly CultureInfo _english = CultureInfo.GetCultureInfo("en-US");
+    private static readonly CultureInfo _german = CultureInfo.GetCultureInfo("de-DE");
+    private DateTime _starts = new(2026, 6, 14);
+    private decimal _fee = 1250m;
+}

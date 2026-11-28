@@ -7937,6 +7937,14 @@ public static class ExampleCatalog
                     + "since the placeholder of underscores goes as soon as typing starts. A partly filled field says "
                     + "it isn't complete and how to enter it, or the message in `Labels.MaskIncomplete`.",
                 typeof(TextFieldMaskExample)),
+                new("format-and-culture", "Format and culture", "A field bound to a date, a number or another "
+                    + "formattable value shows it in `Format`, such as `dd MMM yyyy` or `N2`, and in `Culture`, which "
+                    + "defaults to the current culture. A date is read back only in its format, so its day and month "
+                    + "can't swap, though a one-digit day or month is fine; other values are read in the culture's "
+                    + "usual way. Pick a format the culture reads back: `N2` reads back, but a currency or percent "
+                    + "format doesn't, so put the currency symbol in `Start` or `End`. Say the format in "
+                    + "`HelperText`, as the examples here do, since an error says only that the value isn't valid.",
+                    typeof(TextFieldFormatExample)),
                 new("character-limit", "Character limit and count", "`MaxLength` stops typing and pasting at a "
                     + "number of characters, and a longer value set from code shows an error. `ShowCount` puts a count "
                     + "of the field's characters under it, out of the limit if there is one, and updates it in the "
@@ -8010,8 +8018,8 @@ public static class ExampleCatalog
                     + "with the form's error, so nothing typed is lost. Blazor reports these errors for an `EditForm` "
                     + "whose model is supplied by `[SupplyParameterFromForm]` without its own `FormName`.",
                 "On a static page a number or date shows in the invariant culture, as 1.5 and 07/02/2026, because Blazor "
-                    + "reads a static form's post that way; for numbers typed in the user's own format, use a number "
-                    + "field.",
+                    + "reads a static form's post that way; such a page ignores `Format` and `Culture`. For numbers "
+                    + "typed in the user's own format, use a number field.",
                 "A static form post binds a `Mask`ed field's text as it was sent, so check it on the model too, with a "
                     + "`[RegularExpression]` for example.",
             ],
@@ -8066,6 +8074,8 @@ public static class ExampleCatalog
                 "`await cut.Tb().TextField(\"Trail\").EnterAsync(\"Pine Hollow\")` types the text and commits it, "
                     + "and `page.Tb()` does the same in Playwright, waiting until the app has it.",
                 "`Text` (`TextAsync()` in Playwright) reads what the field shows.",
+                "With `Format` or `Culture`, enter text the way the field shows it, such as "
+                    + "`EnterAsync(\"2.000,75\")` for a German `N2` field.",
                 "For fields that share a label, pass a locator in Playwright, as "
                     + "`TextField(row.GetByLabel(\"Name\"))`.",
                 "A field with `UpdateDelay` takes its value once typing pauses, so assert with Playwright's "

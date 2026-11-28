@@ -133,6 +133,21 @@ internal static partial class CalendarDates
             DateTimeStyles.None, out date);
     }
 
+    // The formats a date in this format is read in: the format itself, so a fixed one such as "o" reads what it
+    // wrote, then a standard format such as "d" as the culture writes it, each with one digit allowed where it has
+    // two, so "dd/MM/yyyy" also reads "3/4/2026".
+    public static string[] LooseFormats(string format, CultureInfo culture)
+    {
+        var patterns = format.Length == 1 ? culture.DateTimeFormat.GetAllDateTimePatterns(format[0]) : [format];
+        // A lone letter left over, as from "dd", would be a standard format.
+        return [format, .. patterns, .. patterns
+            .Select(pattern => PaddedPart().Replace(pattern, part => part.Value[..1]))
+            .Select(loose => loose.Length == 1 ? $"%{loose}" : loose)];
+    }
+
+    [GeneratedRegex("(?<!d)dd(?!d)|(?<!M)MM(?!M)|(?<!H)HH(?!H)|(?<!h)hh(?!h)|(?<!m)mm(?!m)|(?<!s)ss(?!s)")]
+    private static partial Regex PaddedPart();
+
     [GeneratedRegex("^d{1,2}[^dMy]*|[^dMy]*(?<!d)d{1,2}(?!d)")]
     private static partial Regex DayAndSeparator();
 
