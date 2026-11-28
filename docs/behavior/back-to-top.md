@@ -12,6 +12,8 @@ Familiar apps: the back to top button on GitHub's docs pages, Ant Design's `Floa
 ## Pointer
 
 - [x] The button shows once the page has scrolled past `Threshold`, and hides again near the top. `BackToTopTests.BackToTop_ShouldShowOnlyOnceThePageHasScrolledDown_WhenScrolled`
+- [x] An app's own button in `ChildContent` takes the page to the top through its `context`. `TbBackToTopTests.ChildContent_ShouldTakeThePageToTheTop_WhenTheAppsOwnButtonIsPressed`
+- [ ] An app's own button stays hidden until the page scrolls down, as the round one does, without its fade. UNCONFIRMED
 - [x] Clicking it scrolls to the top. `BackToTopTests.BackToTop_ShouldJumpToTheTop_WhenReducedMotionIsPreferred`
 - [x] An element that scrolls on its own, given as `ScrollContainer`, is followed and taken back to its top. `BackToTopTests.BackToTop_ShouldFollowAndScrollTheContainer_WhenGivenOne`
 - [x] A `ScrollContainer` that renders after the button is still followed. `BackToTopTests.BackToTop_ShouldFollowAContainerThatRendersLater_WhenGivenOne`

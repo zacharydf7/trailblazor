@@ -2872,7 +2872,7 @@
     }
 
     /* Until the page scrolls down, the button is out of sight, out of the tab order and hidden from screen readers. */
-    .tb-back-to-top:not([data-shown]) > .tb-fab {
+    .tb-back-to-top:not([data-shown]) > * {
         visibility: hidden;
         opacity: 0;
     }

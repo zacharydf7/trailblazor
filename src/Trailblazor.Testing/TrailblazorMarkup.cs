@@ -2907,10 +2907,10 @@ public sealed class TbBackToTopDriver
 
     internal TbBackToTopDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>Presses the button. In bUnit it is there whether or not the page has scrolled, since only a browser
-    /// scrolls.</summary>
+    /// <summary>Presses the button, or the first button of the app's own <c>ChildContent</c>. In bUnit it is there
+    /// whether or not the page has scrolled, since only a browser scrolls.</summary>
     public async Task ClickAsync() =>
-        await _find().QuerySelector("[data-part=button]")!.ClickAsync(new MouseEventArgs { Detail = 1 });
+        await _find().QuerySelector("[data-part=button], button")!.ClickAsync(new MouseEventArgs { Detail = 1 });
 }
 
 /// <summary>A <c>TbToolbar</c>, found by its <c>AriaLabel</c>.</summary>

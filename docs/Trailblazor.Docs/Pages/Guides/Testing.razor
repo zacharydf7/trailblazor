@@ -581,8 +581,8 @@
                     <tr>
                         <th scope="row"><code>BackToTop().ClickAsync()</code></th>
                         <td>
-                            Presses the button, which is there whether or not the page has scrolled, since only a
-                            browser scrolls.
+                            Presses the button, or the first button of its <code>ChildContent</code>, which is there
+                            whether or not the page has scrolled, since only a browser scrolls.
                         </td>
                     </tr>
                     <tr>
@@ -2035,9 +2035,10 @@
         new("Copy button", "Its words, or none for the only one", "`CopyButton(label).CopyAsync()` presses the "
             + "button and returns once it shows how the copy went, and `StateAsync()` reads `idle`, `copied` or "
             + "`failed`."),
-        new("Back to top", "Nothing: a page has one", "`BackToTop().ClickAsync()` presses the button once it "
-            + "shows and waits until the app has handled the press. `IsShownAsync()` reads whether it shows, "
-            + "which it does once the page has scrolled past its threshold."),
+        new("Back to top", "Nothing: a page has one", "`BackToTop().ClickAsync()` presses the button, or the first "
+            + "button of its `ChildContent`, once it shows and, for the round button or a Trailblazor button, waits "
+            + "until the app has handled the press. `IsShownAsync()` reads whether it shows, which it does once the "
+            + "page has scrolled past its threshold."),
         new("Lightbox", "Its title, or none for the only open one", "`Lightbox(title).NextAsync()`, "
             + "`PreviousAsync()`, `ZoomInAsync()`, `ZoomOutAsync()`, `RotateLeftAsync()`, `RotateRightAsync()` "
             + "and `FitAsync()` press its buttons and wait for the change. `IndexAsync()`, `AltAsync()`, "

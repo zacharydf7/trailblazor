@@ -1,5 +1,6 @@
 using System.Diagnostics.Metrics;
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.JSInterop;
@@ -100,4 +101,23 @@ public class TbBackToTopTests : BunitContext
         Assert.Equal(["#page-title"], _handle.Invocations["top"].Single().Arguments);
         Assert.Single(used.GetMeasurementSnapshot());
     }
+
+    [Fact]
+    public async Task ChildContent_ShouldTakeThePageToTheTop_WhenTheAppsOwnButtonIsPressed()
+    {
+        RenderFragment<Func<Task>> button = top => builder =>
+        {
+            builder.OpenElement(0, "button");
+            builder.AddAttribute(1, "onclick", EventCallback.Factory.Create(this, top));
+            builder.AddContent(2, "Top of the log");
+            builder.CloseElement();
+        };
+        var cut = Render<TbBackToTop>(parameters => parameters.Add(top => top.ChildContent, button));
+
+        await cut.Tb().BackToTop().ClickAsync();
+
+        Assert.Empty(cut.FindAll("[data-part=button]"));
+        Assert.Single(_handle.Invocations["top"]);
+    }
+
 }

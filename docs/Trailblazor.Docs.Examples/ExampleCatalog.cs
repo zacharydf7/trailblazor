@@ -701,6 +701,9 @@ public static class ExampleCatalog
                     + "appears, in any capitals unless `CaseSensitive` is set. Matches that overlap or touch make one "
                     + "mark.",
                     typeof(HighlightExample)),
+                new("whole-phrase", "Whole phrase", "`WholePhrase` marks only the whole search where it appears, "
+                    + "such as \"pine creek\" in \"Upper Pine Creek trail\", and not \"Pine\" alone.",
+                    typeof(HighlightPhraseExample)),
             ],
             Api = [typeof(TbHighlight)],
             Accessibility =
@@ -3689,6 +3692,11 @@ public static class ExampleCatalog
                     + "motion, it jumps there at once. For an element that scrolls on its own, such as this "
                     + "example's log, give its selector as `ScrollContainer`.",
                     typeof(BackToTopExample)),
+                new("own-button", "Your own button", "`ChildContent` puts your own button in place of the round one, "
+                    + "hidden until the page scrolls down as the round one is, though without its fade. Its `context` "
+                    + "takes the page back to the top, so pass it to the button's click, as in `OnClick=\"context\"`. "
+                    + "`Label` and `Position` don't apply then, so give your button its own name and place.",
+                    typeof(BackToTopButtonExample)),
             ],
             Api = [typeof(TbBackToTop), typeof(FabPosition)],
             Keyboard =
@@ -3697,7 +3705,8 @@ public static class ExampleCatalog
             ],
             Labeling =
             [
-                "The button is named \"Back to top\", unless `Label` names it.",
+                "The round button is named \"Back to top\", unless `Label` names it; an app's own button in "
+                    + "`ChildContent` is named by its own text.",
             ],
             Accessibility =
             [
@@ -3708,6 +3717,8 @@ public static class ExampleCatalog
             AppDuties =
             [
                 "Point `FocusTarget` at the page's title or first heading, if the page has no `main` landmark.",
+                "With `ChildContent`, use a real button, so Enter and Space press it, give it a name that says it "
+                    + "goes back to the top, and place it yourself.",
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =
@@ -3720,7 +3731,8 @@ public static class ExampleCatalog
             Blocks = ["tb-back-to-top", "tb-fab"],
             DataParts =
             [
-                new("button", "The button, inside a root with `data-shown` while it shows."),
+                new("button", "The round button, inside a root with `data-shown` while it shows. An app's own "
+                    + "button in `ChildContent` has no part of its own."),
             ],
             Scenario = new("basic", "it scrolls the log down until the button shows, presses it, and checks that the "
                 + "log is back at its top with its title focused. Only a browser scrolls, so the test is in "
@@ -3731,6 +3743,8 @@ public static class ExampleCatalog
                     + "scrolled, since only a browser scrolls.",
                 "In Playwright, scroll the page first: `page.Tb().BackToTop().ClickAsync()` waits until it shows, "
                     + "and `IsShownAsync()` says whether it does.",
+                "With `ChildContent`, both helpers press the first button in it. Playwright waits for the app's "
+                    + "handler only when that button is a `TbButton` or `TbIconButton`, which count their clicks.",
             ],
             Telemetry =
             [

@@ -1,0 +1,16 @@
+@* The app's own button shows once the page scrolls down, as the round one would; where it sits is the app's to say. *@
+<TbSurface Outlined style="contain: layout">
+    <div id="camp-log" tabindex="0" role="region" aria-label="Camp log" style="block-size: 18rem; overflow: auto">
+        <TbStack Gap="2" class="tb-p-4">
+            <TbText TextStyle="TextStyle.Title" id="camp-log-title">Camp log</TbText>
+            @foreach (var night in Enumerable.Range(1, 40))
+            {
+                <TbText>Night @night: camped by the lake, and the fire ring was dry.</TbText>
+            }
+        </TbStack>
+    </div>
+    <TbBackToTop ScrollContainer="#camp-log" Threshold="200" FocusTarget="#camp-log-title">
+        <TbButton Variant="Variant.Soft" OnClick="context"
+                  style="position: fixed; inset-block-end: 1rem; inset-inline-end: 1rem">Back to the first night</TbButton>
+    </TbBackToTop>
+</TbSurface>

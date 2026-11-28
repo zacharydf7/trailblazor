@@ -9,8 +9,15 @@
 
 @* The button shows once the page has scrolled past Threshold, which only its script can tell. *@
 <div @ref="_root" @attributes="AdditionalAttributes" style="@Style" class="@ClassNames.Join("tb-back-to-top", Class)">
-    <TbFab Icon="BuiltInIcons.ArrowUp" Label="@(Label ?? Localizer[TbStrings.BackToTopLabel])" Position="Position"
-           Size="Size.Small" OnClick="TopAsync" data-part="button" />
+    @if (ChildContent is not null)
+    {
+        @ChildContent(TopAsync)
+    }
+    else
+    {
+        <TbFab Icon="BuiltInIcons.ArrowUp" Label="@(Label ?? Localizer[TbStrings.BackToTopLabel])" Position="Position"
+               Size="Size.Small" OnClick="TopAsync" data-part="button" />
+    }
 </div>
 
 @code {
@@ -40,6 +47,13 @@
     /// <summary>The button's accessible name. Defaults to "Back to top".</summary>
     [Parameter]
     public string? Label { get; set; }
+
+    /// <summary>The app's own button in place of the round one, hidden until the page scrolls down as the round one is,
+    /// though without its fade. Its context takes the page back to the top: call it from the button's click, as in
+    /// <c>&lt;TbButton OnClick="context"&gt;</c>. <see cref="Label"/> and <see cref="Position"/> are then ignored; give
+    /// the app's button its own name and place.</summary>
+    [Parameter]
+    public RenderFragment<Func<Task>>? ChildContent { get; set; }
 
     /// <summary>Where the button sits. Defaults to <see cref="FabPosition.BottomEnd"/>.</summary>
     [Parameter]

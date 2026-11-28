@@ -59,4 +59,14 @@ public class TbHighlightTests : BunitContext
         Assert.Empty(Matches(cut));
         Assert.Equal("<b>Pine</b> Hollow", cut.Find(".tb-highlight").TextContent);
     }
+
+    [Fact]
+    public void Render_ShouldMarkOnlyTheWholeSearch_WhenWholePhrase()
+    {
+        var cut = Render<TbHighlight>(parameters => parameters.Add(highlight => highlight.Text, "Pine creek or a pine")
+            .Add(highlight => highlight.Search, " pine  creek ").Add(highlight => highlight.WholePhrase, true));
+
+        Assert.Equal(["Pine creek"], Matches(cut));
+    }
+
 }

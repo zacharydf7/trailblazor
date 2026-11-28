@@ -21,6 +21,7 @@ Nothing of its own: it is text.
 - [x] Each word of the search is marked wherever it appears, in any capitals. `TbHighlightTests.Render_ShouldMarkEachWordWhereverItAppears_WhenSearched`
 - [x] Matches that overlap or touch make one mark. `TbHighlightTests.Render_ShouldJoinOverlappingMatches_WhenWordsOverlap`
 - [x] A match longer than the search word, such as an e followed by a separate accent for é, is marked whole. `TbHighlightTests.Render_ShouldMarkTheWholeMatch_WhenItIsLongerThanTheSearch`
+- [x] With `WholePhrase`, only the whole search is marked, not its words alone. `TbHighlightTests.Render_ShouldMarkOnlyTheWholeSearch_WhenWholePhrase`
 - [x] With `CaseSensitive`, only words with the same capitals are marked. `TbHighlightTests.Render_ShouldMarkOnlyTheSameCapitals_WhenCaseSensitive`
 
 ## Focus

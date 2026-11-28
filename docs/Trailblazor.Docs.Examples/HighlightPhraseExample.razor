@@ -1,0 +1,10 @@
+<ul aria-label="Trails">
+    @foreach (var trail in Trails)
+    {
+        <li><TbHighlight Text="@trail" Search="pine creek" WholePhrase /></li>
+    }
+</ul>
+
+@code {
+    private static readonly string[] Trails = ["Pine Creek crossing", "Pine Hollow loop", "Upper Pine Creek trail"];
+}

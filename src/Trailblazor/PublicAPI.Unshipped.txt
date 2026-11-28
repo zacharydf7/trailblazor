@@ -8842,3 +8842,7 @@ Trailblazor.TbBreadcrumbs.MoreLabel.set -> void
 const Trailblazor.TbStrings.BreadcrumbsMore = "Breadcrumbs.More" -> string!
 override Trailblazor.TbBreadcrumbs.OnParametersSet() -> void
 override Trailblazor.TbBreadcrumb.OnParametersSet() -> void
+Trailblazor.TbBackToTop.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment<System.Func<System.Threading.Tasks.Task!>!>?
+Trailblazor.TbBackToTop.ChildContent.set -> void
+Trailblazor.TbHighlight.WholePhrase.get -> bool
+Trailblazor.TbHighlight.WholePhrase.set -> void
