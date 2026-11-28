@@ -6946,6 +6946,11 @@ public static class ExampleCatalog
                     + "is dashed, so it doesn't rely on color.",
                 "A drag held near the top or bottom of what scrolls keeps it scrolling, so a drop can reach any item.",
             ],
+            Notes =
+            [
+                new("A handle sits at the top of its item, so it stays there in a tall item; set "
+                    + "`--tb-sortable-handle-align` to `center` to center it instead."),
+            ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
@@ -7083,6 +7088,11 @@ public static class ExampleCatalog
                     + "dragging (WCAG 2.5.7).",
                 "A full column's count turns red and says how many it takes, so being full doesn't rely on color.",
                 "A column's collapse button stays the same element as the column collapses, so focus stays on it.",
+            ],
+            Notes =
+            [
+                new("A card's handle sits at the top of the card, as in a [sortable](components/sortable); set "
+                    + "`--tb-sortable-handle-align` to `center` to center it instead."),
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -7698,7 +7708,8 @@ public static class ExampleCatalog
                         ExampleControl.Switch(nameof(TbTextField<string>.Disabled)),
                         ExampleControl.Switch(nameof(TbTextField<string>.ReadOnly)),
                         ExampleControl.Switch(nameof(TbTextField<string>.Required)),
-                        ExampleControl.Switch(nameof(TbTextField<string>.Clearable))),
+                        ExampleControl.Switch(nameof(TbTextField<string>.Clearable)),
+                        ExampleControl.Choice(nameof(TbTextField<string>.TextAlign), TextAlign.Start)),
                 },
                 new("label-and-help", "Label and help text", "`Label` names the field, and `HelperText` says what people "
                     + "need before they type. A long label wraps. The value stays `null` until something is typed.",
@@ -7755,6 +7766,10 @@ public static class ExampleCatalog
                     typeof(TextFieldStatesExample)),
                 new("size-and-variant", "Size and variant", "`Size` and `Variant` work the same on every boxed field: "
                     + "text, number, select, autocomplete, color and date range.", typeof(TextFieldSizeExample)),
+                new("text-alignment", "Text alignment", "`TextAlign`, on this and every other boxed field, puts the text "
+                    + "at the `Start`, `Center` or `End` of the box, such as `Center` for a page number or `End` for "
+                    + "an amount. `End` is on the left in a right-to-left page. Left alone, each field keeps its own "
+                    + "alignment.", typeof(TextFieldAlignExample)),
                 new("without-a-visible-label", "Without a visible label", "Where a field's purpose is plain from what "
                     + "surrounds it, such as a filter above a list, `AriaLabel` names it for screen readers. A visible "
                     + "label is better wherever there's room.", typeof(TextFieldAriaLabelExample)),
@@ -8670,7 +8685,9 @@ public static class ExampleCatalog
                     + "`Disabled` takes it out of the tab order and the post.",
                     typeof(NumberFieldStatesExample)),
                 new("size-and-variant", "Size and variant", "`Size` and `Variant` work as on the [text field]"
-                    + "(components/text-field#size-and-variant).", typeof(NumberFieldSizeExample)),
+                    + "(components/text-field#size-and-variant), and so does [`TextAlign`]"
+                    + "(components/text-field#text-alignment), such as `End` to line up amounts.",
+                    typeof(NumberFieldSizeExample)),
             ],
             Api = [typeof(TbNumberField<>), typeof(NumberFieldLabels), typeof(FieldClasses)],
             Keyboard =
@@ -16444,6 +16461,8 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                new("`--tb-toaster-offset-block` and `--tb-toaster-offset-inline` set how far the toaster sits from the "
+                    + "window's edges, so it can clear an app bar or a toolbar. Both are `--tb-space-4` by default."),
                 new("A toast stays when the app goes to another page, so \"Saved\" still shows after the page "
                     + "that follows a save. Dialogs opened through `IDialogService` close on navigation; toasts "
                     + "don't."),

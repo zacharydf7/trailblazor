@@ -8732,3 +8732,9 @@ const Trailblazor.TbStrings.DateRangePickerInRange = "DateRangePicker.InRange" -
 Trailblazor.SelectLabels.Results.get -> string?
 Trailblazor.SelectLabels.Results.init -> void
 const Trailblazor.TbStrings.SelectResults = "Select.Results" -> string!
+Trailblazor.TbBoxedFieldBase<TValue>.TextAlign.get -> Trailblazor.TextAlign?
+Trailblazor.TbBoxedFieldBase<TValue>.TextAlign.set -> void
+Trailblazor.TextAlign
+Trailblazor.TextAlign.Center = 1 -> Trailblazor.TextAlign
+Trailblazor.TextAlign.End = 2 -> Trailblazor.TextAlign
+Trailblazor.TextAlign.Start = 0 -> Trailblazor.TextAlign

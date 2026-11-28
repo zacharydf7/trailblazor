@@ -16,6 +16,26 @@ public class TbTextFieldTests : BunitContext
         this.AddTrailblazor();
     }
 
+    [Theory]
+    [InlineData(TextAlign.Start, "tb-field--text-align-start")]
+    [InlineData(TextAlign.Center, "tb-field--text-align-center")]
+    [InlineData(TextAlign.End, "tb-field--text-align-end")]
+    public void TextAlign_ShouldMarkTheFieldWithItsAlignment_WhenSet(TextAlign align, string modifier)
+    {
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "Amount")
+            .Add(field => field.TextAlign, align));
+
+        Assert.Contains(modifier, cut.Find(".tb-field").ClassList);
+    }
+
+    [Fact]
+    public void TextAlign_ShouldLeaveTheFieldsOwnAlignment_WhenNotSet()
+    {
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "Amount"));
+
+        Assert.DoesNotContain(cut.Find(".tb-field").ClassList, name => name.StartsWith("tb-field--text-align"));
+    }
+
     [Fact]
     public void Render_ShouldPutTheInputsOwnAttributesOnTheInput_WhenTheyAreWrittenOnTheField()
     {

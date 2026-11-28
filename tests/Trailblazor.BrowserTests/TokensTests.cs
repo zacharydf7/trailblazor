@@ -229,6 +229,10 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
             "border-top-left-radius", "37px"),
         ("floating button offset", "--tb-fab-offset", "<button class='tb-button tb-fab tb-fab--bottomend'>Go</button>",
             "bottom", "37px"),
+        ("toaster block offset", "--tb-toaster-offset-block", "<div class='tb-toaster tb-toaster--topend'></div>",
+            "margin-top", "37px"),
+        ("toaster inline offset", "--tb-toaster-offset-inline", "<div class='tb-toaster tb-toaster--topend'></div>",
+            "margin-right", "37px"),
         ("menu radius", "--tb-menu-radius", "<div class='tb-menu__list'></div>", "border-top-left-radius", "37px"),
         ("menu item height", "--tb-menu-item-height", "<div class='tb-menu__item'></div>", "min-height", "37px"),
         ("menu item text", "--tb-menu-item-font-size", "<div class='tb-menu__item'></div>", "font-size", "37px"),
@@ -339,6 +343,36 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
             """, new[] { token, html, property });
 
         Assert.Equal(expected, value);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Alignment_ShouldPlaceTheSortableHandleAndTheFieldsText_WhenSetOrLeftAlone(string browser)
+    {
+        var page = await OpenAsync(browser, "/tokens");
+
+        var values = await page.EvaluateAsync<string[]>("""
+            () => {
+                const host = document.querySelector('main').appendChild(document.createElement('div'));
+                host.innerHTML = "<li class='tb-sortable__item'><span class='tb-sortable__handle'></span></li>"
+                    + "<li class='tb-sortable__item' style='--tb-sortable-handle-align: center'>"
+                    + "<span class='tb-sortable__handle'></span></li>"
+                    + "<div class='tb-field'><input class='tb-field__input'></div>"
+                    + "<div class='tb-field tb-field--text-align-end'><input class='tb-field__input'></div>"
+                    + "<div class='tb-field tb-field--text-align-end' style='inline-size: 20rem'>"
+                    + "<div class='tb-field__input tb-select__trigger'><span class='tb-select__value'>Cedar</span>"
+                    + "</div></div>";
+                const style = selector => [...host.querySelectorAll(selector)].map(part => getComputedStyle(part));
+                const trigger = host.querySelector('.tb-select__trigger').getBoundingClientRect();
+                const value = host.querySelector('.tb-select__value').getBoundingClientRect();
+                const values = [...style('.tb-sortable__handle').map(handle => handle.alignSelf),
+                    ...style('input.tb-field__input').map(input => input.textAlign),
+                    String(trigger.right - value.right < trigger.width / 2)];
+                host.remove();
+                return values;
+            }
+            """);
+
+        Assert.Equal(["flex-start", "center", "start", "end", "true"], values);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

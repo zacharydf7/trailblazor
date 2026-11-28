@@ -17,6 +17,12 @@ public abstract class TbBoxedFieldBase<[DynamicallyAccessedMembers(DynamicallyAc
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
 
-    private protected override string FieldModifiers =>
-        ClassNames.Join(ClassNames.Modifier("tb-field", Variant), ClassNames.Modifier("tb-field", Size));
+    /// <summary>Where the text sits in the box, such as <see cref="Trailblazor.TextAlign.Center"/> for a page number or
+    /// <see cref="Trailblazor.TextAlign.End"/> for an amount. Leave it null for the field's own alignment.</summary>
+    [Parameter]
+    public TextAlign? TextAlign { get; set; }
+
+    private protected override string FieldModifiers => ClassNames.Join(ClassNames.Modifier("tb-field", Variant),
+        ClassNames.Modifier("tb-field", Size),
+        TextAlign is { } align ? ClassNames.Modifier("tb-field", "text-align", align) : null);
 }
