@@ -68,8 +68,8 @@
     public bool Revealable { get; set; }
 
     /// <summary>The words the field shows and says to screen readers: the clear and show-password buttons' names, the
-    /// counter's words and the messages for an incomplete mask and a value past the limit. Each one left null uses the
-    /// app's text.</summary>
+    /// counter's words, a mask's format and the messages for an incomplete mask and a value past the limit. Each one
+    /// left null uses the app's text.</summary>
     [Parameter]
     public TextFieldLabels Labels { get; set; } = new();
 
@@ -171,7 +171,8 @@
         builder.AddAttribute(17, "aria-required", AriaRequired);
         builder.AddAttribute(18, "aria-invalid", ShowsInvalid ? "true" : null);
         builder.AddAttribute(19, "aria-describedby",
-            ShowCount ? ClassNames.Join(InputDescribedBy, CountId) : InputDescribedBy);
+            ClassNames.Join(InputDescribedBy, ShowCount ? CountId : null,
+                _mask is null || Errors.Count > 0 ? null : MaskId));
         builder.AddAttribute(20, "class", ClassNames.Join("tb-field__input", Classes?.Input));
         // Tests wait for data-ready before typing, since a prerendered field is replaced and loses the text. With a mask,
         // the mask's script sets it once it has attached.
@@ -208,8 +209,30 @@
 
     private string CountId => $"{FieldId}-count";
 
-    private protected override RenderFragment? AfterMessages =>
-        ShowCount ? FieldCount.Render(CountId, Text?.Length ?? 0, MaxLength, (Commits, Text), SaidTemplate) : null;
+    private string MaskId => $"{FieldId}-mask";
+
+    // The format in words, since a placeholder of underscores goes as soon as typing starts.
+    private string MaskFormat => string.Format(CultureInfo.CurrentCulture,
+        Labels.MaskFormat ?? Localizer[TbStrings.TextFieldMaskFormat], _mask!.Example);
+
+    private protected override RenderFragment? AfterMessages => builder =>
+    {
+        if (ShowCount)
+        {
+            builder.AddContent(0,
+                FieldCount.Render(CountId, Text?.Length ?? 0, MaxLength, (Commits, Text), SaidTemplate));
+        }
+
+        if (_mask is not null)
+        {
+            builder.OpenElement(1, "span");
+            builder.AddAttribute(2, "id", MaskId);
+            builder.AddAttribute(3, "class", "tb-visually-hidden");
+            builder.AddAttribute(4, "data-part", "mask-format");
+            builder.AddContent(5, MaskFormat);
+            builder.CloseElement();
+        }
+    };
 
     private string SaidTemplate(int count) =>
         FieldCount.Said(Localizer, MaxLength, count, Labels.Count, Labels.CountOfLimit);
@@ -350,7 +373,7 @@
         if (slotted.Length > 0 && slotted.Length < _mask.Slots)
         {
             value = default;
-            error = FormatMessage(Labels.MaskIncomplete ?? Localizer[TbStrings.TextFieldMaskIncomplete]);
+            error = FormatMessage(Labels.MaskIncomplete ?? Localizer[TbStrings.TextFieldMaskIncomplete], _mask.Example);
             return false;
         }
 

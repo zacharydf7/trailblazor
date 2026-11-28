@@ -60,7 +60,31 @@ public class TextFieldMaskTests : BunitContext
         Assert.False(changed);
         Assert.Equal("(555) 12", cut.Find("input").GetAttribute("value"));
         Assert.Equal("true", cut.Find("input").GetAttribute("aria-invalid"));
-        Assert.Equal("Phone isn't complete.", cut.Find("[data-part=error]").TextContent.Trim());
+        Assert.Equal("Phone isn't complete. Enter it as (123) 456-7890.",
+            cut.Find("[data-part=error]").TextContent.Trim());
+    }
+
+    [Theory]
+    [InlineData(Phone, "Enter it as (123) 456-7890.")]
+    [InlineData("aa-0-**", "Enter it as AB-1-CD.")]
+    public void Render_ShouldDescribeTheFormatInWords_WhenMasked(string mask, string expected)
+    {
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "Code")
+            .Add(field => field.Mask, mask).Add(field => field.Invalid, true));
+
+        var format = cut.Find("[data-part=mask-format]");
+        Assert.Equal(expected, format.TextContent);
+        Assert.Contains("tb-visually-hidden", format.ClassList);
+        Assert.Contains(format.Id, cut.Find("input").GetAttribute("aria-describedby")!.Split(' '));
+    }
+
+    [Fact]
+    public void Render_ShouldSayTheGivenFormatWords_WhenLabelsWordTheFormat()
+    {
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "Phone")
+            .Add(field => field.Mask, Phone).Add(field => field.Labels, new() { MaskFormat = "Type {0}." }));
+
+        Assert.Equal("Type (123) 456-7890.", cut.Find("[data-part=mask-format]").TextContent);
     }
 
     [Fact]

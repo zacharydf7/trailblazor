@@ -488,7 +488,7 @@ public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await phone.BlurAsync();
 
         await Expect(phone).ToHaveAttributeAsync("aria-invalid", "true");
-        await Expect(phone).ToHaveAccessibleDescriptionAsync("Phone isn't complete.");
+        await Expect(phone).ToHaveAccessibleDescriptionAsync("Phone isn't complete. Enter it as (123) 456-7890.");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -550,7 +550,7 @@ public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(phone).ToHaveValueAsync("(555) 12");
         await Expect(phone).ToHaveAttributeAsync("aria-invalid", "true");
-        await Expect(phone).ToHaveAccessibleDescriptionAsync("Phone isn't complete.");
+        await Expect(phone).ToHaveAccessibleDescriptionAsync("Phone isn't complete. Enter it as (123) 456-7890.");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

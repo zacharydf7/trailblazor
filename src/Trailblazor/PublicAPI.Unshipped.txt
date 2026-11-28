@@ -8773,3 +8773,6 @@ const Trailblazor.TbStrings.SpeechToTextNetwork = "SpeechToText.Network" -> stri
 Trailblazor.SpeechToTextLabels.Other.get -> string?
 Trailblazor.SpeechToTextLabels.Other.init -> void
 const Trailblazor.TbStrings.SpeechToTextOther = "SpeechToText.Other" -> string!
+Trailblazor.TextFieldLabels.MaskFormat.get -> string?
+Trailblazor.TextFieldLabels.MaskFormat.init -> void
+const Trailblazor.TbStrings.TextFieldMaskFormat = "TextField.MaskFormat" -> string!

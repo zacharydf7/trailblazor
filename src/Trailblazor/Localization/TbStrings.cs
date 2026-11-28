@@ -1337,9 +1337,13 @@ public static class TbStrings
     /// pressed while the password shows.</summary>
     public const string TextFieldShowPassword = "TextField.ShowPassword";
 
-    /// <summary>"{0} isn't complete.": shown when a masked text field has empty slots; {0} is the field's label.
-    /// </summary>
+    /// <summary>"{0} isn't complete. Enter it as {1}.": shown when a masked text field has empty slots; {0} is the
+    /// field's label and {1} the mask filled in, such as "(123) 456-7890".</summary>
     public const string TextFieldMaskIncomplete = "TextField.MaskIncomplete";
+
+    /// <summary>"Enter it as {0}.": describes a masked text field while no error message shows; {0} is the mask
+    /// filled in, such as "(123) 456-7890".</summary>
+    public const string TextFieldMaskFormat = "TextField.MaskFormat";
 
     /// <summary>"Formatting": names a rich text editor's toolbar.</summary>
     public const string RichTextEditorToolbar = "RichTextEditor.Toolbar";
@@ -2556,7 +2560,8 @@ public static class TbStrings
         [TextFieldCountOfLimitOne] = "{0} of {1} character",
         [TextFieldCharactersLeft] = "{0} characters left.",
         [TextFieldCharactersLeftOne] = "{0} character left.",
-        [TextFieldMaskIncomplete] = "{0} isn't complete.",
+        [TextFieldMaskIncomplete] = "{0} isn't complete. Enter it as {1}.",
+        [TextFieldMaskFormat] = "Enter it as {0}.",
         [RichTextEditorToolbar] = "Formatting",
         [RichTextEditorBold] = "Bold",
         [RichTextEditorItalic] = "Italic",

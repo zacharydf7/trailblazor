@@ -7872,8 +7872,11 @@ public static class ExampleCatalog
                 new("mask", "Mask", "`Mask` fits typing to a pattern such as `(000) 000-0000`, where `0` is a digit, "
                     + "`a` a letter and `*` either, and adds the parentheses and dashes as you type, keeping the caret "
                     + "in place. The value holds only what was typed into the slots, or the whole text, parentheses "
-                    + "and dashes included, with `IncludeMaskLiterals`. A partly filled field shows that it isn't "
-                    + "complete, or the message in `Labels.MaskIncomplete`.", typeof(TextFieldMaskExample)),
+                    + "and dashes included, with `IncludeMaskLiterals`. While no error message shows, the field is "
+                    + "described by its format in words, such as \"Enter it as (123) 456-7890.\" (`Labels.MaskFormat`), "
+                    + "since the placeholder of underscores goes as soon as typing starts. A partly filled field says "
+                    + "it isn't complete and how to enter it, or the message in `Labels.MaskIncomplete`.",
+                typeof(TextFieldMaskExample)),
                 new("character-limit", "Character limit and count", "`MaxLength` stops typing and pasting at a "
                     + "number of characters, and a longer value set from code shows an error. `ShowCount` puts a count "
                     + "of the field's characters under it, out of the limit if there is one, and updates it in the "
@@ -7910,6 +7913,9 @@ public static class ExampleCatalog
             Labeling =
             [
                 "The `Label` is a real `<label>` and names the field; give every field one. A placeholder is not a label.",
+                "A masked field's description says its format, such as \"Enter it as (123) 456-7890.\", while no "
+                    + "error message shows, since the placeholder of underscores goes once typing starts. The "
+                    + "incomplete message says the format instead.",
             ],
             Announcements =
             [
@@ -7989,6 +7995,8 @@ public static class ExampleCatalog
                 new("count", "The counter under the field, with `ShowCount`."),
                 new("count-shown", "The counter's text, such as 12 / 200, which screen readers skip."),
                 new("count-said", "The counter's words for screen readers, such as 12 of 200 characters."),
+                new("mask-format", "With a `Mask`, the hidden format in words that describes the field while no "
+                    + "error message shows."),
             ],
             Scenario = new("validation-and-server-errors", "it enters a permit number that is too short, reads the "
                 + "field's error, and fixes the number; then it checks a handle that is taken, reads the error the "

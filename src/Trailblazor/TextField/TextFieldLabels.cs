@@ -12,8 +12,14 @@ public sealed record TextFieldLabels
     public string? ShowPassword { get; init; }
 
     /// <summary>The message for a masked field that holds only part of its pattern, with <c>{0}</c> for the field's
-    /// label. Leave it null for the app's text for <see cref="TbStrings.TextFieldMaskIncomplete"/>.</summary>
+    /// label and <c>{1}</c> for the mask filled in, such as "(123) 456-7890". Leave it null for the app's text for
+    /// <see cref="TbStrings.TextFieldMaskIncomplete"/>.</summary>
     public string? MaskIncomplete { get; init; }
+
+    /// <summary>The masked field's format in words, with <c>{0}</c> for the mask filled in, such as "(123) 456-7890".
+    /// Screen readers read it as the field's description while no error message shows. Leave it null for the app's
+    /// text for <see cref="TbStrings.TextFieldMaskFormat"/>.</summary>
+    public string? MaskFormat { get; init; }
 
     /// <summary>The message for a value longer than <c>MaxLength</c>, with <c>{0}</c> for the field's label and
     /// <c>{1}</c> for the limit. Leave it null for the app's text for <see cref="TbStrings.TextFieldTooLong"/>.
