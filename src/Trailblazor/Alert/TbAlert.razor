@@ -54,7 +54,8 @@
 
     /// <summary>The alert's meaning, which sets its color and role: <c>alert</c> for danger and warning,
     /// <c>status</c> for the others. Screen readers may not announce a status alert that is added to the page
-    /// with its message already in it. Defaults to <see cref="Trailblazor.Tone.Info"/>.</summary>
+    /// with its message already in it. A <c>role</c> the app passes, such as <c>note</c> for an alert that's part of
+    /// the page's content, replaces the role the tone sets. Defaults to <see cref="Trailblazor.Tone.Info"/>.</summary>
     [Parameter]
     public Tone Tone { get; set; } = Tone.Info;
 

@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor;
 
-// One visible toast and its timer, which pauses while focus is on it or while the toaster pauses every toast. C#, so it
-// can stay internal.
+// One visible toast and its timer, which pauses while the toaster pauses every toast, and while focus is on it even
+// where the toaster's script doesn't run. C#, so it can stay internal.
 internal sealed class ToastFrame : ComponentBase, IDisposable
 {
     private ITimer? _timer;
@@ -21,7 +21,7 @@ internal sealed class ToastFrame : ComponentBase, IDisposable
     [Parameter]
     public bool Leaving { get; set; }
 
-    // The pointer is on the toaster or the page is hidden.
+    // The pointer or focus is on the toaster, or the page is hidden.
     [Parameter]
     public bool Paused { get; set; }
 

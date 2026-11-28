@@ -123,6 +123,41 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toasts_ShouldAllStayOpen_WhenFocusIsOnOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/toasts");
+        var pair = page.GetByRole(AriaRole.Button, new() { Name = "Show a pair" });
+        await pair.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Toast(page, "Quick two")).ToBeVisibleAsync();
+
+        await page.Keyboard.PressAsync("F8");
+        await Expect(page.Locator("[data-part=toast] :focus")).ToHaveCountAsync(1);
+        await page.WaitForTimeoutAsync(4000);
+        await Expect(Toast(page, "Quick one")).ToBeVisibleAsync();
+        await Expect(Toast(page, "Quick two")).ToBeVisibleAsync();
+
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(page.Locator("[data-part=toast]")).ToHaveCountAsync(0, new() { Timeout = 10_000 });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toasts_ShouldTimeOutAgain_WhenTheFocusedToastIsDismissed(string browser)
+    {
+        var page = await OpenAsync(browser, "/toasts");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Fail" }).ClickAsync();
+        var dismiss = Toast(page, "Upload failed").GetByRole(AriaRole.Button, new() { Name = "Dismiss" });
+        await dismiss.FocusAsync();
+        await dismiss.ClickAsync();
+        await Expect(Toast(page, "Upload failed")).ToHaveCountAsync(0);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Quick", Exact = true }).ClickAsync();
+        await Expect(Toast(page, "Quick note")).ToBeVisibleAsync();
+
+        await Expect(Toast(page, "Quick note")).ToHaveCountAsync(0, new() { Timeout = 10_000 });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Toasts_ShouldKeepTiming_WhenAnotherIsDismissedWithTheMouse(string browser)
     {
         var page = await OpenAsync(browser, "/toasts");

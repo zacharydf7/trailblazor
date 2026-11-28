@@ -25,6 +25,7 @@ Nothing of its own. The close button and actions are native buttons, so a tap is
 - [x] Other tones are polite. `TbAlertTests.Render_ShouldBeAPoliteInfoAlertWithoutAClose_WhenNoParametersAreSet`
 - [x] The close button has a name. `TbAlertTests.Click_ShouldRaiseOnClose_WhenTheCloseButtonIsClicked`
 - [x] In forced colors, a soft or filled alert has a border on every side, since its fill is dropped there; the start bar stays. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`
+- [x] A `role` the app passes, such as `note` for an alert that's part of the page's content, replaces the live role, so a standing warning isn't read out as the page loads. `TbAlertTests.Render_ShouldKeepTheConsumerRole_WhenRoleIsPassed`
 
 ## Not applicable
 

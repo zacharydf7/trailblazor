@@ -46,6 +46,7 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] In forced colors, each toast has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] The announcer's live regions, which toasts are announced through, aren't atomic, so a screen reader reads only the new message, not the ones still in the region. `AnnouncerTests.AnnouncerHost_ShouldMarkBothRegionsNotAtomic_WhenRendered`
 - [ ] With NVDA and Firefox, and VoiceOver and Safari, a second message said within seven seconds of the first is the only one spoken. UNCONFIRMED
+- [x] Focus anywhere in the toaster pauses every toast, as the pointer does, so none runs out while a keyboard user reads the others (WCAG 2.2.1). `ToastTests.Toasts_ShouldAllStayOpen_WhenFocusIsOnOne`, `ToastTests.Toasts_ShouldTimeOutAgain_WhenTheFocusedToastIsDismissed`
 
 ## Not applicable
 

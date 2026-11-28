@@ -38,20 +38,29 @@ export function attachToaster(toaster, events) {
     // Only keyboard focus is handed on when its toast closes; a click on Dismiss leaves focus alone.
     const onFocusIn = event => {
         focused = event.target.matches(':focus-visible') ? event.target : null;
+        focusOn = true;
+        updatePause();
     };
     const onFocusOut = event => {
         if (event.relatedTarget && !toaster.contains(event.relatedTarget)) {
             focused = null;
         }
+
+        if (!toaster.contains(event.relatedTarget)) {
+            focusOn = false;
+            updatePause();
+        }
     };
 
-    // The pointer anywhere on the stack, or the page being hidden, pauses every toast, so none moves from under the
-    // pointer and none runs out unseen. A lifted finger fires pointerleave, while a tap's emulated mouse events send no
-    // mouseleave until the next tap elsewhere.
+    // The pointer or focus anywhere on the stack, or the page being hidden, pauses every toast, so none moves from
+    // under the pointer, none runs out while a keyboard user reads the others (WCAG 2.2.1) and none runs out unseen. A
+    // lifted finger fires pointerleave, while a tap's emulated mouse events send no mouseleave until the next tap
+    // elsewhere.
     let pointerOn = false;
+    let focusOn = false;
     let paused = false;
     const updatePause = () => {
-        if ((pointerOn || toaster.ownerDocument.hidden) !== paused) {
+        if ((pointerOn || focusOn || toaster.ownerDocument.hidden) !== paused) {
             paused = !paused;
             callDotNet(events, 'OnPause', paused);
         }
@@ -93,6 +102,7 @@ export function attachToaster(toaster, events) {
         }
 
         pointerOn = false;
+        focusOn = false;
         returnFocus = null;
         focused = null;
         if (page === document) {

@@ -6631,6 +6631,9 @@ public static class ExampleCatalog
             [
                 "Screen readers may not read a status alert that is added to the page with its message already in it. "
                     + "Add it empty and then set the message, or use `IAnnouncer`.",
+                "For an alert that's part of the page's content rather than news, such as a standing warning above a "
+                    + "form, pass a role of its own, like `role=\"note\"`, so screen readers don't read it out as the "
+                    + "page loads. The role you pass replaces the alert's.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -16677,8 +16680,7 @@ public static class ExampleCatalog
                 new("duration", "How long it stays", "`Duration` sets how long a toast stays, and `StayOpen` keeps it "
                     + "until it's dismissed. Danger toasts and toasts with an `Action` stay until they are dismissed "
                     + "unless given a `Duration`, so the action can't time out unseen. Every toast's timer pauses while "
-                    + "the pointer is over any toast or the page is hidden, and a toast's timer also pauses while it "
-                    + "has focus.", typeof(ToastDurationExample)),
+                    + "the pointer or focus is on any toast, or the page is hidden.", typeof(ToastDurationExample)),
                 new("key", "Updating a toast", "`Key` identifies a toast's message. Showing a toast with the key of "
                     + "one that's still open updates that toast instead of adding another.", typeof(ToastKeyExample)),
                 new("icon", "Icon", "`Icon` replaces a toast's tone icon, and `ShowIcon = false` removes it. The "
