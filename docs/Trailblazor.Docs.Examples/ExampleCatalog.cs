@@ -354,7 +354,10 @@ public static class ExampleCatalog
             Sections =
             [
                 new("styles", "Styles", "`TextStyle` picks a step of the type scale. It changes only the look, and "
-                    + "adds no meaning for screen readers.", typeof(TextExample)),
+                    + "adds no meaning for screen readers. `Display` grows with the window, from 30px on a phone to "
+                    + "48px on a wide screen. Display, Headline and Title have slightly tighter letter spacing and "
+                    + "balance their lines, and body text tries not to leave one word alone on its last line.",
+                typeof(TextExample)),
                 new("elements", "Elements", "`As` renders the text as another element, so a heading is a real heading. "
                     + "Choose the level that fits the page's outline, whatever `TextStyle` it looks like.",
                     typeof(TextElementExample)),

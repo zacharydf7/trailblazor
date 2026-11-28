@@ -308,12 +308,16 @@
         --tb-font-size-xl: 1.25rem;
         --tb-font-size-2xl: 1.5rem;
         --tb-font-size-3xl: 1.875rem;
+        --tb-font-size-4xl: 2.25rem;
+        --tb-font-size-5xl: 3rem;
         --tb-font-weight-regular: 400;
         --tb-font-weight-medium: 500;
         --tb-font-weight-semibold: 600;
         --tb-font-weight-bold: 700;
         --tb-line-height-tight: 1.25;
         --tb-line-height-normal: 1.5;
+        --tb-letter-spacing-tight: -0.02em;
+        --tb-letter-spacing-normal: 0;
 
         --tb-space-0: 0px;
         --tb-space-1: 0.25rem;
@@ -934,11 +938,14 @@
         line-height: var(--tb-line-height-normal);
     }
 
+    /* Display grows with the window, from 3xl at a phone's 375px to 5xl at 1280px. */
     .tb-text--display {
         font-family: var(--tb-font-family-heading);
-        font-size: var(--tb-font-size-3xl);
+        font-size: clamp(var(--tb-font-size-3xl), 1.4rem + 2vw, var(--tb-font-size-5xl));
         font-weight: var(--tb-font-weight-bold);
         line-height: var(--tb-line-height-tight);
+        letter-spacing: var(--tb-letter-spacing-tight);
+        text-wrap-style: balance;
     }
 
     .tb-text--headline {
@@ -946,6 +953,8 @@
         font-size: var(--tb-font-size-2xl);
         font-weight: var(--tb-font-weight-semibold);
         line-height: var(--tb-line-height-tight);
+        letter-spacing: var(--tb-letter-spacing-tight);
+        text-wrap-style: balance;
     }
 
     .tb-text--title {
@@ -953,6 +962,8 @@
         font-size: var(--tb-font-size-xl);
         font-weight: var(--tb-font-weight-semibold);
         line-height: var(--tb-line-height-tight);
+        letter-spacing: var(--tb-letter-spacing-tight);
+        text-wrap-style: balance;
     }
 
     .tb-text--subtitle {
@@ -962,10 +973,12 @@
 
     .tb-text--body {
         font-size: var(--tb-font-size-md);
+        text-wrap-style: pretty;
     }
 
     .tb-text--bodysmall {
         font-size: var(--tb-font-size-sm);
+        text-wrap-style: pretty;
     }
 
     .tb-text--label {

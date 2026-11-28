@@ -24,6 +24,7 @@ Familiar apps: none; it isn't a control
 
 ## Layout
 
+- [x] `Display` grows with the window, from `--tb-font-size-3xl` at 375px wide to `--tb-font-size-5xl` at 1280px, and Display, Headline and Title balance their lines, while text inside a parent that doesn't wrap still doesn't. `TextTests.Text_ShouldSizeAndWrapByStyle_WhenThePageIsResized`
 - [x] Right-to-left text is cut off at its left end, and its tooltip shows. `TextTests.FullText_ShouldShowItsTooltip_WhenRightToLeftTextIsCutOff`
 
 ## Screen readers

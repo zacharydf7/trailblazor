@@ -49,9 +49,14 @@ public class TbTextTests : BunitContext
     }
 
     [Theory]
+    [InlineData(TextStyle.Display, "tb-text--display")]
+    [InlineData(TextStyle.Headline, "tb-text--headline")]
+    [InlineData(TextStyle.Title, "tb-text--title")]
+    [InlineData(TextStyle.Subtitle, "tb-text--subtitle")]
     [InlineData(TextStyle.BodySmall, "tb-text--bodysmall")]
     [InlineData(TextStyle.Label, "tb-text--label")]
-    public void Render_ShouldAddTheStyleClass_WhenGivenASmallStep(TextStyle style, string modifier)
+    [InlineData(TextStyle.Caption, "tb-text--caption")]
+    public void Render_ShouldAddTheStyleClass_WhenGivenAStyle(TextStyle style, string modifier)
     {
         var cut = Render<TbText>(parameters => parameters.Add(text => text.TextStyle, style));
 

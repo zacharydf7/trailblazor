@@ -86,6 +86,7 @@ public static partial class DesignTokens
         _ when name.StartsWith("--tb-font-size", StringComparison.Ordinal) => "Text size",
         _ when name.StartsWith("--tb-font-weight", StringComparison.Ordinal) => "Text weight",
         _ when name.StartsWith("--tb-line-height", StringComparison.Ordinal) => "Line height",
+        _ when name.StartsWith("--tb-letter-spacing", StringComparison.Ordinal) => "Letter spacing",
         _ when name.StartsWith("--tb-space", StringComparison.Ordinal) => "Spacing step",
         _ when name.StartsWith("--tb-radius", StringComparison.Ordinal) => "Corner radius",
         _ when name.StartsWith("--tb-shadow", StringComparison.Ordinal) => "Shadow",

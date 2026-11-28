@@ -95,6 +95,16 @@
             your text and the components match without any CSS of your own. On a page it doesn't mark, the components
             take your page's font.
         </TbText>
+        <TbText>
+            The type scale runs from <code>--tb-font-size-xs</code>, 12px, to <code>--tb-font-size-5xl</code>, 48px.
+            <code>TbText</code>'s <code>Display</code> style grows with the window, from <code>--tb-font-size-3xl</code>
+            on a phone to <code>--tb-font-size-5xl</code> on a wide screen; the other styles keep one size, and no
+            style uses <code>--tb-font-size-4xl</code>, which is there for your own headings. Display, Headline and
+            Title take <code>--tb-letter-spacing-tight</code> and balance their lines, and Body and BodySmall text
+            try not to leave one word alone on the last line, in browsers that support it. To give headings the same
+            letter spacing as body text, set <code>--tb-letter-spacing-tight</code> to
+            <code>var(--tb-letter-spacing-normal)</code>.
+        </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Your own font, everywhere</TbText>
         <TbText>

@@ -275,8 +275,6 @@ a:focus-visible {
     margin-block-end: var(--tb-space-2);
     font-family: var(--docs-display);
     font-size: clamp(2rem, 4vw, 2.6rem);
-    letter-spacing: -0.025em;
-    text-wrap: balance;
 }
 
 .docs-lead {
@@ -291,8 +289,6 @@ a:focus-visible {
     padding-block-start: var(--tb-space-6);
     border-block-start: 1px solid var(--tb-border-subtle);
     font-family: var(--docs-display);
-    letter-spacing: -0.015em;
-    text-wrap: balance;
 }
 
 /* The heading holds the section's id, so a link to it scrolls the rule above it into view too. */
@@ -1096,8 +1092,6 @@ code {
     margin: 0 0 var(--tb-space-2);
     font-family: var(--docs-display);
     font-size: clamp(1.7rem, 3vw, 2.2rem);
-    letter-spacing: -0.025em;
-    text-wrap: balance;
 }
 
 .docs-band__head p {

@@ -106,6 +106,7 @@ they run by version. The docs site's Upgrading page is built from both.
 #### 2026-11-28
 
 - A read-only `TbRadioGroup` or `TbRating` keeps every option focusable instead of disabling all but the chosen one, so a group with nothing chosen can still be reached and read. The arrow keys move focus between the options without choosing one, and Trailblazor's startup script cancels the clicks and keys that would change the choice, on static pages too.
+- New type tokens `--tb-font-size-4xl` (36px), `--tb-font-size-5xl` (48px), `--tb-letter-spacing-tight` (-0.02em) and `--tb-letter-spacing-normal` (0). `TbText`'s `Display` style grows with the window from `--tb-font-size-3xl` to `--tb-font-size-5xl`; Display, Headline and Title take the tight letter spacing and `text-wrap-style: balance`, and Body and BodySmall take `text-wrap-style: pretty`.
 - `TbTour`'s step is described by its position as well as its body, and the position has an `id`.
 - `TbLightbox`'s stage no longer has an `aria-label`, so the alt text is read once.
 - `TbCarousel`'s slide picker is a `group` named "Choose slide to display" (`Labels.Picker`).

@@ -10,6 +10,43 @@ public class TextTests(BrowserFixture fixture) : BrowserTest(fixture)
         + "sides, two creek crossings and a long descent through switchbacks to the trailhead.";
     private const string Permit = "Permit TRL-2026-004173-N";
 
+    // Only a browser resolves clamp() against the window and computes text-wrap.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Text_ShouldSizeAndWrapByStyle_WhenThePageIsResized(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/text");
+        var display = page.Locator(".tb-text--display").First;
+        Task<double> SizeAsync() =>
+            display.EvaluateAsync<double>("text => parseFloat(getComputedStyle(text).fontSize)");
+
+        await page.SetViewportSizeAsync(375, 800);
+        var phone = await SizeAsync();
+        await page.SetViewportSizeAsync(1280, 800);
+        var desktop = await SizeAsync();
+        await page.SetViewportSizeAsync(800, 800);
+        var between = await SizeAsync();
+        var wrap = await page.Locator(".tb-text--headline").First
+            .EvaluateAsync<string>("text => getComputedStyle(text).textWrapStyle ?? getComputedStyle(text).textWrap");
+        // Text inside a parent that keeps it on one line, such as an app bar's title, still doesn't wrap.
+        var held = await page.EvaluateAsync<string>("""
+            () => {
+                const parent = document.querySelector('main').appendChild(document.createElement('div'));
+                parent.style.whiteSpace = 'nowrap';
+                parent.innerHTML = '<p class="tb-text tb-text--body">One line</p>'
+                    + '<p class="tb-text tb-text--title">Title</p>';
+                const modes = [...parent.children].map(text => getComputedStyle(text).textWrapMode).join(' ');
+                parent.remove();
+                return modes;
+            }
+            """);
+
+        Assert.Equal(30, phone, 0.5);
+        Assert.Equal(48, desktop, 0.5);
+        Assert.InRange(between, 31, 47);
+        Assert.Contains("balance", wrap);
+        Assert.Equal("nowrap nowrap", held);
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task FullText_ShouldShowOnHoverAndFocusAndHideOnEscape_WhenTheTextIsCutOff(string browser)
     {
