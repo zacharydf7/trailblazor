@@ -33,6 +33,7 @@ document.addEventListener('keydown', event => {
         const radios = [...target.closest('[role=radiogroup]').querySelectorAll('input[type=radio]:not(:disabled)')];
         const back = event.key === 'ArrowUp'
             || event.key === (getComputedStyle(target).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft');
-        radios[(radios.indexOf(target) + (back ? radios.length - 1 : 1)) % radios.length].focus();
+        const next = radios[(radios.indexOf(target) + (back ? radios.length - 1 : 1)) % radios.length];
+        /** @type {HTMLElement} */ (next).focus();
     }
 }, { capture: true });
