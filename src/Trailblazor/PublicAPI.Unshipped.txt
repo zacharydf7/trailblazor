@@ -8822,3 +8822,15 @@ override Trailblazor.LeaveGuardLabels.ToString() -> string!
 static Trailblazor.LeaveGuardLabels.operator !=(Trailblazor.LeaveGuardLabels? left, Trailblazor.LeaveGuardLabels? right) -> bool
 static Trailblazor.LeaveGuardLabels.operator ==(Trailblazor.LeaveGuardLabels? left, Trailblazor.LeaveGuardLabels? right) -> bool
 ~override Trailblazor.TbLeaveGuard.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Trailblazor.TbNavGroup.Disabled.get -> bool
+Trailblazor.TbNavGroup.Disabled.set -> void
+Trailblazor.TbNavLink.Disabled.get -> bool
+Trailblazor.TbNavLink.Disabled.set -> void
+Trailblazor.TbNavLink.ForceLoad.get -> bool
+Trailblazor.TbNavLink.ForceLoad.set -> void
+Trailblazor.TbNavLink.NewTab.get -> bool
+Trailblazor.TbNavLink.NewTab.set -> void
+Trailblazor.TbNavLink.NewTabHint.get -> string?
+Trailblazor.TbNavLink.NewTabHint.set -> void
+Trailblazor.TbNavLink.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs!>
+Trailblazor.TbNavLink.OnClick.set -> void

@@ -6780,6 +6780,14 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         font-weight: var(--tb-font-weight-semibold);
     }
 
+    .tb-nav-menu__link--disabled,
+    .tb-nav-menu__link--disabled:is(:hover, :active),
+    .tb-nav-menu__toggle[aria-disabled="true"] {
+        background: none;
+        color: var(--tb-color-text-disabled);
+        cursor: default;
+    }
+
     .tb-nav-menu__label {
         flex: 1;
         min-width: 0;
@@ -6823,6 +6831,11 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
             background: Highlight;
             color: HighlightText;
             forced-color-adjust: none;
+        }
+
+        .tb-nav-menu__link--disabled,
+        .tb-nav-menu__toggle[aria-disabled="true"] {
+            color: GrayText;
         }
     }
 

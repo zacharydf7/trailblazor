@@ -6446,6 +6446,15 @@ public static class ExampleCatalog
                     + "`Match=\"NavLinkMatch.All\"`, as the home page needs. `End` holds a badge or a count. A "
                     + "`TbNavGroup` opens and closes its links, and opens by itself when it holds the current page. "
                     + "On its own, put the menu in a `nav` with an `aria-label`.", typeof(AppShellNavMenuExample)),
+                new("link-options", "Other kinds of link", "`NewTab`, for help or a report outside the app, opens "
+                    + "the link in a new tab and tells screen reader users so. `ForceLoad` loads a whole new page, for "
+                    + "signing out or a download the server sends; here it reloads this page. `OnClick` runs as the "
+                    + "link is followed, though with `ForceLoad` the new page can arrive before it finishes. Attributes "
+                    + "the link doesn't know, such as `rel` or `data-testid`, go on its `a`.",
+                    typeof(AppShellNavLinkOptionsExample)),
+                new("disabled-links", "Disabled links and groups", "`Disabled` keeps a link, or a whole `TbNavGroup`, "
+                    + "in its place for a page the user may not open: it stays focusable, says it's unavailable and is "
+                    + "never the current page, and a disabled group stays closed.", typeof(AppShellNavDisabledExample)),
             ],
             Api =
             [
@@ -6490,6 +6499,7 @@ public static class ExampleCatalog
                     + "drawer.",
                 "The skip link reads \"Skip to content\", or `Labels.SkipLink`.",
                 "Each group's button is named by its `Text`.",
+                "A `NewTab` link adds \"(opens in a new tab)\" for screen readers, or its `NewTabHint`.",
             ],
             Announcements =
             [
@@ -6501,6 +6511,9 @@ public static class ExampleCatalog
                 "On a narrow window the navigation opens in a modal drawer, so focus moves into it, stays there, and "
                     + "goes back to the menu button as it closes.",
                 "In forced-colors mode, such as Windows high contrast, the current link takes the system's highlight.",
+                "A disabled link or group has `aria-disabled=\"true\"` and stays a tab stop, so people can find it "
+                    + "and hear that it's unavailable; a disabled link has no `href`, and takes the role `link` so it's "
+                    + "still read as one. In forced-colors mode it takes the system's gray.",
             ],
             AppDuties =
             [
@@ -6514,7 +6527,7 @@ public static class ExampleCatalog
             [
                 "The links already work, and the skip link goes to the content. The menu button, the groups and the "
                     + "drawer start working once the page is interactive; a group holding the current page is already "
-                    + "open.",
+                    + "open, unless it's disabled. A link's `OnClick` runs only once the page is interactive.",
             ],
             Target = new("navigation", "Main"),
             Blocks = ["tb-app-shell", "tb-app-bar", "tb-nav-menu"],
@@ -6553,6 +6566,8 @@ public static class ExampleCatalog
                 "`ExpandAsync(\"Settings\")` and `CollapseAsync(\"Settings\")` open and close a group the same way, "
                     + "and `ExpandedAsync(\"Settings\")` (`Expanded` in bUnit) reads whether it's open.",
                 "`CurrentAsync()` (`Current` in bUnit) reads the current page's link.",
+                "`FollowAsync` throws for a disabled link, and `ExpandAsync` for a disabled group, as a click there "
+                    + "does nothing.",
                 "By hand, find the navigation with `GetByRole(AriaRole.Navigation, new() { Name = \"Main\" })`, and "
                     + "the current page's link with `Locator(\"[aria-current=page]\")`.",
                 "Playwright's window is wide unless you set `ViewportSize`; set it narrower than 768px to test the "

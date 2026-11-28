@@ -3,8 +3,10 @@
 
 <li @attributes="AdditionalAttributes" data-part="nav-group" style="@Style"
     class="@ClassNames.Join("tb-nav-menu__item", Class)">
-    <button type="button" aria-expanded="@(_expanded ? "true" : "false")" aria-controls="@ItemsId"
-            data-part="group-toggle" class="tb-nav-menu__link tb-nav-menu__toggle" @onclick="ToggleAsync"
+    @* A disabled group stays closed but focusable, so it can be found and read as unavailable. *@
+    <button type="button" aria-expanded="@(Open ? "true" : "false")" aria-controls="@ItemsId"
+            aria-disabled="@(Disabled ? "true" : null)" data-part="group-toggle"
+            class="tb-nav-menu__link tb-nav-menu__toggle" @onclick="ToggleAsync"
             data-commits="@(RendererInfo.IsInteractive ? _commits : null)">
         @if (Icon is { } icon)
         {
@@ -14,7 +16,7 @@
         <TbIcon Icon="BuiltInIcons.ChevronDown" Size="Size.Small" class="tb-nav-menu__chevron" />
     </button>
     @* The links stay rendered while the group is closed, so a link to the current page can open it. *@
-    <ul role="list" id="@ItemsId" hidden="@(!_expanded)" data-part="group-items" class="tb-nav-menu__items">
+    <ul role="list" id="@ItemsId" hidden="@(!Open)" data-part="group-items" class="tb-nav-menu__items">
         <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
     </ul>
 </li>
@@ -25,6 +27,8 @@
     // Counts the toggles whose ExpandedChanged has finished, so a test can wait for the app's answer.
     private int _commits;
     private bool _lastExpanded;
+    // A disabled group holding the current page opens once it's enabled again.
+    private bool _revealWhenEnabled;
 
     /// <summary>The group's name, on the button that opens and closes it.</summary>
     [Parameter, EditorRequired]
@@ -38,6 +42,11 @@
     /// people are on opens by itself.</summary>
     [Parameter]
     public bool Expanded { get; set; }
+
+    /// <summary>Turns the group off, such as for a section the user may not open: it stays closed, even when it holds
+    /// the current page, and its button stays focusable and says it is unavailable.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
 
     /// <summary>Raised when the group opens or closes.</summary>
     [Parameter]
@@ -54,6 +63,8 @@
     private TbNavGroup? Parent { get; set; }
 
     private string ItemsId => $"{_id}-items";
+
+    private bool Open => _expanded && !Disabled;
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -72,10 +83,22 @@
             _lastExpanded = Expanded;
             _expanded = Expanded;
         }
+
+        if (!Disabled && _revealWhenEnabled)
+        {
+            _revealWhenEnabled = false;
+            Reveal();
+        }
     }
 
     internal void Reveal()
     {
+        if (Disabled)
+        {
+            _revealWhenEnabled = true;
+            return;
+        }
+
         Parent?.Reveal();
         if (!_expanded)
         {
@@ -102,6 +125,11 @@
     {
         try
         {
+            if (Disabled)
+            {
+                return;
+            }
+
             _expanded = !_expanded;
             Menu!.Toggled(_expanded);
             await ExpandedChanged.InvokeAsync(_expanded);

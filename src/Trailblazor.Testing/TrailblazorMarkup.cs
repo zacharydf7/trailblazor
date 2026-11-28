@@ -2505,8 +2505,9 @@ public sealed class TbNavMenuDriver
 
     /// <summary>Follows the link with this text, through the groups named before it, as in
     /// <c>FollowAsync("Settings", "Profile")</c>. Each closed group opens as clicking it does, then the link's click
-    /// runs and the test's <c>NavigationManager</c> goes to its address. Throws for a link in a closed group the path
-    /// doesn't name, or for a closed group on a static page, which can't open.</summary>
+    /// runs and the test's <c>NavigationManager</c> goes to its address, unless it opens a new tab. Throws for a link
+    /// in a closed group the path doesn't name, a closed group on a static page, which can't open, or a disabled link
+    /// or group.</summary>
     public async Task FollowAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
@@ -2515,6 +2516,11 @@ public sealed class TbNavMenuDriver
         if (link.Closest("[data-part=group-items][hidden]") is not null)
         {
             throw InClosedGroup(path[^1]);
+        }
+
+        if (link.GetAttribute("aria-disabled") == "true")
+        {
+            throw new InvalidOperationException($"The link \"{path[^1]}\" is disabled.");
         }
 
         await link.ClickAsync(new MouseEventArgs { Detail = 1 });
@@ -2532,7 +2538,7 @@ public sealed class TbNavMenuDriver
 
     /// <summary>Opens each closed group on this path, as in <c>ExpandAsync("Settings", "Advanced")</c>. Each opens as
     /// clicking it does, and the app's <c>ExpandedChanged</c> runs. Throws for a group in a closed group the path
-    /// doesn't name, or for a closed group on a static page.</summary>
+    /// doesn't name, a closed group on a static page, or a disabled group.</summary>
     public async Task ExpandAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
@@ -2578,6 +2584,11 @@ public sealed class TbNavMenuDriver
 
     private async Task ToggleAsync(IElement toggle, string group, bool expanded)
     {
+        if (toggle.GetAttribute("aria-disabled") == "true")
+        {
+            throw new InvalidOperationException($"The group \"{group}\" is disabled.");
+        }
+
         if (_find().HasAttribute("data-static"))
         {
             throw new InvalidOperationException($"On a static page the group \"{group}\" doesn't "

@@ -149,6 +149,32 @@ public class TbNavMenuTests : BunitContext
     }
 
     [Fact]
+    public void Group_ShouldOpen_WhenItIsEnabledAgainWhileItHoldsTheCurrentPage()
+    {
+        Navigation.NavigateTo("admin/users");
+        var cut = Render<TbNavMenu>(parameters => parameters.AddChildContent(Admin(disabled: true)));
+
+        cut.Render(parameters => parameters.AddChildContent(Admin(disabled: false)));
+
+        Assert.Equal("true", cut.Find("[data-part=group-toggle]").GetAttribute("aria-expanded"));
+
+        static RenderFragment Admin(bool disabled) => builder =>
+        {
+            builder.OpenComponent<TbNavGroup>(0);
+            builder.AddAttribute(1, nameof(TbNavGroup.Text), "Admin");
+            builder.AddAttribute(2, nameof(TbNavGroup.Disabled), disabled);
+            builder.AddAttribute(3, nameof(TbNavGroup.ChildContent), (RenderFragment)(items =>
+            {
+                items.OpenComponent<TbNavLink>(0);
+                items.AddAttribute(1, nameof(TbNavLink.Href), "admin/users");
+                items.AddAttribute(2, nameof(TbNavLink.ChildContent), (RenderFragment)(text => text.AddContent(0, "Users")));
+                items.CloseComponent();
+            }));
+            builder.CloseComponent();
+        };
+    }
+
+    [Fact]
     public void Group_ShouldPutItsClassStyleAndAttributesOnItsListItem_WhenTheyArePassed()
     {
         var cut = Render<TbNavMenu>(parameters => parameters.AddChildContent<TbNavGroup>(group => group
@@ -171,16 +197,88 @@ public class TbNavMenuTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldPutAnItemsClassStyleAndAttributesOnItsListItem_WhenTheyArePassed()
+    public void Render_ShouldPutClassAndStyleOnTheItemAndAttributesOnTheLink_WhenTheyArePassed()
     {
         var cut = Render<TbNavMenu>(parameters => parameters.AddChildContent<TbNavLink>(link => link
             .Add(l => l.Href, "trails").Add(l => l.Class, "trails").Add(l => l.Style, "color: teal")
-            .AddUnmatched("data-kind", "main").AddChildContent("Trails")));
+            .AddUnmatched("data-kind", "main").AddUnmatched("target", "trail-window").AddChildContent("Trails")));
 
         var item = cut.Find("li");
+        var anchor = cut.Find("a");
 
         Assert.Contains("trails", item.ClassList);
-        Assert.Equal(("color: teal", "main"), (item.GetAttribute("style"), item.GetAttribute("data-kind")));
+        Assert.Equal(("color: teal", null), (item.GetAttribute("style"), item.GetAttribute("data-kind")));
+        Assert.Equal(("main", "trail-window"), (anchor.GetAttribute("data-kind"), anchor.GetAttribute("target")));
+    }
+
+    [Fact]
+    public void NewTab_ShouldOpenANewTabAndSaySo_WhenSet()
+    {
+        var cut = Render<TbNavMenu>(parameters => parameters.AddChildContent<TbNavLink>(link => link
+            .Add(l => l.Href, "https://example.com/help").Add(l => l.NewTab, true).AddUnmatched("rel", "help")
+            .AddChildContent("Help")));
+
+        var anchor = cut.Find("a");
+
+        Assert.Equal(("_blank", "help noopener noreferrer"), (anchor.GetAttribute("target"), anchor.GetAttribute("rel")));
+        Assert.Equal("Help (opens in a new tab)", anchor.TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task Disabled_ShouldKeepTheLinkFocusableButNeverFollowedOrCurrent_WhenSet()
+    {
+        Navigation.NavigateTo("reports");
+        var clicks = 0;
+        var cut = Render<TbNavMenu>(parameters => parameters.AddChildContent<TbNavLink>(link => link
+            .Add(l => l.Href, "reports").Add(l => l.Disabled, true).Add(l => l.OnClick, () => clicks++)
+            .AddChildContent("Reports")));
+
+        var anchor = cut.Find("a");
+        await anchor.ClickAsync(new());
+
+        Assert.Equal((null, "0", "true", null), (anchor.GetAttribute("href"), anchor.GetAttribute("tabindex"),
+            anchor.GetAttribute("aria-disabled"), anchor.GetAttribute("aria-current")));
+        Assert.Equal(0, clicks);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().NavMenu().FollowAsync("Reports"));
+    }
+
+    [Fact]
+    public async Task OnClick_ShouldRun_WhenTheLinkIsFollowed()
+    {
+        var clicks = 0;
+        var cut = Render<TbNavMenu>(parameters => parameters.AddChildContent<TbNavLink>(link => link
+            .Add(l => l.Href, "reports").Add(l => l.OnClick, () => clicks++).AddChildContent("Reports")));
+
+        await cut.Tb().NavMenu().FollowAsync("Reports");
+
+        Assert.Equal((1, "http://localhost/reports"), (clicks, Navigation.Uri));
+    }
+
+    [Fact]
+    public void ForceLoad_ShouldMarkTheLink_WhenSet()
+    {
+        var cut = Render<TbNavMenu>(parameters => parameters.AddChildContent<TbNavLink>(link => link
+            .Add(l => l.Href, "sign-out").Add(l => l.ForceLoad, true).AddChildContent("Sign out")));
+
+        Assert.True(cut.Find("a").HasAttribute("data-tb-force-load"));
+    }
+
+    [Fact]
+    public async Task Group_ShouldStayClosedAndRefuseToOpen_WhenDisabled()
+    {
+        Navigation.NavigateTo("admin/users");
+        var changes = new List<bool>();
+        var cut = Render<TbNavMenu>(parameters => parameters.AddChildContent<TbNavGroup>(group => group
+            .Add(g => g.Text, "Admin").Add(g => g.Disabled, true).Add(g => g.ExpandedChanged, (bool e) => changes.Add(e))
+            .AddChildContent<TbNavLink>(link => link.Add(l => l.Href, "admin/users").AddChildContent("Users"))));
+
+        var toggle = cut.Find("[data-part=group-toggle]");
+        await toggle.ClickAsync(new());
+
+        Assert.Empty(changes);
+        Assert.Equal(("true", "false"), (toggle.GetAttribute("aria-disabled"), toggle.GetAttribute("aria-expanded")));
+        Assert.True(cut.Find("[data-part=group-items]").HasAttribute("hidden"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().NavMenu().ExpandAsync("Admin"));
     }
 
     [Fact]
