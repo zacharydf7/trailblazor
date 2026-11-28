@@ -19,8 +19,7 @@ public class ComponentContractTests : BunitContext
     // TbDescriptionItem only inside a TbDescriptionList, TbLineSeries, TbAreaSeries, TbScatterSeries,
     // TbBarSeries, TbXAxis, TbYAxis, TbReferenceLine and TbReferenceBand only inside a TbChart, and TbGaugeRange
     // only inside a TbGauge or a TbLinearGauge.
-    // TbHotkeyEntry renders nothing at all.
-    // only inside a TbGauge or a TbLinearGauge. TbLeaveGuard renders only Blazor's NavigationLock.
+    // TbHotkeyEntry renders nothing at all, and TbLeaveGuard only Blazor's NavigationLock.
     internal static readonly Type[] NotRenderedAlone =
     [
         typeof(TbRoot), typeof(TbStyles), typeof(TbThemeHead), typeof(TbInteractiveMark), typeof(TbRadio<>),
