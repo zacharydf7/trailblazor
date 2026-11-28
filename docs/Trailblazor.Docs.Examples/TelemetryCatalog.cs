@@ -2,7 +2,7 @@ namespace Trailblazor.Docs.Examples;
 
 // An instrument of the Trailblazor meter, as the guide tables it; a test checks it, description too, against the meter.
 public sealed record TelemetryInstrument(string Name, string Kind, string Unit, string Description,
-    IReadOnlyList<string> Tags, string When);
+    IReadOnlyList<string> Tags, string When, IReadOnlyList<double>? Buckets = null);
 
 // Every instrument the Trailblazor meter publishes, for the telemetry guide.
 public static class TelemetryCatalog
@@ -48,14 +48,15 @@ public static class TelemetryCatalog
             [.. CommonTags, OutcomeTag],
             "A TbAsyncContent with a TelemetryName finishes a load, with the seconds it took and the outcome loaded "
             + "or failed; the time a spinner is held to its minimum isn't counted. A load that was canceled or "
-            + "replaced isn't recorded."),
+            + "replaced isn't recorded.", [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]),
         new("trailblazor.dialog.closed", "Counter", "{dialog}",
             "Dialogs with a TelemetryName that closed, by how they closed.", [.. CommonTags, OutcomeTag],
             "A dialog with a TelemetryName closes: confirmed, canceled, or dismissed by escape, backdrop or "
             + "close_button."),
         new("trailblazor.dialog.duration", "Histogram", "s",
             "How long dialogs with a TelemetryName stayed open, by how they closed.", [.. CommonTags, OutcomeTag],
-            "A dialog with a TelemetryName closes, with the seconds it was open."),
+            "A dialog with a TelemetryName closes, with the seconds it was open.",
+            [0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800]),
         new("trailblazor.toast.closed", "Counter", "{toast}",
             "Toasts with a TelemetryName that closed, by how they closed.", [.. CommonTags, OutcomeTag],
             "A toast with a TelemetryName closes: by its action, dismissed, timed_out, or closed by the app."),

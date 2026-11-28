@@ -182,6 +182,34 @@ public class TelemetryTests : BunitContext
     [Fact]
     public void TelemetryCatalog_ShouldListEveryInstrumentOfTheMeter_WhenTheMeterIsCreated()
     {
+        var published = PublishInstruments();
+
+        Assert.Equal([Telemetry.NameTag, Telemetry.ComponentTag], TelemetryCatalog.CommonTags);
+        Assert.Equal(Telemetry.ActionTag, TelemetryCatalog.ActionTag);
+        Assert.Equal(Telemetry.InputTag, TelemetryCatalog.InputTag);
+        Assert.Equal(Telemetry.OutcomeTag, TelemetryCatalog.OutcomeTag);
+        Assert.Equal(TelemetryCatalog.Instruments.Select(instrument => (TelemetryCatalog.MeterName, instrument.Name,
+                instrument.Kind, (string?)instrument.Unit, (string?)instrument.Description)),
+            published.Select(instrument => (instrument.Meter.Name, instrument.Name,
+                instrument.GetType().Name.Split('`')[0], instrument.Unit, instrument.Description)));
+    }
+
+    [Fact]
+    public void Histograms_ShouldAdviseSecondsSizedBuckets_WhenTheMeterIsCreated()
+    {
+        var advised = PublishInstruments().OfType<Histogram<double>>()
+            .ToDictionary(histogram => histogram.Name, histogram => histogram.Advice?.HistogramBucketBoundaries);
+
+        Assert.Equal(TelemetryCatalog.Instruments.Where(instrument => instrument.Kind == "Histogram")
+            .ToDictionary(instrument => instrument.Name, instrument => instrument.Buckets), advised);
+        var loads = advised["trailblazor.load.duration"]!;
+        // No OpenTelemetry SDK here to bucket a recording: a value's bucket is the count of boundaries below it.
+        Assert.NotEqual(loads.Count(bucket => bucket < 0.08), loads.Count(bucket => bucket < 4.9));
+    }
+
+    // The instruments this test's own meter factory publishes, so tests running alongside it don't add theirs.
+    private static List<Instrument> PublishInstruments()
+    {
         using var provider = new ServiceCollection().AddTrailblazor().BuildServiceProvider();
         var factory = provider.GetRequiredService<IMeterFactory>();
         var published = new List<Instrument>();
@@ -196,15 +224,7 @@ public class TelemetryTests : BunitContext
         listener.Start();
 
         provider.GetRequiredService<TelemetryInstruments>();
-
-        Assert.Equal([Telemetry.NameTag, Telemetry.ComponentTag], TelemetryCatalog.CommonTags);
-        Assert.Equal(Telemetry.ActionTag, TelemetryCatalog.ActionTag);
-        Assert.Equal(Telemetry.InputTag, TelemetryCatalog.InputTag);
-        Assert.Equal(Telemetry.OutcomeTag, TelemetryCatalog.OutcomeTag);
-        Assert.Equal(TelemetryCatalog.Instruments.Select(instrument => (TelemetryCatalog.MeterName, instrument.Name,
-                instrument.Kind, (string?)instrument.Unit, (string?)instrument.Description)),
-            published.Select(instrument => (instrument.Meter.Name, instrument.Name,
-                instrument.GetType().Name.Split('`')[0], instrument.Unit, instrument.Description)));
+        return published;
     }
 
     private void Start(Action<TrailblazorOptions>? configure = null)

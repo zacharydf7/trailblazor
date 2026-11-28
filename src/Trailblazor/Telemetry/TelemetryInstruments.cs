@@ -11,6 +11,13 @@ internal sealed class TelemetryInstruments
 {
     public const string MeterName = "Trailblazor";
 
+    // Seconds-sized buckets, since the OpenTelemetry SDK's defaults are sized for milliseconds. Same as ASP.NET Core's.
+    public static readonly IReadOnlyList<double> LoadBuckets = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5,
+        5, 7.5, 10];
+
+    // A dialog stays open while someone reads and types, so its buckets reach half an hour.
+    public static readonly IReadOnlyList<double> DialogBuckets = [0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800];
+
     public TelemetryInstruments(IMeterFactory meters, IOptions<TrailblazorOptions> options)
     {
         var meter = meters.Create(MeterName);
@@ -21,11 +28,13 @@ internal sealed class TelemetryInstruments
         ControlsFailed = meter.CreateCounter<long>("trailblazor.control.failed", "{failure}",
             "Loads, searches, exports and uploads that failed in controls with a TelemetryName.");
         LoadDuration = meter.CreateHistogram<double>("trailblazor.load.duration", "s",
-            "How long loads of controls with a TelemetryName took, by whether they loaded or failed.");
+            "How long loads of controls with a TelemetryName took, by whether they loaded or failed.", tags: null,
+            new InstrumentAdvice<double> { HistogramBucketBoundaries = LoadBuckets });
         DialogsClosed = meter.CreateCounter<long>("trailblazor.dialog.closed", "{dialog}",
             "Dialogs with a TelemetryName that closed, by how they closed.");
         DialogDuration = meter.CreateHistogram<double>("trailblazor.dialog.duration", "s",
-            "How long dialogs with a TelemetryName stayed open, by how they closed.");
+            "How long dialogs with a TelemetryName stayed open, by how they closed.", tags: null,
+            new InstrumentAdvice<double> { HistogramBucketBoundaries = DialogBuckets });
         ToastsClosed = meter.CreateCounter<long>("trailblazor.toast.closed", "{toast}",
             "Toasts with a TelemetryName that closed, by how they closed.");
         FormsSubmitted = meter.CreateCounter<long>("trailblazor.form.submitted", "{submit}",
