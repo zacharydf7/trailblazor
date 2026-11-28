@@ -89,8 +89,8 @@ and its code on request, and lists the sections under "On this page". Demos sit 
 on an entry whose demos need the frame's width, such as a grid or a layout component.
 
 The rest of the page comes from the entry's other slots. `Api`, `WhenToUse`, `Related`, `Accessibility`, `Blocks`,
-`Target`, `Modes` and `BeforeInteractive` are required, and so is `AppDuties`, except on a field's page, which gets
-the shared duty, and a layout piece says "Nothing" and why; every other slot is optional, and an empty one renders
+`Target`, `Modes` and `BeforeInteractive` are required. So is `AppDuties`, except on a field's page, which gets the
+shared duty; a layout piece's says "Nothing" and why. Every other slot is optional, and an empty one renders
 nothing. "On this page" lists every H2 section, leaving out Notes and limitations when it's empty. The H3s under
 Usage, Accessibility and Testing have ids of their own, such as `#keyboard` and `#whole-test`, for linking. The page
 shows the slots in this order:
@@ -116,10 +116,10 @@ shows the slots in this order:
 | `TestingTips` | Testing: Tips | Short items, each a sentence or two that stands alone |
 | `Related` | Related | Catalog names of related components, linked with their summaries |
 
-A field's page adds the shared `AriaLabel` advice to Labeling, the shared name-and-messages duty to What your app
-must do, and the focus events to Notes. Catalog text shows text
-between backticks as code, and `[text](components/name)` links to a component's page, or `[text](guides/name)` to a
-guide's; a test checks that every such link, and every `Related` name, reaches a page in the catalogs.
+A field's page adds the shared `AriaLabel` advice to Labeling, the shared name-and-messages duty to What your app must
+do, and the focus events to Notes. Catalog text shows text between backticks as code, and `[text](components/name)`
+links to a component's page, or `[text](guides/name)` to a guide's; a test checks that every such link, and every
+`Related` name, reaches a page in the catalogs.
 
 ### The test a page shows
 

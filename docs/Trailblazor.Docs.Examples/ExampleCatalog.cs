@@ -129,8 +129,7 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
     ];
 
     private const string FieldAppDuty = "Give the field a `Label`, or an `AriaLabel` where its purpose is plain from "
-        + "what surrounds it, and word its error messages so they say how to fix the value, such as \"Enter a date "
-        + "after today\".";
+        + "what surrounds it, and word its error messages so they say how to fix the value, not just that it's wrong.";
 
     private const string FieldLabeling = "With no room for a label, an `AriaLabel` names the field through a label "
         + "only screen readers see. A field with neither gets build warning TB004.";
@@ -773,8 +772,9 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Put a QR code's link or value in text nearby, or set a barcode's `ShowText`, for people who can't "
-                    + "scan it, and set `AriaLabel` when the value reads poorly out loud, such as a long address.",
+                "Put a QR code's link or value in text nearby, or leave a barcode's `ShowText` on, for people who "
+                    + "can't scan it, and set `AriaLabel` when the value reads poorly out loud, such as a long "
+                    + "address.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -4885,7 +4885,7 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Nothing: it only lays out what's in it, so the duties are those of the components it holds.",
+                "Nothing: it's an empty gap that screen readers skip.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -15651,8 +15651,8 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Give the grid an `AriaLabel`, and set `RowLabel`, or keep the first column's text, enough to "
-                    + "identify each row, since a row's expand button is named by it.",
+                "Give the grid an `AriaLabel`, and make each row's label identify it, through `RowLabel` or the first "
+                    + "column's text, since a row's expand button is named by it.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
