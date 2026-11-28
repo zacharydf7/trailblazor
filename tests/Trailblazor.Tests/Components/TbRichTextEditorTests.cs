@@ -1197,6 +1197,18 @@ public class TbRichTextEditorTests : BunitContext
             object?[]? args) => new(new TaskCompletionSource<TValue>().Task);
     }
 
+    [Fact]
+    public void TbRichTextEditor_ShouldDescribeHowToLeave_WhenRendered()
+    {
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Trail report")
+            .Add(editor => editor.Labels, new() { Leave = "Escape, then Tab, leaves." }));
+
+        var leave = cut.Find("[data-part=leave]");
+        Assert.Equal("Escape, then Tab, leaves.", leave.TextContent.Trim());
+        Assert.Contains("tb-visually-hidden", leave.ClassList);
+        Assert.Contains(leave.Id, cut.Find("[data-part=input]").GetAttribute("aria-describedby")!.Split(' '));
+    }
+
     [Theory]
     [InlineData(null, "4", "4 characters")]
     [InlineData(10, "4 / 10", "4 of 10 characters")]

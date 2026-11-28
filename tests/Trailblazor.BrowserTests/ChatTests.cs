@@ -113,6 +113,26 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Attach_ShouldMoveFocusToTheNextFileThenTheBox_WhenAttachmentsAreRemoved(string browser)
+    {
+        var page = await OpenChatAsync(browser);
+        var chat = page.Tb().Chat("Trip planning");
+        var remove = page.Locator("[data-part=chosen] [data-part=remove]");
+        await chat.AttachAsync(new FilePayload { Name = "route.txt", MimeType = "text/plain", Buffer = "Day one"u8.ToArray() },
+            new FilePayload { Name = "camps.txt", MimeType = "text/plain", Buffer = "Day two"u8.ToArray() });
+
+        await remove.First.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(remove).ToHaveCountAsync(1);
+        await Expect(page.Locator("[data-part=chosen] :focus")).ToHaveCountAsync(1);
+        await remove.First.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.Locator("[data-part=chosen]")).ToHaveCountAsync(0);
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Message" })).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Feed_ShouldKeepItsTabStopOnTheNewest_WhenAMessageArrivesBeforeAnyIsFocused(string browser)
     {
         var page = await OpenChatAsync(browser);

@@ -63,14 +63,13 @@
         <form data-part="composer" class="tb-chat__composer" @onsubmit="SendAsync" @onsubmit:preventDefault>
             @if (_files.Count > 0)
             {
-                <ul data-part="chosen" class="tb-chat__chosen">
+                <TbChipGroup AriaLabel="@Text(Labels.Attachments, TbStrings.ChatAttachments)" data-part="chosen"
+                             Class="tb-chat__chosen">
                     @foreach (var file in _files)
                     {
-                        <li>
-                            <TbChip Text="@file.Name" Size="Size.Small" OnRemove="() => _files.Remove(file)" />
-                        </li>
+                        <TbChip Text="@file.Name" Size="Size.Small" Disabled="Disabled" OnRemove="() => RemoveFile(file)" />
                     }
-                </ul>
+                </TbChipGroup>
             }
             @Box
             @if (AllowAttachments)

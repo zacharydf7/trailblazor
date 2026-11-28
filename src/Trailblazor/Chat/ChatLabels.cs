@@ -15,6 +15,10 @@ public sealed record ChatLabels
     /// </summary>
     public string? Attach { get; init; }
 
+    /// <summary>Names the list of files chosen to send. Leave it null for the app's text for
+    /// <see cref="TbStrings.ChatAttachments"/>.</summary>
+    public string? Attachments { get; init; }
+
     /// <summary>Says that one person is typing, with <c>{0}</c> for their name. Leave it null for the app's text for
     /// <see cref="TbStrings.ChatTyping"/>.</summary>
     public string? Typing { get; init; }

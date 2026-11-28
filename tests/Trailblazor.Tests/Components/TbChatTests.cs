@@ -94,11 +94,23 @@ public class TbChatTests : BunitContext
 
         await cut.Tb().Chat().AttachAsync(InputFileContent.CreateFromText("Day one", "route.txt"),
             InputFileContent.CreateFromText("Day two", "camps.txt"));
-        await cut.Find("[data-part=chosen] li:first-child [data-part=remove]").ClickAsync(new());
+        await cut.Find("[data-part=chosen] [data-part=remove]").ClickAsync(new());
         await cut.Find("form").SubmitAsync();
 
         Assert.Equal(["camps.txt"], _sent.Single().Files.Select(file => file.Name));
         Assert.Empty(cut.FindAll("[data-part=chosen]"));
+    }
+
+    [Fact]
+    public async Task Attach_ShouldListTheChosenFilesInANamedChipGroup_WhenFilesAreChosen()
+    {
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.AllowAttachments, true));
+
+        await cut.Tb().Chat().AttachAsync(InputFileContent.CreateFromText("Day one", "route.txt"));
+
+        var chosen = cut.Find("[data-part=chosen]");
+        Assert.Equal(("list", "Attachments"), (chosen.GetAttribute("role"), chosen.GetAttribute("aria-label")));
+        Assert.Contains("tb-chip-group", chosen.ClassList);
     }
 
     [Fact]

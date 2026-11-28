@@ -21,6 +21,8 @@ public partial class TbChat
     private bool _listened;
     private bool _sending;
     private ElementReference _root;
+    private ElementReference _input;
+    private bool _focusInput;
     // Set once the script has attached; the feed's keys, Enter to send and keeping the newest message in view work
     // from then on, and data-ready says so.
     private IJSObjectReference? _handle;
@@ -166,6 +168,12 @@ public partial class TbChat
             Telemetry.Rendered(TelemetryName);
         }
 
+        if (_focusInput)
+        {
+            _focusInput = false;
+            await _input.FocusAsync();
+        }
+
         if (!firstRender || !RendererInfo.IsInteractive)
         {
             return;
@@ -209,8 +217,16 @@ public partial class TbChat
         builder.AddAttribute(7, "value", _draft);
         builder.AddAttribute(8, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, Type));
         builder.SetUpdatesAttributeName("value");
+        builder.AddElementReferenceCapture(9, input => _input = input);
         builder.CloseElement();
     };
+
+    // The chip group moves focus to the next attachment; once the last one goes, the group goes with it.
+    private void RemoveFile(IBrowserFile file)
+    {
+        _files.Remove(file);
+        _focusInput = _files.Count == 0;
+    }
 
     // The library's own file input, which the testing helpers know to look for; C#, since it's internal.
     private RenderFragment Files => builder =>

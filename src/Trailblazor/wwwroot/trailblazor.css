@@ -3531,8 +3531,7 @@
         white-space: pre-wrap;
     }
 
-    .tb-chat__attachments,
-    .tb-chat__chosen {
+    .tb-chat__attachments {
         display: flex;
         flex-wrap: wrap;
         gap: var(--tb-space-2);

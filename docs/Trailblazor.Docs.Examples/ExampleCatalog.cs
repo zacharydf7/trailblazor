@@ -2427,8 +2427,8 @@ public static class ExampleCatalog
                     + "time in the chat's `TimeZone`, else the [shared time zone](guides/time-zones). `OnSend` gets "
                     + "what the user wrote; Enter sends it and Shift+Enter starts a new line. `TypingAuthors` names who is "
                     + "typing, and a message with `IsStreaming` grows as its text arrives, as Robin's reply does here. "
-                    + "`AllowAttachments` adds a button that chooses files to send, and a message's `Attachments` "
-                    + "show as links. `ShowComposer=\"false\"` leaves out the box for a chat people only read.",
+                    + "`AllowAttachments` adds a button that chooses files to send, which show as chips above the box, "
+                    + "each with a remove button, and a message's `Attachments` show as links. `ShowComposer=\"false\"` leaves out the box for a chat people only read.",
                     typeof(ChatExample)),
             ],
             Api =
@@ -2451,7 +2451,8 @@ public static class ExampleCatalog
             [
                 "The chat is a region named by `AriaLabel`. Its messages are a `feed` with the same name, and each "
                     + "message is an `article` named by its author and time, with its place and the total.",
-                "The box is named \"Message\", and the buttons \"Attach files\" and \"Send\", or by `Labels`.",
+                "The box is named \"Message\", the buttons \"Attach files\" and \"Send\", and the chosen files' list "
+                    + "\"Attachments\", all changeable with `Labels`.",
             ],
             Announcements =
             [
@@ -2465,6 +2466,8 @@ public static class ExampleCatalog
             [
                 "The view stays on the newest message while the user is there. Once they scroll up, it stays put and "
                     + "a \"Newest messages\" button takes them back.",
+                "Removing a chosen file moves focus to the file in its place, or the one before it, and removing the "
+                    + "only one left moves it to the message box.",
                 "The Enter that ends an input method's composition doesn't send.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
@@ -2501,6 +2504,8 @@ public static class ExampleCatalog
                 "`SendAsync(text)` writes and sends a message, and in Playwright waits until `OnSend` has run, which "
                     + "the chat counts in `data-commits`.",
                 "`AttachAsync(paths)` chooses files for the next message.",
+                "The chosen files are a list named \"Attachments\": `GetByRole(AriaRole.List, new() { Name = "
+                    + "\"Attachments\" })`, and each file's remove button is named \"Remove\" and the file's name.",
                 "`MessagesAsync()` or `Messages` reads each message as \"Author: text\", and `TypingAsync()` or "
                     + "`Typing` reads who is typing.",
             ],
@@ -8185,6 +8190,9 @@ public static class ExampleCatalog
             [
                 "The `Label` names the editing area with `aria-labelledby`, since it isn't a form control a `<label>` "
                     + "can point at. Clicking the label still focuses it.",
+                "The editing area's description says \"In a list or table, press Escape, then Tab, to leave the "
+                    + "editor.\" Tab indents in a list and moves between cells in a table, so it can't leave from there "
+                    + "on its own. `Labels.Leave` changes the words.",
                 "The toolbar is named \"Formatting\" and each button by what it does, such as \"Bold\" or "
                     + "\"Bulleted list\"; `Labels` changes these words and the link dialog's.",
                 "The Image button is named \"Image\" and opens a dialog titled \"Insert image\", with a file picker "
@@ -8228,6 +8236,8 @@ public static class ExampleCatalog
                     + "how many there are, such as \"2 of 5\", \"No results\" when there are none, or \"Replaced 3\" "
                     + "after Replace all. It is empty while the Find field is. `Labels` changes these words.",
                 "Nothing is read out as the floating toolbar shows or goes, so selecting text stays quiet.",
+                "On focus, screen readers read the label, then the count with `ShowCount`, then how to leave the "
+                    + "editor.",
             ],
             Accessibility =
             [
@@ -8255,7 +8265,8 @@ public static class ExampleCatalog
                     + "a [menu](components/menu) button; a command that doesn't fit where the caret is, such as adding "
                     + "a row above the header row, is disabled, and the editor keeps focus after a command.",
                 "Tab leaves the editor rather than typing a tab, so keyboard users are never trapped in it. In a list "
-                    + "item, Tab indents instead, as in word processors, and Escape lets the next Tab leave.",
+                    + "item Tab indents, and in a table it moves between cells, as in word processors; Escape lets the "
+                    + "next Tab leave, and the editing area's description says so.",
                 "An image is an `<img>` that keeps the alt text it came with, if any. The caret steps over it, and "
                     + "Backspace or Delete next to it removes it.",
                 "The floating toolbar's buttons are out of the tab order, so Tab still leaves the editor in one "
@@ -8325,6 +8336,7 @@ public static class ExampleCatalog
                 new("editor", "The toolbar and editing area together."),
                 new("toolbar", "The formatting toolbar."),
                 new("input", "The editing area."),
+                new("leave", "The hidden description of the editing area that says how to leave it by keyboard."),
                 new("count", "The counter under the editor, with `ShowCount`."),
                 new("count-shown", "The counter's text, such as 12 / 200, which screen readers skip."),
                 new("count-said", "The counter's words for screen readers, such as 12 of 200 characters."),

@@ -8746,3 +8746,9 @@ Trailblazor.TbAccordion.CollapseAllAsync() -> System.Threading.Tasks.Task!
 Trailblazor.TbAccordion.ExpandAllAsync() -> System.Threading.Tasks.Task!
 Trailblazor.TbAccordion.Variant.get -> Trailblazor.AccordionVariant
 Trailblazor.TbAccordion.Variant.set -> void
+Trailblazor.ChatLabels.Attachments.get -> string?
+Trailblazor.ChatLabels.Attachments.init -> void
+Trailblazor.RichTextEditorLabels.Leave.get -> string?
+Trailblazor.RichTextEditorLabels.Leave.init -> void
+const Trailblazor.TbStrings.ChatAttachments = "Chat.Attachments" -> string!
+const Trailblazor.TbStrings.RichTextEditorLeave = "RichTextEditor.Leave" -> string!

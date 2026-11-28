@@ -144,6 +144,9 @@ public static class TbStrings
     /// <summary>"Attach files": the chat composer's attach button.</summary>
     public const string ChatAttach = "Chat.Attach";
 
+    /// <summary>"Attachments": names a chat's list of files chosen to send.</summary>
+    public const string ChatAttachments = "Chat.Attachments";
+
     /// <summary>"{0} is typing…": shown under a chat's messages while one person types; {0} is their name.</summary>
     public const string ChatTyping = "Chat.Typing";
 
@@ -1435,6 +1438,10 @@ public static class TbStrings
     /// <summary>"No results": says that the text to find isn't in a rich text editor.</summary>
     public const string RichTextEditorFindNoResults = "RichTextEditor.FindNoResults";
 
+    /// <summary>"In a list or table, press Escape, then Tab, to leave the editor.": describes a rich text editor's
+    /// editing area, since Tab indents in a list and moves between cells in a table.</summary>
+    public const string RichTextEditorLeave = "RichTextEditor.Leave";
+
     /// <summary>"Previous match": names the button that goes to the previous match in a rich text editor.</summary>
     public const string RichTextEditorFindPrevious = "RichTextEditor.FindPrevious";
 
@@ -2183,6 +2190,7 @@ public static class TbStrings
         [ChatMessage] = "Message",
         [ChatSend] = "Send",
         [ChatAttach] = "Attach files",
+        [ChatAttachments] = "Attachments",
         [ChatTyping] = "{0} is typing…",
         [ChatTypingMany] = "{0} and {1} are typing…",
         [ChatNewest] = "Newest messages",
@@ -2560,6 +2568,7 @@ public static class TbStrings
         [RichTextEditorFind] = "Find",
         [RichTextEditorFindCount] = "{0} of {1}",
         [RichTextEditorFindNoResults] = "No results",
+        [RichTextEditorLeave] = "In a list or table, press Escape, then Tab, to leave the editor.",
         [RichTextEditorFindPrevious] = "Previous match",
         [RichTextEditorFindNext] = "Next match",
         [RichTextEditorMatchCase] = "Match case",

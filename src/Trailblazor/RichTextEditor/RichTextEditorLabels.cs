@@ -333,4 +333,9 @@ public sealed record RichTextEditorLabels
     /// cref="TbRichTextEditor.ImageSchemes"/> doesn't allow. Leave it null for the app's text for <see
     /// cref="TbStrings.RichTextEditorImageNotAllowed"/>.</summary>
     public string? ImageNotAllowed { get; init; }
+
+    /// <summary>Says how to leave the editor by keyboard, in the editing area's description, since Tab indents in a
+    /// list and moves between cells in a table. Leave it null for the app's text for <see cref="TbStrings.RichTextEditorLeave"/>.
+    /// </summary>
+    public string? Leave { get; init; }
 }

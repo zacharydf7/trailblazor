@@ -136,6 +136,7 @@ Familiar apps: Google Docs, Word for the web, Gmail's compose box, Outlook's mes
 - [ ] Screen readers report the formats of the text as they read it. UNCONFIRMED
 - [x] In forced colors, the editor keeps its box, the toolbar keeps the border under it and each button keeps a border; a pressed one takes the system's highlight, as a toggle group's pressed item does, and a mixed one a dashed highlight border. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`, `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`, `ForcedColorsTests.Example_ShouldDrawABorderAroundEachButtonAndSurface_WhenColorsAreForced`, `ToggleGroupTests.ToggleGroup_ShouldFillThePressedItemWithTheHighlight_WhenColorsAreForced`, `trailblazor.css`
 - [x] In forced colors, the floating toolbar has a border on every side and the find bar keeps the border under it; the mention and slash command suggestions keep their border and the active one its outline, as the mention input's do; find matches take the system's mark colors and the current one its highlight; inline code keeps its monospace font once its tint is dropped. `MentionInputTests.Suggestions_ShouldKeepTheirBorderAndTheActiveOutline_WhenColorsAreForced`, `trailblazor.css`
+- [x] The editing area's description says how to leave the editor by keyboard from a list or table: Escape, then Tab. `TbRichTextEditorTests.TbRichTextEditor_ShouldDescribeHowToLeave_WhenRendered`
 
 ## Not applicable
 

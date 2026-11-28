@@ -179,7 +179,7 @@
              data-slash-commands="@(SlashCommands && RendererInfo.IsInteractive ? string.Empty : null)"
              data-triggers="@(SuggestsMentions ? MentionTriggers : null)"
              aria-multiline="true" aria-labelledby="@(ShownLabel is null ? null : LabelId)"
-             aria-describedby="@(ShowCount ? ClassNames.Join(InputDescribedBy, CountId) : InputDescribedBy)"
+             aria-describedby="@ClassNames.Join(InputDescribedBy, ShowCount ? CountId : null, LeaveId)"
              aria-required="@AriaRequired"
              aria-invalid="@(ShowsInvalid && !_source ? "true" : null)" aria-readonly="@(ReadOnly ? "true" : null)"
              aria-disabled="@(Disabled ? "true" : null)" aria-placeholder="@Placeholder" data-placeholder="@Placeholder"
@@ -196,6 +196,9 @@
                 @((MarkupString)Canonical)
             }
         </div>
+        <span id="@LeaveId" class="tb-visually-hidden" data-part="leave">
+            @(Labels.Leave ?? Localizer[TbStrings.RichTextEditorLeave])
+        </span>
         @if (Suggests)
         {
             @* The script moves this mark to the trigger being typed, and the list of suggestions opens under it. *@
@@ -641,6 +644,8 @@
     private string Canonical => RichTextDocument.Parse(Value, Schema).ToHtml();
 
     private string CountId => $"{FieldId}-count";
+
+    private string LeaveId => $"{FieldId}-leave";
 
     // The editing area's text reaches .NET before the source shows it: flush sends it as a change.
     private async Task ShowSourceAsync(bool show)

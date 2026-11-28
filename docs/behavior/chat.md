@@ -33,6 +33,8 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 - [x] A message's time shows in the chat's `TimeZone`, else the shared time zone. `TbTimestampTests.Chat_ShouldShowTimesInTheCascadedTimeZone_WhenOneIsCascaded`, `TbChatTests.Time_ShouldShowInTheChatsTimeZone_WhenOneIsGiven`
 - [x] In forced colors, each message keeps its border. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`
 - [x] Its page says what it counts with a `TelemetryName`: shown, and each message sent with the action `send`. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
+- [x] The chosen files are a list named "Attachments" (`Labels.Attachments`). `TbChatTests.Attach_ShouldListTheChosenFilesInANamedChipGroup_WhenFilesAreChosen`
+- [x] Removing a chosen file moves focus to the file in its place, or the one before it, and removing the only one left moves it to the message box, never to the page. `ChatTests.Attach_ShouldMoveFocusToTheNextFileThenTheBox_WhenAttachmentsAreRemoved`
 
 ## Not applicable
 
