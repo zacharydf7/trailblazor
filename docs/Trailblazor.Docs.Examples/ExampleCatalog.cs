@@ -109,6 +109,9 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
     // Every field takes AriaLabel, so a field's page ends its labeling with it.
     public IReadOnlyList<string> LabelingNotes => Api.Any(IsField) ? [.. Labeling, FieldLabeling] : Labeling;
 
+    // Every field needs a name and messages that help, so a field's page starts its app duties with them.
+    public IReadOnlyList<string> AppDutiesShown => Api.Any(IsField) ? [FieldAppDuty, .. AppDuties] : AppDuties;
+
     // Every field takes OnFocus, OnBlur and AutoFocus, and warns about a Value without ValueChanged, so a field's page
     // ends its notes with them.
     public IReadOnlyList<ExampleNote> NotesShown => Api.Any(IsField) ? [.. Notes, new(FieldNote)] : Notes;
@@ -124,6 +127,10 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
             + "Playwright they're `ErrorAsync()`, `ErrorsAsync()` and `InvalidAsync()`.",
         "`LeaveAsync()` moves focus out of the field, which raises its `OnBlur`.",
     ];
+
+    private const string FieldAppDuty = "Give the field a `Label`, or an `AriaLabel` where its purpose is plain from "
+        + "what surrounds it, and word its error messages so they say how to fix the value, such as \"Enter a date "
+        + "after today\".";
 
     private const string FieldLabeling = "With no room for a label, an `AriaLabel` names the field through a label "
         + "only screen readers see. A field with neither gets build warning TB004.";
@@ -473,6 +480,10 @@ public static class ExampleCatalog
                 "It renders `kbd` elements, so screen readers read the keys as text and the plus sign as \"plus\".",
                 "Each keycap keeps its border in forced-colors mode, such as Windows high contrast.",
             ],
+            AppDuties =
+            [
+                "Write the keys as people press them, and say in the text around it what the keys do.",
+            ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
             [
@@ -543,6 +554,11 @@ public static class ExampleCatalog
                     + "the text shown and machines read the exact moment.",
                 "It handles no keys of its own. A relative timestamp is a tab stop, so its tooltip shows on keyboard "
                     + "focus, and Escape hides it; a hover or a tap shows it too.",
+            ],
+            AppDuties =
+            [
+                "Choose a format that suits what people need to know, relative for recent activity and absolute for "
+                    + "records, since screen readers read the shown text, not the exact moment in `datetime`.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -754,6 +770,11 @@ public static class ExampleCatalog
                 "A barcode's printed value is hidden from screen readers, since the image's name already reads it.",
                 "Codes stay dark on light in dark mode and in forced-colors mode, such as Windows high contrast, "
                     + "since many scanners can't read a code reversed.",
+            ],
+            AppDuties =
+            [
+                "Put a QR code's link or value in text nearby, or set a barcode's `ShowText`, for people who can't "
+                    + "scan it, and set `AriaLabel` when the value reads poorly out loud, such as a long address.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -2250,6 +2271,12 @@ public static class ExampleCatalog
                     + "only the arriving slide is there to read. For someone who asks for reduced motion, every turn "
                     + "is instant.",
             ],
+            AppDuties =
+            [
+                "Give the carousel an `AriaLabel` that says what its slides show, and give every image in a slide its "
+                    + "alternative text.",
+                "Keep anything people must read or act on out of slides that change by themselves.",
+            ],
             Notes =
             [
                 new("A slide added after the first render goes after the others, whatever its place in the markup. When "
@@ -2366,6 +2393,11 @@ public static class ExampleCatalog
                 "When the focused item scrolls out and is no longer drawn, focus moves to the list, and Page Down and "
                     + "Page Up go on from that item.",
             ],
+            AppDuties =
+            [
+                "Give the list an `AriaLabel` and set `ItemLabel`, such as to each item's title, so each article has "
+                    + "a name; without it an item has none.",
+            ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
@@ -2473,6 +2505,11 @@ public static class ExampleCatalog
                     + "only one left moves it to the message box.",
                 "The Enter that ends an input method's composition doesn't send.",
             ],
+            AppDuties =
+            [
+                "Give the chat an `AriaLabel` that says what the conversation is, and name each author so their "
+                    + "messages can be told apart.",
+            ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
@@ -2572,6 +2609,12 @@ public static class ExampleCatalog
             [
                 "The generate button turns into Stop while a response generates, so focus on it stays put.",
                 "The Enter that ends an input method's composition doesn't generate.",
+            ],
+            AppDuties =
+            [
+                "Give the prompt box a `Label` that says what it's for, and keep responses as text a screen reader "
+                    + "can read: an `OutputTemplate` that renders Markdown should turn its headings and lists into "
+                    + "real HTML headings and lists.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -2786,6 +2829,11 @@ public static class ExampleCatalog
                 "It takes no focus and has no name.",
                 "A divider with content is a plain `div` rather than a separator, whose children screen readers skip, "
                     + "so the content is read as text and the lines are only drawn.",
+            ],
+            AppDuties =
+            [
+                "Nothing for a plain divider. When a divider has content, word it so it makes sense on its own, since "
+                    + "screen readers read it as ordinary text.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -4175,6 +4223,11 @@ public static class ExampleCatalog
             [
                 "It behaves as a [toggle group](components/toggle-group) does.",
             ],
+            AppDuties =
+            [
+                "Nothing for the built-in picker. A control of your own built on `IThemeService` needs its own name "
+                    + "and must show the current choice, such as with `aria-pressed`.",
+            ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
@@ -4627,6 +4680,11 @@ public static class ExampleCatalog
                 "When the focused button moves into the overflow menu, focus moves to the menu's button. When that "
                     + "button goes away, focus moves to the last control.",
             ],
+            AppDuties =
+            [
+                "Give the toolbar an `AriaLabel` that says what its tools act on, and give icon buttons an "
+                    + "`AriaLabel` each.",
+            ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
@@ -4825,6 +4883,10 @@ public static class ExampleCatalog
             [
                 "A plain `div` with no role and no content; screen readers skip it.",
             ],
+            AppDuties =
+            [
+                "Nothing: it only lays out what's in it, so the duties are those of the components it holds.",
+            ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
             [
@@ -4869,6 +4931,11 @@ public static class ExampleCatalog
             [
                 "A plain `div`; it only lays out what it holds, and screen readers and the keyboard follow the order "
                     + "in the markup.",
+            ],
+            AppDuties =
+            [
+                "Screen readers and the keyboard follow the order in the markup, so keep it the same as the order on "
+                    + "screen.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -6320,6 +6387,10 @@ public static class ExampleCatalog
             [
                 "A plain `div` by default; it only limits the width of what it holds.",
             ],
+            AppDuties =
+            [
+                "Nothing: it only lays out what's in it, so the duties are those of the components it holds.",
+            ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
             [
@@ -6731,6 +6802,11 @@ public static class ExampleCatalog
                 "In forced-colors mode, such as Windows high contrast, every chip keeps an outline and a selected "
                     + "one is outlined in the system's highlight color.",
             ],
+            AppDuties =
+            [
+                "Give a chip group an `AriaLabel`, such as \"Selected tags\", and keep each chip's text short and "
+                    + "unique, since it names the chip and its remove button.",
+            ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
@@ -6835,6 +6911,11 @@ public static class ExampleCatalog
                 "The `End` content sits outside the link or button, so buttons in it are separate tab stops, "
                     + "reached right after their item.",
                 "`Selected` sets `aria-current`: `page` on a link and `true` on a button or plain item.",
+            ],
+            AppDuties =
+            [
+                "Give the list an `aria-label` when the page has several lists, and start an item's text with what "
+                    + "the item is, since it names the item.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -6954,6 +7035,11 @@ public static class ExampleCatalog
                 "A drop lands before or after the item under the pointer, shown by a line. Where it can't go, the line "
                     + "is dashed, so it doesn't rely on color.",
                 "A drag held near the top or bottom of what scrolls keeps it scrolling, so a drop can reach any item.",
+            ],
+            AppDuties =
+            [
+                "Give the list a `Label`, and set `ItemLabel` to text that identifies each item, such as its title, "
+                    + "since it names the item's handle and its move announcements; without it they use `ToString()`.",
             ],
             Notes =
             [
@@ -7097,6 +7183,12 @@ public static class ExampleCatalog
                     + "dragging (WCAG 2.5.7).",
                 "A full column's count turns red and says how many it takes, so being full doesn't rely on color.",
                 "A column's collapse button stays the same element as the column collapses, so focus stays on it.",
+            ],
+            AppDuties =
+            [
+                "Give the board an `AriaLabel` and each column a title, and set `CardLabel` to text that identifies "
+                    + "each card, such as a task's title, since it names the card's handle and its move "
+                    + "announcements.",
             ],
             Notes =
             [
@@ -7292,6 +7384,11 @@ public static class ExampleCatalog
                 "With reduced motion, the moving bar and the spinning ring pulse instead, and stripes hold still.",
                 "In forced-colors mode, such as Windows high contrast, the fill takes the system's highlight color and "
                     + "a buffer the system's gray.",
+            ],
+            AppDuties =
+            [
+                "Make its `Label` or `AriaLabel` say what's in progress, such as the file's name, and say when it "
+                    + "finishes, such as with a toast, since the value reaching the end isn't announced.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -8290,7 +8387,6 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Give the editor a `Label`, or an `AriaLabel` where its purpose is plain from what surrounds it.",
                 "Put a `TbRoot` in the layout, which hosts the link dialog.",
                 "Give each of your own marks a `Label`, and don't let a mark's look be the only sign of what it "
                     + "means: a screen reader says nothing for a `span`, and little for most of the elements a "
@@ -8492,7 +8588,6 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Give the editor a `Label`, or an `AriaLabel` where its purpose is plain from what surrounds it.",
                 "To show the markdown elsewhere, read it with `RichTextDocument.FromMarkdown` first, which keeps only "
                     + "safe links, as the preview does.",
             ],
@@ -8604,7 +8699,6 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Give the field a `Label`, or an `AriaLabel` where its purpose is plain from what surrounds it.",
                 "Search people the user may mention, and give each item an `Id` to act on, such as to notify them.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
@@ -11761,6 +11855,11 @@ public static class ExampleCatalog
             [
                 "Every property is a labeled field, so the grid reads like a form, in the order the properties come.",
             ],
+            AppDuties =
+            [
+                "Give the grid a `Label`, and give each property a `[Display(Name = ...)]` or a "
+                    + "`PropertyGridField.Label` that makes sense out of context.",
+            ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
@@ -11946,6 +12045,11 @@ public static class ExampleCatalog
                     + "lost when the remove button goes away.",
                 "Each field is the same select, number field, date picker or text field used elsewhere, with the same "
                     + "keys.",
+            ],
+            AppDuties =
+            [
+                "Give the builder a `Label`, and give each `QueryField` a `Label` people know, since each condition's "
+                    + "field list shows and reads out those names.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -12156,6 +12260,12 @@ public static class ExampleCatalog
                 "In forced-colors mode, such as Windows high contrast, the tooltip loses its dark fill, so it takes a "
                     + "border.",
             ],
+            AppDuties =
+            [
+                "Give the trigger its own name, such as an icon button's `AriaLabel`, since the tooltip only "
+                    + "describes it. Keep the tooltip to a short hint; anything people must read or act on belongs on "
+                    + "the page.",
+            ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
             [
@@ -12314,6 +12424,11 @@ public static class ExampleCatalog
                     + "a Delete item that removes the trigger's row, focus moves to the first control in what took its "
                     + "place, such as the next row, instead of falling to the page.",
             ],
+            AppDuties =
+            [
+                "Give the trigger a `Label`, or an `AriaLabel` for an icon trigger, and word each item as the action "
+                    + "it takes.",
+            ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
@@ -12437,6 +12552,10 @@ public static class ExampleCatalog
             [
                 "In right-to-left text, Left moves to the next menu.",
                 "With one menu open, pointing at another opens it instead, as desktop menubars do.",
+            ],
+            AppDuties =
+            [
+                "Give the menu bar an `AriaLabel` and each menu a `Label`, and word each item as the action it takes.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -13637,6 +13756,10 @@ public static class ExampleCatalog
                 "A click elsewhere closes the panel. Escape works on a panel opened by `OpenOnHover` too, as WCAG "
                     + "1.4.13 asks.",
             ],
+            AppDuties =
+            [
+                "Give the trigger a `Label`, or an `AriaLabel` for an icon trigger, that says what the panel holds.",
+            ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
@@ -13728,6 +13851,11 @@ public static class ExampleCatalog
             [
                 "Focus lands on Cancel as it opens, so a stray Enter doesn't confirm. The confirm button stays "
                     + "focusable while it's busy, so focus isn't lost.",
+            ],
+            AppDuties =
+            [
+                "Word the question and its confirm button by the action, such as \"Delete trail?\" and \"Delete\", so "
+                    + "they make sense read out on their own.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -13903,6 +14031,11 @@ public static class ExampleCatalog
                     + "behind it, it moves onto the overlay's content, so a screen reader reads its message, and goes "
                     + "back when the overlay closes. Dialogs opened through `IDialogService`, "
                     + "toasts and announcements stay usable; content added beside it after it opens isn't blocked.",
+            ],
+            AppDuties =
+            [
+                "Put a short message in a `Blocking` overlay, such as \"Saving…\": when it covers the focused "
+                    + "control, focus moves onto it and a screen reader reads it.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -14225,6 +14358,11 @@ public static class ExampleCatalog
                     + "except with reduced motion.",
                 "When code closes a section while focus is in its panel, focus moves to that section's title, unless "
                     + "that title is disabled.",
+            ],
+            AppDuties =
+            [
+                "Pick a `HeadingLevel` that fits the page's outline, and give each item a `Title` that says what its "
+                    + "panel holds.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -15511,6 +15649,11 @@ public static class ExampleCatalog
                 "Rows are set in by their depth, and a row without children keeps the button's space, so names line "
                     + "up by level.",
             ],
+            AppDuties =
+            [
+                "Give the grid an `AriaLabel`, and set `RowLabel`, or keep the first column's text, enough to "
+                    + "identify each row, since a row's expand button is named by it.",
+            ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
@@ -15907,6 +16050,11 @@ public static class ExampleCatalog
                     + "shift. When a focused page goes for lack of room, as it can when the page is zoomed, focus "
                     + "moves to the current page or to the page box.",
             ],
+            AppDuties =
+            [
+                "Give the pagination an `AriaLabel` when the page has more than one, such as \"Results pages\", so "
+                    + "their landmarks can be told apart.",
+            ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
@@ -16008,6 +16156,11 @@ public static class ExampleCatalog
                 "Following a link scrolls smoothly to the section, or jumps there when the user has asked for reduced "
                     + "motion.",
             ],
+            AppDuties =
+            [
+                "Give the contents an `AriaLabel` when the page has another table of contents or another navigation "
+                    + "named \"On this page\", and keep each entry's text the same as its heading.",
+            ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
@@ -16093,6 +16246,11 @@ public static class ExampleCatalog
             [
                 "In forced-colors mode, such as Windows high contrast, a link takes the system's link color with or "
                     + "without an `Href`, and a disabled one the system's gray.",
+            ],
+            AppDuties =
+            [
+                "Word the link by where it goes, not \"click here\". Open a new tab with `NewTab` rather than your "
+                    + "own `target`, so screen readers hear it, and say in the text when the link leaves the app.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =

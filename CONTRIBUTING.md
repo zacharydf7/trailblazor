@@ -89,7 +89,8 @@ and its code on request, and lists the sections under "On this page". Demos sit 
 on an entry whose demos need the frame's width, such as a grid or a layout component.
 
 The rest of the page comes from the entry's other slots. `Api`, `WhenToUse`, `Related`, `Accessibility`, `Blocks`,
-`Target`, `Modes` and `BeforeInteractive` are required; every other slot is optional, and an empty one renders
+`Target`, `Modes` and `BeforeInteractive` are required, and so is `AppDuties`, except on a field's page, which gets
+the shared duty, and a layout piece says "Nothing" and why; every other slot is optional, and an empty one renders
 nothing. "On this page" lists every H2 section, leaving out Notes and limitations when it's empty. The H3s under
 Usage, Accessibility and Testing have ids of their own, such as `#keyboard` and `#whole-test`, for linking. The page
 shows the slots in this order:
@@ -115,7 +116,8 @@ shows the slots in this order:
 | `TestingTips` | Testing: Tips | Short items, each a sentence or two that stands alone |
 | `Related` | Related | Catalog names of related components, linked with their summaries |
 
-A field's page adds the shared `AriaLabel` advice to Labeling and the focus events to Notes. Catalog text shows text
+A field's page adds the shared `AriaLabel` advice to Labeling, the shared name-and-messages duty to What your app
+must do, and the focus events to Notes. Catalog text shows text
 between backticks as code, and `[text](components/name)` links to a component's page, or `[text](guides/name)` to a
 guide's; a test checks that every such link, and every `Related` name, reaches a page in the catalogs.
 
@@ -192,7 +194,8 @@ mark it "n/a" with a reason (a layout component has no keys, for example). Some 
       (`AriaLabel`) is acceptable.
 - [ ] What screen readers announce is stated: on focus, on change, on error and for live updates.
 - [ ] What the app must still do (name it, choose heading levels, return focus, word messages) is listed apart from
-      what the component does, and the WAI-ARIA pattern it follows is linked, or `NoPattern` says why none fits.
+      what the component does, or says "Nothing" and why for a layout piece, and the WAI-ARIA pattern it follows is
+      linked, or `NoPattern` says why none fits. A test requires the duties on every page.
 - [ ] Forced colors, reduced motion and touch or single-pointer alternatives are covered where they apply.
 - [ ] The page says what renders before it's interactive, what already works then, and what a static form posts.
 - [ ] The Accessibility section holds only accessibility: feature behavior, styling and caveats are in their sections

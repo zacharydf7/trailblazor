@@ -44,7 +44,7 @@ public partial class ExampleCatalogTests
     {
         var example = ExampleCatalog.Find(name)!;
         IEnumerable<string?> texts = [.. example.Accessibility, .. example.WhenToUse, .. example.WhenNotToUse,
-            .. example.LabelingNotes, .. example.Announcements, .. example.AppDuties, .. example.BeforeInteractive,
+            .. example.LabelingNotes, .. example.Announcements, .. example.AppDutiesShown, .. example.BeforeInteractive,
             .. example.NotesShown.Select(note => note.Text), .. example.Keyboard.Select(row => row.Action),
             .. example.Keyboard.Select(row => row.When), .. example.TelemetryNotes,
             .. example.Sections.Select(section => section.Description), .. example.TestingTips,
@@ -67,6 +67,10 @@ public partial class ExampleCatalogTests
             Assert.StartsWith("https://www.w3.org/WAI/ARIA/apg/patterns/", pattern.Url);
         }
     }
+
+    [Theory, MemberData(nameof(Names))]
+    public void Example_ShouldSayWhatTheAppMustDo_WhenItHasAPage(string name) =>
+        Assert.NotEmpty(ExampleCatalog.Find(name)!.AppDutiesShown);
 
     // The roles an Authoring Practices pattern is built around. Button is left out: many entries' targets are a button
     // inside a larger component, such as a countdown's, which the component's own pattern covers.

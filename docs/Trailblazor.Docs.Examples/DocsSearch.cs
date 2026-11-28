@@ -151,7 +151,7 @@ public static class DocsSearch
             example.Pattern?.Name ?? "", example.NoPattern ?? "",
             .. example.Keyboard.Select(row => $"{string.Join(' ', row.Keys)} {row.Action}"),
             example.RightToLeftKeys ?? "", .. example.LabelingNotes, .. example.Announcements, .. example.Accessibility,
-            .. example.AppDuties, .. example.BeforeInteractive]), SearchMatch.Heading);
+            .. example.AppDutiesShown, .. example.BeforeInteractive]), SearchMatch.Heading);
         yield return page.Passage("Notes and limitations", $"{path}#notes", "Notes and limitations",
             Plain([.. example.NotesShown.Select(note => note.Text)]), SearchMatch.Heading);
         yield return page.Passage("Telemetry", $"{path}#telemetry", "Telemetry", Plain(example.TelemetryNotes),

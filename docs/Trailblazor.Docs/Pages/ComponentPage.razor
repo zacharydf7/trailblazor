@@ -82,12 +82,9 @@
             {
                 @RightToLeft(example)
             }
-            @if (example.AppDuties.Count > 0)
-            {
-                <DocsHeading Id="app-duties" Text="What your app must do" Level="TextElement.H3"
-                             TextStyle="TextStyle.Subtitle" />
-                @Notes("What your app must do", example.AppDuties)
-            }
+            <DocsHeading Id="app-duties" Text="What your app must do" Level="TextElement.H3"
+                         TextStyle="TextStyle.Subtitle" />
+            @Notes("What your app must do", example.AppDutiesShown)
             <DocsHeading Id="before-interactive" Text="Before the page is interactive" Level="TextElement.H3"
                          TextStyle="TextStyle.Subtitle" />
             <TbText data-testid="render-modes">
