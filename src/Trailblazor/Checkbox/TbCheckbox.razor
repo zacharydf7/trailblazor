@@ -11,6 +11,7 @@
      data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
      data-ready="@(RendererInfo.IsInteractive ? "" : null)" data-indeterminate="@(Indeterminate ? "" : null)"
      class="@ClassNames.Join(Block, ClassNames.Modifier(Block, Tone), ClassNames.Modifier(Block, Size),
+                LabelPlacement == ChoiceLabelPlacement.Start ? $"{Block}--label-start" : null,
                 ShowsInvalid ? $"{Block}--invalid" : null,
                 Disabled ? $"{Block}--disabled" : null, Class)">
     @WithInfo(ChoiceLabel)
@@ -68,6 +69,11 @@
     /// <summary>The size of the control and its label. Defaults to <see cref="Trailblazor.Size.Medium"/>.</summary>
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
+
+    /// <summary>Which side the label sits on. Defaults to <see cref="ChoiceLabelPlacement.End"/>, after the
+    /// control.</summary>
+    [Parameter]
+    public ChoiceLabelPlacement LabelPlacement { get; set; }
 
     /// <summary>Extra CSS classes for the field's inner parts.</summary>
     [Parameter]

@@ -55,6 +55,15 @@ public class TbSwitchTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldMarkTheSwitch_WhenGivenALabelAtTheStart()
+    {
+        var cut = Render<TbSwitch>(parameters => parameters.Add(toggle => toggle.Label, "Auto-save")
+            .Add(toggle => toggle.LabelPlacement, ChoiceLabelPlacement.Start));
+
+        Assert.Contains("tb-switch--label-start", cut.Find("div").ClassList);
+    }
+
+    [Fact]
     public void Change_ShouldRaiseValueChanged_WhenToggled()
     {
         var value = false;

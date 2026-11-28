@@ -1,0 +1,12 @@
+<TbStack Gap="3" Style="max-inline-size: 24rem">
+    <TbSwitch Label="Download maps for offline use" LabelPlacement="ChoiceLabelPlacement.Start"
+              @bind-Value="_offline" />
+    <TbSwitch Label="Show elevation" LabelPlacement="ChoiceLabelPlacement.Start" @bind-Value="_elevation" />
+    <TbSwitch Label="Trail alerts" LabelPlacement="ChoiceLabelPlacement.Start" @bind-Value="_alerts" />
+</TbStack>
+
+@code {
+    private bool _offline;
+    private bool _elevation = true;
+    private bool _alerts = true;
+}

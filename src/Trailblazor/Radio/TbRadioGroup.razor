@@ -16,7 +16,7 @@
           class="@ClassNames.Join("tb-radio-group", ClassNames.Modifier("tb-radio-group", Tone),
                      ClassNames.Modifier("tb-radio-group", Size), ShowsInvalid ? "tb-radio-group--invalid" : null,
                      Disabled ? "tb-radio-group--disabled" : null, Segmented ? "tb-radio-group--segmented" : null,
-                     Class)">
+                     LabelPlacement == ChoiceLabelPlacement.Start ? "tb-radio-group--label-start" : null, Class)">
     @if (ShownLabel is not null)
     {
         @* The info button sits in the legend to share its line; the fieldset is named by the span alone. *@
@@ -65,6 +65,12 @@
     /// <summary>Lays the options out in a row instead of a column.</summary>
     [Parameter]
     public bool Row { get; set; }
+
+    /// <summary>Which side of each option's control its label sits on. Defaults to
+    /// <see cref="ChoiceLabelPlacement.End"/>, after the control. It has no effect on a <see cref="Segmented"/>
+    /// group.</summary>
+    [Parameter]
+    public ChoiceLabelPlacement LabelPlacement { get; set; }
 
     /// <summary>Draws the options as a segmented control: joined segments in a row, the chosen one filled with the
     /// <see cref="Tone"/> and the radio circles hidden. Keep it to a few short options.</summary>

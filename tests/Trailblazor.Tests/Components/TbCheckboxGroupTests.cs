@@ -23,6 +23,15 @@ public class TbCheckboxGroupTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldMarkTheGroup_WhenGivenLabelsAtTheStart()
+    {
+        var cut = Render<TbCheckboxGroup<string>>(parameters => parameters
+            .Add(group => group.LabelPlacement, ChoiceLabelPlacement.Start));
+
+        Assert.Contains("tb-checkbox-group--label-start", cut.Find("fieldset").ClassList);
+    }
+
+    [Fact]
     public void Render_ShouldLabelAnOptionWithItsText_WhenItHasNoContent()
     {
         var cut = Render<TbCheckboxGroup<string>>(parameters => parameters.Add(group => group.Label, "Days")

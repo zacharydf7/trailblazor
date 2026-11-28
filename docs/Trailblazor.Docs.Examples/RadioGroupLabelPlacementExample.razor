@@ -1,0 +1,9 @@
+<TbRadioGroup Label="Distance units" @bind-Value="_units" LabelPlacement="ChoiceLabelPlacement.Start"
+              Style="max-inline-size: 24rem">
+    <TbRadio Value="@("Miles")">Miles</TbRadio>
+    <TbRadio Value="@("Kilometers")">Kilometers</TbRadio>
+</TbRadioGroup>
+
+@code {
+    private string _units = "Miles";
+}

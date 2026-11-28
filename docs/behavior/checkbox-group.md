@@ -20,6 +20,7 @@ Familiar apps: the filter lists on shopping sites, notification settings pages
 - [x] A click on a box in a read-only group changes nothing. `read-only.js`
 - [x] Clicking a link in an option's label opens the link without toggling, since the browser sends the click to the link. `TbCheckboxItem.razor`
 - [x] Unchecking the last box in a required group shows its error at once. `CheckboxGroupTests.CheckboxGroup_ShouldShowItsErrorAndMarkTheGroupInvalid_WhenTheLastOptionIsUnchecked`
+- [x] `LabelPlacement` Start puts the label at the start edge and the option's box at the end edge, in either reading direction. `CheckboxTests.LabelPlacement_ShouldPutLabelAndControlAtOppositeEdges_WhenGivenStart`
 
 ## Touch
 

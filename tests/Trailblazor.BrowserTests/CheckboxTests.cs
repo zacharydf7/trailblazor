@@ -6,6 +6,53 @@ namespace Trailblazor.BrowserTests;
 public class CheckboxTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LabelPlacement_ShouldPutLabelAndControlAtOppositeEdges_WhenGivenStart(string browser)
+    {
+        var page = await OpenAsync(browser, "/choice-label-placement");
+
+        foreach (var direction in new[] { "ltr", "rtl" })
+        {
+            var list = page.GetByTestId(direction);
+            var edge = (await list.BoundingBoxAsync())!;
+            foreach (var (control, text) in new[]
+            {
+                (list.GetByRole(AriaRole.Switch, new() { Name = "Auto-save" }), list.GetByText("Auto-save")),
+                (list.GetByRole(AriaRole.Checkbox, new() { Name = "Share trips" }), list.GetByText("Share trips")),
+                (list.GetByRole(AriaRole.Radio), list.GetByText("Daily")),
+                (list.GetByRole(AriaRole.Checkbox, new() { Name = "Water" }), list.GetByText("Water")),
+            })
+            {
+                var controlBox = (await control.BoundingBoxAsync())!;
+                var textBox = (await text.BoundingBoxAsync())!;
+                if (direction == "ltr")
+                {
+                    Assert.True(controlBox.X > textBox.X + textBox.Width, "The control isn't after the label.");
+                    Assert.InRange(edge.X + edge.Width - (controlBox.X + controlBox.Width), 0, 2);
+                    Assert.InRange(textBox.X - edge.X, 0, 2);
+                }
+                else
+                {
+                    Assert.True(controlBox.X + controlBox.Width < textBox.X, "The control isn't after the label.");
+                    Assert.InRange(controlBox.X - edge.X, 0, 2);
+                    Assert.InRange(edge.X + edge.Width - (textBox.X + textBox.Width), 0, 2);
+                }
+            }
+
+            // With an info button, the control sits just before it, and the button at the end edge.
+            var alerts = (await list.GetByText("Alerts", new() { Exact = true }).BoundingBoxAsync())!;
+            var alertsSwitch = (await list.GetByRole(AriaRole.Switch, new() { Name = "Alerts" }).BoundingBoxAsync())!;
+            var info = (await list.GetByRole(AriaRole.Button, new() { Name = "Information about Alerts" })
+                .BoundingBoxAsync())!;
+            var (first, last) = direction == "ltr" ? (alerts, info) : (info, alerts);
+            var gap = direction == "ltr" ? info.X - (alertsSwitch.X + alertsSwitch.Width)
+                : alertsSwitch.X - (info.X + info.Width);
+            Assert.InRange(first.X - edge.X, 0, 2);
+            Assert.InRange(edge.X + edge.Width - (last.X + last.Width), 0, 2);
+            Assert.InRange(gap, 0, 12);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Switch_ShouldStayAsItIs_WhenSpaceIsPressedOnAReadOnlyOne(string browser)
     {
         var page = await OpenAsync(browser, "/examples/switch");

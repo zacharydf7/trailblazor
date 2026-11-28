@@ -8850,3 +8850,12 @@ Trailblazor.TbTooltip.Open.get -> bool?
 Trailblazor.TbTooltip.Open.set -> void
 Trailblazor.TbTooltip.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool?>
 Trailblazor.TbTooltip.OpenChanged.set -> void
+Trailblazor.ChoiceLabelPlacement
+Trailblazor.ChoiceLabelPlacement.End = 0 -> Trailblazor.ChoiceLabelPlacement
+Trailblazor.ChoiceLabelPlacement.Start = 1 -> Trailblazor.ChoiceLabelPlacement
+Trailblazor.TbCheckbox<TValue>.LabelPlacement.get -> Trailblazor.ChoiceLabelPlacement
+Trailblazor.TbCheckbox<TValue>.LabelPlacement.set -> void
+Trailblazor.TbCheckboxGroup<TItem>.LabelPlacement.get -> Trailblazor.ChoiceLabelPlacement
+Trailblazor.TbCheckboxGroup<TItem>.LabelPlacement.set -> void
+Trailblazor.TbRadioGroup<TValue>.LabelPlacement.get -> Trailblazor.ChoiceLabelPlacement
+Trailblazor.TbRadioGroup<TValue>.LabelPlacement.set -> void

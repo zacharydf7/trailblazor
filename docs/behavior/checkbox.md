@@ -20,6 +20,7 @@ Familiar apps: the browser's own checkbox, "Accept the terms" boxes, select-all 
 - [x] Clicking the helper text or error message doesn't toggle, since they sit outside the `<label>`. `TbCheckbox.razor`
 - [x] A click on a read-only checkbox changes nothing. `ReadOnlyTests.ReadOnlyCheckbox_ShouldStayChecked_WhenClickedOrToggledWithSpace`
 - [x] A disabled checkbox ignores clicks. `CheckboxExampleTests.StatesExample_ShouldNameTheReadOnlyBoxSoItPostsAndDisableTheOther_WhenRendered`
+- [x] `LabelPlacement` Start puts the label at the start edge and the box at the end edge, in either reading direction. `CheckboxTests.LabelPlacement_ShouldPutLabelAndControlAtOppositeEdges_WhenGivenStart`
 
 ## Touch
 

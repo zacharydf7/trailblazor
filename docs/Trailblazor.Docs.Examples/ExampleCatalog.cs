@@ -8977,6 +8977,9 @@ public static class ExampleCatalog
                 "For several related options, use a [checkbox group](components/checkbox-group), which names them "
                     + "together.",
                 "For one choice among several, use a [radio group](components/radio-group).",
+                "For on and off icons of your own, such as an eye for \"visible\", use an "
+                    + "[icon button](components/icon-button#toggle) with `@bind-Pressed`, and set its `Icon` from the "
+                    + "value.",
             ],
             Related = ["checkbox-group", "switch", "radio-group", "form"],
             Pattern = new("checkbox", "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/"),
@@ -8984,6 +8987,9 @@ public static class ExampleCatalog
             [
                 new("label-and-help", "Label and help text", "`Label` names the box, and clicking the label toggles "
                     + "it. `HelperText` adds a hint. A long label wraps beside the box.", typeof(CheckboxExample)),
+                new("label-start", "Label at the start", "`LabelPlacement=\"ChoiceLabelPlacement.Start\"` puts the "
+                    + "label first and the box at the end edge, which is the left in right-to-left text. An info "
+                    + "button goes after the box, at the end edge.", typeof(CheckboxLabelPlacementExample)),
                 new("mixed", "Mixed", "With a `bool?` value, `null` shows the mixed state, for a box that stands for "
                     + "several others when only some of them are on. A click sets `true` or `false`. The box never "
                     + "goes back to `null` by itself, so your code has to set it when only some of those boxes are on.",
@@ -9102,6 +9108,10 @@ public static class ExampleCatalog
                 new("row", "Row", "`Row` lays the options out in a row, wrapping when they don't fit. A long "
                     + "option wraps beside its box.",
                     typeof(CheckboxGroupRowExample)),
+                new("label-start", "Labels at the start", "`LabelPlacement=\"ChoiceLabelPlacement.Start\"` puts each "
+                    + "option's label first and its box at the end edge, so without `Row` the boxes line up down "
+                    + "the list.",
+                    typeof(CheckboxGroupLabelPlacementExample)),
                 new("comparer", "Values loaded again", "`Comparer` decides whether two values are the same, so a value "
                     + "from another query, equal only by id, still checks its option.",
                     typeof(CheckboxGroupComparerExample)),
@@ -9213,6 +9223,10 @@ public static class ExampleCatalog
                     + "order and the post.", typeof(SwitchStatesExample)),
                 new("tone-and-size", "Tone and size", "`Tone` colors the track when on, and `Size` scales the track "
                     + "and its label.", typeof(SwitchToneExample)),
+                new("label-start", "Label at the start", "`LabelPlacement=\"ChoiceLabelPlacement.Start\"` puts the "
+                    + "label first and the switch at the end edge, so the switches line up down a settings list. "
+                    + "An info button goes after the switch, at the end edge. The end edge is the left in right-to-left "
+                    + "text.", typeof(SwitchLabelPlacementExample)),
                 new("thumb-icons", "Thumb icons", "`ThumbIcon` shows an icon in the thumb while the switch is on, and "
                     + "`OffThumbIcon` while it's off, so the state shows by more than color and position.",
                     typeof(SwitchIconsExample)),
@@ -9441,6 +9455,10 @@ public static class ExampleCatalog
                     typeof(RadioGroupExample)),
                 new("row", "Row", "`Row` lays the options out in a row, wrapping when they don't fit. A long option "
                     + "wraps beside its radio.", typeof(RadioGroupRowExample)),
+                new("label-start", "Labels at the start", "`LabelPlacement=\"ChoiceLabelPlacement.Start\"` puts each "
+                    + "option's label first and its radio at the end edge, so without `Row` the radios line up down "
+                    + "the list.",
+                    typeof(RadioGroupLabelPlacementExample)),
                 new("required", "Required", "`Required` shows a marker. Once its form validates, a message shows "
                     + "while nothing is chosen. A non-nullable enum or number always counts as chosen, so bind a "
                     + "nullable one. `RequiredMessage` replaces the default, which uses the label.",

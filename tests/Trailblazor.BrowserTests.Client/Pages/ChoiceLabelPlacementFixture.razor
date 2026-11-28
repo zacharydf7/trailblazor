@@ -1,0 +1,27 @@
+@page "/choice-label-placement"
+
+@foreach (var direction in new[] { "ltr", "rtl" })
+{
+    <div dir="@direction" data-testid="@direction" style="inline-size: 20rem; margin-block-end: 2rem">
+        <TbSwitch Label="Auto-save" LabelPlacement="ChoiceLabelPlacement.Start" @bind-Value="_autoSave" />
+        <TbSwitch Label="Alerts" Info="Trail closures and weather." LabelPlacement="ChoiceLabelPlacement.Start"
+                  @bind-Value="_alerts" />
+        <TbCheckbox Label="Share trips" LabelPlacement="ChoiceLabelPlacement.Start" @bind-Value="_share" />
+        <TbRadioGroup TValue="string" Label="Backups" LabelPlacement="ChoiceLabelPlacement.Start"
+                      @bind-Value="_backups">
+            <TbRadio Value="@("Daily")">Daily</TbRadio>
+        </TbRadioGroup>
+        <TbCheckboxGroup TItem="string" Label="Layers" LabelPlacement="ChoiceLabelPlacement.Start"
+                         @bind-Value="_layers">
+            <TbCheckboxItem Value="@("Water")">Water</TbCheckboxItem>
+        </TbCheckboxGroup>
+    </div>
+}
+
+@code {
+    private bool _autoSave;
+    private bool _alerts;
+    private bool _share;
+    private string? _backups = "Daily";
+    private IReadOnlyList<string> _layers = [];
+}

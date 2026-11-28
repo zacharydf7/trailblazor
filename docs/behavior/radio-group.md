@@ -26,6 +26,7 @@ Familiar apps: the browser's own radio buttons, the shipping choice at a checkou
 - [x] A disabled option ignores clicks while the others stay usable. `TbRadioGroupTests.Render_ShouldDisableOneOption_WhenTheOptionIsDisabled`
 - [x] A disabled group turns off every radio. `TbRadioGroupTests.Render_ShouldDisableTheWholeGroup_WhenDisabledIsSet`
 - [x] Clicking another option in a read-only group changes nothing. `ReadOnlyTests.ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother`
+- [x] `LabelPlacement` Start puts the label at the start edge and the option's radio at the end edge, in either reading direction. `CheckboxTests.LabelPlacement_ShouldPutLabelAndControlAtOppositeEdges_WhenGivenStart`
 
 ## Touch
 

@@ -33,6 +33,15 @@ public class TbRadioGroupTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldMarkTheGroup_WhenGivenLabelsAtTheStart()
+    {
+        var cut = Render<TbRadioGroup<string>>(parameters => parameters
+            .Add(group => group.LabelPlacement, ChoiceLabelPlacement.Start));
+
+        Assert.Contains("tb-radio-group--label-start", cut.Find("fieldset").ClassList);
+    }
+
+    [Fact]
     public void Render_ShouldKeepEveryRadioFocusable_WhenReadOnly()
     {
         var cut = Render<TbRadioGroup<string>>(parameters => parameters.Add(group => group.Value, "A4")

@@ -19,6 +19,7 @@ Familiar apps: the toggles in phone settings, Windows Settings and macOS System 
 - [x] Clicking a link in a rich label opens the link without toggling. `CheckboxTests.Switch_ShouldOpenTheLinkWithoutToggling_WhenALinkInItsRichLabelIsClicked`
 - [x] Clicking a read-only switch changes nothing. `ReadOnlyTests.ReadOnlySwitchAndRangeSlider_ShouldKeepTheirValues_WhenTheUserTriesToChangeThem`
 - [x] A disabled switch ignores clicks. `SwitchExampleTests.StatesExample_ShouldMarkOneSwitchReadOnlySoItPostsAndDisableTheOther_WhenRendered`
+- [x] `LabelPlacement` Start puts the label at the start edge and the switch at the end edge, in either reading direction. `CheckboxTests.LabelPlacement_ShouldPutLabelAndControlAtOppositeEdges_WhenGivenStart`
 
 ## Touch
 

@@ -4929,6 +4929,21 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         cursor: pointer;
     }
 
+    /* The label spans its field, or its row beside an info button, so with the label first the control sits at the
+       end edge, before any info button. */
+    .tb-checkbox--label-start .tb-checkbox__label,
+    .tb-switch--label-start .tb-switch__label,
+    .tb-checkbox-group--label-start .tb-checkbox__label,
+    .tb-radio-group--label-start .tb-radio {
+        flex-direction: row-reverse;
+        justify-content: space-between;
+    }
+
+    .tb-checkbox--label-start .tb-field__label-row > .tb-checkbox__label,
+    .tb-switch--label-start .tb-field__label-row > .tb-switch__label {
+        flex: 1;
+    }
+
     .tb-checkbox__input,
     .tb-switch__input,
     .tb-radio__input {

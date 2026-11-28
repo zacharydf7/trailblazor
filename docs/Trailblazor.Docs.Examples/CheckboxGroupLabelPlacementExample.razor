@@ -1,0 +1,10 @@
+<TbCheckboxGroup Label="Show on the map" @bind-Value="_layers" LabelPlacement="ChoiceLabelPlacement.Start"
+                 Style="max-inline-size: 24rem">
+    <TbCheckboxItem Value="@("Campsites")">Campsites</TbCheckboxItem>
+    <TbCheckboxItem Value="@("Water")">Water sources</TbCheckboxItem>
+    <TbCheckboxItem Value="@("Parking")">Parking</TbCheckboxItem>
+</TbCheckboxGroup>
+
+@code {
+    private IReadOnlyList<string> _layers = ["Campsites", "Water"];
+}

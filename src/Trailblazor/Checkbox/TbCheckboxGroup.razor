@@ -16,7 +16,8 @@
           class="@ClassNames.Join("tb-checkbox-group", ClassNames.Modifier("tb-checkbox-group", Tone),
                      ClassNames.Modifier("tb-checkbox-group", Size),
                      ShowsInvalid ? "tb-checkbox-group--invalid" : null,
-                     Disabled ? "tb-checkbox-group--disabled" : null, Class)">
+                     Disabled ? "tb-checkbox-group--disabled" : null,
+                     LabelPlacement == ChoiceLabelPlacement.Start ? "tb-checkbox-group--label-start" : null, Class)">
     @if (ShownLabel is not null)
     {
         @* The info button sits in the legend to share its line; the fieldset is named by the span alone. *@
@@ -66,6 +67,11 @@
     /// <summary>Lays the options out in a row instead of a column.</summary>
     [Parameter]
     public bool Row { get; set; }
+
+    /// <summary>Which side of each option's control its label sits on. Defaults to
+    /// <see cref="ChoiceLabelPlacement.End"/>, after the control.</summary>
+    [Parameter]
+    public ChoiceLabelPlacement LabelPlacement { get; set; }
 
     /// <summary>Extra CSS classes for the field's inner parts.</summary>
     [Parameter]
