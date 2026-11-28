@@ -656,6 +656,49 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(ratio >= 3, $"{ratio:F2}");
     }
 
+    // The fill can't reach 3:1 on the track too, so a gap of the surface, which both reach 3:1 on, parts them.
+    [Theory, MemberData(nameof(BrowsersPalettesAndThemes))]
+    public async Task ProgressTrack_ShouldReachThreeToOneOnTheSurfaceAndKeepAGapFromTheFill_WhenAPaletteAndThemeAreApplied(
+        string browser, string palette, string theme)
+    {
+        var page = await OpenAsync(browser, "/tokens");
+        await page.EvaluateAsync("palette => document.documentElement.dataset.tbPalette = palette", palette);
+        await SetThemeAsync(page, theme);
+
+        var colors = await page.EvaluateAsync<double[][]>("""
+            () => {
+                const main = document.querySelector('main');
+                const host = main.appendChild(document.createElement('div'));
+                host.innerHTML = `<div class="tb-progress tb-progress--linear tb-progress--primary">
+                    <div class="tb-progress__bar"><div class="tb-progress__indicator"></div></div></div>
+                    <svg class="tb-progress tb-progress--circular"><circle class="tb-progress__track" /></svg>`;
+                host.style.color = 'var(--tb-color-surface)';
+                const style = selector => getComputedStyle(host.querySelector(selector));
+                const context = document.createElement('canvas').getContext('2d');
+                // Each color is painted over a base, so one the canvas can't paint reads as that base.
+                const paint = (base, color) => {
+                    context.fillStyle = base;
+                    context.fillRect(0, 0, 1, 1);
+                    context.fillStyle = color;
+                    context.fillRect(0, 0, 1, 1);
+                    return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+                };
+                const surface = getComputedStyle(host).color;
+                const gap = style('.tb-progress__indicator').boxShadow.match(/^(\w+\([^)]*\)|#\w+|\w+)/)[0];
+                const colors = [paint(surface, style('.tb-progress__bar').backgroundColor),
+                    paint(surface, style('.tb-progress__track').stroke), paint('#010203', gap), paint(surface, surface)];
+                host.remove();
+                return colors;
+            }
+            """);
+        var (bar, ring, gap, surface) = (Luminance(colors[0]), Luminance(colors[1]), Luminance(colors[2]),
+            Luminance(colors[3]));
+
+        Assert.True(ContrastRatio(bar, surface) >= 3, $"bar {ContrastRatio(bar, surface):F2}");
+        Assert.True(ContrastRatio(ring, surface) >= 3, $"ring {ContrastRatio(ring, surface):F2}");
+        Assert.True(ContrastRatio(gap, surface) < 1.05, $"gap {ContrastRatio(gap, surface):F2}");
+    }
+
     [Theory, MemberData(nameof(BrowsersPalettesAndThemes))]
     public async Task ChoiceFills_ShouldStandOutFromThePageAndTheirMarks_WhenAPaletteAndThemeAreApplied(string browser,
         string palette, string theme)

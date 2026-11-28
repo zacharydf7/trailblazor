@@ -3978,7 +3978,7 @@
         height: 0.25rem;
         overflow: hidden;
         border-radius: var(--tb-radius-full);
-        background: var(--tb-border-subtle);
+        background: var(--tb-border-strong);
     }
 
     .tb-progress--small .tb-progress__bar {
@@ -3995,7 +3995,7 @@
         inset-inline-start: 0;
         width: calc(var(--_tb-progress-buffer) * 1%);
         border-radius: inherit;
-        background: color-mix(in srgb, var(--_tb-progress-fill) 30%, transparent);
+        background: color-mix(in srgb, var(--_tb-progress-fill) 50%, var(--tb-border-strong));
         transition: width var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
     }
 
@@ -4005,6 +4005,8 @@
         height: 100%;
         border-radius: inherit;
         background: var(--_tb-progress-fill);
+        /* The bar clips this to a gap of the surface at each end, since the fill can't reach 3:1 on the track too. */
+        box-shadow: 0 0 0 0.125rem var(--tb-color-surface);
         transition: width var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
     }
 
@@ -4078,8 +4080,19 @@
         stroke-width: 4;
     }
 
+    /* The track draws only what's left, with a gap at each end, since the fill can't reach 3:1 on the track too. */
     .tb-progress__track {
-        stroke: var(--tb-border-subtle);
+        --_tb-progress-gap: 4;
+        stroke: var(--tb-border-strong);
+        /* Firefox takes no unitless calc() here, so the dashes are px, which pathLength scales like numbers. */
+        stroke-dasharray: max(0px, (100 - 2 * var(--_tb-progress-gap) - var(--_tb-progress-percent)) * 1px) 100px;
+        stroke-dashoffset: calc((-1 * var(--_tb-progress-gap) - var(--_tb-progress-percent)) * 1px);
+        transition: stroke-dasharray var(--tb-motion-duration-normal) var(--tb-motion-easing-standard),
+            stroke-dashoffset var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
+    }
+
+    .tb-progress--circular.tb-progress--indeterminate .tb-progress__track {
+        stroke: none;
     }
 
     .tb-progress--circular .tb-progress__indicator {
@@ -4128,6 +4141,7 @@
         .tb-progress--linear .tb-progress__indicator {
             forced-color-adjust: none;
             background: Highlight;
+            box-shadow: none;
         }
 
         .tb-progress__buffer {

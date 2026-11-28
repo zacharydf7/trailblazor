@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -116,6 +118,29 @@ public class FeedbackTests(BrowserFixture fixture) : BrowserTest(fixture)
         var indicatorBox = await track.Locator("[data-part=indicator]").BoundingBoxAsync();
 
         Assert.Equal(trackBox!.Width / 4, indicatorBox!.Width, tolerance: 1);
+    }
+
+    // The fill can't reach 3:1 on the track, so a gap of the surface parts them.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Progress_ShouldPartTheFillFromTheTrack_WhenShown(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/progress");
+        // Without motion, the ring's track holds its final dashes rather than one partway through a transition.
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        static double[] Numbers(string text) =>
+            [.. Regex.Matches(text, @"-?\d+(\.\d+)?")
+                .Select(match => double.Parse(match.Value, CultureInfo.InvariantCulture))];
+
+        var shadow = await Progress(page, "Upload").Locator("[data-part=indicator]")
+            .EvaluateAsync<string>("indicator => getComputedStyle(indicator).boxShadow");
+        var ring = await Progress(page, "Syncing").Locator(".tb-progress__track").EvaluateAsync<string>(
+            "track => `${getComputedStyle(track).strokeDasharray} ${getComputedStyle(track).strokeDashoffset}`");
+        var spinner = await Progress(page, "Loading the map").Locator(".tb-progress__track")
+            .EvaluateAsync<string>("track => getComputedStyle(track).stroke");
+
+        Assert.True(Numbers(shadow)[^1] > 0, shadow);
+        Assert.Equal([17, 100, -79], Numbers(ring));
+        Assert.Equal("none", spinner);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

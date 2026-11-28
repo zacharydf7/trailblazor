@@ -7393,6 +7393,8 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "With reduced motion, the moving bar and the spinning ring pulse instead, and stripes hold still.",
+                "The track and the fill each reach 3:1 against the surface, and a gap of the surface between them shows "
+                    + "where the fill ends, since no one track color can also reach 3:1 against every fill.",
                 "In forced-colors mode, such as Windows high contrast, the fill takes the system's highlight color and "
                     + "a buffer the system's gray.",
             ],
