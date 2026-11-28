@@ -42,6 +42,7 @@ Familiar apps: the start of a calendar event, a ride or shuttle booking
 - [x] `ShowWeekNumbers` numbers the calendar's weeks, as on the calendar. `TbDateTimePickerTests.ShowWeekNumbers_ShouldShowThemInTheCalendar_WhenSet`
 - [x] In forced colors, the calendar and the list of times each have a border on every side, which sets them off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] In forced colors, the chosen day takes the system's highlight, as in the calendar it shows, and the active time keeps its outline, which the time picker's list shares. `CalendarTests.Calendar_ShouldDrawTheChosenDayInTheSystemHighlight_WhenColorsAreForced`, `TimePickerTests.ActiveTime_ShouldKeepItsOutline_WhenColorsAreForced`
+- [x] The chosen day in its calendar says "selected" in its name. `TbCalendarTests.TbCalendar_ShouldSayTheDayIsSelected_WhenItIsTheValue`, `DateTimePickerTests.Picker_ShouldPickADayWithTheKeysAndKeepTheTime_WhenTheCalendarButtonIsPressed`
 
 ## Not applicable
 

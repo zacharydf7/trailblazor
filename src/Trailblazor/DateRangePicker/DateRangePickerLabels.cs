@@ -11,6 +11,10 @@ public sealed record DateRangePickerLabels
     /// calendar. Leave it null for the app's text for <see cref="TbStrings.DateRangePickerEnd"/>.</summary>
     public string? End { get; init; }
 
+    /// <summary>Added to the name of each day between the start and the end in the calendar. Leave it null for the
+    /// app's text for <see cref="TbStrings.DateRangePickerInRange"/>.</summary>
+    public string? InRange { get; init; }
+
     /// <summary>Names the button that opens the calendar, and the calendar itself. Leave it null for the app's text for
     /// <see cref="TbStrings.DateRangePickerOpen"/>. </summary>
     public string? Open { get; init; }

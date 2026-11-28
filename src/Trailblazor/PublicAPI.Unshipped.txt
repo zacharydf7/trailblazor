@@ -8723,3 +8723,9 @@ Trailblazor.PaletteSeeds.Warning.get -> string?
 Trailblazor.PaletteSeeds.Warning.init -> void
 Trailblazor.PaletteSeeds.WarningDark.get -> string?
 Trailblazor.PaletteSeeds.WarningDark.init -> void
+Trailblazor.CalendarLabels.Selected.get -> string?
+Trailblazor.CalendarLabels.Selected.init -> void
+Trailblazor.DateRangePickerLabels.InRange.get -> string?
+Trailblazor.DateRangePickerLabels.InRange.init -> void
+const Trailblazor.TbStrings.CalendarSelected = "Calendar.Selected" -> string!
+const Trailblazor.TbStrings.DateRangePickerInRange = "DateRangePicker.InRange" -> string!

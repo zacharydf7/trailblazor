@@ -18,7 +18,7 @@ public class DatePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
         await OpenButton(page).FocusAsync();
 
         await page.Keyboard.PressAsync("Enter");
-        await Expect(Day(page, "Wednesday, June 3, 2026")).ToBeFocusedAsync();
+        await Expect(Day(page, "Wednesday, June 3, 2026, selected")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("ArrowDown");
         await page.Keyboard.PressAsync("Enter");
 
@@ -41,7 +41,7 @@ public class DatePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
         {
             await OpenButton(page).FocusAsync();
             await page.Keyboard.PressAsync("Enter");
-            await Expect(Day(page, "Wednesday, June 3, 2026")).ToBeFocusedAsync();
+            await Expect(Day(page, "Wednesday, June 3, 2026, selected")).ToBeFocusedAsync();
             await page.Keyboard.PressAsync("Enter");
         }
         else
@@ -63,7 +63,7 @@ public class DatePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(OpenButton(page)).ToHaveAttributeAsync("data-ready", "");
         await OpenButton(page).ClickAsync();
         await Expect(OpenButton(page)).ToHaveAttributeAsync("aria-expanded", "true");
-        await Day(page, "Wednesday, June 3, 2026").FocusAsync();
+        await Day(page, "Wednesday, June 3, 2026, selected").FocusAsync();
 
         await page.Keyboard.PressAsync("PageDown");
         await page.Keyboard.PressAsync("Escape");
@@ -72,7 +72,7 @@ public class DatePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("start")).ToHaveTextAsync("2026-06-03");
         await Expect(OpenButton(page)).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Enter");
-        await Expect(Day(page, "Wednesday, June 3, 2026")).ToBeFocusedAsync();
+        await Expect(Day(page, "Wednesday, June 3, 2026, selected")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Enter");
         await Expect(OpenButton(page)).ToHaveAttributeAsync("aria-expanded", "false");
     }

@@ -10702,15 +10702,16 @@ public static class ExampleCatalog
             [
                 "The calendar is a `group` named by the `Label`, and its `grid` is named by the label and the title, "
                     + "such as \"Hike date November 2026\".",
-                "Each day is named by its full date. The title button is named by the title and what it shows next, "
-                    + "such as \"November 2026, choose a month\".",
+                "Each day is named by its full date, and the chosen one adds \"selected\". The title button is "
+                    + "named by the title and what it shows next, such as \"November 2026, choose a month\".",
                 "With `ShowWeekNumbers`, the week numbers are row headers under a \"Wk\" column heading. Screen "
                     + "readers can say the column as \"Week\" and each number as \"Week 12\", which "
                     + "`Labels.WeekShort`, `Week` and `WeekNumber` word.",
             ],
             Announcements =
             [
-                "The chosen day, or month or year with `Pick`, is `aria-selected`, today is "
+                "The chosen day, or month or year with `Pick`, is `aria-selected` on its cell, and since focus is on "
+                    + "the button, the button's name ends in \"selected\" (`Labels.Selected`). Today is "
                     + "`aria-current=\"date\"`, and days that can't be chosen are `aria-disabled`.",
                 "Moving to another month, year or decade reads out the new title.",
                 "A validation message that appears as someone picks a date is read out once, as on a "
@@ -10838,7 +10839,8 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "The popover holds a [calendar](components/calendar) and opens on the side with more room, so the "
-                    + "keys, views and forced-colors look are the calendar's.",
+                    + "keys, views, day names and forced-colors look are the calendar's; `Labels.Calendar.Selected` "
+                    + "words the \"selected\" its chosen day adds.",
             ],
             AppDuties =
             [
@@ -11076,7 +11078,8 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "The calendar is a [calendar](components/calendar) in a popover, and the time box and its list "
-                    + "follow the WAI-ARIA combobox pattern, as a [time picker](components/time-picker) does.",
+                    + "follow the WAI-ARIA combobox pattern, as a [time picker](components/time-picker) does. The "
+                    + "calendar's chosen day adds \"selected\" to its name, which `Labels.Calendar.Selected` words.",
                 "A message from typing marks only the box it is about as invalid.",
             ],
             AppDuties =
@@ -11227,9 +11230,9 @@ public static class ExampleCatalog
             ],
             Announcements =
             [
-                "Days in the range are `aria-selected`, and its first and last days add \"Start date\" and \"End "
-                    + "date\" to their names. Today is `aria-current=\"date\"`, and days that can't be chosen are "
-                    + "`aria-disabled`.",
+                "Days in the range are `aria-selected`. Its first and last days add \"Start date\" and \"End date\" "
+                    + "to their names, and the days between add \"in range\" (`Labels.InRange`). Today is "
+                    + "`aria-current=\"date\"`, and days that can't be chosen are `aria-disabled`.",
                 "Picking the start announces that the end comes next, and picking the end announces the range, such as "
                     + "\"Friday, June 12, 2026 to Monday, June 15, 2026\".",
                 "A validation message that appears as someone changes the dates is read out once, and a failed submit "

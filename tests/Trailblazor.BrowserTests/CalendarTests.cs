@@ -53,7 +53,7 @@ public class CalendarTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
 
         await Expect(page.GetByTestId("hike")).ToHaveTextAsync("2026-09-04");
-        await Expect(Cell(page, "Friday, September 4, 2026")).ToBeFocusedAsync();
+        await Expect(Cell(page, "Friday, September 4, 2026, selected")).ToBeFocusedAsync();
         await Expect(page.GetByTestId("changes")).ToHaveTextAsync("1");
     }
 
@@ -72,7 +72,7 @@ public class CalendarTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Title(page)).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Tab");
         await page.Keyboard.PressAsync("Tab");
-        await Expect(Cell(page, "2026")).ToBeFocusedAsync();
+        await Expect(Cell(page, "2026, selected")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("ArrowDown");
         await page.Keyboard.PressAsync("ArrowRight");
         await Expect(Cell(page, "2031")).ToBeFocusedAsync();

@@ -79,7 +79,7 @@
                                     <td aria-selected="@(IsChosen(date, DayOf) ? "true" : null)">
                                         <button type="button" data-part="day" data-date="@Iso(date)"
                                                 tabindex="@(date == _focus ? 0 : -1)"
-                                                aria-label="@DayName(date, DateCulture)"
+                                                aria-label="@NameChosen(DayName(date, DateCulture), date, DayOf)"
                                                 aria-describedby="@(DayTemplate is null ? null : DayContentId(date))"
                                                 aria-disabled="@(IsUnavailable(date) ? "true" : null)"
                                                 aria-current="@(IsToday(date, DayOf) ? "date" : null)" disabled="@Disabled"
@@ -125,7 +125,9 @@
                                         <span aria-hidden="true">
                                             @DateCulture.DateTimeFormat.GetAbbreviatedMonthName(month.Month)
                                         </span>
-                                        <span class="tb-visually-hidden">@month.ToString("Y", DateCulture)</span>
+                                        <span class="tb-visually-hidden">
+                                            @NameChosen(month.ToString("Y", DateCulture), month, FirstOfMonth)
+                                        </span>
                                     </button>
                                 </td>
                             }
@@ -148,6 +150,7 @@
                                     <td aria-selected="@(IsChosen(first, YearOf) ? "true" : null)">
                                         <button type="button" data-part="year" data-date="@Iso(first)"
                                                 tabindex="@(year == _focus.Year ? 0 : -1)"
+                                                aria-label="@NameChosen(year.ToString(DateCulture), first, YearOf)"
                                                 aria-disabled="@(IsUnavailableYear(year) ? "true" : null)"
                                                 aria-current="@(IsToday(first, YearOf) ? "true" : null)"
                                                 disabled="@Disabled" class="@CellClass(first, YearOf)"

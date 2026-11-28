@@ -381,6 +381,12 @@ public partial class TbCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedM
 
     private string WeekLabel => Labels.Week ?? Localizer[TbStrings.CalendarWeek];
 
+    private string SelectedLabel => Labels.Selected ?? Localizer[TbStrings.CalendarSelected];
+
+    // The cell holds aria-selected, but focus is on its button, so the button's name says it too.
+    private string NameChosen(string name, DateOnly cell, Func<DateOnly, DateOnly> unit) =>
+        IsChosen(cell, unit) ? $"{name}, {SelectedLabel}" : name;
+
     private string WeekName(int number) =>
         string.Format(DateCulture, Labels.WeekNumber ?? Localizer[TbStrings.CalendarWeekNumber], number);
 

@@ -97,13 +97,14 @@ public class TbDateRangePickerTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldSayWhichEndOfTheRangeADayIs_WhenGivenARange()
+    public void Render_ShouldSayWhichEndOfTheRangeADayIsOrThatItsInIt_WhenGivenARange()
     {
         var cut = RenderPicker(June3To10);
 
         Assert.Equal("Wednesday, June 3, 2026, Start date", Day(cut, "2026-06-03").GetAttribute("aria-label"));
-        Assert.Equal("Friday, June 5, 2026", Day(cut, "2026-06-05").GetAttribute("aria-label"));
+        Assert.Equal("Friday, June 5, 2026, in range", Day(cut, "2026-06-05").GetAttribute("aria-label"));
         Assert.Equal("Wednesday, June 10, 2026, End date", Day(cut, "2026-06-10").GetAttribute("aria-label"));
+        Assert.Equal("Thursday, June 11, 2026", Day(cut, "2026-06-11").GetAttribute("aria-label"));
     }
 
     [Fact]
@@ -113,7 +114,7 @@ public class TbDateRangePickerTests : BunitContext
             .Add(picker => picker.Culture, CultureInfo.InvariantCulture));
 
         Assert.Equal("5", Day(cut, "2026-06-05").TextContent.Trim());
-        Assert.Equal("Friday, 5 June 2026", Day(cut, "2026-06-05").GetAttribute("aria-label"));
+        Assert.Equal("Friday, 5 June 2026, in range", Day(cut, "2026-06-05").GetAttribute("aria-label"));
         Assert.Equal("Friday, 12 June 2026", Day(cut, "2026-06-12").GetAttribute("aria-label"));
     }
 

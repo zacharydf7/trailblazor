@@ -46,4 +46,8 @@ public sealed record CalendarLabels
     /// <summary>The full name of a week's row, with <c>{0}</c> for its number, which screen readers can say in place of
     /// the number. Leave it null for the app's text for <see cref="TbStrings.CalendarWeekNumber"/>.</summary>
     public string? WeekNumber { get; init; }
+
+    /// <summary>Added to the name of the chosen day, month or year. Leave it null for the app's text for
+    /// <see cref="TbStrings.CalendarSelected"/>.</summary>
+    public string? Selected { get; init; }
 }

@@ -439,13 +439,14 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
 
     private bool IsEnd(DateOnly date) => _anchor is null && date == EndDate;
 
-    // The ends of the range name which end they are; the days between keep just their date, and aria-selected marks
-    // them.
+    // The ends of the range name which end they are, and the days between say they're in it, since focus is on the
+    // button and aria-selected on its cell.
     private string DayName(DateOnly date)
     {
         var name = CalendarDates.DayName(date, DateCulture);
         name = IsStart(date) ? $"{name}, {StartLabel}" : name;
-        return IsEnd(date) ? $"{name}, {EndLabel}" : name;
+        name = IsEnd(date) ? $"{name}, {EndLabel}" : name;
+        return IsSelected(date) && !IsStart(date) && !IsEnd(date) ? $"{name}, {InRangeLabel}" : name;
     }
 
     private string DayClass(DateOnly date) => ClassNames.Join("tb-date-range__day",
@@ -475,6 +476,8 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
 
     private string StartLabel => Labels.Start ?? Localizer[TbStrings.DateRangePickerStart];
     private string EndLabel => Labels.End ?? Localizer[TbStrings.DateRangePickerEnd];
+
+    private string InRangeLabel => Labels.InRange ?? Localizer[TbStrings.DateRangePickerInRange];
     private string OpenLabel => Labels.Open ?? Localizer[TbStrings.DateRangePickerOpen];
     private string PreviousMonthLabel => Labels.PreviousMonth ?? Localizer[TbStrings.DateRangePickerPreviousMonth];
     private string WeekShortLabel => Labels.WeekShort ?? Localizer[TbStrings.CalendarWeekShort];

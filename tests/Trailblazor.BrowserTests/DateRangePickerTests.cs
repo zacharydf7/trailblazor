@@ -85,7 +85,7 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
 
         await page.Keyboard.PressAsync("ArrowRight");
-        await Expect(Day(page, "Thursday, June 4, 2026")).ToBeFocusedAsync();
+        await Expect(Day(page, "Thursday, June 4, 2026, in range")).ToBeFocusedAsync();
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -123,11 +123,11 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenWithCalendarAsync(browser);
 
         await page.Keyboard.PressAsync("ArrowRight");
-        await Expect(Day(page, "Thursday, June 4, 2026")).ToBeFocusedAsync();
+        await Expect(Day(page, "Thursday, June 4, 2026, in range")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("ArrowDown");
         await Expect(Day(page, "Thursday, June 11, 2026")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Home");
-        await Expect(Day(page, "Sunday, June 7, 2026")).ToBeFocusedAsync();
+        await Expect(Day(page, "Sunday, June 7, 2026, in range")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("End");
         await Expect(Day(page, "Saturday, June 13, 2026")).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("PageDown");
@@ -155,7 +155,7 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Keyboard.PressAsync("ArrowLeft");
 
-        await Expect(Day(page, "Thursday, June 4, 2026")).ToBeFocusedAsync();
+        await Expect(Day(page, "Thursday, June 4, 2026, in range")).ToBeFocusedAsync();
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

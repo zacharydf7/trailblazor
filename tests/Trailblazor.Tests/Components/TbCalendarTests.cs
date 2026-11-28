@@ -37,7 +37,30 @@ public class TbCalendarTests : BunitContext
         Assert.Equal("true", Cell(cut, "2026-06-03").ParentElement!.GetAttribute("aria-selected"));
         Assert.Single(cut.FindAll("td[aria-selected=true]"));
         Assert.Equal("date", Cell(cut, "2026-06-15").GetAttribute("aria-current"));
-        Assert.Equal("Wednesday, June 3, 2026", Cell(cut, "2026-06-03").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void TbCalendar_ShouldSayTheDayIsSelected_WhenItIsTheValue()
+    {
+        var cut = RenderCalendar(June3);
+
+        Assert.Equal("Wednesday, June 3, 2026, selected", Cell(cut, "2026-06-03").GetAttribute("aria-label"));
+        Assert.Equal("Thursday, June 4, 2026", Cell(cut, "2026-06-04").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void TbCalendar_ShouldSayTheMonthOrYearIsSelectedInTheLabelsWord_WhenItIsTheValue()
+    {
+        var months = RenderCalendar(new DateOnly(2026, 3, 1), parameters => parameters
+            .Add(calendar => calendar.Pick, CalendarPick.Month)
+            .Add(calendar => calendar.Labels, new() { Selected = "chosen" }));
+        var years = RenderCalendar(new DateOnly(2027, 1, 1),
+            parameters => parameters.Add(calendar => calendar.Pick, CalendarPick.Year));
+
+        Assert.Equal("March 2026, chosen", HiddenText(months, "2026-03-01"));
+        Assert.Equal("April 2026", HiddenText(months, "2026-04-01"));
+        Assert.Equal("2027, selected", years.Find("[data-date='2027-01-01']").GetAttribute("aria-label"));
+        Assert.Equal("2028", years.Find("[data-date='2028-01-01']").GetAttribute("aria-label"));
     }
 
     [Fact]
@@ -87,7 +110,7 @@ public class TbCalendarTests : BunitContext
             .Add(calendar => calendar.Culture, CultureInfo.GetCultureInfo("th-TH")));
 
         Assert.EndsWith("2026", cut.Find("[data-part=title]").TextContent.Trim());
-        Assert.EndsWith("2026", Cell(cut, "2026-06-03").GetAttribute("aria-label"));
+        Assert.EndsWith("2026", Cell(cut, "2026-06-04").GetAttribute("aria-label"));
     }
 
     [Fact]
@@ -198,7 +221,7 @@ public class TbCalendarTests : BunitContext
         Assert.Equal(12, cut.FindAll("[data-part=month]").Count);
         Assert.Equal("0", Cell(cut, "2026-06-01").GetAttribute("tabindex"));
         // Named by its full month and year, with the short name shown hidden from screen readers.
-        Assert.Equal(("June 2026", "true"), (Cell(cut, "2026-06-01").QuerySelector(".tb-visually-hidden")!.TextContent,
+        Assert.Equal(("June 2026, selected", "true"), (Cell(cut, "2026-06-01").QuerySelector(".tb-visually-hidden")!.TextContent,
             Cell(cut, "2026-06-01").QuerySelector("[aria-hidden]")!.GetAttribute("aria-hidden")));
         Assert.Equal("true", Cell(cut, "2026-06-01").ParentElement!.GetAttribute("aria-selected"));
 
@@ -652,6 +675,9 @@ public class TbCalendarTests : BunitContext
 
     private static List<string> WeekNumbers(IRenderedComponent<TbCalendar<DateOnly>> cut) =>
         [.. cut.FindAll("[data-part=week]").Select(week => week.TextContent.Trim())];
+
+    private static string HiddenText(IRenderedComponent<TbCalendar<DateOnly>> cut, string date) =>
+        cut.Find($"[data-date='{date}'] .tb-visually-hidden").TextContent.Trim();
 
     private static IElement Cell(IRenderedComponent<TbCalendar<DateOnly>> cut, string date) =>
         cut.Find($"[role=grid] [data-date='{date}']");

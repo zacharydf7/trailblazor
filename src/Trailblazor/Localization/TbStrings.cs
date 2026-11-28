@@ -403,6 +403,9 @@ public static class TbStrings
     /// number; {0} is the number.</summary>
     public const string CalendarWeekNumber = "Calendar.WeekNumber";
 
+    /// <summary>"selected": added to the name of the chosen day, month or year in a calendar.</summary>
+    public const string CalendarSelected = "Calendar.Selected";
+
     /// <summary>"Choose a date": names a date picker's button that opens the calendar, and the calendar.</summary>
     public const string DatePickerOpen = "DatePicker.Open";
 
@@ -575,6 +578,10 @@ public static class TbStrings
     /// <summary>"End date": names a date range's end field, and is added to the end day's name in the calendar.
     /// </summary>
     public const string DateRangePickerEnd = "DateRangePicker.End";
+
+    /// <summary>"in range": added to the name of each day between a date range's start and end in the calendar.
+    /// </summary>
+    public const string DateRangePickerInRange = "DateRangePicker.InRange";
 
     /// <summary>"Choose dates": names the button that opens the calendar.</summary>
     public const string DateRangePickerOpen = "DateRangePicker.Open";
@@ -2253,6 +2260,7 @@ public static class TbStrings
         [CalendarWeekShort] = "Wk",
         [CalendarWeek] = "Week",
         [CalendarWeekNumber] = "Week {0}",
+        [CalendarSelected] = "selected",
         [DatePickerOpen] = "Choose a date",
         [DatePickerClear] = "Clear",
         [DatePickerBadDate] = "Enter the date as {0}.",
@@ -2303,6 +2311,7 @@ public static class TbStrings
         [DateTimePickerOutOfRange] = "Choose a date and time from {0} to {1}.",
         [DateRangePickerStart] = "Start date",
         [DateRangePickerEnd] = "End date",
+        [DateRangePickerInRange] = "in range",
         [DateRangePickerOpen] = "Choose dates",
         [DateRangePickerPreviousMonth] = "Previous month",
         [DateRangePickerNextMonth] = "Next month",

@@ -27,7 +27,7 @@ public class DateTimePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Keyboard.PressAsync("Enter");
         await Expect(page.GetByRole(AriaRole.Grid).GetByRole(AriaRole.Button,
-            new() { Name = "Wednesday, June 3, 2026", Exact = true })).ToBeFocusedAsync();
+            new() { Name = "Wednesday, June 3, 2026, selected", Exact = true })).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("ArrowDown");
         await page.Keyboard.PressAsync("Enter");
 
