@@ -945,6 +945,11 @@
         </TbText>
         <CodeBlock Label="Using a dialog's controls in bUnit" Code="@PageDialogControls" />
 
+        <TbText>
+            A form with <code>ConfirmLeave</code>, or a <code>TbLeaveGuard</code>, asks in a confirm dialog before
+            navigation inside the app, which <code>FakeDialogService.Answer</code> answers.
+        </TbText>
+
         <DocsHeading Id="announcements" Text="Test what screen readers hear" Class="docs-section" />
         <TbText>
             Components tell screen readers about changes they can't see, such as a search's result count or a field's
@@ -1271,6 +1276,16 @@
             Where a script sets <code>data-ready</code> itself, as on the accordion, select, menu, popover and tooltip,
             bUnit never shows it; the Playwright helpers wait for it.
         </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Leave prompts</TbText>
+        <TbText>
+            A form with <code>ConfirmLeave</code>, or a <code>TbLeaveGuard</code>, asks in a confirm dialog before
+            navigation inside the app, which <code>Dialog("Leave this page?").ChooseAsync("Leave")</code> answers.
+            Leaving the site, reloading or closing the tab shows the browser's own prompt instead, once Blazor has
+            turned it on after the change renders. Playwright raises it as <code>page.Dialog</code> with
+            <code>Type</code> "beforeunload", in Chromium and Firefox; Playwright's WebKit doesn't raise it.
+        </TbText>
+        <CodeBlock Label="Answering the browser's leave prompt in Playwright" Code="@BrowserLeavePrompt" />
 
         <DocsHeading Id="playwright" Text="Drive components in Playwright" Class="docs-section" />
         <TbText>
@@ -2149,6 +2164,16 @@
 
         dialogs.AnswerWith<RenameDialog, string>("Cedar Flats");
         await page.Find("button.rename").ClickAsync(new());
+        """;
+
+    private const string BrowserLeavePrompt = """
+        await page.Tb().TextField("Trail").EnterAsync("Creek path");
+        // The page turns the prompt on once the change renders, so wait until it cancels leaving.
+        await page.WaitForFunctionAsync(
+            "() => { const leaving = new Event('beforeunload', { cancelable: true }); "
+            + "dispatchEvent(leaving); return leaving.defaultPrevented; }");
+        page.Dialog += (_, dialog) => _ = dialog.Type == "beforeunload" ? dialog.AcceptAsync() : dialog.DismissAsync();
+        await page.CloseAsync(new() { RunBeforeUnload = true });
         """;
 
     private const string PageDialogControls = """

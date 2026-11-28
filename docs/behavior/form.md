@@ -65,9 +65,11 @@ Familiar apps: sign-in and checkout forms on the web, the settings forms in clou
 - [x] A successful submit leaves focus where it was. `TbForm.razor`
 - [x] A reset leaves focus on its button when pressed from the keyboard. `FormTests.Form_ShouldPutFieldsAndTheirValuesBack_WhenItsResetButtonIsPressed`
 - [x] After a static post that fails, focus moves to the first error once the page comes back, whether it reloads or an enhanced post patches it. `FormTests.Form_ShouldFocusTheFirstErrorAfterThePageReloads_WhenAStaticPostFails`, `FormTests.Form_ShouldFocusTheFirstErrorEachTime_WhenAnEnhancedStaticPostFails`
+- [x] With `ConfirmLeave`, a link inside the app asks in a confirm dialog while the form has unsaved changes: Stay keeps the page and Leave goes. A clean or saved form doesn't ask. `LeaveGuardTests.Form_ShouldAskInTheApp_WhenALinkIsClickedWithUnsavedChanges`, `TbLeaveGuardTests.Form_ShouldAskOnlyWhileDirty_WhenConfirmLeaveIsSet`
+- [x] With `ConfirmLeave`, closing the tab with unsaved changes shows the browser's own prompt. `LeaveGuardTests.Form_ShouldAskThroughTheBrowser_WhenThePageClosesWithUnsavedChanges`
+- [x] A `TbLeaveGuard` asks only while `When` is true, in the words `Labels` gives. `TbLeaveGuardTests.Navigate_ShouldAskAndGoOnlyWhenTheUserLeaves_WhenTheGuardIsOn`, `TbLeaveGuardTests.Navigate_ShouldGoWithoutAsking_WhenTheGuardIsOff`, `TbLeaveGuardTests.Labels_ShouldWordTheDialog_WhenGiven`
 - [x] With `RequiredMarkers="false"`, required fields show no asterisk but still tell screen readers they're required and still show their message when left empty. `TbFormTests.Render_ShouldHideTheRequiredMarksButKeepTheFieldsRequired_WhenRequiredMarkersIsOff`
 
 ## Not applicable
 
 - Checking a field as focus leaves it: the fields check on change and on submit, and an app can use a field's `OnBlur`.
-- Warning about unsaved changes on leaving the page: the app decides when to ask, from the form's `IsDirty`.

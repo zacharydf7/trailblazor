@@ -1,0 +1,12 @@
+@* Change the trail, then follow a link on this site: the form asks first. Save, and it lets you go. *@
+<TbForm @ref="_form" aria-label="Trail route" ConfirmLeave OnValidSubmit="Save" Style="max-inline-size: 24rem">
+    <TbTextField Label="Trail" @bind-Value="_trail" />
+    <TbButton Type="ButtonType.Submit">Save route</TbButton>
+</TbForm>
+
+@code {
+    private TbForm? _form;
+    private string? _trail = "Ridge loop";
+
+    private Task Save() => _form!.MarkAsSavedAsync();
+}

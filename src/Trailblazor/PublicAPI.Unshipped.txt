@@ -8788,3 +8788,37 @@ Trailblazor.TbHotkeyEntry.Keys.get -> string!
 Trailblazor.TbHotkeyEntry.Keys.set -> void
 Trailblazor.TbHotkeyEntry.TbHotkeyEntry() -> void
 const Trailblazor.TbStrings.HotkeysHelpOr = "HotkeysHelp.Or" -> string!
+Trailblazor.LeaveGuardLabels
+Trailblazor.LeaveGuardLabels.<Clone>$() -> Trailblazor.LeaveGuardLabels!
+Trailblazor.LeaveGuardLabels.Equals(Trailblazor.LeaveGuardLabels? other) -> bool
+Trailblazor.LeaveGuardLabels.Leave.get -> string?
+Trailblazor.LeaveGuardLabels.Leave.init -> void
+Trailblazor.LeaveGuardLabels.LeaveGuardLabels() -> void
+Trailblazor.LeaveGuardLabels.Message.get -> string?
+Trailblazor.LeaveGuardLabels.Message.init -> void
+Trailblazor.LeaveGuardLabels.Stay.get -> string?
+Trailblazor.LeaveGuardLabels.Stay.init -> void
+Trailblazor.LeaveGuardLabels.Title.get -> string?
+Trailblazor.LeaveGuardLabels.Title.init -> void
+Trailblazor.TbForm.ConfirmLeave.get -> bool
+Trailblazor.TbForm.ConfirmLeave.set -> void
+Trailblazor.TbForm.LeaveLabels.get -> Trailblazor.LeaveGuardLabels!
+Trailblazor.TbForm.LeaveLabels.set -> void
+Trailblazor.TbLeaveGuard
+Trailblazor.TbLeaveGuard.Labels.get -> Trailblazor.LeaveGuardLabels!
+Trailblazor.TbLeaveGuard.Labels.set -> void
+Trailblazor.TbLeaveGuard.TbLeaveGuard() -> void
+Trailblazor.TbLeaveGuard.TelemetryName.get -> string?
+Trailblazor.TbLeaveGuard.TelemetryName.set -> void
+Trailblazor.TbLeaveGuard.When.get -> bool
+Trailblazor.TbLeaveGuard.When.set -> void
+const Trailblazor.TbStrings.LeaveGuardLeave = "LeaveGuard.Leave" -> string!
+const Trailblazor.TbStrings.LeaveGuardMessage = "LeaveGuard.Message" -> string!
+const Trailblazor.TbStrings.LeaveGuardStay = "LeaveGuard.Stay" -> string!
+const Trailblazor.TbStrings.LeaveGuardTitle = "LeaveGuard.Title" -> string!
+override Trailblazor.LeaveGuardLabels.Equals(object? obj) -> bool
+override Trailblazor.LeaveGuardLabels.GetHashCode() -> int
+override Trailblazor.LeaveGuardLabels.ToString() -> string!
+static Trailblazor.LeaveGuardLabels.operator !=(Trailblazor.LeaveGuardLabels? left, Trailblazor.LeaveGuardLabels? right) -> bool
+static Trailblazor.LeaveGuardLabels.operator ==(Trailblazor.LeaveGuardLabels? left, Trailblazor.LeaveGuardLabels? right) -> bool
+~override Trailblazor.TbLeaveGuard.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

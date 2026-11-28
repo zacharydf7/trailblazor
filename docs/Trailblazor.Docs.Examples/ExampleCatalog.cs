@@ -7599,15 +7599,23 @@ public static class ExampleCatalog
                     + "errors above it, and let each one move focus to its field. `OnSubmit` leaves focus to you, so the summary can take it, and the "
                     + "page title starts with \"Error:\" while there are errors.", typeof(FormErrorSummaryExample)),
                 new("changes", "Unsaved changes", "`IsDirty` says whether any field differs from the value its parent "
-                    + "last gave it, so you can ask before the user leaves the page, and `IsTouched` says whether the "
-                    + "user has changed any field at all, even back again. After a save, `MarkAsSavedAsync` makes the "
-                    + "saved values the ones the form compares against, and a reset makes it clean and untouched too.",
+                    + "last gave it, which `ConfirmLeave` uses to ask before the user leaves, and `IsTouched` says "
+                    + "whether the user has changed any field at all, even back again. After a save, `MarkAsSavedAsync` "
+                    + "makes the saved values the ones the form compares against, and a reset makes it clean and "
+                    + "untouched too.",
                     typeof(FormChangesExample)),
+                new("asking-before-leaving", "Asking before leaving", "`ConfirmLeave` asks before the user leaves "
+                    + "while the form has unsaved changes. A link or other navigation inside the app opens a confirm "
+                    + "dialog, \"Leave this page?\", which `LeaveLabels` can reword. Leaving the site, reloading or "
+                    + "closing the tab shows the browser's own prompt, whose words the browser sets. For unsaved work "
+                    + "that isn't a form, such as a drawing, put a `TbLeaveGuard` on the page with `When` set while "
+                    + "there's work to lose, as in `<TbLeaveGuard When=\"_drawing.HasChanges\" />`.",
+                    typeof(FormLeaveExample)),
                 new("static-form-post", "Static form post", "A `FormName` lets the form post from a static page, "
                     + "with its model supplied by `[SupplyParameterFromForm]`. These docs run in the browser with no "
                     + "server, so here the same code submits without a post.", typeof(FormStaticExample)),
             ],
-            Api = [typeof(TbForm)],
+            Api = [typeof(TbForm), typeof(TbLeaveGuard), typeof(LeaveGuardLabels)],
             Keyboard =
             [
                 new(["Enter"], "In a single-line field, submits the form through its submit button."),
@@ -7635,6 +7643,9 @@ public static class ExampleCatalog
                 "While the form handles a submit, each of its submit buttons, in it or naming it with `form`, "
                     + "shows a spinner, is marked `aria-busy` and `aria-disabled`, and stays focusable, as a button "
                     + "with `Loading` does, unless `ShowSubmitting` is off.",
+                "With `ConfirmLeave`, a navigation inside the app opens an alert dialog named by its title and "
+                    + "described by its message; Stay, Escape or the close button keeps the page. The browser's own "
+                    + "prompt is the browser's to present.",
             ],
             AppDuties =
             [
@@ -7651,6 +7662,8 @@ public static class ExampleCatalog
                     + "page comes back with their messages. With no script running, focus doesn't move and nothing "
                     + "is read out. A reset button is left to the browser, which puts the inputs back to what the page "
                     + "came with, and `OnReset` doesn't run.",
+                "`ConfirmLeave` and `TbLeaveGuard` need an interactive page; on a static one, nothing asks before "
+                    + "leaving.",
                 "While a static post is on its way, the submit button shows as busy and a second submit is dropped. "
                     + "The same goes for an enhanced post, from a form with `data-enhance`, until its answer updates "
                     + "the page.",
@@ -7705,6 +7718,10 @@ public static class ExampleCatalog
                 "Each field's own helper, such as `TextField(label).EnterAsync(text)`, is on that field's page: "
                     + "[text field](components/text-field), [number field](components/number-field) and "
                     + "[checkbox](components/checkbox) for the ones the test above uses.",
+                "In Playwright, answer the leave dialog with `Dialog(\"Leave this page?\").ChooseAsync(\"Leave\")` "
+                    + "(or `\"Stay\"`); in bUnit, set `FakeDialogService.Answer` before navigating.",
+                "Playwright raises the browser's own leave prompt as `page.Dialog`, with `Type` \"beforeunload\"; "
+                    + "accept or dismiss it there. See [the testing guide](guides/testing#browser-only).",
             ],
             Telemetry =
             [
@@ -7713,6 +7730,11 @@ public static class ExampleCatalog
                     + "each submit it validates.",
                 "On an invalid submit, each field with a `TelemetryName` and an error counts "
                     + "`trailblazor.field.invalid`, so the fields people trip over stand out. No value is recorded.",
+                "With `ConfirmLeave`, each leave prompt counts under the form's `TelemetryName`, as a dialog does: "
+                    + "in `trailblazor.control.shown`, told apart from the form by its component tag, `ConfirmDialog`, "
+                    + "and in `trailblazor.dialog.closed` with `trailblazor.outcome` `confirmed` when people leave, or "
+                    + "`canceled`, `escape` or `close_button` when they stay. A `TbLeaveGuard` counts the same way "
+                    + "under its own `TelemetryName`.",
             ],
         },
         new("validation-summary", "Validation summary", ExampleCategory.Inputs,
@@ -13242,8 +13264,8 @@ public static class ExampleCatalog
                 new("`CloseOnNavigation = false` keeps one dialog across pages, as for a tool window, and "
                     + "`DialogSettings.CloseOnNavigation` sets it for the app. A `TbDialog` in markup isn't "
                     + "closed this way: it leaves with its page, or stays with its layout. To ask before unsaved "
-                    + "work is lost, put Blazor's `NavigationLock` in the dialog's content: a navigation it stops "
-                    + "doesn't close the dialog."),
+                    + "work is lost, put a `TbLeaveGuard` in the dialog's content, or Blazor's own `NavigationLock`: "
+                    + "a navigation it stops doesn't close the dialog."),
                 new("With `TopLayer = false`, a dialog draws its own backdrop, stops the page from scrolling, is "
                     + "marked `aria-modal` and makes the rest of the page inert itself, and keys pressed in popups "
                     + "added later stay there. A library that makes its popup's element before the dialog opens, such "

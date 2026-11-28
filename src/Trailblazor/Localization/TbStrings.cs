@@ -335,6 +335,18 @@ public static class TbStrings
 
     /// <summary>"or": goes between a hotkey's alternate keys in the list of hotkeys, as in "E or Ctrl+E".</summary>
     public const string HotkeysHelpOr = "HotkeysHelp.Or";
+    /// <summary>"Leave this page?": the title of the dialog that asks before the user leaves unsaved changes.</summary>
+    public const string LeaveGuardTitle = "LeaveGuard.Title";
+
+    /// <summary>"Changes you made won't be saved.": the message of the dialog that asks before the user leaves unsaved
+    /// changes.</summary>
+    public const string LeaveGuardMessage = "LeaveGuard.Message";
+
+    /// <summary>"Leave": the button that leaves the page despite unsaved changes.</summary>
+    public const string LeaveGuardLeave = "LeaveGuard.Leave";
+
+    /// <summary>"Stay": the button that stays on the page with the unsaved changes.</summary>
+    public const string LeaveGuardStay = "LeaveGuard.Stay";
 
     /// <summary>"Choose a color": names the button that opens a color picker's panel.</summary>
     public const string ColorPickerOpen = "ColorPicker.Open";
@@ -2279,6 +2291,10 @@ public static class TbStrings
         [HotkeysHelpKeys] = "Keys",
         [HotkeysHelpAction] = "Action",
         [HotkeysHelpOr] = "or",
+        [LeaveGuardTitle] = "Leave this page?",
+        [LeaveGuardMessage] = "Changes you made won't be saved.",
+        [LeaveGuardLeave] = "Leave",
+        [LeaveGuardStay] = "Stay",
         [ColorPickerOpen] = "Choose a color",
         [ColorPickerEyedropper] = "Pick a color from the screen",
         [ColorPickerClear] = "Clear",

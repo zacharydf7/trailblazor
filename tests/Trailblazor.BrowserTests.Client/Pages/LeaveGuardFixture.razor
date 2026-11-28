@@ -1,0 +1,10 @@
+@page "/leave-guard"
+
+<TbForm ConfirmLeave>
+    <TbTextField TValue="string" Label="Trail" @bind-Value="_trail" />
+</TbForm>
+<a href="/read-only">Other page</a>
+
+@code {
+    private string? _trail = "Ridge loop";
+}

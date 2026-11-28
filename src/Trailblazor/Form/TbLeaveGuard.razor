@@ -1,0 +1,55 @@
+@namespace Trailblazor
+@using Microsoft.AspNetCore.Components.Routing
+@inject IDialogService Dialogs
+@inject ITbLocalizer Localizer
+
+@* Blazor's own lock stops navigation inside the app, and asks through the browser before the page unloads. It's here
+   only while there's work to lose, so other navigations don't wait on the app. *@
+@if (When)
+{
+    <NavigationLock OnBeforeInternalNavigation="AskAsync" ConfirmExternalNavigation="true" />
+}
+
+@code {
+    private Task<bool>? _asking;
+
+    /// <summary>Whether to ask before the user leaves, such as while there are unsaved changes. While it's true, a
+    /// navigation inside the app asks in a confirm dialog first, and leaving the site, reloading or closing the tab
+    /// shows the browser's own prompt, whose words the browser sets. On a static page it does nothing.</summary>
+    [Parameter]
+    public bool When { get; set; }
+
+    /// <summary>The words of the confirm dialog. Each one left null uses the app's text.</summary>
+    [Parameter]
+    public LeaveGuardLabels Labels { get; set; } = new();
+
+    /// <summary>A label the confirm dialog is counted under, such as <c>"trail-editor-leave"</c>, through the
+    /// <c>Trailblazor</c> meter, as for a dialog: shown each time it asks, and counted with whether people stayed or
+    /// left. It names the guard, never the user.</summary>
+    [Parameter]
+    public string? TelemetryName { get; set; }
+
+    // A navigation started while the dialog is open, such as Back, replaces the first and takes the same answer, so
+    // only one dialog asks.
+    private async Task AskAsync(LocationChangingContext context)
+    {
+        var asking = _asking ??= Dialogs.ConfirmAsync(Labels.Title ?? Localizer[TbStrings.LeaveGuardTitle],
+            Labels.Message ?? Localizer[TbStrings.LeaveGuardMessage],
+            Labels.Leave ?? Localizer[TbStrings.LeaveGuardLeave], Labels.Stay ?? Localizer[TbStrings.LeaveGuardStay],
+            Tone.Danger, TelemetryName);
+        try
+        {
+            if (!await asking)
+            {
+                context.PreventNavigation();
+            }
+        }
+        finally
+        {
+            if (_asking == asking)
+            {
+                _asking = null;
+            }
+        }
+    }
+}

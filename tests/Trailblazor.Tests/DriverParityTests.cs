@@ -58,6 +58,7 @@ public class DriverParityTests
     private static readonly Dictionary<string, string> Exempt = new()
     {
         ["TbAccordion"] = "its items have the driver", ["TbBreadcrumb"] = "part of TbBreadcrumbs",
+        ["TbLeaveGuard"] = "it asks in a confirm dialog, which Dialog(title) answers",
         ["TbCarouselSlide"] = "part of TbCarousel", ["TbCheckboxItem"] = "part of TbCheckboxGroup",
         ["TbColumn"] = "part of TbDataGrid", ["TbColumnGroup"] = "part of TbDataGrid",
         ["TbDialogActions"] = "part of TbDialog", ["TbDialogDescription"] = "part of TbDialog",
