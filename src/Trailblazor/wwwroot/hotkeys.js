@@ -23,8 +23,9 @@ const depth = element => {
 
 // While a modal dialog is open, only hotkeys inside it fire. A Parent hotkey fires only while focus is inside the
 // element it sits in. A marker the page has already removed never fires; it only waits for its script to be disposed.
-const applies = (hotkey, focus, modal) => hotkey.marker.isConnected && !hotkey.marker.hasAttribute('data-disabled')
-    && !(hotkey.characterKey && focus?.closest(typing))
+const applies = (hotkey, shortcut, focus, modal) => hotkey.marker.isConnected
+    && !hotkey.marker.hasAttribute('data-disabled')
+    && !(shortcut.characterKey && focus?.closest(typing))
     && (!modal || modal.contains(hotkey.marker))
     && (hotkey.scope === 'Page' || !!focus && hotkey.marker.parentElement.contains(focus));
 
@@ -38,8 +39,8 @@ const onKeyDown = event => {
     // the browser shows it as modal.
     const page = focus?.ownerDocument ?? document;
     const modal = frontModal(page) ?? [...page.querySelectorAll('dialog:modal')].at(-1);
-    const found = [...hotkeys]
-        .filter(hotkey => matchesShortcut(event, hotkey.shortcut) && applies(hotkey, focus, modal));
+    const found = [...hotkeys].filter(hotkey => hotkey.shortcuts
+        .some(shortcut => matchesShortcut(event, shortcut) && applies(hotkey, shortcut, focus, modal)));
     if (found.length === 0) {
         return;
     }
@@ -62,9 +63,12 @@ export function attachHotkey(marker, keys, scope) {
         return null;
     }
 
-    const shortcut = parseShortcut(keys);
-    const characterKey = !shortcut.ctrlKey && !shortcut.metaKey && !shortcut.altKey && shortcut.key.length === 1;
-    const hotkey = { marker, shortcut, scope, characterKey };
+    // Alternates come one space apart, and each fires the hotkey.
+    const shortcuts = keys.split(' ').map(parseShortcut).map(shortcut => ({
+        ...shortcut,
+        characterKey: !shortcut.ctrlKey && !shortcut.metaKey && !shortcut.altKey && shortcut.key.length === 1,
+    }));
+    const hotkey = { marker, shortcuts, scope };
     hotkeys.add(hotkey);
     if (!listening) {
         document.addEventListener('keydown', onKeyDown);

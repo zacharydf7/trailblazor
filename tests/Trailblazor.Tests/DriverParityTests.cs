@@ -35,7 +35,7 @@ public class DriverParityTests
         ["TbFileUpload"] = "FileUpload", ["TbSlider"] = "Slider", ["TbRangeSlider"] = "RangeSlider",
         ["TbRating"] = "Rating", ["TbSplitter"] = "Splitter", ["TbPopover"] = "Popover", ["TbAlert"] = "Alert",
         ["TbBanner"] = "Banner", ["TbBreadcrumbs"] = "Breadcrumbs", ["TbStepper"] = "Stepper",
-        ["TbVirtualList"] = "VirtualList", ["TbOverlay"] = "Overlay", ["TbHotkeysHelp"] = "Dialog",
+        ["TbVirtualList"] = "VirtualList", ["TbOverlay"] = "Overlay", ["TbHotkeysHelp"] = "HotkeysHelp",
         ["TbFab"] = "Button",
         ["TbTimePicker"] = "TimePicker", ["TbChip"] = "Chip", ["TbChipGroup"] = "ChipGroup",
         ["TbChart"] = "Chart", ["TbPieChart"] = "PieChart", ["TbCarousel"] = "Carousel", ["TbChat"] = "Chat",
@@ -98,7 +98,7 @@ public class DriverParityTests
         ["TbFocusScope"] = NotInteractive,
         ["TbGauge"] = NotInteractive, ["TbGrid"] = NotInteractive, ["TbIcon"] = NotInteractive,
         ["TbMasonry"] = NotInteractive,
-        ["TbInteractiveMark"] = NotInteractive, ["TbKbd"] = NotInteractive,
+        ["TbInteractiveMark"] = NotInteractive, ["TbKbd"] = NotInteractive, ["TbHotkeyEntry"] = NotInteractive,
         ["TbLabel"] = NotInteractive, ["TbLinearGauge"] = NotInteractive,
         ["TbProgress"] = NotInteractive, ["TbQrCode"] = NotInteractive, ["TbRoot"] = NotInteractive,
         ["TbSkeleton"] = NotInteractive,
@@ -214,7 +214,7 @@ public class DriverParityTests
             var excuse = $"{(bunit.ContainsKey(member) ? markup : page).Name}.{member}";
             if (bunit.TryGetValue(member, out var markupType) && playwright.TryGetValue(member, out var pageType))
             {
-                (markupType, pageType) = (Unwrapped(markupType), Unwrapped(pageType));
+                (markupType, pageType) = (Listed(Unwrapped(markupType)), Listed(Unwrapped(pageType)));
                 if (IsDriver(markupType) && IsDriver(pageType))
                 {
                     if (DriverName(markupType) != DriverName(pageType))
@@ -266,6 +266,11 @@ public class DriverParityTests
     // A Playwright member returns a task where its bUnit twin may not.
     private static Type Unwrapped(Type type) =>
         type == typeof(Task) ? typeof(void) : type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Task<>)
+            ? type.GetGenericArguments()[0] : type;
+
+    // A list of a package's own records, such as HotkeyInfo, pairs with a list of the other package's twin.
+    private static Type Listed(Type type) => type.IsGenericType
+        && type.GetGenericTypeDefinition() == typeof(IReadOnlyList<>) && IsDriver(type.GetGenericArguments()[0])
             ? type.GetGenericArguments()[0] : type;
 
     // TbXDriver pairs with TbXLocator, and the markup with the page.

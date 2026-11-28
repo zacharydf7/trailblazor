@@ -12896,11 +12896,22 @@ public static class ExampleCatalog
                     + "while focus is inside the element it sits in, such as an editor. There it wins over a page "
                     + "hotkey with the same keys, so a part can take over keys the page also uses.",
                     typeof(HotkeysScopeExample)),
+                new("alternates-and-entries", "Alternate keys and keys handled elsewhere", "Separate alternate keys "
+                    + "with spaces, as in `Keys=\"Alt+Shift+F Alt+Shift+T\"`: each runs `OnPress`, and the help lists "
+                    + "them in one row, joined by \"or\" (`Labels.Or`). A `TbHotkeyEntry` lists keys or a gesture "
+                    + "that something else handles, such as a [viewport](components/viewport)'s Ctrl and wheel to "
+                    + "zoom, under its `Group` beside the hotkeys. It never fires, so its `Keys` can name any key or "
+                    + "gesture, such as `\"Mod+Wheel\"`. Write each without spaces, since a space separates "
+                    + "alternates.", typeof(HotkeysEntriesExample)),
             ],
-            Api = [typeof(TbHotkey), typeof(HotkeyScope), typeof(TbHotkeysHelp), typeof(HotkeysHelpLabels)],
+            Api =
+            [
+                typeof(TbHotkey), typeof(HotkeyScope), typeof(TbHotkeyEntry), typeof(TbHotkeysHelp),
+                typeof(HotkeysHelpLabels),
+            ],
             Keyboard =
             [
-                new(["A hotkey's keys"], "Runs its `OnPress`.") { When = "Where its scope applies" },
+                new(["Any of a hotkey's keys"], "Runs its `OnPress`.") { When = "Where its scope applies" },
                 new(["The help's keys"], "Opens the list of hotkeys, or closes it.") { When = "Anywhere on the page" },
             ],
             Labeling =
@@ -12948,9 +12959,10 @@ public static class ExampleCatalog
             Blocks = ["tb-hotkeys-help"],
             DataParts =
             [
-                new("hotkey", "A hotkey's hidden marker, with its keys in `data-keys`."),
+                new("hotkey", "A hotkey's hidden marker, with its keys in `data-keys`, alternates one space apart."),
                 new("group", "A group's table in the help."),
-                new("row", "One hotkey's row in the help."),
+                new("row", "One hotkey's or entry's row in the help, with each alternate in its own `kbd` whose "
+                    + "`data-keys` holds that alternate."),
             ],
             Scenario = new("page", "it presses the save shortcut, checks that the app saved, and opens the help to "
                 + "check the shortcuts it lists."),
@@ -12963,6 +12975,11 @@ public static class ExampleCatalog
                     + "marker counts in `data-commits`.",
                 "Focus what the hotkey needs first, such as a field inside a `Parent` hotkey's element.",
                 "In bUnit, `await cut.Tb().Hotkey(\"Alt+Shift+S\").PressAsync()` runs the hotkey as a press would.",
+                "`Hotkey(keys)` takes all of a hotkey's `Keys` or one of its alternates; in Playwright it presses the "
+                    + "one named, or the first.",
+                "`HotkeysHelp().Hotkeys` in bUnit, and `HotkeysHelp().HotkeysAsync()` in Playwright, read what "
+                    + "the open help "
+                    + "lists: each row's group, keys and description.",
                 "Find the help by role: `GetByRole(AriaRole.Dialog, new() { Name = \"Keyboard shortcuts\" })`.",
                 "A Mod key shows as both `.tb-kbd__mod-other` (Ctrl) and `.tb-kbd__mod-apple` (⌘), and the page "
                     + "styles hide the one that doesn't fit the device.",

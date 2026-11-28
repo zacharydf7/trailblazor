@@ -19,6 +19,7 @@ public class ComponentContractTests : BunitContext
     // TbDescriptionItem only inside a TbDescriptionList, TbLineSeries, TbAreaSeries, TbScatterSeries,
     // TbBarSeries, TbXAxis, TbYAxis, TbReferenceLine and TbReferenceBand only inside a TbChart, and TbGaugeRange
     // only inside a TbGauge or a TbLinearGauge.
+    // TbHotkeyEntry renders nothing at all.
     internal static readonly Type[] NotRenderedAlone =
     [
         typeof(TbRoot), typeof(TbStyles), typeof(TbThemeHead), typeof(TbInteractiveMark), typeof(TbRadio<>),
@@ -32,6 +33,7 @@ public class ComponentContractTests : BunitContext
         typeof(TbDockPanel), typeof(TbDescriptionItem), typeof(TbValidationSummary), typeof(TbLineSeries<>),
         typeof(TbBarSeries<>), typeof(TbXAxis), typeof(TbYAxis), typeof(TbAreaSeries<>),
         typeof(TbScatterSeries<>), typeof(TbGaugeRange), typeof(TbReferenceLine), typeof(TbReferenceBand),
+        typeof(TbHotkeyEntry),
     ];
 
     // Generic components, such as fields, are checked with string as their type argument unless listed here.

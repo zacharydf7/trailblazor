@@ -259,8 +259,11 @@ public sealed class TrailblazorPage(ILocator scope)
     public TbCommandPaletteLocator CommandPalette(string? name = null) => new(scope, name);
 
     /// <summary>The <c>TbHotkey</c> with these keys, written as the hotkey's <c>Keys</c> are, such as
-    /// <c>"Mod+S"</c>.</summary>
+    /// <c>"Mod+S"</c>, or one of its alternates.</summary>
     public TbHotkeyLocator Hotkey(string keys) => new(scope, keys);
+
+    /// <summary>The open <c>TbHotkeysHelp</c>.</summary>
+    public TbHotkeysHelpLocator HotkeysHelp() => new(Scope.Document(scope));
 
     /// <summary>The <c>TbSortable</c> with this label, or the only one in the scope when no label is given.</summary>
     public TbSortableLocator Sortable(string? name = null) => new(scope, name);

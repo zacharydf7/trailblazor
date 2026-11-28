@@ -698,3 +698,22 @@ Trailblazor.Testing.TbChartDriver.ShowAllAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChartDriver.View.get -> string?
 Trailblazor.Testing.TbChartDriver.ZoomInAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChartDriver.ZoomOutAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.HotkeyInfo
+Trailblazor.Testing.HotkeyInfo.<Clone>$() -> Trailblazor.Testing.HotkeyInfo!
+Trailblazor.Testing.HotkeyInfo.Description.get -> string!
+Trailblazor.Testing.HotkeyInfo.Description.init -> void
+Trailblazor.Testing.HotkeyInfo.Equals(Trailblazor.Testing.HotkeyInfo? other) -> bool
+Trailblazor.Testing.HotkeyInfo.Group.get -> string!
+Trailblazor.Testing.HotkeyInfo.Group.init -> void
+Trailblazor.Testing.HotkeyInfo.Keys.init -> void
+Trailblazor.Testing.TbHotkeysHelpDriver
+Trailblazor.Testing.TbHotkeysHelpDriver.Hotkeys.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.HotkeyInfo!>!
+Trailblazor.Testing.TrailblazorMarkup.HotkeysHelp() -> Trailblazor.Testing.TbHotkeysHelpDriver!
+override Trailblazor.Testing.HotkeyInfo.Equals(object? obj) -> bool
+override Trailblazor.Testing.HotkeyInfo.GetHashCode() -> int
+override Trailblazor.Testing.HotkeyInfo.ToString() -> string!
+static Trailblazor.Testing.HotkeyInfo.operator !=(Trailblazor.Testing.HotkeyInfo? left, Trailblazor.Testing.HotkeyInfo? right) -> bool
+static Trailblazor.Testing.HotkeyInfo.operator ==(Trailblazor.Testing.HotkeyInfo? left, Trailblazor.Testing.HotkeyInfo? right) -> bool
+Trailblazor.Testing.HotkeyInfo.Deconstruct(out string! Group, out string! Keys, out string! Description) -> void
+Trailblazor.Testing.HotkeyInfo.HotkeyInfo(string! Group, string! Keys, string! Description) -> void
+Trailblazor.Testing.HotkeyInfo.Keys.get -> string!

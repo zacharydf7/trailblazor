@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Trailblazor;
 
 // Reads a keyboard shortcut such as "Mod+K": any of Mod, Ctrl, Alt, Shift and Meta, then one key.
@@ -8,6 +10,20 @@ internal static class KeyShortcut
     {
         ["Mod"] = "Mod", ["Ctrl"] = "Control", ["Alt"] = "Alt", ["Shift"] = "Shift", ["Meta"] = "Meta",
     };
+
+    // Alternates are separated by spaces, as aria-keyshortcuts separates them; spaces around a plus sign don't count.
+    public static IReadOnlyList<string> Chords(string keys) =>
+        Regex.Replace(keys, @"\s*\+\s*", "+").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+
+    // The keys' chords, or a message naming the one that can't be read.
+    public static IReadOnlyList<string> Read(string keys, string component)
+    {
+        var chords = Chords(keys);
+        var unread = chords.Count == 0 ? keys : chords.FirstOrDefault(chord => !IsValid(chord));
+        return unread is null ? chords : throw new InvalidOperationException($"{component} can't read the keys "
+            + $"\"{unread}\": end each alternate with one key, after any of Mod, Ctrl, Alt, Shift and Meta, as in "
+            + "\"Mod+S\" or \"Ctrl+Shift+P\", and separate alternates with spaces, as in \"E Ctrl+E\".");
+    }
 
     public static bool IsValid(string shortcut) => shortcut.Split('+') is [.. var modifiers, var key]
         && key.Trim().Length > 0 && modifiers.All(modifier => Modifiers.ContainsKey(modifier.Trim()));

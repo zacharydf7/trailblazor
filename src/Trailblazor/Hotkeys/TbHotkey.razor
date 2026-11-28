@@ -3,19 +3,21 @@
 @using Trailblazor.Primitives
 @inherits TbComponentBase
 @implements IAsyncDisposable
+@implements IListedHotkey
 @inject JsModuleLoader Modules
 @inject HotkeyRegistry Registry
 
 @* The marker shows nothing. It stands where the hotkey is, which sets its scope, and its script tells it of presses. *@
-<span @ref="_marker" @attributes="AdditionalAttributes" hidden data-part="hotkey" data-keys="@Keys"
+<span @ref="_marker" @attributes="AdditionalAttributes" hidden data-part="hotkey" data-keys="@Chords"
       data-disabled="@(Disabled ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
       class="@ClassNames.Join("tb-hotkey", Class)" style="@Style" @ontbhotkey="PressAsync"></span>
 
 @code {
     private ElementReference _marker;
+    private IReadOnlyList<string> _chords = [];
     private IJSObjectReference? _module;
     private IJSObjectReference? _handle;
-    private (string Keys, HotkeyScope Scope)? _attached;
+    private (string Chords, HotkeyScope Scope)? _attached;
     private int _attaches;
     private bool _disposed;
     private ControlTelemetry? _telemetry;
@@ -24,7 +26,8 @@
 
     /// <summary>The keys, such as <c>"Mod+S"</c> or <c>"Alt+Shift+N"</c>: any of Mod, Ctrl, Alt, Shift and Meta, then
     /// one key, joined by plus signs. Mod is ⌘ on Apple devices and Ctrl elsewhere. Name Space and the plus key as
-    /// <c>Space</c> and <c>Plus</c>. Required.</summary>
+    /// <c>Space</c> and <c>Plus</c>. Alternates are separated by spaces, as in <c>"E Ctrl+E"</c>: each fires
+    /// <see cref="OnPress"/>, and a <see cref="TbHotkeysHelp"/> lists them in one row. Required.</summary>
     [Parameter, EditorRequired]
     public string Keys { get; set; } = "";
 
@@ -68,21 +71,23 @@
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
+    // The chords, one space apart, as the script and the testing helpers read them.
+    private string Chords => string.Join(' ', _chords);
+
+    IReadOnlyList<string> IListedHotkey.Chords => _chords;
+
+    bool IListedHotkey.Listed => Description is not null && !Disabled;
+
     /// <inheritdoc />
     protected override void OnInitialized() => Registry.Add(this);
 
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (!KeyShortcut.IsValid(Keys))
+        _chords = KeyShortcut.Read(Keys, nameof(TbHotkey));
+        if (_chords.FirstOrDefault(KeyShortcut.IsCharacterKey) is { } typed && !AllowCharacterKey)
         {
-            throw new InvalidOperationException($"{nameof(TbHotkey)} can't read the keys \"{Keys}\": end them with one "
-                + "key, after any of Mod, Ctrl, Alt, Shift and Meta, as in \"Mod+S\" or \"Ctrl+Shift+P\".");
-        }
-
-        if (KeyShortcut.IsCharacterKey(Keys) && !AllowCharacterKey)
-        {
-            throw new InvalidOperationException($"{nameof(TbHotkey)} \"{Keys}\" is a key people type, with no Mod, "
+            throw new InvalidOperationException($"{nameof(TbHotkey)} \"{typed}\" is a key people type, with no Mod, "
                 + $"Ctrl, Alt or Meta. Set {nameof(AllowCharacterKey)}, and let people turn it off.");
         }
 
@@ -93,14 +98,14 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         Telemetry.Rendered(TelemetryName);
-        if (_attached == (Keys, Scope))
+        if (_attached == (Chords, Scope))
         {
             return;
         }
 
         // New keys or a new scope attach the script again. A render during the wait may change them again, and then
         // only the latest render's handle is kept.
-        var wanted = (Keys, Scope);
+        var wanted = (Chords, Scope);
         _attached = wanted;
         var attach = ++_attaches;
         try
@@ -117,7 +122,7 @@
                 return;
             }
 
-            var handle = await _module.InvokeAsync<IJSObjectReference?>("attachHotkey", _marker, wanted.Keys,
+            var handle = await _module.InvokeAsync<IJSObjectReference?>("attachHotkey", _marker, wanted.Chords,
                 wanted.Scope.ToString());
             if (handle is not null && (_disposed || attach != _attaches))
             {

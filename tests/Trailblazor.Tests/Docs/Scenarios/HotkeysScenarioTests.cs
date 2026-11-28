@@ -19,9 +19,7 @@ public class HotkeysScenarioTests : BunitContext
         Assert.Equal("Saved", cut.Find("output").TextContent);
 
         await cut.Tb().Button("Keyboard shortcuts").ClickAsync();
-        var help = await cut.Tb().Dialog("Keyboard shortcuts").WaitForAsync();
-        Assert.Equal(["Save the trail", "Add a waypoint"],
-            help.QuerySelectorAll("table").Single(table => table.QuerySelector("caption")!.TextContent == "Trail")
-                .QuerySelectorAll("tbody td:last-child").Select(cell => cell.TextContent));
+        Assert.Equal(["Save the trail", "Add a waypoint"], cut.Tb().HotkeysHelp().Hotkeys
+            .Where(hotkey => hotkey.Group == "Trail").Select(hotkey => hotkey.Description));
     }
 }

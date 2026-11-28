@@ -475,8 +475,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var problem = !HotkeyKeys.IsReadable(text) ? "can't be read: end them with one key, after any of Mod, " +
-                "Ctrl, Alt, Shift and Meta, as in \"Mod+S\""
+        var problem = !HotkeyKeys.IsReadable(text) ? "can't be read: end each alternate with one key, after any of " +
+                "Mod, Ctrl, Alt, Shift and Meta, as in \"Mod+S\", and separate alternates with spaces"
             : HotkeyKeys.IsCharacterKey(text) && !IsOn(usage, "AllowCharacterKey") && !usage.HasSplattedAttributes
                 ? "are a key people type, with no Mod, Ctrl, Alt or Meta. Set AllowCharacterKey, and let people turn " +
                     "the hotkey off."

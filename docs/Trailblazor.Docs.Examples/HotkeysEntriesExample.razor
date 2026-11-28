@@ -1,0 +1,25 @@
+@* The viewport handles Ctrl or ⌘ with the wheel to zoom, and the arrow keys to scroll; the entries list those keys
+   beside the app's hotkey. *@
+<TbStack Gap="3">
+    <TbHotkey Keys="Alt+Shift+F Alt+Shift+T" Description="Find a trail" Group="Map"
+              OnPress="@(() => _last = "Finding a trail")" />
+    <TbHotkeyEntry Keys="Mod+Wheel" Description="Zoom the map" Group="Map" />
+    <TbHotkeyEntry Keys="Left Right Up Down" Description="Scroll the map" Group="Map" />
+    <TbHotkeysHelp @bind-Open="_help" />
+    <TbViewport Label="Trail map" Height="14rem">
+        <svg width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="Map of the creek trail">
+            <rect width="800" height="500" fill="#e3ecd9" />
+            <path d="M60 420 C 220 320, 360 400, 460 240 S 660 120, 740 90" fill="none" stroke="#7a5a2f"
+                  stroke-width="6" stroke-linecap="round" />
+        </svg>
+    </TbViewport>
+    <TbStack Row Gap="3" Align="Align.Center">
+        <TbButton Variant="Variant.Outlined" OnClick="() => _help = true">Map shortcuts</TbButton>
+        <output aria-label="Last map shortcut">@_last</output>
+    </TbStack>
+</TbStack>
+
+@code {
+    private bool _help;
+    private string _last = "";
+}

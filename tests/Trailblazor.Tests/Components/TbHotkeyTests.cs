@@ -45,6 +45,8 @@ public class TbHotkeyTests : BunitContext
     [InlineData("g", "is a key people type")]
     [InlineData("Shift+?", "is a key people type")]
     [InlineData("Space", "is a key people type")]
+    [InlineData("Mod+S Hyper+K", "can't read the keys \"Hyper+K\"")]
+    [InlineData("Mod+S ?", "\"?\" is a key people type")]
     public void Render_ShouldThrow_WhenTheKeysCantBeReadOrAreACharacterKeyNotAllowed(string keys, string message)
     {
         var error = Assert.Throws<InvalidOperationException>(() =>
@@ -131,6 +133,47 @@ public class TbHotkeyTests : BunitContext
         Assert.Equal(["Save", "Show keyboard shortcuts"], Descriptions(groups[0]));
         Assert.Equal(["Bold"], Descriptions(groups[1]));
         Assert.Contains("Keyboard shortcuts", cut.Markup);
+    }
+
+    [Fact]
+    public async Task Help_ShouldListAlternatesInOneRowAndEntriesThatNeverFire_WhenOpen()
+    {
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent<TbHotkey>(0);
+            builder.AddComponentParameter(1, nameof(TbHotkey.Keys), "e  Ctrl + E");
+            builder.AddComponentParameter(2, nameof(TbHotkey.AllowCharacterKey), true);
+            builder.AddComponentParameter(3, nameof(TbHotkey.Description), "Edit");
+            builder.AddComponentParameter(4, nameof(TbHotkey.OnPress),
+                EventCallback.Factory.Create(this, () => _presses++));
+            builder.CloseComponent();
+            builder.OpenComponent<TbHotkeyEntry>(10);
+            builder.AddComponentParameter(11, nameof(TbHotkeyEntry.Keys), "Ctrl+Wheel");
+            builder.AddComponentParameter(12, nameof(TbHotkeyEntry.Description), "Zoom");
+            builder.AddComponentParameter(13, nameof(TbHotkeyEntry.Group), "Map");
+            builder.CloseComponent();
+            builder.OpenComponent<TbHotkeysHelp>(20);
+            builder.AddComponentParameter(21, nameof(TbHotkeysHelp.Open), true);
+            builder.CloseComponent();
+        });
+
+        await cut.Tb().Hotkey("Ctrl+E").PressAsync();
+        await cut.Tb().Hotkey("e  Ctrl + E").PressAsync();
+
+        Assert.Equal([new HotkeyInfo("General", "e Ctrl+E", "Edit"), new HotkeyInfo("Map", "Ctrl+Wheel", "Zoom")],
+            cut.Tb().HotkeysHelp().Hotkeys);
+        Assert.Equal(["e Ctrl+E"], JSInterop.Invocations["attachHotkey"].Select(call => call.Arguments[1]));
+        Assert.Equal(2, _presses);
+        Assert.Contains(" or ", cut.Find("[data-part=row] .tb-hotkeys-help__keys").TextContent);
+    }
+
+    [Fact]
+    public void Entry_ShouldThrow_WhenItsKeysCantBeRead()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbHotkeyEntry>(parameters => parameters
+            .Add(entry => entry.Keys, "Ctrl+").Add(entry => entry.Description, "Zoom")));
+
+        Assert.Contains("TbHotkeyEntry can't read the keys", error.Message);
     }
 
     [Fact]

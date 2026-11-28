@@ -8776,3 +8776,15 @@ const Trailblazor.TbStrings.SpeechToTextOther = "SpeechToText.Other" -> string!
 Trailblazor.TextFieldLabels.MaskFormat.get -> string?
 Trailblazor.TextFieldLabels.MaskFormat.init -> void
 const Trailblazor.TbStrings.TextFieldMaskFormat = "TextField.MaskFormat" -> string!
+Trailblazor.HotkeysHelpLabels.Or.get -> string?
+Trailblazor.HotkeysHelpLabels.Or.init -> void
+Trailblazor.TbHotkeyEntry
+Trailblazor.TbHotkeyEntry.Description.get -> string!
+Trailblazor.TbHotkeyEntry.Description.set -> void
+Trailblazor.TbHotkeyEntry.Dispose() -> void
+Trailblazor.TbHotkeyEntry.Group.get -> string?
+Trailblazor.TbHotkeyEntry.Group.set -> void
+Trailblazor.TbHotkeyEntry.Keys.get -> string!
+Trailblazor.TbHotkeyEntry.Keys.set -> void
+Trailblazor.TbHotkeyEntry.TbHotkeyEntry() -> void
+const Trailblazor.TbStrings.HotkeysHelpOr = "HotkeysHelp.Or" -> string!

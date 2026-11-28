@@ -765,3 +765,23 @@ Trailblazor.Testing.Playwright.TbChartLocator.ShowAllAsync() -> System.Threading
 Trailblazor.Testing.Playwright.TbChartLocator.ViewAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbChartLocator.ZoomInAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbChartLocator.ZoomOutAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.HotkeyInfo
+Trailblazor.Testing.Playwright.HotkeyInfo.<Clone>$() -> Trailblazor.Testing.Playwright.HotkeyInfo!
+Trailblazor.Testing.Playwright.HotkeyInfo.Description.get -> string!
+Trailblazor.Testing.Playwright.HotkeyInfo.Description.init -> void
+Trailblazor.Testing.Playwright.HotkeyInfo.Equals(Trailblazor.Testing.Playwright.HotkeyInfo? other) -> bool
+Trailblazor.Testing.Playwright.HotkeyInfo.Group.get -> string!
+Trailblazor.Testing.Playwright.HotkeyInfo.Group.init -> void
+Trailblazor.Testing.Playwright.HotkeyInfo.Keys.init -> void
+Trailblazor.Testing.Playwright.TbHotkeysHelpLocator
+Trailblazor.Testing.Playwright.TbHotkeysHelpLocator.HotkeysAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.Playwright.HotkeyInfo!>!>!
+Trailblazor.Testing.Playwright.TbHotkeysHelpLocator.TbHotkeysHelpLocator(Microsoft.Playwright.ILocator! scope) -> void
+Trailblazor.Testing.Playwright.TrailblazorPage.HotkeysHelp() -> Trailblazor.Testing.Playwright.TbHotkeysHelpLocator!
+override Trailblazor.Testing.Playwright.HotkeyInfo.Equals(object? obj) -> bool
+override Trailblazor.Testing.Playwright.HotkeyInfo.GetHashCode() -> int
+override Trailblazor.Testing.Playwright.HotkeyInfo.ToString() -> string!
+static Trailblazor.Testing.Playwright.HotkeyInfo.operator !=(Trailblazor.Testing.Playwright.HotkeyInfo? left, Trailblazor.Testing.Playwright.HotkeyInfo? right) -> bool
+static Trailblazor.Testing.Playwright.HotkeyInfo.operator ==(Trailblazor.Testing.Playwright.HotkeyInfo? left, Trailblazor.Testing.Playwright.HotkeyInfo? right) -> bool
+Trailblazor.Testing.Playwright.HotkeyInfo.Deconstruct(out string! Group, out string! Keys, out string! Description) -> void
+Trailblazor.Testing.Playwright.HotkeyInfo.HotkeyInfo(string! Group, string! Keys, string! Description) -> void
+Trailblazor.Testing.Playwright.HotkeyInfo.Keys.get -> string!

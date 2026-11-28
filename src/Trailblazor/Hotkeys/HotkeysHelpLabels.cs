@@ -22,4 +22,8 @@ public sealed record HotkeysHelpLabels
     /// <summary>The heading screen readers hear for the column that says what each hotkey does. Leave it null for the
     /// app's text for <see cref="TbStrings.HotkeysHelpAction"/>.</summary>
     public string? Action { get; init; }
+
+    /// <summary>The word between a hotkey's alternate keys, such as "or" in "E or Ctrl+E". Leave it null for the app's
+    /// text for <see cref="TbStrings.HotkeysHelpOr"/>.</summary>
+    public string? Or { get; init; }
 }

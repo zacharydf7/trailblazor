@@ -808,15 +808,23 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbMenu</c> whose trigger has this name.</summary>
     public TbMenuDriver Menu(string trigger) => new(trigger, _findAll, _scripts);
 
+    /// <summary>The open <c>TbHotkeysHelp</c>.</summary>
+    public TbHotkeysHelpDriver HotkeysHelp() =>
+        new(() => Only(_findAll("dialog.tb-hotkeys-help").ToList(), "open hotkeys help", null));
+
     /// <summary>The <c>TbMenubar</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is given.
     /// </summary>
     public TbMenubarDriver Menubar(string? name = null) => new(() => Only(_findAll("[role=menubar].tb-menubar")
         .Where(bar => name is null || bar.GetAttribute("aria-label") == name).ToList(), "menubar", name), _scripts);
 
-    /// <summary>The <c>TbHotkey</c> with these keys, written as its <c>Keys</c> are, such as <c>"Mod+S"</c>.</summary>
+    /// <summary>The <c>TbHotkey</c> with these keys, written as its <c>Keys</c> are, such as <c>"Mod+S"</c>, or one of
+    /// its alternates.</summary>
     public TbHotkeyDriver Hotkey(string keys) => new(() =>
     {
-        var hotkeys = _findAll("[data-part=hotkey]").Where(hotkey => hotkey.GetAttribute("data-keys") == keys).ToList();
+        // The marker holds the chords as the hotkey reads them, without spaces around a plus sign.
+        var chords = string.Join(' ', KeyShortcut.Chords(keys));
+        var hotkeys = _findAll("[data-part=hotkey]").Where(hotkey => hotkey.GetAttribute("data-keys") is { } listed
+            && (listed == chords || listed.Split(' ').Contains(chords))).ToList();
         return hotkeys.Count == 1 ? hotkeys[0]
             : throw new InvalidOperationException($"Expected one hotkey with the keys \"{keys}\", found "
                 + $"{hotkeys.Count}; write the keys as its Keys are, or use Within when several match.");
@@ -6143,6 +6151,23 @@ public sealed class TbTabsDriver
     private IElement Find(string tab) =>
         _find().QuerySelectorAll("[role=tab]").SingleOrDefault(element => element.TextContent.Trim() == tab)
             ?? throw new InvalidOperationException($"No tab reads \"{tab}\".");
+}
+
+/// <summary>An open <c>TbHotkeysHelp</c>.</summary>
+public sealed class TbHotkeysHelpDriver
+{
+    private readonly Func<IElement> _find;
+
+    internal TbHotkeysHelpDriver(Func<IElement> find) => _find = find;
+
+    /// <summary>What the help lists, in its order: each row's group, its keys and their alternates, and what they do.
+    /// The keys are written as a hotkey's <c>Keys</c> are, with alternates one space apart, such as
+    /// <c>"E Ctrl+E"</c>.</summary>
+    public IReadOnlyList<HotkeyInfo> Hotkeys => [.. _find().QuerySelectorAll("[data-part=group]").SelectMany(group =>
+        group.QuerySelectorAll("[data-part=row]").Select(row => new HotkeyInfo(
+            group.QuerySelector("caption")!.TextContent.Trim(),
+            string.Join(' ', row.QuerySelectorAll("kbd[data-keys]").Select(key => key.GetAttribute("data-keys"))),
+            row.QuerySelectorAll("td")[1].TextContent.Trim())))];
 }
 
 /// <summary>A <c>TbHotkey</c>, found by its keys.</summary>

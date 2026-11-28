@@ -10,6 +10,7 @@ Familiar apps: Gmail's and GitHub's shortcuts with their "?" list, VS Code's key
 - [x] Mod is ⌘ on Apple devices and Ctrl elsewhere, and Space and other keys that aren't letters work too. `HotkeysTests.Hotkey_ShouldFire_WhenItsKeyIsSpace`
 - [x] A character key hotkey, a key people type without Mod, Ctrl, Alt or Meta, must be allowed, and never fires while someone types in a field; a named key such as Escape needs no opt-in and fires in a field. `HotkeysTests.ParentHotkey_ShouldFireANamedKeyInsideAField_WhenFocusIsInIt`, `TbHotkeyTests.Render_ShouldThrow_WhenTheKeysCantBeReadOrAreACharacterKeyNotAllowed`, `HotkeysTests.CharacterKey_ShouldFireOnThePageButNotInAField_WhenAllowed`
 - [x] At build time, analyzer rule TB014 reports keys written as text that the hotkey can't read, or that are a key people type without `AllowCharacterKey`. `ComponentAnalyzerTests.ComponentAnalyzer_ShouldReportHotkeyKeys_WhenTheyCantBeReadOrAreACharacterKeyNotAllowed`, `ComponentAnalyzerTests.ComponentAnalyzer_ShouldReportNothing_WhenACharacterKeyMayBeAllowed`
+- [x] Each of a hotkey's alternate keys, separated by spaces, runs it, and keys that can't be read, alternates included, throw an error naming the first alternate that can't be read. `HotkeysTests.Hotkey_ShouldFireForEachAlternate_WhenItHasSeveralKeys`, `TbHotkeyTests.Render_ShouldThrow_WhenTheKeysCantBeReadOrAreACharacterKeyNotAllowed`
 - [x] A disabled hotkey leaves its keys to the page. `HotkeysTests.Hotkey_ShouldLeaveTheKeysAlone_WhenDisabledAndFireOnceEnabled`
 - [x] A `Parent` hotkey fires only with focus inside its element, and there it wins over a page hotkey with the same keys, even one deeper in the page. `HotkeysTests.ParentHotkey_ShouldWinInsideItsElementAndNotFireOutside_WhenItsKeysArePressed`
 - [x] While a modal dialog is open, in the top layer or on the page layer, only the hotkeys inside it fire; with one modal over another, only the front one's hotkeys fire, whichever comes first in the document. `HotkeysTests.Hotkey_ShouldFireOnlyInsideTheDialog_WhenAModalDialogIsOpen`, `HotkeysTests.Hotkey_ShouldFireOnlyInTheTopLayerModal_WhenItOpensOverAPageLayerOne`, `HotkeysTests.Hotkey_ShouldFireOnlyInTheFrontModal_WhenOneOpensOverAnotherOnThePageLayer`
@@ -28,9 +29,10 @@ Nothing of its own: hotkeys are keys, and their actions need a button or menu it
 
 ## Focus
 
+- [x] The help lists a hotkey's alternates in one row, and a `TbHotkeyEntry`'s keys under its group, though the entry never fires. Both testing packages read the rows. `TbHotkeyTests.Help_ShouldListAlternatesInOneRowAndEntriesThatNeverFire_WhenOpen`, `HotkeysTests.Help_ShouldListTheHotkeysByGroupAndClose_WhenItsKeyIsPressedTwice`
 - [x] The help lists each described hotkey that isn't disabled under its group, with the ones that have no group first. `TbHotkeyTests.Help_ShouldListTheDescribedHotkeysThatFireByGroup_WhenOpen`
 
 ## Not applicable
 
-- Sequences such as "g then t": each hotkey is one combination.
+- Sequences such as "g then t": each of a hotkey's keys is one combination, pressed together.
 - Letting people change the keys: the app sets `Keys`, so it can offer that with a setting.

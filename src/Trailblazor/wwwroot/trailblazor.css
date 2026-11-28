@@ -6452,6 +6452,10 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         white-space: nowrap;
     }
 
+    .tb-hotkeys-help__or {
+        color: var(--tb-color-text-muted);
+    }
+
     /* A command palette is a search box over its results, with no padding between them and the dialog's edge. */
     .tb-command-palette .tb-dialog__body {
         display: flex;

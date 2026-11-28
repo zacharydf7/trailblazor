@@ -22,7 +22,16 @@
                 @foreach (var hotkey in group)
                 {
                     <tr data-part="row">
-                        <td class="tb-hotkeys-help__keys"><TbKbd Keys="@hotkey.Keys" /></td>
+                        <td class="tb-hotkeys-help__keys">
+                            @for (var index = 0; index < hotkey.Chords.Count; index++)
+                            {
+                                @if (index > 0)
+                                {
+                                    <span class="tb-hotkeys-help__or">@($" {Or} ")</span>
+                                }
+                                <TbKbd Keys="@hotkey.Chords[index]" data-keys="@hotkey.Chords[index]" />
+                            }
+                        </td>
                         <td>@hotkey.Description</td>
                     </tr>
                 }
@@ -69,9 +78,11 @@
     [Parameter]
     public HotkeysHelpLabels Labels { get; set; } = new();
 
-    // The described hotkeys that fire, under their groups, with the ones that have no group first.
-    private IEnumerable<IGrouping<string, TbHotkey>> Groups => Registry.Hotkeys
-        .Where(hotkey => hotkey.Description is not null && !hotkey.Disabled)
+    private string Or => Labels.Or ?? Localizer[TbStrings.HotkeysHelpOr];
+
+    // The described hotkeys that fire and the entries, under their groups, with the ones that have no group first.
+    private IEnumerable<IGrouping<string, IListedHotkey>> Groups => Registry.Hotkeys
+        .Where(hotkey => hotkey.Listed)
         .GroupBy(hotkey => hotkey.Group ?? Labels.General ?? Localizer[TbStrings.HotkeysHelpGeneral])
         .OrderBy(group => group.First().Group is null ? 0 : 1);
 

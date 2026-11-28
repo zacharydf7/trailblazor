@@ -5,6 +5,8 @@
     <TbHotkey Keys="Mod+Space" Description="Search" OnPress="@(() => _pressed.Add("search"))" />
     <TbHotkey Keys="g" AllowCharacterKey Description="Go to trails" OnPress="@(() => _pressed.Add("go"))" />
     <TbHotkey Keys="Alt+D" Disabled="_off" OnPress="@(() => _pressed.Add("disabled"))" />
+    <TbHotkey Keys="e Alt+E" AllowCharacterKey Description="Edit" OnPress="@(() => _pressed.Add("edit"))" />
+    <TbHotkeyEntry Keys="Ctrl+Wheel" Description="Zoom" Group="Map" />
     <TbHotkeysHelp Keys="?" />
     <input aria-label="Note" />
     <button type="button" @onclick="() => _off = !_off">Toggle Alt+D</button>

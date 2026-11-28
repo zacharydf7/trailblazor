@@ -249,7 +249,17 @@
                     </tr>
                     <tr>
                         <th scope="row"><code>Hotkey(keys).PressAsync()</code></th>
-                        <td>Runs a hotkey as a press of its keys would, and throws for a disabled one.</td>
+                        <td>
+                            Runs a hotkey as a press of its keys would, and throws for a disabled one. The keys can be
+                            all of its <code>Keys</code> or one of its alternates.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>HotkeysHelp().Hotkeys</code></th>
+                        <td>
+                            Reads what the open hotkeys help lists, in its order: each row's group, its keys and their
+                            alternates, and what they do.
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>Viewport(label)</code></th>
@@ -1904,7 +1914,10 @@
             + "checkbox or radio item is checked, without opening the menu."),
         new("Hotkey", "Its keys", "`Hotkey(keys).PressAsync()` presses its keys once the hotkey listens, with Mod as "
             + "`ControlOrMeta`, then waits until the app has run the `OnPress` of the hotkey that fired, or a dialog "
-            + "opens. A press where no hotkey fires returns at once."),
+            + "opens. A press where no hotkey fires returns at once. Name one of its alternates to press that one; "
+            + "otherwise it presses the first."),
+        new("Hotkeys help", "The open help", "`HotkeysHelp().HotkeysAsync()` reads what the open help lists, in its "
+            + "order: each row's group, its keys and their alternates, and what they do."),
         new("Viewport", "Its label", "`Viewport(label).ZoomInAsync()`, `FitAsync(ViewportFit.Page)` and the other "
             + "helpers zoom with its controls and wait until the app has the zoom. `ZoomAsync()` reads the zoom, and "
             + "`CurrentFitAsync()` the fit."),

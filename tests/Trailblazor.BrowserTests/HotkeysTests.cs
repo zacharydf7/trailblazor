@@ -42,6 +42,18 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Hotkey_ShouldFireForEachAlternate_WhenItHasSeveralKeys(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await page.Locator("body").ClickAsync(new() { Position = new() { X = 1, Y = 1 } });
+
+        await page.Tb().Hotkey("e").PressAsync();
+        await page.Tb().Hotkey("Alt+E").PressAsync();
+
+        await Expect(page.GetByTestId("pressed")).ToHaveTextAsync("edit, edit");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Hotkey_ShouldLeaveTheKeysAlone_WhenDisabledAndFireOnceEnabled(string browser)
     {
         var page = await OpenReadyAsync(browser);
@@ -200,10 +212,13 @@ public class HotkeysTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         var help = page.GetByRole(AriaRole.Dialog, new() { Name = "Keyboard shortcuts" });
         await Expect(help).ToBeVisibleAsync();
-        await Expect(help.GetByRole(AriaRole.Table)).ToHaveCountAsync(2);
+        await Expect(help.GetByRole(AriaRole.Table)).ToHaveCountAsync(3);
         await Expect(help.GetByRole(AriaRole.Table, new() { Name = "Editor" }).GetByRole(AriaRole.Row))
             .ToHaveCountAsync(4);
         await Expect(help.GetByRole(AriaRole.Cell, new() { Name = "Show keyboard shortcuts" })).ToBeVisibleAsync();
+        var hotkeys = await page.Tb().HotkeysHelp().HotkeysAsync();
+        Assert.Contains(new HotkeyInfo("General", "e Alt+E", "Edit"), hotkeys);
+        Assert.Contains(new HotkeyInfo("Map", "Ctrl+Wheel", "Zoom"), hotkeys);
         await Expect(help.GetByText("Mod", new() { Exact = true })).ToHaveCountAsync(0);
         await Expect(help.Locator(".tb-kbd__mod-other").First).ToBeVisibleAsync();
         await page.EvaluateAsync("() => document.documentElement.dataset.tbApple = ''");

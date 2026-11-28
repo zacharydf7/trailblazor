@@ -91,8 +91,9 @@ internal static class Rules
 
     public static readonly DiagnosticDescriptor HotkeyKeys = new("TB014", "A hotkey's keys can't be used as written",
         "TbHotkey's keys \"{0}\" {1}", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true, "A hotkey's " +
-        "keys are any of Mod, Ctrl, Alt, Shift and Meta, then one key, joined by plus signs. A key people type, with " +
-        "no Mod, Ctrl, Alt or Meta, needs AllowCharacterKey. Any other keys throw as the hotkey renders.");
+        "keys are any of Mod, Ctrl, Alt, Shift and Meta, then one key, joined by plus signs, with alternates separated " +
+        "by spaces. A key people type, with no Mod, Ctrl, Alt or Meta, needs AllowCharacterKey. Any other keys throw " +
+        "as the hotkey renders.");
 
     public static readonly DiagnosticDescriptor SubmitHandlers = new("TB015",
         "A form has OnSubmit beside OnValidSubmit or OnInvalidSubmit", "TbForm has OnSubmit beside {0}, so it " +

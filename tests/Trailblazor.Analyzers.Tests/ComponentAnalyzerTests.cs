@@ -1587,10 +1587,15 @@ public class ComponentAnalyzerTests
     }
 
     [Theory]
-    [InlineData("Mod+", "can't be read: end them with one key, after any of Mod, Ctrl, Alt, Shift and Meta, as in " +
-        "\"Mod+S\"")]
-    [InlineData("Hyper+S", "can't be read: end them with one key, after any of Mod, Ctrl, Alt, Shift and Meta, as in " +
-        "\"Mod+S\"")]
+    [InlineData("Mod+", "can't be read: end each alternate with one key, after any of Mod, Ctrl, Alt, Shift and Meta, " +
+        "as in \"Mod+S\", and separate alternates with spaces")]
+    [InlineData("Hyper+S", "can't be read: end each alternate with one key, after any of Mod, Ctrl, Alt, Shift and " +
+        "Meta, as in \"Mod+S\", and separate alternates with spaces")]
+    [InlineData("Mod+S Hyper+K", "can't be read: end each alternate with one key, after any of Mod, Ctrl, Alt, Shift " +
+        "and Meta, as in \"Mod+S\", and separate alternates with spaces")]
+    [InlineData("Mod+S g", "are a key people type, with no Mod, Ctrl, Alt or Meta. Set AllowCharacterKey, and let " +
+        "people turn the hotkey off.")]
+    [InlineData("Alt+Shift+F Alt+Shift+T", "")]
     [InlineData("g", "are a key people type, with no Mod, Ctrl, Alt or Meta. Set AllowCharacterKey, and let people " +
         "turn the hotkey off.")]
     [InlineData("Shift+?", "are a key people type, with no Mod, Ctrl, Alt or Meta. Set AllowCharacterKey, and let " +

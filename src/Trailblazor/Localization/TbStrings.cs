@@ -333,6 +333,9 @@ public static class TbStrings
     /// <summary>"Action": the heading screen readers hear for the column that says what each hotkey does.</summary>
     public const string HotkeysHelpAction = "HotkeysHelp.Action";
 
+    /// <summary>"or": goes between a hotkey's alternate keys in the list of hotkeys, as in "E or Ctrl+E".</summary>
+    public const string HotkeysHelpOr = "HotkeysHelp.Or";
+
     /// <summary>"Choose a color": names the button that opens a color picker's panel.</summary>
     public const string ColorPickerOpen = "ColorPicker.Open";
 
@@ -2275,6 +2278,7 @@ public static class TbStrings
         [HotkeysHelpGeneral] = "General",
         [HotkeysHelpKeys] = "Keys",
         [HotkeysHelpAction] = "Action",
+        [HotkeysHelpOr] = "or",
         [ColorPickerOpen] = "Choose a color",
         [ColorPickerEyedropper] = "Pick a color from the screen",
         [ColorPickerClear] = "Clear",
