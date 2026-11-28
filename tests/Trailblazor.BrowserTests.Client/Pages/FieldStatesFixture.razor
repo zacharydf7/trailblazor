@@ -1,0 +1,21 @@
+@page "/field-states"
+@using System.Globalization
+
+@* A read-only form's field, fields whose parts can't say their state, and number fields in another culture. *@
+<TbStack Gap="3" Style="max-inline-size: 24rem">
+    <TbForm aria-label="Permit" ReadOnly>
+        <TbTextField Label="Permit holder" @bind-Value="_holder" />
+    </TbForm>
+    <TbSlider Label="Effort" Required @bind-Value="_effort" />
+    <TbSignaturePad Label="Signature" Disabled />
+    <TbNumberField Label="Fee" @bind-Value="_fee" Format="N2" Culture="_german" />
+    <TbNumberField Label="Hikers" @bind-Value="_hikers" />
+</TbStack>
+
+@code {
+    private static readonly CultureInfo _german = CultureInfo.GetCultureInfo("de-DE");
+    private string? _holder = "Ada";
+    private int _effort = 3;
+    private decimal? _fee = 1234.5m;
+    private int? _hikers;
+}

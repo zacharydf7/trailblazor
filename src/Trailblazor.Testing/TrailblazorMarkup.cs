@@ -248,6 +248,19 @@ public abstract class TbFieldDriver
 
     private protected TbFieldDriver(Func<IElement> control) => _control = control;
 
+    /// <summary>Whether the field is turned off, by its own <c>Disabled</c> or its form's.</summary>
+    public bool Disabled => Root.HasAttribute("data-disabled");
+
+    /// <summary>Whether the field is read-only, by its own <c>ReadOnly</c> or its form's.</summary>
+    public bool ReadOnly => Root.HasAttribute("data-readonly");
+
+    /// <summary>Whether the field is required, by its <c>Required</c> or a <c>[Required]</c> on its model property that
+    /// rejects an empty value.</summary>
+    public bool Required => Root.HasAttribute("data-required");
+
+    // The field's root says its state, whatever parts the field has.
+    private IElement Root => _control().Closest("[data-commits]")!;
+
     /// <summary>The field's first error message, such as "Name is required.", or null when it shows none.</summary>
     public string? Error => Errors.FirstOrDefault();
 
@@ -1001,9 +1014,6 @@ public sealed class TbSelectDriver : TbFieldDriver
     /// option has this name.</summary>
     public OptionInfo Option(string name) => Choices.Describe(OptionElements(), name);
 
-    /// <summary>Whether the select is disabled, so its options can't be chosen.</summary>
-    public bool Disabled => Choices.IsDisabled(_find());
-
     /// <summary>The name of the select's value, as a screen reader hears it, or null while it shows its placeholder. A
     /// multiple select's chosen options are joined with ", ".</summary>
     public string? Text
@@ -1162,9 +1172,6 @@ public sealed class TbTreeSelectDriver : TbFieldDriver
     public string? Text => _find().QuerySelector("[data-part=value]") is { } value
         && !value.ClassList.Contains("tb-select__placeholder") ? value.TextContent.Trim() : null;
 
-    /// <summary>Whether the tree select is disabled, so its tree can't open.</summary>
-    public bool Disabled => Choices.IsDisabled(_find());
-
     /// <summary>Opens the rows above the item at this path and chooses it, as clicking it does.</summary>
     public async Task ChooseAsync(params string[] path) => await Tree().SelectAsync(path);
 
@@ -1238,9 +1245,6 @@ public sealed class TbListBoxDriver : TbFieldDriver
     /// <summary>The option with this name, and whether it's disabled and chosen. Throws if no option or more than one
     /// option has this name.</summary>
     public OptionInfo Option(string name) => Choices.Describe(OptionElements(_find()), name);
-
-    /// <summary>Whether the list box is disabled, so its options can't be chosen.</summary>
-    public bool Disabled => Choices.IsDisabled(_find());
 
     /// <summary>The names of the chosen options, in order.</summary>
     public IReadOnlyList<string> Chosen => _find()
@@ -3471,6 +3475,21 @@ public sealed class TbNumberFieldDriver : TbFieldDriver
 
     /// <summary>The text the field shows.</summary>
     public string? Text => _find().GetAttribute("value");
+
+    /// <summary>The number the field holds, whatever culture and format show it, or null while it's empty or holds
+    /// text that isn't a number.</summary>
+    public decimal? Value
+    {
+        get
+        {
+            // A formatted field says its number in aria-valuenow; a plain number input holds it with a period.
+            var input = _find();
+            var number = input.GetAttribute("aria-valuenow")
+                ?? (input.GetAttribute("type") == "number" ? input.GetAttribute("value") : null);
+            return decimal.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+                ? value : null;
+        }
+    }
 
     /// <summary>Types this text into the field and commits it, as typing and then leaving the field does. Text that
     /// isn't a number shows the field's error, as in a browser. A read-only or disabled field throws, since a user

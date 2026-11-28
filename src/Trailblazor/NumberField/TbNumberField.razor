@@ -138,8 +138,9 @@
             builder.AddAttribute(16, "inputmode", "decimal");
             builder.AddAttribute(17, "autocomplete", "off");
             builder.AddAttribute(18, "role", "spinbutton");
+            // Text it can't read holds no number, so the last one isn't given beside it.
             builder.AddAttribute(19, "aria-valuenow",
-                TryGetSteppable(out var number) ? Invariant(_held ?? number) : null);
+                !HasParseError && TryGetSteppable(out var number) ? Invariant(_held ?? number) : null);
             builder.AddAttribute(20, "aria-valuemin", Invariant(Min));
             builder.AddAttribute(21, "aria-valuemax", Invariant(Max));
             builder.AddAttribute(22, "aria-valuetext", ShownText);

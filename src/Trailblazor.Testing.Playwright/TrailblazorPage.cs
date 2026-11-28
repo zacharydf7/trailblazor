@@ -664,11 +664,42 @@ public abstract class TbFieldLocator
         }
         """;
 
+    // Whether the field is turned off, read-only and required, as its root says, whatever parts it has.
+    private const string States = """
+        control => {
+            const root = control.closest('[data-commits]');
+            return ['data-disabled', 'data-readonly', 'data-required'].map(state => root.hasAttribute(state));
+        }
+        """;
+
     private protected TbFieldLocator()
     {
     }
 
     private protected abstract ILocator Control { get; }
+
+    /// <summary>Whether the field is turned off, by its own <c>Disabled</c> or its form's. A prerendered field is
+    /// replaced once the page is interactive, so this waits for that.</summary>
+    public async Task<bool> DisabledAsync() => (await StatesAsync())[0];
+
+    /// <summary>Whether the field is read-only, by its own <c>ReadOnly</c> or its form's. A prerendered field is
+    /// replaced once the page is interactive, so this waits for that.</summary>
+    public async Task<bool> ReadOnlyAsync() => (await StatesAsync())[1];
+
+    /// <summary>Whether the field is required, by its <c>Required</c> or a <c>[Required]</c> on its model property that
+    /// rejects an empty value. A prerendered field is replaced once the page is interactive, so this waits for that.
+    /// </summary>
+    public async Task<bool> RequiredAsync() => (await StatesAsync())[2];
+
+    private async Task<bool[]> StatesAsync()
+    {
+        await SettleAsync();
+        return await Control.EvaluateAsync<bool[]>(States);
+    }
+
+    // A prerendered field is replaced by the interactive one, whose state may differ.
+    private protected virtual Task SettleAsync() =>
+        Assertions.Expect(Control).Not.ToHaveAttributeAsync("data-prerender", "");
 
     /// <summary>The field's first error message, such as "Name is required.", or null when it shows none.</summary>
     public async Task<string?> ErrorAsync() => (await ErrorsAsync()).FirstOrDefault();
@@ -758,15 +789,6 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     /// option has this name, or if the list has more than 100 options, since it then shows only those in view.
     /// </summary>
     public async Task<OptionInfo> OptionAsync(string name) => await Choices.DescribeAsync(await ListAsync(), name);
-
-    /// <summary>Whether the select is disabled, so its options can't be chosen. If the select is still prerendering,
-    /// this waits for it first.</summary>
-    public async Task<bool> DisabledAsync()
-    {
-        var control = Control;
-        await Assertions.Expect(control).Not.ToHaveAttributeAsync("data-prerender", "");
-        return await control.EvaluateAsync<bool>(Choices.Disabled);
-    }
 
     /// <summary>Whether the select's list is showing.</summary>
     public async Task<bool> IsOpenAsync() => await (await ListboxAsync(Control)).IsVisibleAsync();
@@ -1778,14 +1800,6 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
         // A prerendered list box is replaced by the interactive one.
         await Assertions.Expect(Field).Not.ToHaveAttributeAsync("data-prerender", "");
         return await Choices.DescribeAsync(Field, name);
-    }
-
-    /// <summary>Whether the list box is disabled, so its options can't be chosen.</summary>
-    public async Task<bool> DisabledAsync()
-    {
-        // A prerendered list box is replaced by the interactive one.
-        await Assertions.Expect(Field).Not.ToHaveAttributeAsync("data-prerender", "");
-        return await Field.EvaluateAsync<bool>(Choices.Disabled);
     }
 
     /// <summary>The names of the chosen options, in order.</summary>

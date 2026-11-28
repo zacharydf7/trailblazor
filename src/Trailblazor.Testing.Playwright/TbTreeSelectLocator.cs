@@ -86,9 +86,7 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
     /// <summary>Whether the tree is showing.</summary>
     public async Task<bool> IsOpenAsync() => await Trigger.GetAttributeAsync("aria-expanded") == "true";
 
-    /// <summary>Whether the tree select is disabled, so its tree can't open. A prerendered field is replaced once the
-    /// page is interactive, so this waits for that.</summary>
-    public async Task<bool> DisabledAsync()
+    private protected override async Task SettleAsync()
     {
         // A read-only field's button opens nothing, and a static field's button never turns on.
         if (await Trigger.GetAttributeAsync("aria-controls") is not null
@@ -96,8 +94,6 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
         {
             await Assertions.Expect(Trigger).ToHaveAttributeAsync("data-ready", "");
         }
-
-        return await Trigger.IsDisabledAsync();
     }
 
     /// <summary>The text the field shows for its value, or null while it shows its placeholder.</summary>

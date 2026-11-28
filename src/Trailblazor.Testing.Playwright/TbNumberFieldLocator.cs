@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -11,6 +12,17 @@ public sealed class TbNumberFieldLocator(ILocator scope, ILocator field) : TbFie
 
     /// <summary>The text the field shows.</summary>
     public Task<string> TextAsync() => Input.InputValueAsync();
+
+    /// <summary>The number the field holds, whatever culture and format show it, or null while it's empty or holds
+    /// text that isn't a number.</summary>
+    public async Task<decimal?> ValueAsync()
+    {
+        // A formatted field says its number in aria-valuenow; a plain number input holds it with a period.
+        var input = Input;
+        var number = await input.GetAttributeAsync("aria-valuenow")
+            ?? (await input.GetAttributeAsync("type") == "number" ? await input.InputValueAsync() : null);
+        return decimal.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
+    }
 
     /// <summary>Types this text into the field and leaves it, which commits it, and waits until the app has it. A
     /// statically rendered field just gets the text.</summary>

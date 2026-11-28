@@ -330,14 +330,14 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         get
         {
             var attributes = IdOfControl is null ? AdditionalAttributes : AttributesWithoutId;
-            return WithFocusEvents(IdNamesControl && attributes?.Keys.Any(InputOnly.Contains) == true
-                ? attributes.Where(attribute => !InputOnly.Contains(attribute.Key)).ToDictionary() : attributes);
+            return WithStates(WithFocusEvents(IdNamesControl && attributes?.Keys.Any(InputOnly.Contains) == true
+                ? attributes.Where(attribute => !InputOnly.Contains(attribute.Key)).ToDictionary() : attributes));
         }
     }
 
     // A group's root keeps its id, since its items each have their own, and carries the group's autofocus.
     private protected IReadOnlyDictionary<string, object>? GroupRootAttributes =>
-        WithFocusEvents(AutoFocus ? WithAutofocus(AdditionalAttributes) : AdditionalAttributes);
+        WithStates(WithFocusEvents(AutoFocus ? WithAutofocus(AdditionalAttributes) : AdditionalAttributes));
 
     private protected string LabelId => $"{FieldId}-label";
 
@@ -1183,6 +1183,33 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
 
         return withEvents;
+    }
+
+    // Marks the root disabled, read-only or required, so testing helpers can read it whatever parts the field has.
+    private IReadOnlyDictionary<string, object>? WithStates(IReadOnlyDictionary<string, object>? attributes)
+    {
+        if (!Disabled && !ReadOnly && !IsRequired)
+        {
+            return attributes;
+        }
+
+        var marked = attributes?.ToDictionary() ?? [];
+        if (Disabled)
+        {
+            marked["data-disabled"] = "";
+        }
+
+        if (ReadOnly)
+        {
+            marked["data-readonly"] = "";
+        }
+
+        if (IsRequired)
+        {
+            marked["data-required"] = "";
+        }
+
+        return marked;
     }
 
     private static Dictionary<string, object> WithAutofocus(IReadOnlyDictionary<string, object>? attributes)

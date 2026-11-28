@@ -126,6 +126,8 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
             + "first one, `Errors` all of them in order, and `Invalid` whether the field is marked invalid. In "
             + "Playwright they're `ErrorAsync()`, `ErrorsAsync()` and `InvalidAsync()`.",
         "`LeaveAsync()` moves focus out of the field, which raises its `OnBlur`.",
+        "`Disabled`, `ReadOnly` and `Required` (`DisabledAsync()`, `ReadOnlyAsync()` and `RequiredAsync()` in "
+            + "Playwright) read whether the field is turned off, read-only or required.",
     ];
 
     private const string FieldAppDuty = "Give the field a `Label`, or an `AriaLabel` where its purpose is plain from "
@@ -8963,7 +8965,8 @@ public static class ExampleCatalog
                     + "and waits until the app has the value.",
                 "In both packages, `StepAsync(2)` clicks the increase button twice and `StepAsync(-2)` the decrease "
                     + "button, stopping at `Min` or `Max`.",
-                "`Text` (`TextAsync()` in Playwright) reads what the field shows.",
+                "`Text` (`TextAsync()` in Playwright) reads what the field shows, and `Value` (`ValueAsync()`) the "
+                    + "number it holds as a `decimal?`, whatever culture and format show it.",
                 "For fields that share a label, pass a locator in Playwright, as "
                     + "`NumberField(row.GetByLabel(\"Count\"))`.",
                 "Without a `Format`, the field reads what was typed through its own change event, which bUnit's "

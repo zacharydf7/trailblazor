@@ -106,6 +106,43 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task States_ShouldReadTheFieldsOwnOrItsForms_WhenReadFromAnyFieldHelper(string browser)
+    {
+        var page = await OpenAsync(browser, "/field-states");
+        var holder = page.Tb().TextField("Permit holder");
+        var effort = page.Tb().Slider("Effort");
+
+        Assert.Equal((false, true, false),
+            (await holder.DisabledAsync(), await holder.ReadOnlyAsync(), await holder.RequiredAsync()));
+        Assert.Equal((false, false, true),
+            (await effort.DisabledAsync(), await effort.ReadOnlyAsync(), await effort.RequiredAsync()));
+        Assert.True(await page.Tb().SignaturePad("Signature").DisabledAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DisabledAsync_ShouldWaitForTheInteractiveSelect_WhenThePageIsStillPrerendered(string browser)
+    {
+        var (page, held) = await OpenHeldAsync(browser, "/examples/select");
+
+        var reading = page.Tb().Select("Country").DisabledAsync();
+        await page.WaitForTimeoutAsync(300);
+        var waited = !reading.IsCompleted;
+        held.SetResult();
+
+        Assert.Equal((true, true), (waited, await reading));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NumberValue_ShouldReadTheNumberWhateverItsCulture_WhenGroupedOrEmpty(string browser)
+    {
+        var page = await OpenAsync(browser, "/field-states");
+
+        Assert.Equal((1234.5m, (decimal?)null),
+            (await page.Tb().NumberField("Fee").ValueAsync(), await page.Tb().NumberField("Hikers").ValueAsync()));
+        Assert.Equal("1.234,50", await page.Tb().NumberField("Fee").TextAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TreeSelectOption_ShouldReadAnItemsState_WhenGivenItsPath(string browser)
     {
         var page = await OpenAsync(browser, "/tree-select-states");

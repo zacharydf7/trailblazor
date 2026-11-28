@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Linq.Expressions;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -62,6 +64,73 @@ public class FieldDriverTests : BunitContext
         Assert.Null(failure);
     }
 
+    [Theory, MemberData(nameof(FieldsWithDrivers))]
+    public void Driver_ShouldReadNoState_WhenTheFieldIsPlain(Type field)
+    {
+        var driver = Drive(field, error: null);
+
+        Assert.Equal((false, false, false), (driver.Disabled, driver.ReadOnly, driver.Required));
+    }
+
+    [Theory, MemberData(nameof(FieldsWithDrivers))]
+    public void Driver_ShouldReadEachState_WhenTheFieldIsDisabledReadOnlyOrRequired(Type field)
+    {
+        var disabled = Drive(field, error: null, state: nameof(TbTextField<string>.Disabled));
+        var readOnly = Drive(field, error: null, state: nameof(TbTextField<string>.ReadOnly));
+        var required = Drive(field, error: null, state: nameof(TbTextField<string>.Required));
+
+        Assert.Equal((true, false, false), (disabled.Disabled, disabled.ReadOnly, disabled.Required));
+        Assert.Equal((false, true, false), (readOnly.Disabled, readOnly.ReadOnly, readOnly.Required));
+        Assert.Equal((false, false, true), (required.Disabled, required.ReadOnly, required.Required));
+    }
+
+    [Fact]
+    public void Value_ShouldReadTheNumberWhateverItsCulture_WhenTheFieldIsGroupedOrEmpty()
+    {
+        var grouped = Render<TbNumberField<decimal?>>(parameters => parameters.Add(field => field.Label, "Fee")
+            .Add(field => field.Value, 1234.5m).Add(field => field.Format, "N2")
+            .Add(field => field.Culture, CultureInfo.GetCultureInfo("de-DE")));
+        var plain = Render<TbNumberField<int?>>(parameters => parameters.Add(field => field.Label, "Nights")
+            .Add(field => field.Value, 3));
+        var empty = Render<TbNumberField<int?>>(parameters => parameters.Add(field => field.Label, "Hikers"));
+
+        Assert.Equal("1.234,50", grouped.Tb().NumberField("Fee").Text);
+        Assert.Equal((1234.5m, 3m, null), (grouped.Tb().NumberField("Fee").Value,
+            plain.Tb().NumberField("Nights").Value, empty.Tb().NumberField("Hikers").Value));
+    }
+
+    [Fact]
+    public void Value_ShouldBeNull_WhenAFormattedFieldShowsTextThatIsntANumber()
+    {
+        var cut = Render<TbNumberField<decimal?>>(parameters => parameters.Add(field => field.Label, "Fee")
+            .Add(field => field.Value, 1234.5m).Add(field => field.Format, "N2"));
+
+        cut.Find("input").Change("abc");
+
+        var fee = cut.Tb().NumberField("Fee");
+        Assert.Equal(("abc", (decimal?)null), (fee.Text, fee.Value));
+    }
+
+    [Fact]
+    public void Driver_ShouldReadTheFormsAndModelsStates_WhenTheyMarkTheField()
+    {
+        var permit = new Permit();
+        var cut = Render<TbForm>(parameters => parameters.Add(form => form.Disabled, true)
+            .Add(form => form.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbTextField<string>>(0);
+                builder.AddAttribute(1, nameof(TbTextField<string>.Label), "Holder");
+                builder.AddAttribute(2, nameof(TbTextField<string>.Value), permit.Holder);
+                builder.AddAttribute(3, nameof(TbTextField<string>.ValueExpression),
+                    (Expression<Func<string?>>)(() => permit.Holder));
+                builder.CloseComponent();
+            })));
+
+        var holder = cut.Tb().TextField("Holder");
+
+        Assert.Equal((true, false, true), (holder.Disabled, holder.ReadOnly, holder.Required));
+    }
+
     [Fact]
     public async Task EnterAsync_ShouldLeaveTheFieldOnceTheTextIsCommitted_WhenTypingIntoATextOrNumberField()
     {
@@ -105,7 +174,8 @@ public class FieldDriverTests : BunitContext
         Assert.Equal(["That name is taken.", "Use at least 3 letters."], cut.Tb().TextField("Trail").Errors);
     }
 
-    private TbFieldDriver Drive(Type field, string? error, bool invalid = false, Action? onBlur = null)
+    private TbFieldDriver Drive(Type field, string? error, bool invalid = false, Action? onBlur = null,
+        string? state = null)
     {
         var cut = Render(builder =>
         {
@@ -119,7 +189,12 @@ public class FieldDriverTests : BunitContext
                     EventCallback.Factory.Create<FocusEventArgs>(this, onBlur));
             }
 
-            var sequence = 5;
+            if (state is not null)
+            {
+                builder.AddAttribute(5, state, true);
+            }
+
+            var sequence = 6;
             foreach (var (name, value) in ComponentContractTests.RequiredParameters(field))
             {
                 builder.AddAttribute(sequence++, name, value);
@@ -130,5 +205,11 @@ public class FieldDriverTests : BunitContext
         var helper = DriverParityTests.Helpers[field.Name.Split('`')[0]];
         return (TbFieldDriver)typeof(TrailblazorMarkup).GetMethod(helper, [typeof(string)])!
             .Invoke(cut.Tb(), ["Trail"])!;
+    }
+
+    private sealed class Permit
+    {
+        [Required]
+        public string? Holder { get; set; }
     }
 }

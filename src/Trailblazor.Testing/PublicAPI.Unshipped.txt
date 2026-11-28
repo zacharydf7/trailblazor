@@ -326,11 +326,8 @@ Trailblazor.Testing.OptionInfo.Equals(Trailblazor.Testing.OptionInfo? other) -> 
 Trailblazor.Testing.OptionInfo.OptionInfo(string! Text, bool Disabled, bool Chosen) -> void
 Trailblazor.Testing.OptionInfo.Text.get -> string!
 Trailblazor.Testing.OptionInfo.Text.init -> void
-Trailblazor.Testing.TbListBoxDriver.Disabled.get -> bool
 Trailblazor.Testing.TbListBoxDriver.Option(string! name) -> Trailblazor.Testing.OptionInfo!
-Trailblazor.Testing.TbSelectDriver.Disabled.get -> bool
 Trailblazor.Testing.TbSelectDriver.Option(string! name) -> Trailblazor.Testing.OptionInfo!
-Trailblazor.Testing.TbTreeSelectDriver.Disabled.get -> bool
 override Trailblazor.Testing.OptionInfo.Equals(object? obj) -> bool
 override Trailblazor.Testing.OptionInfo.GetHashCode() -> int
 override Trailblazor.Testing.OptionInfo.ToString() -> string!
@@ -718,3 +715,7 @@ Trailblazor.Testing.HotkeyInfo.Deconstruct(out string! Group, out string! Keys, 
 Trailblazor.Testing.HotkeyInfo.HotkeyInfo(string! Group, string! Keys, string! Description) -> void
 Trailblazor.Testing.HotkeyInfo.Keys.get -> string!
 Trailblazor.Testing.TbTooltipDriver.Open.get -> bool?
+Trailblazor.Testing.TbFieldDriver.Disabled.get -> bool
+Trailblazor.Testing.TbFieldDriver.ReadOnly.get -> bool
+Trailblazor.Testing.TbFieldDriver.Required.get -> bool
+Trailblazor.Testing.TbNumberFieldDriver.Value.get -> decimal?

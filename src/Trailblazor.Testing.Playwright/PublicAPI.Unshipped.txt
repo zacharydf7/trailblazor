@@ -291,15 +291,12 @@ Trailblazor.Testing.Playwright.OptionInfo.Equals(Trailblazor.Testing.Playwright.
 Trailblazor.Testing.Playwright.OptionInfo.OptionInfo(string! Text, bool Disabled, bool Chosen) -> void
 Trailblazor.Testing.Playwright.OptionInfo.Text.get -> string!
 Trailblazor.Testing.Playwright.OptionInfo.Text.init -> void
-Trailblazor.Testing.Playwright.TbListBoxLocator.DisabledAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbListBoxLocator.OptionAsync(string! name) -> System.Threading.Tasks.Task<Trailblazor.Testing.Playwright.OptionInfo!>!
 Trailblazor.Testing.Playwright.TbSelectLocator.CloseAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbSelectLocator.DisabledAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbSelectLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbSelectLocator.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSelectLocator.OptionAsync(string! name) -> System.Threading.Tasks.Task<Trailblazor.Testing.Playwright.OptionInfo!>!
 Trailblazor.Testing.Playwright.TbTreeSelectLocator.CloseAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbTreeSelectLocator.DisabledAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTreeSelectLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTreeSelectLocator.OpenAsync() -> System.Threading.Tasks.Task!
 override Trailblazor.Testing.Playwright.OptionInfo.Equals(object? obj) -> bool
@@ -786,3 +783,7 @@ Trailblazor.Testing.Playwright.HotkeyInfo.Deconstruct(out string! Group, out str
 Trailblazor.Testing.Playwright.HotkeyInfo.HotkeyInfo(string! Group, string! Keys, string! Description) -> void
 Trailblazor.Testing.Playwright.HotkeyInfo.Keys.get -> string!
 Trailblazor.Testing.Playwright.TbTooltipLocator.OpenAsync() -> System.Threading.Tasks.Task<bool?>!
+Trailblazor.Testing.Playwright.TbFieldLocator.DisabledAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbFieldLocator.ReadOnlyAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbFieldLocator.RequiredAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbNumberFieldLocator.ValueAsync() -> System.Threading.Tasks.Task<decimal?>!

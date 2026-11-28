@@ -155,7 +155,8 @@
                         <td>
                             Types a number and waits until the app has it. <code>StepAsync(count)</code> clicks the
                             increase button that many times, or the decrease button for a negative count, and stops at
-                            <code>Min</code> or <code>Max</code>.
+                            <code>Min</code> or <code>Max</code>. <code>Text</code> reads what the field shows, and
+                            <code>Value</code> its number as a <code>decimal?</code>.
                         </td>
                     </tr>
                     <tr>
@@ -859,8 +860,13 @@
             Every field's helper reads the field's error messages: <code>Error</code> is the first one,
             <code>Errors</code> all of them in order, and <code>Invalid</code> whether the field is marked invalid.
             In Playwright they're <code>ErrorAsync()</code>, <code>ErrorsAsync()</code> and
-            <code>InvalidAsync()</code>. <code>LeaveAsync()</code> moves focus out of the field, which raises its
-            <code>OnBlur</code>. A text or number field's <code>EnterAsync</code> also leaves the field after typing,
+            <code>InvalidAsync()</code>. <code>Disabled</code>, <code>ReadOnly</code> and <code>Required</code>
+            (<code>DisabledAsync()</code>, <code>ReadOnlyAsync()</code> and <code>RequiredAsync()</code> in
+            Playwright) read whether the field is turned off or read-only, by its own setting or its form's, and
+            whether it's required, by its <code>Required</code> or a <code>[Required]</code> on its model property.
+            Use them for checks such as "the field stays off until the terms are accepted".
+            <code>LeaveAsync()</code> moves focus out of the field, which raises its <code>OnBlur</code>. A text or
+            number field's <code>EnterAsync</code> also leaves the field after typing,
             as a user moving on would.
         </TbText>
         <DocsCallout Title="Check a field's error in the field">
@@ -1793,7 +1799,8 @@
             + "`RangeAsync()` reads them. `EnterAsync(start, end)` types text as it is in each box, and null leaves a "
             + "box unchanged."),
         new("Number field", "Its label", "`NumberField(label).EnterAsync(text)` types a number and waits until the "
-            + "app has it, and `TextAsync()` reads what the field shows."),
+            + "app has it, `TextAsync()` reads what the field shows, and `ValueAsync()` reads its number as a "
+            + "`decimal?`, whatever culture shows it."),
         new("Slider", "Its label", "`Slider(label).SetAsync(value)` moves it and waits until the field has the value "
             + "and the app's `ValueChanged` and `OnValueCommitted` have run; `ValueAsync()` reads it."),
         new("Range slider", "Its label", "`RangeSlider(label).SetAsync(start, end)` moves both thumbs and waits until "
