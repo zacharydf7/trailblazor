@@ -136,10 +136,7 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
 
     private const string FieldTelemetry = "With a `TelemetryName`, such as `\"trail-name\"`, it counts "
         + "`trailblazor.control.shown` as it first renders, and `trailblazor.field.invalid` each time its `TbForm` is "
-        + "submitted while it has an error. An autocomplete or a mention input also counts a `Search` that fails, "
-        + "and a rich text editor a `MentionSearch` that fails, in `trailblazor.control.failed`. Each of those "
-        + "`Search` and `MentionSearch` calls, failed or not, runs in a span from the `Trailblazor` source (see "
-        + "[tracing](guides/telemetry#tracing)). Its value is never recorded.";
+        + "submitted while it has an error. Its value is never recorded.";
 
     private static bool IsField(Type type)
     {
@@ -2507,6 +2504,12 @@ public static class ExampleCatalog
                 "`MessagesAsync()` or `Messages` reads each message as \"Author: text\", and `TypingAsync()` or "
                     + "`Typing` reads who is typing.",
             ],
+            Telemetry =
+            [
+                "With a `TelemetryName`, such as `\"support-chat\"`, it counts `trailblazor.control.shown` as it "
+                    + "first renders, and `trailblazor.control.used` with the action `send` each time the user sends "
+                    + "a message. The messages and files are never recorded.",
+            ],
         },
         new("ai-prompt", "AI prompt", ExampleCategory.Inputs,
             "A box to write a prompt for a model, with suggestions, and the responses it streams back, each with "
@@ -2602,6 +2605,14 @@ public static class ExampleCatalog
                 "`StopAsync()` stops the response that's generating.",
                 "`CopyAsync()`, `RetryAsync()` and `InsertAsync()` act on a response, the newest by default.",
                 "In bUnit, pass `Generate` a stub that yields fixed chunks.",
+            ],
+            Telemetry =
+            [
+                "With a `TelemetryName`, such as `\"draft-reply\"`, it counts `trailblazor.control.shown` as it first "
+                    + "renders, and `trailblazor.control.used` with an action each time the user does one of these: "
+                    + "`generate` sends a prompt, `suggestion` picks a suggestion, `retry` asks again for a response, "
+                    + "`stop` stops one being generated, `copy` copies a response and `insert` inserts one. The "
+                    + "prompts and responses are never recorded.",
             ],
         },
         new("image", "Image", ExampleCategory.Content,
@@ -6845,6 +6856,12 @@ public static class ExampleCatalog
                     + "new Regex(\"^Pine Hollow\") })`.",
                 "Check the current item with `ToHaveAttributeAsync(\"aria-current\", \"true\")`.",
             ],
+            Telemetry =
+            [
+                "With a `TelemetryName`, such as `\"recent-files\"`, an item counts `trailblazor.control.shown` as it "
+                    + "first renders, and `trailblazor.control.used` each time the user clicks it, for an item with "
+                    + "an `OnClick` or an enabled `Href`. Its text is never recorded.",
+            ],
         },
         new("sortable", "Sortable", ExampleCategory.Content,
             "A list the user puts in order, by dragging an item's handle or with the arrow keys, such as rules whose "
@@ -8365,6 +8382,13 @@ public static class ExampleCatalog
                 "A value past the `MaxLength` limit shows its error once the value updates, when focus leaves the "
                     + "editor, or when the form submits.",
             ],
+            Telemetry =
+            [
+                "A `MentionSearch` that fails is counted in `trailblazor.control.failed`, with the action `search`, "
+                    + "when the editor has a `TelemetryName`, and logged as a warning either way. With a "
+                    + "`TelemetryName`, each `MentionSearch` call, failed or not, runs in a span from the "
+                    + "`Trailblazor` source (see [tracing](guides/telemetry#tracing)).",
+            ],
         },
         new("markdown-editor", "Markdown editor", ExampleCategory.Inputs,
             "A labeled field for writing markdown, with a toolbar, shortcuts and a preview of how it will look.")
@@ -8581,6 +8605,13 @@ public static class ExampleCatalog
                     + "as clicking it does.",
                 "In Playwright, `page.Tb().MentionInput(label)` does the same, with `SuggestionsAsync()`.",
                 "Read the mentions from your `@bind-Mentions` field, or from what your component does with them.",
+            ],
+            Telemetry =
+            [
+                "A `Search` that fails is counted in `trailblazor.control.failed`, with the action `search`, when the "
+                    + "field has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, each "
+                    + "`Search` call, failed or not, runs in a span from the `Trailblazor` source (see "
+                    + "[tracing](guides/telemetry#tracing)).",
             ],
         },
         new("number-field", "Number field", ExampleCategory.Inputs,
@@ -9463,6 +9494,12 @@ public static class ExampleCatalog
                     + "the stroke and the app's `ValueChanged` has run, which the pad counts in `data-commits` on its "
                     + "root.",
             ],
+            Telemetry =
+            [
+                "It also counts `trailblazor.control.used` with an action each time the user does one of these: "
+                    + "`draw` draws a stroke, `undo` takes the last stroke back, `clear` empties the pad, and `type` "
+                    + "or `draw_instead` switches to typing a name or back to drawing.",
+            ],
         },
         new("select", "Select", ExampleCategory.Inputs,
             "Picks one or several options from a list that opens under the field.")
@@ -10073,6 +10110,13 @@ public static class ExampleCatalog
                     + "you want into the list.",
                 "For fields that share a label, pass a locator in Playwright, as "
                     + "`Autocomplete(row.GetByLabel(\"Town\"))`.",
+            ],
+            Telemetry =
+            [
+                "A `Search` that fails is counted in `trailblazor.control.failed`, with the action `search`, when the "
+                    + "field has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, each "
+                    + "`Search` call, failed or not, runs in a span from the `Trailblazor` source (see "
+                    + "[tracing](guides/telemetry#tracing)).",
             ],
         },
         new("cascader", "Cascader", ExampleCategory.Inputs,
@@ -13547,6 +13591,12 @@ public static class ExampleCatalog
                     + "returns the panel.",
                 "In both packages, `Panel` reads the panel without opening the popover, since the panel renders "
                     + "while closed.",
+            ],
+            Telemetry =
+            [
+                "With a `TelemetryName`, such as `\"filter-options\"`, it counts `trailblazor.control.shown` as it "
+                    + "first renders, and `trailblazor.control.used` each time the user opens its panel. What the "
+                    + "panel shows is never recorded.",
             ],
         },
         new("popconfirm", "Popconfirm", ExampleCategory.Overlays,

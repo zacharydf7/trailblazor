@@ -24,6 +24,7 @@ Familiar apps: the signature box of a parcel delivery app, and of an e-signing s
 
 - [x] Screen readers hear the pad's label, and whether anything is drawn. `TbSignaturePadTests.Pad_ShouldSayNothingIsDrawn_WhenItStartsEmpty`, `TbSignaturePadTests.DrawAsync_ShouldAddTheStrokeToTheValue_WhenAStrokeIsDrawn`
 - [x] In forced colors, the drawing surface keeps its border, and the typed name sits in a field box. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`, `SignaturePadTests.TypedName_ShouldSitInAFieldBox_WhenShown`
+- [x] Its page says what it counts with a `TelemetryName`, including each `draw`, `undo`, `clear`, `type` and `draw_instead`. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
 
 ## Output
 

@@ -56,6 +56,7 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 - [x] A button click closing the panel from code returns focus to the trigger. `popover.js`
 - [x] Opening puts focus on a radio group's checked radio, not its first. `RadioStopsTests.Popover_ShouldTakeFocusOnTheCheckedRadio_WhenItOpens`
 - [x] In forced colors, the popover has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
+- [x] Its page says what it counts with a `TelemetryName`: shown, and each time the user opens its panel. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
 
 ## Not applicable
 

@@ -5,7 +5,7 @@ using Trailblazor.Docs.Examples;
 
 namespace Trailblazor.Tests.Docs;
 
-public class ExampleCatalogTests
+public partial class ExampleCatalogTests
 {
     public static TheoryData<string> Names => new(ExampleCatalog.All.Select(example => example.Name));
 
@@ -158,6 +158,57 @@ public class ExampleCatalogTests
             || example.Related.Count == 0 || example.BeforeInteractive.Count == 0);
 
         Assert.Empty(incomplete.Select(example => example.Name));
+    }
+
+    [Theory, MemberData(nameof(Names))]
+    public void Example_ShouldDocumentTelemetry_WhenAComponentCountsUses(string name)
+    {
+        var example = ExampleCatalog.Find(name)!;
+        var components = example.Api.Where(type => type.IsAssignableTo(typeof(IComponent))).ToList();
+        var sources = components.ToDictionary(component => component,
+            component => SourcesOf(component).Select(File.ReadAllText).ToList());
+
+        if (sources.Values.SelectMany(files => files).Any(source => Counts().IsMatch(source)))
+        {
+            Assert.NotEmpty(example.TelemetryNotes);
+        }
+
+        // A component listed on several pages, such as the data grid, needs its actions described on only one of
+        // them. Only actions written as literals are checked.
+        Assert.All(components, component =>
+        {
+            var notes = string.Join(" ", ExampleCatalog.All.Where(page => page.Api.Contains(component))
+                .SelectMany(page => page.TelemetryNotes));
+            var actions = sources[component]
+                .SelectMany(source => Regex.Matches(source, @"Telemetry\.(?:Used|Failed)\([^;]*"))
+                .SelectMany(call => Regex.Matches(call.Value, "\"([a-z_]+)\""))
+                .Select(action => action.Groups[1].Value);
+            Assert.All(actions.Distinct(), action => Assert.Contains($"`{action}`", notes, StringComparison.Ordinal));
+        });
+    }
+
+    [GeneratedRegex(@"\bTelemetry\.(?:Rendered|Used|Failed|Loaded|Invalid|Submitted)\(")]
+    private static partial Regex Counts();
+
+    // The files of a component and of the library's classes it's built on, such as TbButtonBase.cs, partial files
+    // such as TbDataGrid.Editing.cs included.
+    private static IEnumerable<string> SourcesOf(Type component)
+    {
+        var separator = Path.DirectorySeparatorChar;
+        for (var type = component; type is not null && type.Assembly == component.Assembly; type = type.BaseType)
+        {
+            var name = type.Name.Split('`')[0];
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(Repository.Root, "src"), $"{name}.*",
+                SearchOption.AllDirectories))
+            {
+                var built = file.Contains($"{separator}obj{separator}") || file.Contains($"{separator}bin{separator}");
+                if (!built && (file.EndsWith(".cs", StringComparison.Ordinal)
+                    || file.EndsWith(".razor", StringComparison.Ordinal)))
+                {
+                    yield return file;
+                }
+            }
+        }
     }
 
     [Fact]

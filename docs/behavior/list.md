@@ -28,6 +28,7 @@ Nothing of its own. Items are native links and buttons, so a tap is a click.
 - [x] In forced-colors mode, the current item is outlined in the system's highlight color, and focus doubles that outline, since its ring would sit on it. `ListTests.SelectedItem_ShouldDoubleItsOutline_WhenFocusedWithColorsForced`
 - [x] The current item says so to screen readers, as the page on a link and as current on a button. `TbListTests.Render_ShouldMarkTheActionCurrent_WhenSelected`
 - [x] An item is named by its text and then its description. `ListTests.List_ShouldNameEachItemByItsTextThenItsDescription_WhenItHasOne`
+- [x] Its page says what an item counts with a `TelemetryName`: shown, and each click on an item that is a link or a button. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
 
 ## Not applicable
 
