@@ -23,6 +23,46 @@ public class BreadcrumbsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Breadcrumbs_ShouldOpenTheFoldedStepsAndFollowOneWithTheKeyboard_WhenTheTrailIsFolded(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/breadcrumbs");
+        var trail = page.GetByRole(AriaRole.Navigation, new() { Name = "Folder path" });
+        Assert.Equal(["Home", "Trails", "Ridge loop"], await page.Tb().Breadcrumbs("Folder path").ItemsAsync());
+
+        await trail.GetByRole(AriaRole.Button, new() { Name = "More steps" }).FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.GetByRole(AriaRole.Menuitem, new() { Name = "Parks" })).ToBeFocusedAsync();
+        await Expect(page.GetByRole(AriaRole.Menu)).ToContainTextAsync(new Regex("Parks.*North.*Pine Hollow"));
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page).ToHaveURLAsync(new Regex("folder=north$"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Breadcrumbs_ShouldArriveFoldedAndFollowAFoldedStep_WhenThePageIsStatic(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/examples/breadcrumbs");
+        var trail = page.GetByRole(AriaRole.Navigation, new() { Name = "Folder path" });
+
+        Assert.Equal(["Home", "Trails", "Ridge loop"], await page.Tb().Breadcrumbs("Folder path").ItemsAsync());
+        await trail.GetByRole(AriaRole.Button, new() { Name = "More steps" }).ClickAsync();
+        await page.GetByRole(AriaRole.Menuitem, new() { Name = "North" }).ClickAsync();
+
+        await Expect(page).ToHaveURLAsync(new Regex("folder=north$"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldFollowAFoldedStep_WhenTheTrailIsFolded(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/breadcrumbs");
+
+        await page.Tb().Breadcrumbs("Folder path").FollowAsync("Pine Hollow");
+
+        await Expect(page).ToHaveURLAsync(new Regex("folder=pine-hollow$"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldWaitForTheTrailAndTimeOut_WhenNoTrailHasTheName(string browser)
     {
         var page = await OpenAsync(browser, "/examples/breadcrumbs");

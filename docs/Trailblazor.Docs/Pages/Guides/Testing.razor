@@ -362,9 +362,9 @@
                     <tr>
                         <th scope="row"><code>Breadcrumbs(name).FollowAsync(item)</code></th>
                         <td>
-                            Clicks the item's link and takes the test's <code>NavigationManager</code> to its address.
-                            <code>Items</code> reads each item's text, and <code>Current</code> reads the item marked as
-                            the current page.
+                            Clicks the item's link and takes the test's <code>NavigationManager</code> to its address,
+                            choosing a step folded into the "…" button from its menu. <code>Items</code> reads the text
+                            of each item that shows, and <code>Current</code> reads the item marked as the current page.
                         </td>
                     </tr>
                     <tr>
@@ -1884,8 +1884,8 @@
             + "waits until it's current and the app's `ActiveKeyChanged` has run, `StepsAsync()` reads the steps' "
             + "titles, and `CurrentAsync()` reads the current step's."),
         new("Breadcrumbs", "Its name, or none for the only one", "`Breadcrumbs(name).FollowAsync(item)` follows an "
-            + "item's link, `ItemsAsync()` reads each item's text, and `CurrentAsync()` reads the item marked as the "
-            + "current page."),
+            + "item's link, choosing a step folded into the \"…\" button from its menu; `ItemsAsync()` reads the text "
+            + "of each item that shows, and `CurrentAsync()` reads the item marked as the current page."),
         new("Alert", "Its text", "`Alert(text).CloseAsync()` presses its close button once the page is interactive, "
             + "and `TextAsync()` reads its message. `AlertsAsync()` reads every alert's message, in order."),
         new("Banner", "Its title, or none for the only one", "`Banner(name).CloseAsync()` presses its close "

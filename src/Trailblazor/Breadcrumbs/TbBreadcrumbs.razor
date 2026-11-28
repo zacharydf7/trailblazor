@@ -6,11 +6,20 @@
      data-part="breadcrumbs" style="@Style" class="@ClassNames.Join("tb-breadcrumbs", Class)">
     @* Safari drops the list role from a list without bullets, so it is set again. *@
     <ol role="list" class="tb-breadcrumbs__list">
-        <CascadingValue Value="this">@ChildContent</CascadingValue>
+        @* The value tells the steps the trail knows of each render, and only then does the content visit them in
+           markup order, so the count starts over there. *@
+        <CascadingValue Value="this">
+            @{
+                _visited = -1;
+            }
+            @ChildContent
+        </CascadingValue>
     </ol>
 </nav>
 
 @code {
+    private readonly List<TbBreadcrumb> _items = [];
+    private int _visited = -1;
     private ControlTelemetry? _telemetry;
 
     /// <summary>The <see cref="TbBreadcrumb"/> items, from the top of the site down to the current page.</summary>
@@ -27,6 +36,19 @@
     [Parameter]
     public RenderFragment? Separator { get; set; }
 
+    /// <summary>The most items the trail shows, counting the "…" button; at least 3. Past it, the middle steps fold into
+    /// a "…" button, which lists them in a menu, so the first step and the last <c>MaxItems - 2</c> always show: the
+    /// current page among them, when the trail ends at it. The steps fold in markup order when they sit directly in
+    /// the trail's content; steps another component renders keep their order only among themselves. Unset, every step
+    /// shows.</summary>
+    [Parameter]
+    public int? MaxItems { get; set; }
+
+    /// <summary>Names the button that lists the folded steps. Defaults to the app's text for
+    /// <see cref="TbStrings.BreadcrumbsMore"/>, "More steps" in English.</summary>
+    [Parameter]
+    public string? MoreLabel { get; set; }
+
     /// <summary>A label this trail's use is counted under, such as <c>"project-breadcrumbs"</c>, so the app can count
     /// how often people see it and follow its links through the <c>Trailblazor</c> meter. Controls that share a label
     /// count together; a control without one isn't counted. It names what the control does, never the user, and must
@@ -40,7 +62,54 @@
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
     /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (MaxItems < 3)
+        {
+            throw new InvalidOperationException($"{nameof(TbBreadcrumbs)}.{nameof(MaxItems)} is {MaxItems}; it has to "
+                + "be at least 3, to show the first step, the \"…\" button and the last step.");
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
     internal void Followed() => Telemetry.Used(TelemetryName);
+
+    internal string More => MoreLabel ?? Localizer[TbStrings.BreadcrumbsMore];
+
+    // The steps that fold away: all but the first and the last MaxItems - 2.
+    internal IReadOnlyList<TbBreadcrumb> Folded => MaxItems is { } most && _items.Count > most
+        ? _items.GetRange(1, _items.Count - most + 1) : [];
+
+    // A new step goes after the one that visited before it, keeping the order of the trail's own content; the trail
+    // then renders again in the same pass to fold it, so even a prerendered page arrives folded.
+    internal void Visit(TbBreadcrumb item)
+    {
+        var at = _items.IndexOf(item);
+        if (at >= 0)
+        {
+            _visited = at;
+            return;
+        }
+
+        _items.Insert(++_visited, item);
+        Refold();
+    }
+
+    internal void Remove(TbBreadcrumb item)
+    {
+        if (_items.Remove(item))
+        {
+            Refold();
+        }
+    }
+
+    private void Refold()
+    {
+        if (MaxItems is not null)
+        {
+            StateHasChanged();
+        }
+    }
 }

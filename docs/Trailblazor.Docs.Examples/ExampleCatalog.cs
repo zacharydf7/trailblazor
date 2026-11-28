@@ -15892,6 +15892,12 @@ public static class ExampleCatalog
                 new("separator", "Separator and icons", "`Separator` changes what goes between the items, a chevron "
                     + "unless set; screen readers skip it. An item can hold an icon beside its text.",
                     typeof(BreadcrumbsSeparatorExample)),
+                new("folding", "Long trails", "`MaxItems` keeps a deep trail short: past it, the middle steps fold "
+                    + "into a \"…\" button, named \"More steps\" or `MoreLabel`, whose menu lists them in order. The "
+                    + "first step and the last `MaxItems - 2` always show, the current page among them when the trail "
+                    + "ends at it, and the button counts toward the limit. Write the steps directly in the trail, "
+                    + "so they fold in their order. Without it, a long trail wraps.",
+                    typeof(BreadcrumbsFoldExample)),
             ],
             Api = [typeof(TbBreadcrumbs), typeof(TbBreadcrumb)],
             Anatomy = """
@@ -15907,12 +15913,17 @@ public static class ExampleCatalog
             [
                 new(["Tab"], "Moves between the links, each its own tab stop."),
                 new(["Enter"], "Follows the link."),
+                new(["Enter", "Space", "Down"], "Opens the menu of folded steps, where the arrow keys move between "
+                    + "them, Enter follows one and Escape closes it.") { When = "On the \"…\" button" },
+                new(["Up"], "Opens the menu on its last folded step.") { When = "On the \"…\" button" },
             ],
             Labeling =
             [
                 "A `navigation` landmark named by `AriaLabel` (\"Breadcrumb\" by default), holding a list with one "
                     + "item for each step.",
                 "Each link is named by its text.",
+                "The \"…\" button of a folded trail is named \"More steps\", or `MoreLabel`, and each folded step in "
+                    + "its menu by its text; a folded step without an address is listed but disabled.",
             ],
             Announcements =
             [
@@ -15922,7 +15933,8 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "In right-to-left text the trail runs from right to left, and the chevrons point left.",
-                "A trail too long for its line wraps onto the next, so every step stays visible.",
+                "A trail too long for its line wraps onto the next, so every step stays visible; `MaxItems` folds its "
+                    + "middle steps into a menu to shorten it.",
             ],
             AppDuties =
             [
@@ -15931,7 +15943,10 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
             [
-                "It renders as plain HTML, and its links already work.",
+                "It renders as plain HTML, and its links already work. A trail with `MaxItems` arrives folded, and "
+                    + "its \"…\" button already opens its menu and the links in it work. Until the page is "
+                    + "interactive, the menu shows at the corner of the window rather than beside the button, and the "
+                    + "arrow keys don't move through it.",
             ],
             Target = new("navigation", "Breadcrumb"),
             Blocks = ["tb-breadcrumbs"],
@@ -15942,6 +15957,7 @@ public static class ExampleCatalog
                 new("link", "An item's link."),
                 new("text", "An item without an address, shown as plain text."),
                 new("separator", "What goes before each item; the stylesheet hides the first item's."),
+                new("breadcrumb-fold", "The item holding the \"…\" button and its menu of folded steps."),
             ],
             Scenario = new("basic", "it reads the trail's items and the current page, follows the link one level up, "
                 + "and checks where the user is taken."),
@@ -15949,9 +15965,10 @@ public static class ExampleCatalog
             [
                 "`page.Tb().Breadcrumbs()` in Playwright, or `cut.Tb().Breadcrumbs()` in bUnit, finds the only "
                     + "trail, or the one you name.",
-                "`FollowAsync(\"Guides\")` follows an item's link.",
-                "`ItemsAsync()` or `Items` reads each item's text, and `CurrentAsync()` or `Current` reads the item "
-                    + "marked as the current page.",
+                "`FollowAsync(\"Guides\")` follows an item's link, or chooses a folded step from the \"…\" "
+                    + "button's menu.",
+                "`ItemsAsync()` or `Items` reads the text of each item that shows, leaving out folded steps, and "
+                    + "`CurrentAsync()` or `Current` reads the item marked as the current page.",
             ],
             Telemetry =
             [

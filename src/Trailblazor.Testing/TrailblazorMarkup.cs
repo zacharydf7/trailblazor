@@ -1705,7 +1705,8 @@ public sealed class TbBreadcrumbsDriver
 
     internal TbBreadcrumbsDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The items' texts, from the top of the site down to the current page.</summary>
+    /// <summary>The items' texts, from the top of the site down to the current page. Steps folded into the "…"
+    /// button aren't included.</summary>
     public IReadOnlyList<string> Items => [.. Labels().Select(label => label.TextContent.Trim())];
 
     /// <summary>The text of the item marked as the current page, or null when none is.</summary>
@@ -1713,10 +1714,18 @@ public sealed class TbBreadcrumbsDriver
         ?.TextContent.Trim();
 
     /// <summary>Follows the link of the item with this text, as clicking it does: its click handler runs, and the
-    /// test's <c>NavigationManager</c> goes to its address. It throws for an item without a link.</summary>
+    /// test's <c>NavigationManager</c> goes to its address. A step folded into the "…" button is chosen from its menu.
+    /// It throws for an item without a link.</summary>
     public async Task FollowAsync(string item)
     {
         var labels = Labels().Where(label => label.TextContent.Trim() == item).ToList();
+        if (labels.Count == 0 && _find().QuerySelector("[data-part=breadcrumb-fold] [aria-haspopup=menu]") is { } fold)
+        {
+            await new TbMenuDriver(fold.GetAttribute("aria-label")!, selector => [.. _find().QuerySelectorAll(selector)],
+                _scripts).ChooseAsync(item);
+            return;
+        }
+
         var label = labels.Count == 1 ? labels[0] : throw new InvalidOperationException(labels.Count == 0
             ? $"The breadcrumb trail has no item that reads \"{item}\"." : $"{labels.Count} items read \"{item}\".");
         if (label.GetAttribute("data-part") != "link")

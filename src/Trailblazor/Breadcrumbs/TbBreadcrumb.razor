@@ -1,29 +1,41 @@
 @namespace Trailblazor
 @inherits TbComponentBase
+@implements IDisposable
 
-<li @attributes="AdditionalAttributes" data-part="breadcrumb" style="@Style"
-    class="@ClassNames.Join("tb-breadcrumbs__item", Current ? "tb-breadcrumbs__item--current" : null, Class)">
-    @* The first item's separator is hidden by the stylesheet. *@
-    <span aria-hidden="true" data-part="separator" class="tb-breadcrumbs__separator">
-        @if (Trail!.Separator is null)
+@if (Trail!.Folded is { Count: > 0 } folded && folded.Contains(this))
+{
+    @* The first folded step stands for them all, as a "…" button that lists them in a menu. *@
+    @if (folded[0] == this)
+    {
+        <li data-part="breadcrumb-fold" class="tb-breadcrumbs__item">
+            @SeparatorMark
+            <TbMenu AriaLabel="@Trail.More" Icon="BuiltInIcons.More" Size="Size.Small" Class="tb-breadcrumbs__fold">
+                @foreach (var step in folded)
+                {
+                    <TbMenuItem Href="@step.Href" Disabled="@(step.Href is null)" OnClick="Trail.Followed">
+                        @step.ChildContent
+                    </TbMenuItem>
+                }
+            </TbMenu>
+        </li>
+    }
+}
+else
+{
+    <li @attributes="AdditionalAttributes" data-part="breadcrumb" style="@Style"
+        class="@ClassNames.Join("tb-breadcrumbs__item", Current ? "tb-breadcrumbs__item--current" : null, Class)">
+        @SeparatorMark
+        @if (Href is null)
         {
-            <TbIcon Icon="DefaultSeparator" Size="Size.Small" />
+            <span aria-current="@CurrentAttribute" data-part="text" class="tb-breadcrumbs__text">@ChildContent</span>
         }
         else
         {
-            @Trail.Separator
+            <TbLink Href="@Href" OnClick="Trail.Followed" aria-current="@CurrentAttribute" data-part="link"
+                    Class="tb-breadcrumbs__link">@ChildContent</TbLink>
         }
-    </span>
-    @if (Href is null)
-    {
-        <span aria-current="@CurrentAttribute" data-part="text" class="tb-breadcrumbs__text">@ChildContent</span>
-    }
-    else
-    {
-        <TbLink Href="@Href" OnClick="Trail.Followed" aria-current="@CurrentAttribute" data-part="link"
-                Class="tb-breadcrumbs__link">@ChildContent</TbLink>
-    }
-</li>
+    </li>
+}
 
 @code {
     private static readonly Icon DefaultSeparator = BuiltInIcons.ChevronEnd with { MirrorsInRightToLeft = true };
@@ -47,6 +59,19 @@
 
     private string? CurrentAttribute => Current ? "page" : null;
 
+    // The first item's separator is hidden by the stylesheet.
+    private RenderFragment SeparatorMark => @<span aria-hidden="true" data-part="separator"
+                                                    class="tb-breadcrumbs__separator">
+        @if (Trail!.Separator is null)
+        {
+            <TbIcon Icon="DefaultSeparator" Size="Size.Small" />
+        }
+        else
+        {
+            @Trail.Separator
+        }
+    </span>;
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {
@@ -55,4 +80,10 @@
             throw new InvalidOperationException($"{nameof(TbBreadcrumb)} must be inside a {nameof(TbBreadcrumbs)}.");
         }
     }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => Trail!.Visit(this);
+
+    /// <inheritdoc />
+    public void Dispose() => Trail?.Remove(this);
 }

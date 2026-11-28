@@ -295,6 +295,9 @@ public static class TbStrings
     /// <summary>"Breadcrumb": names a breadcrumb trail's navigation.</summary>
     public const string BreadcrumbsNavigation = "Breadcrumbs.Navigation";
 
+    /// <summary>"More steps": names the "…" button that lists a breadcrumb trail's folded steps.</summary>
+    public const string BreadcrumbsMore = "Breadcrumbs.More";
+
     /// <summary>"Remove": names the remove button of a chip with no text.</summary>
     public const string ChipRemove = "Chip.Remove";
 
@@ -2278,6 +2281,7 @@ public static class TbStrings
         [AutocompleteResults] = "Suggestions: {0}",
         [AvatarGroupMore] = "{0} more",
         [BreadcrumbsNavigation] = "Breadcrumb",
+        [BreadcrumbsMore] = "More steps",
         [ChipRemove] = "Remove",
         [ChipRemoveNamed] = "Remove {0}",
         [CommandPaletteLabel] = "Command palette",

@@ -8834,3 +8834,11 @@ Trailblazor.TbNavLink.NewTabHint.get -> string?
 Trailblazor.TbNavLink.NewTabHint.set -> void
 Trailblazor.TbNavLink.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs!>
 Trailblazor.TbNavLink.OnClick.set -> void
+Trailblazor.TbBreadcrumb.Dispose() -> void
+Trailblazor.TbBreadcrumbs.MaxItems.get -> int?
+Trailblazor.TbBreadcrumbs.MaxItems.set -> void
+Trailblazor.TbBreadcrumbs.MoreLabel.get -> string?
+Trailblazor.TbBreadcrumbs.MoreLabel.set -> void
+const Trailblazor.TbStrings.BreadcrumbsMore = "Breadcrumbs.More" -> string!
+override Trailblazor.TbBreadcrumbs.OnParametersSet() -> void
+override Trailblazor.TbBreadcrumb.OnParametersSet() -> void

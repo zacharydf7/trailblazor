@@ -1,5 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -115,4 +117,162 @@ public class TbBreadcrumbsTests : BunitContext
 
         Assert.Contains(nameof(TbBreadcrumbs), thrown.Message);
     }
+
+    private IRenderedComponent<TbBreadcrumbs> RenderDeepTrail(int? maxItems) => Render<TbBreadcrumbs>(parameters =>
+    {
+        parameters.Add(trail => trail.MaxItems, maxItems);
+        foreach (var (step, href) in new[] { ("Home", "/"), ("Parks", "/parks"), ("North", "/parks/north"),
+            ("Pine Hollow", "/parks/north/pine-hollow"), ("Trails", "/parks/north/pine-hollow/trails") })
+        {
+            parameters.AddChildContent<TbBreadcrumb>(item => item.Add(crumb => crumb.Href, href).AddChildContent(step));
+        }
+
+        parameters.AddChildContent<TbBreadcrumb>(item => item.Add(crumb => crumb.Current, true)
+            .AddChildContent("Ridge loop"));
+    });
+
+    [Fact]
+    public async Task MaxItems_ShouldFoldTheMiddleStepsIntoAMenu_WhenTheTrailIsLonger()
+    {
+        var cut = RenderDeepTrail(4);
+
+        Assert.Equal(["Home", "Trails", "Ridge loop"], cut.Tb().Breadcrumbs().Items);
+        var fold = cut.Find("[data-part=breadcrumb-fold] button");
+        Assert.Equal("More steps", fold.GetAttribute("aria-label"));
+        Assert.Equal(["Parks", "North", "Pine Hollow"],
+            cut.FindAll("[data-part=breadcrumb-fold] [role=menuitem]").Select(item => item.TextContent.Trim()));
+
+        await cut.Tb().Breadcrumbs().FollowAsync("North");
+
+        Assert.Equal("http://localhost/parks/north", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public void MaxItems_ShouldShowEveryStep_WhenTheTrailFitsOrHasNoLimit()
+    {
+        Assert.Empty(RenderDeepTrail(6).FindAll("[data-part=breadcrumb-fold]"));
+        Assert.Equal(6, RenderDeepTrail(null).FindAll("[data-part=breadcrumb]").Count);
+    }
+
+    [Fact]
+    public async Task MaxItems_ShouldFoldByMarkupOrder_WhenStepsAreAddedLater()
+    {
+        var cut = Render<TbBreadcrumbs>(parameters => parameters.Add(trail => trail.MaxItems, 4)
+            .Add(trail => trail.ChildContent, Trail([])));
+
+        cut.Render(parameters => parameters.Add(trail => trail.ChildContent, Trail(["Parks", "North", "Pine Hollow"])));
+
+        Assert.Equal(["Home", "Pine Hollow", "Ridge loop"], cut.Tb().Breadcrumbs().Items);
+        var folded = cut.FindAll("[data-part=breadcrumb-fold] [role=menuitem]");
+        Assert.Equal(["Parks", "North"], folded.Select(item => item.TextContent.Trim()));
+        Assert.Equal("true", folded[0].GetAttribute("aria-disabled"));
+        await cut.Tb().Breadcrumbs().FollowAsync("North");
+        Assert.Equal("http://localhost/north", Services.GetRequiredService<NavigationManager>().Uri);
+
+        // Parks has no page of its own, so it is listed but disabled.
+        static RenderFragment Trail(string[] middle) => builder =>
+        {
+            builder.OpenComponent<TbBreadcrumb>(0);
+            builder.AddAttribute(1, nameof(TbBreadcrumb.Href), "/");
+            builder.AddAttribute(2, nameof(TbBreadcrumb.ChildContent), Text("Home"));
+            builder.CloseComponent();
+            foreach (var step in middle)
+            {
+                builder.OpenComponent<TbBreadcrumb>(10);
+                builder.SetKey(step);
+                builder.AddAttribute(11, nameof(TbBreadcrumb.Href), step == "Parks" ? null : "/" + step.ToLowerInvariant());
+                builder.AddAttribute(12, nameof(TbBreadcrumb.ChildContent), Text(step));
+                builder.CloseComponent();
+            }
+
+            builder.OpenComponent<TbBreadcrumb>(20);
+            builder.AddAttribute(21, nameof(TbBreadcrumb.Current), true);
+            builder.AddAttribute(22, nameof(TbBreadcrumb.ChildContent), Text("Ridge loop"));
+            builder.CloseComponent();
+        };
+
+        static RenderFragment Text(string text) => builder => builder.AddContent(0, text);
+    }
+
+    [Fact]
+    public void MaxItems_ShouldKeepTheFirstStep_WhenStepsAreAddedBeforeTheCurrentPage()
+    {
+        var cut = Render<TbBreadcrumbs>(parameters => parameters.Add(trail => trail.MaxItems, 4)
+            .Add(trail => trail.ChildContent, Trail([])));
+
+        cut.Render(parameters => parameters.Add(trail => trail.ChildContent,
+            Trail(["Home", "Parks", "North", "Pine Hollow", "Trails"])));
+
+        Assert.Equal(["Home", "Trails", "Ridge loop"], cut.Tb().Breadcrumbs().Items);
+
+        static RenderFragment Trail(string[] before) => builder =>
+        {
+            foreach (var step in before)
+            {
+                builder.OpenComponent<TbBreadcrumb>(0);
+                builder.SetKey(step);
+                builder.AddAttribute(1, nameof(TbBreadcrumb.Href), "/" + step.ToLowerInvariant());
+                builder.AddAttribute(2, nameof(TbBreadcrumb.ChildContent), (RenderFragment)(text => text.AddContent(0, step)));
+                builder.CloseComponent();
+            }
+
+            builder.OpenComponent<TbBreadcrumb>(10);
+            builder.SetKey("Ridge loop");
+            builder.AddAttribute(11, nameof(TbBreadcrumb.Current), true);
+            builder.AddAttribute(12, nameof(TbBreadcrumb.ChildContent), (RenderFragment)(text => text.AddContent(0, "Ridge loop")));
+            builder.CloseComponent();
+        };
+    }
+
+    [Fact]
+    public void MaxItems_ShouldUnfold_WhenStepsAnotherComponentRendersAreRemoved()
+    {
+        var cut = Render<TbBreadcrumbs>(parameters => parameters.Add(trail => trail.MaxItems, 4)
+            .Add(trail => trail.ChildContent, Trail(["Home", "Parks", "North", "Pine Hollow", "Trails", "Ridge loop"])));
+
+        cut.Render(parameters => parameters.Add(trail => trail.ChildContent, Trail(["Home", "Parks", "North"])));
+
+        Assert.Equal(["Home", "Parks", "North"], cut.Tb().Breadcrumbs().Items);
+        Assert.Empty(cut.FindAll("[data-part=breadcrumb-fold]"));
+
+        static RenderFragment Trail(string[] steps) => builder =>
+        {
+            foreach (var step in steps)
+            {
+                builder.OpenComponent<AppCrumb>(0);
+                builder.SetKey(step);
+                builder.AddAttribute(1, nameof(AppCrumb.Text), step);
+                builder.AddAttribute(2, nameof(AppCrumb.Current), step == steps[^1]);
+                builder.CloseComponent();
+            }
+        };
+    }
+
+    // An app's own step, whose parameters are all plain values, so the trail rendering again doesn't render it again.
+    private sealed class AppCrumb : ComponentBase
+    {
+        [Parameter]
+        public string Text { get; set; } = "";
+
+        [Parameter]
+        public bool Current { get; set; }
+
+        protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbBreadcrumb>(0);
+            builder.AddAttribute(1, nameof(TbBreadcrumb.Href), Current ? null : "/" + Text.ToLowerInvariant());
+            builder.AddAttribute(2, nameof(TbBreadcrumb.Current), Current);
+            builder.AddAttribute(3, nameof(TbBreadcrumb.ChildContent), (RenderFragment)(text => text.AddContent(0, Text)));
+            builder.CloseComponent();
+        }
+    }
+
+    [Fact]
+    public void MaxItems_ShouldThrow_WhenBelowThree()
+    {
+        var thrown = Assert.Throws<InvalidOperationException>(() => RenderDeepTrail(2));
+
+        Assert.Contains("at least 3", thrown.Message);
+    }
+
 }
