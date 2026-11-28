@@ -40,6 +40,11 @@ Familiar apps: FAQ pages, settings pages with collapsible sections, the sections
 - [x] A focused header shows a focus ring. `trailblazor.css`
 - [x] When code closes an item while focus is in its panel, focus moves to the item's header, unless the header is disabled and can't take it. `AccordionTests.AccordionItem_ShouldMoveFocusToItsHeader_WhenCodeClosesItWithFocusInItsPanel`, `AccordionTests.AccordionItem_ShouldMoveFocusToItsHeader_WhenCodeClosesAnItemOnItsOwn`, `AccordionTests.AccordionItem_ShouldLeaveFocusAlone_WhenCodeClosesItWithFocusOutsideItsPanel`
 - [x] In forced colors, each item keeps the border under it, so the items stay apart. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`
+- [x] In forced colors, an outlined accordion keeps the border around its box, and a separated one keeps the border around each item, so they stay set off from the page. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`
+
+## From code
+
+- [x] `ExpandAllAsync()` opens every enabled item of a `Multiple` accordion and `CollapseAllAsync()` closes them, raising `ExpandedChanged` for each item they open or close; without `Multiple`, expanding all does nothing, and a disabled item stays as the app set it. `TbAccordionTests.ExpandAllAsync_ShouldOpenEveryItemAndRaiseEachChange_WhenMultipleIsSet`, `TbAccordionTests.ExpandAllAsync_ShouldDoNothing_WhenOnlyOneItemMayBeOpen`, `TbAccordionTests.CollapseAllAsync_ShouldCloseEveryOpenItemAndRaiseEachChange_WhenCalled`, `TbAccordionTests.ExpandAllAsync_ShouldLeaveADisabledItemAsItIs_WhenMultipleIsSet`
 
 ## Not applicable
 

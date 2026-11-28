@@ -160,16 +160,18 @@
         }
     }
 
-    internal async Task CollapseAsync()
+    internal Task CollapseAsync() => SetExpandedAsync(false);
+
+    internal async Task SetExpandedAsync(bool expanded)
     {
-        if (!_expanded)
+        if (expanded == _expanded)
         {
             return;
         }
 
-        SetExpanded(false);
+        SetExpanded(expanded);
         StateHasChanged();
-        await ExpandedChanged.InvokeAsync(false);
+        await ExpandedChanged.InvokeAsync(expanded);
     }
 
     // The click counts once the app's ExpandedChanged, and any closing of the other items, has run.

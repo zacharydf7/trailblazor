@@ -9329,6 +9329,29 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         border-block-end: 1px solid var(--tb-border-subtle);
     }
 
+    /* The box clips the headers' hover fill to its rounded corners; the last item needs no line, the box has one. */
+    .tb-accordion--outlined {
+        overflow: clip;
+        border: 1px solid var(--tb-border-subtle);
+        border-radius: var(--tb-radius-md);
+    }
+
+    .tb-accordion--outlined > .tb-accordion__item:last-child {
+        border-block-end: none;
+    }
+
+    .tb-accordion--separated {
+        display: flex;
+        flex-direction: column;
+        gap: var(--tb-space-2);
+    }
+
+    .tb-accordion--separated > .tb-accordion__item {
+        overflow: clip;
+        border: 1px solid var(--tb-border-subtle);
+        border-radius: var(--tb-radius-md);
+    }
+
     .tb-accordion__heading {
         margin: 0;
         font: inherit;

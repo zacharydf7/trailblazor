@@ -14124,6 +14124,13 @@ public static class ExampleCatalog
                     + "others. `Expanded` opens one, and `Disabled` turns one off.", typeof(AccordionExample)),
                 new("multiple", "Several open at once", "`Multiple` lets several items of an accordion stay open.",
                     typeof(AccordionMultipleExample)),
+                new("expand-all", "Expand all and collapse all", "`ExpandAllAsync()` and `CollapseAllAsync()` open or "
+                    + "close this accordion's own items that aren't disabled, not those of an accordion nested in a "
+                    + "panel, and raise `ExpandedChanged` for each item they open or close. Expanding all needs "
+                    + "`Multiple`; without it, `ExpandAllAsync()` does nothing.", typeof(AccordionExpandAllExample)),
+                new("variants", "Variants", "`Variant` draws the items divided by lines (`Plain`, the default), in one "
+                    + "bordered box (`Outlined`) or as separate boxes (`Separated`). `Outlined` and `Separated` suit "
+                    + "settings pages and forms.", typeof(AccordionVariantExample)),
                 new("from-code", "Opening from code", "`@bind-Expanded` opens or closes an accordion item from code "
                     + "and tells you when the user does.", typeof(AccordionBindExample)),
                 new("actions", "Header actions", "`HeaderActions` sit at the end of an accordion item's header, beside "
@@ -14209,12 +14216,13 @@ public static class ExampleCatalog
                     + "shows a badge, such as \"Reviews\" beside a count.",
                 "In both packages, `Trigger` is the header's button, whose `aria-expanded` says whether the item is "
                     + "open.",
+                "To test an app's Expand all button, click it, then read each item's `Trigger` `aria-expanded`.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"shipping-details\"`, an item counts `trailblazor.control.shown` "
                     + "as it first renders and `trailblazor.control.used` with the action `expand` or `collapse` "
-                    + "each time it is toggled.",
+                    + "each time its header toggles it.",
             ],
         },
         new("tree-view", "Tree view", ExampleCategory.Navigation,

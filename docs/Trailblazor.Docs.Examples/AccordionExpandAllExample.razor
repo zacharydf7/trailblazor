@@ -1,0 +1,21 @@
+<TbStack Gap="3">
+    <TbStack Direction="StackDirection.Row" Gap="2">
+        <TbButton Variant="Variant.Outlined" OnClick="() => _settings!.ExpandAllAsync()">Expand all</TbButton>
+        <TbButton Variant="Variant.Outlined" OnClick="() => _settings!.CollapseAllAsync()">Collapse all</TbButton>
+    </TbStack>
+    <TbAccordion @ref="_settings" Multiple>
+        <TbAccordionItem Title="Notifications">
+            <TbText>Email me when a permit is ready.</TbText>
+        </TbAccordionItem>
+        <TbAccordionItem Title="Privacy">
+            <TbText>Only rangers can see your trip plans.</TbText>
+        </TbAccordionItem>
+        <TbAccordionItem Title="Units">
+            <TbText>Distances show in miles.</TbText>
+        </TbAccordionItem>
+    </TbAccordion>
+</TbStack>
+
+@code {
+    private TbAccordion? _settings;
+}

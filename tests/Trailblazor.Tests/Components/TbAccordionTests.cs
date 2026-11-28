@@ -50,6 +50,72 @@ public class TbAccordionTests : BunitContext
     }
 
     [Fact]
+    public async Task ExpandAllAsync_ShouldOpenEveryItemAndRaiseEachChange_WhenMultipleIsSet()
+    {
+        var changes = new List<(string, bool)>();
+        var cut = RenderAccordion((title, expanded) => changes.Add((title, expanded)), multiple: true,
+            firstExpanded: true);
+
+        await cut.Instance.ExpandAllAsync();
+
+        Assert.Equal(["true", "true"], cut.FindAll("[data-part=trigger]").Select(t => t.GetAttribute("aria-expanded")));
+        Assert.Equal([("Return policy", true)], changes);
+    }
+
+    [Fact]
+    public async Task ExpandAllAsync_ShouldDoNothing_WhenOnlyOneItemMayBeOpen()
+    {
+        var changes = new List<(string, bool)>();
+        var cut = RenderAccordion((title, expanded) => changes.Add((title, expanded)));
+
+        await cut.Instance.ExpandAllAsync();
+
+        Assert.Equal(["false", "false"], cut.FindAll("[data-part=trigger]").Select(t => t.GetAttribute("aria-expanded")));
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public async Task CollapseAllAsync_ShouldCloseEveryOpenItemAndRaiseEachChange_WhenCalled()
+    {
+        var changes = new List<(string, bool)>();
+        var cut = RenderAccordion((title, expanded) => changes.Add((title, expanded)), multiple: true,
+            firstExpanded: true, secondExpanded: true);
+
+        await cut.Instance.CollapseAllAsync();
+
+        Assert.Equal(["false", "false"], cut.FindAll("[data-part=trigger]").Select(t => t.GetAttribute("aria-expanded")));
+        Assert.Equal([("Shipping options", false), ("Return policy", false)], changes);
+    }
+
+    [Fact]
+    public async Task ExpandAllAsync_ShouldLeaveADisabledItemAsItIs_WhenMultipleIsSet()
+    {
+        var cut = Render<TbAccordion>(parameters => parameters.Add(accordion => accordion.Multiple, true)
+            .Add(accordion => accordion.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbAccordionItem>(0);
+                builder.AddAttribute(1, nameof(TbAccordionItem.Title), "Locked");
+                builder.AddAttribute(2, nameof(TbAccordionItem.Disabled), true);
+                builder.CloseComponent();
+            })));
+
+        await cut.Instance.ExpandAllAsync();
+
+        Assert.Equal("false", cut.Find("[data-part=trigger]").GetAttribute("aria-expanded"));
+    }
+
+    [Theory]
+    [InlineData(AccordionVariant.Plain, "tb-accordion tb-accordion--plain")]
+    [InlineData(AccordionVariant.Outlined, "tb-accordion tb-accordion--outlined")]
+    [InlineData(AccordionVariant.Separated, "tb-accordion tb-accordion--separated")]
+    public void Variant_ShouldAddItsModifierClass_WhenSet(AccordionVariant variant, string classes)
+    {
+        var cut = Render<TbAccordion>(parameters => parameters.Add(accordion => accordion.Variant, variant));
+
+        Assert.Equal(classes, cut.Find("[data-part=accordion]").ClassName);
+    }
+
+    [Fact]
     public void Click_ShouldLeaveOtherItemsOpen_WhenMultipleIsSet()
     {
         var cut = RenderAccordion(multiple: true, firstExpanded: true);

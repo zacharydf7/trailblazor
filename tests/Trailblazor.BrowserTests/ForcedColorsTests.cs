@@ -155,15 +155,18 @@ public class ForcedColorsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     // Forced colors drop tints, so what sets a part apart has to be a border: every side of an alert, a validation
-    // summary, a chat message, a prompt box and a viewport's surface, and the bottom of a banner, an accordion item, a
-    // table cell and a rich text editor's toolbar.
+    // summary, a chat message, a prompt box, a viewport's surface, an outlined accordion and a separated accordion's
+    // item, and the bottom of a banner, an accordion item, a table cell and a rich text editor's toolbar. An outlined
+    // accordion's last item leaves its bottom to the box.
     [Theory]
     [InlineData("alert", ".tb-alert", "top right bottom left")]
     [InlineData("banner", ".tb-banner", "bottom")]
     [InlineData("validation-summary", ".tb-validation-summary", "top right bottom left")]
     [InlineData("chat", ".tb-chat__message", "top right bottom left")]
     [InlineData("ai-prompt", ".tb-ai-prompt__input", "top right bottom left")]
-    [InlineData("accordion", ".tb-accordion__item", "bottom")]
+    [InlineData("accordion", ".tb-accordion__item:not(.tb-accordion--outlined > :last-child)", "bottom")]
+    [InlineData("accordion", ".tb-accordion--outlined", "top right bottom left")]
+    [InlineData("accordion", ".tb-accordion--separated > .tb-accordion__item", "top right bottom left")]
     [InlineData("table", ".tb-table :is(th, td)", "bottom")]
     [InlineData("viewport", ".tb-viewport__surface", "top right bottom left")]
     [InlineData("rich-text-editor", ".tb-rich-text-editor__toolbar", "bottom")]

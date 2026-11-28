@@ -7,7 +7,7 @@
 
 @* The script sets data-ready here once the arrow keys work, which tests wait for. *@
 <div @attributes="AdditionalAttributes" @ref="_accordion" data-part="accordion" data-multiple="@Multiple"
-     class="@ClassNames.Join("tb-accordion", Class)" style="@Style">
+     class="@ClassNames.Join("tb-accordion", ClassNames.Modifier("tb-accordion", Variant), Class)" style="@Style">
     <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
 </div>
 
@@ -26,6 +26,11 @@
     /// </summary>
     [Parameter]
     public int HeadingLevel { get; set; } = 3;
+
+    /// <summary>How the items are drawn: divided by lines, in one bordered box, or as separate boxes. Defaults to
+    /// <see cref="AccordionVariant.Plain"/>.</summary>
+    [Parameter]
+    public AccordionVariant Variant { get; set; }
 
     /// <summary>The <see cref="TbAccordionItem"/>s.</summary>
     [Parameter]
@@ -68,6 +73,24 @@
             // The circuit is gone, and the accordion went with it.
         }
     }
+
+    /// <summary>Opens every item of this accordion that isn't disabled, raising
+    /// <see cref="TbAccordionItem.ExpandedChanged"/> for each one it opens. Does nothing without
+    /// <see cref="Multiple"/>, since then only one item can be open.</summary>
+    public Task ExpandAllAsync() => Multiple ? SetAllAsync(true) : Task.CompletedTask;
+
+    /// <summary>Closes every item of this accordion that isn't disabled, raising
+    /// <see cref="TbAccordionItem.ExpandedChanged"/> for each one it closes.</summary>
+    public Task CollapseAllAsync() => SetAllAsync(false);
+
+    // Like its header, expand all and collapse all leave a disabled item as the app set it.
+    private Task SetAllAsync(bool expanded) => InvokeAsync(async () =>
+    {
+        foreach (var item in _items.Where(item => !item.Disabled).ToList())
+        {
+            await item.SetExpandedAsync(expanded);
+        }
+    });
 
     internal void Add(TbAccordionItem item) => _items.Add(item);
 
