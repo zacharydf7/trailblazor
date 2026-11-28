@@ -107,6 +107,8 @@ they run by version. The docs site's Upgrading page is built from both.
 
 - `TbRichTextEditor`'s editing area is also described by a visually hidden `[data-part=leave]`, "In a list or table, press Escape, then Tab, to leave the editor." (`Labels.Leave`).
 - `TbChat`'s chosen files are a `TbChipGroup` named "Attachments" (`Labels.Attachments`) instead of a `ul`, so removing one moves focus to the file in its place, or the one before it, and removing the only one left moves focus to the message box. Before, focus fell to the page. The chips are disabled with the chat.
+- Focus no longer falls to the page when a dialog's opener, a menu's trigger or the element a context menu was opened on is gone as the popup closes, or the app removes it just after, as when a Delete removes its row. It moves to the first control in what took that element's place, such as the next row; after the app goes to another page, the new page places focus.
+- A `Blocking` `TbOverlay` that covers the focused control moves focus onto its content, which has `tabindex="-1"`, and gives it back when it closes. Before, focus stayed in the inert page.
 - The date, date-time, date range and time pickers' calendar and clock buttons are described by the field's label, as the date pickers' clear buttons already are. `TbDatePicker` and `TbDateTimePicker` now draw that button through the popover's `Trigger`, with the same name, parts and attributes as before.
 - Down and Alt+Down on a closed `TbTreeSelect` or `TbMultiTreeSelect` open it, as Enter and Space do.
 - `TbAutocomplete` says "Searching…" politely through the announcer when a `Search` is still running after half a second, and then the count of suggestions when it ends, even if unchanged; a faster search stays quiet.

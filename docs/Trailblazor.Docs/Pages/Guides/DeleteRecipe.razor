@@ -31,8 +31,9 @@
                 out of order. F8 reaches an open toast from the keyboard.
             </li>
             <li>
-                The dialog returns focus to the button that opened it, and that button then goes away with its row, so focus would
-                fall back to the top of the page. The example moves it to the list instead, which is why the list's wrapper has
+                The dialog returns focus to the button that opened it, and that button then goes away with its row, so
+                Trailblazor moves focus to the first control in the row that took its place. The example sends it to the list's
+                wrapper instead, which still works once the last row is gone, and is why the wrapper has
                 <code>tabindex="-1"</code>.
             </li>
         </ul>

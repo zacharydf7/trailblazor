@@ -111,6 +111,7 @@ Familiar apps: Windows and macOS message boxes and tool windows, Google Docs' di
 
 - [x] A prompt starts in its field. `DialogPromptTests.Prompt_ShouldStartInTheFieldAndSubmitOnEnter_WhenOpened`
 - [x] In forced colors, the dialog has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
+- [x] When the opener has gone by the time the dialog closes, or the app removes it just after, focus moves to the first control in what took its place, such as the next row, instead of falling to the page. `FocusFallbackTests.Dialog_ShouldFocusTheNextRow_WhenItsConfirmationRemovesTheRowItWasOpenedFrom`, `FocusFallbackTests.Dialog_ShouldFocusTheNextRow_WhenItsOpenerIsGoneBeforeItCloses`
 
 ## Not applicable
 
@@ -118,4 +119,3 @@ Familiar apps: Windows and macOS message boxes and tool windows, Google Docs' di
 - Tab wrapping strictly inside a modal: it follows the browser's native modal and may leave for the browser's own controls.
 - Moving or resizing a modal: it already blocks the page, so there's nothing to uncover.
 - Double-clicking the header to maximize, or Escape canceling a drag, as on Windows: the header buttons maximize, and Escape dismisses as usual.
-- Choosing where focus goes when the opener is gone: only the app knows, and focus falls to the page.

@@ -1,4 +1,4 @@
-import { focusOrigin } from './pointer-origin.js';
+import { focusForLastInput, focusOrigin } from './pointer-origin.js';
 
 const players = 'audio[controls], video[controls]';
 const summary = 'details > summary:first-of-type';
@@ -220,6 +220,92 @@ export function getTabbables(container) {
 function sameStop(one, other) {
     return one === other || one.type === 'radio' && other.type === 'radio' && one.name !== ''
         && one.name === other.name && one.form === other.form;
+}
+
+// An element and its ancestors, each with its place among its parent's children, so focus can go to what takes the
+// element's place once it's gone.
+export function pathOf(element) {
+    const path = [];
+    for (let each = element; each; each = each.parentElement) {
+        path.push({ element: each, place: each.parentElement ? [...each.parentElement.children].indexOf(each) : 0 });
+    }
+
+    return path;
+}
+
+// In the nearest part of a gone element's path still in the page, the first stop in the child now in its place, or
+// in the one before it, or else in that part. Never the page as a whole, which the app's own focus handling owns.
+export function nearestStop(path) {
+    for (let level = 1; level < path.length; level++) {
+        const container = path[level].element;
+        if (!container.isConnected) {
+            continue;
+        }
+
+        const page = container.ownerDocument;
+        if (container === page.body || container === page.documentElement) {
+            return null;
+        }
+
+        const place = path[level - 1].place;
+        for (const child of [container.children[place], container.children[place - 1]]) {
+            const stop = child && (isTabbable(child) ? child : firstTabbable(child));
+            if (stop) {
+                return stop;
+            }
+        }
+
+        return isTabbable(container) ? container : firstTabbable(container);
+    }
+
+    return null;
+}
+
+// Focus given back to an element the app may remove next, such as a button in a row that a menu item or a
+// confirmation deletes: if it goes while it still has focus, focus moves to what took its place instead of falling to
+// the page. Watching ends once focus leaves it, after a navigation, which places focus itself, or after a while.
+export function keepFocusNear(element, wait = 10000) {
+    if (!element?.isConnected) {
+        return;
+    }
+
+    const page = element.ownerDocument;
+    const path = pathOf(element);
+    const address = location.href;
+    const observer = new MutationObserver(() => {
+        if (!element.isConnected) {
+            stop();
+            const target = page.activeElement === page.body && location.href === address ? nearestStop(path) : null;
+            if (target) {
+                focusForLastInput(target);
+            }
+        }
+    });
+    // A browser that fires it as a focused element is removed leaves the element out of the page by then.
+    const onFocusOut = () => queueMicrotask(() => element.isConnected && stop());
+    const timer = setTimeout(() => stop(), wait);
+    const stop = () => {
+        observer.disconnect();
+        clearTimeout(timer);
+        element.removeEventListener('focusout', onFocusOut);
+    };
+    element.addEventListener('focusout', onFocusOut);
+    observer.observe(page.body, { childList: true, subtree: true });
+}
+
+// Gives focus back to an element, or, if it has gone since the popup opened, to what took its place, unless a
+// navigation has happened since, which places focus itself; then keeps it near if the app removes the element next.
+export function giveFocusBack(element, path, address, focus = focusForLastInput) {
+    if (element?.isConnected) {
+        focus(element);
+        keepFocusNear(element);
+        return;
+    }
+
+    const target = location.href === address ? nearestStop(path) : null;
+    if (target) {
+        focusForLastInput(target);
+    }
 }
 
 export function isTabbable(element) {

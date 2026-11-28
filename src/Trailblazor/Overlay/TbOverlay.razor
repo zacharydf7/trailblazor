@@ -19,7 +19,8 @@
         <div data-part="scrim" class="tb-overlay__scrim" aria-hidden="true" @onclick="OnScrimClickAsync"></div>
         @if (ChildContent is not null)
         {
-            <div data-part="content" class="tb-overlay__content">@ChildContent</div>
+            @* A blocking overlay's script focuses this when the page it makes inert held the focus. *@
+            <div data-part="content" tabindex="@(Blocking ? "-1" : null)" class="tb-overlay__content">@ChildContent</div>
         }
     </div>
 }
@@ -81,8 +82,8 @@
     public bool LockScroll { get; set; }
 
     /// <summary>Blocks the keyboard and screen readers as well as the pointer: what the overlay covers turns inert
-    /// while it shows, so Tab can't move focus behind it, and if focus was behind it, it goes back there when the
-    /// overlay closes. Dialogs opened through <see cref="IDialogService"/>, toasts, announcements and the app's
+    /// while it shows, so Tab can't move focus behind it. If focus was behind it, it moves onto the overlay's content
+    /// while it shows and goes back when the overlay closes. Dialogs opened through <see cref="IDialogService"/>, toasts, announcements and the app's
     /// <see cref="DialogSettings.OutsidePopups"/> stay usable; content added beside it after it opens isn't blocked.
     /// </summary>
     [Parameter]

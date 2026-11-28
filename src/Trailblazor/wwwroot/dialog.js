@@ -1,4 +1,5 @@
-import { autofocusTarget, firstTabbable } from '../Trailblazor.Primitives/focus-scope.js';
+import { autofocusTarget, firstTabbable, keepFocusNear, nearestStop, pathOf }
+    from '../Trailblazor.Primitives/focus-scope.js';
 import { focusForLastInput, focusOrigin } from '../Trailblazor.Primitives/pointer-origin.js';
 import { alwaysUsable, hold, release } from './inert.js';
 import { isComposing } from '../Trailblazor.Primitives/composing.js';
@@ -296,6 +297,8 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
 
     let page = dialog.ownerDocument;
     const opener = focusOrigin(page);
+    const openerPath = opener ? pathOf(opener) : [];
+    const openedAt = location.href;
     // A modal in the top layer makes its window's page inert, so a dialog it opens joins it there.
     const topLayer = options.topLayer || stackIn(page).some(entry => entry.modal && entry.topLayer);
     let usable = null;
@@ -787,9 +790,14 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
                 }
             }
 
-            // A modal that came to another window has left its opener behind, so the focus isn't sent back there.
-            if (giveBack && opener?.isConnected && opener.ownerDocument === page) {
-                focusForLastInput(opener);
+            // A modal that came to another window has left its opener behind, so the focus isn't sent back there. If
+            // the opener has gone, such as with the row a confirmation deleted, focus goes to what took its place,
+            // unless the app went to another page, which places focus itself.
+            const back = !giveBack ? null : opener?.isConnected ? opener
+                : location.href === openedAt ? nearestStop(openerPath) : null;
+            if (back && back.ownerDocument === page) {
+                focusForLastInput(back);
+                keepFocusNear(back);
             }
 
             await leave();

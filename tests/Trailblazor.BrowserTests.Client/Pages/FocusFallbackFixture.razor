@@ -1,0 +1,62 @@
+@page "/focus-fallback"
+@inject IDialogService Dialogs
+
+@* Each row's menu, delete and archive buttons remove the row they were opened from: delete once its confirmation is
+   answered, archive while its alert is still open. *@
+<ul aria-label="Trails" style="display: grid; gap: 0.5rem; padding: 2rem">
+    @foreach (var trail in _trails)
+    {
+        <li @key="trail" style="display: flex; gap: 0.5rem; align-items: center">
+            <span>@trail</span>
+            <TbMenu Label="@($"Actions for {trail}")">
+                <TbMenuItem OnClick="() => _trails.Remove(trail)">Delete</TbMenuItem>
+            </TbMenu>
+            <TbButton OnClick="() => ConfirmDeleteAsync(trail)">@($"Delete {trail}")</TbButton>
+            <TbButton OnClick="() => ArchiveAsync(trail)">@($"Archive {trail}")</TbButton>
+        </li>
+    }
+</ul>
+@* Takes the first row away a moment after it's pressed, when the user has moved on. *@
+<TbButton OnClick="RemoveFirstLaterAsync">Remove the first trail soon</TbButton>
+<TbContextMenu AriaLabel="Camp actions">
+    <ChildContent>
+        <div style="display: flex; gap: 0.5rem; padding: 1rem">
+            @foreach (var camp in _camps)
+            {
+                <button type="button" data-context-key="@camp">@camp</button>
+            }
+        </div>
+    </ChildContent>
+    <Items>
+        <TbMenuItem OnClick="@(() => _camps.Remove(context.Key!))">Delete camp</TbMenuItem>
+    </Items>
+</TbContextMenu>
+
+@code {
+    private readonly List<string> _trails = ["Pine Hollow", "Eagle Ridge", "Cedar Flats", "Lone Pine", "Bear Lake"];
+    private readonly List<string> _camps = ["North camp", "Middle camp", "South camp"];
+
+    private async Task ConfirmDeleteAsync(string trail)
+    {
+        if (await Dialogs.ConfirmAsync($"Delete {trail}?", "This can't be undone.", "Delete"))
+        {
+            _trails.Remove(trail);
+        }
+    }
+
+    // The row goes once the alert is open, as when the server answers while the user reads it.
+    private async Task ArchiveAsync(string trail)
+    {
+        var alert = Dialogs.AlertAsync($"{trail} archived", "It's in the archive now.");
+        await Task.Delay(500);
+        _trails.Remove(trail);
+        StateHasChanged();
+        await alert;
+    }
+
+    private async Task RemoveFirstLaterAsync()
+    {
+        await Task.Delay(1000);
+        _trails.RemoveAt(0);
+    }
+}

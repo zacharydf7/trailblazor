@@ -50,11 +50,17 @@ export function blockBehind(overlay, contained, outsidePopups) {
     }
 
     hold(elements);
+    // Focus left in the page that was just made inert would be lost, so it moves onto the overlay's message.
+    if (focused && focused !== page.body && focused.closest('[inert]')) {
+        overlay.querySelector(':scope > [data-part="content"]')?.focus({ preventScroll: true });
+    }
+
     return {
         dispose() {
             release(elements);
             const now = overlay.ownerDocument;
-            if (now.activeElement === now.body && focused?.isConnected && !focused.closest('[inert]')) {
+            const lost = now.activeElement === now.body || overlay.contains(now.activeElement);
+            if (lost && focused?.isConnected && !focused.closest('[inert]')) {
                 focused.focus({ preventScroll: true });
             }
         },

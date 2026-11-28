@@ -1,6 +1,7 @@
 import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 import { viewOf } from '../Trailblazor.Primitives/pages.js';
+import { giveFocusBack, pathOf } from '../Trailblazor.Primitives/focus-scope.js';
 
 const itemSelector = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 // A pointer passing over an item on its way elsewhere doesn't open or close a submenu.
@@ -31,15 +32,23 @@ export function createMenu(root, menu, options, events) {
     // Set once the page is interactive, so tests know a click on an item reaches the server.
     trigger.dataset.ready = '';
     let focusLastOnOpen = false;
+    let triggerPath = [];
+    let openedAt = '';
     const lists = attachLists(menu, events, {
         place: () => createAnchoredPosition(menu, trigger, options),
-        toggled: open => trigger.setAttribute('aria-expanded', String(open)),
+        toggled: open => {
+            trigger.setAttribute('aria-expanded', String(open));
+            if (open) {
+                triggerPath = pathOf(trigger);
+                openedAt = location.href;
+            }
+        },
         firstItem: () => {
             const last = focusLastOnOpen;
             focusLastOnOpen = false;
             return last ? -1 : 0;
         },
-        returnFocus: () => trigger.focus(),
+        returnFocus: () => giveFocusBack(trigger, triggerPath, openedAt, element => element.focus()),
     });
     // A trigger that's off, including one that stays focusable or is loading, opens nothing.
     const onTriggerKeyDown = event => {
@@ -81,6 +90,8 @@ export function createContextMenu(target, menu, events) {
     let pending = null;
     let requests = 0;
     let returnTo = null;
+    let returnPath = [];
+    let openedAt = '';
     let press = null;
     let keyOpened = false;
     const lists = attachLists(menu, events, {
@@ -88,7 +99,8 @@ export function createContextMenu(target, menu, events) {
         toggled: () => {},
         firstItem: () => 0,
         // Focus goes back without scrolling, as the scroll that closed the menu may have moved that element out of view.
-        returnFocus: () => returnTo?.focus({ preventScroll: true }),
+        returnFocus: () => giveFocusBack(returnTo, returnPath, openedAt,
+            element => element.focus({ preventScroll: true })),
     });
 
     const keyOf = element => {
@@ -107,6 +119,8 @@ export function createContextMenu(target, menu, events) {
         }
 
         returnTo = menu.ownerDocument.activeElement;
+        returnPath = returnTo ? pathOf(returnTo) : [];
+        openedAt = location.href;
         const key = keyOf(element);
         // Until the server has answered the last request, that answer could still redraw the items, so a key already
         // drawn is asked for again.

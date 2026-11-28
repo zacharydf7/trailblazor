@@ -46,6 +46,7 @@ Familiar apps: Windows and macOS context menus, VS Code's editor and explorer, G
 - [x] A menu that closes and opens again before the browser has reported either, as Escape and the menu key pressed in quick succession can do, takes focus on its first item again. `ContextMenuTests.Menu_ShouldFocusItsFirstItemAgain_WhenItClosesAndOpensBeforeTheBrowserReportsEither`
 - [x] In forced colors, the open menu has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] In forced colors, the item whose submenu is open takes the system's highlight colors, as in a menu. `MenuTests.SubMenu_ShouldHighlightTheItemThatOpenedIt_WhenColorsAreForced`
+- [x] When the chosen item's handler removes what the menu was opened on, focus moves to the control that took its place, or the one before it, instead of falling to the page. `FocusFallbackTests.ContextMenu_ShouldFocusTheNextControl_WhenItsItemRemovesWhatItWasOpenedOn`
 
 ## Not applicable
 

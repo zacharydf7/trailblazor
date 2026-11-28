@@ -73,6 +73,7 @@ Familiar apps: Windows and macOS menus, VS Code's and Google Docs' menus
 - [x] A letter typed on an item to jump to another has its default prevented, as the menu's other keys do, so a single-letter shortcut of the app's doesn't also run. `MenuTests.Menu_ShouldKeepALetterFromThePagesOwnShortcuts_WhenItJumpsToAnItem`
 - [x] In forced colors, the open menu has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] In forced colors, the item whose submenu is open takes the system's highlight colors, so it stays marked once focus moves into the submenu. `MenuTests.SubMenu_ShouldHighlightTheItemThatOpenedIt_WhenColorsAreForced`
+- [x] When the chosen item's handler removes the trigger, such as a Delete item that removes the trigger's row, focus moves to the first control in what took its place, such as the next row, instead of falling to the page; focus the user has moved elsewhere stays there. `FocusFallbackTests.Menu_ShouldFocusTheNextRow_WhenItsItemRemovesTheRowItWasOpenedFrom`, `FocusFallbackTests.Menu_ShouldLeaveFocusAlone_WhenTheTriggerGoesAfterFocusHasMovedOn`
 
 ## Not applicable
 

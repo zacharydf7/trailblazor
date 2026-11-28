@@ -228,6 +228,18 @@ public class OverlayTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Overlay_ShouldMoveFocusOntoItsContent_WhenItBlocksAFocusedControl(string browser)
+    {
+        var page = await OpenAsync(browser, "/overlays");
+        var show = page.GetByRole(AriaRole.Button, new() { Name = "First", Exact = true });
+        await show.FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.Locator("[data-open-order] > [data-part=content]").First).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Overlay_ShouldKeepThePageBlocked_WhenTheFirstOfTwoBlockingOverlaysClosesFirst(string browser)
     {
         var page = await OpenAsync(browser, "/overlays");

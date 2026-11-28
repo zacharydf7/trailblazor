@@ -1252,7 +1252,8 @@
         <TbText>
             Focus that a script moves can't be seen in bUnit at all: in a tag input after a tag is removed, a chip group
             after a chip is removed, an in-place editor's first control, a form's first invalid field, a field with
-            <code>AutoFocus</code>, the toasts that F8 reaches, and a sortable list's handle after a move. bUnit's
+            <code>AutoFocus</code>, the toasts that F8 reaches, a sortable list's handle after a move, a blocking overlay's
+            content, and the control a dialog or menu moves focus to when its opener goes. bUnit's
             <code>JSInterop.VerifyFocusAsyncInvoke()</code> only sees focus a component moves from .NET. In
             Playwright, assert it with <code>ToBeFocusedAsync()</code>.
         </TbText>

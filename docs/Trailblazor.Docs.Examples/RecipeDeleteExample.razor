@@ -36,7 +36,7 @@
             Action = new("Undo", EventCallback.Factory.Create(this, () => _deleted.Remove(trail))),
         });
 
-        // The row's button is about to go away with focus on it, so focus needs somewhere to land.
+        // The row's button is about to go away with focus on it; the list still takes focus once the last row is gone.
         StateHasChanged();
         await _list.FocusAsync();
     }

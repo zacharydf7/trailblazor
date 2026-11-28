@@ -12310,6 +12310,9 @@ public static class ExampleCatalog
                 "A click outside the menu closes it, as Escape and Tab do.",
                 "The highlight marks the focused item, which is what Enter chooses. A mouse moves it, and opening the "
                     + "menu puts it on the first item.",
+                "Choosing an item gives focus back to the trigger. If the item's handler removes the trigger, such as "
+                    + "a Delete item that removes the trigger's row, focus moves to the first control in what took its "
+                    + "place, such as the next row, instead of falling to the page.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -12543,6 +12546,9 @@ public static class ExampleCatalog
                 "The highlight marks the focused item, which is what Enter chooses. A mouse moves it, and opening the "
                     + "menu puts it on the first item.",
                 "With `Disabled`, a right-click, Shift+F10 or the context menu key opens the browser's own menu.",
+                "Choosing an item gives focus back to what the menu was opened on. If the item's handler removes it, "
+                    + "focus moves to the control that took its place, or the one before it, instead of falling to the "
+                    + "page.",
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =
@@ -13022,7 +13028,10 @@ public static class ExampleCatalog
                     + "`DismissOnBackdrop`.",
                 "A dialog fades in and out with the motion tokens; reduced motion opens and closes it at once. As it "
                     + "starts to fade out, the page takes input again and focus goes back to its opener, unless focus "
-                    + "had already left the dialog.",
+                    + "had already left the dialog. If the opener has gone by then, or the app removes it just after, "
+                    + "such as with the row a confirmation deleted, focus moves to the first control in what took its "
+                    + "place, such as the next row, instead of falling to the page. After the app goes to another page, "
+                    + "the new page places focus.",
                 "A dialog that turns non-modal while open keeps focus where it was. One that turns modal moves focus "
                     + "into itself, unless focus is already there, and makes the page inert again.",
                 "A `Minimizable` modal leaves the page, and the app's other windows, usable while it is minimized, "
@@ -13890,8 +13899,9 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "An overlay blocks the pointer. With `Blocking`, it blocks the keyboard and screen readers too: what "
-                    + "it covers turns inert while it shows, so Tab can't reach controls behind it, and if focus was "
-                    + "behind it, it goes back there when the overlay closes. Dialogs opened through `IDialogService`, "
+                    + "it covers turns inert while it shows, so Tab can't reach controls behind it. If focus was "
+                    + "behind it, it moves onto the overlay's content, so a screen reader reads its message, and goes "
+                    + "back when the overlay closes. Dialogs opened through `IDialogService`, "
                     + "toasts and announcements stay usable; content added beside it after it opens isn't blocked.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
@@ -13907,12 +13917,14 @@ public static class ExampleCatalog
             [
                 new("overlay", "The overlay itself."),
                 new("scrim", "The shade over the page behind the content."),
-                new("content", "The overlay's content."),
+                new("content", "The overlay's content, which takes focus with `Blocking` when focus was behind it."),
             ],
             Scenario = new("page", "it opens the overlay, closes it by clicking outside its content, opens it again "
                 + "and closes it with Escape."),
             TestingTips =
             [
+                "With `Blocking`, opening over a focused control focuses `[data-part=content]`; check it with "
+                    + "`ToBeFocusedAsync()`.",
                 "`page.Tb().Overlay(name)` in Playwright, or `cut.Tb().Overlay(...)` in bUnit, finds the open "
                     + "overlay by its `aria-label`, or the only one.",
                 "`ClickAsync()` clicks the overlay outside its content and waits for its `OnClick`.",
