@@ -63,7 +63,7 @@ public class BackToTopTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task BackToTop_ShouldFollowAndScrollTheContainer_WhenGivenOne(string browser)
     {
-        var page = await OpenAsync(browser, "/examples/back-to-top");
+        var page = await OpenAsync(browser, "/examples/back-to-top/basic");
         var top = await ReadyAsync(page);
         var log = page.Locator("#trail-log");
         await Expect(top.Button).ToBeHiddenAsync();
