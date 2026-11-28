@@ -629,6 +629,34 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, MemberData(nameof(BrowsersPalettesAndThemes))]
+    public async Task SliderTrack_ShouldReachThreeToOneOnTheSurface_WhenAPaletteAndThemeAreApplied(string browser,
+        string palette, string theme)
+    {
+        var page = await OpenAsync(browser, "/tokens");
+        await page.EvaluateAsync("palette => document.documentElement.dataset.tbPalette = palette", palette);
+        await SetThemeAsync(page, theme);
+
+        // Painted over the surface, so a track that lost its rule reads as the surface and fails.
+        var track = Luminance(await page.EvaluateAsync<double[]>("""
+            () => {
+                const track = document.querySelector('main').appendChild(document.createElement('div'));
+                track.className = 'tb-slider__track';
+                track.style.color = 'var(--tb-color-surface)';
+                const context = document.createElement('canvas').getContext('2d');
+                context.fillStyle = getComputedStyle(track).color;
+                context.fillRect(0, 0, 1, 1);
+                context.fillStyle = getComputedStyle(track).backgroundColor;
+                track.remove();
+                context.fillRect(0, 0, 1, 1);
+                return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+            }
+            """));
+        var ratio = ContrastRatio(track, await GetLuminanceAsync(page, "--tb-color-surface"));
+
+        Assert.True(ratio >= 3, $"{ratio:F2}");
+    }
+
+    [Theory, MemberData(nameof(BrowsersPalettesAndThemes))]
     public async Task ChoiceFills_ShouldStandOutFromThePageAndTheirMarks_WhenAPaletteAndThemeAreApplied(string browser,
         string palette, string theme)
     {

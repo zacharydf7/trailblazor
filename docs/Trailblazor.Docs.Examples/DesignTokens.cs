@@ -62,7 +62,7 @@ public static partial class DesignTokens
         "--tb-color-text-muted" => "Secondary text, such as hints",
         "--tb-color-text-disabled" => "Disabled items' text",
         "--tb-border-subtle" => "Dividers and quiet borders",
-        "--tb-border-strong" => "Field and control borders",
+        "--tb-border-strong" => "Field and control borders, and slider tracks",
         "--tb-color-hover" => "The translucent layer under a hovered row",
         "--tb-color-pressed" => "The translucent layer under a pressed row",
         "--tb-color-scrim" => "Behind a modal dialog or overlay",
