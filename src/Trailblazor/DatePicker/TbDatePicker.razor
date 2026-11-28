@@ -38,21 +38,26 @@
             <TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@ClearLabel" aria-describedby="@ClearDescribedBy"
                           Size="Size.Small" OnClick="ClearAsync" data-part="clear" />
         }
-        <TbPopover Icon="BuiltInIcons.Calendar" AriaLabel="@OpenLabel" Size="Size.Small"
-                   Variant="Trailblazor.Variant.Text"
-                   Disabled="@(Disabled || ReadOnly)" Open="_open" OpenChanged="OnOpenChangedAsync" data-part="popover">
-            @* The calendar here only shows and picks; the picker is the form's field, so the form's cascades stop. The
-               popover's dialog names it, its grid takes focus as it opens, and each closing shows the chosen date again
-               for the next opening. *@
-            <CascadingValue TValue="EditContext" Value="null">
-                <CascadingValue TValue="TbForm" Value="null">
-                    <TbCalendar @ref="_calendar" TDate="TDate" Value="Value" ValueChanged="KeepCalendarValue"
-                                OnDayPicked="PickAsync" Min="Min" Max="Max" IsDateDisabled="IsDateDisabled"
-                                ShowWeekNumbers="ShowWeekNumbers" Pick="Pick"
-                                Culture="DateCulture" Labels="@(Labels.Calendar ?? new())" Disabled="Disabled"
-                                ReadOnly="ReadOnly" InputAttributes="GridAttributes" />
+        <TbPopover Disabled="@(Disabled || ReadOnly)" Open="_open" OpenChanged="OnOpenChangedAsync" data-part="popover">
+            <Trigger>
+                <TbIconButton Icon="BuiltInIcons.Calendar" AriaLabel="@OpenLabel" Size="Size.Small"
+                              Variant="Trailblazor.Variant.Text" Disabled="@(Disabled || ReadOnly)"
+                              @attributes="context.Attributes" aria-describedby="@ClearDescribedBy" />
+            </Trigger>
+            <ChildContent>
+                @* The calendar here only shows and picks; the picker is the form's field, so the form's cascades stop.
+                   The popover's dialog names it, its grid takes focus as it opens, and each closing shows the chosen
+                   date again for the next opening. *@
+                <CascadingValue TValue="EditContext" Value="null">
+                    <CascadingValue TValue="TbForm" Value="null">
+                        <TbCalendar @ref="_calendar" TDate="TDate" Value="Value" ValueChanged="KeepCalendarValue"
+                                    OnDayPicked="PickAsync" Min="Min" Max="Max" IsDateDisabled="IsDateDisabled"
+                                    ShowWeekNumbers="ShowWeekNumbers" Pick="Pick"
+                                    Culture="DateCulture" Labels="@(Labels.Calendar ?? new())" Disabled="Disabled"
+                                    ReadOnly="ReadOnly" InputAttributes="GridAttributes" />
+                    </CascadingValue>
                 </CascadingValue>
-            </CascadingValue>
+            </ChildContent>
         </TbPopover>
     </text>;
 }

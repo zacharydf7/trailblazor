@@ -15,22 +15,28 @@
              data-culture="@DateCulture.Name" data-value="@(Chosen is { } chosen ? Iso(chosen) : "")"
              class="tb-date-time__boxes">
             @DateInput
-            <TbPopover Icon="BuiltInIcons.Calendar" AriaLabel="@OpenLabel" Size="Size.Small"
-                       Variant="Trailblazor.Variant.Text" Disabled="@(Disabled || ReadOnly)" Open="_open"
-                       OpenChanged="OnOpenChangedAsync" data-part="popover">
-                @* The calendar here only shows and picks; the picker is the form's field, so the form's cascades stop.
-                   The popover's dialog names it, its grid takes focus as it opens, and each closing shows the chosen
-                   date again for the next opening. *@
-                <CascadingValue TValue="EditContext" Value="null">
-                    <CascadingValue TValue="TbForm" Value="null">
-                        <TbCalendar @ref="_calendar" TDate="DateOnly" Value="ChosenDate"
-                                    ValueChanged="KeepCalendarValue" OnDayPicked="PickAsync" Min="MinDate" Max="MaxDate"
-                                    IsDateDisabled="IsDateDisabled" ShowWeekNumbers="ShowWeekNumbers"
-                                    Culture="DateCulture"
-                                    Labels="@(Labels.Calendar ?? new())" Disabled="Disabled" ReadOnly="ReadOnly"
-                                    InputAttributes="GridAttributes" />
+            <TbPopover Disabled="@(Disabled || ReadOnly)" Open="_open" OpenChanged="OnOpenChangedAsync"
+                       data-part="popover">
+                <Trigger>
+                    <TbIconButton Icon="BuiltInIcons.Calendar" AriaLabel="@OpenLabel" Size="Size.Small"
+                                  Variant="Trailblazor.Variant.Text" Disabled="@(Disabled || ReadOnly)"
+                                  @attributes="context.Attributes" aria-describedby="@ClearDescribedBy" />
+                </Trigger>
+                <ChildContent>
+                    @* The calendar here only shows and picks; the picker is the form's field, so the form's cascades
+                       stop. The popover's dialog names it, its grid takes focus as it opens, and each closing shows the
+                       chosen date again for the next opening. *@
+                    <CascadingValue TValue="EditContext" Value="null">
+                        <CascadingValue TValue="TbForm" Value="null">
+                            <TbCalendar @ref="_calendar" TDate="DateOnly" Value="ChosenDate"
+                                        ValueChanged="KeepCalendarValue" OnDayPicked="PickAsync" Min="MinDate"
+                                        Max="MaxDate" IsDateDisabled="IsDateDisabled" ShowWeekNumbers="ShowWeekNumbers"
+                                        Culture="DateCulture"
+                                        Labels="@(Labels.Calendar ?? new())" Disabled="Disabled" ReadOnly="ReadOnly"
+                                        InputAttributes="GridAttributes" />
+                        </CascadingValue>
                     </CascadingValue>
-                </CascadingValue>
+                </ChildContent>
             </TbPopover>
             @* The time box shows and reads times in the culture's form, and its list offers one for each step. *@
             <input @ref="_timeInput" data-part="time-input" id="@TimeId" name="@NameOf("Time")" type="text"
@@ -61,7 +67,7 @@
                 @* The keys open the list from the time box, so the button is for a pointer and stays out of the tab
                    order. *@
                 <TbIconButton Icon="BuiltInIcons.Clock" AriaLabel="@OpenTimesLabel" Size="Size.Small" tabindex="-1"
-                              data-part="toggle" />
+                              aria-describedby="@ClearDescribedBy" data-part="toggle" />
             }
             @if (Clearable && !Disabled && !ReadOnly && HasEntry)
             {

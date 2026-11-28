@@ -22,6 +22,18 @@ public class TbDateTimePickerTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldDescribeTheCalendarAndClockButtonsByTheFieldsLabel_WhenLabeled()
+    {
+        var cut = RenderPicker(null);
+
+        var open = cut.Find("[data-part=trigger]");
+        var times = cut.Find("[data-part=toggle]");
+        Assert.Equal("Choose a date", open.GetAttribute("aria-label"));
+        Assert.Equal("Starts", cut.Find($"[id='{open.GetAttribute("aria-describedby")}']").TextContent.Trim());
+        Assert.Equal(open.GetAttribute("aria-describedby"), times.GetAttribute("aria-describedby"));
+    }
+
+    [Fact]
     public void Render_ShouldShowTheDateAndTimeInTheirBoxes_WhenGivenAValue()
     {
         var cut = RenderPicker(June3At2);

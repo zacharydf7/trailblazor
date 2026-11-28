@@ -15,6 +15,16 @@ public class TbTimePickerTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldDescribeTheListButtonByTheFieldsLabel_WhenLabeled()
+    {
+        var cut = Render<TbTimePicker<TimeSpan>>(parameters => parameters.Add(picker => picker.Label, "Start"));
+
+        var open = cut.Find("[data-part=toggle]");
+        Assert.Equal("Choose a time", open.GetAttribute("aria-label"));
+        Assert.Equal("Start", cut.Find($"[id='{open.GetAttribute("aria-describedby")}']").TextContent.Trim());
+    }
+
+    [Fact]
     public void Render_ShouldShowTheTimeAndListATimeForEachStepWithinTheLimits_WhenGivenThem()
     {
         var cut = RenderPicker(new TimeOnly(8, 30), parameters => parameters

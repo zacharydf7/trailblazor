@@ -42,5 +42,6 @@
 @code {
     // The keys open the list from the box, so the button is for a pointer and stays out of the Tab order.
     private RenderFragment Toggle => @<TbIconButton Icon="BuiltInIcons.Clock" AriaLabel="@OpenLabel" Size="Size.Small"
-                                                    tabindex="-1" data-part="toggle" />;
+                                                    tabindex="-1" aria-describedby="@ClearDescribedBy"
+                                                    data-part="toggle" />;
 }

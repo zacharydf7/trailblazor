@@ -21,6 +21,16 @@ public class TbDateRangePickerTests : BunitContext
     private static DateRange<DateOnly> June3To10 => new(new DateOnly(2026, 6, 3), new DateOnly(2026, 6, 10));
 
     [Fact]
+    public void Render_ShouldDescribeTheCalendarButtonByTheFieldsLabel_WhenLabeled()
+    {
+        var cut = RenderPicker(June3To10);
+
+        var open = cut.Find("[data-part=trigger]");
+        Assert.Equal("Choose dates", open.GetAttribute("aria-label"));
+        Assert.Equal("Trip dates", cut.Find($"[id='{open.GetAttribute("aria-describedby")}']").TextContent.Trim());
+    }
+
+    [Fact]
     public void Render_ShouldShowEachDateInTheFormat_WhenGivenARange()
     {
         var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.Format, "yyyy-MM-dd"));

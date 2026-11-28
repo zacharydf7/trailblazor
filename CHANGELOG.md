@@ -105,6 +105,9 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-28
 
+- The date, date-time, date range and time pickers' calendar and clock buttons are described by the field's label, as the date pickers' clear buttons already are. `TbDatePicker` and `TbDateTimePicker` now draw that button through the popover's `Trigger`, with the same name, parts and attributes as before.
+- Down and Alt+Down on a closed `TbTreeSelect` or `TbMultiTreeSelect` open it, as Enter and Space do.
+- `TbAutocomplete` says "Searching…" politely through the announcer when a `Search` is still running after half a second, and then the count of suggestions when it ends, even if unchanged; a faster search stays quiet.
 - `trailblazor.load.duration` and `trailblazor.dialog.duration` advise seconds-sized bucket boundaries, which the app's OpenTelemetry SDK uses when the app adds no view for them: 5 ms to 10 s for loads, and half a second to half an hour for dialogs. Before, the SDK fell back to buckets sized for milliseconds, so nearly every load landed in the first one; dashboards built on those buckets will shift.
 - The announcer's `status` and `alert` live regions have `aria-atomic="false"`, so a screen reader that follows ARIA reads only the new message; both roles are atomic by default, so before, a message said within seven seconds of another could bring the earlier one with it.
 - `TbCalendar`'s chosen day, month or year, and so the chosen one in the date and date-time pickers' calendars, adds ", selected" to its button's name, and `TbDateRangePicker`'s days between the start and the end add ", in range"; a year's button now has an `aria-label`. Tests that find those buttons by their exact name need the new words; the testing helpers find them by date and are unchanged.

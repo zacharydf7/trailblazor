@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -320,6 +321,59 @@ public class TbAutocompleteTests : BunitContext
         await browse;
 
         cut.WaitForAssertion(() => Assert.Equal(4, cut.FindAll("[role=option]").Count));
+    }
+
+    [Fact]
+    public async Task Search_ShouldSaySearchingOnce_WhenItTakesLongerThanHalfASecond()
+    {
+        var found = new TaskCompletionSource<IEnumerable<string>>();
+        var cut = Render<TbAutocomplete<string>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.DebounceDelay, TimeSpan.Zero).Add(field => field.Search, (_, _) => found.Task));
+        var announcer = Services.GetRequiredService<FakeAnnouncer>();
+
+        var typing = cut.Find("input").InputAsync(new ChangeEventArgs { Value = "pine" });
+        _time.Advance(TimeSpan.FromMilliseconds(499));
+        Assert.DoesNotContain("Searching…", announcer.Polite);
+        _time.Advance(TimeSpan.FromMilliseconds(1));
+        cut.WaitForAssertion(() => Assert.Single(announcer.Polite, "Searching…"));
+        found.SetResult(Trails);
+        await typing;
+
+        cut.WaitForAssertion(() => Assert.Equal("Suggestions: 4", announcer.Polite[^1]));
+    }
+
+    [Fact]
+    public async Task Search_ShouldStayQuietAboutSearching_WhenItFinishesWithinHalfASecond()
+    {
+        var cut = Render<TbAutocomplete<string>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.DebounceDelay, TimeSpan.Zero)
+            .Add(field => field.Search, (_, _) => Task.FromResult<IEnumerable<string>>(Trails)));
+        var announcer = Services.GetRequiredService<FakeAnnouncer>();
+
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "pine" });
+        _time.Advance(TimeSpan.FromSeconds(1));
+        await cut.InvokeAsync(() => { });
+
+        Assert.DoesNotContain("Searching…", announcer.Polite);
+    }
+
+    [Fact]
+    public async Task Search_ShouldSayTheCountAgain_WhenASlowSearchFindsAsManyAsBefore()
+    {
+        var slow = new TaskCompletionSource<IEnumerable<string>>();
+        var searches = new Queue<Task<IEnumerable<string>>>([Task.FromResult<IEnumerable<string>>(Trails), slow.Task]);
+        var cut = Render<TbAutocomplete<string>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.DebounceDelay, TimeSpan.Zero).Add(field => field.Search, (_, _) => searches.Dequeue()));
+        var announcer = Services.GetRequiredService<FakeAnnouncer>();
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "p" });
+
+        var typing = cut.Find("input").InputAsync(new ChangeEventArgs { Value = "pi" });
+        _time.Advance(TimeSpan.FromMilliseconds(500));
+        cut.WaitForAssertion(() => Assert.Equal("Searching…", announcer.Polite[^1]));
+        slow.SetResult(Trails);
+        await typing;
+
+        cut.WaitForAssertion(() => Assert.Equal("Suggestions: 4", announcer.Polite[^1]));
     }
 
     [Theory]

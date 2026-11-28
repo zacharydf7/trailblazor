@@ -51,6 +51,7 @@
                               Disabled="@(Disabled || ReadOnly)" data-part="trigger" popovertarget="@PanelId"
                               aria-haspopup="dialog"
                               aria-controls="@PanelId" aria-expanded="@(_open ? "true" : "false")"
+                              aria-describedby="@ClearDescribedBy"
                               data-ready="@(_handle is null ? null : "")" />
             </span>
         }

@@ -32,6 +32,7 @@ Familiar apps: the start time of a calendar event, a pickup slot in a booking fo
 - [x] `Start` and `End` content sit in the box before and after the input, on a static page too. `FieldAdornmentTests.Render_ShouldPutTheAppsStartAndEndFirstInTheBoxsSlots_WhenGivenStartAndEnd`
 - [x] In forced colors, the list of times has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] In forced colors, the active time keeps its outline, since focus stays in the box. `TimePickerTests.ActiveTime_ShouldKeepItsOutline_WhenColorsAreForced`
+- [x] The clock button is described by the field's label. `TbTimePickerTests.Render_ShouldDescribeTheListButtonByTheFieldsLabel_WhenLabeled`
 
 ## Not applicable
 

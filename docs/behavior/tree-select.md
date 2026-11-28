@@ -14,6 +14,7 @@ Familiar apps: the folder picker in Google Drive's move dialog, the category pic
 - [x] The tree filters once typing pauses for 200 ms. Down Arrow is the only one of its keys that reaches the server, and it sends any text still waiting first, so it moves to a match of everything typed. `TreeSelectTests.Filter_ShouldMoveToAMatchOfAllTheText_WhenDownArrowFollowsTypingAtOnce`
 - [x] In a multi tree select, Enter or Space checks or unchecks the focused item and the tree stays open; Escape closes it and returns focus to the field. `TreeSelectTests.MultiTreeSelect_ShouldCheckFromTheKeyboardAndStayOpen_WhenEnterOrSpaceIsPressed`
 - [x] In a multi tree select, Down Arrow in the filter box moves to the first match, which Space then checks. `TreeSelectTests.MultiTreeSelect_ShouldMoveToTheFirstMatchAndCheckIt_WhenDownArrowThenSpaceIsPressed`
+- [x] Down Arrow or Alt+Down on the closed field opens it, as on any combobox; Enter and Space open it too. `TreeSelectTests.TreeSelect_ShouldOpen_WhenDownOrAltDownIsPressedOnTheField`
 
 ## Pointer
 
@@ -65,4 +66,3 @@ Familiar apps: the folder picker in Google Drive's move dialog, the category pic
 ## Not applicable
 
 - Typing into the field itself to filter, as a combobox does: the tree takes its own keys, including type-ahead, so the filter box sits in the popup instead.
-- Down Arrow on the field to open it: the field is a button that opens a dialog, which Enter and Space open, as the dialog pattern has it.

@@ -131,6 +131,27 @@ public class TreeSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TreeSelect_ShouldOpen_WhenDownOrAltDownIsPressedOnTheField(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tree-select");
+        var field = await OpenFieldAsync(page);
+        var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Trail", Exact = true });
+        await field.FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(dialog).ToBeVisibleAsync();
+        await Expect(page.GetByRole(AriaRole.Searchbox, new() { Name = "Filter" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(field).ToBeFocusedAsync();
+        await Expect(dialog).ToBeHiddenAsync();
+        await Expect(field).ToHaveAttributeAsync("aria-expanded", "false");
+        await page.Keyboard.PressAsync("Alt+ArrowDown");
+
+        await Expect(dialog).ToBeVisibleAsync();
+        await Expect(field).ToHaveAttributeAsync("aria-expanded", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Filter_ShouldMoveToTheFirstMatch_WhenDownArrowIsPressed(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tree-select");

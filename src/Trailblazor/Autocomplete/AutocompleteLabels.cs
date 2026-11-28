@@ -7,8 +7,8 @@ public sealed record AutocompleteLabels
     /// cref="TbStrings.AutocompleteClear"/>.</summary>
     public string? Clear { get; init; }
 
-    /// <summary>Shown in the list while a search runs. Leave it null for the app's text for <see
-    /// cref="TbStrings.AutocompleteSearching"/>.</summary>
+    /// <summary>Shown in the list while a search runs, and said politely when one is still running after half a second.
+    /// Leave it null for the app's text for <see cref="TbStrings.AutocompleteSearching"/>.</summary>
     public string? Searching { get; init; }
 
     /// <summary>Shown in the list when nothing matches. Leave it null for the app's text for <see

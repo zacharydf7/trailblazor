@@ -20,6 +20,16 @@ public class TbDatePickerTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldDescribeTheCalendarButtonByTheFieldsLabel_WhenLabeled()
+    {
+        var cut = Render<TbDatePicker<DateOnly>>(parameters => parameters.Add(picker => picker.Label, "Start date"));
+
+        var open = cut.Find("[data-part=trigger]");
+        Assert.Equal("Choose a date", open.GetAttribute("aria-label"));
+        Assert.Equal("Start date", cut.Find($"[id='{open.GetAttribute("aria-describedby")}']").TextContent.Trim());
+    }
+
+    [Fact]
     public void Render_ShouldShowTheDateInTheFormatWithItAsThePlaceholder_WhenGivenADate()
     {
         var cut = RenderPicker(June3);

@@ -9840,8 +9840,8 @@ public static class ExampleCatalog
             ],
             Keyboard =
             [
-                new(["Enter", "Space"], "Opens the tree, with focus in its filter box when it has one.")
-                    { When = "On the field" },
+                new(["Enter", "Space", "Down", "Alt+Down"], "Opens the tree, with focus in its filter box when it has "
+                    + "one.") { When = "On the field" },
                 new(["Down"], "Moves into the tree, to the first match of what's typed, or else to the row Tab would "
                     + "reach: the last one focused, the chosen item or the first one.") { When = "In the filter box" },
                 new(["Tab"], "Moves from the filter box into the tree.") { When = "In the filter box" },
@@ -10053,8 +10053,9 @@ public static class ExampleCatalog
             [
                 "Focus stays in the input, which points to the active option with `aria-activedescendant`, so a screen "
                     + "reader reads each suggestion as it becomes active.",
-                "While a search runs the list is `aria-busy`. When it finishes, the number of suggestions is announced "
-                    + "if it changed, so typing doesn't bring an announcement with every key.",
+                "While a search runs the list is `aria-busy`, and a search still running after half a second says "
+                    + "\"Searching…\" (`Labels.Searching`). When it finishes, the number of suggestions is announced "
+                    + "if it changed, or after \"Searching…\", so typing doesn't bring an announcement with every key.",
                 "A search that fails reads out its message.",
             ],
             Notes =
@@ -10109,6 +10110,8 @@ public static class ExampleCatalog
                     + "runs and `OnTextChanged` fires on each input.",
                 "Without a `Search`, `OnTextChanged` fires once `DebounceDelay` has passed on the app's "
                     + "`TimeProvider`, so advance a `FakeTimeProvider` past it, or set it to `TimeSpan.Zero`.",
+                "A `Search` still running after half a second on the app's `TimeProvider` adds \"Searching…\" to the "
+                    + "polite announcements, so a bUnit test that advances a `FakeTimeProvider` while one waits hears it.",
                 "Only the first `MaxItems` matches, 50 by default, become options, so type enough to bring the one "
                     + "you want into the list.",
                 "For fields that share a label, pass a locator in Playwright, as "
@@ -10834,7 +10837,9 @@ public static class ExampleCatalog
                 "The box is named by the `Label`, and shows the format as its placeholder unless `Placeholder` sets "
                     + "another.",
                 "The calendar button and the calendar are named \"Choose a date\", or by `Labels.Open`, which can "
-                    + "say \"Choose a month\" for a field with `Pick`.",
+                    + "say \"Choose a month\" for a field with `Pick`. The button is described by the field's label, "
+                    + "so a form with several pickers has buttons a screen reader can tell apart.",
+                "The clear button is named \"Clear\", or `Labels.Clear`, and is also described by the field's label.",
             ],
             Announcements =
             [
@@ -10943,8 +10948,8 @@ public static class ExampleCatalog
             [
                 "The box is named by the `Label`. It is a combobox that controls the list of times, and the time in "
                     + "focus in the list is its active descendant, so focus never leaves the box.",
-                "The clock button is named \"Choose a time\", or `Labels.Open`. It stays out of the tab order, since "
-                    + "Down opens the list from the box.",
+                "The clock button is named \"Choose a time\", or `Labels.Open`, and described by the field's label. "
+                    + "It stays out of the tab order, since Down opens the list from the box.",
             ],
             Announcements =
             [
@@ -11067,11 +11072,13 @@ public static class ExampleCatalog
                 "The `Label` names the group of boxes, and each box adds its own name: \"Date\" and \"Time\", or "
                     + "`Labels.Date` and `Labels.Time`.",
                 "The date box shows the format as its placeholder unless `Placeholder` sets another.",
-                "The calendar button and the calendar are named \"Choose a date\", or by `Labels.Open`.",
+                "The calendar button and the calendar are named \"Choose a date\", or by `Labels.Open`, and the "
+                    + "button is described by the field's label.",
+                "The clear button is named \"Clear\", or `Labels.Clear`, and is also described by the field's label.",
                 "The time box is a combobox that controls its list of times, which is named like the box. The time "
                     + "in focus in the list is its active descendant, so focus never leaves the box.",
-                "The clock button is named \"Choose a time\", or by `Labels.OpenTimes`, and stays out of the tab "
-                    + "order, since Down opens the list from the box.",
+                "The clock button is named \"Choose a time\", or by `Labels.OpenTimes`, is described by the field's "
+                    + "label, and stays out of the tab order, since Down opens the list from the box.",
             ],
             Announcements =
             [
@@ -11230,8 +11237,8 @@ public static class ExampleCatalog
                     + "the label and \"Start date\" or \"End date\", and shows the format as its placeholder unless "
                     + "`StartPlaceholder` or `EndPlaceholder` sets another.",
                 "The calendar is a `dialog` with a `grid` for each month.",
-                "The clear button is named \"Clear\" and described by the field's label, so a screen reader says which "
-                    + "field it clears.",
+                "The clear button is named \"Clear\" and the calendar button \"Choose dates\", or `Labels.Open`, and "
+                    + "both are described by the field's label, so a screen reader says which field they belong to.",
             ],
             Announcements =
             [

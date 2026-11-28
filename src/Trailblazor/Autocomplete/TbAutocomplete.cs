@@ -11,6 +11,8 @@ namespace Trailblazor;
 public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue>
     : IAsyncDisposable
 {
+    private static readonly TimeSpan SearchingAnnouncementDelay = TimeSpan.FromMilliseconds(500);
+
     private ElementReference _input;
     private ElementReference _listbox;
     private string _text = "";
@@ -365,6 +367,11 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
 
         _searching = true;
         var span = Search is null ? null : Telemetry.StartSpan(TelemetryName, "search");
+        if (Search is not null)
+        {
+            _ = AnnounceSearchingAsync(token);
+        }
+
         try
         {
             IEnumerable<TValue> found;
@@ -408,6 +415,26 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
             Announcer.Polite(SearchFailedLabel);
             Telemetry.Failed(TelemetryName, Label ?? AriaLabel, "search", exception);
             await OnSearchFailed.InvokeAsync(exception);
+        }
+    }
+
+    // A fast search stays quiet; one still running after the delay announces itself, since aria-busy on the list isn't
+    // read out. Its count is then said even if unchanged, so the last thing heard isn't "Searching…".
+    private async Task AnnounceSearchingAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(SearchingAnnouncementDelay, Time, token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (_searching)
+        {
+            _announcedCount = null;
+            Announcer.Polite(Labels.Searching ?? Localizer[TbStrings.AutocompleteSearching]);
         }
     }
 
