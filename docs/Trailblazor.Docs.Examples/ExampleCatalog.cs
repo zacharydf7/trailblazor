@@ -6646,7 +6646,7 @@ public static class ExampleCatalog
                 new("basic", "App shell", "`Header` holds a `TbAppBar` across the top, `Navigation` a `TbNavMenu` "
                     + "beside the page, and the page goes in the `main` landmark, with a link that skips to it. The "
                     + "app bar's menu button narrows the navigation to a rail of icons, bound with "
-                    + "`@bind-NavigationCollapsed`. On a window narrower than its `Breakpoint`, 768px by default, the "
+                    + "`@bind-NavigationCollapsed`. On a window narrower than its `DrawerBelow`, 768px by default, the "
                     + "navigation leaves the page and the button opens it in a drawer instead, which closes when "
                     + "people follow a link. Here the shell sits inside this page, so its landmarks are inside the "
                     + "page's own; in an app it is the frame.",
@@ -6654,16 +6654,16 @@ public static class ExampleCatalog
                 new("aside", "Aside", "`Aside` holds a panel at the end of the page, such as filters, details or "
                     + "settings for what the page shows. Bind `AsideOpen` with `@bind-AsideOpen` and toggle it from a "
                     + "button of your own, here the app bar's Filters button. On a wide window the aside sits beside "
-                    + "the page and narrows it; on a window narrower than the shell's `Breakpoint`, 768px by default, "
+                    + "the page and narrows it; on a window narrower than the shell's `DrawerBelow`, 768px by default, "
                     + "it opens in a drawer from the end instead. Narrowing the window past the breakpoint closes it, "
                     + "so the drawer never opens over the page by itself. `Labels.Aside` names it.",
                     typeof(AppShellAsideExample)),
-                new("breakpoint", "Breakpoint", "`Breakpoint` sets the window width from which the navigation and the "
-                    + "aside sit beside the page: `Sm` 640px, `Md` 768px (the default), `Lg` 1024px or `Xl` 1280px. "
-                    + "On a narrower window they open in drawers. `Xs` keeps them beside the page at every width. Here "
-                    + "it's `Lg`, for pages that need room beside the navigation. The window's width decides, not the "
-                    + "shell's, so the layout is right from the first paint, before the page is interactive.",
-                    typeof(AppShellBreakpointExample)),
+                new("drawer-below", "Drawer breakpoint", "`DrawerBelow` sets the window width below which the "
+                    + "navigation and the aside open in drawers: `Sm` 640px, `Md` 768px (the default), `Lg` 1024px or "
+                    + "`Xl` 1280px. From it up they sit beside the page, and `Xs` keeps them there at every width. "
+                    + "Here it's `Lg`, for pages that need room beside the navigation. The window's width decides, "
+                    + "not the shell's, so the layout is right from the first paint, before the page is interactive.",
+                    typeof(AppShellDrawerBelowExample)),
                 new("nav-menu", "Nav menu", "Each `TbNavLink` is marked as the current page when the address matches "
                     + "it, the same way Blazor's `NavLink` matches: under its address by default, or exactly with "
                     + "`Match=\"NavLinkMatch.All\"`, as the home page needs. `End` holds a badge or a count. A "
@@ -6738,6 +6738,8 @@ public static class ExampleCatalog
                     + "goes back to the menu button as it closes. The aside's drawer does the same, giving focus back "
                     + "to the button that opened it.",
                 "Beside the page, the aside opens without taking focus, since the page stays usable beside it.",
+                "When narrowing the window takes the aside off the page while focus is in it, focus moves to the "
+                    + "page's content, where the skip link sends it.",
                 "In forced-colors mode, such as Windows high contrast, the current link takes the system's highlight.",
                 "A disabled link or group has `aria-disabled=\"true\"` and stays a tab stop, so people can find it "
                     + "and hear that it's unavailable; a disabled link has no `href`, and takes the role `link` so it's "
@@ -6770,15 +6772,13 @@ public static class ExampleCatalog
                     + "`SectionOutlet` in `Aside` and the page's own `SectionContent` with the same name. Keep "
                     + "`AsideOpen` where both the layout and the page reach it, such as a scoped service that raises "
                     + "an event when it changes, which the layout handles with `StateHasChanged`."),
-                new("Narrowing the window past the breakpoint takes an open aside off the page. Focus in it isn't "
-                    + "moved anywhere, so the browser drops it."),
             ],
             Target = new("navigation", "Main"),
             Blocks = ["tb-app-shell", "tb-app-bar", "tb-nav-menu"],
             DataParts =
             [
-                new("app-shell", "The shell around the whole app, with `tb-app-shell--beside-from-md`, or `-sm`, "
-                    + "`-lg`, `-xl` or `-xs` in place of `-md` for another `Breakpoint`."),
+                new("app-shell", "The shell around the whole app, with `tb-app-shell--drawer-below-md`, or `-sm`, "
+                    + "`-lg`, `-xl` or `-xs` in place of `-md` for another `DrawerBelow`."),
                 new("skip-link", "The link that skips to the page's content."),
                 new("navigation", "The navigation beside the page."),
                 new("main", "The page's content."),
@@ -6817,7 +6817,7 @@ public static class ExampleCatalog
                 "By hand, find the navigation with `GetByRole(AriaRole.Navigation, new() { Name = \"Main\" })`, and "
                     + "the current page's link with `Locator(\"[aria-current=page]\")`.",
                 "Playwright's window is wide unless you set `ViewportSize`; set it narrower than the shell's "
-                    + "`Breakpoint`, 768px by default, to test the drawers.",
+                    + "`DrawerBelow`, 768px by default, to test the drawers.",
                 "On a narrow window, open the drawer with `GetByRole(AriaRole.Button, new() { Name = \"Navigation\" "
                     + "})`.",
                 "Find the aside by its `Labels.Aside` name, \"Side panel\" by default, with "

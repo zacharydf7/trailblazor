@@ -261,32 +261,32 @@ public class TbAppShellTests : BunitContext
     }
 
     [Theory]
-    [InlineData(null, "tb-app-shell--beside-from-md")]
-    [InlineData(Breakpoint.Xs, "tb-app-shell--beside-from-xs")]
-    [InlineData(Breakpoint.Sm, "tb-app-shell--beside-from-sm")]
-    [InlineData(Breakpoint.Lg, "tb-app-shell--beside-from-lg")]
-    [InlineData(Breakpoint.Xl, "tb-app-shell--beside-from-xl")]
-    public void Breakpoint_ShouldChooseTheStylesheetsRules_WhenGiven(Breakpoint? breakpoint, string modifier)
+    [InlineData(null, "tb-app-shell--drawer-below-md")]
+    [InlineData(Breakpoint.Xs, "tb-app-shell--drawer-below-xs")]
+    [InlineData(Breakpoint.Sm, "tb-app-shell--drawer-below-sm")]
+    [InlineData(Breakpoint.Lg, "tb-app-shell--drawer-below-lg")]
+    [InlineData(Breakpoint.Xl, "tb-app-shell--drawer-below-xl")]
+    public void DrawerBelow_ShouldChooseTheStylesheetsRules_WhenGiven(Breakpoint? breakpoint, string modifier)
     {
         var cut = RenderShell(parameters =>
         {
             if (breakpoint is { } given)
             {
-                parameters.Add(shell => shell.Breakpoint, given);
+                parameters.Add(shell => shell.DrawerBelow, given);
             }
         });
 
-        Assert.Single(cut.Find("[data-part=app-shell]").ClassList, name => name.StartsWith("tb-app-shell--beside"));
-        Assert.Contains(modifier, cut.Find("[data-part=app-shell]").ClassList);
+        var classes = cut.Find("[data-part=app-shell]").ClassList;
+        Assert.Equal(modifier, Assert.Single(classes, name => name.StartsWith("tb-app-shell--drawer-below")));
     }
 
     [Fact]
-    public async Task Breakpoint_ShouldOpenTheAsideInADrawer_WhenTheWindowIsNarrowerThanIt()
+    public async Task DrawerBelow_ShouldOpenTheAsideInADrawer_WhenTheWindowIsNarrowerThanIt()
     {
         await Browser.ResizeAsync(1000, 800);
         var cut = RenderWithAside(open: false, []);
 
-        cut.Render(parameters => parameters.Add(shell => shell.Breakpoint, Breakpoint.Lg)
+        cut.Render(parameters => parameters.Add(shell => shell.DrawerBelow, Breakpoint.Lg)
             .Add(shell => shell.AsideOpen, true));
 
         Assert.Single(cut.FindAll("dialog"));
@@ -294,13 +294,13 @@ public class TbAppShellTests : BunitContext
     }
 
     [Fact]
-    public async Task Breakpoint_ShouldKeepTheAsideBesideThePage_WhenItIsXsOnAPhone()
+    public async Task DrawerBelow_ShouldKeepTheAsideBesideThePage_WhenItIsXsOnAPhone()
     {
         var changes = new List<bool>();
         await Browser.ResizeAsync(390, 800);
 
         var cut = RenderShell(parameters => parameters.Add(shell => shell.Aside, "Saddle loop")
-            .Add(shell => shell.AsideOpen, true).Add(shell => shell.Breakpoint, Breakpoint.Xs)
+            .Add(shell => shell.AsideOpen, true).Add(shell => shell.DrawerBelow, Breakpoint.Xs)
             .Add(shell => shell.AsideOpenChanged, (bool opened) => changes.Add(opened)));
 
         Assert.Single(cut.FindAll("aside[data-part=aside]"));
@@ -309,13 +309,13 @@ public class TbAppShellTests : BunitContext
     }
 
     [Fact]
-    public async Task Breakpoint_ShouldCloseTheAsideRatherThanOpenItsDrawer_WhenItRisesPastTheWindow()
+    public async Task DrawerBelow_ShouldCloseTheAsideRatherThanOpenItsDrawer_WhenItRisesPastTheWindow()
     {
         var changes = new List<bool>();
         await Browser.ResizeAsync(1000, 800);
         var cut = RenderWithAside(open: true, changes);
 
-        cut.Render(parameters => parameters.Add(shell => shell.Breakpoint, Breakpoint.Lg));
+        cut.Render(parameters => parameters.Add(shell => shell.DrawerBelow, Breakpoint.Lg));
 
         Assert.Empty(cut.FindAll("aside, dialog"));
         Assert.Equal([false], changes);

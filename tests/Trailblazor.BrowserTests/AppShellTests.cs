@@ -363,10 +363,10 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
     [InlineData("webkit", "Lg", 1023, false)]
     [InlineData("webkit", "Lg", 1024, true)]
     [InlineData("webkit", "Xs", 390, true)]
-    public async Task Breakpoint_ShouldKeepTheNavigationBesideOnlyFromIt_WhenTheWindowIsAtIt(string browser,
+    public async Task DrawerBelow_ShouldKeepTheNavigationBesideOnlyFromIt_WhenTheWindowIsAtIt(string browser,
         string breakpoint, int width, bool beside)
     {
-        var page = await OpenAsync(browser, $"/app-shell?from={breakpoint}",
+        var page = await OpenAsync(browser, $"/app-shell?below={breakpoint}",
             new() { ViewportSize = new() { Width = width, Height = 800 } });
         var drawerButton = page.Locator("[data-part=menu-button]");
 
@@ -383,9 +383,9 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Breakpoint_ShouldOpenTheAsideInADrawer_WhenTheWindowIsNarrowerThanIt(string browser)
+    public async Task DrawerBelow_ShouldOpenTheAsideInADrawer_WhenTheWindowIsNarrowerThanIt(string browser)
     {
-        var page = await OpenAsync(browser, "/app-shell?from=Lg",
+        var page = await OpenAsync(browser, "/app-shell?below=Lg",
             new() { ViewportSize = new() { Width = 1000, Height = 800 } });
 
         await Details(page).ClickAsync();
@@ -396,9 +396,9 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Breakpoint_ShouldMoveTheNavigationIntoItsDrawer_WhenTheWindowNarrowsPastIt(string browser)
+    public async Task DrawerBelow_ShouldMoveTheNavigationIntoItsDrawer_WhenTheWindowNarrowsPastIt(string browser)
     {
-        var page = await OpenAsync(browser, "/app-shell?from=Lg", new() { ReducedMotion = ReducedMotion.Reduce });
+        var page = await OpenAsync(browser, "/app-shell?below=Lg", new() { ReducedMotion = ReducedMotion.Reduce });
         await Expect(Beside(page)).ToBeVisibleAsync();
 
         await page.SetViewportSizeAsync(1000, 800);
@@ -411,9 +411,9 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     // Blazor's script never loads, so the page stays as the server rendered it.
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Breakpoint_ShouldLayOutTheShell_WhenThePageIsNotInteractiveYet(string browser)
+    public async Task DrawerBelow_ShouldLayOutTheShell_WhenThePageIsNotInteractiveYet(string browser)
     {
-        var page = await OpenStaticAsync(browser, "/app-shell?from=Lg",
+        var page = await OpenStaticAsync(browser, "/app-shell?below=Lg",
             new() { ViewportSize = new() { Width = 1023, Height = 800 } });
         await page.RouteAsync("**/_framework/blazor.web*.js", route => route.AbortAsync());
 
@@ -422,5 +422,36 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Beside(page)).ToBeHiddenAsync();
         await Expect(page.Locator("[data-part=menu-button]")).ToBeVisibleAsync();
         await Expect(page.Locator("[data-part=collapse-button]")).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Aside_ShouldGiveFocusToTheContent_WhenTheWindowNarrowsWithFocusInIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell", new() { ReducedMotion = ReducedMotion.Reduce });
+        await Details(page).FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        var notes = Aside(page).GetByRole(AriaRole.Textbox, new() { Name = "Trip notes" });
+        await notes.FocusAsync();
+
+        await page.SetViewportSizeAsync(600, 800);
+
+        await Expect(Aside(page)).ToHaveCountAsync(0);
+        await Expect(page.Locator("main[data-part=main]")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Aside_ShouldLeaveFocusInThePage_WhenTheWindowNarrowsWithFocusThere(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell", new() { ReducedMotion = ReducedMotion.Reduce });
+        await Details(page).FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Aside(page)).ToBeVisibleAsync();
+        var button = page.GetByRole(AriaRole.Button, new() { Name = "After the heading" });
+        await button.FocusAsync();
+
+        await page.SetViewportSizeAsync(600, 800);
+
+        await Expect(Aside(page)).ToHaveCountAsync(0);
+        await Expect(button).ToBeFocusedAsync();
     }
 }

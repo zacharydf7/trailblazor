@@ -6920,65 +6920,65 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     /* Below the shell's breakpoint the navigation and the aside leave the page, and open in drawers instead. Each
        rule reaches only its own shell's parts, so a shell shown inside another keeps its own breakpoint. */
     @media (width < 640px) {
-        .tb-app-shell--beside-from-sm {
+        .tb-app-shell--drawer-below-sm {
             --_tb-app-shell-start: 0px;
             --_tb-app-shell-end: 0px;
         }
 
-        .tb-app-shell--beside-from-sm > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
-        .tb-app-shell--beside-from-sm > .tb-app-shell__header .tb-app-bar__menu--rail {
+        .tb-app-shell--drawer-below-sm > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
+        .tb-app-shell--drawer-below-sm > .tb-app-shell__header .tb-app-bar__menu--rail {
             display: none;
         }
 
-        .tb-app-shell--beside-from-sm > .tb-app-shell__header .tb-app-bar__menu--drawer {
+        .tb-app-shell--drawer-below-sm > .tb-app-shell__header .tb-app-bar__menu--drawer {
             display: inline-flex;
         }
     }
 
     @media (width < 768px) {
-        .tb-app-shell--beside-from-md {
+        .tb-app-shell--drawer-below-md {
             --_tb-app-shell-start: 0px;
             --_tb-app-shell-end: 0px;
         }
 
-        .tb-app-shell--beside-from-md > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
-        .tb-app-shell--beside-from-md > .tb-app-shell__header .tb-app-bar__menu--rail {
+        .tb-app-shell--drawer-below-md > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
+        .tb-app-shell--drawer-below-md > .tb-app-shell__header .tb-app-bar__menu--rail {
             display: none;
         }
 
-        .tb-app-shell--beside-from-md > .tb-app-shell__header .tb-app-bar__menu--drawer {
+        .tb-app-shell--drawer-below-md > .tb-app-shell__header .tb-app-bar__menu--drawer {
             display: inline-flex;
         }
     }
 
     @media (width < 1024px) {
-        .tb-app-shell--beside-from-lg {
+        .tb-app-shell--drawer-below-lg {
             --_tb-app-shell-start: 0px;
             --_tb-app-shell-end: 0px;
         }
 
-        .tb-app-shell--beside-from-lg > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
-        .tb-app-shell--beside-from-lg > .tb-app-shell__header .tb-app-bar__menu--rail {
+        .tb-app-shell--drawer-below-lg > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
+        .tb-app-shell--drawer-below-lg > .tb-app-shell__header .tb-app-bar__menu--rail {
             display: none;
         }
 
-        .tb-app-shell--beside-from-lg > .tb-app-shell__header .tb-app-bar__menu--drawer {
+        .tb-app-shell--drawer-below-lg > .tb-app-shell__header .tb-app-bar__menu--drawer {
             display: inline-flex;
         }
     }
 
     @media (width < 1280px) {
-        .tb-app-shell--beside-from-xl {
+        .tb-app-shell--drawer-below-xl {
             --_tb-app-shell-start: 0px;
             --_tb-app-shell-end: 0px;
         }
 
-        .tb-app-shell--beside-from-xl > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
-        .tb-app-shell--beside-from-xl > .tb-app-shell__header .tb-app-bar__menu--rail {
+        .tb-app-shell--drawer-below-xl > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
+        .tb-app-shell--drawer-below-xl > .tb-app-shell__header .tb-app-bar__menu--rail {
             display: none;
         }
 
-        .tb-app-shell--beside-from-xl > .tb-app-shell__header .tb-app-bar__menu--drawer {
+        .tb-app-shell--drawer-below-xl > .tb-app-shell__header .tb-app-bar__menu--drawer {
             display: inline-flex;
         }
     }

@@ -9399,8 +9399,13 @@ Trailblazor.TbAppShell.AsideOpenChanged.set -> void
 override Trailblazor.TbAppShell.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 const Trailblazor.TbStrings.AppShellAside = "AppShell.Aside" -> string!
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> fce4e4f3 (Add an aside to the app shell, beside the page or in a drawer from the end)
 =======
 Trailblazor.TbAppShell.Breakpoint.get -> Trailblazor.Breakpoint
 Trailblazor.TbAppShell.Breakpoint.set -> void
 >>>>>>> 422555b7 (Let the app shell's Breakpoint choose where its navigation and aside become drawers)
+=======
+Trailblazor.TbAppShell.DrawerBelow.get -> Trailblazor.Breakpoint
+Trailblazor.TbAppShell.DrawerBelow.set -> void
+>>>>>>> adf4286d (Rename the shell's Breakpoint to DrawerBelow and refocus the page when the aside leaves)

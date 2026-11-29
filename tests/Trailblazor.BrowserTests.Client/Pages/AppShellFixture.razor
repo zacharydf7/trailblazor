@@ -4,7 +4,7 @@
 
 @* Its links go to pages of its own, so following one keeps the shell on screen. *@
 <TbAppShell @bind-AsideOpen="_asideOpen" Labels="_labels"
-            Breakpoint="@(From is null ? Breakpoint.Md : Enum.Parse<Breakpoint>(From))">
+            DrawerBelow="@(Below is null ? Breakpoint.Md : Enum.Parse<Breakpoint>(Below))">
     <Header>
         <TbAppBar>
             <ChildContent>Trail log</ChildContent>
@@ -37,9 +37,9 @@
     [Parameter]
     public string? Rest { get; set; }
 
-    // The shell's Breakpoint, by name, such as ?from=Lg.
+    // The shell's DrawerBelow, by name, such as ?below=Lg.
     [SupplyParameterFromQuery]
-    public string? From { get; set; }
+    public string? Below { get; set; }
 
     private readonly AppShellLabels _labels = new() { Aside = "Trip details" };
     private bool _asideOpen;

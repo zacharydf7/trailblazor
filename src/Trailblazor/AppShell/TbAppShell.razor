@@ -1,14 +1,16 @@
 @namespace Trailblazor
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.JSInterop
+@using Trailblazor.Primitives
 @inherits TbComponentBase
 @implements IAsyncDisposable
 @inject NavigationManager NavigationManager
 @inject ITbLocalizer Localizer
 @inject IBrowserService Browser
+@inject JsModuleLoader Modules
 
 <div @attributes="AdditionalAttributes" data-part="app-shell" style="@Style"
-     class="@ClassNames.Join("tb-app-shell", ClassNames.Modifier("tb-app-shell", "beside-from", Breakpoint),
+     class="@ClassNames.Join("tb-app-shell", ClassNames.Modifier("tb-app-shell", "drawer-below", DrawerBelow),
                 Header is null ? "tb-app-shell--no-header" : null,
                 Navigation is null ? "tb-app-shell--no-navigation" : null,
                 _collapsed && Navigation is not null ? "tb-app-shell--collapsed" : null,
@@ -29,7 +31,7 @@
         <main @ref="_main" id="@MainId" tabindex="-1" data-part="main" class="tb-app-shell__main">@ChildContent</main>
         @if (AsideBeside)
         {
-            <aside aria-label="@AsideName" data-part="aside" class="tb-app-shell__aside">@Aside</aside>
+            <aside @ref="_aside" aria-label="@AsideName" data-part="aside" class="tb-app-shell__aside">@Aside</aside>
         }
         @if (Footer is not null)
         {
@@ -82,6 +84,10 @@
     private Breakpoint? _window;
     // Whether the aside would show in its drawer at the last check, so a move into the drawer can close it.
     private bool _inDrawer;
+    private ElementReference _aside;
+    // Whether the last render put the aside beside the page with the window's width known, so focus may be in it.
+    private bool _asideShown;
+    private bool _focusMain;
     private IAsyncDisposable? _breakpoints;
     private bool _observing;
     private bool _disposed;
@@ -104,15 +110,15 @@
     public RenderFragment? Footer { get; set; }
 
     /// <summary>A panel at the end of the page, such as details, filters or settings for what the page shows. While
-    /// <see cref="AsideOpen"/> is true, it sits beside the page from <see cref="Breakpoint"/> up and opens in a drawer
-    /// from the end on a narrower window.</summary>
+    /// <see cref="AsideOpen"/> is true, it sits beside the page, and opens in a drawer from the end on a window
+    /// narrower than <see cref="DrawerBelow"/>.</summary>
     [Parameter]
     public RenderFragment? Aside { get; set; }
 
     /// <summary>Whether the aside shows. Bind it with <c>@bind-AsideOpen</c> and toggle it from a button of the
     /// app's own, such as one in the app bar. It turns false when people dismiss the drawer, and when the aside would
-    /// move into its drawer without the app opening it: the window narrows past <see cref="Breakpoint"/>, the page
-    /// opens on a narrow window, or <see cref="Breakpoint"/> or <see cref="Aside"/> changes. So the drawer never
+    /// move into its drawer without the app opening it: the window narrows past <see cref="DrawerBelow"/>, the page
+    /// opens on a narrow window, or <see cref="DrawerBelow"/> or <see cref="Aside"/> changes. So the drawer never
     /// opens over the page by itself.</summary>
     [Parameter]
     public bool AsideOpen { get; set; }
@@ -121,11 +127,11 @@
     [Parameter]
     public EventCallback<bool> AsideOpenChanged { get; set; }
 
-    /// <summary>The window width from which the navigation and the aside sit beside the page. On a narrower window
-    /// they open in drawers instead. Defaults to <see cref="Breakpoint.Md"/>, 768px; <see cref="Breakpoint.Xs"/>
-    /// keeps them beside the page at every width.</summary>
+    /// <summary>The window width below which the navigation and the aside open in drawers; from it up they sit
+    /// beside the page. Defaults to <see cref="Breakpoint.Md"/>, 768px; <see cref="Breakpoint.Xs"/> keeps them beside
+    /// the page at every width.</summary>
     [Parameter]
-    public Breakpoint Breakpoint { get; set; } = Breakpoint.Md;
+    public Breakpoint DrawerBelow { get; set; } = Breakpoint.Md;
 
     /// <summary>Whether the navigation drawer is open on a narrow window. Bind it with <c>@bind-NavigationOpen</c>:
     /// the app bar's menu button opens it, and it closes when people follow a link or dismiss it.</summary>
@@ -165,7 +171,7 @@
     private string AsideName => Labels.Aside ?? Localizer[TbStrings.AppShellAside];
 
     // Until the browser tells, the aside renders beside the page, where the stylesheet hides it on a narrow window.
-    private bool IsNarrow => _window is { } window && window < Breakpoint;
+    private bool IsNarrow => _window is { } window && window < DrawerBelow;
 
     private bool AsideBeside => Aside is not null && _asideOpen && !IsNarrow;
 
@@ -209,6 +215,13 @@
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        _asideShown = AsideBeside && _window is not null;
+        if (_focusMain)
+        {
+            _focusMain = false;
+            await _main.FocusAsync();
+        }
+
         if (Aside is null || _observing)
         {
             return;
@@ -272,8 +285,16 @@
             return false;
         }
 
+        // Focus taken off the page with the aside goes to the page's content, where the skip link sends it.
+        _focusMain = _asideShown && await HeldOrDroppedFocusAsync();
         await CloseAsideAsync();
         return true;
+    }
+
+    private async Task<bool> HeldOrDroppedFocusAsync()
+    {
+        var module = await Modules.ImportAsync("./_content/Trailblazor/app-shell.js");
+        return await module.InvokeAsync<bool>("heldOrDroppedFocus", _aside);
     }
 
     private Task OnBreakpointAsync(Breakpoint window) => InvokeAsync(async () =>
