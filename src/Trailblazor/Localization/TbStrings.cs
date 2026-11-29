@@ -661,6 +661,24 @@ public static class TbStrings
     /// <summary>"The end date is before the start date.": shown for a range that runs backwards.</summary>
     public const string DateRangePickerEndBeforeStart = "DateRangePicker.EndBeforeStart";
 
+    /// <summary>"The range must be at least {0} days long.": said once the start is chosen, and shown for a typed range
+    /// that's too short; {0} is the fewest days. Asked for through <see cref="ITbLocalizer.Plural"/>, with
+    /// <see cref="DateRangePickerTooShortOne"/> as its one-form.</summary>
+    public const string DateRangePickerTooShort = "DateRangePicker.TooShort";
+
+    /// <summary>"The range must be at least 1 day long.": the one-form of <see cref="DateRangePickerTooShort"/>.
+    /// </summary>
+    public const string DateRangePickerTooShortOne = "DateRangePicker.TooShortOne";
+
+    /// <summary>"The range must be at most {0} days long.": said once the start is chosen, and shown for a typed range
+    /// that's too long; {0} is the most days. Asked for through <see cref="ITbLocalizer.Plural"/>, with
+    /// <see cref="DateRangePickerTooLongOne"/> as its one-form.</summary>
+    public const string DateRangePickerTooLong = "DateRangePicker.TooLong";
+
+    /// <summary>"The range must be at most 1 day long.": the one-form of <see cref="DateRangePickerTooLong"/>.
+    /// </summary>
+    public const string DateRangePickerTooLongOne = "DateRangePicker.TooLongOne";
+
     /// <summary>"Close": names a dialog's close button.</summary>
     public const string DialogClose = "Dialog.Close";
 
@@ -2241,6 +2259,8 @@ public static class TbStrings
         [FileUploadTooMany] = FileUploadTooManyOne,
         [RatingStars] = RatingStar,
         [TagInputTooMany] = TagInputTooManyOne,
+        [DateRangePickerTooShort] = DateRangePickerTooShortOne,
+        [DateRangePickerTooLong] = DateRangePickerTooLongOne,
         [MultiSelectLimitReached] = MultiSelectLimitReachedOne,
         [SmartPasteFilled] = SmartPasteFilledOne,
         [TimestampMinutesAgo] = TimestampMinutesAgoOne,
@@ -2457,6 +2477,10 @@ public static class TbStrings
         [DateRangePickerBadStart] = "Enter the start date as {0}.",
         [DateRangePickerBadEnd] = "Enter the end date as {0}.",
         [DateRangePickerUnavailable] = "{0} can't be chosen.",
+        [DateRangePickerTooShort] = "The range must be at least {0} days long.",
+        [DateRangePickerTooLong] = "The range must be at most {0} days long.",
+        [DateRangePickerTooShortOne] = "The range must be at least 1 day long.",
+        [DateRangePickerTooLongOne] = "The range must be at most 1 day long.",
         [DateRangePickerEndBeforeStart] = "The end date is before the start date.",
         [DialogClose] = "Close",
         [DialogMinimize] = "Minimize",

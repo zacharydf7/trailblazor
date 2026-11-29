@@ -9096,3 +9096,15 @@ Trailblazor.TbChat.OnSuggestion.set -> void
 Trailblazor.TbChat.Suggestions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.TbChat.Suggestions.set -> void
 const Trailblazor.TbStrings.ChatSuggestions = "Chat.Suggestions" -> string!
+Trailblazor.DateRangePickerLabels.TooLong.get -> string?
+Trailblazor.DateRangePickerLabels.TooLong.init -> void
+Trailblazor.DateRangePickerLabels.TooShort.get -> string?
+Trailblazor.DateRangePickerLabels.TooShort.init -> void
+Trailblazor.TbDateRangePicker<TDate>.MaxDays.get -> int?
+Trailblazor.TbDateRangePicker<TDate>.MaxDays.set -> void
+Trailblazor.TbDateRangePicker<TDate>.MinDays.get -> int?
+Trailblazor.TbDateRangePicker<TDate>.MinDays.set -> void
+const Trailblazor.TbStrings.DateRangePickerTooLong = "DateRangePicker.TooLong" -> string!
+const Trailblazor.TbStrings.DateRangePickerTooShort = "DateRangePicker.TooShort" -> string!
+const Trailblazor.TbStrings.DateRangePickerTooLongOne = "DateRangePicker.TooLongOne" -> string!
+const Trailblazor.TbStrings.DateRangePickerTooShortOne = "DateRangePicker.TooShortOne" -> string!

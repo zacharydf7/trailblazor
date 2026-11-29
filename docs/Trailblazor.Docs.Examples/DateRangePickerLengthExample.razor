@@ -1,0 +1,12 @@
+<TbStack Gap="2" Style="max-inline-size: 22rem">
+    <TbDateRangePicker TDate="DateOnly" Label="Cabin stay" @bind-Value="_stay" MinDays="2" MaxDays="7"
+                       HelperText="Stays run from 2 to 7 days." />
+    <output aria-label="Stay length">
+        @(_stay is { Start: { } start, End: { } end }
+            ? $"{end.DayNumber - start.DayNumber + 1} days" : "No stay chosen yet.")
+    </output>
+</TbStack>
+
+@code {
+    private DateRange<DateOnly> _stay;
+}

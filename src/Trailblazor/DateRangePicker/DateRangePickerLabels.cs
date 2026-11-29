@@ -59,6 +59,14 @@ public sealed record DateRangePickerLabels
     /// cref="TbStrings.DateRangePickerEndBeforeStart"/>. </summary>
     public string? EndBeforeStart { get; init; }
 
+    /// <summary>Said once the start is picked, and shown for a typed range that's too short, with <c>{0}</c> for
+    /// <c>MinDays</c>. Leave it null for the app's text for <see cref="TbStrings.DateRangePickerTooShort"/>.</summary>
+    public string? TooShort { get; init; }
+
+    /// <summary>Said once the start is picked, and shown for a typed range that's too long, with <c>{0}</c> for
+    /// <c>MaxDays</c>. Leave it null for the app's text for <see cref="TbStrings.DateRangePickerTooLong"/>.</summary>
+    public string? TooLong { get; init; }
+
     /// <summary>Heads the column of week numbers. Leave it null for the app's text for
     /// <see cref="TbStrings.CalendarWeekShort"/>.</summary>
     public string? WeekShort { get; init; }

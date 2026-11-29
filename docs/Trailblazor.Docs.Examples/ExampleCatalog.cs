@@ -11544,6 +11544,10 @@ public static class ExampleCatalog
                     + "can't be chosen, such as a weekend. Focus can still reach it, so a screen reader can say it's "
                     + "unavailable.",
                     typeof(DateRangePickerDisabledDaysExample)),
+                new("length", "Range length", "`MinDays` and `MaxDays` set how many days a range can span, counting "
+                    + "its start and end. Once the start is picked, the ends that would make it too short or too long "
+                    + "show as unavailable and a screen reader hears the rule; a typed range outside them gets a "
+                    + "message, such as \"The range must be at least 2 days long.\"", typeof(DateRangePickerLengthExample)),
                 new("format-and-culture", "Format and culture", "`Format` sets how the boxes show and read dates; "
                     + "typed dates may also leave out leading zeros or give the year in two digits. "
                     + "`Culture` sets the month and day names, the first day of the week, and the format when `Format` "
@@ -11562,8 +11566,8 @@ public static class ExampleCatalog
                 new("clearing", "Clearing", "`Clearable` shows a button that clears both dates.",
                     typeof(DateRangePickerClearExample)),
                 new("invalid-text", "Invalid dates", "If a box can't read a date, a message says which box and what "
-                    + "format to use, and that box is marked invalid. A date that can't be chosen, or an end before the "
-                    + "start, also shows a message.",
+                    + "format to use, and that box is marked invalid. A date that can't be chosen, an end before the "
+                    + "start, or a range outside `MinDays` and `MaxDays` also shows a message.",
                     typeof(DateRangePickerInvalidExample)),
                 new("required", "Required", "`Required` shows a marker. Once the field is changed or its form "
                     + "validates, a message shows until both dates are set. `RequiredMessage` replaces the default, "
@@ -11610,8 +11614,10 @@ public static class ExampleCatalog
                 "Days in the range are `aria-selected`. Its first and last days add \"Start date\" and \"End date\" "
                     + "to their names, and the days between add \"in range\" (`Labels.InRange`). Today is "
                     + "`aria-current=\"date\"`, and days that can't be chosen are `aria-disabled`.",
-                "Picking the start announces that the end comes next, and picking the end announces the range, such as "
-                    + "\"Friday, June 12, 2026 to Monday, June 15, 2026\".",
+                "Picking the start announces that the end comes next, followed by the length rule when `MinDays` or "
+                    + "`MaxDays` is set, such as \"The range must be at least 3 days long.\", and picking the end "
+                    + "announces the range, such as \"Friday, June 12, 2026 to Monday, June 15, 2026\". Once the start "
+                    + "is picked, the ends outside the length are `aria-disabled` like other days that can't be chosen.",
                 "A validation message that appears as someone changes the dates is read out once, and a failed submit "
                     + "reads none out, as on a [text field](components/text-field).",
                 "An `Error` your app sets is read out once when it appears, even after a submit.",
@@ -11628,9 +11634,13 @@ public static class ExampleCatalog
             [
                 "A `StartPlaceholder` or `EndPlaceholder` replaces the format the box shows, and the box reads dates "
                     + "only in that format, so give it in `HelperText`.",
+                "With `MinDays` or `MaxDays`, the calendar only reads the rule out, so give it in `HelperText` too.",
             ],
             Notes =
             [
+                new("`MinDays` and `MaxDays` apply to ranges picked or typed once the page is interactive. A preset or "
+                    + "a value your app sets isn't checked, and a static form posts any length, so check it on the "
+                    + "server too."),
                 new("`Start` and `End` hold content before the start box and after the end box, such as an icon or "
                     + "a unit, as on a [text field](components/text-field#start-and-end). `End` comes before the "
                     + "field's own buttons."),

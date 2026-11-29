@@ -177,6 +177,62 @@ public class TbDateRangePickerTests : BunitContext
     }
 
     [Fact]
+    public void Pick_ShouldOfferOnlyEndsThatFitTheLength_WhenMinDaysAndMaxDaysAreSet()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.MinDays, 3)
+            .Add(picker => picker.MaxDays, 7));
+
+        Day(cut, "2026-06-12").Click();
+        Day(cut, "2026-06-12").Click();
+        Day(cut, "2026-06-13").Click();
+        var offered = new[] { "2026-06-11", "2026-06-12", "2026-06-13", "2026-06-14", "2026-06-18", "2026-06-19" }
+            .Select(date => Day(cut, date).GetAttribute("aria-disabled")).ToList();
+        Day(cut, "2026-06-14").Click();
+
+        Assert.Equal([null, null, "true", null, null, "true"], offered);
+        Assert.Single(cut.FindAll("[aria-label='Friday, June 12, 2026, Start date']"));
+        Assert.Contains("Now choose the end date. The range must be at least 3 days long. The range must be at most 7 "
+            + "days long.", announcer.FindAll("[role=status] p").Select(spoken => spoken.TextContent));
+        Assert.Equal([new(new DateOnly(2026, 6, 12), new DateOnly(2026, 6, 14))], _changes);
+    }
+
+    [Fact]
+    public void MinDays_ShouldSayOneDay_WhenTheLimitIsOne()
+    {
+        var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.MinDays, 1)
+            .Add(picker => picker.MaxDays, 1));
+
+        cut.Find("[data-part=end-input]").Change("6/4/2026");
+
+        Assert.Equal("The range must be at most 1 day long.", cut.Find("[data-part=error]").TextContent.Trim());
+    }
+
+    [Theory]
+    [InlineData(0, null)]
+    [InlineData(null, 0)]
+    [InlineData(5, 3)]
+    public void Render_ShouldThrow_WhenTheLengthLimitsCantBeMet(int? minDays, int? maxDays)
+    {
+        Assert.Throws<InvalidOperationException>(() => RenderPicker(June3To10, parameters => parameters
+            .Add(picker => picker.MinDays, minDays).Add(picker => picker.MaxDays, maxDays)));
+    }
+
+    [Theory]
+    [InlineData("6/4/2026", "The range must be at least 3 days long.")]
+    [InlineData("6/20/2026", "The range must be at most 7 days long.")]
+    public void Change_ShouldSayTheRangeIsTooShortOrLong_WhenTypedOutsideTheLength(string end, string message)
+    {
+        var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.MinDays, 3)
+            .Add(picker => picker.MaxDays, 7));
+
+        cut.Find("[data-part=end-input]").Change(end);
+
+        Assert.Empty(_changes);
+        Assert.Equal(message, cut.Find("[data-part=error]").TextContent.Trim());
+    }
+
+    [Fact]
     public void Pick_ShouldIgnoreTheDay_WhenItCantBeChosen()
     {
         var cut = RenderPicker(June3To10, parameters => parameters
