@@ -152,7 +152,7 @@ public class TelemetryRecorderTests : BunitContext
     {
         // Each grid's load waits until both are loading, so both tests' spans are open at the same time.
         var loading = 0;
-        var bothLoading = new TaskCompletionSource();
+        var bothLoading = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         async Task<(int Shown, string Items)> RunTest(params string[] rows)
         {
@@ -172,7 +172,10 @@ public class TelemetryRecorderTests : BunitContext
                     return new GridResult<string>(rows, rows.Length);
                 }));
 
-            cut.WaitForAssertion(() => Assert.Equal(rows.Length, cut.FindAll("tbody tr").Count));
+            // The other test can start seconds later on a busy machine, longer than a bUnit wait allows.
+            await bothLoading.Task.WaitAsync(TimeSpan.FromMinutes(1), Xunit.TestContext.Current.CancellationToken);
+            cut.WaitForAssertion(() => Assert.Equal(rows, cut.Tb().Grid("Trails").Rows.Select(row => row[0])),
+                TimeSpan.FromSeconds(10));
             return (telemetry.Shown("shared-grid").Count,
                 string.Join(", ", telemetry.Spans("shared-grid").Select(span => span.GetTagItem("trailblazor.items"))));
         }
