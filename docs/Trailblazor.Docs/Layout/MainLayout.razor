@@ -55,6 +55,7 @@
     private bool _menuOpen;
     private bool _searchOpen;
     private bool _focusSearch;
+    private bool _dropPageTags;
     private ElementReference _main;
     private SearchBox _search = null!;
     private DotNetObjectReference<MainLayout>? _self;
@@ -116,12 +117,20 @@
             _focusSearch = false;
             await _search.FocusAsync();
         }
+
+        if (_dropPageTags)
+        {
+            _dropPageTags = false;
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/head.js");
+            await module.InvokeVoidAsync("dropPageTags");
+        }
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         _menuOpen = false;
         _searchOpen = false;
+        _dropPageTags = true;
         StateHasChanged();
     }
 

@@ -95,6 +95,7 @@ public static class DocsMarkdown
         }
 
         var summary = WebUtility.HtmlEncode(description);
+        // The docs site's js/head.js drops these tags when the app leaves the page, so a new one goes in its list too.
         string[] head =
         [
             $"<title>{name}</title>",

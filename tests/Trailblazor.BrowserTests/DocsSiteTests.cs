@@ -740,6 +740,22 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page).ToHaveTitleAsync("Tree view · Trailblazor");
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DeepLink_ShouldDropTheOpenedPagesHeadTags_WhenTheAppGoesToAnotherPage(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "components/tree-view");
+        await Expect(page.Locator("link[rel=canonical]"))
+            .ToHaveAttributeAsync("href", "https://trailblazor.dev/components/tree-view/");
+
+        await page.GetByRole(AriaRole.Navigation, new() { Name = "Site" })
+            .GetByRole(AriaRole.Link, new() { Name = "Get started" }).ClickAsync();
+
+        await Expect(page.Locator(".docs-main h1").First).ToHaveTextAsync("Getting started");
+        await Expect(page).ToHaveTitleAsync("Getting started · Trailblazor");
+        await Expect(page.Locator("head").Locator("link[rel=canonical], link[rel=alternate], meta[name=description], "
+            + "meta[property^='og:']")).ToHaveCountAsync(0);
+    }
+
     // PageMarkdownTests covers what is copied and said; this checks the clipboard and the tab a browser opens.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ComponentPage_ShouldCopyThePageAsMarkdown_WhenCopyIsClicked(string browser)

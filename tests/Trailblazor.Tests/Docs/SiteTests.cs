@@ -250,6 +250,19 @@ public class SiteTests : DocsTest
     }
 
     [Fact]
+    public void MainLayout_ShouldDropTheOpenedPagesHeadTags_WhenTheAppGoesToAnotherPage()
+    {
+        Navigation.NavigateTo("components/tree-view");
+        var module = JSInterop.SetupModule("./js/head.js");
+        Render<MainLayout>();
+
+        Assert.Empty(module.Invocations);
+        Navigation.NavigateTo("guides/getting-started");
+
+        module.VerifyInvoke("dropPageTags");
+    }
+
+    [Fact]
     public void SearchBox_ShouldOpenTheResultsForTheQuery_WhenItIsSubmitted()
     {
         var cut = Render<SearchBox>();
