@@ -92,5 +92,13 @@ public partial class TbDataGrid<TItem>
             [.. _shownColumns.GetRange(Math.Min(start, end), Math.Abs(end - start) + 1).Select(column => column.Key)]);
     }
 
-    private void OnCellsCopied() => Telemetry.Used(TelemetryName, "copy");
+    // A single cell copies as text does, without a word; a range says what it holds.
+    private void OnCellsCopied()
+    {
+        Telemetry.Used(TelemetryName, "copy");
+        if (HasRange)
+        {
+            Announcer.Polite(Format(Labels.Copied, TbStrings.DataGridCopied, _rangeRows.Count, _rangeColumns.Count));
+        }
+    }
 }

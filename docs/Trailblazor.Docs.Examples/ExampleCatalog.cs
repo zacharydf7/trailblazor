@@ -16205,6 +16205,8 @@ public static class ExampleCatalog
                 "Why the app turned down a row's edit, in a row or in a form, is read out too.",
                 "A paste is read out, such as \"Cells pasted: 4\", or why nothing was pasted, such as \"Nothing was "
                     + "pasted: Length (km) can't hold that value.\"",
+                "Copying a range of cells reads out its size, rows first, such as \"Copied 3 by 2\" "
+                    + "(`Labels.Copied`). Copying the cell in focus alone reads nothing out.",
                 "After a filter or the search changes, the count of rows shown is read out, such as \"Rows shown: 2.\", or "
                     + "\"Rows shown: at least 10.\" when the `DataProvider` doesn't count the rows and more follow.",
                 "A failed load and a `DataProvider` load with no rows are read out. With `EmptyContent`, set "

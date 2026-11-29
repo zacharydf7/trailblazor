@@ -212,6 +212,11 @@ public sealed record DataGridLabels
     /// </summary>
     public string? PasteRejected { get; init; }
 
+    /// <summary>Said once a range of cells is copied; <c>{0}</c> is how many rows and <c>{1}</c> how many columns:
+    /// "Copied {0} by {1}" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridCopied"/>.
+    /// </summary>
+    public string? Copied { get; init; }
+
     /// <summary>Shown when a cell edit leaves empty a column that needs a value; <c>{0}</c> is the column:
     /// "{0} is required." in English. Leave it null for the app's text for <see cref="TbStrings.FieldRequired"/>.
     /// </summary>

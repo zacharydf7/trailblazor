@@ -85,6 +85,30 @@ public class TbDataGridCellRangeTests : BunitContext
     }
 
     [Fact]
+    public async Task Copy_ShouldSayHowManyRowsAndColumnsItCopied_WhenARangeIsSelected()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes();
+        await cut.Tb().Grid("Hikes").SelectCellsAsync("Cedar Flats", "Length km", "Pine Hollow", "Region");
+
+        await cut.Find("table").TriggerEventAsync("ontbcellscopy", EventArgs.Empty);
+
+        host.WaitForAssertion(() => Assert.Equal(["Copied 3 by 2"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public async Task Copy_ShouldSayNothing_WhenOnlyTheCellInFocusIsCopied()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes();
+
+        await cut.Find("table").TriggerEventAsync("ontbcellscopy", EventArgs.Empty);
+
+        Assert.Empty(host.FindAll("[role=status] p"));
+    }
+
+    [Fact]
     public async Task SelectCellsAsync_ShouldClearTheRange_WhenOneCellIsSelected()
     {
         var cut = RenderHikes();
