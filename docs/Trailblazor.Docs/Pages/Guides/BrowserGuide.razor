@@ -161,6 +161,11 @@
         </ul>
         <TbText>Register your own <code>IBrowserService</code> first to use a mock instead.</TbText>
         <CodeBlock Label="A bUnit test" Code="@Test" />
+        <TbText>
+            In Playwright, <code>page.UseFakeBrowserAsync()</code> from <code>Trailblazor.Testing.Playwright</code>
+            stands in for the clipboard, and <code>page.Tb().Browser</code> reads what the page copied. The
+            <a href="guides/testing#fake-browser">testing guide</a> shows both fakes side by side.
+        </TbText>
 
         <DocsHeading Id="api" Text="API" Class="docs-section" />
         <ApiTable Type="typeof(IBrowserService)" />

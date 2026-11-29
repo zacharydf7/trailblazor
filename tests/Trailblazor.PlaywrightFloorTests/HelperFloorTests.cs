@@ -78,4 +78,16 @@ public class HelperFloorTests(FloorFixture fixture)
         Assert.Equal("Bridge out at mile three.",
             await page.GetByRole(AriaRole.Textbox, new() { Name = "Trail notes" }).InputValueAsync());
     }
+
+    [Fact]
+    public async Task FakeBrowser_ShouldRecordTheCopy_WhenCopied()
+    {
+        var page = await fixture.OpenAsync("/examples/copy-button/basic");
+        await page.UseFakeBrowserAsync();
+        await page.ReloadAsync();
+
+        await page.Tb().CopyButton().CopyAsync();
+
+        Assert.Equal(["dotnet add package Trailblazor"], await page.Tb().Browser.CopiedAsync());
+    }
 }

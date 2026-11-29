@@ -14,6 +14,7 @@
         <TbTableOfContentsItem TargetId="playwright" Text="Drive components in Playwright" />
         <TbTableOfContentsItem TargetId="waiting" Text="Wait for the page" />
         <TbTableOfContentsItem TargetId="slow-link" Text="Test over a slow link" />
+        <TbTableOfContentsItem TargetId="fake-browser" Text="Test copies" />
         <TbTableOfContentsItem TargetId="time" Text="Time and motion" />
         <TbTableOfContentsItem TargetId="finding" Text="Find components" />
         <TbTableOfContentsItem TargetId="recipes" Text="Recipes" />
@@ -1615,6 +1616,27 @@
         </TbText>
         <CodeBlock Label="Opening a page over a slow link" Code="@SlowLinkPage" />
 
+        <DocsHeading Id="fake-browser" Text="Test copies" Class="docs-section" />
+        <TbText>
+            A test browser copies to the clipboard only when the test grants it permission, so a test needs another
+            way to check what a component copied.
+        </TbText>
+        <ul>
+            <li>
+                In bUnit, <code>AddTrailblazor()</code> makes a <code>FakeBrowserService</code> the
+                <code>IBrowserService</code>; get it from <code>Services</code>. Its <code>Copied</code> list holds the
+                text copied, oldest first. The <a href="guides/browser#testing">browser guide</a> lists the rest of
+                what it records.
+            </li>
+            <li>
+                In Playwright, <code>page.UseFakeBrowserAsync()</code> from <code>Trailblazor.Testing.Playwright</code>
+                replaces the page's clipboard, in every browser, with one that needs no permission, and
+                <code>page.Tb().Browser.CopiedAsync()</code> reads the text copied, oldest first. Call it before the
+                page opens the app, or reload the page after. What the page copied is forgotten when it loads again.
+            </li>
+        </ul>
+        <CodeBlock Label="Checking a copy" Code="@FakeBrowser" />
+
         <DocsHeading Id="time" Text="Time and motion" Class="docs-section" />
         <TbText>Some components wait on timers or transitions. Skip the wait rather than sleep through it.</TbText>
         <TbText>
@@ -2217,6 +2239,8 @@
             "`Announcements.ExpectAnnouncedAsync(text)` "
             + "waits until a message containing this text is announced, politely or assertively. `Messages`, "
             + "`Polite` and `Assertive` are locators for the messages showing."),
+        new("Fake browser", "Nothing: it reads what the page did while UseFakeBrowserAsync stands in for the browser",
+            "`Browser.CopiedAsync()` reads the text the page copied, oldest first."),
     ];
 
     private const string Scoped = """
@@ -2229,6 +2253,19 @@
         await page.UseSlowLinkAsync(TimeSpan.FromMilliseconds(150));
         await page.GotoAsync("/settings");
         await page.Tb().Select("Theme").ChooseAsync("Dark");
+        """;
+
+    private const string FakeBrowser = """
+        // bUnit
+        await cut.Tb().CopyButton("Copy link").CopyAsync();
+        Assert.Equal(["https://example.com/trails/ridge-loop"],
+            Services.GetRequiredService<FakeBrowserService>().Copied);
+
+        // Playwright
+        await page.UseFakeBrowserAsync();
+        await page.GotoAsync("/trails/ridge-loop");
+        await page.Tb().CopyButton("Copy link").CopyAsync();
+        Assert.Equal(["https://example.com/trails/ridge-loop"], await page.Tb().Browser.CopiedAsync());
         """;
 
     private const string Bunit = """

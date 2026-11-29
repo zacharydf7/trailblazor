@@ -114,13 +114,7 @@ public static class FakeSpeech
     /// what <see cref="TbSpeechToTextLocator.SayAsync"/> and <see cref="TbSpeechToTextLocator.SayInterimAsync"/> hand
     /// it, and its microphone with one that records only what <see cref="TbSpeechToTextLocator.RecordAsync"/> hands
     /// it. Call it before the page opens the app, or reload the page after.</summary>
-    public static Task UseFakeSpeechAsync(this IPage page)
-    {
-        // Playwright later changed AddInitScriptAsync's return type, so a direct call compiled against this
-        // package's minimum version throws MissingMethodException on newer ones; reflection works on both.
-        var add = typeof(IPage).GetMethod(nameof(IPage.AddInitScriptAsync), [typeof(string), typeof(string)])!;
-        return (Task)add.Invoke(page, [Script, null])!;
-    }
+    public static Task UseFakeSpeechAsync(this IPage page) => InitScript.AddAsync(page, Script);
 
     /// <summary>Makes the fake microphone refuse, as when the person blocks it, until the page reloads: starting a
     /// <c>TbSpeechToText</c> then fails as not allowed, through the browser's speech recognition or for

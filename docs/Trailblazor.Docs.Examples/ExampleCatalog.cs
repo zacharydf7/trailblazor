@@ -3597,8 +3597,10 @@ public static class ExampleCatalog
                 "\"Copied\" shows for two seconds, so assert it right after the press, or hold it in bUnit with a "
                     + "`FakeTimeProvider`.",
                 "In bUnit, the kit's fake browser service lists what was copied in `Copied`; set `CanCopy` to false "
-                    + "to see a refused copy. In Playwright, Chromium copies only in a context granted "
-                    + "`clipboard-read` and `clipboard-write`; in Firefox, paste into a field to read the clipboard.",
+                    + "to see a refused copy.",
+                "In Playwright, call `page.UseFakeBrowserAsync()` before the page opens, and "
+                    + "`page.Tb().Browser.CopiedAsync()` lists what was copied, in every browser and with no clipboard "
+                    + "permission.",
             ],
             Telemetry =
             [

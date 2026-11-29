@@ -10,6 +10,12 @@ Trailblazor.Testing.Playwright.TbAccordionItemLocator.Trigger.get -> Microsoft.P
 Trailblazor.Testing.Playwright.SlowLink
 Trailblazor.Testing.Playwright.FakeSpeech
 static Trailblazor.Testing.Playwright.FakeSpeech.UseFakeSpeechAsync(this Microsoft.Playwright.IPage! page) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.FakeBrowser
+static Trailblazor.Testing.Playwright.FakeBrowser.UseFakeBrowserAsync(this Microsoft.Playwright.IPage! page) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbBrowserLocator
+Trailblazor.Testing.Playwright.TbBrowserLocator.TbBrowserLocator(Microsoft.Playwright.ILocator! document) -> void
+Trailblazor.Testing.Playwright.TbBrowserLocator.CopiedAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TrailblazorPage.Browser.get -> Trailblazor.Testing.Playwright.TbBrowserLocator!
 Trailblazor.Testing.Playwright.TbAnnouncementsLocator
 Trailblazor.Testing.Playwright.TbAnnouncementsLocator.Assertive.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbAnnouncementsLocator.ExpectAnnouncedAsync(string! text) -> System.Threading.Tasks.Task!

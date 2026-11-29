@@ -12,6 +12,7 @@ Familiar apps: the copy button beside a command in a package registry, a code ho
 
 - [x] A press copies `Text`, shows a check and "Copied" for two seconds, then offers to copy again; a second press within them shows its own result for the whole moment. `TbCopyButtonTests.TbCopyButton_ShouldCopyTheTextAndSayItCopied_WhenPressed`, `TbCopyButtonTests.TbCopyButton_ShouldOfferToCopyAgain_WhenTheMomentPasses`, `TbCopyButtonTests.TbCopyButton_ShouldShowTheResultForTheWholeMoment_WhenPressedAgainBeforeItResets`, `CopyButtonScenarioTests.InstallCommand_ShouldReachTheClipboard_WhenCopied`
 - [x] A refused copy shows an error mark and "Couldn't copy" (the mark alone with `IconOnly`), in the danger color, so it isn't shown by color alone. `TbCopyButtonTests.TbCopyButton_ShouldSayItCouldntCopy_WhenTheBrowserRefuses`, `TbCopyButtonTests.IconOnly_ShouldShowAnotherIcon_WhenTheBrowserRefuses`
+- [x] In Playwright, `UseFakeBrowserAsync` stands in for the clipboard in every browser, so a press copies with no clipboard permission and `page.Tb().Browser.CopiedAsync()` lists the text; on a page without the fake, the read throws and says what to call. It works on the package's minimum Playwright version. `FakeBrowserTests.UseFakeBrowser_ShouldRecordACopy_WhenTheContextHasNoClipboardPermission`, `FakeBrowserTests.Browser_ShouldThrow_WhenThePageHasNoFakeBrowser`, `HelperFloorTests.FakeBrowser_ShouldRecordTheCopy_WhenCopied`
 
 ## Touch
 

@@ -438,6 +438,10 @@ public sealed class TrailblazorPage(ILocator scope)
     /// <summary>What the page's components say to screen readers.</summary>
     public TbAnnouncementsLocator Announcements => new(Scope.Document(scope));
 
+    /// <summary>What the page copied while <see cref="FakeBrowser.UseFakeBrowserAsync"/> stands in for the browser.
+    /// </summary>
+    public TbBrowserLocator Browser => new(Scope.Document(scope));
+
     /// <summary>The <c>TbTextField</c> or <c>TbCodeField</c> with this label.</summary>
     public TbTextFieldLocator TextField(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
 
