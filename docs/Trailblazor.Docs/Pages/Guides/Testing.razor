@@ -1605,7 +1605,10 @@
             <code>aria-labelledby</code> names, joined in that order, or else its <code>aria-label</code>, or else
             its own text. A field is found by its label, by its <code>aria-label</code>, or by the text of any one
             element its input's <code>aria-labelledby</code> names. When no button, link or field has the name a
-            bUnit test asked for, the helper's message lists the names that are there, up to a dozen.
+            bUnit test asked for, the helper's message lists the names that are there, up to a dozen. In Playwright, the
+            button and link helpers wait up to five seconds for one with the name, rather than the action's 30, and then
+            throw a <code>TimeoutException</code> that lists the buttons or links there the same way. For a button or
+            link that takes longer to appear, wait for it with <code>Expect</code> first.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">By role</TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Roles">
@@ -2018,10 +2021,12 @@
             + "until the app has run its `OnClick`, or until a dialog opens, in case the handler awaits the dialog's "
             + "answer; for a `TbForm`'s submit button it then waits until the form has handled the submit. "
             + "`BusyAsync()` reads whether it's busy, and `PressedAsync()` and `MixedAsync()` whether a toggle "
-            + "is pressed or mixed."),
+            + "is pressed or mixed. With no button of that name after five seconds, each throws, listing the buttons "
+            + "there."),
         new("Link", "Its name", "`Link(name).ClickAsync()` clicks it once the page is interactive, then waits until "
             + "the app has run its `OnClick`, the page it goes to has replaced this one, or a dialog opens. On a static "
-            + "page it follows a link with an address and throws for one without."),
+            + "page it follows a link with an address and throws for one without. With no link of that name after five "
+            + "seconds, it throws, listing the links there."),
         new("Virtual list", "Its name, or none for the only one", "`VirtualList(name).ItemAsync(index)` scrolls "
             + "the list to the item at an index, as a user does, and returns it once drawn; `CountAsync()` reads how "
             + "many items there are, once a provider has answered, or those loaded so far while a `PageProvider` "

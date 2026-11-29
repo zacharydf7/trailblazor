@@ -12,13 +12,23 @@ public sealed class TbButtonLocator(ILocator scope, string name)
 
     /// <summary>Whether the button is busy, as <c>Loading</c> or a click still running makes it; a busy button ignores
     /// clicks.</summary>
-    public async Task<bool> BusyAsync() => await Button.GetAttributeAsync("aria-busy") == "true";
+    public async Task<bool> BusyAsync() => await AttributeAsync("aria-busy") == "true";
 
     /// <summary>Whether a toggle button is pressed.</summary>
-    public async Task<bool> PressedAsync() => await Button.GetAttributeAsync("aria-pressed") == "true";
+    public async Task<bool> PressedAsync() => await AttributeAsync("aria-pressed") == "true";
 
     /// <summary>Whether a toggle button shows its mixed state, on for only part of what it acts on.</summary>
-    public async Task<bool> MixedAsync() => await Button.GetAttributeAsync("aria-pressed") == "mixed";
+    public async Task<bool> MixedAsync() => await AttributeAsync("aria-pressed") == "mixed";
+
+    private async Task<string?> AttributeAsync(string attribute)
+    {
+        await FoundAsync();
+        return await Button.GetAttributeAsync(attribute);
+    }
+
+    private Task FoundAsync() => Lookup.FoundAsync(Button,
+        scope.GetByRole(AriaRole.Button).Or(scope.GetByRole(AriaRole.Link)).And(scope.Locator(".tb-button")), "button",
+        name);
 
     /// <summary>Clicks the button, as a user does, once the page is interactive and the button is no longer busy, and
     /// waits until the app has run its <c>OnClick</c>, or until a dialog opens, since a handler that awaits the
@@ -26,9 +36,11 @@ public sealed class TbButtonLocator(ILocator scope, string name)
     /// until the form has handled the submit, so its <c>OnValidSubmit</c> or <c>OnInvalidSubmit</c> has run and the
     /// fields show their errors. On a static page, a link button is followed and a form's submit or reset button is
     /// clicked, without the wait. Throws for a disabled button, or for any other button on a static page, where it
-    /// does nothing.</summary>
+    /// does nothing. When no button has the name within five seconds, it throws a <see cref="TimeoutException"/> that
+    /// lists the buttons there.</summary>
     public async Task ClickAsync()
     {
+        await FoundAsync();
         await Button.WaitForAsync();
         if (await Button.GetAttributeAsync("data-static") is not null)
         {

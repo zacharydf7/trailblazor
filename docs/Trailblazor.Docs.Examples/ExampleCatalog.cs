@@ -3373,6 +3373,9 @@ public static class ExampleCatalog
                 "A reason's tooltip is hidden from screen readers, so find it with "
                     + "`GetByRole(AriaRole.Tooltip, new() { IncludeHidden = true })`.",
                 "`ClickAsync()` throws for a button that's off, even one that stays a tab stop.",
+                "In Playwright, a name no button has fails after five seconds, not the action's 30, with a message "
+                    + "that lists the buttons there; wait with `Expect` first for a button that takes longer to "
+                    + "appear.",
                 "`BusyAsync()` reads whether the button is busy, and `PressedAsync()` and `MixedAsync()` whether a "
                     + "toggle is pressed or mixed.",
                 "A button stays busy up to `options.Busy.Minimum` after its `OnClick` ends. The Playwright "
@@ -17090,6 +17093,8 @@ public static class ExampleCatalog
                 "A link with an `Href` has the `link` role and one without has the `button` role.",
                 "`Tb().Link(name).ClickAsync()` clicks either kind and waits until its `OnClick` has run, which the "
                     + "link counts in `data-clicks`.",
+                "In Playwright, a name no link has fails after five seconds, not the action's 30, with a message "
+                    + "that lists the links there.",
                 "To find a link yourself, use the role that matches its kind.",
                 "`ToBeDisabledAsync` checks either kind is disabled.",
             ],
