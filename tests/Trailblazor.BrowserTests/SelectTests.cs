@@ -638,6 +638,6 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
         Assert.Equal("No option reads \"Teleport\". The options read: \"Standard (3-5 days)\", \"Express (1 day)\", "
             + "\"Overnight\".", choose.Message);
         Assert.Equal(choose.Message, read.Message);
-        Assert.Equal("No option reads \"Huge\". The options read: \"Small\", \"Medium\".", native.Message);
+        Assert.Equal("No option reads \"Huge\". The options read: \"Small\", \"Medium\", \"Large\".", native.Message);
     }
 }
