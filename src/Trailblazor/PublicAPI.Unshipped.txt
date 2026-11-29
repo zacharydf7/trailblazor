@@ -6454,6 +6454,10 @@ Trailblazor.TbKanban<TItem>.OnMove.set -> void
 Trailblazor.TbKanban<TItem>.TbKanban() -> void
 Trailblazor.TbKanban<TItem>.TelemetryName.get -> string?
 Trailblazor.TbKanban<TItem>.TelemetryName.set -> void
+Trailblazor.TbKanban<TItem>.Virtualize.get -> bool
+Trailblazor.TbKanban<TItem>.Virtualize.set -> void
+Trailblazor.TbKanban<TItem>.CardSize.get -> float
+Trailblazor.TbKanban<TItem>.CardSize.set -> void
 const Trailblazor.TbStrings.KanbanCount = "Kanban.Count" -> string!
 const Trailblazor.TbStrings.KanbanFull = "Kanban.Full" -> string!
 override Trailblazor.KanbanColumn<TItem>.Equals(object? obj) -> bool

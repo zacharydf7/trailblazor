@@ -4,7 +4,10 @@ using Microsoft.Playwright;
 namespace Trailblazor.Testing.Playwright;
 
 /// <summary>A <c>TbKanban</c>, found by its <c>AriaLabel</c>, or the only one in the scope. Each column is a sortable
-/// list named by its title, or with lanes each lane's cell of it is, named "{column}, {lane}".</summary>
+/// list named by its title, or with lanes each lane's cell of it is, named "{column}, {lane}". On a board with
+/// <c>Virtualize</c>, a column's cards are those drawn near the view, so <c>CardsAsync</c> and
+/// <c>MoveToColumnAsync</c> see only those, though <c>MoveAsync</c> on a column takes a place among all its cards.
+/// </summary>
 public sealed class TbKanbanLocator(ILocator scope, string? name)
 {
     /// <summary>The board's region.</summary>

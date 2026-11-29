@@ -20,6 +20,12 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
     private bool _disposed;
     // Counts the moves the user asked for that the app has answered, made or refused, so a test can wait for its own.
     private int _answered;
+    // With an item size from the group, the items the browser last said were in view; until it says, the first ones.
+    private int _viewStart;
+    private int _viewCount = 40;
+    // The key of the item last focused, dragged or moved by a key, which stays drawn so focus has somewhere to stay.
+    private object? _held;
+    private bool _focusHeld;
 
     /// <summary>The items, in the order they show. Apply each <see cref="OnMove"/> to them.</summary>
     [Parameter, EditorRequired]
@@ -166,6 +172,12 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         Telemetry.Rendered(TelemetryName);
+        if (_focusHeld && _held is not null)
+        {
+            _focusHeld = false;
+            await FocusHandleAsync(_held);
+        }
+
         if (!firstRender)
         {
             return;
@@ -180,7 +192,10 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
             }
 
             _events = DotNetObjectReference.Create(new SortableEvents(DispatchExceptionAsync, OnDragOverAsync,
-                OnDropAsync, OnKeyAsync, OnDragOverListAsync, OnDropListAsync, OnListKeyAsync) { Name = () => Label });
+                OnDropAsync, OnKeyAsync, OnDragOverListAsync, OnDropListAsync, OnListKeyAsync, OnView, OnHold)
+            {
+                Name = () => Label,
+            });
             var handle = await module.InvokeAsync<IJSObjectReference?>("attachSortable", _list, _events);
             if (handle is not null && _disposed)
             {
@@ -193,6 +208,72 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         catch (JSDisconnectedException)
         {
             // The circuit is gone, and the list went with it.
+        }
+    }
+
+    // A board sets the height of every item in its group's lists, which then draw only the items near the view.
+    private float? ItemSize => Group is null ? null : Groups.ItemSize(Group);
+
+    private string? ItemSizeText => ItemSize?.ToString(CultureInfo.InvariantCulture);
+
+    private string? ItemSizeStyle => ItemSize is null ? null : $"--_tb-sortable-item-size: {ItemSizeText}px";
+
+    // The items to draw: every one, or with an item size those in view, with the held item and its neighbors, so focus
+    // and the move keys always have an item to land on. A static page draws all.
+    private IEnumerable<int> ShownIndexes()
+    {
+        if (ItemSize is null || !RendererInfo.IsInteractive)
+        {
+            return Enumerable.Range(0, Items.Count);
+        }
+
+        var start = Math.Clamp(_viewStart, 0, Math.Max(0, Items.Count - _viewCount));
+        var shown = new SortedSet<int>(Enumerable.Range(start, Math.Min(_viewCount, Items.Count - start)));
+        if (_held is not null && IndexOfKey(_held) is >= 0 and var held)
+        {
+            shown.UnionWith(Enumerable.Range(held - 1, 3).Where(near => near >= 0 && near < Items.Count));
+        }
+
+        return shown;
+    }
+
+    private int IndexOfKey(object key)
+    {
+        for (var index = 0; index < Items.Count; index++)
+        {
+            if (Equals(KeyOf(Items[index]), key))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    private void OnView(int start, int count)
+    {
+        if (start != _viewStart || count != _viewCount)
+        {
+            (_viewStart, _viewCount) = (start, count);
+            StateHasChanged();
+        }
+    }
+
+    private void OnHold(string id)
+    {
+        if (IndexOf(id) is >= 0 and var index && !Equals(KeyOf(Items[index]), _held))
+        {
+            _held = KeyOf(Items[index]);
+            StateHasChanged();
+        }
+    }
+
+    // A key moves focus with the item, so it's held before the move draws its new place.
+    private void Hold(int from, TbSortable<TItem> list)
+    {
+        if (from >= 0 && from < Items.Count)
+        {
+            list._held = KeyOf(Items[from]);
         }
     }
 
@@ -268,6 +349,11 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
     {
         try
         {
+            if (input == "keyboard")
+            {
+                Hold(from, peer);
+            }
+
             if (Disabled || peer.Disabled || !await Mover.MoveAsync(() => Items, from, ListId, () => peer.Items, to,
                 peer.ListId, peer.CanMove, peer.OnMove, (item, count) => string.Format(CultureInfo.CurrentCulture,
                     Labels.MovedToList ?? Localizer[TbStrings.SortableMovedToList], TextOf(item), to + 1, count,
@@ -277,9 +363,9 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
             }
 
             Telemetry.Used(TelemetryName, "move", input);
-            if (input == "keyboard" && to < peer.Items.Count)
+            if (input == "keyboard")
             {
-                await peer.FocusHandleAsync(peer.Items[to]);
+                peer.FocusHeldAfterRender();
             }
         }
         finally
@@ -292,11 +378,15 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
     // A move chosen from the handle's menu names the item, which is found where it is now.
     private Task UserMoveAsync(TItem item, int to, string input) => UserMoveAsync(IndexOf(IdOf(item)), to, input);
 
-    // Blazor may move the item's element to its new place, taking focus off its handle, so the handle gets it back.
     private async Task UserMoveAsync(int from, int to, string input)
     {
         try
         {
+            if (input == "keyboard")
+            {
+                Hold(from, this);
+            }
+
             if (Disabled || !await MoveAsync(from, to))
             {
                 return;
@@ -305,7 +395,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
             Telemetry.Used(TelemetryName, "move", input);
             if (input == "keyboard")
             {
-                await FocusHandleAsync(Items[to]);
+                FocusHeldAfterRender();
             }
         }
         finally
@@ -315,10 +405,21 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         }
     }
 
+    // Keys the spacer that stands for the items left out, apart from any item's key.
+    private sealed record Gap(int Start);
+
     // Another list joined or left the group, which the handles' menus offer.
     void ISortableGroupMember.GroupChanged() => _ = InvokeAsync(StateHasChanged);
 
-    private async Task FocusHandleAsync(TItem item)
+    // Blazor may move the item's element to its new place, taking focus off its handle, and a move chosen from a menu
+    // draws only once the click is handled, so the handle gets focus back after the render that draws it there.
+    private void FocusHeldAfterRender()
+    {
+        _focusHeld = true;
+        StateHasChanged();
+    }
+
+    private async Task FocusHandleAsync(object key)
     {
         if (_handle is null)
         {
@@ -327,7 +428,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
 
         try
         {
-            await _handle.InvokeVoidAsync("focusHandle", IdOf(item));
+            await _handle.InvokeVoidAsync("focusHandle", _ids.IdOf(key));
         }
         catch (JSDisconnectedException)
         {

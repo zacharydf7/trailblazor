@@ -21,7 +21,14 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
     /// refuses ends the move. Throws when the list is disabled or <paramref name="index"/> is past its last
     /// item.</summary>
     public Task MoveAsync(string item, int index) =>
-        HandleMoves.MoveAsync(List, Handle(item), () => PlaceAsync(item), Items.CountAsync, index, item);
+        HandleMoves.MoveAsync(List, Handle(item), () => PlaceAsync(item), CountAsync, index, item);
+
+    // A list that draws only the items near the view, as a virtualized board's column does, gives each item its place
+    // among them all.
+    private Task<int> CountAsync() => List.EvaluateAsync<int>("list => {"
+        + " const items = list.querySelectorAll(':scope > [data-part=item]');"
+        + " return items[0]?.hasAttribute('aria-setsize') ? Number(items[0].getAttribute('aria-setsize'))"
+        + " : items.length; }");
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle onto the top half of the item
     /// <paramref name="target"/>, to move it just before that item, and waits for the app's answer.</summary>
@@ -99,7 +106,8 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
     private ILocator Handle(string item) => Item(item).Locator(":scope > [data-part=handle] > [aria-haspopup=menu]");
 
     private Task<int> PlaceAsync(string item) => Item(item).EvaluateAsync<int>(
-        "item => [...item.parentElement.children].filter(child => child.dataset.part === 'item').indexOf(item)");
+        "item => item.hasAttribute('aria-posinset') ? Number(item.getAttribute('aria-posinset')) - 1"
+        + " : [...item.parentElement.children].filter(child => child.dataset.part === 'item').indexOf(item)");
 }
 
 // Moves an item or a grid's row by its handle, through the handle's menu or by a drag. The menu's items are Move up,
@@ -121,6 +129,12 @@ internal static class HandleMoves
             var choice = index == 0 ? 2 : index == last ? 3 : index < from ? 0 : 1;
             await ChooseAsync(answers, trigger, name,
                 menu => Task.FromResult(menu.Locator("[role=menuitem]").Nth(choice)));
+            // Move to start or Move to end takes the item where it's going, which a long list may not draw.
+            if (choice >= 2)
+            {
+                return;
+            }
+
             var now = await place();
             if (now == from)
             {

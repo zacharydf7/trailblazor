@@ -4,19 +4,35 @@
 @implements IAsyncDisposable
 
 @* The script sets data-ready here once the drags and keys are heard, which tests wait for. *@
-<div @attributes="AdditionalAttributes" style="@Style"
-     class="@ClassNames.Join("tb-sortable", Disabled ? "tb-sortable--disabled" : null, Class)">
+<div @attributes="AdditionalAttributes" style="@Styles.Join(ItemSizeStyle, Style)"
+     class="@ClassNames.Join("tb-sortable", Disabled ? "tb-sortable--disabled" : null,
+         ItemSize is null ? null : "tb-sortable--virtual", Class)">
     @* Safari drops a list's semantics when its markers are hidden, so the role is set as well. *@
     <ul @ref="_list" role="list" aria-label="@Label" data-part="list" data-sortable
-        data-commits="@_answered" data-group="@Group" data-list-id="@ListId"
+        data-commits="@_answered" data-group="@Group" data-list-id="@ListId" data-item-size="@ItemSizeText"
         class="@ClassNames.Join("tb-sortable__list", Items.Count == 0 ? "tb-sortable__list--empty" : null)">
-        @for (var index = 0; index < Items.Count; index++)
+        @{ var next = 0; }
+        @* Every spacer comes from this line: a keyed spacer that moves between lines loses its attributes in the
+           browser. *@
+        @foreach (var index in ShownIndexes().Append(Items.Count))
         {
+            if (index > next)
+            {
+                <li @key="new Gap(next)" data-part="spacer" aria-hidden="true" class="tb-sortable__spacer"
+                    style="--_tb-sortable-skipped: @(index - next)"></li>
+            }
+            if (index == Items.Count)
+            {
+                break;
+            }
+            next = index + 1;
             var item = Items[index];
             var at = index;
-            @* Test helpers find an item by its label, since an item holding a field has more text than its name. *@
+            @* Test helpers find an item by its label, since an item holding a field has more text than its name. A
+               list that leaves items out gives each its place, so screen readers count them all. *@
             <li @key="KeyOf(item)" data-part="item" data-key="@IdOf(item)" data-text="@ItemLabel?.Invoke(item)"
-                class="tb-sortable__item">
+                aria-posinset="@(ItemSize is null ? null : at + 1)"
+                aria-setsize="@(ItemSize is null ? null : Items.Count)" class="tb-sortable__item">
                 @((RenderFragment)(handle => MoveHandle.Add(handle, 0, HandleLabel(item), at, Items.Count, Disabled,
                     Labels, Localizer,
                     (to, args) => UserMoveAsync(item, to, args.Detail > 0 ? "pointer" : "keyboard"),

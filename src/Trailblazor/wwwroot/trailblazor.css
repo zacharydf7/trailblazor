@@ -12205,9 +12205,10 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     }
 
     .tb-sortable__list {
+        --_tb-sortable-list-gap: var(--tb-space-1);
         display: flex;
         flex-direction: column;
-        gap: var(--tb-space-1);
+        gap: var(--_tb-sortable-list-gap);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -12226,6 +12227,21 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     .tb-sortable__content {
         flex: 1;
         min-inline-size: 0;
+    }
+
+    /* Every item of a list that draws only those near the view is one size, so a spacer can stand in for the items it
+       leaves out and the gaps between them. */
+    .tb-sortable--virtual > .tb-sortable__list > .tb-sortable__item {
+        flex: none;
+        box-sizing: border-box;
+        block-size: var(--_tb-sortable-item-size);
+        overflow: clip;
+    }
+
+    .tb-sortable__spacer {
+        flex: none;
+        block-size: calc(var(--_tb-sortable-skipped) * (var(--_tb-sortable-item-size) + var(--_tb-sortable-list-gap))
+            - var(--_tb-sortable-list-gap));
     }
 
     /* At the top of its item, so a tall item's handle doesn't float mid-item. */

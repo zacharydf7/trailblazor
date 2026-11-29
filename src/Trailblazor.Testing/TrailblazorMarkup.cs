@@ -6143,7 +6143,9 @@ public sealed class TbCommandPaletteDriver
 }
 
 /// <summary>A <c>TbKanban</c>, found by its <c>AriaLabel</c>. Each column is a sortable list named by its title, or
-/// with lanes each lane's cell of it is, named "{column}, {lane}".</summary>
+/// with lanes each lane's cell of it is, named "{column}, {lane}". On a board with <c>Virtualize</c>, a column's cards
+/// are those drawn near the view, so <c>Cards</c> and <c>MoveToColumnAsync</c> see only those, though
+/// <c>MoveAsync</c> on a column takes a place among all its cards.</summary>
 public sealed class TbKanbanDriver
 {
     private readonly Func<IElement> _find;
@@ -6290,7 +6292,15 @@ public sealed class TbSortableDriver
     /// list is disabled or <paramref name="index"/> is past its last item.</summary>
     public async Task MoveAsync(string item, int index) => await HandleMenu.MoveAsync(
         () => Item(item).Children.First(child => child.GetAttribute("data-part") == "handle"),
-        () => ItemElements().IndexOf(Item(item)), ItemElements().Count, index, item);
+        () => PlaceOf(Item(item)), Count(), index, item);
+
+    // A list that draws only the items near the view, as a virtualized board's column does, gives each item its place
+    // among them all.
+    private int PlaceOf(IElement item) => item.GetAttribute("aria-posinset") is { } place
+        ? int.Parse(place, CultureInfo.InvariantCulture) - 1 : ItemElements().IndexOf(item);
+
+    private int Count() => ItemElements().FirstOrDefault()?.GetAttribute("aria-setsize") is { } count
+        ? int.Parse(count, CultureInfo.InvariantCulture) : ItemElements().Count;
 
     /// <summary>Moves the item named <paramref name="item"/> to the end of the list labeled <paramref name="list"/> in
     /// its group, through its handle's menu as a user would. Throws when either list is disabled or no other list in
@@ -6426,6 +6436,12 @@ internal static class HandleMenu
 
             var step = index == 0 ? 2 : index == count - 1 ? 3 : index < from ? 0 : 1;
             await TbMenuDriver.ClickAsync(trigger, menu.QuerySelectorAll("[role=menuitem]")[step]);
+            // Move to start or Move to end takes the item where it's going, which a long list may not draw.
+            if (step >= 2)
+            {
+                return;
+            }
+
             var now = place();
             if (now == from)
             {

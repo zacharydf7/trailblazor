@@ -95,6 +95,19 @@ public partial class TbKanban<TItem>
     [Parameter]
     public EventCallback<IReadOnlyCollection<string>> CollapsedColumnsChanged { get; set; }
 
+    /// <summary>Draws only the cards near the view in each column, or with <see cref="Lanes"/> in each cell, so a
+    /// column of thousands of cards stays quick. Every card is then <see cref="CardSize"/> tall, and content past that
+    /// is cut off. Screen readers still hear each card's place among all of its column's, and a card moved by a key or
+    /// its menu to a place that isn't drawn is drawn and scrolled into view with its handle focused. Before the page
+    /// is interactive, including while it prerenders, every card is drawn.</summary>
+    [Parameter]
+    public bool Virtualize { get; set; }
+
+    /// <summary>The height of every card, in pixels, when <see cref="Virtualize"/> is on, its padding and border
+    /// included. Defaults to 64, which fits a line of text and a line of caption below it.</summary>
+    [Parameter]
+    public float CardSize { get; set; } = 64;
+
     /// <summary>Turns off the cards' move handles, so no card can move.</summary>
     [Parameter]
     public bool Disabled { get; set; }
@@ -182,10 +195,14 @@ public partial class TbKanban<TItem>
         OrderColumns();
     }
 
-    // The cards' menus offer the columns in the board's order, even one that opens after the others rendered.
-    private void OrderColumns() => Groups.Order(_group, ShownLanes is not { } lanes
-        ? Columns.Select(column => column.Id)
-        : lanes.SelectMany(lane => Columns.Select(column => lane.CellId(column.Id))));
+    // The cards' menus offer the columns in the board's order, even one that opens after the others rendered, and the
+    // columns of a virtualized board, even one that opens, size their cards for it.
+    private void OrderColumns()
+    {
+        Groups.Order(_group, ShownLanes is not { } lanes ? Columns.Select(column => column.Id)
+            : lanes.SelectMany(lane => Columns.Select(column => lane.CellId(column.Id))));
+        Groups.SizeItems(_group, Virtualize ? CardSize : null);
+    }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)

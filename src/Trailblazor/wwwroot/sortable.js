@@ -1,5 +1,6 @@
 import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { frames, viewOf, watchSizes } from '../Trailblazor.Primitives/pages.js';
 
 const moveKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
 
@@ -142,6 +143,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
             if (source) {
                 source.dataset.dragging = '';
                 root.dataset.dragging = '';
+                hold(source);
             }
         },
         // The item goes before the one under the pointer when it is over that item's first half, else after it.
@@ -221,10 +223,64 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         draggedHandle = null;
     };
 
+    // A list with an item size draws only the items near the view. It tells the server which those are, with some to
+    // spare either side, as the page or a box around the list scrolls, and asks again as the view nears either end of
+    // what it asked for. Every item is the item size tall, and the list's gap apart.
+    const virtual = () => 'itemSize' in list.dataset;
+    const spare = 10;
+    let view = { start: -1, count: 0 };
+    const reportView = () => {
+        if (!virtual()) {
+            return;
+        }
+
+        const pitch = Number(list.dataset.itemSize) + (parseFloat(getComputedStyle(list).rowGap) || 0);
+        const box = list.getBoundingClientRect();
+        let top = Math.max(box.top, 0);
+        let bottom = Math.min(box.bottom, viewOf(list).innerHeight);
+        for (let parent = list.parentElement; parent; parent = parent.parentElement) {
+            if (getComputedStyle(parent).overflowY !== 'visible') {
+                const clip = parent.getBoundingClientRect();
+                top = Math.max(top, clip.top);
+                bottom = Math.min(bottom, clip.bottom);
+            }
+        }
+
+        const first = Math.max(0, Math.floor((top - box.top) / pitch));
+        const end = Math.max(first + 1, Math.ceil((bottom - box.top) / pitch));
+        const near = spare / 2;
+        if ((first >= view.start + near || view.start === 0) && end <= view.start + view.count - near) {
+            return;
+        }
+
+        view = { start: Math.max(0, first - spare), count: end - first + 2 * spare };
+        callDotNet(events, 'OnView', view.start, view.count);
+    };
+    const frame = frames(list, reportView);
+    const scheduleView = () => {
+        if (virtual()) {
+            frame.request();
+        }
+    };
+    // The item whose handle has focus or is dragged stays drawn, so focus isn't lost when it scrolls out of view.
+    const hold = item => {
+        if (virtual() && item) {
+            callDotNet(events, 'OnHold', item.dataset.key);
+        }
+    };
+    const onFocusIn = event => hold(ownItem(event.target));
+
     list.addEventListener('keydown', onKeyDown, { capture: true });
     list.addEventListener('keydown', onSideKeyDown, { capture: true });
     list.addEventListener('click', onClick, { capture: true });
     list.addEventListener('pointerdown', onPointerDown, { capture: true });
+    list.addEventListener('focusin', onFocusIn);
+    // A list that grows, or a box around it that's resized, can show more items without anything scrolling.
+    const resize = watchSizes(scheduleView);
+    resize.observe(list);
+    document.addEventListener('scroll', scheduleView, { capture: true, passive: true });
+    addEventListener('resize', scheduleView);
+    scheduleView();
 
     list.closest('.tb-sortable')?.setAttribute('data-ready', '');
     return {
@@ -237,6 +293,11 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
             list.removeEventListener('keydown', onSideKeyDown, { capture: true });
             list.removeEventListener('click', onClick, { capture: true });
             list.removeEventListener('pointerdown', onPointerDown, { capture: true });
+            list.removeEventListener('focusin', onFocusIn);
+            frame.cancel();
+            resize.disconnect();
+            document.removeEventListener('scroll', scheduleView, { capture: true });
+            removeEventListener('resize', scheduleView);
             pointerDrag.dispose();
         },
     };

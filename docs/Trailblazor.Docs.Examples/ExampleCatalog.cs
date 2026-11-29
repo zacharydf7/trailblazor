@@ -7293,6 +7293,8 @@ public static class ExampleCatalog
                 new("empty", "The `EmptyContent`, in a list with no items."),
                 new("handle", "The item's drag handle, which also moves it with the keyboard or its menu."),
                 new("drop-reason", "The reason shown while a dragged item is held over a place it may not go."),
+                new("spacer", "In a column of a [Kanban board](components/kanban) with `Virtualize`, stands in for "
+                    + "the cards it leaves out."),
             ],
             Scenario = new("order", "it moves a rule to the top from its handle's menu, checks the new order, and "
                 + "tries a move the app refuses."),
@@ -7373,6 +7375,13 @@ public static class ExampleCatalog
                     + "count every lane's cards in it: Doing starts full here, so a card moves between its lanes but none can join "
                     + "it. The lane titles stay in view as the board scrolls sideways, so a board with lanes doesn't "
                     + "snap to its columns.", typeof(KanbanLanesExample)),
+                new("long-columns", "Long columns", "`Virtualize` draws only the cards near the view in each column, "
+                    + "or each lane's cell, so a column of thousands of cards stays quick, as Backlog's 2,000 do here. "
+                    + "Every card is then `CardSize` pixels tall, 64 unless set, and content past that is cut off. "
+                    + "The cards scroll in a board given a height, as this one is, or in the page's own scroll. A card "
+                    + "moved by a key or its menu to a place that isn't drawn, such as with End or \"Move to "
+                    + "Backlog\", is drawn there and scrolled into view, and its handle keeps focus. Dragging works "
+                    + "as on any board.", typeof(KanbanLongColumnsExample)),
             ],
             Api = [typeof(TbKanban<>), typeof(KanbanColumn<>), typeof(KanbanLane<>), typeof(KanbanLabels),
                 typeof(SortableMove<>)],
@@ -7380,7 +7389,8 @@ public static class ExampleCatalog
             [
                 new(["Up", "Down"], "Moves the card one place in its column, and focus stays on the handle.")
                     { When = "On a card's handle" },
-                new(["Home", "End"], "Moves the card to the top or bottom of its column.")
+                new(["Home", "End"], "Moves the card to the top or bottom of its column, and focus stays on the "
+                    + "handle. With `Virtualize`, the card is drawn there and scrolled into view.")
                     { When = "On a card's handle" },
                 new(["Left", "Right"], "Moves the card to the open column before or after, in its own lane with "
                     + "`Lanes`, and focus follows it.")
@@ -7428,6 +7438,9 @@ public static class ExampleCatalog
                     + "those words join the count in the column's description, so screen readers hear them with the "
                     + "column.",
                 "A column's collapse button stays the same element as the column collapses, so focus stays on it.",
+                "With `Virtualize`, each card gives its place and its column's count in `aria-posinset` and "
+                    + "`aria-setsize`, so screen readers count every card in the column, not only those drawn. The "
+                    + "card whose handle has focus stays drawn as the column scrolls, so focus is never lost.",
             ],
             AppDuties =
             [
@@ -7439,6 +7452,10 @@ public static class ExampleCatalog
             [
                 new("A card's handle sits at the top of the card, as in a [sortable](components/sortable); set "
                     + "`--tb-sortable-handle-align` to `center` to center it instead."),
+                new("With `Virtualize`, a card's content taller than `CardSize` is cut off, so set it to fit your "
+                    + "tallest card.") { Pitfall = true },
+                new("With `Virtualize`, a screen reader's browse mode reads only the cards drawn near the view. Tab "
+                    + "and the move keys reach the others, since focus scrolls the column and more are drawn."),
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -7446,6 +7463,8 @@ public static class ExampleCatalog
                 "The columns and cards render, and the board scrolls sideways and snaps to its columns. Columns in "
                     + "`CollapsedColumns` render collapsed. Dragging, the handles, the collapse buttons and the fade "
                     + "at the board's sides start working once the page is interactive.",
+                "With `Virtualize`, every card renders until the page is interactive, and then only those near the "
+                    + "view, so a very long column renders faster with prerendering off.",
             ],
             Ready = new(".tb-sortable", "each column's list"),
             Target = new("region", "Trail work"),
@@ -7466,6 +7485,8 @@ public static class ExampleCatalog
                 new("lanes", "With `Lanes`, the strip of lane titles before the board's columns."),
                 new("lane", "One lane's title, with `data-key` for its `Id`."),
                 new("cell", "With `Lanes`, one lane's list in a column, with `data-lane` for the lane's `Id`."),
+                new("spacer", "With `Virtualize`, stands in a column's list for the cards it leaves out, hidden from "
+                    + "screen readers."),
             ],
             Telemetry =
             [
@@ -7497,6 +7518,9 @@ public static class ExampleCatalog
                     + "take a column alone.",
                 "A collapsed column's `CardsAsync` or `Cards` is empty, and `MoveToColumnAsync` finds cards only in "
                     + "open columns and can't move a card into a collapsed one.",
+                "With `Virtualize`, `CardsAsync(column)` or `Cards(column)` reads only the cards drawn near the view, "
+                    + "and `MoveToColumnAsync` finds only those, so scroll the board to reach others. "
+                    + "`Column(title).MoveAsync` still takes a place among all the column's cards.",
                 "A move the app refuses, such as into a full column, is announced, and so is one that breaks a "
                     + "column's limit, which `page.Tb().Announcements` in Playwright or `FakeAnnouncer` in bUnit reads.",
             ],
