@@ -287,6 +287,15 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TextAsync_ShouldEndWithTheCount_WhenMaxShownLeavesChipsOut(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/select");
+
+        Assert.Equal("Boots, Map, 1 more", await page.Tb().Select("Gear to pack").TextAsync());
+        Assert.Equal(["Boots", "Map", "Tent"], await page.Tb().Select("Gear to pack").ChosenAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task MultiSelect_ShouldDisableTheRest_WhenItsLimitIsReached(string browser)
     {
         var page = await OpenAsync(browser, "/examples/select");

@@ -9813,6 +9813,11 @@ public static class ExampleCatalog
                     + "limit, the options not chosen are disabled until a choice is taken out, and screen readers hear "
                     + "that the limit is reached. It hides `SelectAll`. A value the app sets, or a static form posts, "
                     + "isn't held to it, so check the limit on the server too.", typeof(SelectLimitExample)),
+                new("shown", "Many choices", "`MaxShown` names the first that many chosen options, in the list's "
+                    + "order, in a `TbMultiSelect`'s field and counts the rest, as in \"Coast, Desert, 2 more\", which "
+                    + "keeps the field and what screen readers hear short. It takes 1 or more. The list still marks "
+                    + "every chosen option. With `Chips`, as in the second field, the count follows the chips shown, "
+                    + "and Backspace removes the last of them.", typeof(SelectShownExample)),
                 new("groups", "Groups", "`TbOptionGroup` groups options under a heading. The arrows and typing move "
                     + "through every group.", typeof(SelectGroupsExample)),
                 new("rich-options", "Options with more than text", "An option's content can hold more than text, such "
@@ -9864,7 +9869,8 @@ public static class ExampleCatalog
                     + "`Small`, `Medium` or `Large`.", typeof(SelectSizeExample)),
                 new("labels", "Built-in text", "`Labels` replaces the select's built-in text: the filter box's "
                     + "name, the match count, the no-results message, the empty-list message, the clear button, the chip "
-                    + "removal announcement, the limit announcement and the \"Select all\" option.", typeof(SelectLabelsExample)),
+                    + "removal announcement, the limit announcement, the count of options `MaxShown` leaves out and "
+                    + "the \"Select all\" option.", typeof(SelectLabelsExample)),
             ],
             Api = [typeof(TbSelect<>), typeof(TbMultiSelect<>), typeof(TbOption<>), typeof(TbOptionGroup),
                 typeof(SelectLabels), typeof(FieldClasses)],
@@ -9915,7 +9921,7 @@ public static class ExampleCatalog
                 {
                     When = "While open",
                 },
-                new(["Backspace"], "Removes the last chosen option.") { When = "With `Chips`" },
+                new(["Backspace"], "Removes the last chip shown.") { When = "With `Chips`" },
                 new(["A letter"], "While closed, opens the list and starts the filter.")
                 {
                     When = "With `Filterable`",
@@ -10015,6 +10021,7 @@ public static class ExampleCatalog
                 new("chips", "The chips that show a multiple select's choices."),
                 new("chip", "One chosen option, as a chip."),
                 new("chip-remove", "The button that removes a chip's option."),
+                new("more", "The count of chosen options that `MaxShown` leaves out, after the chips."),
                 new("clear", "The button that clears the choice."),
                 new("chevron", "The arrow that shows the list can open."),
                 new("popup", "The popup that holds the filter and the list."),
@@ -10068,6 +10075,8 @@ public static class ExampleCatalog
                     + "`Chosen`, and `Disabled` reads the select; in Playwright they're `OptionAsync` and "
                     + "`DisabledAsync()`.",
                 "`ChooseAsync` throws for a disabled option, one `MaxSelected` blocks included, in either kit.",
+                "With `MaxShown`, `Chosen` still lists every chosen option, while `Text` reads what the field shows, "
+                    + "such as \"Coast, Desert, 2 more\"; in Playwright, `ChosenAsync()` and `TextAsync()`.",
             ],
             Telemetry =
             [

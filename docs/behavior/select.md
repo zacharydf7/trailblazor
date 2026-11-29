@@ -49,6 +49,7 @@ Familiar apps: a native `<select>`, the dropdowns in Windows and macOS settings
 - [x] Clicking elsewhere closes the list without choosing, since it's a native `popover="auto"`. `TbSelectBase.razor`
 - [x] Clicking a chip's remove button removes that choice without opening the list. `SelectExtrasTests.Chips_ShouldRemoveAChoiceWithoutOpeningTheList_WhenItsButtonIsClicked`
 - [x] At a multi-select's `MaxSelected`, the options not chosen are disabled, so a click or the keys can't choose them, and reaching the limit is read out; taking a choice out frees them. `SelectTests.MultiSelect_ShouldDisableTheRest_WhenItsLimitIsReached`, `TbMultiSelectTests.MaxSelected_ShouldDisableTheOptionsNotChosenAndSayIt_WhenTheLimitIsReached`, `TbMultiSelectTests.MaxSelected_ShouldFreeTheOtherOptions_WhenAChosenOneIsTakenOut`, `TbMultiSelectTests.MaxSelected_ShouldDisableItemsNotChosen_WhenTheOptionsComeFromItems`
+- [x] `MaxShown` names the first that many chosen options, in the list's order, as text or chips, and counts the rest with "{0} more", or `Labels.More`. `TbMultiSelectTests.MaxShown_ShouldCountTheChosenOptionsPastIt_WhenMoreAreChosen`, `TbMultiSelectTests.MaxShown_ShouldShowEveryOptionFromTheLabels_WhenNoMoreThanItAreChosen`
 - [x] `MaxSelected` hides Select all, and a smart paste past the limit leaves out the options it would add beyond it. `TbMultiSelectTests.MaxSelected_ShouldSayOnlyOneAndHideSelectAll_WhenTheLimitIsOne`, `TbSmartPasteTests.PasteAsync_ShouldLeaveOutWhatPassesTheLimit_WhenAMultiSelectHasMaxSelected`
 
 ## Touch

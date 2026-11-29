@@ -34,4 +34,8 @@ public sealed record SelectLabels
     /// <summary>Read out when a multiple select reaches its <c>MaxSelected</c>, with <c>{0}</c> for the limit. Leave it
     /// null for the app's text for <see cref="TbStrings.MultiSelectLimitReached"/>.</summary>
     public string? LimitReached { get; init; }
+
+    /// <summary>Ends a multiple select's field when <c>MaxShown</c> leaves chosen options out, with <c>{0}</c> for how
+    /// many. Leave it null for the app's text for <see cref="TbStrings.MultiSelectMore"/>.</summary>
+    public string? More { get; init; }
 }

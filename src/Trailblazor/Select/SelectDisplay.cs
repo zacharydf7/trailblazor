@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 
@@ -26,6 +27,14 @@ internal sealed class SelectDisplay : ComponentBase
     [Parameter]
     public bool Disabled { get; set; }
 
+    // How many chosen options show before the rest are counted with MoreFormat, or null to show them all.
+    [Parameter]
+    public int? MaxShown { get; set; }
+
+    // The text that counts the chosen options left out, with {0} for how many.
+    [Parameter]
+    public string? MoreFormat { get; set; }
+
     internal void Refresh() => StateHasChanged();
 
     // Content an option names by its Text is hidden from screen readers, which read the Text instead.
@@ -49,10 +58,13 @@ internal sealed class SelectDisplay : ComponentBase
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        var selected = Selected();
+        var all = Selected();
+        var selected = MaxShown is int most && all.Count > most ? all.Take(most).ToList() : all;
+        var more = all.Count > selected.Count
+            ? string.Format(CultureInfo.CurrentCulture, MoreFormat ?? "{0}", all.Count - selected.Count) : null;
         if (Chips && selected.Count > 0)
         {
-            BuildChips(builder, selected);
+            BuildChips(builder, selected, more);
             return;
         }
 
@@ -74,10 +86,16 @@ internal sealed class SelectDisplay : ComponentBase
             builder.AddContent(5, content => AddContent(content, option));
         }
 
+        if (more is not null)
+        {
+            builder.AddContent(6, ", ");
+            builder.AddContent(7, more);
+        }
+
         builder.CloseElement();
     }
 
-    private void BuildChips(RenderTreeBuilder builder, IReadOnlyList<ISelectOption> selected)
+    private void BuildChips(RenderTreeBuilder builder, IReadOnlyList<ISelectOption> selected, string? more)
     {
         builder.OpenElement(0, "span");
         builder.AddAttribute(1, "data-part", "chips");
@@ -110,6 +128,15 @@ internal sealed class SelectDisplay : ComponentBase
                 builder.CloseElement();
             }
 
+            builder.CloseElement();
+        }
+
+        if (more is not null)
+        {
+            builder.OpenElement(19, "span");
+            builder.AddAttribute(20, "data-part", "more");
+            builder.AddAttribute(21, "class", "tb-select__more");
+            builder.AddContent(22, more);
             builder.CloseElement();
         }
 

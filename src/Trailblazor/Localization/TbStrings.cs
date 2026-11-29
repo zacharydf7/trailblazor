@@ -900,6 +900,10 @@ public static class TbStrings
     /// limit.</summary>
     public const string MultiSelectLimitReachedOne = "MultiSelect.LimitReachedOne";
 
+    /// <summary>"{0} more": ends a multi-select's field when it shows only some of the chosen options; {0} is how many
+    /// it leaves out.</summary>
+    public const string MultiSelectMore = "MultiSelect.More";
+
     /// <summary>"Pagination": names the pagination's navigation landmark.</summary>
     public const string PaginationNavigation = "Pagination.Navigation";
 
@@ -2508,6 +2512,7 @@ public static class TbStrings
         [MultiSelectSelectAll] = "Select all",
         [MultiSelectLimitReached] = "You can choose up to {0}.",
         [MultiSelectLimitReachedOne] = "You can choose only one.",
+        [MultiSelectMore] = "{0} more",
         [PaginationNavigation] = "Pagination",
         [PaginationPage] = "Page {0}",
         [PaginationPageBox] = "Page",

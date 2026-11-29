@@ -9058,3 +9058,8 @@ Trailblazor.DataGridLabels.ExportSelected.get -> string?
 Trailblazor.DataGridLabels.ExportSelected.init -> void
 Trailblazor.GridExportRows.Selected = 2 -> Trailblazor.GridExportRows
 const Trailblazor.TbStrings.DataGridExportSelected = "DataGrid.ExportSelected" -> string!
+Trailblazor.SelectLabels.More.get -> string?
+Trailblazor.SelectLabels.More.init -> void
+Trailblazor.TbMultiSelect<TItem>.MaxShown.get -> int?
+Trailblazor.TbMultiSelect<TItem>.MaxShown.set -> void
+const Trailblazor.TbStrings.MultiSelectMore = "MultiSelect.More" -> string!

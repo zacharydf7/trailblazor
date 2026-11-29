@@ -124,6 +124,9 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
     private string SelectAllText => Labels.SelectAll ?? Localizer[TbStrings.MultiSelectSelectAll];
 
+    // How many chosen options the field shows before it counts the rest, or null to show them all.
+    private protected virtual int? MaxShownCount => null;
+
     // The most options that can be chosen, or null for no limit. At the limit, the options not chosen are blocked.
     private protected virtual int? Limit => null;
 
@@ -159,6 +162,9 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         builder.AddComponentParameter(3, nameof(SelectDisplay.Chips), ShowChips);
         builder.AddComponentParameter(4, nameof(SelectDisplay.Disabled), Disabled || ReadOnly);
         builder.AddComponentParameter(5, nameof(SelectDisplay.Unmatched), (Func<string?>)(() => UnmatchedValueText));
+        builder.AddComponentParameter(7, nameof(SelectDisplay.MaxShown), MaxShownCount);
+        builder.AddComponentParameter(8, nameof(SelectDisplay.MoreFormat),
+            Labels.More ?? Localizer[TbStrings.MultiSelectMore]);
         builder.AddComponentReferenceCapture(6, display => _display = (SelectDisplay)display);
         builder.CloseComponent();
     };

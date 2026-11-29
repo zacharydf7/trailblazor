@@ -772,7 +772,8 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     }
 
     /// <summary>The name of the select's value, as a screen reader hears it, or null while it shows its placeholder. A
-    /// multiple select's chosen options are joined with ", ".</summary>
+    /// multiple select's chosen options are joined with ", ", ending with the count of those <c>MaxShown</c> leaves
+    /// out.</summary>
     public async Task<string?> TextAsync()
     {
         var shown = await Control.EvaluateAsync<string[]>(Choices.ShownNames);
@@ -2688,7 +2689,8 @@ internal static class Choices
     // has.
     public const string ShownNames = "control => control.localName === 'select' "
         + "? [...control.selectedOptions].filter(option => option.value !== '').map(option => option.text.trim()) "
-        + ": [...control.querySelectorAll('[data-part=value], [data-part=chip]')].map(" + NameOf + ")";
+        + ": [...control.querySelectorAll('[data-part=value], [data-part=chip], [data-part=more]')]"
+        + ".map(" + NameOf + ")";
 
     public const string ChosenNames = "list => [...list.querySelectorAll("
         + "'[role=option][aria-selected=true]:not([data-part=select-all])')].map(" + NameOf + ")";

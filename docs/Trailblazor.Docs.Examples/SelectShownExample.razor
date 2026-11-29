@@ -1,0 +1,21 @@
+<TbStack Gap="2" Style="max-inline-size: 22rem">
+    <TbMultiSelect Label="Regions to cover" @bind-Value="_regions" MaxShown="2" Placeholder="No regions yet">
+        <TbOption Value="@("Coast")">Coast</TbOption>
+        <TbOption Value="@("Desert")">Desert</TbOption>
+        <TbOption Value="@("Forest")">Forest</TbOption>
+        <TbOption Value="@("Mountains")">Mountains</TbOption>
+        <TbOption Value="@("Plains")">Plains</TbOption>
+    </TbMultiSelect>
+    <output aria-label="Covered regions">@(_regions.Count == 0 ? "None yet." : string.Join(", ", _regions))</output>
+    <TbMultiSelect Label="Gear to pack" @bind-Value="_gear" MaxShown="2" Chips Placeholder="Nothing yet">
+        <TbOption Value="@("Boots")">Boots</TbOption>
+        <TbOption Value="@("Map")">Map</TbOption>
+        <TbOption Value="@("Stove")">Stove</TbOption>
+        <TbOption Value="@("Tent")">Tent</TbOption>
+    </TbMultiSelect>
+</TbStack>
+
+@code {
+    private IReadOnlyList<string> _regions = ["Coast", "Desert", "Forest", "Mountains"];
+    private IReadOnlyList<string> _gear = ["Boots", "Map", "Tent"];
+}

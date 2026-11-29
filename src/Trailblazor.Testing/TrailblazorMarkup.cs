@@ -1015,14 +1015,15 @@ public sealed class TbSelectDriver : TbFieldDriver
     public OptionInfo Option(string name) => Choices.Describe(OptionElements(), name);
 
     /// <summary>The name of the select's value, as a screen reader hears it, or null while it shows its placeholder. A
-    /// multiple select's chosen options are joined with ", ".</summary>
+    /// multiple select's chosen options are joined with ", ", ending with the count of those <c>MaxShown</c> leaves
+    /// out.</summary>
     public string? Text
     {
         get
         {
             var control = _find();
             var shown = control.TagName == "SELECT" ? control.QuerySelectorAll("option[selected]:not([value=''])")
-                : control.QuerySelectorAll("[data-part=value], [data-part=chip]");
+                : control.QuerySelectorAll("[data-part=value], [data-part=chip], [data-part=more]");
             var texts = shown.Select(Choices.NameOf).ToList();
             return texts.Count > 0 ? string.Join(", ", texts) : null;
         }

@@ -234,6 +234,43 @@ public class TbMultiSelectTests : BunitContext
         Assert.Equal(["true", null, "true"], cut.FindAll("[role=option]").Select(o => o.GetAttribute("aria-disabled")));
     }
 
+    [Theory]
+    [InlineData(false, "Cheese, 2 more")]
+    [InlineData(true, "2 more")]
+    public void MaxShown_ShouldCountTheChosenOptionsPastIt_WhenMoreAreChosen(bool chips, string shown)
+    {
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Toppings")
+            .Add(select => select.Items, ["Cheese", "Ham", "Olives"]).Add(select => select.MaxShown, 1)
+            .Add(select => select.Chips, chips).Add(select => select.Value, ["Olives", "Ham", "Cheese"]));
+
+        Assert.Equal(shown, cut.Find(chips ? "[data-part=more]" : "[data-part=value]").TextContent.Trim());
+        Assert.Equal(chips ? ["Cheese"] : [], cut.FindAll("[data-part=chip]").Select(chip => chip.TextContent.Trim()));
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, -2)]
+    public void MaxShown_ShouldNameOneAndLetTheDriverReadTheCount_WhenItIsBelowOne(bool chips, int maxShown)
+    {
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Toppings")
+            .Add(select => select.Items, ["Cheese", "Ham", "Olives"]).Add(select => select.MaxShown, maxShown)
+            .Add(select => select.Chips, chips).Add(select => select.Value, ["Ham", "Cheese"]));
+
+        Assert.Equal("Cheese, 1 more", cut.Tb().Select("Toppings").Text);
+    }
+
+    [Fact]
+    public void MaxShown_ShouldShowEveryOptionFromTheLabels_WhenNoMoreThanItAreChosen()
+    {
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Toppings")
+            .Add(select => select.Items, ["Cheese", "Ham", "Olives"]).Add(select => select.MaxShown, 2)
+            .Add(select => select.Labels, new SelectLabels { More = "+{0}" }).Add(select => select.Value, ["Ham"]));
+
+        Assert.Equal("Ham", cut.Find("[data-part=value]").TextContent.Trim());
+        cut.Render(parameters => parameters.Add(select => select.Value, ["Ham", "Olives", "Cheese"]));
+        Assert.Equal("Cheese, Ham, +1", cut.Find("[data-part=value]").TextContent.Trim());
+    }
+
     private IRenderedComponent<TbMultiSelect<string>> RenderMultiSelect(IReadOnlyList<string> value,
         Func<IReadOnlyList<string>?, IEnumerable<string>>? validation = null, bool selectAll = false,
         string? disabled = null, bool readOnly = false, int? maxSelected = null)

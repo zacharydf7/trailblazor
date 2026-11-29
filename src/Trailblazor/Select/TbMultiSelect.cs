@@ -36,6 +36,13 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
     [Parameter]
     public int? MaxSelected { get; set; }
 
+    /// <summary>How many chosen options the field names, as text or <see cref="Chips"/>, before it counts the rest, as
+    /// in "Cheese, Ham, 2 more", which keeps the field and what screen readers hear short. It names the first ones in
+    /// the list's order. Null, the default, shows them all; set 1 or more, as a lower number counts as 1. With chips,
+    /// Backspace removes the last chip shown.</summary>
+    [Parameter]
+    public int? MaxShown { get; set; }
+
     /// <summary>The values to offer, such as a long list or one loaded from a database, in place of
     /// <see cref="TbOption{TValue}"/> children. They render without a component each. Past 100, only those in view
     /// are in the page, though the keys, type-ahead and the filter still reach them all.</summary>
@@ -63,6 +70,8 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
     private protected override bool ShowSelectAll => SelectAll && MaxSelected is null;
 
     private protected override int? Limit => MaxSelected;
+
+    private protected override int? MaxShownCount => MaxShown is int most ? Math.Max(most, 1) : null;
 
     private protected override bool AtLimit => MaxSelected is int most && (Value?.Count ?? 0) >= most;
 

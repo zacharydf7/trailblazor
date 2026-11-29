@@ -7465,6 +7465,12 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         color: var(--tb-color-text-muted);
     }
 
+    .tb-select__more {
+        align-self: center;
+        color: var(--tb-color-text-muted);
+        white-space: nowrap;
+    }
+
     .tb-select__chips {
         display: flex;
         flex-wrap: wrap;
