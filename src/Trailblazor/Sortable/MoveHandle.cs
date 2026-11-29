@@ -4,9 +4,14 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace Trailblazor;
 
-// Another list an item's handle can move it to, as its menu offers it. Its menu item carries the list's label in
-// data-list, so the testing helpers can find it whatever the app's labels call the move.
-internal sealed record MoveTarget(string Label, string List, bool Disabled, Func<MouseEventArgs, Task> Move);
+// One move a handle's menu offers. A move to another list carries that list's label in data-list, and a tree row's
+// move its step in data-move, so the testing helpers can find it whatever the app's labels call the move.
+internal sealed record MoveChoice(string Text, bool Disabled, Func<MouseEventArgs, Task> Move)
+{
+    public string? List { get; init; }
+
+    public string? Step { get; init; }
+}
 
 // An item's move handle: a menu button that a drag starts from, whose arrow keys move the item while it has focus,
 // and whose menu moves it with one click or tap, and in a screen reader's browse mode, which keeps the arrow keys for
@@ -15,13 +20,29 @@ internal static class MoveHandle
 {
     public static void Add(RenderTreeBuilder builder, int sequence, string label, int index, int count, bool disabled,
         SortableLabels labels, ITbLocalizer localizer, Func<int, MouseEventArgs, Task> moveTo,
-        Func<IReadOnlyList<MoveTarget>>? targets = null, string? hint = null)
+        Func<IReadOnlyList<MoveChoice>>? targets = null, string? hint = null)
+    {
+        AddMenu(builder, sequence, label, hint ?? labels.Hint ?? localizer[TbStrings.SortableHint], disabled, () =>
+        [
+            Step(labels.MoveUp ?? localizer[TbStrings.SortableMoveUp], index - 1),
+            Step(labels.MoveDown ?? localizer[TbStrings.SortableMoveDown], index + 1),
+            Step(labels.MoveToStart ?? localizer[TbStrings.SortableMoveToStart], 0),
+            Step(labels.MoveToEnd ?? localizer[TbStrings.SortableMoveToEnd], count - 1),
+            .. targets?.Invoke() ?? [],
+        ]);
+
+        MoveChoice Step(string text, int to) =>
+            new(text, to < 0 || to >= count || to == index, args => moveTo(to, args));
+    }
+
+    // A handle whose menu offers the given moves, which are read as the menu draws its items.
+    public static void AddMenu(RenderTreeBuilder builder, int sequence, string label, string? hint, bool disabled,
+        Func<IEnumerable<MoveChoice>> choices)
     {
         builder.OpenComponent<TbMenu>(sequence);
         builder.AddComponentParameter(sequence + 1, nameof(TbMenu.AriaLabel), label);
         builder.AddComponentParameter(sequence + 2, nameof(TbMenu.Icon), BuiltInIcons.DragHandle);
-        builder.AddComponentParameter(sequence + 3, nameof(TbMenu.Description),
-            hint ?? labels.Hint ?? localizer[TbStrings.SortableHint]);
+        builder.AddComponentParameter(sequence + 3, nameof(TbMenu.Description), hint);
         builder.AddComponentParameter(sequence + 4, nameof(TbMenu.Size), Size.Small);
         builder.AddComponentParameter(sequence + 5, nameof(TbMenu.Disabled), disabled);
         builder.AddComponentParameter(sequence + 6, nameof(TbMenu.Class), "tb-sortable__handle");
@@ -29,33 +50,19 @@ internal static class MoveHandle
         builder.AddAttribute(sequence + 8, "data-part", "handle");
         builder.AddComponentParameter(sequence + 9, nameof(TbMenu.ChildContent), (RenderFragment)(items =>
         {
-            AddItem(items, 0, labels.MoveUp ?? localizer[TbStrings.SortableMoveUp], index - 1);
-            AddItem(items, 10, labels.MoveDown ?? localizer[TbStrings.SortableMoveDown], index + 1);
-            AddItem(items, 20, labels.MoveToStart ?? localizer[TbStrings.SortableMoveToStart], 0);
-            AddItem(items, 30, labels.MoveToEnd ?? localizer[TbStrings.SortableMoveToEnd], count - 1);
-            foreach (var target in targets?.Invoke() ?? [])
+            foreach (var choice in choices())
             {
-                items.OpenComponent<TbMenuItem>(40);
-                items.AddComponentParameter(41, nameof(TbMenuItem.Disabled), target.Disabled);
-                items.AddComponentParameter(42, nameof(TbMenuItem.OnClick),
-                    EventCallback.Factory.Create<MouseEventArgs>(builder, target.Move));
-                items.AddComponentParameter(43, nameof(TbMenuItem.ChildContent), (RenderFragment)(content =>
-                    content.AddContent(0, target.Label)));
-                items.AddAttribute(44, "data-list", target.List);
+                items.OpenComponent<TbMenuItem>(0);
+                items.AddComponentParameter(1, nameof(TbMenuItem.Disabled), choice.Disabled);
+                items.AddComponentParameter(2, nameof(TbMenuItem.OnClick),
+                    EventCallback.Factory.Create<MouseEventArgs>(builder, choice.Move));
+                items.AddComponentParameter(3, nameof(TbMenuItem.ChildContent), (RenderFragment)(content =>
+                    content.AddContent(0, choice.Text)));
+                items.AddAttribute(4, "data-list", choice.List);
+                items.AddAttribute(5, "data-move", choice.Step);
                 items.CloseComponent();
             }
         }));
         builder.CloseComponent();
-
-        void AddItem(RenderTreeBuilder items, int at, string text, int to)
-        {
-            items.OpenComponent<TbMenuItem>(at);
-            items.AddComponentParameter(at + 1, nameof(TbMenuItem.Disabled), to < 0 || to >= count || to == index);
-            items.AddComponentParameter(at + 2, nameof(TbMenuItem.OnClick),
-                EventCallback.Factory.Create<MouseEventArgs>(builder, args => moveTo(to, args)));
-            items.AddComponentParameter(at + 3, nameof(TbMenuItem.ChildContent), (RenderFragment)(content =>
-                content.AddContent(0, text)));
-            items.CloseComponent();
-        }
     }
 }

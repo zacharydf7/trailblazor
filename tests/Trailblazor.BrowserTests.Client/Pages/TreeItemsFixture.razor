@@ -27,9 +27,10 @@
         }
     </TbTreeView>
     <TbButton OnClick="() => _trails.Reverse()">Reverse</TbButton>
-    @* A heading with no value, and a row that holds a tree of its own. *@
+    @* A heading with no value, and a row that holds a tree of its own. Rows named apart from their handles would take
+       the inner tree's name for its rows, which axe reads as a mismatch, so the handles are off. *@
     <TbTreeView TItem="string" TKey="string" AriaLabel="Outline" InitialExpandDepth="2"
-                @bind-SelectedKeys="_outline" OnMove="(TreeMove<string> _) => { }">
+                @bind-SelectedKeys="_outline" OnMove="(TreeMove<string> _) => { }" ShowMoveHandles="false">
         <TbTreeItem Text="Part one">
             <TbTreeItem Value="@("chapter")" Text="Chapter">
                 <TextContent>

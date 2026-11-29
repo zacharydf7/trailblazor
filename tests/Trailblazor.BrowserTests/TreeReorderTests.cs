@@ -38,7 +38,8 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Mouse.MoveAsync(to.X + to.Width / 2, to.Y + to.Height * 0.7f, new() { Steps = 10 });
         await page.Mouse.UpAsync();
 
-        await Expect(tree.GetByRole(AriaRole.Treeitem)).ToHaveTextAsync(["Tent", "Map", "Stove", "Water"]);
+        await Expect(tree.Locator("[role=treeitem] .tb-tree__text"))
+            .ToHaveTextAsync(["Tent", "Map", "Stove", "Water"]);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -48,7 +49,8 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Tb().Tree("Trail files").DragBeforeAsync(["Maps", "Lake map"], ["Permits"]);
 
-        await Expect(page.GetByRole(AriaRole.Tree, new() { Name = "Trail files" }).GetByRole(AriaRole.Treeitem))
+        await Expect(page.GetByRole(AriaRole.Tree, new() { Name = "Trail files" })
+                .Locator("[role=treeitem] .tb-tree__text"))
             .ToHaveTextAsync(["Maps", "Ridge map", "Permits", "Fishing permit", "Lake map"]);
         await Expect(page.Locator("[data-part=announcer] [role=status] p"))
             .ToHaveTextAsync("Lake map filed under Permits.");
@@ -288,6 +290,43 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
             "Eagle Ridge", "Summit Gate"]);
         await Expect(page.Locator("[data-part=announcer] [role=status] p").Last)
             .ToHaveTextAsync("A stop belongs in a day.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tree_ShouldMoveTheRowAndFocusIt_WhenAMoveIsChosenFromItsHandlesMenuWithTheKeyboard(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tree-view");
+        var pine = Row(page, "Pine Hollow");
+        await PlanReadyAsync(page);
+        await pine.FocusAsync();
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Move Pine Hollow" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.GetByRole(AriaRole.Menuitem, new() { Name = "Move up" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(Rows(page)).ToHaveTextAsync(["Day 1", "Trailhead", "Lake camp", "Pine Hollow", "Day 2",
+            "Eagle Ridge", "Summit Gate"]);
+        await Expect(pine).ToBeFocusedAsync();
+        await Expect(page.Locator("[data-part=announcer] [role=status] p").Last)
+            .ToHaveTextAsync("Pine Hollow moved after Lake camp.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TreeLocator_ShouldMoveARowAndLeaveTheSelection_WhenMoveUpIsChosenFromItsHandle(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tree-view");
+        await PlanReadyAsync(page);
+
+        await page.Tb().Tree(Plan).MoveUpAsync("Day 1", "Lake camp");
+
+        await Expect(Rows(page)).ToHaveTextAsync(["Day 1", "Trailhead", "Lake camp", "Pine Hollow", "Day 2",
+            "Eagle Ridge", "Summit Gate"]);
+        await Expect(Row(page, "Lake camp")).Not.ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(page.Locator("[data-part=announcer] [role=status] p").Last)
+            .ToHaveTextAsync("Lake camp moved before Pine Hollow.");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

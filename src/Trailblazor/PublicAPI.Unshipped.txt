@@ -9338,3 +9338,17 @@ Trailblazor.TbDataGrid<TItem>.AllMatching.set -> void
 Trailblazor.TbDataGrid<TItem>.AllMatchingChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.GridSelection?>
 Trailblazor.TbDataGrid<TItem>.AllMatchingChanged.set -> void
 Trailblazor.GridSelection.<Clone>$() -> Trailblazor.GridSelection!
+const Trailblazor.TbStrings.TreeViewMoveIn = "TreeView.MoveIn" -> string!
+const Trailblazor.TbStrings.TreeViewMoveOut = "TreeView.MoveOut" -> string!
+Trailblazor.TbTreeView<TItem, TKey>.ShowMoveHandles.get -> bool
+Trailblazor.TbTreeView<TItem, TKey>.ShowMoveHandles.set -> void
+Trailblazor.TreeViewLabels.Handle.get -> string?
+Trailblazor.TreeViewLabels.Handle.init -> void
+Trailblazor.TreeViewLabels.MoveUp.get -> string?
+Trailblazor.TreeViewLabels.MoveUp.init -> void
+Trailblazor.TreeViewLabels.MoveDown.get -> string?
+Trailblazor.TreeViewLabels.MoveDown.init -> void
+Trailblazor.TreeViewLabels.MoveIn.get -> string?
+Trailblazor.TreeViewLabels.MoveIn.init -> void
+Trailblazor.TreeViewLabels.MoveOut.get -> string?
+Trailblazor.TreeViewLabels.MoveOut.init -> void

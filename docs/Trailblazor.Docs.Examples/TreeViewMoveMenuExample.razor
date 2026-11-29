@@ -1,0 +1,36 @@
+@* Each row's handle opens a menu of moves, for people who can't drag or use Alt+Shift and the arrows. *@
+<TbTreeView TItem="Topic" TKey="int" AriaLabel="Guide outline" Items="_topics" KeySelector="topic => topic.Id"
+            ChildrenSelector="topic => topic.Children" ItemText="topic => topic.Title" InitialExpandDepth="1"
+            OnMove="Move" />
+
+@code {
+    private readonly List<Topic> _topics =
+    [
+        new(1, "Getting started",
+            [new(2, "Pick a trail", []), new(3, "Pack your bag", []), new(4, "Check the weather", [])]),
+        new(5, "On the trail", [new(6, "Follow the markers", []), new(7, "Leave no trace", [])]),
+    ];
+
+    private sealed record Topic(int Id, string Title, List<Topic> Children);
+
+    private void Move(TreeMove<Topic> move)
+    {
+        foreach (var topic in move.Items)
+        {
+            ListOf(topic, _topics)!.Remove(topic);
+        }
+
+        var into = move.Position == TreeMovePosition.Inside ? move.Target.Children : ListOf(move.Target, _topics)!;
+        var at = move.Position switch
+        {
+            TreeMovePosition.Before => into.IndexOf(move.Target),
+            TreeMovePosition.After => into.IndexOf(move.Target) + 1,
+            _ => into.Count,
+        };
+        into.InsertRange(at, move.Items);
+    }
+
+    // The list that holds a topic, at any depth.
+    private static List<Topic>? ListOf(Topic topic, List<Topic> topics) => topics.Contains(topic) ? topics
+        : topics.Select(each => ListOf(topic, each.Children)).FirstOrDefault(found => found is not null);
+}

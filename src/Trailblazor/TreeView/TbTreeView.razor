@@ -118,7 +118,8 @@
         var disabled = Disabled || IsItemDisabled(node);
         var declared = _declared.GetValueOrDefault(node.Key);
         var draggable = CanDragRow(node);
-        var nameId = $"{TreeId}-row{index}";
+        @* Ids from the row's key, escaped so they hold no spaces, keep a row's markup the same wherever it moves. *@
+        var nameId = NamesRowsByParts ? $"{TreeId}-row-{Uri.EscapeDataString(node.Id)}" : null;
         @* A row is named by all it shows, its end slot included, as the tree pattern's rows are. *@
         <div @attributes="RowAttributes(node, declared, valued)" @key="node.Key" @ref="_rowRefs[node.Key]" role="treeitem"
              data-part="item" data-key="@node.Id" data-index="@place"
@@ -131,7 +132,7 @@
              aria-checked="@(checkable ? context.Checked is { } isChecked ? Flag(isChecked) : "mixed" : null)"
              aria-disabled="@(disabled ? "true" : null)" tabindex="@(node.Id == focusId ? 0 : -1)"
              data-draggable="@(draggable ? "" : null)" aria-describedby="@(draggable ? MoveHintId : null)"
-             aria-labelledby="@(InsertTemplate is null ? null : $"{nameId}-content {nameId}-end")"
+             aria-labelledby="@(nameId is null ? null : $"{nameId}-content {nameId}-end")"
              style="@(declared?.RowStyle ?? $"--_tb-tree-level: {node.Level - 1}")"
              class="@ClassNames.Join("tb-tree__item", context.Selected ? "tb-tree__item--selected" : null,
                         context.Matches ? "tb-tree__item--match" : null, Classes?.Item, declared?.Class,
@@ -152,7 +153,7 @@
                       @onclick="_toggleCheck.For(node.Key)" @onclick:stopPropagation @ondblclick:stopPropagation>
                 </span>
             }
-            <span data-part="content" id="@(InsertTemplate is null ? null : $"{nameId}-content")"
+            <span data-part="content" id="@(nameId is null ? null : $"{nameId}-content")"
                   class="@ClassNames.Join("tb-tree__content", Classes?.Content)">
                 @if (ItemTemplate is not null && valued)
                 {
@@ -174,8 +175,16 @@
             @if ((declared?.End ?? (ItemEndTemplate is not null && valued ? ItemEndTemplate(context) : null)) is var end
                 && (end is not null || _slottedEnds))
             {
-                @TreeRowEnd.Render(end, EndSlotOf(node.Key), InsertTemplate is null ? null : $"{nameId}-end",
+                @TreeRowEnd.Render(end, EndSlotOf(node.Key), nameId is null ? null : $"{nameId}-end",
                     ClassNames.Join("tb-tree__end", Classes?.End))
+            }
+            @if (draggable && ShowMoveHandles)
+            {
+                @* Its menu's clicks stay with it, so choosing a move doesn't also select the row. *@
+                <span class="tb-tree__handle" @onclick:stopPropagation @ondblclick:stopPropagation>
+                    @((RenderFragment)(handle => MoveHandle.AddMenu(handle, 0, HandleLabel(node), null, false,
+                        () => MoveChoices(node.Key))))
+                </span>
             }
             @if (InsertTemplate is not null)
             {
@@ -199,6 +208,9 @@
             }
         </div>
     }
+
+    // Rows with insert slots or move handles are named by their content and end alone, leaving those controls out.
+    private bool NamesRowsByParts => InsertTemplate is not null || (ShowMoveHandles && OnMove.HasDelegate);
 
     private string RowSize => ItemSize.ToString(CultureInfo.InvariantCulture);
 

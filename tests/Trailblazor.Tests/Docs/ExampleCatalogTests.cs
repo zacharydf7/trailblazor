@@ -304,7 +304,7 @@ public partial class ExampleCatalogTests
             "mention-input", "tree-select",
         ],
         ["Select"] = ["select", "listbox"],
-        ["Sortable"] = ["data-grid", "kanban"],
+        ["Sortable"] = ["data-grid", "kanban", "tree-view"],
     };
 
     [Fact]

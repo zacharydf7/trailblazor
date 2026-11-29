@@ -300,11 +300,11 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         targetId is null ? Items.Count : IndexOf(targetId) is >= 0 and var index ? index + (before ? 0 : 1) : null;
 
     // The handle's menu offers each other list of the group, and choosing one moves the item to the end of that list.
-    private IReadOnlyList<MoveTarget> MoveTargets(TItem item) => [.. Peers.Select(peer => new MoveTarget(
+    private IReadOnlyList<MoveChoice> MoveTargets(TItem item) => [.. Peers.Select(peer => new MoveChoice(
         string.Format(CultureInfo.CurrentCulture, Labels.MoveToList ?? Localizer[TbStrings.SortableMoveToList],
-            peer.Label), peer.Label, peer.Disabled,
+            peer.Label), peer.Disabled,
         args => UserTransferAsync(IndexOf(IdOf(item)), peer, peer.Items.Count,
-            args.Detail > 0 ? "pointer" : "keyboard", follow: true)))];
+            args.Detail > 0 ? "pointer" : "keyboard", follow: true)) { List = peer.Label })];
 
     private string? GroupHint =>
         Group is null ? null : Labels.GroupHint ?? Labels.Hint ?? Localizer[TbStrings.SortableGroupHint];

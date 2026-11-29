@@ -42,4 +42,24 @@ public sealed record TreeViewLabels
     /// <summary>Names several rows moved together, with <c>{0}</c> for how many, as in "3 items". Leave it null for the
     /// app's text for <see cref="TbStrings.TreeViewItemCount"/>.</summary>
     public string? ItemCount { get; init; }
+
+    /// <summary>Names a movable row's move handle, with <c>{0}</c> for the row's text, as in "Move {0}". Leave it null
+    /// for the app's text for <see cref="TbStrings.SortableHandle"/>.</summary>
+    public string? Handle { get; init; }
+
+    /// <summary>The move handle's menu item that moves the row up past its neighbor. Leave it null for the app's text
+    /// for <see cref="TbStrings.SortableMoveUp"/>.</summary>
+    public string? MoveUp { get; init; }
+
+    /// <summary>The move handle's menu item that moves the row down past its neighbor. Leave it null for the app's
+    /// text for <see cref="TbStrings.SortableMoveDown"/>.</summary>
+    public string? MoveDown { get; init; }
+
+    /// <summary>The move handle's menu item that moves the row into the row above it. Leave it null for the app's text
+    /// for <see cref="TbStrings.TreeViewMoveIn"/>.</summary>
+    public string? MoveIn { get; init; }
+
+    /// <summary>The move handle's menu item that moves the row out of its parent. Leave it null for the app's text for
+    /// <see cref="TbStrings.TreeViewMoveOut"/>.</summary>
+    public string? MoveOut { get; init; }
 }

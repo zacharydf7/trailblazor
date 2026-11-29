@@ -39,12 +39,13 @@ export function createTreeView(tree, events) {
         return Math.abs(place(to) - place(from)) === Math.abs(shown.indexOf(to) - shown.indexOf(from));
     };
 
-    // Only the tab stop's own end-slot controls are in the tab order, so the tree stays one stop and Tab from a row
-    // reaches its actions.
+    // Only the tab stop's own end-slot controls and move handle are in the tab order, so the tree stays one stop and
+    // Tab from a row reaches its actions. The handle's menu keeps its own items' tab order.
     const syncEnds = () => {
         const stop = own('[role="treeitem"][tabindex="0"]')[0];
         own(':is([data-part="end"], [data-part="insert"], [data-part="failed"]) '
-            + ':is(a[href], button, input, select, textarea, [tabindex])')
+            + ':is(a[href], button, input, select, textarea, [tabindex]), '
+            + '[data-part="handle"] > [aria-haspopup="menu"]')
             .forEach(control => {
                 // Writing only real changes keeps the observer below from hearing its own writes forever.
                 const wanted = control.closest('[role="treeitem"]') === stop ? 0 : -1;

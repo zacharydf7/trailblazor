@@ -296,10 +296,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Parameter]
     public TreeViewLabels Labels { get; set; } = new();
 
-    /// <summary>Raised when the user moves rows, by dragging them or with Alt+Shift and the arrow keys, with what
-    /// moved and where to. The tree doesn't move them: apply the move to your items, so it can be undone like any
-    /// other change, and the tree builds its rows again from them once this returns. Setting it lets rows be
-    /// dragged.</summary>
+    /// <summary>Raised when the user moves rows, by dragging them, from a row's move handle or with Alt+Shift and the
+    /// arrow keys, with what moved and where to. The tree doesn't move them: apply the move to your items, so it can
+    /// be undone like any other change, and the tree builds its rows again from them once this returns. Setting it
+    /// lets rows be dragged and gives each movable row a move handle.</summary>
     [Parameter]
     public EventCallback<TreeMove<TItem>> OnMove { get; set; }
 
@@ -324,6 +324,13 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// <see cref="TreeMovePositions.All"/>.</summary>
     [Parameter]
     public TreeMovePositions MovePositions { get; set; } = TreeMovePositions.All;
+
+    /// <summary>Whether each row that can move shows a move handle at its end: a menu button whose menu moves the row
+    /// up, down, into the row above or out one level, as Alt+Shift and the arrow keys do, for people who can't drag
+    /// or use those keys. Defaults to true; turn it off only when the app gives another way to move a row with a
+    /// single click or tap, such as buttons of its own that call the same moves.</summary>
+    [Parameter]
+    public bool ShowMoveHandles { get; set; } = true;
 
     /// <summary>A slot below each row, such as an "insert here" button, which shows while the pointer is on the row's
     /// lower edge or the slot has keyboard focus. Until it shows, it takes the pointer only on that edge, clear of the
@@ -459,7 +466,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     // compared by method.
     private object RowsFor => (BuiltFor, Classes, Disabled, SelectionMode, Checkable, CascadeChecks, Virtualize,
         (ItemText?.Method, ItemIcon?.Method, ItemClass?.Method, ItemAttributes?.Method, ItemSelectable?.Method,
-            ItemDisabled?.Method, ItemMovable?.Method, OnMove.HasDelegate),
+            ItemDisabled?.Method, ItemMovable?.Method, OnMove.HasDelegate, ShowMoveHandles, MovePositions),
         (ItemTemplate?.Method, ItemEndTemplate?.Method, InsertTemplate?.Method));
 
     /// <summary>Draws every row again. Call it after changing page state that a template, or a function such as
@@ -1260,6 +1267,54 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         _ => TreeMovePositions.Inside,
     });
 
+    // The handle's menu offers the moves the keys make, each only when MovePositions allows its place, and turns off
+    // one with nowhere to go. It's read as the menu draws, so it follows the rows as they are when it opens.
+    private IEnumerable<MoveChoice> MoveChoices(object key)
+    {
+        if (!_nodes.TryGetValue(key, out var node))
+        {
+            yield break;
+        }
+
+        var inside = MovePositions == TreeMovePositions.Inside;
+        foreach (var (moveKey, step, position, text) in MenuSteps)
+        {
+            if (inside || Allows(position))
+            {
+                yield return new(text, KeyTargets(node, moveKey).Count == 0, _ => MoveFromMenuAsync(key, moveKey))
+                {
+                    Step = step,
+                };
+            }
+        }
+    }
+
+    // Each menu item, by the move key it stands for, its data-move, the place it goes and its text.
+    private IEnumerable<(string Key, string Step, TreeMovePosition Position, string Text)> MenuSteps =>
+    [
+        ("MoveUp", "up", TreeMovePosition.Before, Labels.MoveUp ?? Localizer[TbStrings.SortableMoveUp]),
+        ("MoveDown", "down", TreeMovePosition.After, Labels.MoveDown ?? Localizer[TbStrings.SortableMoveDown]),
+        ("Indent", "in", TreeMovePosition.Inside, Labels.MoveIn ?? Localizer[TbStrings.TreeViewMoveIn]),
+        ("Outdent", "out", TreeMovePosition.After, Labels.MoveOut ?? Localizer[TbStrings.TreeViewMoveOut]),
+    ];
+
+    // A menu item's click doesn't draw the tree again, so the tree draws itself once the move is counted.
+    private async Task MoveFromMenuAsync(object key, string moveKey)
+    {
+        await CountedAsync(() => OnNodeAsync(key, async node =>
+        {
+            _focusId = node.Id;
+            if (CanDragRow(node))
+            {
+                await MoveByKeyAsync(node, moveKey);
+            }
+        }));
+        StateHasChanged();
+    }
+
+    private string HandleLabel(TreeNode<TItem> node) => string.Format(CultureInfo.CurrentCulture,
+        Labels.Handle ?? Localizer[TbStrings.SortableHandle], TextOf(node));
+
     // The allowed places, which the script splits each row into as drop zones.
     private string MovePositionsAttribute => string.Join(' ', new[]
     {
@@ -1321,50 +1376,17 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         }
     });
 
-    // A keyboard move goes before or after the row's neighbor, into the row above as its last child, or after its
-    // parent.
+    // A move key tries each place its targets offer, nearest first, and the nearest refusal is read out when none
+    // takes the row.
     private async Task MoveByKeyAsync(TreeNode<TItem> node, string key)
     {
-        if (MovePositions == TreeMovePositions.Inside && key != "Indent")
-        {
-            await FileByKeyAsync(node, key);
-            return;
-        }
-
-        var siblings = Siblings(node).Where(sibling => Filter is null || _keep.Contains(sibling.Key)).ToList();
-        var index = siblings.IndexOf(node);
-        var (target, position) = key switch
-        {
-            "MoveUp" => (index > 0 ? siblings[index - 1] : null, TreeMovePosition.Before),
-            "MoveDown" => (index < siblings.Count - 1 ? siblings[index + 1] : null, TreeMovePosition.After),
-            "Indent" => (index > 0 ? siblings[index - 1] : null, TreeMovePosition.Inside),
-            _ => (node.Parent, TreeMovePosition.After),
-        };
-        if (target is not null)
-        {
-            await DropAsync([node], target, position, keepFocus: true);
-        }
-    }
-
-    // A tree whose rows only go into others files a row into the nearest showing row that takes it (Up, Down) or into
-    // its parent's parent (Left), so the keys reach what a drag can; Right files it into the row above as usual.
-    private async Task FileByKeyAsync(TreeNode<TItem> node, string key)
-    {
-        var shown = _rows.Where(row => row.IsItem).Select(row => row.Node).ToList();
-        var at = shown.IndexOf(node);
-        IEnumerable<TreeNode<TItem>> targets = key switch
-        {
-            "MoveUp" => shown.Take(at).Reverse().Where(row => row != node.Parent),
-            "MoveDown" => shown.Skip(at + 1).Where(row => !row.Ancestors().Contains(node)),
-            _ => node.Parent?.Parent is { } grandparent ? [grandparent] : [],
-        };
         string? refusal = null;
-        foreach (var target in targets)
+        foreach (var (target, position) in KeyTargets(node, key))
         {
-            var check = await CheckDropAsync([node], target, TreeMovePosition.Inside);
+            var check = await CheckDropAsync([node], target, position);
             if (check.Allowed)
             {
-                await DropAsync([node], target, TreeMovePosition.Inside, keepFocus: true);
+                await ApplyMoveAsync([node], target, position, keepFocus: true);
                 return;
             }
 
@@ -1375,6 +1397,37 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         {
             Announcer.Polite(refusal);
         }
+    }
+
+    // A move key sends the row before or after its neighbor, into the row above as its last child, or after its
+    // parent. A tree whose rows only go into others files a row into the nearest showing row that takes it (Up, Down)
+    // or into its parent's parent (Left), so the keys reach what a drag can; Right files it into the row above as
+    // usual.
+    private List<(TreeNode<TItem> Target, TreeMovePosition Position)> KeyTargets(TreeNode<TItem> node, string key)
+    {
+        if (MovePositions == TreeMovePositions.Inside && key != "Indent")
+        {
+            var shown = _rows.Where(row => row.IsItem).Select(row => row.Node).ToList();
+            var at = shown.IndexOf(node);
+            IEnumerable<TreeNode<TItem>> targets = key switch
+            {
+                "MoveUp" => shown.Take(at).Reverse().Where(row => row != node.Parent),
+                "MoveDown" => shown.Skip(at + 1).Where(row => !row.Ancestors().Contains(node)),
+                _ => node.Parent?.Parent is { } grandparent ? [grandparent] : [],
+            };
+            return [.. targets.Select(target => (target, TreeMovePosition.Inside))];
+        }
+
+        var siblings = Siblings(node).Where(sibling => Filter is null || _keep.Contains(sibling.Key)).ToList();
+        var index = siblings.IndexOf(node);
+        var (neighbor, place) = key switch
+        {
+            "MoveUp" => (index > 0 ? siblings[index - 1] : null, TreeMovePosition.Before),
+            "MoveDown" => (index < siblings.Count - 1 ? siblings[index + 1] : null, TreeMovePosition.After),
+            "Indent" => (index > 0 ? siblings[index - 1] : null, TreeMovePosition.Inside),
+            _ => (node.Parent, TreeMovePosition.After),
+        };
+        return neighbor is null ? [] : [(neighbor, place)];
     }
 
     // The app moves the items; the tree opens a target they went into and says what moved, or why it didn't.
@@ -1392,6 +1445,12 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             return;
         }
 
+        await ApplyMoveAsync(sources, target, position, keepFocus);
+    }
+
+    private async Task ApplyMoveAsync(IReadOnlyList<TreeNode<TItem>> sources, TreeNode<TItem> target,
+        TreeMovePosition position, bool keepFocus)
+    {
         var moved = sources.Count == 1 ? TextOf(sources[0])
             : string.Format(CultureInfo.CurrentCulture,
                 Labels.ItemCount ?? Localizer.Plural(TbStrings.TreeViewItemCount, sources.Count), sources.Count);

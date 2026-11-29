@@ -2277,8 +2277,8 @@ public static class TbStrings
     /// <see cref="ITbLocalizer.Plural"/>; one row is named by its text instead.</summary>
     public const string TreeViewItemCount = "TreeView.ItemCount";
 
-    /// <summary>"Move {0}": the name of the handle that drags or moves an item of a sortable list or a grid row, with
-    /// the item's text.</summary>
+    /// <summary>"Move {0}": the name of the handle that drags or moves an item of a sortable list, a grid row or a tree
+    /// row, with the item's text.</summary>
     public const string SortableHandle = "Sortable.Handle";
 
     /// <summary>"Arrow keys move it, and Home and End move it to the start or end. Enter opens a menu of moves.":
@@ -2316,6 +2316,14 @@ public static class TbStrings
 
     /// <summary>"An item can't move into itself.": why a tree move into an item's own branch is refused.</summary>
     public const string TreeViewCantMoveIntoItself = "TreeView.CantMoveIntoItself";
+
+    /// <summary>"Move into the item above": a tree row's move handle menu item that moves the row into the row above
+    /// it.</summary>
+    public const string TreeViewMoveIn = "TreeView.MoveIn";
+
+    /// <summary>"Move out one level": a tree row's move handle menu item that moves the row out of its parent.
+    /// </summary>
+    public const string TreeViewMoveOut = "TreeView.MoveOut";
 
     /// <summary>"Filter": names a tree select's filter box and is its placeholder.</summary>
     public const string TreeSelectFilter = "TreeSelect.Filter";
@@ -3052,6 +3060,8 @@ public static class TbStrings
         [TreeViewMovedInside] = "{0} moved into {1}.",
         [TreeViewItemCount] = "{0} items",
         [TreeViewCantMoveIntoItself] = "An item can't move into itself.",
+        [TreeViewMoveIn] = "Move into the item above",
+        [TreeViewMoveOut] = "Move out one level",
         [TreeSelectFilter] = "Filter",
         [TreeSelectClear] = "Clear",
         [TreeSelectMore] = "{0} more",

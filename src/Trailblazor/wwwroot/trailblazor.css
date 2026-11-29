@@ -11155,6 +11155,12 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         gap: var(--tb-space-1);
     }
 
+    .tb-tree__handle {
+        display: flex;
+        flex: none;
+        align-items: center;
+    }
+
     /* A drag lands before, after or inside the row under the pointer; a place it can't land shows the danger color. */
     .tb-tree__item[data-draggable] {
         -webkit-touch-callout: none;

@@ -470,6 +470,162 @@ public class TreeReorderTests : BunitContext
         await Assert.ThrowsAsync<InvalidOperationException>(() => drag);
     }
 
+    [Theory]
+    [InlineData(new[] { "North", "Pass" }, "up", "Ridge", TreeMovePosition.Before)]
+    [InlineData(new[] { "North", "Ridge" }, "down", "Pass", TreeMovePosition.After)]
+    [InlineData(new[] { "North", "Pass" }, "in", "Ridge", TreeMovePosition.Inside)]
+    [InlineData(new[] { "North", "Ridge" }, "out", "North", TreeMovePosition.After)]
+    public async Task TbTreeView_ShouldRaiseOnMoveFromTheMenu_WhenAPositionIsChosen(string[] row, string step,
+        string target, TreeMovePosition position)
+    {
+        var cut = RenderPlaces();
+        var tree = cut.Tb().Tree("Places");
+        Func<string[], Task> move = step switch
+        {
+            "up" => tree.MoveUpAsync,
+            "down" => tree.MoveDownAsync,
+            "in" => tree.MoveInAsync,
+            _ => tree.MoveOutAsync,
+        };
+
+        await move(row);
+
+        var drop = Assert.Single(_drops);
+        Assert.Equal([row[^1]], drop.Items.Select(place => place.Name));
+        Assert.Equal((target, position), (drop.Target.Name, drop.Position));
+    }
+
+    [Theory]
+    [InlineData(TreeMovePositions.All, new[] { "up", "down", "in", "out" })]
+    [InlineData(TreeMovePositions.Before | TreeMovePositions.After, new[] { "up", "down", "out" })]
+    [InlineData(TreeMovePositions.Before, new[] { "up" })]
+    [InlineData(TreeMovePositions.Inside, new[] { "up", "down", "in", "out" })]
+    public void Render_ShouldListOnlyTheAllowedMovesInEachHandlesMenu_WhenMovePositionsLimitThem(
+        TreeMovePositions positions, string[] moves)
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.MovePositions, positions));
+
+        Assert.Equal(moves, Row(cut, "4").QuerySelectorAll("[role=menuitem]")
+            .Select(item => item.GetAttribute("data-move")));
+    }
+
+    [Fact]
+    public void Render_ShouldTurnOffTheMovesWithNowhereToGo_WhenARowIsTheFirstRoot()
+    {
+        var cut = RenderPlaces();
+
+        Assert.Equal(["true", null, "true", "true"], Row(cut, "1").QuerySelectorAll("[role=menuitem]")
+            .Select(item => item.GetAttribute("aria-disabled")));
+        Assert.Equal(["Move up", "Move down", "Move into the item above", "Move out one level"],
+            Row(cut, "1").QuerySelectorAll("[role=menuitem]").Select(item => item.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void Render_ShouldGiveAHandleOnlyToRowsThatCanMove_WhenTheTreeHasAnOnMove()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.ItemMovable, place => place.Name != "South"));
+
+        Assert.Equal("Move North", Row(cut, "1").QuerySelector("[data-part=handle] [aria-haspopup=menu]")!
+            .GetAttribute("aria-label"));
+        Assert.Null(Row(cut, "4").QuerySelector("[data-part=handle]"));
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void Render_ShouldGiveNoRowAHandle_WhenTheTreeIsDisabledOrHidesThem(bool disabled, bool showHandles)
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.Disabled, disabled)
+            .Add(tree => tree.ShowMoveHandles, showHandles));
+
+        Assert.Empty(cut.FindAll("[data-part=handle]"));
+    }
+
+    [Fact]
+    public void Render_ShouldNameEachRowWithoutItsHandle_WhenRowsCanMove()
+    {
+        var cut = RenderPlaces();
+
+        var row = Row(cut, "1");
+        var parts = row.GetAttribute("aria-labelledby")!.Split(' ').Select(id => cut.FindAll($"[id='{id}']"))
+            .SelectMany(found => found).Select(part => part.TextContent.Trim());
+        Assert.Equal(["North"], parts);
+    }
+
+    [Fact]
+    public async Task TbTreeView_ShouldMoveAndKeepTheSelection_WhenAMoveIsChosenFromTheMenu()
+    {
+        var selected = new List<IReadOnlyCollection<int>>();
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.SelectedKeysChanged,
+            (IReadOnlyCollection<int> keys) => selected.Add(keys)));
+
+        await cut.Tb().Tree("Places").MoveDownAsync("North");
+
+        Assert.Equal(("South", TreeMovePosition.After), (Assert.Single(_drops).Target.Name, _drops[0].Position));
+        Assert.Empty(selected);
+    }
+
+    [Fact]
+    public async Task TbTreeView_ShouldFileTheRowIntoTheNearestRowThatTakesIt_WhenUpIsChosenAndOnlyInsideIsAllowed()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 2)
+            .Add(tree => tree.MovePositions, TreeMovePositions.Inside));
+
+        await cut.Tb().Tree("Places").MoveUpAsync("North", "Pass");
+
+        Assert.Equal(("Summit", TreeMovePosition.Inside), (Assert.Single(_drops).Target.Name, _drops[0].Position));
+    }
+
+    [Fact]
+    public async Task TbTreeView_ShouldSayWhyAndMoveNothing_WhenTheAppRefusesAMoveFromTheMenu()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.CanMove,
+            _ => Task.FromResult(MoveCheck.Refuse("Places are read only."))));
+
+        await cut.Tb().Tree("Places").MoveDownAsync("North");
+
+        Assert.Empty(_drops);
+        announcer.WaitForAssertion(() =>
+            Assert.Equal("Places are read only.", announcer.Find("[role=status] p").TextContent));
+    }
+
+    [Fact]
+    public void Labels_ShouldWordTheHandleAndItsMenu_WhenGiven()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.Labels, new TreeViewLabels
+        {
+            Handle = "Reorder {0}", MoveUp = "Earlier", MoveDown = "Later", MoveIn = "Under the one above",
+            MoveOut = "Up a level",
+        }));
+
+        var row = Row(cut, "1");
+        Assert.Equal("Reorder North", row.QuerySelector("[aria-haspopup=menu]")!.GetAttribute("aria-label"));
+        Assert.Equal(["Earlier", "Later", "Under the one above", "Up a level"],
+            row.QuerySelectorAll("[role=menuitem]").Select(item => item.TextContent.Trim()));
+    }
+
+    [Fact]
+    public async Task TreeDriver_ShouldSayTheRowHasNoHandle_WhenItCantMove()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.ItemMovable, place => place.Name != "South"));
+
+        var move = cut.Tb().Tree("Places").MoveUpAsync("South");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => move);
+    }
+
+    [Fact]
+    public async Task TreeDriver_ShouldSayTheMenuDoesntOfferTheMove_WhenMovePositionsLeaveItOut()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.MovePositions, TreeMovePositions.Before));
+
+        var move = cut.Tb().Tree("Places").MoveDownAsync("North");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => move);
+        Assert.Empty(_drops);
+    }
+
     private TreeViewEvents Events() =>
         ((DotNetObjectReference<TreeViewEvents>)JSInterop.Invocations["createTreeView"].Single().Arguments[1]!).Value;
 

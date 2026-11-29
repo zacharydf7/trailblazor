@@ -5439,6 +5439,39 @@ public sealed class TbTreeDriver
     public async Task DragIntoAsync(string[] row, string[] target) =>
         await DragAsync(row, target, TreeMovePosition.Inside);
 
+    /// <summary>Opens the rows above the one at this path and moves it up past its neighbor, choosing Move up from its
+    /// move handle's menu as a user would. Throws when the row has no handle, or the menu doesn't offer the move or
+    /// has it turned off.</summary>
+    public Task MoveUpAsync(params string[] path) => MoveFromMenuAsync(path, "up");
+
+    /// <summary>Opens the rows above the one at this path and moves it down past its neighbor, from its move handle's
+    /// menu, as <see cref="MoveUpAsync"/> does.</summary>
+    public Task MoveDownAsync(params string[] path) => MoveFromMenuAsync(path, "down");
+
+    /// <summary>Opens the rows above the one at this path and moves it into the row above it, from its move handle's
+    /// menu, as <see cref="MoveUpAsync"/> does.</summary>
+    public Task MoveInAsync(params string[] path) => MoveFromMenuAsync(path, "in");
+
+    /// <summary>Opens the rows above the one at this path and moves it out of its parent, from its move handle's
+    /// menu, as <see cref="MoveUpAsync"/> does.</summary>
+    public Task MoveOutAsync(params string[] path) => MoveFromMenuAsync(path, "out");
+
+    // The menu's items are found by their data-move, whatever the app's labels call them.
+    private async Task MoveFromMenuAsync(string[] path, string step)
+    {
+        await ExpandAsync(path[..^1]);
+        var menu = Item(path).Children.FirstOrDefault(child => child.ClassList.Contains("tb-tree__handle"))
+            ?.QuerySelector("[data-part=handle]") ?? throw new InvalidOperationException(
+                $"The row at {string.Join(" > ", path)} has no move handle: the tree needs an OnMove and "
+                + "ShowMoveHandles and mustn't be disabled, and the row must be enabled, have a value and be allowed by "
+                + "ItemMovable.");
+        var choice = menu.QuerySelectorAll("[role=menuitem]").FirstOrDefault(item => item.GetAttribute("data-move")
+            == step) ?? throw new InvalidOperationException(
+                $"The move handle of {string.Join(" > ", path)} doesn't offer that move, which the tree's MovePositions "
+                + "doesn't allow.");
+        await TbMenuDriver.ClickAsync(menu.QuerySelector("[aria-haspopup=menu]")!, choice);
+    }
+
     // Follows the tree's script: a selected row brings the other selected rows that can move, where a drop on a row's
     // top edge, middle or bottom edge goes depends on the places the tree allows, a drop below an open row goes above
     // its first child (or into the row when Before isn't allowed), and a drop on a moving row does nothing. The tree
