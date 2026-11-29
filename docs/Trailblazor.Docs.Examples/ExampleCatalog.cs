@@ -12568,6 +12568,10 @@ public static class ExampleCatalog
                 new("save", "Save a query", "`@bind-Value` holds the query as a `QueryGroup`, which reads and writes as "
                     + "JSON, so a saved search comes back as it was. `MaxDepth` limits how deep groups nest; here it's 2, "
                     + "so the groups inside the outer one can't have groups of their own.", typeof(QueryBuilderSaveExample)),
+                new("odata", "Send a query to an API", "`QueryGroup.ToODataFilter<T>()` writes the query as an OData "
+                    + "`$filter` for an API that takes one, matching what `ToExpression<T>()` matches: text compares in "
+                    + "lower case, a quote in text is doubled, and a date matches a date and time through `date()`. A "
+                    + "query with nothing to check gives an empty string.", typeof(QueryBuilderODataExample)),
             ],
             Api =
             [
@@ -12645,8 +12649,8 @@ public static class ExampleCatalog
                     + "`RemoveGroupAsync` remove them.",
                 "In bUnit, `cut.Tb().QueryBuilder(\"Trail search\")` from `Trailblazor.Testing` has the same methods, "
                     + "and the bound `Value` holds the query to assert on.",
-                "To test the filter itself, run `ToExpression<T>()` on a list of your own items; no rendering is "
-                    + "needed.",
+                "To test the filter itself, run `ToExpression<T>()` on a list of your own items, or compare "
+                    + "`ToODataFilter<T>()` with the text your API expects; no rendering is needed.",
             ],
             Telemetry =
             [

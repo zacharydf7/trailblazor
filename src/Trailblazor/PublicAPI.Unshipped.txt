@@ -5410,6 +5410,7 @@ Trailblazor.QueryGroup.Join.get -> Trailblazor.QueryJoin
 Trailblazor.QueryGroup.Join.init -> void
 Trailblazor.QueryGroup.QueryGroup() -> void
 Trailblazor.QueryGroup.ToExpression<T>() -> System.Linq.Expressions.Expression<System.Func<T, bool>!>!
+Trailblazor.QueryGroup.ToODataFilter<T>() -> string!
 Trailblazor.QueryJoin
 Trailblazor.QueryJoin.And = 0 -> Trailblazor.QueryJoin
 Trailblazor.QueryJoin.Or = 1 -> Trailblazor.QueryJoin

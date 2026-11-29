@@ -1,0 +1,17 @@
+<TbStack Gap="3">
+    <TbQueryBuilder Label="Trail search" Fields="Fields" @bind-Value="_query" />
+    <TbText Muted>Sent to the API as:</TbText>
+    <pre role="region" tabindex="0" aria-label="Sent to the API as" class="tb-m-0" style="overflow: auto"><code>@(
+        "$filter=" + _query.ToODataFilter<Trail>())</code></pre>
+</TbStack>
+
+@code {
+    private QueryGroup _query = new()
+    {
+        Conditions = [new("Name", FilterOperator.Contains, "Ridge"), new("LengthKm", FilterOperator.LessThan, 10m)],
+    };
+
+    public sealed record Trail(string Name, double LengthKm, DateOnly Opened, bool Loop);
+
+    private static readonly IReadOnlyList<QueryField> Fields = QueryField.For<Trail>();
+}

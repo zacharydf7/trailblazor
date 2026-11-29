@@ -9,7 +9,7 @@ namespace Trailblazor;
 /// matches when it meets all of them or any of them, as <see cref="Join"/> says. It reads and writes as JSON, so a
 /// query can be saved, and <see cref="ToExpression{T}"/> turns it into a filter for a list or a database query.
 /// </summary>
-public sealed class QueryGroup
+public sealed partial class QueryGroup
 {
     /// <summary>Whether an item has to meet all of the conditions and groups, or any of them.</summary>
     public QueryJoin Join { get; init; }

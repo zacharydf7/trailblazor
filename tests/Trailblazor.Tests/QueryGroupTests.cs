@@ -219,6 +219,91 @@ public class QueryGroupTests
         Assert.Contains("Shipping", error.Message);
     }
 
+    [Theory]
+    [InlineData("Name", FilterOperator.Contains, "O'Hara", "contains(tolower(Name),'o''hara')")]
+    [InlineData("Name", FilterOperator.DoesNotContain, "Ridge", "(Name eq null or not contains(tolower(Name),'ridge'))")]
+    [InlineData("Name", FilterOperator.StartsWith, "Pine", "startswith(tolower(Name),'pine')")]
+    [InlineData("Name", FilterOperator.EndsWith, "Flats", "endswith(tolower(Name),'flats')")]
+    [InlineData("Name", FilterOperator.EqualTo, "Pine Hollow", "tolower(Name) eq 'pine hollow'")]
+    [InlineData("Name", FilterOperator.NotEqualTo, "Pine Hollow", "tolower(Name) ne 'pine hollow'")]
+    [InlineData("Region", FilterOperator.IsEmpty, null, "(Region eq null or Region eq '')")]
+    [InlineData("Region", FilterOperator.IsNotEmpty, null, "(Region ne null and Region ne '')")]
+    [InlineData("Rated", FilterOperator.IsEmpty, null, "Rated eq null")]
+    [InlineData("Rated", FilterOperator.IsNotEmpty, null, "Rated ne null")]
+    [InlineData("Sites", FilterOperator.IsEmpty, null, "false")]
+    [InlineData("Sites", FilterOperator.IsNotEmpty, null, "true")]
+    public void ToODataFilter_ShouldWriteEachTextAndEmptyComparison_WhenGivenOne(string field, FilterOperator op,
+        string? value, string expected)
+    {
+        Assert.Equal(expected, Where(new GridFilter(field, op, value)).ToODataFilter<Trail>());
+    }
+
+    [Theory]
+    [InlineData(FilterOperator.EqualTo, "Sites eq 8.5")]
+    [InlineData(FilterOperator.NotEqualTo, "Sites ne 8.5")]
+    [InlineData(FilterOperator.LessThan, "Sites lt 8.5")]
+    [InlineData(FilterOperator.LessThanOrEqualTo, "Sites le 8.5")]
+    [InlineData(FilterOperator.GreaterThan, "Sites gt 8.5")]
+    [InlineData(FilterOperator.GreaterThanOrEqualTo, "Sites ge 8.5")]
+    public void ToODataFilter_ShouldWriteEachNumberComparison_WhenGivenOne(FilterOperator op, string expected)
+    {
+        Assert.Equal(expected, Where(new GridFilter("Sites", op, 8.5m)).ToODataFilter<Trail>());
+    }
+
+    [Fact]
+    public void ToODataFilter_ShouldWriteDatesChoicesAndYesOrNo_WhenGivenThem()
+    {
+        var query = Where(new GridFilter("Opened", FilterOperator.LessThan, new DateOnly(2026, 6, 1)),
+            new GridFilter("LastVisit", FilterOperator.EqualTo, new DateOnly(2026, 6, 1)),
+            new GridFilter("Loop", FilterOperator.EqualTo, true),
+            new GridFilter("Difficulty", FilterOperator.IsAnyOf, new[] { Difficulty.Hard, Difficulty.Moderate }),
+            new GridFilter("Name", FilterOperator.IsAnyOf, new[] { "Pine Hollow" }));
+
+        Assert.Equal("Opened lt 2026-06-01 and date(LastVisit) eq 2026-06-01 and Loop eq true and "
+            + "(Difficulty eq 'Hard' or Difficulty eq 'Moderate') and tolower(Name) eq 'pine hollow'",
+            query.ToODataFilter<Trail>());
+    }
+
+    [Fact]
+    public void ToODataFilter_ShouldWrapInnerGroupsAndLeaveOutWaitingConditions_WhenTheQueryNests()
+    {
+        var query = new QueryGroup
+        {
+            Conditions = [new("Name", FilterOperator.StartsWith, "pine"), new("Region", FilterOperator.Contains)],
+            Groups =
+            [
+                new() { Join = QueryJoin.Or, Conditions = [new("Loop", FilterOperator.EqualTo, false),
+                    new("Sites", FilterOperator.LessThan, 10m)] },
+                new() { Conditions = [new("Sites", FilterOperator.GreaterThan, 2m)] },
+                new() { Conditions = [new("Region", FilterOperator.EqualTo, "")] },
+            ],
+        };
+
+        Assert.Equal("startswith(tolower(Name),'pine') and (Loop eq false or Sites lt 10) and Sites gt 2",
+            query.ToODataFilter<Trail>());
+        Assert.Equal("", new QueryGroup().ToODataFilter<Trail>());
+    }
+
+    [Fact]
+    public void ToODataFilter_ShouldWriteAsBefore_WhenTheQueryIsReadBackFromJson()
+    {
+        var query = Where(new GridFilter("Difficulty", FilterOperator.EqualTo, Difficulty.Hard),
+            new GridFilter("Opened", FilterOperator.GreaterThanOrEqualTo, new DateOnly(2026, 6, 1)));
+
+        var read = JsonSerializer.Deserialize<QueryGroup>(JsonSerializer.Serialize(query))!;
+
+        Assert.Equal("Difficulty eq 'Hard' and Opened ge 2026-06-01", read.ToODataFilter<Trail>());
+    }
+
+    [Fact]
+    public void ToODataFilter_ShouldThrow_WhenAValueHasNoODataForm()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Where(new GridFilter("Id", FilterOperator.EqualTo,
+            Guid.Empty)).ToODataFilter<Trail>());
+
+        Assert.Contains("Guid", error.Message);
+    }
+
     [Fact]
     public void For_ShouldListAFieldForEachPropertyAQueryCanCompare_WhenGivenAType()
     {
