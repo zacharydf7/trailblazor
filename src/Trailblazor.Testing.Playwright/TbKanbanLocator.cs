@@ -76,6 +76,16 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     public async Task<bool> IsCollapsedAsync(string column) =>
         await ColumnElement(column).GetAttributeAsync("data-collapsed") is not null;
 
+    /// <summary>Whether the column titled <paramref name="column"/> holds its <c>Limit</c> of cards or more.
+    /// </summary>
+    public async Task<bool> IsFullAsync(string column) =>
+        await ColumnElement(column).GetAttributeAsync("data-full") is not null;
+
+    /// <summary>Whether the column titled <paramref name="column"/> holds fewer cards than its <c>MinLimit</c>.
+    /// </summary>
+    public async Task<bool> IsUnderMinimumAsync(string column) =>
+        await ColumnElement(column).GetAttributeAsync("data-under") is not null;
+
     /// <summary>Collapses the column titled <paramref name="column"/>, as its header's button does, and waits until
     /// the app's <c>CollapsedColumnsChanged</c> has run. Throws when the board isn't <c>Collapsible</c>, or the column
     /// is already collapsed.</summary>

@@ -179,6 +179,21 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Kanban_ShouldReadTheLimitStates_WhenACardMovesFromToDoIntoDoing(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var board = page.Tb().Kanban("Trail work");
+
+        await board.MoveToColumnAsync("Repaint blazes", "Doing");
+
+        Assert.True(await board.IsUnderMinimumAsync("To do"));
+        Assert.True(await board.IsFullAsync("Doing"));
+        Assert.False(await board.IsFullAsync("Done"));
+        await Expect(board.Kanban.Locator("[data-part=column][data-key=todo] [data-part=under]"))
+            .ToHaveTextAsync("Under the minimum of 3");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Kanban_ShouldMoveACardToAnotherColumn_WhenDraggedThere(string browser)
     {
         var page = await OpenReadyAsync(browser);

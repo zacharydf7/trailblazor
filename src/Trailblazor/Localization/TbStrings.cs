@@ -207,6 +207,10 @@ public static class TbStrings
     /// column's title and {1} its limit.</summary>
     public const string KanbanFull = "Kanban.Full";
 
+    /// <summary>"Under the minimum of {0}": shown in a Kanban column's header while it holds fewer cards than its
+    /// minimum; {0} is the minimum.</summary>
+    public const string KanbanUnder = "Kanban.Under";
+
     /// <summary>"Cards in {0}": names the button that collapses a Kanban column and opens it again, whose
     /// aria-expanded says which; {0} is the column's title.</summary>
     public const string KanbanCards = "Kanban.Cards";
@@ -2302,6 +2306,7 @@ public static class TbStrings
         [AiPromptCopied] = "Copied",
         [KanbanCount] = "{0} of {1}",
         [KanbanFull] = "{0} is full: its limit is {1}.",
+        [KanbanUnder] = "Under the minimum of {0}",
         [KanbanCards] = "Cards in {0}",
         [CascaderMore] = "{0}, more choices",
         [CascaderResults] = "Results: {0}",

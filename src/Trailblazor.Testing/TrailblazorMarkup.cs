@@ -5981,6 +5981,14 @@ public sealed class TbKanbanDriver
     /// <summary>Whether the column titled <paramref name="column"/> is collapsed.</summary>
     public bool IsCollapsed(string column) => ColumnElement(column).HasAttribute("data-collapsed");
 
+    /// <summary>Whether the column titled <paramref name="column"/> holds its <c>Limit</c> of cards or more.
+    /// </summary>
+    public bool IsFull(string column) => ColumnElement(column).HasAttribute("data-full");
+
+    /// <summary>Whether the column titled <paramref name="column"/> holds fewer cards than its <c>MinLimit</c>.
+    /// </summary>
+    public bool IsUnderMinimum(string column) => ColumnElement(column).HasAttribute("data-under");
+
     /// <summary>Collapses the column titled <paramref name="column"/>, as its header's button does. Throws when the
     /// board isn't <c>Collapsible</c>, or the column is already collapsed.</summary>
     public async Task CollapseAsync(string column) => await ToggleAsync(column, collapse: true);

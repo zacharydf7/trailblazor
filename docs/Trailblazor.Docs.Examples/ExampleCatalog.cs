@@ -7184,7 +7184,9 @@ public static class ExampleCatalog
                     + "others by its handle. `OnMove` gets each move: apply it with `ApplyBetween`, whose `FromList` "
                     + "and `ToList` are the columns' ids. A column's `Limit` caps its cards, as Doing's does here: a "
                     + "move into a full column is refused, with the reason read out, before `CanMove` is asked. "
-                    + "`ColumnFooterTemplate` adds something under each column, such as a button that adds a card. A "
+                    + "A column's `MinLimit` is the fewest cards it should hold, as To do's is here: once it holds "
+                    + "fewer, its header says so in words, but a move out isn't refused. `ColumnFooterTemplate` adds "
+                    + "something under each column, such as a button that adds a card. A "
                     + "board wider than its container scrolls sideways, and a scroll that ends near a column's start "
                     + "comes to rest on that column. Where the browser shows no scrollbar until the board scrolls, as "
                     + "on a phone, the board fades at each side that has more columns: it gets `data-more-left` and "
@@ -7201,8 +7203,8 @@ public static class ExampleCatalog
                     + "column's `Id`. The columns then give only their headings and limits, and each lane's cell of a "
                     + "column is a list of its own, named by both, such as \"Doing, North crew\". A move's `FromList` "
                     + "and `ToList` are the cells' `CellId`s, so apply it between your cells' lists. A card's Left "
-                    + "and Right stay in its lane, its menu moves it to any cell, and a column's `Limit` counts every "
-                    + "lane's cards in it: Doing starts full here, so a card moves between its lanes but none can join "
+                    + "and Right stay in its lane, its menu moves it to any cell, and a column's `Limit` and `MinLimit` "
+                    + "count every lane's cards in it: Doing starts full here, so a card moves between its lanes but none can join "
                     + "it. The lane titles stay in view as the board scrolls sideways, so a board with lanes doesn't "
                     + "snap to its columns.", typeof(KanbanLanesExample)),
             ],
@@ -7228,12 +7230,13 @@ public static class ExampleCatalog
             Labeling =
             [
                 "The board is a region named by `AriaLabel`. Each column is a `group` named by its title and described "
-                    + "by its count, and its cards are a `list` named by its title. With `Lanes`, each lane's cell of "
+                    + "by its count and, under its `MinLimit`, the words that say so, and its cards are a `list` named by its title. With `Lanes`, each lane's cell of "
                     + "a column is a `list` named by both, such as \"Doing, North crew\", which is how screen readers "
                     + "hear the lane; the lane titles before the columns are plain text.",
                 "Each card's handle is named \"Move\" followed by the card's `CardLabel`. `Labels.Moves` rewords the "
-                    + "handles and their announcements, and `Labels.Count` and `Labels.Full` the count and the "
-                    + "refusal.",
+                    + "handles and their announcements, `Labels.Count` and `Labels.Full` the count and the refusal, and "
+                    + "`Labels.Under` the words a column shows while it's under its minimum, with `{0}` for the "
+                    + "minimum.",
                 "With `Collapsible`, each column's button is named \"Cards in\" followed by the column's title, and "
                     + "`aria-expanded` says whether the column is open, with `aria-controls` pointing to its cards "
                     + "while it is. `Labels.Cards` rewords the name.",
@@ -7244,12 +7247,17 @@ public static class ExampleCatalog
                     + "position 2 of 2.\" With `Lanes`, the cell is named, as in \"moved to Done, South crew\".",
                 "A move into a full column is refused, and the reason is read out, such as \"Doing is full: its "
                     + "limit is 2.\" A reason `CanMove` gives is read out the same way.",
+                "Falling under a column's `MinLimit` isn't announced; screen readers hear the words with the "
+                    + "column's description.",
             ],
             Accessibility =
             [
                 "A click on a handle opens the same menu as Enter or Space, the single-pointer way that replaces "
                     + "dragging (WCAG 2.5.7).",
                 "A full column's count turns red and says how many it takes, so being full doesn't rely on color.",
+                "A column under its `MinLimit` says so in words in its header, such as \"Under the minimum of 3\", and "
+                    + "those words join the count in the column's description, so screen readers hear them with the "
+                    + "column.",
                 "A column's collapse button stays the same element as the column collapses, so focus stays on it.",
             ],
             AppDuties =
@@ -7276,10 +7284,13 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("column", "One column, with `data-key` for its `Id`, `data-full` once it holds its `Limit`, "
-                    + "and `data-collapsed` while it's collapsed."),
-                new("header", "The column's title, count and, with `Collapsible`, its collapse button."),
+                    + "`data-under` while it holds fewer than its `MinLimit`, and `data-collapsed` while it's "
+                    + "collapsed."),
+                new("header", "The column's title, count, the words under its `MinLimit` when it holds fewer, "
+                    + "and, with `Collapsible`, its collapse button."),
                 new("title", "The column's title."),
                 new("count", "How many cards it holds, against its `Limit` when it has one."),
+                new("under", "The words in the header of a column under its `MinLimit`."),
                 new("footer", "What `ColumnFooterTemplate` draws under the column, while it's open."),
                 new("collapse", "The button that collapses a column and opens it again, with `Collapsible`."),
                 new("lanes", "With `Lanes`, the strip of lane titles before the board's columns."),
@@ -7305,6 +7316,9 @@ public static class ExampleCatalog
                 "`Column(title)` gives that column's sortable list, for `MoveAsync` within it or a drag.",
                 "`CollapseAsync(column)` and `ExpandAsync(column)` press a column's collapse button, and "
                     + "`IsCollapsedAsync(column)`, or `IsCollapsed(column)` in bUnit, reads whether it's collapsed.",
+                "`IsFullAsync(column)`, or `IsFull(column)` in bUnit, reads whether a column holds its `Limit`, and "
+                    + "`IsUnderMinimumAsync(column)` or `IsUnderMinimum(column)` whether it holds fewer than its "
+                    + "`MinLimit`.",
                 "With `Lanes`, `LanesAsync()` or `Lanes` reads the lane titles, `CardsAsync(column, lane)` or "
                     + "`Cards(column, lane)` reads a cell's cards, `Cell(column, lane)` gives the cell's sortable "
                     + "list, and `MoveToColumnAsync(card, column, lane)` moves a card to a cell.",

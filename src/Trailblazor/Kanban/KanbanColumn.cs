@@ -13,4 +13,9 @@ public sealed record KanbanColumn<TItem>(string Id, string Title, IReadOnlyList<
     /// <summary>The most cards the column takes, such as a limit on work in progress. A move into a full column from
     /// another is refused, with the reason read out; the header shows the count against it.</summary>
     public int? Limit { get; init; }
+
+    /// <summary>The fewest cards the column should hold, such as work ready to start. While it holds fewer, its header
+    /// says so in words, which screen readers hear with the count, and the column carries <c>data-under</c>. Moves out
+    /// of it aren't refused.</summary>
+    public int? MinLimit { get; init; }
 }

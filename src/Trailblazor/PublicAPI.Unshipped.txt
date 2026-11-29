@@ -9063,3 +9063,8 @@ Trailblazor.SelectLabels.More.init -> void
 Trailblazor.TbMultiSelect<TItem>.MaxShown.get -> int?
 Trailblazor.TbMultiSelect<TItem>.MaxShown.set -> void
 const Trailblazor.TbStrings.MultiSelectMore = "MultiSelect.More" -> string!
+Trailblazor.KanbanColumn<TItem>.MinLimit.get -> int?
+Trailblazor.KanbanColumn<TItem>.MinLimit.init -> void
+Trailblazor.KanbanLabels.Under.get -> string?
+Trailblazor.KanbanLabels.Under.init -> void
+const Trailblazor.TbStrings.KanbanUnder = "Kanban.Under" -> string!

@@ -609,7 +609,8 @@
                             Moves a card to the end of another column through its handle's menu. <code>Columns</code>
                             reads the columns' titles and <code>Cards(column)</code> a column's cards.
                             <code>Column(title)</code> gives that column's sortable list, for <code>MoveAsync</code>
-                            within it.
+                            within it. <code>IsFull(column)</code> and <code>IsUnderMinimum(column)</code> read whether a
+                            column is at its <code>Limit</code> or under its <code>MinLimit</code>.
                         </td>
                     </tr>
                     <tr>
@@ -2069,7 +2070,8 @@
         new("Kanban board", "Its AriaLabel, or none for the only one", "`Kanban(name).MoveToColumnAsync(card, "
             + "column)` moves a card to the end of another column through its handle's menu. `ColumnsAsync()` "
             + "reads the columns' titles and `CardsAsync(column)` a column's cards. `Column(title)` gives that "
-            + "column's sortable list, for `MoveAsync` within it or a drag."),
+            + "column's sortable list, for `MoveAsync` within it or a drag. `IsFullAsync(column)` and "
+            + "`IsUnderMinimumAsync(column)` read whether a column is at its `Limit` or under its `MinLimit`."),
         new("Menubar", "Its AriaLabel, or none for the only one", "`Menubar(name).Menu(menu)` gives the bar's "
             + "menu with this name, to open it or choose its items as `Menu(trigger)` does, such as "
             + "`Menu(\"Edit\").ChooseAsync(\"Undo\")`. `MenusAsync()` reads the menus' names."),

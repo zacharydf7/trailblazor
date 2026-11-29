@@ -12,6 +12,11 @@ public sealed record KanbanLabels
     /// limit, for <see cref="TbStrings.KanbanFull"/>.</summary>
     public string? Full { get; init; }
 
+    /// <summary>Shown in the header of a column that holds fewer cards than its
+    /// <see cref="KanbanColumn{TItem}.MinLimit"/>, with <c>{0}</c> for the minimum, for
+    /// <see cref="TbStrings.KanbanUnder"/>.</summary>
+    public string? Under { get; init; }
+
     /// <summary>Names the button that collapses a column and opens it again, with <c>{0}</c> for its title, for
     /// <see cref="TbStrings.KanbanCards"/>. Its <c>aria-expanded</c> says whether the column is open.</summary>
     public string? Cards { get; init; }

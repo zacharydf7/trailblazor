@@ -27,6 +27,7 @@ Familiar apps: Trello, GitHub Projects' board view, Jira's board
 ## Focus
 
 - [x] A move into a full column is refused, and the reason is read out. `TbKanbanTests.MoveToColumn_ShouldBeRefusedAndReadOut_WhenTheColumnIsFull`
+- [x] A column under its `MinLimit` says so in words in its header, which join the count in its description, and the move that took it there isn't refused; a collapsed column turns the words like its title; the kits read the limit state. `TbKanbanTests.MinLimit_ShouldSayInTheHeaderAndItsDescription_WhenTheColumnFallsUnderIt`, `TbKanbanTests.MinLimit_ShouldSayItInTheLabelsWords_WhenTheyAreGiven`, `KanbanTests.Kanban_ShouldReadTheLimitStates_WhenACardMovesFromToDoIntoDoing`
 - [x] A column's count shows how full it is in words, not only by color, and forced colors keeps the card edges. `KanbanTests.Kanban_ShouldKeepItsCardEdges_WhenColorsAreForced`
 - [x] Cards move only between one board's columns, even with two boards on a page. `TbKanbanTests.MoveToColumn_ShouldOfferOnlyItsOwnBoardsColumns_WhenTwoBoardsShowAtOnce`
 - [x] Focus stays on a column's collapse button as Enter collapses and opens it, and its `aria-expanded` says which. `KanbanTests.Collapse_ShouldKeepFocusOnTheButtonAndOpenAgain_WhenPressed`

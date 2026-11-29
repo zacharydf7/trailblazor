@@ -120,6 +120,11 @@ public partial class TbKanban<TItem>
 
     private bool IsFull(KanbanColumn<TItem> column) => CountOf(column) >= column.Limit;
 
+    private bool IsUnder(KanbanColumn<TItem> column) => CountOf(column) < column.MinLimit;
+
+    private string UnderText(KanbanColumn<TItem> column) => string.Format(CultureInfo.CurrentCulture,
+        Labels.Under ?? Localizer[TbStrings.KanbanUnder], column.MinLimit);
+
     private int CountOf(KanbanColumn<TItem> column) =>
         ShownLanes?.Sum(lane => CardsIn(lane, column).Count) ?? column.Cards.Count;
 

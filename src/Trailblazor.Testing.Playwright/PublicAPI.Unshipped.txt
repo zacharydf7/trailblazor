@@ -792,3 +792,5 @@ Trailblazor.Testing.Playwright.TbStepperLocator.FinishAsync() -> System.Threadin
 Trailblazor.Testing.Playwright.TbStepperLocator.NextAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbAutocompleteLocator.SuggestionAsync(string! name) -> System.Threading.Tasks.Task<Trailblazor.Testing.Playwright.OptionInfo!>!
 Trailblazor.Testing.Playwright.TbGridLocator.SearchAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbKanbanLocator.IsFullAsync(string! column) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbKanbanLocator.IsUnderMinimumAsync(string! column) -> System.Threading.Tasks.Task<bool>!

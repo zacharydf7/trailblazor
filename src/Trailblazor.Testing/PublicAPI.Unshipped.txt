@@ -776,3 +776,5 @@ Trailblazor.Testing.TbStepperDriver.FinishAsync() -> System.Threading.Tasks.Task
 Trailblazor.Testing.TbStepperDriver.NextAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbAutocompleteDriver.Suggestion(string! name) -> Trailblazor.Testing.OptionInfo!
 Trailblazor.Testing.TbGridDriver.SearchAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbKanbanDriver.IsFull(string! column) -> bool
+Trailblazor.Testing.TbKanbanDriver.IsUnderMinimum(string! column) -> bool

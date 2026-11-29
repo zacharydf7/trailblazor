@@ -17,6 +17,7 @@ public class TbKanbanTests : BunitContext
     };
     private readonly List<SortableMove<string>> _moves = [];
     private int? _doneLimit;
+    private int? _todoMinimum;
 
     public TbKanbanTests() => this.AddTrailblazor();
 
@@ -49,6 +50,34 @@ public class TbKanbanTests : BunitContext
     }
 
     [Fact]
+    public async Task MinLimit_ShouldSayInTheHeaderAndItsDescription_WhenTheColumnFallsUnderIt()
+    {
+        _todoMinimum = 2;
+        var cut = RenderBoard();
+        Assert.False(cut.Tb().Kanban().IsUnderMinimum("To do"));
+        Assert.Empty(cut.FindAll("[data-part=under]"));
+
+        await cut.Tb().Kanban().MoveToColumnAsync("Mark the river ford", "Doing");
+
+        var column = cut.FindAll("[data-part=column]")[0];
+        var described = column.GetAttribute("aria-describedby")!.Split(' ')
+            .Select(id => cut.Find($"#{id}").TextContent);
+        Assert.True(cut.Tb().Kanban().IsUnderMinimum("To do"));
+        Assert.Equal(["1", "Under the minimum of 2"], described);
+        Assert.Single(_moves);
+    }
+
+    [Fact]
+    public void MinLimit_ShouldSayItInTheLabelsWords_WhenTheyAreGiven()
+    {
+        _todoMinimum = 3;
+        var cut = RenderBoard(parameters =>
+            parameters.Add(board => board.Labels, new KanbanLabels { Under = "Needs {0}" }));
+
+        Assert.Equal("Needs 3", cut.Find("[data-part=under]").TextContent);
+    }
+
+    [Fact]
     public async Task Column_ShouldReorderItsCards_WhenACardMovesWithinIt()
     {
         var cut = RenderBoard();
@@ -72,6 +101,8 @@ public class TbKanbanTests : BunitContext
         var done = cut.FindAll("[data-part=column]")[2];
         Assert.Equal(("1 of 1", true), (done.QuerySelector("[data-part=count]")!.TextContent,
             done.HasAttribute("data-full")));
+        Assert.True(cut.Tb().Kanban().IsFull("Done"));
+        Assert.False(cut.Tb().Kanban().IsFull("Doing"));
     }
 
     [Fact]
@@ -425,7 +456,7 @@ public class TbKanbanTests : BunitContext
 
     private IReadOnlyList<KanbanColumn<string>> Columns() =>
     [
-        new("todo", "To do", _cards["todo"]),
+        new("todo", "To do", _cards["todo"]) { MinLimit = _todoMinimum },
         new("doing", "Doing", _cards["doing"]),
         new("done", "Done", _cards["done"]) { Limit = _doneLimit },
     ];

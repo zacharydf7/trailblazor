@@ -14,10 +14,11 @@
         ["done"] = [new(4, "Trim the switchbacks", "Summit trail")],
     };
 
-    // Doing takes two cards at most, so a third is refused with the reason read out.
+    // Doing takes two cards at most, so a third is refused with the reason read out. To do should keep three ready,
+    // and says so while fewer are left.
     private IReadOnlyList<KanbanColumn<TrailTask>> Columns =>
     [
-        new("todo", "To do", _cards["todo"]),
+        new("todo", "To do", _cards["todo"]) { MinLimit = 3 },
         new("doing", "Doing", _cards["doing"]) { Limit = 2 },
         new("done", "Done", _cards["done"]),
     ];
