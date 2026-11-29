@@ -6,13 +6,19 @@ using System.Reflection;
 namespace Trailblazor;
 
 /// <summary>A group of conditions, and of groups inside it, that a <see cref="TbQueryBuilder"/> builds: an item
-/// matches when it meets all of them or any of them, as <see cref="Join"/> says. It reads and writes as JSON, so a
+/// matches when it meets all of them or any of them, as <see cref="Join"/> says, or the opposite when
+/// <see cref="Not"/> is set. It reads and writes as JSON, so a
 /// query can be saved, and <see cref="ToExpression{T}"/> turns it into a filter for a list or a database query.
 /// </summary>
 public sealed partial class QueryGroup
 {
     /// <summary>Whether an item has to meet all of the conditions and groups, or any of them.</summary>
     public QueryJoin Join { get; init; }
+
+    /// <summary>Whether the group matches the items its conditions and groups leave out: with
+    /// <see cref="QueryJoin.And"/>, an item matches unless it meets all of them, and with <see cref="QueryJoin.Or"/>,
+    /// when it meets none of them. A group with nothing to check still matches every item.</summary>
+    public bool Not { get; init; }
 
     /// <summary>The conditions, each on a field named by its <see cref="GridFilter.Column"/>, which is a
     /// <see cref="QueryField.Key"/>.</summary>
@@ -41,8 +47,13 @@ public sealed partial class QueryGroup
             .. group.Conditions.Select(condition => ConditionOf(condition, item, type)).OfType<Expression>(),
             .. group.Groups.Select(inner => BodyOf(inner, item, type)).OfType<Expression>(),
         ];
-        return parts.Count == 0 ? null
-            : parts.Aggregate(group.Join == QueryJoin.And ? Expression.AndAlso : Expression.OrElse);
+        if (parts.Count == 0)
+        {
+            return null;
+        }
+
+        var body = parts.Aggregate(group.Join == QueryJoin.And ? Expression.AndAlso : Expression.OrElse);
+        return group.Not ? Expression.Not(body) : body;
     }
 
     private static Expression? ConditionOf(GridFilter condition, ParameterExpression item,

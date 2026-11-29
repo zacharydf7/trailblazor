@@ -13,6 +13,9 @@ public sealed record QueryBuilderLabels
     /// <summary>The Match list's choice for any of the conditions. Leave it null for the app's text for <see cref="TbStrings.QueryBuilderAny"/>.</summary>
     public string? Any { get; init; }
 
+    /// <summary>The toggle button that makes a group match the items its conditions leave out. Leave it null for the app's text for <see cref="TbStrings.QueryBuilderNot"/>.</summary>
+    public string? Not { get; init; }
+
     /// <summary>Names a condition's list of fields. Leave it null for the app's text for <see cref="TbStrings.QueryBuilderField"/>.</summary>
     public string? Field { get; init; }
 

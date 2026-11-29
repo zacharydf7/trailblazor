@@ -98,6 +98,7 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     private Group GroupOf(QueryGroup query) => new()
     {
         Join = query.Join,
+        Not = query.Not,
         Conditions = [.. query.Conditions.Select(ConditionOf)],
         Groups = [.. query.Groups.Select(GroupOf)],
     };
@@ -130,6 +131,7 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     private static QueryGroup QueryOf(Group group) => new()
     {
         Join = group.Join,
+        Not = group.Not,
         Conditions = [.. group.Conditions.Select(condition =>
             new GridFilter(condition.Field.Key, condition.Operator, condition.Value))],
         Groups = [.. group.Groups.Select(QueryOf)],
@@ -185,6 +187,12 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     private Task JoinAsync(Group group, QueryJoin join)
     {
         group.Join = join;
+        return ChangedAsync("change");
+    }
+
+    private Task NotAsync(Group group, bool not)
+    {
+        group.Not = not;
         return ChangedAsync("change");
     }
 
@@ -266,6 +274,8 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     private sealed class Group
     {
         public QueryJoin Join { get; set; }
+
+        public bool Not { get; set; }
 
         public List<Condition> Conditions { get; init; } = [];
 

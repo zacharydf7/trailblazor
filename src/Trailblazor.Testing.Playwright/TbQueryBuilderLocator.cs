@@ -58,6 +58,20 @@ public sealed class TbQueryBuilderLocator(ILocator scope, string? label)
         await select.ChooseAsync((await select.OptionsAsync())[join == QueryJoin.And ? 0 : 1]);
     }
 
+    /// <summary>Presses or releases the group's Not button, which makes the group match the items its conditions
+    /// leave out, and waits until it shows as asked. Changes nothing when the button is already as asked.</summary>
+    public async Task NotAsync(bool not, params int[] group)
+    {
+        var button = GroupOf(group).Locator(":scope > [data-part=group-header] [data-part=not]");
+        var pressed = not ? "true" : "false";
+        if (await button.GetAttributeAsync("aria-pressed") != pressed)
+        {
+            await button.ClickAsync();
+        }
+
+        await Assertions.Expect(button).ToHaveAttributeAsync("aria-pressed", pressed);
+    }
+
     private ILocator Conditions(int[] group) =>
         GroupOf(group).Locator(":scope > [data-part=conditions] > li > [data-part=condition]");
 

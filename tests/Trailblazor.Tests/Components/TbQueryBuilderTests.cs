@@ -133,6 +133,37 @@ public class TbQueryBuilderTests : BunitContext
     }
 
     [Fact]
+    public async Task NotAsync_ShouldPressTheGroupsNotButtonAndCarryItIntoTheQuery_WhenPressed()
+    {
+        var cut = RenderSearch();
+        await Search(cut).AddGroupAsync();
+
+        await Search(cut).NotAsync(true, 1);
+        await Search(cut).NotAsync(true, 1);
+
+        var buttons = cut.FindAll("[data-part=group-header] [data-part=not]");
+        Assert.Equal(["Not", "Not"], buttons.Select(button => button.TextContent.Trim()));
+        Assert.Equal(["false", "true"], buttons.Select(button => button.GetAttribute("aria-pressed")));
+        Assert.Equal((false, true), (Last.Not, Last.Groups.Single().Not));
+        await Search(cut).NotAsync(true);
+        await Search(cut).NotAsync(false, 1);
+        Assert.Equal((true, false), (Last.Not, Last.Groups.Single().Not));
+    }
+
+    [Fact]
+    public void Value_ShouldPressTheNotButton_WhenTheParentSetsAGroupWithNot()
+    {
+        var cut = RenderSearch(parameters => parameters.Add(builder => builder.Value, new QueryGroup
+        {
+            Groups = [new() { Not = true, Conditions = [new("Loop", FilterOperator.EqualTo, true)] }],
+        }).Add(builder => builder.Labels, new QueryBuilderLabels { Not = "Exclude" }));
+
+        Assert.Equal(["false", "true"],
+            cut.FindAll("[data-part=not]").Select(button => button.GetAttribute("aria-pressed")));
+        Assert.Contains("Exclude", cut.Find("[data-part=not]").TextContent);
+    }
+
+    [Fact]
     public async Task AddGroupAsync_ShouldThrow_WhenTheGroupIsAtTheDeepestLevel()
     {
         var cut = RenderSearch(parameters => parameters.Add(builder => builder.MaxDepth, 2));

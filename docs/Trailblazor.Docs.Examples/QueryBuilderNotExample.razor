@@ -1,0 +1,42 @@
+<TbStack Gap="3">
+    <TbQueryBuilder Label="Trail search" Fields="Fields" @bind-Value="_query" />
+    <TbText>Matching trails: @string.Join(", ", Trails.AsQueryable().Where(_query.ToExpression<Trail>())
+        .Select(trail => trail.Name))</TbText>
+</TbStack>
+
+@code {
+    // Long trails, leaving out the ones on a ridge and the hard ones.
+    private QueryGroup _query = new()
+    {
+        Conditions = [new("LengthKm", FilterOperator.GreaterThanOrEqualTo, 5m)],
+        Groups =
+        [
+            new()
+            {
+                Not = true, Join = QueryJoin.Or,
+                Conditions = [new("Region", FilterOperator.Contains, "ridge"), new("Difficulty", FilterOperator.EqualTo,
+                    Difficulty.Hard)],
+            },
+        ],
+    };
+
+    public enum Difficulty
+    {
+        Easy,
+        Moderate,
+        Hard,
+    }
+
+    public sealed record Trail(string Name, string Region, double LengthKm, Difficulty Difficulty);
+
+    private static readonly IReadOnlyList<QueryField> Fields = QueryField.For<Trail>();
+
+    private static readonly Trail[] Trails =
+    [
+        new("Pine Hollow", "North ridge", 6.4, Difficulty.Easy),
+        new("Eagle Ridge", "North ridge", 14.2, Difficulty.Hard),
+        new("Cedar Flats", "River valley", 3.1, Difficulty.Easy),
+        new("Ridge Loop", "River valley", 8.5, Difficulty.Moderate),
+        new("Summit Trail", "High peaks", 11.0, Difficulty.Hard),
+    ];
+}

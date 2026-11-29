@@ -210,6 +210,7 @@ Trailblazor.Testing.Playwright.TbQueryBuilderLocator.AddConditionAsync(params in
 Trailblazor.Testing.Playwright.TbQueryBuilderLocator.AddGroupAsync(params int[]! group) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbQueryBuilderLocator.Condition(int number, params int[]! group) -> Trailblazor.Testing.Playwright.TrailblazorPage!
 Trailblazor.Testing.Playwright.TbQueryBuilderLocator.JoinAsync(Trailblazor.QueryJoin join, params int[]! group) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbQueryBuilderLocator.NotAsync(bool not, params int[]! group) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbQueryBuilderLocator.RemoveGroupAsync(params int[]! group) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbQueryBuilderLocator.RemoveConditionAsync(int number, params int[]! group) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbQueryBuilderLocator.TbQueryBuilderLocator(Microsoft.Playwright.ILocator! scope, string? label) -> void

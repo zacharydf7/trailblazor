@@ -182,6 +182,28 @@ public class QueryGroupTests
     }
 
     [Fact]
+    public void ToExpression_ShouldMatchTheItemsAGroupLeavesOut_WhenTheGroupHasNot()
+    {
+        QueryGroup Query(bool not) => new()
+        {
+            Not = not,
+            Conditions = [new("Name", FilterOperator.DoesNotContain, "hollow")],
+            Groups =
+            [
+                new()
+                {
+                    Not = true, Join = QueryJoin.Or,
+                    Conditions = [new("Loop", FilterOperator.EqualTo, true), new("Sites", FilterOperator.GreaterThan, 20m)],
+                },
+                new() { Not = true },
+            ],
+        };
+
+        Assert.Equal(["Eagle Ridge"], Matching(Query(not: false)));
+        Assert.Equal(["Pine Hollow", "Cedar Flats", "Ridge Loop"], Matching(Query(not: true)));
+    }
+
+    [Fact]
     public void ToExpression_ShouldLeaveOutACondition_WhenItIsWaitingForItsValue()
     {
         Assert.Equal(["Eagle Ridge"], Matching(Where(new GridFilter("Name", FilterOperator.Contains), new GridFilter("Name",
@@ -192,9 +214,10 @@ public class QueryGroupTests
     [Fact]
     public void ToExpression_ShouldMatchAsBefore_WhenTheQueryIsReadBackFromJson()
     {
-        var query = new QueryGroup
+        QueryGroup Query(bool not) => new()
         {
             Join = QueryJoin.Or,
+            Not = not,
             Conditions =
             [
                 new("Difficulty", FilterOperator.IsAnyOf, new[] { Difficulty.Moderate }),
@@ -203,11 +226,13 @@ public class QueryGroupTests
             ],
         };
 
-        var json = JsonSerializer.Serialize(query);
+        var json = JsonSerializer.Serialize(Query(not: false));
         var read = JsonSerializer.Deserialize<QueryGroup>(json)!;
+        var notRead = JsonSerializer.Deserialize<QueryGroup>(JsonSerializer.Serialize(Query(not: true)))!;
 
         Assert.Contains("\"Join\":\"Or\"", json);
         Assert.Equal(["Eagle Ridge", "Cedar Flats", "Ridge Loop"], Matching(read));
+        Assert.Equal(["Pine Hollow"], Matching(notRead));
     }
 
     [Fact]
@@ -282,6 +307,19 @@ public class QueryGroupTests
         Assert.Equal("startswith(tolower(Name),'pine') and (Loop eq false or Sites lt 10) and Sites gt 2",
             query.ToODataFilter<Trail>());
         Assert.Equal("", new QueryGroup().ToODataFilter<Trail>());
+    }
+
+    [Fact]
+    public void ToODataFilter_ShouldWrapAGroupInNot_WhenTheGroupHasNot()
+    {
+        var query = new QueryGroup
+        {
+            Not = true,
+            Conditions = [new("Name", FilterOperator.StartsWith, "pine")],
+            Groups = [new() { Not = true, Conditions = [new("Loop", FilterOperator.EqualTo, true)] }],
+        };
+
+        Assert.Equal("not (startswith(tolower(Name),'pine') and not (Loop eq true))", query.ToODataFilter<Trail>());
     }
 
     [Fact]

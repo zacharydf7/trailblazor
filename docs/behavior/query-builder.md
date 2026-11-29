@@ -6,7 +6,7 @@ Familiar apps: Jira's advanced search builder, Notion's and Airtable's filter gr
 
 ## Keyboard
 
-- [x] Tab moves through each group's Match list, its conditions' fields and remove buttons, and its Add buttons, in order. `TbQueryBuilder.razor`
+- [x] Tab moves through each group's Not button and Match list, its conditions' fields and remove buttons, and its Add buttons, in order. `TbQueryBuilder.razor`
 - [x] Enter on Add condition adds a condition and moves focus to its Field list. `QueryBuilderTests.Focus_ShouldFollowAddedAndRemovedConditions_WhenTheButtonsArePressedWithTheKeyboard`
 - [x] Enter on a condition's remove button removes it and moves focus to its group's Add condition button. `QueryBuilderTests.Focus_ShouldFollowAddedAndRemovedConditions_WhenTheButtonsArePressedWithTheKeyboard`
 - [x] Each field takes the keys it takes anywhere else, since it is the same select, number field, date picker or text field. `TbQueryBuilder.razor`
@@ -17,6 +17,7 @@ Familiar apps: Jira's advanced search builder, Notion's and Airtable's filter gr
 - [x] A group nests with its own join, so a query can match all of some conditions and any of others. `QueryBuilderTests.Group_ShouldJoinItsConditionsItsOwnWay_WhenNestedInTheQuery`
 - [x] Each field offers the comparisons that suit it: text ones for text, Before and After for a date, and Is any of for a choice. `TbQueryBuilderTests.Condition_ShouldOfferDayComparisonsAndAChoiceList_WhenItsFieldIsADateOrAChoice`
 - [x] A condition drops its value when its field changes or its comparison takes none. `TbQueryBuilderTests.Condition_ShouldDropItsValue_WhenItsFieldChangesOrItsComparisonTakesNone`
+- [x] A group's Not button makes it match the items its conditions leave out, and the query and its expression carry it. `QueryBuilderTests.Not_ShouldMatchTheItemsAGroupLeavesOut_WhenItsButtonIsPressed`, `TbQueryBuilderTests.NotAsync_ShouldPressTheGroupsNotButtonAndCarryItIntoTheQuery_WhenPressed`, `QueryGroupTests.ToExpression_ShouldMatchTheItemsAGroupLeavesOut_WhenTheGroupHasNot`
 - [x] Groups nest no deeper than `MaxDepth`. `TbQueryBuilderTests.AddGroupAsync_ShouldThrow_WhenTheGroupIsAtTheDeepestLevel`
 - [x] A query read back from JSON shows as it was saved. `TbQueryBuilderTests.Value_ShouldShowAQueryReadBackFromJson_WhenTheParentSetsIt`
 - [x] A query writes as an OData `$filter` that matches the items its expression matches, with quotes in text doubled. `QueryGroupTests.ToODataFilter_ShouldWriteEachTextAndEmptyComparison_WhenGivenOne`, `QueryGroupTests.ToODataFilter_ShouldWrapInnerGroupsAndLeaveOutWaitingConditions_WhenTheQueryNests`
@@ -29,6 +30,7 @@ Familiar apps: Jira's advanced search builder, Notion's and Airtable's filter gr
 ## Focus
 
 - [x] A new group's Match list takes focus. `TbQueryBuilder.razor`
+- [x] The Not button is a toggle button, so screen readers say whether it's pressed. `TbQueryBuilderTests.NotAsync_ShouldPressTheGroupsNotButtonAndCarryItIntoTheQuery_WhenPressed`
 - [x] Removing a group moves focus to its parent group's Add condition button. `TbQueryBuilderTests.Remove_ShouldTakeOutTheConditionOrGroupAndFocusItsGroupsAddButton_WhenClicked`
 - [x] In forced colors, each condition's fields keep their borders. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`
 

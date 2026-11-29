@@ -6691,6 +6691,17 @@ public sealed class TbQueryBuilderDriver
         await select.ChooseAsync(select.Options[join == QueryJoin.And ? 0 : 1]);
     }
 
+    /// <summary>Presses or releases the group's Not button, which makes the group match the items its conditions
+    /// leave out. Changes nothing when the button is already as asked.</summary>
+    public async Task NotAsync(bool not, params int[] group)
+    {
+        var button = GroupOf(group).QuerySelector(":scope > [data-part=group-header] [data-part=not]")!;
+        if (button.GetAttribute("aria-pressed") != (not ? "true" : "false"))
+        {
+            await button.ClickAsync(new MouseEventArgs());
+        }
+    }
+
     private static Task Click(IElement group, string part, string button) =>
         (group.QuerySelector($":scope > [data-part={part}] [data-part={button}]") ?? throw new InvalidOperationException(
             $"The query builder's group has no {button.Replace('-', ' ')} button here.")).ClickAsync(new MouseEventArgs());

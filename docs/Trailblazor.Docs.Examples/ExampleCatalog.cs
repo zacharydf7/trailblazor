@@ -12565,6 +12565,11 @@ public static class ExampleCatalog
                     + "group with its own join. "
                     + "`QueryGroup.ToExpression<T>()` turns the query into a filter for `Where`, here on a list for a "
                     + "data grid, and the same works on an EF Core query.", typeof(QueryBuilderExample)),
+                new("not", "Leave matches out", "Each group's Not button makes it match the items its conditions "
+                    + "leave out: with All of these, an item matches unless it meets all of them, and with Any of "
+                    + "these, when it meets none of them. Here the inner group leaves out the trails on a ridge and the "
+                    + "hard ones. `QueryGroup.Not` holds it, and it carries into `ToExpression<T>()`, "
+                    + "`ToODataFilter<T>()` and the JSON.", typeof(QueryBuilderNotExample)),
                 new("save", "Save a query", "`@bind-Value` holds the query as a `QueryGroup`, which reads and writes as "
                     + "JSON, so a saved search comes back as it was. `MaxDepth` limits how deep groups nest; here it's 2, "
                     + "so the groups inside the outer one can't have groups of their own.", typeof(QueryBuilderSaveExample)),
@@ -12581,9 +12586,10 @@ public static class ExampleCatalog
             ],
             Keyboard =
             [
-                new(["Tab", "Shift+Tab"], "Moves through each group's Match list, its conditions' fields and remove "
-                    + "buttons, and its Add buttons, in order.") { When = "In the query builder" },
-                new(["Enter", "Space"], "Adds a condition or a group, or removes one.") { When = "On a button" },
+                new(["Tab", "Shift+Tab"], "Moves through each group's Not button and Match list, its conditions' "
+                    + "fields and remove buttons, and its Add buttons, in order.") { When = "In the query builder" },
+                new(["Enter", "Space"], "Adds a condition or a group, removes one, or presses or releases a "
+                    + "group's Not button.") { When = "On a button" },
             ],
             Labeling =
             [
@@ -12591,6 +12597,7 @@ public static class ExampleCatalog
                     + "number, and each condition one named \"Condition\" and its number in its group.",
                 "A condition's fields are named Field, Comparison and Value, and its remove button \"Remove condition\" "
                     + "and its number, so a screen reader hears which condition it's in as it moves.",
+                "Each group's Not button is named by its text, \"Not\".",
                 "`Labels` replaces all of these words, the Match list and its choices, and the Add buttons' text, "
                     + "with `{0}` for a number. Its `Comparisons` names the comparisons, `Before`, `OnOrBefore`, "
                     + "`After` and `OnOrAfter` name a date's before and after comparisons, and `Yes` and `No` name a "
@@ -12600,6 +12607,8 @@ public static class ExampleCatalog
             [
                 "Adding a condition moves focus to its Field list, and adding a group to its Match list, so screen "
                     + "readers say where the new part is.",
+                "The Not button is a toggle button (`aria-pressed`), so screen readers say whether it's pressed, and "
+                    + "say it again as it changes.",
             ],
             Accessibility =
             [
@@ -12624,7 +12633,8 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("query-builder", "The query builder itself, which is the outer group."),
-                new("group-header", "A group's Match list and, for an inner group, its remove button."),
+                new("group-header", "A group's Not button, its Match list and, for an inner group, its remove button."),
+                new("not", "A group's Not button, which makes the group match the items its conditions leave out."),
                 new("join", "A group's Match list, which picks all or any of its conditions."),
                 new("remove-group", "An inner group's remove button."),
                 new("conditions", "A group's list of conditions."),
@@ -12645,7 +12655,8 @@ public static class ExampleCatalog
                     + "conditions and groups with `AddConditionAsync()` and `AddGroupAsync()`, and "
                     + "`Condition(1).Select(\"Field\").ChooseAsync(\"Region\")` fills one in. A group is named by its path "
                     + "of numbers, so `Condition(2, 1)` is the second condition of the first inner group, and "
-                    + "`JoinAsync(QueryJoin.Or, 1)` sets that group's join. `RemoveConditionAsync` and "
+                    + "`JoinAsync(QueryJoin.Or, 1)` sets that group's join, and `NotAsync(true, 1)` presses its Not "
+                    + "button. `RemoveConditionAsync` and "
                     + "`RemoveGroupAsync` remove them.",
                 "In bUnit, `cut.Tb().QueryBuilder(\"Trail search\")` from `Trailblazor.Testing` has the same methods, "
                     + "and the bound `Value` holds the query to assert on.",

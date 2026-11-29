@@ -18,7 +18,8 @@ public sealed partial class QueryGroup
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>() =>
         ODataOf(this, typeof(T), inner: false) ?? "";
 
-    // An inner group of two or more parts is wrapped in parentheses, since OData's and comes before its or.
+    // An inner group of two or more parts is wrapped in parentheses, since OData's and comes before its or, and so is
+    // a group with Not.
     private static string? ODataOf(QueryGroup group,
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type, bool inner)
     {
@@ -28,7 +29,8 @@ public sealed partial class QueryGroup
             .. group.Groups.Select(nested => ODataOf(nested, type, inner: true)).OfType<string>(),
         ];
         var joined = string.Join(group.Join == QueryJoin.And ? " and " : " or ", parts);
-        return parts.Count == 0 ? null : inner && parts.Count > 1 ? $"({joined})" : joined;
+        return parts.Count == 0 ? null : group.Not ? $"not ({joined})"
+            : inner && parts.Count > 1 ? $"({joined})" : joined;
     }
 
     private static string? ODataConditionOf(GridFilter condition,

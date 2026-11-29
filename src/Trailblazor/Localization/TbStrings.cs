@@ -995,6 +995,9 @@ public static class TbStrings
     /// <summary>"Any of these": the choice that makes a query builder group match items that meet any of its conditions.</summary>
     public const string QueryBuilderAny = "QueryBuilder.Any";
 
+    /// <summary>"Not": the toggle button that makes a query builder group match the items its conditions leave out.</summary>
+    public const string QueryBuilderNot = "QueryBuilder.Not";
+
     /// <summary>"Field": names a query builder condition's list of fields.</summary>
     public const string QueryBuilderField = "QueryBuilder.Field";
 
@@ -3037,6 +3040,7 @@ public static class TbStrings
         [QueryBuilderMatch] = "Match",
         [QueryBuilderAll] = "All of these",
         [QueryBuilderAny] = "Any of these",
+        [QueryBuilderNot] = "Not",
         [QueryBuilderField] = "Field",
         [QueryBuilderComparison] = "Comparison",
         [QueryBuilderCondition] = "Condition {0}",

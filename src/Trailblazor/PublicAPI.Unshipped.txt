@@ -5360,6 +5360,7 @@ static Trailblazor.ViewportLabels.operator ==(Trailblazor.ViewportLabels? left, 
 const Trailblazor.TbStrings.QueryBuilderMatch = "QueryBuilder.Match" -> string!
 const Trailblazor.TbStrings.QueryBuilderAll = "QueryBuilder.All" -> string!
 const Trailblazor.TbStrings.QueryBuilderAny = "QueryBuilder.Any" -> string!
+const Trailblazor.TbStrings.QueryBuilderNot = "QueryBuilder.Not" -> string!
 const Trailblazor.TbStrings.QueryBuilderField = "QueryBuilder.Field" -> string!
 const Trailblazor.TbStrings.QueryBuilderComparison = "QueryBuilder.Comparison" -> string!
 const Trailblazor.TbStrings.QueryBuilderCondition = "QueryBuilder.Condition" -> string!
@@ -5408,6 +5409,8 @@ Trailblazor.QueryGroup.Groups.get -> System.Collections.Generic.IReadOnlyList<Tr
 Trailblazor.QueryGroup.Groups.init -> void
 Trailblazor.QueryGroup.Join.get -> Trailblazor.QueryJoin
 Trailblazor.QueryGroup.Join.init -> void
+Trailblazor.QueryGroup.Not.get -> bool
+Trailblazor.QueryGroup.Not.init -> void
 Trailblazor.QueryGroup.QueryGroup() -> void
 Trailblazor.QueryGroup.ToExpression<T>() -> System.Linq.Expressions.Expression<System.Func<T, bool>!>!
 Trailblazor.QueryGroup.ToODataFilter<T>() -> string!
@@ -5449,6 +5452,8 @@ Trailblazor.QueryBuilderLabels.All.get -> string?
 Trailblazor.QueryBuilderLabels.All.init -> void
 Trailblazor.QueryBuilderLabels.Any.get -> string?
 Trailblazor.QueryBuilderLabels.Any.init -> void
+Trailblazor.QueryBuilderLabels.Not.get -> string?
+Trailblazor.QueryBuilderLabels.Not.init -> void
 Trailblazor.QueryBuilderLabels.Comparison.get -> string?
 Trailblazor.QueryBuilderLabels.Comparison.init -> void
 Trailblazor.QueryBuilderLabels.Condition.get -> string?

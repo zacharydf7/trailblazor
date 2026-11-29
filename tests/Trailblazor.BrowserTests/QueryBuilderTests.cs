@@ -44,6 +44,22 @@ public class QueryBuilderTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Not_ShouldMatchTheItemsAGroupLeavesOut_WhenItsButtonIsPressed(string browser)
+    {
+        var page = await OpenAsync(browser, "/query-builder");
+        var search = page.Tb().QueryBuilder("Trail search");
+
+        await search.AddConditionAsync();
+        await search.Condition(1).Select("Field").ChooseAsync("Loop");
+        await search.Condition(1).Select("Value").ChooseAsync("Yes");
+        await search.NotAsync(true);
+
+        await Expect(Readout(page)).ToHaveTextAsync("Eagle Ridge, Cedar Flats");
+        await search.NotAsync(false);
+        await Expect(Readout(page)).ToHaveTextAsync("Pine Hollow, Ridge Loop");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Focus_ShouldFollowAddedAndRemovedConditions_WhenTheButtonsArePressedWithTheKeyboard(string browser)
     {
         var page = await OpenAsync(browser, "/query-builder");

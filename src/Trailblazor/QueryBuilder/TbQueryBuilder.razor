@@ -10,6 +10,10 @@
     private RenderFragment GroupContent(Group group, Group? parent, int level, int number) =>
         @<text>
             <div data-part="group-header" class="tb-query-builder__header">
+                <TbButton Variant="Variant.Text" Size="Size.Small" PressedLook="PressedLook.Quiet" Pressed="group.Not"
+                          PressedChanged="not => NotAsync(group, not)" data-part="not">
+                    @Text(Labels.Not, TbStrings.QueryBuilderNot)
+                </TbButton>
                 <TbSelect TValue="QueryJoin" AriaLabel="@Text(Labels.Match, TbStrings.QueryBuilderMatch)" Size="Size.Small"
                           Value="group.Join" ValueChanged="join => JoinAsync(group, join)" AutoFocus="group == _added"
                           data-part="join">

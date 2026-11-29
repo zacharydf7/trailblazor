@@ -245,6 +245,7 @@ Trailblazor.Testing.TbQueryBuilderDriver.AddConditionAsync(params int[]! group) 
 Trailblazor.Testing.TbQueryBuilderDriver.AddGroupAsync(params int[]! group) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbQueryBuilderDriver.Condition(int number, params int[]! group) -> Trailblazor.Testing.TrailblazorMarkup!
 Trailblazor.Testing.TbQueryBuilderDriver.JoinAsync(Trailblazor.QueryJoin join, params int[]! group) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbQueryBuilderDriver.NotAsync(bool not, params int[]! group) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbQueryBuilderDriver.RemoveConditionAsync(int number, params int[]! group) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbQueryBuilderDriver.RemoveGroupAsync(params int[]! group) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TrailblazorMarkup.QueryBuilder(string? label = null) -> Trailblazor.Testing.TbQueryBuilderDriver!
