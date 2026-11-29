@@ -4330,7 +4330,7 @@ const Trailblazor.TbStrings.AppShellMenu = "AppShell.Menu" -> string!
 const Trailblazor.TbStrings.AppShellNavigation = "AppShell.Navigation" -> string!
 const Trailblazor.TbStrings.AppShellSkipToContent = "AppShell.SkipToContent" -> string!
 override Trailblazor.TbAppShell.OnInitialized() -> void
-override Trailblazor.TbAppShell.OnParametersSet() -> void
+override Trailblazor.TbAppShell.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Trailblazor.TbNavGroup.OnInitialized() -> void
 override Trailblazor.TbNavGroup.OnParametersSet() -> void
 override Trailblazor.TbNavLink.OnInitialized() -> void

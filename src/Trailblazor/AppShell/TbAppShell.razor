@@ -80,6 +80,8 @@
     private bool _lastAsideOpen;
     // The window's breakpoint, which only the browser can tell; null until it has.
     private Breakpoint? _window;
+    // Whether the aside would show in its drawer at the last check, so a move into the drawer can close it.
+    private bool _inDrawer;
     private IAsyncDisposable? _breakpoints;
     private bool _observing;
     private bool _disposed;
@@ -102,18 +104,20 @@
     public RenderFragment? Footer { get; set; }
 
     /// <summary>A panel at the end of the page, such as details, filters or settings for what the page shows. While
-    /// <see cref="AsideOpen"/> is true, it sits beside the page on a wide window and opens in a drawer from the end
-    /// on a narrow one.</summary>
+    /// <see cref="AsideOpen"/> is true, it sits beside the page from <see cref="Breakpoint"/> up and opens in a drawer
+    /// from the end on a narrower window.</summary>
     [Parameter]
     public RenderFragment? Aside { get; set; }
 
     /// <summary>Whether the aside shows. Bind it with <c>@bind-AsideOpen</c> and toggle it from a button of the
-    /// app's own, such as one in the app bar. It turns false when people dismiss the drawer, and when the window
-    /// narrows, so the drawer never opens over the page by itself.</summary>
+    /// app's own, such as one in the app bar. It turns false when people dismiss the drawer, and when the aside would
+    /// move into its drawer without the app opening it: the window narrows past <see cref="Breakpoint"/>, the page
+    /// opens on a narrow window, or <see cref="Breakpoint"/> or <see cref="Aside"/> changes. So the drawer never
+    /// opens over the page by itself.</summary>
     [Parameter]
     public bool AsideOpen { get; set; }
 
-    /// <summary>Raised when the aside opens or closes.</summary>
+    /// <summary>Raised with false when the shell closes the aside, as <see cref="AsideOpen"/> describes.</summary>
     [Parameter]
     public EventCallback<bool> AsideOpenChanged { get; set; }
 
@@ -165,6 +169,8 @@
 
     private bool AsideBeside => Aside is not null && _asideOpen && !IsNarrow;
 
+    private bool InDrawer => Aside is not null && IsNarrow;
+
     private string MainId => $"{_id}-main";
 
     // The page keeps its own path, since a bare #id would resolve against the app's base address.
@@ -174,7 +180,7 @@
     protected override void OnInitialized() => NavigationManager.LocationChanged += OnLocationChanged;
 
     /// <inheritdoc />
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
         if (NavigationOpen != _lastOpen)
         {
@@ -192,6 +198,11 @@
         {
             _lastAsideOpen = AsideOpen;
             _asideOpen = AsideOpen;
+            _inDrawer = InDrawer;
+        }
+        else
+        {
+            await CloseIfMovedIntoDrawerAsync();
         }
     }
 
@@ -251,18 +262,26 @@
         return AsideOpenChanged.InvokeAsync(false);
     }
 
-    // Narrowing closes an aside beside the page rather than open its drawer over the page.
+    // An open aside that moves into its drawer closes rather than open the drawer over the page.
+    private async Task<bool> CloseIfMovedIntoDrawerAsync()
+    {
+        var moved = InDrawer && !_inDrawer;
+        _inDrawer = InDrawer;
+        if (!moved || !_asideOpen)
+        {
+            return false;
+        }
+
+        await CloseAsideAsync();
+        return true;
+    }
+
     private Task OnBreakpointAsync(Breakpoint window) => InvokeAsync(async () =>
     {
         try
         {
-            var wasNarrow = IsNarrow;
             _window = window;
-            if (IsNarrow && !wasNarrow && _asideOpen)
-            {
-                await CloseAsideAsync();
-            }
-            else
+            if (!await CloseIfMovedIntoDrawerAsync())
             {
                 StateHasChanged();
             }

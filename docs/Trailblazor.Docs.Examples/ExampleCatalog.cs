@@ -6634,8 +6634,7 @@ public static class ExampleCatalog
             ],
             WhenNotToUse =
             [
-                "For a panel that opens over the page from one place in the app, use a [drawer](components/drawer); "
-                    + "for one that stays beside every page, such as details or filters, use the shell's `Aside`.",
+                "For a panel that opens over the page from one place in the app, use a [drawer](components/drawer).",
                 "For the sections of one page, use [tabs](components/tabs) or a "
                     + "[table of contents](components/table-of-contents).",
             ],
@@ -6647,22 +6646,22 @@ public static class ExampleCatalog
                 new("basic", "App shell", "`Header` holds a `TbAppBar` across the top, `Navigation` a `TbNavMenu` "
                     + "beside the page, and the page goes in the `main` landmark, with a link that skips to it. The "
                     + "app bar's menu button narrows the navigation to a rail of icons, bound with "
-                    + "`@bind-NavigationCollapsed`. On a window narrower than 768px, the navigation leaves the page and "
-                    + "the button opens it in a drawer instead, which closes when people follow a link. Here the shell "
-                    + "sits inside this page, so its landmarks are inside the page's own; in an app it is the frame.",
+                    + "`@bind-NavigationCollapsed`. On a window narrower than its `Breakpoint`, 768px by default, the "
+                    + "navigation leaves the page and the button opens it in a drawer instead, which closes when "
+                    + "people follow a link. Here the shell sits inside this page, so its landmarks are inside the "
+                    + "page's own; in an app it is the frame.",
                     typeof(AppShellExample)),
                 new("aside", "Aside", "`Aside` holds a panel at the end of the page, such as filters, details or "
-                    + "settings for what the page shows. Bind `@bind-AsideOpen` and toggle it from a button of your "
-                    + "own, here the app bar's Filters button. On a wide window the aside sits beside the page and "
-                    + "narrows it; on a window narrower than the shell's `Breakpoint`, 768px by default, it opens in a "
-                    + "drawer from the end instead. "
-                    + "Narrowing the window closes it, so the drawer never opens over the page by itself. "
-                    + "`Labels.Aside` names it.",
+                    + "settings for what the page shows. Bind `AsideOpen` with `@bind-AsideOpen` and toggle it from a "
+                    + "button of your own, here the app bar's Filters button. On a wide window the aside sits beside "
+                    + "the page and narrows it; on a window narrower than the shell's `Breakpoint`, 768px by default, "
+                    + "it opens in a drawer from the end instead. Narrowing the window past the breakpoint closes it, "
+                    + "so the drawer never opens over the page by itself. `Labels.Aside` names it.",
                     typeof(AppShellAsideExample)),
                 new("breakpoint", "Breakpoint", "`Breakpoint` sets the window width from which the navigation and the "
                     + "aside sit beside the page: `Sm` 640px, `Md` 768px (the default), `Lg` 1024px or `Xl` 1280px. "
                     + "On a narrower window they open in drawers. `Xs` keeps them beside the page at every width. Here "
-                    + "it's `Lg`, for navigation that needs a wide page beside it. The window's width decides, not the "
+                    + "it's `Lg`, for pages that need room beside the navigation. The window's width decides, not the "
                     + "shell's, so the layout is right from the first paint, before the page is interactive.",
                     typeof(AppShellBreakpointExample)),
                 new("nav-menu", "Nav menu", "Each `TbNavLink` is marked as the current page when the address matches "
@@ -6767,13 +6766,19 @@ public static class ExampleCatalog
                 new("The aside's content renders in one place at a time, beside the page or in its drawer, so its "
                     + "components start over when the window crosses the breakpoint. Keep what they hold, such as the "
                     + "filters chosen, in the page or a service."),
+                new("The shell lives in the app's layout, so a page fills the aside through Blazor's sections: a "
+                    + "`SectionOutlet` in `Aside` and the page's own `SectionContent` with the same name. Keep "
+                    + "`AsideOpen` where both the layout and the page reach it, such as a scoped service that raises "
+                    + "an event when it changes, which the layout handles with `StateHasChanged`."),
+                new("Narrowing the window past the breakpoint takes an open aside off the page. Focus in it isn't "
+                    + "moved anywhere, so the browser drops it."),
             ],
             Target = new("navigation", "Main"),
             Blocks = ["tb-app-shell", "tb-app-bar", "tb-nav-menu"],
             DataParts =
             [
-                new("app-shell", "The shell around the whole app, with `tb-app-shell--beside-from-md` or the "
-                    + "class for its other `Breakpoint`."),
+                new("app-shell", "The shell around the whole app, with `tb-app-shell--beside-from-md`, or `-sm`, "
+                    + "`-lg`, `-xl` or `-xs` in place of `-md` for another `Breakpoint`."),
                 new("skip-link", "The link that skips to the page's content."),
                 new("navigation", "The navigation beside the page."),
                 new("main", "The page's content."),
@@ -6815,10 +6820,12 @@ public static class ExampleCatalog
                     + "`Breakpoint`, 768px by default, to test the drawers.",
                 "On a narrow window, open the drawer with `GetByRole(AriaRole.Button, new() { Name = \"Navigation\" "
                     + "})`.",
-                "Find the aside with `GetByRole(AriaRole.Complementary, new() { Name = \"Trail filters\" })`, and "
-                    + "its drawer on a narrow window with `GetByRole(AriaRole.Dialog, ...)` by the same name.",
+                "Find the aside by its `Labels.Aside` name, \"Side panel\" by default, with "
+                    + "`GetByRole(AriaRole.Complementary, new() { Name = \"Side panel\" })`, and its drawer on a "
+                    + "narrow window with `GetByRole(AriaRole.Dialog, ...)` by the same name.",
                 "In bUnit, the fake browser's window is 1280px wide, so the aside sits beside the page. To test its "
-                    + "drawer, call `ResizeAsync(600, 800)` on the `FakeBrowserService`, then open the aside.",
+                    + "drawer, call `ResizeAsync(600, 800)` on `Services.GetRequiredService<FakeBrowserService>()`, "
+                    + "before rendering or through `cut.InvokeAsync` after, then open the aside.",
                 "In bUnit, navigate with the `NavigationManager` to make a link current; both menu buttons render, "
                     + "since only the stylesheet chooses between them.",
             ],
@@ -14090,9 +14097,10 @@ public static class ExampleCatalog
             [
                 "For a question or a short form people must answer before going on, use a [dialog](components/dialog).",
                 "For a few actions on one item, use a [menu](components/menu).",
-                "For navigation that stays on the page, put the links in the page's own layout.",
+                "For navigation, filters or details that stay beside the page, use the "
+                    + "[app shell](components/app-shell)'s `Navigation` and `Aside`.",
             ],
-            Related = ["dialog", "popover", "menu"],
+            Related = ["dialog", "popover", "menu", "app-shell"],
             Pattern = new("dialog (modal)", "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"),
             Sections =
             [

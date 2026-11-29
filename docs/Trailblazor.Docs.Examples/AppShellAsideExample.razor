@@ -14,7 +14,7 @@
         <ChildContent>
             <TbStack Gap="3" class="tb-p-4">
                 <TbText TextStyle="TextStyle.Title">Trails</TbText>
-                <TbText>@(_dogs ? "4 trails allow dogs." : "12 trails match.")</TbText>
+                <TbText>@Matches trails match.</TbText>
             </TbStack>
         </ChildContent>
         <Aside>
@@ -31,4 +31,6 @@
     private bool _filtersOpen = true;
     private bool _dogs;
     private bool _loop;
+
+    private int Matches => (_dogs, _loop) switch { (true, true) => 2, (true, false) => 4, (false, true) => 5, _ => 12 };
 }

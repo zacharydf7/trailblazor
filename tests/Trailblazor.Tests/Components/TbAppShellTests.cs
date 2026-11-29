@@ -309,6 +309,34 @@ public class TbAppShellTests : BunitContext
     }
 
     [Fact]
+    public async Task Breakpoint_ShouldCloseTheAsideRatherThanOpenItsDrawer_WhenItRisesPastTheWindow()
+    {
+        var changes = new List<bool>();
+        await Browser.ResizeAsync(1000, 800);
+        var cut = RenderWithAside(open: true, changes);
+
+        cut.Render(parameters => parameters.Add(shell => shell.Breakpoint, Breakpoint.Lg));
+
+        Assert.Empty(cut.FindAll("aside, dialog"));
+        Assert.Equal([false], changes);
+    }
+
+    [Fact]
+    public async Task Aside_ShouldCloseRatherThanReopenItsDrawer_WhenItsContentComesBack()
+    {
+        var changes = new List<bool>();
+        await Browser.ResizeAsync(600, 800);
+        var cut = RenderWithAside(open: false, changes);
+        cut.Render(parameters => parameters.Add(shell => shell.AsideOpen, true));
+        cut.Render(parameters => parameters.Add(shell => shell.Aside, (RenderFragment?)null));
+
+        cut.Render(parameters => parameters.Add(shell => shell.Aside, "Saddle loop, 12 km"));
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("aside, dialog")));
+        Assert.Equal([false], changes);
+    }
+
+    [Fact]
     public void AppBar_ShouldShowNoMenuButton_WhenItIsOutsideAShell()
     {
         var cut = Render<TbAppBar>(parameters => parameters.Add(bar => bar.Start, "logo")
