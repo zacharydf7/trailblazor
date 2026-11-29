@@ -63,9 +63,38 @@ public class TbDataGridSelectMatchingTests : BunitContext
         await grid.WaitForRowsAsync();
 
         await grid.SelectAllAsync();
-        await cut.Find("table").TriggerEventAsync("ontbselectall", EventArgs.Empty);
 
         host.WaitForAssertion(() => Assert.Equal(["12 selected"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public async Task SelectAll_ShouldReadNothingNewOut_WhenEveryMatchingRowIsAlreadySelected()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderGrid();
+        var grid = cut.Tb().Grid("Trails");
+        await grid.WaitForRowsAsync();
+        await grid.SelectAllAsync();
+
+        await cut.Find("table").TriggerEventAsync("ontbselectall", EventArgs.Empty);
+
+        Assert.Equal(["12 selected"], host.FindAll("[role=status] p").Select(p => p.TextContent));
+    }
+
+    [Fact]
+    public async Task SelectAll_ShouldReadOutHowManyRowsAreSelected_WhenSomeMatchingRowsWereUnselected()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderGrid();
+        var grid = cut.Tb().Grid("Trails");
+        await grid.WaitForRowsAsync();
+        await grid.SelectAllAsync();
+        await grid.UnselectAsync("Hollow 2");
+
+        await cut.Find("table").TriggerEventAsync("ontbselectall", EventArgs.Empty);
+
+        host.WaitForAssertion(() => Assert.Equal(["12 selected", "12 selected"],
             host.FindAll("[role=status] p").Select(p => p.TextContent)));
     }
 
