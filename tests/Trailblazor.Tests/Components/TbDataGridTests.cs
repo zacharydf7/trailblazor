@@ -924,6 +924,32 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
+    public void LoadingContent_ShouldTakeTheMessagesPlaceButKeepItForScreenReaders_WhenThereAreNoRowsYet()
+    {
+        var cut = RenderTrails([], configure: parameters => parameters.Add(grid => grid.Loading, true)
+            .Add(grid => grid.LoadingContent, (RenderFragment)(builder =>
+                builder.AddMarkupContent(0, "<div class=\"skeleton-row\"></div>"))));
+
+        var cell = cut.Find("[data-part=loading] td");
+        Assert.Single(cell.QuerySelectorAll("[aria-hidden=true] > .skeleton-row"));
+        Assert.Equal("Loading…", cell.QuerySelector(".tb-visually-hidden")!.TextContent);
+        Assert.Equal("Loading…", cell.TextContent.Trim());
+    }
+
+    [Fact]
+    public void ToolbarContent_ShouldShowTheBarWithItBeforeTheBuiltInControls_WhenGiven()
+    {
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.ToolbarContent,
+            (RenderFragment)(builder => builder.AddContent(0, "Trails"))));
+        var withExport = RenderTrails(configure: parameters => parameters.Add(grid => grid.Exportable, true)
+            .Add(grid => grid.ToolbarContent, (RenderFragment)(builder => builder.AddContent(0, "Trails"))));
+
+        Assert.Equal("Trails", cut.Find("[data-part=toolbar] > [data-part=toolbar-content]").TextContent);
+        Assert.Equal(["toolbar-content", "export"], withExport.Find("[data-part=toolbar]").Children
+            .Select(child => child.GetAttribute("data-part")));
+    }
+
+    [Fact]
     public void Loading_ShouldShowTheBarAndKeepTheRows_WhenRowsReload()
     {
         var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.Loading, true));

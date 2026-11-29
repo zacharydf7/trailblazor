@@ -8996,3 +8996,7 @@ Trailblazor.TbFieldRow.LabelPosition.get -> Trailblazor.FieldLabelPosition
 Trailblazor.TbFieldRow.LabelPosition.set -> void
 Trailblazor.TbModelFields<TModel>.LabelPosition.get -> Trailblazor.FieldLabelPosition
 Trailblazor.TbModelFields<TModel>.LabelPosition.set -> void
+Trailblazor.TbDataGrid<TItem>.LoadingContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbDataGrid<TItem>.LoadingContent.set -> void
+Trailblazor.TbDataGrid<TItem>.ToolbarContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbDataGrid<TItem>.ToolbarContent.set -> void

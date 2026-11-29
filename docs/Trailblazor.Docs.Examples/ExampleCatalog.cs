@@ -15124,6 +15124,9 @@ public static class ExampleCatalog
                     + "Western European alphabets show as question marks. In a CSV, text a spreadsheet would run as a formula gets an apostrophe in "
                     + "front, and a column drawn only by its `CellTemplate` has nothing to export.",
                     typeof(DataGridExportExample)),
+                new("toolbar", "Toolbar", "`ToolbarContent` puts your own content, here the grid's title and a button, "
+                    + "at the start of the bar above the rows, before built-in controls such as the Export menu.",
+                    typeof(DataGridToolbarExample)),
                 new("header-bands", "Header bands", "`TbColumnGroup` puts a heading over the columns inside it, in a "
                     + "row above their headers. Groups nest, and each level adds a row. Sorting, resizing, hiding and "
                     + "pinning work on the columns as usual; a heading spans the columns of its group that show, and "
@@ -15269,7 +15272,8 @@ public static class ExampleCatalog
                     + "a way to add the first row.",
                     typeof(DataGridEmptyExample)),
                 new("loading", "Loading", "Set `Loading` while the rows for `Items` are on their way. The table is "
-                    + "`aria-busy`. With no rows yet a message shows, and when rows are already there a bar runs under "
+                    + "`aria-busy`. With no rows yet a message shows. `LoadingContent`, here skeleton rows, can take its "
+                    + "place, and screen readers still read the message. When rows are already there a bar runs under "
                     + "the header while they reload. A `DataProvider` does this by itself.",
                     typeof(DataGridLoadingExample)),
                 new("failed-load", "A failed load", "When a `DataProvider` fails, the grid says so and offers to try "
@@ -15483,6 +15487,7 @@ public static class ExampleCatalog
             ],
             Accessibility =
             [
+                "`LoadingContent` is hidden from screen readers, which read the loading message kept beside it.",
                 "A row drag held near the top or bottom of the scroll box keeps it scrolling, so a drop can reach any row.",
                 "In forced colors, stripes and the hover shade drop away, but grid lines stay in the system's text "
                     + "color, so `GridLines` keeps rows and columns apart there.",
@@ -15544,6 +15549,8 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
+                "A title in `ToolbarContent` doesn't name the table, so keep `AriaLabel`, and pick the title's heading "
+                    + "level to fit the page.",
                 "Without cell navigation, only a pointer clicks a row, so whatever `OnRowClick` does needs a button in "
                     + "a cell too, as [Clicking a row](components/data-grid#row-click) shows.",
                 "Set `RowLabel` when a row's first column doesn't say which row it is, so its checkbox, move handle "
@@ -15629,8 +15636,9 @@ public static class ExampleCatalog
                 new("filter-add-condition", "The filter menu's button that adds a second condition."),
                 new("filter-join", "The filter menu's choice of And or Or for its second condition."),
                 new("filter-remove-condition", "The filter menu's button that removes its second condition."),
-                new("toolbar", "The bar above the rows that holds the Add row button, the group-by list and the "
-                    + "Columns and Export menus."),
+                new("toolbar", "The bar above the rows that holds `ToolbarContent`, the Add row button, the "
+                    + "group-by list and the Columns and Export menus."),
+                new("toolbar-content", "The `ToolbarContent`, at the start of the toolbar."),
                 new("add-row", "The Add row button, with `NewItem` and `OnRowAdd`, or in a grid that edits in "
                     + "batches, `NewItem` and `OnBatchSave`."),
                 new("group-by", "The list that chooses the columns to group by."),
@@ -15676,7 +15684,8 @@ public static class ExampleCatalog
                 new("order", "The header cell of the column that holds the rows' drag handles."),
                 new("handle", "A row's drag handle."),
                 new("drop-reason", "The reason shown while a dragged row is held over a place it may not go."),
-                new("loading", "The message shown while rows load."),
+                new("loading", "The row shown while rows load and there are none yet: its message, or "
+                    + "`LoadingContent` with the message kept for screen readers."),
                 new("empty", "The message shown when there are no rows."),
                 new("failed", "The message and Retry button shown when rows fail to load."),
                 new("summary", "The text that says which rows the page shows, such as \"1–10 of 42\", or \"1–10 of "
@@ -15685,10 +15694,13 @@ public static class ExampleCatalog
             ],
             Anatomy = """
                 <TbDataGrid Items="_items" AriaLabel="…" KeySelector="item => item.Id">
-                    <TbColumn Field="item => item.Name" Sortable Filterable />
-                    <TbColumn Title="…">
-                        <CellTemplate>…</CellTemplate>
-                    </TbColumn>
+                    <ToolbarContent>…</ToolbarContent>
+                    <ChildContent>
+                        <TbColumn Field="item => item.Name" Sortable Filterable />
+                        <TbColumn Title="…">
+                            <CellTemplate>…</CellTemplate>
+                        </TbColumn>
+                    </ChildContent>
                 </TbDataGrid>
                 """,
             Scenario = new("sort-page-and-select", "it sorts the trails by length, selects two rows by name, checks "

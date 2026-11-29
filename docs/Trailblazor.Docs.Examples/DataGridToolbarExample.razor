@@ -1,0 +1,20 @@
+<TbDataGrid TItem="Hut" Items="_huts" AriaLabel="Mountain huts" KeySelector="hut => hut.Id" Exportable>
+    <ToolbarContent>
+        <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Mountain huts</TbText>
+        <TbButton Variant="Variant.Outlined" Size="Size.Small" OnClick="Reserve">Reserve a bed</TbButton>
+    </ToolbarContent>
+    <ChildContent>
+        <TbColumn Field="hut => hut.Name" />
+        <TbColumn Field="hut => hut.Beds" />
+    </ChildContent>
+</TbDataGrid>
+<output>@_status</output>
+
+@code {
+    private readonly Hut[] _huts = [new(1, "Alder hut", 12), new(2, "Summit hut", 6), new(3, "Valley hut", 20)];
+    private string _status = "";
+
+    private void Reserve() => _status = "Opened the reservation form.";
+
+    private sealed record Hut(int Id, string Name, int Beds);
+}

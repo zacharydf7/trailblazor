@@ -15,9 +15,13 @@
     <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
     @{ CheckColumnKeys(); ArrangeColumns(); ArrangeDrawnColumns(); ArrangeForColumns(); UpdateRange(); DrawRowsForReorder(); }
     @{ TakeRenderWait(); _formEdit = EditMode == GridEditMode.Form ? _edit ?? _formEdit : null; }
-    @if (CanAdd || HasGroupBy || HideableColumns || Exportable)
+    @if (ToolbarContent is not null || CanAdd || HasGroupBy || HideableColumns || Exportable)
     {
         <div data-part="toolbar" class="@ClassNames.Join("tb-data-grid__toolbar", Classes?.Toolbar)">
+            @if (ToolbarContent is not null)
+            {
+                <div data-part="toolbar-content" class="tb-data-grid__toolbar-content">@ToolbarContent</div>
+            }
             @if (CanAdd)
             {
                 <TbButton @ref="_addButton" Variant="Variant.Text" Size="Size.Small" StartIcon="BuiltInIcons.Plus"
@@ -305,7 +309,17 @@
                 {
                     <tr data-part="loading" aria-rowindex="@(Virtualize ? HeaderRowCount + 1 : null)"
                         class="tb-data-grid__status">
-                        <td colspan="@DrawnCount">@(Labels.Loading ?? Localizer[TbStrings.DataGridLoading])</td>
+                        <td colspan="@DrawnCount">
+                            @if (LoadingContent is null)
+                            {
+                                @LoadingLabel
+                            }
+                            else
+                            {
+                                <span class="tb-visually-hidden">@LoadingLabel</span>
+                                <div aria-hidden="true">@LoadingContent</div>
+                            }
+                        </td>
                     </tr>
                 }
                 else if (HasNoRows && AddingInRow is null && _added.Count == 0)

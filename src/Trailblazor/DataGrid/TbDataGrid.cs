@@ -529,9 +529,21 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public bool Loading { get; set; }
 
+    private string LoadingLabel => Labels.Loading ?? Localizer[TbStrings.DataGridLoading];
+
     /// <summary>Shown instead of the rows when there are none.</summary>
     [Parameter]
     public RenderFragment? EmptyContent { get; set; }
+
+    /// <summary>Content such as skeleton rows, shown in place of the loading message while there are no rows yet. It is
+    /// hidden from screen readers, which still read the message.</summary>
+    [Parameter]
+    public RenderFragment? LoadingContent { get; set; }
+
+    /// <summary>Your own content, such as the grid's title or buttons, at the start of the bar above the rows, before
+    /// the built-in controls. The bar shows whenever this or a built-in control is there.</summary>
+    [Parameter]
+    public RenderFragment? ToolbarContent { get; set; }
 
     /// <summary>Raised when the <see cref="DataProvider"/> fails, whether it's loading the rows or an export, and
     /// when <see cref="LoadChildren"/> fails. After a failed load of the rows, the grid offers to try again; after a

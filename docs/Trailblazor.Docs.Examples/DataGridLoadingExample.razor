@@ -1,7 +1,17 @@
 <TbStack Gap="3">
     <TbDataGrid TItem="Camp" Items="_camps" AriaLabel="Camps" KeySelector="camp => camp.Id" Loading="_loading">
-        <TbColumn Field="camp => camp.Name" />
-        <TbColumn Field="camp => camp.Sites" />
+        <LoadingContent>
+            <TbStack Gap="2">
+                @for (var row = 0; row < 3; row++)
+                {
+                    <TbSkeleton Height="1.25rem" />
+                }
+            </TbStack>
+        </LoadingContent>
+        <ChildContent>
+            <TbColumn Field="camp => camp.Name" />
+            <TbColumn Field="camp => camp.Sites" />
+        </ChildContent>
     </TbDataGrid>
     <TbStack Row>
         <TbButton Variant="Variant.Outlined" OnClick="() => LoadAsync(clear: true)">Load the camps</TbButton>
