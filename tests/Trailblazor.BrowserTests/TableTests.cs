@@ -31,7 +31,7 @@ public class TableTests(BrowserFixture fixture) : BrowserTest(fixture)
             "solid");
         await Expect(huts.GetByRole(AriaRole.Cell, new() { Name = "12" })).ToHaveCSSAsync("border-block-end-style",
             "solid");
-        await Expect(huts.GetByRole(AriaRole.Cell, new() { Name = "September 15" }))
+        await Expect(huts.GetByRole(AriaRole.Cell, new() { Name = "July to mid-September" }))
             .ToHaveCSSAsync("border-inline-end-style", "none");
         Assert.NotEqual("rgba(0, 0, 0, 0)",
             await row.EvaluateAsync<string>("row => getComputedStyle(row).backgroundColor"));

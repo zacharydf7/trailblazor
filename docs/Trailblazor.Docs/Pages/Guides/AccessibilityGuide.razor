@@ -148,6 +148,12 @@
                 every palette, and every example in compact density.
             </li>
             <li>
+                <strong>Zoom and text spacing.</strong> In Chromium only, every example is checked at 400% zoom, 320 by
+                256 CSS pixels: the page mustn't scroll sideways, and every visible button, menu item and option in the
+                example's first popup must scroll into view. Every example is also checked with WCAG's wider text
+                spacing, which mustn't cut off any text.
+            </li>
+            <li>
                 <strong>Keyboard.</strong> Browser tests press real keys and check where focus goes and what happens.
             </li>
             <li>
@@ -170,8 +176,14 @@
                 WebKit is the engine behind Safari rather than Safari itself.
             </li>
             <li>
-                <strong>Other ways of using a page.</strong> Voice control, switch devices, and zooming to 400% have no
-                tests of their own.
+                <strong>Other ways of using a page.</strong> Voice control and switch devices have no tests of their
+                own.
+            </li>
+            <li>
+                <strong>Zoom and text spacing.</strong> At 400% zoom, a popup is opened only where axe opens one, and
+                only the first. A select's list can run past the bottom of a short window. Text spacing is checked with
+                popups closed, and only where a box hides what overflows it, so text that overlaps its neighbors isn't
+                caught.
             </li>
             <li>
                 <strong>Every popup.</strong> Some examples with a popup never have it open while axe runs, and others have

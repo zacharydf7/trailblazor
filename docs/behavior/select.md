@@ -52,6 +52,7 @@ Familiar apps: a native `<select>`, the dropdowns in Windows and macOS settings
 ## Touch
 
 - [x] Tapping uses the same click handlers as the pointer, so a tap opens the list and chooses an option. `select.js`
+- [ ] At 400% zoom (320 by 256 CSS pixels), the open list stays in the window, moving above the field or shrinking to fit. #897
 
 ## Focus
 
