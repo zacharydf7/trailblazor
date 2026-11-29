@@ -16253,7 +16253,8 @@ public static class ExampleCatalog
                 </TbDataGrid>
                 """,
             Scenario = new("sort-page-and-select", "it sorts the trails by length, selects two rows by name, checks "
-                + "what the app has chosen, and goes to the second page."),
+                + "what the app has chosen, and goes to the second page. In bUnit it also checks what the grid "
+                + "counted."),
             TestingTips =
             [
                 "`SearchAsync(\"ridge\")` types into the search field and commits it, in either kit; in Playwright it "

@@ -136,6 +136,8 @@ of a test the suites run:
 - Test a task a user of an app would do, such as filling in, choosing, saving or checking, along with what the app
   shows in response. Drive it through `cut.Tb()` and `page.Tb()`, with the same steps in both packages, and assert on
   what a user would see. Keep comments to what a reader new to the helpers needs.
+- A bUnit test may also check what the example counted under its `TelemetryName`, with `this.CollectTelemetry()`,
+  since Playwright can't see the counts. Its scenario sentence then says that check is in bUnit alone.
 - A component with no helper of its own, such as a table or a progress bar, is read by role, or by `data-part` where a
   role can't reach, in Playwright and by its markup in bUnit, as an app's tests would. Set `WithoutHelpers = true` on
   its scenario, and the page says so.

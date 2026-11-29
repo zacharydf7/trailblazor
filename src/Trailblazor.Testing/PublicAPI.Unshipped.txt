@@ -11,6 +11,7 @@ static Trailblazor.Testing.ScrollRequest.operator !=(Trailblazor.Testing.ScrollR
 static Trailblazor.Testing.ScrollRequest.operator ==(Trailblazor.Testing.ScrollRequest? left, Trailblazor.Testing.ScrollRequest? right) -> bool
 static Trailblazor.Testing.TbContract.VerifyAsync<TComponent>(System.Action<Trailblazor.Testing.TbContractSetup!>? setup = null) -> System.Threading.Tasks.Task!
 static Trailblazor.Testing.TrailblazorBunitExtensions.AddTrailblazor(this Bunit.BunitContext! context, System.Action<Trailblazor.TrailblazorOptions!>? configure = null) -> Bunit.BunitContext!
+static Trailblazor.Testing.TrailblazorBunitExtensions.CollectTelemetry(this Bunit.BunitContext! context) -> Trailblazor.Testing.TelemetryRecorder!
 static Trailblazor.Testing.TrailblazorBunitExtensions.ShowDialogAsync<TDialog, TResult>(this Bunit.BunitContext! context, string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<Trailblazor.Testing.TestDialog<TDialog!, TResult>!>!
 static Trailblazor.Testing.TrailblazorBunitExtensions.ShowDialogAsync<TDialog>(this Bunit.BunitContext! context, string? title = null, System.Action<Trailblazor.DialogParameters<TDialog!>!>? parameters = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<Trailblazor.Testing.TestDialog<TDialog!, bool>!>!
 static Trailblazor.Testing.TrailblazorMarkupExtensions.Tb<TComponent>(this Bunit.IRenderedComponent<TComponent>! rendered) -> Trailblazor.Testing.TrailblazorMarkup!
@@ -133,6 +134,22 @@ Trailblazor.Testing.TbTreeDriver.Item(params string![]! path) -> AngleSharp.Dom.
 Trailblazor.Testing.TbTreeDriver.Items(params string![]! path) -> System.Collections.Generic.IReadOnlyList<AngleSharp.Dom.IElement!>!
 Trailblazor.Testing.TbTreeDriver.SelectAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.Texts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TelemetryMeasurement
+Trailblazor.Testing.TelemetryMeasurement.Action.get -> string?
+Trailblazor.Testing.TelemetryMeasurement.Component.get -> string?
+Trailblazor.Testing.TelemetryMeasurement.Input.get -> string?
+Trailblazor.Testing.TelemetryMeasurement.Outcome.get -> string?
+Trailblazor.Testing.TelemetryMeasurement.Tags.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
+Trailblazor.Testing.TelemetryMeasurement.Value.get -> double
+Trailblazor.Testing.TelemetryRecorder
+Trailblazor.Testing.TelemetryRecorder.DialogClosed(string! telemetryName) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
+Trailblazor.Testing.TelemetryRecorder.Dispose() -> void
+Trailblazor.Testing.TelemetryRecorder.Failed(string! telemetryName, string? action = null) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
+Trailblazor.Testing.TelemetryRecorder.FormSubmitted(string! telemetryName, bool? valid = null) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
+Trailblazor.Testing.TelemetryRecorder.Loads(string! telemetryName) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
+Trailblazor.Testing.TelemetryRecorder.Shown(string! telemetryName) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
+Trailblazor.Testing.TelemetryRecorder.Spans(string! telemetryName) -> System.Collections.Generic.IReadOnlyList<System.Diagnostics.Activity!>!
+Trailblazor.Testing.TelemetryRecorder.Used(string! telemetryName, string? action = null) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
 Trailblazor.Testing.TestDialog<TDialog, TResult>
 Trailblazor.Testing.TestDialog<TDialog, TResult>.Content.get -> Bunit.IRenderedComponent<TDialog!>!
 Trailblazor.Testing.TestDialog<TDialog, TResult>.Reference.get -> Trailblazor.DialogReference<TResult>!

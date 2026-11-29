@@ -10,8 +10,9 @@ public class DataGridScenarioTests : BunitContext
     public DataGridScenarioTests() => this.AddTrailblazor();
 
     [Fact]
-    public async Task Trails_ShouldSortPageAndReportWhatIsChosen_WhenAUserWorksThroughTheGrid()
+    public async Task Trails_ShouldSortPageReportWhatIsChosenAndCountEachStep_WhenAUserWorksThroughTheGrid()
     {
+        using var telemetry = this.CollectTelemetry();
         var cut = Render<DataGridExample>();
         var trails = cut.Tb().Grid("Trails");
         var chosen = cut.Find("output");
@@ -31,5 +32,9 @@ public class DataGridScenarioTests : BunitContext
         await trails.GoToPageAsync(2);
         Assert.Equal(2, trails.RowCount);
         Assert.Contains("Summit Gate", chosen.TextContent);
+
+        // The grid's TelemetryName is "trail-grid". Sorting longest first took two clicks on the heading.
+        Assert.Equal(["sort", "sort", "select", "select", "page"],
+            telemetry.Used("trail-grid").Select(use => use.Action));
     }
 }

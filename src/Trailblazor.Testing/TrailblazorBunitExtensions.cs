@@ -118,6 +118,12 @@ public static class TrailblazorBunitExtensions
         where TDialog : TbDialogContent<bool> => context.ShowDialogAsync<TDialog, bool>(title, parameters, options);
 #pragma warning restore RS0026
 
+    /// <summary>Starts recording what Trailblazor's components report in this test, so a test can check that a
+    /// button counted as used or a grid traced its load. Call it after <see cref="AddTrailblazor"/> and the test's own
+    /// services, since it reads the services, and before rendering, since it hears only what is reported from then on.
+    /// Dispose of the recorder, as with <c>using var</c>, to stop listening.</summary>
+    public static TelemetryRecorder CollectTelemetry(this BunitContext context) => new(context);
+
     /// <summary>Renders a <see cref="TbTreeItem{TItem}"/>, or a component of the app's that renders one, inside a
     /// real <see cref="TbTreeView{TItem, TKey}"/>, since an item works only inside a tree. Find its row with
     /// <c>Tb().Tree().Item(text)</c> on what this returns, and set the tree's own parameters, such as

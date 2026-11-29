@@ -447,16 +447,18 @@
 
         <DocsHeading Id="testing" Text="Testing" Class="docs-section" />
         <TbText>
-            Check what a page reports in bUnit with <code>MetricCollector&lt;T&gt;</code> from
-            <code>Microsoft.Extensions.Diagnostics.Testing</code>. Pass it the test's <code>IMeterFactory</code>, so it
-            hears only this test's components, even with other tests running alongside.
+            Check what a page reports in bUnit with <code>this.CollectTelemetry()</code> from
+            <code>Trailblazor.Testing</code>. Its reads take a <code>TelemetryName</code> and cover the counts and
+            spans most tests check: <code>Shown</code>, <code>Used</code>, <code>Failed</code>, <code>Loads</code>,
+            <code>DialogClosed</code>, <code>FormSubmitted</code> and <code>Spans</code>. It hears only this test's
+            components, even with other tests running alongside under the same names. Dialog durations, toast closes
+            and invalid fields have no read of their own: check them with <code>MetricCollector&lt;T&gt;</code> from
+            <code>Microsoft.Extensions.Diagnostics.Testing</code>, given the test's <code>IMeterFactory</code>.
         </TbText>
         <CodeBlock Label="A bUnit test" Code="@Test" />
         <TbText>
-            Check spans with an <code>ActivityListener</code> for the <code>Trailblazor</code> source. Unlike the
-            meter factory, a listener hears every test in the process, so give each control under test a
-            <code>TelemetryName</code> no other test uses, and pick its spans out by
-            <code>trailblazor.telemetry_name</code>.
+            The <a href="guides/testing#telemetry">testing guide</a> lists what each read returns. Playwright can't
+            check telemetry, since the counts and spans stay inside the app's .NET code until the app exports them.
         </TbText>
 
         <DocsHeading Id="cost-and-turning-it-off" Text="Cost and turning it off" Class="docs-section" />
@@ -618,18 +620,16 @@
 
     private const string Test = """
         [Fact]
-        public void Export_ShouldBeCounted_WhenClicked()
+        public async Task Export_ShouldBeCounted_WhenClicked()
         {
             this.AddTrailblazor();
-            var meters = Services.GetRequiredService<IMeterFactory>();
-            using var used = new MetricCollector<long>(meters,
-                "Trailblazor", "trailblazor.control.used");
+            using var telemetry = this.CollectTelemetry();
             var page = Render<ReportsPage>();
 
-            page.Find("button").Click();
+            await page.Tb().Button("Export").ClickAsync();
 
-            var count = Assert.Single(used.GetMeasurementSnapshot());
-            Assert.Equal("export-csv", count.Tags["trailblazor.telemetry_name"]);
+            var used = Assert.Single(telemetry.Used("export-csv"));
+            Assert.Equal("TbButton", used.Component);
         }
         """;
 

@@ -8,6 +8,7 @@
         <TbTableOfContentsItem TargetId="bunit-fields" Text="Drive fields in bUnit" />
         <TbTableOfContentsItem TargetId="bunit-dialogs" Text="Test dialogs in bUnit" />
         <TbTableOfContentsItem TargetId="announcements" Text="Test what screen readers hear" />
+        <TbTableOfContentsItem TargetId="telemetry" Text="Test what a page reports" />
         <TbTableOfContentsItem TargetId="promises" Text="What every component promises" />
         <TbTableOfContentsItem TargetId="browser-only" Text="What only a browser shows" />
         <TbTableOfContentsItem TargetId="playwright" Text="Drive components in Playwright" />
@@ -1002,6 +1003,52 @@
             </li>
         </ul>
         <CodeBlock Label="Checking what screen readers hear" Code="@Announcements" />
+
+        <DocsHeading Id="telemetry" Text="Test what a page reports" Class="docs-section" />
+        <TbText>
+            A test can check what a page's controls count and trace, as the <a href="guides/telemetry">telemetry
+            guide</a> describes: that Export counted as used, that a grid counted a sort, or that a load failed. In
+            bUnit, call <code>this.CollectTelemetry()</code> after <code>AddTrailblazor()</code> and after registering
+            your test's own services, such as an <code>ITelemetryTags</code>, but before rendering. Each read of the recorder it returns
+            takes a <code>TelemetryName</code> and lists what that name reported since the recorder started, oldest
+            first:
+        </TbText>
+        <ul>
+            <li><code>Shown(name)</code>: each time a control counted as shown.</li>
+            <li>
+                <code>Used(name, action)</code>: each use, or only the uses with that <code>trailblazor.action</code>,
+                such as <code>sort</code>.
+            </li>
+            <li>
+                <code>Failed(name, action)</code>: each failed load, search, export or upload, or only those with that
+                action.
+            </li>
+            <li>
+                <code>Loads(name)</code>: each load of an async content region, with its outcome and how long it took,
+                in seconds.
+            </li>
+            <li><code>DialogClosed(name)</code>: each close of a dialog, with how it closed.</li>
+            <li>
+                <code>FormSubmitted(name, valid)</code>: each submit of a form, or only the valid or the invalid ones.
+            </li>
+            <li>
+                <code>Spans(name)</code>: each span a control started and ended, as an <code>Activity</code> with its
+                tags and status.
+            </li>
+        </ul>
+        <TbText>
+            Each count or duration is a <code>TelemetryMeasurement</code>. Its <code>Value</code> is 1 for a count or
+            the seconds for a duration, and <code>Tags</code> holds every tag, your own included.
+            <code>Component</code>, <code>Action</code>, <code>Input</code> and <code>Outcome</code> read the tags most
+            tests check. The counts come from the test's own meter factory, and the spans are the ones the test's own
+            renderer started, so tests running alongside never mix in, even with the same <code>TelemetryName</code>.
+            Dispose of the recorder to stop listening, as <code>using var</code> does.
+        </TbText>
+        <CodeBlock Label="Checking what a page reports" Code="@Telemetry" />
+        <TbText>
+            Playwright has no counterpart. It sees only what the browser shows, and the counts and spans stay inside the
+            app's .NET code, on the server or in WebAssembly, until the app exports them.
+        </TbText>
 
         <DocsHeading Id="promises" Text="What every component promises" Class="docs-section" />
         <TbText>
@@ -2203,6 +2250,23 @@
         // Playwright
         await page.GetByLabel("Search trails").FillAsync("ridge");
         await page.Tb().Announcements.ExpectAnnouncedAsync("3 results");
+        """;
+
+    private const string Telemetry = """
+        [Fact]
+        public async Task Export_ShouldBeCounted_WhenClicked()
+        {
+            this.AddTrailblazor();
+            using var telemetry = this.CollectTelemetry();
+            var page = Render<ReportsPage>();
+
+            await page.Tb().Button("Export").ClickAsync();
+
+            Assert.Single(telemetry.Used("export-csv"));
+            // The page's grid, named "orders", loads its rows from a DataProvider.
+            var load = Assert.Single(telemetry.Spans("orders"));
+            Assert.Equal("succeeded", load.GetTagItem("trailblazor.outcome"));
+        }
         """;
 
     private const string BunitDialog = """
