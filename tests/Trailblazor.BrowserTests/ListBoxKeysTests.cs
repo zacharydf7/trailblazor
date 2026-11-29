@@ -139,6 +139,50 @@ public class ListBoxKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiListBox_ShouldChooseFromTheActiveOptionToTheLast_WhenShiftEndIsPressed(string browser)
+    {
+        var page = await OpenAndFocusAsync(browser, "Several");
+        await Option(page, "Cedar").ClickAsync();
+        await Expect(page.GetByTestId("changes")).ToHaveTextAsync("1");
+
+        await page.Keyboard.PressAsync("Shift+End");
+
+        await Expect(page.GetByTestId("several")).ToHaveTextAsync("Cedar, Dogwood, Elm, Fir, Gum, Hazel");
+        await Expect(page.GetByTestId("changes")).ToHaveTextAsync("2");
+        await Expect(Active(page)).ToHaveTextAsync("Hazel");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiListBox_ShouldChooseFromTheActiveOptionToTheFirst_WhenCtrlShiftHomeIsPressed(string browser)
+    {
+        var page = await OpenAndFocusAsync(browser, "Several");
+        await Option(page, "Elm").ClickAsync();
+        await Expect(page.GetByTestId("changes")).ToHaveTextAsync("1");
+
+        await page.Keyboard.PressAsync("ControlOrMeta+Shift+Home");
+
+        await Expect(page.GetByTestId("several")).ToHaveTextAsync("Elm, Alder, Cedar, Dogwood");
+        await Expect(page.GetByTestId("changes")).ToHaveTextAsync("2");
+        await Expect(Active(page)).ToHaveTextAsync("Alder");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiListBox_ShouldChooseFromTheOptionLastChosen_WhenShiftSpaceIsPressed(string browser)
+    {
+        var page = await OpenAndFocusAsync(browser, "Several");
+        await Option(page, "Cedar").ClickAsync();
+        await Expect(page.GetByTestId("changes")).ToHaveTextAsync("1");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(Active(page)).ToHaveTextAsync("Elm");
+
+        await page.Keyboard.PressAsync("Shift+Space");
+
+        await Expect(page.GetByTestId("several")).ToHaveTextAsync("Cedar, Dogwood, Elm");
+        await Expect(page.GetByTestId("changes")).ToHaveTextAsync("2");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task MultiListBox_ShouldLeaveCtrlShiftAToThePage_WhenItIsPressed(string browser)
     {
         var page = await OpenAndFocusAsync(browser, "Several");

@@ -31,6 +31,8 @@ export function attachListBox(listbox, events) {
     let active = null;
     // Where a range from a Shift+click starts.
     let rangeFrom = null;
+    // Where a range from Shift+Space starts: the option last chosen or toggled by a key or a click.
+    let lastToggled = null;
     // A press sets the active option before focus arrives, so onFocus keeps it there.
     let pressed = false;
     // What was chosen when focus left, to tell whether code has changed it since.
@@ -75,6 +77,7 @@ export function attachListBox(listbox, events) {
         // chose.
         if (multiple()) {
             if (extend) {
+                lastToggled = option;
                 chooseRange([option], false, true);
             }
 
@@ -134,6 +137,12 @@ export function attachListBox(listbox, events) {
     filterShown.observe(body, { childList: true });
 
     const rowsShown = () => Math.max(1, Math.floor(listbox.clientHeight / (enabled()[0]?.offsetHeight || 1)));
+    // The enabled options from one option through another, in either direction; one that's gone starts at the other.
+    const between = (from, to) => {
+        const options = enabled();
+        const [start, end] = [options.indexOf(from), options.indexOf(to)];
+        return options.slice(Math.min(start < 0 ? end : start, end), Math.max(start, end) + 1);
+    };
     // A range reaches the server as one change to the value, not as a click on each option.
     // A range is a Shift+click, a Shift+Arrow, or Ctrl+A over the options a filter shows.
     const chooseRange = async (options, all, keyboard = all) => {
@@ -161,12 +170,12 @@ export function attachListBox(listbox, events) {
             lastChosen = option;
         }
 
-        if (option && event.shiftKey && multiple() && !disabled()) {
-            event.stopPropagation();
-            const options = enabled();
-            const to = options.indexOf(option);
-            const from = rangeFrom ? options.indexOf(rangeFrom) : -1;
-            chooseRange(options.slice(Math.min(from < 0 ? to : from, to), Math.max(from, to) + 1), false);
+        if (option && multiple() && !disabled()) {
+            lastToggled = option;
+            if (event.shiftKey) {
+                event.stopPropagation();
+                chooseRange(between(rangeFrom, option), false);
+            }
         }
     };
     const onFocus = () => {
@@ -204,6 +213,20 @@ export function attachListBox(listbox, events) {
             return;
         }
 
+        // Shift+Home and Shift+End, with Ctrl or Cmd or without, choose from the active option to the first or last.
+        if (multiple() && !disabled() && event.shiftKey && !event.altKey && (key === 'Home' || key === 'End')) {
+            event.preventDefault();
+            const to = key === 'Home' ? enabled()[0] : enabled().at(-1);
+            if (to) {
+                const range = between(active, to);
+                setActive(to);
+                lastToggled = to;
+                chooseRange(range, false, true);
+            }
+
+            return;
+        }
+
         if (disabled() || event.ctrlKey || event.metaKey || event.altKey) {
             return;
         }
@@ -230,6 +253,8 @@ export function attachListBox(listbox, events) {
             case ' ':
                 if (typing.typing()) {
                     moveTo(typing.find(enabled(), active, key));
+                } else if (active && multiple() && event.shiftKey) {
+                    chooseRange(between(lastToggled ?? active, active), false, true);
                 } else if (active && multiple()) {
                     active.click();
                 } else {

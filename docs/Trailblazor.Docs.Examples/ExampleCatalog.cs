@@ -12163,6 +12163,11 @@ public static class ExampleCatalog
                 new(["Shift+Down", "Shift+Up"], "Moves to the next or previous option that isn't disabled, and chooses "
                     + "it.")
                     { When = "In a `TbMultiListBox`" },
+                new(["Shift+Home", "Shift+End"], "Chooses the options from the active one to the first or last, and "
+                    + "moves there. Ctrl or Cmd with them does the same.")
+                    { When = "In a `TbMultiListBox`" },
+                new(["Shift+Space"], "Chooses the options from the one last chosen or toggled to the active one.")
+                    { When = "In a `TbMultiListBox`" },
             ],
             Labeling =
             [
