@@ -528,4 +528,20 @@ public class AutocompleteTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.GetByText("Starting at:")).ToHaveTextAsync("Starting at: Summit Gate");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Autocomplete_ShouldSkipADisabledSuggestion_WhenTheArrowKeysMove(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/autocomplete");
+        var lead = page.Tb().Autocomplete("Lead ranger");
+        await lead.TypeAsync("a");
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+
+        Assert.True((await lead.SuggestionAsync("Bea Hollis")).Disabled);
+        await Expect(page.GetByLabel("Lead", new() { Exact = true })).ToHaveTextAsync("Cal Reyes leads the trip.");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => lead.ChooseAsync("bea", "Bea Hollis"));
+    }
 }

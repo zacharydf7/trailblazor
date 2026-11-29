@@ -790,3 +790,4 @@ Trailblazor.Testing.Playwright.TbNumberFieldLocator.ValueAsync() -> System.Threa
 Trailblazor.Testing.Playwright.TbStepperLocator.BackAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbStepperLocator.FinishAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbStepperLocator.NextAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbAutocompleteLocator.SuggestionAsync(string! name) -> System.Threading.Tasks.Task<Trailblazor.Testing.Playwright.OptionInfo!>!

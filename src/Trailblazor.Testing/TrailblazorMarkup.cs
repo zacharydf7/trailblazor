@@ -4234,6 +4234,10 @@ public sealed class TbAutocompleteDriver : TbFieldDriver
     /// choice closes the list.</summary>
     public IReadOnlyList<string> Suggestions => [.. Options().Select(Choices.NameOf)];
 
+    /// <summary>The suggestion with this name, and whether it's disabled and chosen. Throws if no suggestion or more
+    /// than one has this name.</summary>
+    public OptionInfo Suggestion(string name) => Choices.Describe(Options(), name);
+
     /// <summary>Types the text, as a user does, and waits for the suggestions, without choosing one. It doesn't wait
     /// for <c>OnTextChanged</c>, which may wait on the app's clock. It throws as <see cref="ChooseAsync"/> does.
     /// </summary>
@@ -4241,12 +4245,19 @@ public sealed class TbAutocompleteDriver : TbFieldDriver
 
     /// <summary>Types the text, as a user does, waits for the suggestions, and chooses the option with this name. On a
     /// static page the field is a plain input that posts with its form, so this throws, as it does for a disabled or
-    /// read-only field.</summary>
+    /// read-only field, or a disabled suggestion.</summary>
     public async Task ChooseAsync(string text, string option)
     {
         var typing = await TypeAndSearchAsync(text);
+        var choice = Choices.Named(Options().ToList(), option);
+        if (choice.GetAttribute("aria-disabled") == "true")
+        {
+            await typing;
+            throw new InvalidOperationException($"The suggestion \"{option}\" is disabled.");
+        }
+
         // Click even when the field already holds this option, since the click puts its text back over what was typed.
-        await Choices.Named(Options().ToList(), option).ClickAsync(new MouseEventArgs { Detail = 1 });
+        await choice.ClickAsync(new MouseEventArgs { Detail = 1 });
         await typing;
     }
 

@@ -89,6 +89,42 @@ public class TbAutocompleteTests : BunitContext
         Assert.Equal("Eagle Ridge", cut.Find("input").GetAttribute("value"));
     }
 
+    [Fact]
+    public void ItemDisabled_ShouldMarkTheSuggestionAndKeepItFromBeingChosen_WhenItIsDisabled()
+    {
+        string? chosen = null;
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.ItemDisabled, trail => trail == "Eagle Ridge")
+            .Add(field => field.ValueChanged, (string? next) => chosen = next));
+        cut.Find("input").Input("ridge");
+
+        var option = cut.Find("[role=option]");
+        var described = cut.Tb().Autocomplete("Trail").Suggestion("Eagle Ridge");
+        option.Click();
+        cut.Find("input").Input("Eagle Ridge");
+        cut.Find("input").Change("Eagle Ridge");
+
+        Assert.Equal("true", option.GetAttribute("aria-disabled"));
+        Assert.True(described.Disabled);
+        Assert.Null(chosen);
+        Assert.Equal("", cut.Find("input").GetAttribute("value"));
+    }
+
+    [Fact]
+    public async Task ChooseAsync_ShouldThrow_WhenTheSuggestionIsDisabled()
+    {
+        string? chosen = null;
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.ItemDisabled, trail => trail == "Eagle Ridge")
+            .Add(field => field.ValueChanged, (string? next) => chosen = next));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().Autocomplete("Trail").ChooseAsync("ridge", "Eagle Ridge"));
+
+        Assert.Equal("The suggestion \"Eagle Ridge\" is disabled.", error.Message);
+        Assert.Null(chosen);
+    }
+
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]

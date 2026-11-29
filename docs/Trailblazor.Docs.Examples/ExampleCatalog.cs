@@ -10254,6 +10254,11 @@ public static class ExampleCatalog
                     typeof(AutocompleteItemsExample)),
                 new("many-items", "Many items", "A long list scrolls. It shows the first 50 matches; type to narrow it "
                     + "down, or set `MaxItems` to `null` to show them all.", typeof(AutocompleteManyExample)),
+                new("disabled-items", "Suggestions that can't be chosen", "`ItemDisabled` keeps a suggestion in the "
+                    + "list but out of reach, such as a retired ranger here: screen readers hear it as unavailable, "
+                    + "the arrow keys skip it, and neither a click nor, without `FreeText`, typing its name chooses "
+                    + "it.",
+                    typeof(AutocompleteDisabledExample)),
                 new("free-text", "Free text", "With `FreeText`, typed text that isn't a suggestion becomes the value, "
                     + "converted to the value's type. Without it, leaving the field puts back the chosen value's text.",
                     typeof(AutocompleteFreeTextExample)),
@@ -10313,14 +10318,17 @@ public static class ExampleCatalog
                 typeof(FieldClasses)],
             Keyboard =
             [
-                new(["Down"], "Opens the list. If it already holds suggestions, also moves to the first.")
+                new(["Down"], "Opens the list. If it already holds suggestions, also moves to the first that isn't "
+                    + "disabled.")
                     { When = "While closed" },
                 new(["Alt+Down"], "Opens the list without moving to a suggestion.") { When = "While closed" },
-                new(["Up"], "Opens the list. If it already holds suggestions, also moves to the last.")
+                new(["Up"], "Opens the list. If it already holds suggestions, also moves to the last that isn't "
+                    + "disabled.")
                     { When = "While closed" },
                 new(["Enter"], "Handles what was typed the way leaving the field does. In a form, also submits the "
                     + "form.") { When = "While closed" },
-                new(["Down", "Up"], "Moves to the next or previous suggestion.") { When = "While open" },
+                new(["Down", "Up"], "Moves to the next or previous suggestion that isn't disabled.")
+                    { When = "While open" },
                 new(["Enter"], "Chooses the active suggestion. With none active, closes the list and does what Enter "
                     + "does while closed.") { When = "While open" },
                 new(["Escape"], "Closes the list, wherever focus is.") { When = "While open" },
@@ -10353,6 +10361,7 @@ public static class ExampleCatalog
             [
                 "The input has `aria-autocomplete=\"list\"` and controls a `listbox` of `option`s. Up and Down move "
                     + "through the list, not the caret.",
+                "A suggestion `ItemDisabled` marks has `aria-disabled`, so screen readers say it's unavailable.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -10384,6 +10393,8 @@ public static class ExampleCatalog
                     + "field, which commits the text.",
                 "`SuggestionsAsync()`, or `Suggestions` in bUnit, reads the suggestions in the list, which stay "
                     + "after a choice closes it.",
+                "`SuggestionAsync(name)`, or `Suggestion(name)` in bUnit, reads whether one suggestion is disabled "
+                    + "and chosen. `ChooseAsync` throws for a disabled one.",
                 "In Playwright, the helpers that type wait until the list's `data-results-for` holds the typed text, "
                     + "which shows the results are for it.",
                 "In Playwright, `ChooseAsync`, `TypeAsync`, `EnterAsync` and `ClearAsync` also wait until the app's "

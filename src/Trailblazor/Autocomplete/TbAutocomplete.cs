@@ -63,6 +63,14 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     [Parameter]
     public RenderFragment<TValue>? ItemTemplate { get; set; }
 
+    /// <summary>Whether a suggestion can't be chosen, such as an archived one. It still shows, and screen readers hear
+    /// it as unavailable, but the arrow keys skip it and a click doesn't choose it. Without <see cref="FreeText"/>,
+    /// typing its text doesn't choose it either; with it, the typed text is taken as free text.</summary>
+    [Parameter]
+    public Func<TValue, bool>? ItemDisabled { get; set; }
+
+    private bool IsDisabled(TValue item) => ItemDisabled?.Invoke(item) == true;
+
     /// <summary>Shows each suggestion as a row of columns under their titles, like a small grid, such as a trail's
     /// name, length and region. Screen readers hear each suggestion as each column's title and value. When
     /// <see cref="ItemTemplate"/> is also set, it draws the suggestions and the columns aren't shown.</summary>
@@ -441,7 +449,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     private async Task ChooseAsync(TValue item)
     {
         // A list that was open before the field turned read-only or disabled still shows its options.
-        if (ReadOnly || Disabled)
+        if (ReadOnly || Disabled || IsDisabled(item))
         {
             return;
         }
@@ -497,12 +505,13 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         // Text that equals a suggestion ignoring case takes it; failing that, a match that also ignores accents does,
         // if only one suggestion matches.
         var folded = TextFold.Fold(_text);
-        var matches = _results.Where(item => TextFold.Fold(TextOf(item)) == folded).Take(2).ToList();
-        var exact = _results.FindIndex(item =>
+        var choosable = _results.Where(item => !IsDisabled(item)).ToList();
+        var matches = choosable.Where(item => TextFold.Fold(TextOf(item)) == folded).Take(2).ToList();
+        var exact = choosable.FindIndex(item =>
             string.Equals(TextOf(item), _text, StringComparison.CurrentCultureIgnoreCase));
         if (exact >= 0 || matches.Count == 1)
         {
-            await ChooseAsync(exact >= 0 ? _results[exact] : matches[0]);
+            await ChooseAsync(exact >= 0 ? choosable[exact] : matches[0]);
         }
         else if (FreeText)
         {

@@ -774,3 +774,4 @@ static Trailblazor.Testing.TopScrollRequest.operator ==(Trailblazor.Testing.TopS
 Trailblazor.Testing.TbStepperDriver.BackAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbStepperDriver.FinishAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbStepperDriver.NextAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbAutocompleteDriver.Suggestion(string! name) -> Trailblazor.Testing.OptionInfo!

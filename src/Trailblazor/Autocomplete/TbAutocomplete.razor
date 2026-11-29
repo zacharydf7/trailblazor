@@ -36,6 +36,7 @@
                 var item = _results[index];
                 <div id="@($"{ListboxId}-{index}")" role="option" data-part="option" class="tb-select__option"
                      aria-selected="@(IsChosen(item) ? "true" : "false")" @onclick="_choose.For(item)"
+                     aria-disabled="@(IsDisabled(item) ? "true" : null)"
                      aria-label="@(ShowsColumns ? ColumnsLabel(item) : null)" style="@ColumnsStyle">
                     @if (ShowsColumns)
                     {

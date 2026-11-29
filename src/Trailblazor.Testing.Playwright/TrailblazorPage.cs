@@ -948,13 +948,17 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
     public async Task<IReadOnlyList<string>> SuggestionsAsync() =>
         await (await ListboxAsync()).EvaluateAsync<string[]>(Choices.OptionNames);
 
+    /// <summary>The suggestion with this name, and whether it's disabled and chosen. Throws if no suggestion or more
+    /// than one has this name.</summary>
+    public async Task<OptionInfo> SuggestionAsync(string name) => await Choices.DescribeAsync(await ListboxAsync(), name);
+
     /// <summary>Types the text and waits for the suggestions and the app's <c>OnTextChanged</c>, without choosing one.
     /// A statically rendered field is a plain input, which just gets the text.</summary>
     public async Task TypeAsync(string text) => await TypeAndSearchAsync(text);
 
     /// <summary>Types the text, waits for the suggestions, and chooses the option with this name, waiting until the
     /// field has taken it and the app's <c>ValueChanged</c> and <c>OnTextChanged</c> have run. A statically rendered
-    /// field is a plain input, which just gets the text.</summary>
+    /// field is a plain input, which just gets the text. It throws for a disabled suggestion.</summary>
     public async Task ChooseAsync(string text, string option)
     {
         if (!await TypeAndSearchAsync(text))
@@ -963,6 +967,11 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
         }
 
         var listbox = await ListboxAsync();
+        if ((await Choices.DescribeAsync(listbox, option)).Disabled)
+        {
+            throw new InvalidOperationException($"The suggestion \"{option}\" is disabled.");
+        }
+
         // The server takes the choice a round trip later. An app may re-key the field as it does, replacing the list
         // and its id, which ends the wait too.
         await Commit.CountedAsync(listbox, "data-handled", async () =>

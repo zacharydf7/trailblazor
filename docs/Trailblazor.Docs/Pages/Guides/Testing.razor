@@ -752,7 +752,8 @@
                             Types the text and chooses a suggestion by its name. <code>TypeAsync</code> types without
                             choosing. <code>EnterAsync</code> types and leaves the field, which commits the text, and
                             <code>ClearAsync</code> uses the clear button. <code>Text</code> reads the field's text and
-                            <code>Suggestions</code> the suggestions in its list.
+                            <code>Suggestions</code> the suggestions in its list, and <code>Suggestion(name)</code>
+                            reads whether a suggestion is <code>Disabled</code> and <code>Chosen</code>.
                         </td>
                     </tr>
                     <tr>
@@ -1784,7 +1785,8 @@
             + "and `TypeAsync(text)` types without choosing. `EnterAsync(text)` types and leaves the field, which "
             + "commits the text, and `ClearAsync()` uses the clear button. Each waits until the app's handlers, "
             + "`OnTextChanged` included, have run. `TextAsync()` reads the field's text and `SuggestionsAsync()` the "
-            + "suggestions in its list."),
+            + "suggestions in its list. `SuggestionAsync(name)` reads whether a suggestion is disabled and chosen, and "
+            + "throws for a name the list doesn't have, or has more than once."),
         new("List box", "Its label", "`ListBox(label).ChooseAsync(options)` chooses by option names, "
             + "`ChosenAsync()` reads the chosen ones, and `OptionsAsync()` reads them all. In a multiple list box, "
             + "`UnchooseAsync(options)` unchooses some and `ClearAsync()` unchooses all. `OptionAsync(name)` and "

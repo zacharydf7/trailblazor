@@ -1,0 +1,12 @@
+<TbStack Gap="2" Style="max-inline-size: 22rem">
+    <TbAutocomplete TValue="string" Label="Lead ranger" Items="Rangers" ItemDisabled="Retired.Contains"
+                    @bind-Value="_lead" HelperText="Retired rangers can't lead a trip." />
+    <output aria-label="Lead">@(_lead is null ? "No lead yet." : $"{_lead} leads the trip.")</output>
+</TbStack>
+
+@code {
+    private static readonly string[] Rangers = ["Ada Moss", "Bea Hollis", "Cal Reyes", "Dee Arden"];
+    private static readonly HashSet<string> Retired = ["Bea Hollis"];
+
+    private string? _lead;
+}

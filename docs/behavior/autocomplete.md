@@ -12,6 +12,7 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 - [x] Escape during that wait still searches the typed text, and the list stays closed. `AutocompleteTests.Autocomplete_ShouldStayClosedAndSearchTheTypedText_WhenEscapeIsPressedDuringTheWait`
 - [x] Choosing a suggestion during that wait drops the waiting text instead of searching it. `AutocompleteTests.Autocomplete_ShouldChooseWithoutSearchingTheWaitingText_WhenASuggestionIsChosenDuringTheWait`
 - [x] Down and Up move through an open list, and wrap at its ends. `autocomplete.js`
+- [x] Down and Up skip a suggestion that `ItemDisabled` marks. A click doesn't choose it either, nor, without `FreeText`, does typing its text, and screen readers hear it as unavailable. `AutocompleteTests.Autocomplete_ShouldSkipADisabledSuggestion_WhenTheArrowKeysMove`, `TbAutocompleteTests.ItemDisabled_ShouldMarkTheSuggestionAndKeepItFromBeingChosen_WhenItIsDisabled`
 - [x] Alt+Down opens the list without moving to an option. `autocomplete.js`
 - [x] Enter chooses the active option, closes the list and stays in the field. `AutocompleteTests.Autocomplete_ShouldSearchAndChooseWithTheKeys_WhenTheUserTypes`
 - [x] Enter with no active option closes the list and settles the typed text: a matching option is chosen, `FreeText` keeps it, and anything else goes back to the chosen value. `AutocompleteTests.Autocomplete_ShouldTakeTypedTextAsTheValue_WhenFreeTextIsEnteredOrLeft`

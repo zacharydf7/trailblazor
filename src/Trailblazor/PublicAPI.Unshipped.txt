@@ -9029,3 +9029,5 @@ override Trailblazor.GridGroupContext.GetHashCode() -> int
 override Trailblazor.GridGroupContext.ToString() -> string!
 static Trailblazor.GridGroupContext.operator !=(Trailblazor.GridGroupContext? left, Trailblazor.GridGroupContext? right) -> bool
 static Trailblazor.GridGroupContext.operator ==(Trailblazor.GridGroupContext? left, Trailblazor.GridGroupContext? right) -> bool
+Trailblazor.TbAutocomplete<TValue>.ItemDisabled.get -> System.Func<TValue, bool>?
+Trailblazor.TbAutocomplete<TValue>.ItemDisabled.set -> void
