@@ -15313,6 +15313,9 @@ public static class ExampleCatalog
                     + "`ItemEndTemplate`, or a `TbTreeItem`'s `End`, holds what sits at the end of a row, such as a "
                     + "count or a button. Clicks and keys there never select, open or activate the row.",
                     typeof(TreeViewExample)),
+                new("filter-descendants", "Keep what's inside a match", "`FilterKeepsDescendants` also shows every "
+                    + "row inside a match, so a region that matches keeps all its trails, which show as it opens.",
+                    typeof(TreeViewFilterDescendantsExample)),
                 new("multiple-selection", "Multiple selection", "`SelectionMode.Multiple` lets several rows be "
                     + "selected, and `SelectedKeys` holds their keys. A click selects one row, Ctrl or Cmd with a click "
                     + "adds or removes a row, and Shift with a click extends the selection. From code, "
@@ -15321,7 +15324,8 @@ public static class ExampleCatalog
                 new("checkboxes", "Checkboxes", "Rows written as markup suit a tree that is part of the page. With "
                     + "`Checkable`, checking a parent checks its children, and a parent with only some of them "
                     + "checked shows as mixed. A `TbTreeItem` with no `Value`, such as Trips, opens, closes and is "
-                    + "found by typing, but can't be selected or activated, and it is never in the bound keys.",
+                    + "found by typing, but can't be selected or activated, and it is never in the bound keys. A "
+                    + "`TbTreeItem`'s `Disabled` keeps its row as it is, here Trail closures, which stays checked.",
                     typeof(TreeViewCheckboxExample)),
                 new("independent-checks", "Independent checks", "`CascadeChecks=\"false\"` checks only the row itself, "
                     + "so a parent and its children each keep their own check.",
@@ -15339,6 +15343,11 @@ public static class ExampleCatalog
                     + "your own, put a `TbTreeItemEnd` in it. What the `TbTreeItemEnd` holds shows at the row's end, "
                     + "after any `ItemEndTemplate`, and your component keeps one set of state for both.",
                     typeof(TreeViewTemplateExample)),
+                new("row-classes", "Row classes and attributes", "`ItemClass` gives a row a class of your own, from "
+                    + "its item, here one that strikes through a closed trail. Say the same thing in words too, as the "
+                    + "row's text does here. `ItemAttributes` gives a row other attributes, such as the `id` here, "
+                    + "which a link to `#place-3` goes to. Attributes the tree sets itself, such as its role and ARIA "
+                    + "attributes, win.", typeof(TreeViewRowClassExample)),
                 new("flat-data", "Flat data", "`ParentKeySelector` builds the tree from one list of every item, each "
                     + "naming its parent's key, with null for a root. Children keep the list's order.",
                     typeof(TreeViewFlatExample)),
@@ -15386,7 +15395,8 @@ public static class ExampleCatalog
                     + "`TreeMovePositions.Before | TreeMovePositions.After`, a drop on a row's top half goes before it "
                     + "and on its bottom half after it. Alt+Shift+Right, which would move a row into the one above, "
                     + "does nothing. In a nested tree, rows can still move to another parent; refuse that with "
-                    + "`CanMove` to keep them where they are.",
+                    + "`CanMove` to keep them where they are. `ItemMovable` turns dragging off for single rows, here "
+                    + "the tent, which always goes in first.",
                     typeof(TreeViewReorderExample)),
                 new("file-into", "Drop onto a row", "With `TreeMovePositions.Inside`, a drop anywhere on a row files "
                     + "what moved under it. Alt+Shift with Up or Down files the row into the nearest row above or "
@@ -15411,7 +15421,10 @@ public static class ExampleCatalog
                     + "`HasChildren`. Without it the content never shows, and the row gets a warning in the browser "
                     + "console. With `HasChildren`, the content renders only while the row is open: none of it "
                     + "exists or runs until the row opens, and closing the row removes all of it. `@bind-Expanded` "
-                    + "opens a `TbTreeItem` from code.", typeof(TreeViewContentExample)),
+                    + "opens a `TbTreeItem` from code, as the button does here. A `TbTreeItem`'s `Icon` goes before "
+                    + "its text, `End` holds what sits at the row's end, and `TextContent` draws the row's content in "
+                    + "place of its icon and text; keep the text in an element with `data-part=\"text\"`.",
+                    typeof(TreeViewContentExample)),
                 new("open-state", "Open state kept on your items", "When your items keep their own open state, such as "
                     + "an `IsOpen` flag, give `ExpandedKeys` the keys of the open items and update the items from "
                     + "`ExpandedKeysChanged`.", typeof(TreeViewOpenStateExample)),

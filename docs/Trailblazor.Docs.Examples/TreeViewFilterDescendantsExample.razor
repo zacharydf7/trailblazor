@@ -1,0 +1,21 @@
+@* Type "river" and open River valley: the region matches, so every trail in it stays. *@
+<TbStack Gap="3" Style="max-inline-size: 26rem">
+    <TbTextField Label="Find a region or trail" @bind-Value="_search" UpdateOnInput Clearable />
+    <TbTreeView TItem="Place" TKey="int" AriaLabel="Regions and their trails" Items="Regions"
+                KeySelector="place => place.Id" ChildrenSelector="place => place.Children" ItemText="place => place.Name"
+                Filter="@(string.IsNullOrWhiteSpace(_search) ? null : Matches)" FilterKeepsDescendants />
+</TbStack>
+
+@code {
+    private static readonly Place[] Regions =
+    [
+        new(1, "North ridge", [new(2, "Pine Hollow loop"), new(3, "Eagle Ridge traverse")]),
+        new(4, "River valley", [new(5, "Cedar Flats"), new(6, "Fern Gully")]),
+    ];
+
+    private string? _search;
+
+    private bool Matches(Place place) => place.Name.Contains(_search!, StringComparison.OrdinalIgnoreCase);
+
+    private sealed record Place(int Id, string Name, Place[]? Children = null);
+}

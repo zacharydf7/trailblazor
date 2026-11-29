@@ -1,0 +1,25 @@
+<style>
+    .closed-trail [data-part=text] {
+        color: var(--tb-color-text-muted);
+        text-decoration: line-through;
+    }
+</style>
+
+<TbTreeView TItem="Place" TKey="int" AriaLabel="Trail status by region" Items="Regions"
+            KeySelector="place => place.Id" ChildrenSelector="place => place.Trails" InitialExpandDepth="1"
+            ItemText="@(place => place.Closed ? $"{place.Name}, closed" : place.Name)"
+            ItemClass="@(place => place.Closed ? "closed-trail" : null)" ItemAttributes="Anchor"
+            Style="max-inline-size: 26rem" />
+
+@code {
+    private static readonly Place[] Regions =
+    [
+        new(1, "North ridge", false, [new(2, "Pine Hollow loop", false), new(3, "Eagle Ridge traverse", true)]),
+        new(4, "River valley", false, [new(5, "Cedar Flats", false)]),
+    ];
+
+    // An id per row lets a link elsewhere on the page, such as #place-3, go straight to that row.
+    private static Dictionary<string, object> Anchor(Place place) => new() { ["id"] = $"place-{place.Id}" };
+
+    private sealed record Place(int Id, string Name, bool Closed, Place[]? Trails = null);
+}

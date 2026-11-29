@@ -10,6 +10,11 @@
             </TbStack>
         </EmptyContent>
     </TbTreeView>
+    <TbStack Gap="2">
+        <TbText>No one has shared a region with you yet.</TbText>
+        <TbTreeView TItem="Place" TKey="int" AriaLabel="Shared regions" Items="None" KeySelector="place => place.Id"
+                    ItemText="place => place.Name" ShowEmpty="false" />
+    </TbStack>
 </TbStack>
 
 @code {

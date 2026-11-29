@@ -6,8 +6,10 @@
         <TbTreeItem Value="@("trips-changed")" Text="Changes to saved trails" />
     </TbTreeItem>
     <TbTreeItem Value="@("weather")" Text="Weather alerts" />
+    <TbTreeItem Value="@("closures")" Text="Trail closures" Disabled />
 </TbTreeView>
 
 @code {
-    private IReadOnlyCollection<string> _notify = ["weather"];
+    // Closures always reach everyone, so that row stays checked and can't be changed.
+    private IReadOnlyCollection<string> _notify = ["weather", "closures"];
 }

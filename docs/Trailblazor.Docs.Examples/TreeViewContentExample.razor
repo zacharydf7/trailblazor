@@ -1,8 +1,30 @@
-<TbTreeView TItem="string" TKey="string" AriaLabel="Trip notes" Style="max-inline-size: 26rem">
-    <TbTreeItem Text="Packing list" HasChildren>
-        <TbText TextStyle="TextStyle.BodySmall" class="tb-ps-6">Boots, water and a paper map.</TbText>
-    </TbTreeItem>
-    <TbTreeItem Text="Weather" HasChildren>
-        <TbText TextStyle="TextStyle.BodySmall" class="tb-ps-6">Clear until the afternoon, with storms after three.</TbText>
-    </TbTreeItem>
-</TbTreeView>
+<TbStack Gap="3" Align="Align.Start" Style="max-inline-size: 26rem">
+    <TbButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => _weatherOpen = !_weatherOpen">
+        @(_weatherOpen ? "Hide the weather" : "Show the weather")
+    </TbButton>
+    <TbTreeView TItem="string" TKey="string" AriaLabel="Trip notes" Style="inline-size: 100%">
+        <TbTreeItem Text="Packing list" Icon="ExampleIcons.Folder" HasChildren>
+            <ChildContent>
+                <TbText TextStyle="TextStyle.BodySmall" class="tb-ps-6">Boots, water and a paper map.</TbText>
+            </ChildContent>
+            <End><TbBadge Count="3" Label="3 things to pack" Tone="Tone.Neutral" /></End>
+        </TbTreeItem>
+        <TbTreeItem Text="Weather" HasChildren @bind-Expanded="_weatherOpen">
+            <TextContent>
+                <TbStack Row Gap="2" Align="Align.Center">
+                    <span data-part="text">Weather</span>
+                    <TbChip Text="Storms" Size="Size.Small" Tone="Tone.Warning" />
+                </TbStack>
+            </TextContent>
+            <ChildContent>
+                <TbText TextStyle="TextStyle.BodySmall" class="tb-ps-6">
+                    Clear until the afternoon, with storms after three.
+                </TbText>
+            </ChildContent>
+        </TbTreeItem>
+    </TbTreeView>
+</TbStack>
+
+@code {
+    private bool _weatherOpen;
+}

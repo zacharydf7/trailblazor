@@ -175,6 +175,41 @@ public class TreeViewExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task FilterDescendantsExample_ShouldKeepEveryTrailInAMatchingRegion_WhenARegionIsTyped()
+    {
+        var cut = Render<TreeViewFilterDescendantsExample>();
+
+        var tree = cut.Tb().Tree("Regions and their trails");
+
+        await cut.Tb().TextField("Find a region or trail").EnterAsync("river");
+        await tree.ExpandAsync("River valley");
+
+        Assert.Equal(["River valley", "Cedar Flats", "Fern Gully"], tree.Texts);
+    }
+
+    [Fact]
+    public void RowClassExample_ShouldMarkAndNameOnlyTheClosedTrail_WhenRendered()
+    {
+        var cut = Render<TreeViewRowClassExample>();
+
+        var closed = Assert.Single(cut.FindAll(".closed-trail"));
+
+        Assert.Equal("place-3", closed.Id);
+        Assert.Equal("Eagle Ridge traverse, closed", closed.GetAttribute("data-text"));
+    }
+
+    [Fact]
+    public void ContentExample_ShouldOpenTheWeather_WhenItsButtonIsPressed()
+    {
+        var cut = Render<TreeViewContentExample>();
+
+        Button(cut, "Show the weather").Click();
+
+        Assert.Contains("Clear until the afternoon", cut.Markup);
+        Assert.Equal("true", cut.Tb().Tree("Trip notes").Item("Weather").GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
     public void ComponentPage_ShouldGroupTheKeysAndKeepFeaturesOutOfAccessibility_WhenShowingTheTreeView()
     {
         var cut = ComponentPage("tree-view");
