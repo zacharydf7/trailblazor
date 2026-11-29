@@ -9,6 +9,43 @@ public class PopoverTests(BrowserFixture fixture) : BrowserTest(fixture)
         page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Panel_ShouldMatchTheTriggersWidthStopAtItsHeightAndKeepItsGap_WhenSet(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/popover");
+        var trigger = page.GetByRole(AriaRole.Button, new() { Name = "Map layers on the trail" });
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Map layers on the trail" });
+        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+
+        await trigger.ClickAsync();
+        // The panel is placed in the frame after it opens, and gets data-side once it is.
+        await Expect(panel).ToHaveAttributeAsync("data-side", "bottom");
+
+        var (button, box) = ((await trigger.BoundingBoxAsync())!, (await panel.BoundingBoxAsync())!);
+        Assert.Equal(button.Width, box.Width, tolerance: 1);
+        Assert.Equal(button.Y + button.Height + 4, box.Y, tolerance: 1);
+        // 10rem tall at most, with the rest of the layers a scroll away.
+        Assert.True(box.Height <= 161);
+        Assert.True(await panel.EvaluateAsync<bool>("panel => panel.scrollHeight > panel.clientHeight"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Panel_ShouldKeepItsOwnHeight_WhenItsPopoverIsInsideOneWithAMaxHeight(string browser)
+    {
+        var page = await OpenAsync(browser, "/popover-nested-height");
+        var outer = page.GetByRole(AriaRole.Button, new() { Name = "Trip" });
+        await Expect(outer).ToHaveAttributeAsync("data-ready", "");
+        await outer.ClickAsync();
+        var inner = page.GetByRole(AriaRole.Button, new() { Name = "Packing list" });
+        await Expect(inner).ToHaveAttributeAsync("data-ready", "");
+
+        await inner.ClickAsync();
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Packing list" });
+        await Expect(panel).ToHaveAttributeAsync("data-side", new Regex("."));
+
+        Assert.True((await panel.BoundingBoxAsync())!.Height > 100);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Popover_ShouldOpenThroughTheTestingHelper_WhenItAttachesOnFirstUse(string browser)
     {
         var page = await OpenAsync(browser, "/popover-on-use");

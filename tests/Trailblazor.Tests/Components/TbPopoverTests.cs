@@ -55,6 +55,32 @@ public class TbPopoverTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldPassTheOffsetAndSetTheWidthAndHeight_WhenGivenThem()
+    {
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.Label, "Filters")
+            .Add(popover => popover.Offset, 12).Add(popover => popover.MatchTriggerWidth, true)
+            .Add(popover => popover.MaxHeight, "20rem").Add(popover => popover.Style, "color: red")
+            .AddChildContent("Options"));
+
+        var options = (AnchoredPositionOptions)JSInterop.Invocations["createPopover"].Single().Arguments[2]!;
+        Assert.Equal(12, options.Offset);
+        Assert.Contains("tb-popover__panel--match-width", cut.Find("[data-part=panel]").ClassList);
+        Assert.Equal("--_tb-popover-max-height: 20rem; color: red", cut.Find(".tb-popover").GetAttribute("style"));
+    }
+
+    [Fact]
+    public void Render_ShouldAttachTheScriptAgain_WhenTheOffsetChanges()
+    {
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.Label, "Filters")
+            .AddChildContent("Options"));
+
+        cut.Render(parameters => parameters.Add(popover => popover.Offset, 4));
+
+        Assert.Equal([8d, 4d], JSInterop.Invocations["createPopover"]
+            .Select(call => ((AnchoredPositionOptions)call.Arguments[2]!).Offset));
+    }
+
+    [Fact]
     public void AttachOnFirstUse_ShouldStartTheScript_WhenThePointerReachesTheTrigger()
     {
         var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.Label, "Filters")

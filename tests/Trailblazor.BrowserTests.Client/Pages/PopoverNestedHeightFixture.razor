@@ -1,0 +1,17 @@
+@page "/popover-nested-height"
+
+@* An outer popover's MaxHeight caps its own panel, not one a popover inside it opens. *@
+<TbPopover Label="Trip" MaxHeight="5rem">
+    <TbPopover Label="Packing list">
+        <TbStack Gap="1">
+            @foreach (var item in Items)
+            {
+                <TbText>@item</TbText>
+            }
+        </TbStack>
+    </TbPopover>
+</TbPopover>
+
+@code {
+    private static readonly string[] Items = ["Water", "Map", "Jacket", "Snacks", "Headlamp", "First aid kit"];
+}

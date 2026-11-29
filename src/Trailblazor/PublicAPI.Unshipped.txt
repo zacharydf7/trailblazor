@@ -8904,3 +8904,9 @@ Trailblazor.TbTable.Hover.set -> void
 Trailblazor.IBrowserService.LockScrollAsync() -> System.Threading.Tasks.Task<System.IAsyncDisposable!>!
 Trailblazor.IBrowserService.ScrollToAsync(string! selector, Trailblazor.ScrollAlignment alignment = Trailblazor.ScrollAlignment.Start, bool smooth = false) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.IBrowserService.ScrollToTopAsync(Microsoft.AspNetCore.Components.ElementReference? container = null, bool smooth = false) -> System.Threading.Tasks.Task!
+Trailblazor.TbPopover.MatchTriggerWidth.get -> bool
+Trailblazor.TbPopover.MatchTriggerWidth.set -> void
+Trailblazor.TbPopover.MaxHeight.get -> string?
+Trailblazor.TbPopover.MaxHeight.set -> void
+Trailblazor.TbPopover.Offset.get -> double
+Trailblazor.TbPopover.Offset.set -> void

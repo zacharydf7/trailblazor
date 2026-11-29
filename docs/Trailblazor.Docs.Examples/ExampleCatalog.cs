@@ -13927,6 +13927,13 @@ public static class ExampleCatalog
                     + "panel too long for the window opens on the side with more room and scrolls, so everything in it "
                     + "stays reachable.",
                     typeof(PopoverPlacementExample)),
+                new("size", "Width, height and gap", "`MatchTriggerWidth` makes the panel exactly as wide as its "
+                    + "trigger, which suits a panel that drops down from a wide button. The built-in trigger is as wide "
+                    + "as the popover, so here the popover's `style` makes it a 20rem grid that the trigger fills. "
+                    + "`MaxHeight`, a CSS length, sets how tall the panel grows before its content scrolls, and it never "
+                    + "grows past the room left in the window; `--tb-popover-max-height` sets a height for every "
+                    + "popover. `Offset` sets the gap between the trigger and the panel in CSS pixels, and is 8 by "
+                    + "default.", typeof(PopoverSizeExample)),
                 new("custom-trigger", "A custom trigger", "Put `@attributes=\"context.Attributes\"` on your own "
                     + "button inside `Trigger`. It takes the place of the popover's button and gets the built-in "
                     + "trigger's behavior and attributes.", typeof(PopoverTriggerExample)),
@@ -13971,7 +13978,8 @@ public static class ExampleCatalog
             Notes =
             [
                 new("The panel is at most 24rem wide. Set `--tb-popover-max-width` to change that, in your stylesheet "
-                    + "for every popover or through `Style` for one."),
+                    + "for every popover or through `Style` for one. With `MatchTriggerWidth`, it's as wide as its "
+                    + "trigger instead, up to the window's width."),
             ],
             Ready = new("[data-part=trigger]", "the trigger"),
             Target = new("dialog", "Filter the report") { OpenedBy = new("button", "Filters") },

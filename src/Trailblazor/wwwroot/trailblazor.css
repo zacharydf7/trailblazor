@@ -5777,14 +5777,17 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         padding-left: var(--tb-scroll-lock-offset-left) !important;
     }
 
+    /* A popover's MaxHeight is its own, so one nested in its content starts without it. */
     .tb-popover {
         display: inline-block;
+        --_tb-popover-max-height: initial;
     }
 
     .tb-popover__panel {
         box-sizing: border-box;
         max-inline-size: min(var(--tb-popover-max-width, 24rem), calc(100vw - 2 * var(--tb-space-4)));
-        max-block-size: var(--_tb-available-block-size, none);
+        max-block-size: min(var(--_tb-popover-max-height, var(--tb-popover-max-height, 100vh)),
+            var(--_tb-available-block-size, 100vh));
         overflow-y: auto;
         margin: 0;
         padding: var(--tb-space-4);
@@ -5817,6 +5820,12 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         font-size: var(--tb-font-size-md);
         font-weight: var(--tb-font-weight-semibold);
         line-height: var(--tb-line-height-tight);
+    }
+
+    /* The script keeps the trigger's width in --_tb-anchor-width as the trigger resizes. */
+    .tb-popover__panel--match-width {
+        inline-size: var(--_tb-anchor-width, auto);
+        max-inline-size: calc(100vw - 2 * var(--tb-space-4));
     }
 
     /* A confirmation stays narrow, so its question and buttons read as one short line or two, whatever width the app

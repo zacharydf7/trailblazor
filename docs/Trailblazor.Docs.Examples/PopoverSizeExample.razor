@@ -1,0 +1,28 @@
+<TbPopover Label="Map layers on the trail" MatchTriggerWidth MaxHeight="10rem" Offset="4"
+           style="display: grid; inline-size: min(100%, 20rem)">
+    <TbStack Gap="2">
+        @foreach (var layer in Layers)
+        {
+            <TbCheckbox Label="@layer" Value="_shown.Contains(layer)" ValueChanged="(bool on) => Show(layer, on)" />
+        }
+    </TbStack>
+</TbPopover>
+
+@code {
+    private static readonly string[] Layers =
+        ["Trails", "Huts", "Water sources", "Viewpoints", "Campsites", "Parking", "Closures", "Elevation shading"];
+
+    private readonly HashSet<string> _shown = ["Trails", "Huts"];
+
+    private void Show(string layer, bool on)
+    {
+        if (on)
+        {
+            _shown.Add(layer);
+        }
+        else
+        {
+            _shown.Remove(layer);
+        }
+    }
+}
