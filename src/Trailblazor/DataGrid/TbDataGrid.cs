@@ -2741,14 +2741,28 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await show;
     }
 
-    // Code moves the page too, as ScrollToAsync does, so only the pager's moves count as the user's.
-    private Task PageFromPagerAsync(int page) => AnsweredAsync(() =>
+    // Code moves the page too, as ScrollToAsync does, so only the pager's moves count as the user's. Focus stays on
+    // the pager, so the rows it now shows are read out.
+    private Task PageFromPagerAsync(int page) => AnsweredAsync(async () =>
     {
         Telemetry.Used(TelemetryName, "page");
-        return GoToPageAsync(page);
+        await GoToPageAsync(page);
+        AnnouncePageRange();
     });
 
-    private Task ChangePageSizeAsync(int size) => AnsweredAsync(() => SetPageSizeAsync(size));
+    private Task ChangePageSizeAsync(int size) => AnsweredAsync(async () =>
+    {
+        await SetPageSizeAsync(size);
+        AnnouncePageRange();
+    });
+
+    private void AnnouncePageRange()
+    {
+        if (!_failed && _pageSize is { } size && _total > 0)
+        {
+            Announcer.Polite(PageRangeText(size));
+        }
+    }
 
     private async Task SetPageSizeAsync(int size)
     {
@@ -3316,6 +3330,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private string Format(string? label, string key, params object?[] args) =>
         string.Format(CultureInfo.CurrentCulture, Text(label, key), args);
+
+    // The rows the page shows, as the pager's summary words them.
+    private string PageRangeText(int size) =>
+        RangeText(_total == 0 ? 0 : (_page - 1) * size + 1, Math.Min(_page * size, _total));
 
     private string RangeText(int first, int last) => CountUnknown
         ? Format(Labels.RangeOfMany, TbStrings.DataGridRangeOfMany, first, last)

@@ -606,6 +606,43 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
+    public void Pager_ShouldReadOutTheRowsShown_WhenItMovesToAnotherPage()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.PageSize, 2));
+
+        cut.Find("nav[aria-label='Pages of Trails'] [data-part=next]").Click();
+
+        host.WaitForAssertion(() => Assert.Equal(["3–4 of 5"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public async Task PageSize_ShouldReadOutTheRowsShown_WhenAnotherIsChosen()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.PageSize, 2)
+            .Add(grid => grid.PageSizes, [2, 3]));
+
+        await cut.Tb().Select("Rows per page").ChooseAsync("3");
+
+        host.WaitForAssertion(() => Assert.Equal(["1–3 of 5"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public void Page_ShouldReadNothingOut_WhenTheAppMovesThePage()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.PageSize, 2));
+
+        cut.Render(parameters => parameters.Add(grid => grid.Page, 2));
+
+        Assert.Equal("3–4 of 5", cut.Find("[data-part=summary]").TextContent.Trim());
+        Assert.Empty(host.FindAll("[role=status] p"));
+    }
+
+    [Fact]
     public void Pager_ShouldShowFirstAndLastAndTheAppsRangeText_WhenTheGridAsks()
     {
         var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.PageSize, 2)

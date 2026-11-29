@@ -16207,6 +16207,9 @@ public static class ExampleCatalog
                     + "pasted: Length (km) can't hold that value.\"",
                 "Copying a range of cells reads out its size, rows first, such as \"Copied 3 by 2\" "
                     + "(`Labels.Copied`). Copying the cell in focus alone reads nothing out.",
+                "Focus stays on the pager when it moves to another page, or when another page size is chosen, so "
+                    + "the rows the page now shows are read out, as the summary words them, such as \"3–4 of 5\" "
+                    + "(`Labels.Range`).",
                 "After a filter or the search changes, the count of rows shown is read out, such as \"Rows shown: 2.\", or "
                     + "\"Rows shown: at least 10.\" when the `DataProvider` doesn't count the rows and more follow.",
                 "A failed load and a `DataProvider` load with no rows are read out. With `EmptyContent`, set "

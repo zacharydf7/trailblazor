@@ -431,11 +431,9 @@
     }
     @if (_pageSize is { } size && (_total > 0 || PageSizes is not null))
     {
-        var first = _total == 0 ? 0 : (_page - 1) * size + 1;
-        var last = Math.Min(_page * size, _total);
         <div data-part="pager" class="@ClassNames.Join("tb-data-grid__pager", Classes?.Pager)">
             <span data-part="summary" class="tb-data-grid__summary">
-                @RangeText(first, last)
+                @PageRangeText(size)
             </span>
             @if (PageSizes is { Count: > 0 } sizes)
             {

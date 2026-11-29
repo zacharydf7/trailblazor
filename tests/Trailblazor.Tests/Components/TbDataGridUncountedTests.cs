@@ -37,6 +37,18 @@ public class TbDataGridUncountedTests : BunitContext
     }
 
     [Fact]
+    public async Task Pager_ShouldReadOutTheRangeOfMany_WhenItMovesToAPageThatHasMore()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderTrails();
+
+        await cut.Tb().Grid("Trails").GoToPageAsync(2);
+
+        host.WaitForAssertion(() => Assert.Equal(["3–4 of many"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
     public async Task Pager_ShouldCountTheRows_WhenTheLastPageSaysNoMoreFollow()
     {
         var cut = RenderTrails();
