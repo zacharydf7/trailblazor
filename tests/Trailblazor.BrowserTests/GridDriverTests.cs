@@ -111,8 +111,23 @@ public class GridDriverTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/grid-driver");
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => page.Tb().Grid("Long route cells")
-            .SelectCellsAsync("Stop 1", "From", "Stop 5000", "To"));
+            .SelectCellsAsync("Stop 1", "From", "Stop 300", "To"));
 
         Assert.Contains("can't draw the rows", error.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task EditCellAsync_ShouldFindAndEditARowFarDown_WhenAVirtualizedGridHoldsRowsBeingAdded(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-driver");
+        var batch = page.Tb().Grid("Long batch");
+        await batch.AddRowAsync();
+
+        await batch.EditCellAsync("Stop 900", "To", cell => cell.TextField("To").EnterAsync("Bergen"));
+
+        var cell = await batch.CellAsync(GridRowMatch.Key("900"), "To");
+        await Expect(cell).ToHaveTextAsync("Bergen");
+        await Expect(cell).ToHaveAttributeAsync("data-changed", "");
+        await Expect(batch.NewRow).ToHaveCountAsync(1);
     }
 }
