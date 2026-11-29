@@ -10155,7 +10155,8 @@ public static class ExampleCatalog
                     + "value whose item hasn't loaded, such as a saved choice in a branch not yet opened. `Clearable` "
                     + "adds a button that clears the choice. `@bind-Open` opens or closes the tree from code, though "
                     + "a disabled or read-only field stays closed. `Labels` words the filter box, its no-match "
-                    + "message, the clear button and the tree's own text.", typeof(TreeSelectExample)),
+                    + "message, the clear button, the limit message and the tree's own text.",
+                    typeof(TreeSelectExample)),
                 new("choose-several", "Choosing several items", "`TbMultiTreeSelect` binds a list of keys. Its tree "
                     + "has a checkbox on each row, and stays open while items are checked by click, Enter or Space; "
                     + "the field shows their text, separated by commas. Past `MaxShown` items (3 unless set), the "
@@ -10168,6 +10169,17 @@ public static class ExampleCatalog
                     + "that with `LoadChildren` the keys of loaded items come after the rest. The filter, "
                     + "`LoadChildren` and `UnmatchedText` work as they do for one item.",
                     typeof(MultiTreeSelectExample)),
+                new("limit", "A limit on choices", "`MaxSelected` caps how many items a `TbMultiTreeSelect` takes. "
+                    + "Each item whose check would pass the limit is disabled until another is unchecked. With "
+                    + "cascading checks, that counts everything the check brings: the items inside it, and a parent "
+                    + "whose items would then all be checked. Only items in the value count, so a heading "
+                    + "`ItemSelectable` leaves out doesn't. Here, checking Coast chooses it and both its trips, three "
+                    + "in all, which disables the rest. A disabled region still opens by its arrow or Right, so its "
+                    + "items can be checked one at a time. With `LoadChildren`, a heading checked before its items "
+                    + "load is unchecked again if they don't all fit. Screen readers hear when the limit is reached. A "
+                    + "`TbSmartPaste` skips any item that would pass the limit. A value the app sets isn't held to "
+                    + "it, so check the limit on the server too.",
+                    typeof(MultiTreeSelectLimitExample)),
                 new("required", "Required", "`Required` shows a marker, and screen readers hear the field as "
                     + "required. Once the field is changed or its form validates, a message shows while nothing is "
                     + "chosen.", typeof(TreeSelectRequiredExample)),
@@ -10219,6 +10231,8 @@ public static class ExampleCatalog
                     + "`aria-required`; the label names the popup. The tree is a `tree` of `treeitem`s, "
                     + "named by the label, with the chosen item `aria-selected`. In a multi tree select, each row has "
                     + "`aria-checked`, which is `mixed` for a parent with only some of its items checked.",
+                "With `MaxSelected`, reaching the limit is announced, such as \"You can choose up to 3.\" "
+                    + "(`Labels.LimitReached`).",
             ],
             Accessibility =
             [
@@ -10227,10 +10241,16 @@ public static class ExampleCatalog
                 "The clear button sends focus back to the field.",
                 "A read-only field can still be focused and read, but opens nothing; a disabled one can't be focused.",
                 "A filter that matches nothing shows \"No matches\" and announces it.",
+                "With `MaxSelected`, the items whose check would pass the limit are marked `aria-disabled`, so screen "
+                    + "readers hear them as unavailable.",
                 "A required field with nothing chosen is invalid, and says so once the form validates, as any field "
                     + "does.",
                 "Its combobox opens a dialog holding a tree, one of the popups the combobox pattern allows, and "
                     + "focus moves into the dialog instead of staying on the field with an active descendant.",
+            ],
+            AppDuties =
+            [
+                "With `MaxSelected`, say the limit in `HelperText`, since one check can choose more than one item.",
             ],
             BeforeInteractive =
             [
@@ -10269,6 +10289,8 @@ public static class ExampleCatalog
                 "In both packages, `OptionAsync(\"River valley\", \"Cedar Flats\")` opens the rows above the item "
                     + "and reads its text, and whether it's disabled and chosen, which in a `TbMultiTreeSelect` means "
                     + "checked.",
+                "An item `MaxSelected` disables reads as `Disabled` through `OptionAsync`, so assert on that rather than "
+                    + "calling `CheckAsync` on it.",
                 "The field's button is named by its label and its choice together, as in \"Trail Cedar Flats\", so a "
                     + "locator that expects the exact name \"Trail\" misses it once something is chosen.",
                 "`TreeSelect(label)` finds the field by its label alone.",

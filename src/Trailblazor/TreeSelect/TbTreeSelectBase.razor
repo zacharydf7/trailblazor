@@ -41,7 +41,7 @@
                                 ChildrenSelector="ChildrenSelector"
                                 LoadChildren="@(LoadChildren is null ? null : LoadAndKeepAsync)"
                                 HasChildren="HasChildren" ItemText="ItemText" ItemIcon="ItemIcon"
-                                ItemSelectable="ItemSelectable" ItemDisabled="ItemDisabled"
+                                ItemSelectable="ItemSelectable" ItemDisabled="TreeItemDisabled"
                                 InitialExpandDepth="InitialExpandDepth" AriaLabel="@ShownLabel" Filter="FilterMatch"
                                 FilterKeepsDescendants SelectedKeys="SelectedKeys" Checkable="ChecksRows"
                                 CheckedKeys="CheckedKeys" CheckedKeysChanged="CheckedAsync"
@@ -65,6 +65,9 @@
     private object? _byKeyFor;
     private ElementReference _trigger;
     private TbTreeView<TItem, TKey>? _tree;
+
+    // The tree, while its popup holds it.
+    private protected TbTreeView<TItem, TKey>? Tree => _tree;
     private bool _open;
     private bool _lastOpen;
     private string? _filter;
@@ -176,6 +179,9 @@
 
     private protected virtual IReadOnlyCollection<TKey>? CheckedKeys => null;
 
+    // The items the tree turns off: those ItemDisabled names, and in a multi tree select those past its limit.
+    private protected virtual Func<TItem, bool>? TreeItemDisabled => ItemDisabled;
+
     private protected virtual bool CascadesChecks => false;
 
     private protected virtual Task CheckedAsync(IReadOnlyCollection<TKey> keys) => Task.CompletedTask;
@@ -218,7 +224,12 @@
         List<TItem> children = [.. await LoadChildren!(item, cancel)];
         children.ForEach(child => _loaded[KeyOf(child)] = child);
         _loadedInside[KeyOf(item)] = children;
+        OnChildrenLoaded();
         return children;
+    }
+
+    private protected virtual void OnChildrenLoaded()
+    {
     }
 
     // Method groups keep their handler ids between renders, unlike @bind's closures; value syncs as with @bind.

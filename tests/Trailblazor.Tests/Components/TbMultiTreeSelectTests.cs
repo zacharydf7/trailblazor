@@ -59,6 +59,139 @@ public class TbMultiTreeSelectTests : BunitContext
         Assert.Equal("true", Item(cut, "Cedar Flats").GetAttribute("aria-checked"));
     }
 
+    private static IReadOnlyList<string> TurnedOff(IRenderedComponent<TbMultiTreeSelect<Place, string>> cut) =>
+        [.. cut.FindAll("[role=treeitem][aria-disabled=true] [data-part=content]").Select(item => item.TextContent.Trim())];
+
+    [Fact]
+    public void MaxSelected_ShouldTurnOffTheItemsThatWouldPassItAndSayIt_WhenTheLimitIsReached()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.MaxSelected, 3));
+
+        Item(cut, "Pine Hollow").Click();
+        var offBefore = TurnedOff(cut);
+        Item(cut, "Cedar Flats").Click();
+
+        // Eagle Ridge would check North ridge too, and North ridge would bring Eagle Ridge.
+        Assert.Empty(offBefore);
+        Assert.Equal(["pine", "valley", "cedar"], Chosen[^1]);
+        Assert.Equal(["North ridge", "Eagle Ridge"], TurnedOff(cut));
+        Assert.Equal(["You can choose up to 3."], announcer.FindAll("[role=status] p").Select(p => p.TextContent));
+    }
+
+    [Fact]
+    public void MaxSelected_ShouldCountTheItemsACheckBrings_WhenChecksCascade()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.MaxSelected, 2));
+
+        Item(cut, "Pine Hollow").Click();
+
+        // Each other item would bring a heading or a trail with it, for three in all.
+        Assert.Equal(["North ridge", "Eagle Ridge", "River valley", "Cedar Flats"], TurnedOff(cut));
+    }
+
+    [Fact]
+    public void MaxSelected_ShouldTurnTheItemsBackOn_WhenAnItemIsUnchecked()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.MaxSelected, 3)
+            .Add(select => select.Value, ["pine", "valley", "cedar"]));
+
+        Item(cut, "Cedar Flats").Click();
+
+        Assert.Equal(["pine"], Chosen[^1]);
+        Assert.Empty(TurnedOff(cut));
+    }
+
+    [Fact]
+    public void MaxSelected_ShouldLeaveACompleteParentOn_WhenTheValueCameFromOutside()
+    {
+        // The value leaves out North ridge's key, though both its trails are checked.
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.MaxSelected, 2)
+            .Add(select => select.Value, ["pine", "eagle"]));
+        var off = TurnedOff(cut);
+
+        Item(cut, "North ridge").Click();
+
+        Assert.Equal(["River valley", "Cedar Flats"], off);
+        Assert.Empty(Chosen[^1]);
+    }
+
+    [Fact]
+    public void MaxSelected_ShouldUncheckAHeading_WhenTheItemsThatLoadInsideItDontFit()
+    {
+        var announcer = Render<AnnouncerHost>();
+        // Loaded rather than held in memory, so North ridge's trails arrive only as it opens.
+        var cut = Render<TbMultiTreeSelect<Place, string>>(parameters => parameters
+            .Add(select => select.Label, "Trails").Add(select => select.Items, Places)
+            .Add(select => select.KeySelector, place => place.Id).Add(select => select.ItemText, place => place.Name)
+            .Add(select => select.MaxSelected, 2)
+            .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(place.Children ?? []))
+            .Add(select => select.HasChildren, place => place.Children is not null)
+            .Add(select => select.ValueChanged, (IReadOnlyList<string> ids) => Chosen.Add(ids)));
+        Item(cut, "North ridge").Click();
+        var checkedBefore = Chosen[^1];
+
+        Item(cut, "North ridge").QuerySelector("[data-part=toggle]")!.Click();
+
+        cut.WaitForAssertion(() => Assert.Empty(Chosen[^1]));
+        Assert.Equal(["north"], checkedBefore);
+        Assert.Equal("false", Item(cut, "North ridge").GetAttribute("aria-checked"));
+        Assert.Equal(["You can choose up to 2."], announcer.FindAll("[role=status] p").Select(p => p.TextContent));
+    }
+
+    [Fact]
+    public void MaxSelected_ShouldSayTheAppsWords_WhenGivenLimitReached()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.MaxSelected, 1)
+            .Add(select => select.Labels, new TreeSelectLabels { LimitReached = "Only {0} trail, please." }));
+
+        Item(cut, "Pine Hollow").Click();
+
+        Assert.Equal(["Only 1 trail, please."], announcer.FindAll("[role=status] p").Select(p => p.TextContent));
+    }
+
+    [Fact]
+    public void MaxSelected_ShouldTurnOffAParent_WhenItemsLoadInsideItThatWouldPassTheLimit()
+    {
+        Place[] highlands =
+        [
+            new("land", "Highlands", [new("north", "North ridge", [new("pine", "Pine Hollow")]),
+                new("valley", "River valley", [new("cedar", "Cedar Flats"), new("fern", "Fern Gully")])]),
+        ];
+        var cut = Render<TbMultiTreeSelect<Place, string>>(parameters => parameters
+            .Add(select => select.Label, "Trails").Add(select => select.Items, highlands)
+            .Add(select => select.KeySelector, place => place.Id).Add(select => select.ItemText, place => place.Name)
+            .Add(select => select.MaxSelected, 4)
+            .Add(select => select.LoadChildren, (place, _) => Task.FromResult<IEnumerable<Place>>(place.Children ?? []))
+            .Add(select => select.HasChildren, place => place.Children is not null));
+        Item(cut, "Highlands").QuerySelector("[data-part=toggle]")!.Click();
+        cut.WaitForAssertion(() => Item(cut, "North ridge").QuerySelector("[data-part=toggle]")!.Click());
+        cut.WaitForAssertion(() => Item(cut, "Pine Hollow"));
+        // Highlands, North ridge, Pine Hollow and River valley fit.
+        var offBefore = TurnedOff(cut);
+
+        // Neither the tab stop nor anything else about Highlands' own row changes as River valley opens.
+        Item(cut, "River valley").QuerySelector("[data-part=toggle]")!.Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(["Highlands"], TurnedOff(cut)));
+        Assert.Empty(offBefore);
+    }
+
+    [Fact]
+    public void MaxSelected_ShouldCountOnlyTheRowClicked_WhenCascadeChecksIsOff()
+    {
+        var cut = RenderPlaces(parameters => parameters.Add(select => select.MaxSelected, 2)
+            .Add(select => select.CascadeChecks, false));
+
+        Item(cut, "Pine Hollow").Click();
+        var offBefore = TurnedOff(cut);
+        Item(cut, "River valley").Click();
+
+        Assert.Empty(offBefore);
+        Assert.Equal(["North ridge", "Eagle Ridge", "Cedar Flats"], TurnedOff(cut));
+    }
+
     [Fact]
     public void Render_ShouldShowTheCheckedItemsTextOrThePlaceholder_WhenGivenAValue()
     {

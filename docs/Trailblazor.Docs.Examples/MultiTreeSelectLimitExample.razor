@@ -1,0 +1,23 @@
+<TbStack Gap="3" Style="max-inline-size: 22rem">
+    <TbMultiTreeSelect TItem="Area" TKey="string" Label="Day trips" Items="Areas" KeySelector="area => area.Id"
+                       ItemText="area => area.Name" ChildrenSelector="area => area.Children" MaxSelected="3"
+                       HelperText="Pick up to three. A region you check counts too, along with each trip in it."
+                       Placeholder="No trips yet"
+                       @bind-Value="_trips" />
+    <output aria-label="Chosen trips">
+        @(_trips.Count == 0 ? "None yet." : $"Chosen: {string.Join(", ", _trips)}.")
+    </output>
+</TbStack>
+
+@code {
+    private static readonly Area[] Areas =
+    [
+        new("coast", "Coast", [new("bay", "Harbor bay"), new("dunes", "Sand dunes")]),
+        new("forest", "Forest", [new("birch", "Birch wood"), new("spruce", "Spruce stand")]),
+        new("uplands", "Uplands", [new("moor", "Open moor")]),
+    ];
+
+    private IReadOnlyList<string> _trips = [];
+
+    private sealed record Area(string Id, string Name, IReadOnlyList<Area>? Children = null);
+}

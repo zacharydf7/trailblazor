@@ -9129,3 +9129,8 @@ const Trailblazor.TbStrings.DataGridGroupByColumn = "DataGrid.GroupByColumn" -> 
 const Trailblazor.TbStrings.DataGridStopGrouping = "DataGrid.StopGrouping" -> string!
 const Trailblazor.TbStrings.DataGridGroupedBy = "DataGrid.GroupedBy" -> string!
 const Trailblazor.TbStrings.DataGridUngroupedBy = "DataGrid.UngroupedBy" -> string!
+Trailblazor.TbMultiTreeSelect<TItem, TKey>.MaxSelected.get -> int?
+Trailblazor.TbMultiTreeSelect<TItem, TKey>.MaxSelected.set -> void
+Trailblazor.TreeSelectLabels.LimitReached.get -> string?
+Trailblazor.TreeSelectLabels.LimitReached.init -> void
+override Trailblazor.TbMultiTreeSelect<TItem, TKey>.OnAfterRender(bool firstRender) -> void

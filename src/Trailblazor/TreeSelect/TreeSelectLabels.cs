@@ -15,6 +15,10 @@ public sealed record TreeSelectLabels
     /// Leave it null for the app's text for <see cref="TbStrings.TreeSelectMore"/>.</summary>
     public string? More { get; init; }
 
+    /// <summary>Read out when a multi tree select reaches its <c>MaxSelected</c>, with <c>{0}</c> for the limit. Leave
+    /// it null for the app's text for <see cref="TbStrings.MultiSelectLimitReached"/>.</summary>
+    public string? LimitReached { get; init; }
+
     /// <summary>Names the clear button. Leave it null for the app's text for <see cref="TbStrings.TreeSelectClear"/>.
     /// </summary>
     public string? Clear { get; init; }

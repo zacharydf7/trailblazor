@@ -606,6 +606,19 @@ public class TbSmartPasteTests : BunitContext
     }
 
     [Fact]
+    public async Task PasteAsync_ShouldLeaveOutAStopThatWouldPassTheLimit_WhenATreeHasMaxSelected()
+    {
+        Finds(new() { ["Stops"] = "Cave\nDunes\nRidge" });
+        var cut = RenderForm(builder => Field<TbMultiTreeSelect<Place, string>, IReadOnlyList<string>>(builder, "Stops",
+            Tree(("MaxSelected", 3))));
+
+        await cut.Tb().SmartPaste().PasteAsync(Signature);
+
+        // Cave brings Cove; Dunes would then fill South and bring it, for four, so it's left out, and Ridge still fits.
+        Assert.Equal(["ridge", "cove", "cave"], Assert.IsAssignableFrom<IReadOnlyList<string>>(_values["Stops"]));
+    }
+
+    [Fact]
     public async Task PasteAsync_ShouldLeaveAHeadingChecked_WhenItWasCheckedBeforeItsItemsLoaded()
     {
         Finds(new() { ["Tours"] = "Dunes" });
