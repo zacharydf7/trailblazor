@@ -57,6 +57,21 @@ public class TelemetryOutcomeTests : BunitContext
     }
 
     [Fact]
+    public async Task Ask_ShouldCountTheDenyButtonAsDenied_WhenItHasATelemetryName()
+    {
+        using var closed = Collect("trailblazor.dialog.closed");
+        var dialogs = Services.GetRequiredService<IDialogService>();
+
+        var denying = dialogs.AskAsync("Close the plan?", "Unsaved.", "Save", "Don't save", telemetryName: "close");
+        await ((DialogReference<bool>)dialogs.OpenDialogs.Single()).CloseAsync(false);
+        var saving = dialogs.AskAsync("Close the plan?", "Unsaved.", "Save", "Don't save", telemetryName: "close");
+        await ((DialogReference<bool>)dialogs.OpenDialogs.Single()).CloseAsync(true);
+
+        Assert.Equal((false, true), (await denying, await saving));
+        Assert.Equal(["denied", "confirmed"], Outcomes(closed));
+    }
+
+    [Fact]
     public async Task Dialog_ShouldCountItAsCanceled_WhenItsContentKeptItOpenOnEscapeAndCodeCancelsItLater()
     {
         using var closed = Collect("trailblazor.dialog.closed");

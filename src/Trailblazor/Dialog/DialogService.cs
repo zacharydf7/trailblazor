@@ -108,14 +108,38 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
     public async Task<bool> ConfirmAsync(string title, string message, string? confirmText = null,
         string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
         DialogOptions? options = null) =>
-        IsYes(await OpenConfirm(title, message, confirmText, cancelText, tone, telemetryName, options).Result);
+        IsYes(await OpenConfirm(title, Message(message), confirmText, cancelText, tone, telemetryName, options).Result);
+
+    public async Task<bool> ConfirmAsync(string title, RenderFragment message, string? confirmText = null,
+        string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
+        DialogOptions? options = null) =>
+        IsYes(await OpenConfirm(title, Message(message), confirmText, cancelText, tone, telemetryName, options).Result);
+
+    public async Task<bool?> AskAsync(string title, string message, string confirmText, string denyText,
+        string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
+        DialogOptions? options = null) =>
+        AnswerOf(await OpenAsk(title, message, confirmText, denyText, cancelText, tone, telemetryName, options).Result);
+
+    // A three-way question: yes closes with true, no with false, and cancel leaves no answer.
+    internal static bool? AnswerOf(DialogResult<bool> answer) => answer.Confirmed ? answer.Value : null;
 
     // A confirm, or a dialog with no result, closed with false says no, as one that is canceled does.
     internal static bool IsYes(DialogResult<bool> answer) => answer.Confirmed && answer.Value;
 
     public async Task AlertAsync(string title, string message, string? okText = null, Tone tone = Tone.Info,
         string? telemetryName = null, DialogOptions? options = null) =>
-        await OpenAlert(title, message, okText, tone, telemetryName, options).Result;
+        await OpenAlert(title, Message(message), okText, tone, telemetryName, options).Result;
+
+    public async Task AlertAsync(string title, RenderFragment message, string? okText = null, Tone tone = Tone.Info,
+        string? telemetryName = null, DialogOptions? options = null) =>
+        await OpenAlert(title, Message(message), okText, tone, telemetryName, options).Result;
+
+    // A message box's message goes to its dialog as text or as content.
+    internal static Dictionary<string, object?> Message(string message) =>
+        new() { [nameof(ConfirmDialog.Message)] = message };
+
+    internal static Dictionary<string, object?> Message(RenderFragment message) =>
+        new() { [nameof(ConfirmDialog.Content)] = message };
 
     public async Task<string?> PromptAsync(string title, string label, string? initial = null,
         Func<string, string?>? validate = null, string? confirmText = null, string? cancelText = null,
@@ -141,14 +165,13 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
             isAlert: false);
     }
 
-    // The dialogs behind ConfirmAsync and AlertAsync, which FakeDialogService records and answers.
-    internal DialogReference<bool> OpenConfirm(string title, string message, string? confirmText, string? cancelText,
-        Tone tone, string? telemetryName, DialogOptions? options)
+    // The dialogs behind ConfirmAsync, AskAsync and AlertAsync, which FakeDialogService records and answers.
+    internal DialogReference<bool> OpenConfirm(string title, Dictionary<string, object?> message, string? confirmText,
+        string? cancelText, Tone tone, string? telemetryName, DialogOptions? options)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
-        var parameters = new Dictionary<string, object?>
+        var parameters = new Dictionary<string, object?>(message)
         {
-            [nameof(ConfirmDialog.Message)] = message,
             [nameof(ConfirmDialog.ConfirmText)] = confirmText ?? localizer[TbStrings.DialogConfirm],
             [nameof(ConfirmDialog.CancelText)] = cancelText ?? localizer[TbStrings.DialogCancel],
             [nameof(ConfirmDialog.Tone)] = tone,
@@ -157,13 +180,22 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
             isAlert: true);
     }
 
-    internal DialogReference<bool> OpenAlert(string title, string message, string? okText, Tone tone,
-        string? telemetryName, DialogOptions? options)
+    internal DialogReference<bool> OpenAsk(string title, string message, string confirmText, string denyText,
+        string? cancelText, Tone tone, string? telemetryName, DialogOptions? options)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(confirmText);
+        ArgumentException.ThrowIfNullOrWhiteSpace(denyText);
+        var parameters = Message(message);
+        parameters[nameof(ConfirmDialog.DenyText)] = denyText;
+        return OpenConfirm(title, parameters, confirmText, cancelText, tone, telemetryName, options);
+    }
+
+    internal DialogReference<bool> OpenAlert(string title, Dictionary<string, object?> message, string? okText,
+        Tone tone, string? telemetryName, DialogOptions? options)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
-        var parameters = new Dictionary<string, object?>
+        var parameters = new Dictionary<string, object?>(message)
         {
-            [nameof(ConfirmDialog.Message)] = message,
             [nameof(ConfirmDialog.ConfirmText)] = okText ?? localizer[TbStrings.DialogConfirm],
             [nameof(ConfirmDialog.Tone)] = tone,
             [nameof(ConfirmDialog.ShowIcon)] = true,
@@ -274,14 +306,16 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
     }
 
     // A dialog is named by its label, and its component by its content's type, never by its title.
-    private void CountClose(DialogReference dialog, bool confirmed)
+    private void CountClose(DialogReference dialog, bool confirmed, object? value)
     {
         if (dialog.Options.TelemetryName is not { } name)
         {
             return;
         }
 
-        var outcome = confirmed ? "confirmed" : dialog.DismissedBy switch
+        // A question's deny button closes it confirmed with false, so a dashboard can tell it from yes.
+        var denied = value is false && dialog.Parameters.ContainsKey(nameof(ConfirmDialog.DenyText));
+        var outcome = denied ? "denied" : confirmed ? "confirmed" : dialog.DismissedBy switch
         {
             DialogDismissReason.Escape => "escape",
             DialogDismissReason.Backdrop => "backdrop",
@@ -322,7 +356,7 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
             }
 
             Changed?.Invoke();
-            CountClose(dialog, confirmed);
+            CountClose(dialog, confirmed, value);
             dialog.Complete(confirmed, value);
             if (dialog.ContentType is not null)
             {

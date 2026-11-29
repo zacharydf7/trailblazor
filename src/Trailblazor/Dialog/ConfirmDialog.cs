@@ -3,11 +3,19 @@ using Microsoft.AspNetCore.Components.Rendering;
 
 namespace Trailblazor;
 
-// The dialog behind IDialogService.ConfirmAsync and, with no cancel button, AlertAsync. C#, so it can stay internal.
+// The dialog behind IDialogService.ConfirmAsync, AskAsync with a deny button, and, with no cancel button, AlertAsync.
+// C#, so it can stay internal.
 internal sealed class ConfirmDialog : TbDialogContent<bool>
 {
     [Parameter]
     public string Message { get; set; } = "";
+
+    // Rich content in place of the message.
+    [Parameter]
+    public RenderFragment? Content { get; set; }
+
+    [Parameter]
+    public string? DenyText { get; set; }
 
     [Parameter]
     public string ConfirmText { get; set; } = "";
@@ -34,18 +42,37 @@ internal sealed class ConfirmDialog : TbDialogContent<bool>
             builder.CloseComponent();
         }
 
-        builder.OpenComponent<TbText>(6);
-        builder.AddAttribute(7, "id", Dialog.DescriptionId);
-        builder.AddComponentParameter(8, nameof(TbText.ChildContent),
-            (RenderFragment)(text => text.AddContent(0, Message)));
-        builder.CloseComponent();
-        builder.CloseElement();
-        builder.OpenComponent<TbDialogActions>(9);
-        builder.AddComponentParameter(10, nameof(TbDialogActions.ChildContent), (RenderFragment)(actions =>
+        if (Content is not null)
         {
+            builder.OpenElement(6, "div");
+            builder.AddAttribute(7, "id", Dialog.DescriptionId);
+            builder.AddAttribute(8, "data-part", "message");
+            builder.AddContent(9, Content);
+            builder.CloseElement();
+        }
+        else
+        {
+            builder.OpenComponent<TbText>(10);
+            builder.AddAttribute(11, "id", Dialog.DescriptionId);
+            builder.AddComponentParameter(12, nameof(TbText.ChildContent),
+                (RenderFragment)(text => text.AddContent(0, Message)));
+            builder.CloseComponent();
+        }
+
+        builder.CloseElement();
+        builder.OpenComponent<TbDialogActions>(13);
+        builder.AddComponentParameter(14, nameof(TbDialogActions.ChildContent), (RenderFragment)(actions =>
+        {
+            // Beside a deny button, cancel steps back as a text button, so the two answers stand out.
             if (CancelText is not null)
             {
-                DialogButtons.Add(actions, 0, this, CancelText, Variant.Outlined, Tone.Neutral, Dialog.CancelAsync);
+                DialogButtons.Add(actions, 0, this, CancelText, DenyText is null ? Variant.Outlined : Variant.Text,
+                    Tone.Neutral, Dialog.CancelAsync);
+            }
+
+            if (DenyText is not null)
+            {
+                DialogButtons.Add(actions, 5, this, DenyText, Variant.Outlined, Tone, () => Dialog.CloseAsync(false));
             }
 
             DialogButtons.Add(actions, 10, this, ConfirmText, Variant.Filled, Tone, () => Dialog.CloseAsync(true));

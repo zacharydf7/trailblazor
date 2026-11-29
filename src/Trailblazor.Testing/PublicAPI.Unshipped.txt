@@ -730,3 +730,6 @@ Trailblazor.Testing.FakeThemeService.SetDensityAsync(Trailblazor.Density density
 Trailblazor.Testing.FakeThemeService.SetModeAsync(Trailblazor.ThemeMode mode) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.FakeThemeService.SetPaletteAsync(Trailblazor.Palette! palette) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.FakeThemeService.SwitchDevice(bool dark) -> void
+Trailblazor.Testing.FakeDialogService.AlertAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string? okText = null, Trailblazor.Tone tone = Trailblazor.Tone.Info, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.FakeDialogService.AskAsync(string! title, string! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
+Trailblazor.Testing.FakeDialogService.ConfirmAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string? confirmText = null, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool>!

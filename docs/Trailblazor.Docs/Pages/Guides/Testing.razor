@@ -920,13 +920,16 @@
                 <code>CloseOnNavigation = false</code>.
             </li>
             <li>
-                <code>LastConfirm()</code> finds the last confirm or alert; its <code>Message</code> is the text it
-                shows. Answer a confirm with <code>ConfirmAsync()</code> for yes or <code>CancelAsync()</code> for no;
-                <code>CloseAsync(true)</code> and <code>CloseAsync(false)</code> give the app the same answers.
+                <code>LastConfirm()</code> finds the last confirm, question or alert; its <code>Message</code> is the
+                text it shows, or null when the message was given as content, which a rendered <code>TbRoot</code>
+                shows in <code>[data-part=message]</code>. Answer a confirm with <code>ConfirmAsync()</code> for yes or
+                <code>CancelAsync()</code> for no; <code>CloseAsync(true)</code> and <code>CloseAsync(false)</code>
+                give the app the same answers. For a question from <code>AskAsync</code>, <code>CloseAsync(false)</code>
+                denies it and <code>CancelAsync()</code> cancels it, so the app gets null.
             </li>
             <li>
-                <code>Answer</code> answers each confirm and alert as it opens: true confirms, false cancels, and null
-                leaves it open.
+                <code>Answer</code> answers each confirm, question and alert as it opens: true confirms, false cancels
+                a confirm or denies a question, and null leaves it open.
             </li>
             <li>
                 <code>AnswerPrompt</code> answers each prompt as it opens: the text it returns is submitted, null

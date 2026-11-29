@@ -147,9 +147,15 @@ public static partial class ApiDocs
     private static IReadOnlyList<ApiMember> Methods(IEnumerable<MethodInfo> methods, string id)
     {
         var listed = methods.Where(method => !method.IsSpecialName).ToList();
+        var seen = new Dictionary<string, int>();
         return [.. listed.OrderBy(method => Depth(method.DeclaringType!)).ThenBy(method => method.MetadataToken)
-            .Select(method => Method(method, Anchor(id, MethodKey(method.Name, method.GetGenericArguments().Length,
-                listed))))];
+            .Select(method =>
+            {
+                // When overloads also share a type parameter count, the later ones' row ids get -2, -3 and so on.
+                var key = MethodKey(method.Name, method.GetGenericArguments().Length, listed);
+                var count = seen[key] = seen.GetValueOrDefault(key) + 1;
+                return Method(method, Anchor(id, count == 1 ? key : $"{key}-{count}"));
+            })];
     }
 
     // Overloads that differ in their type parameter count share a name, so their row ids add the count.

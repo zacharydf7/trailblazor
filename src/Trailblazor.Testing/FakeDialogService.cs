@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor.Testing;
 
@@ -23,8 +24,10 @@ public sealed class FakeDialogService : IDialogService
     /// <see cref="DialogReferenceExtensions"/>, reads a confirm's or alert's message.</summary>
     public IReadOnlyList<DialogReference> Opened => _opened;
 
-    /// <summary>Answers each confirm and alert as it opens, so a click that awaits one finishes: true confirms, false
-    /// cancels, and null leaves it open, as when this isn't set. An alert closes on either answer.</summary>
+    /// <summary>Answers each confirm, question and alert as it opens, so a click that awaits one finishes: true
+    /// confirms, false cancels a confirm and denies a question from <c>AskAsync</c>, and null leaves it open, as when
+    /// this isn't set. An alert closes on either answer. To cancel a question, call <c>CancelAsync</c> on the reference
+    /// <see cref="LastConfirm"/> returns.</summary>
     public Func<DialogReference, bool?>? Answer { get; set; }
 
     /// <summary>Answers each prompt as it opens, so a click that awaits one finishes: the text it returns submits, as
@@ -71,13 +74,14 @@ public sealed class FakeDialogService : IDialogService
     /// <exception cref="InvalidOperationException">No <typeparamref name="TDialog"/> was opened.</exception>
     public DialogReference<bool> Last<TDialog>() where TDialog : TbDialogContent<bool> => Last<TDialog, bool>();
 
-    /// <summary>The last confirm or alert opened, to check its title and message and answer it:
+    /// <summary>The last confirm, question or alert opened, to check its title and message and answer it:
     /// <c>ConfirmAsync()</c> or <c>CloseAsync(true)</c> says yes, and <c>CancelAsync()</c> or
-    /// <c>CloseAsync(false)</c> says no. An alert closes on any of them.</summary>
-    /// <exception cref="InvalidOperationException">No confirm or alert was opened.</exception>
+    /// <c>CloseAsync(false)</c> says no, except that for a question from <c>AskAsync</c>, <c>CloseAsync(false)</c>
+    /// denies it and <c>CancelAsync()</c> cancels it. An alert closes on any of them.</summary>
+    /// <exception cref="InvalidOperationException">No confirm, question or alert was opened.</exception>
     public DialogReference<bool> LastConfirm() =>
         _opened.OfType<DialogReference<bool>>().LastOrDefault(dialog => dialog.ContentType == typeof(ConfirmDialog))
-            ?? throw new InvalidOperationException("No confirm or alert was opened.");
+            ?? throw new InvalidOperationException("No confirm, question or alert was opened.");
 
     // The overloads differ in their type parameter count, so no call is ambiguous.
 #pragma warning disable RS0026
@@ -117,25 +121,48 @@ public sealed class FakeDialogService : IDialogService
         IReadOnlyDictionary<string, object?>? parameters = null, DialogOptions? options = null) =>
         ShowDynamic<TResult>(dialog, title, parameters, options).Result;
 
+    // The overloads differ in the message's type, so no call is ambiguous.
+#pragma warning disable RS0026
     /// <inheritdoc />
-    public async Task<bool> ConfirmAsync(string title, string message, string? confirmText = null,
+    public Task<bool> ConfirmAsync(string title, string message, string? confirmText = null,
+        string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
+        DialogOptions? options = null) =>
+        ConfirmCoreAsync(title, DialogService.Message(message), confirmText, cancelText, tone, telemetryName, options);
+
+    /// <inheritdoc />
+    public Task<bool> ConfirmAsync(string title, RenderFragment message, string? confirmText = null,
+        string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
+        DialogOptions? options = null) =>
+        ConfirmCoreAsync(title, DialogService.Message(message), confirmText, cancelText, tone, telemetryName, options);
+#pragma warning restore RS0026
+
+    /// <inheritdoc />
+    public async Task<bool?> AskAsync(string title, string message, string confirmText, string denyText,
         string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
         DialogOptions? options = null)
     {
-        var dialog = Record(
-            _dialogs.OpenConfirm(title, message, confirmText, cancelText, tone, telemetryName, options));
-        await AnswerAsync(dialog);
-        return DialogService.IsYes(await dialog.Result);
+        var dialog = Record(_dialogs.OpenAsk(title, message, confirmText, denyText, cancelText, tone, telemetryName,
+            options));
+        if (Answer?.Invoke(dialog) is { } answer)
+        {
+            await dialog.CloseAsync(answer);
+        }
+
+        return DialogService.AnswerOf(await dialog.Result);
     }
 
+    // The overloads differ in the message's type, so no call is ambiguous.
+#pragma warning disable RS0026
     /// <inheritdoc />
-    public async Task AlertAsync(string title, string message, string? okText = null, Tone tone = Tone.Info,
-        string? telemetryName = null, DialogOptions? options = null)
-    {
-        var dialog = Record(_dialogs.OpenAlert(title, message, okText, tone, telemetryName, options));
-        await AnswerAsync(dialog);
-        await dialog.Result;
-    }
+    public Task AlertAsync(string title, string message, string? okText = null, Tone tone = Tone.Info,
+        string? telemetryName = null, DialogOptions? options = null) =>
+        AlertCoreAsync(title, DialogService.Message(message), okText, tone, telemetryName, options);
+
+    /// <inheritdoc />
+    public Task AlertAsync(string title, RenderFragment message, string? okText = null, Tone tone = Tone.Info,
+        string? telemetryName = null, DialogOptions? options = null) =>
+        AlertCoreAsync(title, DialogService.Message(message), okText, tone, telemetryName, options);
+#pragma warning restore RS0026
 
     /// <inheritdoc />
     public async Task<string?> PromptAsync(string title, string label, string? initial = null,
@@ -195,6 +222,24 @@ public sealed class FakeDialogService : IDialogService
         {
             _answers = _answers.SetItem(dialog, answer);
         }
+    }
+
+    // The confirms and alerts, whose message is text or content.
+    private async Task<bool> ConfirmCoreAsync(string title, Dictionary<string, object?> message, string? confirmText,
+        string? cancelText, Tone tone, string? telemetryName, DialogOptions? options)
+    {
+        var dialog = Record(
+            _dialogs.OpenConfirm(title, message, confirmText, cancelText, tone, telemetryName, options));
+        await AnswerAsync(dialog);
+        return DialogService.IsYes(await dialog.Result);
+    }
+
+    private async Task AlertCoreAsync(string title, Dictionary<string, object?> message, string? okText, Tone tone,
+        string? telemetryName, DialogOptions? options)
+    {
+        var dialog = Record(_dialogs.OpenAlert(title, message, okText, tone, telemetryName, options));
+        await AnswerAsync(dialog);
+        await dialog.Result;
     }
 
     private Task AnswerAsync(DialogReference<bool> dialog) => Answer?.Invoke(dialog) switch

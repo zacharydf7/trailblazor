@@ -450,6 +450,80 @@ public class DialogServiceTests : BunitContext
         Assert.True(await confirming);
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    public async Task AskAsync_ShouldAnswerByTheButtonClicked_WhenSaveOrDontSaveIsClicked(int button, bool expected)
+    {
+        var host = Render<DialogHost>();
+        var asking = Dialogs.AskAsync("Close the plan?", "It has changes you haven't saved.", "Save", "Don't save");
+
+        var buttons = host.WaitForElements("[data-part=actions] button", 3);
+        Assert.Equal(["Cancel", "Don't save", "Save"], buttons.Select(each => each.TextContent.Trim()));
+        await buttons[button == 1 ? 2 : 1].ClickAsync(new());
+
+        Assert.Equal(expected, await asking);
+    }
+
+    [Fact]
+    public async Task AskAsync_ShouldAnswerNull_WhenCanceled()
+    {
+        var host = Render<DialogHost>();
+        var asking = Dialogs.AskAsync("Close the plan?", "It has changes you haven't saved.", "Save", "Don't save");
+
+        await host.WaitForElements("[data-part=actions] button", 3)[0].ClickAsync(new());
+
+        Assert.Null(await asking);
+    }
+
+    [Theory]
+    [InlineData("", "Don't save")]
+    [InlineData("Save", " ")]
+    public async Task AskAsync_ShouldThrow_WhenGivenABlankAnswer(string confirmText, string denyText) =>
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            Dialogs.AskAsync("Close?", "Unsaved.", confirmText, denyText));
+
+    [Fact]
+    public async Task ConfirmAsync_ShouldShowRichContentThatDescribesTheDialog_WhenGivenContent()
+    {
+        var host = Render<DialogHost>();
+        RenderFragment message = builder =>
+        {
+            builder.AddContent(0, "Delete ");
+            builder.OpenElement(1, "strong");
+            builder.AddContent(2, "Pine Hollow loop");
+            builder.CloseElement();
+            builder.AddContent(3, "?");
+        };
+        var confirming = Dialogs.ConfirmAsync("Delete trail?", message, "Delete", tone: Tone.Danger);
+
+        var dialog = host.WaitForElement("dialog");
+        var description = host.Find($"#{dialog.GetAttribute("aria-describedby")}");
+        Assert.Equal("Pine Hollow loop", description.QuerySelector("strong")!.TextContent);
+        await host.FindAll("[data-part=actions] button")[1].ClickAsync(new());
+
+        Assert.True(await confirming);
+    }
+
+    [Fact]
+    public async Task AlertAsync_ShouldShowRichContent_WhenGivenContent()
+    {
+        var host = Render<DialogHost>();
+        var alerting = Dialogs.AlertAsync("Deleted", builder =>
+        {
+            builder.OpenElement(0, "ul");
+            builder.OpenElement(1, "li");
+            builder.AddContent(2, "Pine Hollow loop");
+            builder.CloseElement();
+            builder.CloseElement();
+        });
+
+        Assert.Equal("Pine Hollow loop", host.WaitForElement("[data-part=message] li").TextContent);
+        await host.Find("[data-part=actions] button").ClickAsync(new());
+
+        await alerting;
+    }
+
     [Fact]
     public void ShowAsync_ShouldListDialogsNewestLast_WhenTwoAreOpen()
     {

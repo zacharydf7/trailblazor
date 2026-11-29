@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor;
 
@@ -65,6 +66,8 @@ public interface IDialogService
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] Type dialog, string? title = null,
         IReadOnlyDictionary<string, object?>? parameters = null, DialogOptions? options = null);
 
+    // The overloads differ in the message's type, so no call is ambiguous.
+#pragma warning disable RS0026
     /// <summary>Asks a yes-or-no question and returns true only when the answer is yes: false when it is canceled, or
     /// closed from code with false. The buttons say the app's text for <see cref="TbStrings.DialogConfirm"/> and
     /// <see cref="TbStrings.DialogCancel"/>, "OK" and "Cancel" in English, unless <paramref name="confirmText"/> and
@@ -76,6 +79,29 @@ public interface IDialogService
     Task<bool> ConfirmAsync(string title, string message, string? confirmText = null, string? cancelText = null,
         Tone tone = Tone.Primary, string? telemetryName = null, DialogOptions? options = null);
 
+    /// <summary>Asks a yes-or-no question whose message is rich content, such as a record's name in bold or a list of
+    /// what will be deleted, and returns true only when the answer is yes. Otherwise it works as the overload with a
+    /// text message does; the content describes the dialog to screen readers, so leave controls such as buttons and
+    /// links out of it.</summary>
+    /// <exception cref="ArgumentException"><paramref name="title"/> is blank.</exception>
+    Task<bool> ConfirmAsync(string title, RenderFragment message, string? confirmText = null,
+        string? cancelText = null, Tone tone = Tone.Primary, string? telemetryName = null,
+        DialogOptions? options = null);
+#pragma warning restore RS0026
+
+    /// <summary>Asks a question with three answers, such as "Save", "Don't save" and "Cancel" when closing with unsaved
+    /// changes, and returns true for <paramref name="confirmText"/>, false for <paramref name="denyText"/>, and null
+    /// when it's canceled. The cancel button says the app's text for <see cref="TbStrings.DialogCancel"/> unless
+    /// <paramref name="cancelText"/> says otherwise. <paramref name="telemetryName"/> and <paramref name="options"/>
+    /// work as for <see cref="ConfirmAsync(string, string, string?, string?, Tone, string?, DialogOptions?)"/>, and
+    /// the deny button counts as <c>denied</c>.</summary>
+    /// <exception cref="ArgumentException"><paramref name="title"/>, <paramref name="confirmText"/> or
+    /// <paramref name="denyText"/> is blank.</exception>
+    Task<bool?> AskAsync(string title, string message, string confirmText, string denyText, string? cancelText = null,
+        Tone tone = Tone.Primary, string? telemetryName = null, DialogOptions? options = null);
+
+    // The overloads differ in the message's type, so no call is ambiguous.
+#pragma warning disable RS0026
     /// <summary>Tells the user something with one button, the app's text for <see cref="TbStrings.DialogConfirm"/>
     /// ("OK") unless <paramref name="okText"/> says otherwise, and the tone's icon. Finishes when it closes. With a
     /// <paramref name="telemetryName"/>, it counts as <see cref="DialogOptions.TelemetryName"/> describes, in place of
@@ -84,6 +110,14 @@ public interface IDialogService
     /// <exception cref="ArgumentException"><paramref name="title"/> is blank.</exception>
     Task AlertAsync(string title, string message, string? okText = null, Tone tone = Tone.Info,
         string? telemetryName = null, DialogOptions? options = null);
+
+    /// <summary>Tells the user something with one button, with the message as rich content, such as a list. Otherwise
+    /// it works as the overload with a text message does; the content describes the dialog to screen readers, so leave
+    /// controls such as buttons and links out of it.</summary>
+    /// <exception cref="ArgumentException"><paramref name="title"/> is blank.</exception>
+    Task AlertAsync(string title, RenderFragment message, string? okText = null, Tone tone = Tone.Info,
+        string? telemetryName = null, DialogOptions? options = null);
+#pragma warning restore RS0026
 
     /// <summary>Asks for one line of text in a field named <paramref name="label"/>, starting from
     /// <paramref name="initial"/>, and returns the text, or null when it's canceled. Enter or the confirm button

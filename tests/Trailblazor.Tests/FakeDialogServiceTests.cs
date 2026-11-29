@@ -16,6 +16,42 @@ public class FakeDialogServiceTests : BunitContext
     public void AddTrailblazor_ShouldMakeTheFakeTheDialogService_WhenCalled() =>
         Assert.Same(Dialogs, Services.GetRequiredService<IDialogService>());
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Answer_ShouldConfirmOrDenyAQuestion_WhenItAnswersTrueOrFalse(bool answer)
+    {
+        Dialogs.Answer = _ => answer;
+
+        var said = await Dialogs.AskAsync("Close the plan?", "It has unsaved changes.", "Save", "Don't save");
+
+        Assert.Equal(answer, said);
+        Assert.Equal("It has unsaved changes.", Dialogs.LastConfirm().Message);
+    }
+
+    [Fact]
+    public async Task Answer_ShouldAnswerAConfirmAndAnAlertWithContent_WhenSet()
+    {
+        Dialogs.Answer = _ => true;
+        RenderFragment message = builder => builder.AddContent(0, "Delete Pine Hollow loop?");
+
+        var deleted = await Dialogs.ConfirmAsync("Delete trail?", message);
+        await Dialogs.AlertAsync("Deleted", message);
+
+        Assert.True(deleted);
+        Assert.Null(Dialogs.LastConfirm().Message);
+    }
+
+    [Fact]
+    public async Task LastConfirm_ShouldCancelAQuestion_WhenCanceled()
+    {
+        var asking = Dialogs.AskAsync("Close the plan?", "It has unsaved changes.", "Save", "Don't save");
+
+        await Dialogs.LastConfirm().CancelAsync();
+
+        Assert.Null(await asking);
+    }
+
     [Fact]
     public async Task Last_ShouldGiveTheDialogAClickOpenedToCheckAndClose_WhenItIsStillOpen()
     {
@@ -121,7 +157,7 @@ public class FakeDialogServiceTests : BunitContext
         var noConfirm = Assert.Throws<InvalidOperationException>(() => Dialogs.LastConfirm());
 
         Assert.Equal("No RenameDialog was opened.", error.Message);
-        Assert.Equal("No confirm or alert was opened.", noConfirm.Message);
+        Assert.Equal("No confirm, question or alert was opened.", noConfirm.Message);
     }
 
     [Fact]

@@ -1,0 +1,16 @@
+@inject IDialogService Dialogs
+
+<TbButton Variant="Variant.Outlined" Tone="Tone.Danger" OnClick="DeleteAsync">Delete Pine Hollow loop</TbButton>
+<TbText class="tb-mt-3">@_status</TbText>
+
+@code {
+    private string _status = "";
+
+    // The message names the record in bold; its text still describes the dialog to screen readers.
+    private async Task DeleteAsync()
+    {
+        var deleted = await Dialogs.ConfirmAsync("Delete trail?", @<span>Delete <strong>Pine Hollow loop</strong>
+            and its 12 markers? This can't be undone.</span>, "Delete", tone: Tone.Danger);
+        _status = deleted ? "Deleted" : "Kept";
+    }
+}

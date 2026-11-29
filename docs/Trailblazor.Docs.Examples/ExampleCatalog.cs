@@ -13156,6 +13156,14 @@ public static class ExampleCatalog
                     + "icon is decorative, so say what happened in the message. They open small, and a click outside "
                     + "doesn't answer them; `DialogOptions` can change that or anything else, such as "
                     + "`options: new() { Size = DialogSize.Medium }`.", typeof(DialogConfirmExample)),
+                new("three-answers", "Three answers", "`AskAsync` asks a question with three answers, such as Save, "
+                    + "Don't save and Cancel when closing with unsaved changes, and returns true, false, or null when "
+                    + "it's canceled. Like a confirmation, it opens small and a click outside doesn't answer it.",
+                    typeof(DialogAskExample)),
+                new("rich-messages", "Rich messages", "`ConfirmAsync` and `AlertAsync` also take the message as "
+                    + "content, such as a record's name in bold or a list of what will be deleted. The message "
+                    + "describes the dialog to screen readers, so leave controls such as buttons and links out of it.",
+                    typeof(DialogRichMessageExample)),
                 new("prompt", "Asking for text", "`PromptAsync` asks for one line of text in a labeled field, which "
                     + "takes focus, and returns the text, or null when the prompt is canceled. Enter or the confirm "
                     + "button passes the text to `validate`; a message it returns shows under the field and keeps the "
@@ -13308,7 +13316,7 @@ public static class ExampleCatalog
             ],
             Announcements =
             [
-                "`ConfirmAsync` and `AlertAsync` open an `alertdialog` described by its message.",
+                "`ConfirmAsync`, `AskAsync` and `AlertAsync` open an `alertdialog` described by its message.",
                 "`PromptAsync` opens a `dialog` named by its title; a refused text's message describes the field and "
                     + "is read out once.",
                 "Toasts and announcements made while a modal is open appear inside it, so the inert page doesn't hide "
@@ -13318,9 +13326,9 @@ public static class ExampleCatalog
             [
                 "A modal dialog makes the rest of the page inert, so focus and screen readers stay inside; a non-modal "
                     + "one leaves the page usable.",
-                "A click that starts and ends on the backdrop cancels a modal. `ConfirmAsync`, `AlertAsync` and "
-                    + "`PromptAsync` dialogs ignore it, so a stray click can't answer them, unless their options set "
-                    + "`DismissOnBackdrop`.",
+                "A click that starts and ends on the backdrop cancels a modal. `ConfirmAsync`, `AskAsync`, "
+                    + "`AlertAsync` and `PromptAsync` dialogs ignore it, so a stray click can't answer them, unless "
+                    + "their options set `DismissOnBackdrop`.",
                 "A dialog fades in and out with the motion tokens; reduced motion opens and closes it at once. As it "
                     + "starts to fade out, the page takes input again and focus goes back to its opener, unless focus "
                     + "had already left the dialog. If the opener has gone by then, or the app removes it just after, "
@@ -13332,7 +13340,7 @@ public static class ExampleCatalog
                 "A `Minimizable` modal leaves the page, and the app's other windows, usable while it is minimized, "
                     + "and blocks them again once restored. Its toasts and announcements aren't held in it "
                     + "meanwhile, and focus stays on the button that restored it.",
-                "`ConfirmAsync` and `AlertAsync` dialogs take the `alertdialog` role and follow the alert "
+                "`ConfirmAsync`, `AskAsync` and `AlertAsync` dialogs take the `alertdialog` role and follow the alert "
                     + "dialog pattern. A non-modal dialog has no pattern of its own: it doesn't "
                     + "make the page inert or hold Tab, and Escape cancels it only while it has focus.",
             ],
@@ -13341,6 +13349,8 @@ public static class ExampleCatalog
                 "Word the buttons in `TbDialogActions` by what they do, such as \"Delete trail\" rather than "
                     + "\"OK\", so they make sense when read out on their own.",
                 "Keep a dialog short enough to read and answer; a long task belongs on a page of its own.",
+                "Keep a rich message to text and formatting: it's read as the dialog's description, so leave links, "
+                    + "buttons and fields out of it.",
             ],
             Notes =
             [
@@ -13411,6 +13421,7 @@ public static class ExampleCatalog
                 new("header-actions", "The buttons or menu from `TbDialogHeaderActions`, after the title."),
                 new("header-content", "The page's own header content from `TbDialogHeader`."),
                 new("icon", "The tone icon beside a confirmation dialog's message."),
+                new("message", "A confirmation's or alert's message given as content, which describes the dialog."),
                 new("move", "The Move menu: its button and its list of places for the dialog."),
                 new("minimize", "The button that minimizes the dialog."),
                 new("maximize", "The button that maximizes or restores the dialog."),
@@ -13489,11 +13500,13 @@ public static class ExampleCatalog
                     + "and `Parameters` say what it shows.",
                 "In bUnit, `FakeDialogService` records the dialogs opened through it and finds one with "
                     + "`Last<TDialog, TResult>()`, `Last<TDialog>()` or `LastConfirm()`.",
-                "`FakeDialogService` answers confirms and alerts with `Answer`, and answers other dialogs as they "
+                "`FakeDialogService` answers confirms, questions and alerts with `Answer`, and other dialogs as they "
                     + "open with `AnswerWith<TDialog, TResult>(result)` or `AnswerWithCancel<TDialog, TResult>()`, as "
                     + "the Testing guide shows.",
-                "A confirm's or alert's `Message` is the text it shows; answer a confirm with `ConfirmAsync()` for "
-                    + "yes or `CancelAsync()` for no.",
+                "A confirm's, question's or alert's `Message` is the text it shows, or null when the message is "
+                    + "content, which a rendered `TbRoot` shows in `[data-part=message]`.",
+                "Answer a confirm with `ConfirmAsync()` for yes or `CancelAsync()` for no; for a question from "
+                    + "`AskAsync`, `CloseAsync(false)` picks the deny button and `CancelAsync()` cancels.",
                 "A prompt holds a text field: answer it with `TextField(label).EnterAsync(text)` and "
                     + "`Dialog(title).ChooseAsync(...)` with its confirm button's text, OK by default. In Playwright, "
                     + "`ChooseAsync` waits for the dialog to close, so to check a refused text, press Enter instead.",
@@ -13503,14 +13516,14 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With `DialogOptions.TelemetryName`, such as `\"delete-trail\"`, or the `telemetryName` of "
-                    + "`ConfirmAsync`, `AlertAsync` and `PromptAsync`, it counts `trailblazor.control.shown` each time it opens, and "
-                    + "`trailblazor.dialog.closed` and `trailblazor.dialog.duration` with `trailblazor.outcome`: "
-                    + "`confirmed`, `canceled`, `escape`, `backdrop` or `close_button`. A dialog that a navigation "
-                    + "closes counts as `canceled`.",
+                    + "`ConfirmAsync`, `AskAsync`, `AlertAsync` and `PromptAsync`, it counts "
+                    + "`trailblazor.control.shown` each time it opens, and `trailblazor.dialog.closed` and "
+                    + "`trailblazor.dialog.duration` with `trailblazor.outcome`: `confirmed`, `denied` (the deny "
+                    + "button of `AskAsync`), `canceled`, `escape`, `backdrop` or `close_button`. A dialog that a "
+                    + "navigation closes counts as `canceled`.",
                 "Its `trailblazor.component` is the content's type, such as `EditTrailDialog`, `ConfirmDialog` for "
-                    + "`ConfirmAsync` and `AlertAsync`, `PromptDialog` for `PromptAsync`, or `TbDialog` for one in "
-                    + "markup. Its title and result are "
-                    + "never recorded.",
+                    + "`ConfirmAsync`, `AskAsync` and `AlertAsync`, `PromptDialog` for `PromptAsync`, or `TbDialog` "
+                    + "for one in markup. Its title and result are never recorded.",
                 "The header's window buttons count `trailblazor.control.used` with `trailblazor.action` `minimize`, "
                     + "`maximize` or `restore`, so you can see whether anyone uses them. Changes made from code "
                     + "aren't counted.",

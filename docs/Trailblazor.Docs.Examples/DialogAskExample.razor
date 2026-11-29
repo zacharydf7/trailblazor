@@ -1,0 +1,15 @@
+@inject IDialogService Dialogs
+
+<TbButton Variant="Variant.Outlined" OnClick="CloseAsync">Close the trip plan</TbButton>
+<TbText class="tb-mt-3">@_status</TbText>
+
+@code {
+    private string _status = "";
+
+    private async Task CloseAsync()
+    {
+        var save = await Dialogs.AskAsync("Close the trip plan?", "It has changes you haven't saved.", "Save",
+            "Don't save");
+        _status = save switch { true => "Saved and closed", false => "Closed without saving", null => "Still open" };
+    }
+}
