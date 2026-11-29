@@ -11148,8 +11148,9 @@ public static class ExampleCatalog
             [
                 "The calendar is a `group` named by the `Label`, and its `grid` is named by the label and the title, "
                     + "such as \"Hike date November 2026\".",
-                "Each day is named by its full date, and the chosen one adds \"selected\". The title button is "
-                    + "named by the title and what it shows next, such as \"November 2026, choose a month\".",
+                "Each day is named by its full date, and the chosen one adds \"selected\". What `DayTemplate` adds "
+                    + "to a day describes it, which screen readers hear after the date. The title button is named by "
+                    + "the title and what it shows next, such as \"November 2026, choose a month\".",
                 "With `ShowWeekNumbers`, the week numbers are row headers under a \"Wk\" column heading. Screen "
                     + "readers can say the column as \"Week\" and each number as \"Week 12\", which "
                     + "`Labels.WeekShort`, `Week` and `WeekNumber` word.",
@@ -11174,6 +11175,8 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                new("`DayTemplate` renders inside the day's button, so keep it to text and images, with no links or "
+                    + "buttons.") { Pitfall = true },
                 new("`@ref` the calendar and call `FocusAsync()` to move focus to its grid."),
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
@@ -11248,15 +11251,16 @@ public static class ExampleCatalog
                     + "chosen. Typing any other date shows a message, and the calendar marks those days as "
                     + "unavailable. `Clearable` shows a button that clears the date.", typeof(DatePickerLimitsExample)),
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number in the "
-                    + "calendar, as on the [calendar](components/calendar#day-content), such as a dot for a day with a "
-                    + "guided walk. Give it words for screen readers, which hear them after the date. `MonthChanged` "
-                    + "gives the first day of each month the calendar shows, from the first render on, so your app can "
-                    + "load what its days show.", typeof(DatePickerDayTemplateExample)),
+                    + "calendar, such as a dot for a day with a guided walk, as it does on the "
+                    + "[calendar](components/calendar#day-content). Give it words for screen readers, which hear them "
+                    + "after the date. `MonthChanged` gives the first day of each month the calendar shows once the "
+                    + "page is interactive, so your app can load what its days show.",
+                    typeof(DatePickerDayTemplateExample)),
                 new("pick", "Picking a month or a year", "`Pick=\"CalendarPick.Month\"` makes the field choose a "
                     + "month, held as its first day, or the first day `Min` allows in it. The box takes the culture's "
                     + "short date without its day, such as 3/2027 in en-US, unless `Format` is set, and the calendar "
                     + "opens on the year's months. `CalendarPick.Year` takes the year alone, held as January 1, or the "
-                    + "first day `Min` allows in it. A value your app sets keeps its day, `IsDateDisabled`, "
+                    + "first day `Min` allows in it. A value your app sets keeps its day. `IsDateDisabled`, "
                     + "`ShowWeekNumbers`, `FirstDayOfWeek` and `DayTemplate` don't apply, and `MonthChanged` isn't "
                     + "raised.", typeof(DatePickerPickExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the date from changing: the "
@@ -11306,6 +11310,8 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                new("`DayTemplate` renders inside the day's button, so keep it to text and images, with no links or "
+                    + "buttons.") { Pitfall = true },
                 new("`Start` and `End` hold content before and after the input, such as an icon or a unit, as on a "
                     + "[text field](components/text-field#start-and-end). `End` comes before the field's own buttons."),
                 new("`@ref` the picker and call `FocusAsync()` to move focus to the box."),
@@ -11315,6 +11321,7 @@ public static class ExampleCatalog
             [
                 "It shows the browser's own date box, so a static form still posts the date. That box always takes "
                     + "a day, even with `Pick`, and the day it posts is kept.",
+                "`DayTemplate` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
             Target = new("textbox", "Start date"),
@@ -11483,10 +11490,12 @@ public static class ExampleCatalog
                     + "hour. `Clearable` shows a button that clears both boxes.",
                     typeof(DateTimePickerLimitsExample)),
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number in the "
-                    + "calendar, as on the [calendar](components/calendar#day-content), such as a dot for a day with "
-                    + "few seats left. Give it words for screen readers, which hear them after the date. "
-                    + "`MonthChanged` gives the first day of each month the calendar shows, from the first render on, "
-                    + "so your app can load what its days show.", typeof(DateTimePickerDayTemplateExample)),
+                    + "calendar, such as a dot for a day with few seats left, as it does on the "
+                    + "[calendar](components/calendar#day-content). Give it words for screen readers, which hear them "
+                    + "after the date. `MonthChanged` gives the first day of each month the calendar shows once the "
+                    + "page is interactive, so your app can load what its days show. Both work in days: the template's "
+                    + "`context` and the month are `DateOnly`, whatever `TDateTime` is.",
+                    typeof(DateTimePickerDayTemplateExample)),
                 new("culture", "Culture", "`Culture` sets the date's format, the month and day names, the first day of "
                     + "the week and the time's form, here German's day-first dates and 24-hour times. `FirstDayOfWeek` "
                     + "starts the calendar's weeks on a day other than the culture's.",
@@ -11562,6 +11571,8 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                new("`DayTemplate` renders inside the day's button, so keep it to text and images, with no links or "
+                    + "buttons.") { Pitfall = true },
                 new("`Start` and `End` hold content before the date box and after the time box, such as an icon or "
                     + "a unit, as on a [text field](components/text-field#start-and-end). `End` comes after the "
                     + "field's own buttons."),
@@ -11572,6 +11583,7 @@ public static class ExampleCatalog
             [
                 "It shows the browser's own date and time box, so a static form still posts the value, with no "
                     + "offset.",
+                "`DayTemplate` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
             Target = new("group", "Guided hike starts"),
@@ -11642,8 +11654,9 @@ public static class ExampleCatalog
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number, as on the "
                     + "[calendar](components/calendar#day-content), such as a dot for a night with a ranger talk. Give "
                     + "it words for screen readers, which hear them after the date. `MonthChanged` gives the first day "
-                    + "of the first of the two months shown, from the first render on and whenever they change, so "
-                    + "your app can load what their days show.", typeof(DateRangePickerDayTemplateExample)),
+                    + "of the first of the two months shown once the page is interactive and whenever they change, so "
+                    + "your app can load what their days show. A night that can't be chosen keeps its content, and only "
+                    + "its number is struck through.", typeof(DateRangePickerDayTemplateExample)),
                 new("format-and-culture", "Format and culture", "`Format` sets how the boxes show and read dates; "
                     + "typed dates may also leave out leading zeros or give the year in two digits. "
                     + "`Culture` sets the month and day names, the first day of the week, and the format when `Format` "
@@ -11701,8 +11714,8 @@ public static class ExampleCatalog
                 "The two date boxes and the calendar button sit in a `group` named by the `Label`. Each box is named by "
                     + "the label and \"Start date\" or \"End date\", and shows the format as its placeholder unless "
                     + "`StartPlaceholder` or `EndPlaceholder` sets another.",
-                "The calendar is a `dialog` with a `grid` for each month. Each day is named by its full date, and "
-                    + "what `DayTemplate` adds to it describes it, so screen readers hear that after the date.",
+                "The calendar is a `dialog` with a `grid` for each month. Each day is named by its full date and "
+                    + "described by what `DayTemplate` adds to it, which screen readers hear after the date.",
                 "The clear button is named \"Clear\" and the calendar button \"Choose dates\", or `Labels.Open`, and "
                     + "both are described by the field's label, so a screen reader says which field they belong to.",
             ],
@@ -11737,6 +11750,8 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                new("`DayTemplate` renders inside the day's button, so keep it to text and images, with no links or "
+                    + "buttons.") { Pitfall = true },
                 new("`MinDays` and `MaxDays` apply to ranges picked or typed once the page is interactive. A preset or "
                     + "a value your app sets isn't checked, and a static form posts any length, so check it on the "
                     + "server too."),
@@ -11751,6 +11766,7 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 "It shows the browser's own date boxes, so a static form still posts both dates.",
+                "`DayTemplate` and `MonthChanged` wait for the interactive calendar.",
             ],
             Ready = new("[data-part=trigger]", "the button that opens the calendar"),
             Target = new("group", "Trip dates"),

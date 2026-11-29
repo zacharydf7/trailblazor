@@ -588,6 +588,11 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
             """);
 
         Assert.Equal("under", place);
+        // A computed style can't show a decoration drawn by the day, which skips only inline blocks such as its content.
+        var full = Calendar(page).Locator("[data-part=day][aria-disabled=true]:has([data-part=day-content] span)").First;
+        await Expect(full).ToHaveCSSAsync("text-decoration-line", "line-through");
+        await Expect(full.Locator("[data-part=day-content]")).ToHaveCSSAsync("display", "inline-flex");
+        await Expect(full.Locator("[data-part=day-content]")).ToHaveCSSAsync("text-decoration-line", "none");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

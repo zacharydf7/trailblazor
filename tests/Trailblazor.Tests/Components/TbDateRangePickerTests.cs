@@ -20,6 +20,8 @@ public class TbDateRangePickerTests : BunitContext
 
     private static DateRange<DateOnly> June3To10 => new(new DateOnly(2026, 6, 3), new DateOnly(2026, 6, 10));
 
+    private static DateRange<DateOnly> September1To4 => new(new DateOnly(2026, 9, 1), new DateOnly(2026, 9, 4));
+
     [Fact]
     public void Render_ShouldDescribeTheCalendarButtonByTheFieldsLabel_WhenLabeled()
     {
@@ -478,6 +480,62 @@ public class TbDateRangePickerTests : BunitContext
 
         Assert.Equal([new DateOnly(2026, 6, 1), new DateOnly(2026, 7, 1), new DateOnly(2026, 8, 1),
             new DateOnly(2026, 6, 1)], months);
+    }
+
+    [Fact]
+    public void MonthChanged_ShouldReportTheTypedRangesMonth_WhenARangeIsTypedWhileClosed()
+    {
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(June3To10,
+            parameters => parameters.Add(picker => picker.MonthChanged, (DateOnly? month) => months.Add(month)));
+
+        cut.Find("[data-part=start-input]").Change("9/1/2026");
+        cut.Find("[data-part=end-input]").Change("9/4/2026");
+
+        Assert.Equal([new DateOnly(2026, 6, 1), new DateOnly(2026, 9, 1)], months);
+    }
+
+    [Fact]
+    public void MonthChanged_ShouldReportTodaysMonth_WhenTheRangeIsCleared()
+    {
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(September1To4, parameters => parameters.Add(picker => picker.Clearable, true)
+            .Add(picker => picker.MonthChanged, (DateOnly? month) => months.Add(month)));
+
+        cut.Find("[data-part=clear]").Click();
+
+        Assert.Equal([new DateOnly(2026, 9, 1), new DateOnly(2026, 6, 1)], months);
+    }
+
+    [Fact]
+    public void MonthChanged_ShouldNotBeRaised_WhenStatic()
+    {
+        SetRendererInfo(new RendererInfo("Static", false));
+        var months = new List<DateOnly?>();
+
+        RenderPicker(June3To10,
+            parameters => parameters.Add(picker => picker.MonthChanged, (DateOnly? month) => months.Add(month)));
+
+        Assert.Empty(months);
+    }
+
+    [Fact]
+    public async Task MonthChanged_ShouldNotHoldUpFocusOrOpenChanged_WhenTheAppsHandlerIsStillRunning()
+    {
+        var (_, events) = SetUpScript();
+        var loading = new TaskCompletionSource();
+        var opens = new List<bool>();
+        var cut = RenderPicker(September1To4, parameters => parameters.Add(picker => picker.Clearable, true)
+            .Add(picker => picker.MonthChanged, (DateOnly? month) => loading.Task)
+            .Add(picker => picker.OpenChanged, (bool open) => opens.Add(open)));
+
+        await cut.InvokeAsync(() => events().OnToggle(true));
+        _ = cut.Find("[data-part=next-month]").ClickAsync(new());
+        _ = cut.InvokeAsync(() => events().OnToggle(false));
+        _ = cut.Find("[data-part=clear]").ClickAsync(new());
+
+        Assert.Equal([true, false], opens);
+        JSInterop.VerifyFocusAsyncInvoke();
     }
 
     [Fact]

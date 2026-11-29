@@ -1,6 +1,7 @@
 <TbStack Gap="2" Style="max-inline-size: 22rem">
     <TbDateRangePicker TDate="DateOnly" Label="Campsite stay" @bind-Value="_stay" MonthChanged="ShowMonths"
-                       HelperText="Nights with a dot have a ranger talk.">
+                       IsDateDisabled="IsFull"
+                       HelperText="Nights with a dot have a ranger talk. The last Saturday of each month is full.">
         <DayTemplate>
             @if (HasTalk(context))
             {
@@ -20,4 +21,6 @@
     private void ShowMonths(DateOnly? first) => _first = first;
 
     private static bool HasTalk(DateOnly date) => date.DayOfWeek == DayOfWeek.Saturday;
+
+    private static bool IsFull(DateOnly date) => HasTalk(date) && date.Day > 21;
 }

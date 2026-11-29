@@ -80,8 +80,8 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     [Parameter]
     public RenderFragment<TDate>? DayTemplate { get; set; }
 
-    /// <summary>Raised with the first day of the first of the calendar's two months whenever it shows others, as it
-    /// first renders too, so the app can load what <see cref="DayTemplate"/> shows.</summary>
+    /// <summary>Raised with the first day of the first of the calendar's two months once the calendar first renders
+    /// interactively and whenever it shows others, so the app can load what <see cref="DayTemplate"/> shows.</summary>
     [Parameter]
     public EventCallback<TDate?> MonthChanged { get; set; }
 
@@ -294,11 +294,12 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         }
 
         StateHasChanged();
-        await ReportMonthAsync();
         if (changed)
         {
             await OpenChanged.InvokeAsync(open);
         }
+
+        await ReportMonthAsync();
     }
 
     // The browser moves focus among the days it shows; a date in another month brings that month into view.
@@ -327,9 +328,10 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         return ReportMonthAsync();
     }
 
+    // The months show only once the page is interactive, so a static or prerendered page reports none.
     private async Task ReportMonthAsync()
     {
-        if (_firstMonth == _reportedMonth)
+        if (!RendererInfo.IsInteractive || _firstMonth == _reportedMonth)
         {
             return;
         }
@@ -450,9 +452,9 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         ClearTexts();
         await SetValueAsync(default);
         ShowValue();
-        await ReportMonthAsync();
         // The clear button goes once the dates do, so focus moves to the first box instead of the page.
         await _startInput.FocusAsync();
+        await ReportMonthAsync();
     }
 
     private Task CommitAsync(DateOnly? start, DateOnly? end)

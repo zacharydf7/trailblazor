@@ -319,7 +319,8 @@ public class TbDatePickerTests : BunitContext
     public void DayTemplate_ShouldShowUnderTheDayAndKeepItsNameAndState_WhenGiven()
     {
         var cut = RenderPicker(June3, parameters => parameters.Add(picker => picker.IsDateDisabled,
-            date => date.Day == 9).Add(picker => picker.DayTemplate, date => builder => builder.AddContent(0, $"{date.Day} booked")));
+            date => date.Day == 9).Add(picker => picker.DayTemplate,
+            date => builder => builder.AddContent(0, $"{date.Day} booked")));
 
         var booked = cut.Find("[role=grid] [data-date='2026-06-09']");
         var chosen = cut.Find("[role=grid] [data-date='2026-06-03']");

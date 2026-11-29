@@ -1,19 +1,25 @@
-<TbDateTimePicker TDateTime="DateTime" Label="Shuttle pickup" @bind-Value="_pickup" Step="TimeSpan.FromMinutes(30)"
-                  HelperText="Days with a dot have few seats left.">
-    <DayTemplate>
-        @if (FewSeats(context))
-        {
-            <span aria-hidden="true" style="inline-size: 0.375rem; block-size: 0.375rem; border-radius: 50%;
-                                            background: currentColor"></span>
-            <span class="tb-visually-hidden">Few seats left</span>
-        }
-    </DayTemplate>
-</TbDateTimePicker>
+<TbStack Gap="2">
+    <TbDateTimePicker TDateTime="DateTime" Label="Shuttle pickup" @bind-Value="_pickup" Step="TimeSpan.FromMinutes(30)"
+                      MonthChanged="ShowMonth" HelperText="Days with a dot have few seats left.">
+        <DayTemplate>
+            @if (FewSeats(context))
+            {
+                <span aria-hidden="true" style="inline-size: 0.375rem; block-size: 0.375rem; border-radius: 50%;
+                                                background: currentColor"></span>
+                <span class="tb-visually-hidden">Few seats left</span>
+            }
+        </DayTemplate>
+    </TbDateTimePicker>
+    <output>@(_month is { } month ? $"Seats shown for {month:MMMM yyyy}." : null)</output>
+</TbStack>
 
 @code {
     private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
 
     private DateTime? _pickup;
+    private DateOnly? _month;
+
+    private void ShowMonth(DateOnly? month) => _month = month;
 
     private static bool FewSeats(DateOnly date) =>
         date > _today && date.DayOfWeek is DayOfWeek.Friday or DayOfWeek.Saturday;
