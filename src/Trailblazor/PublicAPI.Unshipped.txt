@@ -9211,3 +9211,7 @@ const Trailblazor.TbStrings.FileUploadZoneFolder = "FileUpload.ZoneFolder" -> st
 const Trailblazor.TbStrings.FileUploadChooseFolder = "FileUpload.ChooseFolder" -> string!
 Trailblazor.TbSpeechToText.OnInterimText.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
 Trailblazor.TbSpeechToText.OnInterimText.set -> void
+Trailblazor.TbDataGrid<TItem>.PinnedBottomItems.get -> System.Collections.Generic.IReadOnlyList<TItem>?
+Trailblazor.TbDataGrid<TItem>.PinnedBottomItems.set -> void
+Trailblazor.TbDataGrid<TItem>.PinnedTopItems.get -> System.Collections.Generic.IReadOnlyList<TItem>?
+Trailblazor.TbDataGrid<TItem>.PinnedTopItems.set -> void

@@ -10199,6 +10199,21 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         font-weight: var(--tb-font-weight-semibold);
     }
 
+    /* Pinned rows stay in view over the rows scrolling under them, so they lay their shade over the surface, and a
+       firmer line sets them apart from the rows. */
+    .tb-data-grid__pinned-row td {
+        background: linear-gradient(var(--_tb-data-grid-row-shade, transparent),
+            var(--_tb-data-grid-row-shade, transparent)), var(--tb-color-surface);
+    }
+
+    thead > .tb-data-grid__pinned-row:last-child td {
+        border-block-end: 1px solid var(--tb-border-strong);
+    }
+
+    tfoot > .tb-data-grid__pinned-row:first-child td {
+        border-block-start: 1px solid var(--tb-border-strong);
+    }
+
     .tb-data-grid__total-label {
         color: var(--tb-color-text-muted);
         font-weight: normal;

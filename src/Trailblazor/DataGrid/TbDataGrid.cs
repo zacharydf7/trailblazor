@@ -251,6 +251,21 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public Func<TItem, IReadOnlyDictionary<string, object>?>? RowAttributes { get; set; }
 
+    /// <summary>Rows pinned above the rows of items, under the headers, such as a target or budget line. In a grid with
+    /// a <see cref="Height"/> or <see cref="Fill"/>, they stay in view while the rows scroll. They show on every page,
+    /// in this order, and don't sort, filter, group, page or count with the rows, or add to the totals. Each cell shows
+    /// its column's text or <see cref="TbColumn{TItem}.CellTemplate"/>. <see cref="RowClass"/> applies, but
+    /// <see cref="RowAttributes"/> and <see cref="Classes"/> don't. They can't be selected, edited, deleted, moved,
+    /// clicked or pasted into. A range of cells leaves them out, and exports don't include them. With cell navigation,
+    /// the arrow keys reach them like any other row.</summary>
+    [Parameter]
+    public IReadOnlyList<TItem>? PinnedTopItems { get; set; }
+
+    /// <summary>Rows pinned below the rows of items, above the totals row, such as a budget line. They work as
+    /// <see cref="PinnedTopItems"/> do, and stay in view below the rows while the rows scroll.</summary>
+    [Parameter]
+    public IReadOnlyList<TItem>? PinnedBottomItems { get; set; }
+
     /// <summary>Finds the item of the row a <see cref="TbContextMenu"/> around the grid opened on: each row carries its
     /// key as <c>data-context-key</c>, so pass the menu's <see cref="ContextMenuContext.Key"/>. A row added to a grid
     /// that edits in batches counts too. Returns false when the menu opened outside the rows, on the row being added
@@ -686,6 +701,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // A virtualized table's aria-rowcount and aria-rowindex count its header rows too.
     private int HeaderRowCount => BandDepth + (HasFilterRow ? 2 : 1);
+
+    // The pinned top rows sit between the headers and the body, and the pinned bottom rows between the body and the
+    // totals, so they are numbered there.
+    private int RowsAboveBody => HeaderRowCount + (PinnedTopItems?.Count ?? 0);
+
+    private int RowsAboveFooter => RowsAboveBody + _total + (ShowsStatus ? 1 : 0);
 
     // How many rows of group headings sit above the column headers.
     private int BandDepth => _shownColumns.Count == 0 ? 0 : _shownColumns.Max(column => column.Bands.Count);

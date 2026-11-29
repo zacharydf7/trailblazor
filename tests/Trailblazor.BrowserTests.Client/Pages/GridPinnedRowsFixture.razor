@@ -1,0 +1,23 @@
+@page "/grid-pinned-rows"
+
+@* Rows that scroll in a set height between rows pinned above and below them, drawn whole and drawn in view. *@
+<TbStack Gap="4">
+    <TbDataGrid TItem="Leg" Items="Legs" AriaLabel="Pinned legs" KeySelector="leg => leg.Id" Height="12rem"
+                CellNavigation PinnedTopItems="Top" PinnedBottomItems="Bottom">
+        <TbColumn Field="leg => leg.Name" />
+        <TbColumn Field="leg => leg.LengthKm" Title="Length (km)" Format="N1" Aggregate="ColumnAggregate.Sum" />
+    </TbDataGrid>
+    <TbDataGrid TItem="Leg" Items="Legs" AriaLabel="Virtual pinned legs" KeySelector="leg => leg.Id" Height="12rem"
+                CellNavigation Virtualize PinnedTopItems="Top" PinnedBottomItems="Bottom">
+        <TbColumn Field="leg => leg.Name" />
+        <TbColumn Field="leg => leg.LengthKm" Title="Length (km)" Format="N1" />
+    </TbDataGrid>
+</TbStack>
+
+@code {
+    private static readonly Leg[] Legs = [.. Enumerable.Range(1, 30).Select(at => new Leg(at, $"Leg {at}", at / 2.0))];
+    private static readonly Leg[] Top = [new(-1, "Target", 5)];
+    private static readonly Leg[] Bottom = [new(-2, "Budget", 250)];
+
+    private sealed record Leg(int Id, string Name, double LengthKm);
+}

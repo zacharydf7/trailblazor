@@ -15332,6 +15332,14 @@ public static class ExampleCatalog
                     + "`FooterTemplate` draws the cell. "
                     + "A `DataProvider` is asked for the totals in `GridRequest.Aggregates` and gives them back in "
                     + "`GridResult.Totals`.", typeof(DataGridTotalsExample)),
+                new("pinned-rows", "Pinned rows", "`PinnedTopItems` and `PinnedBottomItems` pin rows above and below "
+                    + "the others, such as a target to compare each week with. With a `Height` or `Fill`, they stay "
+                    + "in view while the rows scroll, as the headers and totals do. They keep their place as the rows "
+                    + "sort, show on every page, and don't filter, group or count with the rows, or add to the "
+                    + "totals. They show their columns' text and templates. `RowClass` applies, but `RowAttributes` "
+                    + "and `Classes` don't. They can't be selected, edited, deleted, moved or clicked. A range of cells "
+                    + "and a paste leave them out, and exports don't include them. With cell navigation, as here, the "
+                    + "arrow keys reach them like any other row.", typeof(DataGridPinnedRowsExample)),
                 new("detail-rows", "Detail rows", "`DetailTemplate` starts each row with a button that opens a row of "
                     + "details under it, here another grid of the trail's stages. `@bind-ExpandedItems` "
                     + "tells you which rows are open and opens them from code, and `SingleDetail` keeps one open at "
@@ -15615,6 +15623,8 @@ public static class ExampleCatalog
                 new(["Up", "Down", "Left", "Right"], "Moves between cells.") { When = "With cell navigation" },
                 new(["Home", "End"], "Goes to the ends of the row.") { When = "With cell navigation" },
                 new(["Ctrl+Home", "Ctrl+End"], "Goes to the first or last cell.") { When = "With cell navigation" },
+                new(["Up", "Down"], "Moves onto and off the rows `PinnedTopItems` and `PinnedBottomItems` pin, like "
+                    + "any other row.") { When = "With cell navigation and pinned rows" },
                 new(["Page Up", "Page Down"], "Moves by a screenful, scrolling a virtualized grid to rows not yet "
                     + "drawn.") { When = "With cell navigation" },
                 new(["Space"], "Selects or unselects the row of the cell in focus.") { When = "With cell navigation" },
@@ -15763,11 +15773,14 @@ public static class ExampleCatalog
                 "The totals row is the table's footer, so each total is read with its column's header. Each cell "
                     + "names its total before the value, such as \"Sum 49.9\". With cell navigation, the arrow keys "
                     + "reach the row like any other.",
+                "Rows pinned with `PinnedTopItems` are in the table's header, under the column headers, and rows "
+                    + "pinned with `PinnedBottomItems` are in its footer, above the totals, so each cell is read with "
+                    + "its column's header. They carry no `aria-selected`, since they can't be selected.",
                 "A pinned column moves to its side of the table in the page's order too, so screen readers and Tab "
                     + "reach its cells in the order they show.",
-                "With `Virtualize`, the table's `aria-rowcount` holds the number of rows, headers included, and "
-                    + "each drawn row's `aria-rowindex` its place, so screen readers can say where a row is among "
-                    + "rows that aren't drawn.",
+                "With `Virtualize`, the table's `aria-rowcount` holds the number of rows, headers and pinned rows "
+                    + "included, and each drawn row's `aria-rowindex` its place, so screen readers can say where a row "
+                    + "is among rows that aren't drawn.",
                 "While rows load the table is `aria-busy`, and while a group from a `DataProvider` loads its rows, "
                     + "its heading row is.",
                 "When a group from a `DataProvider` fails to load its rows, the grid reads out that the rows "
@@ -15826,6 +15839,8 @@ public static class ExampleCatalog
                     + "[Confirm and delete](recipes/confirm-and-delete) shows; Delete on a cell deletes at once.",
                 "Give a new row's item its `KeySelector` key in `NewItem` or `OnRowAdd`, so focus can follow the row "
                     + "once it's saved.",
+                "Give each pinned row text that says what it is, such as \"Weekly target\" in its first column, since "
+                    + "screen readers can't otherwise tell it from the rows around it.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -15919,6 +15934,8 @@ public static class ExampleCatalog
                 new("group-content", "What `GroupTemplate` draws inside a group's toggle button."),
                 new("select-all", "The checkbox that selects every row on the page."),
                 new("totals", "The totals row, under the rows."),
+                new("pinned-row", "A row `PinnedTopItems` or `PinnedBottomItems` pins: in the table's header under "
+                    + "the column headers, or in its footer above the totals."),
                 new("group-totals", "A group's totals row, under its rows."),
                 new("bands", "A row of group headings above the column headers."),
                 new("band", "A group's heading, across its columns."),
@@ -16021,6 +16038,9 @@ public static class ExampleCatalog
                 "Fill in the new row with `cut.Tb().Within(() => grid.NewRow)` in bUnit, or `grid.NewRow` in "
                     + "Playwright: its fields are named for their columns, and its buttons \"Save new row\" and "
                     + "\"Cancel editing new row\".",
+                "`Rows` and `RowsAsync()` leave out pinned rows; read them with `PinnedTopRows` and "
+                    + "`PinnedBottomRows` in bUnit, or `PinnedTopRowsAsync()` and `PinnedBottomRowsAsync()` in "
+                    + "Playwright. A pinned row is `thead [data-part=pinned-row]` or `tfoot [data-part=pinned-row]`.",
                 "In a grid that edits in batches, `PasteAsync(row, column, text)` pastes tab-separated text at a "
                     + "cell as Ctrl+V does, in bUnit and in Playwright, where it doesn't use the system clipboard.",
                 "With a `StateHref`, the sort headers and the pager are links.",

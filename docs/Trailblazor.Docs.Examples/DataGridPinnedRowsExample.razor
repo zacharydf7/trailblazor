@@ -1,0 +1,24 @@
+@* The target stays above the weeks and last season's best below them while the weeks scroll and sort. *@
+<TbDataGrid TItem="Week" Items="Weeks" AriaLabel="Weekly hiking" KeySelector="week => week.Id" Height="16rem"
+            CellNavigation PinnedTopItems="Target" PinnedBottomItems="Best">
+    <TbColumn Field="week => week.Name" Title="Week" />
+    <TbColumn Field="week => week.LengthKm" Title="Length (km)" Format="N1" Sortable
+              Aggregate="ColumnAggregate.Average" />
+    <TbColumn Field="week => week.ClimbM" Title="Climb (m)" Format="N0" Sortable Aggregate="ColumnAggregate.Average" />
+</TbDataGrid>
+
+@code {
+    private static readonly Week[] Weeks =
+    [
+        new(1, "Week 1", 12.4, 540), new(2, "Week 2", 18.0, 910), new(3, "Week 3", 9.6, 320),
+        new(4, "Week 4", 22.3, 1180), new(5, "Week 5", 15.1, 760), new(6, "Week 6", 26.8, 1420),
+        new(7, "Week 7", 11.2, 480), new(8, "Week 8", 19.7, 1010), new(9, "Week 9", 24.5, 1290),
+        new(10, "Week 10", 14.9, 650),
+    ];
+
+    private static readonly Week[] Target = [new(0, "Weekly target", 20, 900)];
+
+    private static readonly Week[] Best = [new(-1, "Best week last season", 31.5, 1640)];
+
+    private sealed record Week(int Id, string Name, double LengthKm, int ClimbM);
+}

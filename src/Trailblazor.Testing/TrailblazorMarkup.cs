@@ -5436,6 +5436,14 @@ public sealed class TbGridDriver
     /// <summary>How many rows the grid shows on its current page, leaving out a row being added.</summary>
     public int RowCount => _find().QuerySelectorAll(OwnRows).Length;
 
+    /// <summary>The rows the grid's <c>PinnedTopItems</c> pin above its other rows, each as its data cells' texts, in
+    /// the order of <see cref="Columns"/>. <see cref="Rows"/> leaves them out.</summary>
+    public IReadOnlyList<IReadOnlyList<string>> PinnedTopRows => Texts(":scope > thead > tr[data-part=pinned-row]");
+
+    /// <summary>The rows the grid's <c>PinnedBottomItems</c> pin below its other rows, each as its data cells' texts,
+    /// in the order of <see cref="Columns"/>. <see cref="Rows"/> leaves them out.</summary>
+    public IReadOnlyList<IReadOnlyList<string>> PinnedBottomRows => Texts(":scope > tfoot > tr[data-part=pinned-row]");
+
     /// <summary>The selected rows the grid shows on its current page, each as its data cells' texts, in the order of
     /// <see cref="Columns"/>.</summary>
     public IReadOnlyList<IReadOnlyList<string>> Selected => Texts($"{OwnRows}[data-selected]");

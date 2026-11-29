@@ -1,0 +1,252 @@
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Trailblazor.Testing;
+
+namespace Trailblazor.Tests.Components;
+
+public class TbDataGridPinnedRowsTests : BunitContext
+{
+    public TbDataGridPinnedRowsTests()
+    {
+        this.AddTrailblazor();
+    }
+
+    public sealed record Hike(int Id, string Name, int LengthKm);
+
+    private static readonly Hike[] Hikes =
+    [
+        new(1, "Pine Hollow", 6),
+        new(2, "Eagle Ridge", 14),
+        new(3, "Cedar Flats", 3),
+        new(4, "Summit Gate", 12),
+    ];
+
+    private static readonly Hike Target = new(-1, "Target", 10);
+    private static readonly Hike Budget = new(-2, "Budget", 40);
+
+    private IRenderedComponent<TbDataGrid<Hike>> RenderHikes(
+        Action<ComponentParameterCollectionBuilder<TbDataGrid<Hike>>>? configure = null,
+        Action<ComponentParameterCollectionBuilder<TbColumn<Hike>>>? length = null, Hike[]? items = null,
+        Hike[]? top = null) =>
+        Render<TbDataGrid<Hike>>(parameters =>
+        {
+            parameters.Add(grid => grid.Items, items ?? Hikes).Add(grid => grid.AriaLabel, "Hikes")
+                .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.PinnedTopItems, top ?? [Target])
+                .Add(grid => grid.PinnedBottomItems, [Budget])
+                .AddChildContent<TbColumn<Hike>>(column => column.Add(name => name.Field, hike => hike.Name)
+                    .Add(name => name.Sortable, true).Add(name => name.Filterable, true))
+                .AddChildContent<TbColumn<Hike>>(column =>
+                {
+                    column.Add(km => km.Field, hike => hike.LengthKm).Add(km => km.Title, "Length");
+                    length?.Invoke(column);
+                });
+            configure?.Invoke(parameters);
+        });
+
+    [Fact]
+    public void PinnedRows_ShouldShowAboveAndBelowTheRowsWithBlankLeadCells_WhenGiven()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.SelectionMode, SelectionMode.Multiple)
+            .Add(grid => grid.RowClass, hike => hike.Id < 0 ? "goal" : null));
+        var grid = cut.Tb().Grid("Hikes");
+
+        Assert.Equal([["Target", "10"]], grid.PinnedTopRows);
+        Assert.Equal([["Budget", "40"]], grid.PinnedBottomRows);
+        Assert.Equal(4, grid.RowCount);
+        var top = cut.Find("thead > tr:last-child");
+        Assert.Equal("pinned-row", top.GetAttribute("data-part"));
+        Assert.Equal(["tb-data-grid__pinned-row", "goal"], top.ClassList);
+        Assert.Equal("pinned-row", cut.Find("tfoot > tr").GetAttribute("data-part"));
+        Assert.Empty(top.QuerySelectorAll("input"));
+        Assert.Null(top.GetAttribute("aria-selected"));
+        Assert.Equal(cut.FindAll("thead > tr:first-child > th").Count, top.Children.Length);
+    }
+
+    [Fact]
+    public void PinnedBottomRows_ShouldComeBeforeTheTotals_WhenAColumnHasAnAggregate()
+    {
+        var cut = RenderHikes(length: column => column.Add(km => km.Aggregate, ColumnAggregate.Sum));
+
+        Assert.Equal(["pinned-row", "totals"], cut.FindAll("tfoot > tr").Select(row => row.GetAttribute("data-part")));
+        Assert.Equal("Sum 35", cut.Tb().Grid("Hikes").Total("Length"));
+    }
+
+    [Fact]
+    public async Task SortAsync_ShouldLeaveThePinnedRowsWhereTheyAre_WhenTheRowsSort()
+    {
+        var cut = RenderHikes();
+        var grid = cut.Tb().Grid("Hikes");
+
+        await grid.SortAsync("Name", descending: true);
+
+        Assert.Equal(["Summit Gate", "Pine Hollow", "Eagle Ridge", "Cedar Flats"], grid.Rows.Select(row => row[0]));
+        Assert.Equal([["Target", "10"]], grid.PinnedTopRows);
+        Assert.Equal([["Budget", "40"]], grid.PinnedBottomRows);
+    }
+
+    [Fact]
+    public async Task GoToPageAsync_ShouldShowThePinnedRowsOnEveryPageWithoutCountingThem_WhenTheRowsArePaged()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.PageSize, 3));
+        var grid = cut.Tb().Grid("Hikes");
+
+        await grid.GoToPageAsync(2);
+
+        Assert.Equal([["Summit Gate", "12"]], grid.Rows);
+        Assert.Equal([["Target", "10"]], grid.PinnedTopRows);
+        Assert.Equal([["Budget", "40"]], grid.PinnedBottomRows);
+        Assert.Equal("4–4 of 4", cut.Find("[data-part=summary]").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task FilterAsync_ShouldLeaveThePinnedRowsShown_WhenNoRowMatches()
+    {
+        var cut = RenderHikes();
+        var grid = cut.Tb().Grid("Hikes");
+
+        await grid.FilterAsync("Name", "Budget");
+
+        Assert.Equal(0, grid.RowCount);
+        Assert.Equal([["Target", "10"]], grid.PinnedTopRows);
+        Assert.Equal([["Budget", "40"]], grid.PinnedBottomRows);
+    }
+
+    [Fact]
+    public void Virtualize_ShouldNumberThePinnedRowsBetweenTheHeadersTheRowsAndTheTotals_WhenTheGridVirtualizes()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Virtualize, true)
+                .Add(grid => grid.Height, "10rem"),
+            length => length.Add(km => km.Aggregate, ColumnAggregate.Sum), top: [Target, Budget]);
+
+        // The header and filter rows come first, then two pinned rows, four rows, one pinned row and the totals.
+        Assert.Equal("10", cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Equal(["1", "2", "3", "4"], cut.FindAll("thead > tr").Select(row => row.GetAttribute("aria-rowindex")));
+        Assert.Equal("5", cut.Find("tbody tr[data-key='1']").GetAttribute("aria-rowindex"));
+        Assert.Equal("8", cut.Find("tbody tr[data-key='4']").GetAttribute("aria-rowindex"));
+        Assert.Equal(["9", "10"], cut.FindAll("tfoot > tr").Select(row => row.GetAttribute("aria-rowindex")));
+    }
+
+    [Fact]
+    public void Virtualize_ShouldNumberTheEmptyRowAfterThePinnedRows_WhenNoRowsAreHeld()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Virtualize, true)
+            .Add(grid => grid.Height, "10rem"), items: []);
+
+        Assert.Equal("5", cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Equal("3", cut.Find("thead > tr[data-part=pinned-row]").GetAttribute("aria-rowindex"));
+        Assert.Equal("4", cut.Find("[data-part=empty]").GetAttribute("aria-rowindex"));
+        Assert.Equal("5", cut.Find("tfoot > tr").GetAttribute("aria-rowindex"));
+    }
+
+    [Fact]
+    public void PinnedRows_ShouldLeaveRowIndexesToThePageOrder_WhenTheGridDoesNotVirtualize()
+    {
+        var cut = RenderHikes();
+
+        Assert.Null(cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Empty(cut.FindAll("tr[aria-rowindex]"));
+    }
+
+    [Fact]
+    public async Task SelectAll_ShouldLeaveThePinnedRowsUnselected_WhenEveryRowIsSelected()
+    {
+        IReadOnlyCollection<Hike>? selected = null;
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.SelectionMode, SelectionMode.Multiple)
+            .Add(grid => grid.SelectedItemsChanged, items => selected = items));
+
+        await cut.Find("[data-part=select-all]").ChangeAsync(new ChangeEventArgs { Value = true });
+
+        Assert.Equal(4, selected!.Count);
+        Assert.DoesNotContain(Target, selected);
+        Assert.Empty(cut.FindAll("[data-part=pinned-row][aria-selected], [data-part=pinned-row] input"));
+    }
+
+    [Fact]
+    public async Task SelectCellsAsync_ShouldLeaveThePinnedRowsOutOfTheRange_WhenTheRangeCoversEveryRow()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.CellSelection, true));
+        var grid = cut.Tb().Grid("Hikes");
+
+        await grid.SelectCellsAsync("Pine Hollow", "Name", "Summit Gate", "Length");
+
+        Assert.Equal(8, cut.FindAll("td[aria-selected=true]").Count);
+        Assert.Empty(cut.FindAll("[data-part=pinned-row] td[aria-selected]"));
+        Assert.Equal([["Pine Hollow", "6"], ["Eagle Ridge", "14"], ["Cedar Flats", "3"], ["Summit Gate", "12"]],
+            grid.SelectedCells);
+    }
+
+    [Fact]
+    public void PinnedRows_ShouldOfferNoEdit_WhenAColumnIsEditable()
+    {
+        var cut = RenderHikes(parameters => parameters
+                .Add(grid => grid.OnCellEdit, (GridCellEdit<Hike> _) => { }),
+            length => length.Add(km => km.Editable, true));
+
+        Assert.NotEmpty(cut.FindAll("tbody td[data-editable]"));
+        var pinned = cut.Find("thead [data-part=pinned-row] td[data-column=LengthKm]");
+        Assert.False(pinned.HasAttribute("data-editable"));
+        Assert.Throws<MissingEventHandlerException>(() => pinned.DoubleClick());
+    }
+
+    [Fact]
+    public void PinnedRows_ShouldOfferNoDeleteOrClickAndStayOutOfTheGroups_WhenTheGridHasThem()
+    {
+        var cut = RenderHikes(parameters => parameters
+            .Add(grid => grid.OnRowDelete, (GridRowDelete<Hike> _) => { })
+            .Add(grid => grid.OnRowClick, (Hike _) => { }).Add(grid => grid.Groups, ["LengthKm"]),
+            length => length.Add(km => km.Groupable, true));
+
+        Assert.NotEmpty(cut.FindAll("tbody [data-part=group]"));
+        Assert.NotEmpty(cut.FindAll("tbody [data-part=delete]"));
+        var pinned = cut.Find("thead [data-part=pinned-row]");
+        Assert.Empty(pinned.QuerySelectorAll("[data-part=delete]"));
+        Assert.Throws<MissingEventHandlerException>(() => pinned.TriggerEvent("ontbrowclick", new EventArgs()));
+        Assert.Equal([["Target", "10"]], cut.Tb().Grid("Hikes").PinnedTopRows);
+    }
+
+    [Fact]
+    public async Task ExportCsvAsync_ShouldLeaveOutThePinnedRows_WhenCalled()
+    {
+        var cut = RenderHikes();
+
+        var csv = await cut.InvokeAsync(() => cut.Instance.ExportCsvAsync());
+
+        Assert.DoesNotContain("Target", csv);
+        Assert.DoesNotContain("Budget", csv);
+        Assert.Contains("Pine Hollow", csv);
+    }
+
+    [Fact]
+    public void PinnedRows_ShouldDrawOnlyTheColumnsInViewWithTheirPins_WhenTheGridVirtualizesColumns()
+    {
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
+            .Add(grid => grid.VirtualizeColumns, true).Add(grid => grid.PinnedTopItems, [Target])
+            .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbColumn<Hike>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                    (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Name));
+                builder.AddAttribute(2, nameof(TbColumn<Hike>.Pinned), ColumnPin.Start);
+                builder.CloseComponent();
+                for (var at = 0; at < 30; at++)
+                {
+                    var sensor = at;
+                    builder.OpenComponent<TbColumn<Hike>>(3);
+                    builder.SetKey(sensor);
+                    builder.AddAttribute(4, nameof(TbColumn<Hike>.Id), $"s{sensor}");
+                    builder.AddAttribute(5, nameof(TbColumn<Hike>.CellTemplate),
+                        (RenderFragment<Hike>)(hike => cell => cell.AddContent(0, hike.LengthKm + sensor)));
+                    builder.CloseComponent();
+                }
+            })));
+
+        static List<string?> Keys(AngleSharp.Dom.IElement row) =>
+            [.. row.Children.Select(cell => cell.GetAttribute("data-column") ?? cell.GetAttribute("data-part"))];
+        var pinned = cut.Find("[data-part=pinned-row]");
+        Assert.Equal(Keys(cut.Find("tbody > tr")), Keys(pinned));
+        Assert.Contains("column-spacer", Keys(pinned));
+        Assert.Equal("start", pinned.QuerySelector("td[data-column=Name]")!.GetAttribute("data-pinned"));
+        Assert.Equal("Target", pinned.QuerySelector("td[data-column=Name]")!.TextContent.Trim());
+    }
+}

@@ -1930,6 +1930,16 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <summary>How many rows the grid shows on its current page, leaving out a row being added.</summary>
     public Task<int> RowCountAsync() => Table.Locator(OwnRows).CountAsync();
 
+    /// <summary>The rows the grid's <c>PinnedTopItems</c> pin above its other rows, each as its data cells' texts, in
+    /// the order of <see cref="ColumnsAsync"/>. <see cref="RowsAsync"/> leaves them out.</summary>
+    public async Task<IReadOnlyList<IReadOnlyList<string>>> PinnedTopRowsAsync() =>
+        await Table.Locator(":scope > thead > tr[data-part=pinned-row]").EvaluateAllAsync<string[][]>(Texts);
+
+    /// <summary>The rows the grid's <c>PinnedBottomItems</c> pin below its other rows, each as its data cells' texts,
+    /// in the order of <see cref="ColumnsAsync"/>. <see cref="RowsAsync"/> leaves them out.</summary>
+    public async Task<IReadOnlyList<IReadOnlyList<string>>> PinnedBottomRowsAsync() =>
+        await Table.Locator(":scope > tfoot > tr[data-part=pinned-row]").EvaluateAllAsync<string[][]>(Texts);
+
     /// <summary>The selected rows the grid shows on its current page, each as its data cells' texts, in the order of
     /// <see cref="ColumnsAsync"/>.</summary>
     public async Task<IReadOnlyList<IReadOnlyList<string>>> SelectedAsync() =>

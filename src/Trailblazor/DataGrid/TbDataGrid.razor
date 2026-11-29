@@ -157,7 +157,7 @@
                data-reorder-columns="@(ReorderableColumns ? "" : null)"
                aria-busy="@(IsLoading ? "true" : null)"
                aria-rowcount="@(!Virtualize ? null : CountUnknown ? -1
-                                  : HeaderRowCount + _total + (ShowsStatus ? 1 : 0) + (HasTotals ? 1 : 0))"
+                                  : RowsAboveFooter + (PinnedBottomItems?.Count ?? 0) + (HasTotals ? 1 : 0))"
                class="@ClassNames.Join("tb-data-grid__table",
                           HasFixedWidths || VirtualizeColumns ? "tb-data-grid__table--fixed" : null)">
             @if (BandDepth > 0 || VirtualizeColumns)
@@ -307,6 +307,14 @@
                         }
                     </tr>
                 }
+                @* In the header, so they stay in view with it while the rows scroll. *@
+                @if (PinnedTopItems is { } pinnedTop)
+                {
+                    @for (var at = 0; at < pinnedTop.Count; at++)
+                    {
+                        @PinnedRow(pinnedTop[at], HeaderRowCount + at + 1)
+                    }
+                }
             </thead>
             <tbody @ref="_body" data-sortable="@(CanReorder ? "" : null)">
                 @AddedRows
@@ -317,7 +325,7 @@
                 }
                 @if (_failed)
                 {
-                    <tr data-part="failed" aria-rowindex="@(Virtualize ? HeaderRowCount + 1 : null)"
+                    <tr data-part="failed" aria-rowindex="@(Virtualize ? RowsAboveBody + 1 : null)"
                         class="tb-data-grid__status">
                         <td colspan="@DrawnCount">
                             <span>@LoadFailedLabel</span>
@@ -329,7 +337,7 @@
                 }
                 else if (HasNoRows && IsLoading)
                 {
-                    <tr data-part="loading" aria-rowindex="@(Virtualize ? HeaderRowCount + 1 : null)"
+                    <tr data-part="loading" aria-rowindex="@(Virtualize ? RowsAboveBody + 1 : null)"
                         class="tb-data-grid__status">
                         <td colspan="@DrawnCount">
                             @if (LoadingContent is null)
@@ -346,7 +354,7 @@
                 }
                 else if (HasNoRows && AddingInRow is null && _added.Count == 0)
                 {
-                    <tr data-part="empty" aria-rowindex="@(Virtualize ? HeaderRowCount + 1 : null)"
+                    <tr data-part="empty" aria-rowindex="@(Virtualize ? RowsAboveBody + 1 : null)"
                         class="tb-data-grid__status">
                         <td colspan="@DrawnCount">
                             @if (EmptyContent is null)
@@ -372,13 +380,24 @@
                     @Rows
                 }
             </tbody>
-            @if (HasTotals)
+            @if (HasTotals || PinnedBottomItems is { Count: > 0 })
             {
                 <tfoot>
-                    <tr data-part="totals" class="@ClassNames.Join("tb-data-grid__totals", Classes?.Totals)"
-                        aria-rowindex="@(Virtualize ? HeaderRowCount + _total + (ShowsStatus ? 1 : 0) + 1 : null)">
-                        @TotalCells(_totals, Text(Labels.Totals, TbStrings.DataGridTotals))
-                    </tr>
+                    @if (PinnedBottomItems is { } pinnedBottom)
+                    {
+                        @for (var at = 0; at < pinnedBottom.Count; at++)
+                        {
+                            @PinnedRow(pinnedBottom[at], RowsAboveFooter + at + 1)
+                        }
+                    }
+                    @if (HasTotals)
+                    {
+                        <tr data-part="totals" class="@ClassNames.Join("tb-data-grid__totals", Classes?.Totals)"
+                            aria-rowindex="@(Virtualize ? RowsAboveFooter + (PinnedBottomItems?.Count ?? 0) + 1
+                                               : null)">
+                            @TotalCells(_totals, Text(Labels.Totals, TbStrings.DataGridTotals))
+                        </tr>
+                    }
                 </tfoot>
             }
         </table>
@@ -506,11 +525,11 @@
              data-new="@(IsNew(key) || IsAdded(key) ? "" : null)"
              data-index="@(CanReorder && !IsNew(key) && !IsAdded(key) ? at : null)"
              data-deleted="@(IsDeleted(key) ? "" : null)"
-             aria-rowindex="@(Virtualize ? HeaderRowCount + at + 1 : null)" aria-selected="@AriaSelected(selected)"
+             aria-rowindex="@(Virtualize ? RowsAboveBody + at + 1 : null)" aria-selected="@AriaSelected(selected)"
              aria-level="@tree?.Level" aria-posinset="@tree?.Position" aria-setsize="@tree?.SetSize"
              aria-expanded="@(tree?.Open is { } open ? open ? "true" : "false" : null)"
              aria-busy="@(tree?.Loading == true ? "true" : null)"
-             data-parent-row="@(Virtualize && tree is { ParentIndex: >= 0 } place ? HeaderRowCount + place.ParentIndex + 1
+             data-parent-row="@(Virtualize && tree is { ParentIndex: >= 0 } place ? RowsAboveBody + place.ParentIndex + 1
                                  : null)"
              data-tb-focus-root="@(EditMode == GridEditMode.Row && RowEditOf(key) is not null ? "edit" : null)"
              @ontbfocusleave="@(Handler<FieldFocusEventArgs>(
@@ -801,7 +820,7 @@
 
     // A group's heading spans the row, and its button stays in view while the rows scroll sideways.
     private RenderFragment GroupRow(GroupHeading group, int at) =>
-        @<tr data-part="group" data-level="@group.Level" aria-rowindex="@(Virtualize ? HeaderRowCount + at + 1 : null)"
+        @<tr data-part="group" data-level="@group.Level" aria-rowindex="@(Virtualize ? RowsAboveBody + at + 1 : null)"
              aria-busy="@(group.Loading ? "true" : null)"
              class="@ClassNames.Join("tb-data-grid__group", Classes?.Group)">
             <td colspan="@DrawnCount" style="--_tb-data-grid-group-level: @(group.Level - 1)"
@@ -939,7 +958,7 @@
 
     private RenderFragment GroupTotalsRow(GroupTotalsLine totals, int at) =>
         @<tr data-part="group-totals" data-level="@totals.Group.Level"
-             aria-rowindex="@(Virtualize ? HeaderRowCount + at + 1 : null)" class="tb-data-grid__group-totals">
+             aria-rowindex="@(Virtualize ? RowsAboveBody + at + 1 : null)" class="tb-data-grid__group-totals">
             @TotalCells(totals.Values,
                 Format(Labels.GroupTotals, TbStrings.DataGridGroupTotals, GroupName(totals.Group)))
         </tr>;
@@ -995,6 +1014,33 @@
                 </td>
             }
         </text>;
+
+    // A pinned row only shows its item: it has no row controls, and nothing selects, edits, clicks or pastes into it.
+    private RenderFragment PinnedRow(TItem item, int index) =>
+        @<tr data-part="pinned-row" aria-rowindex="@(Virtualize ? index : null)"
+             class="@ClassNames.Join("tb-data-grid__pinned-row", RowClass?.Invoke(item))">
+            @BlankLeadCells
+            @foreach (var drawn in _drawnColumns)
+            {
+                if (drawn.Column is not { } column)
+                {
+                    @SpacerCell(drawn)
+                    continue;
+                }
+
+                <td @key="column.Key" data-column="@column.Key" data-pinned="@PinSide(column)"
+                    aria-colindex="@ColumnIndexOf(column)" style="@PinStyle(column)" class="@column.CellClass">
+                    @if (column.CellTemplate is not null)
+                    {
+                        @column.CellTemplate(item)
+                    }
+                    else
+                    {
+                        @column.TextOf(item)
+                    }
+                </td>
+            }
+        </tr>;
 
     private RenderFragment TotalCell(TbColumn<TItem> column, object? total)
     {

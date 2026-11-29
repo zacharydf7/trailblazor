@@ -798,3 +798,5 @@ Trailblazor.Testing.Playwright.TbChatLocator.StopAsync() -> System.Threading.Tas
 Trailblazor.Testing.Playwright.TbChatLocator.ChooseSuggestionAsync(string! suggestion) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbChatLocator.RetryAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSpeechToTextLocator.SayInterimAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.PinnedBottomRowsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!>!
+Trailblazor.Testing.Playwright.TbGridLocator.PinnedTopRowsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!>!

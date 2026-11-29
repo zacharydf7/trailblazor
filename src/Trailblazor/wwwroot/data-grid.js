@@ -604,12 +604,13 @@ export function createDataGrid(table, waitForReorder) {
 
             return cell !== undefined;
         },
-        // Fits the column to its header and the cells drawn now, totals included, each on one line.
+        // Fits the column to its header and the cells drawn now, pinned rows and totals included, each on one line.
         fitColumn(key) {
             const header = columnHeaders().find(other => other.dataset.column === key);
             if (header) {
-                const cells = table.querySelectorAll(
-                    `:scope > :is(tbody, tfoot) > tr > td[data-column="${CSS.escape(key)}"]`);
+                const column = `td[data-column="${CSS.escape(key)}"]`;
+                const cells = table.querySelectorAll(`:scope > :is(tbody, tfoot) > tr > ${column}, `
+                    + `:scope > thead > tr[data-part=pinned-row] > ${column}`);
                 reportWidths(header, widestOnOneLine([header, ...cells]));
             }
         },
