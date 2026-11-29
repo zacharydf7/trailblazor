@@ -72,6 +72,11 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     [Parameter]
     public CultureInfo? Culture { get; set; }
 
+    /// <summary>The day each week starts on in the calendar, such as <see cref="DayOfWeek.Monday"/>, in place of the
+    /// culture's. The week numbers follow it. Defaults to the culture's first day.</summary>
+    [Parameter]
+    public DayOfWeek? FirstDayOfWeek { get; set; }
+
     /// <summary>Ready-made ranges shown beside the calendar, such as "Last 7 days".</summary>
     [Parameter]
     public IReadOnlyList<DateRangePreset<TDate>>? Presets { get; set; }
@@ -118,7 +123,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     // The label names the group of boxes, not one box.
     private protected override bool LabelTargetsInput => false;
 
-    private CultureInfo DateCulture => CalendarDates.Gregorian(Culture ?? CultureInfo.CurrentCulture);
+    private CultureInfo DateCulture => CalendarDates.Gregorian(Culture ?? CultureInfo.CurrentCulture, FirstDayOfWeek);
 
     private string DateFormat => Format ?? DateCulture.DateTimeFormat.ShortDatePattern;
 
@@ -214,8 +219,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
 
         _events = DotNetObjectReference.Create(
             new DateRangePickerEvents(DispatchExceptionAsync, OnToggleAsync, OnShowDateAsync, OnPickAsync));
-        var handle = await module.InvokeAsync<IJSObjectReference?>("createDateRangePicker", _panel, _events,
-            (int)DateCulture.DateTimeFormat.FirstDayOfWeek);
+        var handle = await module.InvokeAsync<IJSObjectReference?>("createDateRangePicker", _panel, _events);
         if (handle is null)
         {
             return;

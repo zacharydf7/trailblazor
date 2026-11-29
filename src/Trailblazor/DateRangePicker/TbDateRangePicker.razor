@@ -59,7 +59,8 @@
     @if (RendererInfo.IsInteractive)
     {
         <div @ref="_panel" id="@PanelId" popover="auto" role="dialog" aria-label="@OpenLabel" data-part="panel"
-             data-anchor="@(_anchor is { } anchor ? Iso(anchor) : null)" class="tb-date-range__panel">
+             data-anchor="@(_anchor is { } anchor ? Iso(anchor) : null)"
+             data-first-day="@((int)DateCulture.DateTimeFormat.FirstDayOfWeek)" class="tb-date-range__panel">
             @if (Presets is { Count: > 0 })
             {
                 <div role="group" aria-label="@PresetsLabel" data-part="presets" class="tb-date-range__presets">

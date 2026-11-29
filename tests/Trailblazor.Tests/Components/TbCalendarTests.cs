@@ -104,6 +104,22 @@ public class TbCalendarTests : BunitContext
     }
 
     [Fact]
+    public void FirstDayOfWeek_ShouldStartEachWeekOnItInPlaceOfTheCulturesDay_WhenSet()
+    {
+        var cut = RenderCalendar(June3, parameters => parameters
+            .Add(calendar => calendar.FirstDayOfWeek, DayOfWeek.Monday).Add(calendar => calendar.ShowWeekNumbers, true));
+
+        // June 1, 2026 is a Monday, so the first week starts with it, and the culture's Sunday start is left alone.
+        var firstWeek = cut.FindAll("[role=grid] tbody tr")[0].QuerySelectorAll("td");
+        Assert.Equal("Monday", cut.FindAll("[role=grid] thead th")[1].GetAttribute("abbr"));
+        Assert.Equal("2026-06-01", firstWeek[0].QuerySelector("[data-part=day]")?.GetAttribute("data-date"));
+        // Sunday, June 7 ends week 23 when weeks start on Monday; with the culture's Sunday start it begins week 24.
+        var seventh = cut.Find("[data-date='2026-06-07']").Closest("tr")!;
+        Assert.Equal("Week 23", seventh.QuerySelector("[data-part=week]")?.GetAttribute("abbr"));
+        Assert.Equal(DayOfWeek.Sunday, English.DateTimeFormat.FirstDayOfWeek);
+    }
+
+    [Fact]
     public void Render_ShouldNameTheGridsGregorianYear_WhenTheCulturesCalendarIsAnother()
     {
         var cut = Render<TbCalendar<DateOnly>>(parameters => parameters.Add(calendar => calendar.Value, June3)

@@ -1,9 +1,15 @@
 @using System.Globalization
 
-<TbCalendar TDate="DateOnly" Label="Shift week" @bind-Value="_shift" ShowWeekNumbers Culture="British" />
+<TbStack Direction="StackDirection.Row" Gap="4" Wrap>
+    <TbCalendar TDate="DateOnly" Label="Shift week" @bind-Value="_shift" ShowWeekNumbers Culture="British" />
+    <TbCalendar TDate="DateOnly" Label="Ride week" @bind-Value="_ride" ShowWeekNumbers Culture="American"
+                FirstDayOfWeek="DayOfWeek.Monday" />
+</TbStack>
 
 @code {
     private static readonly CultureInfo British = new("en-GB");
+    private static readonly CultureInfo American = new("en-US");
 
     private DateOnly? _shift = new(2027, 1, 4);
+    private DateOnly? _ride = new(2026, 6, 7);
 }

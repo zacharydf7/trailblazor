@@ -73,6 +73,16 @@ public class TbDateRangePickerTests : BunitContext
     }
 
     [Fact]
+    public void FirstDayOfWeek_ShouldStartEachWeekOnIt_WhenSet()
+    {
+        var cut = Render<TbDateRangePicker<DateOnly>>(parameters => parameters.Add(picker => picker.Value, June3To10)
+            .Add(picker => picker.Culture, CultureInfo.GetCultureInfo("de-DE"))
+            .Add(picker => picker.FirstDayOfWeek, DayOfWeek.Sunday));
+
+        Assert.Equal("Sonntag", cut.Find("[role=grid] th").GetAttribute("abbr"));
+    }
+
+    [Fact]
     public void ShowWeekNumbers_ShouldNumberEachMonthsWeeks_WhenSet()
     {
         var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.ShowWeekNumbers, true));

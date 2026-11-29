@@ -527,6 +527,15 @@ public class TbDateTimePickerTests : BunitContext
         Assert.Equal(5, cut.FindAll("[role=grid] [data-part=week]").Count);
     }
 
+    [Fact]
+    public void FirstDayOfWeek_ShouldStartEachWeekOnIt_WhenSet()
+    {
+        var cut = RenderPicker(new DateTime(2026, 6, 3, 9, 0, 0),
+            parameters => parameters.Add(picker => picker.FirstDayOfWeek, DayOfWeek.Monday));
+
+        Assert.Equal("Monday", cut.Find("[role=grid] th").GetAttribute("abbr"));
+    }
+
     private IRenderedComponent<TbDateTimePicker<DateTime>> RenderPicker(DateTime? value,
         Action<ComponentParameterCollectionBuilder<TbDateTimePicker<DateTime>>>? configure = null,
         CultureInfo? culture = null) =>

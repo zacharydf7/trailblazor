@@ -77,6 +77,11 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     [Parameter]
     public CultureInfo? Culture { get; set; }
 
+    /// <summary>The day each week starts on in the calendar, such as <see cref="DayOfWeek.Monday"/>, in place of the
+    /// culture's. The week numbers follow it. Defaults to the culture's first day.</summary>
+    [Parameter]
+    public DayOfWeek? FirstDayOfWeek { get; set; }
+
     /// <summary>Text shown in the date box while it's empty. It is not a label. Leave it null to show the format, such
     /// as MM/DD/YYYY. If you set it, give the format in the field's helper text, since the box only reads dates typed
     /// in that format.</summary>
@@ -162,7 +167,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
 
     private TimeOnly? ChosenTime => Chosen is { } chosen ? TimeOnly.FromDateTime(chosen) : null;
 
-    private CultureInfo DateCulture => CalendarDates.Gregorian(Culture ?? CultureInfo.CurrentCulture);
+    private CultureInfo DateCulture => CalendarDates.Gregorian(Culture ?? CultureInfo.CurrentCulture, FirstDayOfWeek);
 
     private string DateFormat => Format ?? DateCulture.DateTimeFormat.ShortDatePattern;
 

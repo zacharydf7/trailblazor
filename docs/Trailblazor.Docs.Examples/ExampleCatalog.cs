@@ -11023,15 +11023,18 @@ public static class ExampleCatalog
                     + "year's months and sets the value when one is picked, to the month's first day, or to the first "
                     + "day `Min` allows in it. `CalendarPick.Year` does the same with the decade's years and "
                     + "January 1. With `CalendarPick.Month`, pressing the title still shows the decade's years, and "
-                    + "picking one opens its months. `IsDateDisabled`, `ShowWeekNumbers` and `DayTemplate` don't "
+                    + "picking one opens its months. `IsDateDisabled`, `ShowWeekNumbers`, `FirstDayOfWeek` and "
+                    + "`DayTemplate` don't "
                     + "apply, since there are no days, and a value your app sets keeps its day.",
                     typeof(CalendarPickExample)),
                 new("week-numbers", "Week numbers", "`ShowWeekNumbers` shows each week's number before its days, "
                     + "by the `Culture`'s rule, in the Gregorian dates the grid shows. Here it is en-GB, whose weeks "
                     + "follow ISO 8601, so the week with January 1, 2027 is 2026's 53rd; in en-US it is week 1, in "
-                    + "December's view too. The [date picker](components/date-picker), the "
+                    + "December's view too. `FirstDayOfWeek` starts the weeks on a day other than the culture's, and "
+                    + "the numbers follow it: the second calendar here is en-US with its weeks from Monday, so June 7, "
+                    + "2026 falls in week 23, not 24. The [date picker](components/date-picker), the "
                     + "[date-time picker](components/date-time-picker) and the "
-                    + "[date range picker](components/date-range-picker) take it too.",
+                    + "[date range picker](components/date-range-picker) take both too.",
                     typeof(CalendarWeekNumbersExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the date from changing while "
                     + "the months can still be browsed. `Disabled` turns every button off and takes the calendar out "
@@ -11151,7 +11154,8 @@ public static class ExampleCatalog
                     + "out leading zeros or give the year in two digits. `TDate` can be `DateOnly` or "
                     + "`DateTime`; time zones are never converted, a date left alone keeps its time, and a newly typed "
                     + "or picked date is midnight. `ShowWeekNumbers` numbers the calendar's weeks, as on the "
-                    + "[calendar](components/calendar#week-numbers).",
+                    + "[calendar](components/calendar#week-numbers), and `FirstDayOfWeek` starts them on a day other "
+                    + "than the culture's.",
                     typeof(DatePickerExample)),
                 new("limits", "Dates that can't be chosen", "`Min`, `Max` and `IsDateDisabled` set which dates can be "
                     + "chosen. Typing any other date shows a message, and the calendar marks those days as "
@@ -11160,8 +11164,8 @@ public static class ExampleCatalog
                     + "month, held as its first day, or the first day `Min` allows in it. The box takes the culture's "
                     + "short date without its day, such as 3/2027 in en-US, unless `Format` is set, and the calendar "
                     + "opens on the year's months. `CalendarPick.Year` takes the year alone, held as January 1, or the "
-                    + "first day `Min` allows in it. A value your app sets keeps its day, and `IsDateDisabled` and "
-                    + "`ShowWeekNumbers` don't apply.", typeof(DatePickerPickExample)),
+                    + "first day `Min` allows in it. A value your app sets keeps its day, and `IsDateDisabled`, "
+                    + "`ShowWeekNumbers` and `FirstDayOfWeek` don't apply.", typeof(DatePickerPickExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the date from changing: the "
                     + "box can't be edited and the calendar button turns off. `Disabled` takes the field out of the tab "
                     + "order and the post.", typeof(DatePickerStatesExample)),
@@ -11384,7 +11388,8 @@ public static class ExampleCatalog
                     + "hour. `Clearable` shows a button that clears both boxes.",
                     typeof(DateTimePickerLimitsExample)),
                 new("culture", "Culture", "`Culture` sets the date's format, the month and day names, the first day of "
-                    + "the week and the time's form, here German's day-first dates and 24-hour times.",
+                    + "the week and the time's form, here German's day-first dates and 24-hour times. `FirstDayOfWeek` "
+                    + "starts the calendar's weeks on a day other than the culture's.",
                     typeof(DateTimePickerCultureExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the value from changing: the "
                     + "boxes can't be edited and the calendar button turns off. `Disabled` takes the field out of the "
@@ -11533,7 +11538,8 @@ public static class ExampleCatalog
                     + "`Culture` sets the month and day names, the first day of the week, and the format when `Format` "
                     + "isn't set. It defaults to the current culture. Dates stay Gregorian, like the calendar's grid, "
                     + "even for a culture with its own calendar, such as th-TH. `ShowWeekNumbers` numbers each week by "
-                    + "the culture's rule, as on the [calendar](components/calendar#week-numbers).",
+                    + "the culture's rule, as on the [calendar](components/calendar#week-numbers), and `FirstDayOfWeek` "
+                    + "starts the weeks on a day other than the culture's.",
                     typeof(DateRangePickerFormatExample)),
                 new("placeholders", "Placeholders", "Each empty box shows the format. `StartPlaceholder` and "
                     + "`EndPlaceholder` show other words instead, so give the format in `HelperText`.",

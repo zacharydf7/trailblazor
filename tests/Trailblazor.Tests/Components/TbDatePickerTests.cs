@@ -306,6 +306,15 @@ public class TbDatePickerTests : BunitContext
         Assert.Equal(5, cut.FindAll("[role=grid] [data-part=week]").Count);
     }
 
+    [Fact]
+    public void FirstDayOfWeek_ShouldStartEachWeekOnIt_WhenSet()
+    {
+        var cut = RenderPicker(new DateOnly(2026, 6, 3),
+            parameters => parameters.Add(picker => picker.FirstDayOfWeek, DayOfWeek.Monday));
+
+        Assert.Equal("Monday", cut.Find("[role=grid] th").GetAttribute("abbr"));
+    }
+
     private IRenderedComponent<TbDatePicker<DateOnly>> RenderPicker(DateOnly? value,
         Action<ComponentParameterCollectionBuilder<TbDatePicker<DateOnly>>>? configure = null) =>
         Render<TbDatePicker<DateOnly>>(parameters =>

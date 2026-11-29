@@ -20,7 +20,11 @@ public class CalendarExampleTests : DocsTest
     {
         var cut = Render<CalendarWeekNumbersExample>();
 
+        var grids = cut.FindAll("[role=grid]");
+
         Assert.Equal(["53", "1", "2", "3", "4"],
-            cut.FindAll("[data-part=week]").Select(week => week.TextContent.Trim()));
+            grids[0].QuerySelectorAll("[data-part=week]").Select(week => week.TextContent.Trim()));
+        Assert.Equal(["23", "24", "25", "26", "27"],
+            grids[1].QuerySelectorAll("[data-part=week]").Select(week => week.TextContent.Trim()));
     }
 }

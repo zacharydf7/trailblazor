@@ -84,6 +84,11 @@ public partial class TbCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedM
     [Parameter]
     public CultureInfo? Culture { get; set; }
 
+    /// <summary>The day each week starts on in the calendar, such as <see cref="DayOfWeek.Monday"/>, in place of the
+    /// culture's. The week numbers follow it. Defaults to the culture's first day.</summary>
+    [Parameter]
+    public DayOfWeek? FirstDayOfWeek { get; set; }
+
     /// <summary>Shows each week's number before its days, by the culture's rule, such as ISO 8601 weeks for de-DE.
     /// </summary>
     [Parameter]
@@ -103,7 +108,7 @@ public partial class TbCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedM
     [Inject]
     private TimeProvider Time { get; set; } = default!;
 
-    private CultureInfo DateCulture => CalendarDates.Gregorian(Culture ?? CultureInfo.CurrentCulture);
+    private CultureInfo DateCulture => CalendarDates.Gregorian(Culture ?? CultureInfo.CurrentCulture, FirstDayOfWeek);
 
     // The server's clock can be in another time zone, so the browser's date wins once its script has attached.
     private DateOnly Today => _browserToday ?? DateOnly.FromDateTime(Time.GetLocalNow().DateTime);
@@ -201,8 +206,7 @@ public partial class TbCalendar<[DynamicallyAccessedMembers(DynamicallyAccessedM
 
         _events = DotNetObjectReference.Create(
             new CalendarEvents(DispatchExceptionAsync, OnShowDateAsync, OnPickAsync));
-        var handle = await module.InvokeAsync<IJSObjectReference?>("createCalendar", _grid, _events,
-            (int)DateCulture.DateTimeFormat.FirstDayOfWeek);
+        var handle = await module.InvokeAsync<IJSObjectReference?>("createCalendar", _grid, _events);
         if (handle is null)
         {
             return;

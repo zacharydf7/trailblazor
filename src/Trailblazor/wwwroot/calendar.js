@@ -35,7 +35,7 @@ export function focusGrid(grid, preventScroll) {
 
 // Focus moves here among the cells on show (days, months or years); the server is told, and shows another month, year
 // or decade when needed.
-export function createCalendar(grid, events, firstDayOfWeek) {
+export function createCalendar(grid, events) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!grid) {
         return null;
@@ -78,7 +78,9 @@ export function createCalendar(grid, events, firstDayOfWeek) {
             ? { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' }[event.key] ?? event.key
             : event.key;
         const from = toDate(intended ?? button.dataset.date);
-        const next = view === 'days' ? dayTarget(key, event.shiftKey, from, firstDayOfWeek) : cellTarget(key, from, view);
+        // The first day of the week is read now, since the app can change it after the grid attaches.
+        const next = view === 'days' ? dayTarget(key, event.shiftKey, from, Number(grid.dataset.firstDay))
+            : cellTarget(key, from, view);
         // A date can't have a year before 1 or after 9999.
         if (!next || next.getUTCFullYear() < 1 || next.getUTCFullYear() > 9999) {
             return;

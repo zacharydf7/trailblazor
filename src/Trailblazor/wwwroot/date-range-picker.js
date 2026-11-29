@@ -3,7 +3,7 @@ import { browserToday, dayTarget, toDate, toIso } from './date-grid.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 
 // The calendar's focus moves here among the days on show; the server is told, and shows another month when needed.
-export function createDateRangePicker(panel, events, firstDayOfWeek) {
+export function createDateRangePicker(panel, events) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!panel) {
         return null;
@@ -90,7 +90,9 @@ export function createDateRangePicker(panel, events, firstDayOfWeek) {
         const key = rtl() && event.key.startsWith('Arrow')
             ? { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' }[event.key] ?? event.key
             : event.key;
-        const next = dayTarget(key, event.shiftKey, toDate(intended ?? button.dataset.date), firstDayOfWeek);
+        // The first day of the week is read now, since the app can change it after the panel attaches.
+        const next = dayTarget(key, event.shiftKey, toDate(intended ?? button.dataset.date),
+            Number(panel.dataset.firstDay));
         if (!next) {
             return;
         }

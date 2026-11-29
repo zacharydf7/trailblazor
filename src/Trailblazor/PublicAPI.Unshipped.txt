@@ -9081,3 +9081,11 @@ Trailblazor.ChatLabels.Stop.init -> void
 Trailblazor.TbChat.OnStop.get -> Microsoft.AspNetCore.Components.EventCallback
 Trailblazor.TbChat.OnStop.set -> void
 const Trailblazor.TbStrings.ChatStop = "Chat.Stop" -> string!
+Trailblazor.TbCalendar<TDate>.FirstDayOfWeek.get -> System.DayOfWeek?
+Trailblazor.TbCalendar<TDate>.FirstDayOfWeek.set -> void
+Trailblazor.TbDatePicker<TDate>.FirstDayOfWeek.get -> System.DayOfWeek?
+Trailblazor.TbDatePicker<TDate>.FirstDayOfWeek.set -> void
+Trailblazor.TbDateRangePicker<TDate>.FirstDayOfWeek.get -> System.DayOfWeek?
+Trailblazor.TbDateRangePicker<TDate>.FirstDayOfWeek.set -> void
+Trailblazor.TbDateTimePicker<TDateTime>.FirstDayOfWeek.get -> System.DayOfWeek?
+Trailblazor.TbDateTimePicker<TDateTime>.FirstDayOfWeek.set -> void

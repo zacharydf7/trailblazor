@@ -8,6 +8,7 @@ namespace Trailblazor;
 internal static partial class CalendarDates
 {
     private static readonly ConditionalWeakTable<CultureInfo, CultureInfo> GregorianCultures = [];
+    private static readonly ConditionalWeakTable<CultureInfo, CultureInfo?[]> FirstDayCultures = [];
 
     // The grid is Gregorian, so a culture with another calendar, such as th-TH, names and reads dates in Gregorian too.
     public static CultureInfo Gregorian(CultureInfo culture) => culture.DateTimeFormat.Calendar is GregorianCalendar
@@ -19,6 +20,27 @@ internal static partial class CalendarDates
             copy.DateTimeFormat.Calendar = other.OptionalCalendars.OfType<GregorianCalendar>().First();
             return CultureInfo.ReadOnly(copy);
         });
+
+    // The Gregorian culture with its weeks starting on the given day, if any. Each culture keeps one copy per weekday,
+    // so a render that reads it for every date makes no new copies.
+    public static CultureInfo Gregorian(CultureInfo culture, DayOfWeek? firstDay)
+    {
+        var gregorian = Gregorian(culture);
+        if (firstDay is not { } day || gregorian.DateTimeFormat.FirstDayOfWeek == day)
+        {
+            return gregorian;
+        }
+
+        var byDay = FirstDayCultures.GetValue(gregorian, static _ => new CultureInfo?[7]);
+        if (byDay[(int)day] is not { } starting)
+        {
+            var copy = (CultureInfo)gregorian.Clone();
+            copy.DateTimeFormat.FirstDayOfWeek = day;
+            byDay[(int)day] = starting = CultureInfo.ReadOnly(copy);
+        }
+
+        return starting;
+    }
 
     public static void ThrowUnlessDate<TDate>(string component) where TDate : struct
     {
