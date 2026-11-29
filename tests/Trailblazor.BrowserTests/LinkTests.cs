@@ -41,6 +41,36 @@ public class LinkTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Link_ShouldLoadAWholeNewPage_WhenClickedOnAStaticPageBeforeTrailblazorsScriptLoads(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-link");
+        var (asked, held) = (new TaskCompletionSource(), new TaskCompletionSource());
+        await page.RouteAsync("**/Trailblazor*lib.module*", async route =>
+        {
+            asked.TrySetResult();
+            await held.Task;
+            await route.ContinueAsync();
+        });
+        try
+        {
+            // A held initializer would hold back the page's load event in some browsers.
+            await page.ReloadAsync(new() { WaitUntil = WaitUntilState.Commit });
+            // Blazor's own script has started once it asks for the library's initializer.
+            await asked.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+            await page.EvaluateAsync("() => window.tbMark = true");
+
+            await page.GetByRole(AriaRole.Link, new() { Name = "Reload into read-only fields" }).ClickAsync();
+
+            await Expect(page).ToHaveURLAsync(new Regex("/static-read-only$"));
+            Assert.False(await page.EvaluateAsync<bool>("() => window.tbMark === true"));
+        }
+        finally
+        {
+            held.SetResult();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldRefuseADisabledLink_WhenAskedToClickIt(string browser)
     {
         var page = await OpenAsync(browser, "/link");

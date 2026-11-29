@@ -18,6 +18,7 @@ else
        rel="@RelAttribute" role="@(Disabled ? "link" : AdditionalAttributes?.GetValueOrDefault("role"))"
        tabindex="@(Disabled ? null : AdditionalAttributes?.GetValueOrDefault("tabindex"))"
        aria-disabled="@(Disabled ? "true" : null)" data-tb-force-load="@(ForceLoad ? "" : null)"
+       data-enhance-nav="@(ForceLoad ? "false" : AdditionalAttributes?.GetValueOrDefault("data-enhance-nav"))"
        class="@ClassNames.Join("tb-link", Class)" style="@Style" data-clicks="@Clicks" data-static="@StaticMark"
        @onclick="OnClickAsync">
         @ChildContent

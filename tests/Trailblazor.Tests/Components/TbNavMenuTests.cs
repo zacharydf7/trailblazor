@@ -260,7 +260,8 @@ public class TbNavMenuTests : BunitContext
         var cut = Render<TbNavMenu>(parameters => parameters.AddChildContent<TbNavLink>(link => link
             .Add(l => l.Href, "sign-out").Add(l => l.ForceLoad, true).AddChildContent("Sign out")));
 
-        Assert.True(cut.Find("a").HasAttribute("data-tb-force-load"));
+        Assert.Equal(("", "false"),
+            (cut.Find("a").GetAttribute("data-tb-force-load"), cut.Find("a").GetAttribute("data-enhance-nav")));
     }
 
     [Fact]

@@ -11,7 +11,9 @@
        rel="@RelAttribute" role="@(Disabled ? "link" : AdditionalAttributes?.GetValueOrDefault("role"))"
        tabindex="@(Disabled ? "0" : AdditionalAttributes?.GetValueOrDefault("tabindex"))"
        aria-disabled="@(Disabled ? "true" : null)" aria-current="@(_current ? "page" : null)" data-part="link"
-       data-tb-force-load="@(ForceLoad ? "" : null)" @onclick="ClickAsync"
+       data-tb-force-load="@(ForceLoad ? "" : null)"
+       data-enhance-nav="@(ForceLoad ? "false" : AdditionalAttributes?.GetValueOrDefault("data-enhance-nav"))"
+       @onclick="ClickAsync"
        class="@ClassNames.Join("tb-nav-menu__link", _current ? "tb-nav-menu__link--current" : null,
                   Disabled ? "tb-nav-menu__link--disabled" : null)">
         @if (Icon is { } icon)

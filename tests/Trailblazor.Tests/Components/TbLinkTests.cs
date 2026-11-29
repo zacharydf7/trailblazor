@@ -21,15 +21,17 @@ public class TbLinkTests : BunitContext
     }
 
     [Theory]
-    [InlineData(true, "")]
-    [InlineData(false, null)]
+    [InlineData(true, "", "false")]
+    [InlineData(false, null, null)]
     public void Render_ShouldMarkTheAnchorForAWholePageLoadOnlyWithForceLoad_WhenGivenForceLoad(bool forceLoad,
-        string? mark)
+        string? mark, string? enhance)
     {
         var cut = Render<TbLink>(parameters => parameters.Add(link => link.Href, "account/sign-in")
             .Add(link => link.ForceLoad, forceLoad).AddChildContent("Sign in"));
 
-        Assert.Equal(mark, cut.Find("a").GetAttribute("data-tb-force-load"));
+        var anchor = cut.Find("a");
+        Assert.Equal((mark, enhance),
+            (anchor.GetAttribute("data-tb-force-load"), anchor.GetAttribute("data-enhance-nav")));
     }
 
     [Fact]
@@ -80,6 +82,15 @@ public class TbLinkTests : BunitContext
 
         Assert.Equal("nofollow", cut.Find("a").GetAttribute("rel"));
         Assert.Equal("_self", cut.Find("a").GetAttribute("target"));
+    }
+
+    [Fact]
+    public void Render_ShouldKeepTheConsumersEnhanceNav_WhenForceLoadIsOff()
+    {
+        var cut = Render<TbLink>(parameters => parameters.Add(link => link.Href, "legacy/report")
+            .AddUnmatched("data-enhance-nav", "false"));
+
+        Assert.Equal("false", cut.Find("a").GetAttribute("data-enhance-nav"));
     }
 
     [Fact]
