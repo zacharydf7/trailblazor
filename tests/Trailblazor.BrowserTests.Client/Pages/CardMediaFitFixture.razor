@@ -1,0 +1,13 @@
+@page "/card-media-fit"
+
+@* A card whose shaped picture area holds a logo that asks to be shown whole, for the image's own Fit winning. *@
+<TbCard Title="Trailhead Outfitters" MediaAspectRatio="1" Style="max-inline-size: 16rem">
+    <Media>
+        <TbImage Src="@Logo" Alt="The outfitter's logo" Width="640" Fluid Fit="ImageFit.Contain" />
+    </Media>
+</TbCard>
+
+@code {
+    private const string Logo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E"
+        + "%3Crect width='40' height='20' fill='teal'/%3E%3C/svg%3E";
+}

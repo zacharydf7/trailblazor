@@ -17,6 +17,18 @@ public class ImageTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Image_ShouldKeepItsBoxsShapeAtItsContainersWidth_WhenGivenAnAspectRatio(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/image");
+
+        var box = (await page.GetByRole(AriaRole.Img, new() { Name = "The trail, cropped to a wide frame" })
+            .BoundingBoxAsync())!;
+
+        Assert.Equal(320, box.Width, tolerance: 0.5);
+        Assert.Equal(320 * 9 / 21.0, box.Height, tolerance: 0.5);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Image_ShouldFillItsBoxAsFitSays_WhenAFitIsSet(string browser)
     {
         var page = await OpenAsync(browser, "/examples/image");
@@ -42,7 +54,7 @@ public class ImageTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/image");
 
-        await Expect(page.Locator("img")).ToHaveCountAsync(7);
-        await Expect(page.GetByRole(AriaRole.Img)).ToHaveCountAsync(6);
+        await Expect(page.Locator("img")).ToHaveCountAsync(8);
+        await Expect(page.GetByRole(AriaRole.Img)).ToHaveCountAsync(7);
     }
 }

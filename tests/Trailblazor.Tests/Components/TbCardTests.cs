@@ -113,4 +113,19 @@ public class TbCardTests : BunitContext
 
         Assert.Contains(nameof(TbCard.Title), thrown.Message);
     }
+
+    [Fact]
+    public void Render_ShouldShapeTheMediaArea_WhenGivenAMediaAspectRatio()
+    {
+        var cut = Render<TbCard>(parameters => parameters.Add(card => card.Title, "Creek path")
+            .Add(card => card.Media, "photo").Add(card => card.MediaAspectRatio, "4 / 3"));
+        var plain = Render<TbCard>(parameters => parameters.Add(card => card.Title, "Creek path")
+            .Add(card => card.Media, "photo"));
+
+        var media = cut.Find("[data-part=media]");
+        Assert.Equal("aspect-ratio: 4 / 3", media.GetAttribute("style"));
+        Assert.Contains("tb-card__media--ratio", media.ClassList);
+        Assert.Null(plain.Find("[data-part=media]").GetAttribute("style"));
+        Assert.DoesNotContain("tb-card__media--ratio", plain.Find("[data-part=media]").ClassList);
+    }
 }

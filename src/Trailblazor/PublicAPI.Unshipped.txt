@@ -8980,3 +8980,7 @@ const Trailblazor.TbStrings.EmptyStateError = "EmptyState.Error" -> string!
 const Trailblazor.TbStrings.EmptyStateForbidden = "EmptyState.Forbidden" -> string!
 const Trailblazor.TbStrings.EmptyStateNotFound = "EmptyState.NotFound" -> string!
 const Trailblazor.TbStrings.EmptyStateSuccess = "EmptyState.Success" -> string!
+Trailblazor.TbCard.MediaAspectRatio.get -> string?
+Trailblazor.TbCard.MediaAspectRatio.set -> void
+Trailblazor.TbImage.AspectRatio.get -> string?
+Trailblazor.TbImage.AspectRatio.set -> void

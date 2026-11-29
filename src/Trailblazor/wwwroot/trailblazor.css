@@ -2384,6 +2384,15 @@
         inline-size: 100%;
     }
 
+    .tb-card__media--ratio > * {
+        block-size: 100%;
+    }
+
+    /* Without weight, so an image's own Fit wins over the crop. */
+    :where(.tb-card__media--ratio) > * {
+        object-fit: cover;
+    }
+
     .tb-card__content {
         padding: var(--tb-space-4) var(--tb-space-4) 0;
     }
@@ -13392,6 +13401,19 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
        a key keeps its own token. */
     :where([style*="--tb-font-family:"]:not(.tb-text--display, .tb-text--headline, .tb-text--title, .tb-kbd)) {
         font-family: var(--tb-font-family);
+    }
+
+    /* Keeps a bar in view at the top or bottom of the nearest scrolling box, such as a form's actions. */
+    .tb-sticky-top {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+    }
+
+    .tb-sticky-bottom {
+        position: sticky;
+        inset-block-end: 0;
+        z-index: 1;
     }
 
     /* Hidden from sight but still read by screen readers. */

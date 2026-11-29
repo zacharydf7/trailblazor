@@ -28,6 +28,16 @@ public class TbImageTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldGiveTheBoxItsShapeBeforeTheAppsStyle_WhenGivenAnAspectRatio()
+    {
+        var cut = Render<TbImage>(parameters => parameters.Add(image => image.Src, "trail.png")
+            .Add(image => image.Alt, "A trail").Add(image => image.AspectRatio, "16 / 9")
+            .Add(image => image.Style, "border-radius: 4px"));
+
+        Assert.Equal("aspect-ratio: 16 / 9; border-radius: 4px", cut.Find("img").GetAttribute("style"));
+    }
+
+    [Fact]
     public void Render_ShouldKeepAnEmptyAlt_WhenTheImageIsDecorative()
     {
         var cut = Render<TbImage>(parameters => parameters.Add(image => image.Src, "trail.png")

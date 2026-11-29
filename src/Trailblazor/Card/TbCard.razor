@@ -30,7 +30,10 @@
     @* After the header in the markup, so screen readers reach the title first; the stylesheet shows it on top. *@
     @if (Media is not null)
     {
-        <div data-part="media" class="tb-card__media">@Media</div>
+        <div data-part="media" style="@(MediaAspectRatio is null ? null : $"aspect-ratio: {MediaAspectRatio}")"
+             class="@ClassNames.Join("tb-card__media", MediaAspectRatio is null ? null : "tb-card__media--ratio")">
+            @Media
+        </div>
     }
     @if (ChildContent is not null)
     {
@@ -71,6 +74,13 @@
     /// <summary>A picture across the top of the card, such as a <see cref="TbImage"/>.</summary>
     [Parameter]
     public RenderFragment? Media { get; set; }
+
+    /// <summary>The shape of the <see cref="Media"/> area, width to height, as CSS writes it, such as
+    /// <c>"16 / 9"</c>. The top element of <see cref="Media"/>, such as a picture, fills it and is cropped to fit, so
+    /// cards in a row line up whatever the shape of their pictures; a <see cref="TbImage.Fit"/> on the picture takes
+    /// precedence over the crop.</summary>
+    [Parameter]
+    public string? MediaAspectRatio { get; set; }
 
     /// <summary>The card's content.</summary>
     [Parameter]

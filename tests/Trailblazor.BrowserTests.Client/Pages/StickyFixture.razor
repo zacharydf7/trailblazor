@@ -1,0 +1,13 @@
+@page "/sticky"
+
+@* A scrolling box with a bar held at its top and one at its bottom, for the sticky utilities. *@
+<div data-testid="scroller" style="block-size: 12rem; overflow: auto">
+    <div class="tb-sticky-top" style="background: Canvas">Trail report</div>
+    @for (var line = 1; line <= 30; line++)
+    {
+        <p>Note @line</p>
+    }
+    <div class="tb-sticky-bottom" style="background: Canvas">
+        <TbButton>Send the report</TbButton>
+    </div>
+</div>

@@ -20,6 +20,10 @@ Nothing of its own. It isn't a control.
 
 - [x] It takes no focus, and one with an empty `Alt` is left out of the accessibility tree. `ImageTests.Image_ShouldBeLeftOutOfTheAccessibilityTree_WhenItsAltIsEmpty`
 
+## Layout
+
+- [x] With `AspectRatio`, its box keeps that shape at its container's width. `ImageTests.Image_ShouldKeepItsBoxsShapeAtItsContainersWidth_WhenGivenAnAspectRatio`, `TbImageTests.Render_ShouldGiveTheBoxItsShapeBeforeTheAppsStyle_WhenGivenAnAspectRatio`
+
 ## Not applicable
 
 - Zooming or opening on click: a viewer is a different control.

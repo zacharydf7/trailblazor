@@ -2700,6 +2700,11 @@ public static class ExampleCatalog
                     + "jump.", typeof(ImageExample)),
                 new("fit", "Fit", "`Fit` sets how the image fills a box of another shape: `Cover` crops it, and "
                     + "`Contain` shrinks it to fit.", typeof(ImageFitExample)),
+                new("aspect-ratio", "Aspect ratio", "`AspectRatio` gives the image's box a shape, width to height, as "
+                    + "CSS writes it, such as `\"21 / 9\"`. The box keeps it at any width while its height is "
+                    + "left free, and with a `Width`, as here, before the picture loads too, so the page doesn't "
+                    + "jump. `Fit=\"ImageFit.Cover\"` crops the picture to it.",
+                    typeof(ImageAspectRatioExample)),
                 new("lazy", "Lazy loading", "`Lazy` waits to load the image until it nears the screen. This picture "
                     + "is only decoration, so its `Alt` is empty and screen readers skip "
                     + "it.", typeof(ImageLazyExample)),
@@ -2927,7 +2932,9 @@ public static class ExampleCatalog
                 new("basic", "Title, content and actions", "`Title` is the card's heading and names it for screen "
                     + "readers, with `Subtitle` on a line under it. The content goes below them, and `Actions` holds "
                     + "buttons along the bottom.", typeof(CardExample)),
-                new("media", "Picture and header", "`Media` puts a picture across the top. `Start` and `End` hold "
+                new("media", "Picture and header", "`Media` puts a picture across the top, and "
+                    + "`MediaAspectRatio` gives that area a shape, here `\"4 / 3\"`; the picture fills it and is "
+                    + "cropped to fit, so pictures of any shape take the same space. `Start` and `End` hold "
                     + "content beside the title, such as an [avatar](components/avatar) or a menu. Screen readers "
                     + "reach the title before the picture.", typeof(CardMediaExample)),
                 new("link", "Cards that link", "With `Href`, the title becomes a link that covers the whole card, so "

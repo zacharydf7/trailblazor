@@ -57,6 +57,29 @@ public class CardTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Card_ShouldFillAndCropItsPictureToTheMediaShape_WhenGivenAMediaAspectRatio(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/card");
+        var card = page.GetByRole(AriaRole.Article, new() { Name = "Creek path" });
+
+        var media = (await card.Locator("[data-part=media]").BoundingBoxAsync())!;
+        var picture = card.GetByRole(AriaRole.Img, new() { Name = "A trail winding between two hills" });
+
+        Assert.Equal(media.Width * 3 / 4, media.Height, tolerance: 0.5);
+        Assert.Equal(media.Height, (await picture.BoundingBoxAsync())!.Height, tolerance: 0.5);
+        await Expect(picture).ToHaveCSSAsync("object-fit", "cover");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Card_ShouldLetThePicturesOwnFitWin_WhenTheMediaHasAShape(string browser)
+    {
+        var page = await OpenAsync(browser, "/card-media-fit");
+
+        await Expect(page.GetByRole(AriaRole.Img, new() { Name = "The outfitter's logo" }))
+            .ToHaveCSSAsync("object-fit", "contain");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Card_ShouldKeepABorder_WhenColorsAreForced(string browser)
     {
         var page = await OpenAsync(browser, "/examples/card", new() { ForcedColors = ForcedColors.Active });

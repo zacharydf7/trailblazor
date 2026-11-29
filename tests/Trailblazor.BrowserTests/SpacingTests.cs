@@ -40,4 +40,19 @@ public class SpacingTests(BrowserFixture fixture) : BrowserTest(fixture)
             "p => { const range = document.createRange(); range.selectNodeContents(p); "
             + "return range.getBoundingClientRect().left - p.getBoundingClientRect().left < 2; }"));
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task StickyClasses_ShouldKeepTheirBarsAtTheEdgesOfTheScrollingBox_WhenItScrolls(string browser)
+    {
+        var page = await OpenAsync(browser, "/sticky");
+        var scroller = page.GetByTestId("scroller");
+
+        await scroller.EvaluateAsync("box => box.scrollTop = box.scrollHeight / 2");
+
+        var box = (await scroller.BoundingBoxAsync())!;
+        var top = (await page.GetByText("Trail report").BoundingBoxAsync())!;
+        var bottom = (await page.GetByRole(AriaRole.Button, new() { Name = "Send the report" }).BoundingBoxAsync())!;
+        Assert.Equal(box.Y, top.Y, tolerance: 1);
+        Assert.InRange(bottom.Y + bottom.Height, box.Y + box.Height - bottom.Height, box.Y + box.Height + 1);
+    }
 }

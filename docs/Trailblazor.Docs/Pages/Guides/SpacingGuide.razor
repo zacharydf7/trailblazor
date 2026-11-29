@@ -9,6 +9,7 @@
         <TbTableOfContentsItem TargetId="scale" Text="The scale" />
         <TbTableOfContentsItem TargetId="sides" Text="Sides follow the writing direction" />
         <TbTableOfContentsItem TargetId="text-alignment" Text="Text alignment" />
+        <TbTableOfContentsItem TargetId="sticky" Text="Sticky bars" />
         <TbTableOfContentsItem TargetId="layouts" Text="With TbStack and TbGrid" />
         <TbTableOfContentsItem TargetId="which-wins" Text="Which style wins" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -17,7 +18,8 @@
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Spacing</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             Small <code>tb-*</code> classes add padding, margin and gap on the same spacing scale the components use, so
-            one-off space in your own markup stays in step with the rest of the page.
+            one-off space in your own markup stays in step with the rest of the page, and hold bars in view with
+            <code>tb-sticky-*</code>.
         </TbText>
     </Header>
     <ChildContent>
@@ -146,6 +148,21 @@
             keeps text on one line, such as a date, which a browser would otherwise break after a hyphen.
         </TbText>
 
+        <DocsHeading Id="sticky" Text="Sticky bars" Class="docs-section" />
+        <TbText>
+            <code>tb-sticky-top</code> and <code>tb-sticky-bottom</code> keep an element, such as a long form's Save and
+            Cancel bar, at the top or bottom of the nearest box that scrolls, or of the page, while the rest scrolls
+            past. Give the bar a background, so the content doesn't show through it.
+        </TbText>
+        <TbText>
+            A bar held over the content can hide the field that has focus, which WCAG 2.2's Focus Not Obscured (2.4.11)
+            asks you to avoid. Give the box that scrolls, or <code>html</code> when the page scrolls, a
+            <code>scroll-padding-block-end</code> as tall as a bottom bar, or a <code>scroll-padding-block-start</code>
+            as tall as a top bar, so the browser scrolls a focused field clear of it.
+        </TbText>
+        <CodeBlock Label="A form with its actions held at the bottom" Code="@Sticky" />
+        <CodeBlock Label="In your stylesheet" Code="@StickyCss" Language="CodeLanguage.Css" />
+
         <DocsHeading Id="layouts" Text="With TbStack and TbGrid" Class="docs-section" />
         <TbText>
             For space between siblings, use the layouts' own <code>Gap</code>: <code>&lt;TbStack Gap="4"&gt;</code> and
@@ -208,6 +225,23 @@
             <TbText TextStyle="TextStyle.Title">Trail report</TbText>
             <TbButton class="tb-ms-auto">Share</TbButton>
         </TbStack>
+        """;
+
+    private const string Sticky = """
+        <div class="trip-form">
+            <TbForm>
+                @* The fields … *@
+                <TbStack Row Gap="2" class="tb-sticky-bottom tb-py-3 trip-form__actions">
+                    <TbButton Type="ButtonType.Submit">Save</TbButton>
+                    <TbButton Variant="Variant.Outlined">Cancel</TbButton>
+                </TbStack>
+            </TbForm>
+        </div>
+        """;
+
+    private const string StickyCss = """
+        .trip-form { max-block-size: 30rem; overflow: auto; scroll-padding-block-end: 4rem; }
+        .trip-form__actions { background: var(--tb-color-surface); }
         """;
 
     private string _property = "p";

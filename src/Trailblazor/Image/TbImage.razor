@@ -3,7 +3,8 @@
 
 @* Handlers are only attached when wanted, so a plain image costs no round trip when it loads. *@
 <img @attributes="AdditionalAttributes" src="@(_failed && FallbackSrc is not null ? FallbackSrc : Src)"
-     alt="@Alt" width="@Width" height="@Height" loading="@(Lazy ? "lazy" : null)" style="@Style"
+     alt="@Alt" width="@Width" height="@Height" loading="@(Lazy ? "lazy" : null)"
+     style="@Styles.Join(AspectRatio is null ? null : $"aspect-ratio: {AspectRatio}", Style)"
      @onload="OnLoad" @onerror="ErrorHandler"
      class="@ClassNames.Join("tb-image", Fluid ? "tb-image--fluid" : null,
                 Fit is ImageFit fit ? ClassNames.Modifier("tb-image", "fit", fit) : null, Class)" />
@@ -47,6 +48,14 @@
     /// <summary>How the image fills its width and height when its own shape differs.</summary>
     [Parameter]
     public ImageFit? Fit { get; set; }
+
+    /// <summary>The shape of the image's box, width to height, as CSS writes it, such as <c>"16 / 9"</c> or
+    /// <c>"1"</c> for a square. The box keeps that shape at any width while its height is left free, as with
+    /// <see cref="Fluid"/> or with only <see cref="Width"/> set; with <see cref="Width"/>, it keeps it before the image
+    /// loads too, so the page doesn't jump. Pair it with <see cref="Fit"/>, such as <see cref="ImageFit.Cover"/>, so a
+    /// picture of another shape isn't stretched.</summary>
+    [Parameter]
+    public string? AspectRatio { get; set; }
 
     /// <summary>Waits to load the image until it is about to scroll into view.</summary>
     [Parameter]
