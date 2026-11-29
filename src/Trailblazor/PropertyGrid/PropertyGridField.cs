@@ -15,8 +15,8 @@ public sealed record PropertyGridField
     public required string Name { get; init; }
 
     /// <summary>The property's type, which picks its editor: text, a number, a switch, a list of an enum's values,
-    /// checkboxes for a <see cref="FlagsAttribute"/> enum, whose value can combine several of its names, a date, a date
-    /// and time, a time, or a color picker for a <see cref="System.Drawing.Color"/>, with its opacity. Any other type
+    /// checkboxes for a <see cref="FlagsAttribute"/> enum (whose value can combine several of its names), a date, a
+    /// date and time, a time, or a color picker with opacity for a <see cref="System.Drawing.Color"/>. Any other type
     /// shows as read-only text.</summary>
     public required Type Type { get; init; }
 

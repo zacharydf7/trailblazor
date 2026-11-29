@@ -28,6 +28,7 @@ public sealed class PropertyEditorContext
     public bool ReadOnly { get; }
 
     /// <summary>Sets the property to <paramref name="value"/>, which must suit its type, and raises
-    /// <see cref="TbPropertyGrid{TModel}.OnChange"/>, as a change in a built-in editor does.</summary>
+    /// <see cref="TbPropertyGrid{TModel}.OnChange"/>, as a change in a built-in editor does. Does nothing while
+    /// <see cref="ReadOnly"/> is true.</summary>
     public Task SetAsync(object? value) => _set(value);
 }

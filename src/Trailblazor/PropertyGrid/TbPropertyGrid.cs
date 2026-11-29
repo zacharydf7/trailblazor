@@ -83,7 +83,8 @@ public sealed partial class TbPropertyGrid<
         if (field.EditorTemplate is { } template)
         {
             builder.AddContent(0, template(new PropertyEditorContext(field.Name, field.Get(), field.LabelText,
-                field.Description, readOnly, value => ChangeAsync(field, value))));
+                field.Description, readOnly,
+                readOnly ? _ => Task.CompletedTask : value => ChangeAsync(field, value))));
             return;
         }
 

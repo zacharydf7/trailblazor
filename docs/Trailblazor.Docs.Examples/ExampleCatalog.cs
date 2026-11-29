@@ -12326,22 +12326,22 @@ public static class ExampleCatalog
                     + "fields.",
                 "To edit many objects side by side, use a [data grid](components/data-grid).",
             ],
-            Related = ["form", "text-field", "number-field", "color-picker", "data-grid"],
+            Related = ["form", "text-field", "number-field", "checkbox-group", "color-picker", "data-grid"],
             Sections =
             [
                 new("model", "From a model", "`Model` lists an object's public properties, each with an editor for its "
                     + "type: text, a number, a switch, a list of an enum's values, checkboxes for a `[Flags]` enum, a "
-                    + "date, a date and time, a time, or a color picker; any other type shows as read-only text. "
-                    + "`[Display]`, "
-                    + "`[DisplayName]`, `[Description]` and `[Category]` name, describe and group them, and a missing or `init` setter, `[ReadOnly(true)]` or "
-                    + "`[Editable(false)]` makes one read-only. `OnChange` gets the changed property's "
+                    + "date, a date and time, a time, or a color picker for a `System.Drawing.Color` or a `string` "
+                    + "marked `[DataType(\"Color\")]`; any other type shows as read-only text. `[Display]`, "
+                    + "`[DisplayName]`, `[Description]` and `[Category]` name, describe and group them, and a missing "
+                    + "or `init` setter, `[ReadOnly(true)]` or `[Editable(false)]` makes one read-only. `OnChange` gets the changed property's "
                     + "`PropertyGridField` after its new value is set.", typeof(PropertyGridExample)),
                 new("fields", "From fields", "`Fields` lists properties of your own, such as the settings in a "
                     + "dictionary: each `PropertyGridField` says how to read and set its value, and what to call it. "
                     + "`PropertyGridField.For(model)` gives a model's fields to change before passing them in.",
                     typeof(PropertyGridFieldsExample)),
-                new("flags", "Flags", "A `[Flags]` enum, whose value can combine several of its names, is a group of "
-                    + "checkboxes, one for each name. Checking a name adds it to the value and unchecking it takes it "
+                new("flags", "Flags", "A `[Flags]` enum, whose value can combine several of its names, is a "
+                    + "[checkbox group](components/checkbox-group), one checkbox for each name. Checking a name adds it to the value and unchecking it takes it "
                     + "out; a name that stands for several others is checked while all of them are. A name worth 0, "
                     + "such as `None` here, is checked while no other is, and checking it clears the rest.",
                     typeof(PropertyGridFlagsExample)),
@@ -12352,9 +12352,9 @@ public static class ExampleCatalog
                     typeof(PropertyGridColorExample)),
                 new("template", "Your own editor", "A field's `EditorTemplate` draws its editor in place of the one "
                     + "its type picks, such as a [rating](components/rating) for a number of stars. Its "
-                    + "`PropertyEditorContext` holds the value, and the label, description and read-only state the "
-                    + "grid's own editor would have had; pass them on, so the editor is labeled and locked like the "
-                    + "rest, and call `SetAsync` with each new value, which sets the property and raises `OnChange`. "
+                    + "`PropertyEditorContext` holds the value, plus the label, description and read-only state the "
+                    + "grid's own editor would have had. Pass those on so the editor is labeled and locked like the "
+                    + "rest, and call `SetAsync` with each new value to set the property and raise `OnChange`. "
                     + "Here `PropertyGridField.For` reads the model, and the rating's field gets a template.",
                     typeof(PropertyGridTemplateExample)),
             ],
@@ -12411,12 +12411,14 @@ public static class ExampleCatalog
                     + "fields inside the grid by their labels, as anywhere else: `.NumberField(\"Length "
                     + "(km)\").EnterAsync(\"8\")` or `.Select(\"Surface\").ChooseAsync(\"Dirt\")`.",
                 "In bUnit, `cut.Tb().PropertyGrid(\"Trail properties\")` does the same.",
-                "A `[Flags]` enum's editor is a checkbox group: `.CheckboxGroup(\"Allowed on the trail\")"
-                    + ".CheckAsync(\"Cyclists\")` checks a name, and `Checked` lists the names checked.",
-                "A color's editor is a color picker: `.ColorPicker(\"Line color\").ChooseAsync(\"#336699\")` sets "
-                    + "it, and `Value` reads it as hex.",
-                "An `EditorTemplate`'s editor is found inside the grid by its own helper and label, such as "
-                    + "`.Rating(\"Rating\").RateAsync(5)`.",
+                "In the Flags example, `PropertyGrid(\"Trail access\").CheckboxGroup(\"Allowed on the trail\")"
+                    + ".CheckAsync(\"Cyclists\")` checks a name, and `Checked` (`CheckedAsync()` in Playwright) lists "
+                    + "the names checked.",
+                "In the Colors example, `PropertyGrid(\"Map layer\").ColorPicker(\"Line color\")"
+                    + ".ChooseAsync(\"#336699\")` sets a color, and `Value` (`ValueAsync()` in Playwright) reads it as "
+                    + "hex.",
+                "An `EditorTemplate`'s editor is found inside the grid by its own helper and label: in the \"Your own "
+                    + "editor\" example, `PropertyGrid(\"Trail review\").Rating(\"Rating\").RateAsync(5)`.",
                 "A property's editor is in `[data-part=property][data-name=LengthKm]`.",
             ],
             Telemetry =
@@ -12449,8 +12451,8 @@ public static class ExampleCatalog
                 new("basic", "From a model", "`TbModelFields` sits in a `TbForm` and shows one field per public "
                     + "property of `Model`, with an editor for its type: text, a number, a switch, a list of an "
                     + "enum's values, checkboxes for a `[Flags]` enum, a date, a date and time, a time, or a color "
-                    + "picker for a `System.Drawing.Color` or a `string` marked `[DataType(\"Color\")]`. `[Display]` names, describes, orders and "
-                    + "groups them, and its `Prompt` is a text field's placeholder. `[DataType]`, `[EmailAddress]`, "
+                    + "picker for a `System.Drawing.Color` or a `string` marked `[DataType(\"Color\")]`. `[Display]` "
+                    + "names, describes, orders and groups them, and its `Prompt` is a text field's placeholder. `[DataType]`, `[EmailAddress]`, "
                     + "`[Phone]` and `[Url]` pick a text field's kind, and `[Range]` limits a number. With the form's "
                     + "`DataAnnotations`, `[Required]` marks a field that can be left empty as required, and each "
                     + "annotation's message shows under its field, including an enum's list and a date or time that "
@@ -12474,6 +12476,8 @@ public static class ExampleCatalog
             Labeling =
             [
                 "Each field is labeled by its property's display name or, without one, by its name split into words.",
+                "A `[Flags]` enum's checkboxes are a group named by the field's label, and each checkbox by its name "
+                    + "split into words.",
                 "A group of properties is a `fieldset` named by its `legend`, the group's name.",
                 "With labels beside the fields, each label is still the field's own `label`, so screen readers read "
                     + "the same names.",

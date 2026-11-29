@@ -18,7 +18,9 @@ Familiar apps: Visual Studio's and Figma's properties panels, a game engine's in
 - [x] A `string` marked `[DataType("Color")]`, or a field with `IsColor`, is a color picker that sets it to hex. `TbPropertyGridTests.Color_ShouldSetTheHex_WhenAColorIsChosenForAStringMarkedAsAColor`
 - [x] A `System.Drawing.Color` is a color picker with an opacity slider, and keeps the color's opacity. `TbPropertyGridTests.Color_ShouldSetADrawingColorWithItsOpacity_WhenAColorIsChosen`
 - [x] A field's `EditorTemplate` replaces the built-in editor; its context holds the name, value, label, description and read-only state, and `SetAsync` sets the property and raises `OnChange`. `TbPropertyGridTests.EditorTemplate_ShouldReplaceTheBuiltInEditorAndRaiseOnChange_WhenAFieldGivesOne`
-- [x] A template is told the value is read-only when the grid is `ReadOnly` or the field has no `Set`. `TbPropertyGridTests.EditorTemplate_ShouldBeToldTheValueIsReadOnly_WhenTheGridIsReadOnlyOrTheFieldCantBeSet`
+- [x] A template is told the value is read-only when the grid is `ReadOnly` or the field has no `Set`, and then `SetAsync` sets nothing and raises no `OnChange`. `TbPropertyGridTests.EditorTemplate_ShouldBeToldItIsReadOnlyAndSetNothing_WhenTheGridIsReadOnlyOrTheFieldCantBeSet`
+- [x] A nullable `[Flags]` enum starts with nothing checked and takes a value from its first check, and an enum whose underlying type is `ulong` keeps its high bits. `TbPropertyGridTests.Flags_ShouldSetTheValue_WhenANullableEnumOrOneOnUlongIsChecked`
+- [x] Emptying the picker clears a nullable `Color` and leaves a `Color` that can't be empty as it was. `TbPropertyGridTests.Color_ShouldClearANullableColorButLeaveAColor_WhenThePickerIsEmptied`
 - [x] Unchecking a name worth 0 while nothing else is checked leaves the value as it was and raises no `OnChange`. `TbPropertyGridTests.Flags_ShouldLeaveTheValue_WhenNoneIsUncheckedWhileNothingElseIs`
 - [x] Clearing an editor whose property can't be empty leaves the property as it was. `TbPropertyGridTests.Change_ShouldSetADateButLeaveIt_WhenAnEditorForAValueThatCantBeEmptyIsCleared`
 

@@ -31,6 +31,13 @@ public class TbPropertyGridTests : BunitContext
         ReadWrite = Read | Write,
     }
 
+    [Flags]
+    public enum Reach : ulong
+    {
+        None = 0,
+        Far = 1UL << 63,
+    }
+
     public sealed class Trail
     {
         public int Id { get; } = 7;
@@ -158,6 +165,25 @@ public class TbPropertyGridTests : BunitContext
     }
 
     [Fact]
+    public async Task Flags_ShouldSetTheValue_WhenANullableEnumOrOneOnUlongIsChecked()
+    {
+        var values = new Dictionary<string, object?> { ["Access"] = null, ["Reach"] = Reach.None };
+        Type[] types = [typeof(Access?), typeof(Reach)];
+        var cut = Render<TbPropertyGrid<object>>(parameters => parameters.Add(grid => grid.Label, "Sharing")
+            .Add(grid => grid.Fields, values.Keys.Zip(types, (name, type) => new PropertyGridField
+            {
+                Name = name, Type = type, Get = () => values[name], Set = value => values[name] = value,
+            }).ToList()));
+        Assert.Empty(cut.Tb().CheckboxGroup("Access").Checked);
+
+        await cut.Tb().CheckboxGroup("Access").CheckAsync("None");
+        await cut.Tb().CheckboxGroup("Reach").CheckAsync("Far");
+
+        Assert.Equal(Access.None, values["Access"]);
+        Assert.Equal(Reach.Far, values["Reach"]);
+    }
+
+    [Fact]
     public async Task Color_ShouldSetTheHex_WhenAColorIsChosenForAStringMarkedAsAColor()
     {
         var cut = RenderGrid();
@@ -188,6 +214,26 @@ public class TbPropertyGridTests : BunitContext
     }
 
     [Fact]
+    public async Task Color_ShouldClearANullableColorButLeaveAColor_WhenThePickerIsEmptied()
+    {
+        var values = new Dictionary<string, object?> { ["Fill"] = Color.Red, ["Stroke"] = (Color?)Color.Blue };
+        Type[] types = [typeof(Color), typeof(Color?)];
+        var cut = Render<TbPropertyGrid<object>>(parameters => parameters.Add(grid => grid.Label, "Map")
+            .Add(grid => grid.Fields, values.Keys.Zip(types, (name, type) => new PropertyGridField
+            {
+                Name = name, Type = type, Get = () => values[name], Set = value => values[name] = value,
+            }).ToList()));
+
+        foreach (var picker in cut.FindComponents<TbColorPicker>())
+        {
+            await cut.InvokeAsync(() => picker.Instance.ValueChanged.InvokeAsync(null));
+        }
+
+        Assert.Equal(Color.Red, values["Fill"]);
+        Assert.Null(values["Stroke"]);
+    }
+
+    [Fact]
     public async Task EditorTemplate_ShouldReplaceTheBuiltInEditorAndRaiseOnChange_WhenAFieldGivesOne()
     {
         var stars = 3;
@@ -207,14 +253,19 @@ public class TbPropertyGridTests : BunitContext
     [Theory]
     [InlineData(true, true)]
     [InlineData(false, false)]
-    public void EditorTemplate_ShouldBeToldTheValueIsReadOnly_WhenTheGridIsReadOnlyOrTheFieldCantBeSet(bool readOnly,
-        bool canSet)
+    public async Task EditorTemplate_ShouldBeToldItIsReadOnlyAndSetNothing_WhenTheGridIsReadOnlyOrTheFieldCantBeSet(
+        bool readOnly, bool canSet)
     {
+        var stars = 3;
         PropertyEditorContext? given = null;
+        RenderTemplated(() => stars, canSet ? value => stars = (int)value! : null, readOnly,
+            context => given = context);
 
-        RenderTemplated(() => 3, canSet ? _ => { } : null, readOnly, context => given = context);
+        await given!.SetAsync(5);
 
-        Assert.True(given!.ReadOnly);
+        Assert.True(given.ReadOnly);
+        Assert.Equal(3, stars);
+        Assert.Empty(_changed);
     }
 
     [Fact]
@@ -225,7 +276,7 @@ public class TbPropertyGridTests : BunitContext
         // A switch can't take readonly, so it uses aria-readonly; a color picker's panel turns its controls off.
         Assert.All(cut.FindAll("[data-part=property] input:not([type=hidden])"),
             input => Assert.True(input.HasAttribute("readonly") || input.GetAttribute("aria-readonly") == "true"
-                || input.HasAttribute("disabled")));
+                || (input.Closest(".tb-popover__panel") is not null && input.HasAttribute("disabled"))));
     }
 
     [Fact]
