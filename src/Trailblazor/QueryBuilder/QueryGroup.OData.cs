@@ -51,6 +51,8 @@ public sealed partial class QueryGroup
             case FilterOperator.IsNotEmpty:
                 return plain == typeof(string) ? $"({name} ne null and {name} ne '')"
                     : canBeNull ? $"{name} ne null" : "true";
+            case FilterOperator.Between:
+                return EndsOf(condition, end => ODataConditionOf(end, type), (start, end) => $"({start} and {end})");
         }
 
         var values = condition.Values.Where(value => value is not (null or "")).Select(value => value!).ToList();
@@ -65,7 +67,8 @@ public sealed partial class QueryGroup
             var wanted = Quoted(Lowered(values[0]));
             return condition.Operator switch
             {
-                FilterOperator.IsAnyOf => AnyOf(values.Select(value => $"{lowered} eq {Quoted(Lowered(value))}")),
+                FilterOperator.IsAnyOf => Joined(values.Select(value => $"{lowered} eq {Quoted(Lowered(value))}"), "or"),
+                FilterOperator.IsNoneOf => Joined(values.Select(value => $"{lowered} ne {Quoted(Lowered(value))}"), "and"),
                 FilterOperator.Contains => $"contains({lowered},{wanted})",
                 // OData's functions give null for missing text, which meets no test, so missing text is let in by name.
                 FilterOperator.DoesNotContain => $"({name} eq null or not contains({lowered},{wanted}))",
@@ -78,15 +81,19 @@ public sealed partial class QueryGroup
 
         var target = values[0] is DateOnly && (plain == typeof(DateTime) || plain == typeof(DateTimeOffset))
             ? $"date({name})" : name;
-        return condition.Operator == FilterOperator.IsAnyOf
-            ? AnyOf(values.Select(value => $"{target} eq {Literal(value)}"))
-            : $"{target} {ODataOperator(condition.Operator)} {Literal(values[0])}";
+        return condition.Operator switch
+        {
+            FilterOperator.IsAnyOf => Joined(values.Select(value => $"{target} eq {Literal(value)}"), "or"),
+            // A missing value differs from every value, so it meets each ne.
+            FilterOperator.IsNoneOf => Joined(values.Select(value => $"{target} ne {Literal(value)}"), "and"),
+            _ => $"{target} {ODataOperator(condition.Operator)} {Literal(values[0])}",
+        };
     }
 
-    private static string AnyOf(IEnumerable<string> tests)
+    private static string Joined(IEnumerable<string> tests, string join)
     {
         List<string> each = [.. tests];
-        return each.Count == 1 ? each[0] : $"({string.Join(" or ", each)})";
+        return each.Count == 1 ? each[0] : $"({string.Join($" {join} ", each)})";
     }
 
     private static string ODataOperator(FilterOperator op) => op switch

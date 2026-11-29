@@ -12,7 +12,8 @@ internal static class Comparisons
     public static readonly IReadOnlyList<FilterOperator> ForNumbers =
     [
         FilterOperator.EqualTo, FilterOperator.NotEqualTo, FilterOperator.LessThan, FilterOperator.LessThanOrEqualTo,
-        FilterOperator.GreaterThan, FilterOperator.GreaterThanOrEqualTo, FilterOperator.IsEmpty, FilterOperator.IsNotEmpty,
+        FilterOperator.GreaterThan, FilterOperator.GreaterThanOrEqualTo, FilterOperator.Between, FilterOperator.IsEmpty,
+        FilterOperator.IsNotEmpty,
     ];
 
     public static string NameOf(FilterOperator op, ComparisonLabels labels, ITbLocalizer localizer) => op switch
@@ -30,8 +31,12 @@ internal static class Comparisons
             labels.GreaterThanOrEqualTo ?? localizer[TbStrings.DataGridFilterAtLeast],
         FilterOperator.IsEmpty => labels.IsEmpty ?? localizer[TbStrings.DataGridFilterIsEmpty],
         FilterOperator.IsAnyOf => labels.IsAnyOf ?? localizer[TbStrings.QueryBuilderIsAnyOf],
+        FilterOperator.IsNoneOf => labels.IsNoneOf ?? localizer[TbStrings.QueryBuilderIsNoneOf],
+        FilterOperator.Between => labels.Between ?? localizer[TbStrings.DataGridFilterBetween],
         _ => labels.IsNotEmpty ?? localizer[TbStrings.DataGridFilterIsNotEmpty],
     };
 
     public static bool NeedsValue(FilterOperator op) => op is not (FilterOperator.IsEmpty or FilterOperator.IsNotEmpty);
+
+    public static bool TakesList(FilterOperator op) => op is FilterOperator.IsAnyOf or FilterOperator.IsNoneOf;
 }

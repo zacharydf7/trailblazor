@@ -44,4 +44,11 @@ public enum FilterOperator
 
     /// <summary>The value equals one of the values in the filter's list.</summary>
     IsAnyOf,
+
+    /// <summary>The value equals none of the values in the filter's list, or there is no value.</summary>
+    IsNoneOf,
+
+    /// <summary>The value is from the first of the filter's two values to the second, both included. A missing end
+    /// leaves that side open.</summary>
+    Between,
 }

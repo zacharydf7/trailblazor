@@ -305,6 +305,20 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FilterMenu_ShouldShowRowsInTheRange_WhenBetweenIsApplied(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid");
+        var camps = page.Tb().Grid("Campsites");
+
+        await camps.FilterAsync("Sites", "Between", "12", "24");
+
+        await Expect(Names(page, "Campsites")).ToHaveTextAsync(["Aspen Flat", "Cinder Hill", "Elk Meadow"]);
+        await Expect(Readout(page, "Camp filters")).ToHaveTextAsync("Filters: Sites Between 12, 24.");
+        await camps.FilterAsync("Sites", "At least", "16");
+        await Expect(Names(page, "Campsites")).ToHaveTextAsync(["Aspen Flat", "Dune Point", "Elk Meadow"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task FilterMenu_ShouldShowRowsMeetingEitherCondition_WhenASecondIsJoinedByOr(string browser)
     {
         var page = await OpenAsync(browser, "/examples/data-grid");

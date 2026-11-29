@@ -385,6 +385,14 @@ public sealed record DataGridLabels
     /// for the app's text for <see cref="TbStrings.DataGridFilterSecondValue"/>.</summary>
     public string? FilterSecondValue { get; init; }
 
+    /// <summary>Names the field for the end of a Between condition's range in a data grid's filter menu: "To" in
+    /// English. Leave it null for the app's text for <see cref="TbStrings.DataGridFilterTo"/>.</summary>
+    public string? FilterTo { get; init; }
+
+    /// <summary>Names the field for the end of the second condition's range in a data grid's filter menu: "Second to"
+    /// in English. Leave it null for the app's text for <see cref="TbStrings.DataGridFilterSecondTo"/>.</summary>
+    public string? FilterSecondTo { get; init; }
+
     /// <summary>The button that adds a second condition to a data grid's filter menu: "Add a condition" in English.
     /// Leave it null for the app's text for <see cref="TbStrings.DataGridFilterAddCondition"/>.</summary>
     public string? FilterAddCondition { get; init; }

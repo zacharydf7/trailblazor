@@ -89,50 +89,54 @@
                     <TbOption Value="op">@OperatorLabel(condition.Field, op)</TbOption>
                 }
             </TbSelect>
-            @if (Comparisons.NeedsValue(condition.Operator))
+            @if (condition.Operator == FilterOperator.Between)
             {
-                @ValueEditor(condition)
+                @ValueEditor(condition, EndOf(condition, 0), value => EndAsync(condition, 0, value),
+                    Text(Labels.Value, TbStrings.DataGridFilterValue))
+                @ValueEditor(condition, EndOf(condition, 1), value => EndAsync(condition, 1, value),
+                    Text(Labels.To, TbStrings.DataGridFilterTo))
+            }
+            else if (Comparisons.NeedsValue(condition.Operator))
+            {
+                @ValueEditor(condition, condition.Value, value => ValueAsync(condition, value),
+                    Text(Labels.Value, TbStrings.DataGridFilterValue))
             }
             <TbIconButton Icon="BuiltInIcons.Close" AriaLabel="@Format(Labels.RemoveCondition, TbStrings.QueryBuilderRemoveCondition, number)"
                           Size="Size.Small" Variant="Variant.Text" data-part="remove-condition"
                           OnClick="() => RemoveConditionAsync(group, condition)" />
         </text>;
 
-    // Each kind of field takes its value in the field that suits it; a choice takes several for Is any of.
-    private RenderFragment ValueEditor(Condition condition) => condition.Field.Kind switch
+    // Each kind of field takes its value in the field that suits it; a choice takes several for Is any of and Is none
+    // of, and a range takes two, each in an editor of its own.
+    private RenderFragment ValueEditor(Condition condition, object? value, Func<object?, Task> set, string label) =>
+        condition.Field.Kind switch
     {
         QueryFieldKind.Number =>
-            @<TbNumberField TValue="decimal?" AriaLabel="@Text(Labels.Value, TbStrings.DataGridFilterValue)" Size="Size.Small"
-                            Value="condition.Value as decimal?" ValueChanged="number => ValueAsync(condition, number)"
-                            data-part="condition-value" />,
+            @<TbNumberField TValue="decimal?" AriaLabel="@label" Size="Size.Small" Value="value as decimal?"
+                            ValueChanged="number => set(number)" data-part="condition-value" />,
         QueryFieldKind.Date =>
-            @<TbDatePicker TDate="DateOnly" AriaLabel="@Text(Labels.Value, TbStrings.DataGridFilterValue)" Size="Size.Small"
-                           Value="condition.Value as DateOnly?" ValueChanged="day => ValueAsync(condition, day)"
-                           data-part="condition-value" />,
+            @<TbDatePicker TDate="DateOnly" AriaLabel="@label" Size="Size.Small" Value="value as DateOnly?"
+                           ValueChanged="day => set(day)" data-part="condition-value" />,
         QueryFieldKind.YesNo =>
-            @<TbSelect TValue="string" AriaLabel="@Text(Labels.Value, TbStrings.DataGridFilterValue)" Size="Size.Small"
-                       Value="@(condition.Value is bool yes ? yes ? "yes" : "no" : null)"
-                       ValueChanged="@(text => ValueAsync(condition, text is null ? null : text == "yes"))"
-                       data-part="condition-value">
+            @<TbSelect TValue="string" AriaLabel="@label" Size="Size.Small"
+                       Value="@(value is bool yes ? yes ? "yes" : "no" : null)"
+                       ValueChanged="@(text => set(text is null ? null : text == "yes"))" data-part="condition-value">
                 <TbOption Value="@("yes")">@Text(Labels.Yes, TbStrings.DataGridFilterYes)</TbOption>
                 <TbOption Value="@("no")">@Text(Labels.No, TbStrings.DataGridFilterNo)</TbOption>
             </TbSelect>,
-        QueryFieldKind.Choice when condition.Operator == FilterOperator.IsAnyOf =>
-            @<TbMultiSelect TItem="string" AriaLabel="@Text(Labels.Value, TbStrings.DataGridFilterValue)" Size="Size.Small"
-                            Value="ChoiceKeysOf(condition)" data-part="condition-value"
-                            ValueChanged="keys => ChoicesAsync(condition, keys)">
+        QueryFieldKind.Choice when Comparisons.TakesList(condition.Operator) =>
+            @<TbMultiSelect TItem="string" AriaLabel="@label" Size="Size.Small" Value="ChoiceKeysOf(condition)"
+                            data-part="condition-value" ValueChanged="keys => ChoicesAsync(condition, keys)">
                 @Choices(condition.Field)
             </TbMultiSelect>,
         QueryFieldKind.Choice =>
-            @<TbSelect TValue="string" AriaLabel="@Text(Labels.Value, TbStrings.DataGridFilterValue)" Size="Size.Small"
-                       Value="@ChoiceKeyOf(condition.Field, condition.Value)"
-                       ValueChanged="key => ValueAsync(condition, ChoiceOf(condition.Field, key))" data-part="condition-value">
+            @<TbSelect TValue="string" AriaLabel="@label" Size="Size.Small" Value="@ChoiceKeyOf(condition.Field, value)"
+                       ValueChanged="key => set(ChoiceOf(condition.Field, key))" data-part="condition-value">
                 @Choices(condition.Field)
             </TbSelect>,
         _ =>
-            @<TbTextField TValue="string" AriaLabel="@Text(Labels.Value, TbStrings.DataGridFilterValue)" Size="Size.Small"
-                          Value="@(condition.Value as string)" ValueChanged="text => ValueAsync(condition, text)"
-                          data-part="condition-value" />,
+            @<TbTextField TValue="string" AriaLabel="@label" Size="Size.Small" Value="@(value as string)"
+                          ValueChanged="text => set(text)" data-part="condition-value" />,
     };
 
     private static RenderFragment Choices(QueryField field) =>

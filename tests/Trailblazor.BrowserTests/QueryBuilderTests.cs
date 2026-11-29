@@ -44,6 +44,21 @@ public class QueryBuilderTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Between_ShouldFilterTheItemsInTheRange_WhenBothEndsAreFilledIn(string browser)
+    {
+        var page = await OpenAsync(browser, "/query-builder");
+        var search = page.Tb().QueryBuilder("Trail search");
+
+        await search.AddConditionAsync();
+        await search.Condition(1).Select("Field").ChooseAsync("Length km");
+        await search.Condition(1).Select("Comparison").ChooseAsync("Between");
+        await search.Condition(1).NumberField("Value").EnterAsync("5");
+        await search.Condition(1).NumberField("To").EnterAsync("10");
+
+        await Expect(Readout(page)).ToHaveTextAsync("Pine Hollow, Ridge Loop");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Not_ShouldMatchTheItemsAGroupLeavesOut_WhenItsButtonIsPressed(string browser)
     {
         var page = await OpenAsync(browser, "/query-builder");

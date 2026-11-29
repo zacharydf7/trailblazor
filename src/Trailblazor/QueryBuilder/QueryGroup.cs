@@ -75,6 +75,11 @@ public sealed partial class QueryGroup
                     Expression.Constant(""))) : isNull ?? Expression.Constant(false);
             case FilterOperator.IsNotEmpty:
                 return Expression.Not(ConditionOf(condition with { Operator = FilterOperator.IsEmpty }, item, type)!);
+            case FilterOperator.IsNoneOf:
+                return ConditionOf(condition with { Operator = FilterOperator.IsAnyOf }, item, type) is { } any
+                    ? Expression.Not(any) : null;
+            case FilterOperator.Between:
+                return EndsOf(condition, end => ConditionOf(end, item, type), Expression.AndAlso);
         }
 
         var values = condition.Values.Where(value => value is not (null or "")).Select(value => value!).ToList();
@@ -113,6 +118,17 @@ public sealed partial class QueryGroup
 
         return Matching(condition.Operator, values, member, value =>
             Expression.Constant(plain.IsEnum ? Enum.ToObject(plain, value) : value, member.Type));
+    }
+
+    // A range is a condition on each end it has, and an item must meet both.
+    private static TResult? EndsOf<TResult>(GridFilter range, Func<GridFilter, TResult?> conditionOf,
+        Func<TResult, TResult, TResult> both) where TResult : class
+    {
+        var ends = range.Values.ToList();
+        TResult? End(int at, FilterOperator op) => ends.ElementAtOrDefault(at) is { } value and not ""
+            ? conditionOf(range with { Operator = op, Value = value }) : null;
+        var (start, end) = (End(0, FilterOperator.GreaterThanOrEqualTo), End(1, FilterOperator.LessThanOrEqualTo));
+        return start is null ? end : end is null ? start : both(start, end);
     }
 
     private static Expression Matching(FilterOperator op, List<object> values, Expression target,

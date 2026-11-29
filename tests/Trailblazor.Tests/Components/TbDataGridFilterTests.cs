@@ -401,6 +401,42 @@ public class TbDataGridFilterTests : BunitContext
     }
 
     [Fact]
+    public async Task Menu_ShouldShowRowsInTheRangeAndOpenOnItsEnds_WhenBetweenIsChosen()
+    {
+        IReadOnlyList<GridFilter>? filters = null;
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.FilterMode, GridFilterMode.Menu)
+            .Add(grid => grid.FiltersChanged, (IReadOnlyList<GridFilter> changed) => filters = changed));
+
+        await cut.Tb().Grid("Hikes").FilterAsync("Length km", "Between", "6.4", "10");
+
+        Assert.Equal(["Pine Hollow", "Ridge Loop"], Names(cut));
+        Assert.Equal([new GridFilter("LengthKm", FilterOperator.Between, new object?[] { 6.4m, 10m })], filters);
+        var menu = cut.Find("th[data-column=LengthKm] [data-part=filter-menu]");
+        Assert.Equal(["Condition", "Value", "To"], menu.QuerySelectorAll("[data-part=filter-condition] label")
+            .Select(label => label.TextContent.Trim()));
+        Assert.Equal(["6.4", "10"], menu.QuerySelectorAll("[data-part=filter-condition] input[data-part=input]")
+            .Select(input => input.GetAttribute("value")));
+    }
+
+    [Fact]
+    public void Filters_ShouldLeaveARangeOpen_WhenABetweenEndIsMissing()
+    {
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.Filters,
+            [new GridFilter("LengthKm", FilterOperator.Between, new object?[] { null, 7m })]));
+
+        Assert.Equal(["Pine Hollow", "Cedar Flats"], Names(cut));
+    }
+
+    [Fact]
+    public void Filters_ShouldShowRowsWithNoneOfTheValues_WhenTheFilterIsIsNoneOf()
+    {
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.Filters,
+            [new GridFilter("Difficulty", FilterOperator.IsNoneOf, new[] { Difficulty.Easy, Difficulty.Hard })]));
+
+        Assert.Equal(["Ridge Loop"], Names(cut));
+    }
+
+    [Fact]
     public void Filters_ShouldShowRowsMeetingEitherOfAColumnsFilters_WhenTheSecondJoinsByOr()
     {
         var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.Filters,

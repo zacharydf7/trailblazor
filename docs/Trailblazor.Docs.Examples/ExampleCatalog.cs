@@ -12570,6 +12570,11 @@ public static class ExampleCatalog
                     + "these, when it meets none of them. Here the inner group leaves out the trails on a ridge and the "
                     + "hard ones. `QueryGroup.Not` holds it, and it carries into `ToExpression<T>()`, "
                     + "`ToODataFilter<T>()` and the JSON.", typeof(QueryBuilderNotExample)),
+                new("ranges", "Ranges and exclusions", "A number or a date offers Between, which takes the start "
+                    + "and end of a range in two editors, both included; either can be left empty to leave that side "
+                    + "open. A field with choices offers Is none of beside Is any of, and switching between the two "
+                    + "keeps the chosen values. A Between condition's value is a list of its two ends, and the "
+                    + "grid's filter menu offers Between for a number too.", typeof(QueryBuilderRangeExample)),
                 new("save", "Save a query", "`@bind-Value` holds the query as a `QueryGroup`, which reads and writes as "
                     + "JSON, so a saved search comes back as it was. `MaxDepth` limits how deep groups nest; here it's 2, "
                     + "so the groups inside the outer one can't have groups of their own.", typeof(QueryBuilderSaveExample)),
@@ -12595,11 +12600,13 @@ public static class ExampleCatalog
             [
                 "The query builder is a `group` named by `Label`. Each inner group is a `group` named \"Group\" and its "
                     + "number, and each condition one named \"Condition\" and its number in its group.",
-                "A condition's fields are named Field, Comparison and Value, and its remove button \"Remove condition\" "
+                "A condition's fields are named Field, Comparison and Value, and a Between condition's second value "
+                    + "field To. Its remove button is named \"Remove condition\" "
                     + "and its number, so a screen reader hears which condition it's in as it moves.",
                 "Each group's Not button is named by its text, \"Not\".",
                 "`Labels` replaces all of these words, the Match list and its choices, and the Add buttons' text, "
-                    + "with `{0}` for a number. Its `Comparisons` names the comparisons, `Before`, `OnOrBefore`, "
+                    + "with `{0}` for a number, and `To` names a range's end. Its `Comparisons` names the "
+                    + "comparisons, `Before`, `OnOrBefore`, "
                     + "`After` and `OnOrAfter` name a date's before and after comparisons, and `Yes` and `No` name a "
                     + "yes/no field's choices.",
             ],
@@ -12641,7 +12648,7 @@ public static class ExampleCatalog
                 new("condition", "One condition."),
                 new("condition-field", "A condition's list of fields."),
                 new("comparison", "A condition's list of comparisons."),
-                new("condition-value", "The field that holds a condition's value."),
+                new("condition-value", "The field that holds a condition's value, or one of a range's two ends."),
                 new("remove-condition", "A condition's remove button."),
                 new("groups", "The groups inside a group."),
                 new("group", "An inner group."),
@@ -12656,7 +12663,7 @@ public static class ExampleCatalog
                     + "`Condition(1).Select(\"Field\").ChooseAsync(\"Region\")` fills one in. A group is named by its path "
                     + "of numbers, so `Condition(2, 1)` is the second condition of the first inner group, and "
                     + "`JoinAsync(QueryJoin.Or, 1)` sets that group's join, and `NotAsync(true, 1)` presses its Not "
-                    + "button. `RemoveConditionAsync` and "
+                    + "button. A range's end is `Condition(1).NumberField(\"To\")`. `RemoveConditionAsync` and "
                     + "`RemoveGroupAsync` remove them.",
                 "In bUnit, `cut.Tb().QueryBuilder(\"Trail search\")` from `Trailblazor.Testing` has the same methods, "
                     + "and the bound `Value` holds the query to assert on.",
@@ -15493,7 +15500,9 @@ public static class ExampleCatalog
                     + "enum, a bool or a column's `FilterChoices`. A menu with a condition has an Add a condition "
                     + "button, for a second condition joined to the first by And (a row must meet both) or Or (either "
                     + "will do); it reaches the grid's `Filters` as a second filter on the column, with its `Join`, "
-                    + "and a second condition with no value is left out. Nothing applies until you press Apply, or "
+                    + "and a second condition with no value is left out. A number's Between condition takes a value "
+                    + "for each end of the range, either of which can be left empty to leave that side open. Nothing "
+                    + "applies until you press Apply, or "
                     + "Enter in a value field. Clear removes the column's filter. A `FilterTemplate` draws a filter of "
                     + "your own.",
                     typeof(DataGridFilterMenuExample)),
@@ -15909,7 +15918,8 @@ public static class ExampleCatalog
                     + "group of values. After its Add a condition button, a condition menu also holds a "
                     + "\"Match\" radio group of \"And\" and \"Or\", a \"Second condition\" select and "
                     + "\"Second value\" field, and a \"Remove the second condition\" button, each worded by "
-                    + "`Labels`.",
+                    + "`Labels`. A Between condition adds a \"To\" field after its value, or \"Second to\" in the "
+                    + "second condition.",
                 "A group's button is named by the column, the group's value and its row count, such as \"Region: "
                     + "North ridge Rows: 2\", or by what `GroupTemplate` draws. The \"Group by\" list is a "
                     + "`TbMultiSelect`.",
@@ -16242,7 +16252,8 @@ public static class ExampleCatalog
                 "Without a count, the pager offers only one page past the furthest reached, so `GoToPageAsync` "
                     + "goes a page at a time beyond it.",
                 "In a filter menu, `FilterAsync(\"Sites\", \"At least\", \"16\")` picks a condition too, and "
-                    + "`FilterAsync(\"Sites\", \"At most\", \"8\", FilterJoin.Or, \"At least\", \"40\")` sets two.",
+                    + "`FilterAsync(\"Sites\", \"At most\", \"8\", FilterJoin.Or, \"At least\", \"40\")` sets two. "
+                    + "`FilterAsync(\"Sites\", \"Between\", \"12\", \"24\")` sets a range.",
                 "`FilterChoicesAsync(\"Region\", \"North ridge\")` leaves exactly those values picked, in a menu's "
                     + "checkboxes or the filter row's multiple select.",
                 "In the filter row, a choice filter is a select named for its column: `page.Tb().Select(\"Filter "

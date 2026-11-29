@@ -490,9 +490,10 @@
 </div>
 
 @code {
-    // A filter menu's condition and, when it needs one, its value; Enter in the value applies the menu.
+    // A filter menu's condition and, when it needs one, its value, or the start and end of its range; Enter in a value
+    // applies the menu.
     private RenderFragment Condition(TbColumn<TItem> column, ConditionDraft condition, string label,
-        string valueLabel) => @<div data-part="filter-condition" class="tb-data-grid__filter-condition">
+        string valueLabel, string toLabel) => @<div data-part="filter-condition" class="tb-data-grid__filter-condition">
         <TbSelect @ref="condition.Select" TValue="FilterOperator" Size="Size.Small" @bind-Value="condition.Operator"
                   Label="@label">
             @foreach (var op in FilterOperators(column))
@@ -507,6 +508,11 @@
                 {
                     <TbNumberField TValue="decimal?" Size="Size.Small" HideStepButtons Label="@valueLabel"
                                    UpdateOnInput @bind-Value="condition.Number" />
+                    @if (condition.Operator == FilterOperator.Between)
+                    {
+                        <TbNumberField TValue="decimal?" Size="Size.Small" HideStepButtons Label="@toLabel"
+                                       UpdateOnInput @bind-Value="condition.NumberTo" />
+                    }
                 }
                 else
                 {
@@ -1188,7 +1194,8 @@
                             else
                             {
                                 @Condition(column, draft.First,
-                                    Text(Labels.FilterCondition, TbStrings.DataGridFilterCondition), FilterValueLabel)
+                                    Text(Labels.FilterCondition, TbStrings.DataGridFilterCondition), FilterValueLabel,
+                                    Text(Labels.FilterTo, TbStrings.DataGridFilterTo))
                                 @* Focus goes to the second condition as it's added, and back to Add as it goes. *@
                                 @if (draft.HasSecond)
                                 {
@@ -1204,7 +1211,8 @@
                                     </TbRadioGroup>
                                     @Condition(column, draft.Second,
                                         Text(Labels.FilterSecondCondition, TbStrings.DataGridFilterSecondCondition),
-                                        Text(Labels.FilterSecondValue, TbStrings.DataGridFilterSecondValue))
+                                        Text(Labels.FilterSecondValue, TbStrings.DataGridFilterSecondValue),
+                                        Text(Labels.FilterSecondTo, TbStrings.DataGridFilterSecondTo))
                                     <TbButton Variant="Variant.Text" Size="Size.Small"
                                               data-part="filter-remove-condition" OnClick="() => RemoveSecond(draft)">
                                         @Text(Labels.FilterRemoveCondition, TbStrings.DataGridFilterRemoveCondition)

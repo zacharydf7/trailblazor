@@ -30,11 +30,12 @@ public class TbDataGridLabelsTests : BunitContext
         FilterOn = "Narrow {0}, active", FilterCondition = "Rule", FilterValue = "Target", FilterAny = "Whatever",
         FilterYes = "Sure", FilterNo = "Nah", FilterClear = "Reset", FilterApply = "Use", RowsShown = "Showing {0}",
         FilterMatch = "Combine", FilterAnd = "Plus", FilterOr = "Either", FilterSecondCondition = "Rule two",
-        FilterSecondValue = "Target two", FilterAddCondition = "Another rule", FilterRemoveCondition = "Drop rule two",
+        FilterSecondValue = "Target two", FilterTo = "Till", FilterSecondTo = "Till two",
+        FilterAddCondition = "Another rule", FilterRemoveCondition = "Drop rule two",
         Totals = "Grand", GroupTotals = "Subtotal {0}", GroupHeading = "{0} ~ {1}", GroupNone = "(none)",
         GroupCount = "[{0}]", Sum = "Added", Average = "Mean", Count = "Tally", Min = "Least", Max = "Most",
         RowHandles = new() { Handle = "Drag {0}", Hint = "Arrows shift it", Moved = "{0} sits at {1} of {2}" },
-        Comparisons = new() { GreaterThanOrEqualTo = "from", LessThan = "below" },
+        Comparisons = new() { GreaterThanOrEqualTo = "from", LessThan = "below", Between = "within" },
     };
 
     private readonly List<Hike> _hikes =
@@ -164,6 +165,20 @@ public class TbDataGridLabelsTests : BunitContext
         host.WaitForAssertion(() => Assert.Contains("Showing 1", Spoken(host)));
         var menu = cut.Find("th[data-column=LengthKm] [data-part=filter-menu]").TextContent;
         Assert.All(new[] { "Rule", "Target", "Reset", "Use", "below" }, word => Assert.Contains(word, menu));
+    }
+
+    [Fact]
+    public void Labels_ShouldWordBothRangesEnds_WhenAFilterMenuHoldsTwoBetweenConditions()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.FilterMode, GridFilterMode.Menu)
+            .Add(grid => grid.Filters, [new GridFilter("LengthKm", FilterOperator.Between, new object?[] { 1m, 2m }),
+                new GridFilter("LengthKm", FilterOperator.Between, new object?[] { 8m, 9m }) { Join = FilterJoin.Or }]));
+
+        var menu = cut.Find("th[data-column=LengthKm] [data-part=filter-menu]");
+
+        Assert.Equal(["Rule", "Target", "Till", "Rule two", "Target two", "Till two"],
+            menu.QuerySelectorAll("[data-part=filter-condition] label").Select(label => label.TextContent.Trim()));
+        Assert.Contains("within", menu.TextContent);
     }
 
     [Fact]

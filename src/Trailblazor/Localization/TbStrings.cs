@@ -1025,6 +1025,9 @@ public static class TbStrings
     /// <summary>"Is any of": the comparison that matches any of several chosen values.</summary>
     public const string QueryBuilderIsAnyOf = "QueryBuilder.IsAnyOf";
 
+    /// <summary>"Is none of": the condition that a query builder field's value is none of the chosen values.</summary>
+    public const string QueryBuilderIsNoneOf = "QueryBuilder.IsNoneOf";
+
     /// <summary>"Before": the comparison that matches dates before a day.</summary>
     public const string QueryBuilderBefore = "QueryBuilder.Before";
 
@@ -2049,6 +2052,18 @@ public static class TbStrings
     /// <summary>"At least": the condition that the column's value is at least the filter's value.</summary>
     public const string DataGridFilterAtLeast = "DataGrid.FilterAtLeast";
 
+    /// <summary>"Between": the condition that the column's value is from one value to another, both included.
+    /// </summary>
+    public const string DataGridFilterBetween = "DataGrid.FilterBetween";
+
+    /// <summary>"To": names the field for the end of a Between condition's range in a data grid's filter menu or a
+    /// query builder's condition.</summary>
+    public const string DataGridFilterTo = "DataGrid.FilterTo";
+
+    /// <summary>"Second to": names the field for the end of the second condition's range in a data grid's filter
+    /// menu.</summary>
+    public const string DataGridFilterSecondTo = "DataGrid.FilterSecondTo";
+
     /// <summary>"Is empty": the condition that the column has no value.</summary>
     public const string DataGridFilterIsEmpty = "DataGrid.FilterIsEmpty";
 
@@ -3018,6 +3033,9 @@ public static class TbStrings
         [DataGridFilterAtLeast] = "At least",
         [DataGridFilterIsEmpty] = "Is empty",
         [DataGridFilterIsNotEmpty] = "Isn't empty",
+        [DataGridFilterBetween] = "Between",
+        [DataGridFilterTo] = "To",
+        [DataGridFilterSecondTo] = "Second to",
         [DataGridSortedAscending] = "Sorted by {0}, ascending.",
         [DataGridSortedDescending] = "Sorted by {0}, descending.",
         [DataGridUnsorted] = "No longer sorted by {0}.",
@@ -3050,6 +3068,7 @@ public static class TbStrings
         [QueryBuilderRemoveCondition] = "Remove condition {0}",
         [QueryBuilderRemoveGroup] = "Remove group {0}",
         [QueryBuilderIsAnyOf] = "Is any of",
+        [QueryBuilderIsNoneOf] = "Is none of",
         [QueryBuilderBefore] = "Before",
         [QueryBuilderOnOrBefore] = "On or before",
         [QueryBuilderAfter] = "After",

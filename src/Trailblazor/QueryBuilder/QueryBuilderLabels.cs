@@ -25,6 +25,10 @@ public sealed record QueryBuilderLabels
     /// <summary>Names a condition's value. Leave it null for the app's text for <see cref="TbStrings.DataGridFilterValue"/>.</summary>
     public string? Value { get; init; }
 
+    /// <summary>Names the field for the end of a Between condition's range; its start is named by <see cref="Value"/>.
+    /// Leave it null for the app's text for <see cref="TbStrings.DataGridFilterTo"/>.</summary>
+    public string? To { get; init; }
+
     /// <summary>Names a condition, with <c>{0}</c> for its number in its group. Leave it null for the app's text for <see cref="TbStrings.QueryBuilderCondition"/>.</summary>
     public string? Condition { get; init; }
 

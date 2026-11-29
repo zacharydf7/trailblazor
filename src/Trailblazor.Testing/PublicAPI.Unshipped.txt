@@ -158,6 +158,7 @@ Trailblazor.Testing.TbGridDriver.Row(string! cell) -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbGridDriver.SelectAsync(string! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.FilterAsync(string! column, string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.FilterAsync(string! column, string! condition, string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.FilterAsync(string! column, string! condition, string! from, string! to) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.FilterChoicesAsync(string! column, params string![]! choices) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbRichTextEditorDriver
 Trailblazor.Testing.TbRichTextEditorDriver.EnterAsync(string! html) -> System.Threading.Tasks.Task!

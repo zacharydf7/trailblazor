@@ -5865,6 +5865,19 @@ public sealed class TbGridDriver
         await ApplyAsync(column);
     }
 
+    /// <summary>In the filter menu of the column with this title, chooses the range condition with this name, such as
+    /// "Between", types the range's start and end, and applies the menu. A second condition the menu holds is removed
+    /// first.</summary>
+    public async Task FilterAsync(string column, string condition, string from, string to)
+    {
+        RequireConditions(column);
+        await RemoveSecondConditionAsync(column);
+        await SetConditionAsync(column, 0, condition, from);
+        await EnterAsync(Condition(column, 0).QuerySelectorAll(ValueSelector).ElementAtOrDefault(1)
+            ?? throw new InvalidOperationException($"The \"{condition}\" condition takes no range."), to);
+        await ApplyAsync(column);
+    }
+
     /// <summary>In the filter menu of the column with this title, sets two conditions, each named as the menu shows
     /// it and with its value unless it takes none, joins them by And or Or, and applies the menu.</summary>
     public async Task FilterAsync(string column, string condition, string text, FilterJoin join,

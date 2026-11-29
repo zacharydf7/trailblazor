@@ -355,13 +355,18 @@ public partial class TbDataGrid<TItem>
 
         public decimal? Number { get; set; }
 
+        // The end of a Between range, whose start is Number.
+        public decimal? NumberTo { get; set; }
+
         public TbSelect<FilterOperator>? Select { get; set; }
 
         public void Reset(GridFilter? filter, IReadOnlyList<FilterOperator> operators)
         {
             Operator = filter?.Operator is { } op && operators.Contains(op) ? op : operators[0];
             Text = filter?.Value as string;
-            Number = NumberTypes.TryToDecimal(filter?.Value, out var number) ? number : null;
+            var values = filter?.Operator == FilterOperator.Between ? filter.Values.ToList() : [filter?.Value];
+            Number = NumberTypes.TryToDecimal(values.ElementAtOrDefault(0), out var number) ? number : null;
+            NumberTo = NumberTypes.TryToDecimal(values.ElementAtOrDefault(1), out var end) ? end : null;
         }
 
         // The filter this condition makes, or null while it still needs a value.
@@ -370,6 +375,12 @@ public partial class TbDataGrid<TItem>
             if (!Comparisons.NeedsValue(Operator))
             {
                 return new(column.Key, Operator);
+            }
+
+            if (Operator == FilterOperator.Between)
+            {
+                return Number is null && NumberTo is null ? null
+                    : new(column.Key, Operator, new object?[] { Number, NumberTo });
             }
 
             object? value = column.FilterKind == ColumnFilterKind.Number ? Number

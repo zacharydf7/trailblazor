@@ -27,6 +27,9 @@ internal static class FilterMatch
             FilterOperator.NotEqualTo => Compare(value, filter.Value) != 0,
             FilterOperator.IsAnyOf => filter.Value is IEnumerable and not string
                 && filter.Values.Any(option => Compare(value, option) == 0),
+            FilterOperator.IsNoneOf => filter.Value is IEnumerable and not string
+                && !filter.Values.Any(option => Compare(value, option) == 0),
+            FilterOperator.Between => InRange(value, [.. filter.Values]),
             _ => Compare(value, filter.Value) is { } order && filter.Operator switch
             {
                 FilterOperator.EqualTo => order == 0,
@@ -40,6 +43,11 @@ internal static class FilterMatch
     }
 
     private static bool IsEmpty(object? value) => value is null or string { Length: 0 };
+
+    // A missing end leaves that side of the range open.
+    private static bool InRange(object? value, List<object?> ends) =>
+        (ends.ElementAtOrDefault(0) is not { } start || Compare(value, start) >= 0)
+        && (ends.ElementAtOrDefault(1) is not { } end || Compare(value, end) <= 0);
 
     // Values that can't be compared, such as a missing one, meet no comparison but NotEqualTo. A float compares at
     // its own precision, since a typed 8.1 isn't the double nearest the float 8.1.

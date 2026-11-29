@@ -92,10 +92,68 @@ public class TbQueryBuilderTests : BunitContext
         await Search(cut).Condition(2).Select("Comparison").ChooseAsync("Is any of");
         await Search(cut).Condition(2).Select("Value").ChooseAsync("Easy", "Hard");
 
-        Assert.Equal(["Is", "Isn't", "Before", "On or before", "After", "On or after", "Is empty", "Isn't empty"],
+        Assert.Equal(["Is", "Isn't", "Before", "On or before", "After", "On or after", "Between", "Is empty", "Isn't empty"],
             Search(cut).Condition(1).Select("Comparison").Options);
         Assert.Equal(new GridFilter("Difficulty", FilterOperator.IsAnyOf, new object[] { Difficulty.Easy, Difficulty.Hard }),
             Last.Conditions[1]);
+    }
+
+    [Fact]
+    public async Task Condition_ShouldTakeARangeInTwoEditors_WhenItsComparisonIsBetween()
+    {
+        var cut = RenderSearch(parameters => parameters.Add(builder => builder.Labels, new QueryBuilderLabels { To = "Up to" }));
+        await Search(cut).AddConditionAsync();
+        await Search(cut).AddConditionAsync();
+        await Search(cut).Condition(1).Select("Field").ChooseAsync("Length km");
+        await Search(cut).Condition(1).NumberField("Value").EnterAsync("5");
+
+        await Search(cut).Condition(1).Select("Comparison").ChooseAsync("Between");
+        await Search(cut).Condition(1).NumberField("Up to").EnterAsync("10");
+        await Search(cut).Condition(2).Select("Field").ChooseAsync("Opened");
+        await Search(cut).Condition(2).Select("Comparison").ChooseAsync("Between");
+        await Search(cut).Condition(2).DatePicker("Value").ChooseAsync(new DateOnly(2026, 6, 1));
+
+        Assert.Equal(2, cut.FindAll("[data-part=condition]")[0].QuerySelectorAll("[data-part=condition-value]").Length);
+        Assert.Equal([new GridFilter("LengthKm", FilterOperator.Between, new object?[] { null, 10m }),
+            new GridFilter("Opened", FilterOperator.Between, new object?[] { new DateOnly(2026, 6, 1), null })],
+            Last.Conditions);
+        await Search(cut).Condition(1).NumberField("Value").EnterAsync("5");
+        Assert.Equal(new GridFilter("LengthKm", FilterOperator.Between, new object?[] { 5m, 10m }), Last.Conditions[0]);
+    }
+
+    [Fact]
+    public async Task Condition_ShouldKeepItsChoices_WhenItsComparisonSwitchesFromIsAnyOfToIsNoneOf()
+    {
+        var cut = RenderSearch();
+        await Search(cut).AddConditionAsync();
+        await Search(cut).Condition(1).Select("Field").ChooseAsync("Difficulty");
+        await Search(cut).Condition(1).Select("Comparison").ChooseAsync("Is any of");
+        await Search(cut).Condition(1).Select("Value").ChooseAsync("Hard");
+
+        await Search(cut).Condition(1).Select("Comparison").ChooseAsync("Is none of");
+
+        Assert.Equal(["Is", "Isn't", "Is any of", "Is none of"], Search(cut).Condition(1).Select("Comparison").Options);
+        Assert.Equal([new GridFilter("Difficulty", FilterOperator.IsNoneOf, new object[] { Difficulty.Hard })],
+            Last.Conditions);
+    }
+
+    [Fact]
+    public void Value_ShouldShowARangesEnds_WhenTheParentSetsABetweenConditionInCodeOrFromJson()
+    {
+        var saved = JsonSerializer.Deserialize<QueryGroup>(JsonSerializer.Serialize(new QueryGroup
+        {
+            Conditions = [new("LengthKm", FilterOperator.Between, new object?[] { 5, 10.5 })],
+        }))!;
+
+        var cut = RenderSearch(parameters => parameters.Add(builder => builder.Value, new QueryGroup
+        {
+            Conditions = [new("LengthKm", FilterOperator.Between, new object?[] { 3, null }), saved.Conditions[0]],
+        }));
+
+        Assert.Equal(("3", null), (Search(cut).Condition(1).NumberField("Value").Text,
+            Search(cut).Condition(1).NumberField("To").Text));
+        Assert.Equal(("5", "10.5"), (Search(cut).Condition(2).NumberField("Value").Text,
+            Search(cut).Condition(2).NumberField("To").Text));
     }
 
     [Fact]
@@ -295,6 +353,7 @@ public class TbQueryBuilderTests : BunitContext
                 EqualTo = "=", NotEqualTo = "!=", Contains = "has", DoesNotContain = "lacks", StartsWith = "begins",
                 EndsWith = "finishes", LessThan = "<", LessThanOrEqualTo = "<=", GreaterThan = ">",
                 GreaterThanOrEqualTo = ">=", IsEmpty = "blank", IsNotEmpty = "filled", IsAnyOf = "one of",
+                IsNoneOf = "none of", Between = "from-to",
             },
             Before = "earlier", OnOrBefore = "by", After = "later", OnOrAfter = "from", Yes = "si", No = "nope",
         }).Add(builder => builder.Value, new QueryGroup
@@ -309,12 +368,12 @@ public class TbQueryBuilderTests : BunitContext
 
         Assert.Equal(["has", "lacks", "begins", "finishes", "=", "!=", "blank", "filled"],
             Search(cut).Condition(1).Select("Comparison").Options);
-        Assert.Equal(["=", "!=", "<", "<=", ">", ">=", "blank", "filled"],
+        Assert.Equal(["=", "!=", "<", "<=", ">", ">=", "from-to", "blank", "filled"],
             Search(cut).Condition(2).Select("Comparison").Options);
-        Assert.Equal(["=", "!=", "earlier", "by", "later", "from", "blank", "filled"],
+        Assert.Equal(["=", "!=", "earlier", "by", "later", "from", "from-to", "blank", "filled"],
             Search(cut).Condition(3).Select("Comparison").Options);
         Assert.Equal(["si", "nope"], Search(cut).Condition(4).Select("Value").Options);
-        Assert.Equal(["=", "!=", "one of"], Search(cut).Condition(5).Select("Comparison").Options);
+        Assert.Equal(["=", "!=", "one of", "none of"], Search(cut).Condition(5).Select("Comparison").Options);
     }
 
     [Theory]

@@ -1,0 +1,38 @@
+<TbStack Gap="3">
+    <TbQueryBuilder Label="Trail search" Fields="Fields" @bind-Value="_query" />
+    <TbText>Matching trails: @string.Join(", ", Trails.AsQueryable().Where(_query.ToExpression<Trail>())
+        .Select(trail => trail.Name))</TbText>
+</TbStack>
+
+@code {
+    // Trails from 5 to 12 km opened in the summer, leaving out the hard ones.
+    private QueryGroup _query = new()
+    {
+        Conditions =
+        [
+            new("LengthKm", FilterOperator.Between, new object?[] { 5m, 12m }),
+            new("Opened", FilterOperator.Between, new object?[] { new DateOnly(2026, 6, 1), new DateOnly(2026, 8, 31) }),
+            new("Difficulty", FilterOperator.IsNoneOf, new[] { Difficulty.Hard }),
+        ],
+    };
+
+    public enum Difficulty
+    {
+        Easy,
+        Moderate,
+        Hard,
+    }
+
+    public sealed record Trail(string Name, double LengthKm, DateOnly Opened, Difficulty Difficulty);
+
+    private static readonly IReadOnlyList<QueryField> Fields = QueryField.For<Trail>();
+
+    private static readonly Trail[] Trails =
+    [
+        new("Pine Hollow", 6.4, new(2026, 5, 2), Difficulty.Easy),
+        new("Eagle Ridge", 14.2, new(2026, 6, 14), Difficulty.Hard),
+        new("Cedar Flats", 3.1, new(2026, 7, 20), Difficulty.Easy),
+        new("Ridge Loop", 8.5, new(2026, 8, 23), Difficulty.Moderate),
+        new("Summit Trail", 11.0, new(2026, 6, 30), Difficulty.Hard),
+    ];
+}

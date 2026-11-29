@@ -56,4 +56,12 @@ public sealed record ComparisonLabels
     /// <summary>Names <see cref="FilterOperator.IsAnyOf"/>, which a field with choices offers. Leave it null for the
     /// app's text for <see cref="TbStrings.QueryBuilderIsAnyOf"/>.</summary>
     public string? IsAnyOf { get; init; }
+
+    /// <summary>Names <see cref="FilterOperator.IsNoneOf"/>, which a field with choices offers. Leave it null for the
+    /// app's text for <see cref="TbStrings.QueryBuilderIsNoneOf"/>.</summary>
+    public string? IsNoneOf { get; init; }
+
+    /// <summary>Names <see cref="FilterOperator.Between"/>, which a number or a date offers. Leave it null for the
+    /// app's text for <see cref="TbStrings.DataGridFilterBetween"/>.</summary>
+    public string? Between { get; init; }
 }

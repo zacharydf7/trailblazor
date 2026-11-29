@@ -181,6 +181,41 @@ public class QueryGroupTests
         Assert.Equal(["Pine Hollow", "Eagle Ridge"], Matching(query));
     }
 
+    [Theory]
+    [InlineData("Sites", 4.0, 12.0, "Pine Hollow,Eagle Ridge")]
+    [InlineData("Sites", null, 4.0, "Eagle Ridge,Ridge Loop")]
+    [InlineData("LengthKm", 6.4, null, "Pine Hollow,Eagle Ridge,Ridge Loop")]
+    [InlineData("Sites", null, null, "Pine Hollow,Eagle Ridge,Cedar Flats,Ridge Loop")]
+    public void ToExpression_ShouldMatchARangeWithBothEndsIncluded_WhenTheConditionIsBetween(string field,
+        double? from, double? to, string expected)
+    {
+        var range = new object?[] { (decimal?)from, (decimal?)to };
+
+        Assert.Equal(expected.Split(','), Matching(Where(new GridFilter(field, FilterOperator.Between, range))));
+    }
+
+    [Fact]
+    public void ToExpression_ShouldMatchWholeDaysInARange_WhenADateAndTimeIsBetweenTwoDates()
+    {
+        var range = new object?[] { new DateOnly(2026, 5, 31), new DateOnly(2026, 6, 1) };
+
+        Assert.Equal(["Pine Hollow", "Eagle Ridge", "Ridge Loop"],
+            Matching(Where(new GridFilter("LastVisit", FilterOperator.Between, range))));
+    }
+
+    [Fact]
+    public void ToExpression_ShouldMatchItemsWithNoneOfTheValues_WhenTheConditionIsIsNoneOf()
+    {
+        Assert.Equal(["Ridge Loop"], Matching(Where(new GridFilter("Difficulty", FilterOperator.IsNoneOf,
+            new[] { Difficulty.Easy, Difficulty.Hard }))));
+        Assert.Equal(["Eagle Ridge", "Cedar Flats", "Ridge Loop"], Matching(Where(new GridFilter("Rated",
+            FilterOperator.IsNoneOf, new[] { Difficulty.Easy }))));
+        Assert.Equal(["Pine Hollow", "Eagle Ridge"], Matching(Where(new GridFilter("Name", FilterOperator.IsNoneOf,
+            new[] { "CEDAR FLATS", "ridge loop" }))));
+        Assert.Equal(4, Matching(Where(new GridFilter("Difficulty", FilterOperator.IsNoneOf,
+            Array.Empty<Difficulty>()))).Count);
+    }
+
     [Fact]
     public void ToExpression_ShouldMatchTheItemsAGroupLeavesOut_WhenTheGroupHasNot()
     {
@@ -229,10 +264,14 @@ public class QueryGroupTests
         var json = JsonSerializer.Serialize(Query(not: false));
         var read = JsonSerializer.Deserialize<QueryGroup>(json)!;
         var notRead = JsonSerializer.Deserialize<QueryGroup>(JsonSerializer.Serialize(Query(not: true)))!;
+        var ranges = JsonSerializer.Deserialize<QueryGroup>(JsonSerializer.Serialize(Where(
+            new GridFilter("LastVisit", FilterOperator.Between, new object?[] { new DateOnly(2026, 6, 1), null }),
+            new GridFilter("Difficulty", FilterOperator.IsNoneOf, new[] { Difficulty.Hard }))))!;
 
         Assert.Contains("\"Join\":\"Or\"", json);
         Assert.Equal(["Eagle Ridge", "Cedar Flats", "Ridge Loop"], Matching(read));
         Assert.Equal(["Pine Hollow"], Matching(notRead));
+        Assert.Equal(["Pine Hollow", "Cedar Flats"], Matching(ranges));
     }
 
     [Fact]
@@ -273,6 +312,20 @@ public class QueryGroupTests
     public void ToODataFilter_ShouldWriteEachNumberComparison_WhenGivenOne(FilterOperator op, string expected)
     {
         Assert.Equal(expected, Where(new GridFilter("Sites", op, 8.5m)).ToODataFilter<Trail>());
+    }
+
+    [Fact]
+    public void ToODataFilter_ShouldWriteRangesAndNoneOf_WhenGivenThem()
+    {
+        var query = Where(new GridFilter("Sites", FilterOperator.Between, new object?[] { 4m, 12m }),
+            new GridFilter("LengthKm", FilterOperator.Between, new object?[] { null, 9m }),
+            new GridFilter("LastVisit", FilterOperator.Between, new object?[] { new DateOnly(2026, 5, 31), null }),
+            new GridFilter("Difficulty", FilterOperator.IsNoneOf, new[] { Difficulty.Hard, Difficulty.Moderate }),
+            new GridFilter("Name", FilterOperator.IsNoneOf, new[] { "O'Hara" }));
+
+        Assert.Equal("(Sites ge 4 and Sites le 12) and LengthKm le 9 and date(LastVisit) ge 2026-05-31 and "
+            + "(Difficulty ne 'Hard' and Difficulty ne 'Moderate') and tolower(Name) ne 'o''hara'",
+            query.ToODataFilter<Trail>());
     }
 
     [Fact]

@@ -3642,6 +3642,8 @@ override Trailblazor.GridFilter.ToString() -> string!
 static Trailblazor.GridFilter.operator !=(Trailblazor.GridFilter? left, Trailblazor.GridFilter? right) -> bool
 static Trailblazor.GridFilter.operator ==(Trailblazor.GridFilter? left, Trailblazor.GridFilter? right) -> bool
 Trailblazor.FilterOperator.IsAnyOf = 12 -> Trailblazor.FilterOperator
+Trailblazor.FilterOperator.IsNoneOf = 13 -> Trailblazor.FilterOperator
+Trailblazor.FilterOperator.Between = 14 -> Trailblazor.FilterOperator
 Trailblazor.GridFilterContext
 Trailblazor.GridFilterContext.ApplyAsync(params System.Collections.Generic.IReadOnlyList<Trailblazor.GridFilter!>! filters) -> System.Threading.Tasks.Task!
 Trailblazor.GridFilterContext.Column.get -> string!
@@ -3667,6 +3669,9 @@ const Trailblazor.TbStrings.DataGridFilterEqualTo = "DataGrid.FilterEqualTo" -> 
 const Trailblazor.TbStrings.DataGridFilterGreaterThan = "DataGrid.FilterGreaterThan" -> string!
 const Trailblazor.TbStrings.DataGridFilterIsEmpty = "DataGrid.FilterIsEmpty" -> string!
 const Trailblazor.TbStrings.DataGridFilterIsNotEmpty = "DataGrid.FilterIsNotEmpty" -> string!
+const Trailblazor.TbStrings.DataGridFilterBetween = "DataGrid.FilterBetween" -> string!
+const Trailblazor.TbStrings.DataGridFilterTo = "DataGrid.FilterTo" -> string!
+const Trailblazor.TbStrings.DataGridFilterSecondTo = "DataGrid.FilterSecondTo" -> string!
 const Trailblazor.TbStrings.DataGridFilterLessThan = "DataGrid.FilterLessThan" -> string!
 const Trailblazor.TbStrings.DataGridFilterNotEqualTo = "DataGrid.FilterNotEqualTo" -> string!
 const Trailblazor.TbStrings.DataGridFilterStartsWith = "DataGrid.FilterStartsWith" -> string!
@@ -5370,6 +5375,7 @@ const Trailblazor.TbStrings.QueryBuilderAddGroup = "QueryBuilder.AddGroup" -> st
 const Trailblazor.TbStrings.QueryBuilderRemoveCondition = "QueryBuilder.RemoveCondition" -> string!
 const Trailblazor.TbStrings.QueryBuilderRemoveGroup = "QueryBuilder.RemoveGroup" -> string!
 const Trailblazor.TbStrings.QueryBuilderIsAnyOf = "QueryBuilder.IsAnyOf" -> string!
+const Trailblazor.TbStrings.QueryBuilderIsNoneOf = "QueryBuilder.IsNoneOf" -> string!
 const Trailblazor.TbStrings.QueryBuilderBefore = "QueryBuilder.Before" -> string!
 const Trailblazor.TbStrings.QueryBuilderOnOrBefore = "QueryBuilder.OnOrBefore" -> string!
 const Trailblazor.TbStrings.QueryBuilderAfter = "QueryBuilder.After" -> string!
@@ -5472,6 +5478,8 @@ Trailblazor.QueryBuilderLabels.RemoveGroup.get -> string?
 Trailblazor.QueryBuilderLabels.RemoveGroup.init -> void
 Trailblazor.QueryBuilderLabels.Value.get -> string?
 Trailblazor.QueryBuilderLabels.Value.init -> void
+Trailblazor.QueryBuilderLabels.To.get -> string?
+Trailblazor.QueryBuilderLabels.To.init -> void
 Trailblazor.TbQueryBuilder.Labels.get -> Trailblazor.QueryBuilderLabels!
 Trailblazor.TbQueryBuilder.Labels.set -> void
 override Trailblazor.QueryBuilderLabels.Equals(object? obj) -> bool
@@ -5823,6 +5831,10 @@ Trailblazor.ComparisonLabels.GreaterThanOrEqualTo.get -> string?
 Trailblazor.ComparisonLabels.GreaterThanOrEqualTo.init -> void
 Trailblazor.ComparisonLabels.IsAnyOf.get -> string?
 Trailblazor.ComparisonLabels.IsAnyOf.init -> void
+Trailblazor.ComparisonLabels.IsNoneOf.get -> string?
+Trailblazor.ComparisonLabels.IsNoneOf.init -> void
+Trailblazor.ComparisonLabels.Between.get -> string?
+Trailblazor.ComparisonLabels.Between.init -> void
 Trailblazor.ComparisonLabels.IsEmpty.get -> string?
 Trailblazor.ComparisonLabels.IsEmpty.init -> void
 Trailblazor.ComparisonLabels.IsNotEmpty.get -> string?
@@ -8171,6 +8183,10 @@ Trailblazor.DataGridLabels.FilterSecondCondition.get -> string?
 Trailblazor.DataGridLabels.FilterSecondCondition.init -> void
 Trailblazor.DataGridLabels.FilterSecondValue.get -> string?
 Trailblazor.DataGridLabels.FilterSecondValue.init -> void
+Trailblazor.DataGridLabels.FilterTo.get -> string?
+Trailblazor.DataGridLabels.FilterTo.init -> void
+Trailblazor.DataGridLabels.FilterSecondTo.get -> string?
+Trailblazor.DataGridLabels.FilterSecondTo.init -> void
 const Trailblazor.TbStrings.DataGridFilterMatch = "DataGrid.FilterMatch" -> string!
 const Trailblazor.TbStrings.DataGridFilterAnd = "DataGrid.FilterAnd" -> string!
 const Trailblazor.TbStrings.DataGridFilterOr = "DataGrid.FilterOr" -> string!

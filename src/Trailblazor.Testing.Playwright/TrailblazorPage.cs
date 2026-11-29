@@ -2398,6 +2398,19 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await ApplyAsync(panel);
     }
 
+    /// <summary>In the filter menu of the column with this title, chooses the range condition with this name, such as
+    /// "Between", types the range's start and end, applies the menu, and waits for a <c>DataProvider</c>'s rows. A
+    /// second condition the menu holds is removed first.</summary>
+    public async Task FilterAsync(string column, string condition, string from, string to)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var panel = await OpenAsync(Menu(column));
+        await RemoveSecondConditionAsync(panel);
+        await SetConditionAsync(panel, 0, condition, from);
+        await panel.Locator("[data-part=filter-condition]").First.Locator(ValueSelector).Nth(1).FillAsync(to);
+        await ApplyAsync(panel);
+    }
+
     /// <summary>In the filter menu of the column with this title, sets two conditions, each named as the menu shows
     /// it and with its value unless it takes none, joins them by And or Or, applies the menu, and waits for a
     /// <c>DataProvider</c>'s rows.</summary>
@@ -2437,7 +2450,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await new TbSelectLocator(scope, part.Locator("[role=combobox]")).ChooseAsync(condition);
         if (await part.Locator(ValueSelector).CountAsync() > 0)
         {
-            await part.Locator(ValueSelector).FillAsync(text);
+            await part.Locator(ValueSelector).First.FillAsync(text);
         }
     }
 

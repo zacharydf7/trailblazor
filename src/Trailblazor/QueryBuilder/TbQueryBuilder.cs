@@ -117,7 +117,13 @@ public sealed partial class TbQueryBuilder : TbComponentBase
             QueryFieldKind.Choice => field.Choices.FirstOrDefault()?.Value.GetType(),
             _ => typeof(string),
         });
-        return new() { Field = field, Operator = filter.Operator, Value = EditableValueOf(field, typed.Value) };
+        return new()
+        {
+            Field = field, Operator = filter.Operator,
+            Value = filter.Operator == FilterOperator.Between
+                ? typed.Values.Select(end => EditableValueOf(field, end)).Take(2).ToArray()
+                : EditableValueOf(field, typed.Value),
+        };
     }
 
     // A query built in code can hold any number type or a date and time, which the editors take as a decimal or a day.
@@ -205,10 +211,11 @@ public sealed partial class TbQueryBuilder : TbComponentBase
         return ChangedAsync("change");
     }
 
-    // The value stays unless the new comparison takes none, or switches between one value and a list.
+    // The value stays unless the new comparison takes none, or takes a list or a range where the old one didn't.
     private Task OperatorAsync(Condition condition, FilterOperator op)
     {
-        if (!Comparisons.NeedsValue(op) || (op == FilterOperator.IsAnyOf) != (condition.Operator == FilterOperator.IsAnyOf))
+        if (!Comparisons.NeedsValue(op) || Comparisons.TakesList(op) != Comparisons.TakesList(condition.Operator)
+            || (op == FilterOperator.Between) != (condition.Operator == FilterOperator.Between))
         {
             condition.Value = null;
         }
@@ -226,12 +233,23 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     private Task ChoicesAsync(Condition condition, IReadOnlyList<string>? keys) =>
         ValueAsync(condition, (keys ?? []).Select(key => ChoiceOf(condition.Field, key)).ToList());
 
+    // A range holds its start and end, either of which can be missing.
+    private static object? EndOf(Condition condition, int at) =>
+        condition.Value is object?[] ends && at < ends.Length ? ends[at] : null;
+
+    private Task EndAsync(Condition condition, int at, object? value)
+    {
+        object?[] ends = [EndOf(condition, 0), EndOf(condition, 1)];
+        ends[at] = value;
+        return ValueAsync(condition, ends);
+    }
+
     private static IReadOnlyList<FilterOperator> OperatorsOf(QueryField field) => field.Kind switch
     {
         QueryFieldKind.Text => Comparisons.ForText,
         QueryFieldKind.Number or QueryFieldKind.Date => Comparisons.ForNumbers,
         QueryFieldKind.YesNo => [FilterOperator.EqualTo],
-        _ => [FilterOperator.EqualTo, FilterOperator.NotEqualTo, FilterOperator.IsAnyOf],
+        _ => [FilterOperator.EqualTo, FilterOperator.NotEqualTo, FilterOperator.IsAnyOf, FilterOperator.IsNoneOf],
     };
 
     // A date's comparisons read as before and after.
