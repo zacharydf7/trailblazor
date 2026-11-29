@@ -27,6 +27,8 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private DateOnly _focus;
     private DateOnly? _anchor;
     private DateOnly? _browserToday;
+    // The first month last reported, so MonthChanged is raised once for each.
+    private DateOnly? _reportedMonth;
     private bool _disposed;
     private readonly ItemHandlers<DateOnly, Func<Task>> _pick;
 
@@ -72,6 +74,16 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     /// </summary>
     [Parameter]
     public bool ShowWeekNumbers { get; set; }
+
+    /// <summary>Content shown under a day's number in the calendar, such as a dot for a booked day. Screen readers hear
+    /// its text after the date.</summary>
+    [Parameter]
+    public RenderFragment<TDate>? DayTemplate { get; set; }
+
+    /// <summary>Raised with the first day of the first of the calendar's two months whenever it shows others, as it
+    /// first renders too, so the app can load what <see cref="DayTemplate"/> shows.</summary>
+    [Parameter]
+    public EventCallback<TDate?> MonthChanged { get; set; }
 
     /// <summary>How the boxes show and read dates, such as <c>MM/dd/yyyy</c>. Defaults to the culture's short date.
     /// </summary>
@@ -203,6 +215,9 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     }
 
     /// <inheritdoc />
+    protected override Task OnParametersSetAsync() => ReportMonthAsync();
+
+    /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
@@ -254,6 +269,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         if (!_open)
         {
             ShowValue();
+            await ReportMonthAsync();
         }
 
         StateHasChanged();
@@ -278,6 +294,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         }
 
         StateHasChanged();
+        await ReportMonthAsync();
         if (changed)
         {
             await OpenChanged.InvokeAsync(open);
@@ -285,16 +302,15 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     }
 
     // The browser moves focus among the days it shows; a date in another month brings that month into view.
-    private Task OnShowDateAsync(DateOnly date)
+    private async Task OnShowDateAsync(DateOnly date)
     {
         _focus = date;
         if (date < _firstMonth || date >= _firstMonth.AddMonths(2))
         {
             _firstMonth = date < _firstMonth ? FirstOfMonth(date) : FirstOfMonth(date).AddMonths(-1);
             StateHasChanged();
+            await ReportMonthAsync();
         }
-
-        return Task.CompletedTask;
     }
 
     // A call from the browser renders only when asked to, unlike a click.
@@ -304,10 +320,22 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         StateHasChanged();
     }
 
-    private void ShowMonths(int months)
+    private Task ShowMonthsAsync(int months)
     {
         _firstMonth = _firstMonth.AddMonths(months);
         _focus = _focus.AddMonths(months);
+        return ReportMonthAsync();
+    }
+
+    private async Task ReportMonthAsync()
+    {
+        if (_firstMonth == _reportedMonth)
+        {
+            return;
+        }
+
+        _reportedMonth = _firstMonth;
+        await MonthChanged.InvokeAsync(FromDate<TDate>(_firstMonth));
     }
 
     // The first pick starts a range and the second ends it, unless it comes before the first, in which case it starts a
@@ -389,6 +417,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
 
         await CommitAsync(start, end);
         ShowValue();
+        await ReportMonthAsync();
     }
 
     private bool TryRead(string text, string badFormat, out DateOnly? date, out string? error)
@@ -421,6 +450,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         ClearTexts();
         await SetValueAsync(default);
         ShowValue();
+        await ReportMonthAsync();
         // The clear button goes once the dates do, so focus moves to the first box instead of the page.
         await _startInput.FocusAsync();
     }

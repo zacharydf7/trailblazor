@@ -446,6 +446,53 @@ public class TbDateRangePickerTests : BunitContext
         Assert.Contains("DateTimeOffset", failure.Message);
     }
 
+    [Fact]
+    public void DayTemplate_ShouldShowUnderTheDayAndKeepItsNameAndState_WhenGiven()
+    {
+        var cut = RenderPicker(June3To10, parameters => parameters.Add(picker => picker.IsDateDisabled,
+            date => date.Day == 18).Add(picker => picker.DayTemplate,
+            date => builder => builder.AddContent(0, $"{date.Day} booked")));
+
+        var booked = Day(cut, "2026-06-18");
+        var inRange = Day(cut, "2026-06-05");
+        var content = cut.Find($"[id='{booked.GetAttribute("aria-describedby")}']");
+        Assert.Equal(("18 booked", "day-content"), (content.TextContent.Trim(), content.GetAttribute("data-part")));
+        Assert.Equal("Thursday, June 18, 2026", booked.GetAttribute("aria-label"));
+        Assert.Equal("true", booked.GetAttribute("aria-disabled"));
+        Assert.Equal("Friday, June 5, 2026, in range", inRange.GetAttribute("aria-label"));
+        Assert.Equal("true", inRange.ParentElement!.GetAttribute("aria-selected"));
+    }
+
+    [Fact]
+    public async Task MonthChanged_ShouldReportTheFirstMonthShown_WhenTheCalendarPagesAndCloses()
+    {
+        var (_, events) = SetUpScript();
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(June3To10, parameters => parameters
+            .Add(picker => picker.MonthChanged, (DateOnly? month) => months.Add(month)));
+
+        await cut.InvokeAsync(() => events().OnToggle(true));
+        await cut.Find("[data-part=next-month]").ClickAsync(new());
+        await cut.InvokeAsync(() => events().OnShowDate(new DateOnly(2026, 9, 2)));
+        await cut.InvokeAsync(() => events().OnToggle(false));
+
+        Assert.Equal([new DateOnly(2026, 6, 1), new DateOnly(2026, 7, 1), new DateOnly(2026, 8, 1),
+            new DateOnly(2026, 6, 1)], months);
+    }
+
+    [Fact]
+    public void NextMonth_ShouldPageOnEachPress_WhenMonthChangedIsStillRunning()
+    {
+        var loading = new TaskCompletionSource();
+        var cut = RenderPicker(June3To10,
+            parameters => parameters.Add(picker => picker.MonthChanged, (DateOnly? month) => loading.Task));
+
+        _ = cut.Find("[data-part=next-month]").ClickAsync(new());
+        _ = cut.Find("[data-part=next-month]").ClickAsync(new());
+
+        Assert.Equal("August 2026", cut.Find("[data-part=month] div").TextContent.Trim());
+    }
+
     private static AngleSharp.Dom.IElement Day(IRenderedComponent<TbDateRangePicker<DateOnly>> cut, string date) =>
         cut.Find($"[data-part=day][data-date='{date}']");
 

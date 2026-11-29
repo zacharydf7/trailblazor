@@ -567,6 +567,30 @@ public class DateRangePickerTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DayTemplate_ShouldShowItsContentUnderTheNumberInsideTheDay_WhenGiven(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/date-range-picker/day-content");
+        var trigger = Picker(page, "Campsite stay").GetByRole(AriaRole.Button, new() { Name = "Choose dates" });
+        await Expect(trigger).ToHaveAttributeAsync("data-ready", "");
+        await trigger.ClickAsync();
+
+        var content = Calendar(page).Locator("[data-part=day-content]:has(.tb-visually-hidden)").First;
+        // The number is the day's own text, so a range measures it.
+        var place = await content.EvaluateAsync<string>("""
+            content => {
+                const day = content.parentElement;
+                const number = content.ownerDocument.createRange();
+                number.selectNodeContents([...day.childNodes].find(node => node.nodeType === 3 && node.data.trim()));
+                const [box, cell, digits] = [content, day, number].map(item => item.getBoundingClientRect());
+                return box.top >= digits.bottom - 0.5 && box.bottom <= cell.bottom + 0.5
+                    ? 'under' : `content ${box.top}-${box.bottom}, number to ${digits.bottom}, day to ${cell.bottom}`;
+            }
+            """);
+
+        Assert.Equal("under", place);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Preset_ShouldCommitItsRangeAndClose_WhenChosen(string browser)
     {
         var page = await OpenWithCalendarAsync(browser);

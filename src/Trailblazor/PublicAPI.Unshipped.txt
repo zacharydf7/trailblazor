@@ -9093,6 +9093,19 @@ Trailblazor.TbDateRangePicker<TDate>.FirstDayOfWeek.get -> System.DayOfWeek?
 Trailblazor.TbDateRangePicker<TDate>.FirstDayOfWeek.set -> void
 Trailblazor.TbDateTimePicker<TDateTime>.FirstDayOfWeek.get -> System.DayOfWeek?
 Trailblazor.TbDateTimePicker<TDateTime>.FirstDayOfWeek.set -> void
+Trailblazor.TbDatePicker<TDate>.DayTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TDate>?
+Trailblazor.TbDatePicker<TDate>.DayTemplate.set -> void
+Trailblazor.TbDatePicker<TDate>.MonthChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TDate?>
+Trailblazor.TbDatePicker<TDate>.MonthChanged.set -> void
+Trailblazor.TbDateRangePicker<TDate>.DayTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TDate>?
+Trailblazor.TbDateRangePicker<TDate>.DayTemplate.set -> void
+Trailblazor.TbDateRangePicker<TDate>.MonthChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TDate?>
+Trailblazor.TbDateRangePicker<TDate>.MonthChanged.set -> void
+override Trailblazor.TbDateRangePicker<TDate>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
+Trailblazor.TbDateTimePicker<TDateTime>.DayTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<System.DateOnly>?
+Trailblazor.TbDateTimePicker<TDateTime>.DayTemplate.set -> void
+Trailblazor.TbDateTimePicker<TDateTime>.MonthChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.DateOnly?>
+Trailblazor.TbDateTimePicker<TDateTime>.MonthChanged.set -> void
 Trailblazor.ChatLabels.Suggestions.get -> string?
 Trailblazor.ChatLabels.Suggestions.init -> void
 Trailblazor.TbChat.OnSuggestion.get -> Microsoft.AspNetCore.Components.EventCallback<string!>

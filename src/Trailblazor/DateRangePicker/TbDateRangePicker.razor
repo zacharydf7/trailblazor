@@ -74,11 +74,11 @@
             <div class="tb-date-range__calendar">
                 <div class="tb-date-range__nav">
                     <TbIconButton Icon="BuiltInIcons.ChevronStart" AriaLabel="@PreviousMonthLabel" Size="Size.Small"
-                                  Variant="Trailblazor.Variant.Text" data-part="previous-month"
-                                  OnClick="() => ShowMonths(-1)" class="tb-date-range__flip" />
+                                  Variant="Trailblazor.Variant.Text" data-part="previous-month" BusyWhileRunning="false"
+                                  OnClick="() => ShowMonthsAsync(-1)" class="tb-date-range__flip" />
                     <TbIconButton Icon="BuiltInIcons.ChevronEnd" AriaLabel="@NextMonthLabel" Size="Size.Small"
-                                  Variant="Trailblazor.Variant.Text" data-part="next-month"
-                                  OnClick="() => ShowMonths(1)" class="tb-date-range__flip" />
+                                  Variant="Trailblazor.Variant.Text" data-part="next-month" BusyWhileRunning="false"
+                                  OnClick="() => ShowMonthsAsync(1)" class="tb-date-range__flip" />
                 </div>
                 <div class="tb-date-range__months">
                     @Month(0)
@@ -170,10 +170,18 @@
                                         <button type="button" data-part="day" data-date="@Iso(date)"
                                                 tabindex="@(date == _focus ? 0 : -1)"
                                                 aria-label="@DayName(date)"
+                                                aria-describedby="@(DayTemplate is null ? null : DayContentId(date))"
                                                 aria-disabled="@(IsUnavailable(date) || OutsideLength(date) ? "true" : null)"
                                                 aria-current="@(date == Today ? "date" : null)" class="@DayClass(date)"
                                                 @onclick="_pick.For(date)">
                                             @date.Day.ToString(DateCulture)
+                                            @if (DayTemplate is not null)
+                                            {
+                                                <span id="@DayContentId(date)" data-part="day-content"
+                                                      class="tb-date-range__day-content">
+                                                    @DayTemplate(FromDate<TDate>(date))
+                                                </span>
+                                            }
                                         </button>
                                     </td>
                                 }
@@ -192,6 +200,8 @@
     private string? StaticMarker => AssignedRenderMode is null ? "" : null;
 
     private string? PrerenderMarker => AssignedRenderMode is null ? null : "";
+
+    private string DayContentId(DateOnly date) => $"{PanelId}-{Iso(date)}-content";
 
     private string Names(string box) => ShownLabel is null ? $"{box}-name" : $"{LabelId} {box}-name";
 

@@ -59,6 +59,16 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     [Parameter]
     public bool ShowWeekNumbers { get; set; }
 
+    /// <summary>Content shown under a day's number in the calendar, such as a dot for a booked day. Screen readers hear
+    /// its text after the date.</summary>
+    [Parameter]
+    public RenderFragment<DateOnly>? DayTemplate { get; set; }
+
+    /// <summary>Raised with the first day of the month whenever the calendar shows another month, as it first renders
+    /// too, so the app can load what <see cref="DayTemplate"/> shows.</summary>
+    [Parameter]
+    public EventCallback<DateOnly?> MonthChanged { get; set; }
+
     /// <summary>How far apart the times in the time box's list are, such as 15 minutes. Without a step, or with one
     /// under five minutes, the list is every half hour; a step that isn't a whole number of minutes adds seconds to the
     /// box.</summary>

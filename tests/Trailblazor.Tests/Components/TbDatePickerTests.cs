@@ -315,6 +315,34 @@ public class TbDatePickerTests : BunitContext
         Assert.Equal("Monday", cut.Find("[role=grid] th").GetAttribute("abbr"));
     }
 
+    [Fact]
+    public void DayTemplate_ShouldShowUnderTheDayAndKeepItsNameAndState_WhenGiven()
+    {
+        var cut = RenderPicker(June3, parameters => parameters.Add(picker => picker.IsDateDisabled,
+            date => date.Day == 9).Add(picker => picker.DayTemplate, date => builder => builder.AddContent(0, $"{date.Day} booked")));
+
+        var booked = cut.Find("[role=grid] [data-date='2026-06-09']");
+        var chosen = cut.Find("[role=grid] [data-date='2026-06-03']");
+        Assert.Equal("9 booked", cut.Find($"[id='{booked.GetAttribute("aria-describedby")}']").TextContent.Trim());
+        Assert.Equal("Tuesday, June 9, 2026", booked.GetAttribute("aria-label"));
+        Assert.Equal("true", booked.GetAttribute("aria-disabled"));
+        Assert.Equal("Wednesday, June 3, 2026, selected", chosen.GetAttribute("aria-label"));
+        Assert.Equal("true", chosen.ParentElement!.GetAttribute("aria-selected"));
+    }
+
+    [Fact]
+    public async Task MonthChanged_ShouldReportEachMonthShown_WhenTheCalendarPagesAndCloses()
+    {
+        var months = new List<DateOnly?>();
+        var cut = RenderPicker(June3, parameters => parameters.Add(picker => picker.Open, true)
+            .Add(picker => picker.MonthChanged, (DateOnly? month) => months.Add(month)));
+
+        await cut.Find("[data-part=popover] [data-part=next]").ClickAsync(new MouseEventArgs());
+        await cut.InvokeAsync(() => cut.FindComponent<TbPopover>().Instance.OpenChanged.InvokeAsync(false));
+
+        Assert.Equal([new DateOnly(2026, 6, 1), new DateOnly(2026, 7, 1), new DateOnly(2026, 6, 1)], months);
+    }
+
     private IRenderedComponent<TbDatePicker<DateOnly>> RenderPicker(DateOnly? value,
         Action<ComponentParameterCollectionBuilder<TbDatePicker<DateOnly>>>? configure = null) =>
         Render<TbDatePicker<DateOnly>>(parameters =>

@@ -11100,7 +11100,11 @@ public static class ExampleCatalog
                     typeof(CalendarLimitsExample)),
                 new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number, such as a "
                     + "dot for a day with events. Give it words for screen readers, which hear them after the date. "
-                    + "`@bind-Month` holds the month that's shown, so your app can load what its days show.",
+                    + "`@bind-Month` holds the month that's shown, so your app can load what its days show. The "
+                    + "[date picker](components/date-picker#day-content), the "
+                    + "[date-time picker](components/date-time-picker#day-content) and the "
+                    + "[date range picker](components/date-range-picker#day-content) take `DayTemplate` too, with "
+                    + "`MonthChanged`.",
                     typeof(CalendarDayTemplateExample)),
                 new("pick", "Picking a month or a year", "`Pick=\"CalendarPick.Month\"` opens the calendar on the "
                     + "year's months and sets the value when one is picked, to the month's first day, or to the first "
@@ -11243,12 +11247,18 @@ public static class ExampleCatalog
                 new("limits", "Dates that can't be chosen", "`Min`, `Max` and `IsDateDisabled` set which dates can be "
                     + "chosen. Typing any other date shows a message, and the calendar marks those days as "
                     + "unavailable. `Clearable` shows a button that clears the date.", typeof(DatePickerLimitsExample)),
+                new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number in the "
+                    + "calendar, as on the [calendar](components/calendar#day-content), such as a dot for a day with a "
+                    + "guided walk. Give it words for screen readers, which hear them after the date. `MonthChanged` "
+                    + "gives the first day of each month the calendar shows, from the first render on, so your app can "
+                    + "load what its days show.", typeof(DatePickerDayTemplateExample)),
                 new("pick", "Picking a month or a year", "`Pick=\"CalendarPick.Month\"` makes the field choose a "
                     + "month, held as its first day, or the first day `Min` allows in it. The box takes the culture's "
                     + "short date without its day, such as 3/2027 in en-US, unless `Format` is set, and the calendar "
                     + "opens on the year's months. `CalendarPick.Year` takes the year alone, held as January 1, or the "
-                    + "first day `Min` allows in it. A value your app sets keeps its day, and `IsDateDisabled`, "
-                    + "`ShowWeekNumbers` and `FirstDayOfWeek` don't apply.", typeof(DatePickerPickExample)),
+                    + "first day `Min` allows in it. A value your app sets keeps its day, `IsDateDisabled`, "
+                    + "`ShowWeekNumbers`, `FirstDayOfWeek` and `DayTemplate` don't apply, and `MonthChanged` isn't "
+                    + "raised.", typeof(DatePickerPickExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the date from changing: the "
                     + "box can't be edited and the calendar button turns off. `Disabled` takes the field out of the tab "
                     + "order and the post.", typeof(DatePickerStatesExample)),
@@ -11291,6 +11301,8 @@ public static class ExampleCatalog
             [
                 "A `Placeholder` replaces the format shown in the empty box, but the box still reads dates only in that "
                     + "format, so give the format in `HelperText`.",
+                "Purely visual content in `DayTemplate`, such as a dot, needs words for screen readers too, for "
+                    + "example visually hidden text.",
             ],
             Notes =
             [
@@ -11470,6 +11482,11 @@ public static class ExampleCatalog
                     + "are, such as 15 minutes; without a step, or with one under five minutes, the list is every half "
                     + "hour. `Clearable` shows a button that clears both boxes.",
                     typeof(DateTimePickerLimitsExample)),
+                new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number in the "
+                    + "calendar, as on the [calendar](components/calendar#day-content), such as a dot for a day with "
+                    + "few seats left. Give it words for screen readers, which hear them after the date. "
+                    + "`MonthChanged` gives the first day of each month the calendar shows, from the first render on, "
+                    + "so your app can load what its days show.", typeof(DateTimePickerDayTemplateExample)),
                 new("culture", "Culture", "`Culture` sets the date's format, the month and day names, the first day of "
                     + "the week and the time's form, here German's day-first dates and 24-hour times. `FirstDayOfWeek` "
                     + "starts the calendar's weeks on a day other than the culture's.",
@@ -11540,6 +11557,8 @@ public static class ExampleCatalog
                     + "`DateTime` in a static form and add the user's offset after the post.",
                 "Set the request's culture, or `Culture`, to the user's, so both boxes show and read dates and "
                     + "times the way they write them.",
+                "Purely visual content in `DayTemplate`, such as a dot, needs words for screen readers too, for "
+                    + "example visually hidden text.",
             ],
             Notes =
             [
@@ -11620,6 +11639,11 @@ public static class ExampleCatalog
                     + "its start and end. Once the start is picked, the ends that would make it too short or too long "
                     + "show as unavailable and a screen reader hears the rule; a typed range outside them gets a "
                     + "message, such as \"The range must be at least 2 days long.\"", typeof(DateRangePickerLengthExample)),
+                new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number, as on the "
+                    + "[calendar](components/calendar#day-content), such as a dot for a night with a ranger talk. Give "
+                    + "it words for screen readers, which hear them after the date. `MonthChanged` gives the first day "
+                    + "of the first of the two months shown, from the first render on and whenever they change, so "
+                    + "your app can load what their days show.", typeof(DateRangePickerDayTemplateExample)),
                 new("format-and-culture", "Format and culture", "`Format` sets how the boxes show and read dates; "
                     + "typed dates may also leave out leading zeros or give the year in two digits. "
                     + "`Culture` sets the month and day names, the first day of the week, and the format when `Format` "
@@ -11677,7 +11701,8 @@ public static class ExampleCatalog
                 "The two date boxes and the calendar button sit in a `group` named by the `Label`. Each box is named by "
                     + "the label and \"Start date\" or \"End date\", and shows the format as its placeholder unless "
                     + "`StartPlaceholder` or `EndPlaceholder` sets another.",
-                "The calendar is a `dialog` with a `grid` for each month.",
+                "The calendar is a `dialog` with a `grid` for each month. Each day is named by its full date, and "
+                    + "what `DayTemplate` adds to it describes it, so screen readers hear that after the date.",
                 "The clear button is named \"Clear\" and the calendar button \"Choose dates\", or `Labels.Open`, and "
                     + "both are described by the field's label, so a screen reader says which field they belong to.",
             ],
@@ -11707,6 +11732,8 @@ public static class ExampleCatalog
                 "A `StartPlaceholder` or `EndPlaceholder` replaces the format the box shows, and the box reads dates "
                     + "only in that format, so give it in `HelperText`.",
                 "With `MinDays` or `MaxDays`, the calendar only reads the rule out, so give it in `HelperText` too.",
+                "Purely visual content in `DayTemplate`, such as a dot, needs words for screen readers too, for "
+                    + "example visually hidden text.",
             ],
             Notes =
             [
@@ -11742,6 +11769,7 @@ public static class ExampleCatalog
                 new("next-month", "The button that shows the month after."),
                 new("month", "One month of days."),
                 new("day", "One day."),
+                new("day-content", "The content `DayTemplate` adds to a day."),
                 new("week-heading", "The heading of a month's week numbers, with `ShowWeekNumbers`."),
                 new("week", "A week's number, with `ShowWeekNumbers`."),
             ],

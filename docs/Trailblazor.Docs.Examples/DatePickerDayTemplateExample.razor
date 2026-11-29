@@ -1,0 +1,29 @@
+<TbStack Gap="2">
+    <TbDatePicker TDate="DateOnly" Label="Ranger walk" @bind-Value="_walk" MonthChanged="ShowMonth"
+                  IsDateDisabled="date => WalksOn(date) == 0" HelperText="Days with a dot have a guided walk.">
+        <DayTemplate>
+            @if (WalksOn(context) > 0)
+            {
+                <span aria-hidden="true" style="inline-size: 0.375rem; block-size: 0.375rem; border-radius: 50%;
+                                                background: currentColor"></span>
+                <span class="tb-visually-hidden">Guided walk</span>
+            }
+        </DayTemplate>
+    </TbDatePicker>
+    <output>@WalkCount(_walks.Count(walk => walk.Year == _month?.Year && walk.Month == _month?.Month)) in the month
+        the calendar shows.</output>
+</TbStack>
+
+@code {
+    private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+    private static readonly DateOnly[] _walks = [.. new[] { 3, 6, 10, 17, 24, 31, 38, 45 }.Select(_today.AddDays)];
+
+    private DateOnly? _walk;
+    private DateOnly? _month;
+
+    private void ShowMonth(DateOnly? month) => _month = month;
+
+    private static int WalksOn(DateOnly date) => _walks.Count(walk => walk == date);
+
+    private static string WalkCount(int count) => count == 1 ? "1 walk" : $"{count} walks";
+}

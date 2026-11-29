@@ -52,6 +52,17 @@ public partial class TbDatePicker<[DynamicallyAccessedMembers(DynamicallyAccesse
     [Parameter]
     public bool ShowWeekNumbers { get; set; }
 
+    /// <summary>Content shown under a day's number in the calendar, such as a dot for a booked day. Screen readers hear
+    /// its text after the date. With <see cref="Pick"/> there are no days, so it has no effect.</summary>
+    [Parameter]
+    public RenderFragment<TDate>? DayTemplate { get; set; }
+
+    /// <summary>Raised with the first day of the month whenever the calendar shows another month, as it first renders
+    /// too, so the app can load what <see cref="DayTemplate"/> shows. It isn't raised with <see cref="Pick"/>.
+    /// </summary>
+    [Parameter]
+    public EventCallback<TDate?> MonthChanged { get; set; }
+
     /// <summary>How the box shows and reads dates, such as <c>MM/dd/yyyy</c>. Defaults to the culture's short date, or
     /// with <see cref="Pick"/> that date without its day, or the year alone.</summary>
     [Parameter]
