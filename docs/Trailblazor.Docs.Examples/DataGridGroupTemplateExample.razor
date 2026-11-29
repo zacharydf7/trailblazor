@@ -1,6 +1,6 @@
 @using System.Globalization
 
-<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trails by region" KeySelector="trail => trail.Id"
+<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Region totals" KeySelector="trail => trail.Id"
             @bind-Groups="_groups">
     <GroupTemplate>
         <strong>@context.Text</strong>
