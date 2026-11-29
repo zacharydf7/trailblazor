@@ -196,10 +196,10 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
 
     public Task WaitForAsync(Func<bool> done) => waitFor(done);
 
-    // For each Virtualize still in use, the call its script makes once the spacer above its rows, so many pixels tall,
-    // scrolls into view. The callbacks are Blazor's own type, so they're called by the name the script uses. No
-    // separation between the spacers leaves the Virtualize its own row height. bUnit's markup doesn't say which grid
-    // each draws for.
+    // For each Virtualize still in use, a call that reports the spacer above its rows, this many pixels tall, as
+    // scrolled into view, as its script does. The callbacks are Blazor's internal type, so the method is found by the
+    // name the script calls. A separation of 0 between the spacers keeps the Virtualize's own row height. bUnit's
+    // markup doesn't say which grid each one draws for.
     public IReadOnlyList<Func<float, Task>> VirtualizeScrolls()
     {
         List<Func<float, Task>> scrolls = [];
@@ -5622,8 +5622,9 @@ public sealed class TbGridDriver
                 && cell.TextContent.Trim() == row.Text))];
     }
 
-    // bUnit draws only the first rows of a virtualized grid, so the walk asks its Virtualize for the rows from each
-    // place down, as the grid's script does while the rows scroll, until a row the match finds is drawn.
+    // bUnit draws only some rows of a virtualized grid, so the walk asks its Virtualize for the rows from the top and
+    // then from each place down, as the grid's script does while the rows scroll, until a row the match finds is drawn.
+    // A grid that doesn't count its rows isn't walked.
     private async Task ShowRowAsync(GridRowMatch row)
     {
         var table = _find();
@@ -5634,43 +5635,58 @@ public sealed class TbGridDriver
 
         var above = table.QuerySelectorAll(":scope > thead > tr[aria-rowindex]").Length;
         var end = count - table.QuerySelectorAll(":scope > tfoot > tr[aria-rowindex]").Length - above;
-        // Each row not drawn below the rows drawn adds its height to the spacer after them.
-        var spacer = table.QuerySelector(":scope > tbody > tr:last-child:not([aria-rowindex])")?.GetAttribute("style");
-        var match = System.Text.RegularExpressions.Regex.Match(spacer ?? "", @"height:\s*([\d.]+)px");
-        if (!match.Success || end <= LastDrawn())
+        // Each row not drawn adds its height to the spacer above or below the rows drawn.
+        var drawn = table.QuerySelectorAll(":scope > tbody > tr[aria-rowindex]").Length;
+        var spacers = table.QuerySelectorAll(":scope > tbody > tr:not([aria-rowindex]):not([data-part])")
+            .Select(spacer => System.Text.RegularExpressions.Regex.Match(spacer.GetAttribute("style") ?? "",
+                @"height:\s*([\d.]+)px")).Where(height => height.Success)
+            .Sum(height => float.Parse(height.Groups[1].Value, CultureInfo.InvariantCulture));
+        if (end <= drawn || spacers <= 0)
         {
             return;
         }
 
-        var height = float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) / (end - LastDrawn());
+        var height = spacers / (end - drawn);
         foreach (var scroll in _scripts.VirtualizeScrolls())
         {
+            await ShowFromAsync(scroll, 0);
             for (var place = LastDrawn(); place < end; place = LastDrawn())
             {
-                // The Virtualize also draws the three rows above the first one in view.
-                await scroll((place + 3) * height);
-                if (_find().QuerySelector(":scope > tbody > tr[data-part=placeholder]") is not null)
-                {
-                    await _scripts.WaitForAsync(
-                        () => _find().QuerySelector(":scope > tbody > tr[data-part=placeholder]") is null);
-                }
-
                 if (Matching(row).Count > 0)
                 {
                     return;
                 }
 
-                // Another grid's Virtualize leaves this grid's rows where they were.
+                // The Virtualize also draws the three rows above the first one in view.
+                await ShowFromAsync(scroll, (place + 3) * height);
+                // Another grid's Virtualize leaves this grid's rows where they were, so that Virtualize is scrolled
+                // back to its top.
                 if (LastDrawn() <= place)
                 {
+                    await scroll(0);
                     break;
                 }
+            }
+
+            if (Matching(row).Count > 0)
+            {
+                return;
             }
         }
 
         int LastDrawn() => _find().QuerySelectorAll(":scope > tbody > tr[aria-rowindex]")
             .Select(line => int.Parse(line.GetAttribute("aria-rowindex")!, CultureInfo.InvariantCulture))
             .DefaultIfEmpty(above).Max() - above;
+    }
+
+    private async Task ShowFromAsync(Func<float, Task> scroll, float spacerSize)
+    {
+        await scroll(spacerSize);
+        if (_find().QuerySelector(":scope > tbody > tr[data-part=placeholder]") is not null)
+        {
+            await _scripts.WaitForAsync(
+                () => _find().QuerySelector(":scope > tbody > tr[data-part=placeholder]") is null);
+        }
     }
 
     /// <summary>The cell under the column with this title in the row <paramref name="row"/> matches.</summary>
@@ -5738,7 +5754,7 @@ public sealed class TbGridDriver
 
         await ShowRowAsync(row);
         var cell = Cell(row, column);
-        await table.TriggerEventAsync("ontbcellspaste", new CellsPasteEventArgs
+        await _find().TriggerEventAsync("ontbcellspaste", new CellsPasteEventArgs
         {
             Row = cell.ParentElement!.GetAttribute("data-key"),
             Column = cell.GetAttribute("data-column"),
@@ -5757,13 +5773,17 @@ public sealed class TbGridDriver
             throw new InvalidOperationException("The grid doesn't select cells; set its CellSelection.");
         }
 
+        // Walking to the second row can leave the first one undrawn, so the first cell's place is read before walking
+        // on.
         await ShowRowAsync(fromRow);
+        var from = Cell(fromRow, fromColumn);
+        var (fromKey, fromId) = (from.ParentElement!.GetAttribute("data-key"), from.GetAttribute("data-column"));
         await ShowRowAsync(toRow);
-        var (from, to) = (Cell(fromRow, fromColumn), Cell(toRow, toColumn));
-        await table.TriggerEventAsync("ontbcellrange", new CellRangeEventArgs
+        var to = Cell(toRow, toColumn);
+        await _find().TriggerEventAsync("ontbcellrange", new CellRangeEventArgs
         {
-            FromRow = from.ParentElement!.GetAttribute("data-key"),
-            FromColumn = from.GetAttribute("data-column"),
+            FromRow = fromKey,
+            FromColumn = fromId,
             ToRow = to.ParentElement!.GetAttribute("data-key"),
             ToColumn = to.GetAttribute("data-column"),
         });
@@ -5890,9 +5910,9 @@ public sealed class TbGridDriver
     private IElement? KeyedRow(string key) => _find().QuerySelectorAll(":scope > tbody > tr[data-part=row]")
         .FirstOrDefault(row => row.GetAttribute("data-key") == key);
 
-    /// <summary>Opens the row <paramref name="row"/> matches for editing, as a double-click on its first editable cell
-    /// does, unless it's open already, in a grid whose <c>EditMode</c> is <c>Row</c> or
-    /// <c>Form</c>. The edit it returns finds the row's fields, named for their columns, with <c>Tb()</c>, and saves or
+    /// <summary>In a grid whose <c>EditMode</c> is <c>Row</c> or <c>Form</c>, opens the row <paramref name="row"/>
+    /// matches for editing, as a double-click on its first editable cell does, unless it's open already. The edit it
+    /// returns finds the row's fields, named for their columns, with <c>Tb()</c>, and saves or
     /// cancels the row. Throws when the row has no editable cell, or the grid edits cells one at a time; edit those
     /// with <see cref="EditCellAsync"/>.</summary>
     public async Task<TbGridRowEditDriver> EditRowAsync(GridRowMatch row)
@@ -6023,6 +6043,15 @@ public sealed class TbGridDriver
     private async Task DragRowAsync(GridRowMatch row, GridRowMatch target, bool before)
     {
         await ShowRowAsync(row);
+        // A row that doesn't exist throws its own error here, before the walk to the target.
+        _ = RowOf(row);
+        await ShowRowAsync(target);
+        if (Matching(row).Count == 0)
+        {
+            throw new InvalidOperationException($"The grid can't draw the rows with {row} and {target} together, so "
+                + "one can't be dragged onto the other.");
+        }
+
         var (source, onto) = (MovableRow(row), MovableRow(target));
         HandleMenu.TriggerOf(source.Children.First(cell => cell.ClassList.Contains("tb-data-grid__handle"))
             .FirstElementChild!, row.Name);
@@ -6340,15 +6369,15 @@ public sealed class TbGridRowEditDriver
 
     /// <summary>Clicks the row's Save button, or the form's, and returns once the grid has saved the row, through
     /// <c>OnRowEdit</c>, or shown why it can't, as the row's <c>[data-part=row-error]</c>. Throws when the row isn't
-    /// being edited any more.</summary>
+    /// being edited anymore.</summary>
     public async Task SaveAsync() => await (_save() ?? throw NotEditing()).ClickAsync(new MouseEventArgs { Detail = 1 });
 
     /// <summary>Clicks the row's Cancel button, or the form's, so the edit closes and the row keeps its values. Throws
-    /// when the row isn't being edited any more.</summary>
+    /// when the row isn't being edited anymore.</summary>
     public async Task CancelAsync() =>
         await (_cancel() ?? throw NotEditing()).ClickAsync(new MouseEventArgs { Detail = 1 });
 
-    private static InvalidOperationException NotEditing() => new("The row isn't being edited any more.");
+    private static InvalidOperationException NotEditing() => new("The row isn't being edited anymore.");
 }
 
 /// <summary>A <c>TbCommandPalette</c>, found by its label.</summary>

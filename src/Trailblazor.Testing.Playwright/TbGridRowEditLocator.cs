@@ -20,18 +20,18 @@ public sealed class TbGridRowEditLocator
 
     /// <summary>Clicks the row's Save button, or the form's, and waits until the grid has saved the row, through
     /// <c>OnRowEdit</c>, or shown why it can't, as the row's <c>[data-part=row-error]</c>. Throws when the row isn't
-    /// being edited any more.</summary>
+    /// being edited anymore.</summary>
     public Task SaveAsync() => PressAsync(_save);
 
     /// <summary>Clicks the row's Cancel button, or the form's, and waits until the grid has closed the edit, so the
-    /// row keeps its values. Throws when the row isn't being edited any more.</summary>
+    /// row keeps its values. Throws when the row isn't being edited anymore.</summary>
     public Task CancelAsync() => PressAsync(_cancel);
 
     private async Task PressAsync(ILocator button)
     {
         if (await button.CountAsync() == 0)
         {
-            throw new InvalidOperationException("The row isn't being edited any more.");
+            throw new InvalidOperationException("The row isn't being edited anymore.");
         }
 
         await Commit.CountedAsync(_grid, "data-edits", async () =>

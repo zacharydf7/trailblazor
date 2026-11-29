@@ -84,6 +84,9 @@ public class GridDriverTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal([["Oslo", "Bergen"], ["Bodø", "Oslo"], ["Narvik", "Tromsø"]], await legs.RowsAsync());
         await Expect(legs.Row("To", "Tromsø")).ToHaveAttributeAsync("data-key", "3");
         await Expect(legs.RowByKey("2").Locator("td").First).ToHaveTextAsync("Bodø");
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => legs.CellAsync("Oslo", "To"));
+        Assert.Equal("2 rows have a cell that reads \"Oslo\"; match it by a column's cell or by its key.",
+            error.Message);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -96,5 +99,20 @@ public class GridDriverTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal("Saved To of leg 5000", await page.GetByTestId("leg-saved").TextContentAsync());
         await Expect(await route.CellAsync(GridRowMatch.Key("5000"), "To")).ToHaveTextAsync("Bergen");
+
+        // A row above the rows drawn is found from the top again.
+        await route.EditCellAsync("Stop 10", "To", cell => cell.TextField("To").EnterAsync("Narvik"));
+        Assert.Equal("Saved To of leg 10", await page.GetByTestId("leg-saved").TextContentAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SelectCellsAsync_ShouldThrow_WhenAVirtualizedGridCantDrawBothRowsTogether(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-driver");
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => page.Tb().Grid("Long route cells")
+            .SelectCellsAsync("Stop 1", "From", "Stop 5000", "To"));
+
+        Assert.Contains("can't draw the rows", error.Message);
     }
 }

@@ -39,6 +39,8 @@ public class TbDataGridEditDriverTests : BunitContext
 
     private Func<Task> _saving = () => Task.CompletedTask;
 
+    private string? _refusal;
+
     [Theory]
     [InlineData(GridEditMode.Cell)]
     [InlineData(GridEditMode.Row)]
@@ -171,6 +173,19 @@ public class TbDataGridEditDriverTests : BunitContext
         Assert.Equal("1", cut.Find("[data-part=grid]").GetAttribute("data-edits"));
     }
 
+    [Fact]
+    public async Task Edit_ShouldCountARefusedSaveInDataEdits_WhenTheAppTurnsItDown()
+    {
+        _refusal = "The ridge is closed.";
+        var cut = RenderHikes(GridEditMode.Cell);
+
+        await cut.Tb().Grid("Hikes").EditCellAsync("Eagle Ridge", "Name",
+            cell => cell.TextField("Name").EnterAsync("Eagle Loop"));
+
+        Assert.Equal("1", cut.Find("[data-part=grid]").GetAttribute("data-edits"));
+        Assert.Equal("The ridge is closed.", cut.Tb().TextField("Name").Error);
+    }
+
     private IRenderedComponent<TbDataGrid<Hike>> RenderHikes(GridEditMode mode) =>
         Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, _hikes)
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
@@ -178,6 +193,12 @@ public class TbDataGridEditDriverTests : BunitContext
             .Add(grid => grid.OnCellEdit, async (GridCellEdit<Hike> edit) =>
             {
                 await _saving();
+                if (_refusal is not null)
+                {
+                    edit.Error = _refusal;
+                    return;
+                }
+
                 _cellEdits.Add(edit);
                 Apply(edit.Item, edit.Column, edit.Value);
             })

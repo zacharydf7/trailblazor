@@ -21,7 +21,8 @@ public partial class TbDataGrid<TItem>
     private Task? _batchSave;
     private HashSet<(object Key, string Column)> _sending = [];
     private HashSet<object> _sendingAdded = [];
-    // Counts the edits that have ended, saved, refused or canceled, the app's handler included, so a test can wait.
+    // Counts each finished try at saving an edit, whether it was taken or refused, once the app's handler has run, and
+    // each cancel, so a test can wait.
     private int _editsEnded;
 
     /// <summary>Starts an edit in this item's row from code, such as an app's own Edit button, as a double-click on one

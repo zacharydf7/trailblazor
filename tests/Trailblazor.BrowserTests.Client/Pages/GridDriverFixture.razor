@@ -1,7 +1,8 @@
 @page "/grid-driver"
 
 @* Grids the testing library's edit helpers drive: one whose cell saves are slow, two that edit whole rows, in the row
-   and in a form, with slow saves, one whose rows share their cities, and a virtualized one of 10,000 rows. *@
+   and in a form, with slow saves, one whose rows share their cities, and two virtualized ones of 10,000 rows, the
+   second selecting cells. *@
 <TbDataGrid TItem="Hut" Items="_huts" AriaLabel="Huts" KeySelector="hut => hut.Id" OnCellEdit="SaveCellAsync">
     <TbColumn Field="hut => hut.Name" Editable />
     <TbColumn Field="hut => hut.Beds" Editable />
@@ -28,6 +29,11 @@
     <TbColumn Field="leg => leg.To" Editable />
 </TbDataGrid>
 <output data-testid="leg-saved">@_legSaved</output>
+<TbDataGrid TItem="Leg" Items="_route" AriaLabel="Long route cells" KeySelector="leg => leg.Id" CellSelection Virtualize
+            Height="20rem">
+    <TbColumn Field="leg => leg.From" />
+    <TbColumn Field="leg => leg.To" />
+</TbDataGrid>
 
 @code {
     private readonly List<Hut> _huts = Huts();

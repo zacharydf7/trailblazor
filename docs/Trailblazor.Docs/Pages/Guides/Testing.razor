@@ -854,9 +854,10 @@
                             until they've loaded.
                             The row helpers take a <code>GridRowMatch</code>: a plain string matches a row by any
                             cell's text, <code>GridRowMatch.Cell(column, text)</code> by one column's cell and
-                            <code>GridRowMatch.Key(key)</code> by its <code>data-key</code>; <code>Row(column,
+                            <code>GridRowMatch.Key(key)</code> by its <code>data-key</code>, and <code>Row(column,
                             text)</code> and <code>RowByKey(key)</code> find a row the same ways. In a virtualized grid
-                            they scroll from the top until the row is drawn.
+                            the row helpers scroll from the top until the row is drawn, but <code>Row</code>,
+                            <code>RowByKey</code> and <code>Cell</code> look only among the rows already drawn.
                             Finds a cell with <code>Cell</code>, and reads the column headers with <code>Columns</code>,
                             a column's total with <code>Total</code> and each group's totals with
                             <code>GroupTotals</code>. In a grid with <code>VirtualizeColumns</code>, these helpers see
@@ -1491,9 +1492,9 @@
                     <tr>
                         <th scope="row">A data grid's edit</th>
                         <td>
-                            <code>data-edits</code> to change on the grid's root; it counts the edits that have ended,
-                            saved, refused or canceled, once the app's <code>OnCellEdit</code> or
-                            <code>OnRowEdit</code> has finished. <code>EditCellAsync</code>,
+                            <code>data-edits</code> to change on the grid's root; it counts each finished save of an
+                            edit, whether taken or refused, once the app's handler, such as <code>OnCellEdit</code> or
+                            <code>OnRowEdit</code>, has finished, and each cancel. <code>EditCellAsync</code>,
                             <code>CancelCellEditAsync</code>, and the <code>SaveAsync</code> and
                             <code>CancelAsync</code> of an edit from <code>EditRowAsync</code> wait this way.
                         </td>
@@ -1955,10 +1956,12 @@
             + "handle's menu, and `DragRowBeforeAsync` and `DragRowAfterAsync` drag it onto another row. "
             + "`ExpandAsync(row)` and `CollapseAsync(row)` open and close a tree grid's row, and "
             + "`ResizeColumnAsync(column, width)` drags a column's edge, and `SearchAsync(text)` types in the search "
-            + "field. `EditCellAsync(row, column, fill)` fills a cell's field and presses Enter, and `EditRowAsync(row)` "
-            + "opens a row or form edit to fill and save or cancel. Rows are matched by any cell's text, or by "
-            + "`GridRowMatch.Cell(column, text)` or `GridRowMatch.Key(key)` where rows share a value, and a "
-            + "virtualized grid is scrolled until the row is drawn. All of these wait until the app has run its "
+            + "field. `EditCellAsync(row, column, fill)` fills a cell's field and presses Enter, "
+            + "`CancelCellEditAsync` presses Escape instead, and `EditRowAsync(row)` opens a row or form edit to fill "
+            + "and save or cancel. Rows are matched by any cell's text, or by `GridRowMatch.Cell(column, text)` or "
+            + "`GridRowMatch.Key(key)` where rows share a value "
+            + "(`Row(column, text)` and `RowByKey(key)` find a row the same ways), "
+            + "and a virtualized grid is scrolled until the row is drawn. All of these wait until the app has run its "
             + "callbacks, such as `SortsChanged`, `OnRowClick`, `OnCellEdit` or `StateChanged`. `RowsAsync()` and "
             + "`SelectedAsync()` read the rows shown and the selected ones as their data cells' texts, "
             + "`RowCountAsync()` counts the rows shown, `ExpectRowsAsync(rows)` and `ExpectRowCountAsync(count)` wait "

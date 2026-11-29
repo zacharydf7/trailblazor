@@ -95,6 +95,19 @@ public class TbDataGridRowMatchTests : BunitContext
         Assert.Equal(5000, Assert.Single(_edits).Item.Id);
     }
 
+    [Fact]
+    public async Task EditCellAsync_ShouldWalkBackFromTheTop_WhenTheRowIsAboveTheRowsDrawn()
+    {
+        _legs.Clear();
+        _legs.AddRange(Enumerable.Range(1, 10_000).Select(id => new Leg { Id = id, From = $"Stop {id}", To = "Oslo" }));
+        var grid = RenderLegs(virtualize: true).Tb().Grid("Legs");
+        await grid.EditCellAsync("Stop 5000", "To", cell => cell.TextField("To").EnterAsync("Bergen"));
+
+        await grid.EditCellAsync("Stop 10", "To", cell => cell.TextField("To").EnterAsync("Narvik"));
+
+        Assert.Equal([5000, 10], _edits.Select(edit => edit.Item.Id));
+    }
+
     private IRenderedComponent<TbDataGrid<Leg>> RenderLegs(bool virtualize = false) =>
         Render<TbDataGrid<Leg>>(parameters => parameters.Add(grid => grid.Items, _legs)
             .Add(grid => grid.AriaLabel, "Legs").Add(grid => grid.KeySelector, leg => leg.Id)

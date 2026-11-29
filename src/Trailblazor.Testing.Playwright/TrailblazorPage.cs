@@ -2015,7 +2015,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         """;
 
     // A virtualized grid draws only the rows in view, so the walk scrolls from the top a screenful at a time until a
-    // matching row is drawn, and leaves that row at the top of the box. It answers the row's key, or null.
+    // matching row is drawn, and leaves that row at the top of the box. It answers the keys of the matching rows drawn
+    // then, or null.
     private const string VirtualKey = $$"""
         async (table, match) => {
             const matching = {{MatchingKeys}};
@@ -2041,7 +2042,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
             const count = Number(table.getAttribute('aria-rowcount'));
             const below = [...(table.tFoot?.rows ?? [])].filter(row => row.hasAttribute('aria-rowindex')).length;
             const last = count < 0 ? Infinity : count - below;
-            // A taller box draws more rows at once, so the walk takes fewer steps; it gets its size back at the end.
+            // A taller box draws more rows at once, up to the hundred or so Virtualize draws at most, so the walk takes
+            // fewer steps; the box gets its size back at the end.
             const { minBlockSize, maxBlockSize } = scroll.style;
             scroll.style.minBlockSize = scroll.style.maxBlockSize = `${100 * height()}px`;
             try {
@@ -2053,9 +2055,9 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
                         }
                     }
 
-                    const [found] = matching(table, match);
-                    if (found !== undefined) {
-                        const row = lines().find(line => line.dataset.key === found);
+                    const found = matching(table, match);
+                    if (found.length > 0) {
+                        const row = lines().find(line => line.dataset.key === found[0]);
                         scroll.scrollTop += row.getBoundingClientRect().top - scroll.getBoundingClientRect().top
                             - table.tHead.getBoundingClientRect().height;
                         return found;
@@ -2075,7 +2077,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         """;
 
     // The one row the match finds, located by its key, so it stays found while its cells are edited or its text
-    // changes. It waits for the row to be drawn, as a locator would, except in a virtualized grid, which is walked.
+    // changes. It waits for the row to be drawn, as a locator would, except in a virtualized grid, which is walked;
+    // there, only the rows drawn are checked for a second match.
     private async Task<ILocator> FindRowAsync(GridRowMatch row)
     {
         if (row.Column is { } column && await Header(column).CountAsync() == 0)
@@ -2093,7 +2096,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
                     const keys = ({{MatchingKeys}})(table, match);
                     return keys.length > 0 || table.hasAttribute('aria-rowcount') ? keys : null;
                 }
-                """, new object[] { table, match }, new() { Timeout = 5000 });
+                """, new object[] { table, match });
             keys = await found.JsonValueAsync<string[]>();
         }
         catch (TimeoutException)
@@ -2102,10 +2105,10 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         }
 
         if (keys.Length == 0 && await table.GetAttributeAsync("aria-rowcount") is not null
-            && await table.EvaluateAsync<string?>(VirtualKey, match) is { } virtualKey)
+            && await table.EvaluateAsync<string[]?>(VirtualKey, match) is { Length: > 0 } drawn)
         {
-            await Assertions.Expect(RowByKey(virtualKey)).ToBeAttachedAsync();
-            keys = [virtualKey];
+            await Assertions.Expect(RowByKey(drawn[0])).ToBeAttachedAsync();
+            keys = drawn;
         }
 
         return keys.Length switch
@@ -2224,12 +2227,21 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     /// <summary>Selects the cells from the one under <paramref name="fromColumn"/> in the row <paramref name="fromRow"/>
     /// to a different one under <paramref name="toColumn"/> in the row <paramref name="toRow"/>, by clicking the first and
-    /// Shift-clicking the second, then waits until the grid marks the range.</summary>
+    /// Shift-clicking the second, then waits until the grid marks the range. In a virtualized grid, both rows must be
+    /// drawn together.</summary>
     public async Task SelectCellsAsync(GridRowMatch fromRow, string fromColumn, GridRowMatch toRow, string toColumn)
     {
+        // Finding the second row can scroll the first out of a virtualized grid, so the first cell is clicked before
+        // the second row is found, and the range can't start from a row that has gone.
         var from = await CellAsync(fromRow, fromColumn);
-        var to = await CellAsync(toRow, toColumn);
         await from.ClickAsync();
+        var to = await CellAsync(toRow, toColumn);
+        if (await from.CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"The grid can't draw the rows with {fromRow} and {toRow} together, so "
+                + "no range can span them.");
+        }
+
         await to.ClickAsync(new() { Modifiers = [KeyboardModifier.Shift] });
         await Assertions.Expect(to).ToHaveAttributeAsync("aria-selected", "true");
     }
@@ -2303,9 +2315,9 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         });
     }
 
-    // Focuses a field of the edit, one with focus already first, then one in the cell, then any in the row or form,
-    // and presses the key there; an edit the fill already closed gets none. Enter on a field's own button or list is
-    // the field's, so only an input takes it.
+    // Focuses a field of the edit, preferring the one already focused, then one in the cell, then any in the row or
+    // form, and presses the key there; an edit the fill already closed gets no key press. Enter on a field's own button
+    // or list belongs to that field, so only an input or text area takes Enter.
     private async Task PressInEditAsync(string rowKey, string column, string key)
     {
         var focused = await Table.EvaluateAsync<string>("""
@@ -2346,10 +2358,10 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         }
     }
 
-    /// <summary>Opens the row <paramref name="row"/> matches for editing, by double-clicking its first editable cell
-    /// as a user does, unless it's open already, in a grid whose <c>EditMode</c> is <c>Row</c>
-    /// or <c>Form</c>. The edit it returns finds the row's fields, named for their columns, with <c>Tb()</c>, and
-    /// saves or cancels the row. Throws when the row has no editable cell, or the grid edits cells one at a time;
+    /// <summary>In a grid whose <c>EditMode</c> is <c>Row</c> or <c>Form</c>, opens the row <paramref name="row"/>
+    /// matches for editing, by double-clicking its first editable cell as a user does, unless it's open already. The
+    /// edit it returns finds the row's fields, named for their columns, with <c>Tb()</c>, and saves or cancels the
+    /// row. Throws when the row has no editable cell, or the grid edits cells one at a time;
     /// edit those with <see cref="EditCellAsync"/>.</summary>
     public async Task<TbGridRowEditLocator> EditRowAsync(GridRowMatch row)
     {
@@ -2562,6 +2574,12 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     private async Task DragRowAsync(GridRowMatch row, GridRowMatch target, bool before)
     {
         var (source, onto) = (await FindRowAsync(row), await FindRowAsync(target));
+        if (await source.CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"The grid can't draw the rows with {row} and {target} together, so "
+                + "one can't be dragged onto the other.");
+        }
+
         await HandleMoves.DragAsync(Root, Root, Handle(source), onto, before, await PlaceAsync(source),
             await PlaceAsync(onto), row.Name);
     }

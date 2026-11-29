@@ -16381,19 +16381,21 @@ public static class ExampleCatalog
                     + "and the same in Playwright with `page.Tb()`.",
                 "`EditCellAsync(\"Cedar Flats\", \"Length (km)\", cell => cell.NumberField(\"Length (km)\")"
                     + ".EnterAsync(\"12\"))` double-clicks the cell, fills its field, which is named for its column, "
-                    + "and presses Enter, in bUnit and in Playwright; in Playwright it waits for `OnCellEdit`.",
+                    + "and presses Enter, then returns once `OnCellEdit` has finished, in bUnit and in Playwright.",
                 "`CancelCellEditAsync(row, column, fill)` opens and fills a cell the same way, then presses Escape, "
                     + "so the cell keeps its value.",
                 "In a grid whose `EditMode` is `Row` or `Form`, `var edit = await grid.EditRowAsync(\"Cedar Flats\")` "
                     + "opens the row; `edit.Tb()` finds its fields by their columns' headings, and `edit.SaveAsync()` "
-                    + "or `edit.CancelAsync()` presses its Save or Cancel button. In Playwright, saving waits for "
-                    + "`OnRowEdit`.",
-                "In Playwright, a field helper inside a cell or row edit commits its text without leaving the field, "
-                    + "since leaving would save the edit before the test is done with it.",
-                "The edit helpers' wait follows the grid's count of ended edits, saved, refused or canceled, in "
-                    + "`data-edits`.",
+                    + "or `edit.CancelAsync()` presses its Save or Cancel button; saving returns once `OnRowEdit` has "
+                    + "finished.",
+                "In Playwright, the text, number and time field helpers commit inside a cell or row edit without "
+                    + "leaving the field, since leaving would save the edit before the test is done with it.",
+                "In Playwright, the edit helpers wait on `data-edits`, the grid's count of each finished save, whether "
+                    + "taken or refused, and each cancel.",
                 "In a virtualized grid, the row helpers scroll from the top until the row they look for is drawn, in "
-                    + "bUnit and in Playwright. `Row` and `RowByKey` find only a row already drawn.",
+                    + "bUnit and in Playwright, and only the rows drawn then are checked for a second match.",
+                "`Row`, `RowByKey` and bUnit's `Cell` find only a row already drawn, and bUnit doesn't walk a grid "
+                    + "whose row count isn't known, such as one whose provider leaves `TotalCount` null.",
                 "Where rows share a value, match one by a column's cell or by its key: "
                     + "`EditCellAsync(GridRowMatch.Cell(\"Region\", \"North ridge\"), ...)` or "
                     + "`DeleteRowAsync(GridRowMatch.Key(\"3\"))`. A plain string still matches any cell's text.",
