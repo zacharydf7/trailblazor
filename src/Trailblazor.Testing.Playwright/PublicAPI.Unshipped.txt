@@ -800,3 +800,5 @@ Trailblazor.Testing.Playwright.TbChatLocator.RetryAsync(string! text) -> System.
 Trailblazor.Testing.Playwright.TbSpeechToTextLocator.SayInterimAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.PinnedBottomRowsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!>!
 Trailblazor.Testing.Playwright.TbGridLocator.PinnedTopRowsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!>!
+static Trailblazor.Testing.Playwright.FakeSpeech.RefuseMicrophoneAsync(this Microsoft.Playwright.IPage! page) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSpeechToTextLocator.RecordAsync(byte[]! audio) -> System.Threading.Tasks.Task!

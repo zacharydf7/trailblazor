@@ -1,3 +1,4 @@
+using System.Text;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -157,6 +158,92 @@ public class SpeechToTextTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal("The page isn't using fake speech; call page.UseFakeSpeechAsync() before the page opens the "
             + "app, or reload the page after.", thrown.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RecordAsync_ShouldPutTheRecognizersTextThroughOnText_WhenTheBrowserRecognizesNoSpeech(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/speech-to-text");
+        await page.UseFakeSpeechAsync();
+        await page.AddInitScriptAsync("delete window.SpeechRecognition; delete window.webkitSpeechRecognition;");
+        await page.ReloadAsync();
+        var memo = page.Tb().SpeechToText("Dictate memo");
+
+        await memo.StartAsync();
+        await memo.RecordAsync(Encoding.UTF8.GetBytes("Washout past the ford."));
+
+        Assert.False(await memo.IsListeningAsync());
+        Assert.Equal("Washout past the ford. (audio/webm)",
+            await page.GetByRole(AriaRole.Textbox, new() { Name = "Trail memo" }).InputValueAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SpeechToText_ShouldStopRecording_WhenMaxRecordingLengthPasses(string browser)
+    {
+        var page = await OpenAsync(browser, "/speech-to-text");
+        await page.UseFakeSpeechAsync();
+        await page.ReloadAsync();
+        var brief = page.Tb().SpeechToText("Dictate brief memo");
+
+        await brief.StartAsync();
+
+        await Expect(brief.Button).ToHaveAttributeAsync("aria-pressed", "false");
+        await page.Tb().Announcements.ExpectAnnouncedAsync("Stopped listening");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RecordAsync_ShouldLeaveOutAudioPastMaxRecordingSize_WhenGivenMore(string browser)
+    {
+        var page = await OpenAsync(browser, "/speech-to-text");
+        await page.UseFakeSpeechAsync();
+        await page.ReloadAsync();
+        var small = page.Tb().SpeechToText("Dictate small memo");
+        var memo = page.GetByRole(AriaRole.Textbox, new() { Name = "Trail memo" });
+
+        await small.StartAsync();
+        await small.RecordAsync(Encoding.UTF8.GetBytes("Washout past the ford."));
+        // Left out in the browser, so nothing reaches the server to refuse.
+        Assert.Equal("", await memo.InputValueAsync());
+        Assert.Equal(0, await page.Tb().Announcements.Polite.Filter(new() { HasText = "Speech recognition failed." })
+            .CountAsync());
+        await small.StartAsync();
+        await small.RecordAsync(Encoding.UTF8.GetBytes("Ford out."));
+
+        Assert.Equal("Ford out. (audio/webm)", await memo.InputValueAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SpeechToText_ShouldHideTheRecordingButton_WhenTheBrowserCantRecord(string browser)
+    {
+        var page = await OpenAsync(browser, "/speech-to-text");
+        await page.AddInitScriptAsync("delete window.MediaRecorder;");
+        await page.ReloadAsync();
+
+        var memo = page.Locator(".tb-speech-to-text")
+            .Filter(new() { Has = page.Locator("[aria-label='Dictate memo']") });
+        await Expect(memo).ToHaveAttributeAsync("data-ready", "");
+        Assert.False(await page.Tb().SpeechToText("Dictate memo").IsAvailableAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RefuseMicrophoneAsync_ShouldHaveTheButtonSaySo_WhenStarted(string browser)
+    {
+        var page = await OpenAsync(browser, "/speech-to-text");
+        await page.UseFakeSpeechAsync();
+        await page.ReloadAsync();
+        await page.RefuseMicrophoneAsync();
+        var (memo, notes) = (page.Tb().SpeechToText("Dictate memo"), page.Tb().SpeechToText("Dictate notes"));
+
+        await memo.Button.ClickAsync();
+        await Expect(page.Tb().Announcements.Polite.Filter(new() { HasText = "The microphone isn't allowed." }))
+            .ToHaveCountAsync(1);
+        await notes.Button.ClickAsync();
+
+        await Expect(page.Tb().Announcements.Polite.Filter(new() { HasText = "The microphone isn't allowed." }))
+            .ToHaveCountAsync(2);
+        await Expect(memo.Button).ToHaveAttributeAsync("aria-pressed", "false");
+        await Expect(notes.Button).ToHaveAttributeAsync("aria-pressed", "false");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

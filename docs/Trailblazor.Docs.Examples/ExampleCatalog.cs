@@ -3856,17 +3856,20 @@ public static class ExampleCatalog
             ],
         },
         new("speech-to-text", "Speech to text", ExampleCategory.Actions,
-            "A button that listens through the browser's speech recognition and hands what it hears to the app.")
+            "A button that listens through the browser's speech recognition, or records for your own recognizer, and "
+                + "hands what it hears to the app.")
         {
             WhenToUse =
             [
                 "Use it beside a field people would rather speak into, such as notes or a search, where the browser "
                     + "recognizes speech.",
+                "Give it a `Recognize` when the audio must go only to your own speech service, as in a regulated app, "
+                    + "or when it must work in browsers without speech recognition, such as Firefox.",
             ],
             WhenNotToUse =
             [
-                "As the only way to fill a field: it shows only in browsers that recognize speech, so the field must "
-                    + "work by typing too.",
+                "As the only way to fill a field: it shows only where the browser recognizes speech or can record, "
+                    + "so the field must work by typing too.",
             ],
             Related = ["text-field", "ai-prompt", "chat"],
             Pattern = new("button", "https://www.w3.org/WAI/ARIA/apg/patterns/button/"),
@@ -3883,11 +3886,22 @@ public static class ExampleCatalog
                     + "raised with the phrase itself, so clear the preview when `OnText` adds it, as here; when "
                     + "listening stops before the phrase is finished, it's raised with an empty string, which means "
                     + "clear the preview too.", typeof(SpeechToTextInterimExample)),
+                new("recognize", "Your own recognizer", "With `Recognize`, the button records from the microphone "
+                    + "instead, until it's pressed again or `MaxRecordingLength` (a minute unless set) passes, and "
+                    + "hands the recording to your function, which returns the text heard for `OnText`. The "
+                    + "recording's `Audio` stream comes with its `ContentType`, which differs by browser. While your "
+                    + "function runs, the button shows it's busy. In a real app, `Recognize` sends the audio to your own speech "
+                    + "service; this example answers with the recording's size instead.",
+                    typeof(SpeechToTextRecognizeExample)),
             ],
-            Api = [typeof(TbSpeechToText), typeof(SpeechToTextError), typeof(SpeechToTextLabels)],
+            Api =
+            [
+                typeof(TbSpeechToText), typeof(SpeechRecording), typeof(SpeechToTextError), typeof(SpeechToTextLabels),
+            ],
             Keyboard =
             [
-                new(["Enter", "Space"], "Starts listening, or stops it."),
+                new(["Enter", "Space"], "Starts listening, or recording with `Recognize`, or stops it. Does nothing "
+                    + "while `Recognize` runs."),
             ],
             Labeling =
             [
@@ -3896,12 +3910,19 @@ public static class ExampleCatalog
             Announcements =
             [
                 "\"Listening\" when it starts, and \"Stopped listening\" when it stops, unless `Labels` words them.",
+                "With `Recognize`, \"Recognizing speech\" as your function starts, unless `Labels.Recognizing` "
+                    + "words it.",
                 "Without an `OnError`, it also says why it stopped, such as \"The microphone isn't allowed.\" or "
-                    + "\"Nothing was heard.\", unless `Labels` words them. With an `OnError`, the app says it instead.",
+                    + "\"Nothing was heard.\", unless `Labels` words them. With an `OnError`, the app says it instead. "
+                    + "`Recognize` returning no words counts as nothing heard, and its throwing as \"Speech "
+                    + "recognition failed.\"",
             ],
             Accessibility =
             [
-                "The button shows only where the browser recognizes speech, so no one meets a button that can't work.",
+                "The button shows only where the browser recognizes speech or, with `Recognize`, can record, so no one "
+                    + "meets a button that can't work.",
+                "While `Recognize` runs, the button is busy (`aria-busy`) and shows a spinner; it stays focusable but "
+                    + "takes no press.",
             ],
             AppDuties =
             [
@@ -3910,20 +3931,33 @@ public static class ExampleCatalog
                     + "button then leaves it to you.",
                 "With `OnInterimText`, keep the preview of the words so far out of a live region, since it changes "
                     + "with each word, and clear it when `OnText` brings the phrase or an empty string comes.",
+                "With `Recognize`, keep your speech service quick, since the button is busy until it answers.",
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =
             [
                 "The button shows only once the page is interactive, because finding the browser's speech "
-                    + "recognition takes a script.",
+                    + "recognition, or a way to record, takes a script.",
+            ],
+            Notes =
+            [
+                new("The browser's speech recognition may send the audio to the browser maker's servers, as Chrome's "
+                    + "does, and works only in browsers that have it. With `Recognize`, audio goes only to your "
+                    + "function, and the button works wherever the browser can record, Firefox included."),
+                new("A recording is streamed to .NET whole once recording stops, so `Recognize` gets a stream it can "
+                    + "seek and measure. It stops at `MaxRecordingLength`, and before passing `MaxRecordingSize` "
+                    + "(10 MB unless set); .NET refuses a larger one, which counts as a failure."),
+                new("`Continuous`, `Language` and `OnInterimText` don't apply with `Recognize`: pass your service the "
+                    + "language yourself. A recording with no audio isn't handed over, and nothing is raised for it. The token it gets is canceled when the button goes away."),
+                new("A `Recognize` set or cleared later takes effect once the button isn't listening."),
             ],
             Ready = new(".tb-speech-to-text", "the button's root, once its script has looked for the browser's speech "
-                + "recognition, whether or not it found it"),
+                + "recognition, or a way to record with `Recognize`, whether or not it found one"),
             Target = null,
             Blocks = ["tb-speech-to-text"],
             DataParts =
             [
-                new("button", "The toggle button, pressed while it listens."),
+                new("button", "The toggle button, pressed while it listens, and busy while `Recognize` runs."),
             ],
             Scenario = new("basic", "it starts dictating, hands the app a phrase as the browser does on hearing one, "
                 + "and checks the notes."),
@@ -3939,12 +3973,17 @@ public static class ExampleCatalog
                 "In either kit, `SayInterimAsync(\"...\")` hands the app the words of a phrase still being "
                     + "recognized, which raises `OnInterimText`, and waits until the app has handled them; it keeps "
                     + "listening.",
+                "With `Recognize`, `RecordAsync(bytes)` in either kit hands the button audio as what it recorded and "
+                    + "presses it to stop, which calls `Recognize` with that audio as `audio/webm`, and waits until "
+                    + "the app has handled the text. Pass bytes your fake recognizer understands, such as UTF-8 text.",
+                "In Playwright, `page.RefuseMicrophoneAsync()` makes the fake microphone refuse, so every start fails "
+                    + "as not allowed until the page reloads, with or without `Recognize`.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"notes-dictation\"`, it counts `trailblazor.control.shown` once it "
-                    + "shows, where the browser recognizes speech, and `trailblazor.control.used` with the action "
-                    + "`start` or `stop`. What is said is never recorded.",
+                    + "shows, where the browser recognizes speech or, with `Recognize`, can record, and "
+                    + "`trailblazor.control.used` with the action `start` or `stop`. What is said is never recorded.",
             ],
         },
         new("smart-paste", "Smart paste", ExampleCategory.Actions,

@@ -1741,10 +1741,13 @@ public static class TbStrings
     /// <summary>"Stopped listening": said when the dictation button stops listening.</summary>
     public const string SpeechToTextStopped = "SpeechToText.Stopped";
 
+    /// <summary>"Recognizing speech": said while the app's own recognizer turns a dictation button's recording into text.</summary>
+    public const string SpeechToTextRecognizing = "SpeechToText.Recognizing";
+
     /// <summary>"The microphone isn't allowed.": said when the person or the browser doesn't allow the microphone and the app doesn't handle a dictation button's errors.</summary>
     public const string SpeechToTextNotAllowed = "SpeechToText.NotAllowed";
 
-    /// <summary>"Nothing was heard.": said when nothing was said before the browser gave up waiting and the app doesn't handle a dictation button's errors.</summary>
+    /// <summary>"Nothing was heard.": said when nothing was said before the browser gave up waiting, or the app's own recognizer found no words, and the app doesn't handle a dictation button's errors.</summary>
     public const string SpeechToTextNoSpeech = "SpeechToText.NoSpeech";
 
     /// <summary>"No microphone was found.": said when no microphone was found or it couldn't be used, and the app doesn't handle a dictation button's errors.</summary>
@@ -2870,6 +2873,7 @@ public static class TbStrings
         [SpeechToTextLabel] = "Dictate",
         [SpeechToTextListening] = "Listening",
         [SpeechToTextStopped] = "Stopped listening",
+        [SpeechToTextRecognizing] = "Recognizing speech",
         [SpeechToTextNotAllowed] = "The microphone isn't allowed.",
         [SpeechToTextNoSpeech] = "Nothing was heard.",
         [SpeechToTextNoMicrophone] = "No microphone was found.",

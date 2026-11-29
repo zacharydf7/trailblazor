@@ -1,6 +1,8 @@
 @page "/speech-to-text"
 
-@* A dictation button that keeps listening after each phrase, and one that stops after each. *@
+@* A dictation button that keeps listening after each phrase, one that stops after each, and ones that record for
+   their own recognizer, which reads the fake audio as text: with the default limits, a short length and a small size.
+   *@
 <TbTextField TValue="string" Label="Trail log" @bind-Value="_log">
     <End>
         <TbSpeechToText Label="Dictate log" Continuous OnText="text => (_log, _heard) = (Joined(_log, text), null)"
@@ -11,11 +13,27 @@
 <TbTextField TValue="string" Label="Trail notes" @bind-Value="_notes">
     <End><TbSpeechToText Label="Dictate notes" OnText="text => _notes = Joined(_notes, text)" /></End>
 </TbTextField>
+<TbTextField TValue="string" Label="Trail memo" @bind-Value="_memo">
+    <End>
+        <TbSpeechToText Label="Dictate memo" Recognize="RecognizeAsync" OnText="text => _memo = Joined(_memo, text)" />
+        <TbSpeechToText Label="Dictate brief memo" Recognize="RecognizeAsync"
+                        MaxRecordingLength="TimeSpan.FromSeconds(1)" OnText="text => _memo = Joined(_memo, text)" />
+        <TbSpeechToText Label="Dictate small memo" Recognize="RecognizeAsync" MaxRecordingSize="16"
+                        OnText="text => _memo = Joined(_memo, text)" />
+    </End>
+</TbTextField>
 
 @code {
     private string? _log;
     private string? _notes;
     private string? _heard;
+    private string? _memo;
+
+    private static async Task<string> RecognizeAsync(SpeechRecording recording, CancellationToken cancellationToken)
+    {
+        using var reader = new StreamReader(recording.Audio);
+        return $"{await reader.ReadToEndAsync(cancellationToken)} ({recording.ContentType})";
+    }
 
     private static string Joined(string? before, string text) =>
         string.IsNullOrEmpty(before) ? text : $"{before} {text}";

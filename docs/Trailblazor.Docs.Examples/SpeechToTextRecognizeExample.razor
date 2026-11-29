@@ -1,0 +1,22 @@
+<TbStack Gap="3" Style="max-inline-size: 28rem">
+    <TbTextField TValue="string" Label="Visit notes" @bind-Value="_notes">
+        <End>
+            <TbSpeechToText Label="Dictate visit notes" Recognize="RecognizeAsync" OnText="Append"
+                            MaxRecordingLength="TimeSpan.FromSeconds(30)" />
+        </End>
+    </TbTextField>
+</TbStack>
+
+@code {
+    private string? _notes;
+
+    private void Append(string text) => _notes = string.IsNullOrEmpty(_notes) ? text : $"{_notes} {text}";
+
+    // A real app sends the recording to its own speech service and returns the words it heard. This one has no
+    // service, so it says what it would have sent.
+    private static async Task<string> RecognizeAsync(SpeechRecording recording, CancellationToken cancellationToken)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
+        return $"[{recording.Audio.Length / 1024.0:0.#} KB of {recording.ContentType}]";
+    }
+}

@@ -1,4 +1,6 @@
 @namespace Trailblazor
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @using Microsoft.JSInterop
 @using Trailblazor.Primitives
 @inherits TbComponentBase
@@ -8,18 +10,22 @@
 @inject IAnnouncer Announcer
 @inject IServiceProvider Services
 
-@* The button shows only where the browser recognizes speech, which only its script can tell. data-heard and
-   data-interims count the phrases and partial words the app has handled, which a test waits for. *@
+@* The button shows only where the browser recognizes speech, or can record for Recognize, which only its script can
+   tell. data-heard counts the phrases and recordings the app has handled, and data-interims the partial words, which
+   a test waits for. *@
 <span @ref="_root" @attributes="AdditionalAttributes" style="@Style" hidden="@(!_available)" data-heard="@_heard"
       data-interims="@_interims" class="@ClassNames.Join("tb-speech-to-text", Class)">
     <TbIconButton id="@_buttonId" Icon="BuiltInIcons.Microphone"
                   AriaLabel="@(Label ?? Localizer[TbStrings.SpeechToTextLabel])" Pressed="_listening"
-                  PressedChanged="SetListeningAsync" Disabled="Disabled" data-part="button" />
+                  PressedChanged="SetListeningAsync" Disabled="Disabled" Loading="@(_recognitions > 0 && !_listening)"
+                  data-part="button" />
 </span>
 
 @code {
     private readonly string _buttonId = $"tb-speech-to-text-{Guid.NewGuid():N}";
+    private readonly CancellationTokenSource _gone = new();
     private ElementReference _root;
+    private IJSObjectReference? _module;
     private IJSObjectReference? _handle;
     private DotNetObjectReference<SpeechToTextEvents>? _events;
     private bool _available;
@@ -30,9 +36,15 @@
     // Whether the app has partial words to clear: some were reported and no phrase or stop has come since.
     private bool _interimShown;
     private bool _stopsAfterPhrase;
+    // Whether the script was attached to record for Recognize rather than to use the browser's speech recognition.
+    private bool _records;
+    // The sessions started as recordings whose audio hasn't come yet; each is handed over once.
+    private readonly HashSet<int> _recordings = [];
+    private int _recognitions;
     private bool _disposed;
 
-    /// <summary>Raised with each phrase the browser recognizes, such as to add it to a field.</summary>
+    /// <summary>Raised with each phrase the browser recognizes, or the text <see cref="Recognize"/> returns, trimmed,
+    /// such as to add it to a field.</summary>
     [Parameter]
     public EventCallback<string> OnText { get; set; }
 
@@ -40,22 +52,47 @@
     /// <see cref="OnText"/> then raises the finished phrase. Show the words as a preview, such as in gray after the
     /// field's text, rather than adding them, and clear the preview when <see cref="OnText"/> brings the phrase, since
     /// this isn't raised with it. When listening stops before the phrase is finished, this is raised with an empty
-    /// string, which means clear the preview. Setting it takes effect the next time the button starts listening.
-    /// </summary>
+    /// string, which means clear the preview. Setting it takes effect the next time the button starts listening. With
+    /// <see cref="Recognize"/> it isn't used.</summary>
     [Parameter]
     public EventCallback<string> OnInterimText { get; set; }
+
+    /// <summary>In place of the browser's speech recognition, records from the microphone and hands each recording to
+    /// the app's own speech recognizer, which returns the text heard. The button then shows wherever the browser can
+    /// record, and audio goes only where this sends it. It records until the button is pressed again or
+    /// <see cref="MaxRecordingLength"/> or <see cref="MaxRecordingSize"/> is reached. <see cref="Continuous"/>,
+    /// <see cref="Language"/> and <see cref="OnInterimText"/> don't apply. A recording with no audio isn't handed
+    /// over, and nothing is raised for it. While it runs, the button shows it's busy
+    /// and takes no press; the token is canceled when the button goes away. Blank text raises <see cref="OnError"/>
+    /// with <see cref="SpeechToTextError.NoSpeech"/>, and an exception is logged and raises it with
+    /// <see cref="SpeechToTextError.Other"/>. Set or cleared later, it takes effect once the button isn't listening.
+    /// </summary>
+    [Parameter]
+    public Func<SpeechRecording, CancellationToken, Task<string>>? Recognize { get; set; }
+
+    /// <summary>The longest recording made for <see cref="Recognize"/>; recording stops on reaching it. Defaults to one
+    /// minute; <see cref="Timeout.InfiniteTimeSpan"/>, or more than about 24 days, sets no limit.</summary>
+    [Parameter]
+    public TimeSpan MaxRecordingLength { get; set; } = TimeSpan.FromMinutes(1);
+
+    /// <summary>The largest recording, in bytes, made for <see cref="Recognize"/>; recording stops before passing it,
+    /// and .NET refuses a larger one. Must be positive. Defaults to 10 MB, far more than a minute of audio takes in any
+    /// browser.</summary>
+    [Parameter]
+    public long MaxRecordingSize { get; set; } = 10 * 1024 * 1024;
 
     /// <summary>Raised when recognition fails, such as when the microphone isn't allowed. Without it, the button says
     /// why itself, in words <see cref="Labels"/> can change; with it, saying so is up to the app.</summary>
     [Parameter]
     public EventCallback<SpeechToTextError> OnError { get; set; }
 
-    /// <summary>The language spoken, such as <c>"en-US"</c>. Defaults to the page's language.</summary>
+    /// <summary>The language spoken, such as <c>"en-US"</c>. Defaults to the page's language. With
+    /// <see cref="Recognize"/> it isn't used; give your recognizer the language yourself.</summary>
     [Parameter]
     public string? Language { get; set; }
 
     /// <summary>Keeps listening across pauses until the button is pressed again. Defaults to false, which stops after
-    /// the first phrase.</summary>
+    /// the first phrase. With <see cref="Recognize"/> it isn't used.</summary>
     [Parameter]
     public bool Continuous { get; set; }
 
@@ -67,16 +104,16 @@
     [Parameter]
     public bool Disabled { get; set; }
 
-    /// <summary>The words it says to screen readers as it starts and stops listening, and why it stopped when the app
-    /// doesn't handle <see cref="OnError"/>.</summary>
+    /// <summary>The words it says to screen readers as it starts and stops listening, as <see cref="Recognize"/>
+    /// starts, and why it stopped when the app doesn't handle <see cref="OnError"/>.</summary>
     [Parameter]
     public SpeechToTextLabels Labels { get; set; } = new();
 
     /// <summary>A label this button's use is counted under, such as <c>"notes-dictation"</c>, so the app can count how
     /// often people see it and start or stop listening through the <c>Trailblazor</c> meter. It counts as seen once
-    /// it shows, where the browser recognizes speech. Controls that share a label count together; a control without
-    /// one isn't counted. It names what the control does, never the user, and what is said is never recorded.
-    /// </summary>
+    /// it shows, where the browser recognizes speech or, with <see cref="Recognize"/>, can record. Controls that share
+    /// a label count together; a control without one isn't counted. It names what the control does, never the user,
+    /// and what is said is never recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -100,24 +137,36 @@
             Telemetry.Rendered(TelemetryName);
         }
 
-        if (!firstRender || !RendererInfo.IsInteractive)
+        // Recognize set or cleared after the first render takes the other route once the button isn't listening.
+        var records = Recognize is not null;
+        if (RendererInfo.IsInteractive && (firstRender || (_module is not null && !_listening && records != _records)))
         {
-            return;
+            await AttachAsync(records);
         }
+    }
 
+    private async Task AttachAsync(bool records)
+    {
+        _records = records;
         try
         {
-            var module = await Modules.ImportAsync("./_content/Trailblazor/speech-to-text.js");
+            _module ??= await Modules.ImportAsync("./_content/Trailblazor/speech-to-text.js");
             if (_disposed)
             {
                 return;
             }
 
-            _events = DotNetObjectReference.Create(
+            _events ??= DotNetObjectReference.Create(
                 new SpeechToTextEvents(DispatchExceptionAsync, _buttonId, TextAsync, InterimTextAsync, ErrorAsync,
-                    StoppedByAsync,
-                    () => _listening && _stopsAfterPhrase ? _session : null));
-            var handle = await module.InvokeAsync<IJSObjectReference?>("attachSpeechToText", _root, _events);
+                    StoppedByAsync, RecordedAsync, () => _listening && _stopsAfterPhrase ? _session : null,
+                    () => _listening && _records ? _session : null));
+            if (_handle is { } attached)
+            {
+                _handle = null;
+                await attached.DisposeHandleAsync();
+            }
+
+            var handle = await _module.InvokeAsync<IJSObjectReference?>("attachSpeechToText", _root, _events, records);
             if (_disposed && handle is not null)
             {
                 await handle.DisposeHandleAsync();
@@ -125,9 +174,10 @@
             }
 
             _handle = handle;
-            _available = handle is not null;
-            if (_available)
+            var available = handle is not null;
+            if (available != _available)
             {
+                _available = available;
                 StateHasChanged();
             }
         }
@@ -150,7 +200,19 @@
             _stopsAfterPhrase = !Continuous;
             Telemetry.Used(TelemetryName, "start");
             Announcer.Polite(Labels.Listening ?? Localizer[TbStrings.SpeechToTextListening]);
-            await _handle.InvokeVoidAsync("start", Language, Continuous, ++_session, OnInterimText.HasDelegate);
+            if (_records)
+            {
+                _recordings.Add(++_session);
+                // A browser's timer fires at once when asked to wait longer than about 24 days.
+                var endless = MaxRecordingLength == Timeout.InfiniteTimeSpan
+                    || MaxRecordingLength.TotalMilliseconds > int.MaxValue;
+                await _handle.InvokeVoidAsync("record", _session,
+                    endless ? null : MaxRecordingLength.TotalMilliseconds, MaxRecordingSize);
+            }
+            else
+            {
+                await _handle.InvokeVoidAsync("start", Language, Continuous, ++_session, OnInterimText.HasDelegate);
+            }
         }
         else
         {
@@ -203,22 +265,23 @@
 
     // Without an OnError, the reason is said, so a refused microphone isn't silent; a stop that cut recognition short
     // ("aborted") says nothing more than "Stopped listening".
-    private Task ErrorAsync(string error)
+    private Task ErrorAsync(string error) => FailedAsync(error switch
     {
-        var reason = error switch
-        {
-            "not-allowed" or "service-not-allowed" => SpeechToTextError.NotAllowed,
-            "no-speech" => SpeechToTextError.NoSpeech,
-            "audio-capture" => SpeechToTextError.NoMicrophone,
-            "network" => SpeechToTextError.Network,
-            _ => SpeechToTextError.Other,
-        };
+        "not-allowed" or "service-not-allowed" => SpeechToTextError.NotAllowed,
+        "no-speech" => SpeechToTextError.NoSpeech,
+        "audio-capture" => SpeechToTextError.NoMicrophone,
+        "network" => SpeechToTextError.Network,
+        _ => SpeechToTextError.Other,
+    }, said: error != "aborted");
+
+    private Task FailedAsync(SpeechToTextError reason, bool said = true)
+    {
         if (OnError.HasDelegate)
         {
             return OnError.InvokeAsync(reason);
         }
 
-        if (error != "aborted")
+        if (said)
         {
             Announcer.Polite(reason switch
             {
@@ -231,6 +294,73 @@
         }
 
         return Task.CompletedTask;
+    }
+
+    // The script hands over each recording once it stops, or null when nothing was recorded. A session that wasn't
+    // started as a recording, or was already handed over, is ignored, so a client can't run the recognizer at will.
+    private async Task RecordedAsync(int session, IJSStreamReference? recording, string contentType)
+    {
+        await using var handed = recording;
+        if (!_recordings.Remove(session))
+        {
+            return;
+        }
+
+        try
+        {
+            await StoppedByAsync(session);
+            if (recording is not null && Recognize is { } recognize && !_disposed)
+            {
+                await RecognizeAsync(recognize, recording, contentType);
+            }
+        }
+        finally
+        {
+            _heard++;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RecognizeAsync(Func<SpeechRecording, CancellationToken, Task<string>> recognize,
+        IJSStreamReference recording, string contentType)
+    {
+        _recognitions++;
+        Announcer.Polite(Labels.Recognizing ?? Localizer[TbStrings.SpeechToTextRecognizing]);
+        StateHasChanged();
+        string text;
+        try
+        {
+            // Read whole first, so the app gets a stream it can seek and measure.
+            using var audio = new MemoryStream();
+            await using (var stream = await recording.OpenReadStreamAsync(MaxRecordingSize, _gone.Token))
+            {
+                await stream.CopyToAsync(audio, _gone.Token);
+            }
+
+            audio.Position = 0;
+            text = await recognize(new SpeechRecording(audio, contentType), _gone.Token);
+        }
+        // Cut short only when the button goes away, with nothing left to report to.
+        catch (Exception) when (_gone.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception exception)
+        {
+            // A failure, as when the app's service is down, is said rather than rethrown, which would end a Blazor
+            // Server circuit.
+            Services.GetService<ILogger<TbSpeechToText>>()?.LogWarning(exception,
+                "Speech to text {Name} couldn't recognize a recording.", TelemetryName);
+            await FailedAsync(SpeechToTextError.Other);
+            return;
+        }
+        finally
+        {
+            _recognitions--;
+        }
+
+        await (string.IsNullOrWhiteSpace(text) ? FailedAsync(SpeechToTextError.NoSpeech)
+            : OnText.InvokeAsync(text.Trim()));
     }
 
     // An earlier recognition can end after the next start was sent, and mustn't unpress the button for the new one.
@@ -258,6 +388,7 @@
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        _gone.Cancel();
         if (_handle is not null)
         {
             await _handle.DisposeHandleAsync();

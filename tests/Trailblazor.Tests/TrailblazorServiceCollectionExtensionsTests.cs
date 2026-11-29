@@ -28,7 +28,8 @@ public class TrailblazorServiceCollectionExtensionsTests
         // The framework's own types and enums need nothing kept. A type parameter's closed type can't be seen here, so
         // a type sent through BrowserListener<T>, such as Viewport, goes on AddTrailblazor's list by hand.
         Assert.Empty(events.Concat(invokable).Distinct().Where(type => !type.IsGenericParameter && !type.IsEnum
-            && type.Namespace?.StartsWith("System", StringComparison.Ordinal) != true).Except(kept!));
+            && type.Namespace?.StartsWith("System", StringComparison.Ordinal) != true
+            && type.Namespace?.StartsWith("Microsoft.", StringComparison.Ordinal) != true).Except(kept!));
     }
 
     [Fact]

@@ -9237,3 +9237,16 @@ Trailblazor.TbCarousel.SlidesPerView.get -> int
 Trailblazor.TbCarousel.SlidesPerView.set -> void
 Trailblazor.TbCarousel.Swipeable.get -> bool
 Trailblazor.TbCarousel.Swipeable.set -> void
+Trailblazor.SpeechRecording
+Trailblazor.SpeechRecording.Audio.get -> System.IO.Stream!
+Trailblazor.SpeechRecording.ContentType.get -> string!
+Trailblazor.SpeechRecording.SpeechRecording(System.IO.Stream! audio, string! contentType) -> void
+Trailblazor.SpeechToTextLabels.Recognizing.get -> string?
+Trailblazor.SpeechToTextLabels.Recognizing.init -> void
+Trailblazor.TbSpeechToText.MaxRecordingLength.get -> System.TimeSpan
+Trailblazor.TbSpeechToText.MaxRecordingLength.set -> void
+Trailblazor.TbSpeechToText.MaxRecordingSize.get -> long
+Trailblazor.TbSpeechToText.MaxRecordingSize.set -> void
+Trailblazor.TbSpeechToText.Recognize.get -> System.Func<Trailblazor.SpeechRecording!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string!>!>?
+Trailblazor.TbSpeechToText.Recognize.set -> void
+const Trailblazor.TbStrings.SpeechToTextRecognizing = "SpeechToText.Recognizing" -> string!

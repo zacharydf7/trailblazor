@@ -18,4 +18,5 @@ interface Window {
 
 declare const DotNet: {
     createJSObjectReference(value: object): object;
+    createJSStreamReference(value: ArrayBuffer | ArrayBufferView | Blob): object;
 };

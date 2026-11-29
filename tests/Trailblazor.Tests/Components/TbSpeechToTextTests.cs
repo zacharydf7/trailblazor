@@ -1,6 +1,7 @@
 using System.Diagnostics.Metrics;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.JSInterop;
@@ -25,6 +26,7 @@ public class TbSpeechToTextTests : BunitContext
         var handle = _module.SetupModule("attachSpeechToText", _ => true);
         handle.SetupVoid("start", _ => true).SetVoidResult();
         handle.SetupVoid("stop").SetVoidResult();
+        handle.SetupVoid("record", _ => true).SetVoidResult();
         handle.SetupVoid("dispose").SetVoidResult();
         return handle;
     }
@@ -309,6 +311,241 @@ public class TbSpeechToTextTests : BunitContext
         Assert.Equal([SpeechToTextError.NotAllowed, SpeechToTextError.NoSpeech, SpeechToTextError.NoMicrophone,
             SpeechToTextError.Network, SpeechToTextError.Other], _errors);
         Assert.Empty(Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    private IRenderedComponent<TbSpeechToText> RenderRecorder(
+        Func<SpeechRecording, CancellationToken, Task<string>> recognize, bool handlesErrors = false) =>
+        Render<TbSpeechToText>(parameters =>
+        {
+            parameters.Add(button => button.Label, "Dictate notes")
+                .Add(button => button.OnText, text => _said.Add(text)).Add(button => button.Recognize, recognize);
+            if (handlesErrors)
+            {
+                parameters.Add(button => button.OnError, error => _errors.Add(error));
+            }
+        });
+
+    [Fact]
+    public async Task RecordAsync_ShouldHandRecognizeTheRecordingAndOnTextItsText_WhenGivenRecognize()
+    {
+        var handle = Recognizes();
+        List<byte[]> recordings = [];
+        string? contentType = null;
+        var cut = RenderRecorder(async (recording, _) =>
+        {
+            using var audio = new MemoryStream();
+            await recording.Audio.CopyToAsync(audio);
+            recordings.Add(audio.ToArray());
+            contentType = recording.ContentType;
+            return " Muddy by the bridge ";
+        });
+        var button = cut.Tb().SpeechToText("Dictate notes");
+
+        await button.StartAsync();
+        await button.RecordAsync([1, 2, 3]);
+
+        Assert.Equal(true, JSInterop.Invocations["attachSpeechToText"].Single().Arguments[2]);
+        Assert.Equal([1, 60_000d, 10_485_760L], handle.Invocations["record"].Single().Arguments);
+        Assert.Equal([1, 2, 3], Assert.Single(recordings));
+        Assert.Equal("audio/webm", contentType);
+        Assert.Equal(["Muddy by the bridge"], _said);
+        Assert.False(button.IsListening);
+        Assert.Equal(["Listening", "Stopped listening", "Recognizing speech"],
+            Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task RecordAsync_ShouldShowTheButtonBusyAndTakeNoPress_WhenRecognizeIsRunning()
+    {
+        var handle = Recognizes();
+        var answer = new TaskCompletionSource<string>();
+        var cut = RenderRecorder((_, _) => answer.Task);
+        var button = cut.Tb().SpeechToText("Dictate notes");
+        await button.StartAsync();
+
+        var recording = button.RecordAsync([1]);
+        var busy = cut.Find("button").GetAttribute("aria-busy");
+        await cut.Find("button").ClickAsync(new MouseEventArgs { Detail = 1 });
+        var pressedWhileBusy = button.IsListening;
+        await cut.InvokeAsync(() => answer.SetResult("Muddy"));
+        await recording;
+
+        Assert.Equal(("true", false), (busy, pressedWhileBusy));
+        Assert.Single(handle.Invocations["record"]);
+        Assert.Null(cut.Find("button").GetAttribute("aria-busy"));
+        Assert.Equal(["Muddy"], _said);
+    }
+
+    [Fact]
+    public async Task RecordAsync_ShouldSayRecognitionFailedAndFreeTheButton_WhenRecognizeThrows()
+    {
+        Recognizes();
+        var cut = RenderRecorder((_, _) => Task.FromException<string>(new HttpRequestException("Unreachable")));
+        var button = cut.Tb().SpeechToText("Dictate notes");
+
+        await button.StartAsync();
+        await button.RecordAsync([1]);
+
+        Assert.Empty(_said);
+        Assert.Null(cut.Find("button").GetAttribute("aria-busy"));
+        Assert.Equal("Speech recognition failed.", Services.GetRequiredService<FakeAnnouncer>().Polite[^1]);
+    }
+
+    [Fact]
+    public async Task RecordAsync_ShouldRaiseOnError_WhenRecognizeFindsNoWordsOrThrows()
+    {
+        Recognizes();
+        var answers = new Queue<Task<string>>([Task.FromResult("  "),
+            Task.FromException<string>(new HttpRequestException("Unreachable"))]);
+        var cut = RenderRecorder((_, _) => answers.Dequeue(), handlesErrors: true);
+        var button = cut.Tb().SpeechToText("Dictate notes");
+
+        await button.StartAsync();
+        await button.RecordAsync([1]);
+        await button.StartAsync();
+        await button.RecordAsync([2]);
+
+        Assert.Equal([SpeechToTextError.NoSpeech, SpeechToTextError.Other], _errors);
+        Assert.Empty(_said);
+    }
+
+    [Fact]
+    public async Task RecordAsync_ShouldNotReachRecognize_WhenTheRecordingIsLargerThanMaxRecordingSize()
+    {
+        Recognizes();
+        var called = false;
+        var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes")
+            .Add(button => button.MaxRecordingSize, 2).Add(button => button.Recognize, (_, _) =>
+            {
+                called = true;
+                return Task.FromResult("Muddy");
+            }));
+        var button = cut.Tb().SpeechToText("Dictate notes");
+
+        await button.StartAsync();
+        await button.RecordAsync([1, 2, 3]);
+
+        Assert.False(called);
+        Assert.Equal("Speech recognition failed.", Services.GetRequiredService<FakeAnnouncer>().Polite[^1]);
+    }
+
+    [Fact]
+    public async Task DisposeAsync_ShouldCancelRecognize_WhenTheButtonGoesAwayWhileItRuns()
+    {
+        Recognizes();
+        var token = CancellationToken.None;
+        var cut = RenderRecorder(async (_, given) =>
+        {
+            token = given;
+            await Task.Delay(Timeout.Infinite, given);
+            return "Muddy";
+        });
+        var button = cut.Tb().SpeechToText("Dictate notes");
+        await button.StartAsync();
+
+        var recording = button.RecordAsync([1]);
+        await DisposeComponentsAsync();
+        await recording;
+
+        Assert.True(token.IsCancellationRequested);
+        Assert.Empty(_said);
+        Assert.DoesNotContain("Speech recognition failed.", Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task Recorded_ShouldUnpressTheButtonAndSaySo_WhenRecordingReachesItsLimit()
+    {
+        Recognizes();
+        var cut = RenderRecorder((_, _) => Task.FromResult("Muddy"));
+        var button = cut.Tb().SpeechToText("Dictate notes");
+        var events = (DotNetObjectReference<SpeechToTextEvents>)JSInterop.Invocations["attachSpeechToText"]
+            .Single().Arguments[1]!;
+
+        await button.StartAsync();
+        await cut.InvokeAsync(() => events.Value.OnRecorded(1, null, ""));
+
+        Assert.False(button.IsListening);
+        Assert.Equal(["Listening", "Stopped listening"], Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task Recorded_ShouldIgnoreTheRecording_WhenItsSessionWasHandedOverOrNeverRecorded()
+    {
+        Recognizes();
+        var calls = 0;
+        var cut = RenderRecorder((_, _) => Task.FromResult($"Call {++calls}"));
+        var button = cut.Tb().SpeechToText("Dictate notes");
+        var events = (DotNetObjectReference<SpeechToTextEvents>)JSInterop.Invocations["attachSpeechToText"]
+            .Single().Arguments[1]!;
+
+        await button.StartAsync();
+        await button.RecordAsync([1]);
+        await cut.InvokeAsync(() => events.Value.OnRecorded(1, new RecordedAudio([2]), "audio/webm"));
+        await cut.InvokeAsync(() => events.Value.OnRecorded(7, new RecordedAudio([3]), "audio/webm"));
+
+        Assert.Equal(1, calls);
+        Assert.Equal(["Call 1"], _said);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(30 * 24 * 60 * 60 * 1000L)]
+    public async Task StartAsync_ShouldRecordWithNoLengthLimit_WhenGivenAnEndlessMaxRecordingLength(
+        long milliseconds)
+    {
+        var handle = Recognizes();
+        var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes")
+            .Add(button => button.MaxRecordingLength, TimeSpan.FromMilliseconds(milliseconds))
+            .Add(button => button.Recognize, (_, _) => Task.FromResult("Muddy")));
+
+        await cut.Tb().SpeechToText("Dictate notes").StartAsync();
+
+        Assert.Null(handle.Invocations["record"].Single().Arguments[1]);
+    }
+
+    [Fact]
+    public async Task Recognize_ShouldTakeEffectOnceTheButtonStops_WhenSetAfterTheFirstRender()
+    {
+        var handle = Recognizes();
+        var cut = RenderButton();
+        var button = cut.Tb().SpeechToText("Dictate notes");
+
+        await button.StartAsync();
+        cut.Render(parameters => parameters.Add(speech => speech.Recognize, (_, _) => Task.FromResult("Muddy")));
+        var attachedWhileListening = JSInterop.Invocations["attachSpeechToText"].Count;
+        await button.StopAsync();
+        await button.StartAsync();
+        await button.RecordAsync([1]);
+
+        Assert.Equal(1, attachedWhileListening);
+        Assert.Equal([false, true], JSInterop.Invocations["attachSpeechToText"].Select(call => call.Arguments[2]));
+        Assert.Single(handle.Invocations["record"]);
+        Assert.Equal(["Muddy"], _said);
+    }
+
+    [Fact]
+    public async Task RecordAsync_ShouldThrow_WhenTheButtonListensThroughTheBrowser()
+    {
+        Recognizes();
+        var button = RenderButton().Tb().SpeechToText("Dictate notes");
+        await button.StartAsync();
+
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() => button.RecordAsync([1]));
+
+        Assert.Equal("The dictation button listens through the browser's speech recognition; it records only with "
+            + "Recognize. Hand it a phrase with SayAsync.", thrown.Message);
+    }
+
+    [Fact]
+    public async Task SayAsync_ShouldThrow_WhenTheButtonRecordsForRecognize()
+    {
+        Recognizes();
+        var button = RenderRecorder((_, _) => Task.FromResult("Muddy")).Tb().SpeechToText("Dictate notes");
+        await button.StartAsync();
+
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() => button.SayAsync("Muddy"));
+
+        Assert.Equal("The dictation button records for Recognize; hand it audio with RecordAsync.", thrown.Message);
     }
 
     [Fact]

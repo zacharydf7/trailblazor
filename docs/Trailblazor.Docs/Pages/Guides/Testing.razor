@@ -567,7 +567,9 @@
                             <code>SayAsync(text)</code> hands the app a phrase as the browser would on hearing it, and
                             without <code>Continuous</code> then stops listening, as a browser does after one phrase.
                             <code>SayInterimAsync(text)</code> hands it words of a phrase still being recognized, which
-                            raises <code>OnInterimText</code>, and keeps listening.
+                            raises <code>OnInterimText</code>, and keeps listening. With <code>Recognize</code>,
+                            <code>RecordAsync(bytes)</code> hands it audio as what it recorded and presses it to stop,
+                            which calls <code>Recognize</code> with that audio.
                             <code>IsListening</code> and <code>IsAvailable</code> read the button.
                         </td>
                     </tr>
@@ -2055,11 +2057,15 @@
         new("Speech to text", "Its button's Label", "`SpeechToText(label).StartAsync()` and `StopAsync()` press "
             + "the button and wait for it to change. `IsListeningAsync()` reads whether it's listening, and "
             + "`IsAvailableAsync()` whether the button shows, which it does where the browser recognizes "
-            + "speech. A test browser has no microphone, so call `page.UseFakeSpeechAsync()` before the page "
-            + "opens the app, or reload the page after. Then `SayAsync(text)` hands the app a phrase and waits until "
+            + "speech or, with `Recognize`, can record. A test browser has no microphone, so call "
+            + "`page.UseFakeSpeechAsync()` before the page opens the app, or reload the page after. Then "
+            + "`SayAsync(text)` hands the app a phrase and waits until "
             + "the app has handled it and, without `Continuous`, until the button stops listening. "
             + "`SayInterimAsync(text)` hands it words of a phrase still being recognized and waits until the app has "
-            + "handled them; it keeps listening."),
+            + "handled them; it keeps listening. With `Recognize`, `RecordAsync(bytes)` hands it audio as what it "
+            + "recorded, presses it to stop, and waits until the app has handled the text `Recognize` returned. "
+            + "`page.RefuseMicrophoneAsync()` makes the fake microphone refuse, so every start fails as not "
+            + "allowed until the page reloads."),
         new("Text", "Its whole text", "`Text(text).IsCutAsync()` reads whether text with `ShowFullText`, "
             + "`MaxLength` or a middle cut is cut off, waiting for its script's first measurement when it has "
             + "`ShowFullText`, or is cut in the middle to fit its box, on an interactive page. `FullTextAsync()` "
