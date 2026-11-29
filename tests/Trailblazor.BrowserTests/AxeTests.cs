@@ -322,8 +322,9 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
             Button(page, "More map actions")))],
         ["data-grid"] =
         [
-            new(new("menu", "Options for Length (km)"),
-                page => ClickWhenReadyAsync(Grid(page, "Trail widths"), Button(page, "Options for Length (km)"))),
+            // The pinned columns grid has column menus too, with the same names.
+            new(new("menu", "Options for Length (km)"), page => ClickWhenReadyAsync(Grid(page, "Trail widths"),
+                Grid(page, "Trail widths").GetByRole(AriaRole.Button, new() { Name = "Options for Length (km)" }))),
             new(new("dialog", "Filter Sites"),
                 page => ClickWhenReadyAsync(Grid(page, "Campsites"), Button(page, "Filter Sites"))),
         ],
