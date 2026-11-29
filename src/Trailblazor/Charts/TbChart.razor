@@ -170,7 +170,7 @@
         }
         @* The plot is one element whether it has anything to draw or not, so the script stays on it. The script reads
            each place's name from it, and each series' values and points from the series' own element. *@
-        <div @ref="_plot" id="@_plotId" data-part="plot" data-places="@(blank ? null : Places(plan))"
+        <div @ref="_plot" id="@PlotId" data-part="plot" data-places="@(blank ? null : Places(plan))"
              data-at="@(blank ? null : At(plan))" data-horizontal="@(Horizontal ? "" : null)"
              data-zoomable="@(_extent is null || !RendererInfo.IsInteractive ? null : "")"
              data-zoomed="@(Axes.X?.CurrentView is null ? null : "")"

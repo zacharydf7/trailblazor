@@ -70,8 +70,8 @@
      class="tb-dock">
     @Content(_declared, panels)
     @* A tab list holds only tabs, so the hint that describes a closable tab sits outside it. *@
-    <span id="@_closeHintId" hidden>@(Labels.CloseHint ?? Localizer[TbStrings.DockCloseHint])</span>
-    <span id="@_modifiedHintId" hidden>@(Labels.Modified ?? Localizer[TbStrings.DockModified])</span>
+    <span id="@CloseHintId" hidden>@(Labels.CloseHint ?? Localizer[TbStrings.DockCloseHint])</span>
+    <span id="@ModifiedHintId" hidden>@(Labels.Modified ?? Localizer[TbStrings.DockModified])</span>
     @* The script shows this over the place where a dragged tab's panel would land. *@
     <div data-part="drop-mark" aria-hidden="true" class="tb-dock__drop"></div>
     @foreach (var slot in slots)
@@ -334,9 +334,10 @@
     private const string PopOutAction = "pop_out";
     private const string ReturnAction = "return";
 
-    private readonly string _id = $"tb-dock-{Guid.NewGuid():N}";
-    private readonly string _closeHintId;
-    private readonly string _modifiedHintId;
+    private string Id => field ??= $"tb-dock-{ElementIds.For(Services).Next()}";
+    private string CloseHintId => $"{Id}-close-hint";
+    private string ModifiedHintId => $"{Id}-modified-hint";
+
     // The panels whose CanClose is being answered.
     private readonly HashSet<string> _asked = [];
     private readonly List<TbDockPanel> _panels = [];
@@ -429,8 +430,6 @@
     /// <summary>Creates the dock.</summary>
     public TbDockManager()
     {
-        _closeHintId = $"{_id}-close-hint";
-        _modifiedHintId = $"{_id}-modified-hint";
         _select = new(panel => () => SelectAsync(panel));
         _close = new(panel => () => CloseFromTabAsync(panel));
     }
@@ -720,7 +719,7 @@
                 _keptWindows.Remove(panel);
                 return Task.CompletedTask;
             },
-            EngageFromScriptAsync, tab => tab.StartsWith($"{_id}-tab-", StringComparison.Ordinal)));
+            EngageFromScriptAsync, tab => tab.StartsWith($"{Id}-tab-", StringComparison.Ordinal)));
         var handle = await module.InvokeAsync<IJSObjectReference?>("attachDock", _root, _report);
         if (handle is not null && _disposed)
         {
@@ -847,14 +846,14 @@
         builder.CloseComponent();
     };
 
-    private string TabId(string panel) => $"{_id}-tab-{panel}";
+    private string TabId(string panel) => $"{Id}-tab-{panel}";
 
-    private string PanelId(string panel) => $"{_id}-panel-{panel}";
+    private string PanelId(string panel) => $"{Id}-panel-{panel}";
 
     private string ReturnHintId(string panel) => $"{PanelId(panel)}-modified";
 
     private string? WithModifiedHint(IReadOnlyDictionary<string, object> trigger, TbDockPanel panel) =>
-        panel.Modified ? $"{trigger.GetValueOrDefault("aria-describedby")} {_modifiedHintId}".Trim()
+        panel.Modified ? $"{trigger.GetValueOrDefault("aria-describedby")} {ModifiedHintId}".Trim()
             : trigger.GetValueOrDefault("aria-describedby") as string;
 
     // Only a dock that runs on the server stops working when the connection to the server is lost.
@@ -1137,13 +1136,13 @@
     // What describes a tab to screen readers: that its panel has unsaved changes, and how to close it.
     private string? TabHints(TbDockPanel panel)
     {
-        var hints = new[] { panel.Modified ? _modifiedHintId : null, panel.Closable ? _closeHintId : null }
+        var hints = new[] { panel.Modified ? ModifiedHintId : null, panel.Closable ? CloseHintId : null }
             .OfType<string>().ToList();
         return hints.Count == 0 ? null : string.Join(' ', hints);
     }
 
     // A prefix that no other id here uses, so a panel whose id has a hyphen can't take another's.
-    private string TitleId(string panel) => $"{_id}-title-{panel}";
+    private string TitleId(string panel) => $"{Id}-title-{panel}";
 
     // The showing tab of the group that fills the dock, which covers the others, or else of the first group or window.
     private string? FirstShowingTab()
@@ -1493,11 +1492,11 @@
                 @foreach (var each in hidden)
                 {
                     var (id, panel) = (each.Panel, Panel(each.Panel)!);
-                    <button @key="id" @ref="_stripButtons[id]" type="button" id="@($"{_id}-strip-{id}")"
+                    <button @key="id" @ref="_stripButtons[id]" type="button" id="@($"{Id}-strip-{id}")"
                             data-part="strip-button" data-panel="@id"
                             aria-expanded="@(_layout.Revealed == id ? "true" : "false")"
                             aria-controls="@(_rendered.Contains(id) ? PanelId(id) : null)"
-                            aria-describedby="@(panel.Modified ? _modifiedHintId : null)"
+                            aria-describedby="@(panel.Modified ? ModifiedHintId : null)"
                             data-modified="@(panel.Modified ? "" : null)"
                             class="tb-dock__strip-button" @onclick="() => ToggleRevealAsync(id)">
                         @if (panel.Icon is { } icon)

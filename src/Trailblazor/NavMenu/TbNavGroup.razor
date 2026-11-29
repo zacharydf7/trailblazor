@@ -22,7 +22,10 @@
 </li>
 
 @code {
-    private readonly string _id = $"tb-nav-group-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string Id => field ??= $"tb-nav-group-{ElementIds.For(Services).Next()}";
     private bool _expanded;
     // Counts the toggles whose ExpandedChanged has finished, so a test can wait for the app's answer.
     private int _commits;
@@ -62,7 +65,7 @@
     [CascadingParameter]
     private TbNavGroup? Parent { get; set; }
 
-    private string ItemsId => $"{_id}-items";
+    private string ItemsId => $"{Id}-items";
 
     private bool Open => _expanded && !Disabled;
 

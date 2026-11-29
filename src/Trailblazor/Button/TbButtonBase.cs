@@ -29,9 +29,9 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     private TimeSpan _coolingFor;
     private ITimer? _cooledTimer;
     private ITimer? _cooldownTimer;
-    private readonly string _cooldownId = $"tb-button-cooldown-{Guid.NewGuid():N}";
-    private readonly string _reasonId = $"tb-button-reason-{Guid.NewGuid():N}";
-    private readonly string _reasonTipId = $"tb-button-reason-tip-{Guid.NewGuid():N}";
+    private string CooldownId => field ??= $"tb-button-cooldown-{ElementIds.For(Services).Next()}";
+    private string ReasonId => field ??= $"tb-button-reason-{ElementIds.For(Services).Next()}";
+    private string ReasonTipId => field ??= $"tb-button-reason-tip-{ElementIds.For(Services).Next()}";
 
     /// <summary>How strongly the button is drawn.</summary>
     [Parameter]
@@ -165,7 +165,7 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
 
 
     private string? DescribedBy => ClassNames.Joined([Theirs("aria-describedby") as string,
-        Cooling ? _cooldownId : null, ShowsReason ? _reasonId : null], " ");
+        Cooling ? CooldownId : null, ShowsReason ? ReasonId : null], " ");
 
     // The reason shows while the button is off, and keeps the button a tab stop so the reason can be reached.
     private protected bool ShowsReason => Off && !string.IsNullOrWhiteSpace(DisabledReason);

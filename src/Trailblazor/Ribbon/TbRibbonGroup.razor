@@ -1,22 +1,25 @@
 @namespace Trailblazor
 @inherits TbComponentBase
 
-<div @attributes="AdditionalAttributes" role="group" aria-labelledby="@_labelId" data-part="group" style="@Style"
+<div @attributes="AdditionalAttributes" role="group" aria-labelledby="@LabelId" data-part="group" style="@Style"
      data-collapse-order="@CollapseOrder" class="@ClassNames.Join("tb-ribbon__group", Class)">
     @* The ribbon's script shows this while the group is collapsed, and it opens the group's items as a popup. *@
-    <TbButton hidden aria-expanded="false" aria-controls="@_itemsId" popovertarget="@_itemsId" data-part="group-button"
+    <TbButton hidden aria-expanded="false" aria-controls="@ItemsId" popovertarget="@ItemsId" data-part="group-button"
               data-key-tip="@KeyTip" StartIcon="Icon" EndIcon="BuiltInIcons.ChevronDown" Variant="Variant.Text"
               Tone="Tone.Neutral"
               Size="Size.Small" Class="tb-ribbon__button tb-ribbon__button--large tb-ribbon__group-button">
         @Label
     </TbButton>
-    <div id="@_itemsId" data-part="items" class="tb-ribbon__items">@ChildContent</div>
-    <span id="@_labelId" data-part="group-label" class="tb-ribbon__group-label">@Label</span>
+    <div id="@ItemsId" data-part="items" class="tb-ribbon__items">@ChildContent</div>
+    <span id="@LabelId" data-part="group-label" class="tb-ribbon__group-label">@Label</span>
 </div>
 
 @code {
-    private readonly string _labelId = $"tb-ribbon-group-{Guid.NewGuid():N}";
-    private readonly string _itemsId = $"tb-ribbon-items-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string LabelId => field ??= $"tb-ribbon-group-{ElementIds.For(Services).Next()}";
+    private string ItemsId => field ??= $"tb-ribbon-items-{ElementIds.For(Services).Next()}";
 
     /// <summary>The group's name, such as "Clipboard", shown under its controls, and on the button the group
     /// collapses into when the ribbon is too narrow. Required.</summary>

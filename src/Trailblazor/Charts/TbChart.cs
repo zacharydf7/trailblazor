@@ -22,7 +22,7 @@ public partial class TbChart<TItem>
     // The lines' drawing has this box however large the plot is, and is stretched to fit it.
     private static readonly string LinesBox = $"0 0 {ChartPath.Grid} {ChartPath.Grid}";
 
-    private readonly string _plotId = $"tb-chart-{Guid.NewGuid():N}-plot";
+    private string PlotId => field ??= $"tb-chart-{ElementIds.For(Services).Next()}-plot";
     private readonly List<TbChartSeries<TItem>> _series = [];
     private IReadOnlyList<TItem> _items = [];
 
@@ -182,7 +182,7 @@ public partial class TbChart<TItem>
         }
 
         _sent = ScriptSettings();
-        _events = DotNetObjectReference.Create(new ChartEvents(DispatchExceptionAsync, OnActivateAsync, _plotId,
+        _events = DotNetObjectReference.Create(new ChartEvents(DispatchExceptionAsync, OnActivateAsync, PlotId,
             (action, at) => ZoomAsync(action, at, at is null ? "keyboard" : "pointer"),
             share => MoveAsync(share, "pointer")));
         var handle = await module.InvokeAsync<IJSObjectReference?>("attachChart", _plot, _events, _sent.Point,

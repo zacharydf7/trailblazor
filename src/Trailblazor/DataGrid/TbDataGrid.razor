@@ -113,8 +113,8 @@
     {
         @* The bar stays while there is nothing to save, so focus on its buttons isn't lost once the changes are saved. *@
         <div data-part="batch-bar" class="tb-data-grid__batch-bar">
-            <span id="@_changedId" hidden>@Text(Labels.Changed, TbStrings.DataGridChanged)</span>
-            <span id="@_deletedId" hidden>@Text(Labels.MarkedDeleted, TbStrings.DataGridMarkedDeleted)</span>
+            <span id="@ChangedId" hidden>@Text(Labels.Changed, TbStrings.DataGridChanged)</span>
+            <span id="@DeletedId" hidden>@Text(Labels.MarkedDeleted, TbStrings.DataGridMarkedDeleted)</span>
             <span data-part="change-count" class="tb-data-grid__change-count">
                 @Format(Labels.UnsavedChanges, TbStrings.DataGridUnsavedChanges, ChangeCount)
             </span>
@@ -582,7 +582,7 @@
                     data-pinned="@PinSide(column)" aria-colindex="@ColumnIndexOf(column)"
                     data-label="@StackLabel(column)" style="@PinStyle(column)" data-editable="@(editable ? "" : null)"
                     data-changed="@(change is null ? null : "")"
-                    aria-describedby="@(IsDeleted(key) ? _deletedId : change is null ? null : _changedId)"
+                    aria-describedby="@(IsDeleted(key) ? DeletedId : change is null ? null : ChangedId)"
                     aria-selected="@(CellSelection ? inRange ? "true" : "false" : null)"
                     data-in-range="@(inRange ? "" : null)"
                     data-copy="@(CellSelection && column.CellTemplate is not null ? CopyTextOf(key, column, item) : null)"
@@ -690,7 +690,7 @@
                     <input type="@(SelectionMode == SelectionMode.Single ? "radio" : "checkbox")"
                            class="@(SelectionMode == SelectionMode.Single ? "tb-radio__input tb-data-grid__check"
                                       : "tb-checkbox__input tb-data-grid__check")" checked="@selected"
-                           name="@(SelectionMode == SelectionMode.Single ? _radioName : null)"
+                           name="@(SelectionMode == SelectionMode.Single ? RadioName : null)"
                            aria-label="@Format(Labels.SelectRow, TbStrings.DataGridSelectRow, label ?? LabelOf(item))"
                            @onchange="_choose.For(key)" />
                 </td>
@@ -1256,7 +1256,7 @@
         IsGrid && SelectionMode != SelectionMode.None ? (selected ? "true" : "false") : null;
 
     // Single selection's radio buttons need a group of their own on the page.
-    private readonly string _radioName = $"tb-data-grid-{Guid.NewGuid():N}";
+    private string RadioName => field ??= $"tb-data-grid-{ElementIds.For(Services).Next()}";
 
     // Only the first sort is the column's sort to screen readers; the rest say their place in words.
     private static string? AriaSort(int at, GridSort? sort) => at != 0 ? null

@@ -24,7 +24,7 @@ public partial class TbCarousel
 
     private static readonly Icon PreviousIcon = BuiltInIcons.ChevronStart with { MirrorsInRightToLeft = true };
     private static readonly Icon NextIcon = BuiltInIcons.ChevronEnd with { MirrorsInRightToLeft = true };
-    private readonly string _slidesId = $"tb-carousel-{Guid.NewGuid():N}-slides";
+    private string SlidesId => field ??= $"tb-carousel-{ElementIds.For(Services).Next()}-slides";
     private readonly List<TbCarouselSlide> _slides = [];
     private ElementReference _section;
     private int _current;

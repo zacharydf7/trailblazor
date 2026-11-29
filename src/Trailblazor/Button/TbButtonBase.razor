@@ -8,11 +8,11 @@
     private RenderFragment Reason => @<text>
         @if (ShowsReason)
         {
-            <span id="@_reasonId" hidden>@DisabledReason</span>
+            <span id="@ReasonId" hidden>@DisabledReason</span>
         }
         @if (TipsReason)
         {
-            <span id="@_reasonTipId" popover="manual" role="tooltip" data-part="tooltip" aria-hidden="true"
+            <span id="@ReasonTipId" popover="manual" role="tooltip" data-part="tooltip" aria-hidden="true"
                   data-placement="@Anchors.Side(Placement.Top)" data-align="@Anchors.Align(PlacementAlign.Center)"
                   data-offset="6" data-show-delay="@Milliseconds(Tooltips.ShowDelay)"
                   data-hide-delay="@Milliseconds(Tooltips.HideDelay)" class="tb-tooltip">
@@ -65,7 +65,7 @@
                     @if (CooldownLeft is { } left)
                     {
                         @* Hidden so it stays out of the button's name; aria-describedby still reads hidden text. *@
-                        <span id="@_cooldownId" hidden>@CooldownWords(left)</span>
+                        <span id="@CooldownId" hidden>@CooldownWords(left)</span>
                     }
                     @Reason
                 </button>

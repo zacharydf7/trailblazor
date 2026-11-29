@@ -160,7 +160,7 @@
 
     private int CurrentPage => Math.Clamp(Page, 1, Count);
 
-    private string CountId { get; } = $"tb-pagination-{Guid.NewGuid():N}-count";
+    private string CountId => field ??= $"tb-pagination-{ElementIds.For(Services).Next()}-count";
 
     private IReadOnlyDictionary<string, object> PageBoxAttributes => new Dictionary<string, object>
     {

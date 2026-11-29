@@ -7,7 +7,10 @@ namespace Trailblazor;
 /// It shows only while there are messages; a failed submit still moves focus to the first field with one.</summary>
 public partial class TbValidationSummary
 {
-    private readonly string _titleId = $"tb-validation-summary-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string TitleId => field ??= $"tb-validation-summary-{ElementIds.For(Services).Next()}";
     private readonly ItemHandlers<IFormField, Func<Task>> _follow = new(member => async () => await member.FocusAsync());
     private TbForm? _registered;
 
@@ -32,7 +35,7 @@ public partial class TbValidationSummary
     private RenderFragment Heading => builder =>
     {
         builder.OpenElement(0, $"h{HeadingLevel}");
-        builder.AddAttribute(1, "id", _titleId);
+        builder.AddAttribute(1, "id", TitleId);
         builder.AddAttribute(2, "class", "tb-validation-summary__title");
         builder.AddAttribute(3, "data-part", "title");
         builder.AddContent(4, TitleText);

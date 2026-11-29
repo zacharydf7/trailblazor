@@ -40,7 +40,7 @@
 
 @code {
     private ControlTelemetry? _telemetry;
-    private readonly string _id = $"tb-popover-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-popover-{ElementIds.For(Services).Next()}";
     private ElementReference _root;
     private ElementReference _panel;
     private IJSObjectReference? _handle;
@@ -178,11 +178,11 @@
     }
 
     // A given id names the trigger, built in or the app's own, since Attributes sets a custom trigger's id.
-    private string TriggerId => GivenId ?? $"{_id}-trigger";
+    private string TriggerId => GivenId ?? $"{Id}-trigger";
 
-    private string PanelId => $"{_id}-panel";
+    private string PanelId => $"{Id}-panel";
 
-    private string TitleId => $"{_id}-title";
+    private string TitleId => $"{Id}-title";
 
     // Set by a component built on the popover, such as a popconfirm, whose panel content describes the panel.
     [CascadingParameter]

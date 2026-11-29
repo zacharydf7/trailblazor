@@ -12,7 +12,7 @@ namespace Trailblazor;
 /// Page Up move between messages, and new messages from others are read out.</summary>
 public partial class TbChat
 {
-    private readonly string _id = $"tb-chat-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-chat-{ElementIds.For(Services).Next()}";
     private readonly List<IBrowserFile> _files = [];
     // Streamed replies still arriving, read out once they end.
     private readonly HashSet<string> _streaming = [];
@@ -354,7 +354,7 @@ public partial class TbChat
         builder.OpenComponent<ListeningInputFile>(0);
         builder.AddComponentParameter(1, nameof(InputFile.OnChange),
             EventCallback.Factory.Create<InputFileChangeEventArgs>(this, Choose));
-        builder.AddAttribute(2, "id", $"{_id}-files");
+        builder.AddAttribute(2, "id", $"{Id}-files");
         builder.AddAttribute(3, "multiple", true);
         // A new choice makes the browser forget the files of a send still being handled.
         builder.AddAttribute(4, "disabled", Disabled || _sending);
@@ -371,7 +371,7 @@ public partial class TbChat
         _files.AddRange(args.GetMultipleFiles(int.MaxValue));
     }
 
-    private string FeedId => $"{_id}-messages";
+    private string FeedId => $"{Id}-messages";
 
     private bool CanLoadOlder => HasOlder && OnLoadOlder.HasDelegate;
 

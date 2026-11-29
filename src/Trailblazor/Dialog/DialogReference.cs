@@ -211,7 +211,10 @@ public abstract class DialogReference
     // Set while a TbDialogDescription is in the dialog, so the dialog is described by it.
     internal bool Described { get; private set; }
 
-    internal string DescriptionId { get; } = $"tb-dialog-description-{Guid.NewGuid():N}";
+    // Whoever opens the dialog sets the page's ids before it renders.
+    internal ElementIds Ids { get; set; } = ElementIds.Unique;
+
+    internal string DescriptionId => field ??= $"tb-dialog-description-{Ids.Next()}";
 
     // Called when the user dismisses the dialog, in place of canceling it; set by its content.
     internal Func<DialogDismissReason, Task>? Dismiss { get; set; }

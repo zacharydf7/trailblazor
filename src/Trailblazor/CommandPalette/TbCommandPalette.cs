@@ -11,7 +11,7 @@ namespace Trailblazor;
 /// <typeparam name="TItem">The type of the commands.</typeparam>
 public sealed partial class TbCommandPalette<TItem> : TbComponentBase
 {
-    private readonly string _id = $"tb-command-palette-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-command-palette-{ElementIds.For(Services).Next()}";
     private readonly ItemHandlers<TItem, Func<MouseEventArgs, Task>> _choose;
     private string _query = "";
     private List<Result> _results = [];
@@ -128,9 +128,9 @@ public sealed partial class TbCommandPalette<TItem> : TbComponentBase
 
     private string LabelText => Label ?? Localizer[TbStrings.CommandPaletteLabel];
 
-    private string InputId => $"{_id}-input";
+    private string InputId => $"{Id}-input";
 
-    private string ListboxId => $"{_id}-listbox";
+    private string ListboxId => $"{Id}-listbox";
 
     private static readonly DialogOptions DialogSettings =
         new() { Position = DialogPosition.Top, ShowHeader = false, Size = DialogSize.Medium };

@@ -15,14 +15,14 @@
    a test waits for. *@
 <span @ref="_root" @attributes="AdditionalAttributes" style="@Style" hidden="@(!_available)" data-heard="@_heard"
       data-interims="@_interims" class="@ClassNames.Join("tb-speech-to-text", Class)">
-    <TbIconButton id="@_buttonId" Icon="BuiltInIcons.Microphone"
+    <TbIconButton id="@ButtonId" Icon="BuiltInIcons.Microphone"
                   AriaLabel="@(Label ?? Localizer[TbStrings.SpeechToTextLabel])" Pressed="_listening"
                   PressedChanged="SetListeningAsync" Disabled="Disabled" Loading="@(_recognitions > 0 && !_listening)"
                   data-part="button" />
 </span>
 
 @code {
-    private readonly string _buttonId = $"tb-speech-to-text-{Guid.NewGuid():N}";
+    private string ButtonId => field ??= $"tb-speech-to-text-{ElementIds.For(Services).Next()}";
     private readonly CancellationTokenSource _gone = new();
     private ElementReference _root;
     private IJSObjectReference? _module;
@@ -157,7 +157,7 @@
             }
 
             _events ??= DotNetObjectReference.Create(
-                new SpeechToTextEvents(DispatchExceptionAsync, _buttonId, TextAsync, InterimTextAsync, ErrorAsync,
+                new SpeechToTextEvents(DispatchExceptionAsync, ButtonId, TextAsync, InterimTextAsync, ErrorAsync,
                     StoppedByAsync, RecordedAsync, () => _listening && _stopsAfterPhrase ? _session : null,
                     () => _listening && _records ? _session : null));
             if (_handle is { } attached)

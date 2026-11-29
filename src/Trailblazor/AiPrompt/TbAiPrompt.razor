@@ -3,12 +3,12 @@
 @implements IAsyncDisposable
 
 @* data-ready marks that the script handles Enter and Escape; data-generating, that a response is streaming. *@
-<section @ref="_root" @attributes="AdditionalAttributes" aria-labelledby="@($"{_id}-label")" style="@Style"
+<section @ref="_root" @attributes="AdditionalAttributes" aria-labelledby="@($"{Id}-label")" style="@Style"
          data-ready="@(_handle is not null ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
          data-generating="@(Generating ? "" : null)"
          class="@ClassNames.Join("tb-ai-prompt", Class)">
     <form data-part="composer" class="tb-ai-prompt__composer" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
-        <label id="@($"{_id}-label")" for="@($"{_id}-input")" data-part="label" class="tb-ai-prompt__label">
+        <label id="@($"{Id}-label")" for="@($"{Id}-input")" data-part="label" class="tb-ai-prompt__label">
             @Label
         </label>
         @Box

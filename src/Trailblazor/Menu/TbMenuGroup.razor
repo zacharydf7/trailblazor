@@ -14,7 +14,10 @@
 @code {
     [CascadingParameter]
     private MenuClasses? Classes { get; set; }
-    private readonly string _id = $"tb-menu-group-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string Id => field ??= $"tb-menu-group-{ElementIds.For(Services).Next()}";
 
     /// <summary>A heading shown above the items, which also names the group for screen readers.</summary>
     [Parameter]
@@ -24,5 +27,5 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    private string LabelId => $"{_id}-label";
+    private string LabelId => $"{Id}-label";
 }

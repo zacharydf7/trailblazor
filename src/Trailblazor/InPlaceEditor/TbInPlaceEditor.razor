@@ -53,7 +53,7 @@
 </div>
 
 @code {
-    private readonly string _id = $"tb-in-place-editor-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-in-place-editor-{ElementIds.For(Services).Next()}";
     private ElementReference _root;
     private ElementReference _display;
     private IJSObjectReference? _handle;
@@ -107,11 +107,11 @@
 
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
 
-    private string LabelId => $"{_id}-label";
+    private string LabelId => $"{Id}-label";
 
-    private string ValueId => $"{_id}-value";
+    private string ValueId => $"{Id}-value";
 
-    private string EditId => $"{_id}-edit";
+    private string EditId => $"{Id}-edit";
 
     private bool IsEmpty => Value is null || Value is string { Length: 0 };
 

@@ -2,7 +2,7 @@
 @using System.Globalization
 @inherits TbComponentBase
 
-<div role="progressbar" aria-label="@Name" aria-labelledby="@(Name is null ? _labelId : null)"
+<div role="progressbar" aria-label="@Name" aria-labelledby="@(Name is null ? LabelId : null)"
      aria-valuemin="@Format(Min)" aria-valuemax="@Format(Max)"
      aria-valuenow="@ValueNow" aria-valuetext="@(ValueFormatter is null && Max != Min ? null : _valueText)"
      @attributes="AdditionalAttributes"
@@ -25,7 +25,7 @@
         </span>
         @if (Label is not null)
         {
-            <span id="@_labelId" data-part="label" class="tb-progress__label">@Label</span>
+            <span id="@LabelId" data-part="label" class="tb-progress__label">@Label</span>
         }
     }
     else
@@ -35,7 +35,7 @@
             <div class="tb-progress__header">
                 @if (Label is not null)
                 {
-                    <span id="@_labelId" data-part="label" class="tb-progress__label">@Label</span>
+                    <span id="@LabelId" data-part="label" class="tb-progress__label">@Label</span>
                 }
                 @if (ShownValue is not null)
                 {
@@ -68,7 +68,7 @@
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
-    private readonly string _labelId = $"tb-progress-{Guid.NewGuid():N}-label";
+    private string LabelId => field ??= $"tb-progress-{ElementIds.For(Services).Next()}-label";
     private string? _valueText;
 
     /// <summary>How far along the work is, from <see cref="Min"/> to <see cref="Max"/>. Leave it null when the

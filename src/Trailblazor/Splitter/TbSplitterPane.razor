@@ -104,7 +104,10 @@
     [CascadingParameter]
     private TbSplitter? Splitter { get; set; }
 
-    internal string Id { get; } = $"tb-splitter-pane-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    internal string Id => field ??= $"tb-splitter-pane-{ElementIds.For(Services).Next()}";
 
     // The size and state the pane has now, which the user changes and the parent replaces only with a new value.
     internal double? CurrentSize => _size;

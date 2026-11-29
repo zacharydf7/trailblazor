@@ -49,7 +49,7 @@
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
     private int _commits;
-    private readonly string _id = $"tb-accordion-item-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-accordion-item-{ElementIds.For(Services).Next()}";
     private bool _expanded;
     private string _state = "closed";
     private bool? _lastExpanded;
@@ -95,11 +95,11 @@
     [CascadingParameter]
     private TbAccordion? Accordion { get; set; }
 
-    private string TriggerId => $"{_id}-trigger";
+    private string TriggerId => $"{Id}-trigger";
 
     private bool FindsPanel => !_expanded && !Disabled && !RendererInfo.IsInteractive;
 
-    private string PanelId => $"{_id}-panel";
+    private string PanelId => $"{Id}-panel";
 
     // Razor has no element whose tag is chosen at run time, so the h1-h6 heading is built here.
     private RenderFragment Heading => builder =>

@@ -26,7 +26,7 @@ public partial class TbBanner
         return OnClose.InvokeAsync();
     }
 
-    private readonly string _titleId = $"tb-banner-{Guid.NewGuid():N}-title";
+    private string TitleId => field ??= $"tb-banner-{ElementIds.For(Services).Next()}-title";
 
     /// <summary>The notice's meaning, which sets its color and icon. Defaults to <see cref="Trailblazor.Tone.Info"/>.
     /// </summary>

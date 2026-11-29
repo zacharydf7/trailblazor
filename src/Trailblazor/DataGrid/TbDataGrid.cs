@@ -128,9 +128,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private readonly HashSet<object> _deleting = [];
     private readonly ItemHandlers<object, Func<Task>> _toggleChildren;
     private readonly Dictionary<object, TItem> _expanded = [];
-    private readonly string _changedId = $"tb-grid-changed-{Guid.NewGuid():N}";
-    private readonly string _deletedId = $"tb-grid-deleted-{Guid.NewGuid():N}";
-    private readonly string _detailPrefix = $"tb-grid-detail-{Guid.NewGuid():N}";
+    private string ChangedId => field ??= $"tb-grid-changed-{ElementIds.For(Services).Next()}";
+    private string DeletedId => field ??= $"tb-grid-deleted-{ElementIds.For(Services).Next()}";
+    private string DetailPrefix => field ??= $"tb-grid-detail-{ElementIds.For(Services).Next()}";
     private IReadOnlyCollection<TItem>? _expandedFromParent;
     private readonly ItemHandlers<(object, TbColumn<TItem>), Func<Task>> _startEdit;
     private readonly ItemHandlers<GroupKey, Func<Task>> _toggleGroup;
@@ -3048,9 +3048,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private bool IsExpanded(TItem item) => _expanded.ContainsKey(KeyOf(item));
 
     // A key's text can hold spaces, which an id can't, so it's escaped.
-    private string DetailId(object key) => $"{_detailPrefix}-{Uri.EscapeDataString(_ids.IdOf(key))}";
+    private string DetailId(object key) => $"{DetailPrefix}-{Uri.EscapeDataString(_ids.IdOf(key))}";
 
-    private string DeleteRefusedId => $"{_detailPrefix}-delete-refused";
+    private string DeleteRefusedId => $"{DetailPrefix}-delete-refused";
 
     private async Task ToggleDetailAsync(TItem item)
     {

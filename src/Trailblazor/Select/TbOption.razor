@@ -42,7 +42,7 @@ else
 }
 
 @code {
-    private readonly string _id = $"tb-option-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-option-{ElementIds.For(Services).Next()}";
     private TValue? _value;
     private Drawn _drawn;
     private IReadOnlyDictionary<string, object>? _drawnAttributes;
@@ -94,7 +94,7 @@ else
     string ISelectOption.Id => OptionId;
 
     // A given id names the option, and the list's active-descendant and selection follow it.
-    private string OptionId => GivenId ?? _id;
+    private string OptionId => GivenId ?? Id;
 
     RenderFragment ISelectOption.Content => Content;
 

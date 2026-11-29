@@ -571,7 +571,7 @@ public partial class TbDataGrid<TItem>
     // The form's last edit, which it shows until it has faded out.
     private GridEdit? _formEdit;
 
-    private string FormLabelId(CellEdit cell) => $"{_changedId}-form-{cell.Column.Key}";
+    private string FormLabelId(CellEdit cell) => $"{ChangedId}-form-{cell.Column.Key}";
 
     // Closing the form, as with Escape or its close button, cancels the edit.
     private Task FormOpenChangedAsync(bool open) => open ? Task.CompletedTask : CancelEditAsync();

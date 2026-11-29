@@ -395,7 +395,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Inject]
     private IAnnouncer Announcer { get; set; } = default!;
 
-    private string TreeId { get; } = $"tb-tree-{Guid.NewGuid():N}";
+    private string TreeId => field ??= $"tb-tree-{ElementIds.For(Services).Next()}";
 
     private string MoveHintId => $"{TreeId}-move-hint";
 

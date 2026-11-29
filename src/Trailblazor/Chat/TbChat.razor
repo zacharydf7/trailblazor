@@ -19,7 +19,7 @@
         @for (var index = 0; index < Messages.Count; index++)
         {
             var message = Messages[index];
-            var id = $"{_id}-{index}";
+            var id = $"{Id}-{index}";
             var own = message.Author.Id == CurrentAuthorId;
             var day = DayOf(message.Sent, zone);
             var newDay = day != previousDay;

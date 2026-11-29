@@ -11,7 +11,10 @@
     [CascadingParameter]
     private TbToolbar? Toolbar { get; set; }
 
-    internal string Id { get; } = $"tb-toolbar-separator-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    internal string Id => field ??= $"tb-toolbar-separator-{ElementIds.For(Services).Next()}";
 
     /// <inheritdoc />
     protected override void OnInitialized() => Toolbar?.Add(this);

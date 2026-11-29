@@ -12,7 +12,7 @@ namespace Trailblazor;
 /// <see cref="TbForm"/>.</summary>
 public partial class TbSmartPaste
 {
-    private readonly string _textId = $"tb-smart-paste-{Guid.NewGuid():N}";
+    private string TextId => field ??= $"tb-smart-paste-{ElementIds.For(Services).Next()}";
     private readonly CancellationTokenSource _gone = new();
     private string _draft = "";
     private string? _status;

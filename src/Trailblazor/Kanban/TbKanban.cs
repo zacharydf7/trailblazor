@@ -12,9 +12,9 @@ namespace Trailblazor;
 /// <typeparam name="TItem">The type of the cards.</typeparam>
 public partial class TbKanban<TItem>
 {
-    private readonly string _id = $"tb-kanban-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-kanban-{ElementIds.For(Services).Next()}";
     // The columns' sortable lists share this group, so cards move only between this board's columns.
-    private readonly string _group = $"tb-kanban-{Guid.NewGuid():N}";
+    private string Group => field ??= $"tb-kanban-{ElementIds.For(Services).Next()}";
     private ElementReference _board;
     private IJSObjectReference? _edges;
     private bool _disposed;
@@ -200,9 +200,9 @@ public partial class TbKanban<TItem>
     // columns of a virtualized board, even one that opens, size their cards for it.
     private void OrderColumns()
     {
-        Groups.Order(_group, ShownLanes is not { } lanes ? Columns.Select(column => column.Id)
+        Groups.Order(Group, ShownLanes is not { } lanes ? Columns.Select(column => column.Id)
             : lanes.SelectMany(lane => Columns.Select(column => lane.CellId(column.Id))));
-        Groups.SizeItems(_group, Virtualize ? CardSize : null);
+        Groups.SizeItems(Group, Virtualize ? CardSize : null);
     }
 
     /// <inheritdoc />

@@ -81,7 +81,7 @@
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
-    private readonly string _id = $"tb-app-shell-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-app-shell-{ElementIds.For(Services).Next()}";
     private ElementReference _main;
     private bool _open;
     private bool _lastOpen;
@@ -181,7 +181,7 @@
 
     internal bool IsCollapsed => _collapsed;
 
-    internal string NavigationId => $"{_id}-navigation";
+    internal string NavigationId => $"{Id}-navigation";
 
     internal string MenuName => Labels.Menu ?? Localizer[TbStrings.AppShellMenu];
 
@@ -196,7 +196,7 @@
 
     private bool InDrawer => Aside is not null && IsNarrow;
 
-    private string MainId => $"{_id}-main";
+    private string MainId => $"{Id}-main";
 
     // The page keeps its own path, since a bare #id would resolve against the app's base address.
     private string SkipHref => $"{NavigationManager.ToBaseRelativePath(NavigationManager.Uri).Split('#')[0]}#{MainId}";

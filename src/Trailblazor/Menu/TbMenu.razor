@@ -46,7 +46,7 @@
 </div>
 
 @code {
-    private readonly string _id = $"tb-menu-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-menu-{ElementIds.For(Services).Next()}";
     private MenuCommits? _commits;
     private ElementReference _root;
     private ElementReference _menu;
@@ -202,11 +202,11 @@
     }
 
     // A given id names the trigger, built in or the app's own, since Attributes sets a custom trigger's id.
-    private string TriggerId => GivenId ?? $"{_id}-trigger";
+    private string TriggerId => GivenId ?? $"{Id}-trigger";
 
-    private string MenuId => $"{_id}-list";
+    private string MenuId => $"{Id}-list";
 
-    private string? DescriptionId => Description is null ? null : $"{_id}-description";
+    private string? DescriptionId => Description is null ? null : $"{Id}-description";
 
     private IReadOnlyDictionary<string, object> TriggerAttributes
     {

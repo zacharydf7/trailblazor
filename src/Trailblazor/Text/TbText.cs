@@ -12,7 +12,7 @@ namespace Trailblazor;
 /// separately, so restyling a heading never means changing its level.</summary>
 public sealed class TbText : TbComponentBase, IAsyncDisposable
 {
-    private readonly string _tooltipId = $"tb-text-{Guid.NewGuid():N}";
+    private string TooltipId => field ??= $"tb-text-{ElementIds.For(Services).Next()}";
     private ElementReference _element;
     private IJSObjectReference? _handle;
     private DotNetObjectReference<TextCut>? _cut;
@@ -251,7 +251,7 @@ public sealed class TbText : TbComponentBase, IAsyncDisposable
             var tooltips = Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value.Tooltips;
             // It only repeats the text screen readers have already read, so it is hidden from them.
             builder.OpenElement(24, "span");
-            builder.AddAttribute(25, "id", _tooltipId);
+            builder.AddAttribute(25, "id", TooltipId);
             builder.AddAttribute(26, "popover", "manual");
             builder.AddAttribute(27, "role", "tooltip");
             builder.AddAttribute(28, "aria-hidden", "true");

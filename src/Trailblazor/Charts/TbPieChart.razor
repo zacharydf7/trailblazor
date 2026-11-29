@@ -21,7 +21,7 @@
     <div class="tb-pie__body">
         @* The plot is one element whether it has anything to draw or not, so the script stays on it. The script reads
            each slice's name from it, and the values and the slices' middles from the slices' group. *@
-        <div @ref="_plot" id="@_plotId" data-part="plot" data-round data-places="@(empty ? null : Places(rows))"
+        <div @ref="_plot" id="@PlotId" data-part="plot" data-round data-places="@(empty ? null : Places(rows))"
              data-at="@(empty ? null : At(rows))"
              data-activates="@(RendererInfo.IsInteractive && OnSliceClick.HasDelegate ? "" : null)"
              data-commits="@(RendererInfo.IsInteractive ? _commits : null)"

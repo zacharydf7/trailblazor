@@ -13,7 +13,6 @@ public partial class TbPopconfirm
     private bool _givenVariant;
     private bool _givenSize;
     private ControlTelemetry? _telemetry;
-    private readonly PopoverDescription _description = new($"tb-popconfirm-{Guid.NewGuid():N}-description");
 
     /// <summary>The text on the trigger button. Required unless an <see cref="Icon"/> or a <see cref="Trigger"/>
     /// gives the trigger.</summary>
@@ -113,7 +112,8 @@ public partial class TbPopconfirm
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
     // The description, when there is one, describes the panel for screen readers.
-    private PopoverDescription? Described => ChildContent is null && Description is null ? null : _description;
+    private PopoverDescription? Described => ChildContent is null && Description is null ? null
+        : field ??= new($"tb-popconfirm-{ElementIds.For(Services).Next()}-description");
 
     [CascadingParameter]
     private TbButtonGroup? Group { get; set; }

@@ -102,12 +102,12 @@ else
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
-    private readonly string _descriptionId = $"tb-menu-item-{Guid.NewGuid():N}-description";
+    private string DescriptionId => field ??= $"tb-menu-item-{ElementIds.For(Services).Next()}-description";
 
     // Each keeps what the consumer set and adds the item's own.
     private object? DescribedBy => ShownDescription is null
         ? AdditionalAttributes?.GetValueOrDefault("aria-describedby")
-        : $"{AdditionalAttributes?.GetValueOrDefault("aria-describedby")} {_descriptionId}".TrimStart();
+        : $"{AdditionalAttributes?.GetValueOrDefault("aria-describedby")} {DescriptionId}".TrimStart();
 
     private object? KeyShortcuts => Shortcut is null ? AdditionalAttributes?.GetValueOrDefault("aria-keyshortcuts")
         : $"{AdditionalAttributes?.GetValueOrDefault("aria-keyshortcuts")} {KeyShortcut.Aria(Shortcut)}".TrimStart();
@@ -136,7 +136,7 @@ else
             @* aria-hidden keeps the description out of the item's name; aria-describedby still reads it. *@
             <span class="tb-menu__text">
                 <span data-part="label" class="@Classes?.Label">@ChildContent</span>
-                <span id="@_descriptionId" data-part="description" class="tb-menu__description"
+                <span id="@DescriptionId" data-part="description" class="tb-menu__description"
                       aria-hidden="true">@ShownDescription</span>
             </span>
         }

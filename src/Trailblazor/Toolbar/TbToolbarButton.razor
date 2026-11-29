@@ -82,7 +82,10 @@ else
     [CascadingParameter]
     private TbToolbar? Toolbar { get; set; }
 
-    internal string Id { get; } = $"tb-toolbar-button-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    internal string Id => field ??= $"tb-toolbar-button-{ElementIds.For(Services).Next()}";
 
     private Size ShownSize => TbButtonGroup.Choose(_givenSize, Size, Toolbar?.Size);
 

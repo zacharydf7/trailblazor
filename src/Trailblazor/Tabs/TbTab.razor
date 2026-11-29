@@ -14,7 +14,7 @@
 }
 
 @code {
-    private readonly string _id = $"tb-tab-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-tab-{ElementIds.For(Services).Next()}";
     private bool _shown;
     private string? _text;
     private bool _disabled;
@@ -103,9 +103,9 @@
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
     // A given id names the tab users click, rather than its panel.
-    internal string TabId => GivenId ?? $"{_id}-tab";
+    internal string TabId => GivenId ?? $"{Id}-tab";
 
-    internal string PanelId => $"{_id}-panel";
+    internal string PanelId => $"{Id}-panel";
 
     // Until the page is interactive, every panel renders, so the startup script and find-in-page can show any of them.
     internal bool IsPanelRendered => ChildContent is not null

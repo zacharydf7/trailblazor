@@ -14,7 +14,7 @@
     {
         @* The arrow sits in the gap, so the tooltip moves out to make room for it. *@
         @* The script writes the side it used to data-side, so the requested side needs its own attribute. *@
-        <span id="@_id" popover="manual" role="tooltip" data-part="tooltip"
+        <span id="@Id" popover="manual" role="tooltip" data-part="tooltip"
               aria-hidden="@(Describes ? null : "true")"
               data-placement="@Anchors.Side(Placement)" data-align="@Anchors.Align(Align)"
               data-offset="@(ShowArrow ? 9 : 6)" data-open="@(Open is { } open ? open ? "true" : "false" : null)"
@@ -38,7 +38,10 @@
 </span>
 
 @code {
-    private readonly string _id = $"tb-tooltip-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string Id => field ??= $"tb-tooltip-{ElementIds.For(Services).Next()}";
 
     /// <summary>The tooltip's text. It also becomes the trigger's accessible description, unless it only repeats the
     /// trigger's <c>aria-label</c>. Blank text, with no <see cref="TextContent"/>, shows no tooltip, so one that is

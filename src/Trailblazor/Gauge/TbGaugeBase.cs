@@ -7,7 +7,7 @@ namespace Trailblazor;
 /// and <see cref="Max"/>, the text that says it, and the ranges written inside the gauge.</summary>
 public abstract class TbGaugeBase : TbComponentBase
 {
-    private protected readonly string LabelId = $"tb-gauge-{Guid.NewGuid():N}-label";
+    private protected string LabelId => field ??= $"tb-gauge-{ElementIds.For(Services).Next()}-label";
 
     /// <summary>A label this gauge's use is counted under, such as <c>"server-load"</c>, so the app can count how
     /// often people see it through the <c>Trailblazor</c> meter. Controls that share a label count together; a

@@ -12,7 +12,7 @@ namespace Trailblazor;
 /// it streams. Screen readers hear when a response starts, is ready, stops or fails.</summary>
 public partial class TbAiPrompt
 {
-    private readonly string _id = $"tb-ai-prompt-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-ai-prompt-{ElementIds.For(Services).Next()}";
     // Newest first, each with a key that stays with it as newer ones are added above.
     private readonly List<(int Key, AiPromptOutput Output)> _outputs = [];
     private CancellationTokenSource? _generating;
@@ -143,7 +143,7 @@ public partial class TbAiPrompt
     private RenderFragment Box => builder =>
     {
         builder.OpenElement(0, "textarea");
-        builder.AddAttribute(1, "id", $"{_id}-input");
+        builder.AddAttribute(1, "id", $"{Id}-input");
         builder.AddAttribute(2, "data-part", "input");
         builder.AddAttribute(3, "rows", 2);
         builder.AddAttribute(4, "placeholder", Placeholder);

@@ -8,7 +8,10 @@ namespace Trailblazor;
 /// <see cref="TbToggleItem{TValue}"/> buttons that is one tab stop, with the arrow keys moving between them.</summary>
 public abstract partial class TbToggleGroupBase<TValue> : TbComponentBase, IToggleGroup, IAsyncDisposable
 {
-    private readonly string _id = $"tb-toggle-group-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string Id => field ??= $"tb-toggle-group-{ElementIds.For(Services).Next()}";
     private ElementReference _group;
     private IJSObjectReference? _handle;
     private bool? _attachedWrapped;
@@ -81,9 +84,9 @@ public abstract partial class TbToggleGroupBase<TValue> : TbComponentBase, ITogg
 
     private bool Wrapped => ShownLabel is not null || HelperText is not null;
 
-    private string LabelId => $"{_id}-label";
+    private string LabelId => $"{Id}-label";
 
-    private string HelperId => $"{_id}-helper";
+    private string HelperId => $"{Id}-helper";
 
     /// <inheritdoc />
     protected override void OnParametersSet()

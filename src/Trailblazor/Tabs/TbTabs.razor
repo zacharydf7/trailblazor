@@ -44,7 +44,7 @@
                     aria-controls="@(tab.IsPanelRendered ? tab.PanelId : null)"
                     tabindex="@(tab == FocusableTab ? 0 : -1)" disabled="@tab.Disabled" data-part="tab"
                     aria-keyshortcuts="@WithTheirs(tab, "aria-keyshortcuts", tab.CanClose ? "Delete Backspace" : null)"
-                    aria-describedby="@WithTheirs(tab, "aria-describedby", tab.CanClose ? _closeHintId : null)"
+                    aria-describedby="@WithTheirs(tab, "aria-describedby", tab.CanClose ? CloseHintId : null)"
                     data-ready="@(RendererInfo.IsInteractive ? "" : null)"
                     class="@ClassNames.Join("tb-tabs__tab", Classes?.Tab, tab.HeaderClass)"
                     @onclick="_click.For(tab)">@tab.HeaderContent</button>
@@ -61,7 +61,7 @@
     @* A tab list holds only tabs, so the hint a closable tab is described by sits outside it. *@
     @if (_tabs.Any(tab => tab.CanClose))
     {
-        <span id="@_closeHintId" hidden>@(Labels.CloseHint ?? Localizer[TbStrings.TabsCloseHint])</span>
+        <span id="@CloseHintId" hidden>@(Labels.CloseHint ?? Localizer[TbStrings.TabsCloseHint])</span>
     }
     @* A tab list holds only tabs, so the add button and the End content follow it. *@
     @if (HasActions)
@@ -80,7 +80,10 @@
 </div>
 
 @code {
-    private readonly string _closeHintId = $"tb-tabs-{Guid.NewGuid():N}-close-hint";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string CloseHintId => field ??= $"tb-tabs-{ElementIds.For(Services).Next()}-close-hint";
     private readonly List<TbTab> _tabs = [];
     // The tabs that have been selected, the latest last.
     private readonly List<TbTab> _recent = [];

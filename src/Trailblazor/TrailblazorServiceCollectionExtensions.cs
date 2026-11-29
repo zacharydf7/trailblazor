@@ -47,6 +47,7 @@ public static class TrailblazorServiceCollectionExtensions
         }
 
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton(ElementIds.Unique);
         services.TryAddScoped<JsModuleLoader>();
         services.TryAddScoped<DialogService>();
         services.TryAddScoped<IDialogService>(provider => provider.GetRequiredService<DialogService>());

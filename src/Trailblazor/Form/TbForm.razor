@@ -41,7 +41,7 @@
 
     private readonly List<IFormField> _fields = [];
     private readonly List<TbValidationSummary> _summaries = [];
-    private readonly string _id = $"tb-form-{Guid.NewGuid():N}";
+    private string OwnId => field ??= $"tb-form-{ElementIds.For(Services).Next()}";
     private readonly object _noModel = new();
     private EditContext _editContext;
     private object? _model;
@@ -221,7 +221,7 @@
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
-    private object Id => AdditionalAttributes?.GetValueOrDefault("id") ?? _id;
+    private object Id => AdditionalAttributes?.GetValueOrDefault("id") ?? OwnId;
 
     internal bool ShowsSubmitting => _submitting && ShowSubmitting;
 

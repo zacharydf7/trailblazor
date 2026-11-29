@@ -23,6 +23,9 @@ public sealed class TbDialogContentHost<
     private string? _titleGiven;
     private string? _titleReported;
 
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
     /// <summary>Creates the host.</summary>
     public TbDialogContentHost()
     {
@@ -67,6 +70,7 @@ public sealed class TbDialogContentHost<
     /// <inheritdoc />
     protected override void OnInitialized()
     {
+        _dialog.Ids = ElementIds.For(Services);
         var parameters = new DialogParameters<TDialog>();
         Parameters?.Invoke(parameters);
         foreach (var (name, value) in parameters.Values)

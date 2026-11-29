@@ -14,10 +14,10 @@
    so the form doesn't take it for one of its fields. *@
 <TbDialog Title="@Text(Labels.Title, TbStrings.SmartPasteTitle)" Open="_boxOpen" OpenChanged="SetBoxOpen"
           Class="tb-smart-paste__box">
-    <label for="@_textId" data-part="label" class="tb-smart-paste__label">
+    <label for="@TextId" data-part="label" class="tb-smart-paste__label">
         @Text(Labels.Text, TbStrings.SmartPasteText)
     </label>
-    <textarea id="@_textId" rows="6" data-part="text" class="tb-smart-paste__text" @bind="_draft"></textarea>
+    <textarea id="@TextId" rows="6" data-part="text" class="tb-smart-paste__text" @bind="_draft"></textarea>
     <TbDialogActions>
         <TbButton Variant="Variant.Outlined" Tone="Tone.Neutral" OnClick="() => SetBoxOpen(false)" data-part="cancel">
             @Text(Labels.Cancel, TbStrings.SmartPasteCancel)

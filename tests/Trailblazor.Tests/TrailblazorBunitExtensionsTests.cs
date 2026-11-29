@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
+using Trailblazor.Docs.Examples;
 
 namespace Trailblazor.Tests;
 
@@ -110,6 +111,50 @@ public class TrailblazorBunitExtensionsTests : BunitContext
         this.AddTrailblazor(options => options.Toasts.MaxVisible = 1);
 
         Assert.Equal(1, Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value.Toasts.MaxVisible);
+    }
+
+    [Theory]
+    [MemberData(nameof(Examples))]
+    public async Task AddTrailblazor_ShouldRenderTheSameMarkup_WhenEachTestContextRendersTheSameComponent(Type example)
+    {
+        var first = await MarkupInAFreshContextAsync(example);
+        var second = await MarkupInAFreshContextAsync(example);
+
+        Assert.Contains(" id=\"tb-", first);
+        first.MarkupMatches(second);
+    }
+
+    [Fact]
+    public async Task AddTrailblazor_ShouldRenderTheSameDialog_WhenEachTestContextOpensIt()
+    {
+        var first = await ConfirmMarkupInAFreshContextAsync();
+        var second = await ConfirmMarkupInAFreshContextAsync();
+
+        Assert.Contains(" aria-describedby=\"tb-dialog-description-", first);
+        first.MarkupMatches(second);
+    }
+
+    [Fact]
+    public async Task AddTrailblazor_ShouldGiveEachElementItsOwnId_WhenOneRenderHoldsManyComponents()
+    {
+        this.AddTrailblazor();
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent<TbRoot>(0);
+            builder.CloseComponent();
+            foreach (var example in WithIds)
+            {
+                builder.OpenComponent(1, example);
+                builder.CloseComponent();
+            }
+        });
+        _ = Services.GetRequiredService<IDialogService>().ConfirmAsync("Delete?", "This can't be undone.");
+        await cut.WaitForAssertionAsync(() => Assert.Single(cut.FindAll("dialog")));
+
+        var ids = cut.FindAll("[id]").Select(element => element.Id).ToList();
+
+        Assert.NotEmpty(ids);
+        Assert.Equal(ids.Distinct(), ids);
     }
 
     [Fact]
@@ -340,6 +385,33 @@ public class TrailblazorBunitExtensionsTests : BunitContext
             builder.AddContent(6, RendererInfo.IsInteractive ? "Save" : "Not interactive");
             builder.CloseElement();
         }
+    }
+
+    // Examples whose components make ids for their parts.
+    private static readonly Type[] WithIds = [typeof(AccordionExample), typeof(TabsFormExample),
+        typeof(MenuCheckExample), typeof(RibbonExample), typeof(TreeViewExample), typeof(PopconfirmExample)];
+
+    public static TheoryData<Type> Examples => new(WithIds);
+
+    private static async Task<string> MarkupInAFreshContextAsync(Type component)
+    {
+        await using var context = new BunitContext();
+        context.AddTrailblazor();
+        return context.Render(builder =>
+        {
+            builder.OpenComponent(0, component);
+            builder.CloseComponent();
+        }).Markup;
+    }
+
+    private static async Task<string> ConfirmMarkupInAFreshContextAsync()
+    {
+        await using var context = new BunitContext();
+        context.AddTrailblazor();
+        var root = context.Render<TbRoot>();
+        _ = context.Services.GetRequiredService<IDialogService>().ConfirmAsync("Delete?", "This can't be undone.");
+        await root.WaitForAssertionAsync(() => Assert.Single(root.FindAll("dialog")));
+        return root.Markup;
     }
 
     private static void AddSizes(RenderTreeBuilder builder)

@@ -3,9 +3,9 @@
 
 @if (RendererInfo.IsInteractive)
 {
-    <div @attributes="AdditionalAttributes" role="group" aria-labelledby="@_labelId" data-part="group" style="@Style"
+    <div @attributes="AdditionalAttributes" role="group" aria-labelledby="@LabelId" data-part="group" style="@Style"
          class="@ClassNames.Join("tb-select__group", Class)">
-        <div id="@_labelId" role="presentation" data-part="group-label" class="tb-select__group-label">@Label</div>
+        <div id="@LabelId" role="presentation" data-part="group-label" class="tb-select__group-label">@Label</div>
         @ChildContent
     </div>
 }
@@ -15,7 +15,10 @@ else
 }
 
 @code {
-    private readonly string _labelId = $"tb-option-group-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string LabelId => field ??= $"tb-option-group-{ElementIds.For(Services).Next()}";
 
     /// <summary>Names the group, above its options.</summary>
     [Parameter, EditorRequired]

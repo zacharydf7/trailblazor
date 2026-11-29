@@ -22,7 +22,10 @@
 @code {
     [CascadingParameter]
     private MenuClasses? Classes { get; set; }
-    private readonly string _id = $"tb-submenu-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string Id => field ??= $"tb-submenu-{ElementIds.For(Services).Next()}";
 
     /// <summary>The text of the item that opens the submenu. Required.</summary>
     [Parameter, EditorRequired]
@@ -36,7 +39,7 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    private string TriggerId => $"{_id}-trigger";
+    private string TriggerId => $"{Id}-trigger";
 
-    private string MenuId => $"{_id}-list";
+    private string MenuId => $"{Id}-list";
 }

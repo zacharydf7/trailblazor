@@ -49,7 +49,7 @@
 }
 
 @code {
-    private readonly string _id = $"tb-tour-{Guid.NewGuid():N}";
+    private string Id => field ??= $"tb-tour-{ElementIds.For(Services).Next()}";
     private ElementReference _root;
     private IJSObjectReference? _module;
     private IJSObjectReference? _handle;
@@ -104,11 +104,11 @@
 
     private bool Last => Current == Steps.Count - 1;
 
-    private string TitleId => $"{_id}-title";
+    private string TitleId => $"{Id}-title";
 
-    private string BodyId => $"{_id}-body";
+    private string BodyId => $"{Id}-body";
 
-    private string PositionId => $"{_id}-position";
+    private string PositionId => $"{Id}-position";
 
     private string Position => string.Format(CultureInfo.CurrentCulture,
         Labels.Position ?? Localizer[TbStrings.TourPosition], Current + 1, Steps.Count);

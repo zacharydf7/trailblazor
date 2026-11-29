@@ -21,10 +21,10 @@
     {
         var column = Columns[index];
         @* The ids come from the column's place, since an app's Id can hold spaces that would split an IDREF list. *@
-        var titleId = $"{_id}-{index}-title";
-        var countId = $"{_id}-{index}-count";
-        var cardsId = $"{_id}-{index}-cards";
-        var underId = $"{_id}-{index}-under";
+        var titleId = $"{Id}-{index}-title";
+        var countId = $"{Id}-{index}-count";
+        var cardsId = $"{Id}-{index}-cards";
+        var underId = $"{Id}-{index}-under";
         var collapsed = _collapsed.Contains(column.Id);
         var under = IsUnder(column);
         <div @key="column.Id" role="group" aria-labelledby="@titleId"
@@ -52,7 +52,7 @@
             @if (!collapsed && ShownLanes is null)
             {
                 <TbSortable TItem="TItem" Items="column.Cards" ItemTemplate="CardTemplate" Label="@column.Title"
-                            ItemLabel="CardLabel" KeySelector="KeySelector" Group="@_group" ListId="@column.Id"
+                            ItemLabel="CardLabel" KeySelector="KeySelector" Group="@Group" ListId="@column.Id"
                             OnMove="MoveAsync" CanMove="move => CheckAsync(column, move)" Disabled="Disabled"
                             Labels="Labels.Moves" id="@cardsId" class="tb-kanban__cards" />
             }
@@ -65,7 +65,7 @@
                     {
                         <TbSortable @key="lane.Id" TItem="TItem" Items="CardsIn(lane, column)"
                                     ItemTemplate="CardTemplate" Label="@CellLabel(column, lane)" ItemLabel="CardLabel"
-                                    KeySelector="KeySelector" Group="@_group" ListId="@lane.CellId(column.Id)"
+                                    KeySelector="KeySelector" Group="@Group" ListId="@lane.CellId(column.Id)"
                                     OnMove="MoveAsync" CanMove="move => CheckAsync(column, move)" Disabled="Disabled"
                                     Labels="Labels.Moves" data-part="cell" data-lane="@lane.Id"
                                     class="tb-kanban__cards" />

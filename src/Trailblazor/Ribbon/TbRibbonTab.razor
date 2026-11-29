@@ -9,11 +9,14 @@
 @* The tab is described by its context, so its name stays its title. *@
 @if (Context is not null)
 {
-    <span id="@_contextId" hidden>@Context</span>
+    <span id="@ContextId" hidden>@Context</span>
 }
 
 @code {
-    private readonly string _contextId = $"tb-ribbon-context-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string ContextId => field ??= $"tb-ribbon-context-{ElementIds.For(Services).Next()}";
     private bool _appeared;
 
     [CascadingParameter]
@@ -74,7 +77,7 @@
 
         if (Context is not null)
         {
-            attributes["aria-describedby"] = _contextId;
+            attributes["aria-describedby"] = ContextId;
         }
 
         return attributes;

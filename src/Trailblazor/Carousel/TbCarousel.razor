@@ -23,30 +23,30 @@
         {
             <TbIconButton Icon="PreviousIcon" AriaLabel="@PreviousName" Variant="Variant.Text" Size="Size.Small"
                           Disabled="@AtStart" FocusableWhenDisabled BusyWhileRunning="false"
-                          OnClick="() => StepAsync(-1)" aria-controls="@_slidesId" data-part="previous" />
+                          OnClick="() => StepAsync(-1)" aria-controls="@SlidesId" data-part="previous" />
         }
         else
         {
             <TbButton Variant="Variant.Text" Size="Size.Small" Disabled="@AtStart" FocusableWhenDisabled
                       BusyWhileRunning="false" OnClick="() => StepAsync(-1)" aria-label="@PreviousName"
-                      aria-controls="@_slidesId" data-part="previous">@PreviousContent</TbButton>
+                      aria-controls="@SlidesId" data-part="previous">@PreviousContent</TbButton>
         }
         @if (NextContent is null)
         {
             <TbIconButton Icon="NextIcon" AriaLabel="@NextName" Variant="Variant.Text" Size="Size.Small"
                           Disabled="@AtEnd" FocusableWhenDisabled BusyWhileRunning="false"
-                          OnClick="() => StepAsync(1)" aria-controls="@_slidesId" data-part="next" />
+                          OnClick="() => StepAsync(1)" aria-controls="@SlidesId" data-part="next" />
         }
         else
         {
             <TbButton Variant="Variant.Text" Size="Size.Small" Disabled="@AtEnd" FocusableWhenDisabled
                       BusyWhileRunning="false" OnClick="() => StepAsync(1)" aria-label="@NextName"
-                      aria-controls="@_slidesId" data-part="next">@NextContent</TbButton>
+                      aria-controls="@SlidesId" data-part="next">@NextContent</TbButton>
         }
     </div>
     @* Screen readers hear a slide the user brought in, but not each one that turns by itself. *@
     @* While a move runs, data-move numbers it and the script reports its end, when the leaving slide is hidden. *@
-    <div id="@_slidesId" data-part="slides" class="tb-carousel__slides" aria-live="@(AutoPlaying ? "off" : "polite")"
+    <div id="@SlidesId" data-part="slides" class="tb-carousel__slides" aria-live="@(AutoPlaying ? "off" : "polite")"
          data-per-view="@(SlidesPerView == 1 ? null : SlidesPerView)" style="@SlidesStyle"
          data-move="@(_leaving is null ? null : _move)"
          data-direction="@(_leaving is null ? null : _back ? "back" : "forward")"
@@ -62,7 +62,7 @@
             {
                 var at = index;
                 @* An empty button draws the default dot. *@
-                <button type="button" data-part="pick" class="tb-carousel__pick" aria-controls="@_slidesId"
+                <button type="button" data-part="pick" class="tb-carousel__pick" aria-controls="@SlidesId"
                         aria-label="@Format(Text(Labels.Slide, TbStrings.CarouselSlide), at + 1)"
                         @onclick="_goTo.For(at)"
                         aria-current="@(at == Current ? "true" : null)">@(PickTemplate?.Invoke(at))</button>

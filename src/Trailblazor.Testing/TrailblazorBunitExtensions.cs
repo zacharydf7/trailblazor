@@ -21,7 +21,8 @@ public static class TrailblazorBunitExtensions
     /// <see cref="FakeBrowserService"/>, to check and steer from the test; <see cref="IDialogService"/> is a
     /// <see cref="FakeDialogService"/>, which records the dialogs opened; <see cref="IAnnouncer"/> is a
     /// <see cref="FakeAnnouncer"/>, which records what was said to screen readers; and <see cref="IThemeService"/> is a
-    /// <see cref="FakeThemeService"/>, which lets the test switch the device between light and dark. A module or
+    /// <see cref="FakeThemeService"/>, which lets the test switch the device between light and dark. The ids that tie
+    /// a component's parts together count from 0 in each test context, so markup repeats between runs. A module or
     /// service set up by the test itself still wins. Components render as on an interactive page: the renderer becomes
     /// an interactive Server one when the first component is created, unless the test has called
     /// <c>SetRendererInfo</c> itself, as it does to test what a static page shows; that call starts the services, so
@@ -38,6 +39,7 @@ public static class TrailblazorBunitExtensions
         context.Services.TryAddScoped<IAnnouncer>(provider => provider.GetRequiredService<FakeAnnouncer>());
         context.Services.TryAddScoped(provider => new FakeThemeService(provider.GetRequiredService<ThemeService>()));
         context.Services.TryAddScoped<IThemeService>(provider => provider.GetRequiredService<FakeThemeService>());
+        context.Services.TryAddSingleton(new ElementIds(counts: true));
         context.Services.AddTrailblazor(configure);
         // The drivers find what a component handed its script, such as a list's drag events, among the recorded JS
         // interop calls.

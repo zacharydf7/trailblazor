@@ -20,7 +20,7 @@ public partial class TbPieChart<TItem>
     private static readonly string Box =
         string.Create(CultureInfo.InvariantCulture, $"0 0 {ChartArc.Box} {ChartArc.Box}");
 
-    private readonly string _plotId = $"tb-pie-{Guid.NewGuid():N}-plot";
+    private string PlotId => field ??= $"tb-pie-{ElementIds.For(Services).Next()}-plot";
     private IReadOnlyList<TItem> _items = [];
     private IReadOnlyList<double?> _values = [];
     private ElementReference _plot;
@@ -152,7 +152,7 @@ public partial class TbPieChart<TItem>
         }
 
         _sent = ScriptSettings();
-        _events = DotNetObjectReference.Create(new ChartEvents(DispatchExceptionAsync, OnActivateAsync, _plotId));
+        _events = DotNetObjectReference.Create(new ChartEvents(DispatchExceptionAsync, OnActivateAsync, PlotId));
         var handle = await module.InvokeAsync<IJSObjectReference?>("attachChart", _plot, _events, _sent.Point,
             _sent.NoValue, _sent.Activates);
         if (_disposed && handle is not null)

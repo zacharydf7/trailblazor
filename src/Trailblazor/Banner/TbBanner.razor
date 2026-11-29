@@ -3,7 +3,7 @@
 @inject ITbLocalizer Localizer
 
 @* A region, so screen reader users can find the notice from the page's list of landmarks. *@
-<section @attributes="AdditionalAttributes" aria-labelledby="@(Title is null ? null : _titleId)"
+<section @attributes="AdditionalAttributes" aria-labelledby="@(Title is null ? null : TitleId)"
          data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
          data-ready="@(RendererInfo.IsInteractive ? "" : null)"
          aria-label="@(Title is null ? AriaLabel ?? Localizer[TbStrings.BannerLabel] : null)" style="@Style"
@@ -18,7 +18,7 @@
             @if (Title is not null)
             {
                 @* A real space, so screen readers don't run the title into the message. *@
-                <strong id="@_titleId" data-part="title" class="tb-banner__title">@Title</strong>@(" ")
+                <strong id="@TitleId" data-part="title" class="tb-banner__title">@Title</strong>@(" ")
             }
             @ChildContent
         </div>

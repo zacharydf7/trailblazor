@@ -8,7 +8,7 @@
     @Tree!.RowOf(this)
     @* The rows inside it, and anything else written there, shown while it is open. *@
     var open = Tree.IsOpen(this);
-    <div role="@(ChildContent is null ? null : "group")" data-part="group" data-tree-item="@_id"
+    <div role="@(ChildContent is null ? null : "group")" data-part="group" data-tree-item="@Id"
          class="tb-tree__group" hidden="@(!open)">
         @if (open || !HasChildren)
         {
@@ -38,7 +38,10 @@ else
 }
 
 @code {
-    private readonly string _id = $"tb-tree-item-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    internal string Id => field ??= $"tb-tree-item-{ElementIds.For(Services).Next()}";
     private (object Key, string? Text, Icon? Icon, bool Disabled, bool HasChildren) _last;
     private TreeScope<TItem>? _inner;
     private bool? _lastExpanded;
@@ -109,8 +112,6 @@ else
     private TbTreeItem<TItem>? Parent => Scope?.Parent;
 
     private TreeScope<TItem> Inner => _inner ??= new(Tree!, this);
-
-    internal string Id => _id;
 
     internal bool HasValue { get; private set; }
 

@@ -7,7 +7,7 @@
 @if (Items is { Count: > 0 } items)
 {
     <section @attributes="AdditionalAttributes" class="@ClassNames.Join("tb-validation-summary", Class)"
-             style="@Style" aria-labelledby="@_titleId">
+             style="@Style" aria-labelledby="@TitleId">
         @Heading
         <ul class="tb-validation-summary__list" data-part="list">
             @foreach (var (message, member) in items)

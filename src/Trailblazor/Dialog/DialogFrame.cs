@@ -9,7 +9,10 @@ namespace Trailblazor;
 // One open dialog: the native <dialog> with its header and the dialog's own content. C#, so it can stay internal.
 internal sealed class DialogFrame : ComponentBase, IAsyncDisposable
 {
-    private readonly string _id = $"tb-dialog-{Guid.NewGuid():N}";
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private string Id => field ??= $"tb-dialog-{ElementIds.For(Services).Next()}";
     private ElementReference _element;
     private DotNetObjectReference<DialogFrame>? _self;
     private IJSObjectReference? _handle;
@@ -48,7 +51,7 @@ internal sealed class DialogFrame : ComponentBase, IAsyncDisposable
     [Inject]
     private IOptions<TrailblazorOptions> Settings { get; set; } = default!;
 
-    internal string TitleId => $"{_id}-title";
+    internal string TitleId => $"{Id}-title";
 
     // A modal can't be moved or resized: it already blocks the page, so there's nothing to uncover.
     private bool Draggable => Dialog.Draggable && !Dialog.IsBlocking;

@@ -2,7 +2,7 @@
 @inherits TbComponentBase
 
 <TbSurface @attributes="AdditionalAttributes" As="As" Elevation="Elevation" Outlined="Outlined" Style="@Style"
-           aria-labelledby="@(Named ? _titleId : GivenName)" data-part="card"
+           aria-labelledby="@(Named ? TitleId : GivenName)" data-part="card"
            Class="@ClassNames.Join("tb-card", Href is null ? null : "tb-card--link", Class)">
     @if (Title is not null || Subtitle is not null || Start is not null || End is not null)
     {
@@ -46,7 +46,7 @@
 </TbSurface>
 
 @code {
-    private readonly string _titleId = $"tb-card-{Guid.NewGuid():N}-title";
+    private string TitleId => field ??= $"tb-card-{ElementIds.For(Services).Next()}-title";
     private ControlTelemetry? _telemetry;
 
     /// <summary>The card's title, shown as a heading at <see cref="HeadingLevel"/>. It names the card for screen
@@ -132,7 +132,7 @@
     private RenderFragment Heading => builder =>
     {
         builder.OpenElement(0, $"h{HeadingLevel}");
-        builder.AddAttribute(1, "id", _titleId);
+        builder.AddAttribute(1, "id", TitleId);
         builder.AddAttribute(2, "data-part", "title");
         builder.AddAttribute(3, "class", "tb-card__title");
         builder.AddContent(4, TitleContent);

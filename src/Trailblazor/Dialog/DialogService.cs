@@ -9,8 +9,8 @@ using Microsoft.JSInterop;
 namespace Trailblazor;
 
 internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOptions, ITbLocalizer localizer,
-    TimeProvider time, Telemetry telemetry, ILogger<DialogService>? logger = null, IJSRuntime? js = null,
-    NavigationManager? navigation = null) : IDialogService
+    TimeProvider time, Telemetry telemetry, ElementIds ids, ILogger<DialogService>? logger = null,
+    IJSRuntime? js = null, NavigationManager? navigation = null) : IDialogService
 {
     // An app can open dialogs off the dispatcher, such as from a hub handler, while the host renders them, so the list
     // is replaced rather than changed.
@@ -273,7 +273,7 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
     // Until the page is interactive, a TbDialog with an id renders closed for the browser to open; the service doesn't
     // track it, since only an interactive page can close what the service opens.
     internal DialogReference<bool> Closed(string title, DialogOptions options) =>
-        new(title, Settled(options), null, new Dictionary<string, object?>(), isAlert: false, CloseAsync);
+        new(title, Settled(options), null, new Dictionary<string, object?>(), isAlert: false, CloseAsync) { Ids = ids };
 
     private DialogReference<TResult> Open<TResult>(
         string? title, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] Type? component,
@@ -281,6 +281,7 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
     {
         var dialog = new DialogReference<TResult>(title, Settled(options), component, parameters, isAlert, CloseAsync)
         {
+            Ids = ids,
             OpenedAt = time.GetTimestamp(),
             OpenedOn = navigation?.Uri,
         };

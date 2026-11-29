@@ -56,6 +56,16 @@ public class TrailblazorServiceCollectionExtensionsTests
     }
 
     [Fact]
+    public void AddTrailblazor_ShouldMakeIdsThatAnotherRendererWontRepeat_WhenCalled()
+    {
+        // A page can hold a server circuit and a WebAssembly island at once, so a counter would repeat ids there.
+        using var server = new ServiceCollection().AddTrailblazor().BuildServiceProvider();
+        using var browser = new ServiceCollection().AddTrailblazor().BuildServiceProvider();
+
+        Assert.NotEqual(ElementIds.For(server).Next(), ElementIds.For(browser).Next());
+    }
+
+    [Fact]
     public void AddTrailblazor_ShouldRegisterServicesOnce_WhenCalledTwice()
     {
         var services = new ServiceCollection();

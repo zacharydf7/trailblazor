@@ -270,7 +270,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     private protected ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
-    private protected string FieldId { get; } = $"tb-field-{Guid.NewGuid():N}";
+    private protected string FieldId => field ??= $"tb-field-{ElementIds.For(Services).Next()}";
 
     // An id given to the field names its control, so the label, styles, scripts and tests using it reach the control.
     private protected string InputId => IdOfControl ?? $"{FieldId}-input";
