@@ -52,6 +52,11 @@ public sealed class TbDialog : TbComponentBase, IAsyncDisposable
     [Parameter]
     public string? Width { get; set; }
 
+    /// <summary>How tall the dialog is, as a CSS length such as <c>"30rem"</c>, so content that fills has a height to
+    /// take. Left unset, it follows <see cref="Options"/>. It's read each time the dialog opens.</summary>
+    [Parameter]
+    public string? Height { get; set; }
+
     /// <summary>The words the header's buttons and the Move and Resize menus show and say to screen readers, in place
     /// of <see cref="DialogOptions.Labels"/>. Each one left null uses the app's text. It's read each time the dialog
     /// opens.</summary>
@@ -96,6 +101,7 @@ public sealed class TbDialog : TbComponentBase, IAsyncDisposable
         Modal = Modal ?? Options?.Modal ?? true,
         Size = Size ?? Options?.Size,
         Width = Width ?? Options?.Width,
+        Height = Height ?? Options?.Height,
         Labels = Labels ?? Options?.Labels,
     };
 

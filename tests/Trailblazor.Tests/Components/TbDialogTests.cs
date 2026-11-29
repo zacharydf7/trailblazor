@@ -104,24 +104,33 @@ public class TbDialogTests : BunitContext
     }
 
     [Fact]
-    public void Open_ShouldTakeItsOwnModalSizeAndWidthOverTheOptions_WhenBothGiveThem()
+    public void Open_ShouldTakeItsOwnModalSizeWidthAndHeightOverTheOptions_WhenBothGiveThem()
     {
         Render<TbDialog>(parameters => parameters.Add(d => d.Open, true).Add(d => d.Title, "Rename")
-            .Add(d => d.Options, new DialogOptions { Modal = true, Size = DialogSize.Small, Width = "10rem" })
-            .Add(d => d.Modal, false).Add(d => d.Size, DialogSize.Large).Add(d => d.Width, "40rem"));
+            .Add(d => d.Options, new DialogOptions
+            {
+                Modal = true, Size = DialogSize.Small, Width = "10rem", Height = "10rem",
+            })
+            .Add(d => d.Modal, false).Add(d => d.Size, DialogSize.Large).Add(d => d.Width, "40rem")
+            .Add(d => d.Height, "30rem"));
 
         var options = Assert.Single(Dialogs.OpenDialogs).Options;
-        Assert.Equal((false, DialogSize.Large, "40rem"), (options.Modal, options.Size, options.Width));
+        Assert.Equal((false, DialogSize.Large, "40rem", "30rem"),
+            (options.Modal, options.Size, options.Width, options.Height));
     }
 
     [Fact]
-    public void Open_ShouldFollowTheOptions_WhenModalSizeAndWidthAreUnset()
+    public void Open_ShouldFollowTheOptions_WhenModalSizeWidthAndHeightAreUnset()
     {
         Render<TbDialog>(parameters => parameters.Add(d => d.Open, true).Add(d => d.Title, "Rename")
-            .Add(d => d.Options, new DialogOptions { Modal = false, Size = DialogSize.Small, Width = "10rem" }));
+            .Add(d => d.Options, new DialogOptions
+            {
+                Modal = false, Size = DialogSize.Small, Width = "10rem", Height = "20rem",
+            }));
 
         var options = Assert.Single(Dialogs.OpenDialogs).Options;
-        Assert.Equal((false, DialogSize.Small, "10rem"), (options.Modal, options.Size, options.Width));
+        Assert.Equal((false, DialogSize.Small, "10rem", "20rem"),
+            (options.Modal, options.Size, options.Width, options.Height));
     }
 
     [Fact]

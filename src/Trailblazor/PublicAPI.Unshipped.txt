@@ -8865,3 +8865,9 @@ Trailblazor.TbTextField<TValue>.Culture.get -> System.Globalization.CultureInfo?
 Trailblazor.TbTextField<TValue>.Culture.set -> void
 Trailblazor.TbTextField<TValue>.Format.get -> string?
 Trailblazor.TbTextField<TValue>.Format.set -> void
+Trailblazor.DialogOptions.Height.get -> string?
+Trailblazor.DialogOptions.Height.init -> void
+Trailblazor.DialogSettings.Height.get -> string?
+Trailblazor.DialogSettings.Height.set -> void
+Trailblazor.TbDialog.Height.get -> string?
+Trailblazor.TbDialog.Height.set -> void

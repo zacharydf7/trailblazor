@@ -210,7 +210,8 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
     private DialogOptions Settled(DialogOptions options)
     {
         var settings = trailblazorOptions.Value.Dialogs;
-        // The app's width would override a size or width the options chose, so it applies only when they set neither.
+        // The app's width and height would override a size the options chose, so they apply only when the options set
+        // no size or width, which keeps them off message boxes and drawers.
         var sized = options.Size is not null || options.Width is not null;
         return options with
         {
@@ -220,6 +221,7 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
             TopLayer = options.TopLayer ?? settings.TopLayer,
             Size = options.Size ?? settings.Size,
             Width = sized ? options.Width : settings.Width,
+            Height = options.Height ?? (sized ? null : settings.Height),
             CloseButton = options.CloseButton ?? settings.CloseButton,
         };
     }

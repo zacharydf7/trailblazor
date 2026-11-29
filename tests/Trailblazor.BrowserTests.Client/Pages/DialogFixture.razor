@@ -31,6 +31,14 @@
                   options: new() { Size = DialogSize.Full })'>
         Stops
     </TbButton>
+    <TbButton OnClick='() => Dialogs.ShowAsync<PlannerDialog, bool>("Full list", p => p.Set(d => d.Bare, true),
+                  options: new() { Size = DialogSize.Full })'>
+        Full list
+    </TbButton>
+    <TbButton OnClick='() => Dialogs.ShowAsync<PlannerDialog, bool>("Maximized list", p => p.Set(d => d.Bare, true),
+                  options: new() { Maximizable = true })'>
+        Maximized list
+    </TbButton>
     <TbButton OnClick='() => Dialogs.ShowAsync<PlannerDialog, bool>("Form planner",
                   p => p.Set(d => d.Tabs, true).Set(d => d.Form, true), options: new() { Size = DialogSize.Full })'>
         Form planner

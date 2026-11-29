@@ -5971,6 +5971,12 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         max-width: min(calc(100vw - 2 * var(--tb-space-4)), var(--_tb-dialog-width));
     }
 
+    /* A dialog given a height is that tall within the window, unless it fills the window, is minimized or is a drawer,
+       which spans the window's edge. */
+    .tb-dialog--height:not(.tb-dialog--full, .tb-drawer, [data-window-state="minimized"]) {
+        height: min(calc(100vh - 2 * var(--tb-space-8)), var(--_tb-dialog-height));
+    }
+
     .tb-dialog--full {
         --_tb-dialog-width: 100vw;
         width: min(100%, var(--_tb-dialog-width));
@@ -6208,18 +6214,19 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         translate: var(--_tb-drawer-from);
     }
 
-    /* A drawer's body stacks its content, and so does the body of a full-window dialog with actions, so the actions
-       can sit at the bottom however little there is above them. */
+    /* A drawer's body stacks its content, and so does the body of a full, maximized or set-height dialog, so the
+       actions sit at the bottom however little there is above them, and content that fills takes what the rest
+       leaves. */
     .tb-drawer > .tb-dialog__body,
-    :is(.tb-dialog--full:not([data-window-state="minimized"]), .tb-dialog[data-window-state="maximized"])
-        > .tb-dialog__body:has(> .tb-dialog__actions, > .tb-form > .tb-dialog__actions) {
+    :is(.tb-dialog--full, .tb-dialog--height):not([data-window-state="minimized"]) > .tb-dialog__body,
+    .tb-dialog[data-window-state="maximized"] > .tb-dialog__body {
         display: flex;
         flex-direction: column;
     }
 
     /* A form that holds the actions takes the rest of the body, so the actions still reach the bottom, and can shrink
        to fit the body around a filling grid. */
-    :is(.tb-drawer, .tb-dialog--full, .tb-dialog[data-window-state="maximized"])
+    :is(.tb-drawer, .tb-dialog--full, .tb-dialog--height, .tb-dialog[data-window-state="maximized"])
         > .tb-dialog__body > .tb-form:has(> .tb-dialog__actions) {
         flex-grow: 1;
         min-block-size: 0;
@@ -6600,7 +6607,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         background: var(--tb-color-surface-raised);
     }
 
-    :is(.tb-drawer, .tb-dialog--full, .tb-dialog[data-window-state="maximized"])
+    :is(.tb-drawer, .tb-dialog--full, .tb-dialog--height, .tb-dialog[data-window-state="maximized"])
         > .tb-dialog__body .tb-dialog__actions {
         margin-block-start: auto;
     }

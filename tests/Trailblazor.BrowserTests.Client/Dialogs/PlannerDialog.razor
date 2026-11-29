@@ -1,7 +1,7 @@
 @inherits TbDialogContent<bool>
 
 @* A filling grid with more rows than fit, in filling tabs or straight in the body, then the actions, as a full-window
-   editor has them, and all of it in a form when `Form` is set. *@
+   editor has them, and all of it in a form when `Form` is set. `Bare` puts a field above the grid and no actions. *@
 @if (Form)
 {
     <TbForm Model="this">@Content</TbForm>
@@ -20,7 +20,15 @@ else
     [Parameter]
     public bool Form { get; set; }
 
-    private RenderFragment Content => @<text>
+    [Parameter]
+    public bool Bare { get; set; }
+
+    private string? _filter;
+
+    private RenderFragment Content => Bare ? @<text>
+        <TbTextField Label="Filter stops" @bind-Value="_filter" />
+        @Stops
+    </text> : @<text>
         @if (Tabs)
         {
             <TbTabs AriaLabel="Trip" Fill>

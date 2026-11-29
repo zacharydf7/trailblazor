@@ -1,0 +1,23 @@
+<TbButton Variant="Variant.Outlined" OnClick="() => _open = true">Find a campsite</TbButton>
+
+<TbDialog @bind-Open="_open" Title="Campsites" Height="28rem">
+    <TbTextField Label="Filter by loop" @bind-Value="_search" UpdateOnInput />
+    <TbDataGrid TItem="Campsite" Items="Shown" AriaLabel="Campsites" KeySelector="site => site.Number" Fill
+                Size="Size.Small">
+        <TbColumn Field="site => site.Number" Title="Site" />
+        <TbColumn Field="site => site.Loop" />
+    </TbDataGrid>
+</TbDialog>
+
+@code {
+    private static readonly Campsite[] Campsites =
+        [.. Enumerable.Range(1, 60).Select(number => new Campsite(number, number % 3 == 0 ? "Lakeside" : "Pine"))];
+
+    private bool _open;
+    private string? _search;
+
+    private IEnumerable<Campsite> Shown => string.IsNullOrWhiteSpace(_search) ? Campsites
+        : Campsites.Where(site => site.Loop.Contains(_search, StringComparison.OrdinalIgnoreCase));
+
+    private sealed record Campsite(int Number, string Loop);
+}

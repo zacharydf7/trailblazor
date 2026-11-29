@@ -1067,6 +1067,45 @@ public class DialogServiceTests : BunitContext
         Assert.Null(dialog.Width);
     }
 
+    [Theory]
+    [InlineData(null, "40rem")]
+    [InlineData("25rem", "25rem")]
+    public void Height_ShouldSetTheDialogsHeight_WhenItsOptionsOrTheAppGiveOne(string? height, string expected)
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Dialogs.Height = "40rem");
+        Dialogs.Show<GreetingDialog, string>("Notes", options: new() { Height = height });
+
+        var dialog = Render<DialogHost>().WaitForElement("dialog");
+
+        Assert.Contains("tb-dialog--height", dialog.ClassList);
+        Assert.Contains($"--_tb-dialog-height: {expected}", dialog.GetAttribute("style"));
+    }
+
+    [Fact]
+    public void Height_ShouldLeaveMessageBoxesAndSizedDialogsAlone_WhenTheAppGivesOne()
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Dialogs.Height = "40rem");
+        var dialogs = Services.GetRequiredService<DialogService>();
+
+        _ = dialogs.ConfirmAsync("Delete?", "This can't be undone.");
+        var sized = dialogs.Show<GreetingDialog, string>("Notes", options: new() { Size = DialogSize.Large });
+
+        Assert.All(dialogs.OpenDialogs, dialog => Assert.Null(dialog.Options.Height));
+        Assert.Equal(2, dialogs.OpenDialogs.Count);
+        Assert.Null(sized.Options.Height);
+    }
+
+    [Fact]
+    public void Height_ShouldLeaveTheDialogToItsContent_WhenNoneIsGiven()
+    {
+        Dialogs.Show<GreetingDialog, string>("Notes");
+
+        var dialog = Render<DialogHost>().WaitForElement("dialog");
+
+        Assert.DoesNotContain("tb-dialog--height", dialog.ClassList);
+        Assert.DoesNotContain("--_tb-dialog-height", dialog.GetAttribute("style") ?? "");
+    }
+
     [Fact]
     public void Width_ShouldOpenTheDialogAtTheNewWidth_WhenSetBeforeItsFrameRenders()
     {

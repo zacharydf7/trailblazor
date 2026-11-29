@@ -324,6 +324,64 @@ public class DialogTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal("true true true true", layout);
     }
 
+    public static TheoryData<string, string> BareDialogs() => new(AllBrowsers.Names.SelectMany(browser =>
+        new[] { (browser, "Full list"), (browser, "Maximized list") }));
+
+    [Theory]
+    [MemberData(nameof(BareDialogs))]
+    public async Task Dialog_ShouldGiveAFillingGridTheRestOfItsBody_WhenFullOrMaximizedWithoutActions(string browser,
+        string button)
+    {
+        var page = await OpenAsync(browser, "/dialogs");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = button, Exact = true }).ClickAsync();
+        var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = button });
+        if (button == "Maximized list")
+        {
+            await dialog.GetByRole(AriaRole.Button, new() { Name = "Maximize" }).ClickAsync();
+            await Expect(dialog).ToHaveAttributeAsync("data-window-state", "maximized");
+        }
+
+        // The body doesn't scroll, and the grid ends inside it, its rows scrolling.
+        await Expect(dialog.GetByRole(AriaRole.Table, new() { Name = "Stops" })).ToBeVisibleAsync();
+        var layout = await dialog.EvaluateAsync<string>("""
+            dialog => {
+                const body = dialog.querySelector('.tb-dialog__body');
+                const grid = dialog.querySelector('[data-part=grid]').getBoundingClientRect();
+                const rows = dialog.querySelector('.tb-data-grid__scroll');
+                return [body.scrollHeight <= body.clientHeight, grid.bottom <= body.getBoundingClientRect().bottom + 1,
+                    rows.scrollHeight > rows.clientHeight].join(' ');
+            }
+            """);
+
+        Assert.Equal("true true true", layout);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Dialog_ShouldGiveAFillingGridTheRestOfItsHeight_WhenGivenAHeightAndNoActions(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/dialog/height");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Find a campsite" }).ClickAsync();
+
+        // The dialog is as tall as asked, the body doesn't scroll, and the grid ends inside it, its rows scrolling.
+        var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Campsites" });
+        await Expect(dialog.GetByRole(AriaRole.Table, new() { Name = "Campsites" })).ToBeVisibleAsync();
+        var layout = await dialog.EvaluateAsync<string>("""
+            dialog => {
+                const body = dialog.querySelector('.tb-dialog__body');
+                const grid = dialog.querySelector('[data-part=grid]').getBoundingClientRect();
+                const rows = dialog.querySelector('.tb-data-grid__scroll');
+                const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+                return [Math.abs(dialog.getBoundingClientRect().height - 28 * rem) <= 1,
+                    body.scrollHeight <= body.clientHeight, grid.bottom <= body.getBoundingClientRect().bottom + 1,
+                    rows.scrollHeight > rows.clientHeight].join(' ');
+            }
+            """);
+
+        Assert.Equal("true true true true", layout);
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Dialog_ShouldFocusItself_WhenItsInitialFocusIsTheDialog(string browser)
     {

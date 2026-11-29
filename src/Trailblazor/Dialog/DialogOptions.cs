@@ -40,6 +40,13 @@ public sealed record DialogOptions
     /// content's width. The dialog is still never wider than the window, and a size set later replaces it.</summary>
     public string? Width { get; init; }
 
+    /// <summary>How tall the dialog is, as a CSS length such as <c>30rem</c>, so content that fills, such as a data
+    /// grid with <c>Fill</c> under a row of filters, has a height to take. Left unset, it follows
+    /// <see cref="DialogSettings.Height"/>, and without that the dialog grows with its content. The dialog is still
+    /// never taller than the window. A full, maximized or minimized dialog, a drawer, and a dialog the user has
+    /// resized ignore it.</summary>
+    public string? Height { get; init; }
+
     /// <summary>Where the dialog sits in the window. Defaults to <see cref="DialogPosition.Center"/>.</summary>
     public DialogPosition Position { get; init; } = DialogPosition.Center;
 

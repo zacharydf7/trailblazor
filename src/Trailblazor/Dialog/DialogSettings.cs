@@ -24,6 +24,10 @@ public sealed class DialogSettings
     /// nor a width. See <see cref="DialogOptions.Width"/>.</summary>
     public string? Width { get; set; }
 
+    /// <summary>How tall a dialog is, as a CSS length such as <c>30rem</c>, when its options set no height, size or
+    /// width, so message boxes and drawers keep theirs. See <see cref="DialogOptions.Height"/>.</summary>
+    public string? Height { get; set; }
+
     /// <summary>Whether a dialog whose options don't say shows a close button in its header. Defaults to true.
     /// </summary>
     public bool CloseButton { get; set; } = true;

@@ -13147,10 +13147,10 @@ public static class ExampleCatalog
                     + "small, a click outside doesn't answer it, and `confirmText`, `cancelText` and `options` change "
                     + "its buttons and window; this one's button says Rename.", typeof(DialogPromptExample)),
                 new("in-markup", "Written in markup", "`TbDialog` opens with `@bind-Open`, for a dialog that needs no "
-                    + "class of its own, and its content sees the page's fields. The dialog's own `Modal`, `Size` and "
-                    + "`Width` override the matching `Options` when set, as on a drawer. `TbDialogDescription` "
-                    + "describes any dialog, in markup or opened from code, so screen readers read that text with the "
-                    + "title as the dialog opens.",
+                    + "class of its own, and its content sees the page's fields. The dialog's own `Modal`, `Size`, "
+                    + "`Width` and `Height` override the matching `Options` when set, as on a drawer. "
+                    + "`TbDialogDescription` describes any dialog, in markup or opened from code, so screen readers "
+                    + "read that text with the title as the dialog opens.",
                     typeof(DialogMarkupExample)),
                 new("commands", "Opening before the page is interactive", "Until the page is interactive, a "
                     + "`TbDialog` with an `id` renders closed, so a button with `commandfor` set to that id and "
@@ -13183,7 +13183,7 @@ public static class ExampleCatalog
                     + "`Small` 24rem (384px), `Medium` 32rem (512px), `Large` 48rem (768px), `ExtraLarge` 64rem "
                     + "(1024px) and `Full`. Pick the step nearest the content's need, or set `Width` to a CSS length "
                     + "for one between the steps. `Fit` makes the dialog as wide as its content, up to `Width` when "
-                    + "that is set. No dialog grows past the window. `DialogSettings.Size`, `Width` and "
+                    + "that is set. No dialog grows past the window. `DialogSettings.Size`, `Width`, `Height` and "
                     + "`CloseButton` set the defaults for the app's dialogs.", typeof(DialogSizeExample)),
                 new("position", "Position", "`Position` sets where a dialog sits in the window, in the center unless "
                     + "set.", typeof(DialogPositionExample)),
@@ -13216,9 +13216,16 @@ public static class ExampleCatalog
                 new("full-window", "Filling the window", "In a `DialogSize.Full` or maximized dialog, the buttons in "
                     + "`TbDialogActions` sit at the bottom of the window however little is above them. `Fill` on "
                     + "`TbTabs` and `TbDataGrid` makes them as tall as the body, so the tab list and the grid's "
-                    + "header stay in view and only the rows scroll. With actions, such a dialog's body lays its "
-                    + "content out in a column, so put text in a `TbText` rather than straight in the body.",
+                    + "header stay in view and only the rows scroll. Such a dialog's body lays its content out in a "
+                    + "column, with or without actions, so put text in a `TbText` rather than straight in the body.",
                     typeof(DialogFullWindowExample)),
+                new("height", "A set height", "`Height`, as a CSS length such as `28rem`, makes a dialog that tall, "
+                    + "though never taller than the window, and lays its body out in a column, as a full dialog does. "
+                    + "A filling grid under a filter field then takes the rest of the height, and only its rows "
+                    + "scroll, with no action bar needed. `DialogOptions.Height` does the same for a dialog opened "
+                    + "from code, and `DialogSettings.Height` sets one for every dialog whose options set no height, "
+                    + "size or width, so message boxes and drawers keep theirs.",
+                    typeof(DialogHeightExample)),
                 new("saving", "Saving and errors", "While a dialog saves, its button is busy by itself as long as "
                     + "its `OnClick` awaits the work, and `CanDismiss` can keep the dialog open until the work ends. "
                     + "Show a failure in the dialog with an alert, so the user keeps what they typed and can try "

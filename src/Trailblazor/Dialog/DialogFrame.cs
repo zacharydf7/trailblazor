@@ -67,10 +67,12 @@ internal sealed class DialogFrame : ComponentBase, IAsyncDisposable
         builder.AddAttribute(3, "data-part", "dialog");
         builder.AddAttribute(4, "aria-labelledby", TitleId);
         builder.AddAttribute(5, "tabindex", "-1");
-        builder.AddAttribute(6, "style", string.IsNullOrWhiteSpace(_openingWidth) ? Style
-            : Styles.Join($"--_tb-dialog-width: {_openingWidth}", Style));
+        var height = string.IsNullOrWhiteSpace(options.Height) ? null : options.Height;
+        builder.AddAttribute(6, "style", Styles.Join(
+            string.IsNullOrWhiteSpace(_openingWidth) ? null : $"--_tb-dialog-width: {_openingWidth}",
+            height is null ? null : $"--_tb-dialog-height: {height}", Style));
         builder.AddAttribute(7, "class", ClassNames.Join("tb-dialog", SizeClass(Dialog.Size),
-            PositionClass(Dialog.Position),
+            PositionClass(Dialog.Position), height is null ? null : "tb-dialog--height",
             Draggable ? "tb-dialog--draggable" : null, Resizable ? "tb-dialog--resizable" : null,
             options.Classes?.Dialog, Class));
         builder.AddAttribute(8, "role", Dialog.IsAlert ? "alertdialog" : null);
