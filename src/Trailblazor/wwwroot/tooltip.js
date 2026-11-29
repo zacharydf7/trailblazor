@@ -63,8 +63,14 @@ const hideShown = () => {
     }
 };
 
-const show = (anchor, byPointer = false) => {
+// Drops the anchor's waiting show or hide. A waiting hide marks the bubble data-hiding, which a test's settle waits out.
+const cancel = anchor => {
     clearTimeout(timers.get(anchor));
+    delete bubbleOf(anchor)?.dataset.hiding;
+};
+
+const show = (anchor, byPointer = false) => {
+    cancel(anchor);
     const tooltip = bubbleOf(anchor);
     if (tooltip && !tooltip.matches(':popover-open')) {
         hideShown();
@@ -76,7 +82,7 @@ const show = (anchor, byPointer = false) => {
 };
 
 const hide = anchor => {
-    clearTimeout(timers.get(anchor));
+    cancel(anchor);
     if (shown?.anchor === anchor) {
         hideShown();
     }
@@ -100,7 +106,7 @@ const follow = anchor => {
 };
 
 const later = (anchor, action, delay) => {
-    clearTimeout(timers.get(anchor));
+    cancel(anchor);
     timers.set(anchor, setTimeout(() => action(anchor), +delay));
 };
 
@@ -137,6 +143,7 @@ document.addEventListener('pointerout', event => {
 
             hide(leaving);
         }, bubbleOf(anchor).dataset.hideDelay);
+        bubbleOf(anchor).dataset.hiding = '';
     }
 });
 
@@ -261,7 +268,7 @@ document.addEventListener('keydown', event => {
     }
 
     if (event.key === 'Escape') {
-        clearTimeout(timers.get(waiting));
+        cancel(waiting);
     }
 
     if (event.key === 'Escape' && shown) {
@@ -310,7 +317,7 @@ function describe(tooltip) {
 function forget(tooltip) {
     const { anchor, trigger } = described.get(tooltip);
     described.delete(tooltip);
-    clearTimeout(timers.get(anchor));
+    cancel(anchor);
     if (shown?.tooltip === tooltip) {
         hideShown();
     }

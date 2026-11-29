@@ -23,6 +23,11 @@ export function createPopover(root, panel, options, hover, dotNetReference) {
     // A panel opened by hovering closes when the pointer leaves, until the user starts working in it.
     let openedByHover = false;
     let timer = 0;
+    // A waiting hide marks the panel data-hiding, which a test's settle waits out.
+    const cancel = () => {
+        clearTimeout(timer);
+        delete panel.dataset.hiding;
+    };
     // The replay at attach and a toggle still queued from before it can both report one opening.
     let shown = false;
     // Whether the server last knew the panel as open, from its own setOpen or from a toggle reported to it.
@@ -34,7 +39,7 @@ export function createPopover(root, panel, options, hover, dotNetReference) {
     const takeFocus = () => ((focusMark() && markedTarget(focusMark())) ?? firstTabbable(panel) ?? panel).focus();
     const onBeforeToggle = event => {
         // Not on toggle, which runs a task later: a hover timer firing in between would reopen what Escape closed.
-        clearTimeout(timer);
+        cancel();
         if (event.newState === 'closed') {
             // Focus inside the panel goes back to the trigger before the panel hides: the browser would return it to
             // what had it at opening, which after a hover isn't the trigger, and WebKit on Linux rings that even after
@@ -109,7 +114,7 @@ export function createPopover(root, panel, options, hover, dotNetReference) {
         }
     };
     const show = () => {
-        clearTimeout(timer);
+        cancel();
         // Opening an auto popover closes the others, except ones it sits in, so a hover mustn't close what the user
         // opened elsewhere.
         const elsewhere = [...panel.ownerDocument.querySelectorAll('[popover="auto"]:popover-open')]
@@ -122,20 +127,21 @@ export function createPopover(root, panel, options, hover, dotNetReference) {
         }
     };
     const hide = () => {
-        clearTimeout(timer);
+        cancel();
         if (openedByHover && panel.matches(':popover-open')) {
             panel.hidePopover();
         }
     };
     const showSoon = () => {
-        clearTimeout(timer);
+        cancel();
         timer = setTimeout(show, showDelay);
     };
     const hideSoon = () => {
-        clearTimeout(timer);
+        cancel();
         timer = setTimeout(hide, hideDelay);
+        panel.dataset.hiding = '';
     };
-    const stayOpen = () => clearTimeout(timer);
+    const stayOpen = cancel;
 
     trigger.setAttribute('aria-expanded', String(panel.matches(':popover-open')));
     panel.addEventListener('beforetoggle', onBeforeToggle);
@@ -178,7 +184,7 @@ export function createPopover(root, panel, options, hover, dotNetReference) {
         dispose() {
             // Cleared so tests can wait for a script attached in its place to mark it ready again.
             delete trigger.dataset.ready;
-            clearTimeout(timer);
+            cancel();
             position?.dispose();
             panel.removeEventListener('beforetoggle', onBeforeToggle);
             panel.removeEventListener('toggle', onToggle);

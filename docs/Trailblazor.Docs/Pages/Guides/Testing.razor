@@ -1871,7 +1871,7 @@
         <DocsHeading Id="snapshots" Text="Snapshots and screenshots" Class="docs-section" />
         <TbText>
             A snapshot test compares what a page renders with a copy saved from an earlier run: its markup in bUnit, or
-            a picture of it in Playwright. It passes only when the page comes out the same on every run, so hold still
+            a picture of it in Playwright. It passes only when the page comes out the same on every run, so pin down
             whatever changes from one run to the next.
         </TbText>
 
@@ -1896,11 +1896,16 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Screenshots in Playwright</TbText>
         <TbText>
             <code>page.Tb().ScreenshotAsync(locator)</code> waits for the page to settle, then takes a screenshot of
-            what the locator finds and returns it as PNG bytes. To settle, it moves the pointer off the page and hides
-            the text caret, then waits until the page's web fonts have loaded, nothing is fading out, no animation that
-            ends is still running, and the page has gone two animation frames without a change. The shot stops any
-            animation that repeats forever, such as a spinner's. For a screenshot tool of your own, call
-            <code>page.Tb().SettleAsync()</code> first, which settles the page without taking the shot.
+            what the locator finds and returns it as PNG bytes. To settle, it moves the pointer off the page, then waits
+            until the page's web fonts have loaded, nothing is fading out, no tooltip or hover popover is waiting to
+            hide, no animation that ends is still running, and the page has gone two animation frames without a change.
+            For the shot itself, it hides the text caret and stops any animation that repeats forever, such as a
+            spinner's. To use a screenshot tool of your own, call <code>page.Tb().SettleAsync()</code> first; it settles
+            the page without taking the shot.
+        </TbText>
+        <TbText>
+            Neither kit saves the first copy for you. When the saved file is missing, write <code>cut.Markup</code> or
+            the screenshot to it, look it over, and commit it; when the page changes on purpose, write it again.
         </TbText>
         <CodeBlock Label="A screenshot in Playwright" Code="@Screenshot" />
 
@@ -1913,12 +1918,19 @@
             </li>
             <li>
                 <strong>Motion.</strong> Open the page with <code>ReducedMotion = ReducedMotion.Reduce</code>. The
-                motion tokens turn to 0ms and spinners stand still, so nothing is caught partway through.
+                motion tokens turn to 0ms and most spinners stand still, so nothing is caught partway through;
+                <code>ScreenshotAsync</code> stops what still repeats, such as an indeterminate progress bar's pulse.
             </li>
             <li>
                 <strong>Parts that change by themselves</strong>, such as a clock, a countdown, a streaming chat reply,
                 a live region or a toast, go under a <code>Mask</code>, which paints a box over them, or outside the
                 shot.
+            </li>
+            <li>
+                <strong>Culture.</strong> Dates, times and numbers follow the current culture, which can differ between
+                your machine and CI. Set <code>CultureInfo.CurrentCulture</code> and
+                <code>CurrentUICulture</code> in bUnit, and the app's culture and Playwright's <code>Locale</code> for
+                screenshots.
             </li>
             <li>
                 <strong>Fonts.</strong> Text in a font the page doesn't load as a web font comes from the operating
@@ -2747,16 +2759,20 @@
         """;
 
     private const string Screenshot = """
-        var page = await browser.NewPageAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        var page = await browser.NewPageAsync(new()
+        {
+            ReducedMotion = ReducedMotion.Reduce,
+            ColorScheme = ColorScheme.Light,
+        });
         await page.GotoAsync("/reports");
         await page.Tb().InteractiveAsync();
         var report = page.GetByRole(AriaRole.Region, new() { Name = "Monthly report" });
 
         var shot = await page.Tb().ScreenshotAsync(report, new() { Mask = [page.Locator("time")] });
 
-        // One saved picture for each operating system and browser.
+        // One saved picture for each operating system, browser and theme.
         var os = OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux";
-        Assert.Equal(File.ReadAllBytes($"Screenshots/report.{os}.{browser.BrowserType.Name}.png"), shot);
+        Assert.Equal(File.ReadAllBytes($"Screenshots/report.{os}.{browser.BrowserType.Name}.light.png"), shot);
         """;
 
     private const string HiddenUpload = """

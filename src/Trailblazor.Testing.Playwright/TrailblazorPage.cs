@@ -421,15 +421,15 @@ public sealed class TrailblazorPage(ILocator scope)
         .First.WaitForAsync(new() { State = WaitForSelectorState.Attached });
 
     /// <summary>Waits until the page looks as it will stay, for a screenshot. It moves the pointer off the page, so
-    /// nothing shows as hovered, and hides the text caret, then waits until the page's web fonts have loaded, nothing
-    /// is fading out (<c>data-leaving</c>), no animation or transition that ends is running, and the page has gone two
-    /// animation frames without a change, such as a script marking its component <c>data-ready</c>. An animation that
-    /// repeats forever, such as a spinner's, keeps running; <see cref="ScreenshotAsync"/> stops it for the shot.
-    /// </summary>
+    /// nothing shows as hovered, then waits until the page's web fonts have loaded, nothing is fading out
+    /// (<c>data-leaving</c>), no tooltip or hover popover is waiting out its hide delay (<c>data-hiding</c>), no
+    /// animation or transition that ends is running, and the page has gone two animation frames without a change (a
+    /// script marking its component <c>data-ready</c> counts as one). An animation that repeats forever, such as a
+    /// spinner's, keeps running; <see cref="ScreenshotAsync"/> stops it for the shot.</summary>
     public Task SettleAsync() => Settle.PageAsync(scope);
 
     /// <summary>Settles the page, as <see cref="SettleAsync"/> does, then takes a screenshot of what
-    /// <paramref name="locator"/> finds and returns it as PNG bytes. Animations are stopped for the shot unless
+    /// <paramref name="locator"/> finds and returns it as PNG bytes. Animations are stopped and the caret hidden unless
     /// <paramref name="options"/> say otherwise; use them to save the file, or to mask a part that changes, such as a
     /// clock.</summary>
     public Task<byte[]> ScreenshotAsync(ILocator locator, LocatorScreenshotOptions? options = null) =>
