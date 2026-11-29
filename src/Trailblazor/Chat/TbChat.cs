@@ -34,6 +34,8 @@ public partial class TbChat
     // Set once the script has attached; the feed's keys, Enter to send and keeping the newest message in view work
     // from then on, and data-ready says so.
     private IJSObjectReference? _handle;
+    private DotNetObjectReference<ChatEvents>? _events;
+    private bool _loadingOlder;
     private string _draft = "";
     private int _commits;
     private bool _disposed;
@@ -42,8 +44,8 @@ public partial class TbChat
     [Parameter, EditorRequired]
     public string AriaLabel { get; set; } = "";
 
-    /// <summary>The messages, oldest first. A message with an <see cref="ChatMessage.Id"/> not seen before is read out
-    /// when it's from someone else, and a streaming one when it stops streaming.</summary>
+    /// <summary>The messages, oldest first. A message added after the newest is read out when it's from someone else,
+    /// and a streaming one when it stops streaming; older ones added ahead of the first aren't.</summary>
     [Parameter]
     public IReadOnlyList<ChatMessage> Messages { get; set; } = [];
 
@@ -79,6 +81,22 @@ public partial class TbChat
     /// Send it again and update its status.</summary>
     [Parameter]
     public EventCallback<ChatMessage> OnRetry { get; set; }
+
+    /// <summary>Raised, and awaited, while <see cref="HasOlder"/> is set and the reader is within half the feed's
+    /// height of its top: as they scroll there, as the chat opens or <see cref="HasOlder"/> turns on with them already
+    /// there, or as they press Page Up on the first message. Put the older messages at the start of
+    /// <see cref="Messages"/>: they aren't read out, the view stays on the message the reader was on, and focus stays
+    /// where it was. The feed is <c>aria-busy</c> until it has run, and one load runs at a time. A load that added
+    /// messages is followed by another while the reader is still near the top, until the feed fills or
+    /// <see cref="HasOlder"/> turns off; one that added none, as when it failed, waits for the reader to scroll or press
+    /// Page Up again.</summary>
+    [Parameter]
+    public EventCallback OnLoadOlder { get; set; }
+
+    /// <summary>Whether messages older than the first in <see cref="Messages"/> can be loaded with
+    /// <see cref="OnLoadOlder"/>. Turn it off once the conversation's start has loaded. Off by default.</summary>
+    [Parameter]
+    public bool HasOlder { get; set; }
 
     /// <summary>Quick replies shown as buttons above the box, with the composer, such as "Yes, book it". Picking one
     /// raises <see cref="OnSuggestion"/>, or without a handler sends its text as a message through <see cref="OnSend"/>;
@@ -212,10 +230,11 @@ public partial class TbChat
         }
 
         // What's there when the chat first draws, and older messages loaded before the newest, are history. When the
-        // chat had none, only the newest of what arrives can be news, so a history loaded late isn't read out whole.
+        // chat had none, only the newest of what arrives can be news, so a history loaded late isn't read out whole, and
+        // none of it is while OnLoadOlder runs.
         var newest = _newest is null ? -1 : Messages.Select(message => message.Id).ToList().IndexOf(_newest);
         var start = !_listened || (_newest is not null && newest < 0) ? Messages.Count
-            : _newest is null ? Messages.Count - 1 : newest + 1;
+            : _newest is null ? Messages.Count - (_loadingOlder ? 0 : 1) : newest + 1;
         // A failure is news when a message the chat already had turns to it, or a new message arrives with it.
         var failed = false;
         Dictionary<string, ChatMessageStatus> statuses = [];
@@ -287,7 +306,8 @@ public partial class TbChat
                 return;
             }
 
-            var handle = await module.InvokeAsync<IJSObjectReference?>("createChat", _root);
+            _events = DotNetObjectReference.Create(new ChatEvents(DispatchExceptionAsync, FeedId, LoadOlderAsync));
+            var handle = await module.InvokeAsync<IJSObjectReference?>("createChat", _root, _events);
             if (_disposed && handle is not null)
             {
                 await handle.DisposeHandleAsync();
@@ -349,6 +369,33 @@ public partial class TbChat
     {
         _files.Clear();
         _files.AddRange(args.GetMultipleFiles(int.MaxValue));
+    }
+
+    private string FeedId => $"{_id}-messages";
+
+    private bool CanLoadOlder => HasOlder && OnLoadOlder.HasDelegate;
+
+    // The script asks as the reader nears the top; one load runs at a time, counted once it has run so a test can wait
+    // for the app's answer.
+    private async Task LoadOlderAsync()
+    {
+        if (_loadingOlder || !CanLoadOlder)
+        {
+            return;
+        }
+
+        _loadingOlder = true;
+        StateHasChanged();
+        try
+        {
+            await OnLoadOlder.InvokeAsync();
+        }
+        finally
+        {
+            _loadingOlder = false;
+            _commits++;
+            StateHasChanged();
+        }
     }
 
     private bool Stoppable => OnStop.HasDelegate && Messages.Any(message => message.IsStreaming);
@@ -483,5 +530,7 @@ public partial class TbChat
         {
             await _handle.DisposeHandleAsync();
         }
+
+        _events?.Dispose();
     }
 }

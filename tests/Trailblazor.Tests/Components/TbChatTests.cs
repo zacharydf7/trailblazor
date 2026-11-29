@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -410,6 +411,92 @@ public class TbChatTests : BunitContext
             [From(Robin, "1", "Which trail?"), From(Robin, "2", "The ridge.")]));
 
         Assert.Equal(["Robin: The ridge."], Announcer.Polite);
+    }
+
+    [Fact]
+    public async Task LoadOlder_ShouldPrependTheMessagesQuietlyAndKeepTheFeedBusyMeanwhile_WhenHasOlderIsOn()
+    {
+        var loads = 0;
+        var loaded = new TaskCompletionSource();
+        var cut = RenderChat([From(Robin, "3", "See you there.")], parameters => parameters
+            .Add(chat => chat.HasOlder, true).Add(chat => chat.OnLoadOlder, async () =>
+            {
+                loads++;
+                await loaded.Task;
+            }));
+        var before = cut.Find("[role=feed]").GetAttribute("aria-busy");
+
+        var loading = cut.Tb().Chat().LoadOlderAsync();
+        var during = cut.Find("[role=feed]").GetAttribute("aria-busy");
+        cut.Render(parameters => parameters.Add(chat => chat.Messages,
+            [From(Robin, "1", "Which trail?"), From(Robin, "2", "The ridge."), From(Robin, "3", "See you there.")]));
+        loaded.SetResult();
+        await loading;
+
+        Assert.Equal((1, "false", "true", "false"),
+            (loads, before, during, cut.Find("[role=feed]").GetAttribute("aria-busy")));
+        Assert.Equal(["Robin: Which trail?", "Robin: The ridge.", "Robin: See you there."], cut.Tb().Chat().Messages);
+        Assert.Empty(Announcer.Polite);
+    }
+
+    [Fact]
+    public async Task LoadOlder_ShouldReadOutNoneOfTheHistory_WhenTheChatHadNoMessages()
+    {
+        var loaded = new TaskCompletionSource();
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.HasOlder, true)
+            .Add(chat => chat.OnLoadOlder, () => loaded.Task));
+
+        var loading = cut.Tb().Chat().LoadOlderAsync();
+        cut.Render(parameters => parameters.Add(chat => chat.Messages,
+            [From(Robin, "1", "Which trail?"), From(Robin, "2", "The ridge.")]));
+        loaded.SetResult();
+        await loading;
+
+        Assert.Equal(2, cut.Tb().Chat().Messages.Count);
+        Assert.Empty(Announcer.Polite);
+    }
+
+    [Fact]
+    public async Task LoadOlder_ShouldRunOneLoadAtATime_WhenAskedAgainWhileOneRuns()
+    {
+        var loads = 0;
+        var loaded = new TaskCompletionSource();
+        var cut = RenderChat([From(Robin, "3", "See you there.")], parameters => parameters
+            .Add(chat => chat.HasOlder, true).Add(chat => chat.OnLoadOlder, async () =>
+            {
+                if (++loads == 1)
+                {
+                    await loaded.Task;
+                }
+            }));
+
+        var first = cut.Tb().Chat().LoadOlderAsync();
+        await cut.Tb().Chat().LoadOlderAsync();
+        var during = loads;
+        loaded.SetResult();
+        await first;
+        await cut.Tb().Chat().LoadOlderAsync();
+
+        Assert.Equal((1, 2), (during, loads));
+    }
+
+    [Fact]
+    public async Task LoadOlder_ShouldRequestNothing_WhenHasOlderTurnsOff()
+    {
+        var loads = 0;
+        var cut = RenderChat([From(Robin, "3", "See you there.")], parameters => parameters
+            .Add(chat => chat.HasOlder, true).Add(chat => chat.OnLoadOlder, () => loads++));
+        var events = JSInterop.Invocations["createChat"].Select(call => call.Arguments[1])
+            .OfType<DotNetObjectReference<ChatEvents>>().Single().Value;
+        var offered = cut.Find("[role=feed]").HasAttribute("data-older");
+
+        cut.Render(parameters => parameters.Add(chat => chat.HasOlder, false));
+        await cut.InvokeAsync(events.OnLoadOlder);
+        var helper = await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Chat().LoadOlderAsync());
+
+        Assert.Equal((true, false, 0), (offered, cut.Find("[role=feed]").HasAttribute("data-older"), loads));
+        Assert.Equal("This chat has no older messages to load: HasOlder is off, or it has no OnLoadOlder.",
+            helper.Message);
     }
 
     [Fact]

@@ -9202,6 +9202,10 @@ Trailblazor.ChatMessage.Status.get -> Trailblazor.ChatMessageStatus
 Trailblazor.ChatMessage.Status.init -> void
 Trailblazor.TbChat.OnRetry.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.ChatMessage!>
 Trailblazor.TbChat.OnRetry.set -> void
+Trailblazor.TbChat.OnLoadOlder.get -> Microsoft.AspNetCore.Components.EventCallback
+Trailblazor.TbChat.OnLoadOlder.set -> void
+Trailblazor.TbChat.HasOlder.get -> bool
+Trailblazor.TbChat.HasOlder.set -> void
 Trailblazor.ChatLabels.Sending.get -> string?
 Trailblazor.ChatLabels.Sending.init -> void
 const Trailblazor.TbStrings.ChatSending = "Chat.Sending" -> string!

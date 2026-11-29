@@ -120,6 +120,29 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         });
     }
 
+    /// <summary>Loads older messages as a user does, by scrolling to the top of the messages, which raises the app's
+    /// <c>OnLoadOlder</c>, and waits until it has run. While a load runs, it raises no second one and waits for that
+    /// one. A chat without <c>HasOlder</c> or <c>OnLoadOlder</c> throws.</summary>
+    public async Task LoadOlderAsync()
+    {
+        await Chat.WaitForAsync();
+        var feed = Chat.Locator(":scope > [data-part=messages]");
+        if (await feed.GetAttributeAsync("data-older") is null)
+        {
+            throw new InvalidOperationException("This chat has no older messages to load: HasOlder is off, or it has no "
+                + "OnLoadOlder.");
+        }
+
+        // The script asks for older messages only once it has attached, which data-ready marks.
+        await Assertions.Expect(Chat).ToHaveAttributeAsync("data-ready", "");
+        await Commit.CountedAsync(Chat, "data-commits", async () =>
+        {
+            // A feed already at its top fires no scroll event of its own.
+            await feed.EvaluateAsync("feed => { feed.scrollTop = 0; feed.dispatchEvent(new Event('scroll')); }");
+            return true;
+        });
+    }
+
     /// <summary>Presses Stop and waits until the app's <c>OnStop</c> has run. The send button turns into Stop only
     /// while a message is streaming and the chat has <c>OnStop</c>, so otherwise this throws, as it does for a chat
     /// without its composer or with <c>Disabled</c> set.</summary>

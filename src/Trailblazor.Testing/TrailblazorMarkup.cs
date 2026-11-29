@@ -145,6 +145,14 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         return Js.Invocations["insertCommand"].Skip(before).Select(put => put.Arguments[0] as string).LastOrDefault();
     }
 
+    // The events the chat script calls back for the chat whose feed has this id, as the reader nears its top.
+    public ChatEvents Chat(string feedId) => Js.Invocations["createChat"]
+        .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<ChatEvents>)
+        .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
+        .LastOrDefault(events => events.FeedId == feedId)
+            ?? throw new InvalidOperationException("The chat's script hasn't attached, as it does once the chat renders "
+                + "interactively.");
+
     // The events the speech recognition script calls back for this dictation button, matched by its id.
     public SpeechToTextEvents SpeechToText(IElement button) => Js.Invocations["attachSpeechToText"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<SpeechToTextEvents>)
@@ -2275,6 +2283,22 @@ public sealed class TbChatDriver
         }
 
         await retry.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
+    /// <summary>Loads older messages, as scrolling to the top of the messages does, which raises <c>OnLoadOlder</c>, and
+    /// waits until it has run. While a load runs, it raises no second one. A chat without <c>HasOlder</c> or
+    /// <c>OnLoadOlder</c> throws.</summary>
+    public async Task LoadOlderAsync()
+    {
+        var feed = _find().QuerySelector(":scope > [data-part=messages]")!;
+        if (!feed.HasAttribute("data-older"))
+        {
+            throw new InvalidOperationException("This chat has no older messages to load: HasOlder is off, or it has no "
+                + "OnLoadOlder.");
+        }
+
+        var events = _scripts.Chat(feed.Id!);
+        await _scripts.InvokeAsync(events.OnLoadOlder);
     }
 
     /// <summary>Presses Stop, which raises <c>OnStop</c>. The send button turns into Stop only while a message is

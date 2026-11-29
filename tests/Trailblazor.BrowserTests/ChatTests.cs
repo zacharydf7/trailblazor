@@ -222,6 +222,118 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator("[data-part=message]").Last).ToBeFocusedAsync();
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Feed_ShouldLoadOlderMessagesAndKeepTheReaderOnTheSameMessage_WhenScrolledToTheTop(string browser)
+    {
+        const string Offset = """
+            feed => feed.querySelector('[data-key="21"]').getBoundingClientRect().top - feed.getBoundingClientRect().top
+            """;
+        var page = await OpenAsync(browser, "/chat-older");
+        var feed = page.Locator("[data-part=messages]");
+        await Expect(page.GetByRole(AriaRole.Region, new() { Name = "Trip planning" }))
+            .ToHaveAttributeAsync("data-ready", "");
+        await page.GetByRole(AriaRole.Button, new() { Name = "More history" }).ClickAsync();
+        await Expect(feed).ToHaveAttributeAsync("data-older", "");
+
+        await feed.EvaluateAsync("feed => feed.scrollTop = 0");
+        var before = await feed.EvaluateAsync<double>(Offset);
+
+        await Expect(page.GetByTestId("loads")).ToHaveTextAsync("1");
+        await Expect(Message(page, 22)).ToHaveCountAsync(1);
+        Assert.Equal(before, await feed.EvaluateAsync<double>(Offset), 1d);
+        Assert.True(await feed.EvaluateAsync<double>("feed => feed.scrollTop") > 0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Feed_ShouldLoadAgain_WhenALoadLeavesTheReaderNearTheTop(string browser)
+    {
+        var page = await OpenAsync(browser, "/chat-older?size=1");
+        var feed = page.Locator("[data-part=messages]");
+        await Expect(page.GetByRole(AriaRole.Region, new() { Name = "Trip planning" }))
+            .ToHaveAttributeAsync("data-ready", "");
+        await page.GetByRole(AriaRole.Button, new() { Name = "More history" }).ClickAsync();
+        await Expect(feed).ToHaveAttributeAsync("data-older", "");
+
+        // Half of a taller feed is more than one loaded message, so the first load leaves the reader near the top.
+        await feed.EvaluateAsync("feed => { feed.style.maxBlockSize = '40rem'; feed.scrollTop = 0; }");
+
+        await Expect(Message(page, 14)).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Feed_ShouldLoadOlderMessages_WhenTheChatOpensWithAFeedTooShortToScroll(string browser)
+    {
+        var page = await OpenAsync(browser, "/chat-older?short=true");
+
+        await Expect(page.Locator("[data-part=messages] > [data-key='40']")).ToBeAttachedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Feed_ShouldLoadOlderMessages_WhenTheFirstMessagesArriveInAFeedTooShortToScroll(string browser)
+    {
+        // The chat opens empty with HasOlder on, and its first load adds nothing, as before an app's first page arrives.
+        var page = await OpenAsync(browser, "/chat-older?empty=true");
+        await Expect(page.GetByTestId("loads")).ToHaveTextAsync("1");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Short conversation" }).ClickAsync();
+
+        await Expect(page.Locator("[data-part=messages] > [data-key='40']")).ToBeAttachedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Feed_ShouldLoadOlderMessagesAndKeepFocus_WhenPageUpIsPressedOnTheFirstMessageAfterAFailedLoad(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/chat-older");
+        var feed = page.Locator("[data-part=messages]");
+        var loads = page.GetByTestId("loads");
+        await Expect(page.GetByRole(AriaRole.Region, new() { Name = "Trip planning" }))
+            .ToHaveAttributeAsync("data-ready", "");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Before" }).FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        for (var message = 12; message > 1; message--)
+        {
+            await page.Keyboard.PressAsync("PageUp");
+        }
+
+        await Expect(Message(page, 1)).ToBeFocusedAsync();
+        // Dispatched clicks change the page without taking focus from the first message. Turning HasOlder on at the
+        // top loads at once, and offline that load adds nothing, so no other starts.
+        await page.GetByRole(AriaRole.Button, new() { Name = "Go offline" }).DispatchEventAsync("click");
+        await page.GetByRole(AriaRole.Button, new() { Name = "More history" }).DispatchEventAsync("click");
+        await Expect(loads).ToHaveTextAsync("1");
+        await page.WaitForTimeoutAsync(600);
+        await Expect(loads).ToHaveTextAsync("1");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Back online" }).DispatchEventAsync("click");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Go offline" })).ToBeVisibleAsync();
+
+        await page.Keyboard.PressAsync("PageUp");
+
+        await Expect(loads).ToHaveTextAsync("2");
+        await Expect(Message(page, 22)).ToHaveCountAsync(1);
+        await Expect(feed.Locator("[data-key='21']")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("PageUp");
+        await Expect(feed.Locator("[data-key='20']")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChatLocator_ShouldLoadOlderMessages_WhenAskedTo(string browser)
+    {
+        var page = await OpenAsync(browser, "/chat-older");
+        var chat = page.Tb().Chat("Trip planning");
+        var none = await Assert.ThrowsAsync<InvalidOperationException>(chat.LoadOlderAsync);
+        await Expect(chat.Chat).ToHaveAttributeAsync("data-ready", "");
+        await page.GetByRole(AriaRole.Button, new() { Name = "More history" }).ClickAsync();
+        await Expect(chat.Chat.Locator("[data-part=messages]")).ToHaveAttributeAsync("data-older", "");
+
+        await chat.LoadOlderAsync();
+
+        Assert.Equal(("1", "Robin: Message 11"), (await page.GetByTestId("loads").TextContentAsync(),
+            (await chat.MessagesAsync())[0]));
+        Assert.Equal("This chat has no older messages to load: HasOlder is off, or it has no OnLoadOlder.",
+            none.Message);
+    }
+
     // A later message in a run hides its author in an absolute box, which must not reach past the feed into the page.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Feed_ShouldKeepTheHiddenAuthorsOfARunInsideIt_WhenTheRunRunsPastTheFeedsHeight(string browser)

@@ -2527,6 +2527,17 @@ public static class ExampleCatalog
                     + "`ShowAvatars` shows each author's `Avatar` as an [avatar](components/avatar) beside their runs, "
                     + "or their initials when they have none, like Robin Park here. The user's own messages show none.",
                     typeof(ChatAvatarsExample)),
+                new("older", "Older messages", "While `HasOlder` is set, scrolling to within half the feed's height of "
+                    + "its top, or pressing Page Up on the first message, raises `OnLoadOlder`. So does opening the "
+                    + "chat, or turning `HasOlder` on, while the reader is already that close to the top. Put the "
+                    + "older messages at the start of `Messages`: the view stays on the message the reader was on, "
+                    + "and focus stays where it was. One load runs at a time, and one that added messages is followed "
+                    + "by another while the reader is still near the top, until the feed fills or `HasOlder` turns "
+                    + "off. One that added none, as when it failed, waits for the reader to scroll or press Page Up "
+                    + "again. Nothing shows while a load runs, so show your own progress beside the chat if loads are "
+                    + "slow, and your own message if one fails. Turn `HasOlder` off once the start has loaded, as "
+                    + "here after three loads.",
+                    typeof(ChatOlderExample)),
             ],
             Api =
             [
@@ -2538,7 +2549,9 @@ public static class ExampleCatalog
                 new(["Tab"], "Moves into the messages, to the one that last had focus or else the newest, then "
                     + "through any Retry button or file link in the messages, then to the suggestions, the box and "
                     + "its buttons."),
-                new(["Page Down", "Page Up"], "Moves to the next or previous message.") { When = "In the messages" },
+                new(["Page Down", "Page Up"], "Moves to the next or previous message. On the first message, Page Up "
+                    + "loads older messages while `HasOlder` is set; focus stays on that message, so the next Page Up "
+                    + "moves into them.") { When = "In the messages" },
                 new(["Ctrl+End"],
                     "Moves to the first control after the messages, such as a suggestion or the box.")
                     { When = "In the messages" },
@@ -2571,10 +2584,13 @@ public static class ExampleCatalog
                 "A message whose `Status` turns to `Failed`, or a new one that arrives failed, is read out as \"A "
                     + "message wasn't sent.\" (`Labels.SendFailed`). A failed message in history isn't read out, and "
                     + "neither are `Sending` and `Sent`.",
+                "Older messages loaded through `OnLoadOlder` aren't read out. The feed is `aria-busy` while they load.",
             ],
             Accessibility =
             [
                 "When a retry works and its button goes away, focus moves to the message itself.",
+                "As older messages load above, the view stays on the message the reader was on, and focus and the "
+                    + "feed's tab stop stay where they were.",
                 "Avatars are hidden from screen readers, since each message's name already holds its author.",
                 "The view stays on the newest message while the user is there. Once they scroll up, it stays put and "
                     + "a \"Newest messages\" button takes them back.",
@@ -2592,15 +2608,15 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "The messages, their days, avatars and status show; sending, the suggestions and Retry work once the "
-                    + "page is interactive.",
+                "The messages, their days, avatars and status show; sending, the suggestions, Retry and loading older "
+                    + "messages work once the page is interactive.",
             ],
             Ready = new(".tb-chat", "the chat"),
             Target = new("region", "Trip planning"),
             Blocks = ["tb-chat"],
             DataParts =
             [
-                new("messages", "The feed of messages."),
+                new("messages", "The feed of messages, with `data-older` while older ones can load."),
                 new("message", "One message, with `data-key` for its `Id` and `data-own` on the user's own."),
                 new("day", "The day, as a long date in the current culture, shown above the first message sent on "
                     + "it, with `datetime` in `yyyy-MM-dd`."),
@@ -2644,6 +2660,8 @@ public static class ExampleCatalog
                 "`RetryAsync(text)` presses the Retry button under the newest message with that text, and in "
                     + "Playwright waits until `OnRetry` has run; it throws when no message has that text, the message "
                     + "shows no Retry button, or the chat is disabled.",
+                "`LoadOlderAsync()` loads older messages, as scrolling to the top does, and in Playwright waits until "
+                    + "`OnLoadOlder` has run; it throws when `HasOlder` is off or the chat has no `OnLoadOlder`.",
                 "The chosen files are a list named \"Attachments\": `GetByRole(AriaRole.List, new() { Name = "
                     + "\"Attachments\" })`, and each file's remove button is named \"Remove\" and the file's name.",
                 "`MessagesAsync()` or `Messages` reads each message as \"Author: text\", and `TypingAsync()` or "
@@ -2657,7 +2675,7 @@ public static class ExampleCatalog
                     + "first renders, and `trailblazor.control.used` with the action `send` each time the user sends "
                     + "a message, `stop` each time they press Stop, `retry` each time they press Retry, and "
                     + "`suggestion` each time they pick a suggestion, along with `send` when the pick sends it. The "
-                    + "messages, files and suggestions are never recorded.",
+                    + "messages, files and suggestions are never recorded. Loading older messages isn't counted.",
             ],
         },
         new("ai-prompt", "AI prompt", ExampleCategory.Inputs,

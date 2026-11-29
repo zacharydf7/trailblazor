@@ -1,0 +1,57 @@
+@* Scroll to the top, or press Page Up on the first message, to load older messages six at a time, back to the start. *@
+<TbChat AriaLabel="Trail crew" Messages="_messages" CurrentAuthorId="@You.Id" OnSend="Send" HasOlder="_older > 0"
+        OnLoadOlder="LoadOlderAsync" Style="max-inline-size: 28rem; --tb-chat-max-height: 18rem" />
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private static readonly ChatAuthor Kai = new("kai", "Kai");
+    private static readonly DateTimeOffset Start = DateTimeOffset.Now.AddHours(-4);
+
+    private static readonly string[] Lines =
+    [
+        "Morning! Are we still on for the creek trail today?",
+        "Yes, meet at the north lot at nine.",
+        "I'll bring the loppers and two saws.",
+        "Great. The rangers said a tree is down past the second bridge.",
+        "How big?",
+        "They think two of us can clear it in an hour.",
+        "Should I bring the wheelbarrow too?",
+        "Only if it fits in your car.",
+        "It does, with the seats down.",
+        "Then yes, for the gravel by the steps.",
+        "How many bags of gravel?",
+        "Six should cover the washed-out part.",
+        "I'll pick them up on the way.",
+        "Thanks! Can you grab gloves too?",
+        "Sure, large and medium?",
+        "Medium is mine.",
+        "Noted. Lunch at the overlook?",
+        "Sounds good, I'll pack sandwiches.",
+        "I'm parked. Where are you?",
+        "Two minutes out, grabbing coffee.",
+        "Tree is cleared and the steps are done.",
+        "Nice work today.",
+        "Same time next week for the ridge?",
+        "Count me in.",
+    ];
+
+    // How many older messages are still on the server; the newest eight show first.
+    private int _older = Lines.Length - 8;
+    private int _sent;
+    private IReadOnlyList<ChatMessage> _messages = [.. Enumerable.Range(Lines.Length - 8, 8).Select(Message)];
+
+    // Stands in for asking the server for the six messages before the oldest one shown.
+    private async Task LoadOlderAsync()
+    {
+        await Task.Delay(500);
+        var count = Math.Min(6, _older);
+        _older -= count;
+        _messages = [.. Enumerable.Range(_older, count).Select(Message), .. _messages];
+    }
+
+    private static ChatMessage Message(int at) =>
+        new($"{at}", at % 2 == 0 ? Kai : You, Lines[at], Start.AddMinutes(at * 9));
+
+    private void Send(ChatSend send) =>
+        _messages = [.. _messages, new($"sent-{++_sent}", You, send.Text, DateTimeOffset.Now)];
+}

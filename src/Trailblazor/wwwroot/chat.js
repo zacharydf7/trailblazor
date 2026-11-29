@@ -1,8 +1,9 @@
+import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 import { getTabbables } from '../Trailblazor.Primitives/focus-scope.js';
 
-// A chat's feed keys (WAI-ARIA feed pattern), Enter to send, and the view that stays on the newest message while the
-// user is there.
-export function createChat(root) {
+// A chat's feed keys (WAI-ARIA feed pattern), Enter to send, the view that stays on the newest message while the user
+// is there and on the message they were on otherwise, and older messages loaded as the user nears the top.
+export function createChat(root, events) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!root) {
         return null;
@@ -37,16 +38,70 @@ export function createChat(root) {
     const toBottom = () => {
         feed.scrollTop = feed.scrollHeight;
     };
+    // Away from the newest, the view keeps the message at its top where it was as messages are added above.
+    let anchor = null;
+    const keepAnchor = () => {
+        const top = feed.getBoundingClientRect().top;
+        const message = messages().find(each => each.getBoundingClientRect().bottom > top);
+        anchor = message ? { message, offset: message.getBoundingClientRect().top - top } : null;
+    };
+    const toAnchor = () => {
+        if (anchor?.message.isConnected) {
+            const offset = anchor.message.getBoundingClientRect().top - feed.getBoundingClientRect().top;
+            feed.scrollTop += offset - anchor.offset;
+        }
+    };
     const onScroll = () => {
         away = !atBottom();
         showNewest();
+        if (away) {
+            keepAnchor();
+        }
+
+        if (nearTop()) {
+            loadOlder();
+        }
     };
-    // A new message or a streamed reply growing keeps the newest message in view while the user is there.
-    const renders = new MutationObserver(() => {
+
+    // While the chat says it has older messages, they load within half the feed's height of its top, one load at a
+    // time, and again after a load that added some while the user is still there; one that added none, as when it
+    // failed, waits for the user.
+    let loading = false;
+    let disposed = false;
+    const nearTop = () => feed.scrollTop < feed.clientHeight / 2;
+    const loadOlder = () => {
+        if (loading || disposed || !feed.hasAttribute('data-older')) {
+            return;
+        }
+
+        loading = true;
+        const before = messages()[0];
+        callDotNet(events, 'OnLoadOlder').finally(() => {
+            loading = false;
+            if (messages()[0] !== before && nearTop()) {
+                loadOlder();
+            }
+        });
+    };
+
+    // A new message or a streamed reply growing keeps the newest message in view while the user is there. A feed too
+    // short to scroll fires no scroll event, so older messages also load when it gains data-older or shows another
+    // first message near its top.
+    let first = null;
+    const renders = new MutationObserver(records => {
         holdTabStop();
-        if (!away) {
+        if (away) {
+            toAnchor();
+        } else {
             toBottom();
         }
+
+        const shown = messages()[0];
+        if ((shown !== first || records.some(record => record.attributeName === 'data-older')) && nearTop()) {
+            loadOlder();
+        }
+
+        first = shown;
     });
 
     const onKeyDown = event => {
@@ -77,8 +132,13 @@ export function createChat(root) {
             && (event.key === 'PageDown' || event.key === 'PageUp')) {
             event.preventDefault();
             const all = messages();
-            const next = all[all.indexOf(message) + (event.key === 'PageDown' ? 1 : -1)];
-            next?.focus();
+            const at = all.indexOf(message) + (event.key === 'PageDown' ? 1 : -1);
+            // Page Up on the first message loads older ones; focus stays, so the next Page Up moves into them.
+            if (at < 0) {
+                loadOlder();
+            }
+
+            all[at]?.focus();
         }
     };
     // Ctrl+End goes to the first control after the feed, such as the message box, and Ctrl+Home to the last one before.
@@ -107,10 +167,14 @@ export function createChat(root) {
     feed.addEventListener('focusin', onFocusIn);
     feed.addEventListener('scroll', onScroll, { passive: true });
     newest.addEventListener('click', onNewest);
-    renders.observe(feed, { childList: true, subtree: true, characterData: true });
+    renders.observe(feed, { childList: true, subtree: true, characterData: true, attributeFilter: ['data-older'] });
     holdTabStop();
     toBottom();
     showNewest();
+    first = messages()[0];
+    if (nearTop()) {
+        loadOlder();
+    }
 
     return {
         // Focus goes to the message, which also makes it the feed's tab stop.
@@ -118,6 +182,7 @@ export function createChat(root) {
             messages().find(message => message.dataset.key === key)?.focus();
         },
         dispose() {
+            disposed = true;
             renders.disconnect();
             root.removeEventListener('keydown', onKeyDown);
             feed.removeEventListener('focusin', onFocusIn);

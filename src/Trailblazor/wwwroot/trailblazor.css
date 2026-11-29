@@ -3529,7 +3529,8 @@
     }
 
     /* Positioned, so the hidden authors of a run scrolled out of view stay inside the feed instead of growing the
-       page. */
+       page. The script keeps the reader's place as older messages load, the same in every browser, so the browser's
+       own scroll anchoring is off. */
     .tb-chat__messages {
         position: relative;
         display: flex;
@@ -3537,6 +3538,7 @@
         gap: var(--tb-space-3);
         max-block-size: var(--tb-chat-max-height, 28rem);
         overflow-y: auto;
+        overflow-anchor: none;
         padding: var(--tb-space-2);
     }
 

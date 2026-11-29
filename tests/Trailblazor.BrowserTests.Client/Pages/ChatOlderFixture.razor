@@ -1,0 +1,70 @@
+@page "/chat-older"
+
+<TbButton>Before</TbButton>
+@* Older messages can load once "More history" is pressed, ten at a time (or ?size=n), back to the first. Offline, a
+   load adds nothing. "Short conversation", or ?short=true, shows two messages with older ones to load; ?empty=true
+   opens with none, offline, as before an app's first page arrives. *@
+<TbChat AriaLabel="Trip planning" Messages="_messages" CurrentAuthorId="you" HasOlder="_hasOlder"
+        OnLoadOlder="LoadOlderAsync" Style="--tb-chat-max-height: 12rem; max-inline-size: 28rem" />
+<TbButton OnClick="() => _hasOlder = true">More history</TbButton>
+<TbButton OnClick="() => _offline = !_offline">@(_offline ? "Back online" : "Go offline")</TbButton>
+<TbButton OnClick="ShowShort">Short conversation</TbButton>
+<output data-testid="loads">@_loads</output>
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private static readonly ChatAuthor Robin = new("robin", "Robin");
+    private static readonly DateTimeOffset Morning = new(2026, 11, 16, 9, 0, 0, TimeSpan.Zero);
+    private IReadOnlyList<ChatMessage> _messages = Page(21, 12);
+    private int _first = 21;
+    private bool _hasOlder;
+    private bool _offline;
+    private int _loads;
+
+    [SupplyParameterFromQuery]
+    public int? Size { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool Short { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool Empty { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Short)
+        {
+            ShowShort();
+        }
+        else if (Empty)
+        {
+            (_messages, _hasOlder, _offline) = ([], true, true);
+        }
+    }
+
+    private void ShowShort()
+    {
+        _first = 41;
+        _messages = Page(_first, 2);
+        _hasOlder = true;
+        _offline = false;
+    }
+
+    private static List<ChatMessage> Page(int first, int count) => [.. Enumerable.Range(first, count).Select(at =>
+        new ChatMessage($"{at}", at % 2 == 0 ? You : Robin, $"Message {at}", Morning.AddMinutes(at)))];
+
+    private async Task LoadOlderAsync()
+    {
+        await Task.Delay(200);
+        _loads++;
+        if (_offline)
+        {
+            return;
+        }
+
+        var count = Math.Min(Size ?? 10, _first - 1);
+        _first -= count;
+        _messages = [.. Page(_first, count), .. _messages];
+        _hasOlder = _first > 1;
+    }
+}
