@@ -135,8 +135,9 @@ public class TbCopyButtonTests : BunitContext
     [Fact]
     public async Task CopyAsync_ShouldReturnNull_WhenTheBrowserRefuses()
     {
-        Browser.CanCopy = false;
         var cut = RenderButton();
+        await cut.Tb().CopyButton().CopyAsync();
+        Browser.CanCopy = false;
 
         Assert.Null(await cut.Tb().CopyButton().CopyAsync());
     }
