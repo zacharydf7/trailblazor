@@ -1,0 +1,13 @@
+@inherits LayoutComponentBase
+
+@* A static layout whose TbRoot hosts in WebAssembly, or with ?host=auto in Auto, as a two-project app's would. *@
+<TbRoot HostRenderMode="ClientHost.Mode(Host)" />
+
+<main>
+    @Body
+</main>
+
+@code {
+    [SupplyParameterFromQuery(Name = "host")]
+    public string? Host { get; set; }
+}

@@ -7,6 +7,7 @@
 <DocsArticle Class="docs-article--guide">
     <Contents>
         <TbTableOfContentsItem TargetId="set-up" Text="Set up an app" />
+        <TbTableOfContentsItem TargetId="other-setups" Text="Other setups" />
         <TbTableOfContentsItem TargetId="host" Text="Host dialogs and toasts" />
         <TbTableOfContentsItem TargetId="render-modes" Text="Render modes" />
         <TbTableOfContentsItem TargetId="options" Text="App-wide options" />
@@ -25,7 +26,9 @@
         <TbText>
             Trailblazor is in development and isn't available to install yet, so these steps show the setup you'll
             follow once it is. Start from a Blazor app with interactive server rendering, as <code>dotnet new blazor
-            --interactivity Server</code> creates. Six steps add Trailblazor to it and check that it works.
+            --interactivity Server</code> creates. Six steps add Trailblazor to it and check that it works. If your
+            app's pages run in WebAssembly or Auto, or it's a standalone WebAssembly app, steps 2, 4 and 5 differ;
+            <a href="guides/getting-started#other-setups">Other setups</a> shows how.
         </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">1. Add the library</TbText>
@@ -56,8 +59,8 @@
             Put <code>&lt;TbStyles /&gt;</code> and <code>&lt;TbThemeHead /&gt;</code> in the <code>&lt;head&gt;</code>,
             outside the <code>HeadOutlet</code>. <code>TbStyles</code> renders once with the page, so the styles never
             drop out when the page becomes interactive. <code>TbThemeHead</code> starts the page in the user's theme
-            before it paints, so a dark page never flashes light. Here is the whole file for an app that is interactive
-            throughout:
+            before it paints, so a dark page never flashes light. Here is the file for an app that is interactive
+            throughout, without the template's other lines, such as its stylesheets, which stay as they are:
         </TbText>
         <CodeBlock Label="App.razor" Code="@App" />
         <TbText>
@@ -68,14 +71,8 @@
             <a href="guides/security">Content Security Policy</a> guide shows.
         </TbText>
         <TbText>
-            A standalone WebAssembly app links the stylesheet in its index.html instead, and copies the theme script as
-            <a href="guides/theming#light-and-dark">the theming guide</a> shows.
-        </TbText>
-        <CodeBlock Label="index.html, standalone WebAssembly" Code="@IndexHead" />
-        <TbText>
             By default, <code>TbThemeHead</code> follows the device's light or dark setting. If your app's own pages
-            aren't designed for dark, set the mode to light instead. In a standalone WebAssembly app, also set the theme
-            script's <code>data-mode</code> to <code>light</code>.
+            aren't designed for dark, set the mode to light instead.
         </TbText>
         <CodeBlock Label="Program.cs, light only" Code="@LightOnly" />
         <DocsCallout Tone="Tone.Warning" Title="Another library's CSS">
@@ -112,8 +109,15 @@
             </li>
             <li>
                 <strong>A warning is logged, and no dialog shows.</strong> No <code>TbRoot</code> hosts it in this
-                page's
-                session, as <a href="guides/getting-started#host">Host dialogs and toasts</a> explains.
+                page's session, as <a href="guides/getting-started#host">Host dialogs and toasts</a> explains. A
+                <code>TbRoot</code> that hosts in Interactive Server can't show what a WebAssembly page opens, so give
+                it the pages' render mode.
+            </li>
+            <li>
+                <strong>Every page fails with "There is no registered service of type
+                'Trailblazor.SeededPalettes'".</strong> The server's <code>Program.cs</code> is missing
+                <code>AddTrailblazor()</code>. In an app with a <code>.Client</code> project, both projects need it, as
+                <a href="guides/getting-started#other-setups">Other setups</a> shows.
             </li>
             <li><strong>The button or dialog has no styling.</strong> <code>TbStyles</code> is missing from the
             head.</li>
@@ -122,6 +126,66 @@
                 <code>TbThemeHead</code> is missing from the head.
             </li>
         </ul>
+
+        <DocsHeading Id="other-setups" Text="Other setups" Class="docs-section" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">WebAssembly or Auto, with two projects</TbText>
+        <TbText>
+            <code>dotnet new blazor --interactivity Auto</code>, or <code>--interactivity WebAssembly</code>, creates
+            two projects: the server project, and a <code>.Client</code> project whose pages run in the browser. The
+            server renders <code>App.razor</code> and prerenders the client's pages, so register Trailblazor's services
+            in both projects. In the server project, add the line after the template's own services:
+        </TbText>
+        <CodeBlock Label="Program.cs, server project" Code="@ServerServices" />
+        <TbText>
+            With <code>--interactivity WebAssembly</code>, the template has no
+            <code>AddInteractiveServerComponents()</code> line. The client project's whole file:
+        </TbText>
+        <CodeBlock Label="Program.cs, client project" Code="@ClientServices" />
+        <TbText>
+            Import the namespace in both projects' <code>_Imports.razor</code>, as in step 3: the server's
+            <code>App.razor</code> uses <code>TbStyles</code> and <code>TbThemeHead</code>, and the client's pages use
+            the components.
+        </TbText>
+        <TbText>
+            With <code>--all-interactive</code>, <code>App.razor</code> sets the render mode on <code>Routes</code> and
+            <code>HeadOutlet</code>, and the template puts the routes and the layout in the client project. Add
+            <code>TbStyles</code> and <code>TbThemeHead</code> to the head, as in step 4, and keep the template's other
+            lines. With <code>--interactivity WebAssembly</code>, the template sets both to
+            <code>InteractiveWebAssembly</code> instead of <code>InteractiveAuto</code>.
+        </TbText>
+        <CodeBlock Label="App.razor, server project" Code="@ClientApp" />
+        <TbText>
+            Put <code>TbRoot</code> in the client project's layout, as in step 5. The layout is interactive, so
+            <code>TbRoot</code> shares each page's session.
+        </TbText>
+        <CodeBlock Label="MainLayout.razor, client project" Code="@Layout" />
+        <TbText>
+            Without <code>--all-interactive</code>, the routes and the layout stay in the server project and render
+            statically. Keep the template's <code>App.razor</code>, with no render mode on <code>Routes</code> or
+            <code>HeadOutlet</code>, and add <code>TbStyles</code> and <code>TbThemeHead</code> to its head. Give
+            <code>TbRoot</code> the render mode the client's pages use, <code>InteractiveWebAssembly</code> or
+            <code>InteractiveAuto</code>, as <a href="guides/getting-started#host">Host dialogs and toasts</a> explains.
+        </TbText>
+        <CodeBlock Label="MainLayout.razor, server project, interactivity per page" Code="@ClientPerPageLayout" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Standalone WebAssembly</TbText>
+        <TbText>
+            <code>dotnet new blazorwasm</code> creates one project that runs entirely in the browser. Add
+            <code>AddTrailblazor()</code> to its <code>Program.cs</code>, and import the namespace, as in step 3.
+        </TbText>
+        <CodeBlock Label="Program.cs, standalone WebAssembly" Code="@StandaloneServices" />
+        <TbText>
+            Its index.html takes the place of <code>App.razor</code>. Link the stylesheet in the head, and add the theme
+            script, which does what <code>TbThemeHead</code> does; <a href="guides/theming#light-and-dark">the
+            theming guide</a> explains its settings. To keep the app light, set the script's <code>data-mode</code> to
+            <code>light</code>.
+        </TbText>
+        <CodeBlock Label="index.html, standalone WebAssembly" Code="@IndexHead" />
+        <TbText>
+            Put <code>TbRoot</code> in <code>MainLayout.razor</code>. The whole app is interactive, so
+            <code>TbRoot</code> needs no render mode.
+        </TbText>
+        <CodeBlock Label="MainLayout.razor, standalone WebAssembly" Code="@Layout" />
 
         <DocsHeading Id="host" Text="Host dialogs and toasts" Class="docs-section" />
         <TbText>
@@ -322,8 +386,74 @@
         </html>
         """;
 
+    private const string ServerServices = """
+        builder.Services.AddRazorComponents()
+            .AddInteractiveServerComponents()
+            .AddInteractiveWebAssemblyComponents();
+        builder.Services.AddTrailblazor();
+        """;
+
+    private const string ClientServices = """
+        using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+
+        var builder = WebAssemblyHostBuilder.CreateDefault(args);
+        builder.Services.AddTrailblazor();
+
+        await builder.Build().RunAsync();
+        """;
+
+    private const string ClientApp = """
+        <!DOCTYPE html>
+        <html lang="en">
+
+        <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <base href="/" />
+            <TbStyles />
+            <TbThemeHead />
+            <ImportMap />
+            <HeadOutlet @rendermode="InteractiveAuto" />
+        </head>
+
+        <body>
+            <Routes @rendermode="InteractiveAuto" />
+            <script src="_framework/blazor.web.js"></script>
+        </body>
+
+        </html>
+        """;
+
+    private const string ClientPerPageLayout = """
+        @inherits LayoutComponentBase
+
+        <TbRoot HostRenderMode="InteractiveAuto" />
+
+        <main>
+            @Body
+        </main>
+        """;
+
+    private const string StandaloneServices = """
+        using Microsoft.AspNetCore.Components.Web;
+        using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+        using MyApp;
+
+        var builder = WebAssemblyHostBuilder.CreateDefault(args);
+        builder.RootComponents.Add<App>("#app");
+        builder.RootComponents.Add<HeadOutlet>("head::after");
+
+        builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+        builder.Services.AddTrailblazor();
+
+        await builder.Build().RunAsync();
+        """;
+
     private const string IndexHead = """
         <link rel="stylesheet" href="_content/Trailblazor/trailblazor.css" />
+        <script src="_content/Trailblazor/theme-head.js"
+            data-mode="system" data-palette="graphite"
+            data-density="comfortable" data-remember="true"></script>
         """;
 
     private const string Imports = """

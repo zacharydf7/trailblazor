@@ -20,6 +20,25 @@ public class TbRootTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByRole(AriaRole.Dialog, new() { Name = "Toasting" })).ToBeVisibleAsync();
     }
 
+    public static TheoryData<string, string> BrowsersAndClientHosts => new(
+        from browser in AllBrowsers.Names
+        from host in new[] { "webassembly", "auto" }
+        select (browser, host));
+
+    // As in a two-project app whose layout stays in the server project and renders statically.
+    [Theory, MemberData(nameof(BrowsersAndClientHosts))]
+    public async Task TbRoot_ShouldShowWhatThePageOpens_WhenItHostsInThePagesClientMode(string browser, string host)
+    {
+        var page = await OpenStaticAsync(browser, $"/per-page-client?host={host}");
+        await page.Locator("main [data-interactive]").WaitForAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Toast" }).ClickAsync();
+        await Expect(page.Locator("[data-part=toast]")).ToContainTextAsync("Saved");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Dialog" }).ClickAsync();
+
+        await Expect(page.GetByRole(AriaRole.Dialog, new() { Name = "Toasting" })).ToBeVisibleAsync();
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Interactive_ShouldKeepTheMark_WhenTheFirstPageStreamsItsContent(string browser)
     {

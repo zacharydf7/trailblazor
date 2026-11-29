@@ -112,6 +112,26 @@ public class GuideTests : DocsTest
     }
 
     [Fact]
+    public void GettingStarted_ShouldShowTheTwoProjectAndStandaloneSetups_WhenOpened()
+    {
+        var cut = PageAt("guides/getting-started");
+
+        string Code(string label) => cut.Find($"[role=region][aria-label='{label}']").TextContent;
+
+        Assert.Contains("builder.Services.AddTrailblazor();", Code("Program.cs, server project"));
+        Assert.Contains("WebAssemblyHostBuilder", Code("Program.cs, client project"));
+        Assert.Contains("builder.Services.AddTrailblazor();", Code("Program.cs, client project"));
+        Assert.Contains("<Routes @rendermode=\"InteractiveAuto\" />", Code("App.razor, server project"));
+        Assert.Contains("<TbRoot />", Code("MainLayout.razor, client project"));
+        Assert.Contains("<TbRoot HostRenderMode=\"InteractiveAuto\" />",
+            Code("MainLayout.razor, server project, interactivity per page"));
+        Assert.Contains("builder.RootComponents.Add<App>(\"#app\");", Code("Program.cs, standalone WebAssembly"));
+        Assert.Contains("builder.Services.AddTrailblazor();", Code("Program.cs, standalone WebAssembly"));
+        Assert.Contains("theme-head.js", Code("index.html, standalone WebAssembly"));
+        Assert.Contains("<TbRoot />", Code("MainLayout.razor, standalone WebAssembly"));
+    }
+
+    [Fact]
     public void AnalyzersGuide_ShouldListEveryRuleTheAnalyzerReleases_WhenOpened()
     {
         var releases = Path.Combine(Repository.Root, "src", "Trailblazor.Analyzers");

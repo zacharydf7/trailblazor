@@ -1,0 +1,12 @@
+@page "/per-page-client"
+@attribute [ExcludeFromInteractiveRouting]
+@layout ClientHostLayout
+@using Trailblazor.BrowserTests.Host.PerPage
+
+@* Only the buttons are interactive, in the same client mode as the layout's TbRoot. *@
+<ServiceButtons @rendermode="ClientHost.Mode(Host)" />
+
+@code {
+    [SupplyParameterFromQuery(Name = "host")]
+    public string? Host { get; set; }
+}
