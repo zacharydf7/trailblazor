@@ -1268,8 +1268,8 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
         const toggling = () => row.hasAttribute('aria-expanded') && (row.getAttribute('aria-busy') === 'true'
             || row.getAttribute('aria-expanded')
                 !== row.querySelector('[data-part=tree-toggle]')?.getAttribute('aria-expanded'));
-        // Shift with an arrow extends the range to the row that takes focus, once a virtualized grid has drawn it.
-        // A group's heading isn't a row to select, so the range holds at the row just left and picks up at the next row.
+        // Shift with an arrow, a page key, or Ctrl+Home or End extends the range to the row that takes focus, once a
+        // virtualized grid has drawn it.
         const moveVertically = async to => {
             if (toggling()) {
                 // A cell chosen while the toggled row's children arrive wins over the move, as it does for a row still on its way.
@@ -1281,10 +1281,30 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
             }
 
             const reached = await moveToRow(to, linesOf(table));
-            const target = reached?.dataset.part === 'row' ? reached : row;
-            if (reached && event.shiftKey && selectsMany(table) && !selectsCells() && target.dataset.part === 'row') {
-                extendTo(target, row.dataset.key);
+            if (!reached || !event.shiftKey || !selectsMany(table) || selectsCells()) {
+                return;
             }
+
+            // A group's heading isn't a row to select, so the range stops at the nearest row on the way back to the
+            // row left, and picks up again past the heading.
+            const lines = linesOf(table);
+            const back = to > index ? -1 : 1;
+            let at = lines.indexOf(reached);
+            while (lines[at] && lines[at].dataset.part !== 'row' && (indexOf(lines[at], lines) - index) * back < 0) {
+                at += back;
+            }
+
+            if (lines[at]?.dataset.part === 'row') {
+                extendTo(lines[at], row.dataset.key);
+            }
+        };
+        // Shift with a page key, or Ctrl+Home or End, selects as far as the first or last row, not onto the headers,
+        // the pinned rows or the totals.
+        const selecting = event.shiftKey && (selectsMany(table) || selectsCells());
+        const inBody = to => {
+            const head = rows.filter(line => line.parentElement === table.tHead).length;
+            const foot = rows.filter(line => line.parentElement === table.tFoot).length;
+            return selecting ? Math.min(Math.max(to, head + 1), rowCount(rows) - foot) : to;
         };
         // On a tree row's first cell, the key toward the reading direction's end opens the row, and the key toward its
         // start closes it, or on a closed row goes to the row's parent.
@@ -1325,16 +1345,16 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
                 moveVertically(index - 1);
                 break;
             case 'PageDown':
-                moveToRow(index + page(), rows);
+                moveVertically(inBody(index + page()));
                 break;
             case 'PageUp':
-                moveToRow(index - page(), rows);
+                moveVertically(inBody(index - page()));
                 break;
             case 'Home':
                 place.column = 0;
                 place.columnKey = null;
                 if (control) {
-                    moveToRow(1, rows);
+                    moveVertically(inBody(1));
                 } else {
                     across(0, true);
                 }
@@ -1343,7 +1363,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
                 place.column = Number.MAX_SAFE_INTEGER;
                 place.columnKey = null;
                 if (control) {
-                    moveToRow(rowCount(rows), rows);
+                    moveVertically(inBody(rowCount(rows)));
                 } else {
                     across(row.cells.length - 1, true);
                 }

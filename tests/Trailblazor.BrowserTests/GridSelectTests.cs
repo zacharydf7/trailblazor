@@ -87,6 +87,57 @@ public class GridSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldExtendTheSelectionByAPage_WhenShiftAndThePageKeysMove(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await Cell(page, "Birch").FocusAsync();
+
+        await page.Keyboard.PressAsync("Shift+PageDown");
+        await Expect(Selected(page)).ToHaveTextAsync("Birch, Cedar, Dogwood, Elm, Fir");
+        await Expect(Cell(page, "Fir")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Shift+PageUp");
+
+        await Expect(Selected(page)).ToHaveTextAsync("Ash, Birch");
+        await Expect(Cell(page, "Ash")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldExtendTheSelectionToTheFirstRow_WhenControlShiftHomeIsPressed(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await Cell(page, "Cedar").FocusAsync();
+
+        await page.Keyboard.PressAsync("ControlOrMeta+Shift+Home");
+
+        await Expect(Selected(page)).ToHaveTextAsync("Ash, Birch, Cedar");
+        await Expect(Grid(page).Locator("tr[data-part=row]:focus-within")).ToContainTextAsync("Ash");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldExtendTheSelectionToTheLastRow_WhenControlShiftEndIsPressed(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await Cell(page, "Cedar").FocusAsync();
+
+        await page.Keyboard.PressAsync("ControlOrMeta+Shift+End");
+
+        await Expect(Selected(page)).ToHaveTextAsync("Cedar, Dogwood, Elm, Fir");
+        await Expect(Grid(page).Locator("tr[data-part=row]:focus-within")).ToContainTextAsync("Fir");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldExtendToTheNearestRow_WhenControlShiftHomeLandsOnAGroupHeading(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var selected = page.GetByRole(AriaRole.Status, new() { Name = "Places selected" });
+        await Cell(page, "Cove", "Places").FocusAsync();
+
+        await page.Keyboard.PressAsync("ControlOrMeta+Shift+Home");
+
+        await Expect(selected).ToHaveTextAsync("Alder, Bluff, Cove");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Grid_ShouldExtendAcrossAGroupHeading_WhenShiftAndTheArrowsReachOne(string browser)
     {
         var page = await OpenReadyAsync(browser);

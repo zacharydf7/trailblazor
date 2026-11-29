@@ -24,6 +24,20 @@ public class GridCellsTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator("td[aria-selected=true]")).ToHaveCountAsync(0);
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldGrowTheRangeToTheLastRowsLastCell_WhenControlShiftEndIsPressed(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var grid = page.Tb().Grid("Hikes");
+        await (await grid.CellAsync("Pine Hollow", "Name")).FocusAsync();
+
+        await page.Keyboard.PressAsync("ControlOrMeta+Shift+End");
+
+        await Expect(await grid.CellAsync("Lake \"Blue\"", "Length (km)")).ToBeFocusedAsync();
+        Assert.Equal([["Pine Hollow", "North ridge", "6"], ["Eagle Ridge", "North ridge", "14"],
+            ["Lake \"Blue\"", "River valley", "3"]], await RangeAsync(page, grid));
+    }
+
     // The focus ring and the range's outline sit in the same place, so focus has to change the outline's shape.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task RangeCell_ShouldDoubleItsOutline_WhenFocusedWithColorsForced(string browser)

@@ -16083,6 +16083,11 @@ public static class ExampleCatalog
                     + "the row.") { When = "Selecting" },
                 new(["Shift+Up", "Shift+Down"], "Extends the selected rows, and moving back shrinks the range.")
                     { When = "With cell navigation and `SelectionMode.Multiple`" },
+                new(["Shift+Page Up", "Shift+Page Down"], "Extends the selected rows by a screenful, stopping at the "
+                    + "first or last row.") { When = "With cell navigation and `SelectionMode.Multiple`" },
+                new(["Ctrl+Shift+Home", "Ctrl+Shift+End"], "Extends the selected rows to the first or last row, "
+                    + "and moves there. Cmd does the same.")
+                    { When = "With cell navigation and `SelectionMode.Multiple`" },
                 new(["Ctrl+A", "Cmd+A"], "Selects the same rows as the header's checkbox: every row on the page, or "
                     + "with `AllMatching`, every matching row. A virtualized grid with a `DataProvider` and no "
                     + "`AllMatching` leaves these keys to the browser.")
@@ -16134,6 +16139,8 @@ public static class ExampleCatalog
                     + "from where it started to the cell focus reaches.") { When = "With `CellSelection`" },
                 new(["Shift+Home", "Shift+End", "Shift+Page Up", "Shift+Page Down"], "Selects the cells from where "
                     + "the range started to the cell the key moves focus to.") { When = "With `CellSelection`" },
+                new(["Ctrl+Shift+Home", "Ctrl+Shift+End"], "Selects the cells from where the range started to the "
+                    + "start of the first row or the end of the last row.") { When = "With `CellSelection`" },
                 new(["Ctrl+C", "Cmd+C"], "Copies the range, or the cell in focus without one, as text and as a "
                     + "table.") { When = "With `CellSelection`" },
                 new(["Escape"], "Clears the range.") { When = "With `CellSelection` and a range" },
