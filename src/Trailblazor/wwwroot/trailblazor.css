@@ -3528,7 +3528,10 @@
         gap: var(--tb-space-2);
     }
 
+    /* Positioned, so the hidden authors of a run scrolled out of view stay inside the feed instead of growing the
+       page. */
     .tb-chat__messages {
+        position: relative;
         display: flex;
         flex-direction: column;
         gap: var(--tb-space-3);
@@ -3537,11 +3540,41 @@
         padding: var(--tb-space-2);
     }
 
+    /* A message is a row: its day, if it starts one, across the top, then its avatar and bubble. */
     .tb-chat__message {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--tb-space-1) var(--tb-space-2);
+        align-items: start;
+    }
+
+    /* The avatar column stays on messages without one, so a run's bubbles line up. */
+    .tb-chat--avatars .tb-chat__message:not(.tb-chat__message--own) {
+        grid-template-columns: 2rem minmax(0, 1fr);
+    }
+
+    .tb-chat__message--grouped {
+        margin-block-start: calc(var(--tb-space-1) - var(--tb-space-3));
+    }
+
+    .tb-chat__day {
+        grid-column: 1 / -1;
+        justify-self: center;
+        padding-block: var(--tb-space-1);
+        font-size: var(--tb-font-size-sm);
+        color: var(--tb-color-text-muted);
+    }
+
+    .tb-chat__avatar {
+        grid-column: 1;
+    }
+
+    .tb-chat__bubble {
         display: flex;
         flex-direction: column;
+        grid-column: -2;
+        justify-self: start;
         gap: var(--tb-space-1);
-        align-self: flex-start;
         max-inline-size: min(36rem, 85%);
         padding: var(--tb-space-2) var(--tb-space-3);
         border: 1px solid var(--tb-border-subtle);
@@ -3550,8 +3583,8 @@
         overflow-wrap: anywhere;
     }
 
-    .tb-chat__message--own {
-        align-self: flex-end;
+    .tb-chat__message--own > .tb-chat__bubble {
+        justify-self: end;
     }
 
     .tb-chat__message:focus-visible {

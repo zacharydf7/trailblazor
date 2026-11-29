@@ -1,0 +1,26 @@
+<TbChat AriaLabel="Hiking group" Messages="_messages" CurrentAuthorId="@You.Id" OnSend="Send" ShowAvatars
+        Placeholder="Write to the group" Style="max-inline-size: 32rem" />
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private static readonly ChatAuthor Ada = new("ada", "Ada Lovelace") { Avatar = ExampleImages.Portrait };
+    private static readonly ChatAuthor Robin = new("robin", "Robin Park");
+
+    private IReadOnlyList<ChatMessage> _messages =
+    [
+        new("1", Ada, "Who's in for the lake loop on Saturday?", Day(-2, 18, 0)),
+        new("2", Ada, "It's about 12 km, mostly flat.", Day(-2, 18, 1)),
+        new("3", Robin, "Count me in.", Day(-2, 18, 10)),
+        new("4", Robin, "Can someone give me a lift?", Day(-1, 8, 0)),
+        new("5", You, "I can, I'll pass your street at eight.", Day(-1, 8, 5)),
+        new("6", You, "There's room for one more.", Day(-1, 8, 6)),
+        new("7", Ada, "Perfect, see you both there.", Day(-1, 8, 12)),
+    ];
+
+    // Two days ago and yesterday, so each gets its own day label and every message is in the past, whatever the time.
+    private static DateTimeOffset Day(int days, int hour, int minute) =>
+        new(DateTime.Today.AddDays(days).AddHours(hour).AddMinutes(minute));
+
+    private void Send(ChatSend send) =>
+        _messages = [.. _messages, new($"{_messages.Count + 1}", You, send.Text, DateTimeOffset.Now)];
+}

@@ -162,7 +162,7 @@ public class ForcedColorsTests(BrowserFixture fixture) : BrowserTest(fixture)
     [InlineData("alert", ".tb-alert", "top right bottom left")]
     [InlineData("banner", ".tb-banner", "bottom")]
     [InlineData("validation-summary", ".tb-validation-summary", "top right bottom left")]
-    [InlineData("chat", ".tb-chat__message", "top right bottom left")]
+    [InlineData("chat", ".tb-chat__bubble", "top right bottom left")]
     [InlineData("ai-prompt", ".tb-ai-prompt__input", "top right bottom left")]
     [InlineData("accordion", ".tb-accordion__item:not(.tb-accordion--outlined > :last-child)", "bottom")]
     [InlineData("accordion", ".tb-accordion--outlined", "top right bottom left")]

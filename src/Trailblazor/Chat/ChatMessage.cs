@@ -5,7 +5,7 @@ namespace Trailblazor;
 /// <param name="Author">Who wrote it.</param>
 /// <param name="Text">What it says. While <see cref="IsStreaming"/> is true, it can grow with each update.</param>
 /// <param name="Sent">When it was sent, shown with it in the chat's time zone (see <see cref="TbChat.TimeZone"/>).
-/// </param>
+/// The first message of each day in that zone also shows the day.</param>
 public sealed record ChatMessage(string Id, ChatAuthor Author, string Text, DateTimeOffset Sent)
 {
     /// <summary>Files sent with the message, listed under its text.</summary>

@@ -19,6 +19,9 @@ public class TbChatTests : BunitContext
 
     private static ChatMessage From(ChatAuthor author, string id, string text) => new(id, author, text, Morning);
 
+    private static string Day(int year, int month, int day) =>
+        new DateOnly(year, month, day).ToString("D", System.Globalization.CultureInfo.CurrentCulture);
+
     [Fact]
     public void Render_ShouldShowEachMessageAsAnArticleNamedByItsAuthorAndTime_WhenGivenMessages()
     {
@@ -30,9 +33,68 @@ public class TbChatTests : BunitContext
             (cut.Find("section").GetAttribute("aria-label"), feed.GetAttribute("aria-label")));
         Assert.Equal([("1", "2", false), ("2", "2", true)], articles.Select(article => (article.GetAttribute(
             "aria-posinset"), article.GetAttribute("aria-setsize"), article.HasAttribute("data-own"))));
-        var names = articles[0].GetAttribute("aria-labelledby")!.Split(' ')
-            .Select(id => cut.Find($"#{id}").TextContent);
-        Assert.Equal("Robin", names.First());
+        var names = articles.Select(article => article.GetAttribute("aria-labelledby")!.Split(' ')
+            .Select(id => cut.Find($"#{id}").TextContent).ToList()).ToList();
+        Assert.Equal(("Robin", "Sam"), (names[0][^2], names[1][^2]));
+    }
+
+    [Fact]
+    public void Render_ShouldLabelEachDayInTheChatsTimeZone_WhenMessagesSpanTwoDays()
+    {
+        var tokyo = TimeZoneInfo.CreateCustomTimeZone("Tokyo", TimeSpan.FromHours(9), "Tokyo", "Tokyo");
+
+        var cut = RenderChat([From(Robin, "1", "Evening."), From(Sam, "2", "Past midnight here.") with
+        {
+            Sent = Morning.AddHours(6),
+        }, From(Robin, "3", "Get some sleep.") with { Sent = Morning.AddHours(7) }],
+            parameters => parameters.Add(chat => chat.TimeZone, tokyo));
+
+        var articles = cut.FindAll("article[data-part=message]");
+        Assert.Equal([("2026-11-16", Day(2026, 11, 16)), ("2026-11-17", Day(2026, 11, 17)), (null, null)],
+            articles.Select(article => article.QuerySelector("[data-part=day]")).Select(day =>
+                (day?.GetAttribute("datetime"), day?.TextContent)));
+        var names = articles.Select(article => article.GetAttribute("aria-labelledby")!.Split(' ')
+            .Select(id => cut.Find($"#{id}").TextContent).ToList()).ToList();
+        Assert.Equal([Day(2026, 11, 17), "Sam"], names[1][..2]);
+        Assert.Equal("Robin", names[2][0]);
+    }
+
+    [Fact]
+    public void Render_ShouldHideTheAuthorOfALaterMessageInARunOnlyFromSight_WhenOneAuthorSendsSeveralInADay()
+    {
+        var cut = RenderChat([From(Robin, "1", "Meet at the trailhead?"), From(Robin, "2", "At nine?"),
+            From(Sam, "3", "Yes."), From(Robin, "4", "Great."), From(Robin, "5", "On my way.") with
+            {
+                Sent = Morning.AddDays(1),
+            }]);
+
+        var articles = cut.FindAll("article[data-part=message]");
+        Assert.Equal([false, true, false, false, false], articles.Select(article => article
+            .QuerySelector("[data-part=author]")!.ClassList.Contains("tb-visually-hidden")));
+        Assert.Equal([false, true, false, false, false],
+            articles.Select(article => article.ClassList.Contains("tb-chat__message--grouped")));
+        var name = articles[1].GetAttribute("aria-labelledby")!.Split(' ').Select(id => cut.Find($"#{id}").TextContent);
+        Assert.Equal("Robin", name.First());
+    }
+
+    [Fact]
+    public void Render_ShouldShowAnAvatarBesideEachRunFromOthersOnly_WhenShowAvatarsIsOn()
+    {
+        var ada = new ChatAuthor("ada", "Ada Lovelace") { Avatar = "ada.png" };
+        ChatMessage[] messages = [From(ada, "1", "Morning."), From(ada, "2", "Ready?"), From(Sam, "3", "Yes."),
+            From(Robin, "4", "Me too.")];
+
+        var plain = RenderChat(messages);
+        var cut = RenderChat(messages, parameters => parameters.Add(chat => chat.ShowAvatars, true));
+
+        Assert.Empty(plain.FindAll("[data-part=avatar]"));
+        var avatars = cut.FindAll("article[data-part=message]")
+            .Select(article => article.QuerySelector("[data-part=avatar]")).ToList();
+        Assert.Equal([true, false, false, true], avatars.Select(avatar => avatar is not null));
+        Assert.Equal(("true", "ada.png"), (avatars[0]!.GetAttribute("aria-hidden"),
+            avatars[0]!.QuerySelector("img")!.GetAttribute("src")));
+        Assert.Equal(("true", "R"), (avatars[3]!.GetAttribute("aria-hidden"),
+            avatars[3]!.QuerySelector("[data-part=initials]")!.TextContent));
     }
 
     [Fact]

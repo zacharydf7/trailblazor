@@ -290,6 +290,7 @@ public partial class ExampleCatalogTests
     // Folders whose bases and children other components render, and the components whose pages may list their parts.
     private static readonly Dictionary<string, string[]> SharedFolders = new()
     {
+        ["Avatar"] = ["chat"],
         ["Button"] = ["icon-button"],
         ["Checkbox"] = ["switch"],
         ["Dialog"] = ["drawer"],

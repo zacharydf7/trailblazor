@@ -96,6 +96,11 @@ public partial class TbChat
     [Parameter]
     public bool ShowComposer { get; set; } = true;
 
+    /// <summary>Shows each <see cref="ChatAuthor.Avatar"/>, or the author's initials, beside the first of each run of
+    /// messages someone else sends in a row on one day. The user's own messages show none. Off by default.</summary>
+    [Parameter]
+    public bool ShowAvatars { get; set; }
+
     /// <summary>Shows a button that chooses files to send with a message. Each choice replaces the files chosen before
     /// it. Off by default.</summary>
     [Parameter]
@@ -109,9 +114,9 @@ public partial class TbChat
     [Parameter]
     public bool Disabled { get; set; }
 
-    /// <summary>The time zone each message's time shows in. Left null, it uses a <see cref="TimeZoneInfo"/> cascaded
-    /// around the chat, then <see cref="TimeSettings.TimeZone"/>, then the <see cref="TimeProvider"/>'s local zone,
-    /// which on Blazor Server is the server's.</summary>
+    /// <summary>The time zone each message's time and day show in. Left null, it uses a <see cref="TimeZoneInfo"/>
+    /// cascaded around the chat, then <see cref="TimeSettings.TimeZone"/>, then the <see cref="TimeProvider"/>'s local
+    /// zone, which on Blazor Server is the server's.</summary>
     [Parameter]
     public TimeZoneInfo? TimeZone { get; set; }
 
@@ -167,8 +172,15 @@ public partial class TbChat
         return kept;
     }
 
-    private string Time(DateTimeOffset sent) => TimeZoneInfo.ConvertTime(sent,
-        ShownTime.Zone(TimeZone, CascadedTimeZone, Services)).ToString("t", CultureInfo.CurrentCulture);
+    private TimeZoneInfo Zone => ShownTime.Zone(TimeZone, CascadedTimeZone, Services);
+
+    private static string Time(DateTimeOffset sent, TimeZoneInfo zone) =>
+        TimeZoneInfo.ConvertTime(sent, zone).ToString("t", CultureInfo.CurrentCulture);
+
+    private static DateOnly DayOf(DateTimeOffset sent, TimeZoneInfo zone) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(sent, zone).DateTime);
+
+    private static string DayText(DateOnly day) => day.ToString("D", CultureInfo.CurrentCulture);
 
     private string? TypingText => TypingAuthors.Count switch
     {

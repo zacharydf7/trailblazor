@@ -6106,6 +6106,8 @@ Trailblazor.ChatAttachment.Name.init -> void
 Trailblazor.ChatAttachment.Url.get -> string!
 Trailblazor.ChatAttachment.Url.init -> void
 Trailblazor.ChatAuthor
+Trailblazor.ChatAuthor.Avatar.get -> string?
+Trailblazor.ChatAuthor.Avatar.init -> void
 Trailblazor.ChatAuthor.<Clone>$() -> Trailblazor.ChatAuthor!
 Trailblazor.ChatAuthor.ChatAuthor(string! Id, string! Name) -> void
 Trailblazor.ChatAuthor.Deconstruct(out string! Id, out string! Name) -> void
@@ -6176,6 +6178,8 @@ Trailblazor.TbChat.OnSend.get -> Microsoft.AspNetCore.Components.EventCallback<T
 Trailblazor.TbChat.OnSend.set -> void
 Trailblazor.TbChat.Placeholder.get -> string?
 Trailblazor.TbChat.Placeholder.set -> void
+Trailblazor.TbChat.ShowAvatars.get -> bool
+Trailblazor.TbChat.ShowAvatars.set -> void
 Trailblazor.TbChat.ShowComposer.get -> bool
 Trailblazor.TbChat.ShowComposer.set -> void
 Trailblazor.TbChat.TbChat() -> void

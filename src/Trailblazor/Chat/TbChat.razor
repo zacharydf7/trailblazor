@@ -6,68 +6,93 @@
 @* data-ready marks that the feed's keys, Enter to send and keeping the newest message in view work. *@
 <section @ref="_root" @attributes="AdditionalAttributes" aria-label="@AriaLabel" style="@Style"
          data-ready="@(_handle is not null ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
-         class="@ClassNames.Join("tb-chat", Class)">
+         class="@ClassNames.Join("tb-chat", ShowAvatars ? "tb-chat--avatars" : null, Class)">
     @* The messages are a feed of articles; screen readers hear new ones through the announcer, not a live region. *@
     <div role="feed" aria-label="@Text(Labels.Messages, TbStrings.ChatMessages)"
          aria-busy="@(Messages.Any(message => message.IsStreaming) ? "true" : "false")" tabindex="-1" data-part="messages" class="tb-chat__messages">
+        @{
+            var zone = Zone;
+            DateOnly? previousDay = null;
+        }
         @for (var index = 0; index < Messages.Count; index++)
         {
             var message = Messages[index];
             var id = $"{_id}-{index}";
             var own = message.Author.Id == CurrentAuthorId;
+            var day = DayOf(message.Sent, zone);
+            var newDay = day != previousDay;
+            previousDay = day;
+            var grouped = !newDay && message.Author.Id == Messages[index - 1].Author.Id;
             <article @key="message.Id" data-part="message" data-key="@message.Id" data-own="@(own ? "" : null)"
                      tabindex="-1" aria-posinset="@(index + 1)" aria-setsize="@Messages.Count"
-                     aria-labelledby="@($"{id}-author {id}-time")" aria-busy="@(message.IsStreaming ? "true" : null)"
-                     class="@ClassNames.Join("tb-chat__message", own ? "tb-chat__message--own" : null)">
-                <div class="tb-chat__meta">
-                    <span data-part="author" id="@($"{id}-author")" class="tb-chat__author">@message.Author.Name</span>
-                    <time data-part="time" id="@($"{id}-time")" datetime="@message.Sent.ToString("O")"
-                          class="tb-chat__time">@Time(message.Sent)</time>
-                </div>
-                <div data-part="body" id="@($"{id}-body")" class="@ClassNames.Join("tb-chat__body",
-                         message.IsMarkdown && MessageTemplate is null ? "tb-chat__body--markdown" : null)">
-                    @if (MessageTemplate is not null)
-                    {
-                        @MessageTemplate(message)
-                    }
-                    else if (message.IsMarkdown)
-                    {
-                        @((MarkupString)HtmlOf(message))
-                    }
-                    else
-                    {
-                        @message.Text
-                    }
-                </div>
-                @if (message.Attachments.Count > 0)
+                     aria-labelledby="@(newDay ? $"{id}-day {id}-author {id}-time" : $"{id}-author {id}-time")"
+                     aria-busy="@(message.IsStreaming ? "true" : null)"
+                     class="@ClassNames.Join("tb-chat__message", own ? "tb-chat__message--own" : null,
+                                grouped ? "tb-chat__message--grouped" : null)">
+                @* A day can't be an element between the feed's articles, so the first message of each day carries it. *@
+                @if (newDay)
                 {
-                    <ul data-part="attachments" class="tb-chat__attachments">
-                        @foreach (var attachment in message.Attachments)
-                        {
-                            <li>
-                                <a data-part="attachment" href="@attachment.Url" target="_blank" rel="noopener">
-                                    @attachment.Name
-                                </a>
-                            </li>
-                        }
-                    </ul>
+                    <time data-part="day" id="@($"{id}-day")" datetime="@CalendarDates.Iso(day)"
+                          class="tb-chat__day">@DayText(day)</time>
                 }
-                @if (StatusText(message.Status) is { } status)
+                @if (ShowAvatars && !own && !grouped)
                 {
-                    <div data-part="status" data-status="@message.Status.ToString().ToLowerInvariant()"
-                         class="tb-chat__status">
-                        <span>@status</span>
-                        @if (message.Status == ChatMessageStatus.Failed && OnRetry.HasDelegate)
+                    <TbAvatar Name="@message.Author.Name" Src="@message.Author.Avatar" Decorative
+                              Class="tb-chat__avatar" />
+                }
+                <div data-part="bubble" class="tb-chat__bubble">
+                    <div class="tb-chat__meta">
+                        @* Screen readers hear each message alone, so a later one in a run hides its author from sight only. *@
+                        <span data-part="author" id="@($"{id}-author")" class="@ClassNames.Join("tb-chat__author",
+                                  grouped ? "tb-visually-hidden" : null)">@message.Author.Name</span>
+                        <time data-part="time" id="@($"{id}-time")" datetime="@message.Sent.ToString("O")"
+                              class="tb-chat__time">@Time(message.Sent, zone)</time>
+                    </div>
+                    <div data-part="body" id="@($"{id}-body")" class="@ClassNames.Join("tb-chat__body",
+                             message.IsMarkdown && MessageTemplate is null ? "tb-chat__body--markdown" : null)">
+                        @if (MessageTemplate is not null)
                         {
-                            <TbButton Variant="Variant.Text" Size="Size.Small" data-part="retry"
-                                      aria-describedby="@($"{id}-body")"
-                                      Disabled="@(Disabled || _retrying.Contains(message.Id))"
-                                      OnClick="() => RetryAsync(message)">
-                                @Text(Labels.Retry, TbStrings.ChatRetry)
-                            </TbButton>
+                            @MessageTemplate(message)
+                        }
+                        else if (message.IsMarkdown)
+                        {
+                            @((MarkupString)HtmlOf(message))
+                        }
+                        else
+                        {
+                            @message.Text
                         }
                     </div>
-                }
+                    @if (message.Attachments.Count > 0)
+                    {
+                        <ul data-part="attachments" class="tb-chat__attachments">
+                            @foreach (var attachment in message.Attachments)
+                            {
+                                <li>
+                                    <a data-part="attachment" href="@attachment.Url" target="_blank" rel="noopener">
+                                        @attachment.Name
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    @if (StatusText(message.Status) is { } status)
+                    {
+                        <div data-part="status" data-status="@message.Status.ToString().ToLowerInvariant()"
+                             class="tb-chat__status">
+                            <span>@status</span>
+                            @if (message.Status == ChatMessageStatus.Failed && OnRetry.HasDelegate)
+                            {
+                                <TbButton Variant="Variant.Text" Size="Size.Small" data-part="retry"
+                                          aria-describedby="@($"{id}-body")"
+                                          Disabled="@(Disabled || _retrying.Contains(message.Id))"
+                                          OnClick="() => RetryAsync(message)">
+                                    @Text(Labels.Retry, TbStrings.ChatRetry)
+                                </TbButton>
+                            }
+                        </div>
+                    }
+                </div>
             </article>
         }
     </div>

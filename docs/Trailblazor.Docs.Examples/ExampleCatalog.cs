@@ -2463,7 +2463,7 @@ public static class ExampleCatalog
                     + "[virtual list](components/virtual-list).",
                 "For a single message to the user, use a [toast](components/toast) or an [alert](components/alert).",
             ],
-            Related = ["virtual-list", "text-field", "file-upload"],
+            Related = ["virtual-list", "text-field", "file-upload", "avatar"],
             Pattern = new("feed", "https://www.w3.org/WAI/ARIA/apg/patterns/feed/"),
             Sections =
             [
@@ -2487,6 +2487,11 @@ public static class ExampleCatalog
                     + "With `OnRetry`, a failed message gets a Retry button that raises `OnRetry` with the message; "
                     + "send it again and set its `Status`, as here, where each message's first try fails.",
                     typeof(ChatStatusExample)),
+                new("avatars", "Avatars, days and runs", "The first message of each day shows the day above it, in the "
+                    + "chat's `TimeZone`. Messages one author sends in a row on one day sit together under one name. "
+                    + "`ShowAvatars` shows each author's `Avatar` as an [avatar](components/avatar) beside their runs, "
+                    + "or their initials when they have none, like Robin Park here. The user's own messages show none.",
+                    typeof(ChatAvatarsExample)),
             ],
             Api =
             [
@@ -2511,6 +2516,9 @@ public static class ExampleCatalog
                 "The chat is a region named by `AriaLabel`. Its messages are a `feed` named \"Messages\" "
                     + "(`Labels.Messages`), so the feed doesn't repeat the region's name, and each message is an "
                     + "`article` named by its author and time, with its place and the total.",
+                "The first message of each day is named by its day too, before its author, so screen readers hear "
+                    + "the day once. A later message in a run hides its author's name from sight but keeps it in the "
+                    + "message's name.",
                 "The box is named \"Message\", the buttons \"Attach files\" and \"Send\", or, with `OnStop` while a "
                     + "reply streams, \"Stop\", the chosen files' list \"Attachments\", and the suggestions' group "
                     + "\"Suggestions\", all changeable with `Labels`. Each suggestion is named by its text.",
@@ -2532,6 +2540,7 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "When a retry works and its button goes away, focus moves to the message itself.",
+                "Avatars are hidden from screen readers, since each message's name already holds its author.",
                 "The view stays on the newest message while the user is there. Once they scroll up, it stays put and "
                     + "a \"Newest messages\" button takes them back.",
                 "Removing a chosen file moves focus to the file in its place, or the one before it, and removing the "
@@ -2548,8 +2557,8 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "The messages and their status show; sending, the suggestions and Retry work once the page is "
-                    + "interactive.",
+                "The messages, their days, avatars and status show; sending, the suggestions and Retry work once the "
+                    + "page is interactive.",
             ],
             Ready = new(".tb-chat", "the chat"),
             Target = new("region", "Trip planning"),
@@ -2558,7 +2567,13 @@ public static class ExampleCatalog
             [
                 new("messages", "The feed of messages."),
                 new("message", "One message, with `data-key` for its `Id` and `data-own` on the user's own."),
-                new("author", "The message's author."),
+                new("day", "The day, as a long date in the current culture, shown above the first message sent on "
+                    + "it, with `datetime` in `yyyy-MM-dd`."),
+                new("avatar", "With `ShowAvatars`, the author's picture or initials beside the first message of each "
+                    + "run from someone else."),
+                new("bubble", "The box around a message's author, time, text, files and status."),
+                new("author", "The message's author, hidden from sight with `tb-visually-hidden` on a later message "
+                    + "in a run."),
                 new("time", "When it was sent."),
                 new("body", "Its text, formatted with `IsMarkdown`, or what `MessageTemplate` draws."),
                 new("attachments", "The files sent with it."),
@@ -2598,6 +2613,8 @@ public static class ExampleCatalog
                     + "\"Attachments\" })`, and each file's remove button is named \"Remove\" and the file's name.",
                 "`MessagesAsync()` or `Messages` reads each message as \"Author: text\", and `TypingAsync()` or "
                     + "`Typing` reads who is typing.",
+                "The first message of each day has the day in its name, before the author, so match a message's name "
+                    + "in part rather than exactly, such as `GetByRole(AriaRole.Article, new() { Name = \"Robin\" })`.",
             ],
             Telemetry =
             [

@@ -221,4 +221,20 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator("[data-part=status]").Last).ToHaveTextAsync("Sent");
         await Expect(page.Locator("[data-part=message]").Last).ToBeFocusedAsync();
     }
+
+    // A later message in a run hides its author in an absolute box, which must not reach past the feed into the page.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Feed_ShouldKeepTheHiddenAuthorsOfARunInsideIt_WhenTheRunRunsPastTheFeedsHeight(string browser)
+    {
+        var page = await OpenChatAsync(browser);
+        var replies = page.GetByRole(AriaRole.Button, new() { Name = "Robin replies" });
+
+        for (var reply = 0; reply < 6; reply++)
+        {
+            await replies.ClickAsync();
+        }
+
+        await Expect(Message(page, 18).Locator("[data-part=author].tb-visually-hidden")).ToBeAttachedAsync();
+        Assert.True(await page.EvaluateAsync<bool>("() => document.documentElement.scrollHeight <= innerHeight"));
+    }
 }
