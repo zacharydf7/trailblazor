@@ -16,6 +16,10 @@ public class DriverTaskTests : BunitContext
     private static readonly HashSet<string> TimeOutWhenGone =
         ["TbToastsDriver.WaitForAsync", "TbToastsDriver.DismissAsync", "TbToastsDriver.ChooseAsync"];
 
+    // Drivers only a task hands out, once their component is there, so no lookup here reaches them; their own tests
+    // check that they fault.
+    private static readonly HashSet<string> OnlyFromTasks = ["TbGridRowEditDriver"];
+
     public DriverTaskTests() => this.AddTrailblazor();
 
     [Fact]
@@ -84,7 +88,8 @@ public class DriverTaskTests : BunitContext
         }
 
         Assert.Empty(typeof(TrailblazorMarkup).Assembly.GetExportedTypes()
-            .Where(type => IsDriver(type) && !type.IsAbstract && !seen.Contains(type)).Select(type => type.Name));
+            .Where(type => IsDriver(type) && !type.IsAbstract && !seen.Contains(type)).Select(type => type.Name)
+            .Except(OnlyFromTasks));
         Assert.Empty(failures);
     }
 

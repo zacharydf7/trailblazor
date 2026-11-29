@@ -833,7 +833,12 @@
                             that edits in batches with <code>Deletable</code>. With <code>NewItem</code>
                             and <code>OnRowAdd</code>, or <code>NewItem</code> and <code>OnBatchSave</code> in a grid
                             that edits in batches, <code>AddRowAsync</code> presses Add row, and <code>NewRow</code> is
-                            the new row, in a batch grid the newest one added. In a grid that edits in batches,
+                            the new row, in a batch grid the newest one added. <code>EditCellAsync(row, column,
+                            fill)</code> opens a cell, runs <code>fill</code> on its field and presses Enter,
+                            <code>CancelCellEditAsync</code> presses Escape instead, and <code>EditRowAsync(row)</code>
+                            opens a row or form edit, whose <code>Tb()</code> finds its fields and whose
+                            <code>SaveAsync</code> and <code>CancelAsync</code> press its buttons. In a grid that edits
+                            in batches,
                             <code>SaveChangesAsync</code> and <code>DiscardChangesAsync</code> press its Save
                             changes and
                             Discard changes buttons. In a grid with <code>CellSelection</code>,
@@ -1479,6 +1484,16 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row">A data grid's edit</th>
+                        <td>
+                            <code>data-edits</code> to change on the grid's root; it counts the edits that have ended,
+                            saved, refused or canceled, once the app's <code>OnCellEdit</code> or
+                            <code>OnRowEdit</code> has finished. <code>EditCellAsync</code>,
+                            <code>CancelCellEditAsync</code>, and the <code>SaveAsync</code> and
+                            <code>CancelAsync</code> of an edit from <code>EditRowAsync</code> wait this way.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row">A button's handler</th>
                         <td>
                             <code>data-clicks</code> to change on the <code>TbButton</code>, <code>TbIconButton</code>
@@ -1935,8 +1950,9 @@
             + "handle's menu, and `DragRowBeforeAsync` and `DragRowAfterAsync` drag it onto another row. "
             + "`ExpandAsync(row)` and `CollapseAsync(row)` open and close a tree grid's row, and "
             + "`ResizeColumnAsync(column, width)` drags a column's edge, and `SearchAsync(text)` types in the search "
-            + "field. All of these wait until the app has run its "
-            + "callbacks, such as `SortsChanged`, `OnRowClick` or `StateChanged`. `RowsAsync()` and "
+            + "field. `EditCellAsync(row, column, fill)` fills a cell's field and presses Enter, and `EditRowAsync(row)` "
+            + "opens a row or form edit to fill and save or cancel. All of these wait until the app has run its "
+            + "callbacks, such as `SortsChanged`, `OnRowClick`, `OnCellEdit` or `StateChanged`. `RowsAsync()` and "
             + "`SelectedAsync()` read the rows shown and the selected ones as their data cells' texts, "
             + "`RowCountAsync()` counts the rows shown, `ExpectRowsAsync(rows)` and `ExpectRowCountAsync(count)` wait "
             + "until it shows those rows or that many, `IsBusyAsync()` reads whether rows are loading, and "

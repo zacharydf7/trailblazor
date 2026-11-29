@@ -7,6 +7,7 @@
 
 <div @attributes="AdditionalAttributes" data-part="grid" style="@Style"
      data-commits="@(RendererInfo.IsInteractive ? _answered : null)"
+     data-edits="@(RendererInfo.IsInteractive ? _editsEnded : null)"
      class="@ClassNames.Join("tb-data-grid", ClassNames.Modifier("tb-data-grid", Size),
                 Striped ? "tb-data-grid--striped" : null, IsLoading ? "tb-data-grid--loading" : null,
                 IsLoading && !HasNoRows ? "tb-data-grid--reloading" : null,
@@ -728,12 +729,12 @@
                 <span data-part="row-error" class="tb-data-grid__row-error">@edit.Error</span>
             }
             <TbButton Size="Size.Small" aria-label="@Format(Labels.SaveRow, TbStrings.DataGridSaveRow, label)"
-                      OnClick="() => SaveEditAsync(refocus: true)">
+                      data-part="row-save" OnClick="() => SaveEditAsync(refocus: true)">
                 @Text(Labels.Save, TbStrings.DataGridSave)
             </TbButton>
             <TbButton Variant="Variant.Text" Size="Size.Small"
                       aria-label="@Format(Labels.CancelRow, TbStrings.DataGridCancelRow, label)"
-                      OnClick="CancelEditAsync">
+                      data-part="row-cancel" OnClick="CancelEditAsync">
                 @Text(Labels.Cancel, TbStrings.DataGridCancel)
             </TbButton>
         </div>;

@@ -24,7 +24,8 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
             shown => $"\"{shown}\"");
 
     /// <summary>Types this text into the field and leaves it, which commits it, and waits until the app has it. A
-    /// statically rendered field just gets the text. A read-only or disabled field throws.</summary>
+    /// statically rendered field just gets the text. A read-only or disabled field throws. In a data grid's cell or
+    /// row edit, it commits the text without leaving the field, since leaving would save the edit.</summary>
     public async Task EnterAsync(string text)
     {
         var input = Input;
@@ -47,7 +48,7 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
             var before = await input.InputValueAsync();
             await input.FillAsync(text);
             var changes = await input.InputValueAsync() != before;
-            await input.BlurAsync();
+            await FieldCommit.LeaveAsync(input);
             return changes;
         });
     }

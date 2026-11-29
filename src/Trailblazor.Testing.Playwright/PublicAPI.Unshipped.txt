@@ -811,3 +811,10 @@ Trailblazor.Testing.Playwright.TbGridLocator.ExpectRowsAsync(params string![]![]
 Trailblazor.Testing.Playwright.TbGridLocator.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.UnselectAsync(string! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.SelectAllAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.CancelCellEditAsync(string! row, string! column, System.Func<Trailblazor.Testing.Playwright.TrailblazorPage!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.EditCellAsync(string! row, string! column, System.Func<Trailblazor.Testing.Playwright.TrailblazorPage!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.EditRowAsync(string! row) -> System.Threading.Tasks.Task<Trailblazor.Testing.Playwright.TbGridRowEditLocator!>!
+Trailblazor.Testing.Playwright.TbGridRowEditLocator
+Trailblazor.Testing.Playwright.TbGridRowEditLocator.CancelAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridRowEditLocator.SaveAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridRowEditLocator.Tb() -> Trailblazor.Testing.Playwright.TrailblazorPage!

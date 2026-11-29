@@ -13,7 +13,8 @@ public sealed class TbTimePickerLocator(ILocator scope, ILocator input) : TbFiel
     public ILocator Input => input.And(scope.Locator("input[data-part=input]"));
 
     /// <summary>Fills the time and leaves the box, which commits it, and waits until the app has it; null clears it. A
-    /// statically rendered field gets the time without waiting for the app. A read-only or disabled field throws.
+    /// statically rendered field gets the time without waiting for the app. A read-only or disabled field throws. In a
+    /// data grid's cell or row edit, it commits the time without leaving the box, since leaving would save the edit.
     /// </summary>
     public async Task ChooseAsync(TimeOnly? time)
     {
@@ -46,7 +47,7 @@ public sealed class TbTimePickerLocator(ILocator scope, ILocator input) : TbFiel
             }
 
             await input.FillAsync(text);
-            await input.BlurAsync();
+            await FieldCommit.LeaveAsync(input);
             return shown != text;
         });
     }

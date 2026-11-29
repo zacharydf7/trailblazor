@@ -811,3 +811,10 @@ Trailblazor.Testing.TbGridDriver.ExpectRowsAsync(params string![]![]! rows) -> S
 Trailblazor.Testing.TbGridDriver.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.UnselectAsync(string! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.SelectAllAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.CancelCellEditAsync(string! row, string! column, System.Func<Trailblazor.Testing.TrailblazorMarkup!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.EditCellAsync(string! row, string! column, System.Func<Trailblazor.Testing.TrailblazorMarkup!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.EditRowAsync(string! row) -> System.Threading.Tasks.Task<Trailblazor.Testing.TbGridRowEditDriver!>!
+Trailblazor.Testing.TbGridRowEditDriver
+Trailblazor.Testing.TbGridRowEditDriver.CancelAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridRowEditDriver.SaveAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridRowEditDriver.Tb() -> Trailblazor.Testing.TrailblazorMarkup!

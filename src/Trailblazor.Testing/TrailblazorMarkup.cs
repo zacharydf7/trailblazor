@@ -5721,6 +5721,97 @@ public sealed class TbGridDriver
             ? throw new InvalidOperationException("The grid holds no changes.") : button;
     }
 
+    /// <summary>Opens the cell under <paramref name="column"/> in the row with a cell whose text is exactly
+    /// <paramref name="row"/>, as a double-click does, unless it's open already; runs <paramref name="fill"/> with the
+    /// helpers scoped to the cell's field, which is named for its column, such as
+    /// <c>cell =&gt; cell.NumberField("Length (km)").EnterAsync("12")</c>; then presses Enter in the field and returns
+    /// once the grid has saved the edit, through <c>OnCellEdit</c> or, in a row or form edit, <c>OnRowEdit</c>, or
+    /// shown why it can't. A grid that edits in batches keeps the edit as a change. Throws when the cell isn't
+    /// editable.</summary>
+    public async Task EditCellAsync(string row, string column, Func<TrailblazorMarkup, Task> fill) =>
+        await EndCellEditAsync(row, column, fill, "Enter");
+
+    /// <summary>Opens the cell under <paramref name="column"/> in the row with a cell whose text is exactly
+    /// <paramref name="row"/>, as <see cref="EditCellAsync"/> does, and runs <paramref name="fill"/>, but then presses
+    /// Escape, so the edit closes and the cell keeps its value. In a row or form edit, Escape cancels the whole row's
+    /// edit. Throws when the cell isn't editable.</summary>
+    public async Task CancelCellEditAsync(string row, string column, Func<TrailblazorMarkup, Task> fill) =>
+        await EndCellEditAsync(row, column, fill, "Escape");
+
+    private async Task EndCellEditAsync(string row, string column, Func<TrailblazorMarkup, Task> fill, string key)
+    {
+        var cell = Cell(row, column);
+        if (!cell.HasAttribute("data-editable"))
+        {
+            throw new InvalidOperationException(
+                $"The \"{column}\" cell of the row \"{row}\" can't be edited; make the column Editable.");
+        }
+
+        var (rowKey, id) = (cell.ParentElement!.GetAttribute("data-key")!, cell.GetAttribute("data-column")!);
+        if (Editor(rowKey, id) is null)
+        {
+            await cell.DoubleClickAsync(new MouseEventArgs { Detail = 2 });
+        }
+
+        var editor = Editor(rowKey, id) ?? throw new InvalidOperationException(
+            $"The \"{column}\" cell of the row \"{row}\" didn't open for editing.");
+        await fill(new TrailblazorMarkup(selector => (Editor(rowKey, id) ?? editor).QuerySelectorAll(selector).ToList(),
+            _scripts));
+        // A choice from a select saves a cell's edit as it's made, which leaves nothing to press the key in.
+        if (Editor(rowKey, id) is { } open)
+        {
+            await open.TriggerEventAsync("ontbeditkey", new GridEditKeyEventArgs { Key = key });
+        }
+    }
+
+    // A cell's field is in its cell, or in a grid that edits in a form, in the form.
+    private IElement? Editor(string rowKey, string column) =>
+        KeyedRow(rowKey)?.QuerySelector($":scope > td[data-column=\"{column}\"] > [data-part=editor]")
+        ?? _find().Closest("[data-part=grid]")?.QuerySelector(
+            $"[data-part=form] > [data-column=\"{column}\"] > [data-part=editor]");
+
+    private IElement? KeyedRow(string key) => _find().QuerySelectorAll(":scope > tbody > tr[data-part=row]")
+        .FirstOrDefault(row => row.GetAttribute("data-key") == key);
+
+    /// <summary>Opens the row with a cell whose text is exactly <paramref name="row"/> for editing, as a double-click
+    /// on its first editable cell does, unless it's open already, in a grid whose <c>EditMode</c> is <c>Row</c> or
+    /// <c>Form</c>. The edit it returns finds the row's fields, named for their columns, with <c>Tb()</c>, and saves or
+    /// cancels the row. Throws when the row has no editable cell, or the grid edits cells one at a time; edit those
+    /// with <see cref="EditCellAsync"/>.</summary>
+    public async Task<TbGridRowEditDriver> EditRowAsync(string row)
+    {
+        var rowKey = Row(row).GetAttribute("data-key")!;
+        var cell = KeyedRow(rowKey)!.QuerySelector(":scope > td[data-editable]")
+            ?? throw new InvalidOperationException($"The row \"{row}\" has no editable cell; make a column Editable.");
+        if (RowEdit(rowKey) is null && Form() is null)
+        {
+            await cell.DoubleClickAsync(new MouseEventArgs { Detail = 2 });
+        }
+
+        if (RowEdit(rowKey) is not null)
+        {
+            return new(() => KeyedRow(rowKey), () => RowEdit(rowKey)?.QuerySelector(":scope > [data-part=row-save]"),
+                () => RowEdit(rowKey)?.QuerySelector(":scope > [data-part=row-cancel]"), _scripts);
+        }
+
+        if (Form() is not null)
+        {
+            return new(Form, () => _find().Closest("[data-part=grid]")?.QuerySelector("[data-part=form-save]"),
+                () => _find().Closest("[data-part=grid]")?.QuerySelector("[data-part=form-cancel]"), _scripts);
+        }
+
+        var id = cell.GetAttribute("data-column")!;
+        await (Editor(rowKey, id)?.TriggerEventAsync("ontbeditkey", new GridEditKeyEventArgs { Key = "Escape" })
+            ?? Task.CompletedTask);
+        throw new InvalidOperationException("The grid edits one cell at a time; edit it with EditCellAsync, or set "
+            + "its EditMode to Row or Form.");
+    }
+
+    private IElement? RowEdit(string rowKey) =>
+        KeyedRow(rowKey)?.QuerySelector(":scope > td > [data-part=row-actions]");
+
+    private IElement? Form() => _find().Closest("[data-part=grid]")?.QuerySelector("[data-part=form]");
+
     /// <summary>Opens the tree grid row with a cell whose text is exactly this, with its button, so its child rows
     /// show. A row already open stays open.</summary>
     public async Task ExpandAsync(string row) => await SetExpandedAsync(row, true);
@@ -6099,6 +6190,36 @@ public sealed class TbGridDriver
             ? new TbNumberFieldDriver(() => input).EnterAsync(text)
             : input.HasAttribute("blazor:oninput") ? input.InputAsync(new ChangeEventArgs { Value = text })
             : input.ChangeAsync(new ChangeEventArgs { Value = text });
+}
+
+/// <summary>A <c>TbDataGrid</c> row open for editing, in its row or in the grid's form, from
+/// <see cref="TbGridDriver.EditRowAsync"/>.</summary>
+public sealed class TbGridRowEditDriver
+{
+    private readonly Func<IElement?> _edit;
+    private readonly Func<IElement?> _save;
+    private readonly Func<IElement?> _cancel;
+    private readonly ScriptCalls _scripts;
+
+    internal TbGridRowEditDriver(Func<IElement?> edit, Func<IElement?> save, Func<IElement?> cancel,
+        ScriptCalls scripts) => (_edit, _save, _cancel, _scripts) = (edit, save, cancel, scripts);
+
+    /// <summary>The helpers for the edit's fields, each named for its column, such as
+    /// <c>edit.Tb().NumberField("Length (km)")</c>.</summary>
+    public TrailblazorMarkup Tb() => new(selector => (_edit() ?? throw NotEditing()).QuerySelectorAll(selector).ToList(),
+        _scripts);
+
+    /// <summary>Clicks the row's Save button, or the form's, and returns once the grid has saved the row, through
+    /// <c>OnRowEdit</c>, or shown why it can't, as the row's <c>[data-part=row-error]</c>. Throws when the row isn't
+    /// being edited any more.</summary>
+    public async Task SaveAsync() => await (_save() ?? throw NotEditing()).ClickAsync(new MouseEventArgs { Detail = 1 });
+
+    /// <summary>Clicks the row's Cancel button, or the form's, so the edit closes and the row keeps its values. Throws
+    /// when the row isn't being edited any more.</summary>
+    public async Task CancelAsync() =>
+        await (_cancel() ?? throw NotEditing()).ClickAsync(new MouseEventArgs { Detail = 1 });
+
+    private static InvalidOperationException NotEditing() => new("The row isn't being edited any more.");
 }
 
 /// <summary>A <c>TbCommandPalette</c>, found by its label.</summary>

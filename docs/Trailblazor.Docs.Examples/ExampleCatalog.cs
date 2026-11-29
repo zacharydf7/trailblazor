@@ -16250,6 +16250,8 @@ public static class ExampleCatalog
                 new("placeholder", "A row a large grid hasn't loaded yet."),
                 new("editor", "The field that edits a cell."),
                 new("row-actions", "The Save and Cancel buttons of a row that's being edited."),
+                new("row-save", "The Save button of a row that's being edited."),
+                new("row-cancel", "The Cancel button of a row that's being edited."),
                 new("row-error", "The message that says why a row could not be saved."),
                 new("form", "The fields of a grid's form, in its dialog, with `EditMode` set to `Form`."),
                 new("form-save", "The form's Save button."),
@@ -16326,9 +16328,8 @@ public static class ExampleCatalog
                 "In a grid that edits in batches, an added row's first editable cell is open after "
                     + "`AddRowAsync()`; type into it and press Enter, then double-click, or press F2 on, each other "
                     + "cell of `NewRow` to edit it, as any batch cell is edited.",
-                "In a grid that edits in a form, find the form by its dialog's name, such as \"Edit Pine Hollow\", "
-                    + "its fields by their columns' headings, such as `Tb().TextField(\"Name\")` in bUnit and "
-                    + "Playwright, and its buttons by their names, Save and Cancel.",
+                "In a grid that edits in a form, the form's dialog is named for the row, such as \"Edit Pine "
+                    + "Hollow\", and `EditRowAsync` finds its fields and its Save and Cancel buttons.",
                 "In bUnit, render a `DialogHost` for a grid's form to open. A refusal's text is in "
                     + "`[data-part=form] [data-part=row-error]`.",
                 "Fill in the new row with `cut.Tb().Within(() => grid.NewRow)` in bUnit, or `grid.NewRow` in "
@@ -16378,9 +16379,19 @@ public static class ExampleCatalog
                     + "ColumnsAsync()`.",
                 "Hide or show a column from the Columns menu: `cut.Tb().Menu(\"Columns\").ChooseAsync(\"Region\")`, "
                     + "and the same in Playwright with `page.Tb()`.",
-                "Double-click a cell or press Enter on it to edit it. Its field is named for its column, so in bUnit "
-                    + "`cut.Tb().NumberField(\"Length (km)\")` or `cut.Tb().DatePicker(\"Reopens\")` finds it, and "
-                    + "Enter saves.",
+                "`EditCellAsync(\"Cedar Flats\", \"Length (km)\", cell => cell.NumberField(\"Length (km)\")"
+                    + ".EnterAsync(\"12\"))` double-clicks the cell, fills its field, which is named for its column, "
+                    + "and presses Enter, in bUnit and in Playwright; in Playwright it waits for `OnCellEdit`.",
+                "`CancelCellEditAsync(row, column, fill)` opens and fills a cell the same way, then presses Escape, "
+                    + "so the cell keeps its value.",
+                "In a grid whose `EditMode` is `Row` or `Form`, `var edit = await grid.EditRowAsync(\"Cedar Flats\")` "
+                    + "opens the row; `edit.Tb()` finds its fields by their columns' headings, and `edit.SaveAsync()` "
+                    + "or `edit.CancelAsync()` presses its Save or Cancel button. In Playwright, saving waits for "
+                    + "`OnRowEdit`.",
+                "In Playwright, a field helper inside a cell or row edit commits its text without leaving the field, "
+                    + "since leaving would save the edit before the test is done with it.",
+                "The edit helpers' wait follows the grid's count of ended edits, saved, refused or canceled, in "
+                    + "`data-edits`.",
                 "A virtualized grid draws only the rows in view, so scroll its `[data-part=scroll]` box, or call "
                     + "`ScrollToAsync`, before looking for a row further down.",
                 "In both packages, with `Async` names in Playwright, `Rows` and `Selected` read the rows shown and "

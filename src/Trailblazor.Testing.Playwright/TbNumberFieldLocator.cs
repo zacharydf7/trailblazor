@@ -25,7 +25,8 @@ public sealed class TbNumberFieldLocator(ILocator scope, ILocator field) : TbFie
     }
 
     /// <summary>Types this text into the field and leaves it, which commits it, and waits until the app has it. A
-    /// statically rendered field just gets the text.</summary>
+    /// statically rendered field just gets the text. In a data grid's cell or row edit, it commits the text without
+    /// leaving the field, since leaving would save the edit.</summary>
     public async Task EnterAsync(string text)
     {
         var input = Input;
@@ -41,7 +42,7 @@ public sealed class TbNumberFieldLocator(ILocator scope, ILocator field) : TbFie
         {
             var changes = await input.InputValueAsync() != text;
             await input.FillAsync(text);
-            await input.BlurAsync();
+            await FieldCommit.LeaveAsync(input);
             return changes;
         });
     }

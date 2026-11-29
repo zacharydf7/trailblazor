@@ -204,6 +204,15 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 
 - [x] `ToolbarContent` shows the bar above the rows, with the content at its start, before the built-in controls. `TbDataGridTests.ToolbarContent_ShouldShowTheBarWithItBeforeTheBuiltInControls_WhenGiven`
 
+## Testing helpers
+
+- [x] `EditCellAsync` opens a cell, fills its field and presses Enter, which saves through `OnCellEdit`, or `OnRowEdit` in a row or form edit, and keeps a change in a grid that edits in batches. `TbDataGridEditDriverTests.EditCellAsync_ShouldSaveTheValueAndRaiseTheEditEvent_WhenGivenEachSavingMode`, `TbDataGridEditDriverTests.EditCellAsync_ShouldKeepTheValueAsAChange_WhenTheGridEditsInBatches`
+- [x] `EditCellAsync` returns only once a slow `OnCellEdit` has finished. `TbDataGridEditDriverTests.EditCellAsync_ShouldWaitForTheAppsSave_WhenOnCellEditIsSlow`, `GridDriverTests.EditCellAsync_ShouldReturnAfterTheAppsSave_WhenOnCellEditIsSlow`
+- [x] `CancelCellEditAsync` fills a cell and presses Escape, which leaves its value in every edit mode. `TbDataGridEditDriverTests.CancelCellEditAsync_ShouldLeaveTheValue_WhenGivenEachMode`, `GridDriverTests.CancelCellEditAsync_ShouldLeaveTheValue_WhenItsFieldWasFilled`
+- [x] `EditRowAsync` opens a row or form edit whose fields fill without saving it, then saves it with the row's or form's Save button and waits for `OnRowEdit`, or cancels it with Cancel. `TbDataGridEditDriverTests.EditRowAsync_ShouldSaveEveryFieldAndRaiseOnRowEdit_WhenSaved`, `TbDataGridEditDriverTests.EditRowAsync_ShouldLeaveTheRow_WhenCanceled`, `GridDriverTests.EditRowAsync_ShouldSaveEveryFieldAndReturnAfterTheAppsSave_WhenSaved`, `GridDriverTests.EditRowAsync_ShouldLeaveTheRow_WhenCanceled`
+- [x] `EditRowAsync` throws in a grid that edits one cell at a time, and closes the cell it opened. `TbDataGridEditDriverTests.EditRowAsync_ShouldThrowAndCloseTheCell_WhenTheGridEditsCells`
+- [x] The grid counts each ended edit, saved, refused or canceled, in `data-edits`, which the Playwright helpers wait on. `TbDataGridEditDriverTests.Edit_ShouldCountItsEndInDataEdits_WhenSavedOrCanceled`
+
 ## Not applicable
 
 - Arrows selecting as they move: that would be a new option, as `SelectionFollowsFocus` is on the tree, not a fix.

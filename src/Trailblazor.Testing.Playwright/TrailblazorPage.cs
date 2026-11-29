@@ -2126,6 +2126,147 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
             ?? throw new InvalidOperationException("Nothing was copied; focus a cell of a grid with CellSelection.");
     }
 
+    /// <summary>Opens the cell under <paramref name="column"/> in the row with a cell whose text is exactly
+    /// <paramref name="row"/>, by double-clicking it as a user does, unless it's open already; runs
+    /// <paramref name="fill"/> with the helpers scoped to the cell's field, which is named for its column, such as
+    /// <c>cell =&gt; cell.NumberField("Length (km)").EnterAsync("12")</c>; then presses Enter in the field and waits
+    /// until the grid has saved the edit, through <c>OnCellEdit</c> or, in a row or form edit, <c>OnRowEdit</c>, or
+    /// shown why it can't. A grid that edits in batches keeps the edit as a change. Throws when the cell isn't
+    /// editable.</summary>
+    public async Task EditCellAsync(string row, string column, Func<TrailblazorPage, Task> fill) =>
+        await EndCellEditAsync(row, column, fill, "Enter");
+
+    /// <summary>Opens the cell under <paramref name="column"/> in the row with a cell whose text is exactly
+    /// <paramref name="row"/>, as <see cref="EditCellAsync"/> does, and runs <paramref name="fill"/>, but then presses
+    /// Escape and waits until the grid has closed the edit, so the cell keeps its value. In a row or form edit,
+    /// Escape cancels the whole row's edit. Throws when the cell isn't editable.</summary>
+    public async Task CancelCellEditAsync(string row, string column, Func<TrailblazorPage, Task> fill) =>
+        await EndCellEditAsync(row, column, fill, "Escape");
+
+    private async Task EndCellEditAsync(string row, string column, Func<TrailblazorPage, Task> fill, string key)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var cell = await CellAsync(row, column);
+        if (await cell.GetAttributeAsync("data-editable") is null)
+        {
+            throw new InvalidOperationException(
+                $"The \"{column}\" cell of the row \"{row}\" can't be edited; make the column Editable.");
+        }
+
+        var rowKey = (await cell.Locator("xpath=parent::tr").GetAttributeAsync("data-key"))!;
+        var id = (await cell.GetAttributeAsync("data-column"))!;
+        var editor = KeyedRow(rowKey).Locator($":scope > td[data-column=\"{id}\"] > [data-part=editor]")
+            .Or(Root.Locator($"[data-part=form] > [data-column=\"{id}\"] > [data-part=editor]"));
+        if (await editor.CountAsync() == 0)
+        {
+            await cell.DblClickAsync();
+        }
+
+        await Assertions.Expect(editor).ToBeVisibleAsync();
+        await Commit.CountedAsync(Root, "data-edits", async () =>
+        {
+            await fill(editor.Tb());
+            await PressInEditAsync(rowKey, id, key);
+            return true;
+        });
+    }
+
+    // Focuses a field of the edit, one with focus already first, then one in the cell, then any in the row or form,
+    // and presses the key there; an edit the fill already closed gets none. Enter on a field's own button or list is
+    // the field's, so only an input takes it.
+    private async Task PressInEditAsync(string rowKey, string column, string key)
+    {
+        var focused = await Table.EvaluateAsync<string>("""
+            (table, [rowKey, column, key]) => {
+                const row = [...table.tBodies[0].rows].find(line => line.dataset.part === 'row'
+                    && line.dataset.key === rowKey);
+                const place = `[data-column="${CSS.escape(column)}"] > [data-part=editor]`;
+                const editor = row?.querySelector(`:scope > td${place}`)
+                    ?? table.closest('[data-part=grid]').querySelector(`[data-part=form] > ${place}`);
+                if (!editor) {
+                    return 'closed';
+                }
+
+                const edit = editor.closest('[data-part=form], [data-tb-focus-root=edit]') ?? editor;
+                const takes = key === 'Enter' ? 'input:not([type=hidden]), textarea'
+                    : 'input:not([type=hidden]), textarea, button, [role=combobox], [tabindex]:not([tabindex="-1"])';
+                const page = editor.ownerDocument;
+                const fields = [page.activeElement, ...editor.querySelectorAll(takes), ...edit.querySelectorAll(takes)]
+                    .filter(field => field?.matches(takes) && edit.contains(field) && !field.disabled);
+                const field = fields.find(field => !['checkbox', 'radio'].includes(field.type)) ?? fields[0];
+                if (!field) {
+                    return 'none';
+                }
+
+                field.focus();
+                return 'focused';
+            }
+            """, new[] { rowKey, column, key });
+        if (focused == "none")
+        {
+            throw new InvalidOperationException("The edit has no field that takes Enter; save a row's edit with "
+                + "EditRowAsync and SaveAsync.");
+        }
+
+        if (focused == "focused")
+        {
+            await Root.Page.Keyboard.PressAsync(key);
+        }
+    }
+
+    /// <summary>Opens the row with a cell whose text is exactly <paramref name="row"/> for editing, by double-clicking
+    /// its first editable cell as a user does, unless it's open already, in a grid whose <c>EditMode</c> is <c>Row</c>
+    /// or <c>Form</c>. The edit it returns finds the row's fields, named for their columns, with <c>Tb()</c>, and
+    /// saves or cancels the row. Throws when the row has no editable cell, or the grid edits cells one at a time;
+    /// edit those with <see cref="EditCellAsync"/>.</summary>
+    public async Task<TbGridRowEditLocator> EditRowAsync(string row)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var found = Row(row);
+        var rowKey = (await found.GetAttributeAsync("data-key"))!;
+        var keyed = KeyedRow(rowKey);
+        var cell = keyed.Locator(":scope > td[data-editable]").First;
+        if (await cell.CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"The row \"{row}\" has no editable cell; make a column Editable.");
+        }
+
+        var rowSave = keyed.Locator(":scope > td > [data-part=row-actions] > [data-part=row-save]");
+        var form = Root.Locator("[data-part=form]");
+        if (await rowSave.Or(form).CountAsync() == 0)
+        {
+            await cell.DblClickAsync();
+        }
+
+        var cellEditor = cell.Locator(":scope > [data-part=editor]");
+        await Assertions.Expect(rowSave.Or(form).Or(cellEditor).First).ToBeVisibleAsync();
+        if (await rowSave.CountAsync() > 0)
+        {
+            return new(keyed, rowSave, keyed.Locator(":scope > td > [data-part=row-actions] > [data-part=row-cancel]"),
+                Root);
+        }
+
+        if (await form.CountAsync() > 0)
+        {
+            return new(form, Root.Locator("[data-part=form-save]"), Root.Locator("[data-part=form-cancel]"), Root);
+        }
+
+        await Commit.CountedAsync(Root, "data-edits", async () =>
+        {
+            await PressInEditAsync(rowKey, (await cell.GetAttributeAsync("data-column"))!, "Escape");
+            return true;
+        });
+        throw new InvalidOperationException("The grid edits one cell at a time; edit it with EditCellAsync, or set "
+            + "its EditMode to Row or Form.");
+    }
+
+    private ILocator KeyedRow(string key) =>
+        Table.Locator($":scope > tbody > tr[data-part=row][data-key=\"{CssText(key)}\"]");
+
+    // A CSS string's backslashes and quotes are escaped.
+    private static string CssText(string text) =>
+        text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
+
     /// <summary>Clicks the Save changes button of a grid whose <c>EditMode</c> is <c>Batch</c>, and waits until the app
     /// has taken the changes or shown why it can't. Throws when the grid holds no changes or doesn't edit in
     /// batches; an edit still open doesn't count as a change until it ends.</summary>

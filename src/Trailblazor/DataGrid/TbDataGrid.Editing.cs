@@ -21,6 +21,8 @@ public partial class TbDataGrid<TItem>
     private Task? _batchSave;
     private HashSet<(object Key, string Column)> _sending = [];
     private HashSet<object> _sendingAdded = [];
+    // Counts the edits that have ended, saved, refused or canceled, the app's handler included, so a test can wait.
+    private int _editsEnded;
 
     /// <summary>Starts an edit in this item's row from code, such as an app's own Edit button, as a double-click on one
     /// of its cells does. <paramref name="columnId"/> names the cell to start in by its column's <c>Id</c> or field
@@ -159,7 +161,20 @@ public partial class TbDataGrid<TItem>
             return saving;
         }
 
-        return edit.Saving = SaveAsync(edit, refocus);
+        return edit.Saving = EndedAsync(SaveAsync(edit, refocus));
+    }
+
+    private async Task<bool> EndedAsync(Task<bool> save)
+    {
+        try
+        {
+            return await save;
+        }
+        finally
+        {
+            _editsEnded++;
+            StateHasChanged();
+        }
     }
 
     // A row is saved only when every one of its cells passes its checks.
@@ -453,6 +468,7 @@ public partial class TbDataGrid<TItem>
 
         _edit = null;
         _editVersion++;
+        _editsEnded++;
         if (!IsNew(edit.Key))
         {
             await FocusCellAsync(edit);

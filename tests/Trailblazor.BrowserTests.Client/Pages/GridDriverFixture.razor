@@ -1,0 +1,63 @@
+@page "/grid-driver"
+
+@* Grids the testing library's edit helpers drive: one whose cell saves are slow, and two that edit whole rows, in the
+   row and in a form, with slow saves. *@
+<TbDataGrid TItem="Hut" Items="_huts" AriaLabel="Huts" KeySelector="hut => hut.Id" OnCellEdit="SaveCellAsync">
+    <TbColumn Field="hut => hut.Name" Editable />
+    <TbColumn Field="hut => hut.Beds" Editable />
+</TbDataGrid>
+<output data-testid="cell-saved">@_cellSaved</output>
+<TbDataGrid TItem="Hut" Items="_rows" AriaLabel="Hut rows" KeySelector="hut => hut.Id" EditMode="GridEditMode.Row"
+            OnRowEdit="SaveRowAsync">
+    <TbColumn Field="hut => hut.Name" Editable />
+    <TbColumn Field="hut => hut.Beds" Editable />
+</TbDataGrid>
+<output data-testid="row-saved">@_rowSaved</output>
+<TbDataGrid TItem="Hut" Items="_forms" AriaLabel="Hut forms" KeySelector="hut => hut.Id" EditMode="GridEditMode.Form"
+            OnRowEdit="SaveRowAsync">
+    <TbColumn Field="hut => hut.Name" Editable />
+    <TbColumn Field="hut => hut.Beds" Editable />
+</TbDataGrid>
+
+@code {
+    private readonly List<Hut> _huts = Huts();
+    private readonly List<Hut> _rows = Huts();
+    private readonly List<Hut> _forms = Huts();
+    private string _cellSaved = "";
+    private string _rowSaved = "";
+
+    private static List<Hut> Huts() =>
+        [new() { Id = 1, Name = "Fjord hut", Beds = 8 }, new() { Id = 2, Name = "Moss hut", Beds = 4 }];
+
+    private async Task SaveCellAsync(GridCellEdit<Hut> edit)
+    {
+        await Task.Delay(800);
+        if (edit.Column == "Name")
+        {
+            edit.Item.Name = (string)edit.Value!;
+        }
+        else
+        {
+            edit.Item.Beds = (int)edit.Value!;
+        }
+
+        _cellSaved = $"Saved {edit.Column} of {edit.Item.Name}";
+    }
+
+    private async Task SaveRowAsync(GridRowEdit<Hut> row)
+    {
+        await Task.Delay(800);
+        row.Item.Name = (string)row.Values["Name"]!;
+        row.Item.Beds = (int)row.Values["Beds"]!;
+        _rowSaved = $"Saved {row.Item.Name} with {row.Item.Beds} beds";
+    }
+
+    private sealed class Hut
+    {
+        public int Id { get; init; }
+
+        public string Name { get; set; } = "";
+
+        public int Beds { get; set; }
+    }
+}
