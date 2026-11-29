@@ -16,6 +16,7 @@
         <TbTableOfContentsItem TargetId="slow-link" Text="Test over a slow link" />
         <TbTableOfContentsItem TargetId="fake-browser" Text="Test copies, saves and the eyedropper" />
         <TbTableOfContentsItem TargetId="time" Text="Time and motion" />
+        <TbTableOfContentsItem TargetId="snapshots" Text="Snapshots and screenshots" />
         <TbTableOfContentsItem TargetId="finding" Text="Find components" />
         <TbTableOfContentsItem TargetId="recipes" Text="Recipes" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -74,6 +75,10 @@
             <li>
                 An interactive renderer, so components render as they do once a page is interactive, with no renderer
                 setup.
+            </li>
+            <li>
+                Ids for the components' parts that count from 0 in each test, described under
+                <a href="guides/testing#snapshots">Snapshots and screenshots</a>.
             </li>
         </ul>
         <TbText>
@@ -1863,6 +1868,70 @@
         </div>
         <CodeBlock Label="Time and motion" Code="@TimeAndMotion" />
 
+        <DocsHeading Id="snapshots" Text="Snapshots and screenshots" Class="docs-section" />
+        <TbText>
+            A snapshot test compares what a page renders with a copy saved from an earlier run: its markup in bUnit, or
+            a picture of it in Playwright. It passes only when the page comes out the same on every run, so hold still
+            whatever changes from one run to the next.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Markup in bUnit</TbText>
+        <TbText>
+            Trailblazor's components make ids for their parts, which attributes such as <code>for</code>,
+            <code>aria-labelledby</code> and <code>aria-controls</code> point to. In an app each id holds a Guid, so it
+            stays unique on the page. After <code>this.AddTrailblazor()</code> the ids count from 0 in each test
+            instead, as in <code>tb-accordion-item-0-trigger</code>, so a page renders the same markup on every run. They
+            count in the order the components render, so a component added near the top of a page renumbers the ids
+            after it, and the saved copy needs updating.
+        </TbText>
+        <CodeBlock Label="A markup snapshot in bUnit" Code="@MarkupSnapshot" />
+        <TbText>
+            bUnit's <code>MarkupMatches</code> compares what the markup means, and leaves out the attributes Blazor adds
+            for itself, such as <code>blazor:elementReference</code>, which holds a new Guid on each run. A snapshot
+            library such as Verify compares the text of <code>cut.Markup</code>, so scrub that attribute before it
+            compares, along with any ids your own components make from a Guid.
+        </TbText>
+        <CodeBlock Label="A Verify scrubber" Code="@VerifyScrubber" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Screenshots in Playwright</TbText>
+        <TbText>
+            <code>page.Tb().ScreenshotAsync(locator)</code> waits for the page to settle, then takes a screenshot of
+            what the locator finds and returns it as PNG bytes. To settle, it moves the pointer off the page and hides
+            the text caret, then waits until the page's web fonts have loaded, nothing is fading out, no animation that
+            ends is still running, and the page has gone two animation frames without a change. The shot stops any
+            animation that repeats forever, such as a spinner's. For a screenshot tool of your own, call
+            <code>page.Tb().SettleAsync()</code> first, which settles the page without taking the shot.
+        </TbText>
+        <CodeBlock Label="A screenshot in Playwright" Code="@Screenshot" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What else changes between runs</TbText>
+        <ul>
+            <li>
+                <strong>Time.</strong> <code>TbTimestamp</code> reads the app's <code>TimeProvider</code>. Register a
+                <code>FakeTimeProvider</code> set to a fixed moment, in bUnit before <code>AddTrailblazor()</code> and in
+                the app your Playwright tests open, so "5 minutes ago" reads the same on every run.
+            </li>
+            <li>
+                <strong>Motion.</strong> Open the page with <code>ReducedMotion = ReducedMotion.Reduce</code>. The
+                motion tokens turn to 0ms and spinners stand still, so nothing is caught partway through.
+            </li>
+            <li>
+                <strong>Parts that change by themselves</strong>, such as a clock, a countdown, a streaming chat reply,
+                a live region or a toast, go under a <code>Mask</code>, which paints a box over them, or outside the
+                shot.
+            </li>
+            <li>
+                <strong>Fonts.</strong> Text in a font the page doesn't load as a web font comes from the operating
+                system, and Linux, macOS and Windows each have their own fonts. Serve your fonts as web fonts, which
+                settling waits for.
+            </li>
+            <li>
+                <strong>Operating systems, browsers and themes.</strong> Even with the same fonts, each operating system
+                and browser draws text a little differently. Keep a saved picture for each operating system, browser
+                and theme you test, and make them where CI runs, such as in its container.
+            </li>
+        </ul>
+
         <DocsHeading Id="finding" Text="Find components" Class="docs-section" />
         <TbText>
             Find components by role and accessible name rather than by CSS classes, which can change between versions.
@@ -2651,6 +2720,43 @@
         {
             ReducedMotion = ReducedMotion.Reduce,
         });
+        """;
+
+    private const string MarkupSnapshot = """
+        [Fact]
+        public void TripPlan_ShouldRenderAsBefore_WhenOpened()
+        {
+            this.AddTrailblazor();
+
+            var cut = Render<TripPlan>();
+
+            cut.MarkupMatches(File.ReadAllText("Snapshots/TripPlan.html"));
+        }
+        """;
+
+    private const string VerifyScrubber = """
+        // Verify, which your test project adds: each run's Blazor references and "note-" ids hold new Guids.
+        var settings = new VerifySettings();
+        settings.AddScrubber(markup =>
+        {
+            var scrubbed = Regex.Replace(markup.ToString(), " blazor:elementReference=\"[^\"]*\"", "");
+            scrubbed = Regex.Replace(scrubbed, "note-[0-9a-f]{32}", "note-id");
+            markup.Clear().Append(scrubbed);
+        });
+        await Verify(Render<TripPlan>().Markup, "html", settings);
+        """;
+
+    private const string Screenshot = """
+        var page = await browser.NewPageAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        await page.GotoAsync("/reports");
+        await page.Tb().InteractiveAsync();
+        var report = page.GetByRole(AriaRole.Region, new() { Name = "Monthly report" });
+
+        var shot = await page.Tb().ScreenshotAsync(report, new() { Mask = [page.Locator("time")] });
+
+        // One saved picture for each operating system and browser.
+        var os = OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux";
+        Assert.Equal(File.ReadAllBytes($"Screenshots/report.{os}.{browser.BrowserType.Name}.png"), shot);
         """;
 
     private const string HiddenUpload = """
