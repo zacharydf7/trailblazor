@@ -1030,7 +1030,8 @@ public sealed class TbSelectDriver : TbFieldDriver
 
     /// <summary>Chooses the options with these names, as clicking them does: the one option of a select, or each one
     /// not yet chosen in a multiple select, keeping what is already chosen. On a static page the select is a native
-    /// one that posts with its form, so this throws, as it does for a disabled or read-only select. As in a browser,
+    /// one that posts with its form, so this throws, as it does for a disabled or read-only select, or a disabled
+    /// option. As in a browser,
     /// the list is opened before each option if it's closed, and closed once they're chosen, so the app's
     /// <c>OpenChanged</c> runs.</summary>
     public async Task ChooseAsync(params string[] options) => await SetChosenAsync(options, choose: true);
@@ -1058,8 +1059,9 @@ public sealed class TbSelectDriver : TbFieldDriver
 
     /// <summary>Unchooses the options with these names in a multiple select, as clicking them again does, leaving the
     /// others chosen. A select that takes one option throws; clear it with <see cref="ClearAsync"/>. On a static page,
-    /// or when the select is disabled or read-only, this throws too, as <see cref="ChooseAsync"/> does. Otherwise it
-    /// opens and closes the list around the options the same way.</summary>
+    /// or when the select or the option is disabled, or the select is read-only, this throws too, as
+    /// <see cref="ChooseAsync"/> does. Otherwise it opens and closes the list around the options the same way.
+    /// </summary>
     public async Task UnchooseAsync(params string[] options) => await SetChosenAsync(options, choose: false);
 
     /// <summary>Whether the select's list is open.</summary>
@@ -1252,14 +1254,14 @@ public sealed class TbListBoxDriver : TbFieldDriver
         .Select(Choices.NameOf).ToList();
 
     /// <summary>Chooses the options with these names, as clicking them does: the one option of a list box, or each one
-    /// not yet chosen in a multiple list box, keeping what is already chosen. On a static page, or when the list box is
-    /// disabled, this throws, as for a select.</summary>
+    /// not yet chosen in a multiple list box, keeping what is already chosen. On a static page, or when the list box or
+    /// the option is disabled, this throws, as for a select.</summary>
     public async Task ChooseAsync(params string[] options) =>
         await Choices.SetChosenAsync(Choosable, options, choose: true);
 
     /// <summary>Unchooses the options with these names in a multiple list box, as clicking them again does, leaving
     /// the others chosen. A list box that takes one option throws, since a click can't unchoose its option, and so
-    /// does a static or disabled one, as for <see cref="ChooseAsync"/>.</summary>
+    /// does a static or disabled one, or a disabled option, as for <see cref="ChooseAsync"/>.</summary>
     public async Task UnchooseAsync(params string[] options) =>
         await Choices.SetChosenAsync(Choosable, options, choose: false);
 
@@ -1315,7 +1317,8 @@ public sealed class TbTransferListDriver : TbFieldDriver
 internal static class Choices
 {
     // Clicks each named option whose state differs: one not yet chosen to choose it, or a chosen one to unchoose it.
-    // A field whose list opens first, as a select's does, is opened before each option, so the app hears it open.
+    // A field whose list opens first, as a select's does, is opened before each option, so the app hears it open. A
+    // disabled option throws, since its click would change nothing.
     internal static async Task SetChosenAsync(Func<(IEnumerable<IElement> Options, bool Multiple)> find,
         string[] texts, bool choose, Func<Task>? open = null)
     {
@@ -1340,6 +1343,11 @@ internal static class Choices
             var option = Named(find().Options.ToList(), text);
             if (option.GetAttribute("aria-selected") == "true" != choose)
             {
+                if (IsDisabled(option))
+                {
+                    throw new InvalidOperationException($"The option \"{text}\" is disabled.");
+                }
+
                 // A click from a pointer has a count, which the option reports as pointer input.
                 await option.ClickAsync(new MouseEventArgs { Detail = 1 });
             }

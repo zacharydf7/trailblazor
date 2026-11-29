@@ -294,6 +294,7 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
 
         await trails.ChooseAsync("Cedar Flats", "Pine Hollow");
         var blocked = await trails.OptionAsync("Fern Gully");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => trails.ChooseAsync("Fern Gully"));
         await trails.OpenAsync();
         await page.Keyboard.PressAsync("Home");
         await page.Keyboard.PressAsync("ArrowDown");
@@ -346,6 +347,17 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
         await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
 
         await Expect(page.GetByTestId("posted")).ToHaveTextAsync("Small | Cheese, Ham");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseAsync_ShouldThrowAtOnce_WhenAStaticSelectsOptionIsDisabled(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-select");
+
+        var refusal = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => page.Tb().Select("Size").ChooseAsync("Large"));
+
+        Assert.Equal("The option \"Large\" is disabled.", refusal.Message);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

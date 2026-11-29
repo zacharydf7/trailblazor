@@ -111,7 +111,7 @@
                             Chooses options by their text, keeping those already chosen. As in a browser, a select's
                             list opens first and closes after, so an app that loads its options in
                             <code>OpenChanged</code> has them to choose from. A name the select doesn't have throws,
-                            listing the options it does have.
+                            listing the options it does have, and so does a disabled option.
                         </td>
                     </tr>
                     <tr>
@@ -1761,7 +1761,7 @@
             + "`OptionAsync(name)` reads whether an option is disabled and chosen, and `DisabledAsync()` reads the "
             + "select. `OpenAsync()` and `CloseAsync()` open and close its list, and `IsOpenAsync()` reads whether "
             + "it's open. `ChooseAsync` and `OptionAsync` throw for a name the select doesn't have, listing the "
-            + "options it does have. `ChooseAsync` first waits as long as a click would, so an app that loads its "
+            + "options it does have, and `ChooseAsync` throws for a disabled option. `ChooseAsync` first waits as long as a click would, so an app that loads its "
             + "options as the list opens has time to show them; in a long list that shows only the options in view, it "
             + "times out on a missing name instead."),
         new("Text field or code field", "Its label", "`TextField(label).EnterAsync(text)` types the text and waits "

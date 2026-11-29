@@ -236,4 +236,17 @@ public class ListBoxTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Assert.ThrowsAsync<ArgumentException>(
             () => page.Tb().ListBox("Trail").ChooseAsync("Old mill", "Ridge loop"));
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseAsync_ShouldThrowAtOnce_WhenTheOptionIsDisabled(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/listbox");
+
+        var trail = page.Tb().ListBox("Trail");
+
+        var refusal = await Assert.ThrowsAsync<InvalidOperationException>(() => trail.ChooseAsync("Lakeshore"));
+
+        Assert.Equal("The option \"Lakeshore\" is disabled.", refusal.Message);
+        Assert.DoesNotContain("Lakeshore", await trail.ChosenAsync());
+    }
 }

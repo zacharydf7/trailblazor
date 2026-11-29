@@ -5,6 +5,7 @@
     <TbSelect Label="Size" @bind-Value="Model!.Size" Placeholder="Pick a size">
         <TbOption Value="@("Small")">Small</TbOption>
         <TbOption Value="@("Medium")">Medium</TbOption>
+        <TbOption Value="@("Large")" Disabled>Large</TbOption>
     </TbSelect>
     <TbMultiSelect Label="Toppings" @bind-Value="Model!.Toppings">
         <TbOption Value="@("Cheese")">Cheese</TbOption>

@@ -722,9 +722,9 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
 {
     /// <summary>Chooses the options with these names: the one option of a select, or each one not yet chosen in a
     /// multiple select, keeping what is already chosen. A statically rendered select is a native one, and is chosen
-    /// the native way; one still prerendering is waited for. A disabled or read-only select throws, and so does a name
-    /// it doesn't have, listing the options it does have; in a list long enough to show only those in view, a missing
-    /// name times out instead.</summary>
+    /// the native way; one still prerendering is waited for. A disabled or read-only select throws, and so do a
+    /// disabled option and a name it doesn't have, listing the options it does have; in a list long enough to show only
+    /// those in view, a missing name times out instead.</summary>
     public async Task ChooseAsync(params string[] options)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
@@ -738,7 +738,8 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
 
     /// <summary>Unchooses the options with these names in a multiple select, as clicking them again does, leaving the
     /// others chosen. A select that takes one option throws; clear it with <see cref="ClearAsync"/>. On a static page
-    /// this throws too, since a native select posts with its form. A disabled or read-only select throws as well.
+    /// this throws too, since a native select posts with its form. A disabled or read-only select throws as well, and
+    /// so does a disabled option.
     /// </summary>
     public async Task UnchooseAsync(params string[] options)
     {
@@ -918,6 +919,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
 
             if (await option.GetAttributeAsync("aria-selected") != state)
             {
+                await Choices.ThrowIfDisabledAsync(option, name);
                 // The server applies the choice, so wait for its answer before reading the next option's state.
                 await Commit.WaitAsync(control, async () =>
                 {
@@ -1762,7 +1764,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
 
     /// <summary>Chooses the options with these names: the one option of a list box, or each one not yet chosen in a
     /// multiple list box, keeping what is already chosen. A statically rendered list box is a native list, and is
-    /// chosen the native way; one still prerendering is waited for.</summary>
+    /// chosen the native way; one still prerendering is waited for. A disabled option throws.</summary>
     public async Task ChooseAsync(params string[] options)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
@@ -1776,7 +1778,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
 
     /// <summary>Unchooses the options with these names in a multiple list box, as clicking them again does, leaving
     /// the others chosen. A list box that takes one option throws, since a click can't unchoose its option, and so
-    /// does a static one, whose native list posts with its form.</summary>
+    /// does a static one, whose native list posts with its form, and a disabled option.</summary>
     public async Task UnchooseAsync(params string[] options)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
@@ -1845,6 +1847,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
             var option = field.GetByRole(AriaRole.Option, new() { Name = name, Exact = true });
             if (await option.GetAttributeAsync("aria-selected") != state)
             {
+                await Choices.ThrowIfDisabledAsync(option, name);
                 // The server applies the choice, so wait for its answer before reading the next option's state.
                 await Commit.WaitAsync(field, async () =>
                 {
@@ -2660,6 +2663,15 @@ public sealed class TbPaginationLocator(ILocator scope, string? name)
 // Option names as the helpers read them: what a screen reader hears.
 internal static class Choices
 {
+    // A disabled option's click would wait for it to be enabled until the action timed out.
+    public static async Task ThrowIfDisabledAsync(ILocator option, string name)
+    {
+        if (await option.GetAttributeAsync("aria-disabled") == "true")
+        {
+            throw new InvalidOperationException($"The option \"{name}\" is disabled.");
+        }
+    }
+
     // An aria-label, else the text outside hidden parts, with each run of spaces, tabs and line breaks as one space,
     // as a browser reads it: a template's line breaks and indentation aren't part of the name. A non-breaking space
     // is no such run, and stays as it is.
@@ -2767,6 +2779,15 @@ internal static class NativeSelect
         // Choosing in a native multiple select replaces the selection, so the options already chosen are kept.
         var chosen = await field.EvaluateAsync<string[]>(
             "select => select.multiple ? [...select.selectedOptions].map(option => option.label) : []");
+        // The native call would wait for a disabled option to be enabled until the action timed out.
+        var disabled = await field.EvaluateAsync<string[]>(
+            "select => [...select.options].filter(option => option.disabled && !option.selected)"
+            + ".map(option => option.label)");
+        if (options.FirstOrDefault(disabled.Contains) is { } off)
+        {
+            throw new InvalidOperationException($"The option \"{off}\" is disabled.");
+        }
+
         await field.SelectOptionAsync([.. chosen.Union(options)]);
         return true;
     }

@@ -10067,8 +10067,7 @@ public static class ExampleCatalog
                 "`Option(\"Overnight\")` reads whether an option is `Disabled`, one `MaxSelected` blocks included, and "
                     + "`Chosen`, and `Disabled` reads the select; in Playwright they're `OptionAsync` and "
                     + "`DisabledAsync()`.",
-                "`ChooseAsync` on a disabled option changes nothing in bUnit and times out in Playwright, so check "
-                    + "`Disabled` instead.",
+                "`ChooseAsync` throws for a disabled option, one `MaxSelected` blocks included, in either kit.",
             ],
             Telemetry =
             [

@@ -99,6 +99,11 @@ public class DriverTaskTests : BunitContext
             .Add(each => each.Open, true));
         var menu = Render<TbMenu>(parameters => parameters.Add(each => each.Label, "Actions")
             .AddChildContent<TbMenuItem>(item => item.Add(each => each.Disabled, true).AddChildContent("Rename")));
+        var select = Render<TbSelect<string?>>(parameters => parameters.Add(field => field.Label, "Size")
+            .Add(field => field.Items, ["Small", "Large"]).Add(field => field.ItemDisabled, size => size == "Large"));
+        var listBox = Render<TbListBox<string?>>(parameters => parameters.Add(field => field.Label, "Pace")
+            .AddChildContent<TbOption<string?>>(option => option.Add(each => each.Value, "Brisk")
+                .Add(each => each.Disabled, true)));
 
         (Task Task, string Says)[] refusals =
         [
@@ -106,6 +111,8 @@ public class DriverTaskTests : BunitContext
             (accordion.Tb().AccordionItem("Gear").ExpandAsync(), "is disabled"),
             (palette.Tb().CommandPalette().ChooseAsync("Missing"), "no command named"),
             (menu.Tb().Menu("Actions").ChooseAsync("Rename"), "is disabled"),
+            (select.Tb().Select("Size").ChooseAsync("Large"), "is disabled"),
+            (listBox.Tb().ListBox("Pace").ChooseAsync("Brisk"), "is disabled"),
         ];
 
         foreach (var (task, says) in refusals)
