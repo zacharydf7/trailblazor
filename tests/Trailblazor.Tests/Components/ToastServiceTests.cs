@@ -220,6 +220,40 @@ public class ToastServiceTests : BunitContext
     }
 
     [Fact]
+    public async Task ClickRunsAction_ShouldRunTheActionAndCloseTheToast_WhenItsMessageIsClicked()
+    {
+        var host = Render<ToastHost>();
+        var opened = 0;
+        var toast = Toasts.Show("New message from Sam", options: new()
+        {
+            Action = new("Open", EventCallback.Factory.Create(this, () => opened++)), ClickRunsAction = true,
+        });
+
+        await host.WaitForElement(".tb-toast__body").ClickAsync(new());
+
+        Assert.Equal(1, opened);
+        Assert.False(toast.IsOpen);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void ClickRunsAction_ShouldLeaveTheMessageUnclickable_WhenOffOrTheToastHasNoAction(bool clickRunsAction,
+        bool hasAction)
+    {
+        var host = Render<ToastHost>();
+        Toasts.Show("Export ready", options: new()
+        {
+            Action = hasAction ? new("Open", EventCallback.Empty) : null, ClickRunsAction = clickRunsAction,
+        });
+
+        var body = host.WaitForElement(".tb-toast__body");
+
+        Assert.DoesNotContain("tb-toast__body--clickable", body.ClassList);
+        Assert.Throws<MissingEventHandlerException>(() => body.Click());
+    }
+
+    [Fact]
     public void Show_ShouldPutTheTitleAboveTheMessageAndAnnounceBoth_WhenGivenATitle()
     {
         var host = Render<ToastHost>();

@@ -20,6 +20,12 @@ public sealed record ToastOptions
     /// <see cref="Duration"/>, and screen readers hear that F8 reaches the button.</summary>
     public ToastAction? Action { get; init; }
 
+    /// <summary>A click on the toast's title or message runs its <see cref="Action"/> too, as a "New message" toast
+    /// often opens the message. The action's button is still how keyboard and screen reader users get there, so
+    /// without an action this does nothing. The text can't then be selected. Leave it off for content with links or
+    /// buttons of its own.</summary>
+    public bool ClickRunsAction { get; init; }
+
     /// <summary>A heading above the message, such as "Upload failed". It is read out with the message.</summary>
     public string? Title { get; init; }
 

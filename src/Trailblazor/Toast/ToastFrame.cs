@@ -69,53 +69,63 @@ internal sealed class ToastFrame : ComponentBase, IDisposable
         }
 
         builder.OpenElement(13, "div");
-        builder.AddAttribute(14, "class", "tb-toast__body");
+        builder.AddAttribute(14, "class", ClassNames.Join("tb-toast__body",
+            ClickedAction is null ? null : "tb-toast__body--clickable"));
+        if (ClickedAction is { } clicked)
+        {
+            builder.AddAttribute(15, "onclick",
+                EventCallback.Factory.Create<MouseEventArgs>(this, () => RunAsync(clicked)));
+        }
+
         if (Toast.Options.Title is { } title && !string.IsNullOrWhiteSpace(title))
         {
-            builder.OpenElement(15, "div");
-            builder.AddAttribute(16, "data-part", "title");
-            builder.AddAttribute(17, "class", "tb-toast__title");
-            builder.AddContent(18, title);
+            builder.OpenElement(16, "div");
+            builder.AddAttribute(17, "data-part", "title");
+            builder.AddAttribute(18, "class", "tb-toast__title");
+            builder.AddContent(19, title);
             builder.CloseElement();
         }
 
-        builder.OpenElement(19, "div");
-        builder.AddAttribute(20, "data-part", "message");
-        builder.AddAttribute(21, "class", "tb-toast__message");
+        builder.OpenElement(20, "div");
+        builder.AddAttribute(21, "data-part", "message");
+        builder.AddAttribute(22, "class", "tb-toast__message");
         if (Toast.Options.Content is { } content)
         {
-            builder.AddContent(22, content);
+            builder.AddContent(23, content);
         }
         else
         {
-            builder.AddContent(23, Toast.Message);
+            builder.AddContent(24, Toast.Message);
         }
 
         builder.CloseElement();
         builder.CloseElement();
         if (Toast.Options.Action is { } action)
         {
-            builder.OpenComponent<TbButton>(24);
-            builder.AddComponentParameter(25, nameof(TbButton.Variant), Variant.Text);
-            builder.AddComponentParameter(26, nameof(TbButton.Size), Size.Small);
-            builder.AddComponentParameter(27, nameof(TbButton.OnClick),
+            builder.OpenComponent<TbButton>(25);
+            builder.AddComponentParameter(26, nameof(TbButton.Variant), Variant.Text);
+            builder.AddComponentParameter(27, nameof(TbButton.Size), Size.Small);
+            builder.AddComponentParameter(28, nameof(TbButton.OnClick),
                 EventCallback.Factory.Create<MouseEventArgs>(this, () => RunAsync(action)));
-            builder.AddComponentParameter(28, nameof(TbButton.ChildContent),
+            builder.AddComponentParameter(29, nameof(TbButton.ChildContent),
                 (RenderFragment)(text => text.AddContent(0, action.Text)));
-            builder.AddAttribute(29, "data-part", "action");
+            builder.AddAttribute(30, "data-part", "action");
             builder.CloseComponent();
         }
 
-        builder.OpenComponent<TbIconButton>(30);
-        builder.AddComponentParameter(31, nameof(TbIconButton.Icon), BuiltInIcons.Close);
-        builder.AddComponentParameter(32, nameof(TbIconButton.AriaLabel), Localizer[TbStrings.ToastDismiss]);
-        builder.AddComponentParameter(33, nameof(TbIconButton.Size), Size.Small);
-        builder.AddComponentParameter(34, nameof(TbIconButton.OnClick), EventCallback.Factory.Create<MouseEventArgs>(
+        builder.OpenComponent<TbIconButton>(31);
+        builder.AddComponentParameter(32, nameof(TbIconButton.Icon), BuiltInIcons.Close);
+        builder.AddComponentParameter(33, nameof(TbIconButton.AriaLabel), Localizer[TbStrings.ToastDismiss]);
+        builder.AddComponentParameter(34, nameof(TbIconButton.Size), Size.Small);
+        builder.AddComponentParameter(35, nameof(TbIconButton.OnClick), EventCallback.Factory.Create<MouseEventArgs>(
             this, () => Toasts.Close(Toast, ToastCloseReason.CloseButton)));
-        builder.AddAttribute(35, "data-part", "close");
+        builder.AddAttribute(36, "data-part", "close");
         builder.CloseComponent();
         builder.CloseElement();
     }
+
+    // The action a click on the message runs, when the toast asks for that and has one.
+    private ToastAction? ClickedAction => Toast.Options.ClickRunsAction ? Toast.Options.Action : null;
 
     // The tone's icon unless the toast names its own or none.
     private Icon? Icon => !Toast.Options.ShowIcon ? null : Toast.Options.Icon ?? BuiltInIcons.ForTone(Toast.Tone);

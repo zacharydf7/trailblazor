@@ -16840,6 +16840,11 @@ public static class ExampleCatalog
                 new("action", "Action", "`Action` adds a button, such as Undo, to a toast. It's read out after the "
                     + "message, as in \"Undo available, press F8.\" Offer the same action somewhere else in the app "
                     + "too, since a toast can be dismissed before it is used.", typeof(ToastActionExample)),
+                new("click", "Clicking the message", "`ClickRunsAction` makes a click on a toast's title or message "
+                    + "run its `Action` too, as a \"New message\" toast often opens the message. The action's button "
+                    + "is still how keyboard and screen reader users get there, so a toast without an `Action` "
+                    + "ignores it. The text can't be selected then, since that would end in a click. Leave it off "
+                    + "when `Content` holds links or buttons of its own.", typeof(ToastClickExample)),
                 new("content", "Content and closing", "`Content`, such as a link, shows in place of a toast's "
                     + "message. The message is still what screen readers hear. `Closed`, on the toast that `Show` "
                     + "returns, says why it closed, and `DismissAll` closes every toast.", typeof(ToastContentExample)),
@@ -16878,6 +16883,8 @@ public static class ExampleCatalog
             [
                 "Toasts never take focus themselves.",
                 "Toasts fade in and out; with reduced motion they appear and go at once.",
+                "With `ClickRunsAction`, a click on the title or message is only a pointer shortcut: it adds no role "
+                    + "or tab stop, and the action's button is how keyboards and screen readers reach the action.",
             ],
             AppDuties =
             [
@@ -16928,7 +16935,7 @@ public static class ExampleCatalog
                 "A closed toast fades out with `data-leaving` for a moment, so wait for it to go, as with "
                     + "`ToHaveCountAsync(0)`.",
                 "`await page.Tb().Toasts.WaitForAsync(\"Report archived\")` from `Trailblazor.Testing.Playwright` "
-                    + "returns the toast that shows the text, to click its action.",
+                    + "returns the toast that shows the text, to click its action, or its text for `ClickRunsAction`.",
                 "`root.Tb().Toasts.WaitForAsync` does the same in bUnit, called on the markup of the `TbRoot` that "
                     + "shows the toasts.",
                 "In both packages, `DismissAsync(\"Report archived\")` closes the newest toast with the text, and "

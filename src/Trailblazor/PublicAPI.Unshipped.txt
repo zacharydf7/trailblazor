@@ -8871,3 +8871,5 @@ Trailblazor.DialogSettings.Height.get -> string?
 Trailblazor.DialogSettings.Height.set -> void
 Trailblazor.TbDialog.Height.get -> string?
 Trailblazor.TbDialog.Height.set -> void
+Trailblazor.ToastOptions.ClickRunsAction.get -> bool
+Trailblazor.ToastOptions.ClickRunsAction.init -> void

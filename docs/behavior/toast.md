@@ -28,10 +28,11 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] Toasts past the maximum wait their turn. `ToastServiceTests.Show_ShouldQueueToastsBeyondTheMaximum_WhenMoreAreOpen`
 - [x] A toast with the same key updates in place and gets its full time again. `ToastServiceTests.Show_ShouldUpdateTheOpenToastAndRestartItsTimer_WhenGivenTheKeyOfOne`
 - [x] Dismissing a toast with the mouse leaves focus alone, so the other toasts' timers keep running. `ToastTests.Toasts_ShouldKeepTiming_WhenAnotherIsDismissedWithTheMouse`
+- [x] With `ClickRunsAction`, a click on a toast's title or message runs its action and closes it; without it, or without an action, a click there does nothing. `ToastServiceTests.ClickRunsAction_ShouldRunTheActionAndCloseTheToast_WhenItsMessageIsClicked`, `ToastServiceTests.ClickRunsAction_ShouldLeaveTheMessageUnclickable_WhenOffOrTheToastHasNoAction`
 
 ## Touch
 
-- [x] A tap on Dismiss or an action works as a click. `ToastFrame.cs`
+- [x] A tap on Dismiss, an action, or a `ClickRunsAction` toast's title or message works as a click. `ToastFrame.cs`
 - [ ] A swipe dismisses a toast. #150
 - [x] A tap on a toast doesn't hold the timers, since a finger leaves the toast as it lifts. `ToastTests.Toast_ShouldStillCloseByItself_WhenTapped`
 
@@ -52,4 +53,3 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 
 - Escape dismissing a toast: it only sends focus back, so it can't close a message by accident.
 - F8 moving on to older toasts: Tab goes through the toaster from the newest one's button.
-- A click on the toast's body doing anything: only its buttons act.

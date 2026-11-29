@@ -1,0 +1,15 @@
+@inject IToastService Toasts
+
+<TbButton Variant="Variant.Outlined" OnClick="Receive">Get a message</TbButton>
+<TbText class="tb-mt-3">@_status</TbText>
+
+@code {
+    private string _status = "Click a toast's message to open it.";
+
+    private void Receive() => Toasts.Show("Ranger station: Trail 4 reopens at noon.", options: new()
+    {
+        Title = "New message",
+        Action = new("Open", EventCallback.Factory.Create(this, () => _status = "Opened the ranger station's message")),
+        ClickRunsAction = true,
+    });
+}
