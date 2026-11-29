@@ -301,6 +301,9 @@ public static class TbStrings
     /// <summary>"Main": names an app shell's navigation landmark, heard as "Main navigation".</summary>
     public const string AppShellNavigation = "AppShell.Navigation";
 
+    /// <summary>"Side panel": names an app shell's aside landmark and titles its drawer.</summary>
+    public const string AppShellAside = "AppShell.Aside";
+
     /// <summary>"Skip to content": the text of an app shell's link that skips to the page's content.</summary>
     public const string AppShellSkipToContent = "AppShell.SkipToContent";
 
@@ -2489,6 +2492,7 @@ public static class TbStrings
         [LightboxZoom] = "{0}%",
         [AppShellMenu] = "Navigation",
         [AppShellNavigation] = "Main",
+        [AppShellAside] = "Side panel",
         [AppShellSkipToContent] = "Skip to content",
         [AutocompleteClear] = "Clear",
         [AutocompleteSearching] = "Searching…",

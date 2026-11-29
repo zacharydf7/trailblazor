@@ -12,6 +12,10 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     private static ILocator Beside(IPage page) => page.Locator("nav[data-part=navigation]");
 
+    private static ILocator Aside(IPage page) => page.Locator("aside[data-part=aside]");
+
+    private static ILocator Details(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Details" });
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task AppShell_ShouldMarkTheLinkToThePageItIsOn_WhenALinkIsFollowed(string browser)
     {
@@ -289,5 +293,63 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
         {
             await Expect(Beside(page)).ToBeHiddenAsync();
         }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Aside_ShouldSitBesideThePageAtTheEnd_WhenOpenedOnAWideWindow(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell");
+        await Details(page).FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        var aside = page.GetByRole(AriaRole.Complementary, new() { Name = "Trip details" });
+        await Expect(aside).ToBeVisibleAsync();
+        var main = (await page.Locator("main[data-part=main]").BoundingBoxAsync())!;
+        var shell = (await page.Locator("[data-part=app-shell]").BoundingBoxAsync())!;
+        var box = (await aside.BoundingBoxAsync())!;
+        Assert.Equal((Math.Round(main.X + main.Width), Math.Round(shell.X + shell.Width)),
+            (Math.Round(box.X), Math.Round(box.X + box.Width)));
+        await Expect(page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
+        await Expect(Details(page)).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Aside_ShouldOpenInADrawerAndGiveFocusBackOnEscape_WhenOpenedOnANarrowWindow(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell", Narrow);
+
+        await Details(page).ClickAsync();
+        var drawer = page.GetByRole(AriaRole.Dialog, new() { Name = "Trip details" });
+        await Expect(drawer.GetByRole(AriaRole.Complementary, new() { Name = "Trip details" })).ToBeVisibleAsync();
+        await Expect(drawer.GetByRole(AriaRole.Textbox, new() { Name = "Trip notes" })).ToBeFocusedAsync();
+        var box = (await drawer.BoundingBoxAsync())!;
+        Assert.Equal(600, Math.Round(box.X + box.Width));
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(drawer).ToBeHiddenAsync();
+        await Expect(Details(page)).ToBeFocusedAsync();
+        await Expect(Details(page)).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(Aside(page)).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Aside_ShouldCloseOnNarrowingAndMoveBesideThePageOnWidening_WhenTheWindowIsResized(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell", new() { ReducedMotion = ReducedMotion.Reduce });
+        await Details(page).ClickAsync();
+        await Expect(Aside(page)).ToBeVisibleAsync();
+
+        await page.SetViewportSizeAsync(600, 800);
+        await Expect(Details(page)).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(Aside(page)).ToHaveCountAsync(0);
+        await Expect(page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
+        await Details(page).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Dialog, new() { Name = "Trip details" })).ToBeVisibleAsync();
+        await page.SetViewportSizeAsync(1280, 800);
+
+        await Expect(page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
+        await Expect(Aside(page)).ToBeVisibleAsync();
+        await Expect(Details(page)).ToHaveAttributeAsync("aria-expanded", "true");
     }
 }

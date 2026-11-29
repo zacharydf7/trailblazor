@@ -8,6 +8,11 @@ public sealed record AppShellLabels
     /// </summary>
     public string? Navigation { get; init; }
 
+    /// <summary>Names the aside's complementary landmark and titles its drawer. Name it for what it holds, such as
+    /// "Trip details" or "Filters". Leave it null for the app's text for <see cref="TbStrings.AppShellAside"/>.
+    /// </summary>
+    public string? Aside { get; init; }
+
     /// <summary>Names the app bar's menu button and titles the navigation drawer. Leave it null for the app's text for
     /// <see cref="TbStrings.AppShellMenu"/>.</summary>
     public string? Menu { get; init; }

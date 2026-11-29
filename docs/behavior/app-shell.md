@@ -10,6 +10,7 @@ Familiar apps: the sidebar and top bar of a mail app, and of a cloud provider's 
 - [x] Tab moves between the links and group buttons, each its own tab stop, a disabled link or group too. `TbNavLink.razor`, `TbNavGroup.razor`, `TbNavMenuTests.Disabled_ShouldKeepTheLinkFocusableButNeverFollowedOrCurrent_WhenSet`
 - [x] Enter or Space on a group's button opens or closes it, even a group holding the current page. `TbNavMenuTests.Group_ShouldOpenItsLinks_WhenItsButtonIsPressed`, `TbNavMenuTests.Group_ShouldClose_WhenItsButtonIsPressedWhileItHoldsTheCurrentPage`
 - [x] Escape closes the navigation drawer and gives focus back to the menu button, as any drawer does. `DrawerTests.Drawer_ShouldCloseAndGiveFocusBack_WhenEscapeIsPressed`
+- [x] Escape closes the aside's drawer and gives focus back to the button that opened it, and the aside stays closed. `AppShellTests.Aside_ShouldOpenInADrawerAndGiveFocusBackOnEscape_WhenOpenedOnANarrowWindow`
 
 ## Pointer
 
@@ -21,6 +22,9 @@ Familiar apps: the sidebar and top bar of a mail app, and of a cloud provider's 
 - [x] A group holding the current page is open as the page arrives, before it is interactive. `AppShellTests.AppShell_ShouldOpenTheGroupHoldingThePage_WhenThePageLoads`, `TbNavMenuTests.Group_ShouldOpenByItself_WhenItHoldsTheCurrentPage`
 - [x] On a wide window, the menu button narrows the navigation to a rail of icons and labels. `AppShellTests.MenuButton_ShouldNarrowTheNavigationToARail_WhenTheWindowIsWide`, `TbAppShellTests.CollapseButton_ShouldNarrowTheNavigationToARail_WhenPressed`
 - [x] On a narrow window, the navigation leaves the page, the menu button opens it in a drawer, and following a link closes the drawer. `AppShellTests.MenuButton_ShouldOpenTheNavigationInADrawer_WhenTheWindowIsNarrow`, `TbAppShellTests.Navigation_ShouldCloseTheDrawer_WhenTheAddressChanges`
+- [x] On a wide window, an open aside sits beside the page at its end and narrows it, without taking focus. `AppShellTests.Aside_ShouldSitBesideThePageAtTheEnd_WhenOpenedOnAWideWindow`, `TbAppShellTests.Aside_ShouldSitBesideThePageAsANamedLandmark_WhenOpenOnAWideWindow`, `TbAppShellTests.Aside_ShouldBeLeftOut_WhenClosed`
+- [x] On a narrow window, the aside opens in a drawer from the end, and dismissing the drawer closes the aside. `TbAppShellTests.Aside_ShouldOpenInADrawerFromTheEnd_WhenOpenedOnANarrowWindow`, `TbAppShellTests.Aside_ShouldCloseAndSaySo_WhenItsDrawerIsDismissed`
+- [x] Narrowing the window past the breakpoint closes an open aside, also as the page opens, so its drawer never opens by itself; widening moves an open drawer's aside beside the page. `AppShellTests.Aside_ShouldCloseOnNarrowingAndMoveBesideThePageOnWidening_WhenTheWindowIsResized`, `TbAppShellTests.Aside_ShouldCloseAndSaySo_WhenTheWindowNarrows`, `TbAppShellTests.Aside_ShouldClose_WhenThePageOpensOnANarrowWindow`, `TbAppShellTests.Aside_ShouldMoveFromItsDrawerToBesideThePage_WhenTheWindowWidens`, `TbAppShellTests.Aside_ShouldStayInItsDrawer_WhenTheWindowChangesBreakpointButStaysNarrow`
 - [x] The app bar and the navigation stay in view as the page scrolls. `AppShellTests.AppShell_ShouldKeepTheBarAndNavigationInView_WhenThePageScrolls`
 - [x] `--tb-app-shell-height` and `--tb-app-shell-navigation-width` set on the root size the shell and its navigation. `AppShellTests.AppShell_ShouldTakeItsHeightAndNavigationWidth_WhenTheRootSetsThem`
 - [x] A control focused under the sticky app bar, such as by Shift+Tab, scrolls out from under it, also when an app sets `--tb-app-bar-height` on the root. `AppShellTests.AppShell_ShouldScrollAFocusedControlOutFromUnderTheBar_WhenTheBarCoversIt`, `AppShellTests.AppShell_ShouldScrollAFocusedControlOutFromUnderATallerBar_WhenTheRootSetsItsHeight`
@@ -32,6 +36,8 @@ Familiar apps: the sidebar and top bar of a mail app, and of a cloud provider's 
 ## Focus
 
 - [x] Screen readers hear a banner, a navigation landmark named "Main" and the main content, plus a skip link before them. `TbAppShellTests.Render_ShouldLayOutTheLandmarksAndASkipLink_WhenGivenEachPart`
+- [x] Screen readers hear the aside as a complementary landmark named by `Labels.Aside`, "Side panel" by default, beside the page and in its drawer, which the same name titles. `TbAppShellTests.Aside_ShouldSitBesideThePageAsANamedLandmark_WhenOpenOnAWideWindow`, `TbAppShellTests.Aside_ShouldUseTheAppsTextForItsName_WhenNoLabelIsSet`, `TbAppShellTests.Aside_ShouldOpenInADrawerFromTheEnd_WhenOpenedOnANarrowWindow`
+- [x] The aside's drawer is modal: focus moves into it, to its first field, and stays there until it closes. `AppShellTests.Aside_ShouldOpenInADrawerAndGiveFocusBackOnEscape_WhenOpenedOnANarrowWindow`, `DialogTests.Dialog_ShouldFocusTheFirstFieldAndKeepFocusOffThePage_WhenModal`
 - [x] The current page's link has `aria-current="page"`, and group and menu buttons say whether they're open with `aria-expanded`. `TbNavMenuTests.Render_ShouldListItsLinksAndMarkTheCurrentPage_WhenCalled`, `TbAppShellTests.MenuButton_ShouldOpenTheNavigationInADrawer_WhenPressed`
 - [x] A disabled link or group says it's unavailable with `aria-disabled`. `TbNavMenuTests.Disabled_ShouldKeepTheLinkFocusableButNeverFollowedOrCurrent_WhenSet`, `TbNavMenuTests.Group_ShouldStayClosedAndRefuseToOpen_WhenDisabled`
 - [ ] In forced-colors mode, a disabled link or group takes the system's gray. UNCONFIRMED

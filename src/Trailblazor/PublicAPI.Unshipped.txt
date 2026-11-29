@@ -4279,7 +4279,7 @@ Trailblazor.TbAppBar.TbAppBar() -> void
 Trailblazor.TbAppShell
 Trailblazor.TbAppShell.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbAppShell.ChildContent.set -> void
-Trailblazor.TbAppShell.Dispose() -> void
+Trailblazor.TbAppShell.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Trailblazor.TbAppShell.Footer.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbAppShell.Footer.set -> void
 Trailblazor.TbAppShell.Header.get -> Microsoft.AspNetCore.Components.RenderFragment?
@@ -9338,6 +9338,7 @@ Trailblazor.TbDataGrid<TItem>.AllMatching.set -> void
 Trailblazor.TbDataGrid<TItem>.AllMatchingChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.GridSelection?>
 Trailblazor.TbDataGrid<TItem>.AllMatchingChanged.set -> void
 Trailblazor.GridSelection.<Clone>$() -> Trailblazor.GridSelection!
+<<<<<<< HEAD
 const Trailblazor.TbStrings.TreeViewMoveIn = "TreeView.MoveIn" -> string!
 const Trailblazor.TbStrings.TreeViewMoveOut = "TreeView.MoveOut" -> string!
 Trailblazor.TbTreeView<TItem, TKey>.ShowMoveHandles.get -> bool
@@ -9386,3 +9387,15 @@ Trailblazor.TbTable.StackBelow.get -> Trailblazor.Breakpoint?
 Trailblazor.TbTable.StackBelow.set -> void
 Trailblazor.TbDataGrid<TItem>.StackBelow.get -> Trailblazor.Breakpoint?
 Trailblazor.TbDataGrid<TItem>.StackBelow.set -> void
+=======
+Trailblazor.AppShellLabels.Aside.get -> string?
+Trailblazor.AppShellLabels.Aside.init -> void
+Trailblazor.TbAppShell.Aside.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbAppShell.Aside.set -> void
+Trailblazor.TbAppShell.AsideOpen.get -> bool
+Trailblazor.TbAppShell.AsideOpen.set -> void
+Trailblazor.TbAppShell.AsideOpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Trailblazor.TbAppShell.AsideOpenChanged.set -> void
+override Trailblazor.TbAppShell.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+const Trailblazor.TbStrings.AppShellAside = "AppShell.Aside" -> string!
+>>>>>>> fce4e4f3 (Add an aside to the app shell, beside the page or in a drawer from the end)

@@ -6780,24 +6780,30 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         margin-block-start: auto;
     }
 
-    /* The bar runs across the top, the navigation sits beside the page, and the page and its footer fill the rest.
-       The window scrolls, while the bar and the navigation stay in view. */
+    /* The bar runs across the top, the navigation and the aside sit beside the page, and the page and its footer
+       fill the rest. The window scrolls, while the bar, the navigation and the aside stay in view. An empty side's
+       column is 0px wide. */
     .tb-app-shell {
+        --_tb-app-shell-start: var(--tb-app-shell-navigation-width, 16rem);
+        --_tb-app-shell-end: 0px;
         position: relative;
         display: grid;
-        grid-template-columns: var(--tb-app-shell-navigation-width, 16rem) minmax(0, 1fr);
+        grid-template-columns: var(--_tb-app-shell-start) minmax(0, 1fr) var(--_tb-app-shell-end);
         grid-template-rows: auto 1fr auto;
-        grid-template-areas: "header header" "navigation main" "navigation footer";
+        grid-template-areas: "header header header" "navigation main aside" "navigation footer aside";
         min-height: var(--tb-app-shell-height, 100dvh);
     }
 
     .tb-app-shell--collapsed {
-        grid-template-columns: var(--tb-app-shell-rail-width, 5.5rem) minmax(0, 1fr);
+        --_tb-app-shell-start: var(--tb-app-shell-rail-width, 5.5rem);
     }
 
     .tb-app-shell--no-navigation {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "header" "main" "footer";
+        --_tb-app-shell-start: 0px;
+    }
+
+    .tb-app-shell--aside {
+        --_tb-app-shell-end: var(--tb-app-shell-aside-width, 20rem);
     }
 
     .tb-app-shell--no-header {
@@ -6817,15 +6823,25 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         grid-area: header;
     }
 
-    .tb-app-shell__navigation {
+    .tb-app-shell__navigation,
+    .tb-app-shell__aside {
         position: sticky;
         inset-block-start: var(--tb-app-bar-height, 3.5rem);
         box-sizing: border-box;
         height: calc(var(--tb-app-shell-height, 100dvh) - var(--tb-app-bar-height, 3.5rem));
         overflow-y: auto;
+    }
+
+    .tb-app-shell__navigation {
         grid-area: navigation;
         padding: var(--tb-space-2);
         border-inline-end: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-app-shell__aside {
+        grid-area: aside;
+        padding: var(--tb-space-4);
+        border-inline-start: 1px solid var(--tb-border-subtle);
     }
 
     .tb-app-shell__main {
@@ -6901,14 +6917,15 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         display: none;
     }
 
-    /* On a narrow window the navigation leaves the page, and the menu button opens it in a drawer instead. */
+    /* On a narrow window the navigation and the aside leave the page, and open in drawers instead. */
     @media (width < 768px) {
         .tb-app-shell {
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-areas: "header" "main" "footer";
+            --_tb-app-shell-start: 0px;
+            --_tb-app-shell-end: 0px;
         }
 
         .tb-app-shell__navigation,
+        .tb-app-shell__aside,
         .tb-app-bar__menu--rail {
             display: none;
         }

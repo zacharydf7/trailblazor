@@ -1,14 +1,17 @@
 @namespace Trailblazor
 @using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.JSInterop
 @inherits TbComponentBase
-@implements IDisposable
+@implements IAsyncDisposable
 @inject NavigationManager NavigationManager
 @inject ITbLocalizer Localizer
+@inject IBrowserService Browser
 
 <div @attributes="AdditionalAttributes" data-part="app-shell" style="@Style"
      class="@ClassNames.Join("tb-app-shell", Header is null ? "tb-app-shell--no-header" : null,
                 Navigation is null ? "tb-app-shell--no-navigation" : null,
-                _collapsed && Navigation is not null ? "tb-app-shell--collapsed" : null, Class)">
+                _collapsed && Navigation is not null ? "tb-app-shell--collapsed" : null,
+                AsideBeside ? "tb-app-shell--aside" : null, Class)">
     @* An ordinary link before the page is interactive; once it is, it moves focus to the content itself. *@
     <a href="@SkipHref" data-part="skip-link" class="tb-app-shell__skip" @onclick="SkipAsync"
        @onclick:preventDefault>@(Labels.SkipLink ?? Localizer[TbStrings.AppShellSkipToContent])</a>
@@ -23,6 +26,10 @@
                  class="tb-app-shell__navigation">@Navigation</nav>
         }
         <main @ref="_main" id="@MainId" tabindex="-1" data-part="main" class="tb-app-shell__main">@ChildContent</main>
+        @if (AsideBeside)
+        {
+            <aside aria-label="@AsideName" data-part="aside" class="tb-app-shell__aside">@Aside</aside>
+        }
         @if (Footer is not null)
         {
             <footer data-part="footer" class="tb-app-shell__footer">@Footer</footer>
@@ -33,6 +40,14 @@
             <TbDrawer Side="DrawerSide.Start" Title="@MenuName" Open="_open" OpenChanged="SetOpenAsync"
                       class="tb-app-shell__drawer">
                 <nav aria-label="@NavigationName">@Navigation</nav>
+            </TbDrawer>
+        }
+        @* The aside's content renders in one place at a time: beside the page, or in this drawer on a narrow window. *@
+        @if (Aside is not null)
+        {
+            <TbDrawer Side="DrawerSide.End" Title="@AsideName" Open="_asideOpen && IsNarrow"
+                      OpenChanged="CloseAsideAsync" class="tb-app-shell__drawer">
+                <aside aria-label="@AsideName">@Aside</aside>
             </TbDrawer>
         }
     </CascadingValue>
@@ -60,6 +75,13 @@
     private bool _lastOpen;
     private bool _collapsed;
     private bool _lastCollapsed;
+    private bool _asideOpen;
+    private bool _lastAsideOpen;
+    // The window's breakpoint, which only the browser can tell; null until it has.
+    private Breakpoint? _window;
+    private IAsyncDisposable? _breakpoints;
+    private bool _observing;
+    private bool _disposed;
 
     /// <summary>The bar across the top of the app, usually a <see cref="TbAppBar"/>.</summary>
     [Parameter]
@@ -77,6 +99,22 @@
     /// <summary>Content after the page, such as a copyright line.</summary>
     [Parameter]
     public RenderFragment? Footer { get; set; }
+
+    /// <summary>A panel at the end of the page, such as details, filters or settings for what the page shows. While
+    /// <see cref="AsideOpen"/> is true, it sits beside the page on a wide window and opens in a drawer from the end
+    /// on a narrow one.</summary>
+    [Parameter]
+    public RenderFragment? Aside { get; set; }
+
+    /// <summary>Whether the aside shows. Bind it with <c>@bind-AsideOpen</c> and toggle it from a button of the
+    /// app's own, such as one in the app bar. It turns false when people dismiss the drawer, and when the window
+    /// narrows, so the drawer never opens over the page by itself.</summary>
+    [Parameter]
+    public bool AsideOpen { get; set; }
+
+    /// <summary>Raised when the aside opens or closes.</summary>
+    [Parameter]
+    public EventCallback<bool> AsideOpenChanged { get; set; }
 
     /// <summary>Whether the navigation drawer is open on a narrow window. Bind it with <c>@bind-NavigationOpen</c>:
     /// the app bar's menu button opens it, and it closes when people follow a link or dismiss it.</summary>
@@ -96,8 +134,8 @@
     [Parameter]
     public EventCallback<bool> NavigationCollapsedChanged { get; set; }
 
-    /// <summary>The words the shell shows and says to screen readers: the navigation landmark's name, the menu
-    /// button's name and the skip link's text. Each one left null uses the app's text.</summary>
+    /// <summary>The words the shell shows and says to screen readers: the navigation and aside landmarks' names, the
+    /// menu button's name and the skip link's text. Each one left null uses the app's text.</summary>
     [Parameter]
     public AppShellLabels Labels { get; set; } = new();
 
@@ -112,6 +150,13 @@
     internal string MenuName => Labels.Menu ?? Localizer[TbStrings.AppShellMenu];
 
     private string NavigationName => Labels.Navigation ?? Localizer[TbStrings.AppShellNavigation];
+
+    private string AsideName => Labels.Aside ?? Localizer[TbStrings.AppShellAside];
+
+    // Until the browser tells, the aside renders beside the page, where the stylesheet hides it on a narrow window.
+    private bool IsNarrow => _window is { } window && window < Breakpoint.Md;
+
+    private bool AsideBeside => Aside is not null && _asideOpen && !IsNarrow;
 
     private string MainId => $"{_id}-main";
 
@@ -134,6 +179,38 @@
         {
             _lastCollapsed = NavigationCollapsed;
             _collapsed = NavigationCollapsed;
+        }
+
+        if (AsideOpen != _lastAsideOpen)
+        {
+            _lastAsideOpen = AsideOpen;
+            _asideOpen = AsideOpen;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Aside is null || _observing)
+        {
+            return;
+        }
+
+        _observing = true;
+        try
+        {
+            var breakpoints = await Browser.ObserveBreakpointAsync(OnBreakpointAsync);
+            if (_disposed)
+            {
+                await breakpoints.DisposeAsync();
+                return;
+            }
+
+            _breakpoints = breakpoints;
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the shell went with it.
         }
     }
 
@@ -160,6 +237,35 @@
         return NavigationOpenChanged.InvokeAsync(open);
     }
 
+    private Task CloseAsideAsync()
+    {
+        _asideOpen = false;
+        StateHasChanged();
+        return AsideOpenChanged.InvokeAsync(false);
+    }
+
+    // Narrowing closes an aside beside the page rather than open its drawer over the page.
+    private Task OnBreakpointAsync(Breakpoint window) => InvokeAsync(async () =>
+    {
+        try
+        {
+            var wasNarrow = IsNarrow;
+            _window = window;
+            if (IsNarrow && !wasNarrow && _asideOpen)
+            {
+                await CloseAsideAsync();
+            }
+            else
+            {
+                StateHasChanged();
+            }
+        }
+        catch (Exception exception)
+        {
+            await DispatchExceptionAsync(exception);
+        }
+    });
+
     // Following a link in the drawer closes it, since the page it opened is what people want to see.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(async () =>
     {
@@ -176,5 +282,20 @@
     private async Task SkipAsync() => await _main.FocusAsync();
 
     /// <inheritdoc />
-    public void Dispose() => NavigationManager.LocationChanged -= OnLocationChanged;
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        NavigationManager.LocationChanged -= OnLocationChanged;
+        try
+        {
+            if (_breakpoints is not null)
+            {
+                await _breakpoints.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the browser stopped watching with it.
+        }
+    }
 }

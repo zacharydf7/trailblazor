@@ -38,4 +38,4 @@ Familiar apps: the filter panel on a shop's search results, and the share sheet 
 ## Not applicable
 
 - Dragging a bottom sheet down to close it: the close button, Escape and the backdrop close it.
-- Staying open as part of the page's layout, as an app's navigation does: that belongs in the app's own layout.
+- Staying open as part of the page's layout, as an app's navigation does: the library ships the app's layout, so `TbAppShell`'s `Aside` does it, beside the page on a wide window and in a drawer on a narrow one.

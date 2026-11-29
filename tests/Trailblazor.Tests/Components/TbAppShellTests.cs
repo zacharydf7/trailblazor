@@ -35,6 +35,8 @@ public class TbAppShellTests : BunitContext
         builder.CloseComponent();
     };
 
+    private FakeBrowserService Browser => Services.GetRequiredService<FakeBrowserService>();
+
     private IRenderedComponent<TbAppShell> RenderShell(Action<ComponentParameterCollectionBuilder<TbAppShell>>?
         configure = null) => Render<TbAppShell>(parameters =>
     {
@@ -138,6 +140,124 @@ public class TbAppShellTests : BunitContext
         Assert.Equal("Trail log", cut.Find("nav").GetAttribute("aria-label"));
         Assert.Equal("Menu", cut.Find("[data-part=menu-button]").GetAttribute("aria-label"));
         Assert.Equal("Skip to the hikes", cut.Find("[data-part=skip-link]").TextContent);
+    }
+
+    private IRenderedComponent<TbAppShell> RenderWithAside(bool open, List<bool> changes) => RenderShell(parameters =>
+        parameters.Add(shell => shell.Aside, "Saddle loop, 12 km").Add(shell => shell.AsideOpen, open)
+            .Add(shell => shell.AsideOpenChanged, (bool opened) => changes.Add(opened))
+            .Add(shell => shell.Labels, new() { Aside = "Trip details" }));
+
+    [Fact]
+    public void Aside_ShouldSitBesideThePageAsANamedLandmark_WhenOpenOnAWideWindow()
+    {
+        var cut = RenderWithAside(open: true, []);
+
+        var aside = cut.Find("aside[data-part=aside]");
+        Assert.Equal(("Trip details", "Saddle loop, 12 km"), (aside.GetAttribute("aria-label"), aside.TextContent));
+        Assert.Equal("main", aside.PreviousElementSibling!.LocalName);
+        Assert.Contains("tb-app-shell--aside", cut.Find("[data-part=app-shell]").ClassList);
+        Assert.Empty(cut.FindAll("dialog"));
+    }
+
+    [Fact]
+    public void Aside_ShouldBeLeftOut_WhenClosed()
+    {
+        var cut = RenderWithAside(open: false, []);
+
+        Assert.Empty(cut.FindAll("aside, dialog"));
+        Assert.DoesNotContain("tb-app-shell--aside", cut.Find("[data-part=app-shell]").ClassList);
+    }
+
+    [Fact]
+    public void Aside_ShouldUseTheAppsTextForItsName_WhenNoLabelIsSet()
+    {
+        var cut = RenderShell(parameters => parameters.Add(shell => shell.Aside, "Saddle loop")
+            .Add(shell => shell.AsideOpen, true));
+
+        Assert.Equal("Side panel", cut.Find("aside").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public async Task Aside_ShouldOpenInADrawerFromTheEnd_WhenOpenedOnANarrowWindow()
+    {
+        await Browser.ResizeAsync(600, 800);
+        var cut = RenderWithAside(open: false, []);
+
+        cut.Render(parameters => parameters.Add(shell => shell.AsideOpen, true));
+
+        var drawer = cut.Find("dialog");
+        Assert.Contains("tb-drawer--end", drawer.ClassList);
+        Assert.Equal("Trip details", drawer.QuerySelector("h2")!.TextContent);
+        Assert.Equal("Trip details", drawer.QuerySelector("aside")!.GetAttribute("aria-label"));
+        Assert.Empty(cut.FindAll("aside[data-part=aside]"));
+        Assert.DoesNotContain("tb-app-shell--aside", cut.Find("[data-part=app-shell]").ClassList);
+    }
+
+    [Fact]
+    public async Task Aside_ShouldCloseAndSaySo_WhenItsDrawerIsDismissed()
+    {
+        var changes = new List<bool>();
+        await Browser.ResizeAsync(600, 800);
+        var cut = RenderWithAside(open: false, changes);
+        cut.Render(parameters => parameters.Add(shell => shell.AsideOpen, true));
+
+        await cut.Find("[data-part=close]").ClickAsync(new());
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("dialog")));
+        Assert.Equal([false], changes);
+    }
+
+    [Fact]
+    public async Task Aside_ShouldCloseAndSaySo_WhenTheWindowNarrows()
+    {
+        var changes = new List<bool>();
+        var cut = RenderWithAside(open: true, changes);
+
+        await cut.InvokeAsync(() => Browser.ResizeAsync(600, 800));
+
+        Assert.Empty(cut.FindAll("aside, dialog"));
+        Assert.Equal([false], changes);
+    }
+
+    [Fact]
+    public async Task Aside_ShouldClose_WhenThePageOpensOnANarrowWindow()
+    {
+        var changes = new List<bool>();
+        await Browser.ResizeAsync(600, 800);
+
+        var cut = RenderWithAside(open: true, changes);
+
+        Assert.Empty(cut.FindAll("aside, dialog"));
+        Assert.Equal([false], changes);
+    }
+
+    [Fact]
+    public async Task Aside_ShouldMoveFromItsDrawerToBesideThePage_WhenTheWindowWidens()
+    {
+        var changes = new List<bool>();
+        await Browser.ResizeAsync(600, 800);
+        var cut = RenderWithAside(open: false, changes);
+        cut.Render(parameters => parameters.Add(shell => shell.AsideOpen, true));
+
+        await cut.InvokeAsync(() => Browser.ResizeAsync(1024, 800));
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("dialog")));
+        Assert.Single(cut.FindAll("aside[data-part=aside]"));
+        Assert.Empty(changes);
+    }
+
+    [Fact]
+    public async Task Aside_ShouldStayInItsDrawer_WhenTheWindowChangesBreakpointButStaysNarrow()
+    {
+        var changes = new List<bool>();
+        await Browser.ResizeAsync(600, 800);
+        var cut = RenderWithAside(open: false, changes);
+        cut.Render(parameters => parameters.Add(shell => shell.AsideOpen, true));
+
+        await cut.InvokeAsync(() => Browser.ResizeAsync(700, 800));
+
+        Assert.Single(cut.FindAll("dialog"));
+        Assert.Empty(changes);
     }
 
     [Fact]

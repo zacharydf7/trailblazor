@@ -1,0 +1,34 @@
+@* Framed and given a height, so the shell fits on this page; in an app it fills the window. *@
+<div style="block-size: 24rem; overflow: auto; border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
+    <TbAppShell Style="--tb-app-shell-height: 24rem" @bind-AsideOpen="_filtersOpen" Labels="_labels">
+        <Header>
+            <TbAppBar>
+                <ChildContent>Trail log</ChildContent>
+                <End>
+                    <TbIconButton Icon="ExampleIcons.Filter" AriaLabel="Filters" Variant="Variant.Text"
+                                  aria-expanded="@(_filtersOpen ? "true" : "false")"
+                                  OnClick="() => _filtersOpen = !_filtersOpen" />
+                </End>
+            </TbAppBar>
+        </Header>
+        <ChildContent>
+            <TbStack Gap="3" class="tb-p-4">
+                <TbText TextStyle="TextStyle.Title">Trails</TbText>
+                <TbText>@(_dogs ? "4 trails allow dogs." : "12 trails match.")</TbText>
+            </TbStack>
+        </ChildContent>
+        <Aside>
+            <TbStack Gap="3">
+                <TbCheckbox Label="Dogs allowed" @bind-Value="_dogs" />
+                <TbCheckbox Label="Loop back to the start" @bind-Value="_loop" />
+            </TbStack>
+        </Aside>
+    </TbAppShell>
+</div>
+
+@code {
+    private readonly AppShellLabels _labels = new() { Aside = "Trail filters" };
+    private bool _filtersOpen = true;
+    private bool _dogs;
+    private bool _loop;
+}
