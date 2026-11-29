@@ -257,6 +257,12 @@ export function attachTabs(list, order, followsSelection) {
     root.addEventListener('focusout', onPanelFocusOut);
     list.dataset.ready = '';
     const handle = DotNet.createJSObjectReference({
+        // Called when the app refuses a change, which leaves focus on the tab the user chose.
+        focusSelected() {
+            if (list.contains(list.ownerDocument.activeElement)) {
+                selectedTab()?.focus();
+            }
+        },
         dispose() {
             observer.disconnect();
             selection.disconnect();

@@ -1,0 +1,11 @@
+@page "/tabs-refuse"
+
+@* Tabs whose CanChange refuses every change without asking, for the testing helpers' refusal. *@
+<TbTabs AriaLabel="Locked steps" CanChange="_ => Task.FromResult(false)">
+    <TbTab Text="First step">
+        <TbText>The first step.</TbText>
+    </TbTab>
+    <TbTab Text="Second step">
+        <TbText>The second step.</TbText>
+    </TbTab>
+</TbTabs>

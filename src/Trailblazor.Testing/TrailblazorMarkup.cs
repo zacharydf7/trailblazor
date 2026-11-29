@@ -6182,8 +6182,17 @@ public sealed class TbTabsDriver
     /// <summary>The selected tab's text.</summary>
     public string? Selected => _find().QuerySelector("[role=tab][aria-selected=true]")?.TextContent.Trim();
 
-    /// <summary>Selects the tab with this text, as clicking it does.</summary>
-    public async Task SelectAsync(string tab) => await Find(tab).ClickAsync(new MouseEventArgs { Detail = 1 });
+    /// <summary>Selects the tab with this text, as clicking it does. Throws when the tab stays unselected, as when the
+    /// tabs' <c>CanChange</c> refuses it.</summary>
+    public async Task SelectAsync(string tab)
+    {
+        await Find(tab).ClickAsync(new MouseEventArgs { Detail = 1 });
+        if (Find(tab).GetAttribute("aria-selected") != "true")
+        {
+            throw new InvalidOperationException(
+                $"The tab \"{tab}\" wasn't selected: it's disabled, or the tabs' CanChange refused it.");
+        }
+    }
 
     /// <summary>Closes the tab with this text, as clicking its close mark does. Throws for a tab that can't be closed.
     /// </summary>

@@ -717,6 +717,116 @@ public class TbTabsTests : BunitContext
         AddTab(builder, 30, "Reviews", "Reviews panel", key: "reviews");
     };
 
+    [Fact]
+    public void CanChange_ShouldKeepTheTab_WhenItRefusesAClick()
+    {
+        var asked = new List<TabChange>();
+        var changes = new List<int>();
+        var cut = RenderTabs(changed: changes.Add, canChange: change =>
+        {
+            asked.Add(change);
+            return Task.FromResult(false);
+        });
+
+        cut.FindAll("[role=tab]")[1].Click();
+
+        Assert.Equal([new TabChange(0, 1, null, null)], asked);
+        Assert.Empty(changes);
+        Assert.Equal("Overview panel", cut.Find("[role=tabpanel]").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task CanChange_ShouldKeepTheTabAndItsFocus_WhenItRefusesAnArrowKey()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/tabs.js");
+        var handle = await AttachTabsAsync(module);
+        var cut = RenderTabs(canChange: _ => Task.FromResult(false));
+        var order = (DotNetObjectReference<TabOrder>)module.Invocations["attachTabs"].Single().Arguments[1]!;
+
+        await cut.InvokeAsync(() => order.Value.OnSelect(cut.FindAll("[role=tab]")[2].Id!));
+
+        Assert.Equal("Overview panel", cut.Find("[role=tabpanel]").TextContent.Trim());
+        Assert.Single(handle.Invocations["focusSelected"]);
+    }
+
+    [Fact]
+    public void CanChange_ShouldNameTheSelectedTabByPositionAndKey_WhenTheTabsSelectByKey()
+    {
+        var asked = new List<TabChange>();
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ActiveKey, "specs")
+            .Add(tabs => tabs.ActiveKeyChanged, (string? _) => { })
+            .Add(tabs => tabs.CanChange, change =>
+            {
+                asked.Add(change);
+                return Task.FromResult(false);
+            })
+            .Add(tabs => tabs.ChildContent, (RenderFragment)(builder =>
+            {
+                AddTab(builder, 0, "Overview", "Overview panel", key: "overview");
+                AddTab(builder, 10, "Specs", "Specs panel", key: "specs");
+                AddTab(builder, 20, "Reviews", "Reviews panel", key: "reviews");
+            })));
+
+        cut.FindAll("[role=tab]")[2].Click();
+
+        Assert.Equal([new TabChange(1, 2, "specs", "reviews")], asked);
+    }
+
+    [Fact]
+    public async Task CanChange_ShouldPutFocusBackOnTheSelectedTab_WhenAKeyCameWhileItWasDeciding()
+    {
+        // A new selection also scrolls its tab into the row, which this test leaves to the script.
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        var module = JSInterop.SetupModule("./_content/Trailblazor/tabs.js");
+        var handle = await AttachTabsAsync(module);
+        var answer = new TaskCompletionSource<bool>();
+        var cut = RenderTabs(canChange: _ => answer.Task);
+        var order = (DotNetObjectReference<TabOrder>)module.Invocations["attachTabs"].Single().Arguments[1]!;
+        var tabs = cut.FindAll("[role=tab]");
+
+        var first = cut.InvokeAsync(() => order.Value.OnSelect(tabs[1].Id!));
+        await cut.InvokeAsync(() => order.Value.OnSelect(tabs[2].Id!));
+        answer.SetResult(true);
+        await first;
+        // The parent takes the new index, as @bind-ActiveIndex would.
+        cut.Render(parameters => parameters.Add(tabs => tabs.ActiveIndex, 1));
+
+        // The second key moved focus to a tab it never selected.
+        cut.WaitForAssertion(() => Assert.Single(handle.Invocations["focusSelected"]));
+    }
+
+    [Fact]
+    public void CanChange_ShouldLetTheChangeThrough_WhenItAllowsIt()
+    {
+        var changes = new List<int>();
+        var cut = RenderTabs(changed: changes.Add, canChange: _ => Task.FromResult(true));
+
+        cut.FindAll("[role=tab]")[2].Click();
+
+        Assert.Equal([2], changes);
+    }
+
+    [Fact]
+    public async Task CanChange_ShouldLetNoSecondChangeThrough_WhenTheFirstIsStillBeingAsked()
+    {
+        var answer = new TaskCompletionSource<bool>();
+        var asked = 0;
+        var changes = new List<int>();
+        var cut = RenderTabs(changed: changes.Add, canChange: _ =>
+        {
+            asked++;
+            return answer.Task;
+        });
+
+        var first = cut.InvokeAsync(() => cut.FindAll("[role=tab]")[1].ClickAsync(new()));
+        await cut.InvokeAsync(() => cut.FindAll("[role=tab]")[2].ClickAsync(new()));
+        answer.SetResult(true);
+        await first;
+
+        Assert.Equal(1, asked);
+        Assert.Equal([1], changes);
+    }
+
     // The tabs script's callback, once the tabs have attached it.
     private Func<DotNetObjectReference<TabOrder>> SetUpOrder()
     {
@@ -795,10 +905,11 @@ public class TbTabsTests : BunitContext
     };
 
     private IRenderedComponent<TbTabs> RenderTabs(int active = 0, Action<int>? changed = null, bool keepAlive = false,
-        int disabledIndex = -1) =>
+        int disabledIndex = -1, Func<TabChange, Task<bool>>? canChange = null) =>
         Render<TbTabs>(parameters => parameters
             .Add(tabs => tabs.ActiveIndex, active)
             .Add(tabs => tabs.ActiveIndexChanged, (int index) => changed?.Invoke(index))
+            .Add(tabs => tabs.CanChange, canChange)
             .Add(tabs => tabs.KeepAlive, keepAlive)
             .Add(tabs => tabs.AriaLabel, "Product")
             .Add(tabs => tabs.ChildContent, (RenderFragment)(builder =>

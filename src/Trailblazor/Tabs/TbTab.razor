@@ -74,7 +74,8 @@
     public IReadOnlyDictionary<string, object>? HeaderAttributes { get; set; }
 
     /// <summary>Raised each time the user clicks the tab's header, or presses Enter or Space on it, whether or not it
-    /// was already selected. It is raised after the tab is selected. The arrow keys select tabs without raising
+    /// was already selected. It is raised after the tab is selected, and not when the tabs'
+    /// <see cref="TbTabs.CanChange"/> refuses the change. The arrow keys select tabs without raising
     /// it, so to follow every tab the user selects, use the tabs' <see cref="TbTabs.ActiveIndexChanged"/>, or
     /// <see cref="TbTabs.ActiveKeyChanged"/> when the tabs track the selected tab by <see cref="Key"/>.</summary>
     [Parameter]
@@ -137,7 +138,7 @@
 
     private bool IsSelected => Tabs!.ActiveTab == this;
 
-    internal void CountUse() => Telemetry.Used(TelemetryName);
+    internal void CountUse(string? action = null) => Telemetry.Used(TelemetryName, action);
 
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);

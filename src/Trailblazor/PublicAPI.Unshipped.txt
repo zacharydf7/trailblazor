@@ -8910,3 +8910,23 @@ Trailblazor.TbPopover.MaxHeight.get -> string?
 Trailblazor.TbPopover.MaxHeight.set -> void
 Trailblazor.TbPopover.Offset.get -> double
 Trailblazor.TbPopover.Offset.set -> void
+Trailblazor.TabChange
+Trailblazor.TabChange.<Clone>$() -> Trailblazor.TabChange!
+Trailblazor.TabChange.Deconstruct(out int FromIndex, out int ToIndex, out string? FromKey, out string? ToKey) -> void
+Trailblazor.TabChange.Equals(Trailblazor.TabChange? other) -> bool
+Trailblazor.TabChange.FromIndex.get -> int
+Trailblazor.TabChange.FromIndex.init -> void
+Trailblazor.TabChange.FromKey.get -> string?
+Trailblazor.TabChange.FromKey.init -> void
+Trailblazor.TabChange.TabChange(int FromIndex, int ToIndex, string? FromKey, string? ToKey) -> void
+Trailblazor.TabChange.ToIndex.get -> int
+Trailblazor.TabChange.ToIndex.init -> void
+Trailblazor.TabChange.ToKey.get -> string?
+Trailblazor.TabChange.ToKey.init -> void
+Trailblazor.TbTabs.CanChange.get -> System.Func<Trailblazor.TabChange!, System.Threading.Tasks.Task<bool>!>?
+Trailblazor.TbTabs.CanChange.set -> void
+override Trailblazor.TabChange.Equals(object? obj) -> bool
+override Trailblazor.TabChange.GetHashCode() -> int
+override Trailblazor.TabChange.ToString() -> string!
+static Trailblazor.TabChange.operator !=(Trailblazor.TabChange? left, Trailblazor.TabChange? right) -> bool
+static Trailblazor.TabChange.operator ==(Trailblazor.TabChange? left, Trailblazor.TabChange? right) -> bool

@@ -14336,6 +14336,12 @@ public static class ExampleCatalog
                 new("activation", "Manual activation", "With `Activation=\"TabActivation.Manual\"`, the arrow keys "
                     + "only move focus between tabs, and Enter or Space selects. Use it when showing a panel is slow.",
                     typeof(TabsManualExample)),
+                new("can-change", "Refusing a change", "`CanChange` is asked before a click, or a key that selects (an "
+                    + "arrow, Home or End), selects another tab, with a `TabChange` that names both tabs by position "
+                    + "and `Key`. Return false to keep the selected tab, such as while its form has unsaved changes; "
+                    + "focus then goes back to it, and the refused tab's `OnClick` isn't raised. It can take its time, "
+                    + "such as to ask with a dialog as here; a click or key that comes before the answer is ignored. "
+                    + "It isn't asked when the app sets `ActiveIndex` or `ActiveKey`.", typeof(TabsCanChangeExample)),
                 new("keep-alive", "Keeping panels alive", "`KeepAlive` keeps a tab's panel rendered once it has been "
                     + "shown, and only hides it when another tab is selected, so what's typed in a field that isn't "
                     + "bound survives switching tabs. A tab that hasn't been shown yet still has no panel, so use "
@@ -14361,7 +14367,8 @@ public static class ExampleCatalog
                     typeof(TabsFormExample)),
                 new("on-click", "Clicks on a tab", "A tab's `OnClick` is raised each time its header is clicked, or "
                     + "Enter or Space is pressed on it, even if it was already selected. It is raised after the tab is "
-                    + "selected, and the arrow keys select without raising it.", typeof(TabsClickExample)),
+                    + "selected, and not when `CanChange` refuses the change, and the arrow keys select without "
+                    + "raising it.", typeof(TabsClickExample)),
                 new("closable", "Closing tabs", "A tab with an `OnClose` shows a close mark, and Delete or Backspace "
                     + "closes it while it has focus. Closing raises `OnClose` without selecting the tab. Remove the tab "
                     + "there, and focus moves to the next enabled tab, or to the one before it when none follows; keep "
@@ -14382,7 +14389,7 @@ public static class ExampleCatalog
                     + "don't. In a `Vertical` list, `Start` sits above the tabs and `End` under them. When you set "
                     + "`Start` or `End`, put the tabs inside `<ChildContent>`.", typeof(TabsBesideExample)),
             ],
-            Api = [typeof(TbTabs), typeof(TbTab), typeof(TabsLabels), typeof(TabsClasses)],
+            Api = [typeof(TbTabs), typeof(TbTab), typeof(TabChange), typeof(TabsLabels), typeof(TabsClasses)],
             Keyboard =
             [
                 new(["Left", "Right"], "Moves between tabs and selects the one reached, unless activation is manual. "
@@ -14421,6 +14428,8 @@ public static class ExampleCatalog
                 "A screen reader on a touch screen can't reach a tab's close mark, and a double tap selects the tab.",
                 "In forced-colors mode, such as Windows high contrast, the selected tab keeps its underline in the "
                     + "system's highlight color, and a selected pill keeps an outline in it.",
+                "A change `CanChange` refuses puts focus back on the selected tab, so a screen reader announces it "
+                    + "again.",
             ],
             AppDuties =
             [
@@ -14429,6 +14438,7 @@ public static class ExampleCatalog
                     + "its `AriaLabel`.",
                 "When tabs can close, also offer a way to close one from its panel or a menu, since a screen reader "
                     + "on a touch screen can't reach the close mark.",
+                "When `CanChange` refuses without asking, tell the user why, such as with a message beside the tabs.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -14439,7 +14449,8 @@ public static class ExampleCatalog
                     + "does nothing until the page is interactive. On a prerendered page, the selection goes back to "
                     + "`ActiveIndex` once the page is interactive. A tab with an `OnClose` shows its close mark, and tabs with "
                     + "an `OnAdd` show their add button, once the page is interactive. `Start` and `End` content "
-                    + "render before the page is interactive, and on a static page too.",
+                    + "render before the page is interactive, and on a static page too. `CanChange` is asked only "
+                    + "once the page is interactive.",
                 "The startup script checks how the shown panel starts, as it loads, after an enhanced navigation "
                     + "and as a tab is selected. So before the page is interactive, and on a static page, a panel "
                     + "that starts with a control isn't a tab stop either. Until that script has loaded, every shown "
@@ -14477,11 +14488,18 @@ public static class ExampleCatalog
                 "`await page.Tb().Tabs(\"Report sections\").SelectAsync(\"Summary\")` from "
                     + "`Trailblazor.Testing.Playwright` picks a tab in a browser, once the list is ready.",
                 "On a static page, which never becomes ready, click the tab instead.",
+                "Both `SelectAsync` helpers throw when the tab stays unselected, as when `CanChange` refuses it, so "
+                    + "a test of a refusal can expect that exception.",
+                "When `CanChange` asks with a dialog, the Playwright `SelectAsync` returns once the dialog opens, so "
+                    + "the test can answer it and then wait for focus on the selected tab.",
+                "In bUnit, set `FakeDialogService.Answer` first, so a dialog `CanChange` opens is answered at once "
+                    + "and `SelectAsync` finishes.",
                 "Both `Tabs` helpers also have `CloseAsync(\"Summary\")`, which clicks the close mark of a tab with "
                     + "an `OnClose`, and `AddAsync()`, which clicks the add button.",
                 "In a browser, `CloseAsync` and `AddAsync` wait until the app's handler has run.",
-                "A handler that waits for the user, such as one that opens a dialog, would keep the helper waiting, "
-                    + "so click `[data-part=add]` or `[data-part=close]` instead and answer the dialog.",
+                "In bUnit, a handler that waits for the user, such as one that opens a dialog, keeps the helper "
+                    + "waiting until `FakeDialogService.Answer` answers it. The Playwright helpers return once the "
+                    + "dialog opens.",
                 "When every panel has a field with the same label, `Tabs().Panel(\"Summary\").TextField(\"Notes\")` "
                     + "finds the one in that tab's panel.",
                 "`PanelElement(\"Summary\")` hands back the panel itself, to check what it shows.",
@@ -14500,7 +14518,8 @@ public static class ExampleCatalog
             [
                 "A tab with a `TelemetryName`, such as `\"billing-tab\"`, counts `trailblazor.control.shown` as its "
                     + "header first renders and `trailblazor.control.used` each time the user selects it, or with "
-                    + "`trailblazor.action` `close` when the user closes it.",
+                    + "`trailblazor.action` `close` when the user closes it, or `refused` when the user chooses it "
+                    + "and `CanChange` refuses.",
             ],
         },
         new("accordion", "Accordion", ExampleCategory.Navigation,

@@ -11,6 +11,31 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
     protected override Task PreparePageAsync(IPage page) => page.UseSlowLinkAsync(TimeSpan.FromMilliseconds(400));
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabsSelect_ShouldReturnOnceCanChangeAsksWithADialog_WhenTheTabWaitsOnTheAnswer(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs");
+        await Expect(page.GetByRole(AriaRole.Tablist, new() { Name = "Hike planner" }))
+            .ToHaveAttributeAsync("data-ready", "");
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Journal entry" }).FillAsync("Bring extra water.");
+
+        await page.Tb().Tabs("Hike planner").SelectAsync("Schedule");
+
+        await Expect(page.GetByRole(AriaRole.Alertdialog, new() { Name = "Leave the journal?" })).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabsSelect_ShouldThrow_WhenCanChangeRefusesWithoutAsking(string browser)
+    {
+        var page = await OpenAsync(browser, "/tabs-refuse");
+
+        var refused = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => page.Tb().Tabs("Locked steps").SelectAsync("Second step"));
+
+        Assert.Contains("CanChange refused it", refused.Message);
+        Assert.Equal("First step", await page.Tb().Tabs("Locked steps").SelectedAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Choices_ShouldReturnOnceTheAppHasTheValue_WhenCheckedOrChosen(string browser)
     {
         var boxes = await OpenAsync(browser, "/examples/checkbox");

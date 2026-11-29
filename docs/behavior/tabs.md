@@ -10,6 +10,7 @@ Familiar apps: Windows property dialogs, browser developer tools, VS Code's sett
 - [x] Home and End go to the first and last enabled tabs. `TabsTests.Tabs_ShouldMoveFocusAndSelectSkippingDisabledTabs_WhenArrowKeysArePressed`
 - [x] With automatic activation, the tab the keys reach is selected and shows its panel. `TabsTests.Tabs_ShouldMoveFocusAndSelectSkippingDisabledTabs_WhenArrowKeysArePressed`
 - [x] With manual activation, the keys only move focus, and Enter selects the focused tab. `TabsTests.Tabs_ShouldOnlyMoveFocusUntilEnter_WhenActivationIsManual`
+- [x] An arrow key that `CanChange` refuses keeps the selected tab and puts focus back on it. `TbTabsTests.CanChange_ShouldKeepTheTabAndItsFocus_WhenItRefusesAnArrowKey`, `TabsTests.CanChange_ShouldKeepTheTabAndFocusOnIt_WhenTheAppRefusesAClickOrAnArrowKey`
 - [x] Space selects the focused tab as Enter does, since each tab is a real button. `TbTabs.razor`
 - [x] A vertical list moves with Up and Down, and leaves Left and Right alone. `TabsTests.Tabs_ShouldMoveWithUpAndDownButNotLeftAndRight_WhenVertical`
 - [x] In right-to-left text, Left moves forward and Right moves back. `TabsTests.Tabs_ShouldMoveForwardWithTheLeftArrow_WhenThePageIsRightToLeft`
@@ -33,6 +34,7 @@ Familiar apps: Windows property dialogs, browser developer tools, VS Code's sett
 - [x] A parent rendering again with the old index doesn't undo a click. `TbTabsTests.Render_ShouldKeepSelectionFromAClick_WhenTheParentRendersAgainWithTheSameIndex`
 - [x] Before the page is interactive, every panel renders, and a click, or an arrow key with automatic activation, still selects a tab and shows its panel. Tab from the selected tab reaches only its panel. `TbTabsTests.Render_ShouldRenderEveryPanelHiddenUntilFound_WhenThePageIsStatic`, `TabsTests.Tabs_ShouldSwitchByClickOrArrowKey_WhenThePageIsStatic`, `TabsTests.Tabs_ShouldTabFromThePanelOutOfTheTabs_WhenThePageIsStatic`
 - [x] Before the page is interactive, the browser's find selects the tab whose panel holds a match. `TabsTests.Tabs_ShouldSelectTheTabHoldingTheText_WhenTheBrowserFindsItOnAStaticPage`
+- [x] A click that `CanChange` refuses keeps the selected tab and its focus, raises no `OnClick`, and another click while `CanChange` is still deciding is ignored. `TbTabsTests.CanChange_ShouldKeepTheTab_WhenItRefusesAClick`, `TbTabsTests.CanChange_ShouldLetNoSecondChangeThrough_WhenTheFirstIsStillBeingAsked`, `TabsTests.CanChange_ShouldKeepTheTabAndFocusOnIt_WhenTheAppRefusesAClickOrAnArrowKey`
 
 ## Touch
 

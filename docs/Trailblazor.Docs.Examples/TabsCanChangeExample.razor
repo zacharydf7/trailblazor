@@ -1,0 +1,39 @@
+@inject IDialogService Dialogs
+
+<TbTabs @bind-ActiveIndex="_tab" CanChange="CanLeaveAsync" AriaLabel="Hike planner">
+    <TbTab Text="Journal">
+        <TbStack Gap="2" Align="Align.Start">
+            <TbTextField Label="Journal entry" Lines="3" @bind-Value="_text" />
+            <TbButton Variant="Variant.Outlined" OnClick="() => _saved = _text">Save the entry</TbButton>
+        </TbStack>
+    </TbTab>
+    <TbTab Text="Schedule">
+        <TbText>North ridge to Lake camp on day one, then down the river valley.</TbText>
+    </TbTab>
+    <TbTab Text="Supplies">
+        <TbText>Tent, stove, water filter and a map.</TbText>
+    </TbTab>
+</TbTabs>
+
+@code {
+    private int _tab;
+    private string? _saved = "Bring the bear canister; the rangers check at the trailhead.";
+    private string? _text = "Bring the bear canister; the rangers check at the trailhead.";
+
+    private async Task<bool> CanLeaveAsync(TabChange change)
+    {
+        if (change.FromIndex != 0 || _text == _saved)
+        {
+            return true;
+        }
+
+        var leave = await Dialogs.ConfirmAsync("Leave the journal?", "Your changes to the entry aren't saved.",
+            "Leave", "Stay");
+        if (leave)
+        {
+            _text = _saved;
+        }
+
+        return leave;
+    }
+}

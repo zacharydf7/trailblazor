@@ -1514,6 +1514,26 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Tabs_ShouldThrowAndKeepTheSelection_WhenCanChangeRefusesTheTab()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.CanChange, _ => Task.FromResult(false))
+            .Add(tabs => tabs.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbTab>(0);
+                builder.AddAttribute(1, nameof(TbTab.Text), "Gear");
+                builder.CloseComponent();
+                builder.OpenComponent<TbTab>(2);
+                builder.AddAttribute(3, nameof(TbTab.Text), "Route");
+                builder.CloseComponent();
+            })));
+
+        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Tabs().SelectAsync("Route"));
+
+        Assert.Contains("CanChange refused it", refused.Message);
+        Assert.Equal("Gear", cut.Tb().Tabs().Selected);
+    }
+
+    [Fact]
     public async Task Tabs_ShouldFindAFieldInOneTabsPanel_WhenEveryPanelHasOneWithTheSameLabel()
     {
         var notes = new List<string>();

@@ -388,6 +388,27 @@ public class TabsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CanChange_ShouldKeepTheTabAndFocusOnIt_WhenTheAppRefusesAClickOrAnArrowKey(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs");
+        var list = page.GetByRole(AriaRole.Tablist, new() { Name = "Hike planner" });
+        var journal = list.GetByRole(AriaRole.Tab, new() { Name = "Journal" });
+        var stay = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Leave the journal?" })
+            .GetByRole(AriaRole.Button, new() { Name = "Stay" });
+        await Expect(list).ToHaveAttributeAsync("data-ready", "");
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Journal entry" }).FillAsync("Bring extra water.");
+
+        await list.GetByRole(AriaRole.Tab, new() { Name = "Schedule" }).ClickAsync();
+        await stay.ClickAsync();
+        await Expect(journal).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await stay.ClickAsync();
+
+        await Expect(journal).ToBeFocusedAsync();
+        await Expect(journal).ToHaveAttributeAsync("aria-selected", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tabs_ShouldOnlyMoveFocusUntilEnter_WhenActivationIsManual(string browser)
     {
         var page = await OpenAsync(browser, "/tabs");

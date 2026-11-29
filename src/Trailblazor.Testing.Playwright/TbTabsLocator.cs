@@ -30,7 +30,9 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
     }
 
     /// <summary>Clicks the tab with this name and waits until it is selected and the app has run its callbacks, such
-    /// as <c>ActiveKeyChanged</c> and the tab's <c>OnClick</c>.</summary>
+    /// as <c>ActiveKeyChanged</c> and the tab's <c>OnClick</c>. When the tabs' <c>CanChange</c> opens a dialog to ask,
+    /// this returns once the dialog opens, so the test can answer it. Throws when the tab stays unselected, as when
+    /// <c>CanChange</c> refuses it.</summary>
     public async Task SelectAsync(string tab)
     {
         // Clicks on the tabs reach the server only once the page is interactive, which data-ready marks.
@@ -41,7 +43,15 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
             await button.ClickAsync();
             return true;
         });
-        await Assertions.Expect(button).ToHaveAttributeAsync("aria-selected", "true");
+        // The click's commit comes with the render that selects the tab, unless a dialog the click opened is asking.
+        if (await button.GetAttributeAsync("aria-selected") == "true"
+            || await List.Page.Locator("dialog[open]:not([data-tb-open-before])").CountAsync() > 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(
+            $"The tab \"{tab}\" wasn't selected: it's disabled, or the tabs' CanChange refused it.");
     }
 
     /// <summary>Clicks the add button that follows the tab list and waits until the app's <c>OnAdd</c> has run.

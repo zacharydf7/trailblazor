@@ -435,6 +435,26 @@ public class TelemetryNameTests : BunitContext
     }
 
     [Fact]
+    public void Tab_ShouldCountARefusal_WhenCanChangeRefusesIt()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.CanChange, _ => Task.FromResult(false))
+            .Add(tabs => tabs.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbTab>(0);
+                builder.AddAttribute(1, nameof(TbTab.Text), "Overview");
+                builder.CloseComponent();
+                builder.OpenComponent<TbTab>(2);
+                builder.AddAttribute(3, nameof(TbTab.Text), "Billing");
+                builder.AddAttribute(4, nameof(TbTab.TelemetryName), "billing-tab");
+                builder.CloseComponent();
+            })));
+
+        cut.FindAll("[role=tab]")[1].Click();
+
+        Assert.Equal([("billing-tab", "TbTab", "refused")], Uses());
+    }
+
+    [Fact]
     public void Switch_ShouldCountEachChangeButNotTheValue_WhenItHasATelemetryName()
     {
         var cut = Render<TbSwitch>(parameters => parameters.Add(toggle => toggle.Label, "Email alerts")
