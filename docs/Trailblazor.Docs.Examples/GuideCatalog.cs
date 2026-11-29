@@ -71,6 +71,9 @@ public static class GuideCatalog
         new("guides/coming-from-another-library", "Coming from another library",
             "Move pages over from another Blazor component library: the parameter names that differ, and the build "
                 + "warnings that catch habits carried over."),
+        new("guides/troubleshooting", "Troubleshooting",
+            "Find what's wrong from what you see: missing styles, dialogs that never show, build errors and values "
+                + "that snap back."),
         new("guides/upgrading", "Upgrading",
             "Every public name that was renamed or removed and what to use in its place, plus every change to markup or "
                 + "behavior that tests, styles or scripts can depend on."),

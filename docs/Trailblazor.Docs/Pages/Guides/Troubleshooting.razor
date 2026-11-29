@@ -1,0 +1,135 @@
+@page "/guides/troubleshooting"
+
+<PageTitle>Troubleshooting · Trailblazor</PageTitle>
+
+<DocsArticle Class="docs-article--guide">
+    <Contents>
+        <TbTableOfContentsItem TargetId="setup" Text="Setup" />
+        <TbTableOfContentsItem TargetId="styles" Text="Styles" />
+        <TbTableOfContentsItem TargetId="build" Text="Build warnings and errors" />
+        <TbTableOfContentsItem TargetId="behavior" Text="Behavior" />
+        <TbTableOfContentsItem TargetId="related" Text="Related" />
+    </Contents>
+    <Header>
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Troubleshooting</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
+            Find what's wrong from what you see. Each entry names the cause and links to the page that explains the fix.
+        </TbText>
+    </Header>
+    <ChildContent>
+        <DocsHeading Id="setup" Text="Setup" Class="docs-section" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Nothing happens when you click
+        </TbText>
+        <TbText>
+            The page isn't interactive, so event handlers such as <code>OnClick</code> never run. Give the page or the
+            whole app a render mode, as <a href="guides/getting-started#set-up">Getting started</a> shows in step 4.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            A dialog or toast never shows
+        </TbText>
+        <TbText>
+            No <code>TbRoot</code> hosts it in the page's session. A warning in the log and in the browser's console
+            says so. Put one <code>TbRoot</code> in the layout, and give it the pages' render mode when the layout
+            renders statically, as <a href="guides/getting-started#host">Host dialogs and toasts</a> explains.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            A page fails with "There is no registered service of type 'Trailblazor.…'"
+        </TbText>
+        <TbText>
+            <code>AddTrailblazor()</code> is missing from a <code>Program.cs</code>. On the server, every page fails
+            with the type <code>Trailblazor.SeededPalettes</code>, which <code>TbThemeHead</code> in the head needs. In
+            an app with a <code>.Client</code> project, a page that runs in WebAssembly fails in the browser's console
+            with another Trailblazor type once it turns interactive. Both projects need the call, as
+            <a href="guides/getting-started#other-setups">Other setups</a> shows.
+        </TbText>
+
+        <DocsHeading Id="styles" Text="Styles" Class="docs-section" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            The components have no styling
+        </TbText>
+        <TbText>
+            <code>TbStyles</code> is missing from the head of <code>App.razor</code> or, in a standalone WebAssembly
+            app, the stylesheet link is missing from index.html. See step 4 of
+            <a href="guides/getting-started#set-up">Getting started</a> and
+            <a href="guides/getting-started#other-setups">Other setups</a>.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Buttons turn square, dialogs sit in a corner or fields lose their spacing after another library's CSS is
+            added
+        </TbText>
+        <TbText>
+            Rules outside a cascade layer, such as another library's reset, win over Trailblazor's, which are in layers.
+            Once the page is interactive, a warning in the browser's console names each such stylesheet from the app's
+            own origin; one from a CDN isn't checked. <a href="guides/theming#other-stylesheets">Other stylesheets</a>
+            shows how to put them in a layer.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            The page ignores the device's dark setting, or forgets the user's theme on reload
+        </TbText>
+        <TbText>
+            <code>TbThemeHead</code> is missing from the head, so nothing puts the page in its theme as it loads. See
+            step 4 of <a href="guides/getting-started#set-up">Getting started</a>.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            A --tb- custom property you set stopped working
+        </TbText>
+        <TbText>
+            Some properties a component sets for itself, such as <code>--tb-dialog-width</code>, were renamed to start
+            with <code>--_tb-</code>, which marks them as part of the component's own workings. They can change in any
+            release, so don't set or read them. <a href="guides/upgrading#renamed">Upgrading</a> lists what was renamed.
+            Use the component's parameter or a token that <code>TbTokens</code> lists instead, as
+            <a href="guides/theming#tokens">Change tokens</a> explains.
+        </TbText>
+
+        <DocsHeading Id="build" Text="Build warnings and errors" Class="docs-section" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Error CS0104: 'Size' is an ambiguous reference
+        </TbText>
+        <TbText>
+            Another namespace imported in <code>_Imports.razor</code>, such as another component library's, also has a
+            <code>Size</code>, <code>Icon</code> or <code>Variant</code>. Choose Trailblazor's with an alias in
+            <code>_Imports.razor</code>, as step 3 of <a href="guides/getting-started#set-up">Getting started</a> shows.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Warning TB003, or a value snaps back after the user changes it
+        </TbText>
+        <TbText>
+            The component is given a <code>Value</code> without <code>ValueChanged</code>, so the page's next render
+            puts the old value back. Use <code>@@bind-Value</code>, or handle <code>ValueChanged</code>. The
+            <a href="guides/analyzers#rules">Analyzers</a> guide lists this rule and the others.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            A component throws as it renders, with warning TB006, TB007 or TB009
+        </TbText>
+        <TbText>
+            Its markup doesn't fit together: a tab outside its tabs, an option whose value isn't its select's type, or a
+            tree view given items in two ways. On Interactive Server, the throw ends the page's session. The warning at
+            build time names the line, and the <a href="guides/analyzers#rules">Analyzers</a> guide says what each rule
+            needs.
+        </TbText>
+
+        <DocsHeading Id="behavior" Text="Behavior" Class="docs-section" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            A prerendered data grid with a DataProvider, or a tree view row that starts open, loads twice
+        </TbText>
+        <TbText>
+            It loads once while the page prerenders and again when the page turns interactive, with a loading row in
+            between. A <code>PrerenderKey</code> keeps what was loaded with the page, as the data grid's
+            <a href="components/data-grid#prerendered-rows">Rows from a prerendered page</a> and the tree view's
+            <a href="components/tree-view#prerendered-children">Open rows on a prerendered page</a> explain.
+        </TbText>
+
+        <DocsHeading Id="related" Text="Related" Class="docs-section" />
+        <ul>
+            <li><a href="guides/getting-started">Getting started</a>: set up an app and check that it works.</li>
+            <li>
+                <a href="guides/coming-from-another-library">Coming from another library</a>: the parameter names that
+                differ, and the warnings that catch carry-overs.
+            </li>
+            <li><a href="guides/upgrading">Upgrading</a>: every name that was renamed or removed.</li>
+        </ul>
+        <GuideFooter Page="GetType()" />
+    </ChildContent>
+</DocsArticle>
+
