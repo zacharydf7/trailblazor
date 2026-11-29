@@ -241,6 +241,17 @@ public class TbDataGridTreeTests : BunitContext
     }
 
     [Fact]
+    public async Task ExportCsvAsync_ShouldWriteTheSelectedRowsInTreeOrder_WhenOneIsInsideAClosedRow()
+    {
+        var cut = RenderFolders(parameters => parameters.Add(grid => grid.SelectionMode, SelectionMode.Multiple)
+            .Add(grid => grid.SelectedItems, [Folders[1], Draft]));
+
+        var csv = await cut.InvokeAsync(() => cut.Instance.ExportCsvAsync(GridExportRows.Selected));
+
+        Assert.Equal(["Name,Size", "Draft,1", "Photos,20"], csv.TrimStart('\uFEFF').TrimEnd().Split("\r\n"));
+    }
+
+    [Fact]
     public void Render_ShouldNotOfferGroupBy_WhenTheGridIsATree()
     {
         var cut = RenderFolders();

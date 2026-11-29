@@ -156,6 +156,62 @@ public class TbDataGridExportTests : BunitContext
     }
 
     [Fact]
+    public async Task ExportCsvAsync_ShouldWriteTheSelectedRowsInTheirSortWhateverTheFilters_WhenAskedForSelected()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.SelectionMode, SelectionMode.Multiple)
+            .Add(grid => grid.SelectedItems, [Hikes[0], Hikes[2]]).Add(grid => grid.HideableColumns, true)
+            .Add(grid => grid.State, new GridState
+            {
+                Sorts = [new GridSort("LengthKm", SortDirection.Ascending)],
+                Filters = [new GridFilter("Name", FilterOperator.Contains, "Eagle")],
+                HiddenColumns = ["Done"],
+            }));
+
+        var csv = await CsvAsync(cut, GridExportRows.Selected);
+
+        Assert.Equal(["Name,Length km,Walked", "Cedar Flats,3.1,2026-07-09", "Pine Hollow,6.4,2026-05-02", ""],
+            Lines(csv));
+    }
+
+    [Fact]
+    public async Task ExportCsvAsync_ShouldWriteTheSelectedRowsWithoutAskingTheProvider_WhenTheGridHasADataProvider()
+    {
+        var asked = 0;
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.AriaLabel, "Hikes")
+            .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.SelectionMode, SelectionMode.Multiple)
+            .Add(grid => grid.SelectedItems, [Hikes[2], Hikes[0]])
+            .Add(grid => grid.DataProvider, (_, _) =>
+            {
+                asked++;
+                return Task.FromResult(new GridResult<Hike>(Hikes, Hikes.Length));
+            })
+            .Add(grid => grid.ChildContent, (RenderFragment)Columns));
+        var before = asked;
+
+        var csv = await CsvAsync(cut, GridExportRows.Selected);
+
+        Assert.Equal(before, asked);
+        Assert.Equal(["Cedar Flats", "Pine Hollow"], Lines(csv)[1..^1].Select(line => line.Split(',')[0]));
+    }
+
+    [Fact]
+    public async Task ExportMenu_ShouldOfferAndDownloadOnlyTheSelectedRows_WhenRowsAreSelected()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Exportable, true)
+            .Add(grid => grid.SelectionMode, SelectionMode.Multiple));
+        Assert.Empty(cut.FindAll("[data-part=export-selected]"));
+
+        cut.FindAll("tbody tr input[type=checkbox]")[1].Change(true);
+        await cut.Tb().Menu("Export").ChooseAsync("CSV");
+        await cut.Tb().Menu("Export").ChooseAsync("Selected rows only");
+        await cut.Tb().Menu("Export").ChooseAsync("CSV");
+
+        Assert.Equal(4, Lines(Browser.Downloads[0].Text).Length - 1);
+        Assert.Equal(["\uFEFFName,Length km,Done,Walked", "Eagle Ridge,14.2,No,2026-06-14", ""],
+            Lines(Browser.Downloads[1].Text));
+    }
+
+    [Fact]
     public async Task ExportCsvAsync_ShouldWriteEveryRowAndColumn_WhenAskedForAll()
     {
         var cut = RenderHikes(parameters => parameters

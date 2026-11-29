@@ -11,9 +11,14 @@ public partial class TbDataGrid<TItem>
 
     private readonly CancellationTokenSource _exporting = new();
 
+    // Whether the Export menu downloads only the selected rows, which it offers while some are.
+    private bool _exportSelected;
+
     /// <summary>Adds an Export menu to the bar above the rows. It downloads the rows the filters leave, from every
     /// page, as a CSV file, an Excel workbook or a PDF with the content <see cref="ExportCsvAsync"/>,
-    /// <see cref="ExportExcelAsync"/> and <see cref="ExportPdfAsync"/> return. An export that fails reads
+    /// <see cref="ExportExcelAsync"/> and <see cref="ExportPdfAsync"/> return. While rows are selected, it also offers
+    /// "Selected rows only" (<see cref="DataGridLabels.ExportSelected"/>), which limits the download to those rows, as
+    /// <see cref="GridExportRows.Selected"/> gives them. An export that fails reads
     /// "Couldn't export the rows.", or <see cref="DataGridLabels.ExportFailed"/>, and leaves the rows shown as they
     /// were; when its <see cref="DataProvider"/> failed, it also raises <see cref="OnLoadFailed"/>.</summary>
     [Parameter]
@@ -29,8 +34,8 @@ public partial class TbDataGrid<TItem>
     /// <see cref="TbColumn{TItem}.ExportBy"/> are exported, and text a spreadsheet would run as a formula, such as
     /// "=SUM(A1:A9)", gets an apostrophe in front. With <see cref="GridExportRows.Shown"/>, rows grouped by
     /// <see cref="Groups"/> come group by group, as they show. A grid with a <see cref="DataProvider"/> asks it for
-    /// every row.</summary>
-    /// <param name="rows">Whether to export the rows and columns as shown, or every one.</param>
+    /// every row, except for <see cref="GridExportRows.Selected"/>.</summary>
+    /// <param name="rows">Whether to export the rows and columns as shown, every one, or the selected rows.</param>
     public async Task<string> ExportCsvAsync(GridExportRows rows = GridExportRows.Shown)
     {
         var (columns, items) = await ExportedAsync(rows);
@@ -41,8 +46,8 @@ public partial class TbDataGrid<TItem>
     /// dates and yes-or-no values stay values a spreadsheet can sum and sort; other cells hold the grid's text. Only
     /// columns with a <see cref="TbColumn{TItem}.Field"/> or an <see cref="TbColumn{TItem}.ExportBy"/> are exported,
     /// shown rows grouped by <see cref="Groups"/> come group by group, and a grid with a <see cref="DataProvider"/>
-    /// asks it for every row.</summary>
-    /// <param name="rows">Whether to export the rows and columns as shown, or every one.</param>
+    /// asks it for every row, except for <see cref="GridExportRows.Selected"/>.</summary>
+    /// <param name="rows">Whether to export the rows and columns as shown, every one, or the selected rows.</param>
     public async Task<byte[]> ExportExcelAsync(GridExportRows rows = GridExportRows.Shown)
     {
         var (columns, items) = await ExportedAsync(rows);
@@ -54,10 +59,11 @@ public partial class TbDataGrid<TItem>
     /// by <see cref="Groups"/> come under a heading for each group, with their totals when <see cref="GroupTotals"/> is
     /// set. The totals of columns with an aggregate come last, each with its aggregate's name as the grid shows it.
     /// Only columns with a <see cref="TbColumn{TItem}.Field"/> or an <see cref="TbColumn{TItem}.ExportBy"/> are
-    /// exported, and a grid with a <see cref="DataProvider"/> asks it for every row. Text too wide for its column is cut short with an ellipsis, and since the PDF uses the standard Helvetica
-    /// font rather than embedding one, characters outside Western European alphabets show as question marks.
-    /// </summary>
-    /// <param name="rows">Whether to export the rows and columns as shown, or every one.</param>
+    /// exported, and a grid with a <see cref="DataProvider"/> asks it for every row, except for
+    /// <see cref="GridExportRows.Selected"/>. Text too wide for its column is cut short with an ellipsis, and since the
+    /// PDF uses the standard Helvetica font rather than embedding one, characters outside Western European alphabets
+    /// show as question marks.</summary>
+    /// <param name="rows">Whether to export the rows and columns as shown, every one, or the selected rows.</param>
     public async Task<byte[]> ExportPdfAsync(GridExportRows rows = GridExportRows.Shown)
     {
         var (columns, items) = await ExportedAsync(rows);
@@ -139,7 +145,14 @@ public partial class TbDataGrid<TItem>
     {
         var shown = rows == GridExportRows.Shown;
         List<TbColumn<TItem>> columns =
-            [.. (shown ? _shownColumns : _arrangedColumns).Where(column => column.Exported)];
+            [.. (rows == GridExportRows.All ? _arrangedColumns : _shownColumns).Where(column => column.Exported)];
+        if (rows == GridExportRows.Selected)
+        {
+            return (columns, DataProvider is not null ? [.. _selection.Values]
+                : IsTree ? [.. Flattened(TreeOf(Matcher(false), [])).Where(IsSelected)]
+                : [.. Arranged(filtered: false).Where(IsSelected)]);
+        }
+
         // A tree grid exports the rows it has, including those LoadChildren has loaded.
         if (IsTree && DataProvider is null)
         {
@@ -175,9 +188,10 @@ public partial class TbDataGrid<TItem>
         });
         List<TbColumn<TItem>> columns;
         IReadOnlyList<TItem> items;
+        var rows = _exportSelected && _selection.Count > 0 ? GridExportRows.Selected : GridExportRows.Shown;
         try
         {
-            (columns, items) = await ExportedAsync(GridExportRows.Shown);
+            (columns, items) = await ExportedAsync(rows);
         }
         catch (Exception) when (_exporting.IsCancellationRequested)
         {
@@ -201,7 +215,7 @@ public partial class TbDataGrid<TItem>
             content = format switch
             {
                 ExportFormat.Excel => ExcelOf(columns, items),
-                ExportFormat.Pdf => PdfOf(columns, items, GridExportRows.Shown),
+                ExportFormat.Pdf => PdfOf(columns, items, rows),
                 _ => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(CsvOf(columns, items))],
             };
         }

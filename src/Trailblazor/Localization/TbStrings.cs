@@ -1872,6 +1872,10 @@ public static class TbStrings
     /// <summary>"PDF": the Export menu's item that downloads the rows as a PDF.</summary>
     public const string DataGridExportPdf = "DataGrid.ExportPdf";
 
+    /// <summary>"Selected rows only": the data grid's Export menu checkbox that limits the download to the selected
+    /// rows.</summary>
+    public const string DataGridExportSelected = "DataGrid.ExportSelected";
+
     /// <summary>"Order": names the column of a data grid whose rows can be moved, which holds each row's move
     /// handle.</summary>
     public const string DataGridOrder = "DataGrid.Order";
@@ -2785,6 +2789,7 @@ public static class TbStrings
         [DataGridExportCsv] = "CSV",
         [DataGridExportExcel] = "Excel",
         [DataGridExportPdf] = "PDF",
+        [DataGridExportSelected] = "Selected rows only",
         [DataGridOrder] = "Order",
         [DataGridRange] = "{0}–{1} of {2}",
         [DataGridRangeOfMany] = "{0}–{1} of many",

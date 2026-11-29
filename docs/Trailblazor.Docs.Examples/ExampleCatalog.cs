@@ -15155,8 +15155,10 @@ public static class ExampleCatalog
                     + "show, with the columns shown. The file is named for the grid's `AriaLabel`, or for "
                     + "`ExportFileName` when it's set. `ExportCsvAsync`, `ExportExcelAsync` and `ExportPdfAsync` "
                     + "return the same content to your own code, and with `GridExportRows.All` they return every row "
-                    + "and column. A CSV holds each cell's text as the grid shows it; a workbook keeps numbers, dates "
-                    + "and yes-or-no values as values a spreadsheet can sum and sort. A PDF prints the rows on "
+                    + "and column. While rows are selected, as here, the menu offers \"Selected rows only\", which "
+                    + "downloads just those, from every page and whatever the filters, in the grid's sort but not "
+                    + "grouped; `GridExportRows.Selected` gives your own code the same rows. A CSV holds each cell's "
+                    + "text as the grid shows it; a workbook keeps numbers, dates and yes-or-no values as values a spreadsheet can sum and sort. A PDF prints the rows on "
                     + "landscape A4 pages that repeat the column headings, puts each group's rows under its own "
                     + "heading and ends with the totals; it uses the standard Helvetica font, so letters outside "
                     + "Western European alphabets show as question marks. In a CSV, text a spreadsheet would run as a "
@@ -15381,7 +15383,7 @@ public static class ExampleCatalog
                 typeof(FilterJoin),
                 typeof(GridFilterMode), typeof(GridFilterContext), typeof(ColumnPin), typeof(GridCellEdit<>),
                 typeof(GridCellEditContext<>), typeof(GridEditMode), typeof(GridRowEdit<>), typeof(GridRowDelete<>),
-                typeof(GridState), typeof(ColumnAggregate), typeof(GridAggregate), typeof(GridBatchEdit<>),
+                typeof(GridState), typeof(GridExportRows), typeof(ColumnAggregate), typeof(GridAggregate), typeof(GridBatchEdit<>),
                 typeof(SortableMove<>), typeof(MoveCheck),
             ],
             Keyboard =
@@ -15592,6 +15594,9 @@ public static class ExampleCatalog
                 "The Columns menu lists every column as a checkbox item, in the grid's column order, and stays open "
                     + "while the user turns several on or off. The item for the last column shown, or for a column "
                     + "with `Hideable=\"false\"`, is disabled.",
+                "While rows are selected, the Export menu starts with a \"Selected rows only\" checkbox item "
+                    + "(`Labels.ExportSelected`), and the menu stays open when it's turned on or off so a format can "
+                    + "be chosen next.",
                 "After a column is hidden from its own menu, whose button goes with it, focus moves to the Columns "
                     + "menu's button, and the change is read out, such as \"Region hidden\".",
                 "After a move from its menu, focus stays on the column's menu button in its new place, and the move "
@@ -15698,6 +15703,7 @@ public static class ExampleCatalog
                 new("group-by", "The list that chooses the columns to group by."),
                 new("column-chooser", "The Columns menu, which hides and shows columns."),
                 new("export", "The Export menu, which downloads the rows as a file."),
+                new("export-selected", "The Export menu's \"Selected rows only\" checkbox, while rows are selected."),
                 new("group", "A group's heading row."),
                 new("group-toggle", "The button that opens and closes a group."),
                 new("group-content", "What `GroupTemplate` draws inside a group's toggle button."),
@@ -15861,6 +15867,8 @@ public static class ExampleCatalog
                     + "mark.",
                 "In Playwright, wrap the export choice in `page.RunAndWaitForDownloadAsync`.",
                 "`ExportCsvAsync` returns the text itself.",
+                "Once rows are selected, `Menu(\"Export\").ChooseAsync(\"Selected rows only\")` turns the box on or "
+                    + "off, and `Checked(\"Selected rows only\")`, or `CheckedAsync` in Playwright, reads it.",
                 "The download's `SuggestedFilename` is the export's name (`ExportFileName`, or else the grid's "
                     + "label) with its extension, but in WebKit on Linux it has an underscore for each space.",
                 "Rows carry `data-key` and `data-selected`, a row being added or not yet saved carries `data-new`, a "
@@ -15882,9 +15890,11 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"jobs\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders, and `trailblazor.control.used` with `trailblazor.action` `sort`, `filter`, `search`, "
                     + "`page`, `page_size`, `select`, `move`, `group`, `expand`, `collapse`, `edit`, `resize`, "
-                    + "`reorder`, `hide`, `show`, `open_detail`, `close_detail`, `save_changes`, `discard_changes`, `copy`, "
-                    + "`paste`, `delete`, `undo_delete`, `add`, `export_csv`, `export_excel` or `export_pdf` for "
-                    + "each of those the user does; a `move` also says whether a `pointer` or the `keyboard` made it. "
+                    + "`reorder`, `hide`, `show`, `open_detail`, `close_detail`, `save_changes`, `discard_changes`, "
+                    + "`copy`, `paste`, `delete`, `undo_delete`, `add`, `export_csv`, `export_excel` or `export_pdf` "
+                    + "for each of those the user does; a `move` also says whether a `pointer` or the `keyboard` made "
+                    + "it. An export of the selected rows counts the same, and turning \"Selected rows only\" on or "
+                    + "off isn't counted. "
                     + "In a grid that edits in batches, `delete` and `undo_delete` count marking and restoring a row, "
                     + "which is deleted only once the changes are saved, `add` counts each press of Add row, and "
                     + "`delete` also counts removing an added row.",

@@ -9054,3 +9054,7 @@ Trailblazor.TbColumn<TItem>.ExportBy.get -> System.Func<TItem, object?>?
 Trailblazor.TbColumn<TItem>.ExportBy.set -> void
 Trailblazor.TbColumn<TItem>.ExportTitle.get -> string?
 Trailblazor.TbColumn<TItem>.ExportTitle.set -> void
+Trailblazor.DataGridLabels.ExportSelected.get -> string?
+Trailblazor.DataGridLabels.ExportSelected.init -> void
+Trailblazor.GridExportRows.Selected = 2 -> Trailblazor.GridExportRows
+const Trailblazor.TbStrings.DataGridExportSelected = "DataGrid.ExportSelected" -> string!

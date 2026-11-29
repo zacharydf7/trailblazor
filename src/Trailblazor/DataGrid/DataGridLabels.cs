@@ -78,6 +78,11 @@ public sealed record DataGridLabels
     /// text for <see cref="TbStrings.DataGridExportPdf"/>.</summary>
     public string? ExportPdf { get; init; }
 
+    /// <summary>The Export menu's checkbox, offered while rows are selected, that limits the download to those rows:
+    /// "Selected rows only" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridExportSelected"/>.
+    /// </summary>
+    public string? ExportSelected { get; init; }
+
     /// <summary>Names a data grid's pages; <c>{0}</c> is the grid's name: "Pages of {0}" in English. Leave it null for
     /// the app's text for <see cref="TbStrings.DataGridPages"/>.</summary>
     public string? Pages { get; init; }

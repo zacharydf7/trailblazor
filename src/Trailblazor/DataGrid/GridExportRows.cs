@@ -9,4 +9,9 @@ public enum GridExportRows
 
     /// <summary>Every row, whatever the filters, in the grid's sort, with every column, hidden ones too.</summary>
     All,
+
+    /// <summary>The selected rows, from every page and whatever the filters, in the grid's sort, with the columns
+    /// shown, in their order. With a <see cref="TbDataGrid{TItem}.DataProvider"/>, they come in the order they were
+    /// selected, without asking the provider.</summary>
+    Selected,
 }
