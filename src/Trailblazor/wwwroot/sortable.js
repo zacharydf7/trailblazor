@@ -226,10 +226,11 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
     // A list with an item size draws only the items near the view, and tells the server which those are as the page or
     // a box around the list scrolls. Every item is the item size tall, and the list's gap apart.
     const virtual = () => 'itemSize' in list.dataset;
-    const reportView = rowsNearView(list, () => list.getBoundingClientRect().top,
+    const measure = rowsNearView(list, () => list.getBoundingClientRect().top,
         () => Number(list.dataset.itemSize) + (parseFloat(getComputedStyle(list).rowGap) || 0),
         (start, count) => callDotNet(events, 'OnView', start, count));
-    const frame = frames(list, reportView);
+    // A render can take the item size away between the frame's request and its run.
+    const frame = frames(list, () => virtual() && measure());
     const scheduleView = () => {
         if (virtual()) {
             frame.request();

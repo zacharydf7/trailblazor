@@ -90,6 +90,20 @@ public class KanbanVirtualizeTests(BrowserFixture fixture) : BrowserTest(fixture
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Kanban_ShouldMoveACardToTheEndOfALongColumnAndFocusIt_WhenItsMenuIsClicked(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await Handle(page, "Clear the culvert").ClickAsync();
+
+        await page.GetByRole(AriaRole.Menuitem, new() { Name = "Move to Backlog", Exact = true }).ClickAsync();
+
+        await Expect(Backlog(page).Locator("[data-text='Clear the culvert']"))
+            .ToHaveAttributeAsync("aria-posinset", "2001");
+        await Expect(Handle(page, "Clear the culvert")).ToBeFocusedAsync();
+        await Expect(Handle(page, "Clear the culvert")).ToBeInViewportAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Kanban_ShouldDropACardDeepInALongColumn_WhenTheBoardScrollsUnderTheDrag(string browser)
     {
         var page = await OpenReadyAsync(browser);
@@ -107,8 +121,9 @@ public class KanbanVirtualizeTests(BrowserFixture fixture) : BrowserTest(fixture
             + "done() : requestAnimationFrame(check); check(); })");
         await page.Mouse.MoveAsync(x, box.Y + box.Height / 2, new() { Steps = 5 });
         await Expect(Card(page, "Rebuild the stile")).ToBeAttachedAsync();
-        var target = await page.EvaluateAsync<string>("({ x, y }) => document.elementFromPoint(x, y)"
-            + ".closest('[data-part=item]').getAttribute('aria-posinset')", new { x = (double)x, y = (double)(box.Y + box.Height / 2) });
+        var target = await Backlog(page).EvaluateAsync<string>("(list, y) => [...list.querySelectorAll("
+            + "':scope > [data-part=item]')].find(item => item.getBoundingClientRect().top > y)"
+            + ".getAttribute('aria-posinset')", (double)(box.Y + box.Height / 2));
         var card = Backlog(page).Locator($"[aria-posinset='{target}']");
         var onto = (await card.BoundingBoxAsync())!;
         await page.Mouse.MoveAsync(x, onto.Y + onto.Height / 4, new() { Steps = 3 });

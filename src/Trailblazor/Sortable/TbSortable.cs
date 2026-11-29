@@ -369,8 +369,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         }
     }
 
-    // A move chosen from the handle's menu names the item, which is found where it is now. A key or the menu keeps focus
-    // with the item, since the menu's button may be drawn anew; a drop leaves focus where it is.
+    // A move chosen from the handle's menu names the item, which is found where it is now. A key or the menu keeps
+    // focus with the item, since the menu's button may be drawn anew; a drop leaves focus where it is.
     private Task UserMoveAsync(TItem item, int to, string input) =>
         UserMoveAsync(IndexOf(IdOf(item)), to, input, follow: true);
 

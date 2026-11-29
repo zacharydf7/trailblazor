@@ -26,7 +26,8 @@ public class TbKanbanVirtualizeTests : BunitContext
 
         var cards = Cards(cut, "Backlog");
         Assert.Equal(40, cards.Count);
-        Assert.Equal(["40", "2000"], [cards[^1].GetAttribute("aria-posinset")!, cards[^1].GetAttribute("aria-setsize")!]);
+        Assert.Equal(["40", "2000"],
+            [cards[^1].GetAttribute("aria-posinset")!, cards[^1].GetAttribute("aria-setsize")!]);
         Assert.Equal(["--_tb-sortable-skipped: 1960"], Spacers(cut, "Backlog"));
         Assert.Equal(["2", "2"], Cards(cut, "To do").Select(card => card.GetAttribute("aria-setsize")!));
         Assert.Contains("--_tb-sortable-item-size: 64px", List(cut, "Backlog").ParentElement!.GetAttribute("style"));
