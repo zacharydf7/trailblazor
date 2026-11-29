@@ -117,8 +117,8 @@ const showSoon = anchor => {
 // The tooltip is inside the anchor, so moving onto it keeps it open, unless it's forced over the anchor and lets
 // presses through. The CSS bridges the gap onto the tooltip, and the hide delay covers a path that strays off the
 // bridge (WCAG 1.4.13 hoverable).
-// A touch has no hover: its user gets a tooltip by focusing a text field or by pressing a trigger that does nothing
-// else, so a touch neither starts a tooltip's show delay nor hides one when it leaves the trigger.
+// A touch has no hover: its user gets a tooltip by focusing a text field, by pressing a trigger that does nothing else
+// or by a long press, so a touch neither starts a tooltip's show delay nor hides one when it leaves the trigger.
 document.addEventListener('pointerover', event => {
     const anchor = anchorOf(event.target);
     if (anchor && heldOf(anchor) === undefined && event.pointerType !== 'touch'
@@ -155,11 +155,81 @@ document.addEventListener('focusout', event => {
         hide(anchor);
     }
 });
+// A touch held still on a trigger shows its tooltip, as on Android, since on a touch screen that is the only way to
+// read the name of an icon-only button. The press then neither clicks the trigger nor opens the browser's own menu.
+const longPressDelay = 500;
+const longPressSlop = 10;
+// A long press may end with no click at all, so only a click this soon after the finger lifts is the press's.
+const clickWindow = 1000;
+// A text field keeps the platform's long press for selecting and pasting, and shows its tooltip on focus anyway.
+const textEntry = 'input:not([type=button], [type=checkbox], [type=radio], [type=submit], [type=reset]), textarea, '
+    + '[contenteditable]';
+/** @type {{ anchor: Element, x: number, y: number, timer: number, shown: boolean, until: number } | null} */
+let pressing = null;
+
+const showPressed = () => {
+    if (pressing && !pressing.shown) {
+        clearTimeout(pressing.timer);
+        pressing.shown = true;
+        show(pressing.anchor, true);
+    }
+};
+
+const startLongPress = (/** @type {Element} */ anchor, /** @type {PointerEvent} */ event) => {
+    pressing = { anchor, x: event.clientX, y: event.clientY, timer: 0, shown: false, until: Infinity };
+    pressing.timer = setTimeout(showPressed, longPressDelay);
+};
+
+// A press that lifts or moves before the delay is a tap or a scroll, so it goes on as one.
+const dropLongPress = () => {
+    if (pressing && !pressing.shown) {
+        clearTimeout(pressing.timer);
+        pressing = null;
+    }
+};
+
+const liftLongPress = () => {
+    if (pressing?.shown) {
+        pressing.until = performance.now() + clickWindow;
+    }
+
+    dropLongPress();
+};
+
+document.addEventListener('pointermove', event => {
+    if (pressing && Math.hypot(event.clientX - pressing.x, event.clientY - pressing.y) > longPressSlop) {
+        dropLongPress();
+    }
+});
+document.addEventListener('pointerup', liftLongPress);
+document.addEventListener('pointercancel', liftLongPress);
+// Captured on the window, so the click a long press ends with never reaches the trigger or the app.
+window.addEventListener('click', event => {
+    if (pressing?.shown && performance.now() <= pressing.until
+        && pressing.anchor.contains(/** @type {Node} */ (event.target))) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        pressing = null;
+    }
+}, true);
+// Some browsers fire contextmenu for a resting finger sooner than the delay, which then counts as the long press.
+document.addEventListener('contextmenu', event => {
+    if (pressing && pressing.until === Infinity && pressing.anchor.contains(/** @type {Node} */ (event.target))) {
+        event.preventDefault();
+        showPressed();
+    }
+});
+
 // A press on a trigger that's off, or on one that isn't a control, such as a relative timestamp, does nothing else,
 // so it shows the tooltip, on touch too; the next press anywhere else hides it. A tooltip shown for keyboard focus stays, as focus
 // does.
 document.addEventListener('pointerdown', event => {
     const anchor = anchorOf(event.target);
+    if (pressing) {
+        clearTimeout(pressing.timer);
+        pressing = null;
+    }
+
     if (shown?.byPointer && !shown.anchor.contains(event.target)) {
         hideShown();
     }
@@ -176,6 +246,11 @@ document.addEventListener('pointerdown', event => {
     }
 
     hide(anchor);
+    // A context menu's long press, and a sortable item's pickup, win over a tooltip inside them.
+    if (event.pointerType === 'touch' && trigger?.contains(event.target) && !trigger.matches(textEntry)
+        && !trigger.closest('.tb-context-menu:not([data-disabled]), .tb-sortable__item')) {
+        startLongPress(anchor, event);
+    }
 });
 
 // Escape always dismisses a tooltip (WCAG 1.4.13), even one still waiting to show. The Escape that hides a shown one

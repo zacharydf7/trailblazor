@@ -402,8 +402,9 @@ public static class ExampleCatalog
             AppDuties =
             [
                 "Don't cut off text sighted people need unless `ShowFullText` shows it or the page shows it somewhere "
-                    + "else. A touch user sees the tooltip only by tapping the text, which inside a link or button "
-                    + "follows it instead, so show text they need somewhere else there.",
+                    + "else. A touch user sees the tooltip by tapping the text, or, inside a link or button, where a "
+                    + "tap follows the control, only by holding a finger on it, so show text they need somewhere else "
+                    + "there.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -3295,8 +3296,9 @@ public static class ExampleCatalog
                     + "its name. `Variant` and `Tone` work as they do for a [button](components/button).",
                     typeof(IconButtonExample)),
                 new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`.", typeof(IconButtonSizeExample)),
-                new("tooltip", "Tooltip", "`ShowTooltip` shows the button's name on hover and on keyboard focus, so "
-                    + "sighted people can read it too.", typeof(IconButtonTooltipExample)),
+                new("tooltip", "Tooltip", "`ShowTooltip` shows the button's name on hover, on keyboard focus and "
+                    + "when a finger rests on it for half a second, so sighted people can read it too.",
+                    typeof(IconButtonTooltipExample)),
                 new("toggle", "Toggle", "`@bind-Pressed` makes the button a toggle. Keep the same `AriaLabel` whether "
                     + "it's on or off, since `aria-pressed` tells which.", typeof(IconButtonToggleExample)),
                 new("quiet", "Quiet pressed look", "`PressedLook.Quiet` marks a pressed toggle with a tint and a bar "
@@ -4040,8 +4042,8 @@ public static class ExampleCatalog
             [
                 "A `group` named by its `Label` through `aria-labelledby`, or by its `AriaLabel` when it has no "
                     + "label, and described by its `HelperText`. A group with neither name throws when it renders. An "
-                    + "item with only an icon needs an `AriaLabel` of its own, which also shows in a tooltip on hover "
-                    + "and keyboard focus, and a blank one throws.",
+                    + "item with only an icon needs an `AriaLabel` of its own, which also shows in a tooltip on hover, "
+                    + "keyboard focus and a long press, and a blank one throws.",
             ],
             Announcements =
             [
@@ -12336,7 +12338,8 @@ public static class ExampleCatalog
                 "For links, buttons or anything longer to read, use a [popover](components/popover), which the "
                     + "keyboard can reach.",
                 "For something people need in order to use the page, put it on the page, such as a field's "
-                    + "`HelperText`, because a tap on an enabled button doesn't show a tooltip.",
+                    + "`HelperText`, because on a touch screen only a long press shows it, which people may not think "
+                    + "to try.",
                 "To say why a button is off, use its `DisabledReason`, which also shows in a tooltip on a tap.",
                 "For an icon button's name, use the [icon button](components/icon-button)'s `ShowTooltip`.",
             ],
@@ -12361,14 +12364,15 @@ public static class ExampleCatalog
                     + "reaches shows at once, as along a toolbar, until half a second after the last one hides. A touch "
                     + "has no hover, so it shows a tooltip by focusing a text field, by tapping a button marked "
                     + "`aria-disabled`, such as one with a `DisabledReason`, or by tapping a trigger that isn't a "
-                    + "control, such as text or an icon.", typeof(TooltipDelayExample)),
+                    + "control, such as text or an icon. Holding a finger on a trigger for half a second, whatever "
+                    + "`ShowDelay` is, shows its tooltip too.", typeof(TooltipDelayExample)),
                 new("turning-off", "Turning a tooltip off", "`Disabled`, or `Text` left blank, shows no tooltip and "
                     + "adds no description, so a tooltip that only sometimes applies needs no `@if`. The switch here "
                     + "turns the delete button's tooltip off.", typeof(TooltipDisabledExample)),
                 new("from-code", "Showing it from code", "`@bind-Open` holds a tooltip open or shut from code, such as "
                     + "a first-visit hint held open until it's dismissed; null hands it back to hover and focus. While "
-                    + "it's held, hover and focus leave it alone. Escape, or another tooltip showing, still hides one "
-                    + "held open and sets `Open` back to null.", typeof(TooltipOpenExample)),
+                    + "it's held, hover, focus and a long press leave it alone. Escape, or another tooltip showing, "
+                    + "still hides one held open and sets `Open` back to null.", typeof(TooltipOpenExample)),
                 new("width", "Width and styling", "`MaxWidth` sets how wide a tooltip grows before wrapping, 18rem "
                     + "unless set. `BubbleClass` styles the bubble, and `Class` styles the anchor around the control.",
                     typeof(TooltipWidthExample)),
@@ -12403,6 +12407,11 @@ public static class ExampleCatalog
                 "A click or tap on a button marked `aria-disabled`, or on a trigger that isn't a control and sits "
                     + "in none, such as a relative timestamp, cut-off text or an icon, shows its tooltip instead, so "
                     + "someone on a touch screen can read it; the press does nothing else anyway.",
+                "A finger held still on a trigger for half a second shows its tooltip, as on Android, so someone on a "
+                    + "touch screen can read an icon-only button's name. That press doesn't click the button or open "
+                    + "the browser's own menu, and the next press, on the trigger or anywhere else, hides the tooltip. "
+                    + "A text field keeps the platform's long press for selecting and pasting, and inside a "
+                    + "[context menu](components/context-menu) area or a sortable item, their own long press wins.",
                 "Moving the pointer onto the tooltip keeps it open.",
                 "Only one tooltip shows at a time: showing one, by hover or focus, hides any other, including one "
                     + "shown for keyboard focus or held open with `Open`.",
@@ -12437,6 +12446,8 @@ public static class ExampleCatalog
                 "`await page.Tb().Tooltip(\"Add\").TextAsync()` from `Trailblazor.Testing.Playwright` rests the "
                     + "pointer on the button named \"Add\" and returns the tooltip's text once it shows.",
                 "The Playwright `Tooltip` helper also takes a locator for the trigger.",
+                "A long press needs a touch pointer: dispatch `pointerdown` with `pointerType: \"touch\"` on the "
+                    + "trigger, and the tooltip shows half a second later.",
                 "By hand, tab to or hover the trigger, since `FocusAsync` after a click isn't keyboard focus, then "
                     + "find the tooltip with `GetByRole(AriaRole.Tooltip)`, adding `IncludeHidden = true` for one "
                     + "with `Describes=\"false\"`.",

@@ -24,6 +24,7 @@ Familiar apps: the icon bars in Gmail and Google Docs, GitHub's issue actions
 ## Touch
 
 - [x] A tap activates it and doesn't leave a tooltip open, since the press hides it and cancels its timer. `tooltip.js`
+- [x] With `ShowTooltip`, a finger held on it for half a second shows its name, and that press doesn't activate it. `TooltipTests.Tooltip_ShouldShowAndHoldBackTheClick_WhenATouchIsHeldOnItsTrigger`
 - [x] The smallest size keeps a square target of at least 26px. `trailblazor.css`
 - [ ] The hover color doesn't stay on after a tap. UNCONFIRMED
 
@@ -40,4 +41,3 @@ Familiar apps: the icon bars in Gmail and Google Docs, GitHub's issue actions
 ## Not applicable
 
 - A tooltip by default: it's opt-in with `ShowTooltip`, since a familiar icon in a labeled row doesn't need one.
-- A name on touch: a finger can't hover, so people on touch only get the name through a screen reader.

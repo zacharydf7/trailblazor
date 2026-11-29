@@ -1,0 +1,18 @@
+@page "/tooltip-long-press"
+
+@* A text field keeps the platform's long press, and a context menu's long press wins over a tooltip inside it. *@
+<TbStack Gap="4">
+    <TbTooltip Text="Up to 40 characters">
+        <input aria-label="Trail name" />
+    </TbTooltip>
+    <TbContextMenu AriaLabel="Card actions">
+        <ChildContent>
+            <TbSurface Outlined style="padding: 1rem">
+                <TbIconButton Icon="BuiltInIcons.More" AriaLabel="Share the card" ShowTooltip />
+            </TbSurface>
+        </ChildContent>
+        <Items>
+            <TbMenuItem>Rename</TbMenuItem>
+        </Items>
+    </TbContextMenu>
+</TbStack>

@@ -10,7 +10,7 @@ Familiar apps: Windows and macOS toolbar tips, VS Code's toolbar, a browser's `t
 - [x] Tabbing away hides it. `TooltipTests.Tooltip_ShouldClose_WhenFocusMovesAway`
 - [x] Escape hides it while the trigger has focus. `TooltipTests.Tooltip_ShouldDescribeTheTriggerAndCloseOnEscape_WhenTheTriggerHasFocus`
 - [x] Escape also hides a tooltip the pointer opened, wherever focus is. `tooltip.js`
-- [x] Escape hides a tooltip held open with `Open` and sets `Open` back to null, and so does another tooltip showing. A tooltip held open or shut ignores hover and focus (focus: `tooltip.js`). Released to null, it hides unless the pointer or focus is on it. `TooltipTests.Open_ShouldHoldTheTooltipUntilEscapeHandsItBack_WhenTheAppSetsIt`, `TbTooltipTests.Open_ShouldMarkTheBubbleAndReportADismissal_WhenTheAppHoldsItOpen`, `TooltipTests.Open_ShouldHideTheHeldTooltip_WhenReleasedOrAnotherShows`
+- [x] Escape hides a tooltip held open with `Open` and sets `Open` back to null, and so does another tooltip showing. A tooltip held open or shut ignores hover, focus and a long press (focus and long press: `tooltip.js`). Released to null, it hides unless the pointer or focus is on it. `TooltipTests.Open_ShouldHoldTheTooltipUntilEscapeHandsItBack_WhenTheAppSetsIt`, `TbTooltipTests.Open_ShouldMarkTheBubbleAndReportADismissal_WhenTheAppHoldsItOpen`, `TooltipTests.Open_ShouldHideTheHeldTooltip_WhenReleasedOrAnotherShows`
 - [x] Escape also stops a tooltip still waiting out its show delay. `TooltipTests.Tooltip_ShouldStayHidden_WhenEscapeIsPressedDuringItsShowDelay`
 - [x] The Escape that hides a tooltip doesn't also close the dialog around it. `DialogTests.Dialog_ShouldHideTheTooltipFirstAndCancelNext_WhenEscapeIsPressedWithATooltipOpen`
 - [x] A disabled button that stays focusable shows its tooltip on Tab. `ButtonTests.Button_ShouldStayInTheTabOrderAndShowItsTooltip_WhenDisabledButFocusable`
@@ -37,6 +37,9 @@ Familiar apps: Windows and macOS toolbar tips, VS Code's toolbar, a browser's `t
 ## Touch
 
 - [x] A touch neither starts a tooltip's show delay nor hides a tooltip when it leaves the trigger, so a tap on an enabled button shows no tooltip, and a text field's tooltip stays when the finger lifts. `TooltipTests.Tooltip_ShouldNotStartItsWait_WhenATouchArrives`, `TooltipTests.Tooltip_ShouldStay_WhenATouchLeavesItsTrigger`
+- [x] A finger held still on a trigger for half a second shows its tooltip, and that press doesn't click the trigger or open the browser's menu, even when the browser fires its menu sooner than the half second. `TooltipTests.Tooltip_ShouldShowAndHoldBackTheClick_WhenATouchIsHeldOnItsTrigger`, `TooltipTests.Tooltip_ShouldShowAtOnce_WhenTheBrowserSendsContextMenuDuringAHeldTouch`, `TooltipTests.Tooltip_ShouldShowAndHoldBackTheClick_WhenARealTouchIsHeldOnItsTrigger`
+- [x] A press that lifts or moves sooner is a tap or a scroll, and a click more than a second after a long press lifted is the trigger's own. `TooltipTests.Tooltip_ShouldStayHiddenAndLetTheClickThrough_WhenATouchTaps`, `TooltipTests.Tooltip_ShouldStayHidden_WhenATouchMovesBeforeTheLongPress`, `TooltipTests.Trigger_ShouldTakeAClick_WhenItComesLongAfterALongPressLifted`
+- [x] A text field keeps the platform's long press, and inside a context menu area or a sortable item their own long press wins. `TooltipTests.Tooltip_ShouldLeaveTheLongPressAlone_WhenItsTriggerIsATextFieldOrInAContextMenu`
 - [x] A tap into a text field shows it, since a text field's focus counts as keyboard focus. `tooltip.js`
 - [x] A tap on a trigger that isn't a control and sits in none, such as a relative timestamp or cut-off text, shows its tooltip too; inside a button the tap is the button's. `TimestampTests.Relative_ShouldShowTheExactTime_WhenTapped`, `TextTests.FullText_ShouldShowItsTooltip_WhenTapped`, `TimestampTests.Relative_ShouldLeaveTheTapToTheButton_WhenInsideOne`
 - [x] A tap on a button marked `aria-disabled` shows its tooltip, since the tap does nothing else, and a tap elsewhere hides it. `ButtonTests.Button_ShouldSayWhyItIsOff_WhenHoveredFocusedOrTapped`
@@ -58,4 +61,3 @@ Familiar apps: Windows and macOS toolbar tips, VS Code's toolbar, a browser's `t
 - Enter or Space closing the tooltip: it still describes a focused control, and familiar libraries differ.
 - Staying open while the pointer or focus is still on its trigger: it hides when either one leaves, which WCAG 1.4.13 allows.
 - Links or buttons in the bubble: the keyboard can't reach it, so that content belongs in a popover.
-- Long press to show the tooltip, as on Android: the docs send what touch users need to the page or a popover.

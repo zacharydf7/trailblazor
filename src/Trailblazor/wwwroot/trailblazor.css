@@ -5399,6 +5399,11 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         display: inline-flex;
     }
 
+    /* A long press shows the tooltip, so keep Safari from opening its own menu for a link. */
+    :is(.tb-tooltip-anchor, .tb-text--full-text) {
+        -webkit-touch-callout: none;
+    }
+
     /* A button's name and the reason it's off each take a line of its tooltip. */
     .tb-tooltip__line {
         display: block;

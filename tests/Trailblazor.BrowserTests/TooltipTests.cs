@@ -634,6 +634,134 @@ public class TooltipTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByRole(AriaRole.Tooltip, new() { Name = "Copy the selection" })).ToBeHiddenAsync();
     }
 
+    private const string CountClicks =
+        "button => { window.clicks = 0; button.addEventListener('click', () => window.clicks++); }";
+
+    // Whether a contextmenu event on the element went on to the browser, rather than being held back.
+    private const string MenuGoesOn =
+        "element => element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))";
+
+    private static readonly Dictionary<string, object> Touch = new() { ["pointerType"] = "touch" };
+
+    private async Task<(IPage Page, ILocator Add, ILocator Tooltip)> OpenAddAsync(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tooltip");
+        var add = page.GetByRole(AriaRole.Button, new() { Name = "Add" });
+        await Expect(add.Locator("xpath=..")).ToHaveAttributeAsync("data-ready", "");
+        await add.EvaluateAsync(CountClicks);
+        return (page, add, page.GetByRole(AriaRole.Tooltip, new() { Name = "Add an item" }));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldShowAndHoldBackTheClick_WhenATouchIsHeldOnItsTrigger(string browser)
+    {
+        var (page, add, tooltip) = await OpenAddAsync(browser);
+
+        await add.DispatchEventAsync("pointerdown", Touch);
+        await Expect(tooltip).ToBeVisibleAsync();
+        Assert.False(await add.EvaluateAsync<bool>(MenuGoesOn));
+        await add.DispatchEventAsync("pointerup", Touch);
+        await add.DispatchEventAsync("click");
+
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => window.clicks"));
+        await Expect(tooltip).ToBeVisibleAsync();
+        await page.Locator("body").DispatchEventAsync("pointerdown", Touch);
+        await Expect(tooltip).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldStayHiddenAndLetTheClickThrough_WhenATouchTaps(string browser)
+    {
+        var (page, add, tooltip) = await OpenAddAsync(browser);
+
+        await add.DispatchEventAsync("pointerdown", Touch);
+        await add.DispatchEventAsync("pointerup", Touch);
+        await add.DispatchEventAsync("click");
+        await page.WaitForTimeoutAsync(800);
+
+        await Expect(tooltip).ToBeHiddenAsync();
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.clicks"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldStayHidden_WhenATouchMovesBeforeTheLongPress(string browser)
+    {
+        var (page, add, tooltip) = await OpenAddAsync(browser);
+
+        await add.DispatchEventAsync("pointerdown", new Dictionary<string, object>
+            { ["pointerType"] = "touch", ["clientX"] = 10, ["clientY"] = 10 });
+        await add.DispatchEventAsync("pointermove", new Dictionary<string, object>
+            { ["pointerType"] = "touch", ["clientX"] = 10, ["clientY"] = 60 });
+        await page.WaitForTimeoutAsync(800);
+
+        await Expect(tooltip).ToBeHiddenAsync();
+    }
+
+    // Some browsers fire contextmenu for a resting finger before the long press's own wait is up.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldShowAtOnce_WhenTheBrowserSendsContextMenuDuringAHeldTouch(string browser)
+    {
+        var (_, add, tooltip) = await OpenAddAsync(browser);
+
+        await add.DispatchEventAsync("pointerdown", Touch);
+        var menuWentOn = await add.EvaluateAsync<bool>(MenuGoesOn);
+
+        Assert.False(menuWentOn);
+        await Expect(tooltip).ToBeVisibleAsync(new() { Timeout = 300 });
+    }
+
+    // A long press may end with no click, so a click well after the finger lifts belongs to someone else.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Trigger_ShouldTakeAClick_WhenItComesLongAfterALongPressLifted(string browser)
+    {
+        var (page, add, tooltip) = await OpenAddAsync(browser);
+        await add.DispatchEventAsync("pointerdown", Touch);
+        await Expect(tooltip).ToBeVisibleAsync();
+        await add.DispatchEventAsync("pointerup", Touch);
+
+        await page.WaitForTimeoutAsync(1200);
+        await add.DispatchEventAsync("click");
+
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.clicks"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldLeaveTheLongPressAlone_WhenItsTriggerIsATextFieldOrInAContextMenu(string browser)
+    {
+        var page = await OpenAsync(browser, "/tooltip-long-press");
+        var field = page.GetByRole(AriaRole.Textbox, new() { Name = "Trail name" });
+        var share = page.GetByRole(AriaRole.Button, new() { Name = "Share the card" });
+        await Expect(share.Locator("xpath=..")).ToHaveAttributeAsync("data-ready", "");
+
+        await field.DispatchEventAsync("pointerdown", Touch);
+        await page.WaitForTimeoutAsync(700);
+        Assert.True(await field.EvaluateAsync<bool>(MenuGoesOn));
+        await field.DispatchEventAsync("pointerup", Touch);
+        await share.DispatchEventAsync("pointerdown", Touch);
+        await page.WaitForTimeoutAsync(700);
+
+        await Expect(page.GetByRole(AriaRole.Tooltip, new() { Name = "Share the card" })).ToBeHiddenAsync();
+    }
+
+    // Only Chromium can drive a real touch from Playwright, which brings the browser's own long-press events.
+    [Fact]
+    public async Task Tooltip_ShouldShowAndHoldBackTheClick_WhenARealTouchIsHeldOnItsTrigger()
+    {
+        var page = await OpenAsync("chromium", "/examples/tooltip", new() { HasTouch = true });
+        var add = page.GetByRole(AriaRole.Button, new() { Name = "Add" });
+        await Expect(add.Locator("xpath=..")).ToHaveAttributeAsync("data-ready", "");
+        await add.EvaluateAsync(CountClicks);
+        var box = (await add.BoundingBoxAsync())!;
+        var touch = await page.Context.NewCDPSessionAsync(page);
+
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", box.X + box.Width / 2, box.Y + box.Height / 2);
+        await Expect(page.GetByRole(AriaRole.Tooltip, new() { Name = "Add an item" })).ToBeVisibleAsync();
+        await DialogMoveAndResizeTests.TouchAsync(touch, "touchEnd", null, null);
+        await page.WaitForTimeoutAsync(300);
+
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => window.clicks"));
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tooltip_ShouldStay_WhenATouchLeavesItsTrigger(string browser)
     {
