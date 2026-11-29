@@ -3,14 +3,15 @@ using Microsoft.AspNetCore.Components.Rendering;
 
 namespace Trailblazor;
 
-// A grid row, drawn by the grid's own markup, that draws again only when its item, its selection, its class, its label,
-// whether its details are open, its place in a tree, the cell it edits, its item's RowVersion or the grid's rows
-// changed, so a click on one row doesn't redraw the rest. C#, so it can stay internal.
+// A grid row, drawn by the grid's own markup, that draws again only when its item, its selection, its class, its
+// attributes, its label, whether its details are open, its place in a tree, the cell it edits, its item's RowVersion or
+// the grid's rows changed, so a click on one row doesn't redraw the rest. C#, so it can stay internal.
 internal sealed class GridRow<TItem> : ComponentBase
 {
     private TItem _item = default!;
     private bool _selected;
     private string? _class;
+    private IReadOnlyDictionary<string, object>? _attributes;
     private string? _label;
     private object? _version;
     private object? _editing;
@@ -26,6 +27,9 @@ internal sealed class GridRow<TItem> : ComponentBase
 
     [Parameter]
     public string? Class { get; set; }
+
+    [Parameter]
+    public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
     [Parameter]
     public string? Label { get; set; }
@@ -47,10 +51,11 @@ internal sealed class GridRow<TItem> : ComponentBase
 
     protected override void OnParametersSet()
     {
-        _changed = !Same(Item, _item) || Selected != _selected || Class != _class || Label != _label
+        _changed = !Same(Item, _item) || Selected != _selected || Class != _class
+            || !TbComponentBase.SameAttributes(Attributes, _attributes) || Label != _label
             || !Equals(Version, _version) || !Equals(Editing, _editing) || Expanded != _expanded || Tree != _tree;
-        (_item, _selected, _class, _label, _version, _editing, _expanded, _tree) =
-            (Item, Selected, Class, Label, Version, Editing, Expanded, Tree);
+        (_item, _selected, _class, _attributes, _label, _version, _editing, _expanded, _tree) =
+            (Item, Selected, Class, Attributes, Label, Version, Editing, Expanded, Tree);
     }
 
     protected override bool ShouldRender() => _changed;

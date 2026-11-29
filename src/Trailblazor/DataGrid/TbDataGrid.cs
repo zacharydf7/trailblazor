@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
@@ -233,6 +234,38 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// take the shade too.</summary>
     [Parameter]
     public Func<TItem, string?>? RowClass { get; set; }
+
+    /// <summary>Extra attributes for a row, such as an <c>id</c> a test finds it by. Any attribute the grid sets
+    /// itself wins, such as its ARIA attributes, <c>data-*</c> hooks and <c>class</c>; use <see cref="RowClass"/> to
+    /// add classes. A row whose attributes change draws again.</summary>
+    [Parameter]
+    public Func<TItem, IReadOnlyDictionary<string, object>?>? RowAttributes { get; set; }
+
+    /// <summary>Finds the item of the row a <see cref="TbContextMenu"/> around the grid opened on: each row carries its
+    /// key as <c>data-context-key</c>, so pass the menu's <see cref="ContextMenuContext.Key"/>. A row added to a grid
+    /// that edits in batches counts too. Returns false when the menu opened outside the rows, on the row being added
+    /// in place, or on a row that's gone.</summary>
+    public bool TryGetItem(string? contextKey, [MaybeNullWhen(false)] out TItem item)
+    {
+        var at = contextKey is null ? -1 : _rows.FindIndex(row => IdOf(row) == contextKey);
+        if (at >= 0)
+        {
+            item = _rows[at];
+            return true;
+        }
+
+        foreach (var (key, added) in _added)
+        {
+            if (_ids.IdOf(key) == contextKey)
+            {
+                item = added;
+                return true;
+            }
+        }
+
+        item = default;
+        return false;
+    }
 
     /// <summary>Extra CSS classes for the grid's inner parts.</summary>
     [Parameter]
@@ -1044,8 +1077,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             builder.AddComponentParameter(2, nameof(GridRow<TItem>.Version), _rowVersion);
             builder.AddComponentParameter(3, nameof(GridRow<TItem>.Editing),
                 _edit is { } edit && Equals(edit.Key, key) ? (edit, _editVersion) : null);
+            var attributes = RowAttributes?.Invoke(item);
             builder.AddComponentParameter(4, nameof(GridRow<TItem>.ChildContent),
-                Row(item, key, false, -1, null, AddedLabelOf(key), false, null));
+                Row(item, key, false, -1, null, AddedLabelOf(key), false, null, attributes));
+            builder.AddComponentParameter(5, nameof(GridRow<TItem>.Attributes), attributes);
             builder.CloseComponent();
         }
     }
@@ -1106,6 +1141,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         var key = KeyOf(item);
         var selected = IsSelected(item);
         var rowClass = RowClass?.Invoke(item);
+        var attributes = RowAttributes?.Invoke(item);
         var label = RowLabel?.Invoke(item);
         builder.OpenComponent<GridRow<TItem>>(0);
         builder.SetKey(key);
@@ -1120,7 +1156,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         builder.AddComponentParameter(7, nameof(GridRow<TItem>.Expanded), expanded);
         builder.AddComponentParameter(8, nameof(GridRow<TItem>.Tree), tree);
         builder.AddComponentParameter(9, nameof(GridRow<TItem>.ChildContent),
-            Row(item, key, selected, at, rowClass, label, expanded, tree));
+            Row(item, key, selected, at, rowClass, label, expanded, tree, attributes));
+        builder.AddComponentParameter(10, nameof(GridRow<TItem>.Attributes), attributes);
         builder.CloseComponent();
         if (expanded)
         {

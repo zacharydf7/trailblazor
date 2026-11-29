@@ -163,6 +163,11 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] In forced colors, a filtered column's filter button has a border in the system's highlight, since the color that marks it is repainted there. `DataGridKeysTests.FilteredColumn_ShouldOutlineItsFilterButtonInTheHighlight_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 
+## Row menu
+
+- [x] Each row carries its key as `data-context-key`, so a context menu around the grid opens for the row that was right-clicked, or for the row with focus when Shift+F10 is pressed, and `TryGetItem` turns the key back into the row's item, a row added in a batch included. `DataGridTests.RowContextMenu_ShouldActOnTheRowItOpenedOn_WhenRightClickedOrOpenedWithShiftF10`, `TbDataGridTests.Rows_ShouldCarryAContextKeyThatMapsBackToTheirItem_WhenRendered`, `TbDataGridBatchAddTests.TryGetItem_ShouldFindARowAddedInTheBatch_WhenGivenItsContextKey`
+- [x] `RowAttributes` adds the app's own attributes to each row, the grid's attributes win on a clash, and a row whose attributes change draws again. `TbDataGridTests.RowAttributes_ShouldReachEachRowButLeaveTheGridsOwnAttributes_WhenGiven`, `TbDataGridTests.RowAttributes_ShouldRedrawTheRow_WhenWhatItReadsFromOutsideTheItemChanges`
+
 ## Toolbar
 
 - [x] `ToolbarContent` shows the bar above the rows, with the content at its start, before the built-in controls. `TbDataGridTests.ToolbarContent_ShouldShowTheBarWithItBeforeTheBuiltInControls_WhenGiven`

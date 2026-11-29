@@ -869,4 +869,28 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
             .ToHaveAttributeAsync("data-ready", "");
         await page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RowContextMenu_ShouldActOnTheRowItOpenedOn_WhenRightClickedOrOpenedWithShiftF10(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid");
+        var huts = page.GetByRole(AriaRole.Grid, new() { Name = "Huts" });
+        var menu = page.GetByRole(AriaRole.Menu, new() { Name = "Hut actions" });
+        await Expect(page.Locator(".tb-context-menu:not([data-ready])")).ToHaveCountAsync(0);
+
+        // The menu closes on a scroll, and the scroll Playwright makes before a click is reported a frame later.
+        await huts.GetByRole(AriaRole.Gridcell, new() { Name = "Valley hut" }).ScrollIntoViewIfNeededAsync();
+        await page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+        await huts.GetByRole(AriaRole.Gridcell, new() { Name = "Valley hut" }).ClickAsync(
+            new() { Button = MouseButton.Right });
+        await menu.GetByRole(AriaRole.Menuitem, new() { Name = "Close Valley hut" }).ClickAsync();
+        await Expect(page.GetByLabel("Last action")).ToHaveTextAsync("Closed Valley hut.");
+
+        await huts.GetByRole(AriaRole.Gridcell, new() { Name = "Alder hut" }).ClickAsync();
+        await page.Keyboard.PressAsync("Shift+F10");
+        await Expect(menu.GetByRole(AriaRole.Menuitem, new() { Name = "Reserve a bed" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByLabel("Last action")).ToHaveTextAsync("Reserved a bed at Alder hut.");
+    }
 }

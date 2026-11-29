@@ -98,6 +98,18 @@ public class TbDataGridBatchAddTests : BunitContext
     }
 
     [Fact]
+    public async Task TryGetItem_ShouldFindARowAddedInTheBatch_WhenGivenItsContextKey()
+    {
+        var cut = RenderHikes();
+        await cut.Tb().Grid("Hikes").AddRowAsync();
+
+        var key = cut.Find("tbody > tr[data-new]").GetAttribute("data-context-key");
+
+        Assert.True(cut.Instance.TryGetItem(key, out var added));
+        Assert.Equal(_nextId - 1, added!.Id);
+    }
+
+    [Fact]
     public async Task AddRow_ShouldPutTheNewestRowFirstAndCountEachOnce_WhenPressedTwice()
     {
         var cut = RenderHikes();

@@ -1,0 +1,44 @@
+<TbStack Gap="3">
+    <TbContextMenu AriaLabel="Hut actions">
+        <ChildContent>
+            <TbDataGrid @ref="_grid" TItem="Hut" Items="_huts" AriaLabel="Huts" KeySelector="hut => hut.Id"
+                        CellNavigation>
+                <TbColumn Field="hut => hut.Name" />
+                <TbColumn Field="hut => hut.Beds" />
+            </TbDataGrid>
+        </ChildContent>
+        <Items>
+            @if (_grid.TryGetItem(context.Key, out var hut))
+            {
+                <TbMenuItem OnClick="@(() => _last = $"Reserved a bed at {hut.Name}.")">Reserve a bed</TbMenuItem>
+                <TbMenuItem OnClick="@(() => Close(hut))">Close @hut.Name</TbMenuItem>
+            }
+            else
+            {
+                <TbMenuItem OnClick="AddHut">Add a hut</TbMenuItem>
+            }
+        </Items>
+    </TbContextMenu>
+    <output aria-label="Last action">@_last</output>
+</TbStack>
+
+@code {
+    private TbDataGrid<Hut> _grid = default!;
+    private List<Hut> _huts = [new(1, "Alder hut", 12), new(2, "Summit hut", 6), new(3, "Valley hut", 20)];
+    private string _last = "";
+
+    private void AddHut()
+    {
+        var id = _huts.Count == 0 ? 1 : _huts.Max(hut => hut.Id) + 1;
+        _huts = [.. _huts, new(id, $"New hut {id}", 8)];
+        _last = $"Added New hut {id}.";
+    }
+
+    private void Close(Hut hut)
+    {
+        _huts = [.. _huts.Where(other => other != hut)];
+        _last = $"Closed {hut.Name}.";
+    }
+
+    private sealed record Hut(int Id, string Name, int Beds);
+}

@@ -291,7 +291,7 @@
                 @if (AddingInRow is { } adding)
                 {
                     @Row(adding.Item, NewRowKey, false, -1, null, Text(Labels.NewRow, TbStrings.DataGridNewRow), false,
-                        null)
+                        null, null)
                 }
                 @if (_failed)
                 {
@@ -476,9 +476,11 @@
         }
     </div>;
 
+    // The app's attributes come first, so the grid's own win on a clash.
     private RenderFragment Row(TItem item, object key, bool selected, int at, string? rowClass, string? label,
-        bool expanded, TreePlace? tree) =>
-        @<tr @ref="_rowRefs[key]" data-part="row" data-key="@_ids.IdOf(key)" data-selected="@(selected ? "" : null)"
+        bool expanded, TreePlace? tree, IReadOnlyDictionary<string, object>? attributes) =>
+        @<tr @attributes="attributes" @ref="_rowRefs[key]" data-part="row" data-key="@_ids.IdOf(key)"
+             data-context-key="@(Equals(key, NewRowKey) ? null : _ids.IdOf(key))" data-selected="@(selected ? "" : null)"
              data-new="@(IsNew(key) || IsAdded(key) ? "" : null)"
              data-index="@(CanReorder && !IsNew(key) && !IsAdded(key) ? at : null)"
              data-deleted="@(IsDeleted(key) ? "" : null)"

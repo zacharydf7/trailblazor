@@ -9000,3 +9000,6 @@ Trailblazor.TbDataGrid<TItem>.LoadingContent.get -> Microsoft.AspNetCore.Compone
 Trailblazor.TbDataGrid<TItem>.LoadingContent.set -> void
 Trailblazor.TbDataGrid<TItem>.ToolbarContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbDataGrid<TItem>.ToolbarContent.set -> void
+Trailblazor.TbDataGrid<TItem>.RowAttributes.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
+Trailblazor.TbDataGrid<TItem>.RowAttributes.set -> void
+Trailblazor.TbDataGrid<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool

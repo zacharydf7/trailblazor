@@ -12789,7 +12789,7 @@ public static class ExampleCatalog
                     + "actions elsewhere too, such as in a [menu](components/menu) on the row.",
                 "For a few actions that should be seen, use a [menu](components/menu) or [buttons](components/button).",
             ],
-            Related = ["menu", "command-palette", "popover"],
+            Related = ["menu", "command-palette", "popover", "data-grid"],
             Pattern = new("menu", "https://www.w3.org/WAI/ARIA/apg/patterns/menubar/"),
             RightToLeftKeys = "The menu opens toward the left of the pointer, Left opens a submenu and Right closes it.",
             Sections =
@@ -12808,7 +12808,8 @@ public static class ExampleCatalog
                     + "that need their own items, such as rows, and read `context.Key` in `Items`: it holds the key of "
                     + "the element the menu opened on, or null for the rest of the area. One context menu then "
                     + "serves every row. When the menu opens on a key whose items aren't drawn yet, it waits until "
-                    + "they are, so it never shows another row's items.", typeof(ContextMenuKeysExample)),
+                    + "they are, so it never shows another row's items. A [data grid](components/data-grid#context-menu)'s "
+                    + "rows already carry theirs.", typeof(ContextMenuKeysExample)),
                 new("sizes", "Item sizes", "`ItemSize` sizes the menu's items and those of its submenus: `Small`, "
                     + "`Medium` by default, or `Large`, as on a [menu](components/menu#sizes).",
                     typeof(ContextMenuSizeExample)),
@@ -15042,7 +15043,7 @@ public static class ExampleCatalog
                 "For items nested inside each other, use a [tree view](components/tree-view), or a "
                     + "[tree grid](components/tree-grid) when they share columns of data.",
             ],
-            Related = ["table", "list", "tree-view", "tree-grid", "pagination"],
+            Related = ["table", "list", "tree-view", "tree-grid", "pagination", "context-menu"],
             Pattern = new("table", "https://www.w3.org/WAI/ARIA/apg/patterns/table/"),
             Sections =
             [
@@ -15074,7 +15075,8 @@ public static class ExampleCatalog
                     + "starts with.", typeof(DataGridColumnsExample)),
                 new("row-classes", "Row classes", "`RowClass` gives a row a class of your own, from its item. Say the "
                     + "same thing in words too, as Status does here, since color and strikethrough don't reach "
-                    + "everyone.", typeof(DataGridRowClassExample)),
+                    + "everyone. `RowAttributes` gives a row other attributes of your own, such as an `id`.",
+                    typeof(DataGridRowClassExample)),
                 new("grid-lines", "Grid lines", "`GridLines` draws a line under each row (`Horizontal`, the default), "
                     + "between columns (`Vertical`), both (`Both`) or neither (`None`); the header row keeps its line. "
                     + "Lines make a dense grid of numbers easier to read across and down, especially one people edit.",
@@ -15127,6 +15129,11 @@ public static class ExampleCatalog
                 new("toolbar", "Toolbar", "`ToolbarContent` puts your own content, here the grid's title and a button, "
                     + "at the start of the bar above the rows, before built-in controls such as the Export menu.",
                     typeof(DataGridToolbarExample)),
+                new("context-menu", "Row context menu", "Each row carries its key as `data-context-key`, so a "
+                    + "[context menu](components/context-menu) around the grid knows which row it opened on, by "
+                    + "right-click, or by Shift+F10 on a cell, which `CellNavigation` makes focusable, as here. "
+                    + "`TryGetItem` turns the menu's `context.Key` back into the row's item.",
+                    typeof(DataGridContextMenuExample)),
                 new("header-bands", "Header bands", "`TbColumnGroup` puts a heading over the columns inside it, in a "
                     + "row above their headers. Groups nest, and each level adds a row. Sorting, resizing, hiding and "
                     + "pinning work on the columns as usual; a heading spans the columns of its group that show, and "
@@ -15601,7 +15608,8 @@ public static class ExampleCatalog
                     + "the grid logs a warning as it prerenders and asks the provider again, as it does without "
                     + "a key. A property with a private setter is lost that way, and so is one with no setter "
                     + "that no constructor takes, unless it is computed from the others.") { Pitfall = true },
-                new("A row draws again only when its item, its selection, its `RowClass`, its `RowLabel` or the "
+                new("A row draws again only when its item, its selection, its `RowClass`, its `RowAttributes`, its "
+                    + "`RowLabel` or the "
                     + "columns change. When a `CellTemplate` shows something else, call `RenderRows` after it "
                     + "changes. After changing `Items` in place, or after the page changes a filter of its own, call "
                     + "`RefreshAsync`. When the same collection comes back with a different count and no "
@@ -15664,7 +15672,8 @@ public static class ExampleCatalog
                 new("totals-name",
                     "A totals row's name for screen readers, hidden at the start of the first column's cell."),
                 new("row", "One row. A row being added, or one added to a grid that edits in batches and not yet "
-                    + "saved, carries `data-new`; a row marked deleted in such a grid carries `data-deleted`."),
+                    + "saved, carries `data-new`; a row marked deleted in such a grid carries `data-deleted`. Its "
+                    + "`data-context-key` repeats its `data-key`, for a context menu."),
                 new("placeholder", "A row a large grid hasn't loaded yet."),
                 new("editor", "The field that edits a cell."),
                 new("row-actions", "The Save and Cancel buttons of a row that's being edited."),
@@ -15707,6 +15716,9 @@ public static class ExampleCatalog
                 + "what the app has chosen, and goes to the second page."),
             TestingTips =
             [
+                "Open a row's context menu with `page.Tb().ContextMenu(\"Hut actions\").On(grid.Row(\"Valley hut\"))"
+                    + ".ChooseAsync(\"Close Valley hut\")` in Playwright, or `cut.Tb().ContextMenu(\"Hut actions\")"
+                    + ".On(\"3\")` in bUnit, where \"3\" is the row's `data-key`.",
                 "In Playwright, `page.Tb().Grid(\"Trails\")` from `Trailblazor.Testing.Playwright` finds a row with "
                     + "`Row(\"Cedar Flats\")` and a cell with `await CellAsync(\"Cedar Flats\", \"Region\")`.",
                 "`SortAsync(\"Name\", descending: true)`, `FilterAsync(\"Name\", \"ridge\")`, `SelectAsync(...)`, "

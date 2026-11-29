@@ -1922,6 +1922,51 @@ public class TbDataGridTests : BunitContext
         Assert.Contains(selected, trail => trail.Id == 3);
     }
 
+    [Fact]
+    public void Rows_ShouldCarryAContextKeyThatMapsBackToTheirItem_WhenRendered()
+    {
+        var cut = RenderTrails();
+
+        var row = cut.FindAll("[data-part=row]")[1];
+        var found = cut.Instance.TryGetItem(row.GetAttribute("data-context-key"), out var trail);
+
+        Assert.Equal(row.GetAttribute("data-key"), row.GetAttribute("data-context-key"));
+        Assert.True(found);
+        Assert.Equal("Eagle Ridge", trail!.Name);
+        Assert.False(cut.Instance.TryGetItem(null, out _));
+        Assert.False(cut.Instance.TryGetItem("gone", out _));
+    }
+
+    [Fact]
+    public void RowAttributes_ShouldReachEachRowButLeaveTheGridsOwnAttributes_WhenGiven()
+    {
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.RowAttributes, trail =>
+            new Dictionary<string, object> { ["id"] = $"trail-{trail.Id}", ["data-part"] = "mine" }));
+
+        var row = cut.FindAll("[data-part=row]")[0];
+
+        Assert.Equal("trail-1", row.GetAttribute("id"));
+        Assert.Equal(Trails.Count, cut.FindAll("[data-part=row]").Count);
+    }
+
+    [Fact]
+    public void RowAttributes_ShouldRedrawTheRow_WhenWhatItReadsFromOutsideTheItemChanges()
+    {
+        var current = 1;
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.RowAttributes, trail =>
+            new Dictionary<string, object>
+            {
+                ["data-current"] = trail.Id == current ? "yes" : "no", ["data-selected"] = "",
+            }));
+
+        current = 2;
+        cut.Render(parameters => parameters.Add(grid => grid.Loading, false));
+
+        var rows = cut.FindAll("[data-part=row]");
+        Assert.Equal(("no", "yes"), (rows[0].GetAttribute("data-current"), rows[1].GetAttribute("data-current")));
+        Assert.Null(rows[0].GetAttribute("data-selected"));
+    }
+
     private IRenderedComponent<TbDataGrid<Trail>> RenderTrails(IReadOnlyList<Trail>? trails = null,
         Action<ComponentParameterCollectionBuilder<TbDataGrid<Trail>>>? configure = null,
         RenderFragment? columns = null) =>
