@@ -798,11 +798,7 @@ Trailblazor.Testing.TbSelectDriver.ExpectChosenAsync(params string![]! options) 
 Trailblazor.Testing.TbTextFieldDriver.ExpectTextAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.ExpectRowsAsync(params string![]![]! rows) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.UnselectAsync(string! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.SelectAllAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.CancelCellEditAsync(string! row, string! column, System.Func<Trailblazor.Testing.TrailblazorMarkup!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.EditCellAsync(string! row, string! column, System.Func<Trailblazor.Testing.TrailblazorMarkup!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.EditRowAsync(string! row) -> System.Threading.Tasks.Task<Trailblazor.Testing.TbGridRowEditDriver!>!
 Trailblazor.Testing.TbGridRowEditDriver
 Trailblazor.Testing.TbGridRowEditDriver.CancelAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridRowEditDriver.SaveAsync() -> System.Threading.Tasks.Task!
@@ -829,3 +825,4 @@ static Trailblazor.Testing.GridRowMatch.Cell(string! column, string! text) -> Tr
 static Trailblazor.Testing.GridRowMatch.Cell(string! text) -> Trailblazor.Testing.GridRowMatch!
 static Trailblazor.Testing.GridRowMatch.Key(string! key) -> Trailblazor.Testing.GridRowMatch!
 static Trailblazor.Testing.GridRowMatch.implicit operator Trailblazor.Testing.GridRowMatch!(string! text) -> Trailblazor.Testing.GridRowMatch!
+Trailblazor.Testing.TbGridDriver.UnselectAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!

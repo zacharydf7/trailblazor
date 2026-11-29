@@ -5633,11 +5633,13 @@ public sealed class TbGridDriver
             return;
         }
 
-        var above = table.QuerySelectorAll(":scope > thead > tr[aria-rowindex]").Length;
+        // A virtualized grid's rows being added sit in a body of their own above the rows it walks.
+        var above = table.QuerySelectorAll(
+            ":scope > thead > tr[aria-rowindex], :scope > tbody[data-part=new-rows] > tr[aria-rowindex]").Length;
         var end = count - table.QuerySelectorAll(":scope > tfoot > tr[aria-rowindex]").Length - above;
         // Each row not drawn adds its height to the spacer above or below the rows drawn.
-        var drawn = table.QuerySelectorAll(":scope > tbody > tr[aria-rowindex]").Length;
-        var spacers = table.QuerySelectorAll(":scope > tbody > tr:not([aria-rowindex]):not([data-part])")
+        var drawn = table.QuerySelectorAll(Walked + "[aria-rowindex]").Length;
+        var spacers = table.QuerySelectorAll(Walked + ":not([aria-rowindex]):not([data-part])")
             .Select(spacer => System.Text.RegularExpressions.Regex.Match(spacer.GetAttribute("style") ?? "",
                 @"height:\s*([\d.]+)px")).Where(height => height.Success)
             .Sum(height => float.Parse(height.Groups[1].Value, CultureInfo.InvariantCulture));
@@ -5674,10 +5676,12 @@ public sealed class TbGridDriver
             }
         }
 
-        int LastDrawn() => _find().QuerySelectorAll(":scope > tbody > tr[aria-rowindex]")
+        int LastDrawn() => _find().QuerySelectorAll(Walked + "[aria-rowindex]")
             .Select(line => int.Parse(line.GetAttribute("aria-rowindex")!, CultureInfo.InvariantCulture))
             .DefaultIfEmpty(above).Max() - above;
     }
+
+    private const string Walked = ":scope > tbody:not([data-part=new-rows]) > tr";
 
     private async Task ShowFromAsync(Func<float, Task> scroll, float spacerSize)
     {
@@ -6073,11 +6077,11 @@ public sealed class TbGridDriver
         }
     }
 
-    /// <summary>Unselects the row with a cell whose text is exactly this, with its checkbox, if it's selected.
-    /// </summary>
-    public async Task UnselectAsync(string row)
+    /// <summary>Unselects the row this matches, with its checkbox, if it's selected.</summary>
+    public async Task UnselectAsync(GridRowMatch row)
     {
-        var found = Row(row);
+        await ShowRowAsync(row);
+        var found = RowOf(row);
         var box = found.QuerySelector("[data-part=select] input[type=checkbox]")
             ?? throw new InvalidOperationException("The grid's rows can't be unselected; set its SelectionMode to "
                 + "Multiple.");

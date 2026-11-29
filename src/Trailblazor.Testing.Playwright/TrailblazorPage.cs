@@ -2007,8 +2007,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         (table, [column, text, key]) => {
             const id = column === null ? null : [...table.tHead.querySelectorAll('th[data-title]')]
                 .find(header => header.dataset.title === column)?.dataset.column;
-            return [...table.tBodies[0].rows].filter(row => row.dataset.part === 'row' && (key !== null
-                ? row.dataset.key === key
+            return [...table.tBodies].flatMap(body => [...body.rows]).filter(row => row.dataset.part === 'row'
+                && (key !== null ? row.dataset.key === key
                 : [...row.cells].some(cell => (column === null || cell.dataset.column === id)
                     && cell.textContent.replace(/\s+/g, ' ').trim() === text))).map(row => row.dataset.key);
         }
@@ -2021,7 +2021,10 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         async (table, match) => {
             const matching = {{MatchingKeys}};
             const scroll = table.closest('[data-part=scroll]');
-            const lines = () => [...table.tBodies[0].rows];
+            // A virtualized grid's rows being added sit in a body of their own above the rows it walks.
+            const body = table.tBodies[table.tBodies.length - 1];
+            const added = [...table.tBodies].slice(0, -1);
+            const lines = () => [...body.rows];
             const lineAt = index => lines().find(line => Number(line.getAttribute('aria-rowindex')) === index);
             const height = () => {
                 const rows = lines().filter(row => row.dataset.part === 'row');
@@ -2038,7 +2041,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
                 return false;
             };
-            const above = Math.max(0, ...[...table.tHead.rows].map(row => Number(row.getAttribute('aria-rowindex'))));
+            const above = Math.max(0, ...[...table.tHead.rows, ...added.flatMap(rows => [...rows.rows])]
+                .map(row => Number(row.getAttribute('aria-rowindex'))));
             const count = Number(table.getAttribute('aria-rowcount'));
             const below = [...(table.tFoot?.rows ?? [])].filter(row => row.hasAttribute('aria-rowindex')).length;
             const last = count < 0 ? Infinity : count - below;
@@ -2059,7 +2063,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
                     if (found.length > 0) {
                         const row = lines().find(line => line.dataset.key === found[0]);
                         scroll.scrollTop += row.getBoundingClientRect().top - scroll.getBoundingClientRect().top
-                            - table.tHead.getBoundingClientRect().height;
+                            - table.tHead.getBoundingClientRect().height
+                            - added.reduce((sum, rows) => sum + rows.getBoundingClientRect().height, 0);
                         return found;
                     }
 
@@ -2322,7 +2327,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     {
         var focused = await Table.EvaluateAsync<string>("""
             (table, [rowKey, column, key]) => {
-                const row = [...table.tBodies[0].rows].find(line => line.dataset.part === 'row'
+                const row = [...table.tBodies].flatMap(body => [...body.rows]).find(line => line.dataset.part === 'row'
                     && line.dataset.key === rowKey);
                 const place = `[data-column="${CSS.escape(column)}"] > [data-part=editor]`;
                 const editor = row?.querySelector(`:scope > td${place}`)
@@ -2632,12 +2637,12 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await Assertions.Expect(found).ToHaveAttributeAsync("data-selected", "");
     }
 
-    /// <summary>Unselects the row with a cell whose text is exactly this, with its checkbox, if it's selected.
-    /// </summary>
-    public async Task UnselectAsync(string row)
+    /// <summary>Unselects the row this matches, with its checkbox, if it's selected.</summary>
+    public async Task UnselectAsync(GridRowMatch row)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
-        var box = Row(row).Locator("[data-part=select] input[type=checkbox]");
+        var found = await FindRowAsync(row);
+        var box = found.Locator("[data-part=select] input[type=checkbox]");
         // A row already unselected raises no change for the app to answer.
         var changes = await box.IsCheckedAsync();
         await Commit.CountedAsync(Root, "data-commits", async () =>
@@ -2645,7 +2650,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
             await box.UncheckAsync();
             return changes;
         });
-        await Assertions.Expect(Row(row)).Not.ToHaveAttributeAsync("data-selected", "");
+        await Assertions.Expect(found).Not.ToHaveAttributeAsync("data-selected", "");
     }
 
     /// <summary>Checks the header's checkbox, unless it's checked already, as a user does: it selects every row on the

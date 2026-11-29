@@ -798,11 +798,7 @@ Trailblazor.Testing.Playwright.TbSelectLocator.ExpectChosenAsync(params string![
 Trailblazor.Testing.Playwright.TbTextFieldLocator.ExpectTextAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.ExpectRowsAsync(params string![]![]! rows) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbGridLocator.UnselectAsync(string! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.SelectAllAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbGridLocator.CancelCellEditAsync(string! row, string! column, System.Func<Trailblazor.Testing.Playwright.TrailblazorPage!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbGridLocator.EditCellAsync(string! row, string! column, System.Func<Trailblazor.Testing.Playwright.TrailblazorPage!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbGridLocator.EditRowAsync(string! row) -> System.Threading.Tasks.Task<Trailblazor.Testing.Playwright.TbGridRowEditLocator!>!
 Trailblazor.Testing.Playwright.TbGridRowEditLocator
 Trailblazor.Testing.Playwright.TbGridRowEditLocator.CancelAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridRowEditLocator.SaveAsync() -> System.Threading.Tasks.Task!
@@ -829,3 +825,4 @@ static Trailblazor.Testing.Playwright.GridRowMatch.Cell(string! column, string! 
 static Trailblazor.Testing.Playwright.GridRowMatch.Cell(string! text) -> Trailblazor.Testing.Playwright.GridRowMatch!
 static Trailblazor.Testing.Playwright.GridRowMatch.Key(string! key) -> Trailblazor.Testing.Playwright.GridRowMatch!
 static Trailblazor.Testing.Playwright.GridRowMatch.implicit operator Trailblazor.Testing.Playwright.GridRowMatch!(string! text) -> Trailblazor.Testing.Playwright.GridRowMatch!
+Trailblazor.Testing.Playwright.TbGridLocator.UnselectAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!
