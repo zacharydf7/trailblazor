@@ -263,6 +263,49 @@ public class TbSignaturePadTests : BunitContext
     }
 
     [Fact]
+    public void ToSvg_ShouldDrawInThePensWidthOverTheBackground_WhenGivenThem()
+    {
+        var signature = new Signature([new([new(1, 2), new(3, 4)])]);
+
+        var svg = signature.ToSvg("#123", 1.5, "#fffbe6");
+        var plain = signature.ToSvg();
+
+        Assert.Contains("<rect width=\"600\" height=\"200\" fill=\"#fffbe6\"/>", svg);
+        Assert.True(svg.IndexOf("<rect", StringComparison.Ordinal) < svg.IndexOf("<path", StringComparison.Ordinal));
+        Assert.Contains("stroke=\"#123\" stroke-width=\"1.5\"", svg);
+        Assert.DoesNotContain("<rect", plain);
+    }
+
+    [Fact]
+    public void Render_ShouldDrawThePadInThePensColorWidthAndBackground_WhenGivenThem()
+    {
+        var cut = Render<TbSignaturePad>(parameters => parameters.Add(pad => pad.Label, "Signature")
+            .Add(pad => pad.StrokeColor, "#1F3A93").Add(pad => pad.StrokeWidth, 4.5)
+            .Add(pad => pad.Background, "#FFFBE6"));
+        var plain = Render<TbSignaturePad>(parameters => parameters.Add(pad => pad.Label, "Plain"));
+
+        Assert.Equal("color: #1F3A93; background: #FFFBE6; --_tb-signature-pad-stroke-width: 4.5",
+            cut.Find("[data-part=surface]").GetAttribute("style"));
+        Assert.Null(plain.Find("[data-part=surface]").GetAttribute("style"));
+    }
+
+    [Fact]
+    public async Task ToPngAsync_ShouldDrawWithThePadsPen_WhenCalled()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/signature-pad.js");
+        module.Setup<byte[]>("toPng", _ => true).SetResult([1]);
+        var cut = Render<TbSignaturePad>(parameters => parameters.Add(pad => pad.Label, "Signature")
+            .Add(pad => pad.Value, new Signature([new([new(1, 2)])])).Add(pad => pad.StrokeColor, "#1F3A93")
+            .Add(pad => pad.StrokeWidth, 2).Add(pad => pad.Background, "white"));
+
+        await cut.InvokeAsync(cut.Instance.ToPngAsync);
+
+        var svg = (string)module.VerifyInvoke("toPng").Arguments[0]!;
+        Assert.Contains("fill=\"white\"", svg);
+        Assert.Contains("stroke=\"#1F3A93\" stroke-width=\"2\"", svg);
+    }
+
+    [Fact]
     public void ToSvg_ShouldWriteTheTypedNameAsText_WhenTheNameIsTyped()
     {
         var svg = new Signature([], "Ada <Byron>").ToSvg();

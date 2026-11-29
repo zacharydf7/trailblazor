@@ -9693,6 +9693,11 @@ public static class ExampleCatalog
                 new("image", "Keep it as an image", "`ToSvg` turns the signature into an SVG image, drawn strokes or the "
                     + "typed name in a handwriting font, and `ToPngAsync` on the pad has the browser turn it into a "
                     + "PNG. `Required` treats an empty pad as missing.", typeof(SignaturePadImageExample)),
+                new("pen", "Pen and background", "`StrokeColor` and `StrokeWidth` set the pen, such as a brand's ink, "
+                    + "and `Background` the color behind it. `ToPngAsync` draws with them, and `ToSvg` takes the same "
+                    + "three, so a stored image matches the pad. Give plain colors, such as `#1F3A93`: a theme token "
+                    + "or gradient shows on the pad but not in the image. The width is in the signature's 600 by 200 "
+                    + "space, so it scales with the pad.", typeof(SignaturePadPenExample)),
             ],
             Api = [typeof(TbSignaturePad), typeof(Signature), typeof(SignatureStroke), typeof(SignaturePoint),
                 typeof(SignaturePadLabels)],
@@ -9718,6 +9723,11 @@ public static class ExampleCatalog
                     + "draw.",
                 "Helper text and messages describe the pad, and `Required` treats an empty pad as missing.",
                 "The drawing area has a dashed border, and a press on it draws rather than scrolls the page.",
+            ],
+            AppDuties =
+            [
+                "Check that a `StrokeColor` has 3:1 contrast against `Background`, or the surface, in both themes, "
+                    + "and set the pen whenever you set the background, so the ink still shows in a dark theme.",
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =

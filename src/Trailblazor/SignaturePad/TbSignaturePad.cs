@@ -24,6 +24,29 @@ public partial class TbSignaturePad
     [Parameter]
     public SignaturePadLabels Labels { get; set; } = new();
 
+    /// <summary>The pen's color on the pad and in <see cref="ToPngAsync"/>, such as a brand's ink. Give a plain CSS
+    /// color, such as <c>#1F3A93</c>: a theme token or gradient shows on the pad but not in the image. Left null, the
+    /// pad draws in the text color and the image in black.</summary>
+    [Parameter]
+    public string? StrokeColor { get; set; }
+
+    /// <summary>How wide the pen draws, a positive number in the signature's 600 by 200 space, on the pad and in
+    /// <see cref="ToPngAsync"/>. Defaults to 3.</summary>
+    [Parameter]
+    public double StrokeWidth { get; set; } = Signature.DefaultStrokeWidth;
+
+    /// <summary>The color behind the signature on the pad and in <see cref="ToPngAsync"/>, as a plain CSS color, as
+    /// for <see cref="StrokeColor"/>. Left null, the pad shows the surface color and the image is transparent.
+    /// </summary>
+    [Parameter]
+    public string? Background { get; set; }
+
+    // The pen and background the pad's surface draws with, which the stroke in progress takes too.
+    private string? SurfaceStyle => Styles.Join(StrokeColor is null ? null : $"color: {StrokeColor}",
+        Background is null ? null : $"background: {Background}",
+        StrokeWidth == Signature.DefaultStrokeWidth ? null : string.Create(CultureInfo.InvariantCulture,
+            $"--_tb-signature-pad-stroke-width: {StrokeWidth}"));
+
     private IReadOnlyList<SignatureStroke> Strokes => Value?.Strokes ?? [];
 
     private string SurfaceLabel => string.Format(CultureInfo.CurrentCulture, Strokes.Count == 0
@@ -31,7 +54,8 @@ public partial class TbSignaturePad
         : Labels.Drawn ?? Localizer[TbStrings.SignaturePadDrawn], ShownLabel ?? "");
 
     /// <summary>The signature as a PNG image the size of its space, drawn by the browser from
-    /// <see cref="Signature.ToSvg"/>. Throws when nothing is drawn or typed.</summary>
+    /// <see cref="Signature.ToSvg"/> with the pad's <see cref="StrokeColor"/>, <see cref="StrokeWidth"/> and
+    /// <see cref="Background"/>. Throws when nothing is drawn or typed.</summary>
     public async Task<byte[]> ToPngAsync()
     {
         if (Value is not { IsEmpty: false } signature)
@@ -40,7 +64,8 @@ public partial class TbSignaturePad
         }
 
         var module = await Modules.ImportAsync("./_content/Trailblazor/signature-pad.js");
-        return await module.InvokeAsync<byte[]>("toPng", signature.ToSvg(), Signature.Width, Signature.Height);
+        var svg = signature.ToSvg(StrokeColor ?? Signature.DefaultColor, StrokeWidth, Background);
+        return await module.InvokeAsync<byte[]>("toPng", svg, Signature.Width, Signature.Height);
     }
 
     /// <inheritdoc />

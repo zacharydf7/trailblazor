@@ -14,6 +14,7 @@ Familiar apps: the signature box of a parcel delivery app, and of an e-signing s
 - [x] Pressing on the pad and moving draws a stroke, kept in the pad's own space, whatever size it's shown at. `SignaturePadTests.Draw_ShouldKeepPointsInTheSignaturesSpace_WhenThePadIsShownSmaller`, `SignaturePadTests.Draw_ShouldAddAStrokeAndUndoTakesItBack_WhenDrawnWithTheMouse`, `TbSignaturePadTests.DrawAsync_ShouldAddTheStrokeToTheValue_WhenAStrokeIsDrawn`
 - [x] A stroke that runs off the pad stays inside it. `TbSignaturePadTests.DrawAsync_ShouldKeepThePointsInsideThePad_WhenAStrokeRunsOffIt`
 - [x] Undo takes back the last stroke, and Clear empties the pad. `TbSignaturePadTests.UndoAsync_ShouldTakeBackTheLastStroke_WhenThereAreSeveral`, `TbSignaturePadTests.ClearAsync_ShouldEmptyThePad_WhenSomethingIsDrawn`
+- [x] `StrokeColor`, `StrokeWidth` and `Background` set the pad's pen and background, including the stroke still being drawn. `SignaturePadTests.Draw_ShouldUseThePadsPen_WhenGivenAColorAndWidth`, `TbSignaturePadTests.Render_ShouldDrawThePadInThePensColorWidthAndBackground_WhenGivenThem`
 - [x] A disabled or read-only pad can't be drawn on or changed. `TbSignaturePadTests.DrawAsync_ShouldChangeNothing_WhenThePadIsDisabledOrReadOnly`
 
 ## Touch
@@ -29,3 +30,4 @@ Familiar apps: the signature box of a parcel delivery app, and of an e-signing s
 ## Output
 
 - [x] `ToSvg` draws the strokes as round-ended lines, or the typed name as text, and `ToPngAsync` has the browser make a PNG. `TbSignaturePadTests.ToSvg_ShouldDrawEachStrokeAsARoundEndedPath_WhenCalled`, `TbSignaturePadTests.ToSvg_ShouldWriteTheTypedNameAsText_WhenTheNameIsTyped`, `SignaturePadTests.ToPngAsync_ShouldMakeAPng_WhenSigned`
+- [x] `ToPngAsync` draws with the pad's pen and background, and `ToSvg` draws with the same three when given them, the background under the strokes. `TbSignaturePadTests.ToPngAsync_ShouldDrawWithThePadsPen_WhenCalled`, `TbSignaturePadTests.ToSvg_ShouldDrawInThePensWidthOverTheBackground_WhenGivenThem`

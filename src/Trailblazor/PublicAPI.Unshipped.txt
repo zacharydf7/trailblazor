@@ -5515,7 +5515,6 @@ Trailblazor.Signature.IsEmpty.get -> bool
 Trailblazor.Signature.Signature(System.Collections.Generic.IReadOnlyList<Trailblazor.SignatureStroke!>! Strokes, string? TypedName = null) -> void
 Trailblazor.Signature.Strokes.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.SignatureStroke!>!
 Trailblazor.Signature.Strokes.init -> void
-Trailblazor.Signature.ToSvg(string! color = "#000") -> string!
 Trailblazor.Signature.TypedName.get -> string?
 Trailblazor.Signature.TypedName.init -> void
 Trailblazor.SignaturePadLabels
@@ -8874,3 +8873,10 @@ Trailblazor.TbDialog.Height.set -> void
 Trailblazor.ToastOptions.ClickRunsAction.get -> bool
 Trailblazor.ToastOptions.ClickRunsAction.init -> void
 Trailblazor.IThemeService.IsDark.get -> bool
+Trailblazor.Signature.ToSvg(string! color = "#000", double strokeWidth = 3, string? background = null) -> string!
+Trailblazor.TbSignaturePad.Background.get -> string?
+Trailblazor.TbSignaturePad.Background.set -> void
+Trailblazor.TbSignaturePad.StrokeColor.get -> string?
+Trailblazor.TbSignaturePad.StrokeColor.set -> void
+Trailblazor.TbSignaturePad.StrokeWidth.get -> double
+Trailblazor.TbSignaturePad.StrokeWidth.set -> void

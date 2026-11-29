@@ -1,0 +1,21 @@
+@using System.Text
+
+<TbStack Gap="2">
+    <TbSignaturePad Label="Permit holder's signature" @bind-Value="_signature" StrokeColor="@Ink" StrokeWidth="Pen"
+                    Background="@Paper" />
+    @if (_signature is { IsEmpty: false } signature)
+    {
+        @* The image takes the same pen and background as the pad. *@
+        <img src="@ImageOf(signature)" alt="The signature as an image" width="300" height="100" />
+    }
+</TbStack>
+
+@code {
+    private const string Ink = "#1F3A93";
+    private const string Paper = "#FFFBE6";
+    private const double Pen = 4;
+    private Signature? _signature;
+
+    private static string ImageOf(Signature signature) =>
+        $"data:image/svg+xml;base64,{Convert.ToBase64String(Encoding.UTF8.GetBytes(signature.ToSvg(Ink, Pen, Paper)))}";
+}

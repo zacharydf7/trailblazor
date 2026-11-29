@@ -36,7 +36,7 @@
     {
         @* Drawn with a pointer; the typed name is the way in for keys and screen readers. *@
         <div @ref="_surface" data-part="surface" role="img" aria-label="@SurfaceLabel"
-             data-locked="@(CantChange || ReadOnly ? "" : null)" class="tb-signature-pad__surface"
+             data-locked="@(CantChange || ReadOnly ? "" : null)" class="tb-signature-pad__surface" style="@SurfaceStyle"
              @ontbsignaturestroke="AddStrokeAsync" @ontbsignaturestroke:stopPropagation>
             <svg viewBox="0 0 @Signature.Width @Signature.Height" class="tb-signature-pad__ink" aria-hidden="true">
                 @foreach (var stroke in Strokes)

@@ -17,6 +17,10 @@ public sealed record Signature(IReadOnlyList<SignatureStroke> Strokes, string? T
     /// <summary>How high the space the strokes are drawn in is.</summary>
     public const double Height = 200;
 
+    // The pen a signature is drawn with unless the app gives another.
+    internal const string DefaultColor = "#000";
+    internal const double DefaultStrokeWidth = 3;
+
     /// <summary>A signature with nothing drawn or typed.</summary>
     public static Signature Empty { get; } = new([]);
 
@@ -25,11 +29,22 @@ public sealed record Signature(IReadOnlyList<SignatureStroke> Strokes, string? T
 
     /// <summary>The signature as an SVG image of the whole space: the strokes as round-ended lines, or the typed name in
     /// a handwriting-style font.</summary>
-    /// <param name="color">The color to draw in, as a CSS color. Defaults to black.</param>
-    public string ToSvg(string color = "#000")
+    /// <param name="color">The color to draw in, as a plain CSS color such as <c>#1F3A93</c>, since a theme token or
+    /// gradient means nothing outside the page. Defaults to black.</param>
+    /// <param name="strokeWidth">How wide the strokes are, a positive number in the signature's space. Defaults to 3.
+    /// </param>
+    /// <param name="background">The color behind the signature, as a plain CSS color. Left null, it's transparent.
+    /// </param>
+    public string ToSvg(string color = DefaultColor, double strokeWidth = DefaultStrokeWidth, string? background = null)
     {
         var svg = new StringBuilder().Append(CultureInfo.InvariantCulture,
             $"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {Width} {Height}\" width=\"{Width}\" height=\"{Height}\">");
+        if (!string.IsNullOrWhiteSpace(background))
+        {
+            svg.Append(CultureInfo.InvariantCulture,
+                $"<rect width=\"{Width}\" height=\"{Height}\" fill=\"{WebUtility.HtmlEncode(background)}\"/>");
+        }
+
         var paint = WebUtility.HtmlEncode(color);
         if (!string.IsNullOrWhiteSpace(TypedName))
         {
@@ -42,7 +57,8 @@ public sealed record Signature(IReadOnlyList<SignatureStroke> Strokes, string? T
             foreach (var stroke in Strokes)
             {
                 svg.Append(CultureInfo.InvariantCulture, $"<path d=\"{stroke.PathData}\" fill=\"none\" stroke=\"{paint}\" ")
-                    .Append("stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>");
+                    .Append(CultureInfo.InvariantCulture, $"stroke-width=\"{strokeWidth}\" stroke-linecap=\"round\" ")
+                    .Append("stroke-linejoin=\"round\"/>");
             }
         }
 

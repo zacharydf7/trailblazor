@@ -39,6 +39,22 @@ public class SignaturePadTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Draw_ShouldUseThePadsPen_WhenGivenAColorAndWidth(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/signature-pad/pen");
+
+        await page.Tb().SignaturePad("Permit holder's signature").DrawAsync((50, 50), (150, 120));
+
+        var stroke = page.Locator("[data-part=surface] svg:not([data-part=draft]) path").First;
+        await Expect(stroke).ToHaveCSSAsync("stroke-width", "4px");
+        await Expect(stroke).ToHaveCSSAsync("stroke", "rgb(31, 58, 147)");
+        // The stroke still being drawn shows in the draft layer, which takes the same pen.
+        var draft = page.Locator("[data-part=draft]");
+        await Expect(draft).ToHaveCSSAsync("stroke-width", "4px");
+        await Expect(draft).ToHaveCSSAsync("stroke", "rgb(31, 58, 147)");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Draw_ShouldKeepPointsInTheSignaturesSpace_WhenThePadIsShownSmaller(string browser)
     {
         var page = await OpenAsync(browser, "/signature-pad");
