@@ -597,6 +597,9 @@ public static class ExampleCatalog
                 "In bUnit, advancing the `FakeTimeProvider` moves a relative timestamp on, so wait for the new text "
                     + "with `WaitForAssertion`; its exact time is the `[role=tooltip]` text. In Playwright, Tab to it "
                     + "and check it with `ToHaveAccessibleDescriptionAsync`.",
+                "Under Blazor Server its time is the server's: a Playwright test hosts the app with a "
+                    + "`FakeTimeProvider` as its `TimeProvider` and advances it, as the [testing "
+                    + "guide](guides/testing#time) shows. Under WebAssembly, `page.Clock` moves it.",
             ],
         },
         new("description-list", "Description list", ExampleCategory.Content,
@@ -17475,8 +17478,10 @@ public static class ExampleCatalog
                     + "the page is interactive.",
                 "By hand, find it with `Locator(\".tb-countdown\")`, its sentence in `[data-part=text]`, and its "
                     + "state in `data-state`: `running`, also before it starts, `paused`, `stayed` or `done`.",
-                "The time runs on the app's `TimeProvider`, which a browser's clock can't move under Blazor Server, "
-                    + "so in Playwright test what the user does: Stay, Go now or Extend.",
+                "Under Blazor Server its time runs on the server, so a Playwright test hosts the app with a "
+                    + "`FakeTimeProvider` as its `TimeProvider` and advances it, as the [testing "
+                    + "guide](guides/testing#time) shows, once `Tb().Announcements` has the countdown's first "
+                    + "announcement.",
             ],
             Telemetry =
             [
