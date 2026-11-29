@@ -24,7 +24,8 @@ public class TbDataGridLabelsTests : BunitContext
         SortedDescending = "{0} going down", Unsorted = "{0} in no order", SortPosition = "order {0}/{1} {2}",
         Ascending = "up", Descending = "down", ColumnMenu = "Menu for {0}", Earlier = "{0} left",
         Later = "{0} right", Wider = "{0} wider please", Narrower = "{0} narrower please", ResetWidths = "Even out",
-        Hide = "Drop {0}", ColumnHidden = "{0} gone", ColumnMoved = "{0} now {1} of {2}", Filter = "Narrow {0}",
+        Hide = "Drop {0}", SortAscending = "{0} up please", SortDescending = "{0} down please",
+        ColumnHidden = "{0} gone", ColumnMoved = "{0} now {1} of {2}", Filter = "Narrow {0}",
         FilterOn = "Narrow {0}, active", FilterCondition = "Rule", FilterValue = "Target", FilterAny = "Whatever",
         FilterYes = "Sure", FilterNo = "Nah", FilterClear = "Reset", FilterApply = "Use", RowsShown = "Showing {0}",
         FilterMatch = "Combine", FilterAnd = "Plus", FilterOr = "Either", FilterSecondCondition = "Rule two",
@@ -101,8 +102,9 @@ public class TbDataGridLabelsTests : BunitContext
         var menu = cut.Tb().Menu("Menu for Name");
 
         await menu.OpenAsync();
-        Assert.Equal(["Name left", "Name right", "Name wider please", "Name narrower please", "Even out", "Drop Name"],
-            cut.FindAll("[role=menuitem]").Take(6).Select(item => item.TextContent.Trim()));
+        Assert.Equal(["Name left", "Name right", "Name wider please", "Name narrower please", "Even out", "Drop Name",
+            "Name up please", "Name down please"],
+            cut.FindAll("[role=menuitem]").Take(8).Select(item => item.TextContent.Trim()));
         await menu.ChooseAsync("Name right");
         await cut.Tb().Menu("Menu for Name").ChooseAsync("Drop Name");
 

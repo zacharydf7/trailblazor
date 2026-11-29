@@ -431,7 +431,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Builds the address for a grid state, such as the page's address with <see
     /// cref="GridState.ToQueryParameters"/> in its query, and turns the sort headers and the pager into links to the
-    /// state each one leads to; picking a page size, or a new search, goes to its address too. Sorting and paging then work in static
+    /// state each one leads to; picking a page size, a new search, or a sort from a column's menu goes to its address
+    /// too. Sorting and paging then work in static
     /// SSR, and the grid's place can be shared and survives a reload; read it back with <see
     /// cref="GridState.FromQuery"/> and pass its sorts, search, page and page size to the grid, such as
     /// <c>PageSize="state.PageSize ?? 20"</c>, since a null page size turns paging off. A sort link sorts by its column
@@ -2380,6 +2381,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         Arrange(force: true);
     }
 
+    private async Task GroupFromMenuAsync(TbColumn<TItem> column, bool grouping)
+    {
+        await GroupByAsync(grouping ? [.. _groups, column.Key] : [.. _groups.Where(key => key != column.Key)]);
+        Announcer.Polite(grouping ? Format(Labels.GroupedBy, TbStrings.DataGridGroupedBy, column.Heading)
+            : Format(Labels.UngroupedBy, TbStrings.DataGridUngroupedBy, column.Heading));
+    }
+
     // Groups nest in the order the user picks them, and a new grouping starts with every group open.
     private async Task GroupByAsync(IReadOnlyList<string> keys)
     {
@@ -2538,7 +2546,24 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         Telemetry.Used(TelemetryName, "sort");
-        _sorts = NextSorts(column, adding: shifted);
+        await ApplySortsAsync(column, NextSorts(column, adding: shifted));
+    }
+
+    // The menu's items aren't links like the header's sort, so with a StateHref the grid goes to the address itself.
+    private async Task SortFromMenuAsync(TbColumn<TItem> column, SortDirection? direction)
+    {
+        Telemetry.Used(TelemetryName, "sort");
+        await ApplySortsAsync(column, direction is { } way ? [new(column.Key, way)]
+            : [.. _sorts.Where(sort => sort.Column != column.Key)]);
+        if (StateHref is not null)
+        {
+            Navigation.NavigateTo(StateHref(CurrentState));
+        }
+    }
+
+    private async Task ApplySortsAsync(TbColumn<TItem> column, List<GridSort> sorts)
+    {
+        _sorts = sorts;
         var pageMoved = _page != 1;
         _page = 1;
         // The load starts before the app hears of the change, so a handler that waits can't leave the table looking

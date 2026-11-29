@@ -2080,6 +2080,31 @@ public static class TbStrings
     /// <summary>"Hide {0}": a column menu item that hides the column; {0} is the column.</summary>
     public const string DataGridHide = "DataGrid.Hide";
 
+    /// <summary>"Sort {0} ascending": a column menu item that sorts by the column alone; {0} is the column.</summary>
+    public const string DataGridSortAscending = "DataGrid.SortAscending";
+
+    /// <summary>"Sort {0} descending": a column menu item that sorts by the column alone; {0} is the column.</summary>
+    public const string DataGridSortDescending = "DataGrid.SortDescending";
+
+    /// <summary>"Clear the sort on {0}": a column menu item that takes the column out of the sort; {0} is the column.
+    /// </summary>
+    public const string DataGridClearSort = "DataGrid.ClearSort";
+
+    /// <summary>"Group by {0}": a column menu item that groups the rows by the column; {0} is the column.</summary>
+    public const string DataGridGroupByColumn = "DataGrid.GroupByColumn";
+
+    /// <summary>"Stop grouping by {0}": a column menu item that stops grouping by the column; {0} is the column.
+    /// </summary>
+    public const string DataGridStopGrouping = "DataGrid.StopGrouping";
+
+    /// <summary>"Grouped by {0}": read out once a column menu groups the rows by the column; {0} is the column.
+    /// </summary>
+    public const string DataGridGroupedBy = "DataGrid.GroupedBy";
+
+    /// <summary>"No longer grouped by {0}": read out once a column menu stops grouping by the column; {0} is the column.
+    /// </summary>
+    public const string DataGridUngroupedBy = "DataGrid.UngroupedBy";
+
     /// <summary>"{0} hidden": read out after a column is hidden from its own menu; {0} is the column.</summary>
     public const string DataGridColumnHidden = "DataGrid.ColumnHidden";
 
@@ -2869,6 +2894,13 @@ public static class TbStrings
         [DataGridColumnMoved] = "{0} moved to column {1} of {2}",
         [DataGridColumns] = "Columns",
         [DataGridHide] = "Hide {0}",
+        [DataGridSortAscending] = "Sort {0} ascending",
+        [DataGridSortDescending] = "Sort {0} descending",
+        [DataGridClearSort] = "Clear the sort on {0}",
+        [DataGridGroupByColumn] = "Group by {0}",
+        [DataGridStopGrouping] = "Stop grouping by {0}",
+        [DataGridGroupedBy] = "Grouped by {0}",
+        [DataGridUngroupedBy] = "No longer grouped by {0}",
         [DataGridColumnHidden] = "{0} hidden",
         [DataGridTotals] = "Totals",
         [DataGridGroupTotals] = "Totals for {0}",

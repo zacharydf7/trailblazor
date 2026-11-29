@@ -274,6 +274,38 @@ public sealed record DataGridLabels
     /// null for the app's text for <see cref="TbStrings.DataGridHide"/>.</summary>
     public string? Hide { get; init; }
 
+    /// <summary>A column menu item that sorts by the column alone, ascending; <c>{0}</c> is the column: "Sort {0}
+    /// ascending" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridSortAscending"/>.
+    /// </summary>
+    public string? SortAscending { get; init; }
+
+    /// <summary>A column menu item that sorts by the column alone, descending; <c>{0}</c> is the column: "Sort {0}
+    /// descending" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridSortDescending"/>.
+    /// </summary>
+    public string? SortDescending { get; init; }
+
+    /// <summary>A column menu item that takes the column out of the sort; <c>{0}</c> is the column: "Clear the sort on
+    /// {0}" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridClearSort"/>.</summary>
+    public string? ClearSort { get; init; }
+
+    /// <summary>A column menu item that groups the rows by the column, after any groups already chosen; <c>{0}</c> is
+    /// the column: "Group by {0}" in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridGroupByColumn"/>.</summary>
+    public string? GroupByColumn { get; init; }
+
+    /// <summary>A column menu item that stops grouping the rows by the column; <c>{0}</c> is the column: "Stop grouping
+    /// by {0}" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridStopGrouping"/>.</summary>
+    public string? StopGrouping { get; init; }
+
+    /// <summary>Read out once a column menu groups the rows by the column; <c>{0}</c> is the column: "Grouped by {0}"
+    /// in English. Leave it null for the app's text for <see cref="TbStrings.DataGridGroupedBy"/>.</summary>
+    public string? GroupedBy { get; init; }
+
+    /// <summary>Read out once a column menu stops grouping the rows by the column; <c>{0}</c> is the column: "No
+    /// longer grouped by {0}" in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridUngroupedBy"/>.</summary>
+    public string? UngroupedBy { get; init; }
+
     /// <summary>Read out after a column is hidden from its own menu; <c>{0}</c> is the column: "{0} hidden" in English.
     /// Leave it null for the app's text for <see cref="TbStrings.DataGridColumnHidden"/>.</summary>
     public string? ColumnHidden { get; init; }

@@ -9108,3 +9108,24 @@ const Trailblazor.TbStrings.DateRangePickerTooLong = "DateRangePicker.TooLong" -
 const Trailblazor.TbStrings.DateRangePickerTooShort = "DateRangePicker.TooShort" -> string!
 const Trailblazor.TbStrings.DateRangePickerTooLongOne = "DateRangePicker.TooLongOne" -> string!
 const Trailblazor.TbStrings.DateRangePickerTooShortOne = "DateRangePicker.TooShortOne" -> string!
+Trailblazor.DataGridLabels.SortAscending.get -> string?
+Trailblazor.DataGridLabels.SortAscending.init -> void
+Trailblazor.DataGridLabels.SortDescending.get -> string?
+Trailblazor.DataGridLabels.SortDescending.init -> void
+Trailblazor.DataGridLabels.ClearSort.get -> string?
+Trailblazor.DataGridLabels.ClearSort.init -> void
+Trailblazor.DataGridLabels.GroupByColumn.get -> string?
+Trailblazor.DataGridLabels.GroupByColumn.init -> void
+Trailblazor.DataGridLabels.StopGrouping.get -> string?
+Trailblazor.DataGridLabels.StopGrouping.init -> void
+Trailblazor.DataGridLabels.GroupedBy.get -> string?
+Trailblazor.DataGridLabels.GroupedBy.init -> void
+Trailblazor.DataGridLabels.UngroupedBy.get -> string?
+Trailblazor.DataGridLabels.UngroupedBy.init -> void
+const Trailblazor.TbStrings.DataGridSortAscending = "DataGrid.SortAscending" -> string!
+const Trailblazor.TbStrings.DataGridSortDescending = "DataGrid.SortDescending" -> string!
+const Trailblazor.TbStrings.DataGridClearSort = "DataGrid.ClearSort" -> string!
+const Trailblazor.TbStrings.DataGridGroupByColumn = "DataGrid.GroupByColumn" -> string!
+const Trailblazor.TbStrings.DataGridStopGrouping = "DataGrid.StopGrouping" -> string!
+const Trailblazor.TbStrings.DataGridGroupedBy = "DataGrid.GroupedBy" -> string!
+const Trailblazor.TbStrings.DataGridUngroupedBy = "DataGrid.UngroupedBy" -> string!

@@ -1050,6 +1050,32 @@
                         @Format(Labels.Hide, TbStrings.DataGridHide, column.Heading)
                     </TbMenuItem>
                 }
+                @if (column.CanSort)
+                {
+                    var sorted = _sorts.FirstOrDefault(sort => sort.Column == column.Key);
+                    <TbMenuItem Disabled="@(sorted is { Direction: SortDirection.Ascending } && _sorts.Count == 1)"
+                                OnClick="() => SortFromMenuAsync(column, SortDirection.Ascending)">
+                        @Format(Labels.SortAscending, TbStrings.DataGridSortAscending, column.Heading)
+                    </TbMenuItem>
+                    <TbMenuItem Disabled="@(sorted is { Direction: SortDirection.Descending } && _sorts.Count == 1)"
+                                OnClick="() => SortFromMenuAsync(column, SortDirection.Descending)">
+                        @Format(Labels.SortDescending, TbStrings.DataGridSortDescending, column.Heading)
+                    </TbMenuItem>
+                    @if (sorted is not null)
+                    {
+                        <TbMenuItem OnClick="() => SortFromMenuAsync(column, null)">
+                            @Format(Labels.ClearSort, TbStrings.DataGridClearSort, column.Heading)
+                        </TbMenuItem>
+                    }
+                }
+                @if (HasGroupBy && column.CanGroup)
+                {
+                    var grouped = _groups.Contains(column.Key);
+                    <TbMenuItem OnClick="() => GroupFromMenuAsync(column, !grouped)">
+                        @(grouped ? Format(Labels.StopGrouping, TbStrings.DataGridStopGrouping, column.Heading)
+                            : Format(Labels.GroupByColumn, TbStrings.DataGridGroupByColumn, column.Heading))
+                    </TbMenuItem>
+                }
             </ChildContent>
         </TbMenu>;
 

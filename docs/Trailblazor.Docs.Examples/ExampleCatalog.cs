@@ -15188,7 +15188,8 @@ public static class ExampleCatalog
                     + "address.",
                     typeof(DataGridSearchExample)),
                 new("group-rows", "Group rows", "The rows can be grouped by any `Groupable` column, picked from the "
-                    + "\"Group by\" list or set from code through `Groups`. Groups nest in the order they are picked, "
+                    + "\"Group by\" list or a column's menu ([Resize, move and hide columns]"
+                    + "(components/data-grid#resize-columns)), or set from code through `Groups`. Groups nest in the order they are picked, "
                     + "and each starts with a heading that shows its row count and opens or closes the group. "
                     + "`GroupTotals` adds a row under each open group with that group's totals. With a "
                     + "`DataProvider`, see [Groups from a server](components/data-grid#server-groups).",
@@ -15259,7 +15260,11 @@ public static class ExampleCatalog
                     + "later; a pinned column moves only among the columns pinned to its side. With "
                     + "`HideableColumns`, the user hides and shows columns from a Columns menu above the rows, or "
                     + "hides one from its own menu; at least one column always shows, and `Hideable=\"false\"` keeps "
-                    + "a column in view. `State` keeps the widths, the order and the hidden columns.",
+                    + "a column in view. `State` keeps the widths, the order and the hidden columns. A column has a "
+                    + "menu once it can be resized, moved or hidden. When it's `Sortable`, the menu also sorts by it "
+                    + "alone, ascending or descending, or clears its sort; when it's `Groupable`, the menu groups by it "
+                    + "or stops grouping, as Region's does here. A `Groupable` column also brings the \"Group by\" "
+                    + "list above the rows.",
                     typeof(DataGridResizeExample)),
                 new("height", "A maximum height and scrolling to a row", "`Height` gives the rows a box of their "
                     + "own that grows up to that height and then scrolls, under headers that stay in view. Without "
@@ -15382,7 +15387,8 @@ public static class ExampleCatalog
                     + "the address, ready to share or reload. `GridState.ToQueryParameters` writes the sorts, page and "
                     + "page size for the address, and `GridState.FromQuery` reads them back; a prefix keeps two grids "
                     + "apart. A sort link sorts by its column alone, since a Shift- or Ctrl-click opens a link in a new "
-                    + "window or tab instead of adding a sort.", typeof(DataGridLinksExample)),
+                    + "window or tab instead of adding a sort. A column menu's sort items aren't links, so the grid goes to the new "
+                    + "sort's address itself.", typeof(DataGridLinksExample)),
                 new("empty", "Empty", "With no rows, the grid says so. `EmptyContent` shows your own content, such as "
                     + "a way to add the first row.",
                     typeof(DataGridEmptyExample)),
@@ -15584,6 +15590,8 @@ public static class ExampleCatalog
             Announcements =
             [
                 "Every change of sort is read out, such as \"Sorted by Name, ascending.\"",
+                "Grouping by a column from its menu is read out, such as \"Grouped by Region\", and so is stopping, "
+                    + "such as \"No longer grouped by Region\".",
                 "A deleted row is read out, such as \"Pine Hollow deleted.\", or why the app kept it, such as "
                     + "\"Eagle Ridge has bookings.\"",
                 "In a grid that edits in batches, marking a row deleted is read out, such as \"Eagle Ridge marked "
@@ -15656,8 +15664,9 @@ public static class ExampleCatalog
                 "A cell holding just a menu's button or a row's move handle keeps focus until Enter, since those "
                     + "controls use the arrow keys.",
                 "A resizable, movable or hideable column has a menu button, named \"Options for\" and the column's "
-                    + "title, whose items resize it, move it earlier or later, or hide it with the keys or a single "
-                    + "click, so dragging is never the only way. The edge itself is hidden from screen readers.",
+                    + "title. Its items resize the column, move it earlier or later, or hide it with the keys or a single "
+                    + "click, so dragging is never the only way. When the column allows it, "
+                    + "they also sort or group by it. The edge itself is hidden from screen readers.",
                 "The Columns menu lists every column as a checkbox item, in the grid's column order, and stays open "
                     + "while the user turns several on or off. The item for the last column shown, or for a column "
                     + "with `Hideable=\"false\"`, is disabled.",
@@ -15752,7 +15761,7 @@ public static class ExampleCatalog
                 new("filters", "The row of filter fields under the headers."),
                 new("filter", "One column's cell in the row of filter fields."),
                 new("filter-menu", "A column's filter menu: its button in the header and the popup of conditions."),
-                new("column-menu", "A column's menu, in its header, that resizes, moves or hides it."),
+                new("column-menu", "A column's menu, in its header, that sorts, groups, resizes, moves or hides it."),
                 new("resize", "The edge of a resizable column's header, which a drag moves."),
                 new("filter-apply", "The filter menu's Apply button."),
                 new("filter-clear", "The filter menu's Clear button."),
@@ -15907,6 +15916,8 @@ public static class ExampleCatalog
                 "A column's header carries the width the grid keeps in `data-width`.",
                 "A column moves from its menu: `page.Tb().Menu(\"Options for Region\").ChooseAsync(\"Move Region "
                     + "later\")`, and the same in bUnit with `cut.Tb()`.",
+                "Sort or group from a column's menu: `page.Tb().Menu(\"Options for Region\").ChooseAsync(\"Group by "
+                    + "Region\")` or `ChooseAsync(\"Sort Region descending\")`, and the same in bUnit with `cut.Tb()`.",
                 "In bUnit, `Columns` reads the column titles in the order they show; in Playwright, use `await "
                     + "ColumnsAsync()`.",
                 "Hide or show a column from the Columns menu: `cut.Tb().Menu(\"Columns\").ChooseAsync(\"Region\")`, "

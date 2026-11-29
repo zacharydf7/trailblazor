@@ -102,7 +102,13 @@ public class GridResizeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Enter");
         await Expect(Grid(page).GetByRole(AriaRole.Menuitem, new() { Name = "Move Region earlier" }))
             .ToBeFocusedAsync();
+        // Hide comes before the menu's sort and group items.
         await page.Keyboard.PressAsync("End");
+        for (var step = 0; step < 3; step++)
+        {
+            await page.Keyboard.PressAsync("ArrowUp");
+        }
+
         await Expect(Grid(page).GetByRole(AriaRole.Menuitem, new() { Name = "Hide Region" })).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Enter");
 
