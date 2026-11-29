@@ -47,6 +47,35 @@ public class TbChatTests : BunitContext
     }
 
     [Fact]
+    public async Task Stop_ShouldTakeTheSendButtonsPlaceAndRaiseOnStop_WhenAReplyStreams()
+    {
+        var stops = 0;
+        var partial = From(Robin, "1", "The trail") with { IsStreaming = true };
+        var cut = RenderChat([partial], parameters => parameters.Add(chat => chat.OnStop, () => stops++));
+        var stop = (cut.Find("[data-part=send][data-stop]").TextContent.Trim(),
+            cut.Find("[data-part=send]").GetAttribute("type"));
+
+        await cut.Find("[data-part=input]").InputAsync(new ChangeEventArgs { Value = "And the ford?" });
+        await cut.Find("[data-part=composer]").SubmitAsync();
+        await cut.Tb().Chat().StopAsync();
+        cut.Render(parameters => parameters.Add(chat => chat.Messages, [partial with { IsStreaming = false }]));
+
+        Assert.Equal((("Stop", "button"), 1), (stop, stops));
+        Assert.Empty(_sent);
+        Assert.Equal(("Send", "submit", false), (cut.Find("[data-part=send]").TextContent.Trim(),
+            cut.Find("[data-part=send]").GetAttribute("type"), cut.Find("[data-part=send]").HasAttribute("disabled")));
+    }
+
+    [Fact]
+    public async Task Stop_ShouldNotShow_WhenTheChatHasNoOnStop()
+    {
+        var cut = RenderChat([From(Robin, "1", "The trail") with { IsStreaming = true }]);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Chat().StopAsync());
+        Assert.Single(cut.FindAll("[data-part=send]"));
+    }
+
+    [Fact]
     public void Streaming_ShouldReadOutTheReplyOnceAndMarkItBusyMeanwhile_WhenItStopsStreaming()
     {
         var cut = RenderChat([]);

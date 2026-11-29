@@ -1,7 +1,8 @@
 @implements IDisposable
 
 <TbChat AriaLabel="Trip planning" Messages="_messages" CurrentAuthorId="@You.Id" TypingAuthors="_typing"
-        OnSend="Send" Placeholder="Write to Robin" TelemetryName="trip-chat" Style="max-inline-size: 32rem" />
+        OnSend="Send" OnStop="Stop" Placeholder="Write to Robin" TelemetryName="trip-chat"
+        Style="max-inline-size: 32rem" />
 
 @code {
     private static readonly ChatAuthor You = new("you", "You");
@@ -13,6 +14,7 @@
         new("2", You, "Yes, if the weather holds.", DateTimeOffset.Now.AddMinutes(-10)),
     ];
     private IReadOnlyList<ChatAuthor> _typing = [];
+    private CancellationTokenSource _stopping = new();
 
     // The reply comes later, so OnSend returns at once and the user can send again right away.
     private void Send(ChatSend send)
@@ -21,9 +23,17 @@
         _ = ReplyAsync();
     }
 
+    // Stop ends every reply that is streaming where it is, keeping the words so far.
+    private void Stop()
+    {
+        _stopping.Cancel();
+        _stopping = new();
+    }
+
     // Stands in for a reply that streams in, a few words at a time.
     private async Task ReplyAsync()
     {
+        var stopping = _stopping.Token;
         try
         {
             _typing = [Robin];
@@ -35,7 +45,11 @@
                 reply = reply with { Text = $"{reply.Text} {word}".TrimStart() };
                 Show(reply);
                 StateHasChanged();
-                await Task.Delay(80, _closing.Token);
+                await Task.Delay(120, _closing.Token);
+                if (stopping.IsCancellationRequested)
+                {
+                    break;
+                }
             }
 
             Show(reply with { IsStreaming = false });
@@ -56,5 +70,6 @@
     {
         _closing.Cancel();
         _closing.Dispose();
+        _stopping.Dispose();
     }
 }

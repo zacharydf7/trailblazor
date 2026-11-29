@@ -778,3 +778,4 @@ Trailblazor.Testing.TbAutocompleteDriver.Suggestion(string! name) -> Trailblazor
 Trailblazor.Testing.TbGridDriver.SearchAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbKanbanDriver.IsFull(string! column) -> bool
 Trailblazor.Testing.TbKanbanDriver.IsUnderMinimum(string! column) -> bool
+Trailblazor.Testing.TbChatDriver.StopAsync() -> System.Threading.Tasks.Task!

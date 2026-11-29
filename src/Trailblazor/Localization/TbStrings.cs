@@ -144,6 +144,9 @@ public static class TbStrings
     /// <summary>"Send": the chat composer's send button.</summary>
     public const string ChatSend = "Chat.Send";
 
+    /// <summary>"Stop": the chat composer's button that stops a reply while it streams.</summary>
+    public const string ChatStop = "Chat.Stop";
+
     /// <summary>"Attach files": the chat composer's attach button.</summary>
     public const string ChatAttach = "Chat.Attach";
 
@@ -2294,6 +2297,7 @@ public static class TbStrings
         [GaugeValueWithTarget] = "{0}, target {1}",
         [ChatMessage] = "Message",
         [ChatSend] = "Send",
+        [ChatStop] = "Stop",
         [ChatAttach] = "Attach files",
         [ChatAttachments] = "Attachments",
         [ChatTyping] = "{0} is typing…",

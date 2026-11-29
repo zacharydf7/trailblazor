@@ -2215,6 +2215,17 @@ public sealed class TbChatDriver
         await composer.SubmitAsync();
     }
 
+    /// <summary>Presses Stop, which raises <c>OnStop</c>. The send button turns into Stop only while a message is
+    /// streaming and the chat has <c>OnStop</c>, so otherwise this throws, as it does for a chat without its composer
+    /// or with <c>Disabled</c> set.</summary>
+    public async Task StopAsync()
+    {
+        var stop = Composer().QuerySelector("[data-part=send][data-stop]")
+            ?? throw new InvalidOperationException("The chat shows no Stop button: no message is streaming, or it has "
+                + "no OnStop.");
+        await stop.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
     /// <summary>Chooses the files at these paths with the attach button, to go with the next message. A chat without
     /// its composer or <c>AllowAttachments</c>, with <c>Disabled</c> set, or still waiting on <c>OnSend</c>, throws.
     /// </summary>

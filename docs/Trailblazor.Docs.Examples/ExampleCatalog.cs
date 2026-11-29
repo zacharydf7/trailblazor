@@ -2472,8 +2472,10 @@ public static class ExampleCatalog
                     + "time in the chat's `TimeZone`, else the [shared time zone](guides/time-zones). `OnSend` gets "
                     + "what the user wrote; Enter sends it and Shift+Enter starts a new line. `TypingAuthors` names who is "
                     + "typing, and a message with `IsStreaming` grows as its text arrives, as Robin's reply does here. "
-                    + "`AllowAttachments` adds a button that chooses files to send, which show as chips above the box, "
-                    + "each with a remove button, and a message's `Attachments` show as links. `ShowComposer=\"false\"` leaves out the box for a chat people only read.",
+                    + "With `OnStop`, the send button turns into Stop while a reply streams, as here, and Enter doesn't "
+                    + "send meanwhile. `AllowAttachments` adds a button that chooses files to send, "
+                    + "which show as chips above the box, each with a remove button, and a message's `Attachments` "
+                    + "show as links. `ShowComposer=\"false\"` leaves out the box for a chat people only read.",
                     typeof(ChatExample)),
             ],
             Api =
@@ -2489,7 +2491,7 @@ public static class ExampleCatalog
                 new(["Ctrl+End"], "Moves to the first control after the messages, such as the box.")
                     { When = "In the messages" },
                 new(["Ctrl+Home"], "Moves to the last control before the messages.") { When = "In the messages" },
-                new(["Enter"], "Sends the message.") { When = "In the box" },
+                new(["Enter"], "Sends the message, unless a Stop button shows.") { When = "In the box" },
                 new(["Shift+Enter"], "Starts a new line.") { When = "In the box" },
             ],
             Labeling =
@@ -2497,8 +2499,8 @@ public static class ExampleCatalog
                 "The chat is a region named by `AriaLabel`. Its messages are a `feed` named \"Messages\" "
                     + "(`Labels.Messages`), so the feed doesn't repeat the region's name, and each message is an "
                     + "`article` named by its author and time, with its place and the total.",
-                "The box is named \"Message\", the buttons \"Attach files\" and \"Send\", and the chosen files' list "
-                    + "\"Attachments\", all changeable with `Labels`.",
+                "The box is named \"Message\", the buttons \"Attach files\" and \"Send\", or, with `OnStop` while a "
+                    + "reply streams, \"Stop\", and the chosen files' list \"Attachments\", all changeable with `Labels`.",
             ],
             Announcements =
             [
@@ -2515,6 +2517,8 @@ public static class ExampleCatalog
                 "Removing a chosen file moves focus to the file in its place, or the one before it, and removing the "
                     + "only one left moves it to the message box.",
                 "The Enter that ends an input method's composition doesn't send.",
+                "With `OnStop`, Send and Stop are one button, and nothing but `Disabled` turns it off, so focus on "
+                    + "it stays put as a reply starts and ends; pressing it with an empty box does nothing.",
             ],
             AppDuties =
             [
@@ -2544,7 +2548,7 @@ public static class ExampleCatalog
                 new("input", "The box the user writes in."),
                 new("chosen", "The files chosen to go with the next message."),
                 new("attach", "The button that chooses files."),
-                new("send", "The send button."),
+                new("send", "The send button, with `data-stop` while it's Stop."),
             ],
             Scenario = new("basic", "it sends a message, checks that it shows and, in bUnit, that Robin is typing, "
                 + "and waits for Robin's reply to stream in."),
@@ -2557,6 +2561,8 @@ public static class ExampleCatalog
                 "`SendAsync(text)` writes and sends a message, and in Playwright waits until `OnSend` has run, which "
                     + "the chat counts in `data-commits`.",
                 "`AttachAsync(paths)` chooses files for the next message.",
+                "`StopAsync()` presses Stop, and in Playwright waits until `OnStop` has run; it throws when no Stop "
+                    + "shows or the chat is disabled.",
                 "The chosen files are a list named \"Attachments\": `GetByRole(AriaRole.List, new() { Name = "
                     + "\"Attachments\" })`, and each file's remove button is named \"Remove\" and the file's name.",
                 "`MessagesAsync()` or `Messages` reads each message as \"Author: text\", and `TypingAsync()` or "
@@ -2566,7 +2572,7 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"support-chat\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders, and `trailblazor.control.used` with the action `send` each time the user sends "
-                    + "a message. The messages and files are never recorded.",
+                    + "a message and `stop` each time they press Stop. The messages and files are never recorded.",
             ],
         },
         new("ai-prompt", "AI prompt", ExampleCategory.Inputs,

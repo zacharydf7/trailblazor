@@ -81,9 +81,12 @@
                     @Text(Labels.Attach, TbStrings.ChatAttach)
                 </label>
             }
-            <TbButton Type="ButtonType.Submit" Variant="Variant.Filled" Size="Size.Small" data-part="send"
-                      Disabled="@(Disabled || _sending || (string.IsNullOrWhiteSpace(_draft) && _files.Count == 0))">
-                @Text(Labels.Send, TbStrings.ChatSend)
+            @* One button that turns into Stop while a reply streams. With OnStop, nothing but Disabled turns it off, so
+               focus on it stays put as replies start and end. *@
+            <TbButton Type="@(Stoppable ? ButtonType.Button : ButtonType.Submit)" Variant="Variant.Filled"
+                      Size="Size.Small" data-part="send" data-stop="@(Stoppable ? "" : null)" OnClick="StopAsync"
+                      Disabled="@(Disabled || (!OnStop.HasDelegate && (_sending || (string.IsNullOrWhiteSpace(_draft) && _files.Count == 0))))">
+                @(Stoppable ? Text(Labels.Stop, TbStrings.ChatStop) : Text(Labels.Send, TbStrings.ChatSend))
             </TbButton>
         </form>
     }

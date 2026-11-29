@@ -511,8 +511,8 @@
                         <th scope="row"><code>Chat(name).SendAsync(text)</code></th>
                         <td>
                             Writes and sends a message. <code>AttachAsync(files)</code> chooses files for the next
-                            message, <code>Messages</code> reads each message as "Author: text", and <code>Typing</code>
-                            reads who is typing.
+                            message, <code>Messages</code> reads each message as "Author: text", <code>Typing</code>
+                            reads who is typing, and <code>StopAsync()</code> presses Stop while a reply streams.
                         </td>
                     </tr>
                     <tr>
@@ -2023,8 +2023,8 @@
             + "Change the draft through the field's own helper."),
         new("Chat", "Its AriaLabel, or none for the only one", "`Chat(name).SendAsync(text)` writes and sends a "
             + "message and waits until `OnSend` has run. `AttachAsync(paths)` chooses files for the next "
-            + "message, `MessagesAsync()` reads each message as \"Author: text\", and `TypingAsync()` reads who "
-            + "is typing."),
+            + "message, `MessagesAsync()` reads each message as \"Author: text\", `TypingAsync()` reads who "
+            + "is typing, and `StopAsync()` presses Stop while a reply streams and waits until `OnStop` has run."),
         new("AI prompt", "Its Label, or none for the only one", "`AiPrompt(label).PromptAsync(prompt)` writes a "
             + "prompt, generates, and waits until the response is done, stopped or failed. "
             + "`ChooseSuggestionAsync(suggestion)` clicks a suggestion, `ResponsesAsync()` reads each "

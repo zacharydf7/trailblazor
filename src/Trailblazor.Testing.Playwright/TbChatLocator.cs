@@ -39,6 +39,26 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         });
     }
 
+    /// <summary>Presses Stop and waits until the app's <c>OnStop</c> has run. The send button turns into Stop only
+    /// while a message is streaming and the chat has <c>OnStop</c>, so otherwise this throws, as it does for a chat
+    /// without its composer or with <c>Disabled</c> set.</summary>
+    public async Task StopAsync()
+    {
+        await ComposerAsync();
+        var stop = Chat.Locator("[data-part=send][data-stop]");
+        if (await stop.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("The chat shows no Stop button: no message is streaming, or it has no "
+                + "OnStop.");
+        }
+
+        await Commit.CountedAsync(Chat, "data-commits", async () =>
+        {
+            await stop.ClickAsync();
+            return true;
+        });
+    }
+
     /// <summary>Chooses the files at these paths with the attach button, to go with the next message, and waits until
     /// the chat lists them. A chat without its composer or <c>AllowAttachments</c>, with <c>Disabled</c> set, or still
     /// waiting on <c>OnSend</c>, throws.</summary>

@@ -11,6 +11,10 @@ public sealed record ChatLabels
     /// </summary>
     public string? Send { get; init; }
 
+    /// <summary>The text of the button that takes the send button's place while a reply streams, with
+    /// <c>OnStop</c>. Leave it null for the app's text for <see cref="TbStrings.ChatStop"/>.</summary>
+    public string? Stop { get; init; }
+
     /// <summary>The attach button's text. Leave it null for the app's text for <see cref="TbStrings.ChatAttach"/>.
     /// </summary>
     public string? Attach { get; init; }

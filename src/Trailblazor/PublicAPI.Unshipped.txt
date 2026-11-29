@@ -9076,3 +9076,8 @@ Trailblazor.TbKanban<TItem>.AllowOverLimit.get -> bool
 Trailblazor.TbKanban<TItem>.AllowOverLimit.set -> void
 const Trailblazor.TbStrings.KanbanOverLimit = "Kanban.OverLimit" -> string!
 const Trailblazor.TbStrings.KanbanUnderMinimum = "Kanban.UnderMinimum" -> string!
+Trailblazor.ChatLabels.Stop.get -> string?
+Trailblazor.ChatLabels.Stop.init -> void
+Trailblazor.TbChat.OnStop.get -> Microsoft.AspNetCore.Components.EventCallback
+Trailblazor.TbChat.OnStop.set -> void
+const Trailblazor.TbStrings.ChatStop = "Chat.Stop" -> string!

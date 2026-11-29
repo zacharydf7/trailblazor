@@ -59,6 +59,13 @@ public partial class TbChat
     [Parameter]
     public EventCallback<ChatSend> OnSend { get; set; }
 
+    /// <summary>Raised when the user presses Stop, such as to cancel a reply being written. With a handler, the send
+    /// button turns into Stop while any message has <see cref="ChatMessage.IsStreaming"/> set, and Enter doesn't send
+    /// meanwhile. So that focus on the button stays put, an empty box or a send in progress then doesn't turn it off;
+    /// sending nothing does nothing. Without a handler, the send button stays.</summary>
+    [Parameter]
+    public EventCallback OnStop { get; set; }
+
     /// <summary>Shows the box to write a message, with its send button. On by default; turn it off for a chat people
     /// only read.</summary>
     [Parameter]
@@ -92,7 +99,8 @@ public partial class TbChat
 
     /// <summary>A label this chat's use is counted under, such as <c>"support"</c>, so the app can see how people use
     /// it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders, and
-    /// in <c>trailblazor.control.used</c> each time a message is sent. Nothing the user writes is recorded.</summary>
+    /// in <c>trailblazor.control.used</c> each time a message is sent or Stop is pressed. Nothing the user writes is
+    /// recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -251,6 +259,33 @@ public partial class TbChat
         _files.AddRange(args.GetMultipleFiles(int.MaxValue));
     }
 
+    private bool Stoppable => OnStop.HasDelegate && Messages.Any(message => message.IsStreaming);
+
+    // With OnStop, counts every press, refused or not, so a test can wait for the app's answer; a click on Send counts
+    // as a refused Stop too, since the two are one button.
+    private async Task StopAsync()
+    {
+        if (!OnStop.HasDelegate)
+        {
+            return;
+        }
+
+        try
+        {
+            if (Disabled || !Stoppable)
+            {
+                return;
+            }
+
+            Telemetry.Used(TelemetryName, "stop");
+            await OnStop.InvokeAsync();
+        }
+        finally
+        {
+            _commits++;
+        }
+    }
+
     // Counts every send, refused or not, once it's done, so a test can wait for the app's answer. The box clears at
     // once, so the user can write the next message, but a second send before the first has been handled is refused.
     private async Task SendAsync()
@@ -258,7 +293,7 @@ public partial class TbChat
         var text = _draft.Trim();
         try
         {
-            if (_sending || Disabled || (text.Length == 0 && _files.Count == 0))
+            if (_sending || Disabled || Stoppable || (text.Length == 0 && _files.Count == 0))
             {
                 return;
             }

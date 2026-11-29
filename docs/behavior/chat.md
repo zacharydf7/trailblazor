@@ -11,11 +11,13 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 - [x] Ctrl+End moves to the first control after the messages, and Ctrl+Home to the last one before them. `ChatTests.Chat_ShouldMoveBetweenMessagesAndLeaveTheFeed_WhenPageKeysAndCtrlEndOrHomeArePressed`
 - [x] Enter sends, Shift+Enter starts a new line, and the box clears once the message is sent. `ChatTests.Composer_ShouldSendOnEnterAndStartALineOnShiftEnter_WhenTyping`, `TbChatTests.Send_ShouldRaiseOnSendWithTheTrimmedTextAndClearTheBox_WhenSubmitted`
 - [x] The Enter that ends an input method's composition doesn't send. `ChatTests.Composer_ShouldNotSend_WhenEnterEndsAnInputMethodsComposition`
+- [x] While Stop shows, Enter doesn't send and the text stays in the box. `TbChatTests.Stop_ShouldTakeTheSendButtonsPlaceAndRaiseOnStop_WhenAReplyStreams`
 - [x] Typing fast keeps every character. `ChatTests.Composer_ShouldSendOnEnterAndStartALineOnShiftEnter_WhenTyping`
 
 ## Pointer
 
-- [x] The send button stays off while the box is blank and no file is chosen. `TbChatTests.Send_ShouldDoNothingAndStayOff_WhenTheBoxIsBlank`
+- [x] Without `OnStop`, the send button stays off while the box is blank and no file is chosen. `TbChatTests.Send_ShouldDoNothingAndStayOff_WhenTheBoxIsBlank`
+- [x] With `OnStop`, the send button turns into Stop while a reply streams, and pressing it raises `OnStop`; without `OnStop`, Send stays. `TbChatTests.Stop_ShouldTakeTheSendButtonsPlaceAndRaiseOnStop_WhenAReplyStreams`, `TbChatTests.Stop_ShouldNotShow_WhenTheChatHasNoOnStop`
 - [x] The attach button chooses files to go with the next message, and each chosen file can be taken back out. `TbChatTests.Attach_ShouldSendTheChosenFilesAndLetOneBeRemoved_WhenFilesAreChosen`, `ChatTests.Helper_ShouldSendWithAFileAndReadTheMessages_WhenUsed`
 - [x] The view follows new messages while the newest is in view; scrolled up, it stays put and a "Newest messages" button takes the user back. `ChatTests.Feed_ShouldFollowNewMessagesOnlyWhileAtTheNewest_WhenTheyArrive`
 
@@ -27,12 +29,13 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 
 - [x] Screen readers hear a region named by the label and a feed named "Messages", so the chat's name isn't heard twice, and each message as an article named by its author and time, with its place and the total. `TbChatTests.Render_ShouldShowEachMessageAsAnArticleNamedByItsAuthorAndTime_WhenGivenMessages`
 - [x] A new message from someone else is read out with its author; the user's own and the ones there at first aren't. `TbChatTests.Messages_ShouldReadOutOnlyNewOnesFromOthers_WhenTheyArrive`
+- [x] With `OnStop`, Send and Stop are one button that nothing but `Disabled` turns off, so focus on it stays put as a reply starts and ends. `ChatTests.Stop_ShouldEndTheReplyAndKeepFocusOnTheButton_WhenPressedWhileItStreams`
 - [x] A reply that streams in is read out once it ends, and it and the feed are busy meanwhile. `TbChatTests.Streaming_ShouldReadOutTheReplyOnceAndMarkItBusyMeanwhile_WhenItStopsStreaming`
 - [x] Who is typing shows under the messages. `TbChatTests.Typing_ShouldNameWhoIsTyping_WhenGivenAuthors`
 - [x] A message's files show as links. `TbChatTests.Attachments_ShouldShowAsLinks_WhenAMessageHasFiles`
 - [x] A message's time shows in the chat's `TimeZone`, else the shared time zone. `TbTimestampTests.Chat_ShouldShowTimesInTheCascadedTimeZone_WhenOneIsCascaded`, `TbChatTests.Time_ShouldShowInTheChatsTimeZone_WhenOneIsGiven`
 - [x] In forced colors, each message keeps its border. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`
-- [x] Its page says what it counts with a `TelemetryName`: shown, and each message sent with the action `send`. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
+- [x] Its page says what it counts with a `TelemetryName`: shown, each message sent with the action `send`, and each press of Stop with `stop`. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
 - [x] The chosen files are a list named "Attachments" (`Labels.Attachments`). `TbChatTests.Attach_ShouldListTheChosenFilesInANamedChipGroup_WhenFilesAreChosen`
 - [x] Removing a chosen file moves focus to the file in its place, or the one before it, and removing the only one left moves it to the message box, never to the page. `ChatTests.Attach_ShouldMoveFocusToTheNextFileThenTheBox_WhenAttachmentsAreRemoved`
 

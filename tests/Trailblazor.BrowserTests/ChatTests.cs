@@ -161,4 +161,26 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal("You: Here's the route", (await chat.MessagesAsync())[^1]);
         Assert.Null(await chat.TypingAsync());
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Stop_ShouldEndTheReplyAndKeepFocusOnTheButton_WhenPressedWhileItStreams(string browser)
+    {
+        const string Whole = "Robin: Sounds good. I'll bring the map and meet you at the trailhead at eight.";
+        var page = await OpenAsync(browser, "/examples/chat");
+        var chat = page.Tb().Chat("Trip planning");
+        var stop = chat.Chat.Locator("[data-part=send][data-stop]");
+        var send = chat.Chat.Locator("[data-part=send]:not([data-stop])");
+        await chat.SendAsync("Meet at eight?");
+        await stop.FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(send).ToBeFocusedAsync();
+        Assert.NotEqual(Whole, (await chat.MessagesAsync())[^1]);
+        await chat.SendAsync("And the ford?");
+        await Expect(stop).ToBeVisibleAsync();
+        await chat.StopAsync();
+        await Expect(send).ToBeVisibleAsync();
+        Assert.NotEqual(Whole, (await chat.MessagesAsync())[^1]);
+    }
 }
