@@ -64,6 +64,14 @@ public class MarkdownTests
     }
 
     [Fact]
+    public async Task Markdown_ShouldLeaveOutCopyButtonsTooltips_WhenEveryPageIsGenerated()
+    {
+        var pages = await Pages.Value;
+
+        Assert.All(pages, page => Assert.DoesNotMatch(@"(?m)^Copy ", page.Markdown));
+    }
+
+    [Fact]
     public async Task ComponentMarkdown_ShouldWriteNotesAndKeyboardTablesAsMarkdown_WhenGenerated()
     {
         var markdown = await MarkdownOf("components/select");

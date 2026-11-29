@@ -7,13 +7,13 @@ using Trailblazor.Docs.Examples;
 namespace Trailblazor.Docs.Markdown;
 
 // Turns a rendered docs page into Markdown: its headings, text, lists, tables, callouts and code. What only works in
-// the browser is left out: live demos and their buttons, the page's table of contents and its links to other views. A
-// demo outside an example's frame is marked docs-demo.
+// the browser is left out: live demos and their buttons with their tooltips, the page's table of contents and its links
+// to other views. A demo outside an example's frame is marked docs-demo.
 public static partial class HtmlMarkdown
 {
     private const string Skipped = ".docs-article__folded, .docs-article__rail, .docs-heading__link, "
         + ".docs-api__anchor, .docs-example__stage, .docs-example__bar, .docs-views, .docs-page-links, .docs-pager, "
-        + ".docs-demo, [aria-hidden=true], button, nav";
+        + ".docs-demo, [aria-hidden=true], [role=tooltip], button, nav";
 
     private static readonly HashSet<string> Inline =
         ["A", "ABBR", "B", "BR", "CODE", "EM", "I", "IMG", "KBD", "LABEL", "SMALL", "SPAN", "STRONG", "SUB", "SUP"];
