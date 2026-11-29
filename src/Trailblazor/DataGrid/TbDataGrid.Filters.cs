@@ -28,10 +28,10 @@ public partial class TbDataGrid<TItem>
         ? string.Join(" ", FiltersOf(column).SelectMany(filter => filter.Values).Select(ChoiceKey))
         : null;
 
-    // The current filters and search as text for the request key, with each filter's values as invariant text.
+    // The current filters, search and query as text for the request key, with each filter's values as invariant text.
     private string FiltersKey => string.Join(",", _filters.Select(filter =>
         $"{filter.Column}|{filter.Join}|{filter.Operator}|{string.Join(";", filter.Values.Select(ChoiceKey))}"))
-        + $"|{Searched}";
+        + $"|{Searched}|{QueryKey}";
 
     private string FilterLabel(TbColumn<TItem> column) =>
         Format(Labels.Filter, TbStrings.DataGridFilter, column.Heading);

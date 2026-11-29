@@ -4,7 +4,7 @@ using System.Reflection;
 
 namespace Trailblazor;
 
-public sealed partial class QueryGroup
+public sealed partial record QueryGroup
 {
     /// <summary>The query as an OData <c>$filter</c>, such as <c>contains(tolower(Name),'ridge') and LengthKm ge 8</c>,
     /// for an API that takes one. It matches the items <see cref="ToExpression{T}"/> matches: each condition's column

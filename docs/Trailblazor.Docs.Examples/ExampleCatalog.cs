@@ -12564,7 +12564,8 @@ public static class ExampleCatalog
                     + "A group matches when all of its conditions do, or any of them, and Add group nests another "
                     + "group with its own join. "
                     + "`QueryGroup.ToExpression<T>()` turns the query into a filter for `Where`, here on a list for a "
-                    + "data grid, and the same works on an EF Core query.", typeof(QueryBuilderExample)),
+                    + "data grid, and the same works on an EF Core query. A [data grid](components/data-grid) also "
+                    + "takes the query as its own `Query`.", typeof(QueryBuilderExample)),
                 new("not", "Leave matches out", "Each group's Not button makes it match the items its conditions "
                     + "leave out: with All of these, an item matches unless it meets all of them, and with Any of "
                     + "these, when it meets none of them. Here the inner group leaves out the trails on a ridge and the "
@@ -15463,7 +15464,7 @@ public static class ExampleCatalog
                 "For items nested inside each other, use a [tree view](components/tree-view), or a "
                     + "[tree grid](components/tree-grid) when they share columns of data.",
             ],
-            Related = ["table", "list", "tree-view", "tree-grid", "pagination", "context-menu"],
+            Related = ["table", "list", "tree-view", "tree-grid", "pagination", "context-menu", "query-builder"],
             Pattern = new("table", "https://www.w3.org/WAI/ARIA/apg/patterns/table/"),
             Sections =
             [
@@ -15524,6 +15525,13 @@ public static class ExampleCatalog
                     + "`GridRequest.Search`, and `GridState` keeps it, which `ToQueryParameters` writes as `q` in the "
                     + "address.",
                     typeof(DataGridSearchExample)),
+                new("query", "Filter by a query", "`Query` takes a `QueryGroup`, such as a "
+                    + "[query builder](components/query-builder)'s, which rows must match on top of the filters and "
+                    + "the search, with its nested groups, joins and Not. Each condition names a column by its `Id`, "
+                    + "which for a `Field` column is its property's name, as `QueryField.For<T>()` names the fields, "
+                    + "and compares the column's value as its own filters do, whether or not the column is "
+                    + "`Filterable`. A `DataProvider` gets it as `GridRequest.Query`, and `GridState` keeps it.",
+                    typeof(DataGridQueryExample)),
                 new("group-rows", "Group rows", "The rows can be grouped by any `Groupable` column, picked from the "
                     + "\"Group by\" list or a column's menu ([Resize, move and hide columns]"
                     + "(components/data-grid#resize-columns)), or set from code through `Groups`. Groups nest in the order they are picked, "

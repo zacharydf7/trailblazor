@@ -193,6 +193,7 @@ public partial class TbDataGrid<TItem>
         {
             Filters = shown ? [.. _filters] : [],
             Search = shown ? SearchOrNull : null,
+            Query = shown ? _query : null,
         };
         IReadOnlyList<TItem> exported = (await DataProvider(request, _exporting.Token)).Items;
         // The rows a provider groups come grouped as the grid shows them.

@@ -3622,12 +3622,16 @@ Trailblazor.GridFilter.Operator.init -> void
 Trailblazor.GridFilter.Value.get -> object?
 Trailblazor.GridFilter.Value.init -> void
 Trailblazor.GridRequest.Filters.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.GridFilter!>!
+Trailblazor.GridRequest.Query.get -> Trailblazor.QueryGroup?
+Trailblazor.GridRequest.Query.init -> void
 Trailblazor.GridRequest.Filters.init -> void
 Trailblazor.TbColumn<TItem>.FilterBy.get -> System.Func<TItem, object?>?
 Trailblazor.TbColumn<TItem>.FilterBy.set -> void
 Trailblazor.TbColumn<TItem>.Filterable.get -> bool
 Trailblazor.TbColumn<TItem>.Filterable.set -> void
 Trailblazor.TbDataGrid<TItem>.Filters.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.GridFilter!>?
+Trailblazor.TbDataGrid<TItem>.Query.get -> Trailblazor.QueryGroup?
+Trailblazor.TbDataGrid<TItem>.Query.set -> void
 Trailblazor.TbDataGrid<TItem>.Filters.set -> void
 Trailblazor.TbDataGrid<TItem>.FiltersChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<Trailblazor.GridFilter!>!>
 Trailblazor.TbDataGrid<TItem>.FiltersChanged.set -> void
@@ -3770,6 +3774,8 @@ static Trailblazor.GridRowEdit<TItem>.operator !=(Trailblazor.GridRowEdit<TItem>
 static Trailblazor.GridRowEdit<TItem>.operator ==(Trailblazor.GridRowEdit<TItem>? left, Trailblazor.GridRowEdit<TItem>? right) -> bool
 Trailblazor.GridState
 Trailblazor.GridState.<Clone>$() -> Trailblazor.GridState!
+Trailblazor.GridState.Query.get -> Trailblazor.QueryGroup?
+Trailblazor.GridState.Query.init -> void
 Trailblazor.GridState.Equals(Trailblazor.GridState? other) -> bool
 Trailblazor.GridState.Filters.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.GridFilter!>!
 Trailblazor.GridState.Filters.init -> void
@@ -5416,6 +5422,13 @@ Trailblazor.QueryFieldKind.Number = 1 -> Trailblazor.QueryFieldKind
 Trailblazor.QueryFieldKind.Text = 0 -> Trailblazor.QueryFieldKind
 Trailblazor.QueryFieldKind.YesNo = 3 -> Trailblazor.QueryFieldKind
 Trailblazor.QueryGroup
+Trailblazor.QueryGroup.<Clone>$() -> Trailblazor.QueryGroup!
+Trailblazor.QueryGroup.Equals(Trailblazor.QueryGroup? other) -> bool
+override Trailblazor.QueryGroup.Equals(object? obj) -> bool
+override Trailblazor.QueryGroup.GetHashCode() -> int
+override Trailblazor.QueryGroup.ToString() -> string!
+static Trailblazor.QueryGroup.operator !=(Trailblazor.QueryGroup? left, Trailblazor.QueryGroup? right) -> bool
+static Trailblazor.QueryGroup.operator ==(Trailblazor.QueryGroup? left, Trailblazor.QueryGroup? right) -> bool
 Trailblazor.QueryGroup.Conditions.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.GridFilter!>!
 Trailblazor.QueryGroup.Conditions.init -> void
 Trailblazor.QueryGroup.Groups.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.QueryGroup!>!

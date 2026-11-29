@@ -21,6 +21,9 @@ public sealed record GridState
     /// <summary>The text rows must hold, as in <see cref="TbDataGrid{TItem}.SearchText"/>, or null for none.</summary>
     public string? Search { get; init; }
 
+    /// <summary>The query rows must match, as in <see cref="TbDataGrid{TItem}.Query"/>, or null for none.</summary>
+    public QueryGroup? Query { get; init; }
+
     /// <summary>The columns the rows are grouped by, outermost first, as in <see cref="TbDataGrid{TItem}.Groups"/>. A
     /// null reads as none.</summary>
     public IReadOnlyList<string> Groups { get; init => field = value ?? []; } = [];
@@ -59,11 +62,12 @@ public sealed record GridState
         init => field = value ?? ReadOnlyDictionary<string, ColumnPin>.Empty;
     } = ReadOnlyDictionary<string, ColumnPin>.Empty;
 
-    /// <summary>Whether the other state has equal sorts, filters and groups in the same order, the same search, the
-    /// same page and page size, the same column widths, the same column order, the same hidden columns and the same
+    /// <summary>Whether the other state has equal sorts, filters and groups in the same order, the same search, an
+    /// equal query, the same page and page size, the same column widths, the same column order, the same hidden columns and the same
     /// pins.</summary>
     public bool Equals(GridState? other) => other is not null && Sorts.SequenceEqual(other.Sorts)
-        && Filters.SequenceEqual(other.Filters) && Search == other.Search && Groups.SequenceEqual(other.Groups)
+        && Filters.SequenceEqual(other.Filters) && Search == other.Search && Equals(Query, other.Query)
+        && Groups.SequenceEqual(other.Groups)
         && Page == other.Page
         && PageSize == other.PageSize && SameEntries(ColumnWidths, other.ColumnWidths)
         && ColumnOrder.SequenceEqual(other.ColumnOrder) && HiddenColumns.SequenceEqual(other.HiddenColumns)
@@ -76,7 +80,8 @@ public sealed record GridState
     /// <summary>The sorts, search, page and page size as query parameters, such as <c>sort=name,-length</c>,
     /// <c>q=ridge</c>, <c>page=2</c> and <c>size=20</c>, for <c>NavigationManager.GetUriWithQueryParameters</c>. A value
     /// at its default is null, which leaves its parameter out. A <paramref name="prefix"/>, such as "trails", names them
-    /// <c>trails.sort</c> and so on, so two grids can share a page. Filters, groups and columns aren't included.
+    /// <c>trails.sort</c> and so on, so two grids can share a page. Filters, the query, groups and columns aren't
+    /// included.
     /// </summary>
     public IReadOnlyDictionary<string, object?> ToQueryParameters(string? prefix = null) => new Dictionary<string, object?>
     {

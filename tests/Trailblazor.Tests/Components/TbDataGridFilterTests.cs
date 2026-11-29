@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Linq.Expressions;
+using System.Text.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -327,6 +328,64 @@ public class TbDataGridFilterTests : BunitContext
         await cut.Tb().Grid("Hikes").SearchAsync("ridge");
 
         Assert.Equal((0, "ridge"), (requests[^1].StartIndex, requests[^1].Search));
+    }
+
+    // Hikes longer than 5 km that aren't hard, with a condition on a column the grid doesn't have left out.
+    private static QueryGroup LongNotHard => new()
+    {
+        Conditions = [new("LengthKm", FilterOperator.GreaterThan, 5m), new("Region", FilterOperator.EqualTo, "North")],
+        Groups = [new() { Not = true, Join = QueryJoin.Or, Conditions = [new("Difficulty", FilterOperator.EqualTo,
+            Difficulty.Hard), new("Name", FilterOperator.Contains)] }],
+    };
+
+    [Fact]
+    public void Query_ShouldShowOnlyTheRowsThatMatchIt_WhenTheGridHasOne()
+    {
+        var cut = RenderHikes(filterable: id => id == "Name", configure: parameters => parameters
+            .Add(grid => grid.Query, LongNotHard));
+
+        Assert.Equal(["Pine Hollow", "Ridge Loop"], Names(cut));
+        cut.Render(parameters => parameters.Add(grid => grid.Filters, [new GridFilter("Name", FilterOperator.Contains,
+            "ridge")]));
+        Assert.Equal(["Ridge Loop"], Names(cut));
+        cut.Render(parameters => parameters.Add(grid => grid.Query, new QueryGroup()));
+        Assert.Equal(["Eagle Ridge", "Ridge Loop"], Names(cut));
+    }
+
+    [Fact]
+    public async Task Query_ShouldReachTheProviderAndTheState_WhenTheGridHasOne()
+    {
+        var requests = new List<GridRequest>();
+        GridState? state = null;
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.AriaLabel, "Hikes")
+            .Add(grid => grid.ChildContent, Columns(_ => true)).Add(grid => grid.Query, LongNotHard)
+            .Add(grid => grid.StateChanged, (GridState changed) => state = changed)
+            .Add(grid => grid.DataProvider, (GridRequest request, CancellationToken _) =>
+            {
+                requests.Add(request);
+                return Task.FromResult(new GridResult<Hike>([.. Hikes.Take(2)], Hikes.Count));
+            }));
+        var first = requests[^1];
+
+        cut.Render(parameters => parameters.Add(grid => grid.Query, LongNotHard with { Join = QueryJoin.Or }));
+        var second = requests[^1];
+        await cut.Tb().Grid("Hikes").FilterAsync("Name", "ridge");
+
+        Assert.Equal(LongNotHard, first.Query);
+        Assert.Equal(LongNotHard with { Join = QueryJoin.Or }, second.Query);
+        Assert.Equal(LongNotHard with { Join = QueryJoin.Or }, state!.Query);
+    }
+
+    [Fact]
+    public void State_ShouldFilterByItsQuery_WhenReadBackFromJson()
+    {
+        var saved = JsonSerializer.Deserialize<GridState>(JsonSerializer.Serialize(new GridState { Query = LongNotHard }))!;
+
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.State, saved));
+
+        Assert.Equal(["Pine Hollow", "Ridge Loop"], Names(cut));
+        Assert.Equal(new GridState { Query = LongNotHard }, new GridState { Query = LongNotHard });
+        Assert.NotEqual(new GridState { Query = LongNotHard }, new GridState { Query = LongNotHard with { Not = true } });
     }
 
     [Fact]

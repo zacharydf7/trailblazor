@@ -233,6 +233,9 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
 
     internal bool CanGroup => Groupable && (GroupBy is not null || _value is not null);
 
+    // A grid's query can compare any column whose value it can read, filterable or not.
+    internal bool CanQuery => FilterBy is not null || _value is not null;
+
     internal ColumnEditor Editor => !Editable ? ColumnEditor.None : EditTemplate is not null ? ColumnEditor.Custom
         : ValueType switch
         {

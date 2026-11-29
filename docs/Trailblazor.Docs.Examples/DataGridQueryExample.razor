@@ -1,0 +1,41 @@
+<TbStack Gap="4">
+    <TbQueryBuilder Label="Trail search" Fields="Fields" MaxDepth="2" @bind-Value="_query" />
+    <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Matching trails" KeySelector="trail => trail.Name"
+                Query="_query">
+        <TbColumn Field="trail => trail.Name" />
+        <TbColumn Field="trail => trail.Region" />
+        <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" />
+        <TbColumn Field="trail => trail.Difficulty" />
+    </TbDataGrid>
+</TbStack>
+
+@code {
+    // Trails on a ridge, or hard ones anywhere.
+    private QueryGroup _query = new()
+    {
+        Join = QueryJoin.Or,
+        Conditions = [new("Region", FilterOperator.Contains, "ridge"), new("Difficulty", FilterOperator.EqualTo,
+            Difficulty.Hard)],
+    };
+
+    public enum Difficulty
+    {
+        Easy,
+        Moderate,
+        Hard,
+    }
+
+    public sealed record Trail(string Name, string Region, double LengthKm, Difficulty Difficulty);
+
+    // Each field's key is a property's name, which is also its column's id.
+    private static readonly IReadOnlyList<QueryField> Fields = QueryField.For<Trail>();
+
+    private static readonly Trail[] Trails =
+    [
+        new("Pine Hollow", "North ridge", 6.4, Difficulty.Easy),
+        new("Eagle Ridge", "North ridge", 14.2, Difficulty.Hard),
+        new("Cedar Flats", "River valley", 3.1, Difficulty.Easy),
+        new("Ridge Loop", "River valley", 8.5, Difficulty.Moderate),
+        new("Summit Trail", "High peaks", 11.0, Difficulty.Hard),
+    ];
+}
