@@ -217,6 +217,11 @@ public sealed record DataGridLabels
     /// </summary>
     public string? Copied { get; init; }
 
+    /// <summary>Said when one change selects or unselects several rows, such as Ctrl+A, the header's checkbox or a
+    /// Shift+click; <c>{0}</c> is how many rows are selected now: "{0} selected" in English. Leave it null for the
+    /// app's text for <see cref="TbStrings.DataGridSelectedCount"/>.</summary>
+    public string? SelectedCount { get; init; }
+
     /// <summary>Shown when a cell edit leaves empty a column that needs a value; <c>{0}</c> is the column:
     /// "{0} is required." in English. Leave it null for the app's text for <see cref="TbStrings.FieldRequired"/>.
     /// </summary>

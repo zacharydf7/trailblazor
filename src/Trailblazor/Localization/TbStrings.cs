@@ -878,6 +878,10 @@ public static class TbStrings
     /// <summary>"Nothing to choose from": shown in a list box when it has no options.</summary>
     public const string ListBoxEmpty = "ListBox.Empty";
 
+    /// <summary>"{0} selected": said when one change chooses several options of a list box, such as Ctrl+A; {0} is
+    /// how many options are chosen now.</summary>
+    public const string ListBoxSelectedCount = "ListBox.SelectedCount";
+
     /// <summary>"Available": titles a transfer list's list of items not chosen.</summary>
     public const string TransferListAvailable = "TransferList.Available";
 
@@ -2097,6 +2101,10 @@ public static class TbStrings
     /// many columns.</summary>
     public const string DataGridCopied = "DataGrid.Copied";
 
+    /// <summary>"{0} selected": said when one change selects or unselects several data grid rows, such as Ctrl+A; {0}
+    /// is how many rows are selected now.</summary>
+    public const string DataGridSelectedCount = "DataGrid.SelectedCount";
+
     /// <summary>"Save": the button that saves a data grid row's edit.</summary>
     public const string DataGridSave = "DataGrid.Save";
 
@@ -2261,6 +2269,10 @@ public static class TbStrings
 
     /// <summary>"Couldn't load these items.": shown when a tree row's children fail to load.</summary>
     public const string TreeViewLoadFailed = "TreeView.LoadFailed";
+
+    /// <summary>"{0} selected": said when one change selects or unselects several tree rows, such as Ctrl+A; {0} is
+    /// how many rows are selected now.</summary>
+    public const string TreeViewSelectedCount = "TreeView.SelectedCount";
 
     /// <summary>"Retry": names the button that loads a failed tree row's children again.</summary>
     public const string TreeViewRetry = "TreeView.Retry";
@@ -2671,6 +2683,7 @@ public static class TbStrings
         [FileUploadFileFailed] = "{0} didn't upload.",
         [LabelInfo] = "Information about {0}",
         [ListBoxEmpty] = "Nothing to choose from",
+        [ListBoxSelectedCount] = "{0} selected",
         [TransferListAvailable] = "Available",
         [TransferListChosen] = "Chosen",
         [TransferListMove] = "Move to {0}",
@@ -2996,6 +3009,7 @@ public static class TbStrings
         [DataGridPasted] = "Cells pasted: {0}",
         [DataGridPasteRejected] = "Nothing was pasted: {0}",
         [DataGridCopied] = "Copied {0} by {1}",
+        [DataGridSelectedCount] = "{0} selected",
         [DataGridSave] = "Save",
         [DataGridSaveRow] = "Save {0}",
         [DataGridCancel] = "Cancel",
@@ -3071,6 +3085,7 @@ public static class TbStrings
         [DataGridDescending] = "descending",
         [TreeViewLoading] = "Loading…",
         [TreeViewLoadFailed] = "Couldn't load these items.",
+        [TreeViewSelectedCount] = "{0} selected",
         [TreeViewRetry] = "Retry",
         [TreeViewEmpty] = "Nothing to show.",
         [TreeViewMoveHint] = "Alt+Shift and the arrow keys move this item.",

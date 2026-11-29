@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
@@ -179,6 +180,13 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
             Telemetry.Used(TelemetryName, action, input);
             await SetValueAsync(ChooseMany(items));
             StateHasChanged();
+            // One option chosen is heard on that option; several say how many are chosen now.
+            if (items.Count > 1)
+            {
+                Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
+                    Labels.SelectedCount ?? Localizer[TbStrings.ListBoxSelectedCount],
+                    _options.Count(option => IsChosen(option.Value))));
+            }
         }
     }
 

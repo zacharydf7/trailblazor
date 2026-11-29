@@ -1874,6 +1874,14 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             Telemetry.Used(TelemetryName, "select");
         }
 
+        // A change to one row is heard on that row; a change to several says how many are selected now.
+        var added = selected.Count(key => !_selected.Contains(key));
+        if (byUser && Math.Max(added, _selected.Count(key => !selected.Contains(key))) > 1)
+        {
+            Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
+                Labels.SelectedCount ?? Localizer[TbStrings.TreeViewSelectedCount], selected.Count));
+        }
+
         _selected = selected;
         await SelectedKeysChanged.InvokeAsync(Reported(_selected));
     }

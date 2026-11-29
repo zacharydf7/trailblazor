@@ -34,6 +34,7 @@ public class TbDataGridLabelsTests : BunitContext
         FilterAddCondition = "Another rule", FilterRemoveCondition = "Drop rule two",
         Totals = "Grand", GroupTotals = "Subtotal {0}", GroupHeading = "{0} ~ {1}", GroupNone = "(none)",
         GroupCount = "[{0}]", Sum = "Added", Average = "Mean", Count = "Tally", Min = "Least", Max = "Most",
+        SelectedCount = "Picked: {0}", Copied = "Took {0} by {1}",
         RowHandles = new() { Handle = "Drag {0}", Hint = "Arrows shift it", Moved = "{0} sits at {1} of {2}" },
         Comparisons = new() { GreaterThanOrEqualTo = "from", LessThan = "below", Between = "within" },
     };
@@ -277,6 +278,20 @@ public class TbDataGridLabelsTests : BunitContext
         await cut.Tb().Grid("Hikes").SaveChangesAsync();
 
         host.WaitForAssertion(() => Assert.Contains("All stored", Spoken(host)));
+    }
+
+    [Fact]
+    public async Task Labels_ShouldWordTheSelectedCountAndTheCopiedRange_WhenGiven()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.SelectionMode, SelectionMode.Multiple)
+            .Add(grid => grid.CellSelection, true));
+
+        await cut.Find("table").TriggerEventAsync("ontbselectall", EventArgs.Empty);
+        await cut.Tb().Grid("Hikes").SelectCellsAsync("Pine Hollow", "Name", "Eagle Ridge", "Length km");
+        await cut.Find("table").TriggerEventAsync("ontbcellscopy", EventArgs.Empty);
+
+        host.WaitForAssertion(() => Assert.Equal(["Picked: 2", "Took 2 by 2"], Spoken(host)));
     }
 
     [Fact]

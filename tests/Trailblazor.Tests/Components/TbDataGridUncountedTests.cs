@@ -176,7 +176,8 @@ public class TbDataGridUncountedTests : BunitContext
         await cut.Tb().Grid("Trails").GoToPageAsync(2);
 
         Assert.Equal("-1", cut.Find("table").GetAttribute("aria-rowcount"));
-        Assert.Equal(["4", "5"], cut.FindAll("tbody tr[data-part=row]").Select(row => row.GetAttribute("aria-rowindex")));
+        Assert.Equal(["4", "5"],
+            cut.FindAll("tbody tr[data-part=row]").Select(row => row.GetAttribute("aria-rowindex")));
     }
 
     [Fact]

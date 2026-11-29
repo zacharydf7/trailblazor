@@ -202,6 +202,64 @@ public class TbTreeViewTests : BunitContext
     }
 
     [Fact]
+    public async Task SelectAll_ShouldReadOutHowManyRowsAreSelected_WhenEveryRowIsChosen()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.SelectionMode,
+            SelectionMode.Multiple).Add(tree => tree.InitialExpandDepth, 1));
+
+        await cut.InvokeAsync(() => Events().OnKey("1", "SelectAll", false, true));
+
+        host.WaitForAssertion(() => Assert.Equal(["5 selected"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public async Task Extend_ShouldReadOutHowManyRowsAreSelected_WhenARangeAddsSeveral()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.SelectionMode,
+            SelectionMode.Multiple).Add(tree => tree.InitialExpandDepth, 1));
+        Row(cut, "1").Click();
+
+        await cut.InvokeAsync(() => Events().OnKey("1", "Last", true, false));
+
+        Assert.Equal([1, 2, 4, 5, 6], _selectedChanges.Last().Order());
+        host.WaitForAssertion(() => Assert.Equal(["5 selected"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public async Task Select_ShouldReadNothingOut_WhenOneRowChanges()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.SelectionMode,
+            SelectionMode.Multiple).Add(tree => tree.InitialExpandDepth, 1));
+        Row(cut, "1").Click();
+        Row(cut, "4").Click();
+
+        await cut.InvokeAsync(() => Events().OnKey("4", "Next", true, false));
+
+        Assert.Equal([4, 5], _selectedChanges.Last().Order());
+        Assert.Empty(host.FindAll("[role=status] p"));
+    }
+
+    [Fact]
+    public void Labels_ShouldWordTheSelectedCount_WhenGiven()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.SelectionMode,
+            SelectionMode.Multiple).Add(tree => tree.InitialExpandDepth, 1)
+            .Add(tree => tree.Labels, new TreeViewLabels { SelectedCount = "Picked: {0}" }));
+        Row(cut, "1").Click();
+
+        Row(cut, "6").Click(new() { ShiftKey = true });
+
+        host.WaitForAssertion(() => Assert.Equal(["Picked: 3"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
     public async Task Extend_ShouldStartFromTheRowItLeft_WhenTheRowLastChosenIsInsideAClosedRow()
     {
         var cut = RenderPlaces(Nested, parameters => parameters.Add(tree => tree.SelectionMode,

@@ -3086,6 +3086,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             Telemetry.Used(TelemetryName, "select");
         }
 
+        // A change to one row is heard on that row; a change to several says how many are selected now.
+        var added = _selection.Keys.Count(key => !before.Contains(key));
+        if (Math.Max(added, before.Count(key => !_selection.ContainsKey(key))) > 1)
+        {
+            Announcer.Polite(Format(Labels.SelectedCount, TbStrings.DataGridSelectedCount, _selection.Count));
+        }
+
         IReadOnlyCollection<TItem> selected = [.. _selection.Values];
         await SelectedItemsChanged.InvokeAsync(selected);
         await SelectedItemChanged.InvokeAsync(selected.FirstOrDefault());

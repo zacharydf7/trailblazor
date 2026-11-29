@@ -15,4 +15,9 @@ public sealed record ListBoxLabels
     /// <summary>Shown and read out when no option matches the filter. Leave it null for the app's text for
     /// <see cref="TbStrings.SelectNoResults"/>.</summary>
     public string? NoResults { get; init; }
+
+    /// <summary>Read out when one change chooses several options, such as Ctrl+A or a Shift+click, with <c>{0}</c> for
+    /// how many are chosen now, as in "{0} selected". Leave it null for the app's text for
+    /// <see cref="TbStrings.ListBoxSelectedCount"/>.</summary>
+    public string? SelectedCount { get; init; }
 }

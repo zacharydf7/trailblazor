@@ -720,6 +720,48 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
+    public async Task SelectAll_ShouldReadOutHowManyRowsAreSelected_WhenEveryRowIsChosen()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderTrails(configure: parameters => parameters
+            .Add(grid => grid.SelectionMode, SelectionMode.Multiple));
+
+        await cut.Find("table").TriggerEventAsync("ontbselectall", EventArgs.Empty);
+
+        host.WaitForAssertion(() => Assert.Equal(["5 selected"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public void SelectAllBox_ShouldReadOutHowManyRowsAreSelected_WhenItSelectsAndUnselectsThePage()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderTrails(configure: parameters => parameters
+            .Add(grid => grid.SelectionMode, SelectionMode.Multiple).Add(grid => grid.PageSize, 2));
+
+        cut.Find("[data-part=select-all]").Change(true);
+        cut.Find("[data-part=select-all]").Change(false);
+
+        host.WaitForAssertion(() => Assert.Equal(["2 selected", "0 selected"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Theory]
+    [InlineData(SelectionMode.Multiple)]
+    [InlineData(SelectionMode.Single)]
+    public void Select_ShouldReadNothingOut_WhenOneRowChanges(SelectionMode mode)
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.SelectionMode, mode));
+
+        Row(cut, "1").QuerySelector("input")!.Change(true);
+        Row(cut, "2").QuerySelector("input")!.Change(true);
+
+        Assert.True(Row(cut, "2").HasAttribute("data-selected"));
+        Assert.Empty(host.FindAll("[role=status] p"));
+    }
+
+    [Fact]
     public async Task SelectAll_ShouldKeepEveryRowSelected_WhenRaisedTwice()
     {
         IReadOnlyCollection<Trail> selected = [];
@@ -1713,7 +1755,8 @@ public class TbDataGridTests : BunitContext
 
         Assert.Equal("6", cut.Find("table").GetAttribute("aria-rowcount"));
         Assert.Equal("1", cut.Find("thead tr").GetAttribute("aria-rowindex"));
-        Assert.Equal(["4", "5"], cut.FindAll("tbody tr[data-part=row]").Select(row => row.GetAttribute("aria-rowindex")));
+        Assert.Equal(["4", "5"],
+            cut.FindAll("tbody tr[data-part=row]").Select(row => row.GetAttribute("aria-rowindex")));
     }
 
     [Fact]

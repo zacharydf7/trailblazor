@@ -74,4 +74,8 @@ public sealed record TreeViewLabels
     /// <summary>Describes a row that can be renamed with the key that renames it. Leave it null for the app's text
     /// for <see cref="TbStrings.TreeViewRenameHint"/>.</summary>
     public string? RenameHint { get; init; }
+    /// <summary>Read out when one change selects or unselects several rows, such as Ctrl+A or a Shift+click, with
+    /// <c>{0}</c> for how many are selected now, as in "{0} selected". Leave it null for the app's text for
+    /// <see cref="TbStrings.TreeViewSelectedCount"/>.</summary>
+    public string? SelectedCount { get; init; }
 }

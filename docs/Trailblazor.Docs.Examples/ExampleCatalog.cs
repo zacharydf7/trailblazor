@@ -12181,6 +12181,9 @@ public static class ExampleCatalog
                     + "reads none out, as on a [text field](components/text-field). An `Error` your app sets is read "
                     + "out once when it appears.",
                 "When the filter matches nothing, `Labels.NoResults`, \"No matches\" by default, is read out.",
+                "When one change chooses several options, such as Ctrl+A or a Shift+click, the number chosen is read "
+                    + "out, such as \"3 selected\" (`Labels.SelectedCount`). Choosing one option isn't, since the "
+                    + "option says so itself.",
             ],
             Accessibility =
             [
@@ -15444,6 +15447,9 @@ public static class ExampleCatalog
                 "A rename is read out, such as \"Lake map renamed to Lake chart.\" `Labels` changes the words with "
                     + "`Renamed`.",
                 "The reason the app gives in `Error` for refusing a name is read out.",
+                "In a `Multiple` tree, when one change selects or unselects several rows, such as Ctrl+A or Shift+End, "
+                    + "the number of rows selected is read out, such as \"5 selected\" (`Labels.SelectedCount`). A "
+                    + "change to one row isn't, since the row says so itself.",
             ],
             Accessibility =
             [
@@ -16207,6 +16213,9 @@ public static class ExampleCatalog
                     + "pasted: Length (km) can't hold that value.\"",
                 "Copying a range of cells reads out its size, rows first, such as \"Copied 3 by 2\" "
                     + "(`Labels.Copied`). Copying the cell in focus alone reads nothing out.",
+                "When one change selects or unselects several rows, such as Ctrl+A, the header's checkbox or a "
+                    + "Shift+click, the number of rows selected is read out, such as \"5 selected\" "
+                    + "(`Labels.SelectedCount`). A change to one row isn't, since the row says so itself.",
                 "Focus stays on the pager when it moves to another page, or when another page size is chosen, so "
                     + "the rows the page now shows are read out, as the summary words them, such as \"3–4 of 5\" "
                     + "(`Labels.Range`).",

@@ -304,6 +304,58 @@ public class TbListBoxTests : BunitContext
         Assert.Equal(1, _gearChanges);
     }
 
+    [Fact]
+    public async Task ChooseAll_ShouldReadOutHowManyAreChosen_WhenEveryOptionIsChosen()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderPackingList(["Stove"]);
+
+        await cut.InvokeAsync(() => Events().OnChooseAll());
+
+        host.WaitForAssertion(() => Assert.Equal(["3 selected"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public async Task ChooseRange_ShouldReadOutHowManyAreChosen_WhenARangeChoosesSeveral()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderPackingList([]);
+        var ids = cut.FindAll("[role=option]").Select(option => option.Id!).ToArray();
+
+        await cut.InvokeAsync(() => Events().OnChooseRange(ids[2..], true, false, false));
+
+        host.WaitForAssertion(() => Assert.Equal(["2 selected"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public async Task ChooseRange_ShouldReadNothingOut_WhenItChoosesOneOption()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderPackingList(["Tent"]);
+        var ids = cut.FindAll("[role=option]").Select(option => option.Id!).ToArray();
+
+        await cut.InvokeAsync(() => Events().OnChooseRange(ids[..3], true, false, true));
+
+        Assert.Equal(["Tent", "Stove"], Gear);
+        Assert.Empty(host.FindAll("[role=status] p"));
+    }
+
+    [Fact]
+    public async Task Labels_ShouldWordTheSelectedCount_WhenGiven()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderPackingList([]);
+        cut.Render(parameters => parameters.Add(listbox => listbox.Labels,
+            new ListBoxLabels { SelectedCount = "Packed: {0}" }));
+
+        await cut.InvokeAsync(() => Events().OnChooseAll());
+
+        host.WaitForAssertion(() => Assert.Equal(["Packed: 3"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]
