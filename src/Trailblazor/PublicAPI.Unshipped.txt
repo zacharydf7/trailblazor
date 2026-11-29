@@ -9068,3 +9068,11 @@ Trailblazor.KanbanColumn<TItem>.MinLimit.init -> void
 Trailblazor.KanbanLabels.Under.get -> string?
 Trailblazor.KanbanLabels.Under.init -> void
 const Trailblazor.TbStrings.KanbanUnder = "Kanban.Under" -> string!
+Trailblazor.KanbanLabels.OverLimit.get -> string?
+Trailblazor.KanbanLabels.OverLimit.init -> void
+Trailblazor.KanbanLabels.UnderMinimum.get -> string?
+Trailblazor.KanbanLabels.UnderMinimum.init -> void
+Trailblazor.TbKanban<TItem>.AllowOverLimit.get -> bool
+Trailblazor.TbKanban<TItem>.AllowOverLimit.set -> void
+const Trailblazor.TbStrings.KanbanOverLimit = "Kanban.OverLimit" -> string!
+const Trailblazor.TbStrings.KanbanUnderMinimum = "Kanban.UnderMinimum" -> string!

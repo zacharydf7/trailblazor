@@ -211,6 +211,14 @@ public static class TbStrings
     /// minimum; {0} is the minimum.</summary>
     public const string KanbanUnder = "Kanban.Under";
 
+    /// <summary>"{0} is over its limit of {1}.": read out when a Kanban board's AllowOverLimit lets a card into a full
+    /// column; {0} is the column's title and {1} its limit.</summary>
+    public const string KanbanOverLimit = "Kanban.OverLimit";
+
+    /// <summary>"{0} is under its minimum of {1}.": read out when a move takes a Kanban column under its minimum; {0}
+    /// is the column's title and {1} its minimum.</summary>
+    public const string KanbanUnderMinimum = "Kanban.UnderMinimum";
+
     /// <summary>"Cards in {0}": names the button that collapses a Kanban column and opens it again, whose
     /// aria-expanded says which; {0} is the column's title.</summary>
     public const string KanbanCards = "Kanban.Cards";
@@ -2307,6 +2315,8 @@ public static class TbStrings
         [KanbanCount] = "{0} of {1}",
         [KanbanFull] = "{0} is full: its limit is {1}.",
         [KanbanUnder] = "Under the minimum of {0}",
+        [KanbanOverLimit] = "{0} is over its limit of {1}.",
+        [KanbanUnderMinimum] = "{0} is under its minimum of {1}.",
         [KanbanCards] = "Cards in {0}",
         [CascaderMore] = "{0}, more choices",
         [CascaderResults] = "Results: {0}",

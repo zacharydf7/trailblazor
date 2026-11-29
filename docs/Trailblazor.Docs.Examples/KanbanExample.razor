@@ -1,12 +1,16 @@
-<TbKanban TItem="TrailTask" AriaLabel="Trail work" Columns="Columns" CardLabel="task => task.Title"
-          KeySelector="task => task.Id" OnMove="Move" TelemetryName="trail-work">
-    <CardTemplate Context="task">
-        <TbText>@task.Title</TbText>
-        <TbText TextStyle="TextStyle.Caption" Muted>@task.Trail</TbText>
-    </CardTemplate>
-</TbKanban>
+<TbStack Gap="3">
+    <TbSwitch Label="Let Doing go over its limit" @bind-Value="_overLimit" />
+    <TbKanban TItem="TrailTask" AriaLabel="Trail work" Columns="Columns" CardLabel="task => task.Title"
+              KeySelector="task => task.Id" OnMove="Move" AllowOverLimit="_overLimit" TelemetryName="trail-work">
+        <CardTemplate Context="task">
+            <TbText>@task.Title</TbText>
+            <TbText TextStyle="TextStyle.Caption" Muted>@task.Trail</TbText>
+        </CardTemplate>
+    </TbKanban>
+</TbStack>
 
 @code {
+    private bool _overLimit;
     private readonly Dictionary<string, List<TrailTask>> _cards = new()
     {
         ["todo"] = [new(1, "Clear fallen trees", "Ridge loop"), new(2, "Repaint blazes", "River walk")],

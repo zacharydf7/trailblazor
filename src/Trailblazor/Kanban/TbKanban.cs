@@ -7,8 +7,8 @@ namespace Trailblazor;
 
 /// <summary>A board of columns whose cards move within a column and between columns, by dragging a card's handle or
 /// with the keys on it: Up and Down within the column, Left and Right to the column before or after. The board
-/// doesn't move cards itself: <see cref="OnMove"/> asks the app to, and <see cref="CanMove"/> or a full column can
-/// refuse.</summary>
+/// doesn't move cards itself: <see cref="OnMove"/> asks the app to, and <see cref="CanMove"/> or, unless
+/// <see cref="AllowOverLimit"/> is set, a full column can refuse.</summary>
 /// <typeparam name="TItem">The type of the cards.</typeparam>
 public partial class TbKanban<TItem>
 {
@@ -64,7 +64,8 @@ public partial class TbKanban<TItem>
     public EventCallback<SortableMove<TItem>> OnMove { get; set; }
 
     /// <summary>Asked while a card is dragged over a place and before a move is made, after the board's own check that
-    /// the column isn't full. A refusal's reason shows beside the drop and is read out.</summary>
+    /// the column isn't full, which <see cref="AllowOverLimit"/> skips. A refusal's reason shows beside the drop and is
+    /// read out.</summary>
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 
@@ -77,6 +78,12 @@ public partial class TbKanban<TItem>
     /// until it's open.</summary>
     [Parameter]
     public bool Collapsible { get; set; }
+
+    /// <summary>Lets a card move into a column that's already at its <see cref="KanbanColumn{TItem}.Limit"/> instead
+    /// of refusing the move, and reads out that the column is over its limit. Either way, a move that takes a column
+    /// under its <see cref="KanbanColumn{TItem}.MinLimit"/> is read out.</summary>
+    [Parameter]
+    public bool AllowOverLimit { get; set; }
 
     /// <summary>The <see cref="KanbanColumn{TItem}.Id"/>s of the collapsed columns. Bind it with
     /// <c>@bind-CollapsedColumns</c> to keep them, such as in the user's settings, or pass the same collection on each
@@ -106,6 +113,9 @@ public partial class TbKanban<TItem>
 
     [Inject]
     private ITbLocalizer Localizer { get; set; } = default!;
+
+    [Inject]
+    private IAnnouncer Announcer { get; set; } = default!;
 
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
@@ -224,7 +234,7 @@ public partial class TbKanban<TItem>
     // its limit.
     private async Task<MoveCheck> CheckAsync(KanbanColumn<TItem> column, SortableMove<TItem> move)
     {
-        if (ColumnOf(move.FromList) != ColumnOf(move.ToList) && IsFull(column))
+        if (!AllowOverLimit && ColumnOf(move.FromList) != ColumnOf(move.ToList) && IsFull(column))
         {
             return MoveCheck.Refuse(string.Format(CultureInfo.CurrentCulture,
                 Labels.Full ?? Localizer[TbStrings.KanbanFull], column.Title, column.Limit));
@@ -252,9 +262,31 @@ public partial class TbKanban<TItem>
         await CollapsedColumnsChanged.InvokeAsync([.. _collapsed]);
     }
 
+    // The limits a move breaks are worked out from the counts before the app applies it, and read out just before the
+    // sortable says where the card went, so they come first.
     private async Task MoveAsync(SortableMove<TItem> move)
     {
         Telemetry.Used(TelemetryName, "move");
+        var from = Columns.FirstOrDefault(column => column.Id == ColumnOf(move.FromList));
+        var to = Columns.FirstOrDefault(column => column.Id == ColumnOf(move.ToList));
+        List<string> broken = [];
+        if (from != to && to is { Limit: { } limit } && CountOf(to) >= limit)
+        {
+            broken.Add(Said(Labels.OverLimit, TbStrings.KanbanOverLimit, to.Title, limit));
+        }
+
+        if (from != to && from is { MinLimit: { } least } && CountOf(from) == least)
+        {
+            broken.Add(Said(Labels.UnderMinimum, TbStrings.KanbanUnderMinimum, from.Title, least));
+        }
+
         await OnMove.InvokeAsync(move);
+        foreach (var message in broken)
+        {
+            Announcer.Polite(message);
+        }
     }
+
+    private string Said(string? label, string key, string title, int limit) =>
+        string.Format(CultureInfo.CurrentCulture, label ?? Localizer[key], title, limit);
 }

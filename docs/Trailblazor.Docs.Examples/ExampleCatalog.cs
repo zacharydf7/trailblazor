@@ -7185,8 +7185,10 @@ public static class ExampleCatalog
                     + "and `ToList` are the columns' ids. A column's `Limit` caps its cards, as Doing's does here: a "
                     + "move into a full column is refused, with the reason read out, before `CanMove` is asked. "
                     + "A column's `MinLimit` is the fewest cards it should hold, as To do's is here: once it holds "
-                    + "fewer, its header says so in words, but a move out isn't refused. `ColumnFooterTemplate` adds "
-                    + "something under each column, such as a button that adds a card. A "
+                    + "fewer, its header says so in words, and a move that takes it there is read out but not refused. "
+                    + "With `AllowOverLimit`, which the switch here turns on, a move into a full column goes through "
+                    + "instead of being refused, and reads out that the column is over its limit. "
+                    + "`ColumnFooterTemplate` adds something under each column, such as a button that adds a card. A "
                     + "board wider than its container scrolls sideways, and a scroll that ends near a column's start "
                     + "comes to rest on that column. Where the browser shows no scrollbar until the board scrolls, as "
                     + "on a phone, the board fades at each side that has more columns: it gets `data-more-left` and "
@@ -7236,7 +7238,8 @@ public static class ExampleCatalog
                 "Each card's handle is named \"Move\" followed by the card's `CardLabel`. `Labels.Moves` rewords the "
                     + "handles and their announcements, `Labels.Count` and `Labels.Full` the count and the refusal, and "
                     + "`Labels.Under` the words a column shows while it's under its minimum, with `{0}` for the "
-                    + "minimum.",
+                    + "minimum. `Labels.UnderMinimum` and `Labels.OverLimit` reword what a move that breaks a limit "
+                    + "reads out, with `{0}` for the column's title and `{1}` for the minimum or the limit.",
                 "With `Collapsible`, each column's button is named \"Cards in\" followed by the column's title, and "
                     + "`aria-expanded` says whether the column is open, with `aria-controls` pointing to its cards "
                     + "while it is. `Labels.Cards` rewords the name.",
@@ -7247,8 +7250,10 @@ public static class ExampleCatalog
                     + "position 2 of 2.\" With `Lanes`, the cell is named, as in \"moved to Done, South crew\".",
                 "A move into a full column is refused, and the reason is read out, such as \"Doing is full: its "
                     + "limit is 2.\" A reason `CanMove` gives is read out the same way.",
-                "Falling under a column's `MinLimit` isn't announced; screen readers hear the words with the "
-                    + "column's description.",
+                "A move that takes a column under its `MinLimit` is read out, such as \"To do is under its minimum "
+                    + "of 3.\"",
+                "With `AllowOverLimit`, a move into a full column is read out too, such as \"Doing is over its limit "
+                    + "of 2.\" Both come just before the move itself is read out.",
             ],
             Accessibility =
             [
@@ -7283,7 +7288,8 @@ public static class ExampleCatalog
             Blocks = ["tb-kanban"],
             DataParts =
             [
-                new("column", "One column, with `data-key` for its `Id`, `data-full` once it holds its `Limit`, "
+                new("column", "One column, with `data-key` for its `Id`, `data-full` once it holds its `Limit` or "
+                    + "more, "
                     + "`data-under` while it holds fewer than its `MinLimit`, and `data-collapsed` while it's "
                     + "collapsed."),
                 new("header", "The column's title, count, the words under its `MinLimit` when it holds fewer, "
@@ -7327,8 +7333,8 @@ public static class ExampleCatalog
                     + "take a column alone.",
                 "A collapsed column's `CardsAsync` or `Cards` is empty, and `MoveToColumnAsync` finds cards only in "
                     + "open columns and can't move a card into a collapsed one.",
-                "A move the app refuses, such as into a full column, is announced, which `page.Tb().Announcements` "
-                    + "in Playwright or `FakeAnnouncer` in bUnit reads.",
+                "A move the app refuses, such as into a full column, is announced, and so is one that breaks a "
+                    + "column's limit, which `page.Tb().Announcements` in Playwright or `FakeAnnouncer` in bUnit reads.",
             ],
         },
         new("badge", "Badge", ExampleCategory.Feedback,

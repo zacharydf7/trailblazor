@@ -17,6 +17,16 @@ public sealed record KanbanLabels
     /// <see cref="TbStrings.KanbanUnder"/>.</summary>
     public string? Under { get; init; }
 
+    /// <summary>Read out when <see cref="TbKanban{TItem}.AllowOverLimit"/> lets a card into a full column, with
+    /// <c>{0}</c> for the column's title and <c>{1}</c> for its limit, for <see cref="TbStrings.KanbanOverLimit"/>.
+    /// </summary>
+    public string? OverLimit { get; init; }
+
+    /// <summary>Read out when a move takes a column under its <see cref="KanbanColumn{TItem}.MinLimit"/>, with
+    /// <c>{0}</c> for the column's title and <c>{1}</c> for the minimum, for
+    /// <see cref="TbStrings.KanbanUnderMinimum"/>.</summary>
+    public string? UnderMinimum { get; init; }
+
     /// <summary>Names the button that collapses a column and opens it again, with <c>{0}</c> for its title, for
     /// <see cref="TbStrings.KanbanCards"/>. Its <c>aria-expanded</c> says whether the column is open.</summary>
     public string? Cards { get; init; }

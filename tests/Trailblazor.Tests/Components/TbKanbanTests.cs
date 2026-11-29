@@ -68,13 +68,61 @@ public class TbKanbanTests : BunitContext
     }
 
     [Fact]
-    public void MinLimit_ShouldSayItInTheLabelsWords_WhenTheyAreGiven()
+    public async Task AllowOverLimit_ShouldLetTheCardInAndSayTheColumnIsOver_WhenTheColumnIsFull()
+    {
+        _cards["done"].Add("Paint the trail blazes");
+        _doneLimit = 1;
+        var cut = RenderBoard(parameters => parameters.Add(board => board.AllowOverLimit, true));
+
+        await cut.Tb().Kanban().MoveToColumnAsync("Fix the footbridge", "Done");
+
+        Assert.Single(_moves);
+        Assert.Equal(["Paint the trail blazes", "Fix the footbridge"], cut.Tb().Kanban().Cards("Done"));
+        Assert.Contains("Done is over its limit of 1.", Announcer.Polite);
+    }
+
+    [Fact]
+    public async Task MinLimit_ShouldSayTheColumnIsUnder_WhenAMoveOutTakesItUnderButNotWhenACardMovesWithinIt()
+    {
+        _todoMinimum = 2;
+        var cut = RenderBoard();
+
+        await cut.Tb().Kanban().Column("To do").MoveAsync("Mark the river ford", 0);
+        Assert.DoesNotContain(Announcer.Polite, message => message.Contains("minimum", StringComparison.Ordinal));
+        await cut.Tb().Kanban().MoveToColumnAsync("Mark the river ford", "Doing");
+
+        Assert.Contains("To do is under its minimum of 2.", Announcer.Polite);
+    }
+
+    [Fact]
+    public async Task Labels_ShouldWordTheLimitsAndWhatMovesReadOut_WhenTheyAreGiven()
     {
         _todoMinimum = 3;
-        var cut = RenderBoard(parameters =>
-            parameters.Add(board => board.Labels, new KanbanLabels { Under = "Needs {0}" }));
+        _cards["done"].Add("Paint the trail blazes");
+        _doneLimit = 1;
+        var cut = RenderBoard(parameters => parameters.Add(board => board.AllowOverLimit, true)
+            .Add(board => board.Labels,
+                new KanbanLabels { Under = "Needs {0}", OverLimit = "{0} past {1}", UnderMinimum = "{0} short of {1}" }));
+        _todoMinimum = 2;
+        cut.Render(parameters => parameters.Add(board => board.Columns, Columns()));
 
-        Assert.Equal("Needs 3", cut.Find("[data-part=under]").TextContent);
+        await cut.Tb().Kanban().MoveToColumnAsync("Mark the river ford", "Done");
+
+        Assert.Equal("Needs 2", cut.Find("[data-part=under]").TextContent);
+        Assert.Contains("Done past 1", Announcer.Polite);
+        Assert.Contains("To do short of 2", Announcer.Polite);
+    }
+
+    [Fact]
+    public async Task MinLimit_ShouldSayNothing_WhenTheColumnWasAlreadyUnder()
+    {
+        _todoMinimum = 3;
+        var cut = RenderBoard();
+
+        await cut.Tb().Kanban().MoveToColumnAsync("Mark the river ford", "Doing");
+
+        Assert.Single(_moves);
+        Assert.DoesNotContain(Announcer.Polite, message => message.Contains("minimum", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -369,8 +417,9 @@ public class TbKanbanTests : BunitContext
         ["south/done"] = [],
     };
 
-    private IRenderedComponent<TbKanban<string>> RenderLanes(int? doingLimit = null) => Render<TbKanban<string>>(
-        parameters => parameters.Add(board => board.AriaLabel, "Crew board")
+    private IRenderedComponent<TbKanban<string>> RenderLanes(int? doingLimit = null, bool allowOverLimit = false) =>
+        Render<TbKanban<string>>(parameters => parameters.Add(board => board.AriaLabel, "Crew board")
+            .Add(board => board.AllowOverLimit, allowOverLimit)
             .Add(board => board.Columns, [new("todo", "To do", []), new("doing", "Doing", []) { Limit = doingLimit },
                 new("done", "Done", [])])
             .Add(board => board.Lanes, [Lane("north", "North crew"), Lane("south", "South crew")])
@@ -452,6 +501,20 @@ public class TbKanbanTests : BunitContext
 
         Assert.Equal(["north/doing"], _moves.Select(move => move.FromList));
         Assert.Equal(["Paint the signs", "Fix the footbridge"], board.Cards("Doing", "South crew"));
+    }
+
+    [Fact]
+    public async Task Lanes_ShouldLetAMoveIntoAFullColumnAndSaySo_WhenTheBoardAllowsOverLimit()
+    {
+        var cut = RenderLanes(doingLimit: 2, allowOverLimit: true);
+        var board = cut.Tb().Kanban("Crew board");
+
+        await board.MoveToColumnAsync("Fix the footbridge", "Doing", "South crew");
+        Assert.DoesNotContain(Announcer.Polite, message => message.Contains("limit", StringComparison.Ordinal));
+        await board.MoveToColumnAsync("Clear the ridge path", "Doing", "North crew");
+
+        Assert.Equal(2, _moves.Count);
+        Assert.Contains("Doing is over its limit of 2.", Announcer.Polite);
     }
 
     private IReadOnlyList<KanbanColumn<string>> Columns() =>
