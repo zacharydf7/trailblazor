@@ -362,7 +362,8 @@
                         <th scope="row"><code>Stepper(name).GoToAsync(title)</code></th>
                         <td>
                             Goes to a step as clicking its header does. <code>Steps</code> reads the steps' titles, and
-                            <code>Current</code> reads the current step's.
+                            <code>Current</code> reads the current step's. <code>NextAsync()</code>,
+                            <code>BackAsync()</code> and <code>FinishAsync()</code> press the wizard's buttons.
                         </td>
                     </tr>
                     <tr>
@@ -1439,8 +1440,9 @@
                             A chip counts its clicks and removals, and a list item with an <code>OnClick</code> its
                             clicks, once the app's handlers have finished; a chip or item that only links somewhere has
                             no count. An accordion item's header and a nav group's button count their toggles once
-                            <code>ExpandedChanged</code> has run, and a stepper counts the step clicks that move it once
-                            <code>ActiveKeyChanged</code> has run. A carousel's picker counts the picks that move the
+                            <code>ExpandedChanged</code> has run, and a stepper counts each step click and each Back, Next
+                            or Finish press it handles, refused ones too, once the form check, <code>CanChange</code>,
+                            and <code>ActiveKeyChanged</code> or <code>OnFinish</code> have run. A carousel's picker counts the picks that move the
                             slides once <code>ActiveIndexChanged</code> has run, and a hotkey's marker counts its
                             presses once <code>OnPress</code> has run.
                         </td>
@@ -1897,7 +1899,8 @@
             + "`AutoHiddenAsync()` reads the strips' panels."),
         new("Stepper", "Its name, or none for the only one", "`Stepper(name).GoToAsync(title)` goes to a step and "
             + "waits until it's current and the app's `ActiveKeyChanged` has run, `StepsAsync()` reads the steps' "
-            + "titles, and `CurrentAsync()` reads the current step's."),
+            + "titles, and `CurrentAsync()` reads the current step's. `NextAsync()`, `BackAsync()` and `FinishAsync()` "
+            + "press the wizard's buttons and wait until the stepper has answered."),
         new("Breadcrumbs", "Its name, or none for the only one", "`Breadcrumbs(name).FollowAsync(item)` follows an "
             + "item's link, choosing a step folded into the \"…\" button from its menu; `ItemsAsync()` reads the text "
             + "of each item that shows, and `CurrentAsync()` reads the item marked as the current page."),

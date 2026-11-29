@@ -47,6 +47,9 @@
     private object? _model;
     private IDisposable? _annotations;
     private bool _focusError;
+    // A stepper's Next and Finish buttons check the forms in its current step.
+    [CascadingParameter]
+    private TbStep? Step { get; set; }
     // Whether IsValid or Errors may have changed since the last report.
     private bool _stale = true;
     // How many submits the form has finished handling; the Playwright driver waits for it to change.
@@ -338,6 +341,9 @@
     }
 
     /// <inheritdoc />
+    protected override void OnInitialized() => Step?.Attach(this);
+
+    /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         Telemetry.Rendered(TelemetryName);
@@ -559,9 +565,14 @@
         }
 
         // Focus moves once the render that shows the messages has reached the browser.
+        FocusFirstErrorAfterRender();
+        await OnInvalidSubmit.InvokeAsync(context);
+    }
+
+    internal void FocusFirstErrorAfterRender()
+    {
         _focusError = true;
         StateHasChanged();
-        await OnInvalidSubmit.InvokeAsync(context);
     }
 
     // On a static page, the form's data-tb-focus-error mark lets static-form.js focus the first error instead.
@@ -691,6 +702,7 @@
     /// <inheritdoc />
     public void Dispose()
     {
+        Step?.Detach(this);
         if (_registeredId is not null)
         {
             Registry.Remove(_registeredId, this);

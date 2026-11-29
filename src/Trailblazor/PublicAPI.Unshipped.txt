@@ -4367,7 +4367,6 @@ const Trailblazor.TbStrings.StepperCompleted = "Stepper.Completed" -> string!
 const Trailblazor.TbStrings.StepperCurrent = "Stepper.Current" -> string!
 const Trailblazor.TbStrings.StepperLabel = "Stepper.Label" -> string!
 const Trailblazor.TbStrings.StepperOptional = "Stepper.Optional" -> string!
-override Trailblazor.TbStep.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbStep.OnInitialized() -> void
 override Trailblazor.TbStep.OnParametersSet() -> void
 override Trailblazor.TbStepper.OnParametersSet() -> void
@@ -6896,7 +6895,6 @@ override Trailblazor.TbBanner.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbInsertDivider.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbPagination.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 Trailblazor.TbPagination.DisposeAsync() -> System.Threading.Tasks.ValueTask
-override Trailblazor.TbStepper.OnAfterRender(bool firstRender) -> void
 Trailblazor.TbCarousel.TelemetryName.get -> string?
 Trailblazor.TbCarousel.TelemetryName.set -> void
 Trailblazor.TbMasonry
@@ -8930,3 +8928,42 @@ override Trailblazor.TabChange.GetHashCode() -> int
 override Trailblazor.TabChange.ToString() -> string!
 static Trailblazor.TabChange.operator !=(Trailblazor.TabChange? left, Trailblazor.TabChange? right) -> bool
 static Trailblazor.TabChange.operator ==(Trailblazor.TabChange? left, Trailblazor.TabChange? right) -> bool
+Trailblazor.StepChange
+Trailblazor.StepChange.<Clone>$() -> Trailblazor.StepChange!
+Trailblazor.StepChange.Deconstruct(out int FromIndex, out int ToIndex, out string? FromKey, out string? ToKey) -> void
+Trailblazor.StepChange.Equals(Trailblazor.StepChange? other) -> bool
+Trailblazor.StepChange.FromIndex.get -> int
+Trailblazor.StepChange.FromIndex.init -> void
+Trailblazor.StepChange.FromKey.get -> string?
+Trailblazor.StepChange.FromKey.init -> void
+Trailblazor.StepChange.StepChange(int FromIndex, int ToIndex, string? FromKey, string? ToKey) -> void
+Trailblazor.StepChange.ToIndex.get -> int
+Trailblazor.StepChange.ToIndex.init -> void
+Trailblazor.StepChange.ToKey.get -> string?
+Trailblazor.StepChange.ToKey.init -> void
+Trailblazor.StepperLabels.Back.get -> string?
+Trailblazor.StepperLabels.Back.init -> void
+Trailblazor.StepperLabels.Finish.get -> string?
+Trailblazor.StepperLabels.Finish.init -> void
+Trailblazor.StepperLabels.Next.get -> string?
+Trailblazor.StepperLabels.Next.init -> void
+Trailblazor.TbStep.Dispose() -> void
+Trailblazor.TbStepper.CanChange.get -> System.Func<Trailblazor.StepChange!, System.Threading.Tasks.Task<bool>!>?
+Trailblazor.TbStepper.CanChange.set -> void
+Trailblazor.TbStepper.CompletedContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbStepper.CompletedContent.set -> void
+Trailblazor.TbStepper.OnFinish.get -> Microsoft.AspNetCore.Components.EventCallback
+Trailblazor.TbStepper.OnFinish.set -> void
+Trailblazor.TbStepper.ShowNavigation.get -> bool
+Trailblazor.TbStepper.ShowNavigation.set -> void
+const Trailblazor.TbStrings.StepperBack = "Stepper.Back" -> string!
+const Trailblazor.TbStrings.StepperFinish = "Stepper.Finish" -> string!
+const Trailblazor.TbStrings.StepperNext = "Stepper.Next" -> string!
+override Trailblazor.StepChange.Equals(object? obj) -> bool
+override Trailblazor.StepChange.GetHashCode() -> int
+override Trailblazor.StepChange.ToString() -> string!
+override Trailblazor.TbForm.OnInitialized() -> void
+override Trailblazor.TbStep.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Trailblazor.TbStepper.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+static Trailblazor.StepChange.operator !=(Trailblazor.StepChange? left, Trailblazor.StepChange? right) -> bool
+static Trailblazor.StepChange.operator ==(Trailblazor.StepChange? left, Trailblazor.StepChange? right) -> bool

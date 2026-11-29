@@ -3,8 +3,9 @@
 @inherits TbComponentBase
 @inject ITbLocalizer Localizer
 @inject IAnnouncer Announcer
+@implements IDisposable
 
-<li @attributes="AdditionalAttributes" data-part="step" style="@Style"
+<li @ref="Item" @attributes="AdditionalAttributes" data-part="step" style="@Style"
     class="@ClassNames.Join("tb-stepper__step", IsCurrent ? "tb-stepper__step--current" : null,
                IsCompleted ? "tb-stepper__step--completed" : null,
                Error is null ? null : "tb-stepper__step--error", Disabled ? "tb-stepper__step--disabled" : null,
@@ -13,7 +14,7 @@
        aria-labelledby, so the name holds every word it shows, as voice control needs. *@
     @if (IsButton)
     {
-        <button type="button" aria-current="@(IsCurrent ? "step" : null)" data-part="step-button"
+        <button @ref="_header" type="button" aria-current="@(IsCurrent ? "step" : null)" data-part="step-button"
                 class="tb-stepper__header" @onclick="GoAsync">@Header</button>
     }
     else
@@ -22,13 +23,26 @@
             @Header
         </div>
     }
-    @if (Stepper!.Vertical && IsCurrent && ChildContent is not null)
+    @if (Stepper!.Vertical && IsCurrent && !Stepper.ShowsCompleted
+         && (ChildContent is not null || Stepper.ShowNavigation))
     {
-        <div data-part="content" class="tb-stepper__content">@ChildContent</div>
+        <div data-part="content" class="tb-stepper__content">
+            <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+            @if (Stepper.ShowNavigation)
+            {
+                @Stepper.Navigation
+            }
+        </div>
     }
 </li>
 
 @code {
+    private readonly List<TbForm> _forms = [];
+    private ElementReference _header;
+    private RenderFragment? _content;
+    private bool _disabled;
+    private bool _hasContent;
+    private string? _key;
     private bool _wasCurrent;
     private bool _rendered;
 
@@ -46,7 +60,8 @@
     public string? Description { get; set; }
 
     /// <summary>Marks the step as done, with a check in place of its number. In a <see cref="TbStepper.Linear"/>
-    /// stepper, people can go back to a completed step.</summary>
+    /// stepper, people can go back to a completed step. A step people leave with the stepper's Next button counts as
+    /// completed even when this is false.</summary>
     [Parameter]
     public bool Completed { get; set; }
 
@@ -63,8 +78,9 @@
     [Parameter]
     public bool Disabled { get; set; }
 
-    /// <summary>The step's content, shown under it while it is the current step of a
-    /// <see cref="TbStepper.Vertical"/> stepper. In a horizontal stepper, the app shows the content itself.</summary>
+    /// <summary>The step's content, shown while it is the current step: under the step in a
+    /// <see cref="TbStepper.Vertical"/> stepper, and under the row of steps in a horizontal one. A
+    /// <see cref="TbForm"/> in it is checked before the stepper's Next or Finish button moves on.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -73,11 +89,25 @@
 
     internal string StepKey => Key ?? Title;
 
+    internal ElementReference Item { get; private set; }
+
+    internal StepPanel? PanelView { get; set; }
+
+    // StepPanel is internal, so Razor can't name it; a horizontal stepper renders it through this.
+    internal RenderFragment Panel => builder =>
+    {
+        builder.OpenComponent<StepPanel>(0);
+        builder.AddComponentParameter(1, nameof(StepPanel.Step), this);
+        builder.CloseComponent();
+    };
+
     private bool IsCurrent => Stepper!.Current == StepKey;
 
-    private bool IsCompleted => Completed && Error is null;
+    private bool Done => Completed || Stepper!.HasPassed(StepKey);
 
-    private bool IsButton => !Disabled && (IsCurrent || Completed || !Stepper!.Linear);
+    private bool IsCompleted => Done && Error is null;
+
+    private bool IsButton => !Disabled && !Stepper!.ShowsCompleted && (IsCurrent || Done || !Stepper.Linear);
 
     private string OptionalText => Stepper!.Labels.Optional ?? Localizer[TbStrings.StepperOptional];
 
@@ -89,7 +119,7 @@
             {
                 <TbIcon Icon="BuiltInIcons.Warning" Size="Size.Small" />
             }
-            else if (Completed)
+            else if (Done)
             {
                 <TbIcon Icon="BuiltInIcons.Check" Size="Size.Small" />
             }
@@ -123,6 +153,8 @@
         {
             throw new InvalidOperationException($"{nameof(TbStep)} must be inside a {nameof(TbStepper)}.");
         }
+
+        Stepper.Add(this);
     }
 
     /// <inheritdoc />
@@ -141,10 +173,58 @@
         }
 
         _wasCurrent = IsCurrent;
+
+        // The stepper draws the buttons and a horizontal panel from its steps before they take new parameters.
+        if (ChildContent != _content)
+        {
+            _content = ChildContent;
+            PanelView?.Refresh();
+        }
+
+        if (Disabled != _disabled || StepKey != _key || (ChildContent is not null) != _hasContent)
+        {
+            (_disabled, _key, _hasContent) = (Disabled, StepKey, ChildContent is not null);
+            Stepper!.Refresh();
+        }
     }
 
     /// <inheritdoc />
-    protected override void OnAfterRender(bool firstRender) => _rendered = true;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        _rendered = true;
+        // After Back or Next, focus goes to the new step, so keyboard and screen reader users start from it.
+        if (IsCurrent && IsButton && Stepper!.TakeFocus())
+        {
+            await _header.FocusAsync();
+        }
+    }
 
-    private Task GoAsync() => IsCurrent ? Task.CompletedTask : Stepper!.GoToAsync(StepKey);
+    internal void Attach(TbForm form) => _forms.Add(form);
+
+    internal void Detach(TbForm form) => _forms.Remove(form);
+
+    // Every form is checked, so each shows its messages; the first invalid one takes focus.
+    internal async Task<bool> ValidateFormsAsync()
+    {
+        var valid = true;
+        foreach (var form in _forms.ToList())
+        {
+            if (!await form.ValidateAsync())
+            {
+                if (valid)
+                {
+                    form.FocusFirstErrorAfterRender();
+                }
+
+                valid = false;
+            }
+        }
+
+        return valid;
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => Stepper?.Remove(this);
+
+    private Task GoAsync() => IsCurrent ? Task.CompletedTask : Stepper!.GoToAsync(this);
 }

@@ -15,10 +15,21 @@ Familiar apps: the checkout steps of a shop, and the setup of a new phone
 - [x] With `Linear="false"`, any step can be chosen. `TbStepperTests.Render_ShouldLetPeopleGoToAnyStep_WhenNotLinear`
 - [x] A disabled step can't be chosen. `TbStepperTests.Render_ShouldKeepPeopleFromAStep_WhenItIsDisabled`
 - [x] The steps are numbered in the order they appear, even when the app adds one later. `trailblazor.css`
-- [x] A vertical stepper shows the current step's content under it, and only that step's. `TbStepperTests.Render_ShouldShowTheCurrentStepsContentOnlyInAColumn_WhenGivenALayout`
+- [x] A vertical stepper shows the current step's content under it, and only that step's; a horizontal one shows it under the row of steps. `TbStepperTests.Render_ShouldShowOnlyTheCurrentStepsContent_WhenGivenALayout`
 - [x] On a phone, or wherever a horizontal stepper's steps get narrow, each title goes under its number, so it can use the step's whole width. `StepperTests.Stepper_ShouldPutEachTitleUnderItsNumber_WhenTheScreenIsAPhone`, `StepperTests.Stepper_ShouldPutEachTitleUnderItsNumber_WhenSixStepsShareAMidWidth`
 - [x] A vertical stepper squeezed beside other content in a row breaks its titles only between words. `StepperTests.Stepper_ShouldBreakTitlesOnlyBetweenWords_WhenVerticalInARow`
 - [x] Clicking the current step does nothing. `TbStepperTests.StepButton_ShouldDoNothing_WhenItIsTheCurrentStep`
+- [x] With `ShowNavigation`, Back, Next and Finish move through the steps, a step left with Next counts as completed, and Finish raises `OnFinish` and shows `CompletedContent` in place of the content and buttons. `TbStepperTests.Navigation_ShouldMoveThroughTheStepsAndShowTheCompletedContent_WhenItsButtonsArePressed`
+- [x] A vertical stepper puts the buttons in the current step's content. `TbStepperTests.Navigation_ShouldSitInTheCurrentStepsContent_WhenTheStepperIsVertical`
+- [x] Without `CompletedContent`, Finish raises `OnFinish` and leaves the stepper as it is. `TbStepperTests.Finish_ShouldKeepTheStepsAndButtons_WhenThereIsNoCompletedContent`
+- [x] `CanChange` returning false keeps the step for Next, Back, Finish and a click on a step. `TbStepperTests.CanChange_ShouldKeepTheStep_WhenItRefusesAMove`
+- [x] A click on a step while `CanChange` is asked about Next is ignored. `TbStepperTests.CanChange_ShouldIgnoreAStepClick_WhenItIsStillAskedAboutNext`
+- [x] A step the app later adds between others takes its place in the order Back and Next follow. `TbStepperTests.Next_ShouldGoToAStepInsertedLater_WhenThePageSaysWhereItSits`, `StepperTests.Wizard_ShouldGoToAStepTheAppAddedInTheMiddle_WhenNextIsPressed`
+- [x] Back and Next skip a step the app disables, and the panel shows a step's new content. `TbStepperTests.Navigation_ShouldFollowTheSteps_WhenTheAppDisablesTheLastOne`, `TbStepperTests.Panel_ShouldShowTheStepsNewContent_WhenTheStepRendersAgainOnItsOwn`
+- [x] Without a current step, there are no buttons and no panel. `TbStepperTests.Navigation_ShouldBeLeftOut_WhenNoStepIsCurrent`
+- [x] After Finish with `CompletedContent`, the steps can't be chosen; when the app changes `ActiveKey`, the stepper starts over. `TbStepperTests.Navigation_ShouldMoveThroughTheStepsAndShowTheCompletedContent_WhenItsButtonsArePressed`, `TbStepperTests.ActiveKey_ShouldStartTheStepperOver_WhenTheAppSetsItAfterFinish`
+- [x] `CanChange` isn't asked when the app sets `ActiveKey`. `TbStepperTests.CanChange_ShouldNotBeAsked_WhenTheAppSetsActiveKey`
+- [x] With a bound `ActiveKey`, Back after a Finish without `CompletedContent` keeps the steps left with Next completed. `TbStepperTests.Back_ShouldKeepTheStepsLeftWithNext_WhenPressedAfterFinishWithABoundActiveKey`
 
 ## Touch
 
@@ -28,7 +39,11 @@ Familiar apps: the checkout steps of a shop, and the setup of a new phone
 
 - [x] Screen readers hear a list named "Progress" whose current step has `aria-current="step"`, and "Completed" after a finished step's title. `TbStepperTests.Render_ShouldListTheStepsAndMarkTheCurrentOne_WhenGivenSteps`
 - [x] A step's button is named by every word it shows, then "Completed" for a finished step, so a name spoken to voice control matches what is on screen. `TbStepperTests.StepButton_ShouldEndItsTextWithItsState_WhenItIsCompleted`
-- [x] When the step changes, screen readers hear "Current step: Gear", since moving on doesn't move focus. `TbStepperTests.ActiveKey_ShouldAnnounceTheNewStep_WhenItChangesAfterTheFirstRender`
+- [x] When the step changes, screen readers hear "Current step: Gear". `TbStepperTests.ActiveKey_ShouldAnnounceTheNewStep_WhenItChangesAfterTheFirstRender`
+- [x] Back and Next move focus to the new step's button. `TbStepperTests.Navigation_ShouldFocusTheNewStepAndAnnounceIt_WhenNextOrBackIsPressed`, `StepperTests.Wizard_ShouldMoveFocusToTheNewStepThenTheCompletedContent_WhenTheButtonsArePressed`
+- [x] Next or Finish on a step whose form is invalid stays, shows the form's messages and focuses the first error. `TbStepperTests.Next_ShouldStayAndFocusTheFirstError_WhenTheStepsFormIsInvalid`, `StepperTests.Wizard_ShouldFocusTheFirstError_WhenNextIsPressedOnAnEmptyStep`
+- [x] Finish moves focus to `CompletedContent`. `StepperTests.Wizard_ShouldMoveFocusToTheNewStepThenTheCompletedContent_WhenTheButtonsArePressed`
+- [x] `Labels` words the Back, Next and Finish buttons. `TbStepperTests.Labels_ShouldWordTheNavigation_WhenGiven`
 - [x] `Labels` replaces the "Optional" note, the "Completed" word and the "Current step" announcement. `TbStepperTests.Labels_ShouldWordTheOptionalCompletedAndCurrentStep_WhenGiven`
 - [x] A step with an error shows its message, and a warning in place of its number or check. `TbStepperTests.Render_ShouldShowTheErrorInPlaceOfTheCheck_WhenAStepHasOne`
 - [x] In forced-colors mode, the current step's number takes the system's highlight, and the lines between steps stay drawn. `StepperTests.Stepper_ShouldHighlightTheCurrentStepAndKeepTheLines_WhenColorsAreForced`
@@ -36,4 +51,3 @@ Familiar apps: the checkout steps of a shop, and the setup of a new phone
 ## Not applicable
 
 - Arrow keys between the steps: the steps aren't tabs, and Tab reaches every step people can go to.
-- Back and Next buttons, and checking a step before moving on: the app owns both, since only it knows what a step needs.

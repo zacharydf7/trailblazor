@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 
 namespace Trailblazor.Tests.Components;
 
@@ -133,14 +134,14 @@ public class TbStepperTests : BunitContext
     }
 
     [Theory]
-    [InlineData(true, 1)]
-    [InlineData(false, 0)]
-    public void Render_ShouldShowTheCurrentStepsContentOnlyInAColumn_WhenGivenALayout(bool vertical,
-        int contents)
+    [InlineData(true, "[data-part=step] > [data-part=content]")]
+    [InlineData(false, "ol + [data-part=content]")]
+    public void Render_ShouldShowOnlyTheCurrentStepsContent_WhenGivenALayout(bool vertical, string place)
     {
         var cut = RenderStepper("Gear", parameters => parameters.Add(stepper => stepper.Vertical, vertical));
 
-        Assert.Equal(contents, cut.FindAll("[data-part=step] [data-part=content]").Count);
+        Assert.Equal(["Pack light"], cut.FindAll("[data-part=content]").Select(content => content.TextContent.Trim()));
+        Assert.Single(cut.FindAll(place));
     }
 
     [Fact]
@@ -182,6 +183,380 @@ public class TbStepperTests : BunitContext
 
         Assert.Contains("trip", item.ClassList);
         Assert.Equal(("color: teal", "first"), (item.GetAttribute("style"), item.GetAttribute("data-kind")));
+    }
+
+    private IRenderedComponent<TbStepper> RenderWizard(string active, List<string?> changes,
+        Action<ComponentParameterCollectionBuilder<TbStepper>>? configure = null) => Render<TbStepper>(parameters =>
+    {
+        parameters.Add(stepper => stepper.ActiveKey, active).Add(stepper => stepper.AriaLabel, "Sign-up")
+            .Add(stepper => stepper.ShowNavigation, true)
+            .Add(stepper => stepper.ActiveKeyChanged, (string? key) => changes.Add(key))
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Account").AddChildContent("Choose a name"))
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Profile").AddChildContent("Add a photo"))
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Plan").AddChildContent("Pick a plan"));
+        configure?.Invoke(parameters);
+    });
+
+    private static string[] Buttons(IRenderedComponent<TbStepper> cut) =>
+        [.. cut.FindAll("[data-part=navigation] > button").Select(button => button.GetAttribute("data-part")!)];
+
+    [Fact]
+    public async Task Navigation_ShouldMoveThroughTheStepsAndShowTheCompletedContent_WhenItsButtonsArePressed()
+    {
+        var changes = new List<string?>();
+        var finished = 0;
+        var cut = RenderWizard("Account", changes, parameters => parameters
+            .Add(stepper => stepper.OnFinish, () => finished++)
+            .Add(stepper => stepper.CompletedContent, "You're signed up."));
+        var stepper = cut.Tb().Stepper("Sign-up");
+        Assert.Equal(["next"], Buttons(cut));
+
+        await stepper.NextAsync();
+        Assert.Equal("Profile", stepper.Current);
+        Assert.Equal(["back", "next"], Buttons(cut));
+        Assert.Contains("tb-stepper__step--completed", cut.FindAll("[data-part=step]")[0].ClassList);
+        Assert.Equal("step-button", Header(cut, 0));
+
+        await stepper.NextAsync();
+        Assert.Equal("Plan", stepper.Current);
+        Assert.Equal(["back", "finish"], Buttons(cut));
+        Assert.Equal("Pick a plan", cut.Find("ol + [data-part=content]").TextContent.Trim());
+
+        await stepper.BackAsync();
+        Assert.Equal("Profile", stepper.Current);
+        await stepper.NextAsync();
+        await stepper.FinishAsync();
+
+        Assert.Equal(["Profile", "Plan", "Profile", "Plan"], changes);
+        Assert.Equal(1, finished);
+        Assert.Equal("You're signed up.", cut.Find("ol + [data-part=completed]").TextContent);
+        Assert.Equal("-1", cut.Find("[data-part=completed]").GetAttribute("tabindex"));
+        Assert.Empty(cut.FindAll("[data-part=navigation], [data-part=content], [data-part=step-button]"));
+        Assert.Equal(3, cut.FindAll(".tb-stepper__step--completed").Count);
+    }
+
+    [Fact]
+    public async Task ActiveKey_ShouldStartTheStepperOver_WhenTheAppSetsItAfterFinish()
+    {
+        var cut = RenderWizard("Plan", [], parameters => parameters
+            .Add(stepper => stepper.CompletedContent, "You're signed up."));
+        await cut.Tb().Stepper("Sign-up").FinishAsync();
+
+        cut.Render(parameters => parameters.Add(stepper => stepper.ActiveKey, "Account"));
+
+        Assert.Empty(cut.FindAll("[data-part=completed], .tb-stepper__step--completed"));
+        Assert.Equal("Choose a name", cut.Find("ol + [data-part=content]").TextContent.Trim());
+        Assert.Equal(["next"], Buttons(cut));
+    }
+
+    [Fact]
+    public async Task Back_ShouldKeepTheStepsLeftWithNext_WhenPressedAfterFinishWithABoundActiveKey()
+    {
+        var cut = Render<BoundWizard>();
+        var stepper = cut.Tb().Stepper("Sign-up");
+        await stepper.NextAsync();
+        await stepper.NextAsync();
+        await stepper.FinishAsync();
+
+        await stepper.BackAsync();
+
+        Assert.Equal("Profile", stepper.Current);
+        Assert.Equal(3, cut.FindAll(".tb-stepper__step--completed").Count);
+    }
+
+    // A stepper whose ActiveKey is bound, so each move comes back as a new ActiveKey.
+    private sealed class BoundWizard : ComponentBase
+    {
+        private string? _step = "Account";
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbStepper>(0);
+            builder.AddComponentParameter(1, nameof(TbStepper.AriaLabel), "Sign-up");
+            builder.AddComponentParameter(2, nameof(TbStepper.ShowNavigation), true);
+            builder.AddComponentParameter(3, nameof(TbStepper.ActiveKey), _step);
+            builder.AddComponentParameter(4, nameof(TbStepper.ActiveKeyChanged),
+                EventCallback.Factory.Create<string?>(this, key => _step = key));
+            builder.AddComponentParameter(5, nameof(TbStepper.ChildContent), (RenderFragment)(steps =>
+            {
+                AddStep(steps, 0, "Account", disabled: false);
+                AddStep(steps, 10, "Profile", disabled: false);
+                AddStep(steps, 20, "Plan", disabled: false);
+            }));
+            builder.CloseComponent();
+        }
+    }
+
+    [Fact]
+    public void Navigation_ShouldBeLeftOut_WhenNoStepIsCurrent()
+    {
+        var cut = RenderWizard("Somewhere else", []);
+
+        Assert.Empty(cut.FindAll("[data-part=navigation], [data-part=content]"));
+    }
+
+    [Fact]
+    public void Navigation_ShouldFollowTheSteps_WhenTheAppDisablesTheLastOne()
+    {
+        var cut = RenderSteps("Profile");
+
+        cut.Render(parameters => parameters.Add(stepper => stepper.ChildContent, (RenderFragment)(builder =>
+        {
+            AddStep(builder, 0, "Account", disabled: false);
+            AddStep(builder, 10, "Profile", disabled: false);
+            AddStep(builder, 20, "Plan", disabled: true);
+        })));
+
+        Assert.Equal(["back", "finish"], Buttons(cut));
+    }
+
+    [Fact]
+    public async Task Panel_ShouldShowTheStepsNewContent_WhenTheStepRendersAgainOnItsOwn()
+    {
+        var cut = Render<TbStepper>(parameters => parameters.Add(stepper => stepper.ActiveKey, "Profile")
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Account"))
+            .AddChildContent<StepHolder>());
+
+        await cut.InvokeAsync(() => cut.FindComponent<StepHolder>().Instance.Show("Pick a nickname"));
+
+        Assert.Equal("Pick a nickname", cut.Find("ol + [data-part=content]").TextContent.Trim());
+    }
+
+    // A step inside a component of the app's that renders again by itself, with content that captures a local.
+    private sealed class StepHolder : ComponentBase
+    {
+        private string _text = "Add a photo";
+
+        public void Show(string text)
+        {
+            _text = text;
+            StateHasChanged();
+        }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            var text = _text;
+            builder.OpenComponent<TbStep>(0);
+            builder.AddComponentParameter(1, nameof(TbStep.Title), "Profile");
+            builder.AddComponentParameter(2, nameof(TbStep.ChildContent),
+                (RenderFragment)(inner => inner.AddContent(0, text)));
+            builder.CloseComponent();
+        }
+    }
+
+    [Fact]
+    public async Task Next_ShouldGoToAStepInsertedLater_WhenThePageSaysWhereItSits()
+    {
+        var order = JSInterop.SetupModule("./_content/Trailblazor/stepper.js");
+        order.Setup<int[]>("orderOf", _ => true).SetResult([0, 1, 3, 2]);
+        var cut = RenderSteps("Profile");
+
+        cut.Render(parameters => parameters.Add(stepper => stepper.ChildContent, (RenderFragment)(builder =>
+        {
+            AddStep(builder, 0, "Account", disabled: false);
+            AddStep(builder, 10, "Profile", disabled: false);
+            AddStep(builder, 15, "Shipping", disabled: false);
+            AddStep(builder, 20, "Plan", disabled: false);
+        })));
+        await cut.Tb().Stepper("Sign-up").NextAsync();
+
+        Assert.Equal("Shipping", cut.Tb().Stepper("Sign-up").Current);
+        Assert.Equal(["back", "next"], Buttons(cut));
+    }
+
+    // The same sequences as each test's later render, so the steps it keeps stay the same components.
+    private IRenderedComponent<TbStepper> RenderSteps(string active) => Render<TbStepper>(parameters => parameters
+        .Add(stepper => stepper.ActiveKey, active).Add(stepper => stepper.AriaLabel, "Sign-up")
+        .Add(stepper => stepper.ShowNavigation, true).Add(stepper => stepper.ChildContent, (RenderFragment)(builder =>
+        {
+            AddStep(builder, 0, "Account", disabled: false);
+            AddStep(builder, 10, "Profile", disabled: false);
+            AddStep(builder, 20, "Plan", disabled: false);
+        })));
+
+    private static void AddStep(RenderTreeBuilder builder, int sequence, string title, bool disabled,
+        string? content = null)
+    {
+        builder.OpenComponent<TbStep>(sequence);
+        builder.AddComponentParameter(sequence + 1, nameof(TbStep.Title), title);
+        builder.AddComponentParameter(sequence + 2, nameof(TbStep.Disabled), disabled);
+        builder.AddComponentParameter(sequence + 3, nameof(TbStep.ChildContent),
+            (RenderFragment)(inner => inner.AddContent(0, content ?? $"{title} content")));
+        builder.CloseComponent();
+    }
+
+    [Fact]
+    public async Task Navigation_ShouldSitInTheCurrentStepsContent_WhenTheStepperIsVertical()
+    {
+        var cut = RenderWizard("Profile", [], parameters => parameters.Add(stepper => stepper.Vertical, true));
+
+        await cut.Tb().Stepper("Sign-up").NextAsync();
+
+        var content = cut.Find("[aria-current=step] + [data-part=content]");
+        Assert.Contains("Pick a plan", content.TextContent);
+        Assert.Equal(["back", "finish"], [.. content.QuerySelectorAll("[data-part=navigation] > button")
+            .Select(button => button.GetAttribute("data-part")!)]);
+    }
+
+    [Fact]
+    public async Task Navigation_ShouldFocusTheNewStepAndAnnounceIt_WhenNextOrBackIsPressed()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = RenderWizard("Account", []);
+
+        await cut.Tb().Stepper("Sign-up").NextAsync();
+        announcer.WaitForAssertion(() =>
+            Assert.Equal("Current step: Profile", announcer.Find("[role=status] p").TextContent));
+        var profile = cut.Find("[aria-current=step]").GetAttribute("blazor:elementreference");
+        await cut.Tb().Stepper("Sign-up").BackAsync();
+
+        var focused = JSInterop.Invocations.Where(call => call.Identifier.EndsWith(".focus"))
+            .Select(call => ((ElementReference)call.Arguments[0]!).Id);
+        // A reference shows in the markup only in the render that captured it, so the first step's isn't there now.
+        Assert.Equal(2, focused.Count());
+        Assert.Equal(profile, focused.First());
+        Assert.NotEqual(profile, focused.Last());
+        announcer.WaitForAssertion(() =>
+            Assert.Equal("Current step: Account", announcer.FindAll("[role=status] p")[^1].TextContent));
+    }
+
+    [Fact]
+    public async Task Next_ShouldStayAndFocusTheFirstError_WhenTheStepsFormIsInvalid()
+    {
+        var changes = new List<string?>();
+        var asked = 0;
+        var cut = Render<TbStepper>(parameters => parameters.Add(stepper => stepper.AriaLabel, "Sign-up")
+            .Add(stepper => stepper.ActiveKey, "Account").Add(stepper => stepper.ShowNavigation, true)
+            .Add(stepper => stepper.ActiveKeyChanged, (string? key) => changes.Add(key))
+            .Add(stepper => stepper.CanChange, _ =>
+            {
+                asked++;
+                return Task.FromResult(true);
+            })
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Account").AddChildContent<TbForm>(form => form
+                .AddChildContent<TbTextField<string>>(field => field.Add(f => f.Label, "Email")
+                    .Add(f => f.Required, true))))
+            .AddChildContent<TbStep>(step => step.Add(s => s.Title, "Profile")));
+
+        await cut.Tb().Stepper("Sign-up").NextAsync();
+
+        Assert.Equal(("Account", 0), (cut.Tb().Stepper("Sign-up").Current, asked));
+        Assert.Empty(changes);
+        Assert.Equal("Email is required.", cut.Find("[data-part=error]").TextContent.Trim());
+        cut.WaitForAssertion(() => Assert.Contains(JSInterop.Invocations, call => call.Identifier == "focusFirstError"));
+    }
+
+    [Theory]
+    [InlineData("Profile", "next", 1, 2, "Profile", "Plan")]
+    [InlineData("Profile", "back", 1, 0, "Profile", "Account")]
+    [InlineData("Profile", "step", 1, 0, "Profile", "Account")]
+    [InlineData("Plan", "finish", 2, 3, "Plan", null)]
+    public async Task CanChange_ShouldKeepTheStep_WhenItRefusesAMove(string active, string route, int fromIndex,
+        int toIndex, string fromKey, string? toKey)
+    {
+        var changes = new List<string?>();
+        var asked = new List<StepChange>();
+        var finished = 0;
+        var cut = RenderWizard(active, changes, parameters => parameters
+            .Add(stepper => stepper.OnFinish, () => finished++).Add(stepper => stepper.Linear, false)
+            .Add(stepper => stepper.CanChange, change =>
+            {
+                asked.Add(change);
+                return Task.FromResult(false);
+            }));
+
+        await (route == "step" ? cut.FindAll("[data-part=step-button]")[0]
+            : cut.Find($"[data-part=navigation] > [data-part={route}]")).ClickAsync(new());
+
+        Assert.Equal([new StepChange(fromIndex, toIndex, fromKey, toKey)], asked);
+        Assert.Equal((active, 0), (cut.Tb().Stepper("Sign-up").Current, finished));
+        Assert.Empty(changes);
+        Assert.Empty(cut.FindAll(".tb-stepper__step--completed"));
+    }
+
+    [Fact]
+    public async Task CanChange_ShouldIgnoreAStepClick_WhenItIsStillAskedAboutNext()
+    {
+        var answer = new TaskCompletionSource<bool>();
+        var asked = 0;
+        var changes = new List<string?>();
+        var cut = RenderWizard("Profile", changes, parameters => parameters.Add(stepper => stepper.Linear, false)
+            .Add(stepper => stepper.CanChange, _ =>
+            {
+                asked++;
+                return answer.Task;
+            }));
+
+        _ = cut.Find("[data-part=next]").ClickAsync(new());
+        _ = cut.FindAll("[data-part=step-button]")[0].ClickAsync(new());
+        await cut.InvokeAsync(() => answer.SetResult(true));
+
+        Assert.Equal(1, asked);
+        Assert.Equal(["Plan"], changes);
+    }
+
+    [Fact]
+    public void CanChange_ShouldNotBeAsked_WhenTheAppSetsActiveKey()
+    {
+        var asked = 0;
+        var cut = RenderWizard("Account", [], parameters => parameters.Add(stepper => stepper.CanChange, _ =>
+        {
+            asked++;
+            return Task.FromResult(false);
+        }));
+
+        cut.Render(parameters => parameters.Add(stepper => stepper.ActiveKey, "Plan"));
+
+        Assert.Equal(("Plan", 0), (cut.Tb().Stepper("Sign-up").Current, asked));
+    }
+
+    [Fact]
+    public async Task Finish_ShouldKeepTheStepsAndButtons_WhenThereIsNoCompletedContent()
+    {
+        var finished = 0;
+        var cut = RenderWizard("Plan", [], parameters => parameters.Add(stepper => stepper.OnFinish, () => finished++));
+
+        await cut.Tb().Stepper("Sign-up").FinishAsync();
+
+        Assert.Equal(1, finished);
+        Assert.Equal(["back", "finish"], Buttons(cut));
+        Assert.Empty(cut.FindAll("[data-part=completed]"));
+    }
+
+    [Fact]
+    public async Task GoToAsync_ShouldThrow_WhenCanChangeRefusesTheStep()
+    {
+        var cut = RenderWizard("Profile", [], parameters => parameters.Add(stepper => stepper.Linear, false)
+            .Add(stepper => stepper.CanChange, _ => Task.FromResult(false)));
+
+        var refused = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().Stepper("Sign-up").GoToAsync("Account"));
+
+        Assert.Contains("CanChange refused it", refused.Message);
+    }
+
+    [Fact]
+    public async Task Navigation_ShouldThrow_WhenTheButtonIsNotShown()
+    {
+        var cut = RenderWizard("Account", []);
+        var plain = RenderStepper("Gear");
+
+        Assert.Contains("Back", (await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().Stepper("Sign-up").BackAsync())).Message);
+        Assert.Contains("Finish", (await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().Stepper("Sign-up").FinishAsync())).Message);
+        Assert.Contains("Next", (await Assert.ThrowsAsync<InvalidOperationException>(
+            () => plain.Tb().Stepper().NextAsync())).Message);
+    }
+
+    [Fact]
+    public void Labels_ShouldWordTheNavigation_WhenGiven()
+    {
+        var cut = RenderWizard("Profile", [], parameters => parameters.Add(stepper => stepper.Labels,
+            new() { Back = "Previous", Next = "Continue", Finish = "Done" }));
+
+        Assert.Equal(["Previous", "Continue"],
+            cut.FindAll("[data-part=navigation] > button").Select(button => button.TextContent.Trim()));
     }
 
     [Fact]

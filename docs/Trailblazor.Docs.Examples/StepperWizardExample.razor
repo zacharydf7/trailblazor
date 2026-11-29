@@ -1,0 +1,32 @@
+<TbStepper @bind-ActiveKey="_step" ShowNavigation AriaLabel="Sign-up" OnFinish="() => _joined = _name">
+    <ChildContent>
+        <TbStep Title="Account">
+            <TbForm>
+                <TbTextField Label="Email" Type="TextFieldType.Email" Required @bind-Value="_email" />
+            </TbForm>
+        </TbStep>
+        <TbStep Title="Profile">
+            <TbForm>
+                <TbTextField Label="Display name" Required @bind-Value="_name" />
+            </TbForm>
+        </TbStep>
+        <TbStep Title="Home trail">
+            <TbForm>
+                <TbTextField Label="Trail you hike most" Required @bind-Value="_trail" />
+            </TbForm>
+        </TbStep>
+    </ChildContent>
+    <CompletedContent>
+        <TbAlert Tone="Tone.Success" Title="You're signed up">
+            Welcome, @_joined. We'll send trail news for @_trail to @_email.
+        </TbAlert>
+    </CompletedContent>
+</TbStepper>
+
+@code {
+    private string? _step = "Account";
+    private string? _email;
+    private string? _name;
+    private string? _trail;
+    private string? _joined;
+}

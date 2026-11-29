@@ -787,3 +787,6 @@ Trailblazor.Testing.Playwright.TbFieldLocator.DisabledAsync() -> System.Threadin
 Trailblazor.Testing.Playwright.TbFieldLocator.ReadOnlyAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbFieldLocator.RequiredAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbNumberFieldLocator.ValueAsync() -> System.Threading.Tasks.Task<decimal?>!
+Trailblazor.Testing.Playwright.TbStepperLocator.BackAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbStepperLocator.FinishAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbStepperLocator.NextAsync() -> System.Threading.Tasks.Task!

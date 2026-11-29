@@ -776,6 +776,31 @@ public class TelemetryNameTests : BunitContext
     }
 
     [Fact]
+    public async Task Stepper_ShouldCountEachButtonAndARefusal_WhenItHasATelemetryName()
+    {
+        var refuse = false;
+        var cut = Render<TbStepper>(parameters => parameters.Add(stepper => stepper.AriaLabel, "Sign-up")
+            .Add(stepper => stepper.ActiveKey, "Account").Add(stepper => stepper.TelemetryName, "sign-up-steps")
+            .Add(stepper => stepper.ShowNavigation, true)
+            .Add(stepper => stepper.CanChange, _ => Task.FromResult(!refuse))
+            .AddChildContent<TbStep>(step => step.Add(each => each.Title, "Account"))
+            .AddChildContent<TbStep>(step => step.Add(each => each.Title, "Plan")));
+        var stepper = cut.Tb().Stepper("Sign-up");
+
+        await stepper.NextAsync();
+        await stepper.BackAsync();
+        await stepper.NextAsync();
+        refuse = true;
+        await stepper.FinishAsync();
+        refuse = false;
+        await stepper.FinishAsync();
+
+        Assert.Equal([("sign-up-steps", "TbStepper", "next"), ("sign-up-steps", "TbStepper", "back"),
+            ("sign-up-steps", "TbStepper", "next"), ("sign-up-steps", "TbStepper", "refused"),
+            ("sign-up-steps", "TbStepper", "finish")], Uses());
+    }
+
+    [Fact]
     public async Task InsertDivider_ShouldCountInserts_WhenItHasATelemetryName()
     {
         var cut = Render<TbInsertDivider>(parameters => parameters.Add(divider => divider.Label, "Add a stop")

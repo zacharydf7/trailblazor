@@ -16146,9 +16146,18 @@ public static class ExampleCatalog
             Sections =
             [
                 new("basic", "Steps", "`@bind-ActiveKey` holds the `Key` of the step people are on, which defaults to "
-                    + "the step's `Title`. In a horizontal stepper, the app shows the current step's content under it, "
-                    + "and the app's Back and Next buttons change `ActiveKey`. `Completed` puts a check in place of a "
-                    + "step's number, and people can go back to a completed step.", typeof(StepperExample)),
+                    + "the step's `Title`. Here the app shows each step's text under the stepper, and its own Back and "
+                    + "Next buttons change `ActiveKey`. `Completed` puts a check in place of a step's number, and "
+                    + "people can go back to a completed step.", typeof(StepperExample)),
+                new("wizard", "Wizard", "`ShowNavigation` adds Back, Next and Finish buttons under the current step's "
+                    + "content, which is the step's `ChildContent`. Next and Finish first check a `TbForm` in the step "
+                    + "and stay on a step whose form is invalid, with focus on its first invalid field. A step people "
+                    + "leave with Next counts as completed. After Finish, `OnFinish` runs and `CompletedContent` takes "
+                    + "the place of the content and buttons.", typeof(StepperWizardExample)),
+                new("can-change", "Checking a move", "`CanChange` is asked before every move people make, with a "
+                    + "`StepChange` that names both steps by position and `Key`; return false to stay. It can take its "
+                    + "time, such as to ask with a dialog as here when going back would clear the payment step. It "
+                    + "isn't asked when the app sets `ActiveKey`.", typeof(StepperCanChangeExample)),
                 new("vertical", "Vertical", "`Vertical` lays the steps out in a column, with the current step's "
                     + "content under it.", typeof(StepperVerticalExample)),
                 new("states", "States and order", "`Error` shows a message under the title and a warning in place "
@@ -16157,11 +16166,14 @@ public static class ExampleCatalog
                     + "people can go to any step, done or not.",
                     typeof(StepperStatesExample)),
             ],
-            Api = [typeof(TbStepper), typeof(TbStep), typeof(StepperLabels)],
+            Api = [typeof(TbStepper), typeof(TbStep), typeof(StepChange), typeof(StepperLabels)],
             Anatomy = """
-                <TbStepper @bind-ActiveKey="_step">
-                    <TbStep Title="…" Completed="…" />
-                    <TbStep Title="…" Optional>…</TbStep>
+                <TbStepper @bind-ActiveKey="_step" ShowNavigation>
+                    <ChildContent>
+                        <TbStep Title="…" Completed="…" />
+                        <TbStep Title="…" Optional>…</TbStep>
+                    </ChildContent>
+                    <CompletedContent>…</CompletedContent>
                 </TbStepper>
                 """,
             Keyboard =
@@ -16176,11 +16188,16 @@ public static class ExampleCatalog
                 "Each step's button is named by what it shows: its title, its \"Optional\" note, description and "
                     + "error, then \"Completed\" for a finished step. `Labels.Optional` and `Labels.Completed` "
                     + "replace those words.",
+                "With `ShowNavigation`, the buttons say \"Back\", \"Next\" and \"Finish\", or `Labels.Back`, "
+                    + "`Labels.Next` and `Labels.Finish`.",
             ],
             Announcements =
             [
                 "The current step has `aria-current=\"step\"`. When the step changes after the stepper first shows, "
                     + "screen readers hear \"Current step: Payment\", or `Labels.Current` with `{0}` for the title.",
+                "Next or Finish on a step whose form is invalid moves focus to the first invalid field, so screen "
+                    + "readers hear its label and message.",
+                "After Finish, `CompletedContent` takes focus, so screen readers read it.",
             ],
             Accessibility =
             [
@@ -16188,18 +16205,26 @@ public static class ExampleCatalog
                 "The current step stays a button, so focus stays on a step people just chose.",
                 "In forced-colors mode, such as Windows high contrast, the current step's number takes the system's "
                     + "highlight.",
+                "Back and Next move focus to the new step, so keyboard and screen reader users carry on from it. "
+                    + "Finish moves focus to `CompletedContent`.",
+                "Next or Finish on a step whose form is invalid shows the form's messages and moves focus to the "
+                    + "first invalid field.",
             ],
             AppDuties =
             [
-                "Show the current step's content and move on with your own Back and Next buttons, marking each step "
-                    + "`Completed` as people finish it.",
+                "Without `ShowNavigation`, show the current step's content and move on with your own Back and Next "
+                    + "buttons, marking each step `Completed` as people finish it.",
                 "Give a step's content a heading, so people can find it after moving on.",
                 "A horizontal stepper takes its container's width, so in a row give it `flex: 1` or a width.",
+                "A horizontal stepper's content and buttons, and any stepper's `CompletedContent`, follow the list "
+                    + "as its siblings, and `Class` and `Style` go on the list alone. To lay them out together, put the "
+                    + "stepper in a container of its own.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "It renders as plain HTML. Its step buttons start working once the page is interactive.",
+                "It renders as plain HTML. Its step buttons, and the Back, Next and Finish buttons, start working "
+                    + "once the page is interactive; until then no step's form is checked.",
             ],
             Target = new("list", "Trip booking"),
             Blocks = ["tb-stepper"],
@@ -16214,7 +16239,13 @@ public static class ExampleCatalog
                 new("description", "The line under a step's title."),
                 new("optional", "The note that a step can be skipped."),
                 new("error", "A step's error message."),
-                new("content", "The current step's content, in a vertical stepper."),
+                new("content", "The current step's content: in its step in a vertical stepper, and after the list "
+                    + "in a horizontal one."),
+                new("navigation", "The Back, Next and Finish buttons."),
+                new("back", "The Back button."),
+                new("next", "The Next button."),
+                new("finish", "The Finish button."),
+                new("completed", "The completed content, after the list."),
             ],
             Scenario = new("basic", "it reads the steps, goes on with the Next button, goes back by choosing a step, "
                 + "and checks which step is current and what the app shows for it."),
@@ -16223,17 +16254,23 @@ public static class ExampleCatalog
                 "`page.Tb().Stepper(\"Trip booking\")` in Playwright, or `cut.Tb().Stepper(...)` in bUnit, finds the "
                     + "stepper.",
                 "`GoToAsync(\"Gear\")` goes to a step by its title and, in Playwright, waits until the app's "
-                    + "`ActiveKeyChanged` has run, which the stepper counts in `data-commits`.",
+                    + "`ActiveKeyChanged` has run, which the stepper counts in `data-commits`. It throws when "
+                    + "`CanChange` refuses the step. In Playwright, when `CanChange` asks with a dialog, it returns "
+                    + "once the dialog opens.",
                 "`StepsAsync()` or `Steps` reads the steps' titles, and `CurrentAsync()` or `Current` reads the "
                     + "current step's.",
                 "To find a finished step by role yourself, match its accessible name, which ends in \"Completed\", "
                     + "or `Labels.Completed`, as in \"Trip Completed\".",
+                "`NextAsync()`, `BackAsync()` and `FinishAsync()` press the navigation's buttons and, in Playwright, "
+                    + "wait until the stepper has answered. A form or `CanChange` can keep the step, so read the "
+                    + "current step afterward.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"checkout-steps\"`, it counts `trailblazor.control.shown` as it "
-                    + "first renders and `trailblazor.control.used` with the action `step` each time a person goes "
-                    + "to another step.",
+                    + "first renders and `trailblazor.control.used` with the action `step` each time a person "
+                    + "chooses another step, `back`, `next` or `finish` for the navigation's buttons, and `refused` "
+                    + "when `CanChange` keeps the step. Step titles and keys are never recorded.",
             ],
         },
         new("pagination", "Pagination", ExampleCategory.Navigation,

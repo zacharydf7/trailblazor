@@ -1240,14 +1240,23 @@ public static class TbStrings
     /// <summary>"Restore {0}": a grip menu item that restores a collapsed pane.</summary>
     public const string SplitterRestore = "Splitter.Restore";
 
+    /// <summary>"Back": the button of a stepper's navigation that goes to the step before.</summary>
+    public const string StepperBack = "Stepper.Back";
+
     /// <summary>"Completed": tells screen readers a step of a stepper is done.</summary>
     public const string StepperCompleted = "Stepper.Completed";
 
     /// <summary>"Current step: {0}": announced as a stepper moves to another step; {0} is the step's title.</summary>
     public const string StepperCurrent = "Stepper.Current";
 
+    /// <summary>"Finish": the button of a stepper's navigation on its last step.</summary>
+    public const string StepperFinish = "Stepper.Finish";
+
     /// <summary>"Progress": names a stepper's list of steps.</summary>
     public const string StepperLabel = "Stepper.Label";
+
+    /// <summary>"Next": the button of a stepper's navigation that goes to the step after.</summary>
+    public const string StepperNext = "Stepper.Next";
 
     /// <summary>"Optional": shown under the title of a step that can be skipped.</summary>
     public const string StepperOptional = "Stepper.Optional";
@@ -2552,9 +2561,12 @@ public static class TbStrings
         [SplitterSmaller] = "Make {0} smaller",
         [SplitterCollapse] = "Collapse {0}",
         [SplitterRestore] = "Restore {0}",
+        [StepperBack] = "Back",
         [StepperCompleted] = "Completed",
         [StepperCurrent] = "Current step: {0}",
+        [StepperFinish] = "Finish",
         [StepperLabel] = "Progress",
+        [StepperNext] = "Next",
         [StepperOptional] = "Optional",
         [PopconfirmConfirm] = "OK",
         [PopconfirmCancel] = "Cancel",

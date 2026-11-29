@@ -1,0 +1,36 @@
+@inject IDialogService Dialogs
+
+<TbStepper @bind-ActiveKey="_step" ShowNavigation CanChange="CanMoveAsync" AriaLabel="Trip checkout">
+    <TbStep Title="Trip">
+        <TbText>North ridge loop, June 6 to 8.</TbText>
+    </TbStep>
+    <TbStep Title="Payment">
+        <TbTextField Label="Name on the card" @bind-Value="_cardName" />
+    </TbStep>
+    <TbStep Title="Review">
+        <TbText>You'll be charged $120 when the trip is confirmed.</TbText>
+    </TbStep>
+</TbStepper>
+
+@code {
+    private string? _step = "Trip";
+    private string? _cardName;
+
+    // Going back from Payment clears what was typed there, so the user is asked first.
+    private async Task<bool> CanMoveAsync(StepChange change)
+    {
+        if (change.FromKey != "Payment" || change.ToIndex > change.FromIndex || string.IsNullOrEmpty(_cardName))
+        {
+            return true;
+        }
+
+        var leave = await Dialogs.ConfirmAsync("Leave payment?", "The name on the card will be cleared.", "Leave",
+            "Stay");
+        if (leave)
+        {
+            _cardName = null;
+        }
+
+        return leave;
+    }
+}

@@ -11,6 +11,19 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
     protected override Task PreparePageAsync(IPage page) => page.UseSlowLinkAsync(TimeSpan.FromMilliseconds(400));
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task StepperGoTo_ShouldReturnOnceCanChangeAsksWithADialog_WhenTheStepWaitsOnTheAnswer(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/stepper");
+        var checkout = page.Tb().Stepper("Trip checkout");
+        await checkout.NextAsync();
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Name on the card" }).FillAsync("Robin Hale");
+
+        await checkout.GoToAsync("Trip");
+
+        await Expect(page.GetByRole(AriaRole.Alertdialog, new() { Name = "Leave payment?" })).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TabsSelect_ShouldReturnOnceCanChangeAsksWithADialog_WhenTheTabWaitsOnTheAnswer(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tabs");

@@ -1,6 +1,9 @@
 @namespace Trailblazor
+@using Microsoft.JSInterop
+@using Trailblazor.Primitives
 @inherits TbComponentBase
 @inject ITbLocalizer Localizer
+@inject JsModuleLoader Modules
 
 @* Safari drops the list role from a list without bullets, so it is set again. Screen readers hear each step's place
    in the list, as in "2 of 4", and the stylesheet numbers them in the same order. *@
@@ -10,6 +13,22 @@
     class="@ClassNames.Join("tb-stepper", Vertical ? "tb-stepper--vertical" : null, Class)">
     <CascadingValue Value="this">@ChildContent</CascadingValue>
 </ol>
+@* A list holds only its steps, so a horizontal stepper's content, its buttons and the completed content follow it. *@
+@if (ShowsCompleted)
+{
+    <div @ref="_completed" tabindex="-1" data-part="completed" class="tb-stepper__completed">@CompletedContent</div>
+}
+else if (!Vertical)
+{
+    @if (CurrentStep is { ChildContent: not null } step)
+    {
+        <div @key="step" data-part="content" class="tb-stepper__panel">@step.Panel</div>
+    }
+    @if (ShowNavigation)
+    {
+        @Navigation
+    }
+}
 
 @code {
     /// <summary>A label this stepper's use is counted under, such as <c>"checkout-steps"</c>, so the app can count how
@@ -23,22 +42,31 @@
 
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
 
-    /// <inheritdoc />
-    protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
-
+    private readonly List<TbStep> _steps = [];
+    // The steps people left with Next or Finish, which count as completed.
+    private readonly HashSet<string> _passed = [];
+    private ElementReference _completed;
     private int _commits;
     private string? _lastActive;
+    // A move is being checked, so another one is ignored until it settles.
+    private bool _moving;
+    private bool _finished;
+    private bool _focusCurrent;
+    private bool _focusCompleted;
+    // A step the app adds after the first render registers last, so the page is asked where it sits.
+    private bool _rendered;
+    private bool _reorder;
 
     /// <summary>The <see cref="TbStep"/> items, in order.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
     /// <summary>The <see cref="TbStep.Key"/> of the step people are on. Bind it with <c>@bind-ActiveKey</c>: it
-    /// changes when people choose a step, and the app changes it to move on, such as from its Next button.</summary>
+    /// changes when people choose a step or press Back or Next, and the app can change it to move on itself.</summary>
     [Parameter]
     public string? ActiveKey { get; set; }
 
-    /// <summary>Raised when people choose a step.</summary>
+    /// <summary>Raised when people choose a step, or press Back or Next.</summary>
     [Parameter]
     public EventCallback<string?> ActiveKeyChanged { get; set; }
 
@@ -48,9 +76,36 @@
     public bool Linear { get; set; } = true;
 
     /// <summary>Lays the steps out in a column, with the current step's content under it. In a horizontal stepper,
-    /// the app shows the current step's content itself, under the stepper.</summary>
+    /// the current step's content shows under the row of steps.</summary>
     [Parameter]
     public bool Vertical { get; set; }
+
+    /// <summary>Adds Back, Next and Finish buttons under the current step's content. Back is left out on the first
+    /// step, and Finish takes Next's place on the last. Next and Finish first check the step's <see cref="TbForm"/>,
+    /// if it has one, then ask <see cref="CanChange"/>. A step people leave with Next counts as completed, so a
+    /// <see cref="Linear"/> stepper lets them go back to it.</summary>
+    [Parameter]
+    public bool ShowNavigation { get; set; }
+
+    /// <summary>Asked before people move to another step, with the step they're on and the one they're going to:
+    /// when they choose a step or press Back, Next or Finish. Return false to stay on the step. A click that comes
+    /// before the answer is ignored, so the app can take its time to answer, such as by asking in a dialog. It isn't
+    /// asked when the app sets <see cref="ActiveKey"/>.</summary>
+    [Parameter]
+    public Func<StepChange, Task<bool>>? CanChange { get; set; }
+
+    /// <summary>Content such as a thank-you message, shown in place of the steps' content and buttons once people
+    /// press Finish; the steps can't be chosen then. It takes focus, so screen readers read it. When the app changes
+    /// <see cref="ActiveKey"/> after that, the stepper starts over, with no step counted as completed for having been
+    /// left with Next. Without it, the stepper stays as it is after Finish, for an app that moves on in
+    /// <see cref="OnFinish"/>.</summary>
+    [Parameter]
+    public RenderFragment? CompletedContent { get; set; }
+
+    /// <summary>Raised when people press Finish on the last step, once its form and <see cref="CanChange"/> let them.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnFinish { get; set; }
 
     /// <summary>Names the list of steps for screen readers. Defaults to the app's text for
     /// <see cref="TbStrings.StepperLabel"/>, "Progress" in English.</summary>
@@ -58,12 +113,43 @@
     public string? AriaLabel { get; set; }
 
     /// <summary>The words the steps show and say to screen readers: the optional step's note, the word said after a
-    /// completed step's title and what is read out as a step becomes current. Each one left null uses the app's text.
-    /// </summary>
+    /// completed step's title, what is read out as a step becomes current, and the Back, Next and Finish buttons. Each
+    /// one left null uses the app's text.</summary>
     [Parameter]
     public StepperLabels Labels { get; set; } = new();
 
     internal string? Current { get; private set; }
+
+    internal bool ShowsCompleted => _finished && CompletedContent is not null;
+
+    private TbStep? CurrentStep => _steps.FirstOrDefault(step => step.StepKey == Current);
+
+    // Without a current step, Back and Next have nowhere to go from, so there are no buttons.
+    internal RenderFragment Navigation => @<text>
+        @if (CurrentStep is { } step)
+        {
+            <div data-part="navigation" class="tb-stepper__navigation">
+                @if (StepBefore(step) is not null)
+                {
+                    <TbButton Variant="Variant.Outlined" OnClick="BackAsync" data-part="back">
+                        @(Labels.Back ?? Localizer[TbStrings.StepperBack])
+                    </TbButton>
+                }
+                @if (StepAfter(step) is null)
+                {
+                    <TbButton OnClick="NextAsync" Class="tb-stepper__forward" data-part="finish">
+                        @(Labels.Finish ?? Localizer[TbStrings.StepperFinish])
+                    </TbButton>
+                }
+                else
+                {
+                    <TbButton OnClick="NextAsync" Class="tb-stepper__forward" data-part="next">
+                        @(Labels.Next ?? Localizer[TbStrings.StepperNext])
+                    </TbButton>
+                }
+            </div>
+        }
+    </text>;
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -72,23 +158,190 @@
         {
             _lastActive = ActiveKey;
             Current = ActiveKey;
+            if (_finished)
+            {
+                _finished = false;
+                _passed.Clear();
+            }
         }
     }
 
-    // A step's click counts once the app's ActiveKeyChanged has run, so a test can wait for the app's answer.
-    internal async Task GoToAsync(string key)
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        Telemetry.Rendered(TelemetryName);
+        _rendered = true;
+        if (_focusCompleted && ShowsCompleted)
+        {
+            _focusCompleted = false;
+            await _completed.FocusAsync();
+        }
+
+        if (_reorder && RendererInfo.IsInteractive)
+        {
+            _reorder = false;
+            await OrderStepsAsync();
+        }
+    }
+
+    internal void Add(TbStep step)
+    {
+        _steps.Add(step);
+        _reorder |= _rendered;
+        StateHasChanged();
+    }
+
+    internal void Refresh() => StateHasChanged();
+
+    internal void Remove(TbStep step)
+    {
+        _steps.Remove(step);
+        StateHasChanged();
+    }
+
+    internal bool HasPassed(string key) => _passed.Contains(key);
+
+    // The current step moves focus to itself once it has rendered as current after Back or Next.
+    internal bool TakeFocus()
+    {
+        var focus = _focusCurrent;
+        _focusCurrent = false;
+        return focus;
+    }
+
+    internal Task GoToAsync(TbStep step) => MoveAsync(async () =>
+    {
+        if (await AllowsAsync(step))
+        {
+            await ShowAsync(step, "step");
+        }
+    });
+
+    private Task BackAsync() => MoveAsync(async () =>
+    {
+        if (CurrentStep is { } current && StepBefore(current) is { } step && await AllowsAsync(step))
+        {
+            _focusCurrent = true;
+            await ShowAsync(step, "back");
+        }
+    });
+
+    private Task NextAsync() => MoveAsync(async () =>
+    {
+        if (CurrentStep is not { } current || !await current.ValidateFormsAsync())
+        {
+            return;
+        }
+
+        var step = StepAfter(current);
+        if (!await AllowsAsync(step))
+        {
+            return;
+        }
+
+        _passed.Add(current.StepKey);
+        if (step is not null)
+        {
+            _focusCurrent = true;
+            await ShowAsync(step, "next");
+            return;
+        }
+
+        _finished = true;
+        _focusCompleted = CompletedContent is not null;
+        Telemetry.Used(TelemetryName, "finish");
+        await OnFinish.InvokeAsync();
+    });
+
+    // Each move counts once its checks and the app's handlers have run, refused or not, so a test can wait for them.
+    private async Task MoveAsync(Func<Task> move)
+    {
+        if (_moving)
+        {
+            return;
+        }
+
+        _moving = true;
         try
         {
-            Current = key;
-            Telemetry.Used(TelemetryName, "step");
-            StateHasChanged();
-            await ActiveKeyChanged.InvokeAsync(key);
+            await move();
         }
         finally
         {
+            _moving = false;
             _commits++;
             StateHasChanged();
         }
     }
+
+    // Null stands for Finish.
+    private async Task<bool> AllowsAsync(TbStep? to)
+    {
+        if (CanChange is null)
+        {
+            return true;
+        }
+
+        var from = CurrentStep;
+        var allowed = await CanChange(new StepChange(from is null ? -1 : _steps.IndexOf(from),
+            to is null ? _steps.Count : _steps.IndexOf(to), from?.StepKey, to?.StepKey));
+        if (!allowed)
+        {
+            Telemetry.Used(TelemetryName, "refused");
+        }
+
+        // The app may have removed the step while it was asked.
+        return allowed && (to is null || _steps.Contains(to));
+    }
+
+    private async Task ShowAsync(TbStep step, string action)
+    {
+        // A move after Finish leaves it, so the bound ActiveKey coming back doesn't start the stepper over.
+        Current = step.StepKey;
+        _finished = false;
+        Telemetry.Used(TelemetryName, action);
+        StateHasChanged();
+        await ActiveKeyChanged.InvokeAsync(step.StepKey);
+    }
+
+    private async Task OrderStepsAsync()
+    {
+        var steps = _steps.ToList();
+        try
+        {
+            var module = await Modules.ImportAsync("./_content/Trailblazor/stepper.js");
+            var order = await module.InvokeAsync<int[]?>("orderOf", steps.Select(step => step.Item).ToArray());
+            // A test's loose JS runtime answers null, which leaves the order as it is.
+            if (order is null)
+            {
+                return;
+            }
+
+            // If a step came or went while the page answered, ask again.
+            if (!steps.SequenceEqual(_steps))
+            {
+                _reorder = true;
+                StateHasChanged();
+                return;
+            }
+
+            var ordered = order.Select(index => steps[index]).ToList();
+            if (!ordered.SequenceEqual(_steps))
+            {
+                _steps.Clear();
+                _steps.AddRange(ordered);
+                StateHasChanged();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the stepper went with it.
+        }
+    }
+
+    private TbStep? StepBefore(TbStep step) =>
+        _steps.Take(_steps.IndexOf(step)).LastOrDefault(before => !before.Disabled);
+
+    private TbStep? StepAfter(TbStep step) =>
+        _steps.Skip(_steps.IndexOf(step) + 1).FirstOrDefault(after => !after.Disabled);
 }

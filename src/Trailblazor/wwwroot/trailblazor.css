@@ -7038,6 +7038,27 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         border-inline-start: 1px solid var(--tb-border-strong);
     }
 
+    .tb-stepper__panel,
+    .tb-stepper__completed {
+        margin-block-start: var(--tb-space-4);
+    }
+
+    .tb-stepper__navigation {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--tb-space-2);
+        margin-block-start: var(--tb-space-4);
+    }
+
+    .tb-stepper__forward {
+        margin-inline-start: auto;
+    }
+
+    .tb-stepper__completed:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
     @media (forced-colors: active) {
         .tb-stepper:not(.tb-stepper--vertical) .tb-stepper__step:not(:last-child) .tb-stepper__header::after {
             background: CanvasText;

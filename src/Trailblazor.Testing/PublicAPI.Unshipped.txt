@@ -771,3 +771,6 @@ static Trailblazor.Testing.SelectorScrollRequest.operator !=(Trailblazor.Testing
 static Trailblazor.Testing.SelectorScrollRequest.operator ==(Trailblazor.Testing.SelectorScrollRequest? left, Trailblazor.Testing.SelectorScrollRequest? right) -> bool
 static Trailblazor.Testing.TopScrollRequest.operator !=(Trailblazor.Testing.TopScrollRequest? left, Trailblazor.Testing.TopScrollRequest? right) -> bool
 static Trailblazor.Testing.TopScrollRequest.operator ==(Trailblazor.Testing.TopScrollRequest? left, Trailblazor.Testing.TopScrollRequest? right) -> bool
+Trailblazor.Testing.TbStepperDriver.BackAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbStepperDriver.FinishAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbStepperDriver.NextAsync() -> System.Threading.Tasks.Task!

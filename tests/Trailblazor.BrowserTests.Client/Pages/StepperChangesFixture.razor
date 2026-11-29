@@ -1,0 +1,30 @@
+@page "/stepper-changes"
+
+@* A wizard whose app adds a step in the middle, and whose CanChange refuses going back to the first step without
+   asking. Tests use it to check the steps' order and the testing helpers' refusal. *@
+<TbCheckbox Label="Ship the gear" @bind-Value="_ship" />
+<TbStepper @bind-ActiveKey="_step" ShowNavigation AriaLabel="Gear rental"
+           CanChange="change => Task.FromResult(change.ToKey != Account)">
+    <TbStep Title="@Account">
+        <TbText>Signed in as a guest.</TbText>
+    </TbStep>
+    <TbStep Title="Gear">
+        <TbText>A tent and two sleeping bags.</TbText>
+    </TbStep>
+    @if (_ship)
+    {
+        <TbStep Title="Shipping">
+            <TbText>Delivered to the trailhead.</TbText>
+        </TbStep>
+    }
+    <TbStep Title="Payment">
+        <TbText>$45 for the weekend.</TbText>
+    </TbStep>
+</TbStepper>
+
+@code {
+    private const string Account = "Account";
+
+    private string? _step = Account;
+    private bool _ship;
+}

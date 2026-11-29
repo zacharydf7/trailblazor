@@ -14,7 +14,7 @@ public class StepperTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Stepper_ShouldGoBackToAFinishedStepAndKeepFocusOnIt_WhenEnterIsPressed(string browser)
     {
         var page = await OpenAsync(browser, "/examples/stepper");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Next" }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Next" }).First.ClickAsync();
         var trip = Booking(page).GetByRole(AriaRole.Button, new() { Name = "Trip Completed" });
 
         await trip.FocusAsync();
@@ -74,7 +74,7 @@ public class StepperTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Booking(page).GetByRole(AriaRole.Button, new() { Name = "Trip" }).FocusAsync();
         await page.Keyboard.PressAsync("Tab");
 
-        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Next" })).ToBeFocusedAsync();
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Next" }).First).ToBeFocusedAsync();
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -110,6 +110,65 @@ public class StepperTests(BrowserFixture fixture) : BrowserTest(fixture)
                 + "/ parseFloat(getComputedStyle(title).lineHeight)");
 
         Assert.InRange(Math.Round(lines), 1, 2);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Wizard_ShouldMoveFocusToTheNewStepThenTheCompletedContent_WhenTheButtonsArePressed(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/stepper");
+        var signUp = page.Tb().Stepper("Sign-up");
+
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Email" }).FillAsync("robin@example.com");
+        await signUp.NextAsync();
+        await Expect(signUp.Stepper.GetByRole(AriaRole.Button, new() { Name = "Profile" })).ToBeFocusedAsync();
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Display name" }).FillAsync("Robin");
+        await signUp.NextAsync();
+        await page.GetByRole(AriaRole.Textbox, new() { Name = "Trail you hike most" }).FillAsync("Eagle Ridge");
+        await signUp.FinishAsync();
+
+        var completed = page.Locator("[data-part=completed]");
+        await Expect(completed).ToBeFocusedAsync();
+        await Expect(completed).ToContainTextAsync("Welcome, Robin. We'll send trail news for Eagle Ridge to "
+            + "robin@example.com.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Wizard_ShouldGoToAStepTheAppAddedInTheMiddle_WhenNextIsPressed(string browser)
+    {
+        var page = await OpenAsync(browser, "/stepper-changes");
+        var rental = page.Tb().Stepper("Gear rental");
+        await page.Tb().Checkbox("Ship the gear").CheckAsync();
+
+        await rental.NextAsync();
+        await rental.NextAsync();
+
+        Assert.Equal("Shipping", await rental.CurrentAsync());
+        Assert.Equal(["Account", "Gear", "Shipping", "Payment"], await rental.StepsAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldThrow_WhenCanChangeRefusesTheStepWithoutAsking(string browser)
+    {
+        var page = await OpenAsync(browser, "/stepper-changes");
+        var rental = page.Tb().Stepper("Gear rental");
+        await rental.NextAsync();
+
+        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => rental.GoToAsync("Account"));
+
+        Assert.Contains("CanChange refused it", refused.Message);
+        Assert.Equal("Gear", await rental.CurrentAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Wizard_ShouldFocusTheFirstError_WhenNextIsPressedOnAnEmptyStep(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/stepper");
+        var signUp = page.Tb().Stepper("Sign-up");
+
+        await signUp.NextAsync();
+
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Email" })).ToBeFocusedAsync();
+        Assert.Equal("Account", await signUp.CurrentAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
