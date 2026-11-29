@@ -16,6 +16,23 @@ Trailblazor.Testing.Playwright.TbBrowserLocator
 Trailblazor.Testing.Playwright.TbBrowserLocator.TbBrowserLocator(Microsoft.Playwright.ILocator! document) -> void
 Trailblazor.Testing.Playwright.TbBrowserLocator.CopiedAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbBrowserLocator.SetPickedColorAsync(string? color) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbBrowserLocator.SavesAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.Playwright.SavedFile!>!>!
+Trailblazor.Testing.Playwright.TbBrowserLocator.SetCancelsSaveAsync(bool cancels) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.SavedFile
+Trailblazor.Testing.Playwright.SavedFile.SavedFile(string! FileName, byte[]! Content) -> void
+Trailblazor.Testing.Playwright.SavedFile.FileName.get -> string!
+Trailblazor.Testing.Playwright.SavedFile.FileName.init -> void
+Trailblazor.Testing.Playwright.SavedFile.Content.get -> byte[]!
+Trailblazor.Testing.Playwright.SavedFile.Content.init -> void
+Trailblazor.Testing.Playwright.SavedFile.Text.get -> string!
+Trailblazor.Testing.Playwright.SavedFile.<Clone>$() -> Trailblazor.Testing.Playwright.SavedFile!
+Trailblazor.Testing.Playwright.SavedFile.Deconstruct(out string! FileName, out byte[]! Content) -> void
+Trailblazor.Testing.Playwright.SavedFile.Equals(Trailblazor.Testing.Playwright.SavedFile? other) -> bool
+override Trailblazor.Testing.Playwright.SavedFile.Equals(object? obj) -> bool
+override Trailblazor.Testing.Playwright.SavedFile.GetHashCode() -> int
+override Trailblazor.Testing.Playwright.SavedFile.ToString() -> string!
+static Trailblazor.Testing.Playwright.SavedFile.operator !=(Trailblazor.Testing.Playwright.SavedFile? left, Trailblazor.Testing.Playwright.SavedFile? right) -> bool
+static Trailblazor.Testing.Playwright.SavedFile.operator ==(Trailblazor.Testing.Playwright.SavedFile? left, Trailblazor.Testing.Playwright.SavedFile? right) -> bool
 Trailblazor.Testing.Playwright.TrailblazorPage.Browser.get -> Trailblazor.Testing.Playwright.TbBrowserLocator!
 Trailblazor.Testing.Playwright.TbAnnouncementsLocator
 Trailblazor.Testing.Playwright.TbAnnouncementsLocator.Assertive.get -> Microsoft.Playwright.ILocator!

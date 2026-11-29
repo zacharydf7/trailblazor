@@ -48,6 +48,30 @@ public class FakeBrowserTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task UseFakeBrowser_ShouldRecordTheSavedFile_WhenTheAppSaves(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+
+        await Expect(page.GetByTestId("result")).ToHaveTextAsync("saved True");
+        var save = Assert.Single(await page.Tb().Browser.SavesAsync());
+        Assert.Equal(("notes.txt", "Pack water and a map."), (save.FileName, save.Text));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SetCancelsSave_ShouldTellTheAppTheSaveWasCanceled_WhenTheAppSaves(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+
+        await page.Tb().Browser.SetCancelsSaveAsync(true);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+
+        await Expect(page.GetByTestId("result")).ToHaveTextAsync("saved False");
+        Assert.Empty(await page.Tb().Browser.SavesAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Browser_ShouldThrow_WhenThePageHasNoFakeBrowser(string browser)
     {
         var page = await OpenAsync(browser, "/examples/copy-button/basic");

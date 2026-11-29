@@ -438,7 +438,7 @@ public sealed class TrailblazorPage(ILocator scope)
     /// <summary>What the page's components say to screen readers.</summary>
     public TbAnnouncementsLocator Announcements => new(Scope.Document(scope));
 
-    /// <summary>What the page copied, and the color its eyedropper picks, while
+    /// <summary>What the page copied and saved, and how the user answers its save dialog and eyedropper, while
     /// <see cref="FakeBrowser.UseFakeBrowserAsync"/> stands in for the browser.</summary>
     public TbBrowserLocator Browser => new(Scope.Document(scope));
 

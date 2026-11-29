@@ -14,7 +14,7 @@
         <TbTableOfContentsItem TargetId="playwright" Text="Drive components in Playwright" />
         <TbTableOfContentsItem TargetId="waiting" Text="Wait for the page" />
         <TbTableOfContentsItem TargetId="slow-link" Text="Test over a slow link" />
-        <TbTableOfContentsItem TargetId="fake-browser" Text="Test copies and the eyedropper" />
+        <TbTableOfContentsItem TargetId="fake-browser" Text="Test copies, saves and the eyedropper" />
         <TbTableOfContentsItem TargetId="time" Text="Time and motion" />
         <TbTableOfContentsItem TargetId="finding" Text="Find components" />
         <TbTableOfContentsItem TargetId="recipes" Text="Recipes" />
@@ -1616,28 +1616,35 @@
         </TbText>
         <CodeBlock Label="Opening a page over a slow link" Code="@SlowLinkPage" />
 
-        <DocsHeading Id="fake-browser" Text="Test copies and the eyedropper" Class="docs-section" />
+        <DocsHeading Id="fake-browser" Text="Test copies, saves and the eyedropper" Class="docs-section" />
         <TbText>
-            A test browser copies to the clipboard only when the test grants it permission, and a test can't answer
-            the eyedropper, which only some browsers have. Fakes stand in for both.
+            A test browser copies to the clipboard only when the test grants it permission, and a test can't answer a
+            save dialog or the eyedropper, which only some browsers have. Fakes stand in for all three.
         </TbText>
         <ul>
             <li>
                 In bUnit, <code>AddTrailblazor()</code> makes a <code>FakeBrowserService</code> the
-                <code>IBrowserService</code>; get it from <code>Services</code>. Its <code>Copied</code> list holds the
-                text copied, oldest first, and <code>PickedColor</code> sets the color the eyedropper picks. The <a href="guides/browser#testing">browser guide</a> lists the rest of
-                what it records.
+                <code>IBrowserService</code>; get it from <code>Services</code>. <code>Copied</code> and
+                <code>Saves</code> list what was copied and saved, oldest first, <code>CancelsSave</code> makes the
+                user cancel the save dialog, and <code>PickedColor</code> sets the color the eyedropper picks. The
+                <a href="guides/browser#testing">browser guide</a> lists the rest of what it records.
             </li>
             <li>
-                In Playwright, <code>page.UseFakeBrowserAsync()</code> from <code>Trailblazor.Testing.Playwright</code>
-                replaces the page's clipboard, in every browser, with one that needs no permission, and
-                <code>page.Tb().Browser.CopiedAsync()</code> reads the text copied, oldest first. It also gives every
-                browser an eyedropper, which picks the color <code>SetPickedColorAsync(color)</code> sets, or cancels
-                while none is set. Call it before the page opens the app, or reload the page after. What the page
-                copied, and the color set, are forgotten when it loads again.
+                In Playwright, call <code>page.UseFakeBrowserAsync()</code> from
+                <code>Trailblazor.Testing.Playwright</code> before the page opens the app, or reload the page after.
+                In every browser, it replaces the clipboard with one that needs no permission and adds a save dialog
+                and an eyedropper that answer as the test says.
+            </li>
+            <li>
+                <code>page.Tb().Browser</code> then reads and answers them: <code>CopiedAsync()</code> and
+                <code>SavesAsync()</code> list what was copied and saved, oldest first, with each file's name and
+                bytes; <code>SetCancelsSaveAsync(true)</code> makes the user cancel the save dialog; and
+                <code>SetPickedColorAsync(color)</code> sets the color the eyedropper picks, which cancels while none
+                is set. A download still goes through Playwright's own download events, and everything the fake
+                records or is told is forgotten when the page loads again.
             </li>
         </ul>
-        <CodeBlock Label="Checking a copy" Code="@FakeBrowser" />
+        <CodeBlock Label="Checking a copy and a save" Code="@FakeBrowser" />
 
         <DocsHeading Id="time" Text="Time and motion" Class="docs-section" />
         <TbText>Some components wait on timers or transitions. Skip the wait rather than sleep through it.</TbText>
@@ -2242,7 +2249,8 @@
             + "waits until a message containing this text is announced, politely or assertively. `Messages`, "
             + "`Polite` and `Assertive` are locators for the messages showing."),
         new("Fake browser", "Nothing: it reads what the page did while UseFakeBrowserAsync stands in for the browser",
-            "`Browser.CopiedAsync()` reads the text the page copied, oldest first, and `SetPickedColorAsync(color)` sets "
+            "`Browser.CopiedAsync()` and `SavesAsync()` read what the page copied and saved, oldest first. "
+            + "`SetCancelsSaveAsync(true)` makes the user cancel the save dialog, and `SetPickedColorAsync(color)` sets "
             + "the color the eyedropper picks."),
     ];
 
@@ -2263,18 +2271,17 @@
         var browser = Services.GetRequiredService<FakeBrowserService>();
         await cut.Tb().CopyButton("Copy link").CopyAsync();
         Assert.Equal(["https://example.com/trails/ridge-loop"], browser.Copied);
-        browser.PickedColor = "#336699";
-        await cut.Find("button[aria-label='Pick a color from the screen']").ClickAsync(new());
-        Assert.Equal("#336699", cut.Tb().ColorPicker("Trail marker").Value);
+        await cut.Tb().Button("Save the route").ClickAsync();
+        Assert.Equal("ridge-loop.gpx", Assert.Single(browser.Saves).FileName);
 
         // Playwright
         await page.UseFakeBrowserAsync();
         await page.GotoAsync("/trails/ridge-loop");
         await page.Tb().CopyButton("Copy link").CopyAsync();
         Assert.Equal(["https://example.com/trails/ridge-loop"], await page.Tb().Browser.CopiedAsync());
-        await page.Tb().Browser.SetPickedColorAsync("#336699");
-        await page.GetByRole(AriaRole.Button, new() { Name = "Pick a color from the screen" }).ClickAsync();
-        await Expect(page.GetByLabel("Trail marker")).ToHaveValueAsync("#336699");
+        await page.Tb().Button("Save the route").ClickAsync();
+        await Expect(page.GetByText("Route saved")).ToBeVisibleAsync();
+        Assert.Equal("ridge-loop.gpx", Assert.Single(await page.Tb().Browser.SavesAsync()).FileName);
         """;
 
     private const string Bunit = """
