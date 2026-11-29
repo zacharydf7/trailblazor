@@ -291,7 +291,8 @@ public class TbDataGridBatchTests : BunitContext
         await EditAsync(cut, 2, "Name", "Eagle loop");
         await EditAsync(cut, 1, "Name", "Pine trail");
         await EditAsync(cut, 2, "LengthKm", "14");
-        var again = grid.SaveChangesAsync();
+        // From code, since the busy Save button ignores a second click before the grid could see it.
+        var again = cut.InvokeAsync(cut.Instance.SaveChangesAsync);
         _server.SetResult();
         await Task.WhenAll(saving, again);
 
