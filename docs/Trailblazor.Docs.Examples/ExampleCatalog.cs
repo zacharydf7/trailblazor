@@ -3373,9 +3373,9 @@ public static class ExampleCatalog
                 "A reason's tooltip is hidden from screen readers, so find it with "
                     + "`GetByRole(AriaRole.Tooltip, new() { IncludeHidden = true })`.",
                 "`ClickAsync()` throws for a button that's off, even one that stays a tab stop.",
-                "In Playwright, a name no button has fails after five seconds, not the action's 30, with a message "
-                    + "that lists the buttons there; wait with `Expect` first for a button that takes longer to "
-                    + "appear.",
+                "In Playwright, when no button has the name, the helper fails after five seconds, not the action's "
+                    + "30, with a message that lists the buttons there; wait with `Expect` first for a button that "
+                    + "takes longer to appear.",
                 "`BusyAsync()` reads whether the button is busy, and `PressedAsync()` and `MixedAsync()` whether a "
                     + "toggle is pressed or mixed.",
                 "A button stays busy up to `options.Busy.Minimum` after its `OnClick` ends. The Playwright "
@@ -10303,7 +10303,7 @@ public static class ExampleCatalog
                 "`ChooseAsync` throws for a disabled option, one `MaxSelected` blocks included, in either kit.",
                 "With `MaxShown`, `Chosen` still lists every chosen option, while `Text` reads what the field shows, "
                     + "such as \"Coast, Desert, 2 more\"; in Playwright, `ChosenAsync()` and `TextAsync()`.",
-                "`ExpectChosenAsync(\"Express (1 day)\")` waits until those are the chosen options, in either kit, "
+                "`ExpectChosenAsync(\"Express (1 day)\")` waits until that's the chosen option, in either kit, "
                     + "for a value the app sets once a load has finished.",
             ],
             Telemetry =
@@ -16264,9 +16264,9 @@ public static class ExampleCatalog
                     + "`ScrollToAsync`, before looking for a row further down.",
                 "In both packages, with `Async` names in Playwright, `Rows` and `Selected` read the rows shown and "
                     + "the selected ones as their data cells' texts, and `RowCount` counts the rows shown.",
-                "`ExpectRowsAsync([\"Pine Hollow\", \"North ridge\"], [\"Cedar Flats\", \"Lake country\"])` waits "
-                    + "until the grid shows those rows, and `ExpectRowCountAsync(2)` until it shows that many, such as "
-                    + "once a search has finished.",
+                "`ExpectRowCountAsync(2)` waits until the grid shows that many rows, such as once a search has "
+                    + "finished, and `ExpectRowsAsync(rows)` until it shows those rows, each given as all its data "
+                    + "cells' texts, as `Rows` reads them.",
                 "A yes-or-no cell reads \"Yes\" or \"No\", or the words of the grid's `Labels.FilterYes` and "
                     + "`FilterNo`, so expect those in `Rows` and in a cell's text, not \"True\" and \"False\".",
                 "`IsBusy` reads whether rows are loading, from a `DataProvider` or while `Loading` is set, and "
@@ -17093,8 +17093,9 @@ public static class ExampleCatalog
                 "A link with an `Href` has the `link` role and one without has the `button` role.",
                 "`Tb().Link(name).ClickAsync()` clicks either kind and waits until its `OnClick` has run, which the "
                     + "link counts in `data-clicks`.",
-                "In Playwright, a name no link has fails after five seconds, not the action's 30, with a message "
-                    + "that lists the links there.",
+                "In Playwright, when no link has the name, the helper fails after five seconds, not the action's "
+                    + "30, with a message that lists the links there; wait with `Expect` first for a link that takes "
+                    + "longer to appear.",
                 "To find a link yourself, use the role that matches its kind.",
                 "`ToBeDisabledAsync` checks either kind is disabled.",
             ],
@@ -17607,6 +17608,8 @@ public static class ExampleCatalog
             TestingTips =
             [
                 "Each toast is an item in the region named `Notifications`.",
+                "`options.UseTestDefaults()` in `AddTrailblazor` keeps toasts without a `Duration` of their own open "
+                    + "until the test dismisses them.",
                 "A closed toast fades out with `data-leaving` for a moment, so wait for it to go, as with "
                     + "`ToHaveCountAsync(0)`.",
                 "`await page.Tb().Toasts.WaitForAsync(\"Report archived\")` from `Trailblazor.Testing.Playwright` "

@@ -1548,10 +1548,12 @@
         <DocsHeading Id="time" Text="Time and motion" Class="docs-section" />
         <TbText>Some components wait on timers or transitions. Skip the wait rather than sleep through it.</TbText>
         <TbText>
-            <code>options.UseTestDefaults()</code> in <code>AddTrailblazor</code> takes out these waits in one call:
-            tooltips show and hide without a delay, toasts stay until they're dismissed, and carousels start with their
-            slides stopped. Call it in a bUnit test's <code>this.AddTrailblazor(...)</code>, and in the app a
-            Playwright test opens. Transitions still run, so a test can still wait for one to end.
+            <code>options.UseTestDefaults()</code> in <code>AddTrailblazor</code> takes out the timer waits in one
+            call: tooltips show and hide without a delay, toasts without a <code>Duration</code> of their own stay until
+            they're dismissed, and carousels start with their slides stopped. Call it in a bUnit test's
+            <code>this.AddTrailblazor(...)</code>, and in the app a Playwright test opens. Transitions still run, so a
+            test can still wait for one to end. A test of a toast's timeout sets <code>options.Toasts.Duration</code>
+            after the call, or leaves the call out.
         </TbText>
         <CodeBlock Label="Test defaults" Code="@TestDefaults" />
         <div class="docs-api" tabindex="0" role="region" aria-label="Skipping waits">

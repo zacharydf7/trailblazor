@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -31,5 +32,16 @@ public class SettlingReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal("The wait for the chosen options to be \"Small\" timed out after 5 seconds; the last read was "
             + "\"Large\".", error.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ExpectRowCount_ShouldThrowWithinTheWait_WhenTheGridIsntThere(string browser)
+    {
+        var page = await OpenAsync(browser, "/settling-reads");
+        var waited = Stopwatch.StartNew();
+
+        await Assert.ThrowsAsync<TimeoutException>(() => page.Tb().Grid("Gears").ExpectRowCountAsync(0));
+
+        Assert.InRange(waited.Elapsed, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15));
     }
 }

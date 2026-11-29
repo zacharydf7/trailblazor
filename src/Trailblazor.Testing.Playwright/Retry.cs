@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
 
@@ -8,11 +9,17 @@ internal static class Retry
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(100);
 
-    // Reads until the value matches, or throws with the last value read once the wait is over.
-    public static async Task UntilAsync<T>(Func<Task<T>> read, Func<T, bool> matches, string what, string expected,
-        Func<T, string> show)
+    // Reads until the value matches, or throws with the last value read once the wait is over. The control is waited
+    // for first, within the same time, since a read of one that isn't there waits out the action's timeout, and a
+    // count of a missing grid's rows is 0.
+    public static async Task UntilAsync<T>(ILocator control, Func<Task<T>> read, Func<T, bool> matches, string what,
+        string expected, Func<T, string> show)
     {
         var waited = Stopwatch.StartNew();
+        await control.WaitForAsync(new()
+        {
+            State = WaitForSelectorState.Attached, Timeout = (float)Timeout.TotalMilliseconds,
+        });
         while (true)
         {
             var value = await read();

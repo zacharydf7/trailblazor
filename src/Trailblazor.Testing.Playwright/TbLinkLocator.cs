@@ -4,16 +4,11 @@ using Microsoft.Playwright;
 namespace Trailblazor.Testing.Playwright;
 
 /// <summary>A <c>TbLink</c>, found by its accessible name.</summary>
-public sealed class TbLinkLocator(ILocator scope, ILocator link)
+public sealed class TbLinkLocator(ILocator scope, string name)
 {
-    private readonly string? _name;
-
-    internal TbLinkLocator(ILocator scope, string name) : this(scope, scope.GetByRole(AriaRole.Link,
-        new() { Name = name, Exact = true }).Or(scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })))
-        => _name = name;
-
     /// <summary>The link, or the button a link without an address renders.</summary>
-    public ILocator Link => link.And(scope.Locator(".tb-link"));
+    public ILocator Link => scope.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })
+        .Or(scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })).And(scope.Locator(".tb-link"));
 
     /// <summary>Clicks the link, as a user does, once the page is interactive, and waits until the app has run its
     /// <c>OnClick</c>, until the page the link goes to replaces this one, or until a dialog opens. On a static page, a
@@ -22,11 +17,8 @@ public sealed class TbLinkLocator(ILocator scope, ILocator link)
     /// <see cref="TimeoutException"/> that lists the links there.</summary>
     public async Task ClickAsync()
     {
-        if (_name is not null)
-        {
-            await Lookup.FoundAsync(Link, scope.GetByRole(AriaRole.Link).Or(scope.GetByRole(AriaRole.Button))
-                .And(scope.Locator(".tb-link")), "link", _name);
-        }
+        await Lookup.FoundAsync(Link, scope.GetByRole(AriaRole.Link).Or(scope.GetByRole(AriaRole.Button))
+            .And(scope.Locator(".tb-link")), "link", name);
 
         await Link.WaitForAsync();
         if (await Link.GetAttributeAsync("data-static") is not null)

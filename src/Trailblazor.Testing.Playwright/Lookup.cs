@@ -26,8 +26,8 @@ internal static class Lookup
         }
         """;
 
-    // Waits a short while for the element named so, then fails naming those of its kind that are there, up to a dozen,
-    // so a misspelled name doesn't cost the action's whole timeout.
+    // Waits a short while for the element with this name, then fails, listing up to a dozen of its kind that are
+    // there, so a misspelled name doesn't cost the action's whole timeout.
     public static async Task FoundAsync(ILocator found, ILocator kind, string noun, string name)
     {
         try

@@ -510,7 +510,7 @@ Trailblazor.Testing.Playwright.TrailblazorPage.AccordionItem(Microsoft.Playwrigh
 Trailblazor.Testing.Playwright.TbLinkLocator
 Trailblazor.Testing.Playwright.TbLinkLocator.ClickAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbLinkLocator.Link.get -> Microsoft.Playwright.ILocator!
-Trailblazor.Testing.Playwright.TbLinkLocator.TbLinkLocator(Microsoft.Playwright.ILocator! scope, Microsoft.Playwright.ILocator! link) -> void
+Trailblazor.Testing.Playwright.TbLinkLocator.TbLinkLocator(Microsoft.Playwright.ILocator! scope, string! name) -> void
 Trailblazor.Testing.Playwright.TrailblazorPage.Link(string! name) -> Trailblazor.Testing.Playwright.TbLinkLocator!
 Trailblazor.Testing.Playwright.TbChatLocator
 Trailblazor.Testing.Playwright.TbChatLocator.AttachAsync(params Microsoft.Playwright.FilePayload![]! files) -> System.Threading.Tasks.Task!

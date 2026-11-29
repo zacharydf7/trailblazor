@@ -845,7 +845,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     /// <summary>Waits until the chosen options are these, in order, as <see cref="ChosenAsync"/> reads them, such as
     /// when the app chooses them once a load has finished. Throws after five seconds, as Playwright's <c>Expect</c>
     /// does, naming the options last read.</summary>
-    public Task ExpectChosenAsync(params string[] options) => Retry.UntilAsync(ChosenAsync,
+    public Task ExpectChosenAsync(params string[] options) => Retry.UntilAsync(Control, ChosenAsync,
         chosen => chosen.SequenceEqual(options), "the chosen options", Retry.Quoted(options), Retry.Quoted);
 
     // The native select itself, or the listbox an interactive one shows.
@@ -1959,14 +1959,14 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <summary>Waits until the grid shows these rows, each as its data cells' texts, as <see cref="RowsAsync"/> reads
     /// them, such as once a search or a load has finished. Throws after five seconds, as Playwright's <c>Expect</c>
     /// does, naming the rows last read.</summary>
-    public Task ExpectRowsAsync(params string[][] rows) => Retry.UntilAsync(RowsAsync,
+    public Task ExpectRowsAsync(params string[][] rows) => Retry.UntilAsync(Table, RowsAsync,
         shown => shown.Count == rows.Length && shown.Zip(rows).All(pair => pair.First.SequenceEqual(pair.Second)),
         "the rows", Retry.Rows(rows), Retry.Rows);
 
     /// <summary>Waits until the grid shows this many rows, as <see cref="RowCountAsync"/> reads them. Throws after five
     /// seconds, as Playwright's <c>Expect</c> does, naming the count last read.</summary>
-    public Task ExpectRowCountAsync(int count) => Retry.UntilAsync(RowCountAsync, shown => shown == count,
-        "the row count", $"{count}", shown => $"{shown}");
+    public Task ExpectRowCountAsync(int count) => Retry.UntilAsync(Table, RowCountAsync,
+        shown => shown == count, "the row count", $"{count}", shown => $"{shown}");
 
     /// <summary>The selected rows the grid shows on its current page, each as its data cells' texts, in the order of
     /// <see cref="ColumnsAsync"/>.</summary>

@@ -51,9 +51,10 @@ public sealed class TrailblazorOptions
     public IDictionary<string, string> Strings { get; } = new Dictionary<string, string>();
 
     /// <summary>Takes out the waits that slow a test down or make it depend on timing: tooltips show and hide at once,
-    /// toasts stay until they're dismissed, and carousels start with their slides stopped. Transitions still run, so
-    /// a test can still watch one end. Call it in a test's <c>AddTrailblazor(options => options.UseTestDefaults())</c>,
-    /// and change any of these settings after the call, which overwrites them.</summary>
+    /// toasts without a <c>Duration</c> of their own stay until they're dismissed, and carousels start with their
+    /// slides stopped. Transitions still run, so a test can still watch one end. Call it in a test's
+    /// <c>AddTrailblazor(options => options.UseTestDefaults())</c>. It overwrites these settings, so change any of
+    /// them after the call.</summary>
     public void UseTestDefaults()
     {
         Tooltips.ShowDelay = TimeSpan.Zero;
