@@ -1968,6 +1968,29 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await AnsweredAsync(() => button.ClickAsync());
     }
 
+    /// <summary>Waits until the page is interactive, types this text into the search field of a grid with
+    /// <c>ShowSearch</c> and presses Enter, and waits until the grid has the new search and the app has answered. An
+    /// empty text clears the search. Throws when the grid has no search field.</summary>
+    public async Task SearchAsync(string text)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var search = Root.Locator(":scope > [data-part=toolbar] [data-part=search]");
+        if (await search.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("The grid has no search field; set ShowSearch to add one.");
+        }
+
+        // Searching for the text the grid already has raises no change, so there's nothing for the app to answer.
+        var changes = (await search.GetAttributeAsync("data-value") ?? "") != text.Trim();
+        await Commit.CountedAsync(Root, "data-commits", async () =>
+        {
+            var input = search.Locator("input");
+            await input.FillAsync(text);
+            await input.PressAsync("Enter");
+            return changes;
+        });
+    }
+
     /// <summary>Presses the Add row button of a grid with a <c>NewItem</c>, whose <c>EditMode</c> is <c>Row</c> or
     /// <c>Form</c> and that has an <c>OnRowAdd</c>, or is <c>Batch</c> and has an <c>OnBatchSave</c>, and waits until
     /// the grid has opened the new row, in <see cref="NewRow"/>, or in a grid whose <c>EditMode</c> is <c>Form</c>, in

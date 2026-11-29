@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -243,6 +244,89 @@ public class TbDataGridFilterTests : BunitContext
         Assert.Equal(["Eagle Ridge"], Names(cut));
         announcer.WaitForAssertion(() =>
             Assert.Equal("Rows shown: 2.", announcer.Find("[role=status] p").TextContent));
+    }
+
+    [Fact]
+    public async Task Search_ShouldShowRowsWithTheTextInAFilterableColumnAndCountThemAloud_WhenTyped()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var searches = new List<string?>();
+        var cut = RenderHikes(filterable: id => id != "Difficulty", configure: parameters => parameters
+            .Add(grid => grid.ShowSearch, true).Add(grid => grid.SearchTextChanged, (string? text) => searches.Add(text)));
+
+        await cut.Tb().Grid("Hikes").SearchAsync(" RIDGE ");
+
+        Assert.Equal(["Eagle Ridge", "Ridge Loop"], Names(cut));
+        announcer.WaitForAssertion(() =>
+            Assert.Equal("Rows shown: 2.", announcer.Find("[role=status] p").TextContent));
+        await cut.Tb().Grid("Hikes").SearchAsync("hard");
+        Assert.Empty(Names(cut));
+        await cut.Tb().Grid("Hikes").SearchAsync("");
+        Assert.Equal(Hikes.Count, Names(cut).Count);
+        Assert.Equal([" RIDGE ", "hard", null], searches);
+    }
+
+    [Fact]
+    public async Task Search_ShouldKeepTheSpacesTyped_WhenTypingPausesAfterOne()
+    {
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.ShowSearch, true));
+        var input = cut.Find("[data-part=search] input");
+
+        await input.InputAsync(new ChangeEventArgs { Value = "pine " });
+        await input.ChangeAsync(new ChangeEventArgs { Value = "pine " });
+
+        Assert.Equal("pine ", cut.Find("[data-part=search] input").GetAttribute("value"));
+        Assert.Equal("pine", cut.Find("[data-part=search]").GetAttribute("data-value"));
+        Assert.Equal(["Pine Hollow"], Names(cut));
+    }
+
+    [Fact]
+    public async Task Search_ShouldPutTheSearchInTheAddress_WhenTheGridHasAStateHref()
+    {
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.ShowSearch, true)
+            .Add(grid => grid.StateHref, state => $"/hikes?q={state.Search}"));
+
+        await cut.Tb().Grid("Hikes").SearchAsync("cedar");
+
+        Assert.EndsWith("/hikes?q=cedar", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public async Task Search_ShouldLeaveOutAHiddenColumnsText_WhenMatching()
+    {
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.ShowSearch, true).Add(grid => grid.HideableColumns, true)
+            .Add(grid => grid.State, new GridState { HiddenColumns = ["Difficulty"] }));
+
+        await cut.Tb().Grid("Hikes").SearchAsync("hard");
+
+        Assert.Empty(Names(cut));
+    }
+
+    [Fact]
+    public void SearchText_ShouldSearchFromCodeWithoutAField_WhenSet()
+    {
+        var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.SearchText, "cedar"));
+
+        Assert.Equal(["Cedar Flats"], Names(cut));
+        Assert.Empty(cut.FindAll("[data-part=search]"));
+    }
+
+    [Fact]
+    public async Task DataProvider_ShouldBeAskedWithTheSearch_WhenItChanges()
+    {
+        var requests = new List<GridRequest>();
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.AriaLabel, "Hikes")
+            .Add(grid => grid.PageSize, 2).Add(grid => grid.ShowSearch, true)
+            .Add(grid => grid.ChildContent, Columns(_ => true))
+            .Add(grid => grid.DataProvider, (GridRequest request, CancellationToken _) =>
+            {
+                requests.Add(request);
+                return Task.FromResult(new GridResult<Hike>([.. Hikes.Take(2)], Hikes.Count));
+            }));
+
+        await cut.Tb().Grid("Hikes").SearchAsync("ridge");
+
+        Assert.Equal((0, "ridge"), (requests[^1].StartIndex, requests[^1].Search));
     }
 
     [Fact]

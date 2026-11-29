@@ -28,9 +28,10 @@ public partial class TbDataGrid<TItem>
         ? string.Join(" ", FiltersOf(column).SelectMany(filter => filter.Values).Select(ChoiceKey))
         : null;
 
-    // The current filters as text for the request key, with each filter's values as invariant text.
+    // The current filters and search as text for the request key, with each filter's values as invariant text.
     private string FiltersKey => string.Join(",", _filters.Select(filter =>
-        $"{filter.Column}|{filter.Join}|{filter.Operator}|{string.Join(";", filter.Values.Select(ChoiceKey))}"));
+        $"{filter.Column}|{filter.Join}|{filter.Operator}|{string.Join(";", filter.Values.Select(ChoiceKey))}"))
+        + $"|{Searched}";
 
     private string FilterLabel(TbColumn<TItem> column) =>
         Format(Labels.Filter, TbStrings.DataGridFilter, column.Heading);
@@ -266,12 +267,58 @@ public partial class TbDataGrid<TItem>
         await StateChangedAsync();
 
         await show;
-        // A provider that finds nothing says so itself.
-        if (ReferenceEquals(next, _filters) && !_failed && (RowCount > 0 || DataProvider is null))
+        if (ReferenceEquals(next, _filters))
+        {
+            AnnounceRowsShown();
+        }
+    }
+
+    // A provider that finds nothing says so itself.
+    private void AnnounceRowsShown()
+    {
+        if (!_failed && (RowCount > 0 || DataProvider is null))
         {
             Announcer.Polite(CountUnknown
                 ? Format(Labels.RowsShownAtLeast, TbStrings.DataGridRowsShownAtLeast, RowCount)
                 : Format(Labels.RowsShown, TbStrings.DataGridRowsShown, RowCount));
+        }
+    }
+
+    private Task SearchFromFieldAsync(string? text) => AnsweredAsync(() => SearchAsync(text));
+
+    // As with a filter, the page goes back to the first, and the rows now shown are counted aloud once they have
+    // loaded, unless a newer search has replaced this one. Spaces typed around the text change no search.
+    private async Task SearchAsync(string? text)
+    {
+        var before = Searched;
+        _searchText = text ?? "";
+        var next = Searched;
+        if (next == before)
+        {
+            return;
+        }
+
+        Telemetry.Used(TelemetryName, "search");
+        var pageMoved = _page != 1;
+        _page = 1;
+        var show = ShowAsync(force: false);
+        await SearchTextChanged.InvokeAsync(string.IsNullOrEmpty(text) ? null : text);
+        if (pageMoved)
+        {
+            await PageChanged.InvokeAsync(1);
+        }
+
+        await StateChangedAsync();
+        await show;
+        if (next == Searched)
+        {
+            AnnounceRowsShown();
+        }
+
+        // The field isn't a link, so the grid puts the search in the address itself, in place of the last one.
+        if (StateHref is not null)
+        {
+            Navigation.NavigateTo(StateHref(CurrentState), replace: true);
         }
     }
 

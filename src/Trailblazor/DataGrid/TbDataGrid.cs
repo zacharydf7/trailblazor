@@ -71,6 +71,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private CancellationTokenSource? _load;
     private IReadOnlyList<GridSort>? _sortsFromParent;
     private IReadOnlyList<GridFilter>? _filtersFromParent;
+    // What was typed, spaces and all, so the field keeps them; the rows are matched with it trimmed.
+    private string _searchText = "";
+    private string? _searchFromParent;
     private IReadOnlyList<string>? _groupsFromParent;
     private int? _pageFromParent;
     private int? _pageSizeFromParent;
@@ -297,6 +300,24 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public EventCallback<IReadOnlyList<GridFilter>> FiltersChanged { get; set; }
 
+    /// <summary>Text a row must hold in the shown text of any shown <see cref="TbColumn{TItem}.Filterable"/> column to
+    /// show, ignoring case and the spaces around it. It applies on top of <see cref="Filters"/>. The user types it in
+    /// the search field <see cref="ShowSearch"/> adds; bind it with <c>@bind-SearchText</c> to search from code or from
+    /// a field of your own. A <see cref="DataProvider"/> gets it, trimmed, as <see cref="GridRequest.Search"/>.
+    /// </summary>
+    [Parameter]
+    public string? SearchText { get; set; }
+
+    /// <summary>Raised with the search text as the user typed it when the search changes, or null when the field is
+    /// cleared.</summary>
+    [Parameter]
+    public EventCallback<string?> SearchTextChanged { get; set; }
+
+    /// <summary>Adds a search field to the bar above the rows, which searches once typing pauses for 300 ms, or at once
+    /// on Enter. See <see cref="SearchText"/>.</summary>
+    [Parameter]
+    public bool ShowSearch { get; set; }
+
     /// <summary>Where the <see cref="TbColumn{TItem}.Filterable"/> columns' filters are: a row under the headers, the
     /// default, or a menu on each header.</summary>
     [Parameter]
@@ -410,9 +431,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Builds the address for a grid state, such as the page's address with <see
     /// cref="GridState.ToQueryParameters"/> in its query, and turns the sort headers and the pager into links to the
-    /// state each one leads to; picking a page size goes to its address too. Sorting and paging then work in static
+    /// state each one leads to; picking a page size, or a new search, goes to its address too. Sorting and paging then work in static
     /// SSR, and the grid's place can be shared and survives a reload; read it back with <see
-    /// cref="GridState.FromQuery"/> and pass its sorts, page and page size to the grid, such as
+    /// cref="GridState.FromQuery"/> and pass its sorts, search, page and page size to the grid, such as
     /// <c>PageSize="state.PageSize ?? 20"</c>, since a null page size turns paging off. A sort link sorts by its column
     /// alone, since a Shift- or Ctrl-click opens a link in a new window or tab rather than adding a sort.</summary>
     [Parameter]
@@ -768,7 +789,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // Rows move among all the items, so only rows held in memory, all shown in their own order, can be moved.
     private bool CanReorder => OnMove.HasDelegate && Items is not null && _sorts.Count == 0
-        && !AppliedFilters.Any() && !AppliedGroups.Any();
+        && !Filtering && !AppliedGroups.Any();
+
+    private bool Filtering => AppliedFilters.Any() || Searched.Length > 0;
+
+    private string Searched => _searchText.Trim();
 
     // A group on a column that isn't there, or can't group, is kept but doesn't group the rows.
     private IEnumerable<TbColumn<TItem>> AppliedGroups =>
@@ -868,6 +893,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         {
             _filtersFromParent = Filters;
             TakeFilters(Filters ?? []);
+        }
+
+        if (SearchText != _searchFromParent)
+        {
+            _searchFromParent = SearchText;
+            _searchText = SearchText ?? "";
         }
 
         if (!ReferenceEquals(Groups, _groupsFromParent))
@@ -1208,6 +1239,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         var asked = new GridRequest(request.StartIndex, request.Count, [.. _sorts])
         {
             Filters = [.. _filters],
+            Search = SearchOrNull,
             Aggregates = Aggregates,
         };
         _aggregatesAsked = AggregatesKey;
@@ -1781,6 +1813,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         var request = new GridRequest((_page - 1) * (_pageSize ?? 0), _pageSize, [.. _sorts])
         {
             Filters = [.. _filters],
+            Search = SearchOrNull,
             Aggregates = Aggregates,
         };
         _aggregatesAsked = AggregatesKey;
@@ -1976,8 +2009,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             + $". {fix}");
     }
 
-    private object ArrangedFor(int versions) => (Items, _sorts, _filters, _groups, _page, _pageSize, _columnVersion,
-        (GroupTotals && HasTotals, GroupTemplate is null), _treeVersion, versions);
+    private object ArrangedFor(int versions) => (Items, _sorts, (_filters, Searched), _groups, _page, _pageSize,
+        _columnVersion, (GroupTotals && HasTotals, GroupTemplate is null), _treeVersion, versions);
 
     // One value that changes when any item's RowVersion does, a tree's children included, read only when the grid has
     // one. An item met twice, as under two parents, is read once, so a tree that holds itself can't loop.
@@ -2014,10 +2047,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private (List<TItem> Matched, List<GridLine> Lines) TreeLines(List<TItem>? providerRows = null)
     {
         // A provider filtered its rows itself, and the children under them show as they loaded.
-        var filtering = providerRows is null && AppliedFilters.Any();
-        if (!ReferenceEquals(_closedWhileFilteredFor, _filters))
+        var filtering = providerRows is null && Filtering;
+        if (!Equals(_closedWhileFilteredFor, (_filters, Searched)))
         {
-            _closedWhileFilteredFor = _filters;
+            _closedWhileFilteredFor = (_filters, Searched);
             _closedWhileFiltered.Clear();
         }
 
@@ -2133,7 +2166,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     {
         var key = KeyOf(item);
         // A row whose children haven't loaded opens as it would with no filter, so that it loads them.
-        var filtering = DataProvider is null && AppliedFilters.Any() && !MayLoadChildren(item);
+        var filtering = DataProvider is null && Filtering && !MayLoadChildren(item);
         bool open;
         if (filtering)
         {
@@ -2234,7 +2267,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // A tree row under closed rows is shown before the grid goes to it.
     private async Task<bool> OpenParentsOfAsync(TItem item)
     {
-        var filtering = AppliedFilters.Any();
+        var filtering = Filtering;
         var opened = false;
         var key = KeyOf(item);
         while (_parentOf.TryGetValue(key, out var parent))
@@ -2450,17 +2483,21 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private IEnumerable<TItem> Arranged(bool filtered = true) => Sorted((Items ?? []).Where(Matcher(filtered)));
 
-    // Each column's filters apply in order, each joined to those before it, and a row must meet every column's.
+    // Each column's filters apply in order, each joined to those before it, and a row must meet every column's. The
+    // search text must show in one of the shown filterable columns.
     private Func<TItem, bool> Matcher(bool filtered)
     {
         var columns = filtered ? AppliedFilters.GroupBy(applied => applied.Column).ToList() : [];
+        var search = filtered ? Searched : "";
+        var searched = search.Length == 0 ? [] : _shownColumns.Where(column => column.CanFilter).ToList();
         return item => columns.All(filters =>
         {
             var value = filters.Key.FilterValueOf(item);
             bool Meets(GridFilter filter) => FilterMatch.Matches(value, () => filters.Key.TextOf(value), filter);
             return filters.Skip(1).Aggregate(Meets(filters.First().Filter), (before, next) =>
                 next.Filter.Join == FilterJoin.Or ? before || Meets(next.Filter) : before && Meets(next.Filter));
-        });
+        }) && (search.Length == 0 || searched.Any(column => CultureInfo.CurrentCulture.CompareInfo.IndexOf(
+            column.TextOf(column.FilterValueOf(item)) ?? "", search, CompareOptions.IgnoreCase) >= 0));
     }
 
     private IEnumerable<TItem> Sorted(IEnumerable<TItem> items)
@@ -2594,6 +2631,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     {
         Sorts = [.. _sorts],
         Filters = [.. _filters],
+        Search = SearchOrNull,
         Groups = [.. _groups],
         Page = _page,
         PageSize = _pageSize,
@@ -2610,6 +2648,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     {
         TakeSorts(state.Sorts);
         TakeFilters(state.Filters);
+        _searchText = state.Search ?? "";
         TakeGroups(state.Groups);
         _page = Virtualize ? 1 : Math.Max(1, state.Page);
         _pageSize = !Virtualize && !(IsTree && DataProvider is null) && state.PageSize is > 0 ? state.PageSize : null;
@@ -2647,6 +2686,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             _sorts = [.. sorts];
         }
     }
+
+    private string? SearchOrNull => Searched.Length == 0 ? null : Searched;
 
     private void TakeFilters(IReadOnlyList<GridFilter> filters)
     {

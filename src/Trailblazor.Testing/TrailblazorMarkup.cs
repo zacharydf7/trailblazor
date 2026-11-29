@@ -5392,6 +5392,19 @@ public sealed class TbGridDriver
         ?? throw new InvalidOperationException("The grid offers no Delete button; give it an OnRowDelete or, in a "
             + "batch grid, Deletable and an OnBatchSave.")).ClickAsync(new MouseEventArgs { Detail = 1 });
 
+    /// <summary>Types this text into the search field of a grid with <c>ShowSearch</c> and commits it, as pressing
+    /// Enter does, so it applies without waiting for typing to pause. An empty text clears the search. Throws when the
+    /// grid has no search field.</summary>
+    public async Task SearchAsync(string text)
+    {
+        var input = _find().Closest("[data-part=grid]")?.QuerySelector(":scope > [data-part=toolbar] "
+            + "[data-part=search] input") ?? throw new InvalidOperationException(
+            "The grid has no search field; set ShowSearch to add one.");
+        // Send the text as an input and then as a change, the way typing and then pressing Enter would.
+        await input.InputAsync(new ChangeEventArgs { Value = text });
+        await input.ChangeAsync(new ChangeEventArgs { Value = text });
+    }
+
     /// <summary>Presses the Add row button of a grid with a <c>NewItem</c>, whose <c>EditMode</c> is <c>Row</c> or
     /// <c>Form</c> and that has an <c>OnRowAdd</c>, or is <c>Batch</c> and has an <c>OnBatchSave</c>, and returns once
     /// the new row is open, in <see cref="NewRow"/>, or in a grid whose <c>EditMode</c> is <c>Form</c>, in the form's

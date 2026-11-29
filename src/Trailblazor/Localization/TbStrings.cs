@@ -1967,11 +1967,11 @@ public static class TbStrings
     /// <summary>"Isn't empty": the condition that the column has a value.</summary>
     public const string DataGridFilterIsNotEmpty = "DataGrid.FilterIsNotEmpty";
 
-    /// <summary>"Rows shown: {0}.": read out when a data grid's filters change; {0} is how many rows meet them.
+    /// <summary>"Rows shown: {0}.": read out when a data grid's filters or search change; {0} is how many rows meet them.
     /// </summary>
     public const string DataGridRowsShown = "DataGrid.RowsShown";
 
-    /// <summary>"Rows shown: at least {0}.": read out when a data grid's filters change, its provider doesn't count
+    /// <summary>"Rows shown: at least {0}.": read out when a data grid's filters or search change, its provider doesn't count
     /// the rows that meet them and more follow the page; {0} is how many show so far.</summary>
     public const string DataGridRowsShownAtLeast = "DataGrid.RowsShownAtLeast";
 
@@ -2002,6 +2002,9 @@ public static class TbStrings
 
     /// <summary>"Group by": labels the list of columns a data grid's rows can be grouped by.</summary>
     public const string DataGridGroupBy = "DataGrid.GroupBy";
+
+    /// <summary>"Search": names a data grid's search field.</summary>
+    public const string DataGridSearch = "DataGrid.Search";
 
     /// <summary>"Options for {0}": names a data grid column's menu; {0} is the column.</summary>
     public const string DataGridColumnMenu = "DataGrid.ColumnMenu";
@@ -2790,6 +2793,7 @@ public static class TbStrings
         [DataGridCancel] = "Cancel",
         [DataGridCancelRow] = "Cancel editing {0}",
         [DataGridGroupBy] = "Group by",
+        [DataGridSearch] = "Search",
         [DataGridColumnMenu] = "Options for {0}",
         [DataGridEarlier] = "Move {0} earlier",
         [DataGridLater] = "Move {0} later",

@@ -807,7 +807,8 @@
                             Clicks or selects a row by a cell's text, with <code>ClickRowAsync</code> and
                             <code>SelectAsync</code>, sorts by a column with <code>SortAsync</code>, pages with
                             <code>GoToPageAsync</code>, filters a column with <code>FilterAsync</code> or picks a
-                            filter's values with <code>FilterChoicesAsync</code>, resizes a column with
+                            filter's values with <code>FilterChoicesAsync</code>, searches with
+                            <code>SearchAsync(text)</code> in a grid with <code>ShowSearch</code>, resizes a column with
                             <code>ResizeColumnAsync</code>, moves a row to a place with <code>MoveRowAsync</code> or
                             drops it on another with <code>DragRowBeforeAsync</code> and <code>DragRowAfterAsync</code>,
                             and
@@ -1850,7 +1851,8 @@
             + "and pages, and `ClickRowAsync(cell)` clicks a row. `MoveRowAsync(row, index)` moves a row through its "
             + "handle's menu, and `DragRowBeforeAsync` and `DragRowAfterAsync` drag it onto another row. "
             + "`ExpandAsync(row)` and `CollapseAsync(row)` open and close a tree grid's row, and "
-            + "`ResizeColumnAsync(column, width)` drags a column's edge. All of these wait until the app has run its "
+            + "`ResizeColumnAsync(column, width)` drags a column's edge, and `SearchAsync(text)` types in the search "
+            + "field. All of these wait until the app has run its "
             + "callbacks, such as `SortsChanged`, `OnRowClick` or `StateChanged`. `RowsAsync()` and "
             + "`SelectedAsync()` read the rows shown and the selected ones as their data cells' texts, "
             + "`RowCountAsync()` counts the rows shown, `IsBusyAsync()` reads whether rows are loading, and "

@@ -436,7 +436,8 @@ export function createDataGrid(table, waitForReorder) {
         const input = event.target;
         if (event.key !== 'Enter' || isComposing(event) || event.defaultPrevented
             || input.localName !== 'input' || actOnEnter.has(input.type)
-            || !input.closest('.tb-data-grid__filters, .tb-data-grid__filter-form, .tb-data-grid__editor')) {
+            || !input.closest('.tb-data-grid__filters, .tb-data-grid__filter-form, .tb-data-grid__editor, '
+                + '.tb-data-grid__search')) {
             return;
         }
 

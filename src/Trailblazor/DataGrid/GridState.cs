@@ -18,6 +18,9 @@ public sealed record GridState
     /// none.</summary>
     public IReadOnlyList<GridFilter> Filters { get; init => field = value ?? []; } = [];
 
+    /// <summary>The text rows must hold, as in <see cref="TbDataGrid{TItem}.SearchText"/>, or null for none.</summary>
+    public string? Search { get; init; }
+
     /// <summary>The columns the rows are grouped by, outermost first, as in <see cref="TbDataGrid{TItem}.Groups"/>. A
     /// null reads as none.</summary>
     public IReadOnlyList<string> Groups { get; init => field = value ?? []; } = [];
@@ -46,10 +49,11 @@ public sealed record GridState
     /// in the order they were hidden. Set it to start with a column hidden. A null reads as none.</summary>
     public IReadOnlyList<string> HiddenColumns { get; init => field = value ?? []; } = [];
 
-    /// <summary>Whether the other state has equal sorts, filters and groups in the same order, the same page and page
-    /// size, the same column widths, the same column order and the same hidden columns.</summary>
+    /// <summary>Whether the other state has equal sorts, filters and groups in the same order, the same search, the
+    /// same page and page size, the same column widths, the same column order and the same hidden columns.</summary>
     public bool Equals(GridState? other) => other is not null && Sorts.SequenceEqual(other.Sorts)
-        && Filters.SequenceEqual(other.Filters) && Groups.SequenceEqual(other.Groups) && Page == other.Page
+        && Filters.SequenceEqual(other.Filters) && Search == other.Search && Groups.SequenceEqual(other.Groups)
+        && Page == other.Page
         && PageSize == other.PageSize && SameWidths(ColumnWidths, other.ColumnWidths)
         && ColumnOrder.SequenceEqual(other.ColumnOrder) && HiddenColumns.SequenceEqual(other.HiddenColumns);
 
@@ -57,19 +61,21 @@ public sealed record GridState
     public override int GetHashCode() => HashCode.Combine(Sorts.Count, Filters.Count, Groups.Count, Page, PageSize,
         ColumnWidths.Count, ColumnOrder.Count, HiddenColumns.Count);
 
-    /// <summary>The sorts, page and page size as query parameters, such as <c>sort=name,-length</c>, <c>page=2</c> and
-    /// <c>size=20</c>, for <c>NavigationManager.GetUriWithQueryParameters</c>. A value at its default is null, which
-    /// leaves its parameter out. A <paramref name="prefix"/>, such as "trails", names them <c>trails.sort</c> and so on, so two
-    /// grids can share a page. Filters, groups and columns aren't included.</summary>
+    /// <summary>The sorts, search, page and page size as query parameters, such as <c>sort=name,-length</c>,
+    /// <c>q=ridge</c>, <c>page=2</c> and <c>size=20</c>, for <c>NavigationManager.GetUriWithQueryParameters</c>. A value
+    /// at its default is null, which leaves its parameter out. A <paramref name="prefix"/>, such as "trails", names them
+    /// <c>trails.sort</c> and so on, so two grids can share a page. Filters, groups and columns aren't included.
+    /// </summary>
     public IReadOnlyDictionary<string, object?> ToQueryParameters(string? prefix = null) => new Dictionary<string, object?>
     {
         [Named(prefix, "sort")] = Sorts.Count == 0 ? null : string.Join(',', Sorts.Select(sort =>
             (sort.Direction == SortDirection.Descending ? "-" : "") + sort.Column)),
+        [Named(prefix, "q")] = string.IsNullOrEmpty(Search) ? null : Search,
         [Named(prefix, "page")] = Page == 1 ? null : Page,
         [Named(prefix, "size")] = PageSize,
     };
 
-    /// <summary>The sorts, page and page size in a query string written by <see cref="ToQueryParameters"/> with the
+    /// <summary>The sorts, search, page and page size in a query string written by <see cref="ToQueryParameters"/> with the
     /// same prefix, such as the query of the page's address. Anything the query doesn't name, or that can't be read,
     /// keeps its default. The sorts' column keys come from the address as typed, so a <c>DataProvider</c> that builds a
     /// query from them should check them against its own columns first.</summary>
@@ -83,6 +89,7 @@ public sealed record GridState
         {
             Sorts = [.. sorts.Select(sort => sort.StartsWith('-')
                 ? new GridSort(sort[1..], SortDirection.Descending) : new GridSort(sort, SortDirection.Ascending))],
+            Search = values[Named(prefix, "q")].LastOrDefault() is { Length: > 0 } search ? search : null,
             Page = PositiveNumber(values[Named(prefix, "page")].LastOrDefault()) ?? 1,
             PageSize = PositiveNumber(values[Named(prefix, "size")].LastOrDefault()),
         };

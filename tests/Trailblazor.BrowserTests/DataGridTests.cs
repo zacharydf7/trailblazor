@@ -893,4 +893,17 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
 
         await Expect(page.GetByLabel("Last action")).ToHaveTextAsync("Reserved a bed at Alder hut.");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Search_ShouldShowTheRowsHoldingTheText_WhenTypedIntoTheToolbarsField(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid");
+        var grid = page.Tb().Grid("Trail search");
+
+        await grid.SearchAsync("valley");
+
+        Assert.Equal(["Cedar Flats", "Fern Gully", "Waterfall spur"],
+            (await grid.RowsAsync()).Select(row => row[0]));
+        await Expect(page.GetByLabel("Searched for")).ToHaveTextAsync("Trails with \"valley\".");
+    }
 }

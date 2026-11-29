@@ -17,6 +17,7 @@ public partial class TbDataGrid<TItem>
     private GridRequest GroupRequest(GroupKey? key) => new(0, null, [.. _sorts])
     {
         Filters = [.. _filters],
+        Search = SearchOrNull,
         Aggregates = Aggregates,
         Groups = [.. AppliedGroups.Select(column => column.Key)],
         Group = PathOf(key),

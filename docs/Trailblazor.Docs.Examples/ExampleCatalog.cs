@@ -15106,6 +15106,13 @@ public static class ExampleCatalog
                     + "Enter in a value field. Clear removes the column's filter. A `FilterTemplate` draws a filter of "
                     + "your own.",
                     typeof(DataGridFilterMenuExample)),
+                new("search", "Search", "`ShowSearch` adds a search field to the bar above the rows. It shows the rows "
+                    + "whose shown text in any shown `Filterable` column holds the text, ignoring case, on top of the "
+                    + "filters. It searches once typing pauses, or at once on Enter, and goes back to the first page. "
+                    + "Use `@bind-SearchText` to search from code or keep the text; a `DataProvider` gets it as "
+                    + "`GridRequest.Search`, and `GridState` keeps it, which `ToQueryParameters` writes as `q` in the "
+                    + "address.",
+                    typeof(DataGridSearchExample)),
                 new("group-rows", "Group rows", "The rows can be grouped by any `Groupable` column, picked from the "
                     + "\"Group by\" list or set from code through `Groups`. Groups nest in the order they are picked, "
                     + "and each starts with a heading that shows its row count and opens or closes the group. "
@@ -15439,6 +15446,7 @@ public static class ExampleCatalog
                     + "range's first cell; one value fills the range. A row added and not yet saved takes none.")
                     { When = "In a grid that edits in batches" },
                 new(["Enter"], "In a value field, applies the filter.") { When = "In a filter menu" },
+                new(["Enter"], "Searches at once, without waiting for typing to pause.") { When = "In the search field" },
                 new(["Escape"], "Closes the menu.") { When = "In a filter menu" },
                 new(["Up", "Down"], "Moves the row up or down, and focus stays on the handle.")
                     { When = "On a row's move handle" },
@@ -15450,6 +15458,8 @@ public static class ExampleCatalog
             [
                 "It is a native `table` named by `AriaLabel`, with a header cell for each column, so screen readers "
                     + "read each cell with its column.",
+                "The search field is named \"Search\", or `Labels.Search`. The name is a hidden label, which is "
+                    + "enough because the same text shows in the field as its placeholder.",
                 "With `OnRowDelete`, or `Deletable` in a grid that edits in batches, each row's Delete button is "
                     + "named \"Delete\" and the row's label, such as "
                     + "\"Delete Pine Hollow\", under a column whose hidden header is \"Delete\" (`Labels.DeleteRow` "
@@ -15501,7 +15511,7 @@ public static class ExampleCatalog
                 "Why the app turned down a row's edit, in a row or in a form, is read out too.",
                 "A paste is read out, such as \"Cells pasted: 4\", or why nothing was pasted, such as \"Nothing was "
                     + "pasted: Length (km) can't hold that value.\"",
-                "After a filter changes, the count of rows shown is read out, such as \"Rows shown: 2.\", or "
+                "After a filter or the search changes, the count of rows shown is read out, such as \"Rows shown: 2.\", or "
                     + "\"Rows shown: at least 10.\" when the `DataProvider` doesn't count the rows and more follow.",
                 "A failed load and a `DataProvider` load with no rows are read out. With `EmptyContent`, set "
                     + "`Labels.Empty` to what should be read out.",
@@ -15596,9 +15606,8 @@ public static class ExampleCatalog
                     + "in its rows for keys to scroll it. The fade at the scroll box's sides waits for the page to be "
                     + "interactive too.",
                 "With `Items` and no `Virtualize`, it renders its first page of rows as a plain table, so they can be "
-                    + "read at once. Sorting, filtering, paging, selecting, editing, deleting and adding start working "
-                    + "once the page is "
-                    + "interactive. With a `StateHref`, sorting and paging work before that, as links; the page size "
+                    + "read at once. Sorting, filtering, searching, paging, selecting, editing, deleting and adding "
+                    + "start working once the page is interactive. With a `StateHref`, sorting and paging work before that, as links; the page size "
                     + "picker still waits.",
                 "While prerendering, or on a static page, a grid whose `DataProvider` groups the rows doesn't know "
                     + "its columns yet, so it asks for its rows without `Groups` and shows them ungrouped; the "
@@ -15664,9 +15673,11 @@ public static class ExampleCatalog
                 new("filter-add-condition", "The filter menu's button that adds a second condition."),
                 new("filter-join", "The filter menu's choice of And or Or for its second condition."),
                 new("filter-remove-condition", "The filter menu's button that removes its second condition."),
-                new("toolbar", "The bar above the rows that holds `ToolbarContent`, the Add row button, the "
-                    + "group-by list and the Columns and Export menus."),
+                new("toolbar", "The bar above the rows that holds `ToolbarContent`, the search field, the Add row "
+                    + "button, the group-by list and the Columns and Export menus."),
                 new("toolbar-content", "The `ToolbarContent`, at the start of the toolbar."),
+                new("search", "The search field in the toolbar, with `data-value` holding the search the grid "
+                    + "applied."),
                 new("add-row", "The Add row button, with `NewItem` and `OnRowAdd`, or in a grid that edits in "
                     + "batches, `NewItem` and `OnBatchSave`."),
                 new("group-by", "The list that chooses the columns to group by."),
@@ -15738,6 +15749,8 @@ public static class ExampleCatalog
                 + "what the app has chosen, and goes to the second page."),
             TestingTips =
             [
+                "`SearchAsync(\"ridge\")` types into the search field and commits it, in either kit; in Playwright it "
+                    + "waits until the grid has the search and the app has answered.",
                 "Open a row's context menu with `page.Tb().ContextMenu(\"Hut actions\").On(grid.Row(\"Valley hut\"))"
                     + ".ChooseAsync(\"Close Valley hut\")` in Playwright, or `cut.Tb().ContextMenu(\"Hut actions\")"
                     + ".On(\"3\")` in bUnit, where \"3\" is the row's `data-key`.",
@@ -15852,17 +15865,17 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"jobs\"`, it counts `trailblazor.control.shown` as it first "
-                    + "renders, and `trailblazor.control.used` with `trailblazor.action` `sort`, `filter`, `page`, "
-                    + "`page_size`, `select`, `move`, `group`, `expand`, `collapse`, `edit`, `resize`, `reorder`, "
-                    + "`hide`, `show`, `open_detail`, `close_detail`, `save_changes`, `discard_changes`, `copy`, "
+                    + "renders, and `trailblazor.control.used` with `trailblazor.action` `sort`, `filter`, `search`, "
+                    + "`page`, `page_size`, `select`, `move`, `group`, `expand`, `collapse`, `edit`, `resize`, "
+                    + "`reorder`, `hide`, `show`, `open_detail`, `close_detail`, `save_changes`, `discard_changes`, `copy`, "
                     + "`paste`, `delete`, `undo_delete`, `add`, `export_csv`, `export_excel` or `export_pdf` for "
                     + "each of those the user does; a `move` also says whether a `pointer` or the `keyboard` made it. "
                     + "In a grid that edits in batches, `delete` and `undo_delete` count marking and restoring a row, "
                     + "which is deleted only once the changes are saved, `add` counts each press of Add row, and "
                     + "`delete` also counts removing an added row.",
                 "A page `ScrollToAsync` moves to, or a group it opens, isn't counted, and which column, filter "
-                    + "value, page, group, rows or width were used, what value an edit saved, or what text was "
-                    + "pasted, is never recorded.",
+                    + "value, page, group, rows or width were used, what was searched for, what value an edit saved, "
+                    + "or what text was pasted, is never recorded.",
                 "A `DataProvider` that fails to load the rows is counted in `trailblazor.control.failed` with the "
                     + "action `load`, and an export that fails, in its provider or while the file is built, with the "
                     + "action `export`. Each is logged as a warning whether or not the grid has a `TelemetryName`.",

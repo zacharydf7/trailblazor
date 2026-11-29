@@ -12,6 +12,10 @@ public sealed record GridRequest(int StartIndex, int? Count, IReadOnlyList<GridS
     /// <see cref="FilterJoin.Or"/>.</summary>
     public IReadOnlyList<GridFilter> Filters { get; init; } = [];
 
+    /// <summary>The grid's <see cref="TbDataGrid{TItem}.SearchText"/>, trimmed: text the rows must hold in any shown
+    /// filterable column, ignoring case, or null for no search. It applies on top of <see cref="Filters"/>.</summary>
+    public string? Search { get; init; }
+
     /// <summary>The totals to give back in <see cref="GridResult{TItem}.Totals"/>, one for each column with a
     /// <see cref="TbColumn{TItem}.Aggregate"/>, worked out over every row that meets the filters.</summary>
     public IReadOnlyList<GridAggregate> Aggregates { get; init; } = [];

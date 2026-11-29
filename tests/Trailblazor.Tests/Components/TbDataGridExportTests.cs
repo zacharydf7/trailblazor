@@ -172,6 +172,26 @@ public class TbDataGridExportTests : BunitContext
     }
 
     [Fact]
+    public async Task ExportCsvAsync_ShouldAskTheProviderWithTheSearch_WhenOnlyTheShownRowsAreExported()
+    {
+        GridRequest? asked = null;
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.AriaLabel, "Hikes")
+            .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.SearchText, "ridge")
+            .Add(grid => grid.DataProvider, (request, _) =>
+            {
+                asked = request;
+                return Task.FromResult(new GridResult<Hike>(Hikes, Hikes.Length));
+            })
+            .Add(grid => grid.ChildContent, (RenderFragment)Columns));
+
+        await CsvAsync(cut);
+        var shownSearch = asked!.Search;
+        await CsvAsync(cut, GridExportRows.All);
+
+        Assert.Equal(("ridge", null), (shownSearch, asked.Search));
+    }
+
+    [Fact]
     public async Task ExportExcelAsync_ShouldKeepNumbersDatesAndYesOrNoAsValues_WhenWritingTheWorkbook()
     {
         var cut = RenderHikes();

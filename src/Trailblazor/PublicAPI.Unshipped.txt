@@ -9031,3 +9031,16 @@ static Trailblazor.GridGroupContext.operator !=(Trailblazor.GridGroupContext? le
 static Trailblazor.GridGroupContext.operator ==(Trailblazor.GridGroupContext? left, Trailblazor.GridGroupContext? right) -> bool
 Trailblazor.TbAutocomplete<TValue>.ItemDisabled.get -> System.Func<TValue, bool>?
 Trailblazor.TbAutocomplete<TValue>.ItemDisabled.set -> void
+Trailblazor.DataGridLabels.Search.get -> string?
+Trailblazor.DataGridLabels.Search.init -> void
+Trailblazor.GridRequest.Search.get -> string?
+Trailblazor.GridRequest.Search.init -> void
+Trailblazor.GridState.Search.get -> string?
+Trailblazor.GridState.Search.init -> void
+Trailblazor.TbDataGrid<TItem>.SearchText.get -> string?
+Trailblazor.TbDataGrid<TItem>.SearchText.set -> void
+Trailblazor.TbDataGrid<TItem>.SearchTextChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string?>
+Trailblazor.TbDataGrid<TItem>.SearchTextChanged.set -> void
+Trailblazor.TbDataGrid<TItem>.ShowSearch.get -> bool
+Trailblazor.TbDataGrid<TItem>.ShowSearch.set -> void
+const Trailblazor.TbStrings.DataGridSearch = "DataGrid.Search" -> string!

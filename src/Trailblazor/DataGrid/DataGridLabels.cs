@@ -54,6 +54,10 @@ public sealed record DataGridLabels
     /// for the app's text for <see cref="TbStrings.DataGridGroupBy"/>.</summary>
     public string? GroupBy { get; init; }
 
+    /// <summary>Names a data grid's search field: "Search" in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridSearch"/>.</summary>
+    public string? Search { get; init; }
+
     /// <summary>Names the menu above a data grid that shows and hides its columns: "Columns" in English. Leave it null
     /// for the app's text for <see cref="TbStrings.DataGridColumns"/>.</summary>
     public string? Columns { get; init; }

@@ -16,12 +16,27 @@
     <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
     @{ CheckColumnKeys(); ArrangeColumns(); ArrangeDrawnColumns(); ArrangeForColumns(); UpdateRange(); DrawRowsForReorder(); }
     @{ TakeRenderWait(); _formEdit = EditMode == GridEditMode.Form ? _edit ?? _formEdit : null; }
-    @if (ToolbarContent is not null || CanAdd || HasGroupBy || HideableColumns || Exportable)
+    @if (ToolbarContent is not null || ShowSearch || CanAdd || HasGroupBy || HideableColumns || Exportable)
     {
         <div data-part="toolbar" class="@ClassNames.Join("tb-data-grid__toolbar", Classes?.Toolbar)">
             @if (ToolbarContent is not null)
             {
                 <div data-part="toolbar-content" class="tb-data-grid__toolbar-content">@ToolbarContent</div>
+            }
+            @if (ShowSearch)
+            {
+                @* As with the filters, a page's form around the grid doesn't own the search. *@
+                <div data-part="search" data-value="@Searched" class="tb-data-grid__search">
+                    <CascadingValue TValue="EditContext" Value="null">
+                        <CascadingValue TValue="TbForm" Value="null">
+                            <TbTextField TValue="string" AriaLabel="@Text(Labels.Search, TbStrings.DataGridSearch)"
+                                         Placeholder="@Text(Labels.Search, TbStrings.DataGridSearch)"
+                                         Size="Size.Small" Type="TextFieldType.Search" UpdateOnInput
+                                         UpdateDelay="FilterDelay" Value="_searchText"
+                                         ValueChanged="SearchFromFieldAsync" />
+                        </CascadingValue>
+                    </CascadingValue>
+                </div>
             }
             @if (CanAdd)
             {

@@ -164,6 +164,17 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] In forced colors, a filtered column's filter button has a border in the system's highlight, since the color that marks it is repainted there. `DataGridKeysTests.FilteredColumn_ShouldOutlineItsFilterButtonInTheHighlight_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 
+## Search
+
+- [x] With `ShowSearch`, the field in the toolbar shows the rows holding the text in any filterable column, ignoring case, on top of the filters; it goes back to the first page and reads out how many rows show. `TbDataGridFilterTests.Search_ShouldShowRowsWithTheTextInAFilterableColumnAndCountThemAloud_WhenTyped`, `DataGridTests.Search_ShouldShowTheRowsHoldingTheText_WhenTypedIntoTheToolbarsField`
+- [x] The field searches once typing pauses, or at once on Enter, and keeps the spaces typed while matching without them. `TbTextField` with `UpdateOnInput` and `UpdateDelay`, `TbDataGridFilterTests.Search_ShouldKeepTheSpacesTyped_WhenTypingPausesAfterOne`
+- [x] A hidden column's text isn't searched. `TbDataGridFilterTests.Search_ShouldLeaveOutAHiddenColumnsText_WhenMatching`
+- [x] `SearchText` searches from code, without the field. `TbDataGridFilterTests.SearchText_ShouldSearchFromCodeWithoutAField_WhenSet`
+- [x] A `DataProvider` is asked again with the search in its request. `TbDataGridFilterTests.DataProvider_ShouldBeAskedWithTheSearch_WhenItChanges`
+- [x] Exporting the rows shown from a `DataProvider` sends the search too. `TbDataGridExportTests.ExportCsvAsync_ShouldAskTheProviderWithTheSearch_WhenOnlyTheShownRowsAreExported`
+- [x] With a `StateHref`, a new search replaces the address with one that holds it. `TbDataGridFilterTests.Search_ShouldPutTheSearchInTheAddress_WhenTheGridHasAStateHref`
+- [x] `GridState` keeps the search, and its query parameters carry it as `q`. `TbDataGridStateTests.State_ShouldHoldTheSearch_WhenTheUserSearchesAndWhenSetBack`, `GridStateQueryTests.FromQuery_ShouldReadBackWhatToQueryParametersWrote_WhenGivenTheSamePrefix`
+
 ## Row menu
 
 - [x] Each row carries its key as `data-context-key`, so a context menu around the grid opens for the row that was right-clicked, or for the row with focus when Shift+F10 is pressed, and `TryGetItem` turns the key back into the row's item, a row added in a batch included. `DataGridTests.RowContextMenu_ShouldActOnTheRowItOpenedOn_WhenRightClickedOrOpenedWithShiftF10`, `TbDataGridTests.Rows_ShouldCarryAContextKeyThatMapsBackToTheirItem_WhenRendered`, `TbDataGridBatchAddTests.TryGetItem_ShouldFindARowAddedInTheBatch_WhenGivenItsContextKey`

@@ -40,6 +40,11 @@
                 Put your own filters in the provider, as here, and use <code>request.Filters</code> for the filters in
                 the grid's own columns.
             </li>
+            <li>
+                For a single search box over the grid's filterable columns, the grid's own <code>ShowSearch</code> and
+                <code>@@bind-SearchText</code> do this without a field of your own, and the provider gets the text as
+                <code>request.Search</code>. Keep this recipe for filters only your app knows about.
+            </li>
         </ul>
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />

@@ -54,6 +54,20 @@ public class TbDataGridStateTests : BunitContext
     }
 
     [Fact]
+    public async Task State_ShouldHoldTheSearch_WhenTheUserSearchesAndWhenSetBack()
+    {
+        GridState? reported = null;
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.ShowSearch, true)
+            .Add(grid => grid.StateChanged, (GridState state) => reported = state));
+
+        await cut.Tb().Grid("Hikes").SearchAsync("pine");
+        cut.Render(parameters => parameters.Add(grid => grid.State, new GridState { Search = "cedar" }));
+
+        Assert.Equal("pine", reported!.Search);
+        Assert.Equal(["Cedar Flats"], Names(cut));
+    }
+
+    [Fact]
     public void State_ShouldReadChoicesByNameAndKeepValuesItCantRead_WhenItsJsonWasWrittenElsewhere()
     {
         var state = JsonSerializer.Deserialize<GridState>(

@@ -151,7 +151,11 @@ public partial class TbDataGrid<TItem>
         }
 
         TypeFilters();
-        var request = new GridRequest(0, null, [.. _sorts]) { Filters = shown ? [.. _filters] : [] };
+        var request = new GridRequest(0, null, [.. _sorts])
+        {
+            Filters = shown ? [.. _filters] : [],
+            Search = shown ? SearchOrNull : null,
+        };
         IReadOnlyList<TItem> exported = (await DataProvider(request, _exporting.Token)).Items;
         // The rows a provider groups come grouped as the grid shows them.
         return (columns, IsTree ? [.. Flattened(TreeOf(_ => true, [], [.. exported]))]
