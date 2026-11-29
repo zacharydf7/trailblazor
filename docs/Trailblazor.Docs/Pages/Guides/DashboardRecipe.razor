@@ -1,0 +1,87 @@
+@page "/recipes/dashboard"
+
+<PageTitle>A dashboard · Trailblazor</PageTitle>
+
+<DocsArticle Class="docs-article--guide">
+    <Contents>
+        <TbTableOfContentsItem TargetId="try-it" Text="Try it" />
+        <TbTableOfContentsItem TargetId="how-it-works" Text="How it works" />
+        <TbTableOfContentsItem TargetId="related" Text="Related" />
+    </Contents>
+    <Header>
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">A dashboard</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
+            Show a period's key figures and charts in cards inside the app shell, and load them again when the period
+            changes.
+        </TbText>
+    </Header>
+    <ChildContent>
+        <DocsHeading Id="try-it" Text="Try it" Class="docs-section" />
+        <div class="docs-example">
+            <RecipeDashboardExample />
+        </div>
+        <CodeBlock Label="RecipeDashboardExample.razor" Code="@RecipeDashboardExampleSource" />
+
+        <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
+        <ul>
+            <li>
+                <code>TbAppShell</code> holds the app bar, the navigation and the page. On a narrow window its
+                navigation moves into a drawer that the app bar's menu button opens.
+            </li>
+            <li>
+                <code>TbAsyncContent</code> runs <code>Load</code> and loads again whenever its <code>LoadKey</code>,
+                the chosen period, changes. The first load shows a spinner if it's slow; a reload keeps the old figures
+                in view and marks the region busy until the new ones arrive. If a load fails, it says so and offers
+                Retry.
+            </li>
+            <li>
+                A choice made while a load is still running cancels it through the token <code>Load</code> is given,
+                so an old period's figures never replace the new one's.
+            </li>
+            <li>
+                The beds-booked note writes out the change from the period before, such as "Up 2% on the 30 nights
+                before", rather than showing an arrow or a color alone, so it reads the same to everyone.
+            </li>
+            <li>
+                <code>TbMasonry</code> fits as many columns of at least <code>MinColumnWidth</code> as its width
+                allows, so the cards sit side by side on a wide window and stack on a phone, however much room the
+                navigation takes.
+            </li>
+            <li>
+                The charts take their names from <code>AriaLabel</code>, since each card's title already shows what
+                its chart is. Each chart also lists its values in a table for anyone who can't read the drawing.
+            </li>
+            <li>
+                The example's heading is an <code>h3</code> and its cards' titles are <code>h4</code>, to sit under
+                this page's Try it section. In an app, make the heading the <code>h1</code> and give the cards
+                <code>HeadingLevel="2"</code>.
+            </li>
+        </ul>
+
+        <DocsHeading Id="related" Text="Related" Class="docs-section" />
+        <ul>
+            <li>
+                <a href="components/app-shell">App shell</a>: the app bar, navigation and skip link.
+            </li>
+            <li>
+                <a href="components/async-content">Async content</a>: loading, empty and failed states.
+            </li>
+            <li>
+                <a href="components/card">Card</a> and <a href="components/masonry">Masonry</a>: the figures' layout.
+            </li>
+            <li>
+                <a href="components/toggle-group">Toggle group</a>: the period choice.
+            </li>
+            <li>
+                <a href="components/chart">Chart</a> and <a href="components/pie-chart">Pie chart</a>: series, axes
+                and tooltips.
+            </li>
+        </ul>
+        <GuideFooter Page="GetType()" />
+    </ChildContent>
+</DocsArticle>
+
+@code {
+    private static readonly string RecipeDashboardExampleSource =
+        ExampleSource.Of(typeof(RecipeDashboardExample)).Text;
+}

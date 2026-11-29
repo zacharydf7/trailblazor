@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bunit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -446,5 +447,44 @@ public class RecipeTests : DocsTest
         await booking.FinishAsync();
 
         cut.WaitForAssertion(() => Assert.Contains("for 4 hikers", cut.Find("[data-part=completed]").TextContent));
+    }
+
+    // The figures' numbers, percentages and dates are written the way this culture writes them.
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
+
+    // Each figure's card, as its title and then its content.
+    private static IReadOnlyList<string> Figures(IRenderedComponent<RecipeDashboardExample> cut) =>
+        [.. cut.FindAll("[data-part=card]").Take(3).Select(card => card.QuerySelector("[data-part=title]")!.TextContent
+            + ": " + string.Join(' ', card.QuerySelector("[data-part=content]")!.TextContent.Split((char[]?)null,
+                StringSplitOptions.RemoveEmptyEntries)))];
+
+    [Fact]
+    public async Task DashboardExample_ShouldShowTheLastSevenNights_WhenLoaded()
+    {
+        CultureInfo.CurrentCulture = English;
+        var cut = Render<RecipeDashboardExample>();
+
+        await cut.Tb().AsyncContent("the bookings").WaitUntilLoadedAsync();
+
+        Assert.Equal(["Beds booked: 253 Level with the 7 nights before", "Beds filled: 67% Of 378 beds on offer",
+            "Busiest night: July 31 51 beds booked"], Figures(cut));
+        Assert.Equal(7, cut.Tb().Chart("Beds booked each night").Places.Count);
+        Assert.Equal("114", cut.Tb().PieChart("Beds booked by hut").Value("Lower hut"));
+    }
+
+    [Fact]
+    public async Task DashboardExample_ShouldLoadTheLastThirtyNights_WhenThatPeriodIsChosen()
+    {
+        CultureInfo.CurrentCulture = English;
+        var cut = Render<RecipeDashboardExample>();
+        var bookings = cut.Tb().AsyncContent("the bookings");
+        await bookings.WaitUntilLoadedAsync();
+
+        await cut.Tb().ToggleGroup("Period").ChooseAsync("30 nights");
+        await bookings.WaitUntilLoadedAsync();
+
+        Assert.Equal("Beds booked: 1,078 Up 2% on the 30 nights before", Figures(cut)[0]);
+        Assert.Equal(30, cut.Tb().Chart("Beds booked each night").Places.Count);
+        Assert.Equal("480", cut.Tb().PieChart("Beds booked by hut").Value("Lower hut"));
     }
 }

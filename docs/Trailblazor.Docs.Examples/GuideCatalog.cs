@@ -105,6 +105,8 @@ public static class GuideCatalog
             "Read a CSV file the user chooses, with progress, skipped lines and the rows in a data grid."),
         new("recipes/wizard", "A booking wizard",
             "Take a booking in steps, check each step's answers, review them, and book on Finish."),
+        new("recipes/dashboard", "A dashboard",
+            "Show a period's figures and charts in cards inside the app shell, and reload them for another period."),
         new("recipes/sign-up", "A sign-up form",
             "Collect a few required answers, check them, and confirm what happened."),
     ];

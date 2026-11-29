@@ -1,0 +1,119 @@
+@* Framed and given a height, so the shell fits on this page; in an app it fills the window. *@
+<div style="block-size: 44rem; overflow: auto; border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
+    <TbAppShell Style="--tb-app-shell-height: 44rem">
+        <Header>
+            <TbAppBar>
+                <Start>
+                    <TbIcon Icon="ExampleIcons.Trail" />
+                </Start>
+                <ChildContent>Hut bookings</ChildContent>
+            </TbAppBar>
+        </Header>
+        <Navigation>
+            <TbNavMenu>
+                <TbNavLink Href="recipes/dashboard" Icon="ExampleIcons.Trail">Overview</TbNavLink>
+                <TbNavLink Href="components/data-grid" Icon="ExampleIcons.Folder">Bookings</TbNavLink>
+                <TbNavLink Href="components/card" Icon="ExampleIcons.Gear">Huts</TbNavLink>
+            </TbNavMenu>
+        </Navigation>
+        <ChildContent>
+            <TbStack Gap="4" class="tb-p-4">
+                <TbStack Row Wrap Gap="3" Align="Align.Center" Justify="Justify.SpaceBetween">
+                    <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Overview</TbText>
+                    <TbToggleGroup @bind-Value="_nights" AriaLabel="Period">
+                        <TbToggleItem Value="7" Text="7 nights" />
+                        <TbToggleItem Value="30" Text="30 nights" />
+                    </TbToggleGroup>
+                </TbStack>
+                <TbAsyncContent Label="the bookings" Load="LoadAsync" LoadKey="_nights">
+                    <TbStack Gap="4">
+                        <TbMasonry MinColumnWidth="10rem">
+                            @foreach (var figure in _figures)
+                            {
+                                <TbCard Title="@figure.Name" HeadingLevel="4">
+                                    <TbText TextStyle="TextStyle.Headline">@figure.Value</TbText>
+                                    <TbText TextStyle="TextStyle.Caption">@figure.Note</TbText>
+                                </TbCard>
+                            }
+                        </TbMasonry>
+                        <TbMasonry MinColumnWidth="18rem">
+                            <TbCard Title="Beds booked each night" HeadingLevel="4">
+                                <TbChart Items="_shown" X="night => night.Date" AriaLabel="Beds booked each night"
+                                         Height="12rem">
+                                    <TbXAxis Format="MMM d" />
+                                    <TbBarSeries Name="Beds booked" Value="night => night.Beds" />
+                                </TbChart>
+                            </TbCard>
+                            <TbCard Title="Beds booked by hut" HeadingLevel="4">
+                                <TbPieChart Items="_huts" Label="hut => hut.Name" Value="hut => hut.Beds" Donut
+                                            AriaLabel="Beds booked by hut" Diameter="10rem" />
+                            </TbCard>
+                        </TbMasonry>
+                    </TbStack>
+                </TbAsyncContent>
+            </TbStack>
+        </ChildContent>
+    </TbAppShell>
+</div>
+
+@code {
+    private const int BedsANight = 54;
+    private static readonly DateOnly LastNight = new(2026, 7, 31);
+
+    // Sixty nights of bookings in three huts, standing in for the app's database.
+    private static readonly Night[] Nights = [.. Enumerable.Range(0, 60).Select(day =>
+    {
+        var date = LastNight.AddDays(day - 59);
+        var weekend = date.DayOfWeek is DayOfWeek.Friday or DayOfWeek.Saturday ? 1 : 0;
+        return new Night(date, Lower: 12 + day % 6 + 5 * weekend, Ridge: 8 + day * 5 % 8 + 3 * weekend,
+            Summit: 5 + day % 4 + 3 * weekend);
+    })];
+
+    private int _nights = 7;
+    private Night[] _shown = [];
+    private IReadOnlyList<Figure> _figures = [];
+    private IReadOnlyList<HutTotal> _huts = [];
+
+    // Stands in for the server, which totals the period and the one before it.
+    private async Task LoadAsync(CancellationToken token)
+    {
+        var nights = _nights;
+        await Task.Delay(300, token);
+        var shown = Nights[^nights..];
+        var (beds, before) = (shown.Sum(night => night.Beds), Nights[^(2 * nights)..^nights].Sum(night => night.Beds));
+        var busiest = shown.MaxBy(night => night.Beds)!;
+        _shown = shown;
+        _figures =
+        [
+            new("Beds booked", beds.ToString("N0"), Change(beds, before, nights)),
+            new("Beds filled", (beds / (double)(BedsANight * nights)).ToString("P0"),
+                $"Of {BedsANight * nights:N0} beds on offer"),
+            new("Busiest night", busiest.Date.ToString("M"), $"{busiest.Beds} beds booked"),
+        ];
+        _huts =
+        [
+            new("Lower hut", shown.Sum(night => night.Lower)), new("Ridge hut", shown.Sum(night => night.Ridge)),
+            new("Summit hut", shown.Sum(night => night.Summit)),
+        ];
+    }
+
+    private static string Change(int now, int before, int nights)
+    {
+        var change = (now - before) / (double)before;
+        return Math.Round(change, 2) switch
+        {
+            > 0 => $"Up {change:P0} on the {nights} nights before",
+            < 0 => $"Down {-change:P0} on the {nights} nights before",
+            _ => $"Level with the {nights} nights before",
+        };
+    }
+
+    private sealed record Night(DateOnly Date, int Lower, int Ridge, int Summit)
+    {
+        public int Beds => Lower + Ridge + Summit;
+    }
+
+    private sealed record Figure(string Name, string Value, string Note);
+
+    private sealed record HutTotal(string Name, int Beds);
+}
