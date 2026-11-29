@@ -8126,17 +8126,25 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     .tb-slider__mark {
         position: absolute;
         inset-inline-start: calc(var(--_tb-slider-thumb) / 2 + var(--_tb-slider-at) * (100% - var(--_tb-slider-thumb)));
-        translate: -50%;
         font-size: var(--tb-font-size-xs);
         white-space: nowrap;
     }
 
-    .tb-slider__value:dir(rtl),
-    .tb-slider__mark:dir(rtl) {
+    .tb-slider__value:dir(rtl) {
         translate: 50%;
     }
 
+    /* Each mark's label shifts by its own fraction of its width, so the end labels stay inside the slider. */
+    .tb-slider__mark {
+        translate: calc(var(--_tb-slider-at) * -100%);
+    }
+
+    .tb-slider__mark:dir(rtl) {
+        translate: calc(var(--_tb-slider-at) * 100%);
+    }
+
     .tb-slider__value {
+        translate: -50%;
         inset-block-end: calc(100% + var(--tb-space-1));
         padding: 0 var(--tb-space-1);
         border-radius: var(--tb-radius-sm);
@@ -8159,7 +8167,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         content: "";
         position: absolute;
         inset-block-end: 100%;
-        inset-inline-start: 50%;
+        inset-inline-start: calc(var(--_tb-slider-at) * 100%);
         inline-size: 1px;
         block-size: 0.375rem;
         background: currentColor;

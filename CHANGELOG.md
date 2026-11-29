@@ -105,6 +105,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-29
 
+- A slider mark's label lines up with its tick in step with where it sits, through `translate`, rather than centering on it, so the first and last labels stay inside the slider; the tick moves inside the label to stay on its value.
 - `IBrowserService` gains `ScrollToAsync`, which scrolls to the first element a selector matches and says whether one did, `ScrollToTopAsync`, and `LockScrollAsync`, which puts `data-tb-scroll-lock` on the root element while any lock is held. An app that implements `IBrowserService` itself must add them. `FakeBrowserService` records the scrolls in `ScrolledToSelectors` and `ScrolledToTop`, says whether a lock is held with `IsScrollLocked`, and answers `ScrollToAsync` with `Matches`.
 
 #### 2026-11-28

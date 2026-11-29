@@ -5,6 +5,38 @@ namespace Trailblazor.BrowserTests;
 
 public class SliderTests(BrowserFixture fixture) : SliderKeysTests(fixture)
 {
+    public static TheoryData<string, bool> BrowsersAndDirections => new(
+        from browser in AllBrowsers.Names
+        from rightToLeft in new[] { false, true }
+        select (browser, rightToLeft));
+
+    // The end marks' labels once hung half past the slider and widened a phone's page.
+    [Theory, MemberData(nameof(BrowsersAndDirections))]
+    public async Task Marks_ShouldKeepTheirLabelsInTheSliderAndTicksOnTheirValues_WhenThePageIsNarrow(string browser,
+        bool rightToLeft)
+    {
+        var page = await OpenAsync(browser, rightToLeft ? "/examples/slider?dir=rtl" : "/examples/slider",
+            new() { ViewportSize = new() { Width = 320, Height = 640 } });
+        var marks = page.Locator(".tb-slider")
+            .Filter(new() { Has = page.GetByRole(AriaRole.Slider, new() { Name = "Steepest grade" }) })
+            .Locator(".tb-slider__marks");
+
+        // Each label's left and right edges, and its tick's middle: the label's left edge plus the tick's offset.
+        var placed = await marks.EvaluateAsync<double[][]>("""
+            marks => [...marks.querySelectorAll('[data-part=mark]')].map(mark => {
+                const box = mark.getBoundingClientRect();
+                return [box.left, box.right, box.left + parseFloat(getComputedStyle(mark, '::before').left) + 0.5];
+            })
+            """);
+        var area = (await marks.BoundingBoxAsync())!;
+        var (start, end) = rightToLeft ? (area.X + area.Width - 9, area.X + 9) : (area.X + 9, area.X + area.Width - 9);
+
+        Assert.All(placed, label => Assert.True(label[0] >= area.X - 1 && label[1] <= area.X + area.Width + 1));
+        Assert.Equal(start, placed[0][2], tolerance: 1.5);
+        Assert.Equal(start + (end - start) / 3, placed[1][2], tolerance: 1.5);
+        Assert.Equal(end, placed[^1][2], tolerance: 1.5);
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Slider_ShouldMoveItsThumbAndFillToThePointer_WhenTheTrackIsClicked(string browser)
     {
