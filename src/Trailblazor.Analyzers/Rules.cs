@@ -86,7 +86,8 @@ internal static class Rules
         "from Items or from a DataProvider, and when it virtualizes them, groups only rows held in Items. A tree " +
         "grid, one with a ChildrenSelector, takes its rows from Items and can't be grouped, split into pages or " +
         "given OnMove. A " +
-        "virtualized grid needs a Height or Fill, and can't have a PageSize or a DetailTemplate. Each of these " +
+        "virtualized grid needs a Height or Fill, and can't have a PageSize or a DetailTemplate. A grid that " +
+        "virtualizes its rows or columns can't stack its rows with StackBelow. Each of these " +
         "setups throws as it renders.");
 
     public static readonly DiagnosticDescriptor HotkeyKeys = new("TB014", "A hotkey's keys can't be used as written",

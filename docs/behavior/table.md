@@ -18,11 +18,11 @@ Nothing of its own. It is a native table with no keys, and links or buttons writ
 ## Touch
 
 - [x] A wide table in an area with `overflow: auto` scrolls sideways there, and the page doesn't. `TableTests.Table_ShouldScrollInItsAreaAndLeaveThePageAlone_WhenItIsWiderThanAPhone`
-- [x] With `StackBelow`, while the box around the table is narrower than the breakpoint, each body row is a card: its row header is the title, each cell shows its `data-label` above its value, and the header row is hidden from view only. A narrow box in a wide window stacks too, and a box at or past the breakpoint shows the table. `Breakpoint.Xs`, or none, leaves the table unwrapped. `TableTests.Table_ShouldStackItsRowsAndKeepTheirRoles_WhenItsBoxIsNarrowerThanStackBelow`, `TbTableTests.Render_ShouldPutTheTableInABoxItsStackedLayoutMeasures_WhenGivenStackBelow`, `TbTableTests.Render_ShouldLeaveTheTableUnwrapped_WhenGivenNoStackBelowOrXs`
-- [x] Stacked rows keep their roles, in the browser's own accessibility tree too, so screen readers still read a table with each cell's column header, the `data-label` is left out of what they read, and axe finds nothing. `TableTests.Table_ShouldStackItsRowsAndKeepTheirRoles_WhenItsBoxIsNarrowerThanStackBelow`
+- [x] With `StackBelow`, while the box around the table is narrower than the breakpoint, each row is a card: its row header is the title, each cell shows its `data-label` above its value, and the header row is hidden from view only. A narrow box in a wide window stacks too, and a box at or past the breakpoint shows the table. `Breakpoint.Xs`, or none, leaves the table unwrapped. `TableTests.Table_ShouldStackItsRowsAndKeepTheirRoles_WhenItsBoxIsNarrowerThanStackBelow`, `TbTableTests.Render_ShouldPutTheTableInABoxItsStackedLayoutMeasures_WhenGivenStackBelow`, `TbTableTests.Render_ShouldLeaveTheTableUnwrapped_WhenGivenNoStackBelowOrXs`
 
 ## Focus
 
+- [x] Stacked rows keep their roles, in Chromium's own accessibility tree too, so screen readers still read a table with each cell's column header, the `data-label` is left out of what they read, and axe finds nothing. `TableTests.Table_ShouldStackItsRowsAndKeepTheirRoles_WhenItsBoxIsNarrowerThanStackBelow`
 - [x] The table itself takes no focus. `TbTable.razor`
 - [x] A link or button in a row scrolls clear of a sticky header when it takes focus, at any `Size` and wherever `--tb-table-sticky-top` puts it. `TableTests.Table_ShouldScrollAFocusedLinkClearOfTheHeader_WhenItLandsBehindIt`
 - [x] Items in a row's menu get no room for the header, since the menu scrolls on its own. `TableTests.Table_ShouldLeaveAMenusItemsOutOfTheHeadersRoom_WhenARowHoldsAMenu`

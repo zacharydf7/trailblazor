@@ -13,7 +13,8 @@
                 IsLoading && !HasNoRows ? "tb-data-grid--reloading" : null,
                 Scrolls ? "tb-data-grid--scrolls" : null, Fill ? "tb-data-grid--fill" : null,
                 Virtualize ? "tb-data-grid--virtual" : null,
-                GridLines == GridLines.Horizontal ? null : ClassNames.Modifier("tb-data-grid", "lines", GridLines), Class)">
+                GridLines == GridLines.Horizontal ? null : ClassNames.Modifier("tb-data-grid", "lines", GridLines),
+                Stacks ? ClassNames.Modifier("tb-data-grid", "stack-below", StackBelow!.Value) : null, Class)">
     <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
     @{ CheckColumnKeys(); ArrangeColumns(); ArrangeDrawnColumns(); ArrangeForColumns(); UpdateRange(); DrawRowsForReorder(); }
     @{ TakeRenderWait(); _formEdit = EditMode == GridEditMode.Form ? _edit ?? _formEdit : null; }
@@ -294,7 +295,7 @@
                             }
 
                             <td @key="column.Key" data-column="@column.Key" data-part="filter" aria-colindex="@ColumnIndexOf(column)"
-                                data-value="@FilterText(column)"
+                                data-value="@FilterText(column)" data-label="@StackLabel(column)"
                                 data-pinned="@PinSide(column)" style="@PinStyle(column)" class="@FilterClass(column)">
                                 @if (column.CanFilter)
                                 {
@@ -580,7 +581,7 @@
                    scrolls. *@
                 <td @key="column.Key" data-column="@column.Key" data-part="@(treeCell ? "tree-cell" : null)"
                     data-pinned="@PinSide(column)" aria-colindex="@ColumnIndexOf(column)"
-                    style="@PinStyle(column)" data-editable="@(editable ? "" : null)"
+                    data-label="@StackLabel(column)" style="@PinStyle(column)" data-editable="@(editable ? "" : null)"
                     data-changed="@(change is null ? null : "")"
                     aria-describedby="@(IsDeleted(key) ? _deletedId : change is null ? null : _changedId)"
                     aria-selected="@(CellSelection ? inRange ? "true" : "false" : null)"
@@ -1016,7 +1017,8 @@
                 }
 
                 <td @key="column.Key" data-column="@column.Key" data-pinned="@PinSide(column)"
-                    aria-colindex="@ColumnIndexOf(column)" style="@PinStyle(column)" class="@column.CellClass">
+                    aria-colindex="@ColumnIndexOf(column)" data-label="@StackLabel(column)" style="@PinStyle(column)"
+                    class="@column.CellClass">
                     @if (column == FirstDrawn)
                     {
                         <span data-part="totals-name" class="tb-visually-hidden">@name</span>
@@ -1041,7 +1043,8 @@
                 }
 
                 <td @key="column.Key" data-column="@column.Key" data-pinned="@PinSide(column)"
-                    aria-colindex="@ColumnIndexOf(column)" style="@PinStyle(column)" class="@column.CellClass">
+                    aria-colindex="@ColumnIndexOf(column)" data-label="@StackLabel(column)" style="@PinStyle(column)"
+                    class="@column.CellClass">
                     @if (column.CellTemplate is not null)
                     {
                         @column.CellTemplate(item)

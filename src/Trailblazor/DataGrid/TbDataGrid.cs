@@ -534,6 +534,19 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public GridLines GridLines { get; set; }
 
+    /// <summary>Shows each row as a card of its cells while the grid is narrower than this breakpoint's width, such as
+    /// 640px for <see cref="Breakpoint.Sm"/>; <see cref="Breakpoint.Xs"/> never stacks. Each cell shows its column's
+    /// heading above its value, and the headers wrap in a row above the cards, where they still sort and open their
+    /// menus. The grid measures its own width, so it stacks in a narrow panel or dialog too, and it takes its
+    /// container's width rather than its columns' width. Not available with <see cref="Virtualize"/> or
+    /// <see cref="VirtualizeColumns"/>.</summary>
+    [Parameter]
+    public Breakpoint? StackBelow { get; set; }
+
+    private bool Stacks => StackBelow > Breakpoint.Xs;
+
+    private string? StackLabel(TbColumn<TItem> column) => Stacks ? column.Heading : null;
+
     /// <summary>How tall the rows are. <see cref="Size.Small"/> fits more rows. Defaults to <see cref="Size.Medium"/>.
     /// </summary>
     [Parameter]
@@ -943,6 +956,14 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         {
             throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} with a {nameof(DataProvider)} and " +
                 $"{nameof(LoadChildren)} can't virtualize its rows; set a {nameof(PageSize)} to show many rows.");
+        }
+
+        // Cards show every column and are far taller than a row, so drawing only what's in view would go wrong.
+        if (Stacks && (Virtualize || VirtualizeColumns))
+        {
+            throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} that virtualizes its rows or columns "
+                + $"can't stack its rows; leave out {nameof(Virtualize)} and {nameof(VirtualizeColumns)}, or "
+                + $"{nameof(StackBelow)}.");
         }
 
         // A virtualized grid numbers its rows for screen readers, and a detail row has no number of its own.

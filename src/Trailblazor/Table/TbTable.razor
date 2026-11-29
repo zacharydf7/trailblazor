@@ -60,11 +60,11 @@ else
     [Parameter]
     public bool StickyHeader { get; set; }
 
-    /// <summary>Shows each body row as a card of its cells, one under another, while the table is narrower than this
-    /// breakpoint's width, such as 640px for <see cref="Breakpoint.Sm"/>; <see cref="Breakpoint.Xs"/> never stacks.
-    /// Each cell shows its <c>data-label</c> attribute, such as its column's heading, above its value, and the header
-    /// row is left to screen readers. The table measures the box it sits in, so it stacks in a narrow panel or dialog
-    /// too, and it takes that box's width.</summary>
+    /// <summary>Shows each row as a card, the cards one under another, while the box the table sits in is narrower
+    /// than this breakpoint's width, such as 640px for <see cref="Breakpoint.Sm"/>; <see cref="Breakpoint.Xs"/> never
+    /// stacks. Each cell shows its <c>data-label</c> attribute, such as its column's heading, above its value, and the
+    /// header row is hidden from view but still read by screen readers. Because it measures that box, it stacks in a
+    /// narrow panel or dialog too, and the table takes that box's width.</summary>
     [Parameter]
     public Breakpoint? StackBelow { get; set; }
 

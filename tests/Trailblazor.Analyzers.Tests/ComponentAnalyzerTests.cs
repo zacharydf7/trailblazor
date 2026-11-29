@@ -1515,6 +1515,8 @@ public class ComponentAnalyzerTests
 
     private const string GridHeight = """__builder.AddComponentParameter(6, "Height", "20rem");""";
 
+    private const string GridVirtualColumns = """__builder.AddComponentParameter(6, "VirtualizeColumns", true);""";
+
     [Theory]
     [InlineData(GridItems, "")]
     [InlineData(GridProvider, "")]
@@ -1557,6 +1559,16 @@ public class ComponentAnalyzerTests
     [InlineData(GridItems + GridVirtualize + """
         __builder.AddMultipleAttributes(7, new Dictionary<string, object> { ["Height"] = "20rem" });
         """, "")]
+    [InlineData(GridItems + GridVirtualColumns + """
+        __builder.AddComponentParameter(7, "StackBelow", (Breakpoint?)Breakpoint.Md);
+        """, "that virtualizes its rows or columns can't stack its rows")]
+    [InlineData(GridItems + GridVirtualize + GridHeight + """
+        __builder.AddComponentParameter(7, "StackBelow", (Breakpoint?)Breakpoint.Sm);
+        """, "that virtualizes its rows or columns can't stack its rows")]
+    [InlineData(GridItems + GridVirtualColumns + """
+        __builder.AddComponentParameter(7, "StackBelow", (Breakpoint?)Breakpoint.Xs);
+        """, "")]
+    [InlineData(GridItems + """__builder.AddComponentParameter(7, "StackBelow", (Breakpoint?)Breakpoint.Md);""", "")]
     public async Task ComponentAnalyzer_ShouldReportGridSetupOnlyWhenParametersClash_WhenAGridIsSetUp(
         string parameters, string expected)
     {

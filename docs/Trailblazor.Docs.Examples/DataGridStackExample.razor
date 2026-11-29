@@ -1,0 +1,34 @@
+@* Drag the corner to make the frame narrower than 640px and watch the rows stack. *@
+<div style="inline-size: 100%; max-inline-size: 48rem; resize: inline; overflow: hidden;
+            border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
+    <TbDataGrid TItem="Hut" Items="_huts" AriaLabel="Hut stays" KeySelector="hut => hut.Name"
+                StackBelow="Breakpoint.Sm" SelectionMode="SelectionMode.Multiple" PinnableColumns>
+        <TbColumn Field="hut => hut.Name" Pinned="ColumnPin.Start" Sortable />
+        <TbColumn Field="hut => hut.Region" Sortable />
+        <TbColumn Field="hut => hut.Beds" Sortable />
+        <TbColumn Field="hut => hut.Booked" Sortable Editable />
+        <TbColumn Field="hut => hut.Opens" Format="MMMM d" />
+    </TbDataGrid>
+</div>
+
+@code {
+    private readonly List<Hut> _huts =
+    [
+        new() { Name = "Lake camp", Region = "River valley", Beds = 24, Booked = 18, Opens = new(2026, 6, 1) },
+        new() { Name = "Summit Gate", Region = "High peaks", Beds = 12, Booked = 12, Opens = new(2026, 7, 1) },
+        new() { Name = "Pine Hollow", Region = "North ridge", Beds = 36, Booked = 9, Opens = new(2026, 5, 15) },
+    ];
+
+    private sealed class Hut
+    {
+        public required string Name { get; init; }
+
+        public required string Region { get; init; }
+
+        public int Beds { get; init; }
+
+        public int Booked { get; set; }
+
+        public DateOnly Opens { get; init; }
+    }
+}

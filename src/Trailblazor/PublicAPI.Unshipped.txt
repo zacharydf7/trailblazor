@@ -9384,3 +9384,5 @@ Trailblazor.TreeViewLabels.RenameHint.get -> string?
 Trailblazor.TreeViewLabels.RenameHint.init -> void
 Trailblazor.TbTable.StackBelow.get -> Trailblazor.Breakpoint?
 Trailblazor.TbTable.StackBelow.set -> void
+Trailblazor.TbDataGrid<TItem>.StackBelow.get -> Trailblazor.Breakpoint?
+Trailblazor.TbDataGrid<TItem>.StackBelow.set -> void

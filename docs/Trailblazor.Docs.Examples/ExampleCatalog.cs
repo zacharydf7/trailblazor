@@ -15741,6 +15741,14 @@ public static class ExampleCatalog
                     + "pinned at the start keeps the selection column with it. With `PinnableColumns`, as here, each "
                     + "column's menu pins it to the start or end, or unpins it, overriding its own `Pinned`. `State` "
                     + "keeps the user's pins in `PinnedColumns`.", typeof(DataGridPinnedExample)),
+                new("stack-below", "Stacked rows", "`StackBelow` shows each row as a card while the grid is narrower "
+                    + "than a breakpoint, such as 640px for `Breakpoint.Sm`, instead of scrolling sideways. Each cell "
+                    + "shows its column's heading above its value, and the headers wrap in a row above the cards, where "
+                    + "they still sort and open their menus. Selection, cell navigation and editing work as they do "
+                    + "when the grid isn't stacked, with Down going to the same column in the next card, and a pinned "
+                    + "column takes its place in the card like any other. It measures the grid itself, so it stacks in "
+                    + "a narrow panel or dialog as well as on a phone. Drag the frame's corner here to see it happen.",
+                    typeof(DataGridStackExample)),
                 new("resize-columns", "Resize, move and hide columns", "With `ResizableColumns`, the user resizes "
                     + "a column by dragging its header's edge, or from its column menu, which the keys and a single "
                     + "click reach. The menu's \"Fit Surface to its content\" item sizes the column to its heading, the "
@@ -16139,6 +16147,9 @@ public static class ExampleCatalog
                 "A row drag held near the top or bottom of the scroll box keeps it scrolling, so a drop can reach any row.",
                 "In forced colors, stripes and the hover shade drop away, but grid lines stay in the system's text "
                     + "color, so `GridLines` keeps rows and columns apart there.",
+                "Stacked rows are still a grid to screen readers, with the same rows, cells and keys: each cell is "
+                    + "read with its column's header, and the heading shown above it is left out. This is checked in "
+                    + "Chromium's accessibility tree; check other browsers with their screen readers.",
                 "The first sort sets `aria-sort` on its header. With several sorts, each sorted header's button also "
                     + "says its place, such as \"sort 2 of 3, ascending\".",
                 "The header checkbox shows \"mixed\" when only some rows are selected. With `AllMatching`, it's "
@@ -16233,6 +16244,8 @@ public static class ExampleCatalog
                     + "isn't a tab stop, so on a static page a grid too wide for its box needs a `Height` or a control "
                     + "in its rows for keys to scroll it. The fade at the scroll box's sides waits for the page to be "
                     + "interactive too.",
+                "`StackBelow` stacks the rows before the page is interactive too, since only the stylesheet does "
+                    + "it.",
                 "With `Items` and no `Virtualize`, it renders its first page of rows as a plain table, so they can be "
                     + "read at once. Sorting, filtering, searching, paging, selecting, editing, deleting and adding "
                     + "start working once the page is interactive. With a `StateHref`, sorting and paging work before that, as links; the page size "
@@ -16257,9 +16270,9 @@ public static class ExampleCatalog
                     + "`DataProvider`; a "
                     + "`ChildrenSelector` or `LoadChildren` with `Groups` or `OnMove`, or with `Items` and a "
                     + "`PageSize`; a `DataProvider` and "
-                    + "`LoadChildren` with `Virtualize`; and `Virtualize` with a `DetailTemplate`, with a "
-                    + "`PageSize`, or with no `Height` or `Fill`. Build warning [TB013](guides/analyzers#rules) "
-                    + "reports them in markup.")
+                    + "`LoadChildren` with `Virtualize`; `Virtualize` with a `DetailTemplate`, with a "
+                    + "`PageSize`, or with no `Height` or `Fill`; and `Virtualize` or `VirtualizeColumns` with a "
+                    + "`StackBelow` above `Xs`. Build warning [TB013](guides/analyzers#rules) reports them in markup.")
                     { Pitfall = true },
                 new("Rows that don't come back from JSON as they went in aren't kept under a `PrerenderKey`: "
                     + "the grid logs a warning as it prerenders and asks the provider again, as it does without "
@@ -16277,6 +16290,10 @@ public static class ExampleCatalog
                     { Pitfall = true },
                 new("Each move handle is a menu with a script of its own, so set a `PageSize` on a grid with many rows "
                     + "that can move."),
+                new("A grid with `StackBelow` measures its own width, so it takes the width its container gives it, "
+                    + "not its columns' width: in a row of a flex layout, give it a width or let it grow. While "
+                    + "stacked, column widths don't apply, column groups' headings are hidden, and the header, pinned "
+                    + "rows and totals scroll with the cards; all come back when the grid is wide again."),
                 new("A row's `data-key` is its key's text for a string, number or date key, and a made-up id such as "
                     + "`key-3` for any other key, when the text is empty, or when another key has it."),
             ],
@@ -16399,6 +16416,8 @@ public static class ExampleCatalog
                     + "`ClickRowAsync(...)` and `GoToPageAsync(2)` drive the grid.",
                 "`SelectAllAsync()` checks the header's checkbox and `UnselectAsync(row)` unchecks a row's, in bUnit "
                     + "and in Playwright; with `AllMatching`, read the app's `GridSelection` for what they selected.",
+                "A stacked grid keeps its roles, so the helpers and locators work the same at a phone's width. A "
+                    + "cell's text leaves out the heading shown above it.",
                 "In Playwright, each helper that drives the grid waits until the app has run its callbacks, such as "
                     + "`SortsChanged` or `SelectedItemsChanged`.",
                 "The grid shows a change before its callbacks run, so the Playwright helpers' wait follows its count "
@@ -16726,11 +16745,11 @@ public static class ExampleCatalog
                 new("wide-tables", "Wide tables and phones", "A table with many columns doesn't fit a phone. Give it a "
                     + "`min-inline-size` and put it in an area with `overflow: auto`, so it scrolls sideways and the "
                     + "page doesn't.", typeof(TableWideExample)),
-                new("stack-below", "Stacked rows", "`StackBelow` shows each row as a card while the table is narrower "
-                    + "than a breakpoint, such as 640px for `Breakpoint.Sm`: the row's header is the card's title, and "
-                    + "each cell shows its `data-label` above its value. It measures the box the table sits in, so it "
-                    + "stacks in a narrow panel or dialog as well as on a phone. Drag the frame's corner here to see "
-                    + "it happen.", typeof(TableStackExample)),
+                new("stack-below", "Stacked rows", "`StackBelow` shows each row as a card while the box the table "
+                    + "sits in is narrower than a breakpoint, such as 640px for `Breakpoint.Sm`: the row's header is "
+                    + "the card's title, and each cell shows its `data-label` above its value. Because it measures that "
+                    + "box, it stacks in a narrow panel or dialog as well as on a phone. Drag the frame's corner here to "
+                    + "see it happen.", typeof(TableStackExample)),
                 new("grid-lines", "Grid lines and hover", "`GridLines` draws a line under each row (`Horizontal`, the "
                     + "default), between columns (`Vertical`), both (`Both`) or neither (`None`); the header row keeps "
                     + "its line. Lines make a dense table of numbers easier to read across and down. `Hover` shades the "
@@ -16763,6 +16782,13 @@ public static class ExampleCatalog
             BeforeInteractive =
             [
                 PlainHtml,
+            ],
+            Notes =
+            [
+                new("A table with `StackBelow` sits in a box that takes the width its container gives it, not the "
+                    + "table's width: in a row of a flex layout, give the table a width or let it grow. Leave out a "
+                    + "`min-inline-size` like the one under Wide tables and phones, which would keep the cards that "
+                    + "wide."),
             ],
             Target = new("table", "Opening hours"),
             Blocks = ["tb-table"],

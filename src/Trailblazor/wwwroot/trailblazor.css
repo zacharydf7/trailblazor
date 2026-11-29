@@ -10175,7 +10175,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
 
     /* Bands and the columns pinned at the end draw their own line at their start edge. */
     :where(.tb-table:is(.tb-table--lines-vertical, .tb-table--lines-both)) :is(th, td):not(:last-child),
-    .tb-data-grid:is(.tb-data-grid--lines-vertical, .tb-data-grid--lines-both) > .tb-data-grid__scroll
+    :where(.tb-data-grid:is(.tb-data-grid--lines-vertical, .tb-data-grid--lines-both) > .tb-data-grid__scroll)
         > .tb-data-grid__table > * > tr:not(.tb-data-grid__bands)
         > :is(th, td):not(:last-child, :has(+ [data-pinned="end"])) {
         border-inline-end: 1px solid var(--tb-border-subtle);
@@ -10965,33 +10965,86 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         }
     }
 
-    /* StackBelow: while the box around a table is narrower than a breakpoint, each row is a card of its cells, and
-       each cell shows its data-label above its value. Screen readers still read a table, with each cell's column
-       header, so the label is left out of what they read. What shows only once a row is a flex box sits here, and
-       each breakpoint's query switches the layout. */
-    .tb-table-stack {
-        container: tb-stack / inline-size;
+    /* StackBelow: while the box around a table, or a data grid, is narrower than a breakpoint, each row is a card of
+       its cells, and each cell shows its data-label above its value. Screen readers still read a table, with each
+       cell's column header, so the label is left out of what they read. The rules here take effect only once a row
+       is a flex box, which each breakpoint's query turns on; the four queries differ only in width and class. */
+    .tb-table-stack,
+    .tb-data-grid:is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) {
+        container: tb-row-stack / inline-size;
     }
 
-    .tb-table-stack > .tb-table > * > tr {
+    .tb-table-stack > .tb-table > * > tr,
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > * > tr {
         flex-wrap: wrap;
         column-gap: var(--tb-space-3);
         padding-block: var(--tb-space-2);
         border-block-end: 1px solid var(--tb-border-subtle);
     }
 
-    .tb-table-stack > .tb-table > * > tr > :is(th, td) {
+    .tb-table-stack > .tb-table > * > tr > :is(th, td),
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > :is(th, td) {
         flex: 1 1 10rem;
         min-inline-size: 0;
     }
 
-    /* A row's header is the card's title, and a cell across the columns, such as an empty message, spans the card. */
+    /* A table row's header is the card's title, and a cell across the columns, such as a group's heading or an empty
+       message, spans the card. */
     .tb-table-stack > .tb-table > tbody > tr > th,
-    .tb-table-stack > .tb-table > * > tr > [colspan] {
+    .tb-table-stack > .tb-table > * > tr > [colspan],
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > [colspan] {
         flex-basis: 100%;
     }
 
-    .tb-table-stack > .tb-table > * > tr > [data-label]::before {
+    /* A grid's headers wrap in a row, each as wide as its content whatever width its column has, and a row's handle,
+       details, Delete and selection cells take only the room they need. */
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > thead > tr > th {
+        flex: 0 1 max-content;
+    }
+
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table
+        > * > tr > :is(.tb-data-grid__handle, .tb-data-grid__detail-toggle, .tb-data-grid__delete,
+        .tb-data-grid__select) {
+        flex: none;
+    }
+
+    /* A stacked row's cells draw no lines of their own, so the row draws where a dragged row would land. */
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+        > .tb-data-grid__row[data-drop="before"] {
+        box-shadow: inset 0 2px 0 var(--_tb-sortable-drop);
+    }
+
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+        > .tb-data-grid__row[data-drop="after"] {
+        box-shadow: inset 0 -2px 0 var(--_tb-sortable-drop);
+    }
+
+    /* Forced colors drop shadows, so there the row draws the line as a border; a table row draws none. */
+    @media (forced-colors: active) {
+        :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+            .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop="before"] {
+            border-block-start: 2px solid Highlight;
+        }
+
+        :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+            .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop="after"] {
+            border-block-end: 2px solid Highlight;
+        }
+    }
+
+    .tb-table-stack > .tb-table > * > tr > [data-label]::before,
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > [data-label]::before {
         content: attr(data-label);
         content: attr(data-label) / "";
         display: none;
@@ -11000,29 +11053,46 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         font-weight: var(--tb-font-weight-semibold);
     }
 
-    @container tb-stack (width < 640px) {
+    @container tb-row-stack (width < 640px) {
         .tb-table-stack--below-sm > .tb-table,
-        .tb-table-stack--below-sm > .tb-table > :is(tbody, tfoot) {
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table,
+        .tb-table-stack--below-sm > .tb-table > :is(thead, tbody, tfoot),
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tbody, tfoot) {
             display: block;
+            width: auto;
         }
 
-        .tb-table-stack--below-sm > .tb-table > * > tr {
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tfoot) {
+            position: static;
+        }
+
+        .tb-table-stack--below-sm > .tb-table > * > tr,
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > * > tr {
             display: flex;
         }
 
-        .tb-table-stack--below-sm > .tb-table > * > tr > :is(th, td) {
+        .tb-table-stack--below-sm > .tb-table > * > tr > :is(th, td),
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > :is(th, td) {
             display: block;
+            position: static;
             height: auto;
             padding-block: var(--tb-space-1);
-            border: 0;
+            border-block: 0;
+            border-inline: 0;
+            text-align: start;
             white-space: normal;
         }
 
-        .tb-table-stack--below-sm > .tb-table > * > tr > [data-label]::before {
+        .tb-table-stack--below-sm > .tb-table > * > tr > [data-label]::before,
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > [data-label]::before {
             display: block;
         }
 
-        .tb-table-stack--below-sm > .tb-table > thead {
+        /* Hidden from view only, so screen readers still read each cell with its headers. */
+        .tb-table-stack--below-sm > .tb-table > thead,
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > thead > .tb-data-grid__bands,
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > thead > tr
+            > th:not(:has(> :not(.tb-visually-hidden))) {
             position: absolute;
             width: 1px;
             height: 1px;
@@ -11030,31 +11100,57 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
             clip-path: inset(50%);
             white-space: nowrap;
         }
+
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > thead .tb-data-grid__resize {
+            display: none;
+        }
+
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop] > td {
+            box-shadow: none;
+        }
     }
 
-    @container tb-stack (width < 768px) {
+    @container tb-row-stack (width < 768px) {
         .tb-table-stack--below-md > .tb-table,
-        .tb-table-stack--below-md > .tb-table > :is(tbody, tfoot) {
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table,
+        .tb-table-stack--below-md > .tb-table > :is(thead, tbody, tfoot),
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tbody, tfoot) {
             display: block;
+            width: auto;
         }
 
-        .tb-table-stack--below-md > .tb-table > * > tr {
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tfoot) {
+            position: static;
+        }
+
+        .tb-table-stack--below-md > .tb-table > * > tr,
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > * > tr {
             display: flex;
         }
 
-        .tb-table-stack--below-md > .tb-table > * > tr > :is(th, td) {
+        .tb-table-stack--below-md > .tb-table > * > tr > :is(th, td),
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > :is(th, td) {
             display: block;
+            position: static;
             height: auto;
             padding-block: var(--tb-space-1);
-            border: 0;
+            border-block: 0;
+            border-inline: 0;
+            text-align: start;
             white-space: normal;
         }
 
-        .tb-table-stack--below-md > .tb-table > * > tr > [data-label]::before {
+        .tb-table-stack--below-md > .tb-table > * > tr > [data-label]::before,
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > [data-label]::before {
             display: block;
         }
 
-        .tb-table-stack--below-md > .tb-table > thead {
+        /* Hidden from view only, so screen readers still read each cell with its headers. */
+        .tb-table-stack--below-md > .tb-table > thead,
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > thead > .tb-data-grid__bands,
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > thead > tr
+            > th:not(:has(> :not(.tb-visually-hidden))) {
             position: absolute;
             width: 1px;
             height: 1px;
@@ -11062,69 +11158,130 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
             clip-path: inset(50%);
             white-space: nowrap;
         }
+
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > thead .tb-data-grid__resize {
+            display: none;
+        }
+
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop] > td {
+            box-shadow: none;
+        }
     }
 
-    @container tb-stack (width < 1024px) {
+    @container tb-row-stack (width < 1024px) {
         .tb-table-stack--below-lg > .tb-table,
-        .tb-table-stack--below-lg > .tb-table > :is(tbody, tfoot) {
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table,
+        .tb-table-stack--below-lg > .tb-table > :is(thead, tbody, tfoot),
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tbody, tfoot) {
             display: block;
+            width: auto;
         }
 
-        .tb-table-stack--below-lg > .tb-table > * > tr {
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tfoot) {
+            position: static;
+        }
+
+        .tb-table-stack--below-lg > .tb-table > * > tr,
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > * > tr {
             display: flex;
         }
 
-        .tb-table-stack--below-lg > .tb-table > * > tr > :is(th, td) {
+        .tb-table-stack--below-lg > .tb-table > * > tr > :is(th, td),
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > :is(th, td) {
             display: block;
+            position: static;
             height: auto;
             padding-block: var(--tb-space-1);
-            border: 0;
+            border-block: 0;
+            border-inline: 0;
+            text-align: start;
             white-space: normal;
         }
 
-        .tb-table-stack--below-lg > .tb-table > * > tr > [data-label]::before {
+        .tb-table-stack--below-lg > .tb-table > * > tr > [data-label]::before,
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > [data-label]::before {
             display: block;
         }
 
-        .tb-table-stack--below-lg > .tb-table > thead {
+        /* Hidden from view only, so screen readers still read each cell with its headers. */
+        .tb-table-stack--below-lg > .tb-table > thead,
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > thead > .tb-data-grid__bands,
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > thead > tr
+            > th:not(:has(> :not(.tb-visually-hidden))) {
             position: absolute;
             width: 1px;
             height: 1px;
             overflow: hidden;
             clip-path: inset(50%);
             white-space: nowrap;
+        }
+
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > thead .tb-data-grid__resize {
+            display: none;
+        }
+
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop] > td {
+            box-shadow: none;
         }
     }
 
-    @container tb-stack (width < 1280px) {
+    @container tb-row-stack (width < 1280px) {
         .tb-table-stack--below-xl > .tb-table,
-        .tb-table-stack--below-xl > .tb-table > :is(tbody, tfoot) {
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table,
+        .tb-table-stack--below-xl > .tb-table > :is(thead, tbody, tfoot),
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tbody, tfoot) {
             display: block;
+            width: auto;
         }
 
-        .tb-table-stack--below-xl > .tb-table > * > tr {
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tfoot) {
+            position: static;
+        }
+
+        .tb-table-stack--below-xl > .tb-table > * > tr,
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > * > tr {
             display: flex;
         }
 
-        .tb-table-stack--below-xl > .tb-table > * > tr > :is(th, td) {
+        .tb-table-stack--below-xl > .tb-table > * > tr > :is(th, td),
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > :is(th, td) {
             display: block;
+            position: static;
             height: auto;
             padding-block: var(--tb-space-1);
-            border: 0;
+            border-block: 0;
+            border-inline: 0;
+            text-align: start;
             white-space: normal;
         }
 
-        .tb-table-stack--below-xl > .tb-table > * > tr > [data-label]::before {
+        .tb-table-stack--below-xl > .tb-table > * > tr > [data-label]::before,
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > * > tr > [data-label]::before {
             display: block;
         }
 
-        .tb-table-stack--below-xl > .tb-table > thead {
+        /* Hidden from view only, so screen readers still read each cell with its headers. */
+        .tb-table-stack--below-xl > .tb-table > thead,
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > thead > .tb-data-grid__bands,
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > thead > tr
+            > th:not(:has(> :not(.tb-visually-hidden))) {
             position: absolute;
             width: 1px;
             height: 1px;
             overflow: hidden;
             clip-path: inset(50%);
             white-space: nowrap;
+        }
+
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > thead .tb-data-grid__resize {
+            display: none;
+        }
+
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop] > td {
+            box-shadow: none;
         }
     }
 
