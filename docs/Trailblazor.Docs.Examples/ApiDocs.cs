@@ -101,7 +101,24 @@ public static partial class ApiDocs
                 .Select(property => InterfaceProperty(property, nullability, id))], false),
             new("Methods", Methods(type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
                 .Where(method => method.DeclaringType!.IsAssignableTo(typeof(TbComponentBase))
-                    && !SharedComponentMethods.Contains(method.Name)), id), false)));
+                    && !SharedComponentMethods.Contains(method.Name)), id), false),
+            new("For derived classes", type.IsAbstract ? Protected(type, nullability, id) : [], false)));
+    }
+
+    // An abstract base such as TbDialogContent is used through the protected members a derived class reads or
+    // overrides; those that ComponentBase declares belong to Blazor, not the library.
+    private static IReadOnlyList<ApiMember> Protected(Type type, NullabilityInfoContext nullability, string id)
+    {
+        const BindingFlags declared = BindingFlags.NonPublic | BindingFlags.Instance;
+        static bool Ours(MemberInfo member) => member.DeclaringType!.Assembly == typeof(TbComponentBase).Assembly;
+        static bool Inherited(MethodInfo? method) => method is { IsFamily: true } or { IsFamilyOrAssembly: true };
+        return
+        [
+            .. type.GetProperties(declared).Where(property => Inherited(property.GetMethod) && Ours(property))
+                .OrderBy(property => property.MetadataToken)
+                .Select(property => InterfaceProperty(property, nullability, id)),
+            .. Methods(type.GetMethods(declared).Where(method => Inherited(method) && Ours(method)), id),
+        ];
     }
 
     /// <summary>A type's anchor on its page, such as "tbtreeview" for TbTreeView&lt;TItem, TKey&gt;.</summary>
@@ -236,6 +253,8 @@ public static partial class ApiDocs
     private static readonly Dictionary<Type, Type> Closed = new()
     {
         [typeof(TbDialogContentHost<,>)] = typeof(TbDialogContentHost<RenameDialog, string>),
+        // An abstract base is read through a dialog that derives from it.
+        [typeof(TbDialogContent<>)] = typeof(RenameDialog),
     };
 
     // Generic components are made concrete with object, or int where the type must be a struct, since their defaults

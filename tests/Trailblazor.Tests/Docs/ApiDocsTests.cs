@@ -192,6 +192,16 @@ public class ApiDocsTests
     }
 
     [Fact]
+    public void Describe_ShouldListWhatADerivedClassUses_WhenGivenAnAbstractBase()
+    {
+        var content = ApiDocs.Describe(typeof(TbDialogContent<>));
+
+        var derived = Assert.Single(content.Groups, group => group.Name == "For derived classes").Members;
+        Assert.Equal(["Dialog", "DefaultTitle", "OnDismissAsync"], derived.Select(member => member.ShortName));
+        Assert.All(derived, member => Assert.NotEmpty(member.Description));
+    }
+
+    [Fact]
     public void Describe_ShouldLinkACrossReference_WhenItsTargetHasATable()
     {
         var items = ApiDocs.Describe(typeof(TbDataGrid<>)).Members.Single(member => member.Name == "Items");

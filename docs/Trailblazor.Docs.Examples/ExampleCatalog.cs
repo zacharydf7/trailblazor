@@ -13274,8 +13274,8 @@ public static class ExampleCatalog
             Api =
             [
                 typeof(IDialogService), typeof(DialogReference<>), typeof(DialogOptions), typeof(DialogSettings),
-                typeof(TbDialog), typeof(TbDialogContentHost<,>), typeof(TbDialogActions), typeof(TbDialogTitle),
-                typeof(TbDialogHeaderActions),
+                typeof(TbDialogContent<>), typeof(TbDialog), typeof(TbDialogContentHost<,>), typeof(TbDialogActions),
+                typeof(TbDialogTitle), typeof(TbDialogHeaderActions),
                 typeof(TbDialogHeader), typeof(TbDialogDescription), typeof(DialogClasses),
                 typeof(DialogWindowButtonAttributes), typeof(DialogLabels),
             ],

@@ -16,7 +16,10 @@ public static class GuideCatalog
     public static IReadOnlyList<Guide> All { get; } =
     [
         new("guides/getting-started", "Getting started",
-            "Add Trailblazor to an app, check that it works, and choose a render mode."),
+            "Add Trailblazor to an app, check that it works, and choose a render mode.")
+        {
+            Api = [typeof(TbRoot), typeof(TbStyles), typeof(TbInteractiveMark)],
+        },
         new("guides/forms", "Forms and validation",
             "Check what people enter, show server errors, list errors in a summary, and word every message well."),
         new("guides/accessibility", "Accessibility",
