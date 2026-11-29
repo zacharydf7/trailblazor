@@ -40,8 +40,13 @@
             _typing = [Robin];
             await Task.Delay(600, _closing.Token);
             _typing = [];
-            var reply = new ChatMessage($"{_messages.Count + 1}", Robin, "", DateTimeOffset.Now) { IsStreaming = true };
-            foreach (var word in "Sounds good. I'll bring the map and meet you at the trailhead at eight.".Split(' '))
+            var reply = new ChatMessage($"{_messages.Count + 1}", Robin, "", DateTimeOffset.Now)
+            {
+                IsStreaming = true,
+                IsMarkdown = true,
+            };
+            const string Words = "Sounds good. I'll bring **the map** and meet you at the trailhead at eight.";
+            foreach (var word in Words.Split(' '))
             {
                 reply = reply with { Text = $"{reply.Text} {word}".TrimStart() };
                 Show(reply);

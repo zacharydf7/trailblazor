@@ -28,6 +28,8 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 
 ## Focus
 
+- [x] A message with `IsMarkdown` shows its text formatted and is read out as its words, without its marks. `TbChatTests.Render_ShouldFormatAMarkdownMessageAndReadOutItsWords_WhenItIsMarkdown`
+- [x] HTML in a Markdown message never becomes markup: images, scripts, event handlers and `javascript:` links are left out. `TbChatTests.Render_ShouldKeepHtmlInAMarkdownMessageFromBecomingMarkup_WhenItIsMarkdown`
 - [x] Screen readers hear a region named by the label and a feed named "Messages", so the chat's name isn't heard twice, and each message as an article named by its author and time, with its place and the total. `TbChatTests.Render_ShouldShowEachMessageAsAnArticleNamedByItsAuthorAndTime_WhenGivenMessages`
 - [x] A new message from someone else is read out with its author; the user's own and the ones there at first aren't. `TbChatTests.Messages_ShouldReadOutOnlyNewOnesFromOthers_WhenTheyArrive`
 - [x] With `OnStop`, Send and Stop are one button that nothing but `Disabled` turns off, so focus on it stays put as a reply starts and ends. `ChatTests.Stop_ShouldEndTheReplyAndKeepFocusOnTheButton_WhenPressedWhileItStreams`

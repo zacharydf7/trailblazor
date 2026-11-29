@@ -194,4 +194,16 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal("You: Can we start earlier?", (await chat.MessagesAsync())[^1]);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChatLocator_ShouldReadAMarkdownMessagesBlocksOneToALine_WhenItHasSeveral(string browser)
+    {
+        var page = await OpenAsync(browser, "/chat");
+        var chat = page.Tb().Chat("Trip planning");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Robin sends a plan" }).ClickAsync();
+
+        await Expect(page.Locator("[data-part=body] li").Last).ToHaveTextAsync("a jacket");
+        Assert.Equal("Robin: Plan\nBring  water:\na map\na jacket", (await chat.MessagesAsync())[^1]);
+    }
 }

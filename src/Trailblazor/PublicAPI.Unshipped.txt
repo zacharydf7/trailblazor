@@ -9156,3 +9156,5 @@ Trailblazor.GridState.PinnedColumns.get -> System.Collections.Generic.IReadOnlyD
 Trailblazor.GridState.PinnedColumns.init -> void
 Trailblazor.TbDataGrid<TItem>.PinnableColumns.get -> bool
 Trailblazor.TbDataGrid<TItem>.PinnableColumns.set -> void
+Trailblazor.ChatMessage.IsMarkdown.get -> bool
+Trailblazor.ChatMessage.IsMarkdown.init -> void

@@ -2472,6 +2472,9 @@ public static class ExampleCatalog
                     + "time in the chat's `TimeZone`, else the [shared time zone](guides/time-zones). `OnSend` gets "
                     + "what the user wrote; Enter sends it and Shift+Enter starts a new line. `TypingAuthors` names who is "
                     + "typing, and a message with `IsStreaming` grows as its text arrives, as Robin's reply does here. "
+                    + "A message with `IsMarkdown`, such as a model's reply, shows its text formatted, as Robin's reply "
+                    + "does. Only what a rich text document allows is kept, so HTML in the text never becomes markup, "
+                    + "and a link opens in a new tab. "
                     + "With `OnStop`, the send button turns into Stop while a reply streams, as here, and Enter doesn't "
                     + "send meanwhile. `Suggestions` shows quick replies as buttons above the box, as here: picking one "
                     + "raises `OnSuggestion`, or without it sends the text as a message, which waits, as Enter does, "
@@ -2514,6 +2517,7 @@ public static class ExampleCatalog
                     + "shows.",
                 "A reply that streams in is read out once, when `IsStreaming` turns false; meanwhile the message and "
                     + "the feed are `aria-busy`. Who is typing shows but isn't read out.",
+                "A message with `IsMarkdown` is read out as its words, without its marks.",
             ],
             Accessibility =
             [
@@ -2544,7 +2548,7 @@ public static class ExampleCatalog
                 new("message", "One message, with `data-key` for its `Id` and `data-own` on the user's own."),
                 new("author", "The message's author."),
                 new("time", "When it was sent."),
-                new("body", "Its text, or what `MessageTemplate` draws."),
+                new("body", "Its text, formatted with `IsMarkdown`, or what `MessageTemplate` draws."),
                 new("attachments", "The files sent with it."),
                 new("attachment", "One file's link."),
                 new("typing", "Who is typing."),

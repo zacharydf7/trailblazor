@@ -2201,7 +2201,34 @@ public sealed class TbChatDriver
     public IReadOnlyList<string> Messages => [.. _find()
         .QuerySelectorAll(":scope > [data-part=messages] > [data-part=message]")
         .Select(message => $"{message.QuerySelector("[data-part=author]")!.TextContent.Trim()}: "
-            + message.QuerySelector("[data-part=body]")!.TextContent.Trim())];
+            + BodyText(message.QuerySelector("[data-part=body]")!))];
+
+    // A Markdown message's blocks, one to a line, as screen readers hear it.
+    private static string BodyText(IElement body)
+    {
+        if (!body.ClassList.Contains("tb-chat__body--markdown"))
+        {
+            return body.TextContent.Trim();
+        }
+
+        var text = new System.Text.StringBuilder();
+        IElement? block = null;
+        foreach (var node in body.Descendants())
+        {
+            if (node is IElement { LocalName: "br" })
+            {
+                text.Append('\n');
+            }
+            else if (node is IText piece)
+            {
+                var at = piece.ParentElement?.Closest("p, h1, h2, h3, li, pre, blockquote");
+                text.Append(text.Length > 0 && at != block ? "\n" : "").Append(piece.Data);
+                block = at;
+            }
+        }
+
+        return text.ToString().Replace('\u00A0', ' ').Trim();
+    }
 
     /// <summary>Who the chat says is typing, such as <c>"Robin is typing…"</c>, or null when no one is.</summary>
     public string? Typing => _find().QuerySelector(":scope > [data-part=typing]")?.TextContent.Trim();

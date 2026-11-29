@@ -5,6 +5,7 @@
 <TbChat AriaLabel="Trip planning" Messages="_messages" CurrentAuthorId="you" OnSend="Send" AllowAttachments
         Style="--tb-chat-max-height: 12rem; max-inline-size: 28rem" />
 <TbButton OnClick="Reply">Robin replies</TbButton>
+<TbButton OnClick="SendPlan">Robin sends a plan</TbButton>
 <output data-testid="sent">@_sent</output>
 
 @code {
@@ -30,6 +31,12 @@
         _messages = [.. _messages,
             new($"{_messages.Count + 1}", You, send.Text, Morning.AddMinutes(_messages.Count + 1))];
     }
+
+    private void SendPlan() => _messages = [.. _messages, new($"{_messages.Count + 1}", Robin,
+        "## Plan\n\nBring  **water**:\n\n- a map\n- a jacket", Morning.AddMinutes(_messages.Count + 1))
+    {
+        IsMarkdown = true,
+    }];
 
     private void Reply() => _messages = [.. _messages,
         new($"{_messages.Count + 1}", Robin, $"Reply {_messages.Count + 1}", Morning.AddMinutes(_messages.Count + 1))];

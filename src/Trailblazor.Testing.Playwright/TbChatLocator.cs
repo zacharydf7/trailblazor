@@ -13,9 +13,29 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     public async Task<IReadOnlyList<string>> MessagesAsync()
     {
         await Chat.WaitForAsync();
-        return await Chat.Locator(":scope > [data-part=messages] > [data-part=message]").EvaluateAllAsync<string[]>(
-            "messages => messages.map(message => message.querySelector('[data-part=author]').textContent.trim() + ': '"
-            + " + message.querySelector('[data-part=body]').textContent.trim())");
+        // A Markdown message's blocks come one to a line, as screen readers hear it.
+        return await Chat.Locator(":scope > [data-part=messages] > [data-part=message]").EvaluateAllAsync<string[]>("""
+            messages => messages.map(message => {
+                const body = message.querySelector('[data-part=body]');
+                let text = body.textContent;
+                if (body.classList.contains('tb-chat__body--markdown')) {
+                    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+                    let [lines, block] = ['', null];
+                    while (walker.nextNode()) {
+                        const node = walker.currentNode;
+                        if (node.nodeName === 'BR') {
+                            lines += '\n';
+                        } else if (node.nodeType === Node.TEXT_NODE) {
+                            const at = node.parentElement.closest('p, h1, h2, h3, li, pre, blockquote');
+                            lines += (lines && at !== block ? '\n' : '') + node.data;
+                            block = at;
+                        }
+                    }
+                    text = lines.replaceAll('\u00a0', ' ');
+                }
+                return message.querySelector('[data-part=author]').textContent.trim() + ': ' + text.trim();
+            })
+            """);
     }
 
     /// <summary>Who the chat says is typing, such as <c>"Robin is typing…"</c>, or null when no one is.</summary>

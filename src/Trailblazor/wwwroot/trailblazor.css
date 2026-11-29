@@ -3574,6 +3574,10 @@
         white-space: pre-wrap;
     }
 
+    .tb-chat__body--markdown {
+        white-space: normal;
+    }
+
     .tb-chat__attachments {
         display: flex;
         flex-wrap: wrap;
@@ -4589,39 +4593,40 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         overflow-y: auto;
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) :is(p, h1, h2, h3, ul, ol, blockquote) {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown)
+        :is(p, h1, h2, h3, ul, ol, blockquote) {
         margin: 0;
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) :is(h1, h2, h3) {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) :is(h1, h2, h3) {
         font-weight: var(--tb-font-weight-semibold);
         line-height: var(--tb-line-height-tight);
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) h1 {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) h1 {
         font-size: var(--tb-font-size-xl);
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) h2 {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) h2 {
         font-size: var(--tb-font-size-lg);
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) h3 {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) h3 {
         font-size: var(--tb-font-size-md);
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) :is(ul, ol) {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) :is(ul, ol) {
         padding-inline-start: 1.5em;
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) blockquote {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) blockquote {
         padding-inline-start: 0.75em;
         border-inline-start: 3px solid var(--tb-border-subtle);
         color: var(--tb-color-text-muted);
     }
 
     /* A tint of the text color, since a read-only or filled editor already sits on the sunken surface. */
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) code {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) code {
         padding-inline: 0.2em;
         border-radius: var(--tb-radius-sm);
         background: color-mix(in srgb, var(--tb-color-text) 8%, transparent);
@@ -4659,21 +4664,21 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     }
 
     /* The border shows in forced colors, where the tint doesn't. */
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) [data-mention] {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) [data-mention] {
         padding-inline: 0.2em;
         border: 1px solid transparent;
         border-radius: var(--tb-radius-sm);
         background: color-mix(in srgb, var(--tb-color-primary) 12%, transparent);
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) hr {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) hr {
         margin-block: 0.75em;
         border: 0;
         border-block-start: 1px solid var(--tb-border-subtle);
     }
 
     /* An image sits on a line of its own at its natural width, but no wider than the text. */
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) img {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) img {
         display: block;
         max-inline-size: 100%;
         block-size: auto;
@@ -4681,25 +4686,25 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     }
 
     /* A table takes the text's width, with each cell ruled and the header cells on a light tint. */
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) table {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) table {
         inline-size: 100%;
         margin-block: 0.75em;
         border-collapse: collapse;
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) :is(th, td) {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) :is(th, td) {
         padding: 0.25em 0.5em;
         border: 1px solid var(--tb-border-subtle);
         text-align: start;
         vertical-align: top;
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) th {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) th {
         background: color-mix(in srgb, var(--tb-color-text) 4%, transparent);
         font-weight: var(--tb-font-weight-semibold);
     }
 
-    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview) a {
+    :is(.tb-rich-text-editor__content, .tb-markdown-editor__preview, .tb-chat__body--markdown) a {
         color: var(--tb-color-primary-text);
         text-decoration: underline;
         text-decoration-thickness: 1px;

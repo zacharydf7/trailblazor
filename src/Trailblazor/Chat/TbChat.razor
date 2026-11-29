@@ -24,10 +24,15 @@
                     <time data-part="time" id="@($"{id}-time")" datetime="@message.Sent.ToString("O")"
                           class="tb-chat__time">@Time(message.Sent)</time>
                 </div>
-                <div data-part="body" class="tb-chat__body">
+                <div data-part="body" class="@ClassNames.Join("tb-chat__body",
+                         message.IsMarkdown && MessageTemplate is null ? "tb-chat__body--markdown" : null)">
                     @if (MessageTemplate is not null)
                     {
                         @MessageTemplate(message)
+                    }
+                    else if (message.IsMarkdown)
+                    {
+                        @((MarkupString)HtmlOf(message))
                     }
                     else
                     {

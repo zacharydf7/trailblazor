@@ -16,6 +16,7 @@ public partial class TbChat
     private readonly List<IBrowserFile> _files = [];
     // Streamed replies still arriving, read out once they end.
     private readonly HashSet<string> _streaming = [];
+    private readonly Dictionary<string, (string Text, string Html, string Plain)> _markdown = [];
     // The newest message the chat has seen; only messages after it are news, not history loaded before it.
     private string? _newest;
     private bool _listened;
@@ -131,6 +132,27 @@ public partial class TbChat
 
     private string Text(string? given, string key) => given ?? Localizer[key];
 
+    private string HtmlOf(ChatMessage message) => Markdown(message).Html;
+
+    // Screen readers hear a Markdown message's words, not its marks.
+    private string Spoken(ChatMessage message) => message.IsMarkdown ? Markdown(message).Plain : message.Text;
+
+    // A streaming reply renders again with each update, so each message's HTML and plain text are kept until its text
+    // changes. A link opens in a new tab, as an attachment does, so following it doesn't lose the conversation.
+    private (string Text, string Html, string Plain) Markdown(ChatMessage message)
+    {
+        if (!_markdown.TryGetValue(message.Id, out var kept) || kept.Text != message.Text)
+        {
+            var document = RichTextDocument.FromMarkdown(message.Text);
+            var html = document.ToHtml().Replace("<a href=\"", "<a target=\"_blank\" rel=\"noopener noreferrer\" href=\"",
+                StringComparison.Ordinal);
+            kept = (message.Text, html, document.ToPlainText());
+            _markdown[message.Id] = kept;
+        }
+
+        return kept;
+    }
+
     private string Time(DateTimeOffset sent) => TimeZoneInfo.ConvertTime(sent,
         ShownTime.Zone(TimeZone, CascadedTimeZone, Services)).ToString("t", CultureInfo.CurrentCulture);
 
@@ -153,6 +175,16 @@ public partial class TbChat
             throw new InvalidOperationException($"{nameof(TbChat)} needs an {nameof(AriaLabel)}.");
         }
 
+        // A chat that shows another conversation forgets the messages it no longer has.
+        if (_markdown.Count > 0)
+        {
+            var ids = Messages.Select(message => message.Id).ToHashSet();
+            foreach (var gone in _markdown.Keys.Where(id => !ids.Contains(id)).ToList())
+            {
+                _markdown.Remove(gone);
+            }
+        }
+
         // What's there when the chat first draws, and older messages loaded before the newest, are history. When the
         // chat had none, only the newest of what arrives can be news, so a history loaded late isn't read out whole.
         var newest = _newest is null ? -1 : Messages.Select(message => message.Id).ToList().IndexOf(_newest);
@@ -171,7 +203,7 @@ public partial class TbChat
             }
             else if ((news || _streaming.Remove(message.Id)) && message.Author.Id != CurrentAuthorId)
             {
-                Announcer.Polite($"{message.Author.Name}: {message.Text}");
+                Announcer.Polite($"{message.Author.Name}: {Spoken(message)}");
             }
         }
 

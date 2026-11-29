@@ -14,4 +14,10 @@ public sealed record ChatMessage(string Id, ChatAuthor Author, string Text, Date
     /// <summary>Whether the text is still arriving, such as a reply streamed from a model. Screen readers hear the
     /// message once, when this turns false.</summary>
     public bool IsStreaming { get; init; }
+
+    /// <summary>Whether <see cref="Text"/> is Markdown, such as a model's reply. The chat then shows it formatted, as
+    /// <see cref="RichTextDocument.FromMarkdown(string?)"/> reads it: only what <see cref="RichTextSchema.Default"/>
+    /// keeps reaches the page, so HTML in the text never becomes markup, and
+    /// a link opens in a new tab. A <see cref="TbChat.MessageTemplate"/>, when set, draws the body instead.</summary>
+    public bool IsMarkdown { get; init; }
 }

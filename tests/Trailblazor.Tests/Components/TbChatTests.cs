@@ -36,6 +36,55 @@ public class TbChatTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldFormatAMarkdownMessageAndReadOutItsWords_WhenItIsMarkdown()
+    {
+        var cut = RenderChat([From(Robin, "1", "Meet at the trailhead?")]);
+
+        cut.Render(parameters => parameters.Add(chat => chat.Messages, [From(Robin, "1", "Meet at the trailhead?"),
+            From(Robin, "2", "Bring **water** and:\n\n- a map\n- a jacket") with { IsMarkdown = true }]));
+
+        var body = cut.FindAll("[data-part=body]")[1];
+        Assert.Equal("water", body.QuerySelector("strong")?.TextContent);
+        Assert.Equal(["a map", "a jacket"], body.QuerySelectorAll("li").Select(item => item.TextContent));
+        Assert.Contains("tb-chat__body--markdown", body.ClassList);
+        Assert.Null(cut.FindAll("[data-part=body]")[0].QuerySelector("p"));
+        Assert.Equal(["Robin: Bring water and:\na map\na jacket"], Announcer.Polite);
+    }
+
+    [Fact]
+    public void ChatDriver_ShouldReadAMarkdownMessagesBlocksOneToALine_WhenItHasSeveral()
+    {
+        var cut = RenderChat([From(Sam, "1", "## Plan\n\nBring  **water**:\n\n- a map\n- a jacket") with
+        {
+            IsMarkdown = true,
+        }]);
+
+        Assert.Equal(["Sam: Plan\nBring  water:\na map\na jacket"], cut.Tb().Chat().Messages);
+    }
+
+    [Fact]
+    public void Render_ShouldOpenAMarkdownMessagesLinksInANewTab_WhenItIsMarkdown()
+    {
+        var cut = RenderChat([From(Sam, "1", "See [the map](https://example.com/map).") with { IsMarkdown = true }]);
+
+        var link = cut.Find("[data-part=body] a");
+        Assert.Equal(("https://example.com/map", "_blank", "noopener noreferrer"),
+            (link.GetAttribute("href"), link.GetAttribute("target"), link.GetAttribute("rel")));
+    }
+
+    [Fact]
+    public void Render_ShouldKeepHtmlInAMarkdownMessageFromBecomingMarkup_WhenItIsMarkdown()
+    {
+        var cut = RenderChat([From(Sam, "1", "<img src=x onerror=alert(1)> <script>alert(2)</script> <b>hi</b> "
+            + "[link](javascript:alert(3))") with { IsMarkdown = true }]);
+
+        var body = cut.Find("[data-part=body]");
+        Assert.Empty(body.QuerySelectorAll("img, script, [onerror]"));
+        Assert.DoesNotContain(body.QuerySelectorAll("a"), link => link.GetAttribute("href")?.StartsWith("javascript")
+            == true);
+    }
+
+    [Fact]
     public void Messages_ShouldReadOutOnlyNewOnesFromOthers_WhenTheyArrive()
     {
         var cut = RenderChat([From(Robin, "1", "Meet at the trailhead?")]);
