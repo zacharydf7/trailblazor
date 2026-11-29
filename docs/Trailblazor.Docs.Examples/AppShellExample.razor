@@ -1,6 +1,7 @@
 @* Framed and given a height, so the shell fits on this page; in an app it fills the window. *@
 <div style="block-size: 24rem; overflow: auto; border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
-    <TbAppShell Style="--tb-app-shell-height: 24rem" @bind-NavigationCollapsed="_collapsed">
+    <TbAppShell Style="--tb-app-shell-height: 24rem" @bind-NavigationCollapsed="_collapsed"
+                @bind-NavigationOpen="_drawerOpen">
         <Header>
             <TbAppBar>
                 <Start>
@@ -23,11 +24,18 @@
             <TbStack Gap="3" class="tb-p-4">
                 <TbText TextStyle="TextStyle.Title">Trips</TbText>
                 <TbText>On a wide window, the navigation is @(_collapsed ? "a rail of icons" : "open beside the page").</TbText>
+                <TbText>On a narrow one, its drawer is @(_drawerOpen ? "open" : "closed").</TbText>
             </TbStack>
         </ChildContent>
+        <Footer>
+            <TbText TextStyle="TextStyle.Caption" Muted class="tb-px-3 tb-py-2">
+                Trail log, kept by the park's volunteers
+            </TbText>
+        </Footer>
     </TbAppShell>
 </div>
 
 @code {
     private bool _collapsed;
+    private bool _drawerOpen;
 }

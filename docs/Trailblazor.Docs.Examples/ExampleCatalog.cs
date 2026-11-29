@@ -373,7 +373,8 @@ public static class ExampleCatalog
                     + "stop: "
                     + "Cedar Flats fits, so it gets neither. `MaxLength` cuts text to a number of characters as the "
                     + "page renders, for an ID in a fixed-width column, as the permit shows. Characters differ in "
-                    + "width, so prefer `MaxLines` where it fits.", typeof(TextFullTextExample)),
+                    + "width, so prefer `MaxLines` where it fits. `FullTextPlacement` sets the side the tooltip shows "
+                    + "on, here under the permit.", typeof(TextFullTextExample)),
                 new("middle", "Cutting in the middle", "`Truncation=\"TextTruncation.Middle\"` keeps the start and "
                     + "the end of a file name, an ID or a path. With a `MaxLines` of 1, it keeps as much of both as "
                     + "the box holds once the page is interactive, as the long file name shows, while the short one "
@@ -1031,7 +1032,9 @@ public static class ExampleCatalog
                     + "stand side by side. Line and scatter series are never stacked.", typeof(ChartStackedExample)),
                 new("percent", "Shares of a total", "`ChartStacking.Percent` draws each bar as its share of the "
                     + "place's total, so every stack is the same height and the axis reads from 0% to 100%. The data "
-                    + "table keeps the values as given.", typeof(ChartPercentExample)),
+                    + "table keeps the values as given. A share means little with a part hidden, so "
+                    + "`CanHideSeries=\"false\"` keeps the legend's entries from hiding a series.",
+                    typeof(ChartPercentExample)),
                 new("horizontal", "Horizontal bars", "`Horizontal` turns the chart on its side: the items run "
                     + "down it and the bars across, with the value axis along the bottom. Use it for a ranking, or "
                     + "for long names, which get a column of their own up to two fifths of the chart's width. The "
@@ -1180,10 +1183,11 @@ public static class ExampleCatalog
                     + "place without a row for a series, as the lake trail on Wednesday here, is a gap.",
                     typeof(ChartSplitExample)),
                 new("thin", "Very long series", "A line or an area of more than 1,000 points is drawn through about "
-                    + "1,000 of them, chosen to keep its peaks and dips, as the floods in this river's 2,900 readings show. "
+                    + "1,000 of them by default, chosen to keep its peaks and dips, as the floods in this river's "
+                    + "2,900 readings show. "
                     + "The tooltip, the keys and the data table still have every reading, and zooming in draws the "
-                    + "part shown in more detail. `MaxDrawnPoints` sets how many points are drawn, and 0 draws them "
-                    + "all.", typeof(ChartThinExample)),
+                    + "part shown in more detail. `MaxDrawnPoints` sets how many points are drawn, here 1,500 for a "
+                    + "finer line, and 0 draws them all.", typeof(ChartThinExample)),
                 new("long-names", "Long names", "A label along the axis is never wrapped or cut short: it shows in "
                     + "full, or not at all when its neighbors leave it no room. With long names on a narrow chart, "
                     + "most places go unlabeled, so keep names along the axis short and put the full ones in the "
@@ -5235,8 +5239,8 @@ public static class ExampleCatalog
                     + "640px, `SpanMd` from 768px, `SpanLg` from 1024px and `SpanXl` from 1280px.",
                     typeof(GridExample)),
                 new("offsets", "Offsets", "`Offset` leaves columns empty before an item, and `OffsetSm`, `OffsetMd`, "
-                    + "`OffsetLg` and `OffsetXl` take over from 640px, 768px, 1024px and 1280px. An offset doesn't "
-                    + "change the reading order.",
+                    + "`OffsetLg` and `OffsetXl` take over from 640px, 768px, 1024px and 1280px, as the last item's "
+                    + "do with its spans to keep it centered. An offset doesn't change the reading order.",
                     typeof(GridOffsetExample)),
                 new("auto-and-grow", "Sizing to content", "`GridSpan.Auto` sizes an item to its content, and "
                     + "`GridSpan.Grow` takes what's left of its row. An item that doesn't fit starts the next row.",
@@ -6542,6 +6546,10 @@ public static class ExampleCatalog
                     + "zooms, which sets the fit back to `None`. `ShowControls=\"false\"` leaves the controls to the "
                     + "app, as here, and `DragToPan=\"false\"` leaves the box to scroll as any other does, for content "
                     + "whose text people select.", typeof(ViewportZoomExample)),
+                new("zoom-limits", "Zoom limits and selectable text", "`MinZoom` and `MaxZoom` set how far the content "
+                    + "zooms out and in, here from 50% to 200%, and `ZoomStep` what each zoom in multiplies the zoom "
+                    + "by, here 1.5. With `DragToPan=\"false\"`, a drag selects the notice's text instead of panning, "
+                    + "and the box scrolls as any other does.", typeof(ViewportLimitsExample)),
             ],
             Api = [typeof(TbViewport), typeof(ViewportFit), typeof(ViewportLabels)],
             Keyboard =
@@ -6694,7 +6702,9 @@ public static class ExampleCatalog
                     + "`@bind-NavigationCollapsed`. On a window narrower than its `DrawerBelow`, 768px by default, the "
                     + "navigation leaves the page and the button opens it in a drawer instead, which closes when "
                     + "people follow a link. Here the shell sits inside this page, so its landmarks are inside the "
-                    + "page's own; in an app it is the frame.",
+                    + "page's own; in an app it is the frame. `@bind-NavigationOpen` tells you whether that drawer is "
+                    + "open, and opens it from code. `Footer` holds content after the page, such as a line about who "
+                    + "keeps the app.",
                     typeof(AppShellExample)),
                 new("aside", "Aside", "`Aside` holds a panel at the end of the page, such as filters, details or "
                     + "settings for what the page shows. Bind `AsideOpen` with `@bind-AsideOpen` and toggle it from a "
@@ -9227,7 +9237,8 @@ public static class ExampleCatalog
                     + "text that isn't a number, shows an error and stays in the field to be fixed, and the bound value "
                     + "doesn't change. A number can be typed with an exponent, such as `1e3`, in a field of any number "
                     + "type, as long as it comes to a value the type holds. `Step` sets how far the arrow keys and "
-                    + "buttons move the value, and `LargeStep` how far Page Up and Page Down do. Holding a step "
+                    + "buttons move the value, and `LargeStep` how far Page Up and Page Down do, as on Weight. "
+                    + "Holding a step "
                     + "button repeats it, faster the longer it's held, and "
                     + "the value changes once, when it's let go. `Labels` rewords the error messages, with `{0}` for "
                     + "the label and `{1}` for the limit, or `{1}` and `{2}` for both limits in `Labels.Range`.",
@@ -13003,6 +13014,10 @@ public static class ExampleCatalog
                 new("description", "Describing a control", "Wrap a tooltip around a control, and `Text` appears when "
                     + "the pointer rests on the control or it takes keyboard focus. On a menu or popover trigger, the "
                     + "tooltip shows again when Escape closes the popup and hands focus back.", typeof(TooltipExample)),
+                new("repeating-the-name", "Repeating the name", "A tooltip becomes its control's description. When "
+                    + "it only repeats what the control's name already says, as on an icon button, "
+                    + "`Describes=\"false\"` keeps screen readers from hearing the same words twice; the tooltip is "
+                    + "then hidden from them.", typeof(TooltipNameExample)),
                 new("placement", "Placement", "`Placement` picks the side a tooltip opens on, and it flips when "
                     + "there's no room. Placed to the side in a narrow window, it wraps to fit, or overlaps the control "
                     + "if its text can't wrap that far. `Align` lines it up with the control, and `ShowArrow` adds an "
@@ -14591,7 +14606,9 @@ public static class ExampleCatalog
                     + "default.", typeof(PopoverSizeExample)),
                 new("custom-trigger", "A custom trigger", "Put `@attributes=\"context.Attributes\"` on your own "
                     + "button inside `Trigger`. It takes the place of the popover's button and gets the built-in "
-                    + "trigger's behavior and attributes.", typeof(PopoverTriggerExample)),
+                    + "trigger's behavior and attributes. Without a `Title`, the trigger names the panel; "
+                    + "`PanelLabelledBy` takes the id of an element that names it better, here \"Your account\" in "
+                    + "place of the person's name.", typeof(PopoverTriggerExample)),
                 new("disabled", "Disabled", "`Disabled` turns off a popover's trigger, built in or custom, so neither "
                     + "a click, the keyboard nor the pointer resting on it opens the panel.",
                     typeof(PopoverDisabledExample)),
