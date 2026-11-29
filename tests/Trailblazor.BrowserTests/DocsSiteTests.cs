@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.RegularExpressions;
 using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
@@ -719,6 +720,24 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Contains("(https://trailblazor.dev/components/select.md)", index);
         Assert.StartsWith("# Select\n", await select.Content.ReadAsStringAsync(cancel));
         Assert.Contains("# Getting started\n", await client.GetStringAsync("llms-full.txt", cancel));
+    }
+
+    // A deep link answers with the page's own index.html, after the redirect that adds the trailing slash, and the
+    // app then starts on that page.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DeepLink_ShouldAnswerWithThePagesOwnTitleAndStartTheAppThere_WhenOpened(string browser)
+    {
+        using var client = new HttpClient { BaseAddress = Fixture.DocsAddress };
+        using var response = await client.GetAsync("components/tree-view", TestContext.Current.CancellationToken);
+
+        var page = await OpenDocsAsync(browser, "components/tree-view");
+
+        Assert.Equal((HttpStatusCode.OK, "/components/tree-view/"),
+            (response.StatusCode, response.RequestMessage!.RequestUri!.AbsolutePath));
+        Assert.Contains("<title>Tree view · Trailblazor</title>",
+            await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        await Expect(page.Locator(".docs-main h1").First).ToHaveTextAsync("Tree view");
+        await Expect(page).ToHaveTitleAsync("Tree view · Trailblazor");
     }
 
     // PageMarkdownTests covers what is copied and said; this checks the clipboard and the tab a browser opens.

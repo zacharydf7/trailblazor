@@ -1,6 +1,7 @@
 using Trailblazor.Docs.Markdown;
 
-// Writes the docs site's pages as Markdown, with llms.txt and llms-full.txt, into the published site:
+// Writes each docs page into the published site as Markdown and as its own index.html, plus llms.txt,
+// llms-full.txt, sitemap.xml and robots.txt:
 // dotnet run --project tools/Trailblazor.Docs.Markdown -- publish/wwwroot
 if (args.Length != 1)
 {

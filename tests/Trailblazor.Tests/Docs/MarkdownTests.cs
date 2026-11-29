@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text.RegularExpressions;
 using Trailblazor.Docs.Examples;
 using Trailblazor.Docs.Markdown;
 
@@ -116,6 +118,55 @@ public class MarkdownTests
         Assert.Equal(GuideCatalog.All.Count + 2 * ExampleCatalog.All.Count, pages.Count);
         Assert.All(pages, page =>
             Assert.Contains($"\n- [{page.Title}]({DocsMarkdown.Site}{page.Path}.md): {page.Summary}\n", index));
+    }
+
+    [Fact]
+    public async Task PublishedSite_ShouldHaveAPageForEveryRoute_WhenPublished()
+    {
+        var pages = await Pages.Value;
+        var cancel = TestContext.Current.CancellationToken;
+        var root = Directory.CreateTempSubdirectory("trailblazor-site-");
+        await File.WriteAllTextAsync(Path.Combine(root.FullName, "index.html"),
+            "<html><head>\n    <title>Trailblazor</title>\n</head><body></body></html>", cancel);
+
+        try
+        {
+            // Twice, as the browser tests' build runs it on a site it already wrote.
+            await DocsMarkdown.WriteAsync(root.FullName, pages);
+            await DocsMarkdown.WriteAsync(root.FullName, pages);
+
+            var sitemap = await File.ReadAllTextAsync(Path.Combine(root.FullName, "sitemap.xml"), cancel);
+            var routes = GuideCatalog.All.Select(guide => guide.Path).Concat(ExampleCatalog.All
+                .SelectMany(example => new[] { $"components/{example.Name}", $"components/{example.Name}/api" }));
+            Assert.All(routes, route =>
+            {
+                var page = pages.Single(page => page.Path == route);
+                var html = File.ReadAllText(Path.Combine(root.FullName, route, "index.html"));
+                var title = $"{WebUtility.HtmlEncode(page.Title)} · Trailblazor";
+                var address = $"{DocsMarkdown.Site}{route}/";
+                Assert.Single(Regex.Matches(html, "<title>"));
+                Assert.Contains($"<title>{title}</title>", html);
+                Assert.Contains($"<meta name=\"description\" content=\"{WebUtility.HtmlEncode(page.Summary)}\" />",
+                    html);
+                Assert.Contains($"<link rel=\"canonical\" href=\"{address}\" />", html);
+                Assert.Contains($"type=\"text/markdown\" href=\"{DocsMarkdown.Site}{route}.md\"", html);
+                Assert.Contains($"<meta property=\"og:title\" content=\"{title}\" />", html);
+                Assert.Contains($"<meta property=\"og:url\" content=\"{address}\" />", html);
+                Assert.Contains($"<loc>{address}</loc>", sitemap);
+            });
+            Assert.Contains($"<loc>{DocsMarkdown.Site}</loc>", sitemap);
+            // The home page gets its own tags, and an address with no page of its own keeps the generic head.
+            Assert.Contains($"<link rel=\"canonical\" href=\"{DocsMarkdown.Site}\" />",
+                await File.ReadAllTextAsync(Path.Combine(root.FullName, "index.html"), cancel));
+            Assert.DoesNotContain("rel=\"canonical\"",
+                await File.ReadAllTextAsync(Path.Combine(root.FullName, "404.html"), cancel));
+            Assert.Contains($"Sitemap: {DocsMarkdown.Site}sitemap.xml",
+                await File.ReadAllTextAsync(Path.Combine(root.FullName, "robots.txt"), cancel));
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
     }
 
     [Fact]

@@ -73,7 +73,11 @@ public sealed class BrowserFixture : IAsyncLifetime
         {
             Mappings = { [".dat"] = "application/octet-stream", [".md"] = "text/markdown" },
         };
+        // As on Pages, a folder's index.html answers for it, after a redirect that adds the trailing slash. Routing
+        // comes after, or the fallback would claim the folder's address first.
+        site.UseDefaultFiles();
         site.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = types });
+        site.UseRouting();
         site.MapFallbackToFile("index.html");
         await site.StartAsync();
         var address = site.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!;

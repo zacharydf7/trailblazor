@@ -62,12 +62,13 @@ jobs:
       - run: dotnet publish docs/Trailblazor.Docs --configuration Release --output publish
 
       # Search engines and coding assistants don't run the site's WebAssembly, so each page is also published as
-      # Markdown, with llms.txt to list them.
+      # Markdown, with llms.txt to list them. Each page also gets an index.html of its own, with its title and
+      # description, so a link to it answers 200, and sitemap.xml lists them.
       - name: Write the pages as Markdown
         run: dotnet run --project tools/Trailblazor.Docs.Markdown --configuration Release -- publish/wwwroot
 
       # The base follows Pages' settings: a custom domain serves the site at its root, and otherwise it's under the
-      # repository's name. Pages answers a link to any page with 404.html.
+      # repository's name. For an address with no page of its own, Pages serves 404.html.
       - name: Prepare the site for Pages
         working-directory: publish/wwwroot
         env:
@@ -76,9 +77,10 @@ jobs:
         run: |
           BASE=$(gh api "repos/$REPO/pages" --jq '.html_url | sub("^https?://[^/]+"; "")')
           case "$BASE" in /|/*/) ;; *) echo "::error::Unexpected Pages base: '$BASE'"; exit 1 ;; esac
-          sed -i "s|<base href=\"/\" />|<base href=\"$BASE\" />|" index.html
+          find . \( -name index.html -o -name 404.html \) \
+            -exec sed -i "s|<base href=\"/\" />|<base href=\"$BASE\" />|" {} +
           grep -q "<base href=\"$BASE\" />" index.html
-          cp index.html 404.html
+          grep -q "<base href=\"$BASE\" />" 404.html
 
       - uses: actions/upload-pages-artifact@v4
         with:
