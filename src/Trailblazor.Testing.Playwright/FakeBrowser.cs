@@ -3,16 +3,17 @@ using Microsoft.Playwright;
 namespace Trailblazor.Testing.Playwright;
 
 /// <summary>Stands in for the browser's clipboard, which Chromium writes to only with permission and other browsers
-/// give a test no way to read back, and for its save dialog and eyedropper, which a test can't answer. A test reads what the app copied and saved, and says how
-/// the user answers, with <c>page.Tb().Browser</c>, as a bUnit test does with <c>FakeBrowserService</c>.
-/// Downloads still go through Playwright's own download events.</summary>
+/// give a test no way to read back, and for its save dialog and eyedropper, which a test can't answer. A test reads
+/// what the app copied and saved, and says how the user answers, with <c>page.Tb().Browser</c>, as a bUnit test does
+/// with <c>FakeBrowserService</c>. Downloads still go through Playwright's own download events.</summary>
 public static class FakeBrowser
 {
     // What the page records lives in window.trailblazorFakeBrowser until the page loads again. A page that isn't
     // secure has no clipboard, so the fake gives it one.
     private const string Script = """
         (() => {
-            const fake = window.trailblazorFakeBrowser = { copied: [], saves: [], cancelsSave: false, pickedColor: null };
+            const fake = window.trailblazorFakeBrowser =
+                { copied: [], saves: [], cancelsSave: false, pickedColor: null };
             if (!navigator.clipboard) {
                 Object.defineProperty(navigator, 'clipboard', { value: {}, configurable: true });
             }

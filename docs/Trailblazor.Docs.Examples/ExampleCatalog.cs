@@ -3594,8 +3594,8 @@ public static class ExampleCatalog
             TestingTips =
             [
                 "`CopyButton(label)` finds it by its `Labels.Copy` words, kept in `data-label` while it shows how a "
-                    + "copy went, or finds the only one when no label is given. `CopyAsync()` presses it and returns the "
-                    + "text copied, and `State` (`StateAsync()` in Playwright) reads `idle`, `copied` or `failed`.",
+                    + "copy went, or finds the only one when no label is given. `CopyAsync()` presses it and returns "
+                    + "the text copied, and `State` (`StateAsync()` in Playwright) reads `idle`, `copied` or `failed`.",
                 "A button with words is named by what it shows, so a role locator for \"Copy\" stops matching after "
                     + "a press; find it with `CopyButton()` instead.",
                 "\"Copied\" shows for two seconds, so assert it right after the press, or hold it in bUnit with a "
