@@ -3599,6 +3599,12 @@
         display: none;
     }
 
+    .tb-chat__suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--tb-space-2);
+    }
+
     .tb-chat__composer {
         display: grid;
         grid-template-columns: 1fr auto auto;

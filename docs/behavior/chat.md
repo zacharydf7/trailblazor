@@ -17,6 +17,7 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 ## Pointer
 
 - [x] Without `OnStop`, the send button stays off while the box is blank and no file is chosen. `TbChatTests.Send_ShouldDoNothingAndStayOff_WhenTheBoxIsBlank`
+- [x] `Suggestions` show as a group of buttons above the box; picking one raises `OnSuggestion` with its text, or without it sends the text as a message and leaves the box as it was; such sends wait, with the buttons off but focusable, while a message is being sent or Stop shows. `TbChatTests.Suggestions_ShouldRaiseOnSuggestionWithTheText_WhenOneIsPicked`, `TbChatTests.Suggestions_ShouldSendTheTextAndKeepTheBox_WhenOneIsPickedWithoutOnSuggestion`, `TbChatTests.Suggestions_ShouldWaitAndStayFocusable_WhenAReplyStreamsInAChatWithOnStop`, `ChatTests.Suggestion_ShouldSendItsText_WhenPickedInAChatWithoutOnSuggestion`
 - [x] With `OnStop`, the send button turns into Stop while a reply streams, and pressing it raises `OnStop`; without `OnStop`, Send stays. `TbChatTests.Stop_ShouldTakeTheSendButtonsPlaceAndRaiseOnStop_WhenAReplyStreams`, `TbChatTests.Stop_ShouldNotShow_WhenTheChatHasNoOnStop`
 - [x] The attach button chooses files to go with the next message, and each chosen file can be taken back out. `TbChatTests.Attach_ShouldSendTheChosenFilesAndLetOneBeRemoved_WhenFilesAreChosen`, `ChatTests.Helper_ShouldSendWithAFileAndReadTheMessages_WhenUsed`
 - [x] The view follows new messages while the newest is in view; scrolled up, it stays put and a "Newest messages" button takes the user back. `ChatTests.Feed_ShouldFollowNewMessagesOnlyWhileAtTheNewest_WhenTheyArrive`
@@ -35,8 +36,9 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 - [x] A message's files show as links. `TbChatTests.Attachments_ShouldShowAsLinks_WhenAMessageHasFiles`
 - [x] A message's time shows in the chat's `TimeZone`, else the shared time zone. `TbTimestampTests.Chat_ShouldShowTimesInTheCascadedTimeZone_WhenOneIsCascaded`, `TbChatTests.Time_ShouldShowInTheChatsTimeZone_WhenOneIsGiven`
 - [x] In forced colors, each message keeps its border. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`
-- [x] Its page says what it counts with a `TelemetryName`: shown, each message sent with the action `send`, and each press of Stop with `stop`. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
+- [x] Its page says what it counts with a `TelemetryName`: shown, each message sent with the action `send`, each press of Stop with `stop`, and each suggestion picked with `suggestion`, along with `send` when the pick sends it. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
 - [x] The chosen files are a list named "Attachments" (`Labels.Attachments`). `TbChatTests.Attach_ShouldListTheChosenFilesInANamedChipGroup_WhenFilesAreChosen`
+- [x] The suggestions are a group named "Suggestions" (`Labels.Suggestions`), and each suggestion is named by its text. `TbChatTests.Suggestions_ShouldRaiseOnSuggestionWithTheText_WhenOneIsPicked`
 - [x] Removing a chosen file moves focus to the file in its place, or the one before it, and removing the only one left moves it to the message box, never to the page. `ChatTests.Attach_ShouldMoveFocusToTheNextFileThenTheBox_WhenAttachmentsAreRemoved`
 
 ## Not applicable

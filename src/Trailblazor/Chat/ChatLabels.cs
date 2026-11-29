@@ -23,6 +23,10 @@ public sealed record ChatLabels
     /// <see cref="TbStrings.ChatAttachments"/>.</summary>
     public string? Attachments { get; init; }
 
+    /// <summary>Names the group of <c>Suggestions</c>. Leave it null for the app's text for
+    /// <see cref="TbStrings.ChatSuggestions"/>.</summary>
+    public string? Suggestions { get; init; }
+
     /// <summary>Says that one person is typing, with <c>{0}</c> for their name. Leave it null for the app's text for
     /// <see cref="TbStrings.ChatTyping"/>.</summary>
     public string? Typing { get; init; }

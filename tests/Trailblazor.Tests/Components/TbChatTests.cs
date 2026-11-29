@@ -67,6 +67,59 @@ public class TbChatTests : BunitContext
     }
 
     [Fact]
+    public async Task Suggestions_ShouldRaiseOnSuggestionWithTheText_WhenOneIsPicked()
+    {
+        List<string> picked = [];
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.Suggestions, ["Yes, book it", "Not yet"])
+            .Add(chat => chat.OnSuggestion, (string suggestion) => picked.Add(suggestion)));
+
+        await cut.Tb().Chat().ChooseSuggestionAsync("Not yet");
+
+        var group = cut.Find("[data-part=suggestions]");
+        Assert.Equal(("group", "Suggestions"), (group.GetAttribute("role"), group.GetAttribute("aria-label")));
+        Assert.Equal(["Not yet"], picked);
+        Assert.Empty(_sent);
+    }
+
+    [Fact]
+    public async Task Suggestions_ShouldSendTheTextAndKeepTheBox_WhenOneIsPickedWithoutOnSuggestion()
+    {
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.Suggestions, ["Yes, book it"]));
+        await cut.Find("[data-part=input]").InputAsync(new ChangeEventArgs { Value = "Half written" });
+
+        await cut.Tb().Chat().ChooseSuggestionAsync("Yes, book it");
+
+        Assert.Equal("Yes, book it", _sent.Single().Text);
+        Assert.Equal("Half written", cut.Find("[data-part=input]").GetAttribute("value"));
+    }
+
+    [Fact]
+    public async Task ChooseSuggestionAsync_ShouldThrow_WhenTheChatHasNoSuchSuggestionOrIsDisabled()
+    {
+        var cut = RenderChat([], parameters => parameters.Add(chat => chat.Suggestions, ["Yes, book it"]));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Chat().ChooseSuggestionAsync("Maybe"));
+        cut.Render(parameters => parameters.Add(chat => chat.Disabled, true));
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().Chat().ChooseSuggestionAsync("Yes, book it"));
+    }
+
+    [Fact]
+    public async Task Suggestions_ShouldWaitAndStayFocusable_WhenAReplyStreamsInAChatWithOnStop()
+    {
+        var cut = RenderChat([From(Robin, "1", "The trail") with { IsStreaming = true }], parameters => parameters
+            .Add(chat => chat.Suggestions, ["Yes, book it"]).Add(chat => chat.OnStop, () => { }));
+
+        var button = cut.Find("[data-part=suggestion]");
+        button.Click();
+
+        Assert.Empty(_sent);
+        Assert.Equal(("true", null), (button.GetAttribute("aria-disabled"), button.GetAttribute("disabled")));
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().Chat().ChooseSuggestionAsync("Yes, book it"));
+    }
+
+    [Fact]
     public async Task Stop_ShouldNotShow_WhenTheChatHasNoOnStop()
     {
         var cut = RenderChat([From(Robin, "1", "The trail") with { IsStreaming = true }]);

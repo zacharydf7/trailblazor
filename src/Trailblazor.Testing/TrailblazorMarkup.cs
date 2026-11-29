@@ -2215,6 +2215,23 @@ public sealed class TbChatDriver
         await composer.SubmitAsync();
     }
 
+    /// <summary>Picks the suggestion with this text, which raises <c>OnSuggestion</c> or sends it. A chat without that
+    /// suggestion throws, and so does one without its composer, which shows the suggestions, or with <c>Disabled</c>
+    /// set, and a pick while the suggestions wait.</summary>
+    public async Task ChooseSuggestionAsync(string suggestion)
+    {
+        Composer();
+        var button = _find().QuerySelectorAll(":scope > [data-part=suggestions] [data-part=suggestion]")
+            .FirstOrDefault(button => button.TextContent.Trim() == suggestion)
+            ?? throw new InvalidOperationException($"This chat has no suggestion \"{suggestion}\".");
+        if (button.GetAttribute("aria-disabled") == "true")
+        {
+            throw new InvalidOperationException("The suggestions wait while a message is being sent or Stop shows.");
+        }
+
+        await button.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
     /// <summary>Presses Stop, which raises <c>OnStop</c>. The send button turns into Stop only while a message is
     /// streaming and the chat has <c>OnStop</c>, so otherwise this throws, as it does for a chat without its composer
     /// or with <c>Disabled</c> set.</summary>

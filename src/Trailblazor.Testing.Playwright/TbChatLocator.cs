@@ -39,6 +39,31 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         });
     }
 
+    /// <summary>Picks the suggestion with this text and waits until the app's <c>OnSuggestion</c>, or <c>OnSend</c> when
+    /// it sends, has run. A chat without that suggestion throws, and so does one without its composer, which shows the
+    /// suggestions, or with <c>Disabled</c> set, and a pick while the suggestions wait.</summary>
+    public async Task ChooseSuggestionAsync(string suggestion)
+    {
+        await ComposerAsync();
+        var button = Chat.Locator(":scope > [data-part=suggestions] [data-part=suggestion]")
+            .GetByText(suggestion, new() { Exact = true });
+        if (await button.CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"This chat has no suggestion \"{suggestion}\".");
+        }
+
+        if (await button.GetAttributeAsync("aria-disabled") == "true")
+        {
+            throw new InvalidOperationException("The suggestions wait while a message is being sent or Stop shows.");
+        }
+
+        await Commit.CountedAsync(Chat, "data-commits", async () =>
+        {
+            await button.ClickAsync();
+            return true;
+        });
+    }
+
     /// <summary>Presses Stop and waits until the app's <c>OnStop</c> has run. The send button turns into Stop only
     /// while a message is streaming and the chat has <c>OnStop</c>, so otherwise this throws, as it does for a chat
     /// without its composer or with <c>Disabled</c> set.</summary>

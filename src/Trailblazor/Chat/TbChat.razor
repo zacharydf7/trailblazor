@@ -58,6 +58,18 @@
     <TbButton Variant="Variant.Outlined" Size="Size.Small" data-part="newest" class="tb-chat__newest">
         @Text(Labels.Newest, TbStrings.ChatNewest)
     </TbButton>
+    @if (ShowComposer && Suggestions.Count > 0)
+    {
+        <div role="group" aria-label="@Text(Labels.Suggestions, TbStrings.ChatSuggestions)" data-part="suggestions"
+             class="tb-chat__suggestions">
+            @foreach (var suggestion in Suggestions)
+            {
+                <TbButton Variant="Variant.Outlined" Size="Size.Small" Disabled="@(Disabled || SuggestionsWait)"
+                          FocusableWhenDisabled="@(!Disabled)" data-part="suggestion"
+                          OnClick="() => SuggestAsync(suggestion)">@suggestion</TbButton>
+            }
+        </div>
+    }
     @if (ShowComposer)
     {
         <form data-part="composer" class="tb-chat__composer" @onsubmit="SendAsync" @onsubmit:preventDefault>

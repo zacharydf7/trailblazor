@@ -183,4 +183,15 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(send).ToBeVisibleAsync();
         Assert.NotEqual(Whole, (await chat.MessagesAsync())[^1]);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Suggestion_ShouldSendItsText_WhenPickedInAChatWithoutOnSuggestion(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/chat");
+        var chat = page.Tb().Chat("Trip planning");
+
+        await chat.ChooseSuggestionAsync("Can we start earlier?");
+
+        Assert.Equal("You: Can we start earlier?", (await chat.MessagesAsync())[^1]);
+    }
 }

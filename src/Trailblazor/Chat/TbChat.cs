@@ -66,8 +66,19 @@ public partial class TbChat
     [Parameter]
     public EventCallback OnStop { get; set; }
 
-    /// <summary>Shows the box to write a message, with its send button. On by default; turn it off for a chat people
-    /// only read.</summary>
+    /// <summary>Quick replies shown as buttons above the box, with the composer, such as "Yes, book it". Picking one
+    /// raises <see cref="OnSuggestion"/>, or without a handler sends its text as a message through <see cref="OnSend"/>;
+    /// those sends wait, as Enter's do, while a message is being sent or Stop shows, and the buttons are off
+    /// meanwhile.</summary>
+    [Parameter]
+    public IReadOnlyList<string> Suggestions { get; set; } = [];
+
+    /// <summary>Raised with a suggestion's text when the user picks it, in place of sending it.</summary>
+    [Parameter]
+    public EventCallback<string> OnSuggestion { get; set; }
+
+    /// <summary>Shows the box to write a message, with its send button and any <see cref="Suggestions"/>. On by default;
+    /// turn it off for a chat people only read.</summary>
     [Parameter]
     public bool ShowComposer { get; set; } = true;
 
@@ -99,8 +110,8 @@ public partial class TbChat
 
     /// <summary>A label this chat's use is counted under, such as <c>"support"</c>, so the app can see how people use
     /// it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders, and
-    /// in <c>trailblazor.control.used</c> each time a message is sent or Stop is pressed. Nothing the user writes is
-    /// recorded.</summary>
+    /// in <c>trailblazor.control.used</c> each time a message is sent, Stop is pressed or a suggestion is picked.
+    /// Nothing the user writes or picks is recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -286,22 +297,54 @@ public partial class TbChat
         }
     }
 
-    // Counts every send, refused or not, once it's done, so a test can wait for the app's answer. The box clears at
-    // once, so the user can write the next message, but a second send before the first has been handled is refused.
-    private async Task SendAsync()
+    // Without OnSuggestion, a pick sends as if typed and sent, keeping whatever the box holds, and is counted only if
+    // the send goes ahead.
+    private bool SuggestionsWait => !OnSuggestion.HasDelegate && (_sending || Stoppable);
+
+    private async Task SuggestAsync(string suggestion)
     {
-        var text = _draft.Trim();
+        if (!OnSuggestion.HasDelegate)
+        {
+            await SendAsync(suggestion, fromBox: false);
+            return;
+        }
+
+        Telemetry.Used(TelemetryName, "suggestion");
         try
         {
-            if (_sending || Disabled || Stoppable || (text.Length == 0 && _files.Count == 0))
+            await OnSuggestion.InvokeAsync(suggestion);
+        }
+        finally
+        {
+            _commits++;
+        }
+    }
+
+    // Counts every send, refused or not, once it's done, so a test can wait for the app's answer. The box clears at
+    // once, so the user can write the next message, but a second send before the first has been handled is refused.
+    private Task SendAsync() => SendAsync(_draft.Trim(), fromBox: true);
+
+    private async Task SendAsync(string text, bool fromBox)
+    {
+        try
+        {
+            if (_sending || Disabled || Stoppable || (text.Length == 0 && (!fromBox || _files.Count == 0)))
             {
                 return;
             }
 
             _sending = true;
-            ChatSend send = new(text, [.. _files]);
-            _draft = "";
-            _files.Clear();
+            ChatSend send = new(text, fromBox ? [.. _files] : []);
+            if (fromBox)
+            {
+                _draft = "";
+                _files.Clear();
+            }
+            else
+            {
+                Telemetry.Used(TelemetryName, "suggestion");
+            }
+
             Telemetry.Used(TelemetryName, "send");
             try
             {

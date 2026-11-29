@@ -153,6 +153,9 @@ public static class TbStrings
     /// <summary>"Attachments": names a chat's list of files chosen to send.</summary>
     public const string ChatAttachments = "Chat.Attachments";
 
+    /// <summary>"Suggestions": names a chat's group of quick replies.</summary>
+    public const string ChatSuggestions = "Chat.Suggestions";
+
     /// <summary>"{0} is typing…": shown under a chat's messages while one person types; {0} is their name.</summary>
     public const string ChatTyping = "Chat.Typing";
 
@@ -2298,6 +2301,7 @@ public static class TbStrings
         [ChatMessage] = "Message",
         [ChatSend] = "Send",
         [ChatStop] = "Stop",
+        [ChatSuggestions] = "Suggestions",
         [ChatAttach] = "Attach files",
         [ChatAttachments] = "Attachments",
         [ChatTyping] = "{0} is typing…",

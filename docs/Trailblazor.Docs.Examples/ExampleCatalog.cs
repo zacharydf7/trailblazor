@@ -2473,7 +2473,10 @@ public static class ExampleCatalog
                     + "what the user wrote; Enter sends it and Shift+Enter starts a new line. `TypingAuthors` names who is "
                     + "typing, and a message with `IsStreaming` grows as its text arrives, as Robin's reply does here. "
                     + "With `OnStop`, the send button turns into Stop while a reply streams, as here, and Enter doesn't "
-                    + "send meanwhile. `AllowAttachments` adds a button that chooses files to send, "
+                    + "send meanwhile. `Suggestions` shows quick replies as buttons above the box, as here: picking one "
+                    + "raises `OnSuggestion`, or without it sends the text as a message, which waits, as Enter does, "
+                    + "while a message is being sent or Stop shows. `AllowAttachments` adds a button that chooses files "
+                    + "to send, "
                     + "which show as chips above the box, each with a remove button, and a message's `Attachments` "
                     + "show as links. `ShowComposer=\"false\"` leaves out the box for a chat people only read.",
                     typeof(ChatExample)),
@@ -2486,9 +2489,10 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Moves into the messages, to the one that last had focus or else the newest, then to the "
-                    + "box and its buttons."),
+                    + "suggestions, the box and its buttons."),
                 new(["Page Down", "Page Up"], "Moves to the next or previous message.") { When = "In the messages" },
-                new(["Ctrl+End"], "Moves to the first control after the messages, such as the box.")
+                new(["Ctrl+End"],
+                    "Moves to the first control after the messages, such as a suggestion or the box.")
                     { When = "In the messages" },
                 new(["Ctrl+Home"], "Moves to the last control before the messages.") { When = "In the messages" },
                 new(["Enter"], "Sends the message, unless a Stop button shows.") { When = "In the box" },
@@ -2500,7 +2504,8 @@ public static class ExampleCatalog
                     + "(`Labels.Messages`), so the feed doesn't repeat the region's name, and each message is an "
                     + "`article` named by its author and time, with its place and the total.",
                 "The box is named \"Message\", the buttons \"Attach files\" and \"Send\", or, with `OnStop` while a "
-                    + "reply streams, \"Stop\", and the chosen files' list \"Attachments\", all changeable with `Labels`.",
+                    + "reply streams, \"Stop\", the chosen files' list \"Attachments\", and the suggestions' group "
+                    + "\"Suggestions\", all changeable with `Labels`. Each suggestion is named by its text.",
             ],
             Announcements =
             [
@@ -2528,7 +2533,7 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "The messages show, and sending works once the page is interactive.",
+                "The messages show, and sending and the suggestions work once the page is interactive.",
             ],
             Ready = new(".tb-chat", "the chat"),
             Target = new("region", "Trip planning"),
@@ -2544,6 +2549,8 @@ public static class ExampleCatalog
                 new("attachment", "One file's link."),
                 new("typing", "Who is typing."),
                 new("newest", "The button that goes back to the newest message."),
+                new("suggestions", "The group of quick replies above the box."),
+                new("suggestion", "One quick reply."),
                 new("composer", "The box and its buttons."),
                 new("input", "The box the user writes in."),
                 new("chosen", "The files chosen to go with the next message."),
@@ -2561,6 +2568,9 @@ public static class ExampleCatalog
                 "`SendAsync(text)` writes and sends a message, and in Playwright waits until `OnSend` has run, which "
                     + "the chat counts in `data-commits`.",
                 "`AttachAsync(paths)` chooses files for the next message.",
+                "`ChooseSuggestionAsync(text)` picks a suggestion, and in Playwright waits until `OnSuggestion`, or "
+                    + "`OnSend` when it sends, has run; it throws when no suggestion has that text or the chat is "
+                    + "disabled.",
                 "`StopAsync()` presses Stop, and in Playwright waits until `OnStop` has run; it throws when no Stop "
                     + "shows or the chat is disabled.",
                 "The chosen files are a list named \"Attachments\": `GetByRole(AriaRole.List, new() { Name = "
@@ -2572,7 +2582,8 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"support-chat\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders, and `trailblazor.control.used` with the action `send` each time the user sends "
-                    + "a message and `stop` each time they press Stop. The messages and files are never recorded.",
+                    + "a message, `stop` each time they press Stop and `suggestion` each time they pick a suggestion, along "
+                    + "with `send` when the pick sends it. The messages, files and suggestions are never recorded.",
             ],
         },
         new("ai-prompt", "AI prompt", ExampleCategory.Inputs,

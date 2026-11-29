@@ -9089,3 +9089,10 @@ Trailblazor.TbDateRangePicker<TDate>.FirstDayOfWeek.get -> System.DayOfWeek?
 Trailblazor.TbDateRangePicker<TDate>.FirstDayOfWeek.set -> void
 Trailblazor.TbDateTimePicker<TDateTime>.FirstDayOfWeek.get -> System.DayOfWeek?
 Trailblazor.TbDateTimePicker<TDateTime>.FirstDayOfWeek.set -> void
+Trailblazor.ChatLabels.Suggestions.get -> string?
+Trailblazor.ChatLabels.Suggestions.init -> void
+Trailblazor.TbChat.OnSuggestion.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Trailblazor.TbChat.OnSuggestion.set -> void
+Trailblazor.TbChat.Suggestions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.TbChat.Suggestions.set -> void
+const Trailblazor.TbStrings.ChatSuggestions = "Chat.Suggestions" -> string!

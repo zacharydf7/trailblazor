@@ -1,12 +1,13 @@
 @implements IDisposable
 
 <TbChat AriaLabel="Trip planning" Messages="_messages" CurrentAuthorId="@You.Id" TypingAuthors="_typing"
-        OnSend="Send" OnStop="Stop" Placeholder="Write to Robin" TelemetryName="trip-chat"
+        OnSend="Send" OnStop="Stop" Suggestions="Suggestions" Placeholder="Write to Robin" TelemetryName="trip-chat"
         Style="max-inline-size: 32rem" />
 
 @code {
     private static readonly ChatAuthor You = new("you", "You");
     private static readonly ChatAuthor Robin = new("robin", "Robin");
+    private static readonly string[] Suggestions = ["Sounds good", "Can we start earlier?"];
     private readonly CancellationTokenSource _closing = new();
     private List<ChatMessage> _messages =
     [
