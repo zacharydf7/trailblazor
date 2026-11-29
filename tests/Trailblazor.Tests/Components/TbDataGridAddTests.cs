@@ -223,7 +223,6 @@ public class TbDataGridAddTests : BunitContext
     }
 
     [Theory]
-    [InlineData("virtualized")]
     [InlineData("no NewItem")]
     [InlineData("no OnRowAdd")]
     [InlineData("no editable column")]
@@ -248,8 +247,6 @@ public class TbDataGridAddTests : BunitContext
         {
             parameters.Add(grid => grid.Items, new List<Trail>()).Add(grid => grid.AriaLabel, "Trails")
                 .Add(grid => grid.KeySelector, trail => trail.Id).Add(grid => grid.EditMode, GridEditMode.Row)
-                .Add(grid => grid.Virtualize, setup == "virtualized")
-                .Add(grid => grid.Height, setup == "virtualized" ? "20rem" : null)
                 .AddChildContent<TbColumn<Trail>>(column => column.Add(name => name.Field, trail => trail.Name)
                     .Add(name => name.Editable, setup != "no editable column"));
             if (setup != "no NewItem")

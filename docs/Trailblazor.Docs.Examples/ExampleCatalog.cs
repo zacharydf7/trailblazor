@@ -15676,6 +15676,13 @@ public static class ExampleCatalog
                     + "to any row held in memory. With a `DataProvider`, rows load as they scroll into view, and "
                     + "`ScrollToAsync` finds only a loaded row.",
                     typeof(DataGridVirtualExample)),
+                new("virtual-add", "Add to virtual rows", "With `Virtualize`, Add row works as in "
+                    + "[Add rows](components/data-grid#add-rows), and the new row stays in view under the header while "
+                    + "the rows scroll beneath it, until it's saved or dropped; in a grid that edits in batches, so do "
+                    + "the added rows, until the changes are saved or discarded. Scroll down, then press Add row. Once "
+                    + "the new row is saved, the grid scrolls to it and puts focus on its first editable cell; with a "
+                    + "`DataProvider`, it can do that only when the saved row is among the rows loaded.",
+                    typeof(DataGridVirtualAddExample)),
                 new("virtual-columns", "Virtual columns", "With `VirtualizeColumns`, the grid draws only the "
                     + "columns in view and two either side, so it can hold hundreds of columns, such as one for each "
                     + "day of a year. "
@@ -15750,8 +15757,10 @@ public static class ExampleCatalog
                     + "before anything is typed drops it. Once every cell passes its checks, `OnRowAdd` gets the new "
                     + "item, with each value set on it that its column can set, and the edit's `Values`, which hold "
                     + "them all; add it and the grid shows the rows again. A handler that sets the edit's `Error` "
-                    + "keeps the new row open and shows why: add a second Pine Hollow to see it. A grid that "
-                    + "virtualizes its rows, or shows no editable column, offers no Add row button. In a grid that "
+                    + "keeps the new row open and shows why: add a second Pine Hollow to see it. A grid that shows "
+                    + "no editable column offers no Add row button, and one that virtualizes its rows keeps the new "
+                    + "row in view under the header, as [Add to virtual rows](components/data-grid#virtual-add) "
+                    + "shows. In a grid that "
                     + "edits in batches, `NewItem` with `OnBatchSave` offers it too, as the demo in "
                     + "[Edit in batches](components/data-grid#batch-editing) shows. There, each press adds a row at "
                     + "the top, the newest first, with its first editable cell open, and its cells are edited one at "
@@ -16049,9 +16058,9 @@ public static class ExampleCatalog
                     + "its column's header. They carry no `aria-selected`, since they can't be selected.",
                 "A pinned column moves to its side of the table in the page's order too, so screen readers and Tab "
                     + "reach its cells in the order they show.",
-                "With `Virtualize`, the table's `aria-rowcount` holds the number of rows, headers and pinned rows "
-                    + "included, and each drawn row's `aria-rowindex` its place, so screen readers can say where a row "
-                    + "is among rows that aren't drawn.",
+                "With `Virtualize`, the table's `aria-rowcount` holds the number of rows, headers, pinned rows and "
+                    + "rows being added included, and each drawn row's `aria-rowindex` its place, so screen readers "
+                    + "can say where a row is among rows that aren't drawn.",
                 "While rows load the table is `aria-busy`, and while a group from a `DataProvider` loads its rows, "
                     + "its heading row is.",
                 "When a group from a `DataProvider` fails to load its rows, the grid reads out that the rows "
@@ -16073,8 +16082,9 @@ public static class ExampleCatalog
                     + "names it as its description.",
                 "Add row puts focus in the new row's first field. Once the row is saved, focus moves to its first "
                     + "editable cell, found by the new item's `KeySelector` key. When the saved row isn't on the page "
-                    + "shown, such as when sorting puts it on another page, focus moves to the first row. Canceling "
-                    + "the new row puts focus back on the Add row button.",
+                    + "shown, such as when sorting puts it on another page, focus moves to the first row. A virtualized "
+                    + "grid scrolls to the saved row first, which with a `DataProvider` it finds only among the rows "
+                    + "loaded. Canceling the new row puts focus back on the Add row button.",
                 "With cell navigation, when the row holding focus is removed, focus moves to the row that takes its "
                     + "place, or to the new last row if it was the last. With `Virtualize`, removing the last row leaves "
                     + "focus on the page, and so does scrolling the focused row out of view.",
@@ -16196,6 +16206,8 @@ public static class ExampleCatalog
                     + "applied."),
                 new("add-row", "The Add row button, with `NewItem` and `OnRowAdd`, or in a grid that edits in "
                     + "batches, `NewItem` and `OnBatchSave`."),
+                new("new-rows", "The body that holds a virtualized grid's rows being added, kept in view under the "
+                    + "header."),
                 new("group-by", "The list that chooses the columns to group by."),
                 new("column-chooser", "The Columns menu, which hides and shows columns."),
                 new("export", "The Export menu, which downloads the rows as a file."),

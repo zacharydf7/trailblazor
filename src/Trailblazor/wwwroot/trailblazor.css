@@ -10240,6 +10240,17 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         z-index: 2;
     }
 
+    /* A virtualized grid keeps the rows being added in view under the header, above the rows passing under them. */
+    .tb-data-grid--scrolls .tb-data-grid__new-rows {
+        position: sticky;
+        inset-block-start: var(--_tb-data-grid-header-size, 0);
+        z-index: 2;
+    }
+
+    .tb-data-grid__new-rows > tr {
+        background: var(--tb-color-surface);
+    }
+
     /* A pinned cell stays in view while the rows scroll sideways, so it hides the cells passing under it. */
     .tb-data-grid__table [data-pinned] {
         position: sticky;

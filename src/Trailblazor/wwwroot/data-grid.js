@@ -32,6 +32,14 @@ const fallbackRowHeight = 40;
 // The row of column headers, under any rows of group headings, even before the grid has any columns.
 const headerRowOf = table => [...table.tHead.rows].find(row => row.dataset.part !== 'bands');
 
+// A virtualized grid keeps the rows being added in a body of their own, above the body of the rows it draws.
+const addedBodyOf = table => table.querySelector(':scope > tbody[data-part=new-rows]');
+const rowsBodyOf = table => table.tBodies[table.tBodies.length - 1];
+const bodyRowsOf = table => [...table.tBodies].flatMap(body => [...body.rows]);
+// The rows above those a virtualized grid draws, and how tall they are: its header and the rows being added.
+const rowsAboveOf = table => table.tHead.rows.length + (addedBodyOf(table)?.rows.length ?? 0);
+const heightAboveOf = table => table.tHead.offsetHeight + (addedBodyOf(table)?.offsetHeight ?? 0);
+
 // A table's rows that hold cells, leaving out a virtualized grid's spacers and the rows it hides.
 const linesOf = table => [...table.rows].filter(row => row.cells.length > 0 && !row.hasAttribute('aria-hidden'));
 const isGridRole = table => ['grid', 'treegrid'].includes(table.getAttribute('role'));
@@ -133,7 +141,8 @@ export function createDataGrid(table, waitForReorder) {
 
     // A pinned cell sticks just after the cells pinned before it on its side, so their widths are measured into the
     // variables its style reads, numbered from that side. Scroll padding as wide as the pinned cells, and as tall as
-    // a header and totals row that stay in view, keeps a focused cell or a row scrolled to from landing under them.
+    // the header, rows being added and totals row that stay in view, keeps a focused cell or a row scrolled to from
+    // landing under them.
     const headers = headerRowOf(table);
     const scroll = table.parentElement;
     const measurePins = () => {
@@ -156,7 +165,7 @@ export function createDataGrid(table, waitForReorder) {
             scroll.style.setProperty('--_tb-data-grid-header-size', head);
         }
 
-        const top = scrolls ? head : '';
+        const top = scrolls ? `${heightAboveOf(table)}px` : '';
         if (scroll.style.scrollPaddingBlockStart !== top) {
             scroll.style.scrollPaddingBlockStart = top;
         }
@@ -221,7 +230,7 @@ export function createDataGrid(table, waitForReorder) {
     watchPins();
 
     const rowHeight = () => {
-        const rows = [...table.tBodies[0].rows].filter(row => row.dataset.part === 'row');
+        const rows = [...rowsBodyOf(table).rows].filter(row => row.dataset.part === 'row');
         return rows.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0) / rows.length || 0;
     };
 
@@ -234,7 +243,7 @@ export function createDataGrid(table, waitForReorder) {
         };
         const watch = new MutationObserver(() => find() && done());
         const timer = setTimeout(done, 5000);
-        watch.observe(table.tBodies[0], { childList: true, subtree: true, attributeFilter: ['data-key'] });
+        watch.observe(rowsBodyOf(table), { childList: true, subtree: true, attributeFilter: ['data-key'] });
     });
 
     const navigation = createCellNavigation(table, scroll, rowHeight, waitFor, () => reportAfterReveal());
@@ -423,11 +432,11 @@ export function createDataGrid(table, waitForReorder) {
                 return;
             }
 
-            const anchor = [...table.tBodies[0].rows].find(other => other.hasAttribute('aria-rowindex'));
+            const anchor = [...rowsBodyOf(table).rows].find(other => other.hasAttribute('aria-rowindex'));
             if (anchor) {
-                const away = table.tHead.rows.length + index + 1 - Number(anchor.getAttribute('aria-rowindex'));
+                const away = rowsAboveOf(table) + index + 1 - Number(anchor.getAttribute('aria-rowindex'));
                 scroll.scrollTop += anchor.getBoundingClientRect().top - scroll.getBoundingClientRect().top
-                    - table.tHead.offsetHeight + away * rowHeight();
+                    - heightAboveOf(table) + away * rowHeight();
             }
         };
         const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
@@ -450,7 +459,7 @@ export function createDataGrid(table, waitForReorder) {
             place();
             settle();
         });
-        watch.observe(table.tBodies[0], { childList: true, subtree: true, attributeFilter: ['data-key', 'style'] });
+        watch.observe(rowsBodyOf(table), { childList: true, subtree: true, attributeFilter: ['data-key', 'style'] });
         inputs.forEach(name => scroll.addEventListener(name, stop, { passive: true }));
         stopKeeping = stop;
         settle();
@@ -549,7 +558,7 @@ export function createDataGrid(table, waitForReorder) {
         // After a delete in a plain table, which has no cells to focus, focus goes to the Delete button of the row in
         // the deleted one's place, or to the table's empty row when none is left.
         focusDelete(id) {
-            const row = id === null ? null : [...table.tBodies[0].rows].find(line => line.dataset.key === id);
+            const row = id === null ? null : bodyRowsOf(table).find(line => line.dataset.key === id);
             const target = row?.querySelector(':scope > td > [data-part=delete]')
                 ?? table.querySelector('[data-part=empty]');
             if (target && !target.matches('button')) {
@@ -561,7 +570,7 @@ export function createDataGrid(table, waitForReorder) {
         // A cell whose edit ended takes focus back once its field is gone, or its place does when the edit moved
         // its row away, such as by its sort.
         focusCell(id, column) {
-            const row = [...table.tBodies[0].rows].find(line => line.dataset.key === id);
+            const row = bodyRowsOf(table).find(line => line.dataset.key === id);
             const cell = row && [...row.cells].find(other => other.dataset.column === column);
             if (cell) {
                 navigation.focusCell(cell);
@@ -573,7 +582,7 @@ export function createDataGrid(table, waitForReorder) {
         async scrollToRow(id, index) {
             const scrolling = ++scrolls;
             stopKeeping();
-            const find = () => [...table.tBodies[0].rows].find(row => row.dataset.key === id);
+            const find = () => [...rowsBodyOf(table).rows].find(row => row.dataset.key === id);
             if (!find()) {
                 scroll.scrollTop = index * rowHeight();
             }
@@ -1036,7 +1045,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
         index = Math.min(Math.max(index, 1), rowCount(rows));
         let row = rowAt(index, rows);
         if (!row && isVirtual()) {
-            scroll.scrollTop = (index - table.tHead.rows.length - 1) * rowHeight();
+            scroll.scrollTop = (index - rowsAboveOf(table) - 1) * rowHeight();
             row = await waitFor(() => rowAt(index, linesOf(table)));
             const page = table.ownerDocument;
             const focused = page.activeElement;

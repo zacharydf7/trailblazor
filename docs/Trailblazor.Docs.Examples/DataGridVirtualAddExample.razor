@@ -1,0 +1,28 @@
+@* A thousand rows, of which only those in view are drawn, with a new row that stays under the header until saved. *@
+<TbDataGrid TItem="Reading" Items="_readings" AriaLabel="Station readings" KeySelector="reading => reading.Id"
+            Virtualize Height="20rem" Size="Size.Small" EditMode="GridEditMode.Row"
+            NewItem="() => new Reading { Id = _readings.Count + 1, Station = Stations[0] }" OnRowAdd="AddReading">
+    <TbColumn Field="reading => reading.Id" Title="Reading" />
+    <TbColumn Field="reading => reading.Station" Editable />
+    <TbColumn Field="reading => reading.TemperatureC" Title="Temperature (°C)" Format="N1" Editable />
+</TbDataGrid>
+
+@code {
+    private static readonly string[] Stations = ["Pine Hollow", "Eagle Ridge", "Cedar Flats", "Fern Gully"];
+
+    private readonly List<Reading> _readings = [.. Enumerable.Range(1, 1000).Select(id => new Reading
+    {
+        Id = id, Station = Stations[id % Stations.Length], TemperatureC = 12 + id * 7 % 150 / 10.0,
+    })];
+
+    private void AddReading(GridRowEdit<Reading> add) => _readings.Add(add.Item);
+
+    private sealed class Reading
+    {
+        public int Id { get; set; }
+
+        public string Station { get; set; } = "";
+
+        public double TemperatureC { get; set; }
+    }
+}

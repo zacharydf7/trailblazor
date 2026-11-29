@@ -738,9 +738,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // A virtualized table's aria-rowcount and aria-rowindex count its header rows too.
     private int HeaderRowCount => BandDepth + (HasFilterRow ? 2 : 1);
 
-    // The pinned top rows sit between the headers and the body, and the pinned bottom rows between the body and the
-    // totals, so they are numbered there.
-    private int RowsAboveBody => HeaderRowCount + (PinnedTopItems?.Count ?? 0);
+    // The rows being added, which a virtualized grid keeps above the rows it draws as they scroll.
+    private int NewRowCount => _added.Count + (AddingInRow is null ? 0 : 1);
+
+    // The headers come first, with the pinned top rows that stay in view with them, then a virtualized grid's rows
+    // being added, then the body; the pinned bottom rows sit between the body and the totals.
+    private int RowsAboveBody => HeaderRowCount + (PinnedTopItems?.Count ?? 0) + NewRowCount;
 
     private int RowsAboveFooter => RowsAboveBody + _total + (ShowsStatus ? 1 : 0);
 
@@ -812,7 +815,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // A failed, loading or empty grid shows one row saying so, which a virtualized table counts and numbers too, so
     // the keyboard can reach it.
-    private bool ShowsStatus => _failed || HasNoRows;
+    private bool ShowsStatus => _failed || HasNoRows && (IsLoading || NewRowCount == 0);
 
     // A virtualized grid's provider loads a few rows at a time, so only its count says whether there are any, and a
     // window it found empty past the rows reached, as after a filter while scrolled down, doesn't.
@@ -1176,9 +1179,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await done.Task;
     }
 
-    // Rows added to a batch grid show at the top, the newest first, each keyed by its own key.
-    private void AddedRows(RenderTreeBuilder builder)
+    // Rows added to a batch grid show at the top, the newest first, each keyed by its own key, then the new row a row
+    // edit opens.
+    private void NewRows(RenderTreeBuilder builder)
     {
+        var at = -NewRowCount;
         foreach (var (key, item) in _added.Reverse())
         {
             builder.OpenComponent<GridRow<TItem>>(0);
@@ -1189,9 +1194,15 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 _edit is { } edit && Equals(edit.Key, key) ? (edit, _editVersion) : null);
             var attributes = RowAttributes?.Invoke(item);
             builder.AddComponentParameter(4, nameof(GridRow<TItem>.ChildContent),
-                Row(item, key, false, -1, null, AddedLabelOf(key), false, null, attributes));
+                Row(item, key, false, at++, null, AddedLabelOf(key), false, null, attributes));
             builder.AddComponentParameter(5, nameof(GridRow<TItem>.Attributes), attributes);
             builder.CloseComponent();
+        }
+
+        if (AddingInRow is { } adding)
+        {
+            builder.AddContent(6, Row(adding.Item, NewRowKey, false, at, null, Text(Labels.NewRow,
+                TbStrings.DataGridNewRow), false, null, null));
         }
     }
 
@@ -1210,6 +1221,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
+    // A virtualized grid numbers its lines after the rows being added, so they draw again as those come and go.
+    private (int, int) LinesVersion => (_rowVersion, Virtualize ? NewRowCount : 0);
+
     // Virtualize draws each line it shows in one region, so the lines keep their keys among themselves.
     private RenderFragment<GridLine> LineContent => line => builder => AddLine(builder, line);
 
@@ -1224,7 +1238,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             builder.OpenComponent<GridRow<GroupTotalsLine>>(0);
             builder.SetKey((totals.Group.Key, "totals"));
             builder.AddComponentParameter(1, nameof(GridRow<GroupTotalsLine>.Item), totals);
-            builder.AddComponentParameter(2, nameof(GridRow<GroupTotalsLine>.Version), _rowVersion);
+            builder.AddComponentParameter(2, nameof(GridRow<GroupTotalsLine>.Version), LinesVersion);
             builder.AddComponentParameter(3, nameof(GridRow<GroupTotalsLine>.ChildContent),
                 GroupTotalsRow(totals, line.Index));
             builder.CloseComponent();
@@ -1241,7 +1255,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         builder.OpenComponent<GridRow<GroupHeading>>(0);
         builder.SetKey(group.Key);
         builder.AddComponentParameter(1, nameof(GridRow<GroupHeading>.Item), group);
-        builder.AddComponentParameter(2, nameof(GridRow<GroupHeading>.Version), _rowVersion);
+        builder.AddComponentParameter(2, nameof(GridRow<GroupHeading>.Version), LinesVersion);
         builder.AddComponentParameter(3, nameof(GridRow<GroupHeading>.ChildContent), GroupRow(group, at));
         builder.CloseComponent();
     }
@@ -1259,7 +1273,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         builder.AddComponentParameter(2, nameof(GridRow<TItem>.Selected), selected);
         builder.AddComponentParameter(3, nameof(GridRow<TItem>.Class), rowClass);
         builder.AddComponentParameter(4, nameof(GridRow<TItem>.Label), label);
-        builder.AddComponentParameter(5, nameof(GridRow<TItem>.Version), (_rowVersion, RowVersion?.Invoke(item)));
+        builder.AddComponentParameter(5, nameof(GridRow<TItem>.Version), (LinesVersion, RowVersion?.Invoke(item)));
         builder.AddComponentParameter(6, nameof(GridRow<TItem>.Editing),
             _edit is { } edit && Equals(edit.Key, key) ? (edit, _editVersion) : null);
         var expanded = HasDetails && IsExpanded(item);

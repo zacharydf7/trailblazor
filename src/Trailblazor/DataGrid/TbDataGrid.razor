@@ -316,12 +316,17 @@
                     }
                 }
             </thead>
+            @if (Virtualize && NewRowCount > 0)
+            {
+                @* Rows being added stay in view under the header until they're saved. *@
+                <tbody data-part="new-rows" class="tb-data-grid__new-rows">
+                    @NewRows
+                </tbody>
+            }
             <tbody @ref="_body" data-sortable="@(CanReorder ? "" : null)">
-                @AddedRows
-                @if (AddingInRow is { } adding)
+                @if (!Virtualize)
                 {
-                    @Row(adding.Item, NewRowKey, false, -1, null, Text(Labels.NewRow, TbStrings.DataGridNewRow), false,
-                        null, null)
+                    @NewRows
                 }
                 @if (_failed)
                 {

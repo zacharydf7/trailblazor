@@ -470,6 +470,12 @@ public partial class TbDataGrid<TItem>
         await NextRenderAsync();
         if (_handle is not null && _edit is null)
         {
+            // A virtualized grid may not have drawn the saved new row, so it scrolls there first.
+            if (IsNew(edit.Key) && Virtualize)
+            {
+                await ScrollToAsync(edit.Item);
+            }
+
             // A new row from a row edit is found by its item's key once saved; any other row keeps its own key.
             await _handle.InvokeVoidAsync("focusCell", IsNew(edit.Key) ? IdOf(edit.Item) : _ids.IdOf(edit.Key),
                 edit.Start.Key);
@@ -524,7 +530,7 @@ public partial class TbDataGrid<TItem>
 
     private bool IsDeleted(object key) => _deleted.ContainsKey(key);
 
-    private bool CanAdd => NewItem is not null && !Virtualize
+    private bool CanAdd => NewItem is not null
         && _shownColumns.Any(column => column.Editor != ColumnEditor.None)
         && (EditsRows ? OnRowAdd.HasDelegate
             : EditMode == GridEditMode.Batch && OnBatchSave.HasDelegate);
