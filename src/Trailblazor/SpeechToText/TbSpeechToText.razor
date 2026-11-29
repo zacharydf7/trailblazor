@@ -8,10 +8,10 @@
 @inject IAnnouncer Announcer
 @inject IServiceProvider Services
 
-@* The button shows only where the browser recognizes speech, which only its script can tell. data-heard counts the
-   phrases the app has handled, which a test waits for. *@
+@* The button shows only where the browser recognizes speech, which only its script can tell. data-heard and
+   data-interims count the phrases and partial words the app has handled, which a test waits for. *@
 <span @ref="_root" @attributes="AdditionalAttributes" style="@Style" hidden="@(!_available)" data-heard="@_heard"
-      class="@ClassNames.Join("tb-speech-to-text", Class)">
+      data-interims="@_interims" class="@ClassNames.Join("tb-speech-to-text", Class)">
     <TbIconButton id="@_buttonId" Icon="BuiltInIcons.Microphone"
                   AriaLabel="@(Label ?? Localizer[TbStrings.SpeechToTextLabel])" Pressed="_listening"
                   PressedChanged="SetListeningAsync" Disabled="Disabled" data-part="button" />
@@ -26,12 +26,24 @@
     private bool _listening;
     private int _session;
     private int _heard;
+    private int _interims;
+    // Whether the app has partial words to clear: some were reported and no phrase or stop has come since.
+    private bool _interimShown;
     private bool _stopsAfterPhrase;
     private bool _disposed;
 
     /// <summary>Raised with each phrase the browser recognizes, such as to add it to a field.</summary>
     [Parameter]
     public EventCallback<string> OnText { get; set; }
+
+    /// <summary>Raised while a phrase is still being recognized, with the words heard so far, which can still change;
+    /// <see cref="OnText"/> then raises the finished phrase. Show the words as a preview, such as in gray after the
+    /// field's text, rather than adding them, and clear the preview when <see cref="OnText"/> brings the phrase, since
+    /// this isn't raised with it. When listening stops before the phrase is finished, this is raised with an empty
+    /// string, which means clear the preview. Setting it takes effect the next time the button starts listening.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> OnInterimText { get; set; }
 
     /// <summary>Raised when recognition fails, such as when the microphone isn't allowed. Without it, the button says
     /// why itself, in words <see cref="Labels"/> can change; with it, saying so is up to the app.</summary>
@@ -76,8 +88,7 @@
         // A disabled button can't be pressed to stop, so the microphone mustn't stay on behind it.
         if (Disabled && _listening && _handle is not null)
         {
-            Stopped();
-            await _handle.InvokeVoidAsync("stop");
+            await StopListeningAsync(_handle);
         }
     }
 
@@ -103,7 +114,8 @@
             }
 
             _events = DotNetObjectReference.Create(
-                new SpeechToTextEvents(DispatchExceptionAsync, _buttonId, TextAsync, ErrorAsync, StoppedBy,
+                new SpeechToTextEvents(DispatchExceptionAsync, _buttonId, TextAsync, InterimTextAsync, ErrorAsync,
+                    StoppedByAsync,
                     () => _listening && _stopsAfterPhrase ? _session : null));
             var handle = await module.InvokeAsync<IJSObjectReference?>("attachSpeechToText", _root, _events);
             if (_disposed && handle is not null)
@@ -138,18 +150,31 @@
             _stopsAfterPhrase = !Continuous;
             Telemetry.Used(TelemetryName, "start");
             Announcer.Polite(Labels.Listening ?? Localizer[TbStrings.SpeechToTextListening]);
-            await _handle.InvokeVoidAsync("start", Language, Continuous, ++_session);
+            await _handle.InvokeVoidAsync("start", Language, Continuous, ++_session, OnInterimText.HasDelegate);
         }
         else
         {
             Telemetry.Used(TelemetryName, "stop");
-            Stopped();
-            await _handle.InvokeVoidAsync("stop");
+            await StopListeningAsync(_handle);
+        }
+    }
+
+    // The browser stops first, so an app's clearing of its preview that throws can't leave the microphone on.
+    private async Task StopListeningAsync(IJSObjectReference handle)
+    {
+        try
+        {
+            await handle.InvokeVoidAsync("stop");
+        }
+        finally
+        {
+            await StoppedAsync();
         }
     }
 
     private async Task TextAsync(string text)
     {
+        _interimShown = false;
         try
         {
             await OnText.InvokeAsync(text);
@@ -157,6 +182,21 @@
         finally
         {
             _heard++;
+            StateHasChanged();
+        }
+    }
+
+    // Read at each call, so a callback set or changed after the first render is the one raised.
+    private async Task InterimTextAsync(string text)
+    {
+        _interimShown = true;
+        try
+        {
+            await OnInterimText.InvokeAsync(text);
+        }
+        finally
+        {
+            _interims++;
             StateHasChanged();
         }
     }
@@ -194,22 +234,23 @@
     }
 
     // An earlier recognition can end after the next start was sent, and mustn't unpress the button for the new one.
-    private void StoppedBy(int session)
-    {
-        if (session == _session)
-        {
-            Stopped();
-        }
-    }
+    private Task StoppedByAsync(int session) => session == _session ? StoppedAsync() : Task.CompletedTask;
 
-    // Recognition ends when the button is pressed again, after a phrase unless Continuous, or on an error.
-    private void Stopped()
+    // Recognition ends when the button is pressed again, after a phrase unless Continuous, or on an error. Partial
+    // words left without a finished phrase are cleared, since no phrase will follow them.
+    private async Task StoppedAsync()
     {
         if (_listening)
         {
             _listening = false;
             Announcer.Polite(Labels.Stopped ?? Localizer[TbStrings.SpeechToTextStopped]);
             StateHasChanged();
+        }
+
+        if (_interimShown)
+        {
+            _interimShown = false;
+            await OnInterimText.InvokeAsync("");
         }
     }
 

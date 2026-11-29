@@ -65,7 +65,7 @@ public class TbSpeechToTextTests : BunitContext
 
         await button.StartAsync();
         Assert.True(button.IsListening);
-        Assert.Equal(["en-US", false, 1], handle.Invocations["start"].Single().Arguments);
+        Assert.Equal(["en-US", false, 1, false], handle.Invocations["start"].Single().Arguments);
         await button.StopAsync();
 
         Assert.False(button.IsListening);
@@ -132,6 +132,60 @@ public class TbSpeechToTextTests : BunitContext
 
         Assert.False(button.IsListening);
         Assert.Single(handle.Invocations["stop"]);
+    }
+
+    [Fact]
+    public async Task SayInterimAsync_ShouldHandThePartialWordsToTheAppAndKeepListening_WhenOnInterimTextIsSet()
+    {
+        var handle = Recognizes();
+        List<string> heard = [];
+        var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes")
+            .Add(button => button.OnInterimText, text => heard.Add(text)).Add(button => button.Language, "en-US"));
+        var button = cut.Tb().SpeechToText("Dictate notes");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => button.SayInterimAsync("Muddy"));
+        await button.StartAsync();
+        await button.SayInterimAsync("Muddy by");
+
+        Assert.Equal(["Muddy by"], heard);
+        Assert.True(button.IsListening);
+        Assert.Equal(true, handle.Invocations["start"].Single().Arguments[3]);
+    }
+
+    [Fact]
+    public async Task SayInterimAsync_ShouldReachTheNewCallback_WhenOnInterimTextIsSetAfterTheFirstRender()
+    {
+        Recognizes();
+        List<string> heard = [];
+        var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes"));
+        cut.Render(parameters => parameters.Add(button => button.OnInterimText, text => heard.Add(text)));
+        var button = cut.Tb().SpeechToText("Dictate notes");
+
+        await button.StartAsync();
+        await button.SayInterimAsync("Muddy by");
+
+        Assert.Equal(["Muddy by"], heard);
+    }
+
+    [Fact]
+    public async Task StopAsync_ShouldClearThePartialWords_WhenListeningStopsBeforeThePhraseIsFinished()
+    {
+        Recognizes();
+        List<string> heard = [];
+        var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes")
+            .Add(button => button.Continuous, true).Add(button => button.OnInterimText, text => heard.Add(text))
+            .Add(button => button.OnText, text => _said.Add(text)));
+        var button = cut.Tb().SpeechToText("Dictate notes");
+        await button.StartAsync();
+
+        await button.SayInterimAsync("Muddy");
+        await button.SayAsync("Muddy by the bridge");
+        var afterPhrase = heard.ToList();
+        await button.SayInterimAsync("Steep");
+        await button.StopAsync();
+
+        Assert.Equal(["Muddy"], afterPhrase);
+        Assert.Equal(["Muddy", "Steep", ""], heard);
     }
 
     [Fact]

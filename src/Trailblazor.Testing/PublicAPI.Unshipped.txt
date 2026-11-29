@@ -781,3 +781,4 @@ Trailblazor.Testing.TbKanbanDriver.IsUnderMinimum(string! column) -> bool
 Trailblazor.Testing.TbChatDriver.StopAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.ChooseSuggestionAsync(string! suggestion) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.RetryAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSpeechToTextDriver.SayInterimAsync(string! text) -> System.Threading.Tasks.Task!

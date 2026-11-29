@@ -6,7 +6,8 @@ namespace Trailblazor;
 // Hears the browser's recognition, so the public component needn't expose [JSInvokable] methods. The button's id lets
 // the bUnit helper find these events.
 internal sealed class SpeechToTextEvents(Func<Exception, Task> onException, string buttonId, Func<string, Task> onText,
-    Func<string, Task> onError, Action<int> onStopped, Func<int?> sessionAPhraseEnds)
+    Func<string, Task> onInterimText, Func<string, Task> onError, Func<int, Task> onStopped,
+    Func<int?> sessionAPhraseEnds)
     : ScriptListener(onException)
 {
     public string ButtonId => buttonId;
@@ -16,6 +17,9 @@ internal sealed class SpeechToTextEvents(Func<Exception, Task> onException, stri
 
     [JSInvokable]
     public Task OnText(string text) => Run(() => onText(text));
+
+    [JSInvokable]
+    public Task OnInterimText(string text) => Run(() => onInterimText(text));
 
     [JSInvokable]
     public Task OnError(string error) => Run(() => onError(error));

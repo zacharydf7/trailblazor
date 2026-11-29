@@ -28,18 +28,25 @@ export function attachSpeechToText(root, events) {
     let recognition = null;
 
     return {
-        start(language, continuous, session) {
+        start(language, continuous, session, interim) {
             letGo(recognition);
             const current = recognition = new (Recognition())();
             current.lang = language || document.documentElement.lang || navigator.language;
             current.continuous = continuous;
-            current.interimResults = false;
+            current.interimResults = interim;
             current.onresult = event => {
+                let heard = '';
                 for (let index = event.resultIndex; index < event.results.length; index++) {
                     const result = event.results[index];
                     if (result.isFinal) {
                         callDotNet(events, 'OnText', result[0].transcript.trim());
+                    } else {
+                        heard += result[0].transcript;
                     }
+                }
+
+                if (interim && heard.trim()) {
+                    callDotNet(events, 'OnInterimText', heard.trim());
                 }
             };
             current.onerror = event => callDotNet(events, 'OnError', event.error);

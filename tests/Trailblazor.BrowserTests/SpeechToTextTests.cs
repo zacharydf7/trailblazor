@@ -89,6 +89,25 @@ public class SpeechToTextTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SayInterimAsync_ShouldShowTheWordsSoFar_WhenTheAppHandlesOnInterimText(string browser)
+    {
+        var page = await OpenAsync(browser, "/speech-to-text");
+        await page.UseFakeSpeechAsync();
+        await page.ReloadAsync();
+        var dictate = page.Tb().SpeechToText("Dictate log");
+        await dictate.StartAsync();
+
+        await dictate.SayInterimAsync("Mile");
+        await Expect(page.GetByTestId("heard")).ToHaveTextAsync("Mile");
+        await dictate.SayAsync("Mile one.");
+
+        await Expect(page.GetByTestId("heard")).ToHaveTextAsync("");
+        var log = page.GetByRole(AriaRole.Textbox, new() { Name = "Trail log" });
+        Assert.Equal("Mile one.", await log.InputValueAsync());
+        Assert.True(await dictate.IsListeningAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task SayAsync_ShouldKeepListening_WhenTheButtonIsContinuous(string browser)
     {
         var page = await OpenAsync(browser, "/speech-to-text");
@@ -146,7 +165,9 @@ public class SpeechToTextTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenWithAsync(browser,
             "delete window.SpeechRecognition; delete window.webkitSpeechRecognition;");
 
-        await Expect(page.Locator(".tb-speech-to-text")).ToHaveAttributeAsync("data-ready", "");
+        // The page has more than one dictation button; this waits for the one the test reads.
+        var notes = page.Locator(".tb-speech-to-text").Filter(new() { Has = page.Locator("[aria-label='Dictate notes']") });
+        await Expect(notes).ToHaveAttributeAsync("data-ready", "");
         Assert.False(await page.Tb().SpeechToText("Dictate notes").IsAvailableAsync());
     }
 }

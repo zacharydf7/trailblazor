@@ -3843,6 +3843,11 @@ public static class ExampleCatalog
                     + "anything, such as a microphone that isn't allowed; without one, the button says why itself. "
                     + "`Language` sets the language spoken.",
                     typeof(SpeechToTextExample)),
+                new("interim", "Words so far", "`OnInterimText` hands the app the words of a phrase heard so far, which "
+                    + "can still change, to show as a preview until `OnText` brings the finished phrase. It isn't "
+                    + "raised with the phrase itself, so clear the preview when `OnText` adds it, as here; when "
+                    + "listening stops before the phrase is finished, it's raised with an empty string, which means "
+                    + "clear the preview too.", typeof(SpeechToTextInterimExample)),
             ],
             Api = [typeof(TbSpeechToText), typeof(SpeechToTextError), typeof(SpeechToTextLabels)],
             Keyboard =
@@ -3868,6 +3873,8 @@ public static class ExampleCatalog
                 "Keep the field usable by typing, since many browsers have no speech recognition.",
                 "With an `OnError`, say what went wrong yourself, such as asking to allow the microphone, since the "
                     + "button then leaves it to you.",
+                "With `OnInterimText`, keep the preview of the words so far out of a live region, since it changes "
+                    + "with each word, and clear it when `OnText` brings the phrase or an empty string comes.",
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =
@@ -3894,6 +3901,9 @@ public static class ExampleCatalog
                 "In Playwright, a test browser has no microphone, so call `page.UseFakeSpeechAsync()` before the "
                     + "page opens the app, or reload the page after. Then `page.Tb().SpeechToText(\"Dictate notes\")` "
                     + "presses it, reads its state, and hands the app a phrase with `SayAsync(\"...\")`.",
+                "In either kit, `SayInterimAsync(\"...\")` hands the app the words of a phrase still being "
+                    + "recognized, which raises `OnInterimText`, and waits until the app has handled them; it keeps "
+                    + "listening.",
             ],
             Telemetry =
             [

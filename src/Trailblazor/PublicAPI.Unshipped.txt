@@ -9209,3 +9209,5 @@ Trailblazor.TbFileUpload.Folder.get -> bool
 Trailblazor.TbFileUpload.Folder.set -> void
 const Trailblazor.TbStrings.FileUploadZoneFolder = "FileUpload.ZoneFolder" -> string!
 const Trailblazor.TbStrings.FileUploadChooseFolder = "FileUpload.ChooseFolder" -> string!
+Trailblazor.TbSpeechToText.OnInterimText.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Trailblazor.TbSpeechToText.OnInterimText.set -> void

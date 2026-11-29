@@ -797,3 +797,4 @@ Trailblazor.Testing.Playwright.TbKanbanLocator.IsUnderMinimumAsync(string! colum
 Trailblazor.Testing.Playwright.TbChatLocator.StopAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbChatLocator.ChooseSuggestionAsync(string! suggestion) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbChatLocator.RetryAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSpeechToTextLocator.SayInterimAsync(string! text) -> System.Threading.Tasks.Task!

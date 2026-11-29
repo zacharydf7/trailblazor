@@ -1,0 +1,20 @@
+@* The words heard so far show after the field, muted, until the finished phrase joins the notes. *@
+<TbStack Gap="2" Style="max-inline-size: 28rem">
+    <TbTextField TValue="string" Label="Trail report" @bind-Value="_report">
+        <End>
+            <TbSpeechToText Label="Dictate report" Continuous OnText="Append" OnInterimText="text => _heard = text" />
+        </End>
+    </TbTextField>
+    <TbText Muted>@_heard</TbText>
+</TbStack>
+
+@code {
+    private string? _report;
+    private string _heard = "";
+
+    private void Append(string text)
+    {
+        _report = string.IsNullOrEmpty(_report) ? text : $"{_report} {text}";
+        _heard = "";
+    }
+}

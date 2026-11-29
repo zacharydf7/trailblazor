@@ -36,6 +36,23 @@ public sealed class TbSpeechToTextLocator(ILocator scope, string label)
     /// <see cref="StartAsync"/> first.</summary>
     public async Task SayAsync(string text)
     {
+        var continuous = await HandAsync("data-heard", "say", text);
+        if (!continuous)
+        {
+            await Assertions.Expect(Button).ToHaveAttributeAsync("aria-pressed", "false");
+        }
+    }
+
+    /// <summary>Hands the app these words as the browser would while it's still recognizing a phrase, which raises
+    /// <c>OnInterimText</c>, and waits until the app has handled them; it keeps listening. Needs
+    /// <see cref="FakeSpeech.UseFakeSpeechAsync"/> on the page. Throws while it isn't listening; start it with
+    /// <see cref="StartAsync"/> first.</summary>
+    public Task SayInterimAsync(string text) => HandAsync("data-interims", "sayInterim", text);
+
+    // Hands the fake recognition the words and waits until the app has counted them in the given attribute; returns
+    // what the fake says, which for a phrase is whether it keeps listening.
+    private async Task<bool> HandAsync(string counter, string fake, string text)
+    {
         var notListening =
             new InvalidOperationException("The dictation button isn't listening; call StartAsync first.");
         if (!await IsListeningAsync())
@@ -55,17 +72,14 @@ public sealed class TbSpeechToTextLocator(ILocator scope, string label)
         await Assertions.Expect(page).ToHaveAttributeAsync("data-tb-fake-listening", "1");
         await Assertions.Expect(page.Locator(".tb-speech-to-text [data-part=button][aria-pressed=true]"))
             .ToHaveCountAsync(1);
-        var continuous = false;
-        await Commit.CountedAsync(Button.Locator("xpath=ancestor::*[@data-heard][1]"), "data-heard", async () =>
+        var said = false;
+        await Commit.CountedAsync(Button.Locator($"xpath=ancestor::*[@{counter}][1]"), counter, async () =>
         {
-            continuous = await Button.EvaluateAsync<bool?>(
-                "(button, text) => button.ariaPressed === 'true' ? trailblazorFakeSpeech.say(text) : null", text)
+            said = await Button.EvaluateAsync<bool?>(
+                $"(button, text) => button.ariaPressed === 'true' ? trailblazorFakeSpeech.{fake}(text) : null", text)
                 ?? throw notListening;
             return true;
         });
-        if (!continuous)
-        {
-            await Assertions.Expect(Button).ToHaveAttributeAsync("aria-pressed", "false");
-        }
+        return said;
     }
 }

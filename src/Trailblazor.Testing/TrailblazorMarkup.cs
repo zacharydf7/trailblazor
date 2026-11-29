@@ -2880,6 +2880,20 @@ public sealed class TbSpeechToTextDriver
         });
     }
 
+    /// <summary>Hands the app these words as the browser would while it's still recognizing a phrase, which raises
+    /// <c>OnInterimText</c>, and returns once the app has handled them; it keeps listening. Throws while it isn't
+    /// listening; start it with <see cref="StartAsync"/> first.</summary>
+    public async Task SayInterimAsync(string text)
+    {
+        if (!IsListening)
+        {
+            throw new InvalidOperationException("The dictation button isn't listening; call StartAsync first.");
+        }
+
+        var events = _scripts.SpeechToText(_find());
+        await _scripts.InvokeAsync(() => events.OnInterimText(text));
+    }
+
     private async Task PressAsync(bool listening)
     {
         if (!IsAvailable)
