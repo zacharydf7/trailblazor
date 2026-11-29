@@ -11651,9 +11651,9 @@ public static class ExampleCatalog
                     + "its start and end. Once the start is picked, the ends that would make it too short or too long "
                     + "show as unavailable and a screen reader hears the rule; a typed range outside them gets a "
                     + "message, such as \"The range must be at least 2 days long.\"", typeof(DateRangePickerLengthExample)),
-                new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number, as on the "
-                    + "[calendar](components/calendar#day-content), such as a dot for a night with a ranger talk. Give "
-                    + "it words for screen readers, which hear them after the date. `MonthChanged` gives the first day "
+                new("day-content", "Content in the days", "`DayTemplate` adds content under a day's number, such as a "
+                    + "dot for a night with a ranger talk, as it does on the [calendar](components/calendar#day-content). "
+                    + "Give it words for screen readers, which hear them after the date. `MonthChanged` gives the first day "
                     + "of the first of the two months shown once the page is interactive and whenever they change, so "
                     + "your app can load what their days show. A night that can't be chosen keeps its content, and only "
                     + "its number is struck through.", typeof(DateRangePickerDayTemplateExample)),

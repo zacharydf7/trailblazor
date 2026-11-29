@@ -22,5 +22,5 @@
 
     private static bool HasTalk(DateOnly date) => date.DayOfWeek == DayOfWeek.Saturday;
 
-    private static bool IsFull(DateOnly date) => HasTalk(date) && date.Day > 21;
+    private static bool IsFull(DateOnly date) => HasTalk(date) && date.AddDays(7).Month != date.Month;
 }
