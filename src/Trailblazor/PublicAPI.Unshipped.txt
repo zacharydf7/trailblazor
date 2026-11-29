@@ -9396,8 +9396,6 @@ Trailblazor.TbAppShell.AsideOpenChanged.get -> Microsoft.AspNetCore.Components.E
 Trailblazor.TbAppShell.AsideOpenChanged.set -> void
 override Trailblazor.TbAppShell.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 const Trailblazor.TbStrings.AppShellAside = "AppShell.Aside" -> string!
-Trailblazor.TbAppShell.Breakpoint.get -> Trailblazor.Breakpoint
-Trailblazor.TbAppShell.Breakpoint.set -> void
 Trailblazor.TbAppShell.DrawerBelow.get -> Trailblazor.Breakpoint
 Trailblazor.TbAppShell.DrawerBelow.set -> void
 Trailblazor.TbAppShell.BottomNavigation.get -> Microsoft.AspNetCore.Components.RenderFragment?
