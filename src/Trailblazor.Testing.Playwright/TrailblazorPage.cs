@@ -2337,7 +2337,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await Assertions.Expect(Row(row)).ToHaveAttributeAsync("data-selected", "");
     }
 
-    /// <summary>Unselects the row with a cell whose text is exactly this, with its checkbox.</summary>
+    /// <summary>Unselects the row with a cell whose text is exactly this, with its checkbox, if it's selected.
+    /// </summary>
     public async Task UnselectAsync(string row)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");

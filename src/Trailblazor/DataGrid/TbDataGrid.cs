@@ -220,10 +220,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// matches the filters and search, on every page and loaded or not, less those the user unchecked since then; null
     /// while the selection is just <see cref="SelectedItems"/>. Bind it with <c>@bind-AllMatching</c>, and the header's
     /// checkbox and Ctrl+A select every matching row this way, in a virtualized grid too, and
-    /// <see cref="SelectedItems"/> stays empty until the user clears that selection. A new filter or search clears it
-    /// too. Set it only to a selection made under the grid's current filters and search, such as one the grid gave;
-    /// setting it, or a <see cref="SelectedItems"/> that isn't empty, replaces the other, and the grid raises the
-    /// changed callback of the one replaced. A tree grid doesn't use it.</summary>
+    /// <see cref="SelectedItems"/> stays empty until that selection is cleared. A new filter or search clears it too.
+    /// Set it only to a selection made under the grid's current filters and search, such as one the grid gave. Setting
+    /// it replaces <see cref="SelectedItems"/>, and setting a <see cref="SelectedItems"/> that isn't empty replaces it;
+    /// either way the grid raises the replaced one's callback, <see cref="SelectedItemsChanged"/> with no items or
+    /// <see cref="AllMatchingChanged"/> with null. A tree grid doesn't use it.</summary>
     [Parameter]
     public GridSelection? AllMatching { get; set; }
 
@@ -550,8 +551,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Draws only the rows scrolled into view, and a few around them, instead of pages, so the grid can hold
     /// thousands of rows. It needs a <see cref="Height"/> or <see cref="Fill"/> for the rows to scroll in, and can't
     /// have a <see cref="PageSize"/>. With a <see cref="DataProvider"/>, rows load as they scroll into view, and the
-    /// header has no box that selects every row, since most of them aren't loaded, unless <see cref="AllMatching"/>
-    /// is bound, when it selects every matching row.</summary>
+    /// header has no box that selects every row, since most of them aren't loaded; bind <see cref="AllMatching"/> to
+    /// get one that selects every matching row.</summary>
     [Parameter]
     public bool Virtualize { get; set; }
 
@@ -2938,7 +2939,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             }
         }
 
-        if (droppedAllMatching && _allMatching is null)
+        if (droppedAllMatching)
         {
             await AllMatchingChanged.InvokeAsync(null);
         }
