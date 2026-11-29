@@ -82,7 +82,7 @@
             {
                 <TbMenu Label="@Text(Labels.Export, TbStrings.DataGridExport)" Variant="Variant.Text" Size="Size.Small"
                         Align="PlacementAlign.End" data-part="export" Class="tb-data-grid__export">
-                    @if (_selection.Count > 0)
+                    @if (HasSelection)
                     {
                         <TbMenuCheckboxItem KeepOpen @bind-Checked="_exportSelected" data-part="export-selected">
                             @Text(Labels.ExportSelected, TbStrings.DataGridExportSelected)

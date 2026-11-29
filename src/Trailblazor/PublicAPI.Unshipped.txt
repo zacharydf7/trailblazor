@@ -9318,3 +9318,23 @@ Trailblazor.CarouselSettings.CarouselSettings() -> void
 Trailblazor.TrailblazorOptions.Carousels.get -> Trailblazor.CarouselSettings!
 Trailblazor.TrailblazorOptions.UseTestDefaults() -> void
 override Trailblazor.TbCarousel.OnInitialized() -> void
+Trailblazor.GridSelection
+Trailblazor.GridSelection.Count.get -> int?
+Trailblazor.GridSelection.Count.init -> void
+Trailblazor.GridSelection.Deconstruct(out Trailblazor.GridRequest! Request, out System.Collections.Generic.IReadOnlyCollection<object!>! Except) -> void
+Trailblazor.GridSelection.Equals(Trailblazor.GridSelection? other) -> bool
+Trailblazor.GridSelection.Except.get -> System.Collections.Generic.IReadOnlyCollection<object!>!
+Trailblazor.GridSelection.Except.init -> void
+Trailblazor.GridSelection.GridSelection(Trailblazor.GridRequest! Request, System.Collections.Generic.IReadOnlyCollection<object!>! Except) -> void
+Trailblazor.GridSelection.Request.get -> Trailblazor.GridRequest!
+Trailblazor.GridSelection.Request.init -> void
+override Trailblazor.GridSelection.Equals(object? obj) -> bool
+override Trailblazor.GridSelection.GetHashCode() -> int
+override Trailblazor.GridSelection.ToString() -> string!
+static Trailblazor.GridSelection.operator !=(Trailblazor.GridSelection? left, Trailblazor.GridSelection? right) -> bool
+static Trailblazor.GridSelection.operator ==(Trailblazor.GridSelection? left, Trailblazor.GridSelection? right) -> bool
+Trailblazor.TbDataGrid<TItem>.AllMatching.get -> Trailblazor.GridSelection?
+Trailblazor.TbDataGrid<TItem>.AllMatching.set -> void
+Trailblazor.TbDataGrid<TItem>.AllMatchingChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.GridSelection?>
+Trailblazor.TbDataGrid<TItem>.AllMatchingChanged.set -> void
+Trailblazor.GridSelection.<Clone>$() -> Trailblazor.GridSelection!

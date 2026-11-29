@@ -177,6 +177,23 @@ public class GridSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldSelectEveryMatchingRow_WhenCtrlAIsPressedInAGridThatBindsAllMatching(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var grid = Grid(page, "Readings");
+        await grid.GetByRole(AriaRole.Gridcell, new() { Name = "0", Exact = true }).FocusAsync();
+
+        await page.Keyboard.PressAsync("Control+a");
+        await Expect(page.GetByRole(AriaRole.Status, new() { Name = "Readings selected" }))
+            .ToHaveTextAsync("1000 selected");
+        await page.Keyboard.PressAsync("Control+End");
+
+        await Expect(grid.GetByRole(AriaRole.Gridcell, new() { Name = "999", Exact = true }).Locator("xpath=.."))
+            .ToHaveAttributeAsync("aria-selected", "true");
+        Assert.True(await NoTextSelectedAsync(page));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Grid_ShouldSelectARangeFocusTheRowAndSelectNoText_WhenARowIsShiftClicked(string browser)
     {
         var page = await OpenReadyAsync(browser);

@@ -15804,6 +15804,16 @@ public static class ExampleCatalog
                     + "filter as a `Where` must join those with or, or refuse them. The [data grid from a "
                     + "database](recipes/grid-from-database) recipe does this with an EF Core query.",
                     typeof(DataGridServerExample)),
+                new("select-matching", "Select every matching row", "With a `DataProvider` and `Multiple` "
+                    + "selection, bind `AllMatching` and the header's checkbox selects every row that matches the "
+                    + "filters and search, on every page, not just the rows loaded; a virtualized grid gets the box "
+                    + "too. `AllMatching` then holds a `GridSelection`: the `Request` the rows match, the keys of the "
+                    + "rows unchecked since in `Except`, and how many are selected in `Count`. Run the request as the "
+                    + "provider does, without paging, and leave those keys out, as Mark reviewed does here. Meanwhile "
+                    + "`SelectedItems` is empty. Unchecking the header's box clears the selection, and a new filter or "
+                    + "search clears `AllMatching`, since it no longer says which rows are shown. Without "
+                    + "`AllMatching`, the box selects only the page's rows, and a virtualized grid with a "
+                    + "`DataProvider` has none.", typeof(DataGridSelectMatchingExample)),
                 new("server-groups", "Groups from a server", "A `DataProvider` can group the rows itself, so the "
                     + "rows group without all of them loading. With `Groups` set, the grid asks for the top-level "
                     + "groups, each a `GridGroup` with its value and row count, and they start closed. Opening one "
@@ -15853,7 +15863,7 @@ public static class ExampleCatalog
                 typeof(FilterJoin), typeof(QueryGroup), typeof(QueryJoin),
                 typeof(GridFilterMode), typeof(GridFilterContext), typeof(ColumnPin), typeof(GridCellEdit<>),
                 typeof(GridCellEditContext<>), typeof(GridEditMode), typeof(GridRowEdit<>), typeof(GridRowDelete<>),
-                typeof(GridState), typeof(GridExportRows), typeof(ColumnAggregate), typeof(GridAggregate), typeof(GridBatchEdit<>),
+                typeof(GridState), typeof(GridSelection), typeof(GridExportRows), typeof(ColumnAggregate), typeof(GridAggregate), typeof(GridBatchEdit<>),
                 typeof(SortableMove<>), typeof(MoveCheck),
             ],
             Keyboard =
@@ -15873,8 +15883,9 @@ public static class ExampleCatalog
                     + "the row.") { When = "Selecting" },
                 new(["Shift+Up", "Shift+Down"], "Extends the selected rows, and moving back shrinks the range.")
                     { When = "With cell navigation and `SelectionMode.Multiple`" },
-                new(["Ctrl+A", "Cmd+A"], "Selects every row on the page, the same rows as the header's checkbox. A "
-                    + "virtualized grid with a `DataProvider` leaves these keys to the browser.")
+                new(["Ctrl+A", "Cmd+A"], "Selects the same rows as the header's checkbox: every row on the page, or "
+                    + "with `AllMatching`, every matching row. A virtualized grid with a `DataProvider` and no "
+                    + "`AllMatching` leaves these keys to the browser.")
                     { When = "With cell navigation and `SelectionMode.Multiple`" },
                 new(["Tab"], "Reaches the grid once, and then the controls in any open details.")
                     { When = "With cell navigation" },
@@ -16022,7 +16033,8 @@ public static class ExampleCatalog
                     + "color, so `GridLines` keeps rows and columns apart there.",
                 "The first sort sets `aria-sort` on its header. With several sorts, each sorted header's button also "
                     + "says its place, such as \"sort 2 of 3, ascending\".",
-                "The header checkbox shows \"mixed\" when only some rows are selected.",
+                "The header checkbox shows \"mixed\" when only some rows are selected, and with `AllMatching`, until "
+                    + "every matching row is.",
                 "A group's button reports its state with `aria-expanded`.",
                 "A `TbColumnGroup`'s heading is a column header that spans its columns (`colspan`), so screen "
                     + "readers read it with the cells under it.",
@@ -16191,7 +16203,8 @@ public static class ExampleCatalog
                 new("group", "A group's heading row."),
                 new("group-toggle", "The button that opens and closes a group."),
                 new("group-content", "What `GroupTemplate` draws inside a group's toggle button."),
-                new("select-all", "The checkbox that selects every row on the page."),
+                new("select-all", "The checkbox that selects every row on the page, or every matching row with "
+                    + "`AllMatching`."),
                 new("totals", "The totals row, under the rows."),
                 new("pinned-row", "A row `PinnedTopItems` or `PinnedBottomItems` pins: in the table's header under "
                     + "the column headers, or in its footer above the totals."),
@@ -16268,6 +16281,8 @@ public static class ExampleCatalog
                     + "`Row(\"Cedar Flats\")` and a cell with `await CellAsync(\"Cedar Flats\", \"Region\")`.",
                 "`SortAsync(\"Name\", descending: true)`, `FilterAsync(\"Name\", \"ridge\")`, `SelectAsync(...)`, "
                     + "`ClickRowAsync(...)` and `GoToPageAsync(2)` drive the grid.",
+                "`SelectAllAsync()` checks the header's checkbox and `UnselectAsync(row)` unchecks a row's, in bUnit "
+                    + "and in Playwright; with `AllMatching`, read the app's `GridSelection` for what they selected.",
                 "In Playwright, each helper that drives the grid waits until the app has run its callbacks, such as "
                     + "`SortsChanged` or `SelectedItemsChanged`.",
                 "The grid shows a change before its callbacks run, so the Playwright helpers' wait follows its count "

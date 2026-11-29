@@ -169,6 +169,13 @@ public partial class TbDataGrid<TItem>
         var shown = rows == GridExportRows.Shown;
         List<TbColumn<TItem>> columns =
             [.. (rows == GridExportRows.All ? _arrangedColumns : _shownColumns).Where(column => column.Exported)];
+        // Every matching row the user selected is asked for, since most of them aren't loaded.
+        if (rows == GridExportRows.Selected && _allMatching is { } all)
+        {
+            var matching = await DataProvider!(all.Request with { Sorts = [.. _sorts] }, _exporting.Token);
+            return (columns, [.. matching.Items.Where(IsSelected)]);
+        }
+
         if (rows == GridExportRows.Selected)
         {
             return (columns, DataProvider is not null ? [.. _selection.Values]
@@ -212,7 +219,7 @@ public partial class TbDataGrid<TItem>
         });
         List<TbColumn<TItem>> columns;
         IReadOnlyList<TItem> items;
-        var rows = _exportSelected && _selection.Count > 0 ? GridExportRows.Selected : GridExportRows.Shown;
+        var rows = _exportSelected && HasSelection ? GridExportRows.Selected : GridExportRows.Shown;
         try
         {
             (columns, items) = await ExportedAsync(rows);

@@ -2338,6 +2338,38 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await Assertions.Expect(Row(row)).ToHaveAttributeAsync("data-selected", "");
     }
 
+    /// <summary>Unselects the row with a cell whose text is exactly this, with its checkbox.</summary>
+    public async Task UnselectAsync(string row)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var box = Row(row).Locator("[data-part=select] input[type=checkbox]");
+        // A row already unselected raises no change for the app to answer.
+        var changes = await box.IsCheckedAsync();
+        await Commit.CountedAsync(Root, "data-commits", async () =>
+        {
+            await box.UncheckAsync();
+            return changes;
+        });
+        await Assertions.Expect(Row(row)).Not.ToHaveAttributeAsync("data-selected", "");
+    }
+
+    /// <summary>Checks the header's checkbox, unless it's checked already, as a user does: it selects every row on the
+    /// page, or every row that matches when the grid binds <c>AllMatching</c>. The grid needs
+    /// <c>SelectionMode.Multiple</c> and, with a <c>DataProvider</c> and <c>Virtualize</c>, <c>AllMatching</c>.
+    /// </summary>
+    public async Task SelectAllAsync()
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var box = Table.Locator(":scope > thead [data-part=select-all]");
+        var changes = !await box.IsCheckedAsync();
+        await Commit.CountedAsync(Root, "data-commits", async () =>
+        {
+            await box.CheckAsync();
+            return changes;
+        });
+        await Assertions.Expect(box).ToBeCheckedAsync();
+    }
+
     /// <summary>Filters the column with this title by this text, then waits for a <c>DataProvider</c>'s rows. In the
     /// filter row it types the text and presses Enter, so a text filter applies without waiting for typing to pause;
     /// in a filter menu it types the text as the value and applies the menu. For a text or number filter; choose a

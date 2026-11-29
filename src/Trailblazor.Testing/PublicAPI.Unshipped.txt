@@ -809,3 +809,5 @@ Trailblazor.Testing.TbSelectDriver.ExpectChosenAsync(params string![]! options) 
 Trailblazor.Testing.TbTextFieldDriver.ExpectTextAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.ExpectRowsAsync(params string![]![]! rows) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.UnselectAsync(string! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.SelectAllAsync() -> System.Threading.Tasks.Task!

@@ -5825,6 +5825,35 @@ public sealed class TbGridDriver
         }
     }
 
+    /// <summary>Unselects the row with a cell whose text is exactly this, with its checkbox, unless it isn't selected.
+    /// </summary>
+    public async Task UnselectAsync(string row)
+    {
+        var found = Row(row);
+        var box = found.QuerySelector("[data-part=select] input[type=checkbox]")
+            ?? throw new InvalidOperationException("The grid's rows can't be unselected; set its SelectionMode to "
+                + "Multiple.");
+        if (found.HasAttribute("data-selected"))
+        {
+            await box.ChangeAsync(new ChangeEventArgs());
+        }
+    }
+
+    /// <summary>Checks the header's checkbox, unless it's checked already, as a user does: it selects every row on the
+    /// page, or every row that matches when the grid binds <c>AllMatching</c>. Throws when the grid has no such
+    /// checkbox, which takes <c>SelectionMode.Multiple</c> and, with a <c>DataProvider</c> and <c>Virtualize</c>,
+    /// <c>AllMatching</c>.</summary>
+    public async Task SelectAllAsync()
+    {
+        var box = _find().QuerySelector(":scope > thead [data-part=select-all]")
+            ?? throw new InvalidOperationException("The grid has no checkbox that selects every row; set its "
+                + "SelectionMode to Multiple, and with a DataProvider and Virtualize, bind AllMatching.");
+        if (!box.HasAttribute("checked"))
+        {
+            await box.ChangeAsync(new ChangeEventArgs { Value = true });
+        }
+    }
+
     /// <summary>Filters the column with this title by this text. In the filter row, it types the text and commits it,
     /// as pressing Enter does, so a text filter applies without waiting for typing to pause; in a filter menu, it types
     /// the text as the value and applies the menu. For a text or number filter; choose a row's choice filter with

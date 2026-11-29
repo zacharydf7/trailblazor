@@ -1,0 +1,64 @@
+@* Every hike that matches the filter, on every page, selected with the header's checkbox and marked in one query. *@
+<TbStack Gap="3">
+    <TbDataGrid @ref="_grid" TItem="Hike" DataProvider="LoadHikesAsync" AriaLabel="Hikes to review"
+                KeySelector="hike => hike.Id" SelectionMode="SelectionMode.Multiple" @bind-SelectedItems="_picked"
+                @bind-AllMatching="_allMatching" PageSize="5" Size="Size.Small">
+        <TbColumn Field="hike => hike.Trail" Filterable />
+        <TbColumn Field="hike => hike.Date" Format="d" />
+        <TbColumn Field="hike => hike.Reviewed" />
+    </TbDataGrid>
+    <TbStack Row Gap="2">
+        <TbButton Variant="Variant.Outlined" Disabled="@(_allMatching is null && _picked.Count == 0)"
+                  OnClick="MarkReviewedAsync">
+            Mark reviewed
+        </TbButton>
+        <output aria-label="Selected hikes">@Summary</output>
+    </TbStack>
+</TbStack>
+
+@code {
+    private static readonly string[] Trails = ["Pine Hollow loop", "Eagle Ridge traverse", "Cedar Flats", "Fern Gully"];
+
+    private readonly List<Hike> _hikes = [.. Enumerable.Range(1, 40).Select(day => new Hike(day,
+        new DateOnly(2026, 5, 1).AddDays(day), Trails[day % Trails.Length], false))];
+
+    private TbDataGrid<Hike> _grid = default!;
+    private IReadOnlyCollection<Hike> _picked = [];
+    private GridSelection? _allMatching;
+
+    private string Summary => _allMatching is { } all
+        ? $"All {all.Count} matching hikes selected" + (all.Except.Count > 0 ? $", less {all.Except.Count}." : ".")
+        : $"{_picked.Count} hikes selected.";
+
+    // Stands in for a server: the same query finds a page of hikes and, without paging, every hike selected.
+    private IEnumerable<Hike> Matching(GridRequest request) => _hikes.Where(hike => request.Filters
+        .Select(filter => filter.Value).OfType<string>()
+        .All(text => hike.Trail.Contains(text, StringComparison.OrdinalIgnoreCase)));
+
+    private async Task<GridResult<Hike>> LoadHikesAsync(GridRequest request, CancellationToken cancel)
+    {
+        await Task.Delay(400, cancel);
+        List<Hike> found = [.. Matching(request)];
+        return new([.. found.Skip(request.StartIndex).Take(request.Count ?? found.Count)], found.Count);
+    }
+
+    private async Task MarkReviewedAsync()
+    {
+        HashSet<int> chosen = _allMatching is { } all
+            ? [.. Matching(all.Request).Select(hike => hike.Id).Where(id => !all.Except.Contains(id))]
+            : [.. _picked.Select(hike => hike.Id)];
+        _hikes.ForEach(hike => hike.Reviewed |= chosen.Contains(hike.Id));
+        await _grid.RefreshAsync();
+    }
+
+    private sealed class Hike(int id, DateOnly date, string trail, bool reviewed)
+    {
+        public int Id { get; } = id;
+
+        public DateOnly Date { get; } = date;
+
+        public string Trail { get; } = trail;
+
+        public bool Reviewed { get; set; } = reviewed;
+    }
+}

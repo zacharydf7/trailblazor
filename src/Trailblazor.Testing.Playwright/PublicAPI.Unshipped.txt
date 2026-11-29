@@ -809,3 +809,5 @@ Trailblazor.Testing.Playwright.TbSelectLocator.ExpectChosenAsync(params string![
 Trailblazor.Testing.Playwright.TbTextFieldLocator.ExpectTextAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.ExpectRowsAsync(params string![]![]! rows) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.UnselectAsync(string! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.SelectAllAsync() -> System.Threading.Tasks.Task!

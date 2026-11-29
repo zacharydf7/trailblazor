@@ -23,6 +23,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private List<TbColumn<TItem>> _arrangedColumns = [];
     private List<TbColumn<TItem>> _shownColumns = [];
     private readonly Dictionary<object, TItem> _selection = [];
+    // While every matching row is selected: the selection the app was given, the keys unchecked since, and the
+    // filters and search it was made under.
+    private GridSelection? _allMatching;
+    private readonly HashSet<object> _except = [];
+    private string? _allMatchingFor;
+    private GridSelection? _allMatchingFromParent;
     private readonly Dictionary<object, ElementReference> _rowRefs = [];
     private readonly KeyIds _ids = new();
     private List<TItem> _rows = [];
@@ -95,6 +101,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // shrink again.
     private object? _rangeAnchor;
     private List<TItem> _rangeBase = [];
+    private List<object> _rangeBaseExcept = [];
     private TItem? _selectedItemFromParent;
     private (object Key, TaskCompletionSource Done)? _scrollAfterRender;
     private TaskCompletionSource? _nextRender;
@@ -208,6 +215,20 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Raised when the selected item changes.</summary>
     [Parameter]
     public EventCallback<TItem?> SelectedItemChanged { get; set; }
+
+    /// <summary>In a <see cref="SelectionMode.Multiple"/> grid with a <see cref="DataProvider"/>, every row that
+    /// matches the filters and search, on every page and loaded or not, less those the user unchecked since; null while
+    /// the selection is just <see cref="SelectedItems"/>. Bind it with <c>@bind-AllMatching</c>, and the header's
+    /// checkbox and Ctrl+A select every matching row this way, in a virtualized grid too, and
+    /// <see cref="SelectedItems"/> is empty until the user clears it. A new filter or search clears it. A tree grid
+    /// doesn't use it.</summary>
+    [Parameter]
+    public GridSelection? AllMatching { get; set; }
+
+    /// <summary>Raised when the user selects every matching row, unchecks or checks a row while they're selected, or
+    /// clears them, and with null when a new filter or search clears them.</summary>
+    [Parameter]
+    public EventCallback<GridSelection?> AllMatchingChanged { get; set; }
 
     /// <summary>Lets a click on a row select it, or in a <see cref="SelectionMode.Multiple"/> grid select or
     /// unselect it. Defaults to true.</summary>
@@ -708,8 +729,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private int PageCount => _pageSize is not { } size ? 1
         : CountUnknown ? (_reach.Reached + size - 1) / size + 1 : Math.Max(1, (_total + size - 1) / size);
 
-    // A provider's rows aren't all loaded, so a box can't select them all.
-    private bool CanSelectAll => !(Virtualize && DataProvider is not null);
+    // A provider's rows aren't all loaded, so a virtualized grid's box selects them only as every matching row.
+    private bool CanSelectAll => SelectsAllMatching || !(Virtualize && DataProvider is not null);
+
+    private bool SelectsAllMatching => SelectionMode == SelectionMode.Multiple && DataProvider is not null && !IsTree
+        && AllMatchingChanged.HasDelegate;
 
     // A virtualized table's aria-rowcount and aria-rowindex count its header rows too.
     private int HeaderRowCount => BandDepth + (HasFilterRow ? 2 : 1);
@@ -1853,6 +1877,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private async Task ShowAsync(bool force)
     {
         TypeFilters();
+        await ClearAllMatchingForNewFiltersAsync();
         if (DataProvider is not null && Virtualize)
         {
             await ReloadVirtualRowsAsync(force);
@@ -2870,10 +2895,58 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             {
                 _selection[KeyOf(item)] = item;
             }
+
+            if (_selection.Count > 0)
+            {
+                TakeAllMatching(null);
+            }
+        }
+
+        if (!ReferenceEquals(AllMatching, _allMatchingFromParent))
+        {
+            _allMatchingFromParent = AllMatching;
+            // The parent's echo of this grid's own report changes nothing.
+            if (SelectsAllMatching && !ReferenceEquals(AllMatching, _allMatching))
+            {
+                _rangeAnchor = null;
+                TakeAllMatching(AllMatching);
+            }
         }
     }
 
-    private bool IsSelected(TItem item) => _selection.ContainsKey(KeyOf(item));
+    private void TakeAllMatching(GridSelection? selection)
+    {
+        _allMatching = selection;
+        _except.Clear();
+        _except.UnionWith(selection?.Except ?? []);
+        _allMatchingFor = null;
+        if (selection is not null)
+        {
+            _selection.Clear();
+        }
+    }
+
+    private bool IsSelected(TItem item) =>
+        _allMatching is null ? _selection.ContainsKey(KeyOf(item)) : !_except.Contains(KeyOf(item));
+
+    private bool HasSelection => _selection.Count > 0 || _allMatching is not null;
+
+    // Every row matching other filters or another search can't be told apart from the rows shown now, so it's cleared.
+    private async Task ClearAllMatchingForNewFiltersAsync()
+    {
+        if (_allMatching is null)
+        {
+            return;
+        }
+
+        _allMatchingFor ??= FiltersKey;
+        if (_allMatchingFor != FiltersKey)
+        {
+            _rangeAnchor = null;
+            TakeAllMatching(null);
+            await AllMatchingChanged.InvokeAsync(null);
+        }
+    }
 
     private void TakeExpandedFromParent()
     {
@@ -2935,30 +3008,64 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await SelectedItemChanged.InvokeAsync(selected.FirstOrDefault());
     }
 
-    private Task ToggleAsync(TItem item) => SelectionMode == SelectionMode.Single
-        ? SetSelectionAsync([item])
+    // Selects every row that matches the request less the rows with these keys, or with no request, nothing, in place
+    // of the items selected.
+    private async Task SetAllMatchingAsync(GridRequest? request, IEnumerable<object> except)
+    {
+        // The keys may be a query over those unselected, so they are read before those are cleared.
+        List<object> unselected = [.. except];
+        var hadItems = _selection.Count > 0;
+        var changed = (request is null) != (_allMatching is null) || hadItems || !_except.SetEquals(unselected);
+        _selection.Clear();
+        _except.Clear();
+        _except.UnionWith(unselected);
+        _allMatching = request is null ? null
+            : new(request, [.. _except]) { Count = CountUnknown ? null : RowCount - _except.Count };
+        _allMatchingFor = request is null ? null : FiltersKey;
+        if (changed)
+        {
+            Telemetry.Used(TelemetryName, "select");
+        }
+
+        await AllMatchingChanged.InvokeAsync(_allMatching);
+        if (hadItems)
+        {
+            await SelectedItemsChanged.InvokeAsync([]);
+            await SelectedItemChanged.InvokeAsync(default);
+        }
+    }
+
+    private GridRequest MatchingRequest => new(0, null, [.. _sorts]) { Filters = [.. _filters], Search = SearchOrNull };
+
+    private Task ToggleAsync(TItem item) => _allMatching is { } all
+        ? SetAllMatchingAsync(all.Request, IsSelected(item) ? [.. _except, KeyOf(item)]
+            : _except.Where(key => !Equals(key, KeyOf(item))))
+        : SelectionMode == SelectionMode.Single ? SetSelectionAsync([item])
         : SetSelectionAsync(IsSelected(item) ? _selection.Values.Where(other => !Equals(KeyOf(other), KeyOf(item)))
             : [.. _selection.Values, item]);
 
-    // The header box selects every row on the page, or unselects them when all already are.
+    // The header box selects every row on the page, or with AllMatching every matching row, or unselects them when
+    // all already are.
     private Task ToggleAllAsync() => AnsweredAsync(() =>
     {
         _rangeAnchor = null;
-        return AllSelected
-            ? SetSelectionAsync(_selection.Values.Where(item => !_rows.Any(row => Equals(KeyOf(row), KeyOf(item)))))
-            : SelectAllAsync();
+        return !AllSelected ? SelectAllAsync()
+            : SelectsAllMatching ? SetAllMatchingAsync(null, [])
+            : SetSelectionAsync(_selection.Values.Where(item => !_rows.Any(row => Equals(KeyOf(row), KeyOf(item)))));
     });
 
     private Task SelectAllAsync()
     {
         _rangeAnchor = null;
-        return SetSelectionAsync([.. _selection.Values, .. _rows.Where(row => !IsSelected(row))]);
+        return SelectsAllMatching ? SetAllMatchingAsync(MatchingRequest, [])
+            : SetSelectionAsync([.. _selection.Values, .. _rows.Where(row => !IsSelected(row))]);
     }
 
     private void StartRange(object key)
     {
         _rangeAnchor = key;
         _rangeBase = [.. _selection.Values];
+        _rangeBaseExcept = [.. _except];
     }
 
     // A row's handlers find its item by key as they run, since the parent can pass a new instance with the same key.
@@ -3056,7 +3163,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             from = to;
         }
 
-        return SetSelectionAsync([.. _rangeBase, .. _rows.GetRange(Math.Min(from, to), Math.Abs(to - from) + 1)]);
+        var range = _rows.GetRange(Math.Min(from, to), Math.Abs(to - from) + 1);
+        return _allMatching is { } all ? SetAllMatchingAsync(all.Request, _rangeBaseExcept.Except(range.Select(KeyOf)))
+            : SetSelectionAsync([.. _rangeBase, .. range]);
     }
 
     // With no chosen row among the rows, the row that Shift and an arrow moved from anchors the range.
@@ -3071,9 +3180,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         return ExtendRangeAsync(item);
     }
 
-    private bool AllSelected => _rows.Count > 0 && _rows.All(IsSelected);
+    private bool AllSelected => SelectsAllMatching ? _allMatching is not null && _except.Count == 0
+        : _rows.Count > 0 && _rows.All(IsSelected);
 
-    private bool SomeSelected => !AllSelected && _rows.Any(IsSelected);
+    private bool SomeSelected => !AllSelected && (_allMatching is not null || _rows.Any(IsSelected));
 
     private async Task OnRowClickedAsync(TItem item, RowClickEventArgs args)
     {

@@ -1,0 +1,18 @@
+namespace Trailblazor;
+
+/// <summary>Every row that matches a request, less the rows the user unchecked since: what the header's checkbox of a
+/// <see cref="TbDataGrid{TItem}"/> with a <see cref="TbDataGrid{TItem}.DataProvider"/> selects, through
+/// <see cref="TbDataGrid{TItem}.AllMatching"/>, including rows on other pages and rows not loaded yet. Run the request
+/// as the provider would, without paging, and leave out the rows whose keys are in <see cref="Except"/>, such as in a
+/// server query that deletes or exports them.</summary>
+/// <param name="Request">The rows selected: those that meet its <see cref="GridRequest.Filters"/> and
+/// <see cref="GridRequest.Search"/>, in its <see cref="GridRequest.Sorts"/>, from the first, with no
+/// <see cref="GridRequest.Count"/>.</param>
+/// <param name="Except">The keys of the rows the user unchecked since, as the grid's
+/// <see cref="TbDataGrid{TItem}.KeySelector"/> gives them, or the items themselves without one.</param>
+public sealed record GridSelection(GridRequest Request, IReadOnlyCollection<object> Except)
+{
+    /// <summary>How many rows are selected: the rows the provider last counted as matching, less
+    /// <see cref="Except"/>, or null while a provider that doesn't count its rows has more to give.</summary>
+    public int? Count { get; init; }
+}

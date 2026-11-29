@@ -1,7 +1,7 @@
 @page "/grid-select"
 
 @* A grid whose rows can all be selected at once, with the selection under it, then a loading grid whose rows can't, a
-   grouped one, and one that leaves selecting to its boxes. *@
+   grouped one, a loading grid that selects every matching row, and one that leaves selecting to its boxes. *@
 <TbDataGrid TItem="string" Items="Trails" AriaLabel="Trails" KeySelector="trail => trail" CellNavigation
             SelectionMode="SelectionMode.Multiple" @bind-SelectedItems="_selected">
     <TbColumn Field="trail => trail" Title="Name" Id="name" />
@@ -23,6 +23,11 @@
     <TbColumn Field="place => place.Region" Title="Region" Id="region" Groupable />
 </TbDataGrid>
 <output aria-label="Places selected">@string.Join(", ", (_places ?? []).Select(place => place.Name).Order())</output>
+<TbDataGrid TItem="int" DataProvider="LoadAsync" AriaLabel="Readings" KeySelector="row => row" Virtualize
+            Height="15rem" CellNavigation SelectionMode="SelectionMode.Multiple" @bind-AllMatching="_matching">
+    <TbColumn Field="row => row" Title="Reading" />
+</TbDataGrid>
+<output aria-label="Readings selected">@(_matching is null ? "None" : $"{_matching.Count} selected")</output>
 <TbDataGrid TItem="string" Items="Trails" AriaLabel="Boxes only" KeySelector="trail => trail" RowClickSelects="false"
             SelectionMode="SelectionMode.Multiple" @bind-SelectedItems="_boxed">
     <TbColumn Field="trail => trail" Title="Name" Id="name" />
@@ -36,6 +41,7 @@
     private IReadOnlyCollection<string>? _boxed;
     private IReadOnlyCollection<Place>? _places;
     private IReadOnlyList<string> _groups = ["region"];
+    private GridSelection? _matching;
 
     private static Task<GridResult<int>> LoadAsync(GridRequest request, CancellationToken cancel) =>
         Task.FromResult(new GridResult<int>([.. Enumerable.Range(request.StartIndex, request.Count ?? 20)], 1000));
