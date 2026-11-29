@@ -1728,6 +1728,15 @@ public class ComponentAnalyzerTests
     }
 
     [Fact]
+    public void ComponentAnalyzer_ShouldLinkEachRuleToItsRowInTheGuide_WhenItsRulesAreRead()
+    {
+        var rules = new ComponentAnalyzer().SupportedDiagnostics;
+
+        Assert.All(rules, rule => Assert.Equal(
+            $"https://trailblazor.dev/guides/analyzers#{rule.Id.ToLowerInvariant()}", rule.HelpLinkUri));
+    }
+
+    [Fact]
     public void ComponentAnalyzer_ShouldNameOnlyComponentsAndParametersThatExist_WhenItsTableIsRead()
     {
         var library = typeof(TbButton).Assembly;

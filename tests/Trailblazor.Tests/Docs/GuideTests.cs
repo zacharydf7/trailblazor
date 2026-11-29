@@ -147,6 +147,14 @@ public class GuideTests : DocsTest
     }
 
     [Fact]
+    public void AnalyzersGuide_ShouldGiveEachRulesRowTheIdItsHelpLinkOpens_WhenOpened()
+    {
+        var rows = PageAt("guides/analyzers").FindAll("[aria-label='Analyzer rules'] tbody tr");
+
+        Assert.All(rows, row => Assert.Equal(row.QuerySelector("th")!.TextContent.Trim().ToLowerInvariant(), row.Id));
+    }
+
+    [Fact]
     public void BrowserGuide_ShouldTableTheBrowserServicesMethods_WhenOpened()
     {
         var methods = PageAt("guides/browser").Find("[role=region][aria-label='IBrowserService methods']");

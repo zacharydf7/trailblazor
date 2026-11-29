@@ -7,60 +7,67 @@ internal static class Rules
     private const string Accessibility = "Accessibility";
     private const string Usage = "Usage";
 
+    // Each rule's help link opens its row in the docs site's analyzers guide.
+    private const string Guide = "https://trailblazor.dev/guides/analyzers#";
+
     public static readonly DiagnosticDescriptor NoAccessibleName = new("TB001", "A control has no accessible name",
         "{0} has no accessible name. Set {1}.", Accessibility, DiagnosticSeverity.Warning, isEnabledByDefault: true,
-        "Screen readers announce a control by its name. Without one, it is read as just its role, such as \"button\".");
+        "Screen readers announce a control by its name. Without one, it is read as just its role, such as \"button\".",
+        Guide + "tb001");
 
     public static readonly DiagnosticDescriptor NoDialogTitle = new("TB002", "A dialog has no title",
         "The dialog has no title, which is also its accessible name", Accessibility, DiagnosticSeverity.Warning,
-        isEnabledByDefault: true, "A dialog's title is announced when it opens and names it to screen readers.");
+        isEnabledByDefault: true, "A dialog's title is announced when it opens and names it to screen readers.",
+        Guide + "tb002");
 
     public static readonly DiagnosticDescriptor ValueWithoutValueChanged = new("TB003",
         "Value is set without ValueChanged", "{0} sets Value without ValueChanged, so the parent's next render " +
         "undoes the user's change. {1}.", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true,
         "An input shows the user's change at once, but the parent still holds the old value and puts it back the " +
-        "next time it renders.");
+        "next time it renders.", Guide + "tb003");
 
     public static readonly DiagnosticDescriptor NoFieldLabel = new("TB004", "A field has no label",
         "{0} has no label. Set Label, or AriaLabel when the layout has no room for one.", Accessibility,
         DiagnosticSeverity.Warning, isEnabledByDefault: true,
-        "A field's label is its accessible name, and it tells every user what to enter.");
+        "A field's label is its accessible name, and it tells every user what to enter.", Guide + "tb004");
 
     public static readonly DiagnosticDescriptor TypeParameterAsAttribute = new("TB005",
         "An attribute looks like a type parameter", "{0} has no {1} parameter, so {1} doesn't set its type. To set " +
         "the type, write {2}.", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true,
         "Razor sets a generic component's type only from an attribute with the type parameter's exact name. Any " +
-        "other name, such as T, doesn't set the type and is passed to the component like any other attribute.");
+        "other name, such as T, doesn't set the type and is passed to the component like any other attribute.",
+        Guide + "tb005");
 
     public static readonly DiagnosticDescriptor OutsideItsParent = new("TB006",
         "A component is outside the one it belongs in", "{0} isn't inside a {1}, so it throws as it renders", Usage,
         DiagnosticSeverity.Warning, isEnabledByDefault: true, "Some components work only inside another, such as a " +
-        "tab inside its tabs. Anywhere else, the component throws as it renders, which ends a Blazor Server circuit.");
+        "tab inside its tabs. Anywhere else, the component throws as it renders, which ends a Blazor Server circuit.",
+        Guide + "tb006");
 
     public static readonly DiagnosticDescriptor ItemTypeMismatch = new("TB007",
         "An item's value isn't the type its list holds", "{0}'s value is {1}, but the {2} it's in holds {3}", Usage,
         DiagnosticSeverity.Warning, isEnabledByDefault: true, "The value of an option, toggle item, radio, checkbox " +
         "item or menu radio item must be the type of the select, list box, toggle group, radio group, checkbox " +
         "group or menu radio group it's in. Razor infers each one's type from its own value, so a value such as 1 " +
-        "in a list of strings makes an option of int, which throws as it renders.");
+        "in a list of strings makes an option of int, which throws as it renders.", Guide + "tb007");
 
     public static readonly DiagnosticDescriptor SliderNotANumber = new("TB008", "A slider holds something other " +
         "than a number", "{0} holds {1}, but a slider needs a number type", Usage, DiagnosticSeverity.Warning,
         isEnabledByDefault: true, "A slider moves through numbers, so its type must be one, such as int or double. " +
-        "Any other type throws as it renders.");
+        "Any other type throws as it renders.", Guide + "tb008");
 
     public static readonly DiagnosticDescriptor TreeSetup = new("TB009", "A tree view's parameters don't go together",
         "TbTreeView {0}", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true, "A tree view takes its rows " +
         "from Items or from TbTreeItems written inside it, finds children through either a ParentKeySelector or a " +
         "ChildrenSelector and LoadChildren, virtualizes only Items, and needs a KeySelector unless its items are " +
-        "their own keys. Any other setup throws as it renders.");
+        "their own keys. Any other setup throws as it renders.", Guide + "tb009");
 
     public static readonly DiagnosticDescriptor CodeAsText = new("TB010", "A parameter's text looks like code",
         "{0}'s {1} is the text \"{2}\". To use it as code, write {1}=\"@{2}\".", Usage, DiagnosticSeverity.Warning,
         isEnabledByDefault: true, "Razor passes an attribute written without @ to a string parameter as plain " +
         "text, so Value=\"GetColor()\" shows the words GetColor() instead of calling the method. Only text shaped " +
         "like a call, a member path or a field starting with _ is reported, when it names a value or a method the " +
-        "page can see.");
+        "page can see.", Guide + "tb010");
 
     public static readonly DiagnosticDescriptor KnownListAutocomplete = new("TB011",
         "An autocomplete opens a known list on focus", "{0} opens a known list on focus. A TbSelect with " +
@@ -69,7 +76,7 @@ internal static class Rules
         "focus doesn't open its list. Given Items and OpenOnFocus with no Search, FreeText, OnTextChanged, " +
         "Columns or MinCharacters, it's used to pick from a list the page already has. A TbSelect with " +
         "Filterable does that with an arrow and a click that opens it, and narrows the list as someone types, just " +
-        "as the autocomplete does.");
+        "as the autocomplete does.", Guide + "tb011");
 
     public static readonly DiagnosticDescriptor ReferenceKeys = new("TB012",
         "A tree's items are their own keys and compare by reference", "{0}'s items are their own keys and compare " +
@@ -79,7 +86,7 @@ internal static class Rules
         "loaded again brings new instances, which are new keys: no row shows as open, selected or checked anymore, " +
         "and the tab stop goes back to the first row. A tree whose objects live as long as the page is fine as it " +
         "is, so this is a suggestion. A record, a string, and a class that overrides both Equals and GetHashCode " +
-        "aren't reported.");
+        "aren't reported.", Guide + "tb012");
 
     public static readonly DiagnosticDescriptor GridSetup = new("TB013", "A data grid's parameters don't go together",
         "TbDataGrid {0}", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true, "A data grid takes its rows " +
@@ -88,18 +95,18 @@ internal static class Rules
         "given OnMove. A " +
         "virtualized grid needs a Height or Fill, and can't have a PageSize or a DetailTemplate. A grid that " +
         "virtualizes its rows or columns can't stack its rows with StackBelow. Each of these " +
-        "setups throws as it renders.");
+        "setups throws as it renders.", Guide + "tb013");
 
     public static readonly DiagnosticDescriptor HotkeyKeys = new("TB014", "A hotkey's keys can't be used as written",
         "TbHotkey's keys \"{0}\" {1}", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true, "A hotkey's " +
         "keys are any of Mod, Ctrl, Alt, Shift and Meta, then one key, joined by plus signs, with alternates separated " +
         "by spaces. A key people type, with no Mod, Ctrl, Alt or Meta, needs AllowCharacterKey. Any other keys throw " +
-        "as the hotkey renders.");
+        "as the hotkey renders.", Guide + "tb014");
 
     public static readonly DiagnosticDescriptor SubmitHandlers = new("TB015",
         "A form has OnSubmit beside OnValidSubmit or OnInvalidSubmit", "TbForm has OnSubmit beside {0}, so it " +
         "throws as it renders. Check the form in OnSubmit with ValidateAsync, or remove OnSubmit.", Usage,
         DiagnosticSeverity.Warning, isEnabledByDefault: true, "OnSubmit is raised in place of the form's own " +
         "check, so a form with it never raises OnValidSubmit or OnInvalidSubmit. A form given both throws as it " +
-        "renders, which ends a Blazor Server circuit.");
+        "renders, which ends a Blazor Server circuit.", Guide + "tb015");
 }

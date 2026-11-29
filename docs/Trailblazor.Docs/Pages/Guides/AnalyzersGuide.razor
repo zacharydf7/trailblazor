@@ -35,7 +35,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
+                    <tr id="tb001">
                         <th scope="row">TB001</th>
                         <td>
                             A control that needs a name has none, or a blank one: an icon button, toolbar, chip group,
@@ -48,7 +48,7 @@
                         </td>
                         <td>Set the parameter the warning names, such as <code>AriaLabel</code>.</td>
                     </tr>
-                    <tr>
+                    <tr id="tb002">
                         <th scope="row">TB002</th>
                         <td>
                             A <code>TbDialog</code>'s <code>Title</code>, or the title passed to
@@ -60,7 +60,7 @@
                             announced as the dialog opens.
                         </td>
                     </tr>
-                    <tr>
+                    <tr id="tb003">
                         <th scope="row">TB003</th>
                         <td>
                             An input is given a <code>Value</code> without <code>ValueChanged</code>, so the page's next
@@ -71,12 +71,12 @@
                             <code>ReadOnly</code> instead.
                         </td>
                     </tr>
-                    <tr>
+                    <tr id="tb004">
                         <th scope="row">TB004</th>
                         <td>A field has no <code>Label</code> and no <code>AriaLabel</code>.</td>
                         <td>Set <code>Label</code>, or <code>AriaLabel</code> when the layout has no room for one.</td>
                     </tr>
-                    <tr>
+                    <tr id="tb005">
                         <th scope="row">TB005</th>
                         <td>
                             A generic component is given an attribute such as <code>T</code> that looks like a type
@@ -84,7 +84,7 @@
                         </td>
                         <td>Use the component's type parameter name, such as <code>TValue</code>.</td>
                     </tr>
-                    <tr>
+                    <tr id="tb006">
                         <th scope="row">TB006</th>
                         <td>
                             A component that works only inside another is written in a page outside it: a tab outside
@@ -96,7 +96,7 @@
                         </td>
                         <td>Move it inside the component the warning names.</td>
                     </tr>
-                    <tr>
+                    <tr id="tb007">
                         <th scope="row">TB007</th>
                         <td>
                             An option's value isn't the type its select or list box holds, or the value of a toggle
@@ -109,12 +109,12 @@
                             <code>TValue="string"</code>, or give the value that type.
                         </td>
                     </tr>
-                    <tr>
+                    <tr id="tb008">
                         <th scope="row">TB008</th>
                         <td>A slider's type isn't a number, such as a <code>string</code> or an enum.</td>
                         <td>Use a number type, such as <code>int</code> or <code>double</code>.</td>
                     </tr>
-                    <tr>
+                    <tr id="tb009">
                         <th scope="row">TB009</th>
                         <td>
                             A tree view is given <code>TbTreeItem</code>s along with <code>Items</code>, a
@@ -130,7 +130,7 @@
                             <code>KeySelector</code>.
                         </td>
                     </tr>
-                    <tr>
+                    <tr id="tb010">
                         <th scope="row">TB010</th>
                         <td>
                             A <code>string</code> parameter is given text that looks like code written without its
@@ -139,7 +139,7 @@
                         </td>
                         <td>Add the <code>@@</code>: <code>Value="@@GetColor()"</code>.</td>
                     </tr>
-                    <tr>
+                    <tr id="tb011">
                         <th scope="row">TB011</th>
                         <td>
                             A suggestion, not a warning: a <code>TbAutocomplete</code> is given <code>Items</code> and
@@ -153,7 +153,7 @@
                             their answer.
                         </td>
                     </tr>
-                    <tr>
+                    <tr id="tb012">
                         <th scope="row">TB012</th>
                         <td>
                             A suggestion, not a warning: a <code>TbTreeView</code>, <code>TbTreeSelect</code> or
@@ -168,7 +168,7 @@
                             objects live as long as the page.
                         </td>
                     </tr>
-                    <tr>
+                    <tr id="tb013">
                         <th scope="row">TB013</th>
                         <td>
                             A <code>TbDataGrid</code> is given <code>Items</code> and a <code>DataProvider</code>;
@@ -189,7 +189,7 @@
                             <code>DataProvider</code>, use <code>LoadChildren</code> and a <code>PageSize</code>.
                         </td>
                     </tr>
-                    <tr>
+                    <tr id="tb014">
                         <th scope="row">TB014</th>
                         <td>
                             A <code>TbHotkey</code>'s <code>Keys</code> can't be read, such as <code>"Mod+"</code> or
@@ -202,7 +202,7 @@
                             <code>AllowCharacterKey</code> and let people turn the hotkey off.
                         </td>
                     </tr>
-                    <tr>
+                    <tr id="tb015">
                         <th scope="row">TB015</th>
                         <td>
                             A <code>TbForm</code> has <code>OnSubmit</code> beside <code>OnValidSubmit</code> or
