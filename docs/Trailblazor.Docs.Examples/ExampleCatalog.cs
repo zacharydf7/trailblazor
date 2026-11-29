@@ -2213,7 +2213,8 @@ public static class ExampleCatalog
             ],
         },
         new("carousel", "Carousel", ExampleCategory.Content,
-            "Slides shown one at a time, such as featured trails or photos, with buttons to move between them.")
+            "Slides shown one at a time or a few side by side, such as featured trails or photos, with buttons and "
+                + "swipes to move between them.")
         {
             FullWidth = true,
             WhenToUse =
@@ -2230,10 +2231,17 @@ public static class ExampleCatalog
             Pattern = new("carousel", "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/"),
             Sections =
             [
-                new("basic", "Carousel", "Each `TbCarouselSlide` is one slide. The previous and next buttons and a "
-                    + "button for each slide move between them, and `@bind-ActiveIndex` is the shown slide's "
-                    + "position. A slide is named by its place, such as \"2 of 3\", unless `AriaLabel` names it.",
+                new("basic", "Carousel", "Each `TbCarouselSlide` is one slide; for slides from data, write them in a "
+                    + "`@foreach`. The previous and next buttons and a button for each slide move between them, and "
+                    + "`@bind-ActiveIndex` is the shown slide's position. A slide is named by its place, such as "
+                    + "\"2 of 3\", unless `AriaLabel` names it. On a touch screen, a swipe toward the start of the "
+                    + "line shows the next slide and one toward the end the previous, mirrored in right-to-left text.",
                     typeof(CarouselExample)),
+                new("several", "Several at once", "`SlidesPerView` shows that many slides side by side in equal "
+                    + "columns. Each turn still moves by one slide, `ActiveIndex` is the first shown slide's "
+                    + "position, and the picker has a button for each place it can take. A turn slides the row, "
+                    + "even with `CarouselTransition.Fade`, and wrapping around from either end slides the row back "
+                    + "along itself to the other end.", typeof(CarouselSeveralExample)),
                 new("auto-play", "Turning by itself", "`AutoPlayInterval` sets how often the carousel turns to the "
                     + "next slide by itself, and adds a button, first in the controls, that stops and starts it. It "
                     + "pauses while the pointer is over the carousel or focus is in it, stops when keyboard focus "
@@ -2248,12 +2256,16 @@ public static class ExampleCatalog
                     + "the other, and `CarouselTransition.None` turns at once. `--tb-carousel-duration` sets how long a "
                     + "move takes. A turn during a move replaces it, and slides that turn by themselves wait for a "
                     + "move to end before counting their interval.", typeof(CarouselTransitionExample)),
+                new("templates", "Buttons of your own", "`PreviousContent` and `NextContent` replace the chevrons, "
+                    + "and `PickTemplate`, given each picker button's position from 0, replaces its dot with content "
+                    + "such as a day or a thumbnail. The buttons keep their names from `Labels`, so set those to the "
+                    + "words the buttons show.", typeof(CarouselTemplatesExample)),
             ],
             Api = [typeof(TbCarousel), typeof(TbCarouselSlide), typeof(CarouselLabels), typeof(CarouselTransition)],
             Keyboard =
             [
                 new(["Tab"], "Moves to the stop button, when `AutoPlayInterval` is set, then previous and next, into "
-                    + "the shown slide's content, and on to the slide buttons."),
+                    + "the shown slides' content, and on to the slide buttons."),
                 new(["Enter", "Space"], "Presses the focused button."),
             ],
             Labeling =
@@ -2261,9 +2273,9 @@ public static class ExampleCatalog
                 "The carousel is a region named by `AriaLabel` and announced as a carousel. Each slide is a group "
                     + "announced as a slide and named by its place, such as \"2 of 3\", or by its `AriaLabel`.",
                 "The buttons are named \"Previous slide\", \"Next slide\", \"Slide 2\" and \"Stop slide rotation\" "
-                    + "(\"Start slide rotation\" once stopped), or by `Labels`; the shown slide's button is marked as "
-                    + "the current one. The slide buttons are a `group` named \"Choose slide to display\" "
-                    + "(`Labels.Picker`).",
+                    + "(\"Start slide rotation\" once stopped), or by `Labels`; the button for the shown slide, or for "
+                    + "the first shown slide's place, is marked as the current one. The slide buttons are a `group` "
+                    + "named \"Choose slide to display\" (`Labels.Picker`).",
             ],
             Announcements =
             [
@@ -2276,16 +2288,22 @@ public static class ExampleCatalog
                     + "stops them until the start button is pressed, as WCAG 2.2.2 asks, and keyboard focus anywhere "
                     + "in the carousel does the same.",
                 "At the ends of a carousel that doesn't loop, previous or next turns off but keeps focus.",
-                "Each slide button's box is 24 pixels across, with a smaller dot drawn inside it.",
-                "During a move, the slide moving out is hidden from assistive technology and can't take focus, so "
-                    + "only the arriving slide is there to read. For someone who asks for reduced motion, every turn "
-                    + "is instant.",
+                "Each slide button's box is 24 pixels across, with a smaller dot drawn inside it. A `PickTemplate` "
+                    + "button is at least that size and is ringed while its slide shows, with the system's highlight "
+                    + "in forced-colors mode.",
+                "Swiping is added beside the buttons, which stay for mouse, keyboard and switch users, so nothing "
+                    + "depends on finding the gesture.",
+                "During a move, the slides moving out are hidden from assistive technology and can't take focus, "
+                    + "so only the arriving slides are there to read. For someone who asks for reduced motion, every "
+                    + "turn is instant, a swiped one included.",
             ],
             AppDuties =
             [
                 "Give the carousel an `AriaLabel` that says what its slides show, and give every image in a slide its "
                     + "alternative text.",
                 "Keep anything people must read or act on out of slides that change by themselves.",
+                "When `PreviousContent`, `NextContent` or `PickTemplate` shows words, set `Labels` to the same words, "
+                    + "so the buttons' names match what they show.",
             ],
             Notes =
             [
@@ -2293,13 +2311,22 @@ public static class ExampleCatalog
                     + "another slide is removed, the shown one stays shown and `@bind-ActiveIndex` gets its new "
                     + "position; when the shown slide itself is removed, the one after it shows, or the last one if "
                     + "there's none after it."),
+                new("Only a finger or pen swipes: a mouse drag on the slides selects text or drags an image, as on "
+                    + "any page. A swipe starting on a control in a slide still turns the slides, so set "
+                    + "`Swipeable=\"false\"` when slides hold sideways gestures of their own, such as sliders or "
+                    + "maps."),
+                new("When there are no more slides than `SlidesPerView`, they all show in their columns with no "
+                    + "picker, and the buttons turn nothing. `SlidesPerView` is a fixed count; for fewer slides on a "
+                    + "narrow screen, the app changes it, and a place past the new last one moves to it and is "
+                    + "reported through `@bind-ActiveIndex`."),
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "The first slide shows, and the buttons work once the page is interactive.",
+                "The first slide shows, or the first `SlidesPerView` slides, and the buttons and swiping work once "
+                    + "the page is interactive.",
             ],
-            Ready = new(".tb-carousel", "a carousel that plays on its own"),
+            Ready = new(".tb-carousel", "the carousel"),
             Target = new("region", "Featured trails"),
             Blocks = ["tb-carousel"],
             DataParts =
@@ -2308,7 +2335,7 @@ public static class ExampleCatalog
                 new("rotation", "The button that stops and starts the turning slides."),
                 new("previous", "The previous button."),
                 new("next", "The next button."),
-                new("slides", "The slides."),
+                new("slides", "The slides, with `data-per-view` set to `SlidesPerView` when it's more than 1."),
                 new("slide", "One slide."),
                 new("picker", "The group of buttons for each slide, named \"Choose slide to display\"."),
                 new("pick", "The button that shows one slide."),
@@ -2323,6 +2350,14 @@ public static class ExampleCatalog
                     + "run, which the picker counts in `data-commits` for `GoToAsync`, and until the slides have "
                     + "stopped moving.",
                 "In bUnit, slides turn without moving.",
+                "With `SlidesPerView`, `ActiveIndex` and `ActiveIndexAsync()` read the first shown slide, and "
+                    + "`GoToAsync(index)` takes a place in the picker.",
+                "Swipes are handled in the browser script, so only Playwright can make one, once the carousel has "
+                    + "`data-ready`. The helpers don't swipe: they press the buttons, which turn the slides the same "
+                    + "way.",
+                "To swipe, send a slide bubbling touch `pointerdown` and `pointerup` events with the same "
+                    + "`pointerId` and `isPrimary: true`, the lift at least 48 pixels to one side and less than half "
+                    + "as far up or down.",
                 "To turn the slides in bUnit, register a `FakeTimeProvider` as the `TimeProvider` and advance it "
                     + "past the `AutoPlayInterval`.",
             ],
@@ -2330,8 +2365,8 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"featured-trails\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders and `trailblazor.control.used` for each turn a person makes, with the action "
-                    + "`next` or `previous` for the arrow buttons and `pick` for a slide chosen from the picker. Turns "
-                    + "it makes on its own aren't counted.",
+                    + "`next` or `previous` for the arrow buttons and swipes, and `pick` for a slide chosen from the "
+                    + "picker. Turns it makes on its own aren't counted.",
             ],
         },
         new("virtual-list", "Virtual list", ExampleCategory.Content,

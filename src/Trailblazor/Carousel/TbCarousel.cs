@@ -5,8 +5,9 @@ using Trailblazor.Primitives;
 
 namespace Trailblazor;
 
-/// <summary>A set of slides shown one at a time, such as trail photos, with previous and next buttons, a button for
-/// each slide and, with <see cref="AutoPlayInterval"/>, slides that turn by themselves.</summary>
+/// <summary>A set of slides shown one at a time, or a few side by side, such as trail photos, with previous and next
+/// buttons, a button for each slide, swiping and, with <see cref="AutoPlayInterval"/>, slides that turn by themselves.
+/// </summary>
 public partial class TbCarousel
 {
     /// <summary>A label this carousel's use is counted under, such as <c>"featured-trails"</c>, so the app can count
@@ -37,7 +38,8 @@ public partial class TbCarousel
     // Set when the script reports that motion isn't reduced; from then on, a turn moves the slides rather than
     // swapping them.
     private bool _moves;
-    // While a move runs, the slide it moves out of view, which stays drawn until the script says the move has ended.
+    // While a move runs, the position it moves from; the slides it moves out of view stay drawn until the script says
+    // the move has ended.
     private int? _leaving;
     private bool _back;
     private int _move;
@@ -60,7 +62,8 @@ public partial class TbCarousel
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>The shown slide's position, from 0. Bind it with <c>@bind-ActiveIndex</c>.</summary>
+    /// <summary>The shown slide's position, from 0, or with <see cref="SlidesPerView"/>, the first shown slide's.
+    /// Bind it with <c>@bind-ActiveIndex</c>.</summary>
     [Parameter]
     public int ActiveIndex { get; set; }
 
@@ -79,9 +82,40 @@ public partial class TbCarousel
     [Parameter]
     public TimeSpan? AutoPlayInterval { get; set; }
 
-    /// <summary>Shows a button for each slide under the slides. On by default.</summary>
+    /// <summary>Shows a button for each slide under the slides, or with <see cref="SlidesPerView"/>, for each place
+    /// the first shown slide can take. On by default.</summary>
     [Parameter]
     public bool ShowPicker { get; set; } = true;
+
+    /// <summary>How many slides show side by side: 1 or more, and 1 by default; less throws. Each turn still moves by
+    /// one slide, <see cref="ActiveIndex"/> is the first shown slide's position, and the picker has a button for each
+    /// place it can take. With more than one, a turn slides the row, even when <see cref="Transition"/> is
+    /// <see cref="CarouselTransition.Fade"/>. It's a fixed count; for fewer on a narrow screen, the app changes it.
+    /// </summary>
+    [Parameter]
+    public int SlidesPerView { get; set; } = 1;
+
+    /// <summary>Lets a finger or pen swipe the slides toward the start of the line for the next one and toward the end
+    /// for the previous one, mirrored in right-to-left text. Up and down drags still scroll the page. On by default;
+    /// turn it off when the slides hold sideways gestures of their own, such as a map.</summary>
+    [Parameter]
+    public bool Swipeable { get; set; } = true;
+
+    /// <summary>Replaces the previous button's chevron. The button keeps its name, <c>Labels.Previous</c>, so content
+    /// that shows words should match it.</summary>
+    [Parameter]
+    public RenderFragment? PreviousContent { get; set; }
+
+    /// <summary>Replaces the next button's chevron. The button keeps its name, <c>Labels.Next</c>, so content that
+    /// shows words should match it.</summary>
+    [Parameter]
+    public RenderFragment? NextContent { get; set; }
+
+    /// <summary>Replaces the dot drawn in each of the picker's buttons with content such as a thumbnail, given the
+    /// button's position from 0. The button keeps its name, such as "Slide 2", and is marked <c>aria-current</c> while
+    /// its slide shows.</summary>
+    [Parameter]
+    public RenderFragment<int>? PickTemplate { get; set; }
 
     /// <summary>How the slides move when the carousel turns. <see cref="CarouselTransition.Slide"/> by default; set
     /// <see cref="CarouselTransition.None"/> for an instant turn. The <c>--tb-carousel-duration</c> token sets how long
@@ -102,18 +136,36 @@ public partial class TbCarousel
     [Inject]
     private TimeProvider Time { get; set; } = default!;
 
-    private int Current => _slides.Count == 0 ? 0 : Math.Clamp(_current, 0, _slides.Count - 1);
+    // The places the first shown slide can take.
+    private int Positions => Math.Max(_slides.Count - SlidesPerView + 1, 1);
+
+    private int Current => Math.Clamp(_current, 0, Positions - 1);
 
     private bool AutoPlaying => AutoPlayInterval is not null && _handle is not null && !_stopped && !_hovered
-        && !_focused && _slides.Count > 1;
+        && !_focused && Positions > 1;
 
     // Auto-play waits out a move, so each interval starts once the slide has arrived.
     private bool Rotating => AutoPlaying && _leaving is null;
 
-    // The script pauses slides that turn by themselves and ends each move between slides.
-    private bool NeedsScript => AutoPlayInterval is not null || Transition != CarouselTransition.None;
+    // The script pauses slides that turn by themselves, ends each move between slides and hears swipes.
+    private bool NeedsScript => AutoPlayInterval is not null || Transition != CarouselTransition.None || Swipeable;
+
+    // Several slides in a row always slide, since a fade has no single slide to swap.
+    private string MoveName => Transition == CarouselTransition.Fade && SlidesPerView == 1 ? "fade" : "slide";
+
+    // A row of several slides shifts by as many slides as the move takes out of view.
+    private string? SlidesStyle => SlidesPerView == 1 ? null : $"--_tb-carousel-per-view: {SlidesPerView}; "
+        + $"--_tb-carousel-steps: {Math.Min(SlidesPerView, Math.Abs(Current - (_leaving ?? Current)))}";
 
     private string Text(string? given, string key) => given ?? Localizer[key];
+
+    private string PreviousName => Text(Labels.Previous, TbStrings.CarouselPrevious);
+
+    private string NextName => Text(Labels.Next, TbStrings.CarouselNext);
+
+    private bool AtStart => !Loop && Current == 0;
+
+    private bool AtEnd => !Loop && Current == Positions - 1;
 
     private string RotationLabel => _stopped ? Text(Labels.Start, TbStrings.CarouselStart)
         : Text(Labels.Stop, TbStrings.CarouselStop);
@@ -144,9 +196,12 @@ public partial class TbCarousel
         StateHasChanged();
     }
 
-    internal bool IsShown(TbCarouselSlide slide) => _slides.IndexOf(slide) == Current;
+    internal bool IsShown(TbCarouselSlide slide) => InView(_slides.IndexOf(slide), Current);
 
-    internal bool IsLeaving(TbCarouselSlide slide) => _leaving is { } leaving && _slides.IndexOf(slide) == leaving;
+    internal bool IsLeaving(TbCarouselSlide slide) =>
+        _leaving is { } leaving && InView(_slides.IndexOf(slide), leaving);
+
+    private bool InView(int index, int position) => index >= position && index < position + SlidesPerView;
 
     internal string SlideName(TbCarouselSlide slide) => Format(Text(Labels.SlideOf, TbStrings.CarouselSlideOf),
         _slides.IndexOf(slide) + 1, _slides.Count);
@@ -159,6 +214,11 @@ public partial class TbCarousel
             throw new InvalidOperationException($"{nameof(TbCarousel)} needs an {nameof(AriaLabel)}.");
         }
 
+        if (SlidesPerView < 1)
+        {
+            throw new InvalidOperationException($"{nameof(TbCarousel)}'s {nameof(SlidesPerView)} must be 1 or more.");
+        }
+
         // A new ActiveIndex from the parent shows that slide at once and ends any move. An index the carousel
         // reported itself, which a bound parent passes back, changes nothing.
         if (ActiveIndex != _lastIndex)
@@ -168,7 +228,16 @@ public partial class TbCarousel
                 _leaving = null;
             }
 
-            _current = _lastIndex = ActiveIndex;
+            _lastIndex = ActiveIndex;
+            _current = _slides.Count > 0 ? Math.Clamp(ActiveIndex, 0, Positions - 1) : ActiveIndex;
+        }
+        else if (_slides.Count > 0 && _current != Current)
+        {
+            // A place the carousel had that's now past the last one, such as after SlidesPerView grows, becomes the
+            // last place, and the parent hears of it.
+            _leaving = null;
+            _current = Current;
+            _indexMoved = true;
         }
     }
 
@@ -179,7 +248,6 @@ public partial class TbCarousel
         if (_indexMoved)
         {
             _indexMoved = false;
-            _lastIndex = _current;
             await ActiveIndexChanged.InvokeAsync(_current);
         }
 
@@ -191,8 +259,8 @@ public partial class TbCarousel
         UpdateTimer();
     }
 
-    // Runs the first time the carousel needs its script, for AutoPlayInterval or a transition, which needn't be on
-    // the first render.
+    // Runs the first time the carousel needs its script, for AutoPlayInterval, a transition or swiping, which needn't
+    // be on the first render.
     private async Task AttachAsync()
     {
         _attaching = true;
@@ -234,7 +302,7 @@ public partial class TbCarousel
 
     private Task StepAsync(int by)
     {
-        if (_slides.Count > 1)
+        if (Positions > 1)
         {
             Telemetry.Used(TelemetryName, by < 0 ? "previous" : "next");
         }
@@ -249,19 +317,19 @@ public partial class TbCarousel
             return;
         }
 
-        var next = Loop ? (index % _slides.Count + _slides.Count) % _slides.Count
-            : Math.Clamp(index, 0, _slides.Count - 1);
+        var next = Loop ? (index % Positions + Positions) % Positions : Math.Clamp(index, 0, Positions - 1);
         if (next == Current)
         {
             return;
         }
 
         // A turn during a move replaces it: the slide that was arriving moves out, and the one leaving goes at once.
-        // Wrapping keeps the direction of the button pressed, so Next from the last slide moves forward.
+        // Wrapping keeps the direction of the button pressed, so Next from the last slide moves forward; a row of
+        // several slides can't show both its ends at once, so it slides back along itself instead.
         if (_moves && Transition != CarouselTransition.None)
         {
             _leaving = Current;
-            _back = index < Current;
+            _back = (SlidesPerView == 1 ? index : next) < Current;
             _move++;
         }
 

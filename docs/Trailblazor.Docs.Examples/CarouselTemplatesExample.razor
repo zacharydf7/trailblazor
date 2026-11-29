@@ -1,0 +1,30 @@
+@* The buttons show words, so Labels names them with the same words. *@
+<TbCarousel AriaLabel="Trip days" Labels="DayLabels" Style="max-inline-size: 32rem">
+    <PreviousContent>Previous day</PreviousContent>
+    <NextContent>Next day</NextContent>
+    <PickTemplate Context="index">Day @(index + 1)</PickTemplate>
+    <ChildContent>
+        @foreach (var plan in Plans)
+        {
+            <TbCarouselSlide>
+                <TbSurface Outlined Style="padding: var(--tb-space-6)"><TbText>@plan</TbText></TbSurface>
+            </TbCarouselSlide>
+        }
+    </ChildContent>
+</TbCarousel>
+
+@code {
+    private static readonly CarouselLabels DayLabels = new()
+    {
+        Previous = "Previous day",
+        Next = "Next day",
+        Slide = "Day {0}",
+    };
+
+    private static readonly string[] Plans =
+    [
+        "Walk the Pine Hollow loop and camp by the creek.",
+        "Climb to Eagle Ridge and sleep at the hut.",
+        "Come down through Cedar Flats to the north lot.",
+    ];
+}

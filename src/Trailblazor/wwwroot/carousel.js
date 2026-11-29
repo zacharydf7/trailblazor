@@ -1,7 +1,9 @@
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { watchSwipe } from '../Trailblazor.Primitives/swipe.js';
 // Tells the server when focus enters or leaves a carousel whose slides turn by themselves, and when keyboard focus lands
 // anywhere in it, which stops the turning until the user starts it again (WAI-ARIA carousel pattern). Focus from a
-// pointer press only pauses it. It also tells the server when a move between slides ends.
+// pointer press only pauses it. It also tells the server when a move between slides ends, and turns the slides when a
+// finger swipes them.
 export function createCarousel(section, events) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!section) {
@@ -32,11 +34,30 @@ export function createCarousel(section, events) {
         }
 
         const animations = [...slides.children].flatMap(slide => slide.getAnimations());
+        // A row of slides keeps its animation's name when it turns the same way again, so each move starts every
+        // slide's animation over at the same moment, a slide that was hidden included.
+        const now = slides.ownerDocument.timeline.currentTime;
+        animations.forEach(animation => animation.startTime = now);
         Promise.allSettled(animations.map(animation => animation.finished))
             .then(() => callDotNet(events, 'OnMoveEnd', Number(move)));
     };
     const moves = new MutationObserver(watchMove);
     moves.observe(slides, { attributes: true, attributeFilter: ['data-move'] });
+
+    // A swipe presses the carousel's own previous or next button, so the server hears nothing until the finger lifts.
+    const press = part => {
+        const button = section.querySelector(`:scope > [data-part=controls] > [data-part=${part}]`);
+        if (button.getAttribute('aria-disabled') !== 'true') {
+            button.click();
+        }
+    };
+    const onPointerDown = event => {
+        if (event.pointerType !== 'mouse' && event.isPrimary && event.button === 0
+            && section.hasAttribute('data-swipe')) {
+            watchSwipe(event, slides, forward => press(forward ? 'next' : 'previous'));
+        }
+    };
+    slides.addEventListener('pointerdown', onPointerDown);
 
     section.addEventListener('focusin', onFocusIn);
     section.addEventListener('focusout', onFocusOut);
@@ -51,6 +72,7 @@ export function createCarousel(section, events) {
         prefersReducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
         dispose() {
             moves.disconnect();
+            slides.removeEventListener('pointerdown', onPointerDown);
             section.removeEventListener('focusin', onFocusIn);
             section.removeEventListener('focusout', onFocusOut);
         },

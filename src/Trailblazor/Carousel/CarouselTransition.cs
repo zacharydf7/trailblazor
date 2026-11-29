@@ -7,7 +7,8 @@ public enum CarouselTransition
     /// <summary>The shown slide moves out as the next moves in, in the direction of travel.</summary>
     Slide,
 
-    /// <summary>The shown slide fades out as the next fades in.</summary>
+    /// <summary>The shown slide fades out as the next fades in. Several slides shown side by side slide instead.
+    /// </summary>
     Fade,
 
     /// <summary>The next slide shows at once.</summary>

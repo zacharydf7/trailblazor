@@ -2432,20 +2432,20 @@ public sealed class TbCarouselDriver
     /// <summary>How many slides there are.</summary>
     public int Count => Slides().Count;
 
-    /// <summary>The index of the slide shown, from 0. During a move between slides, it's the slide arriving.
-    /// </summary>
+    /// <summary>The index of the slide shown, or of the first one shown when several show side by side, from 0. During
+    /// a move between slides, it's the slide arriving.</summary>
     public int ActiveIndex => Slides().FindIndex(slide => !slide.HasAttribute("hidden") && !slide.HasAttribute("inert"));
 
-    /// <summary>Shows the next slide, as pressing Next does. On the last slide of a carousel that doesn't loop, Next
-    /// is disabled, so this throws, as it does on a static page.</summary>
+    /// <summary>Shows the next slide, as pressing Next does. On the last slide, or with several shown the last place,
+    /// of a carousel that doesn't loop, Next is disabled, so this throws, as it does on a static page.</summary>
     public Task NextAsync() => PressAsync("next");
 
-    /// <summary>Shows the previous slide, as pressing Previous does. On the first slide of a carousel that doesn't
-    /// loop, Previous is disabled, so this throws, as it does on a static page.</summary>
+    /// <summary>Shows the previous slide, as pressing Previous does. On the first slide or place of a carousel that
+    /// doesn't loop, Previous is disabled, so this throws, as it does on a static page.</summary>
     public Task PreviousAsync() => PressAsync("previous");
 
-    /// <summary>Shows the slide at this index, from 0, as pressing its button in the picker does. A carousel without
-    /// a picker throws, and so does one on a static page.</summary>
+    /// <summary>Shows the slide at this index, from 0, or with several shown the place, as pressing its button in the
+    /// picker does. A carousel without a picker throws, and so does one on a static page.</summary>
     public async Task GoToAsync(int index)
     {
         var picks = Unlocked().QuerySelectorAll(":scope > [data-part=picker] > [data-part=pick]");

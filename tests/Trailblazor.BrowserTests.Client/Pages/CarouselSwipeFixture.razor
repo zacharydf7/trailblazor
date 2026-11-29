@@ -1,0 +1,25 @@
+@page "/carousel-swipe"
+
+@* Slides to swipe, with short moves; ?rtl=true lays them out right to left. The maps don't swipe, though their
+   script is there for their moves. *@
+<div dir="@(Rtl ? "rtl" : "ltr")">
+    <TbCarousel AriaLabel="Trail photos" Style="--tb-carousel-duration: 150ms">
+        @foreach (var trail in Trails)
+        {
+            <TbCarouselSlide><p style="block-size: 4rem">@trail</p></TbCarouselSlide>
+        }
+    </TbCarousel>
+    <TbCarousel AriaLabel="Trail maps" Swipeable="false" Style="--tb-carousel-duration: 150ms">
+        @foreach (var trail in Trails)
+        {
+            <TbCarouselSlide><p style="block-size: 4rem">@trail map</p></TbCarouselSlide>
+        }
+    </TbCarousel>
+</div>
+
+@code {
+    private static readonly string[] Trails = ["Pine", "Cedar", "Eagle"];
+
+    [SupplyParameterFromQuery]
+    public bool Rtl { get; set; }
+}

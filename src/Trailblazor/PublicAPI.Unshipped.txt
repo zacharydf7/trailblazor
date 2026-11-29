@@ -9227,3 +9227,13 @@ Trailblazor.TbDataGrid<TItem>.PinnedBottomItems.get -> System.Collections.Generi
 Trailblazor.TbDataGrid<TItem>.PinnedBottomItems.set -> void
 Trailblazor.TbDataGrid<TItem>.PinnedTopItems.get -> System.Collections.Generic.IReadOnlyList<TItem>?
 Trailblazor.TbDataGrid<TItem>.PinnedTopItems.set -> void
+Trailblazor.TbCarousel.NextContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbCarousel.NextContent.set -> void
+Trailblazor.TbCarousel.PickTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<int>?
+Trailblazor.TbCarousel.PickTemplate.set -> void
+Trailblazor.TbCarousel.PreviousContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbCarousel.PreviousContent.set -> void
+Trailblazor.TbCarousel.SlidesPerView.get -> int
+Trailblazor.TbCarousel.SlidesPerView.set -> void
+Trailblazor.TbCarousel.Swipeable.get -> bool
+Trailblazor.TbCarousel.Swipeable.set -> void

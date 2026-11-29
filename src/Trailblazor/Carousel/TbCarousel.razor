@@ -8,6 +8,7 @@
 <section @ref="_section" @attributes="AdditionalAttributes" aria-roledescription="carousel" aria-label="@AriaLabel"
          data-static="@(AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null)"
          data-ready="@(RendererInfo.IsInteractive && (!NeedsScript || _handle is not null) ? "" : null)"
+         data-swipe="@(Swipeable ? "" : null)"
          style="@Style" class="@ClassNames.Join("tb-carousel", Class)"
          @onmouseenter="() => _hovered = true" @onmouseleave="() => _hovered = false">
     <div data-part="controls" class="tb-carousel__controls">
@@ -17,35 +18,54 @@
                           AriaLabel="@RotationLabel"
                           Variant="Variant.Text" Size="Size.Small" OnClick="ToggleRotation" data-part="rotation" />
         }
-        <TbIconButton Icon="PreviousIcon" AriaLabel="@Text(Labels.Previous, TbStrings.CarouselPrevious)"
-                      Variant="Variant.Text" Size="Size.Small" Disabled="@(!Loop && Current == 0)" FocusableWhenDisabled
-                      BusyWhileRunning="false" OnClick="() => StepAsync(-1)" aria-controls="@_slidesId"
-                      data-part="previous" />
-        <TbIconButton Icon="NextIcon" AriaLabel="@Text(Labels.Next, TbStrings.CarouselNext)"
-                      Variant="Variant.Text" Size="Size.Small" Disabled="@(!Loop && Current == _slides.Count - 1)"
-                      FocusableWhenDisabled
-                      BusyWhileRunning="false" OnClick="() => StepAsync(1)" aria-controls="@_slidesId"
-                      data-part="next" />
+        @* The app's content replaces a chevron, and the button keeps its name and its turn. *@
+        @if (PreviousContent is null)
+        {
+            <TbIconButton Icon="PreviousIcon" AriaLabel="@PreviousName" Variant="Variant.Text" Size="Size.Small"
+                          Disabled="@AtStart" FocusableWhenDisabled BusyWhileRunning="false"
+                          OnClick="() => StepAsync(-1)" aria-controls="@_slidesId" data-part="previous" />
+        }
+        else
+        {
+            <TbButton Variant="Variant.Text" Size="Size.Small" Disabled="@AtStart" FocusableWhenDisabled
+                      BusyWhileRunning="false" OnClick="() => StepAsync(-1)" aria-label="@PreviousName"
+                      aria-controls="@_slidesId" data-part="previous">@PreviousContent</TbButton>
+        }
+        @if (NextContent is null)
+        {
+            <TbIconButton Icon="NextIcon" AriaLabel="@NextName" Variant="Variant.Text" Size="Size.Small"
+                          Disabled="@AtEnd" FocusableWhenDisabled BusyWhileRunning="false"
+                          OnClick="() => StepAsync(1)" aria-controls="@_slidesId" data-part="next" />
+        }
+        else
+        {
+            <TbButton Variant="Variant.Text" Size="Size.Small" Disabled="@AtEnd" FocusableWhenDisabled
+                      BusyWhileRunning="false" OnClick="() => StepAsync(1)" aria-label="@NextName"
+                      aria-controls="@_slidesId" data-part="next">@NextContent</TbButton>
+        }
     </div>
     @* Screen readers hear a slide the user brought in, but not each one that turns by itself. *@
     @* While a move runs, data-move numbers it and the script reports its end, when the leaving slide is hidden. *@
     <div id="@_slidesId" data-part="slides" class="tb-carousel__slides" aria-live="@(AutoPlaying ? "off" : "polite")"
+         data-per-view="@(SlidesPerView == 1 ? null : SlidesPerView)" style="@SlidesStyle"
          data-move="@(_leaving is null ? null : _move)"
          data-direction="@(_leaving is null ? null : _back ? "back" : "forward")"
-         data-transition="@(_leaving is null ? null : Transition == CarouselTransition.Fade ? "fade" : "slide")">
+         data-transition="@(_leaving is null ? null : MoveName)">
         <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
     </div>
-    @if (ShowPicker && _slides.Count > 1)
+    @if (ShowPicker && Positions > 1)
     {
         <div role="group" aria-label="@Text(Labels.Picker, TbStrings.CarouselPicker)" data-part="picker"
              class="tb-carousel__picker"
              data-commits="@(RendererInfo.IsInteractive ? _commits : null)">
-            @for (var index = 0; index < _slides.Count; index++)
+            @for (var index = 0; index < Positions; index++)
             {
                 var at = index;
+                @* An empty button draws the default dot. *@
                 <button type="button" data-part="pick" class="tb-carousel__pick" aria-controls="@_slidesId"
                         aria-label="@Format(Text(Labels.Slide, TbStrings.CarouselSlide), at + 1)"
-                        aria-current="@(at == Current ? "true" : null)" @onclick="_goTo.For(at)"></button>
+                        @onclick="_goTo.For(at)"
+                        aria-current="@(at == Current ? "true" : null)">@(PickTemplate?.Invoke(at))</button>
             }
         </div>
     }

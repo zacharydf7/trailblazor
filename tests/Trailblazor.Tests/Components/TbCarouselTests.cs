@@ -53,14 +53,17 @@ public class TbCarouselTests : BunitContext
         tick.Join();
     }
 
+    private static readonly string[] FiveTrails = ["Pine", "Cedar", "Eagle", "Aspen", "Birch"];
+
     private IRenderedComponent<TbCarousel> RenderCarousel(
-        Action<ComponentParameterCollectionBuilder<TbCarousel>>? configure = null) => Render<TbCarousel>(parameters =>
+        Action<ComponentParameterCollectionBuilder<TbCarousel>>? configure = null, string[]? trails = null) =>
+        Render<TbCarousel>(parameters =>
     {
         parameters.Add(carousel => carousel.AriaLabel, "Featured trails")
             .Add(carousel => carousel.ActiveIndexChanged, (int index) => Indexes.Add(index))
             .Add(carousel => carousel.ChildContent, (RenderFragment)(builder =>
             {
-                foreach (var (trail, at) in new[] { "Pine", "Cedar", "Eagle" }.Select((trail, at) => (trail, at)))
+                foreach (var (trail, at) in (trails ?? ["Pine", "Cedar", "Eagle"]).Select((trail, at) => (trail, at)))
                 {
                     builder.OpenComponent<TbCarouselSlide>(at * 2);
                     builder.AddAttribute(at * 2 + 1, nameof(TbCarouselSlide.ChildContent),
@@ -73,6 +76,9 @@ public class TbCarouselTests : BunitContext
 
     private static string Shown(IRenderedComponent<TbCarousel> cut) =>
         cut.FindAll("[data-part=slide]").Single(slide => !slide.HasAttribute("hidden")).TextContent.Trim();
+
+    private static string[] AllShown(IRenderedComponent<TbCarousel> cut) => [.. cut.FindAll("[data-part=slide]")
+        .Where(slide => !slide.HasAttribute("hidden")).Select(slide => slide.TextContent.Trim())];
 
     [Fact]
     public void Render_ShouldBeANamedCarouselShowingItsFirstSlide_WhenCalled()
@@ -314,8 +320,9 @@ public class TbCarouselTests : BunitContext
     public void AutoPlayInterval_ShouldStartTurning_WhenItIsSetAfterTheFirstRender()
     {
         _reducedMotion.SetResult(false);
-        // Without a transition, nothing else needs the script before AutoPlayInterval does.
-        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.Transition, CarouselTransition.None));
+        // Without a transition or swiping, nothing else needs the script before AutoPlayInterval does.
+        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.Transition, CarouselTransition.None)
+            .Add(carousel => carousel.Swipeable, false));
 
         cut.Render(parameters => parameters.Add(carousel => carousel.AutoPlayInterval, FiveSeconds));
         cut.WaitForAssertion(() => Assert.Equal("off", cut.Find("[data-part=slides]").GetAttribute("aria-live")));
@@ -406,14 +413,14 @@ public class TbCarouselTests : BunitContext
 
     // Renders a carousel whose script allows motion, once the script has said so.
     private IRenderedComponent<TbCarousel> RenderMoving(CarouselTransition transition = CarouselTransition.Slide,
-        Action<ComponentParameterCollectionBuilder<TbCarousel>>? configure = null)
+        Action<ComponentParameterCollectionBuilder<TbCarousel>>? configure = null, string[]? trails = null)
     {
         _reducedMotion.SetResult(false);
         var cut = RenderCarousel(parameters =>
         {
             parameters.Add(carousel => carousel.Transition, transition);
             configure?.Invoke(parameters);
-        });
+        }, trails);
         cut.WaitForAssertion(() => Assert.Single(_handle.Invocations["prefersReducedMotion"]));
         return cut;
     }
@@ -555,5 +562,180 @@ public class TbCarouselTests : BunitContext
         cut.Render(parameters => parameters.Add(carousel => carousel.ActiveIndex, 2));
 
         Assert.Equal(((string?)null, "hidden, hidden, drawn"), (Move(cut).Move, Drawn(cut)));
+    }
+
+    [Fact]
+    public void SlidesPerView_ShouldShowThatManySlidesWithAPickForEachPlace_WhenGiven()
+    {
+        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.SlidesPerView, 3), FiveTrails);
+
+        Assert.Equal(["Pine", "Cedar", "Eagle"], AllShown(cut));
+        Assert.Equal(["Slide 1", "Slide 2", "Slide 3"],
+            cut.FindAll("[data-part=pick]").Select(pick => pick.GetAttribute("aria-label")));
+        var slides = cut.Find("[data-part=slides]");
+        Assert.Equal(("3", "--_tb-carousel-per-view: 3; --_tb-carousel-steps: 0"),
+            (slides.GetAttribute("data-per-view"), slides.GetAttribute("style")));
+    }
+
+    [Fact]
+    public async Task SlidesPerView_ShouldMoveByOneSlideAndWrapAfterTheLastPlace_WhenNextIsPressed()
+    {
+        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.SlidesPerView, 3), FiveTrails);
+        var carousel = cut.Tb().Carousel("Featured trails");
+
+        await carousel.NextAsync();
+        var second = AllShown(cut);
+        await carousel.NextAsync();
+        await carousel.NextAsync();
+
+        Assert.Equal(["Cedar", "Eagle", "Aspen"], second);
+        Assert.Equal(["Pine", "Cedar", "Eagle"], AllShown(cut));
+        Assert.Equal([1, 2, 0], Indexes);
+        Assert.Equal(0, carousel.ActiveIndex);
+    }
+
+    [Fact]
+    public void SlidesPerView_ShouldTurnOffNextAtTheLastPlace_WhenItDoesntLoop()
+    {
+        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.SlidesPerView, 3)
+            .Add(carousel => carousel.Loop, false).Add(carousel => carousel.ActiveIndex, 2), FiveTrails);
+
+        Assert.Equal(["Eagle", "Aspen", "Birch"], AllShown(cut));
+        Assert.Equal("true", cut.Find("[data-part=next]").GetAttribute("aria-disabled"));
+        Assert.Equal("true", cut.FindAll("[data-part=pick]")[2].GetAttribute("aria-current"));
+    }
+
+    [Fact]
+    public void SlidesPerView_ShouldShowEverySlideWithoutAPickerOrTurns_WhenThereAreNoMoreSlidesThanThat()
+    {
+        using var used = new MetricCollector<long>(Services.GetRequiredService<IMeterFactory>(), "Trailblazor",
+            "trailblazor.control.used");
+        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.SlidesPerView, 4)
+            .Add(carousel => carousel.TelemetryName, "featured-trails"));
+
+        cut.Find("[data-part=next]").Click();
+
+        Assert.Equal(["Pine", "Cedar", "Eagle"], AllShown(cut));
+        Assert.Empty(cut.FindAll("[data-part=picker]"));
+        Assert.Empty(Indexes);
+        Assert.Empty(used.GetMeasurementSnapshot());
+    }
+
+    [Fact]
+    public async Task SlidesPerView_ShouldSlideTheRowByTheSlidesLeavingView_WhenItTurns()
+    {
+        // A fade has no single slide to swap, so several slides slide.
+        var cut = RenderMoving(CarouselTransition.Fade,
+            parameters => parameters.Add(carousel => carousel.SlidesPerView, 2), FiveTrails);
+
+        await cut.Find("[data-part=next]").ClickAsync(new());
+        var byOne = (Move(cut), Drawn(cut), cut.Find("[data-part=slides]").GetAttribute("style"));
+        await EndMoveAsync(cut, 1);
+        await cut.FindAll("[data-part=pick]")[3].ClickAsync(new());
+
+        Assert.Equal((("1", "forward", "slide"), "drawn, drawn, drawn, hidden, hidden",
+            "--_tb-carousel-per-view: 2; --_tb-carousel-steps: 1"), byOne);
+        Assert.Equal("hidden, drawn, drawn, drawn, drawn", Drawn(cut));
+        Assert.Equal(["true", "true"],
+            cut.FindAll("[data-leaving]").Select(slide => slide.GetAttribute("aria-hidden")));
+        Assert.EndsWith("--_tb-carousel-steps: 2", cut.Find("[data-part=slides]").GetAttribute("style"));
+    }
+
+    [Theory]
+    [InlineData(0, "previous", "forward")]
+    [InlineData(3, "next", "back")]
+    public async Task SlidesPerView_ShouldSlideAlongTheRow_WhenItWrapsAround(int start, string button, string direction)
+    {
+        var cut = RenderMoving(configure: parameters => parameters.Add(carousel => carousel.SlidesPerView, 2)
+            .Add(carousel => carousel.ActiveIndex, start), trails: FiveTrails);
+
+        await cut.Find($"[data-part={button}]").ClickAsync(new());
+
+        Assert.Equal(direction, Move(cut).Direction);
+        Assert.EndsWith("--_tb-carousel-steps: 2", cut.Find("[data-part=slides]").GetAttribute("style"));
+    }
+
+    [Fact]
+    public async Task SlidesPerView_ShouldMoveToTheLastPlaceAndReportItOnce_WhenItGrowsPastTheShownPlace()
+    {
+        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.ActiveIndex, 4), FiveTrails);
+
+        cut.Render(parameters => parameters.Add(carousel => carousel.SlidesPerView, 3));
+        cut.WaitForAssertion(() => Assert.Equal([2], Indexes));
+        // A parent that doesn't bind still passes 4, which neither reports the place again nor undoes a later turn.
+        cut.Render(parameters => parameters.Add(carousel => carousel.ActiveIndex, 4));
+        var again = AllShown(cut);
+        await cut.Tb().Carousel("Featured trails").PreviousAsync();
+        cut.Render(parameters => parameters.Add(carousel => carousel.ActiveIndex, 4));
+
+        Assert.Equal(["Eagle", "Aspen", "Birch"], again);
+        Assert.Equal(["Cedar", "Eagle", "Aspen"], AllShown(cut));
+        Assert.Equal([2, 1], Indexes);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void SlidesPerView_ShouldThrow_WhenGivenLessThanOne(int slidesPerView)
+    {
+        Assert.Throws<InvalidOperationException>(() => RenderCarousel(parameters => parameters
+            .Add(carousel => carousel.SlidesPerView, slidesPerView)));
+    }
+
+    [Fact]
+    public void Swipeable_ShouldMarkTheCarouselAndLoadItsScript_WhenLeftOn()
+    {
+        var cut = RenderCarousel(parameters => parameters
+            .Add(carousel => carousel.Transition, CarouselTransition.None));
+
+        Assert.True(cut.Find("section").HasAttribute("data-swipe"));
+        cut.WaitForAssertion(() => Assert.Single(_module.Invocations["createCarousel"]));
+    }
+
+    [Fact]
+    public void Swipeable_ShouldLeaveTheMarkAndTheScriptOut_WhenTurnedOff()
+    {
+        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.Transition, CarouselTransition.None)
+            .Add(carousel => carousel.Swipeable, false));
+
+        Assert.False(cut.Find("section").HasAttribute("data-swipe"));
+        Assert.Empty(JSInterop.Invocations);
+    }
+
+    [Fact]
+    public async Task PreviousContentAndNextContent_ShouldReplaceTheChevronsAndKeepTheButtonsWorking_WhenGiven()
+    {
+        var cut = RenderCarousel(parameters => parameters
+            .Add(carousel => carousel.PreviousContent, (RenderFragment)(builder => builder.AddContent(0, "Back")))
+            .Add(carousel => carousel.NextContent, (RenderFragment)(builder => builder.AddContent(0, "More")))
+            .Add(carousel => carousel.Labels, new CarouselLabels { Previous = "Back", Next = "More" }));
+
+        await cut.Find("[data-part=next]").ClickAsync(new());
+
+        Assert.Equal([("Back", "Back"), ("More", "More")], cut.FindAll("[data-part=previous], [data-part=next]")
+            .Select(button => (button.TextContent.Trim(), button.GetAttribute("aria-label"))));
+        Assert.Empty(cut.FindAll("[data-part=controls] .tb-icon"));
+        Assert.Equal("Cedar", Shown(cut));
+    }
+
+    [Fact]
+    public async Task PickTemplate_ShouldDrawEachPickAndKeepItsName_WhenGiven()
+    {
+        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.PickTemplate,
+            index => builder => builder.AddContent(0, $"Photo {index + 1}")));
+
+        await cut.FindAll("[data-part=pick]")[1].ClickAsync(new());
+
+        Assert.Equal([("Photo 1", "Slide 1"), ("Photo 2", "Slide 2"), ("Photo 3", "Slide 3")],
+            cut.FindAll("[data-part=pick]").Select(pick => (pick.TextContent, pick.GetAttribute("aria-label"))));
+        Assert.Equal("Cedar", Shown(cut));
+    }
+
+    [Fact]
+    public void Picker_ShouldLeaveEachButtonEmptyForItsDot_WhenItHasNoTemplate()
+    {
+        var cut = RenderCarousel();
+
+        Assert.All(cut.FindAll("[data-part=pick]"), pick => Assert.Empty(pick.ChildNodes));
     }
 }

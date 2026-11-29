@@ -1,4 +1,5 @@
 import { onEachPage } from '../Trailblazor.Primitives/pages.js';
+import { watchSwipe } from '../Trailblazor.Primitives/swipe.js';
 
 // A lightbox's keys, dragging and swiping, and the sizes its images fit at. It acts on every lightbox through the
 // document, so it needs no setup when a lightbox opens. The keys and gestures press the lightbox's own buttons, so the
@@ -42,7 +43,6 @@ document.addEventListener('keydown', event => {
 });
 
 // A mouse drags a zoomed image around; a finger scrolls it natively, and swipes between images when it isn't zoomed.
-const swipe = 48;
 document.addEventListener('pointerdown', event => {
     const target = /** @type {Element} */ (event.target);
     const stage = target.nodeType === Node.ELEMENT_NODE
@@ -74,23 +74,7 @@ document.addEventListener('pointerdown', event => {
         return;
     }
 
-    // Only this finger's lift counts, and a pinch or scroll the browser takes over ends the gesture with a cancel.
-    const listening = new AbortController();
-    const lift = lifted => {
-        if (lifted.pointerId !== event.pointerId) {
-            return;
-        }
-
-        listening.abort();
-        const dx = lifted.clientX - start.x;
-        if (lifted.type === 'pointerup' && Math.abs(dx) >= swipe
-            && Math.abs(dx) > 2 * Math.abs(lifted.clientY - start.y)) {
-            // A swipe toward the start brings the next image in from the end.
-            press(lightboxOf(stage), (dx < 0) !== rtl(stage) ? 'next' : 'previous');
-        }
-    };
-    stage.addEventListener('pointerup', lift, { signal: listening.signal });
-    stage.addEventListener('pointercancel', lift, { signal: listening.signal });
+    watchSwipe(event, stage, forward => press(lightboxOf(stage), forward ? 'next' : 'previous'));
 });
 
 // The image's own shape and size, which the styles fit to the window and zoom from. Each image gets a new frame.

@@ -1,0 +1,21 @@
+<TbCarousel AriaLabel="Huts along the trail" SlidesPerView="3" @bind-ActiveIndex="_first">
+    @foreach (var hut in Huts)
+    {
+        <TbCarouselSlide AriaLabel="@hut.Name">
+            <TbSurface Outlined Style="padding: var(--tb-space-3)">
+                <TbText TextStyle="TextStyle.Label">@hut.Name</TbText>
+                <TbText>@hut.Beds beds</TbText>
+            </TbSurface>
+        </TbCarouselSlide>
+    }
+</TbCarousel>
+<TbText>Starting at @Huts[_first].Name.</TbText>
+
+@code {
+    private static readonly (string Name, int Beds)[] Huts =
+    [
+        ("Pine hut", 12), ("Cedar hut", 8), ("Eagle hut", 20), ("Aspen hut", 6), ("Birch hut", 10), ("Lake hut", 14),
+    ];
+
+    private int _first;
+}

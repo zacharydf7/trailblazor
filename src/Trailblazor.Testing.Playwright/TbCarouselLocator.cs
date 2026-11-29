@@ -19,7 +19,8 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
         return await Slides.CountAsync();
     }
 
-    /// <summary>The index of the slide shown, from 0. During a move between slides, it's the slide arriving.</summary>
+    /// <summary>The index of the slide shown, or of the first one shown when several show side by side, from 0. During
+    /// a move between slides, it's the slide arriving.</summary>
     public async Task<int> ActiveIndexAsync()
     {
         await Carousel.WaitForAsync();
@@ -27,17 +28,19 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
             + "':scope > [data-part=slides] > [data-part=slide]')].findIndex(slide => !slide.hidden && !slide.inert)");
     }
 
-    /// <summary>Shows the next slide, as pressing Next does, and waits for it to appear. On the last slide of a
-    /// carousel that doesn't loop, Next is disabled, so this throws, as it does on a static page.</summary>
+    /// <summary>Shows the next slide, as pressing Next does, and waits for it to appear. On the last slide, or with
+    /// several shown the last place, of a carousel that doesn't loop, Next is disabled, so this throws, as it does on a
+    /// static page.</summary>
     public Task NextAsync() => PressAsync("next", 1);
 
     /// <summary>Shows the previous slide, as pressing Previous does, and waits for it to appear. On the first slide
-    /// of a carousel that doesn't loop, Previous is disabled, so this throws, as it does on a static page.</summary>
+    /// or place of a carousel that doesn't loop, Previous is disabled, so this throws, as it does on a static page.
+    /// </summary>
     public Task PreviousAsync() => PressAsync("previous", -1);
 
-    /// <summary>Shows the slide at this index, from 0, as pressing its button in the picker does, and waits for it
-    /// to appear and for the app's <c>ActiveIndexChanged</c> to run; the slide that already shows is left as it is.
-    /// A carousel without a picker throws, and so does one on a static page.</summary>
+    /// <summary>Shows the slide at this index, from 0, or with several shown the place, as pressing its button in the
+    /// picker does, and waits for it to appear and for the app's <c>ActiveIndexChanged</c> to run; the slide that
+    /// already shows is left as it is. A carousel without a picker throws, and so does one on a static page.</summary>
     public async Task GoToAsync(int index)
     {
         await ReadyAsync();
@@ -74,7 +77,11 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
             throw new InvalidOperationException($"There's no {part} slide; the carousel doesn't loop.");
         }
 
-        var count = await Slides.CountAsync();
+        // With several slides shown, the first can't pass the slides' count less the shown ones, so a turn wraps at the
+        // places rather than the slides.
+        var count = await Carousel.EvaluateAsync<int>("carousel => { const slides = [...carousel.querySelectorAll("
+            + "':scope > [data-part=slides] > [data-part=slide]')]; "
+            + "return slides.length - slides.filter(slide => !slide.hidden && !slide.inert).length + 1; }");
         var target = ((await ActiveIndexAsync() + step) % count + count) % count;
         await Commit.ClickedAsync(button);
         await SettledAsync(target);

@@ -3800,6 +3800,24 @@
         overflow: clip;
     }
 
+    /* Up and down drags scroll the page, and sideways ones are left to the carousel's swipe. */
+    .tb-carousel[data-swipe] > .tb-carousel__slides {
+        touch-action: pan-y pinch-zoom;
+    }
+
+    /* Several slides sit in a row of equal columns. */
+    .tb-carousel__slides[data-per-view] {
+        --_tb-carousel-gap: var(--tb-space-3);
+        grid-auto-flow: column;
+        grid-auto-columns: calc((100% - (var(--_tb-carousel-per-view) - 1) * var(--_tb-carousel-gap))
+            / var(--_tb-carousel-per-view));
+        column-gap: var(--_tb-carousel-gap);
+    }
+
+    .tb-carousel__slides[data-per-view] > .tb-carousel__slide {
+        grid-area: auto;
+    }
+
     .tb-carousel__slides[data-move] > .tb-carousel__slide {
         animation-duration: var(--tb-carousel-duration, var(--tb-motion-duration-slow));
         animation-timing-function: var(--tb-motion-easing-standard);
@@ -3863,6 +3881,36 @@
         }
     }
 
+    /* During a move, a row of several slides shifts by the slides leaving view: forward it moves toward the start of
+       the line until the arriving slides are in view, and back it starts shifted and moves into place. */
+    .tb-carousel__slides[data-per-view][data-move] {
+        --_tb-carousel-offset: calc(-1 * var(--_tb-carousel-steps) * (100% + var(--_tb-carousel-gap)));
+    }
+
+    .tb-carousel__slides[data-per-view][data-move]:dir(rtl) {
+        --_tb-carousel-offset: calc(var(--_tb-carousel-steps) * (100% + var(--_tb-carousel-gap)));
+    }
+
+    .tb-carousel__slides[data-per-view][data-direction="forward"] > .tb-carousel__slide {
+        animation-name: tb-carousel-row-forward;
+    }
+
+    .tb-carousel__slides[data-per-view][data-direction="back"] > .tb-carousel__slide {
+        animation-name: tb-carousel-row-back;
+    }
+
+    @keyframes tb-carousel-row-forward {
+        to {
+            translate: var(--_tb-carousel-offset) 0;
+        }
+    }
+
+    @keyframes tb-carousel-row-back {
+        from {
+            translate: var(--_tb-carousel-offset) 0;
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .tb-carousel__slides[data-move] > .tb-carousel__slide {
             animation: none;
@@ -3876,19 +3924,20 @@
         gap: var(--tb-space-2);
     }
 
-    /* Each dot's box is big enough to press, with the visible dot drawn inside it. */
+    /* Each dot's box is big enough to press, with the visible dot drawn inside it. An app's content takes the dot's
+       place and sets the size, which never goes below the dot's box. */
     .tb-carousel__pick {
         display: inline-grid;
         place-items: center;
-        width: 1.5rem;
-        height: 1.5rem;
+        min-width: 1.5rem;
+        min-height: 1.5rem;
         padding: 0;
         border: none;
         background: none;
         cursor: pointer;
     }
 
-    .tb-carousel__pick::before {
+    .tb-carousel__pick:empty::before {
         content: "";
         width: 0.625rem;
         height: 0.625rem;
@@ -3896,9 +3945,20 @@
         border-radius: var(--tb-radius-full);
     }
 
-    .tb-carousel__pick[aria-current="true"]::before {
+    .tb-carousel__pick:empty[aria-current="true"]::before {
         border-color: var(--tb-color-primary);
         background: var(--tb-color-primary);
+    }
+
+    .tb-carousel__pick:not(:empty) {
+        padding-inline: var(--tb-space-1);
+        border-radius: var(--tb-radius-sm);
+        color: inherit;
+        font: inherit;
+    }
+
+    .tb-carousel__pick:not(:empty)[aria-current="true"] {
+        box-shadow: 0 0 0 2px var(--tb-color-primary);
     }
 
     .tb-carousel__pick:focus-visible {
@@ -3908,8 +3968,12 @@
     }
 
     @media (forced-colors: active) {
-        .tb-carousel__pick[aria-current="true"]::before {
+        .tb-carousel__pick:empty[aria-current="true"]::before {
             background: Highlight;
+        }
+
+        .tb-carousel__pick:not(:empty)[aria-current="true"] {
+            outline: 2px solid Highlight;
         }
     }
 
