@@ -6,7 +6,7 @@
 </style>
 
 <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trail status" KeySelector="trail => trail.Id"
-            RowClass="@(trail => trail.Open ? null : "closed-trail")">
+            RowClass="@(trail => trail.Open ? null : "closed-trail")" RowAttributes="trail => Anchor(trail)">
     <TbColumn Field="trail => trail.Name" />
     <TbColumn Title="Status" Id="status">
         <CellTemplate>@(context.Open ? "Open" : "Closed")</CellTemplate>
@@ -20,6 +20,9 @@
         new(2, "Cedar Flats", false),
         new(3, "Summit Gate", true),
     ];
+
+    // An id per row lets a link elsewhere on the page, such as #trail-2, go straight to that trail.
+    private static Dictionary<string, object> Anchor(Trail trail) => new() { ["id"] = $"trail-{trail.Id}" };
 
     private sealed record Trail(int Id, string Name, bool Open);
 }

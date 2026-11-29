@@ -1,0 +1,34 @@
+@* Double-click a Scenery cell, press Enter on it, or start typing, to rate the trail with stars. *@
+<TbStack Gap="3">
+    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trail ratings" KeySelector="trail => trail.Id"
+                OnCellEdit="Save">
+        <TbColumn Field="trail => trail.Name" />
+        <TbColumn Field="trail => trail.Scenery" Editable Validate="(_, stars) => NeedsAStar(stars)">
+            <CellTemplate>@context.Scenery of 5 stars</CellTemplate>
+            <EditTemplate>
+                <TbRating AriaLabel="@($"Scenery of {context.Item.Name}")" Size="Size.Small" Clearable AutoFocus
+                          Value="(int)context.Value!" ValueChanged="stars => context.SetValue(stars)"
+                          Error="@context.Error" />
+            </EditTemplate>
+        </TbColumn>
+    </TbDataGrid>
+    <output aria-label="Last rating saved">@(_saved ?? "Nothing saved yet.")</output>
+</TbStack>
+
+@code {
+    private readonly List<Trail> _trails = [new(1, "Pine Hollow loop", 4), new(2, "Eagle Ridge traverse", 5),
+        new(3, "Cedar Flats", 3)];
+
+    private string? _saved;
+
+    private static string? NeedsAStar(object? stars) => stars is 0 ? "Give the trail at least one star." : null;
+
+    private void Save(GridCellEdit<Trail> edit)
+    {
+        var at = _trails.FindIndex(trail => trail.Id == edit.Item.Id);
+        _trails[at] = edit.Item with { Scenery = (int)edit.Value! };
+        _saved = $"Rated {_trails[at].Name} {_trails[at].Scenery} of 5 stars.";
+    }
+
+    private sealed record Trail(int Id, string Name, int Scenery);
+}

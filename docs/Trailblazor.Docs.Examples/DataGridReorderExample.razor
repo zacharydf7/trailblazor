@@ -1,12 +1,16 @@
 @* Rows the user puts in order, by a row's handle or the arrow keys on it; the app applies each move. *@
 <TbDataGrid TItem="Stop" Items="_stops" AriaLabel="Route stops" KeySelector="stop => stop.Name"
-            OnMove="move => move.ApplyTo(_stops)" Size="Size.Small">
+            OnMove="move => move.ApplyTo(_stops)" CanMove="KeepTheTrailheadFirst" Size="Size.Small">
     <TbColumn Field="stop => stop.Name" />
     <TbColumn Field="stop => stop.Distance" Title="Distance (km)" Format="N1" />
 </TbDataGrid>
 
 @code {
-    private readonly List<Stop> _stops = [new("Trailhead", 0), new("Lake camp", 4.2), new("Summit Gate", 7.9)];
+    private readonly List<Stop> _stops =
+        [new("Trailhead", 0), new("Lake camp", 4.2), new("Ranger hut", 6.1), new("Summit Gate", 7.9)];
+
+    private static Task<MoveCheck> KeepTheTrailheadFirst(SortableMove<Stop> move) => Task.FromResult(
+        move.From == 0 || move.To == 0 ? MoveCheck.Refuse("The route starts at the trailhead.") : MoveCheck.Allow);
 
     private sealed record Stop(string Name, double Distance);
 }

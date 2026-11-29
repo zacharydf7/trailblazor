@@ -1,0 +1,23 @@
+@using System.Globalization
+@using System.Text
+
+@* Type "ecrins" or "crete" in the name filter: the filter reads each name without its accents. *@
+<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Alpine trails" KeySelector="trail => trail.Id">
+    <TbColumn Field="trail => trail.Name" Filterable FilterBy="trail => WithoutAccents(trail.Name)" />
+    <TbColumn Field="trail => trail.Country" Filterable />
+</TbDataGrid>
+
+@code {
+    private static readonly Trail[] Trails =
+    [
+        new(1, "Tour des Écrins", "France"),
+        new(2, "Crête de la Forclaz", "Switzerland"),
+        new(3, "Höhenweg am Lötschberg", "Switzerland"),
+        new(4, "Sentiero della Val Gardena", "Italy"),
+    ];
+
+    private static string WithoutAccents(string text) => new([.. text.Normalize(NormalizationForm.FormD)
+        .Where(letter => CharUnicodeInfo.GetUnicodeCategory(letter) != UnicodeCategory.NonSpacingMark)]);
+
+    private sealed record Trail(int Id, string Name, string Country);
+}

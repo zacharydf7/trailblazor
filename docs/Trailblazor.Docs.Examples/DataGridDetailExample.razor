@@ -1,5 +1,5 @@
 <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trails and their stages" KeySelector="trail => trail.Id"
-            RowLabel="trail => trail.Name" CellNavigation @bind-ExpandedItems="_open">
+            RowLabel="trail => trail.Name" CellNavigation @bind-ExpandedItems="_open" SingleDetail>
     <ChildContent>
         <TbColumn Field="trail => trail.Name" />
         <TbColumn Field="trail => trail.Region" />

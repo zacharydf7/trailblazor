@@ -219,6 +219,47 @@ public class DataGridExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task FilterByExample_ShouldFindANameWithAccents_WhenItIsTypedWithout()
+    {
+        var cut = Render<DataGridFilterByExample>();
+
+        await cut.Tb().Grid("Alpine trails").FilterAsync("Name", "ecrins");
+
+        Assert.Equal(["Tour des Écrins"], Names(cut, "Alpine trails"));
+    }
+
+    [Fact]
+    public async Task EditTemplateExample_ShouldSaveTheRatingAndRefuseNoStars_WhenTheCellIsEdited()
+    {
+        var cut = Render<DataGridEditTemplateExample>();
+        var cell = () => cut.Tb().Grid("Trail ratings").Cell("Cedar Flats", "Scenery");
+        var enter = () => cut.Find("[data-part=editor]").TriggerEventAsync("ontbeditkey",
+            new GridEditKeyEventArgs { Key = "Enter" });
+
+        await cell().DoubleClickAsync(new());
+        await cut.Tb().Rating("Scenery of Cedar Flats").ClearAsync();
+        await enter();
+        Assert.Contains("Give the trail at least one star.", cut.Find("[data-part=editor]").TextContent);
+        await cut.Tb().Rating("Scenery of Cedar Flats").RateAsync(5);
+        await enter();
+
+        Assert.Equal("5 of 5 stars", cell().TextContent.Trim());
+        Assert.Equal("Rated Cedar Flats 5 of 5 stars.", cut.Find("output").TextContent);
+    }
+
+    [Fact]
+    public void RowVersionExample_ShouldSortTheRowsAgain_WhenATrailChangesInPlace()
+    {
+        var cut = Render<DataGridRowVersionExample>();
+        Assert.Equal(["Pine Hollow loop", "Eagle Ridge traverse", "Cedar Flats"], Names(cut, "Most hiked trails"));
+
+        Button(cut, "Log a hike on Cedar Flats").Click();
+        Button(cut, "Log a hike on Cedar Flats").Click();
+
+        Assert.Equal(["Pine Hollow loop", "Cedar Flats", "Eagle Ridge traverse"], Names(cut, "Most hiked trails"));
+    }
+
+    [Fact]
     public void ComponentPage_ShouldGroupTheKeysAndKeepFeaturesOutOfAccessibility_WhenShowingTheDataGrid()
     {
         var cut = ComponentPage("data-grid");

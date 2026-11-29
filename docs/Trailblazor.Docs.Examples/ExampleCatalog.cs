@@ -15741,7 +15741,8 @@ public static class ExampleCatalog
                     + "reverses it, and the next stops sorting by it. Shift adds a column to the sorts. Pages come "
                     + "with a line such as \"1–5 of 7\" and a `TbPagination`, which in a narrow grid shows fewer "
                     + "pages and then a page box, as a [pagination](components/pagination) does. `ShowFirstLast` adds "
-                    + "first and last page buttons to it, and `PageSizes` adds a list of page sizes. `Multiple` "
+                    + "first and last page buttons to it, and `PageSizes` adds a list of page sizes; "
+                    + "`@bind-PageSize` keeps the size the user picks. `Multiple` "
                     + "selection gives each row a checkbox and adds one to the header that selects every row on the "
                     + "page, or every matching row, as "
                     + "[Select every matching row](components/data-grid#select-matching) shows. `Single` uses radio "
@@ -15767,7 +15768,8 @@ public static class ExampleCatalog
                     + "starts with.", typeof(DataGridColumnsExample)),
                 new("row-classes", "Row classes", "`RowClass` gives a row a class of your own, from its item. Say the "
                     + "same thing in words too, as Status does here, since color and strikethrough don't reach "
-                    + "everyone. `RowAttributes` gives a row other attributes of your own, such as an `id`.",
+                    + "everyone. `RowAttributes` gives a row other attributes of your own, such as the `id` here, "
+                    + "which a link to `#trail-2` goes to.",
                     typeof(DataGridRowClassExample)),
                 new("grid-lines", "Grid lines", "`GridLines` draws a line under each row (`Horizontal`, the default), "
                     + "between columns (`Vertical`), both (`Both`) or neither (`None`); the header row keeps its line. "
@@ -15778,6 +15780,9 @@ public static class ExampleCatalog
                     + "or yes or no for a bool. A text filter applies when typing pauses, and the others as soon as "
                     + "they change. The grid then goes back to its first page. Bind `Filters` to read or set them.",
                     typeof(DataGridFilterExample)),
+                new("filter-by", "Filter by another value", "`FilterBy` gives a column's filter a value other than "
+                    + "the one its cells show. Here the Name filter reads each name without its accents, so "
+                    + "\"ecrins\" finds Tour des Écrins.", typeof(DataGridFilterByExample)),
                 new("filter-menu", "Filter menu", "With `FilterMode` set to `Menu`, each filterable header gets a "
                     + "filter button whose menu takes a condition and a value, or has checkboxes for the values of an "
                     + "enum, a bool or a column's `FilterChoices`. A menu with a condition has an Add a condition "
@@ -15810,7 +15815,8 @@ public static class ExampleCatalog
                     + "\"Group by\" list or a column's menu ([Resize, move and hide columns]"
                     + "(components/data-grid#resize-columns)), or set from code through `Groups`. Groups nest in the order they are picked, "
                     + "and each starts with a heading that shows its row count and opens or closes the group. "
-                    + "`GroupTotals` adds a row under each open group with that group's totals. With a "
+                    + "`GroupTotals` adds a row under each open group with that group's totals. `GroupBy` groups a "
+                    + "column by a value other than its own, here lengths in bands such as \"Under 5 km\". With a "
                     + "`DataProvider`, see [Groups from a server](components/data-grid#server-groups).",
                     typeof(DataGridGroupExample)),
                 new("group-template", "Group headings", "`GroupTemplate` draws a group's heading inside its toggle "
@@ -15843,7 +15849,8 @@ public static class ExampleCatalog
                 new("export", "Export", "`Exportable` adds an Export menu that downloads the rows as a CSV file, an "
                     + "Excel workbook or a PDF: the rows the filters leave, from every page and in the order they "
                     + "show, with the columns shown. The file is named for the grid's `AriaLabel`, or for "
-                    + "`ExportFileName` when it's set. `ExportCsvAsync`, `ExportExcelAsync` and `ExportPdfAsync` "
+                    + "`ExportFileName` when it's set, as `trail-list` here. `ExportCsvAsync`, `ExportExcelAsync` "
+                    + "and `ExportPdfAsync` "
                     + "return the same content to your own code, and with `GridExportRows.All` they return every row "
                     + "and column. While rows are selected, as here, the menu offers \"Selected rows only\", which "
                     + "downloads just those, from every page and whatever the filters, in the grid's sort but not "
@@ -15949,8 +15956,14 @@ public static class ExampleCatalog
                     + "custom `Format`, such as `yyyy-MM-dd`, is also its date box's format. A `DateTimeOffset` is "
                     + "edited in the time zone the cell shows it in, and text the date box can't read keeps the edit "
                     + "open. The Reopens column under Edit in batches edits with a date picker. `EditTemplate` gives a "
-                    + "column a field of its own.",
+                    + "column a field of its own, as [A custom cell editor](components/data-grid#custom-editor) shows.",
                     typeof(DataGridEditExample)),
+                new("custom-editor", "A custom cell editor", "`EditTemplate` draws the field a cell is edited with, "
+                    + "here a rating for Scenery. Its context holds the row's `Item` and the `Value` being edited, "
+                    + "which `SetValue` changes; `SaveAsync` and `CancelAsync` end the edit as Enter and Escape do. "
+                    + "`Error` holds why the last save failed, here the column's `Validate` turning down no stars, for "
+                    + "the field to show. Give the field an `AriaLabel` that names the row, since the cell has no "
+                    + "visible label.", typeof(DataGridEditTemplateExample)),
                 new("edit-button", "Edit from a button", "An app's own button, such as an Edit button in an action "
                     + "column, calls `StartEditAsync(item, columnId)` to start an edit in that cell, or, without a "
                     + "column id, in the first editable one. `CancelEditAsync()` cancels the open edit, but focus "
@@ -16015,6 +16028,12 @@ public static class ExampleCatalog
                     + "column can set them, and those values among the `Changes`. Added rows stay at the top as the "
                     + "rows sort, filter and page, and take no paste or cell range.",
                     typeof(DataGridAddExample)),
+                new("row-version", "Items changed in place", "The grid can't see a change made inside an item it "
+                    + "already holds. `RowVersion` gives it a value that changes with the item, such as a database's "
+                    + "row version or `UpdatedAt`. When the parent renders again, a row whose version changed draws "
+                    + "again, and the rows sort, filter and page again, with no `RefreshAsync`. Log a hike here and "
+                    + "the trail moves up the list. The grid reads every item's version on each render.",
+                    typeof(DataGridRowVersionExample)),
                 new("paste", "Paste from a spreadsheet", "In a grid that edits in batches, Ctrl+V on a cell pastes "
                     + "tab-separated cells starting there, such as rows copied from a spreadsheet. Each is read as its "
                     + "column's editor reads text, with the column's `Format`, and kept as a change; a blank cell "
@@ -16102,7 +16121,8 @@ public static class ExampleCatalog
                 new("reorder-rows", "Reorder rows", "With `OnMove`, rows held in `Items` can be put in order while "
                     + "the grid isn't sorted or filtered. Each row gets a handle in an \"Order\" column: drag it, press "
                     + "the arrow keys on it, or choose from its menu. Moves can cross pages, and the app applies each "
-                    + "one. `CanMove` can refuse a move and say why.", typeof(DataGridReorderExample)),
+                    + "one. `CanMove` can refuse a move and say why, here keeping the trailhead first.",
+                    typeof(DataGridReorderExample)),
                 new("labels", "Built-in text", "`Labels` replaces every word the grid itself shows and reads out, "
                     + "such as the header checkbox's name, the page size list's label and the count of rows shown. Its "
                     + "`RowHandles` words the row handles and `Comparisons` names the filter menus' comparisons. "

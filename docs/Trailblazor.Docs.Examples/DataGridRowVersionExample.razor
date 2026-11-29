@@ -1,0 +1,45 @@
+@* Logging a hike changes a trail in place; its new version tells the grid to sort the rows again. *@
+<TbStack Gap="3">
+    <TbStack Row Wrap Gap="2">
+        @foreach (var trail in _trails)
+        {
+            <TbButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => LogHike(trail)">
+                Log a hike on @trail.Name
+            </TbButton>
+        }
+    </TbStack>
+    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Most hiked trails" KeySelector="trail => trail.Id"
+                RowVersion="trail => trail.Version" @bind-Sorts="_sorts">
+        <TbColumn Field="trail => trail.Name" Sortable />
+        <TbColumn Field="trail => trail.Hikes" Title="Hikes this season" Sortable />
+    </TbDataGrid>
+</TbStack>
+
+@code {
+    private readonly List<Trail> _trails =
+    [
+        new() { Id = 1, Name = "Pine Hollow loop", Hikes = 12 },
+        new() { Id = 2, Name = "Eagle Ridge traverse", Hikes = 9 },
+        new() { Id = 3, Name = "Cedar Flats", Hikes = 8 },
+    ];
+
+    private IReadOnlyList<GridSort> _sorts = [new("Hikes", SortDirection.Descending)];
+
+    // The app bumps the version with each change, as a database does with a row version.
+    private static void LogHike(Trail trail)
+    {
+        trail.Hikes++;
+        trail.Version++;
+    }
+
+    private sealed class Trail
+    {
+        public required int Id { get; init; }
+
+        public required string Name { get; init; }
+
+        public int Hikes { get; set; }
+
+        public int Version { get; set; }
+    }
+}

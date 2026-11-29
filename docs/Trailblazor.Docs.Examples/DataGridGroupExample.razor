@@ -5,7 +5,7 @@
         <TbColumn Field="trail => trail.Region" Groupable Sortable />
         <TbColumn Field="trail => trail.Difficulty" Groupable Sortable />
         <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" Sortable
-                  Aggregate="ColumnAggregate.Sum" />
+                  Aggregate="ColumnAggregate.Sum" Groupable GroupBy="trail => LengthBand(trail.LengthKm)" />
     </TbDataGrid>
     <output aria-label="Groups">
         @(_groups.Count == 0 ? "Not grouped." : $"Grouped by {string.Join(", then ", _groups)}.")
@@ -25,6 +25,8 @@
     ];
 
     private IReadOnlyList<string> _groups = ["Region"];
+
+    private static string LengthBand(double km) => km < 5 ? "Under 5 km" : km < 10 ? "5 to 10 km" : "10 km or more";
 
     private enum Difficulty
     {
