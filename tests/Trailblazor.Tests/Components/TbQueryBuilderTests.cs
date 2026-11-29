@@ -156,6 +156,59 @@ public class TbQueryBuilderTests : BunitContext
             Search(cut).Condition(2).NumberField("To").Text));
     }
 
+    private static readonly string[] Rangers = ["Ana Ortiz", "Ben Okafor", "Cleo Park"];
+
+    private RenderFragment<QueryValueContext> Lookup(List<QueryValueContext> drawn) => context => builder =>
+    {
+        drawn.Add(context);
+        builder.OpenComponent<TbAutocomplete<string>>(0);
+        builder.AddAttribute(1, nameof(TbAutocomplete<string>.AriaLabel), context.Label);
+        builder.AddAttribute(2, nameof(TbAutocomplete<string>.Items), Rangers);
+        builder.AddAttribute(3, nameof(TbAutocomplete<string>.Value), context.Value as string);
+        builder.AddAttribute(4, nameof(TbAutocomplete<string>.ValueChanged),
+            EventCallback.Factory.Create<string?>(this, ranger => context.SetValueAsync(ranger)));
+        builder.CloseComponent();
+    };
+
+    [Fact]
+    public async Task ValueTemplate_ShouldTakeTheConditionsValueInTheFieldsOwnEditor_WhenTheFieldHasOne()
+    {
+        List<QueryValueContext> drawn = [];
+        var cut = Render<TbQueryBuilder>(parameters => parameters.Add(builder => builder.Label, "Trail search")
+            .Add(builder => builder.Fields, [new QueryField("Ranger", "Ranger", QueryFieldKind.Text)
+            {
+                ValueTemplate = Lookup(drawn),
+            }]).Add(builder => builder.ValueChanged, (QueryGroup query) => Raised.Add(query)));
+        await Search(cut).AddConditionAsync();
+        await Search(cut).Condition(1).Select("Comparison").ChooseAsync("Is");
+
+        await Search(cut).Condition(1).Autocomplete("Value").ChooseAsync("ben", "Ben Okafor");
+
+        Assert.Equal([new GridFilter("Ranger", FilterOperator.EqualTo, "Ben Okafor")], Last.Conditions);
+        Assert.Equal("Ben Okafor", Search(cut).Condition(1).Autocomplete("Value").Text);
+        Assert.Equal((FilterOperator.EqualTo, "Ben Okafor", "Value"), (drawn[^1].Operator, drawn[^1].Value,
+            drawn[^1].Label));
+        Assert.Single(cut.FindAll("[data-part=condition-value]"));
+    }
+
+    [Fact]
+    public async Task ValueTemplate_ShouldDrawOncePerEndNamedLikeTheBuiltInEditors_WhenTheComparisonIsBetween()
+    {
+        var cut = Render<TbQueryBuilder>(parameters => parameters.Add(builder => builder.Label, "Trail search")
+            .Add(builder => builder.Fields, [new QueryField("Ranger", "Ranger", QueryFieldKind.Number)
+            {
+                ValueTemplate = Lookup([]),
+            }]).Add(builder => builder.ValueChanged, (QueryGroup query) => Raised.Add(query)));
+        await Search(cut).AddConditionAsync();
+
+        await Search(cut).Condition(1).Select("Comparison").ChooseAsync("Between");
+        await Search(cut).Condition(1).Autocomplete("To").ChooseAsync("cleo", "Cleo Park");
+
+        Assert.Equal(2, cut.FindAll("[data-part=condition-value]").Count);
+        Assert.Equal(new GridFilter("Ranger", FilterOperator.Between, new object?[] { null, "Cleo Park" }),
+            Last.Conditions[0]);
+    }
+
     [Fact]
     public async Task Condition_ShouldDropItsValue_WhenItsFieldChangesOrItsComparisonTakesNone()
     {

@@ -233,6 +233,13 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     private Task ChoicesAsync(Condition condition, IReadOnlyList<string>? keys) =>
         ValueAsync(condition, (keys ?? []).Select(key => ChoiceOf(condition.Field, key)).ToList());
 
+    // A template's handlers may belong to the page, so the builder renders itself again after taking their value.
+    private Func<object?, Task> TemplateSetter(Func<object?, Task> set) => async value =>
+    {
+        await set(value);
+        StateHasChanged();
+    };
+
     // A range holds its start and end, either of which can be missing.
     private static object? EndOf(Condition condition, int at) =>
         condition.Value is object?[] ends && at < ends.Length ? ends[at] : null;

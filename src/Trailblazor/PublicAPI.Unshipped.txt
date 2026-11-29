@@ -5393,6 +5393,13 @@ Trailblazor.QueryField
 Trailblazor.QueryField.<Clone>$() -> Trailblazor.QueryField!
 Trailblazor.QueryField.Choices.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.QueryChoice!>!
 Trailblazor.QueryField.Choices.init -> void
+Trailblazor.QueryField.ValueTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.QueryValueContext!>?
+Trailblazor.QueryField.ValueTemplate.init -> void
+Trailblazor.QueryValueContext
+Trailblazor.QueryValueContext.Label.get -> string!
+Trailblazor.QueryValueContext.Operator.get -> Trailblazor.FilterOperator
+Trailblazor.QueryValueContext.SetValueAsync(object? value) -> System.Threading.Tasks.Task!
+Trailblazor.QueryValueContext.Value.get -> object?
 Trailblazor.QueryField.Deconstruct(out string! Key, out string! Label, out Trailblazor.QueryFieldKind Kind) -> void
 Trailblazor.QueryField.Equals(Trailblazor.QueryField? other) -> bool
 Trailblazor.QueryField.Key.get -> string!

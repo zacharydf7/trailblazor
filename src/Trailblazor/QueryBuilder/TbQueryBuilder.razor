@@ -106,10 +106,12 @@
                           OnClick="() => RemoveConditionAsync(group, condition)" />
         </text>;
 
-    // Each kind of field takes its value in the field that suits it; a choice takes several for Is any of and Is none
-    // of, and a range takes two, each in an editor of its own.
+    // Each kind of field takes its value in the field that suits it, or in the field's own template; a choice takes
+    // several for Is any of and Is none of, and a range takes two, each in an editor of its own.
     private RenderFragment ValueEditor(Condition condition, object? value, Func<object?, Task> set, string label) =>
-        condition.Field.Kind switch
+        condition.Field.ValueTemplate is { } template
+        ? @<div data-part="condition-value">@template(new(value, condition.Operator, label, TemplateSetter(set)))</div>
+        : condition.Field.Kind switch
     {
         QueryFieldKind.Number =>
             @<TbNumberField TValue="decimal?" AriaLabel="@label" Size="Size.Small" Value="value as decimal?"

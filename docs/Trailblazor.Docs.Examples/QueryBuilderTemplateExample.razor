@@ -1,0 +1,34 @@
+<TbStack Gap="3">
+    <TbQueryBuilder Label="Patrol search" Fields="_fields" @bind-Value="_query" />
+    <TbText>Matching patrols: @string.Join(", ", Patrols.AsQueryable().Where(_query.ToExpression<Patrol>())
+        .Select(patrol => patrol.Trail))</TbText>
+</TbStack>
+
+@code {
+    private QueryGroup _query = new() { Conditions = [new("Ranger", FilterOperator.EqualTo, "Ben Okafor")] };
+
+    private static readonly string[] Rangers = ["Ana Ortiz", "Ben Okafor", "Cleo Park", "Dev Raman"];
+
+    private IReadOnlyList<QueryField> _fields = [];
+
+    protected override void OnInitialized() => _fields =
+    [
+        new("Trail", "Trail", QueryFieldKind.Text),
+        new("Ranger", "Ranger", QueryFieldKind.Text) { ValueTemplate = RangerPicker },
+    ];
+
+    // The ranger is looked up from a list as it's typed, and named for screen readers as the built-in editors are.
+    private RenderFragment<QueryValueContext> RangerPicker => context =>
+        @<TbAutocomplete TValue="string" AriaLabel="@context.Label" Items="Rangers" Size="Size.Small"
+                         Value="@(context.Value as string)" ValueChanged="ranger => context.SetValueAsync(ranger)" />;
+
+    public sealed record Patrol(string Trail, string Ranger);
+
+    private static readonly Patrol[] Patrols =
+    [
+        new("Pine Hollow", "Ana Ortiz"),
+        new("Eagle Ridge", "Ben Okafor"),
+        new("Cedar Flats", "Cleo Park"),
+        new("Ridge Loop", "Ben Okafor"),
+    ];
+}

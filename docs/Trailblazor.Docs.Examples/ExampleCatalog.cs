@@ -12575,6 +12575,11 @@ public static class ExampleCatalog
                     + "open. A field with choices offers Is none of beside Is any of, and switching between the two "
                     + "keeps the chosen values. A Between condition's value is a list of its two ends, and the "
                     + "grid's filter menu offers Between for a number too.", typeof(QueryBuilderRangeExample)),
+                new("value-template", "Your own value editor", "A field's `ValueTemplate` draws its value editor in "
+                    + "place of the built-in one, such as a lookup or a control of your own; its `Kind` still picks "
+                    + "the comparisons. The template gets a `QueryValueContext` with the `Value`, the `Operator`, the "
+                    + "`Label` to give the editor and `SetValueAsync`, and a Between condition draws it once for each "
+                    + "end. Here the ranger is picked from a list as it's typed.", typeof(QueryBuilderTemplateExample)),
                 new("save", "Save a query", "`@bind-Value` holds the query as a `QueryGroup`, which reads and writes as "
                     + "JSON, so a saved search comes back as it was. `MaxDepth` limits how deep groups nest; here it's 2, "
                     + "so the groups inside the outer one can't have groups of their own.", typeof(QueryBuilderSaveExample)),
@@ -12586,7 +12591,7 @@ public static class ExampleCatalog
             Api =
             [
                 typeof(TbQueryBuilder), typeof(QueryBuilderLabels), typeof(ComparisonLabels), typeof(QueryGroup),
-                typeof(QueryJoin), typeof(QueryField), typeof(QueryFieldKind),
+                typeof(QueryJoin), typeof(QueryField), typeof(QueryValueContext), typeof(QueryFieldKind),
                 typeof(QueryChoice), typeof(GridFilter), typeof(FilterOperator),
             ],
             Keyboard =
@@ -12604,6 +12609,8 @@ public static class ExampleCatalog
                     + "field To. Its remove button is named \"Remove condition\" "
                     + "and its number, so a screen reader hears which condition it's in as it moves.",
                 "Each group's Not button is named by its text, \"Not\".",
+                "A `ValueTemplate` gets the name the built-in editor would have as `QueryValueContext.Label`, Value "
+                    + "or To, to give its own editor.",
                 "`Labels` replaces all of these words, the Match list and its choices, and the Add buttons' text, "
                     + "with `{0}` for a number, and `To` names a range's end. Its `Comparisons` names the "
                     + "comparisons, `Before`, `OnOrBefore`, "
@@ -12628,6 +12635,8 @@ public static class ExampleCatalog
             [
                 "Give the builder a `Label`, and give each `QueryField` a `Label` people know, since each condition's "
                     + "field list shows and reads out those names.",
+                "Give a `ValueTemplate`'s editor the context's `Label` as its accessible name, such as its "
+                    + "`AriaLabel`.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -12648,7 +12657,8 @@ public static class ExampleCatalog
                 new("condition", "One condition."),
                 new("condition-field", "A condition's list of fields."),
                 new("comparison", "A condition's list of comparisons."),
-                new("condition-value", "The field that holds a condition's value, or one of a range's two ends."),
+                new("condition-value", "The field that holds a condition's value, or one of a range's two ends, or "
+                    + "the box around a `ValueTemplate`'s editor."),
                 new("remove-condition", "A condition's remove button."),
                 new("groups", "The groups inside a group."),
                 new("group", "An inner group."),
@@ -12663,7 +12673,8 @@ public static class ExampleCatalog
                     + "`Condition(1).Select(\"Field\").ChooseAsync(\"Region\")` fills one in. A group is named by its path "
                     + "of numbers, so `Condition(2, 1)` is the second condition of the first inner group, and "
                     + "`JoinAsync(QueryJoin.Or, 1)` sets that group's join, and `NotAsync(true, 1)` presses its Not "
-                    + "button. A range's end is `Condition(1).NumberField(\"To\")`. `RemoveConditionAsync` and "
+                    + "button. A range's end is `Condition(1).NumberField(\"To\")`, and a `ValueTemplate`'s editor is "
+                    + "found the same way, such as `Condition(1).Autocomplete(\"Value\")`. `RemoveConditionAsync` and "
                     + "`RemoveGroupAsync` remove them.",
                 "In bUnit, `cut.Tb().QueryBuilder(\"Trail search\")` from `Trailblazor.Testing` has the same methods, "
                     + "and the bound `Value` holds the query to assert on.",
