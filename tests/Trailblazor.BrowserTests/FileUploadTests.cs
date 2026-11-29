@@ -52,6 +52,22 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Append_ShouldKeepTheEarlierFilesReadable_WhenMoreAreChosen(string browser)
+    {
+        foreach (var mode in new[] { "", "?mode=webassembly" })
+        {
+            var page = await OpenAsync(browser, "/file-upload" + mode);
+            var photos = page.Tb().FileUpload("Photos");
+
+            await photos.ChooseAsync(File("ridge.jpg", new string('x', 100)));
+            await photos.ChooseAsync(File("lake.jpg", new string('x', 200)));
+
+            await Expect(page.GetByTestId("photos")).ToHaveTextAsync("ridge.jpg, lake.jpg");
+            await Expect(page.GetByTestId("photos-read")).ToHaveTextAsync("300 bytes");
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CancelAndRetry_ShouldKeepTheFocusOnTheFilesButton_WhenPressed(string browser)
     {
         var page = await OpenAsync(browser, "/file-upload");

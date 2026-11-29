@@ -207,6 +207,24 @@ public class TbFileUploadSendTests : BunitContext
         Assert.Equal(["trail.pdf"], field.Files);
     }
 
+    [Fact]
+    public async Task Append_ShouldKeepTheUploadedAndFailedFiles_WhenMoreAreChosen()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Append, true));
+        var field = cut.Tb().FileUpload("Documents");
+        await field.ChooseAsync(Pdf("day-one.pdf"), Pdf("day-two.pdf"));
+        await cut.InvokeAsync(() => _sends["day-one.pdf"].SetResult());
+        await cut.InvokeAsync(() => _sends["day-two.pdf"].SetException(new IOException("Disk full")));
+        await field.WaitForUploadsAsync();
+
+        await field.ChooseAsync(Pdf("day-three.pdf"));
+
+        Assert.Equal(["day-one.pdf", "day-two.pdf", "day-three.pdf"], field.Files);
+        Assert.Equal(FileUploadStatus.Uploaded, field.Status("day-one.pdf"));
+        Assert.Equal(FileUploadStatus.Failed, field.Status("day-two.pdf"));
+        Assert.Equal(FileUploadStatus.Uploading, field.Status("day-three.pdf"));
+    }
+
     private IRenderedComponent<TbFileUpload> RenderUpload(
         Action<ComponentParameterCollectionBuilder<TbFileUpload>>? configure = null) =>
         Render<TbFileUpload>(parameters =>

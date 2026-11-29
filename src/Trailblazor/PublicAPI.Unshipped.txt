@@ -8984,3 +8984,8 @@ Trailblazor.TbCard.MediaAspectRatio.get -> string?
 Trailblazor.TbCard.MediaAspectRatio.set -> void
 Trailblazor.TbImage.AspectRatio.get -> string?
 Trailblazor.TbImage.AspectRatio.set -> void
+Trailblazor.TbFileUpload.Append.get -> bool
+Trailblazor.TbFileUpload.Append.set -> void
+Trailblazor.FileUploadLabels.AlreadyListed.get -> string?
+Trailblazor.FileUploadLabels.AlreadyListed.init -> void
+const Trailblazor.TbStrings.FileUploadAlreadyListed = "FileUpload.AlreadyListed" -> string!

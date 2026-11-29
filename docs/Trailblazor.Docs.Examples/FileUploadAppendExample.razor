@@ -1,0 +1,11 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<TbStack Gap="3" Style="max-inline-size: 28rem">
+    <TbFileUpload Label="Permit documents" @bind-Value="_documents" Multiple Append MaxFiles="4" Accept=".pdf"
+                  HelperText="Add the permit, the map and anything else the rangers ask for, up to four files." />
+    <output>@(_documents is null ? "No documents yet." : $"{_documents.Count} of 4 documents.")</output>
+</TbStack>
+
+@code {
+    private IReadOnlyList<IBrowserFile>? _documents;
+}

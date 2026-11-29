@@ -15,12 +15,18 @@
     <TbFileUpload Label="Reports" Multiple Upload="SendAsync" OnUploaded="file => _uploaded.Add(file.Name)" />
     <output data-testid="sent">@_sent bytes, @string.Join(", ", _uploaded)</output>
     <TbFileUpload Label="Held" Upload="(file, progress, stop) => Task.Delay(Timeout.Infinite, stop)" />
+    <TbFileUpload Label="Photos" @bind-Value="_photos" @bind-Value:after="ReadPhotosAsync" Multiple Append
+                  MaxFiles="3" />
+    <output data-testid="photos">@Names(_photos)</output>
+    <output data-testid="photos-read">@_photosRead</output>
 </TbStack>
 
 @code {
     private IReadOnlyList<IBrowserFile>? _documents;
     private IReadOnlyList<IBrowserFile>? _settings;
     private IReadOnlyList<IBrowserFile>? _imported;
+    private IReadOnlyList<IBrowserFile>? _photos;
+    private string _photosRead = "";
     private TbFileUpload _import = default!;
     private string _read = "";
     private long _sent;
@@ -30,17 +36,22 @@
         files is null ? "none" : string.Join(", ", files.Select(file => file.Name));
 
     // Reading proves the files are still readable after the field has listed them.
-    private async Task ReadAsync()
+    private async Task ReadAsync() => _read = await ReadAllAsync(_documents);
+
+    // Read as the value changes, which proves an earlier choice's files are readable as soon as a later one comes.
+    private async Task ReadPhotosAsync() => _photosRead = await ReadAllAsync(_photos);
+
+    private static async Task<string> ReadAllAsync(IReadOnlyList<IBrowserFile>? files)
     {
         var total = 0L;
-        foreach (var file in _documents ?? [])
+        foreach (var file in files ?? [])
         {
             await using var stream = file.OpenReadStream();
             var buffer = new byte[file.Size];
             total += await stream.ReadAsync(buffer);
         }
 
-        _read = $"{total} bytes";
+        return $"{total} bytes";
     }
 
     // Reads the file's stream to its end in chunks, as an upload to storage would, reporting each one.

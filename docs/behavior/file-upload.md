@@ -19,7 +19,9 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] Dropping a file on a disabled or read-only zone does nothing, rather than the browser opening the file. `FileUploadTests.Zone_ShouldRefuseADrop_WhenTheFieldIsDisabled`, `FileUploadTests.Zone_ShouldRefuseADrop_WhenTheFieldIsReadOnly`, `FileUploadTests.Zone_ShouldRefuseADrop_WhenADisabledFieldIsOnAStaticPage`, `FileUploadTests.Zone_ShouldRefuseADrop_WhenTheDragTargetsTheTextOfItsPrompt`, `FileUploadTests.Zone_ShouldShowNoDropAndGetNoDrop_WhenAFileIsDraggedOverADisabledField`
 - [ ] In Firefox and Safari, a real file dropped on a disabled or read-only zone leaves the page where it is. UNCONFIRMED
 - [x] Canceling the picker keeps the listed files, since only a change event updates them. `TbFileUpload.cs`
-- [x] Choosing again replaces the files. `TbFileUploadTests.Choose_ShouldReplaceTheEarlierFiles_WhenFilesAreChosenAgain`
+- [x] Without `Append`, choosing again replaces the files. `TbFileUploadTests.Choose_ShouldReplaceTheEarlierFiles_WhenFilesAreChosenAgain`
+- [x] With `Multiple` and `Append`, choosing or dropping again adds to the files, skips one already listed with a message, and counts every file toward `MaxFiles`; a field that takes one file still replaces it. `TbFileUploadTests.Append_ShouldAddTheNewFilesAndSkipOnesAlreadyListed_WhenFilesAreChosenAgain`, `TbFileUploadTests.Append_ShouldRefuseFilesPastMaxFilesCountingTheListedOnes_WhenFilesAreChosenAgain`, `TbFileUploadTests.Append_ShouldStillReplaceTheFile_WhenTheFieldTakesOnlyOne`, `TbFileUploadTests.Choose_ShouldKeepTwoFilesThatLookTheSame_WhenTheFieldDoesntAppend`
+- [x] With `Append`, the earlier files stay readable after a later choice, as soon as `ValueChanged` runs, on the server and in WebAssembly. `FileUploadTests.Append_ShouldKeepTheEarlierFilesReadable_WhenMoreAreChosen`
 - [x] Clearing lets the same file be chosen again. `FileUploadTests.Clear_ShouldLetTheSameFileBeChosenAgain_WhenAFileWasCleared`
 - [x] Dropping a file again after removing it takes it back. `FileUploadTests.Drop_ShouldTakeTheFileAgain_WhenItWasRemoved`, `FileUploadTests.Remove_ShouldEmptyTheInputAndKeepTheOtherFilesReadable_WhenOneOfSeveralIsRemoved`
 - [x] Without `DropZone` it's a button that takes one file. `FileUploadTests.Button_ShouldTakeOneFile_WhenThereIsNoDropZone`
@@ -48,8 +50,8 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] A failed `Upload` is logged as a warning with its exception, and counted in `trailblazor.control.failed` with the action `upload` when the field has a `TelemetryName`. `LoadFailureTests.FileUpload_ShouldLogAWarningAndCountTheFailure_WhenItsUploadThrows`
 - [x] A real file's stream reaches `Upload` on the server and in WebAssembly. `FileUploadTests.Upload_ShouldSendTheFileThroughItsStream_WhenChosenOnTheServerOrInWebAssembly`
 - [x] `FileTemplate` shows a file in place of its name and size, and the testing helpers still find it by name. `TbFileUploadSendTests.FileTemplate_ShouldShowInPlaceOfTheNameAndSize_WhenGiven`
+- [x] With `Append`, uploaded and failed files stay listed with their status when more are chosen. `TbFileUploadSendTests.Append_ShouldKeepTheUploadedAndFailedFiles_WhenMoreAreChosen`
 
 ## Not applicable
 
-- Adding to the listed files on a second choice: a native input replaces them, and the docs say so.
 - Pasting a file and dropping outside the zone: the zone is the only drop target, as on a native input.

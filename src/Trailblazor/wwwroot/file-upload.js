@@ -22,9 +22,28 @@ export function openPicker(input) {
     input.click();
 }
 
+// Blazor's InputFile gives the input a new file map for each choice, so a field that adds to its list copies the
+// earlier files into it as it's set, before .NET hears of the choice. File ids never repeat.
+export function keepEarlierFiles(input) {
+    if (!input) {
+        return;
+    }
+
+    let files = input._blazorFilesById ?? {};
+    Object.defineProperty(input, '_blazorFilesById', {
+        configurable: true,
+        get: () => files,
+        set: map => files = Object.assign(map, files),
+    });
+    input.tbForgetEarlierFiles = () => files = {};
+}
+
 // A browser reports no change for the file an input already holds, so a cleared field lets it go.
-export function clearPicker(input) {
+export function clearPicker(input, forgetEarlier) {
     if (input) {
         input.value = '';
+        if (forgetEarlier) {
+            input.tbForgetEarlierFiles?.();
+        }
     }
 }

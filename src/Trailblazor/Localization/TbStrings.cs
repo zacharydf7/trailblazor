@@ -759,6 +759,10 @@ public static class TbStrings
     /// </summary>
     public const string FileUploadTooLarge = "FileUpload.TooLarge";
 
+    /// <summary>"{0} is already in the list.": shown for a file an appending file upload already lists; {0} is its
+    /// name.</summary>
+    public const string FileUploadAlreadyListed = "FileUpload.AlreadyListed";
+
     /// <summary>"{0} B": a file's size in bytes; {0} is the number.</summary>
     public const string FileUploadBytes = "FileUpload.Bytes";
 
@@ -2446,6 +2450,7 @@ public static class TbStrings
         [FileUploadChosenOne] = "1 file chosen.",
         [FileUploadWrongType] = "{0} isn't one of {1}.",
         [FileUploadTooLarge] = "{0} is larger than {1}.",
+        [FileUploadAlreadyListed] = "{0} is already in the list.",
         [FileUploadBytes] = "{0} B",
         [FileUploadKilobytes] = "{0} KB",
         [FileUploadMegabytes] = "{0} MB",

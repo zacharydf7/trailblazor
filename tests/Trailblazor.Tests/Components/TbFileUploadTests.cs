@@ -212,6 +212,55 @@ public class TbFileUploadTests : BunitContext
     }
 
     [Fact]
+    public void Append_ShouldAddTheNewFilesAndSkipOnesAlreadyListed_WhenFilesAreChosenAgain()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true)
+            .Add(upload => upload.Append, true));
+
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("a.pdf"));
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("b.pdf"), Pdf("a.pdf"), Pdf("a.pdf", size: 20),
+            InputFileContent.CreateFromBinary(new byte[10], "a.pdf", new DateTimeOffset(2026, 6, 1, 0, 0, 0, default),
+                "application/pdf"));
+
+        Assert.Equal(["a.pdf", "b.pdf", "a.pdf", "a.pdf"], _files!.Select(file => file.Name));
+        Assert.Equal("a.pdf is already in the list.", cut.Find("[data-part=rejected]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Choose_ShouldKeepTwoFilesThatLookTheSame_WhenTheFieldDoesntAppend()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true));
+
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("a.pdf"), Pdf("a.pdf"));
+
+        Assert.Equal(["a.pdf", "a.pdf"], _files!.Select(file => file.Name));
+    }
+
+    [Fact]
+    public void Append_ShouldRefuseFilesPastMaxFilesCountingTheListedOnes_WhenFilesAreChosenAgain()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true)
+            .Add(upload => upload.Append, true).Add(upload => upload.MaxFiles, 2));
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("a.pdf"));
+
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("b.pdf"), Pdf("c.pdf"));
+
+        Assert.Equal(["a.pdf", "b.pdf"], _files!.Select(file => file.Name));
+        Assert.Equal("Choose at most 2 files.", cut.Find("[data-part=rejected]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Append_ShouldStillReplaceTheFile_WhenTheFieldTakesOnlyOne()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Append, true));
+
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("a.pdf"));
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("b.pdf"));
+
+        Assert.Equal(["b.pdf"], _files!.Select(file => file.Name));
+    }
+
+    [Fact]
     public void Remove_ShouldDropOnlyThatFile_WhenClicked()
     {
         var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true));

@@ -8,7 +8,7 @@ namespace Trailblazor;
 
 /// <summary>Chooses files by clicking or dropping them on a drop zone, and lists them with a way to remove each.
 /// Bind it with <c>@bind-Value</c> to the chosen <see cref="IBrowserFile"/>s, and read them with
-/// <c>OpenReadStream</c> before the next choice replaces them.</summary>
+/// <c>OpenReadStream</c> before the next choice replaces them, or set <see cref="Append"/> to keep them.</summary>
 public partial class TbFileUpload
 {
     private readonly List<string> _rejected = [];
@@ -20,6 +20,8 @@ public partial class TbFileUpload
     // InputFile hears the browser only after its first interactive render, so tests wait for this before choosing.
     private bool _ready;
     private bool _dragging;
+    // Set once the script that keeps earlier files readable after a new choice is attached to the input.
+    private bool _keeping;
 
     /// <summary>The file types to take, as the input's <c>accept</c> attribute lists them, such as
     /// <c>.pdf,image/*</c>. Without it, an <c>accept</c> in <c>InputAttributes</c> is used. The picker shows only those
@@ -38,9 +40,16 @@ public partial class TbFileUpload
     [Parameter]
     public bool Multiple { get; set; }
 
-    /// <summary>The most files a choice keeps; the rest are left out with a message.</summary>
+    /// <summary>The most files a choice keeps or, with <see cref="Append"/>, the most the field holds in all; the rest
+    /// are left out with a message.</summary>
     [Parameter]
     public int? MaxFiles { get; set; }
+
+    /// <summary>With <see cref="Multiple"/>, adds each new choice or drop to the listed files instead of replacing
+    /// them, so uploaded, failed and waiting files stay, and earlier files can still be read. A file with the same
+    /// name, size and last-changed time as one already listed is left out with a message.</summary>
+    [Parameter]
+    public bool Append { get; set; }
 
     /// <summary>The largest file, in bytes, the field takes; a larger one is left out with a message. Defaults to
     /// 512,000 (512 KB), the size <c>OpenReadStream</c> reads by default, so for larger files raise both this and the
@@ -108,7 +117,7 @@ public partial class TbFileUpload
         Forget([]);
         await SetValueAsync(null);
         StateHasChanged();
-        await ClearPickerAsync();
+        await ClearPickerAsync(forgetEarlier: true);
     }
 
     // Removing the last file sets the value to null, which [Required] rejects.
@@ -118,7 +127,7 @@ public partial class TbFileUpload
     {
         _rejected.Clear();
         Forget(Files);
-        await ClearPickerAsync();
+        await ClearPickerAsync(forgetEarlier: true);
     }
 
     /// <inheritdoc />
@@ -129,12 +138,13 @@ public partial class TbFileUpload
         Forget(Files);
     }
 
-    private async Task ClearPickerAsync()
+    // Emptying the whole field also lets go of the earlier files an appending field keeps.
+    private async Task ClearPickerAsync(bool forgetEarlier = false)
     {
         if (_input?.Element is { } input)
         {
             var module = await Modules.ImportAsync(Script);
-            await module.InvokeVoidAsync("clearPicker", input);
+            await module.InvokeVoidAsync("clearPicker", input, forgetEarlier);
         }
     }
 
@@ -406,17 +416,32 @@ public partial class TbFileUpload
             // Loaded ahead, so OpenAsync is one call within the click's time limit; a failed load retries on that call.
             _ = Modules.ImportAsync(Script);
         }
+
+        // InputFile forgets the earlier files when it reports a new choice, so once it listens, the script keeps them.
+        if (Appends && _ready && !_keeping && _input?.Element is { } input)
+        {
+            _keeping = true;
+            var module = await Modules.ImportAsync(Script);
+            await module.InvokeVoidAsync("keepEarlierFiles", input);
+        }
     }
+
+    private bool Appends => Append && Multiple;
 
     private async Task OnChangeAsync(InputFileChangeEventArgs args)
     {
         _dragging = false;
         _rejected.Clear();
+        var kept = Appends ? Files.ToList() : [];
         var chosen = new List<IBrowserFile>();
         var tooMany = false;
         foreach (var file in args.GetMultipleFiles(args.FileCount))
         {
-            if (RejectOtherTypes && !Accepts(file))
+            if (Appends && kept.Concat(chosen).Any(listed => SameFile(listed, file)))
+            {
+                _rejected.Add(string.Format(CultureInfo.CurrentCulture, AlreadyListedLabel, file.Name));
+            }
+            else if (RejectOtherTypes && !Accepts(file))
             {
                 _rejected.Add(string.Format(CultureInfo.CurrentCulture, WrongTypeLabel, file.Name, AcceptList));
             }
@@ -425,7 +450,7 @@ public partial class TbFileUpload
                 _rejected.Add(
                     string.Format(CultureInfo.CurrentCulture, TooLargeLabel, file.Name, FormatSize(MaxFileSize)));
             }
-            else if (chosen.Count >= (Multiple ? MaxFiles ?? int.MaxValue : 1))
+            else if (kept.Count + chosen.Count >= (Multiple ? MaxFiles ?? int.MaxValue : 1))
             {
                 tooMany = true;
             }
@@ -442,8 +467,9 @@ public partial class TbFileUpload
         }
 
         Announcer.Polite(string.Join(" ", [Count(chosen.Count), .. _rejected]));
-        Forget(chosen);
-        await SetValueAsync(chosen.Count == 0 ? null : chosen);
+        List<IBrowserFile> files = [.. kept, .. chosen];
+        Forget(files);
+        await SetValueAsync(files.Count == 0 ? null : files);
         if (AutoUpload)
         {
             StartWaiting();
@@ -466,6 +492,9 @@ public partial class TbFileUpload
         await ClearAsync();
         await FocusAsync();
     }
+
+    private static bool SameFile(IBrowserFile one, IBrowserFile other) => one.Name == other.Name
+        && one.Size == other.Size && one.LastModified == other.LastModified;
 
     // Accept, or else an accept given in InputAttributes, which is honored just as a name given there is.
     private string? AcceptList => Accept ?? InputAttributes?.GetValueOrDefault("accept") as string;
@@ -502,4 +531,5 @@ public partial class TbFileUpload
     private string ClearLabel => Labels.Clear ?? Localizer[TbStrings.FileUploadClear];
     private string WrongTypeLabel => Labels.WrongType ?? Localizer[TbStrings.FileUploadWrongType];
     private string TooLargeLabel => Labels.TooLarge ?? Localizer[TbStrings.FileUploadTooLarge];
+    private string AlreadyListedLabel => Labels.AlreadyListed ?? Localizer[TbStrings.FileUploadAlreadyListed];
 }

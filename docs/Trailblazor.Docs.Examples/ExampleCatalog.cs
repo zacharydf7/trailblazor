@@ -10786,9 +10786,15 @@ public static class ExampleCatalog
                     + "reading order, apart from the reasons any files were left out and its messages. Your button then "
                     + "calls `OpenAsync()` from its click, because browsers open a file dialog only shortly after a "
                     + "user's click. `ClearAsync()` empties the field.", typeof(FileUploadOwnButtonExample)),
-                new("reading-files", "Reading the files", "Each new choice replaces the last, as the browser's file "
-                    + "input does, so read the files with `OpenReadStream` before someone chooses again.",
+                new("reading-files", "Reading the files", "Without `Append`, each new choice replaces the last, as "
+                    + "the browser's file input does, so read the files with `OpenReadStream` before someone chooses "
+                    + "again, or set `Append` to keep them, as [Adding to the files](components/file-upload#append) "
+                    + "shows.",
                     typeof(FileUploadReadExample)),
+                new("append", "Adding to the files", "With `Multiple`, `Append` adds each new choice or drop to the "
+                    + "listed files instead of replacing them, and the earlier files can still be read. A file with the "
+                    + "same name, size and last-changed time as one already listed is left out with a message, and "
+                    + "`MaxFiles` counts every listed file.", typeof(FileUploadAppendExample)),
                 new("uploading", "Uploading", "`Upload` sends each chosen file: read it with `OpenReadStream`, report "
                     + "the bytes sent to the `IProgress<long>`, and stop when the token is canceled. The field then "
                     + "shows each file's progress and a button that cancels it while it runs, then \"Uploaded\", or a "
@@ -10834,7 +10840,8 @@ public static class ExampleCatalog
             [
                 "Screen readers announce it as a file button.",
                 "The reasons any files were left out are linked to the input and announced with the number of files "
-                    + "chosen.",
+                    + "chosen. With `Append`, that number counts only the files added, and a file already listed is one "
+                    + "of those reasons.",
                 "A validation message that appears as someone changes the files is read out once, and a failed submit "
                     + "reads none out, as on a [text field](components/text-field).",
                 "An `Error` your app sets is read out once when it appears, even after a submit.",
@@ -10905,6 +10912,7 @@ public static class ExampleCatalog
                 "In bUnit, `cut.Tb().FileUpload(\"Trail maps\").ChooseAsync(\"map.pdf\")` chooses files from disk, "
                     + "giving each the type a browser would for its extension.",
                 "The bUnit `ChooseAsync` also takes `InputFileContent`s made in the test.",
+                "With `Append`, call `ChooseAsync` again to add files, in either kit.",
                 "`FilesAsync()`, or `Files` in bUnit, reads the names of the files the field lists.",
                 "With `Upload`, `WaitForUploadsAsync()` waits until no file is being sent or waiting its turn, which "
                     + "`data-uploading` on the field's root marks, and `StatusAsync(name)`, or `Status(name)` in bUnit, "
