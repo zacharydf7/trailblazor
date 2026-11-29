@@ -16804,17 +16804,21 @@ public static class ExampleCatalog
         },
         new("empty-state", "Empty state", ExampleCategory.Feedback,
             "A message that takes the place of content that isn't there yet, such as an empty list, with a way to add "
-                + "it.")
+                + "it, or a result page, such as one for a page that doesn't exist.")
         {
             FullWidth = true,
             WhenToUse =
             [
                 "Use it where a list, table or page has nothing to show, to say why and what to do next.",
+                "Use it with a `Status` for a result page: something that worked, or a page the user can't see, that "
+                    + "doesn't exist or that failed.",
             ],
             WhenNotToUse =
             [
                 "While content loads, use a [skeleton](components/skeleton).",
-                "For an error, such as a failed load, use an [alert](components/alert).",
+                "For an error inside a page that otherwise works, such as a failed load, use an "
+                    + "[alert](components/alert); keep `Status=\"EmptyStateStatus.Error\"` for a page that can't show "
+                    + "at all.",
                 "For a section that loads its own data, [async content](components/async-content) shows an empty "
                     + "state for you, along with loading and failure.",
             ],
@@ -16829,18 +16833,31 @@ public static class ExampleCatalog
                     + "it's 4, under the panel's level 3 title. When a search empties the list, the example says so "
                     + "with the announcer, and its action puts focus back in the search.",
                     typeof(EmptyStateCompactExample)),
+                new("status", "Result pages", "`Status` makes it a result page: `Success` for something that worked, "
+                    + "`Forbidden`, `NotFound` and `Error` for the pages an HTTP 403, 404 or 500 leads to. Each gives "
+                    + "an icon and a title, here \"Page not found\", and all but `NotFound` give a tone. Set `Icon`, "
+                    + "`Title` or `Tone` to replace them.", typeof(EmptyStateStatusExample)),
+                new("tone", "Tone", "`Tone` colors the icon of any empty state, here in the info tone, with or "
+                    + "without a `Status`.", typeof(EmptyStateToneExample)),
             ],
-            Api = [typeof(TbEmptyState)],
+            Api = [typeof(TbEmptyState), typeof(EmptyStateStatus)],
             Accessibility =
             [
                 "The title is a heading, at level 3 unless `HeadingLevel` says otherwise, so screen readers can find "
                     + "it. The icon is decoration and hidden from them.",
+                "A `Tone` or `Status` colors only the icon, and the title says what happened, such as \"Page not "
+                    + "found\", so color is never the only cue. In forced-colors mode the icon takes the system's text "
+                    + "color.",
                 "It handles no keys of its own; its actions are ordinary buttons and links.",
             ],
             AppDuties =
             [
                 "When an empty state replaces content after the user acts, such as a search that finds nothing, tell "
                     + "screen readers too, with the [announcer](guides/announcements) or a status message.",
+                "On a result page that is the whole page, such as a 404, set `HeadingLevel=\"1\"` or `2` to fit the "
+                    + "page's headings, and set the page's title and HTTP status code yourself: put it on the page you "
+                    + "give `Router`'s `NotFoundPage`, with a `<PageTitle>`, and `NavigationManager.NotFound()` sends "
+                    + "the 404 during server rendering.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -16852,16 +16869,17 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("icon", "The picture above the title."),
-                new("title", "The heading that says what's missing."),
+                new("title", "The heading that says what's missing or what happened."),
                 new("description", "The sentence or content under the title."),
-                new("actions", "The buttons or links that add what's missing."),
+                new("actions", "The buttons or links that say what to do next."),
             ],
             Scenario = new("basic", "it checks the empty state's title, clicks its action, and checks what the app "
                 + "ran."),
             TestingTips =
             [
                 "Find it by its title, as `GetByRole(AriaRole.Heading, new() { Name = \"No trails saved yet\" })`, "
-                    + "and its actions by their own roles and names.",
+                    + "and its actions by their own roles and names. With a `Status` and no `Title`, the title is the "
+                    + "app's text for the status, such as \"Page not found\".",
             ],
             Telemetry =
             [

@@ -11,6 +11,7 @@ public partial class LabelsRuleTests
     private static readonly Dictionary<string, string> Exceptions = new()
     {
         ["TbChip"] = "RemoveLabel words both forms of the remove button's name, with and without the chip's text",
+        ["TbEmptyState"] = "a status's title is only a default for Title, which is usually set per use",
         ["TbPopconfirm"] = "ConfirmText and CancelText are usually set per use, such as \"Delete\", so they stay flat "
             + "parameters",
         ["TbRoot"] = "it holds the app's one toast region, so the app's localizer words it",

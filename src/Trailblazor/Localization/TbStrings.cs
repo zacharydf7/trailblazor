@@ -1240,6 +1240,21 @@ public static class TbStrings
     /// <summary>"Restore {0}": a grip menu item that restores a collapsed pane.</summary>
     public const string SplitterRestore = "Splitter.Restore";
 
+    /// <summary>"Something went wrong": the title of an empty state whose status is
+    /// <see cref="EmptyStateStatus.Error"/>.</summary>
+    public const string EmptyStateError = "EmptyState.Error";
+
+    /// <summary>"You don't have access to this page": the title of an empty state whose status is
+    /// <see cref="EmptyStateStatus.Forbidden"/>.</summary>
+    public const string EmptyStateForbidden = "EmptyState.Forbidden";
+
+    /// <summary>"Page not found": the title of an empty state whose status is
+    /// <see cref="EmptyStateStatus.NotFound"/>.</summary>
+    public const string EmptyStateNotFound = "EmptyState.NotFound";
+
+    /// <summary>"Done": the title of an empty state whose status is <see cref="EmptyStateStatus.Success"/>.</summary>
+    public const string EmptyStateSuccess = "EmptyState.Success";
+
     /// <summary>"Back": the button of a stepper's navigation that goes to the step before.</summary>
     public const string StepperBack = "Stepper.Back";
 
@@ -2561,6 +2576,10 @@ public static class TbStrings
         [SplitterSmaller] = "Make {0} smaller",
         [SplitterCollapse] = "Collapse {0}",
         [SplitterRestore] = "Restore {0}",
+        [EmptyStateError] = "Something went wrong",
+        [EmptyStateForbidden] = "You don't have access to this page",
+        [EmptyStateNotFound] = "Page not found",
+        [EmptyStateSuccess] = "Done",
         [StepperBack] = "Back",
         [StepperCompleted] = "Completed",
         [StepperCurrent] = "Current step: {0}",

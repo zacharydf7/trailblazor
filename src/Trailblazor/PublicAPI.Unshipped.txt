@@ -427,7 +427,6 @@ Trailblazor.TbEmptyState.Icon.set -> void
 Trailblazor.TbEmptyState.TbEmptyState() -> void
 Trailblazor.TbEmptyState.TelemetryName.get -> string?
 Trailblazor.TbEmptyState.TelemetryName.set -> void
-Trailblazor.TbEmptyState.Title.get -> string!
 Trailblazor.TbEmptyState.Title.set -> void
 Trailblazor.TbKbd
 Trailblazor.TbKbd.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
@@ -8967,3 +8966,17 @@ override Trailblazor.TbStep.OnAfterRenderAsync(bool firstRender) -> System.Threa
 override Trailblazor.TbStepper.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 static Trailblazor.StepChange.operator !=(Trailblazor.StepChange? left, Trailblazor.StepChange? right) -> bool
 static Trailblazor.StepChange.operator ==(Trailblazor.StepChange? left, Trailblazor.StepChange? right) -> bool
+Trailblazor.EmptyStateStatus
+Trailblazor.EmptyStateStatus.Error = 3 -> Trailblazor.EmptyStateStatus
+Trailblazor.EmptyStateStatus.Forbidden = 1 -> Trailblazor.EmptyStateStatus
+Trailblazor.EmptyStateStatus.NotFound = 2 -> Trailblazor.EmptyStateStatus
+Trailblazor.EmptyStateStatus.Success = 0 -> Trailblazor.EmptyStateStatus
+Trailblazor.TbEmptyState.Status.get -> Trailblazor.EmptyStateStatus?
+Trailblazor.TbEmptyState.Status.set -> void
+Trailblazor.TbEmptyState.Title.get -> string?
+Trailblazor.TbEmptyState.Tone.get -> Trailblazor.Tone?
+Trailblazor.TbEmptyState.Tone.set -> void
+const Trailblazor.TbStrings.EmptyStateError = "EmptyState.Error" -> string!
+const Trailblazor.TbStrings.EmptyStateForbidden = "EmptyState.Forbidden" -> string!
+const Trailblazor.TbStrings.EmptyStateNotFound = "EmptyState.NotFound" -> string!
+const Trailblazor.TbStrings.EmptyStateSuccess = "EmptyState.Success" -> string!

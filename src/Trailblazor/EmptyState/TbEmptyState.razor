@@ -1,11 +1,12 @@
 @namespace Trailblazor
 @inherits TbComponentBase
+@inject ITbLocalizer Localizer
 
 <div @attributes="AdditionalAttributes" style="@Style"
      class="@ClassNames.Join("tb-empty-state", Compact ? "tb-empty-state--compact" : null, Class)">
-    @if (Icon is { } icon)
+    @if (ShownIcon is { } icon)
     {
-        <span data-part="icon" class="tb-empty-state__icon"><TbIcon Icon="icon" /></span>
+        <span data-part="icon" class="tb-empty-state__icon"><TbIcon Icon="icon" Tone="ShownTone" /></span>
     }
     @Heading
     @if (ChildContent is not null || Description is not null)
@@ -31,9 +32,23 @@
     private ControlTelemetry? _telemetry;
 
     /// <summary>What's missing, such as "No trails saved yet". Shown as a heading at <see cref="HeadingLevel"/>.
-    /// Required.</summary>
-    [Parameter, EditorRequired]
-    public string Title { get; set; } = "";
+    /// Required unless <see cref="Status"/> is set, which gives a title of its own.</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>Makes it a result page, such as one for a page that doesn't exist: the status gives an icon, a title
+    /// and, except for <see cref="EmptyStateStatus.NotFound"/>, a tone, each of which <see cref="Icon"/>,
+    /// <see cref="Title"/> and <see cref="Tone"/> can replace. The
+    /// titles are the app's text for <see cref="TbStrings.EmptyStateSuccess"/>,
+    /// <see cref="TbStrings.EmptyStateForbidden"/>, <see cref="TbStrings.EmptyStateNotFound"/> and
+    /// <see cref="TbStrings.EmptyStateError"/>.</summary>
+    [Parameter]
+    public EmptyStateStatus? Status { get; set; }
+
+    /// <summary>Colors the icon, such as <see cref="Trailblazor.Tone.Success"/> for a form that was sent. The title
+    /// still has to say what happened, since the color is only a hint.</summary>
+    [Parameter]
+    public Tone? Tone { get; set; }
 
     /// <summary>A sentence under the title, such as how to add what's missing.</summary>
     [Parameter]
@@ -71,21 +86,47 @@
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
+    private Icon? ShownIcon => Icon ?? Status switch
+    {
+        EmptyStateStatus.Success => BuiltInIcons.Success,
+        EmptyStateStatus.Forbidden => BuiltInIcons.Lock,
+        EmptyStateStatus.NotFound => BuiltInIcons.Search,
+        EmptyStateStatus.Error => BuiltInIcons.Error,
+        _ => null,
+    };
+
+    private Tone? ShownTone => Tone ?? Status switch
+    {
+        EmptyStateStatus.Success => Trailblazor.Tone.Success,
+        EmptyStateStatus.Forbidden => Trailblazor.Tone.Warning,
+        EmptyStateStatus.Error => Trailblazor.Tone.Danger,
+        _ => null,
+    };
+
+    private string ShownTitle => !string.IsNullOrWhiteSpace(Title) ? Title : Localizer[Status switch
+    {
+        EmptyStateStatus.Success => TbStrings.EmptyStateSuccess,
+        EmptyStateStatus.Forbidden => TbStrings.EmptyStateForbidden,
+        EmptyStateStatus.NotFound => TbStrings.EmptyStateNotFound,
+        _ => TbStrings.EmptyStateError,
+    }];
+
     private RenderFragment Heading => builder =>
     {
         builder.OpenElement(0, $"h{HeadingLevel}");
         builder.AddAttribute(1, "data-part", "title");
         builder.AddAttribute(2, "class", "tb-empty-state__title");
-        builder.AddContent(3, Title);
+        builder.AddContent(3, ShownTitle);
         builder.CloseElement();
     };
 
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (string.IsNullOrWhiteSpace(Title))
+        if (string.IsNullOrWhiteSpace(Title) && Status is null)
         {
-            throw new InvalidOperationException($"{nameof(TbEmptyState)} needs a {nameof(Title)}.");
+            throw new InvalidOperationException(
+                $"{nameof(TbEmptyState)} needs a {nameof(Title)} or a {nameof(Status)}.");
         }
 
         ArgumentOutOfRangeException.ThrowIfLessThan(HeadingLevel, 1);

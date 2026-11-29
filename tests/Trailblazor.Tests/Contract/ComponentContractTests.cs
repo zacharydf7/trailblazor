@@ -337,7 +337,7 @@ public class ComponentContractTests : BunitContext
     internal static IEnumerable<(string Name, object Value)> RequiredParameters(Type component)
     {
         // A reference line needs a value and a band two, which aren't marked as required because a place along the
-        // chart can stand in for them.
+        // chart can stand in for them. An empty state needs a title, which a status can stand in for.
         if (component == typeof(TbReferenceLine))
         {
             yield return (nameof(TbReferenceLine.Value), 1d);
@@ -346,6 +346,10 @@ public class ComponentContractTests : BunitContext
         {
             yield return (nameof(TbReferenceBand.From), 1d);
             yield return (nameof(TbReferenceBand.To), 2d);
+        }
+        else if (component == typeof(TbEmptyState))
+        {
+            yield return (nameof(TbEmptyState.Title), "Sample");
         }
 
         var required = component.GetProperties()

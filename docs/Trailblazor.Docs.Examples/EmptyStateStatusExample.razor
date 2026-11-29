@@ -1,0 +1,11 @@
+<TbEmptyState Status="EmptyStateStatus.NotFound"
+              Description="The trail you followed here was renamed or taken off the map.">
+    <Actions>
+        <TbButton OnClick="@(() => _status = "Opened the trail map.")">Go to the trail map</TbButton>
+    </Actions>
+</TbEmptyState>
+<output>@_status</output>
+
+@code {
+    private string _status = "";
+}

@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Trailblazor.Tests.Components;
 
@@ -58,10 +59,56 @@ public class TbEmptyStateTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldThrow_WhenTheTitleIsBlank()
+    public void Render_ShouldThrow_WhenTheTitleIsBlankAndThereIsNoStatus()
     {
-        Assert.Throws<InvalidOperationException>(() => Render<TbEmptyState>(parameters => parameters
-            .Add(empty => empty.Title, " ")));
+        Assert.Contains(nameof(TbEmptyState.Status), Assert.Throws<InvalidOperationException>(() =>
+            Render<TbEmptyState>(parameters => parameters.Add(empty => empty.Title, " "))).Message);
+    }
+
+    [Theory]
+    [InlineData(EmptyStateStatus.Success, "Done", "m-1.5-6.4-2.4-2.4", "tb-icon--success")]
+    [InlineData(EmptyStateStatus.Forbidden, "You don't have access to this page", "M7 10V7", "tb-icon--warning")]
+    [InlineData(EmptyStateStatus.NotFound, "Page not found", "M10 3a7 7", null)]
+    [InlineData(EmptyStateStatus.Error, "Something went wrong", "M11 7h2v6", "tb-icon--danger")]
+    public void Status_ShouldGiveATitleAnIconAndATone_WhenSet(EmptyStateStatus status, string title, string path,
+        string? tone)
+    {
+        var cut = Render<TbEmptyState>(parameters => parameters.Add(empty => empty.Status, status));
+
+        var icon = cut.Find("[data-part=icon] svg");
+        Assert.Equal(title, cut.Find("h3[data-part=title]").TextContent);
+        Assert.Contains(path, icon.InnerHtml);
+        Assert.Equal("true", icon.GetAttribute("aria-hidden"));
+        Assert.Equal(tone, icon.ClassList.SingleOrDefault(name => Enum.GetNames<Tone>()
+            .Any(each => name == $"tb-icon--{each.ToLowerInvariant()}")));
+    }
+
+    [Fact]
+    public void Status_ShouldGiveWayToTheTitleIconAndTone_WhenTheyAreGiven()
+    {
+        var cut = Render<TbEmptyState>(parameters => parameters.Add(empty => empty.Status, EmptyStateStatus.Success)
+            .Add(empty => empty.Title, "Report sent").Add(empty => empty.Icon, Folder)
+            .Add(empty => empty.Tone, Tone.Info));
+
+        Assert.Equal("Report sent", cut.Find("[data-part=title]").TextContent);
+        Assert.Contains("M3 5h7l2 2h9v12H3z", cut.Find("[data-part=icon]").InnerHtml);
+        Assert.Contains("tb-icon--info", cut.Find("[data-part=icon] svg").ClassList);
+        Assert.DoesNotContain("tb-icon--success", cut.Find("[data-part=icon] svg").ClassList);
+    }
+
+    [Fact]
+    public void Status_ShouldUseTheAppsText_WhenTheTitleIsLocalized()
+    {
+        Services.AddSingleton<ITbLocalizer, GermanNotFound>();
+
+        var cut = Render<TbEmptyState>(parameters => parameters.Add(empty => empty.Status, EmptyStateStatus.NotFound));
+
+        Assert.Equal("Seite nicht gefunden", cut.Find("[data-part=title]").TextContent);
+    }
+
+    private sealed class GermanNotFound : ITbLocalizer
+    {
+        public string this[string key] => key == TbStrings.EmptyStateNotFound ? "Seite nicht gefunden" : key;
     }
 
     [Theory]

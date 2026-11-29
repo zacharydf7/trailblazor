@@ -20,6 +20,9 @@ Nothing of its own: it holds no gestures, only its actions.
 
 - [x] Screen readers find it by its title, a heading at level 3 unless `HeadingLevel` says otherwise. `TbEmptyStateTests.Render_ShouldShowTheTitleAsAHeadingWithItsDescriptionAndActions_WhenGivenThem`, `TbEmptyStateTests.Render_ShouldUseTheGivenHeadingLevel_WhenHeadingLevelIsSet`
 - [x] The icon is decoration and hidden from screen readers. `EmptyStateTests.EmptyState_ShouldHideItsIconFromScreenReaders_WhenRendered`
+- [x] `Status` gives a result page its title, icon and, except for `NotFound`, tone; `Title`, `Icon` and `Tone` replace them. `TbEmptyStateTests.Status_ShouldGiveATitleAnIconAndATone_WhenSet`, `TbEmptyStateTests.Status_ShouldGiveWayToTheTitleIconAndTone_WhenTheyAreGiven`
+- [x] A status's title is the app's text, so it can be translated. `TbEmptyStateTests.Status_ShouldUseTheAppsText_WhenTheTitleIsLocalized`
+- [x] A tone colors only the icon, through the icon's own tone, in the tone's text color. `TbEmptyStateTests.Status_ShouldGiveATitleAnIconAndATone_WhenSet`, `IconTests.Icon_ShouldTakeItsTonesTextColor_WhenGivenATone`
 
 ## Not applicable
 

@@ -24,7 +24,7 @@ public class EmptyStateTests(BrowserFixture fixture) : BrowserTest(fixture)
         var sizes = await page.Locator("[data-part=icon] svg")
             .EvaluateAllAsync<double[]>("icons => icons.map(icon => icon.getBoundingClientRect().width)");
 
-        Assert.Equal([48, 32], sizes);
+        Assert.Equal([48, 32], sizes.Take(2));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

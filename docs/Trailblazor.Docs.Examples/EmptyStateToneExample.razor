@@ -1,0 +1,13 @@
+<TbEmptyState Icon="ExampleIcons.Folder" Tone="Tone.Info" Title="Last season's trails are archived"
+              Description="They're kept for a year, and you can bring any of them back.">
+    <Actions>
+        <TbButton Variant="Variant.Outlined" OnClick="@(() => _status = "Opened the archive.")">
+            Open the archive
+        </TbButton>
+    </Actions>
+</TbEmptyState>
+<output>@_status</output>
+
+@code {
+    private string _status = "";
+}

@@ -99,6 +99,12 @@ internal static class BuiltInIcons
     public static Icon Error { get; } = new("<path d=\"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 "
         + "8 8 0 0 1 0 16zM11 7h2v6h-2zm0 8h2v2h-2z\" />");
 
+    public static Icon Lock { get; } =
+        new("<path d=\"M7 10V7a5 5 0 0 1 10 0v3h2v12H5V10zm2 0h6V7a3 3 0 0 0-6 0zm-2 2v8h10v-8zm4 2h2v4h-2z\" />");
+
+    public static Icon Search { get; } = new("<path d=\"M10 3a7 7 0 1 0 4.2 12.6l5.1 5.1 1.4-1.4-5.1-5.1A7 7 0 0 0 "
+        + "10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z\" />");
+
     public static Icon Maximize { get; } = new("<path d=\"M4 4h16v16H4zm2 2v12h12V6z\" />");
 
     public static Icon Restore { get; } = new("<path d=\"M8 4h12v12h-2V6H8zM4 8h12v12H4zm2 2v8h8v-8z\" />");
