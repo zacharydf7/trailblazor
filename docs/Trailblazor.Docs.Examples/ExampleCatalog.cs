@@ -12326,12 +12326,13 @@ public static class ExampleCatalog
                     + "fields.",
                 "To edit many objects side by side, use a [data grid](components/data-grid).",
             ],
-            Related = ["form", "text-field", "number-field", "data-grid"],
+            Related = ["form", "text-field", "number-field", "color-picker", "data-grid"],
             Sections =
             [
                 new("model", "From a model", "`Model` lists an object's public properties, each with an editor for its "
                     + "type: text, a number, a switch, a list of an enum's values, checkboxes for a `[Flags]` enum, a "
-                    + "date, a date and time, or a time; any other type shows as read-only text. `[Display]`, "
+                    + "date, a date and time, a time, or a color picker; any other type shows as read-only text. "
+                    + "`[Display]`, "
                     + "`[DisplayName]`, `[Description]` and `[Category]` name, describe and group them, and a missing or `init` setter, `[ReadOnly(true)]` or "
                     + "`[Editable(false)]` makes one read-only. `OnChange` gets the changed property's "
                     + "`PropertyGridField` after its new value is set.", typeof(PropertyGridExample)),
@@ -12344,6 +12345,11 @@ public static class ExampleCatalog
                     + "out; a name that stands for several others is checked while all of them are. A name worth 0, "
                     + "such as `None` here, is checked while no other is, and checking it clears the rest.",
                     typeof(PropertyGridFlagsExample)),
+                new("color", "Colors", "A `string` property marked `[DataType(\"Color\")]` is a "
+                    + "[color picker](components/color-picker) that sets it to hex, such as `#2f7d32`; for your own "
+                    + "fields, `PropertyGridField.IsColor` does the same. A `System.Drawing.Color` property is a color "
+                    + "picker too, with an opacity slider, since a `Color` keeps its opacity.",
+                    typeof(PropertyGridColorExample)),
             ],
             Api = [typeof(TbPropertyGrid<>), typeof(PropertyGridField)],
             Keyboard =
@@ -12397,6 +12403,8 @@ public static class ExampleCatalog
                 "In bUnit, `cut.Tb().PropertyGrid(\"Trail properties\")` does the same.",
                 "A `[Flags]` enum's editor is a checkbox group: `.CheckboxGroup(\"Allowed on the trail\")"
                     + ".CheckAsync(\"Cyclists\")` checks a name, and `Checked` lists the names checked.",
+                "A color's editor is a color picker: `.ColorPicker(\"Line color\").ChooseAsync(\"#336699\")` sets "
+                    + "it, and `Value` reads it as hex.",
                 "A property's editor is in `[data-part=property][data-name=LengthKm]`.",
             ],
             Telemetry =
@@ -12428,7 +12436,8 @@ public static class ExampleCatalog
             [
                 new("basic", "From a model", "`TbModelFields` sits in a `TbForm` and shows one field per public "
                     + "property of `Model`, with an editor for its type: text, a number, a switch, a list of an "
-                    + "enum's values, checkboxes for a `[Flags]` enum, a date, a date and time, or a time. `[Display]` names, describes, orders and "
+                    + "enum's values, checkboxes for a `[Flags]` enum, a date, a date and time, a time, or a color "
+                    + "picker for a `System.Drawing.Color` or a `string` marked `[DataType(\"Color\")]`. `[Display]` names, describes, orders and "
                     + "groups them, and its `Prompt` is a text field's placeholder. `[DataType]`, `[EmailAddress]`, "
                     + "`[Phone]` and `[Url]` pick a text field's kind, and `[Range]` limits a number. With the form's "
                     + "`DataAnnotations`, `[Required]` marks a field that can be left empty as required, and each "

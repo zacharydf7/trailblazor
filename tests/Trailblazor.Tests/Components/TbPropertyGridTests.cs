@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.Drawing;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Trailblazor.Testing;
@@ -63,6 +64,9 @@ public class TbPropertyGridTests : BunitContext
 
         public List<string> Tags { get; set; } = ["views"];
 
+        [DataType("Color")]
+        public string MapColor { get; set; } = "#336699";
+
         [Browsable(false)]
         public string Secret { get; set; } = "hidden";
     }
@@ -73,7 +77,7 @@ public class TbPropertyGridTests : BunitContext
         var cut = RenderGrid();
 
         Assert.Equal("Trail", cut.Find("[role=group]").GetAttribute("aria-label"));
-        Assert.Equal(["Id", "Name", "Opened", "TrailURL", "IsAMember", "Created", "Code", "Access", "Tags"],
+        Assert.Equal(["Id", "Name", "Opened", "TrailURL", "IsAMember", "Created", "Code", "Access", "Tags", "MapColor"],
             Names(cut.Find(".tb-property-grid"), direct: true));
         Assert.Equal(["Route", "Status"], cut.FindAll("[data-part=group-label]").Select(label => label.TextContent));
         // LengthKm has an Order, which puts it before a property without one.
@@ -154,13 +158,44 @@ public class TbPropertyGridTests : BunitContext
     }
 
     [Fact]
+    public async Task Color_ShouldSetTheHex_WhenAColorIsChosenForAStringMarkedAsAColor()
+    {
+        var cut = RenderGrid();
+        var color = cut.Tb().PropertyGrid("Trail").ColorPicker("Map color");
+        Assert.Equal("#336699", color.Value);
+
+        await color.ChooseAsync("#2f7d32");
+
+        Assert.Equal("#2f7d32", _trail.MapColor);
+        Assert.Equal(["MapColor"], _changed);
+    }
+
+    [Fact]
+    public async Task Color_ShouldSetADrawingColorWithItsOpacity_WhenAColorIsChosen()
+    {
+        var marker = Color.FromArgb(128, 255, 0, 0);
+        var cut = Render<TbPropertyGrid<object>>(parameters => parameters.Add(grid => grid.Label, "Map")
+            .Add(grid => grid.Fields, [new PropertyGridField
+            {
+                Name = "Marker", Type = typeof(Color), Get = () => marker, Set = value => marker = (Color)value!,
+            }]));
+        var color = cut.Tb().ColorPicker("Marker");
+        Assert.Equal("#ff000080", color.Value);
+
+        await color.ChooseAsync("#33669940");
+
+        Assert.Equal(Color.FromArgb(0x40, 0x33, 0x66, 0x99), marker);
+    }
+
+    [Fact]
     public void Render_ShouldMakeEveryPropertyReadOnly_WhenReadOnlyIsSet()
     {
         var cut = RenderGrid(parameters => parameters.Add(grid => grid.ReadOnly, true));
 
-        // A switch can't take readonly, so it says so with aria-readonly.
+        // A switch can't take readonly, so it uses aria-readonly; a color picker's panel turns its controls off.
         Assert.All(cut.FindAll("[data-part=property] input:not([type=hidden])"),
-            input => Assert.True(input.HasAttribute("readonly") || input.GetAttribute("aria-readonly") == "true"));
+            input => Assert.True(input.HasAttribute("readonly") || input.GetAttribute("aria-readonly") == "true"
+                || input.HasAttribute("disabled")));
     }
 
     [Fact]

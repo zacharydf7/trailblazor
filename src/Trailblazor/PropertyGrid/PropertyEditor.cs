@@ -5,6 +5,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
+using DrawingColor = System.Drawing.Color;
 
 namespace Trailblazor;
 
@@ -38,10 +39,14 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
 
     public decimal? Max { get; init; }
 
+    // A string property holding a color as hex, edited with a color picker.
+    public bool IsColor { get; init; }
+
     // Each editor is named here, rather than made from the type at run time, so trimming keeps them.
     public void Add(RenderTreeBuilder builder, object receiver)
     {
-        if (Type == typeof(string)) AddText(builder, receiver);
+        if (Type == typeof(string) && IsColor) Add<string>(builder, receiver, typeof(TbColorPicker));
+        else if (Type == typeof(string)) AddText(builder, receiver);
         else if (Type == typeof(bool)) Add<bool>(builder, receiver, typeof(TbSwitch));
         else if (Type == typeof(int)) AddNumber<int>(builder, receiver);
         else if (Type == typeof(int?)) AddNumber<int?>(builder, receiver);
@@ -64,6 +69,7 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
         {
             Add<TimeOnly?>(builder, receiver, typeof(TbTimePicker<TimeOnly>));
         }
+        else if (Type == typeof(DrawingColor) || Type == typeof(DrawingColor?)) AddDrawingColor(builder, receiver);
         else if ((Nullable.GetUnderlyingType(Type) ?? Type) is { IsEnum: true } enumType)
         {
             if (enumType.IsDefined(typeof(FlagsAttribute), inherit: false)) AddFlags(builder, receiver);
@@ -137,6 +143,18 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
             field.AddComponentParameter(20, nameof(TbNumberField<TValue>.Min), Min);
             field.AddComponentParameter(21, nameof(TbNumberField<TValue>.Max), Max);
         });
+
+    // A System.Drawing.Color is picked as hex, with its opacity; an empty Color shows as no color.
+    private void AddDrawingColor(RenderTreeBuilder builder, object receiver) =>
+        (this with { Get = () => HexOf(Get()), Change = hex => Change(DrawingColorOf((string?)hex)) })
+            .Add<string>(builder, receiver, typeof(TbColorPicker),
+                picker => picker.AddComponentParameter(20, nameof(TbColorPicker.Alpha), true));
+
+    private static string? HexOf(object? value) => value is DrawingColor { IsEmpty: false } color
+        ? new ColorValue(color.R, color.G, color.B, color.A).ToHex(alpha: true) : null;
+
+    private static DrawingColor? DrawingColorOf(string? hex) => ColorValue.TryParse(hex, alpha: true, out var color)
+        ? DrawingColor.FromArgb(color.A, color.R, color.G, color.B) : null;
 
     // An enum is a select of its values, each shown as its name split into words. A nullable enum can also be cleared.
     private void AddEnum(RenderTreeBuilder builder, object receiver) =>

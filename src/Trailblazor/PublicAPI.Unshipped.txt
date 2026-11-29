@@ -5255,6 +5255,8 @@ Trailblazor.PropertyGridField.Get.get -> System.Func<object?>!
 Trailblazor.PropertyGridField.Get.init -> void
 Trailblazor.PropertyGridField.Group.get -> string?
 Trailblazor.PropertyGridField.Group.init -> void
+Trailblazor.PropertyGridField.IsColor.get -> bool
+Trailblazor.PropertyGridField.IsColor.init -> void
 Trailblazor.PropertyGridField.Label.get -> string?
 Trailblazor.PropertyGridField.Label.init -> void
 Trailblazor.PropertyGridField.Name.get -> string!

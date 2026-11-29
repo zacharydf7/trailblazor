@@ -15,7 +15,8 @@ public sealed record PropertyGridField
 
     /// <summary>The property's type, which picks its editor: text, a number, a switch, a list of an enum's values,
     /// checkboxes for a <see cref="FlagsAttribute"/> enum, whose value can combine several of its names, a date, a date
-    /// and time, or a time. Any other type shows as read-only text.</summary>
+    /// and time, a time, or a color picker for a <see cref="System.Drawing.Color"/>, with its opacity. Any other type
+    /// shows as read-only text.</summary>
     public required Type Type { get; init; }
 
     /// <summary>Reads the property's value.</summary>
@@ -33,6 +34,10 @@ public sealed record PropertyGridField
 
     /// <summary>The heading the property is listed under. Properties without one come first.</summary>
     public string? Group { get; init; }
+
+    /// <summary>Edits a <see cref="string"/> property with a color picker, which sets it to hex such as
+    /// <c>#336699</c>. <see cref="For{TModel}"/> sets it for a property marked <c>[DataType("Color")]</c>.</summary>
+    public bool IsColor { get; init; }
 
     /// <summary>The fields for <paramref name="model"/>'s public properties, sorted by
     /// <see cref="DisplayAttribute.Order"/>, where a property without one counts as 10000, and in declaration order
@@ -58,6 +63,7 @@ public sealed record PropertyGridField
         Label = ModelProperties.LabelOf(property),
         Description = ModelProperties.DescriptionOf(property),
         Group = ModelProperties.GroupOf(property),
+        IsColor = ModelProperties.IsColor(property),
     };
 
     internal string LabelText => Label ?? NameWords.Of(Name);

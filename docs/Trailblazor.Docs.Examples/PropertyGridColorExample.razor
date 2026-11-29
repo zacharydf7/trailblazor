@@ -1,0 +1,20 @@
+@using System.ComponentModel.DataAnnotations
+
+<TbStack Gap="3" Style="max-inline-size: 28rem">
+    <TbPropertyGrid Model="_layer" Label="Map layer" />
+    <TbText Muted>Line color: @_layer.LineColor</TbText>
+    <TbText Muted>Fill: @_layer.Fill</TbText>
+</TbStack>
+
+@code {
+    private readonly Layer _layer = new();
+
+    public sealed class Layer
+    {
+        [DataType("Color"), Display(Name = "Line color")]
+        public string LineColor { get; set; } = "#2f7d32";
+
+        [Display(Description = "Lower its opacity to let the map show through.")]
+        public System.Drawing.Color Fill { get; set; } = System.Drawing.Color.FromArgb(64, 47, 125, 50);
+    }
+}

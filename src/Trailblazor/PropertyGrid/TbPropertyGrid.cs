@@ -79,5 +79,5 @@ public sealed partial class TbPropertyGrid<
 
     private void AddEditor(RenderTreeBuilder builder, PropertyGridField field) =>
         new PropertyEditor(field.Type, field.LabelText, field.Description, ReadOnly || field.Set is null, field.Get,
-            value => ChangeAsync(field, value)).Add(builder, this);
+            value => ChangeAsync(field, value)) { IsColor = field.IsColor }.Add(builder, this);
 }

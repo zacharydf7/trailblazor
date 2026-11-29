@@ -38,6 +38,10 @@ internal static class ModelProperties
         property.GetCustomAttribute<DisplayAttribute>()?.GetDescription()
         ?? property.GetCustomAttribute<DescriptionAttribute>()?.Description;
 
+    // DataType has no member for a color, so a color is marked with the custom name "Color".
+    internal static bool IsColor(PropertyInfo property) => property.GetCustomAttributes<DataTypeAttribute>()
+        .Any(dataType => string.Equals(dataType.CustomDataType, "Color", StringComparison.OrdinalIgnoreCase));
+
     internal static string? GroupOf(PropertyInfo property) =>
         property.GetCustomAttribute<DisplayAttribute>()?.GetGroupName()
         ?? property.GetCustomAttribute<CategoryAttribute>()?.Category;

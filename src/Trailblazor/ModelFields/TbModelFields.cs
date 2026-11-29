@@ -131,6 +131,7 @@ public sealed partial class TbModelFields<
             Lines = dataTypes.Contains(DataType.MultilineText) ? 3 : 1,
             Min = Limit(range?.Minimum),
             Max = Limit(range?.Maximum),
+            IsColor = ModelProperties.IsColor(property),
         };
         return builder => shown.Add(builder, this);
     }
