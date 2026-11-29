@@ -8,7 +8,8 @@
 @inject IBrowserService Browser
 
 <div @attributes="AdditionalAttributes" data-part="app-shell" style="@Style"
-     class="@ClassNames.Join("tb-app-shell", Header is null ? "tb-app-shell--no-header" : null,
+     class="@ClassNames.Join("tb-app-shell", ClassNames.Modifier("tb-app-shell", "beside-from", Breakpoint),
+                Header is null ? "tb-app-shell--no-header" : null,
                 Navigation is null ? "tb-app-shell--no-navigation" : null,
                 _collapsed && Navigation is not null ? "tb-app-shell--collapsed" : null,
                 AsideBeside ? "tb-app-shell--aside" : null, Class)">
@@ -116,6 +117,12 @@
     [Parameter]
     public EventCallback<bool> AsideOpenChanged { get; set; }
 
+    /// <summary>The window width from which the navigation and the aside sit beside the page. On a narrower window
+    /// they open in drawers instead. Defaults to <see cref="Breakpoint.Md"/>, 768px; <see cref="Breakpoint.Xs"/>
+    /// keeps them beside the page at every width.</summary>
+    [Parameter]
+    public Breakpoint Breakpoint { get; set; } = Breakpoint.Md;
+
     /// <summary>Whether the navigation drawer is open on a narrow window. Bind it with <c>@bind-NavigationOpen</c>:
     /// the app bar's menu button opens it, and it closes when people follow a link or dismiss it.</summary>
     [Parameter]
@@ -154,7 +161,7 @@
     private string AsideName => Labels.Aside ?? Localizer[TbStrings.AppShellAside];
 
     // Until the browser tells, the aside renders beside the page, where the stylesheet hides it on a narrow window.
-    private bool IsNarrow => _window is { } window && window < Breakpoint.Md;
+    private bool IsNarrow => _window is { } window && window < Breakpoint;
 
     private bool AsideBeside => Aside is not null && _asideOpen && !IsNarrow;
 

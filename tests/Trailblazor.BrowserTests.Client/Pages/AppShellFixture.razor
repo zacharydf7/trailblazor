@@ -3,7 +3,8 @@
 @using Microsoft.AspNetCore.Components.Routing
 
 @* Its links go to pages of its own, so following one keeps the shell on screen. *@
-<TbAppShell @bind-AsideOpen="_asideOpen" Labels="_labels">
+<TbAppShell @bind-AsideOpen="_asideOpen" Labels="_labels"
+            Breakpoint="@(From is null ? Breakpoint.Md : Enum.Parse<Breakpoint>(From))">
     <Header>
         <TbAppBar>
             <ChildContent>Trail log</ChildContent>
@@ -35,6 +36,10 @@
 @code {
     [Parameter]
     public string? Rest { get; set; }
+
+    // The shell's Breakpoint, by name, such as ?from=Lg.
+    [SupplyParameterFromQuery]
+    public string? From { get; set; }
 
     private readonly AppShellLabels _labels = new() { Aside = "Trip details" };
     private bool _asideOpen;

@@ -352,4 +352,75 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Aside(page)).ToBeVisibleAsync();
         await Expect(Details(page)).ToHaveAttributeAsync("aria-expanded", "true");
     }
+
+    [Theory]
+    [InlineData("chromium", "Lg", 1023, false)]
+    [InlineData("chromium", "Lg", 1024, true)]
+    [InlineData("chromium", "Xs", 390, true)]
+    [InlineData("firefox", "Lg", 1023, false)]
+    [InlineData("firefox", "Lg", 1024, true)]
+    [InlineData("firefox", "Xs", 390, true)]
+    [InlineData("webkit", "Lg", 1023, false)]
+    [InlineData("webkit", "Lg", 1024, true)]
+    [InlineData("webkit", "Xs", 390, true)]
+    public async Task Breakpoint_ShouldKeepTheNavigationBesideOnlyFromIt_WhenTheWindowIsAtIt(string browser,
+        string breakpoint, int width, bool beside)
+    {
+        var page = await OpenAsync(browser, $"/app-shell?from={breakpoint}",
+            new() { ViewportSize = new() { Width = width, Height = 800 } });
+        var drawerButton = page.Locator("[data-part=menu-button]");
+
+        if (beside)
+        {
+            await Expect(Beside(page)).ToBeVisibleAsync();
+            await Expect(drawerButton).ToBeHiddenAsync();
+        }
+        else
+        {
+            await Expect(Beside(page)).ToBeHiddenAsync();
+            await Expect(drawerButton).ToBeVisibleAsync();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Breakpoint_ShouldOpenTheAsideInADrawer_WhenTheWindowIsNarrowerThanIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell?from=Lg",
+            new() { ViewportSize = new() { Width = 1000, Height = 800 } });
+
+        await Details(page).ClickAsync();
+
+        var drawer = page.GetByRole(AriaRole.Dialog, new() { Name = "Trip details" });
+        await Expect(drawer.GetByRole(AriaRole.Textbox, new() { Name = "Trip notes" })).ToBeFocusedAsync();
+        await Expect(Aside(page)).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Breakpoint_ShouldMoveTheNavigationIntoItsDrawer_WhenTheWindowNarrowsPastIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell?from=Lg", new() { ReducedMotion = ReducedMotion.Reduce });
+        await Expect(Beside(page)).ToBeVisibleAsync();
+
+        await page.SetViewportSizeAsync(1000, 800);
+        await Expect(Beside(page)).ToBeHiddenAsync();
+        await page.Locator("[data-part=menu-button]").ClickAsync();
+
+        var drawer = page.GetByRole(AriaRole.Dialog, new() { Name = "Navigation" });
+        await Expect(drawer.GetByRole(AriaRole.Navigation, new() { Name = "Main" })).ToBeVisibleAsync();
+    }
+
+    // Blazor's script never loads, so the page stays as the server rendered it.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Breakpoint_ShouldLayOutTheShell_WhenThePageIsNotInteractiveYet(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/app-shell?from=Lg",
+            new() { ViewportSize = new() { Width = 1023, Height = 800 } });
+        await page.RouteAsync("**/_framework/blazor.web*.js", route => route.AbortAsync());
+
+        await page.ReloadAsync();
+
+        await Expect(Beside(page)).ToBeHiddenAsync();
+        await Expect(page.Locator("[data-part=menu-button]")).ToBeVisibleAsync();
+        await Expect(page.Locator("[data-part=collapse-button]")).ToBeHiddenAsync();
+    }
 }

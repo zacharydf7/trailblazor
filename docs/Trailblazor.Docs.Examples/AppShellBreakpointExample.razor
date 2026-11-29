@@ -1,0 +1,21 @@
+@* Framed and given a height, so the shell fits on this page; in an app it fills the window. *@
+<div style="block-size: 24rem; overflow: auto; border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
+    <TbAppShell Style="--tb-app-shell-height: 24rem" Breakpoint="Breakpoint.Lg">
+        <Header>
+            <TbAppBar>Trail log</TbAppBar>
+        </Header>
+        <Navigation>
+            <TbNavMenu>
+                <TbNavLink Href="components/app-shell" Icon="ExampleIcons.Trail">Trips</TbNavLink>
+                <TbNavLink Href="components/card" Icon="ExampleIcons.Folder">Saved trails</TbNavLink>
+                <TbNavLink Href="components/drawer" Icon="ExampleIcons.Search">Find a trail</TbNavLink>
+            </TbNavMenu>
+        </Navigation>
+        <ChildContent>
+            <TbStack Gap="3" class="tb-p-4">
+                <TbText TextStyle="TextStyle.Title">Trips</TbText>
+                <TbText>On a window narrower than 1024px, the menu button opens the navigation in a drawer.</TbText>
+            </TbStack>
+        </ChildContent>
+    </TbAppShell>
+</div>

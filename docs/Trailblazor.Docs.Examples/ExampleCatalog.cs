@@ -6654,10 +6654,17 @@ public static class ExampleCatalog
                 new("aside", "Aside", "`Aside` holds a panel at the end of the page, such as filters, details or "
                     + "settings for what the page shows. Bind `@bind-AsideOpen` and toggle it from a button of your "
                     + "own, here the app bar's Filters button. On a wide window the aside sits beside the page and "
-                    + "narrows it; on a window narrower than 768px it opens in a drawer from the end instead. "
+                    + "narrows it; on a window narrower than the shell's `Breakpoint`, 768px by default, it opens in a "
+                    + "drawer from the end instead. "
                     + "Narrowing the window closes it, so the drawer never opens over the page by itself. "
                     + "`Labels.Aside` names it.",
                     typeof(AppShellAsideExample)),
+                new("breakpoint", "Breakpoint", "`Breakpoint` sets the window width from which the navigation and the "
+                    + "aside sit beside the page: `Sm` 640px, `Md` 768px (the default), `Lg` 1024px or `Xl` 1280px. "
+                    + "On a narrower window they open in drawers. `Xs` keeps them beside the page at every width. Here "
+                    + "it's `Lg`, for navigation that needs a wide page beside it. The window's width decides, not the "
+                    + "shell's, so the layout is right from the first paint, before the page is interactive.",
+                    typeof(AppShellBreakpointExample)),
                 new("nav-menu", "Nav menu", "Each `TbNavLink` is marked as the current page when the address matches "
                     + "it, the same way Blazor's `NavLink` matches: under its address by default, or exactly with "
                     + "`Match=\"NavLinkMatch.All\"`, as the home page needs. `End` holds a badge or a count. A "
@@ -6765,7 +6772,8 @@ public static class ExampleCatalog
             Blocks = ["tb-app-shell", "tb-app-bar", "tb-nav-menu"],
             DataParts =
             [
-                new("app-shell", "The shell around the whole app."),
+                new("app-shell", "The shell around the whole app, with `tb-app-shell--beside-from-md` or the "
+                    + "class for its other `Breakpoint`."),
                 new("skip-link", "The link that skips to the page's content."),
                 new("navigation", "The navigation beside the page."),
                 new("main", "The page's content."),
@@ -6803,8 +6811,8 @@ public static class ExampleCatalog
                     + "does nothing.",
                 "By hand, find the navigation with `GetByRole(AriaRole.Navigation, new() { Name = \"Main\" })`, and "
                     + "the current page's link with `Locator(\"[aria-current=page]\")`.",
-                "Playwright's window is wide unless you set `ViewportSize`; set it narrower than 768px to test the "
-                    + "drawer.",
+                "Playwright's window is wide unless you set `ViewportSize`; set it narrower than the shell's "
+                    + "`Breakpoint`, 768px by default, to test the drawers.",
                 "On a narrow window, open the drawer with `GetByRole(AriaRole.Button, new() { Name = \"Navigation\" "
                     + "})`.",
                 "Find the aside with `GetByRole(AriaRole.Complementary, new() { Name = \"Trail filters\" })`, and "

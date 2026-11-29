@@ -260,6 +260,54 @@ public class TbAppShellTests : BunitContext
         Assert.Empty(changes);
     }
 
+    [Theory]
+    [InlineData(null, "tb-app-shell--beside-from-md")]
+    [InlineData(Breakpoint.Xs, "tb-app-shell--beside-from-xs")]
+    [InlineData(Breakpoint.Sm, "tb-app-shell--beside-from-sm")]
+    [InlineData(Breakpoint.Lg, "tb-app-shell--beside-from-lg")]
+    [InlineData(Breakpoint.Xl, "tb-app-shell--beside-from-xl")]
+    public void Breakpoint_ShouldChooseTheStylesheetsRules_WhenGiven(Breakpoint? breakpoint, string modifier)
+    {
+        var cut = RenderShell(parameters =>
+        {
+            if (breakpoint is { } given)
+            {
+                parameters.Add(shell => shell.Breakpoint, given);
+            }
+        });
+
+        Assert.Single(cut.Find("[data-part=app-shell]").ClassList, name => name.StartsWith("tb-app-shell--beside"));
+        Assert.Contains(modifier, cut.Find("[data-part=app-shell]").ClassList);
+    }
+
+    [Fact]
+    public async Task Breakpoint_ShouldOpenTheAsideInADrawer_WhenTheWindowIsNarrowerThanIt()
+    {
+        await Browser.ResizeAsync(1000, 800);
+        var cut = RenderWithAside(open: false, []);
+
+        cut.Render(parameters => parameters.Add(shell => shell.Breakpoint, Breakpoint.Lg)
+            .Add(shell => shell.AsideOpen, true));
+
+        Assert.Single(cut.FindAll("dialog"));
+        Assert.Empty(cut.FindAll("aside[data-part=aside]"));
+    }
+
+    [Fact]
+    public async Task Breakpoint_ShouldKeepTheAsideBesideThePage_WhenItIsXsOnAPhone()
+    {
+        var changes = new List<bool>();
+        await Browser.ResizeAsync(390, 800);
+
+        var cut = RenderShell(parameters => parameters.Add(shell => shell.Aside, "Saddle loop")
+            .Add(shell => shell.AsideOpen, true).Add(shell => shell.Breakpoint, Breakpoint.Xs)
+            .Add(shell => shell.AsideOpenChanged, (bool opened) => changes.Add(opened)));
+
+        Assert.Single(cut.FindAll("aside[data-part=aside]"));
+        Assert.Empty(cut.FindAll("dialog"));
+        Assert.Empty(changes);
+    }
+
     [Fact]
     public void AppBar_ShouldShowNoMenuButton_WhenItIsOutsideAShell()
     {
