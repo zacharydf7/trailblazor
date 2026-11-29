@@ -86,6 +86,17 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
     [Parameter]
     public IEnumerable<object?>? FilterChoices { get; set; }
 
+    /// <summary>The value the grid's exports write for this column, such as the text a template column shows, in place
+    /// of the <see cref="Field"/>'s. A column with neither stays out of exports. The value is written as
+    /// <see cref="Format"/> shows it, and a number or date stays one in Excel.</summary>
+    [Parameter]
+    public Func<TItem, object?>? ExportBy { get; set; }
+
+    /// <summary>The column's heading in the grid's exports, such as a fuller name or one with its unit, in place of
+    /// <see cref="Title"/>.</summary>
+    [Parameter]
+    public string? ExportTitle { get; set; }
+
     /// <summary>Draws the column's filter instead of the built-in one, in the filter row or the filter menu. Its
     /// context holds the column's filters and replaces them; in memory, rows are matched against the
     /// <see cref="Field"/>'s or <see cref="FilterBy"/>'s value.</summary>
@@ -306,8 +317,11 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
 
     internal object? ValueOf(TItem item) => _value?.Invoke(item);
 
-    // A column drawn only by its CellTemplate has no value to export.
-    internal bool HasField => _value is not null;
+    internal bool Exported => _value is not null || ExportBy is not null;
+
+    internal string ExportHeading => ExportTitle ?? Heading;
+
+    internal object? ExportValueOf(TItem item) => ExportBy is not null ? ExportBy(item) : ValueOf(item);
 
     internal bool HasTotal =>
         Aggregate != ColumnAggregate.None || AggregateBy is not null || FooterTemplate is not null;

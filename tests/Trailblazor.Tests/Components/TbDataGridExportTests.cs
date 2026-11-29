@@ -120,6 +120,42 @@ public class TbDataGridExportTests : BunitContext
     }
 
     [Fact]
+    public async Task Export_ShouldWriteExportByValuesUnderTheirExportTitles_WhenColumnsHaveThem()
+    {
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.ChildContent, (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<TbColumn<Hike>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Name));
+            builder.AddAttribute(2, nameof(TbColumn<Hike>.ExportTitle), "Trail name");
+            builder.AddAttribute(11, nameof(TbColumn<Hike>.ExportBy),
+                (Func<Hike, object?>)(hike => hike.Name.ToUpperInvariant()));
+            builder.CloseComponent();
+            builder.OpenComponent<TbColumn<Hike>>(3);
+            builder.AddAttribute(4, nameof(TbColumn<Hike>.Title), "Distance");
+            builder.AddAttribute(5, nameof(TbColumn<Hike>.CellTemplate), (RenderFragment<Hike>)(_ => _ => { }));
+            builder.AddAttribute(6, nameof(TbColumn<Hike>.ExportBy), (Func<Hike, object?>)(hike => hike.LengthKm));
+            builder.AddAttribute(7, nameof(TbColumn<Hike>.Format), "N2");
+            builder.CloseComponent();
+            builder.OpenComponent<TbColumn<Hike>>(8);
+            builder.AddAttribute(9, nameof(TbColumn<Hike>.Title), "Actions");
+            builder.AddAttribute(10, nameof(TbColumn<Hike>.CellTemplate), (RenderFragment<Hike>)(_ => _ => { }));
+            builder.CloseComponent();
+        })));
+
+        var csv = await CsvAsync(cut);
+        var cells = PartOf(await ExcelAsync(cut), "xl/worksheets/sheet1.xml").Descendants(Sheet + "row").First()
+            .Elements(Sheet + "c").Select(cell => cell.Value).ToList();
+        var pdf = PdfText.TextOf(await InEnglishAsync(() => cut.InvokeAsync(() => cut.Instance.ExportPdfAsync())));
+
+        Assert.Equal(["Trail name,Distance", "PINE HOLLOW,6.40", "EAGLE RIDGE,14.20", "CEDAR FLATS,3.10", ""],
+            Lines(csv));
+        Assert.Equal(["Trail name", "Distance"], cells);
+        Assert.Equal(["Hikes", "Trail name", "Distance", "PINE HOLLOW", "6.40"], pdf.Single().Take(5));
+    }
+
+    [Fact]
     public async Task ExportCsvAsync_ShouldWriteEveryRowAndColumn_WhenAskedForAll()
     {
         var cut = RenderHikes(parameters => parameters

@@ -9050,3 +9050,7 @@ Trailblazor.TbMultiSelect<TItem>.MaxSelected.get -> int?
 Trailblazor.TbMultiSelect<TItem>.MaxSelected.set -> void
 const Trailblazor.TbStrings.MultiSelectLimitReached = "MultiSelect.LimitReached" -> string!
 const Trailblazor.TbStrings.MultiSelectLimitReachedOne = "MultiSelect.LimitReachedOne" -> string!
+Trailblazor.TbColumn<TItem>.ExportBy.get -> System.Func<TItem, object?>?
+Trailblazor.TbColumn<TItem>.ExportBy.set -> void
+Trailblazor.TbColumn<TItem>.ExportTitle.get -> string?
+Trailblazor.TbColumn<TItem>.ExportTitle.set -> void

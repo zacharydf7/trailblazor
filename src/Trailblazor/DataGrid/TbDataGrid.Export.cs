@@ -25,10 +25,11 @@ public partial class TbDataGrid<TItem>
     public string? ExportFileName { get; set; }
 
     /// <summary>The rows as CSV text, one line for the headings and one for each row, with each cell's text as the
-    /// grid shows it. Only columns with a <see cref="TbColumn{TItem}.Field"/> are exported, and text a spreadsheet
-    /// would run as a formula, such as "=SUM(A1:A9)", gets an apostrophe in front. With
-    /// <see cref="GridExportRows.Shown"/>, rows grouped by <see cref="Groups"/> come group by group, as they show. A
-    /// grid with a <see cref="DataProvider"/> asks it for every row.</summary>
+    /// grid shows it. Only columns with a <see cref="TbColumn{TItem}.Field"/> or an
+    /// <see cref="TbColumn{TItem}.ExportBy"/> are exported, and text a spreadsheet would run as a formula, such as
+    /// "=SUM(A1:A9)", gets an apostrophe in front. With <see cref="GridExportRows.Shown"/>, rows grouped by
+    /// <see cref="Groups"/> come group by group, as they show. A grid with a <see cref="DataProvider"/> asks it for
+    /// every row.</summary>
     /// <param name="rows">Whether to export the rows and columns as shown, or every one.</param>
     public async Task<string> ExportCsvAsync(GridExportRows rows = GridExportRows.Shown)
     {
@@ -38,8 +39,9 @@ public partial class TbDataGrid<TItem>
 
     /// <summary>The rows as an Excel workbook (.xlsx) of one sheet, with a bold header row that stays in view. Numbers,
     /// dates and yes-or-no values stay values a spreadsheet can sum and sort; other cells hold the grid's text. Only
-    /// columns with a <see cref="TbColumn{TItem}.Field"/> are exported, shown rows grouped by <see cref="Groups"/>
-    /// come group by group, and a grid with a <see cref="DataProvider"/> asks it for every row.</summary>
+    /// columns with a <see cref="TbColumn{TItem}.Field"/> or an <see cref="TbColumn{TItem}.ExportBy"/> are exported,
+    /// shown rows grouped by <see cref="Groups"/> come group by group, and a grid with a <see cref="DataProvider"/>
+    /// asks it for every row.</summary>
     /// <param name="rows">Whether to export the rows and columns as shown, or every one.</param>
     public async Task<byte[]> ExportExcelAsync(GridExportRows rows = GridExportRows.Shown)
     {
@@ -48,11 +50,11 @@ public partial class TbDataGrid<TItem>
     }
 
     /// <summary>The rows as a PDF of landscape A4 pages that repeat the export's name (<see cref="ExportFileName"/>, or
-    /// else the grid's <see cref="AriaLabel"/>) and the headings. With <see cref="GridExportRows.Shown"/>, rows grouped by
-    /// <see cref="Groups"/> come under a heading for each group, with their totals when <see cref="GroupTotals"/> is
-    /// set. The totals of columns with an aggregate come last, each with its aggregate's name as the grid shows it. Only columns with a
-    /// <see cref="TbColumn{TItem}.Field"/> are exported, and a grid with a <see cref="DataProvider"/> asks it for every
-    /// row. Text too wide for its column is cut short with an ellipsis, and since the PDF uses the standard Helvetica
+    /// else the grid's <see cref="AriaLabel"/>) and the headings. With <see cref="GridExportRows.Shown"/>, rows grouped
+    /// by <see cref="Groups"/> come under a heading for each group, with their totals when <see cref="GroupTotals"/> is
+    /// set. The totals of columns with an aggregate come last, each with its aggregate's name as the grid shows it.
+    /// Only columns with a <see cref="TbColumn{TItem}.Field"/> or an <see cref="TbColumn{TItem}.ExportBy"/> are
+    /// exported, and a grid with a <see cref="DataProvider"/> asks it for every row. Text too wide for its column is cut short with an ellipsis, and since the PDF uses the standard Helvetica
     /// font rather than embedding one, characters outside Western European alphabets show as question marks.
     /// </summary>
     /// <param name="rows">Whether to export the rows and columns as shown, or every one.</param>
@@ -63,13 +65,13 @@ public partial class TbDataGrid<TItem>
     }
 
     private string CsvOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items) =>
-        CsvExport.Write(columns.Select(column => column.Heading), CellsOf(columns, items));
+        CsvExport.Write(columns.Select(column => column.ExportHeading), CellsOf(columns, items));
 
     private byte[] ExcelOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items) =>
-        XlsxExport.Write(ExportName, [.. columns.Select(column => column.Heading)], CellsOf(columns, items));
+        XlsxExport.Write(ExportName, [.. columns.Select(column => column.ExportHeading)], CellsOf(columns, items));
 
     private byte[] PdfOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items, GridExportRows rows) =>
-        PdfExport.Write(ExportFileName ?? AriaLabel ?? "Export", [.. columns.Select(column => column.Heading)],
+        PdfExport.Write(ExportFileName ?? AriaLabel ?? "Export", [.. columns.Select(column => column.ExportHeading)],
             [.. PdfLinesOf(columns, items, rows == GridExportRows.Shown)]);
 
     // Shown rows come under their groups' headings, as the grid shows them, and every export ends with its totals.
@@ -86,7 +88,7 @@ public partial class TbDataGrid<TItem>
             var column = groups[level];
             return GroupsOf(rows, column).SelectMany(group =>
             {
-                var name = GroupName(column.Heading, column.TextOf(column.GroupValueOf(group.First())));
+                var name = GroupName(column.ExportHeading, column.TextOf(column.GroupValueOf(group.First())));
                 var count = Format(Labels.GroupCount, TbStrings.DataGridGroupCount, group.Count());
                 var heading = new PdfGroup(level + 1, $"{name} · {count}");
                 var lines = Lines(group, level + 1).Prepend(heading);
@@ -129,7 +131,7 @@ public partial class TbDataGrid<TItem>
         IReadOnlyList<TItem> items) =>
         items.Select(item => columns.Select(column =>
         {
-            var value = column.InShownZone(column.ValueOf(item));
+            var value = column.InShownZone(column.ExportValueOf(item));
             return new ExportCell(value, column.TextOf(value));
         }));
 
@@ -137,7 +139,7 @@ public partial class TbDataGrid<TItem>
     {
         var shown = rows == GridExportRows.Shown;
         List<TbColumn<TItem>> columns =
-            [.. (shown ? _shownColumns : _arrangedColumns).Where(column => column.HasField)];
+            [.. (shown ? _shownColumns : _arrangedColumns).Where(column => column.Exported)];
         // A tree grid exports the rows it has, including those LoadChildren has loaded.
         if (IsTree && DataProvider is null)
         {

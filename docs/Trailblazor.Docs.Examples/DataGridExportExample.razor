@@ -3,8 +3,12 @@
             Exportable>
     <TbColumn Field="trail => trail.Name" Filterable Sortable />
     <TbColumn Field="trail => trail.Region" Filterable />
-    <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" Sortable />
+    <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" ExportTitle="Length in kilometers" Format="N1"
+              Sortable />
     <TbColumn Field="trail => trail.LastHiked" Title="Last hiked" Format="d" Sortable />
+    <TbColumn TItem="Trail" Title="Effort" ExportBy="trail => Effort(trail)">
+        <CellTemplate Context="trail"><strong>@Effort(trail)</strong></CellTemplate>
+    </TbColumn>
 </TbDataGrid>
 
 @code {
@@ -16,6 +20,8 @@
         new(4, "Fern Gully", "River valley", 5.8, new(2026, 8, 1)),
         new(5, "Summit Gate", "High peaks", 11.9, new(2026, 8, 22)),
     ];
+
+    private static string Effort(Trail trail) => trail.LengthKm > 10 ? "Full day" : "Half day";
 
     private sealed record Trail(int Id, string Name, string Region, double LengthKm, DateOnly LastHiked);
 }

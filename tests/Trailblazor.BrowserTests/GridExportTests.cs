@@ -32,7 +32,7 @@ public class GridExportTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal(Named("Trail list.csv", browser), download.SuggestedFilename);
         var lines = System.Text.Encoding.UTF8.GetString(await ContentOf(download)).TrimStart('\uFEFF').Split("\r\n");
-        Assert.Equal("Name,Region,Length (km),Last hiked", lines[0]);
+        Assert.Equal("Name,Region,Length in kilometers,Last hiked,Effort", lines[0]);
         Assert.Equal(["Cedar Flats", "Fern Gully"], lines[1..^1].Select(line => line.Split(',')[0]));
     }
 

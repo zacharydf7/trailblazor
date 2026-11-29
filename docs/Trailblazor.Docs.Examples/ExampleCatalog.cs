@@ -15160,8 +15160,11 @@ public static class ExampleCatalog
                     + "and yes-or-no values as values a spreadsheet can sum and sort. A PDF prints the rows on "
                     + "landscape A4 pages that repeat the column headings, puts each group's rows under its own "
                     + "heading and ends with the totals; it uses the standard Helvetica font, so letters outside "
-                    + "Western European alphabets show as question marks. In a CSV, text a spreadsheet would run as a formula gets an apostrophe in "
-                    + "front, and a column drawn only by its `CellTemplate` has nothing to export.",
+                    + "Western European alphabets show as question marks. In a CSV, text a spreadsheet would run as a "
+                    + "formula gets an apostrophe in front. A column drawn only by its `CellTemplate`, such as Effort "
+                    + "here, is exported with the value its `ExportBy` gives, and left out without one; on a column "
+                    + "with a `Field`, `ExportBy` writes its value in place of the field's. `ExportTitle` gives a column "
+                    + "another heading in the files, such as Length in kilometers here.",
                     typeof(DataGridExportExample)),
                 new("toolbar", "Toolbar", "`ToolbarContent` puts your own content, here the grid's title and a button, "
                     + "at the start of the bar above the rows, before built-in controls such as the Export menu.",
