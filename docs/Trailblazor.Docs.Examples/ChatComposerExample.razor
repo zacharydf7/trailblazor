@@ -1,0 +1,26 @@
+<TbStack Gap="3" Style="max-inline-size: 32rem">
+    <TbSwitch Label="Offline" @bind-Value="_offline" />
+    <TbChat AriaLabel="Ranger help" Messages="_messages" CurrentAuthorId="@You.Id" OnSend="Send"
+            Suggestions="Suggestions" OnSuggestion="Pick" Disabled="_offline"
+            Placeholder="@(_offline ? "You're offline" : "Ask the ranger station")" />
+    <output aria-label="Quick reply picked">@_picked</output>
+</TbStack>
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private static readonly ChatAuthor Ranger = new("ranger", "Ranger station");
+    private static readonly string[] Suggestions = ["Share my location", "Call the station"];
+    private bool _offline;
+    private string? _picked;
+    private List<ChatMessage> _messages =
+    [
+        new("1", Ranger, "How can we help on the trail today?", DateTimeOffset.Now.AddMinutes(-3)),
+    ];
+
+    private void Send(ChatSend send) =>
+        _messages = [.. _messages, new($"{_messages.Count + 1}", You, send.Text, DateTimeOffset.Now)];
+
+    // A quick reply that does something other than send its words.
+    private void Pick(string suggestion) => _picked = suggestion == "Share my location"
+        ? "Sharing your location with the ranger station." : "Calling the ranger station.";
+}

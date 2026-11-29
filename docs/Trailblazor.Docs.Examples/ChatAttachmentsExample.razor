@@ -1,0 +1,23 @@
+<TbStack Gap="3" Style="max-inline-size: 32rem">
+    <TbChat AriaLabel="Gear swap" Messages="_messages" CurrentAuthorId="@You.Id" OnSend="Send" AllowAttachments
+            Placeholder="Write to the group" />
+    <output aria-label="Files sent">@_sent</output>
+</TbStack>
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private static readonly ChatAuthor Sam = new("sam", "Sam");
+    private string? _sent;
+    private List<ChatMessage> _messages =
+    [
+        new("1", Sam, "Send me your gear list and I'll say what I can lend.", DateTimeOffset.Now.AddMinutes(-20)),
+    ];
+
+    // An app would upload the files and link each one from the message's Attachments; this demo only names them.
+    private void Send(ChatSend send)
+    {
+        _messages = [.. _messages, new($"{_messages.Count + 1}", You, send.Text, DateTimeOffset.Now)];
+        _sent = send.Files.Count == 0 ? "No files sent."
+            : $"Sent {string.Join(", ", send.Files.Select(file => file.Name))}.";
+    }
+}

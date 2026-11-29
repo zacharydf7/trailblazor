@@ -1,0 +1,16 @@
+@* Ranger updates people only read, timed in the park's own zone wherever the reader is. *@
+<TbChat AriaLabel="Ranger updates" Messages="Updates" CurrentAuthorId="you" ShowComposer="false"
+        TimeZone="ParkTime" Style="max-inline-size: 32rem" />
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+    private static readonly ChatAuthor Ranger = new("ranger", "Ranger station");
+
+    private static readonly ChatMessage[] Updates =
+    [
+        new("1", Ranger, "Eagle Ridge traverse is closed above the saddle for snow.",
+            new DateTimeOffset(2026, 11, 28, 7, 30, 0, TimeSpan.FromHours(-7))),
+        new("2", Ranger, "The road to Cedar Flats is plowed and open again.",
+            new DateTimeOffset(2026, 11, 28, 13, 15, 0, TimeSpan.FromHours(-7))),
+    ];
+}

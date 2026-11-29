@@ -2542,12 +2542,23 @@ public static class ExampleCatalog
                     + "and a link opens in a new tab. "
                     + "With `OnStop`, the send button turns into Stop while a reply streams, as here, and Enter doesn't "
                     + "send meanwhile. `Suggestions` shows quick replies as buttons above the box, as here: picking one "
-                    + "raises `OnSuggestion`, or without it sends the text as a message, which waits, as Enter does, "
-                    + "while a message is being sent or Stop shows. `AllowAttachments` adds a button that chooses files "
-                    + "to send, "
-                    + "which show as chips above the box, each with a remove button, and a message's `Attachments` "
-                    + "show as links. `ShowComposer=\"false\"` leaves out the box for a chat people only read.",
+                    + "sends its text as a message, which waits, as Enter does, while a message is being sent or Stop "
+                    + "shows.",
                     typeof(ChatExample)),
+                new("composer", "Quick replies and an offline box", "`OnSuggestion` gets a quick reply's text in place "
+                    + "of sending it, for a reply that does something else, such as sharing a location here. "
+                    + "`Disabled` turns the box and its buttons off, such as while the app is offline; turn on Offline "
+                    + "to see it.", typeof(ChatComposerExample)),
+                new("attachments", "Attachments", "`AllowAttachments` adds a button that chooses files to send. They "
+                    + "show as chips above the box, each with a remove button, and each choice replaces the files "
+                    + "chosen before it. `OnSend` gets them in `Files`; upload them and give the message its "
+                    + "`Attachments`, which show as links. This demo only names the files it was sent.",
+                    typeof(ChatAttachmentsExample)),
+                new("message-template", "Message template", "`MessageTemplate` draws a message's body in place of its "
+                    + "`Text`, here with each @name in bold.", typeof(ChatMessageTemplateExample)),
+                new("read-only", "A feed people only read", "`ShowComposer=\"false\"` leaves out the box, for a chat "
+                    + "people only read, such as updates from a ranger station. `TimeZone` shows each time and day in a "
+                    + "zone of its own, here the park's, wherever the reader is.", typeof(ChatFeedExample)),
                 new("status", "Message status", "A message's `Status` shows under it as sending, sent or not sent. "
                     + "With `OnRetry`, a failed message gets a Retry button that raises `OnRetry` with the message; "
                     + "send it again and set its `Status`, as here, where each message's first try fails.",
@@ -17615,6 +17626,11 @@ public static class ExampleCatalog
                     + "stays while Retry loads again, so the button keeps focus and shows that it's busy. A failed "
                     + "reload shows the message above what loaded before. Here every other load fails: the first, and "
                     + "the first Reload after a Retry.", typeof(AsyncContentFailureExample)),
+                new("failed-content", "Your own failure message", "`FailedContent` takes the place of the message and "
+                    + "its Retry button, given the `Exception` and `RetryAsync`, which loads again and keeps the "
+                    + "message in view meanwhile. Screen readers still hear the built-in message, so set `Labels`' "
+                    + "`LoadFailed` to match. Here `OnLoadFailed` counts the failures, as an app would log them.",
+                    typeof(AsyncContentFailedContentExample)),
                 new("skeleton", "Reloading, with a skeleton first", "`LoadingContent` takes the spinner's place on a "
                     + "first load, such as a [skeleton](components/skeleton) in the content's shape; screen readers "
                     + "still hear \"Loading the profile\". `ReloadAsync()`, or a new `LoadKey` as here, loads again "

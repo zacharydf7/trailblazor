@@ -1,0 +1,30 @@
+@using System.Text.RegularExpressions
+
+<TbChat AriaLabel="Trail crew" Messages="_messages" CurrentAuthorId="@You.Id" OnSend="Send"
+        Placeholder="Write to the crew, with @@names" Style="max-inline-size: 32rem">
+    <MessageTemplate>
+        @foreach (var part in Regex.Split(context.Text, @"(@\w+)"))
+        {
+            if (part.StartsWith('@'))
+            {
+                <strong>@part</strong>
+            }
+            else
+            {
+                @part
+            }
+        }
+    </MessageTemplate>
+</TbChat>
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private static readonly ChatAuthor Alex = new("alex", "Alex");
+    private List<ChatMessage> _messages =
+    [
+        new("1", Alex, "@robin can you check the bridge on Cedar Flats?", DateTimeOffset.Now.AddMinutes(-8)),
+    ];
+
+    private void Send(ChatSend send) =>
+        _messages = [.. _messages, new($"{_messages.Count + 1}", You, send.Text, DateTimeOffset.Now)];
+}

@@ -3,9 +3,23 @@ using Trailblazor.Docs.Examples;
 
 namespace Trailblazor.Tests.Docs;
 
-// The alert, badge, progress, skeleton and link pages' examples, as the docs show them.
+// The alert, async content, badge, progress, skeleton and link pages' examples, as the docs show them.
 public class FeedbackExampleTests : DocsTest
 {
+    [Fact]
+    public async Task AsyncContentFailedContentExample_ShouldShowItsOwnMessageAndLoadOnRetry_WhenTheFirstLoadFails()
+    {
+        var cut = Render<AsyncContentFailedContentExample>();
+
+        cut.WaitForAssertion(() => Assert.Contains("The ranger station didn't answer.", cut.Markup),
+            TimeSpan.FromSeconds(5));
+        Assert.Equal("Failed loads: 1", cut.Find("output").TextContent);
+        await Button(cut, "Try again").ClickAsync(new());
+
+        cut.WaitForAssertion(() => Assert.Contains("Cedar Flats is muddy", cut.Markup), TimeSpan.FromSeconds(5));
+        Assert.Empty(cut.FindAll("[data-part=failed]"));
+    }
+
     [Fact]
     public void AlertCloseExample_ShouldBringTheAlertBack_WhenItIsClosedAndShownAgain()
     {

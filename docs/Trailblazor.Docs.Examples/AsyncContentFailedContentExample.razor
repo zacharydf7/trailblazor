@@ -1,0 +1,36 @@
+@* The first load fails; Try again loads the conditions. *@
+<TbStack Gap="3" Style="max-inline-size: 26rem">
+    <TbSurface Outlined>
+        <TbAsyncContent Label="trail conditions" Load="LoadAsync" OnLoadFailed="exception => _failures++"
+                        Labels="@(new() { LoadFailed = "The trail conditions didn't load." })">
+            <ChildContent>
+                <TbText>@_conditions</TbText>
+            </ChildContent>
+            <FailedContent>
+                <TbStack Gap="2" Align="Align.Start">
+                    <TbText>The trail conditions didn't load. @context.Exception.Message</TbText>
+                    <TbButton Variant="Variant.Outlined" Size="Size.Small" OnClick="context.RetryAsync">
+                        Try again
+                    </TbButton>
+                </TbStack>
+            </FailedContent>
+        </TbAsyncContent>
+    </TbSurface>
+    <output aria-label="Failed loads">Failed loads: @_failures</output>
+</TbStack>
+
+@code {
+    private string? _conditions;
+    private int _failures;
+
+    private async Task LoadAsync(CancellationToken token)
+    {
+        await Task.Delay(300, token);
+        if (_failures == 0)
+        {
+            throw new HttpRequestException("The ranger station didn't answer.");
+        }
+
+        _conditions = "Pine Hollow loop is dry; Cedar Flats is muddy after the bridge.";
+    }
+}

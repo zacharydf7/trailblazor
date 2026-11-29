@@ -6,9 +6,33 @@ using Trailblazor.Docs.Examples;
 
 namespace Trailblazor.Tests.Docs;
 
-// The toolbar, insert divider, theme picker, splitter, chip, image and text pages' examples, as the docs show them.
+// The toolbar, insert divider, theme picker, splitter, chip, image, text and chat pages' examples, as the docs show
+// them.
 public class ContentExampleTests : DocsTest
 {
+    [Fact]
+    public async Task ChatComposerExample_ShouldRunTheQuickReplyAndTurnTheBoxOff_WhenPickedAndOffline()
+    {
+        var cut = Render<ChatComposerExample>();
+
+        await cut.Tb().Chat("Ranger help").ChooseSuggestionAsync("Share my location");
+        Assert.Equal("Sharing your location with the ranger station.", cut.Find("output").TextContent);
+        Assert.Single(cut.Tb().Chat("Ranger help").Messages);
+        await cut.Tb().Switch("Offline").CheckAsync();
+
+        Assert.True(cut.Find("section.tb-chat [data-part=input]").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public async Task ChatMessageTemplateExample_ShouldBoldEachName_WhenAMessageIsSent()
+    {
+        var cut = Render<ChatMessageTemplateExample>();
+
+        await cut.Tb().Chat("Trail crew").SendAsync("Thanks @alex, on my way");
+
+        Assert.Equal(["@robin", "@alex"], cut.FindAll("[data-part=body] strong").Select(name => name.TextContent));
+    }
+
     [Fact]
     public void InsertDividerExample_ShouldAddAStepInPlace_WhenADividerIsPressed()
     {
