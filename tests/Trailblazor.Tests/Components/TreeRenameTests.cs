@@ -119,7 +119,7 @@ public class TreeRenameTests : BunitContext
     }
 
     [Fact]
-    public async Task RenameBox_ShouldRenameRatherThanActivate_WhenEnterIsPressedInIt()
+    public async Task Keys_ShouldActivateTheRow_WhenEnterIsPressedAfterTheBoxCloses()
     {
         var activated = new List<Place>();
         var cut = RenderPlaces(parameters => parameters.Add(tree => tree.OnActivate,

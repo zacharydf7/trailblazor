@@ -137,7 +137,7 @@
              aria-checked="@(checkable ? context.Checked is { } isChecked ? Flag(isChecked) : "mixed" : null)"
              aria-disabled="@(disabled ? "true" : null)" tabindex="@(node.Id == focusId ? 0 : -1)"
              data-draggable="@(draggable ? "" : null)" data-renamable="@(renamable ? "" : null)"
-             aria-describedby="@Described(draggable ? MoveHintId : null, renamable ? RenameHintId : null)"
+             aria-describedby="@ClassNames.Joined([draggable ? MoveHintId : null, renamable ? RenameHintId : null], " ")"
              aria-labelledby="@(nameId is null ? null : $"{nameId}-content {nameId}-end")"
              style="@(declared?.RowStyle ?? $"--_tb-tree-level: {node.Level - 1}")"
              class="@ClassNames.Join("tb-tree__item", context.Selected ? "tb-tree__item--selected" : null,
@@ -229,9 +229,6 @@
     private sealed record Gap(int Start);
 
     private static string Flag(bool value) => value ? "true" : "false";
-
-    private static string? Described(params string?[] ids) =>
-        ids.Any(id => id is not null) ? string.Join(' ', ids.OfType<string>()) : null;
 
     private static string CheckClass(bool? state) => ClassNames.Join("tb-tree__check",
         state switch { true => "tb-tree__check--checked", null => "tb-tree__check--mixed", _ => null });

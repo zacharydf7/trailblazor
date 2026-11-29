@@ -684,7 +684,8 @@ public class TelemetryNameTests : BunitContext
             .Add(tree => tree.ChildrenSelector, place => place.Children).Add(tree => tree.KeySelector, place => place.Id)
             .Add(tree => tree.AriaLabel, "Places").Add(tree => tree.TelemetryName, "places")
             .Add(tree => tree.Checkable, true).Add(tree => tree.OnActivate, (Place _) => { })
-            .Add(tree => tree.OnMove, (TreeMove<Place> _) => { }));
+            .Add(tree => tree.OnMove, (TreeMove<Place> _) => { })
+            .Add(tree => tree.OnRename, (TreeRename<Place> _) => { }));
         var events = ((DotNetObjectReference<TreeViewEvents>)JSInterop.Invocations["createTreeView"].Single()
             .Arguments[1]!).Value;
 
@@ -699,13 +700,18 @@ public class TelemetryNameTests : BunitContext
         TreeRow(cut, "4").DoubleClick();
         await cut.Find(".tb-tree").TriggerEventAsync("ontbtreedrop",
             new TreeDropEventArgs { Rows = ["4"], Target = "1", Position = TreeMovePosition.Before });
+        await cut.InvokeAsync(() => events.OnKey("4", "F2", false, false));
+        await TreeRow(cut, "4").QuerySelector("[data-part=rename]")!.TriggerEventAsync("oninput",
+            new ChangeEventArgs { Value = "Southlands" });
+        await TreeRow(cut, "4").QuerySelector("[data-part=rename]")!.TriggerEventAsync("onkeydown",
+            new KeyboardEventArgs { Key = "Enter" });
         await cut.InvokeAsync(() => cut.Instance.CollapseAsync(4));
         await cut.InvokeAsync(() => cut.Instance.SelectAsync(1));
 
         Assert.Equal(["places"], Names(_shown));
         // The double-click only activates South, since the tree has an OnActivate, so South is still open when the
         // code closes it, which isn't counted.
-        Assert.Equal(["expand", "collapse", "select", "expand", "check", "activate", "move"],
+        Assert.Equal(["expand", "collapse", "select", "expand", "check", "activate", "move", "rename"],
             Uses().Select(use => use.Action));
     }
 

@@ -15230,13 +15230,14 @@ public static class ExampleCatalog
                     + "a way to add the first row. `ShowEmpty=\"false\"` shows nothing, for a page that already says "
                     + "the tree is empty.", typeof(TreeViewEmptyExample)),
                 new("move-and-insert", "Move and insert", "With `OnMove`, rows move by dragging with a mouse, pen or "
-                    + "finger, from each row's move handle, or with Alt+Shift and the arrows. A finger holds still for a moment first, so a swipe "
+                    + "finger, or with Alt+Shift and the arrows. A finger holds still for a moment first, so a swipe "
                     + "still scrolls. `OnMove` says what moved and where, and the app applies it, so it can be undone "
                     + "like any other change. A drag that rests on a closed row opens it. `CanMove` can refuse a move "
                     + "and say why, and `ItemMovable` decides which rows can be moved at all; it runs as each row "
                     + "renders, so keep it fast and don't let it throw. `InsertTemplate` puts content on each row's "
                     + "edge, such as the buttons here that add a row. It shows when the pointer reaches that edge or "
-                    + "the content has keyboard focus, and on a touch screen for the focused row.",
+                    + "the content has keyboard focus, and on a touch screen for the focused row. Each row's move "
+                    + "handle also moves it, from a menu, as Moving without dragging shows.",
                     typeof(TreeViewMoveExample)),
                 new("move-menu", "Moving without dragging", "Each row that can move has a move handle at its end. "
                     + "Its menu moves the row up or down past its neighbor, into the row above, or out one level, with "
@@ -15325,7 +15326,8 @@ public static class ExampleCatalog
                 },
                 new(["Enter", "Space"], "On a row's move handle, opens its menu: Move up, Move down, Move into the "
                     + "item above and Move out one level, each doing what the matching Alt+Shift key does. Up and Down "
-                    + "move through the menu, Enter chooses, and focus goes back to the row once it moves.")
+                    + "move through the menu, Enter chooses, and focus goes back to the row once it moves. Escape "
+                    + "closes the menu without moving.")
                 {
                     When = "Moving rows",
                 },
@@ -15340,7 +15342,8 @@ public static class ExampleCatalog
                 {
                     When = "Renaming",
                 },
-                new(["Tab"], "Leaves the box, which saves the name.") { When = "Renaming" },
+                new(["Tab", "Shift+Tab"], "Leaves the box, which saves the name. A name the app refuses keeps the "
+                    + "box open, showing why.") { When = "Renaming" },
             ],
             Labeling =
             [
@@ -15378,8 +15381,9 @@ public static class ExampleCatalog
                     + "arrive.",
                 "A `TbTreeItem` with no `Value` has no `aria-selected`.",
                 "Each movable row is described by the keys that move it.",
-                "Each movable row has a move handle whose menu moves it with one click or tap, so dragging is never "
-                    + "the only way to move a row (WCAG 2.5.7).",
+                "Each movable row has a move handle whose menu moves it with one click or tap, past its neighbors, "
+                    + "into the row above or out of its parent, so a single pointer reaches every place the "
+                    + "Alt+Shift keys do (WCAG 2.5.7).",
                 "Each row that can be renamed is described by the key that renames it.",
                 "With `Virtualize`, each row still says its level, size and place, the keys and typing reach rows that "
                     + "aren't rendered yet, and the focused row stays rendered.",
@@ -15391,15 +15395,19 @@ public static class ExampleCatalog
                     + "the [Master and detail recipe](recipes/master-detail) does.",
                 "With `ShowMoveHandles=\"false\"`, give another way to move a row with one click or tap, such as "
                     + "buttons of your own, since dragging and the keys alone don't meet WCAG 2.5.7.",
-                "F2 is a keyboard shortcut people don't find on their own, so give a rename that shows, such as a "
-                    + "Rename button that calls `StartRenameAsync`, which pointer and touch users need too. Word "
-                    + "`Error` so it says what to change, such as \"A name can't be empty.\"",
+                "Unless `MovePositions` allows both `After` and `Inside`, a drag can drop a row among another "
+                    + "parent's rows, which the move handle and the keys can't reach. If your tree allows that, give "
+                    + "another way to make such a move with one click or tap, or refuse it with `CanMove`.",
+                "F2 is a keyboard shortcut people don't find on their own, so also give a visible way to rename, such "
+                    + "as a Rename button that calls `StartRenameAsync`, which pointer and touch users need too.",
+                "Word `Error` so it says what to change, such as \"A name can't be empty.\"",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
                 "A `TbTreeItem` renders a plain row, open to `InitialExpandDepth`.",
                 "With `Virtualize`, every row renders.",
+                "Move handles show but open no menu, and F2 doesn't rename, until the page is interactive.",
                 "With `LoadChildren`, a row that starts open loads its children while prerendering and shows "
                     + "them. It loads them again once the page is interactive, and shows a loading row meanwhile, "
                     + "unless a `PrerenderKey` [keeps the prerendered children]"
@@ -15453,7 +15461,10 @@ public static class ExampleCatalog
                 new("A row with a move handle or insert slots is named by its content and end alone. When its "
                     + "content holds another tree, that tree's `AriaLabel` stands in for its rows in the name, which "
                     + "axe reports as a name that doesn't match the row's text. Set `ShowMoveHandles=\"false\"` on "
-                    + "such a tree and give another way to move rows.") { Pitfall = true },
+                    + "the outer tree, leave out its `InsertTemplate`, and give another way to move its rows.")
+                {
+                    Pitfall = true,
+                },
                 new("With cascading checks, a `TbTreeItem` with no `Value` checks the rows inside it. Such a row is "
                     + "never in the bound keys, so several of them can share a text without needing keys."),
                 new("`ExpandAllAsync` opens rows with `HasChildren` too, and the rows that appear in them."),
@@ -15486,8 +15497,8 @@ public static class ExampleCatalog
                 new("failed", "The message and Retry button shown when rows fail to load."),
                 new("empty", "The message shown when there are no rows."),
                 new("drop-reason", "The reason shown while a dragged row is held over a place it may not go."),
-                new("handle", "A movable row's move handle, the menu button whose menu moves the row. Each menu item "
-                    + "carries `data-move`: `up`, `down`, `in` or `out`."),
+                new("handle", "A movable row's move handle, the menu around the button that moves the row. Each menu "
+                    + "item carries `data-move`: `up`, `down`, `in` or `out`."),
                 new("rename", "The text box that takes a row's text while it's renamed."),
                 new("rename-error", "Why the app refused a name, shown under the rename box."),
             ],
@@ -15520,7 +15531,10 @@ public static class ExampleCatalog
                 "`Branch(\"River valley\")` gives the same helpers with paths that start inside that row.",
                 "`DragBeforeAsync`, `DragAfterAsync` and `DragIntoAsync` drag one row's path onto another's.",
                 "`MoveUpAsync`, `MoveDownAsync`, `MoveInAsync` and `MoveOutAsync` move the row at a path through its "
-                    + "handle's menu, in bUnit and Playwright, and throw when the menu doesn't offer the move.",
+                    + "handle's menu, in bUnit and Playwright. They throw when the row has no handle, or the menu "
+                    + "doesn't offer the move or has it turned off.",
+                "A row with a move handle holds its menu's words, so read a row's text from `data-text` or its "
+                    + "`[data-part=\"text\"]`, as the helpers do.",
                 "`RenameAsync(path, text)` presses F2 on a row, types the text and presses Enter, in bUnit and "
                     + "Playwright. A refused name leaves the box open with `[data-part=\"rename-error\"]`.",
                 "The helpers follow only the tree's own rows, not those of a tree inside a row.",
@@ -15538,7 +15552,8 @@ public static class ExampleCatalog
                 "A tree of `TbTreeItem`s sets `aria-busy` while items it has just been given become rows.",
                 "In bUnit, `cut.Tb().Tree(\"Trails by region\")` from `Trailblazor.Testing` has the same "
                     + "`ExpandAsync`, `CollapseAsync`, `ExpandAllAsync`, `SelectAsync`, `CheckAsync`, "
-                    + "`ActivateAsync`, `Branch`, `DragBeforeAsync`, `DragAfterAsync` and `DragIntoAsync`.",
+                    + "`ActivateAsync`, `Branch`, `DragBeforeAsync`, `DragAfterAsync`, `DragIntoAsync`, and the move "
+                    + "and rename helpers.",
                 "In bUnit, `Texts` reads the rows that show, and `Row`, `Item` and `Items` find rows.",
                 "A bUnit drag step moves what a drag in the browser would, selected rows included, and goes through "
                     + "`CanMove` and `OnMove`.",

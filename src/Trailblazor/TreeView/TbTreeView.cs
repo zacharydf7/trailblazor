@@ -332,7 +332,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// <summary>Whether each row that can move shows a move handle at its end: a menu button whose menu moves the row
     /// up, down, into the row above or out one level, as Alt+Shift and the arrow keys do, for people who can't drag
     /// or use those keys. Defaults to true; turn it off only when the app gives another way to move a row with a
-    /// single click or tap, such as buttons of its own that call the same moves.</summary>
+    /// single click or tap, such as buttons of its own that move its items.</summary>
     [Parameter]
     public bool ShowMoveHandles { get; set; } = true;
 
@@ -486,7 +486,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     // What a row shows beyond its context. Markup makes new functions and templates on every render, so they're
     // compared by method.
-    private object RowsFor => (BuiltFor, Classes, Disabled, SelectionMode, Checkable, CascadeChecks, Virtualize,
+    private object RowsFor => (BuiltFor, Classes, Labels, Disabled, SelectionMode, Checkable, CascadeChecks, Virtualize,
         (ItemText?.Method, ItemIcon?.Method, ItemClass?.Method, ItemAttributes?.Method, ItemSelectable?.Method,
             ItemDisabled?.Method, ItemMovable?.Method, OnMove.HasDelegate, ShowMoveHandles, MovePositions,
             ItemRenamable?.Method, OnRename.HasDelegate),

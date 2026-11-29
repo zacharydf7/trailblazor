@@ -24,6 +24,8 @@ public class TreeRenameTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(lake.Locator(".tb-tree__text")).ToHaveTextAsync("Lake chart");
         await Expect(lake).ToBeFocusedAsync();
+        // Enter in the box went to the rename alone, not to the row, which it would have selected.
+        await Expect(lake).Not.ToHaveAttributeAsync("aria-selected", "true");
         await Expect(page.Locator("[data-part=announcer] [role=status] p").Last)
             .ToHaveTextAsync("Lake map renamed to Lake chart.");
         await page.Keyboard.PressAsync("F2");
@@ -79,6 +81,36 @@ public class TreeRenameTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(permit.Locator("[data-part=rename]")).ToBeFocusedAsync();
         await Expect(permit.Locator("[data-part=rename]")).ToHaveValueAsync("Fishing permit");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tree_ShouldKeepEnterAndEscapeFromThePage_WhenTheyArePressedInTheBox(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tree-view");
+        var maps = await FilesReadyAsync(page, "Maps");
+        // A form or a dialog around the tree acts on these keys unless they are marked used.
+        await page.EvaluateAsync("""
+            () => {
+                window.tbUsed = [];
+                document.addEventListener('keydown', event => {
+                    if (event.target.matches('[data-part="rename"]')) {
+                        window.tbUsed.push(`${event.key}:${event.defaultPrevented}`);
+                    }
+                });
+            }
+            """);
+        await maps.FocusAsync();
+
+        await page.Keyboard.PressAsync("F2");
+        await Expect(maps.Locator("[data-part=rename]")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(maps).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("F2");
+        await Expect(maps.Locator("[data-part=rename]")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(maps).ToBeFocusedAsync();
+
+        Assert.Equal(["Escape:true", "Enter:true"], await page.EvaluateAsync<string[]>("() => window.tbUsed"));
     }
 
     // The page holds every section, so the tree is brought into view before its rows are used.

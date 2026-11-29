@@ -209,7 +209,7 @@ export function createTreeView(tree, events) {
     };
     const onKeyDown = event => {
         const current = event.target;
-        // Enter saves a rename and Escape cancels it, as the server hears them, so neither reaches a form or a dialog
+        // In a rename box the server saves on Enter and cancels on Escape, so neither key may reach a form or a dialog
         // around the tree.
         if (current.matches('[data-part="rename"]') && owns(current) && ['Enter', 'Escape'].includes(event.key)
             && !isComposing(event)) {
