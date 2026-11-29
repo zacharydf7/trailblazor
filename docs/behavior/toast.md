@@ -25,6 +25,7 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] A toast at any position, in either text direction, holds still as a modal opens and takes away the page's scrollbar, including one Firefox drew on the left. `ScrollLockTests.Toast_ShouldHoldStill_WhenAModalTakesAwayTheScrollbar`, `ScrollLockTests.Toaster_ShouldHoldStill_WhenAModalTakesAwayTheScrollbarAtAnyPosition`, `ScrollLockTests.Modal_ShouldPadTheLeftEdgeAndMoveToastersThere_WhenTheScrollbarWasOnTheLeft`
 - [x] A danger toast stays until dismissed. `ToastServiceTests.Toast_ShouldStayUntilDismissedAndBeAnnouncedAssertively_WhenGivenAnError`
 - [x] A toast with an action stays until dismissed, so the action can't time out unseen. `ToastServiceTests.Toast_ShouldStayOpenAndSayItsActionAndKey_WhenGivenAnAction`
+- [x] With the app's `Duration` null, as `UseTestDefaults()` sets it, a toast stays until dismissed. `TrailblazorOptionsTests.UseTestDefaults_ShouldShowTooltipsAtOnceKeepToastsAndStopCarousels_WhenCalled`
 - [x] Toasts past the maximum wait their turn. `ToastServiceTests.Show_ShouldQueueToastsBeyondTheMaximum_WhenMoreAreOpen`
 - [x] A toast with the same key updates in place and gets its full time again. `ToastServiceTests.Show_ShouldUpdateTheOpenToastAndRestartItsTimer_WhenGivenTheKeyOfOne`
 - [x] Dismissing a toast with the mouse leaves focus alone, so the other toasts' timers keep running. `ToastTests.Toasts_ShouldKeepTiming_WhenAnotherIsDismissedWithTheMouse`

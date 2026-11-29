@@ -8,6 +8,10 @@ they run by version. The docs site's Upgrading page is built from both.
 
 ### Renamed and removed
 
+#### 2026-11-29
+
+- ToastSettings.Duration as a TimeSpan → a TimeSpan?, where null keeps toasts until they're dismissed
+
 #### 2026-11-27
 
 - Chrome or Edge 123 to 132 → Chrome or Edge 133 or later, since before it the hover, pressed, subtle and text forms of the primary, secondary and status colors fall back to the text color, and a theme's own relative color from a plain color can crash the tab
@@ -110,6 +114,7 @@ they run by version. The docs site's Upgrading page is built from both.
 - `PropertyGridField` gains `EditorTemplate`, which draws a property's editor in place of the one its type picks. The template gets a new `PropertyEditorContext` with the property's name, value, label, description and read-only state, and a `SetAsync` that sets the property and raises `TbPropertyGrid`'s `OnChange`, unless the field is read-only.
 - `TbPropertyGrid` and `TbModelFields` edit a `System.Drawing.Color`, which showed as read-only text, and a `string` marked `[DataType("Color")]` with a `TbColorPicker`; a `Color` keeps its opacity. `PropertyGridField` gains `IsColor`, which `For` sets from that attribute.
 - `TbPropertyGrid` and `TbModelFields` edit a `[Flags]` enum, which showed as read-only text, with a checkbox group of its names: checking a name sets its bits, unchecking it clears them, and checking a name worth 0, such as `None`, clears the rest.
+- `TrailblazorOptions` gains `UseTestDefaults()`, which sets tooltips' show and hide delays to zero, keeps toasts until they're dismissed and starts carousels with their slides stopped, and `Carousels.AutoPlay` (a new `CarouselSettings`), which, set to false, starts every carousel with an `AutoPlayInterval` stopped, as for someone who asks for reduced motion.
 - `TbChat` shows the day above the first message of each day, in its `TimeZone` (`day`, `tb-chat__day`), and adds the day to that message's `aria-labelledby`, before the author and time. A later message in a run by one author on one day hides the author's name from sight (`tb-visually-hidden`, `tb-chat__message--grouped`). `ChatAuthor` gains `Avatar`, and `TbChat` gains `ShowAvatars`, which shows the author's picture or initials beside each run from someone else (`avatar`, `tb-chat--avatars`). A message's author, time, text, files and status now sit in a new `bubble` part (`tb-chat__bubble`), which has the border and background `tb-chat__message` had.
 - `TbDataGrid` gains `PinnedTopItems` and `PinnedBottomItems`: rows pinned in the table's header under the column headers and in its footer above the totals (`pinned-row`, `tb-data-grid__pinned-row`), which stay in view while the rows scroll, keep their place as the rows sort, filter, group and page, stay out of the count and totals, and can't be selected, edited, clicked, pasted into or exported. A virtualized grid counts them in `aria-rowcount` and numbers them in `aria-rowindex`, so its rows number after the pinned top rows and its totals after the pinned bottom rows. Both testing kits' grid helpers gain `PinnedTopRows` and `PinnedBottomRows` (`PinnedTopRowsAsync()` and `PinnedBottomRowsAsync()` in Playwright).
 - `ChatMessage` gains `Status` (a new `ChatMessageStatus`: `None`, `Sending`, `Sent` or `Failed`), shown under the message (`status`, with `data-status`, `tb-chat__status`), and `TbChat` gains `OnRetry`, which adds a Retry button under a failed message (`retry`), with focus moving to the message once a retry works. A failure is read out. New `ChatLabels` `Sending`, `Sent`, `NotSent`, `Retry` and `SendFailed`, their `TbStrings`, the `trailblazor.action` `retry`, and `RetryAsync` on both testing kits' chat helpers.

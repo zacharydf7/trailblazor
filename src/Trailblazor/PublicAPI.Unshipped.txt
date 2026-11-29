@@ -3307,7 +3307,7 @@ Trailblazor.ToastReference.Options.get -> Trailblazor.ToastOptions!
 Trailblazor.ToastReference.Tone.get -> Trailblazor.Tone
 Trailblazor.ToastReference.Update(string! message, Trailblazor.Tone tone, Trailblazor.ToastOptions? options = null) -> void
 Trailblazor.ToastSettings
-Trailblazor.ToastSettings.Duration.get -> System.TimeSpan
+Trailblazor.ToastSettings.Duration.get -> System.TimeSpan?
 Trailblazor.ToastSettings.Duration.set -> void
 Trailblazor.ToastSettings.MaxVisible.get -> int
 Trailblazor.ToastSettings.MaxVisible.set -> void
@@ -9265,3 +9265,10 @@ Trailblazor.TbSpeechToText.MaxRecordingSize.set -> void
 Trailblazor.TbSpeechToText.Recognize.get -> System.Func<Trailblazor.SpeechRecording!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string!>!>?
 Trailblazor.TbSpeechToText.Recognize.set -> void
 const Trailblazor.TbStrings.SpeechToTextRecognizing = "SpeechToText.Recognizing" -> string!
+Trailblazor.CarouselSettings
+Trailblazor.CarouselSettings.AutoPlay.get -> bool
+Trailblazor.CarouselSettings.AutoPlay.set -> void
+Trailblazor.CarouselSettings.CarouselSettings() -> void
+Trailblazor.TrailblazorOptions.Carousels.get -> Trailblazor.CarouselSettings!
+Trailblazor.TrailblazorOptions.UseTestDefaults() -> void
+override Trailblazor.TbCarousel.OnInitialized() -> void

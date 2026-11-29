@@ -25,7 +25,7 @@ public sealed class ToastSettings
         }
     } = 3;
 
-    /// <summary>How long a toast stays when its options don't say. Errors stay until dismissed instead.
-    /// Defaults to 5 seconds.</summary>
-    public TimeSpan Duration { get; set; } = TimeSpan.FromSeconds(5);
+    /// <summary>How long a toast stays when its options don't say, or null to keep it until it's dismissed. Errors
+    /// stay until dismissed whatever this says. Defaults to 5 seconds.</summary>
+    public TimeSpan? Duration { get; set; } = TimeSpan.FromSeconds(5);
 }

@@ -2245,8 +2245,8 @@ public static class ExampleCatalog
                 new("auto-play", "Turning by itself", "`AutoPlayInterval` sets how often the carousel turns to the "
                     + "next slide by itself, and adds a button, first in the controls, that stops and starts it. It "
                     + "pauses while the pointer is over the carousel or focus is in it, stops when keyboard focus "
-                    + "lands anywhere in it, and starts stopped for someone who asks for reduced motion.",
-                    typeof(CarouselAutoPlayExample)),
+                    + "lands anywhere in it, and starts stopped for someone who asks for reduced motion, or when the "
+                    + "app sets `options.Carousels.AutoPlay` to false.", typeof(CarouselAutoPlayExample)),
                 new("ends", "Ends and buttons", "`Loop=\"false\"` stops at the first and last slides and turns off "
                     + "the button that would pass them. `ShowPicker=\"false\"` leaves out the button for each slide.",
                     typeof(CarouselEndsExample)),
@@ -2261,7 +2261,8 @@ public static class ExampleCatalog
                     + "such as a day or a thumbnail. The buttons keep their names from `Labels`, so set those to the "
                     + "words the buttons show.", typeof(CarouselTemplatesExample)),
             ],
-            Api = [typeof(TbCarousel), typeof(TbCarouselSlide), typeof(CarouselLabels), typeof(CarouselTransition)],
+            Api = [typeof(TbCarousel), typeof(TbCarouselSlide), typeof(CarouselLabels), typeof(CarouselTransition),
+                typeof(CarouselSettings)],
             Keyboard =
             [
                 new(["Tab"], "Moves to the stop button, when `AutoPlayInterval` is set, then previous and next, into "
@@ -2360,6 +2361,8 @@ public static class ExampleCatalog
                     + "as far up or down.",
                 "To turn the slides in bUnit, register a `FakeTimeProvider` as the `TimeProvider` and advance it "
                     + "past the `AutoPlayInterval`.",
+                "`options.UseTestDefaults()` in `AddTrailblazor` starts every carousel stopped, so its slides turn "
+                    + "only once the test presses the start button.",
             ],
             Telemetry =
             [
@@ -17561,7 +17564,7 @@ public static class ExampleCatalog
                     + "don't."),
                 new("`options.Toasts` in `AddTrailblazor` sets, for the whole app, where toasts appear (`Position`, "
                     + "top end unless set), how many show at once (`MaxVisible`, 3 unless set) and how long they stay "
-                    + "(`Duration`, 5 seconds unless set). `NewestFirst` lists the newest toast at the top, where F8 "
+                    + "(`Duration`, 5 seconds unless set, or until dismissed when null). `NewestFirst` lists the newest toast at the top, where F8 "
                     + "still finds it, and `Filled` fills every toast whose own `Filled` isn't set."),
                 new("While a [dock](components/dock-manager) panel is in a browser window of its own, the toasts "
                     + "show in the window the user is working in, the one their last key, press or focus was in. "

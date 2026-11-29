@@ -1541,6 +1541,13 @@
 
         <DocsHeading Id="time" Text="Time and motion" Class="docs-section" />
         <TbText>Some components wait on timers or transitions. Skip the wait rather than sleep through it.</TbText>
+        <TbText>
+            <code>options.UseTestDefaults()</code> in <code>AddTrailblazor</code> takes out these waits in one call:
+            tooltips show and hide without a delay, toasts stay until they're dismissed, and carousels start with their
+            slides stopped. Call it in a bUnit test's <code>this.AddTrailblazor(...)</code>, and in the app a
+            Playwright test opens. Transitions still run, so a test can still wait for one to end.
+        </TbText>
+        <CodeBlock Label="Test defaults" Code="@TestDefaults" />
         <div class="docs-api" tabindex="0" role="region" aria-label="Skipping waits">
             <table>
                 <thead>
@@ -1562,7 +1569,10 @@
                     </tr>
                     <tr>
                         <th scope="row">A tooltip's delays, which run in the browser</th>
-                        <td>Set its <code>ShowDelay</code> to zero, or use Playwright's <code>page.Clock</code>.</td>
+                        <td>
+                            Set its <code>ShowDelay</code> to zero, call <code>UseTestDefaults()</code>, or use
+                            Playwright's <code>page.Clock</code>.
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row">Transitions</th>
@@ -2268,6 +2278,14 @@
         // The test, once the page has loaded, when Routes is interactive
         await page.Tb().InteractiveAsync();
         await Expect(page.Locator(".tb-tree[data-ready]")).ToBeVisibleAsync();
+        """;
+
+    private const string TestDefaults = """
+        // bUnit
+        this.AddTrailblazor(options => options.UseTestDefaults());
+
+        // The app a Playwright test opens
+        builder.Services.AddTrailblazor(options => options.UseTestDefaults());
         """;
 
     private const string TimeAndMotion = """

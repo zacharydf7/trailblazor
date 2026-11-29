@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
 
@@ -78,7 +79,8 @@ public partial class TbCarousel
 
     /// <summary>How often the carousel turns to the next slide by itself. Setting it adds a button that stops and
     /// starts the turning. It pauses while the pointer is over the carousel or focus is in it, stops when keyboard focus
-    /// lands anywhere in it, and starts stopped for someone who asks for reduced motion.</summary>
+    /// lands anywhere in it, and starts stopped for someone who asks for reduced motion or when the app sets
+    /// <see cref="CarouselSettings.AutoPlay"/> to false.</summary>
     [Parameter]
     public TimeSpan? AutoPlayInterval { get; set; }
 
@@ -140,6 +142,10 @@ public partial class TbCarousel
     private int Positions => Math.Max(_slides.Count - SlidesPerView + 1, 1);
 
     private int Current => Math.Clamp(_current, 0, Positions - 1);
+    [Inject]
+    private IOptions<TrailblazorOptions> Options { get; set; } = default!;
+
+    private int Current => _slides.Count == 0 ? 0 : Math.Clamp(_current, 0, _slides.Count - 1);
 
     private bool AutoPlaying => AutoPlayInterval is not null && _handle is not null && !_stopped && !_hovered
         && !_focused && Positions > 1;
@@ -205,6 +211,9 @@ public partial class TbCarousel
 
     internal string SlideName(TbCarouselSlide slide) => Format(Text(Labels.SlideOf, TbStrings.CarouselSlideOf),
         _slides.IndexOf(slide) + 1, _slides.Count);
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => _stopped = !Options.Value.Carousels.AutoPlay;
 
     /// <inheritdoc />
     protected override void OnParametersSet()

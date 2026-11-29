@@ -232,6 +232,24 @@ public class TbCarouselTests : BunitContext
     }
 
     [Fact]
+    public void AutoPlayInterval_ShouldStartStoppedAndTurnOnceStarted_WhenTheAppTurnsAutoPlayOff()
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Carousels.AutoPlay = false);
+        _reducedMotion.SetResult(false);
+        var cut = RenderCarousel(parameters => parameters.Add(carousel => carousel.AutoPlayInterval, FiveSeconds)
+            .Add(carousel => carousel.Transition, CarouselTransition.None));
+        cut.WaitForElement(".tb-carousel[data-ready]");
+
+        _time.Advance(FiveSeconds * 2);
+        var stopped = (Shown(cut), cut.Find("[data-part=rotation]").GetAttribute("aria-label"));
+        cut.Find("[data-part=rotation]").Click();
+        _time.Advance(FiveSeconds);
+
+        Assert.Equal(("Pine", "Start slide rotation"), stopped);
+        cut.WaitForAssertion(() => Assert.Equal("Cedar", Shown(cut)));
+    }
+
+    [Fact]
     public async Task AutoPlayInterval_ShouldStayOnTheSlide_WhenATickQueuedBeforeAPauseRunsAfterIt()
     {
         var cut = RenderTurning();

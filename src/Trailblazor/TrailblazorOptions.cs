@@ -18,6 +18,9 @@ public sealed class TrailblazorOptions
     /// <summary>How long tooltips wait before they appear and disappear.</summary>
     public TooltipSettings Tooltips { get; } = new();
 
+    /// <summary>Whether carousels with an <c>AutoPlayInterval</c> start turning their slides by themselves.</summary>
+    public CarouselSettings Carousels { get; } = new();
+
     /// <summary>Whether buttons count as busy while their click is still running.</summary>
     public ButtonSettings Buttons { get; } = new();
 
@@ -46,4 +49,16 @@ public sealed class TrailblazorOptions
     /// default <see cref="TbLocalizer"/>. An app that registers its own <see cref="ITbLocalizer"/> applies them itself.
     /// </summary>
     public IDictionary<string, string> Strings { get; } = new Dictionary<string, string>();
+
+    /// <summary>Takes out the waits that slow a test down or make it depend on timing: tooltips show and hide at once,
+    /// toasts stay until they're dismissed, and carousels start with their slides stopped. Transitions still run, so
+    /// a test can still watch one end. Call it in a test's <c>AddTrailblazor(options => options.UseTestDefaults())</c>,
+    /// and change any of these settings after the call, which overwrites them.</summary>
+    public void UseTestDefaults()
+    {
+        Tooltips.ShowDelay = TimeSpan.Zero;
+        Tooltips.HideDelay = TimeSpan.Zero;
+        Toasts.Duration = null;
+        Carousels.AutoPlay = false;
+    }
 }

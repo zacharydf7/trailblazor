@@ -46,6 +46,7 @@ Familiar apps: the featured stories at the top of a news site, a store's home pa
 - [x] During a move, the slide moving out stays drawn but is hidden from assistive technology and inert, and axe finds nothing during or after the move. `TbCarouselTests.Transition_ShouldKeepTheLeavingSlideDrawnButOutOfReach_WhenTheSlidesTurnUntilTheMoveEnds`, `CarouselMoveTests.Carousel_ShouldHaveNoAccessibilityViolations_WhenMovingAndOnceSettled`
 - [x] For someone who asks for reduced motion, or with `CarouselTransition.None`, a turn is instant. `CarouselMoveTests.Carousel_ShouldTurnWithoutAMove_WhenTheUserAsksForReducedMotion`, `TbCarouselTests.Transition_ShouldTurnAtOnce_WhenItIsNoneOrMotionIsReduced`
 - [x] Slides don't turn by themselves for someone who asks for reduced motion. `CarouselTests.Carousel_ShouldStartWithItsSlidesStill_WhenTheUserAsksForReducedMotion`, `TbCarouselTests.AutoPlayInterval_ShouldStartStopped_WhenTheUserAsksForReducedMotion`
+- [x] With the app's `Carousels.AutoPlay` off, as `UseTestDefaults()` sets it, slides start stopped and turn once the start button is pressed. `TbCarouselTests.AutoPlayInterval_ShouldStartStoppedAndTurnOnceStarted_WhenTheAppTurnsAutoPlayOff`
 - [x] The slide buttons are a group named "Choose slide to display". `TbCarouselTests.Render_ShouldGroupThePickerUnderAName_WhenItShows`
 
 ## Not applicable
