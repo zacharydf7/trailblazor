@@ -250,6 +250,78 @@ public class TbFileUploadTests : BunitContext
     }
 
     [Fact]
+    public void Folder_ShouldPickAFolderAndTakeEveryFile_WhenSet()
+    {
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Folder, true));
+
+        cut.FindComponent<InputFile>().UploadFiles(Pdf("a.pdf"), Pdf("b.pdf"));
+
+        var input = cut.Find("input[type=file]");
+        Assert.True(input.HasAttribute("webkitdirectory"));
+        Assert.True(input.HasAttribute("multiple"));
+        Assert.Equal(["a.pdf", "b.pdf"], _files!.Select(file => file.Name));
+    }
+
+    [Fact]
+    public void Ready_ShouldWaitForTheScriptToNameFilesByTheirPaths_WhenItTakesAFolder()
+    {
+        var script = JSInterop.SetupModule("./_content/Trailblazor/file-upload.js");
+        var tracking = script.SetupVoid("trackFiles", _ => true);
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Folder, true));
+        cut.WaitForAssertion(() => Assert.Single(script.Invocations["trackFiles"]));
+        var readyBefore = cut.Find("input[type=file]").HasAttribute("data-ready");
+
+        tracking.SetVoidResult();
+
+        Assert.False(readyBefore);
+        Assert.Equal([false, true], script.Invocations["trackFiles"].Single().Arguments.Skip(1));
+        cut.WaitForAssertion(() => Assert.True(cut.Find("input[type=file]").HasAttribute("data-ready")));
+    }
+
+    [Fact]
+    public void Ready_ShouldWaitForTheScriptToKeepEarlierFiles_WhenItAppends()
+    {
+        var script = JSInterop.SetupModule("./_content/Trailblazor/file-upload.js");
+        var tracking = script.SetupVoid("trackFiles", _ => true);
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true)
+            .Add(upload => upload.Append, true));
+        cut.WaitForAssertion(() => Assert.Single(script.Invocations["trackFiles"]));
+        var readyBefore = cut.Find("input[type=file]").HasAttribute("data-ready");
+
+        tracking.SetVoidResult();
+
+        Assert.False(readyBefore);
+        Assert.Equal([true, false], script.Invocations["trackFiles"].Single().Arguments.Skip(1));
+        cut.WaitForAssertion(() => Assert.True(cut.Find("input[type=file]").HasAttribute("data-ready")));
+    }
+
+    [Fact]
+    public void Ready_ShouldAskTheScriptAgain_WhenFolderIsTurnedOnLater()
+    {
+        var script = JSInterop.SetupModule("./_content/Trailblazor/file-upload.js");
+        script.SetupVoid("trackFiles", _ => true).SetVoidResult();
+        var cut = RenderUpload(parameters => parameters.Add(upload => upload.Multiple, true)
+            .Add(upload => upload.Append, true));
+        cut.WaitForAssertion(() => Assert.Single(script.Invocations["trackFiles"]));
+
+        cut.Render(parameters => parameters.Add(upload => upload.Folder, true));
+
+        cut.WaitForAssertion(() => Assert.Equal(2, script.Invocations["trackFiles"].Count));
+        Assert.Equal([true, true], script.Invocations["trackFiles"][1].Arguments.Skip(1));
+    }
+
+    [Fact]
+    public void Render_ShouldSayAFolderIsChosen_WhenItTakesAFolder()
+    {
+        var zone = RenderUpload(parameters => parameters.Add(upload => upload.Folder, true));
+        var button = Render<TbFileUpload>(parameters => parameters.Add(upload => upload.DropZone, false)
+            .Add(upload => upload.Folder, true));
+
+        Assert.Contains("Drop a folder here, or click to choose one.", zone.Markup);
+        Assert.Equal("Choose a folder", button.Find("[data-part=input]").GetAttribute("aria-label"));
+    }
+
+    [Fact]
     public void Append_ShouldStillReplaceTheFile_WhenTheFieldTakesOnlyOne()
     {
         var cut = RenderUpload(parameters => parameters.Add(upload => upload.Append, true));

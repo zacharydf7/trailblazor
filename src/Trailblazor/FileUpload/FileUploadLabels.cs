@@ -3,12 +3,13 @@ namespace Trailblazor;
 /// <summary>The words a <see cref="TbFileUpload"/> shows and says to screen readers.</summary>
 public sealed record FileUploadLabels
 {
-    /// <summary>The drop zone's text. Leave it null for the app's text for <see
-    /// cref="TbStrings.FileUploadZone"/>.</summary>
+    /// <summary>The drop zone's text. Leave it null for the app's text for <see cref="TbStrings.FileUploadZone"/>, or
+    /// <see cref="TbStrings.FileUploadZoneFolder"/> with <c>Folder</c>.</summary>
     public string? Zone { get; init; }
 
     /// <summary>The button's text when there is no drop zone, and the input's name when the field has no label. Leave
-    /// it null for the app's text for <see cref="TbStrings.FileUploadChoose"/>.</summary>
+    /// it null for the app's text for <see cref="TbStrings.FileUploadChoose"/>, or
+    /// <see cref="TbStrings.FileUploadChooseFolder"/> with <c>Folder</c>.</summary>
     public string? Choose { get; init; }
 
     /// <summary>Names a file's remove button, with <c>{0}</c> for the file's name. Leave it null for the app's text for

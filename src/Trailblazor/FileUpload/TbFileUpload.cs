@@ -20,8 +20,10 @@ public partial class TbFileUpload
     // InputFile hears the browser only after its first interactive render, so tests wait for this before choosing.
     private bool _ready;
     private bool _dragging;
-    // Set once the script that keeps earlier files readable after a new choice is attached to the input.
-    private bool _keeping;
+    // What the script that keeps earlier files, or names files by their paths, was last asked for; _tracked is set once
+    // it's attached, so data-ready waits for it.
+    private (bool Appends, bool Folder)? _trackedFor;
+    private bool _tracked;
 
     /// <summary>The file types to take, as the input's <c>accept</c> attribute lists them, such as
     /// <c>.pdf,image/*</c>. Without it, an <c>accept</c> in <c>InputAttributes</c> is used. The picker shows only those
@@ -45,11 +47,20 @@ public partial class TbFileUpload
     [Parameter]
     public int? MaxFiles { get; set; }
 
-    /// <summary>With <see cref="Multiple"/>, adds each new choice or drop to the listed files instead of replacing
-    /// them, so uploaded, failed and waiting files stay, and earlier files can still be read. A file with the same
-    /// name, size and last-changed time as one already listed is left out with a message.</summary>
+    /// <summary>With <see cref="Multiple"/> or <see cref="Folder"/>, adds each new choice or drop to the listed files
+    /// instead of replacing them, so uploaded, failed and waiting files stay, and earlier files can still be read. A
+    /// file with the same name, size and last-changed time as one already listed is left out with a message.</summary>
     [Parameter]
     public bool Append { get; set; }
+
+    /// <summary>The picker chooses a folder in desktop browsers, and the field takes every file in it and in the folders
+    /// inside it; each file's <c>Name</c> is then its path, starting with the chosen folder's name, such as
+    /// <c>"trip/day-1/map.png"</c>. On a phone the picker may choose files instead, named without a folder, and whether
+    /// a dropped folder is read depends on the browser. It implies <see cref="Multiple"/>. On Blazor Server a choice
+    /// sends every file's name in one message, so for big folders raise <c>HubOptions.MaximumReceiveMessageSize</c>.
+    /// </summary>
+    [Parameter]
+    public bool Folder { get; set; }
 
     /// <summary>The largest file, in bytes, the field takes; a larger one is left out with a message. Defaults to
     /// 512,000 (512 KB), the size <c>OpenReadStream</c> reads by default, so for larger files raise both this and the
@@ -159,7 +170,7 @@ public partial class TbFileUpload
         builder.AddComponentParameter(5, nameof(InputFile.OnChange),
             EventCallback.Factory.Create<InputFileChangeEventArgs>(this, OnChangeAsync));
         builder.AddAttribute(6, "accept", AcceptList);
-        builder.AddAttribute(7, "multiple", Multiple);
+        builder.AddAttribute(7, "multiple", TakesSeveral);
         builder.AddAttribute(8, "disabled", Disabled || ReadOnly);
         builder.AddAttribute(9, "aria-label", AccessibleName);
         builder.AddAttribute(10, "aria-required", AriaRequired);
@@ -168,7 +179,8 @@ public partial class TbFileUpload
         builder.AddAttribute(13, "data-static", AssignedRenderMode is null && !RendererInfo.IsInteractive ? "" : null);
         builder.AddAttribute(14, "data-prerender",
             AssignedRenderMode is not null && !RendererInfo.IsInteractive ? "" : null);
-        builder.AddAttribute(16, "data-ready", _ready ? "" : null);
+        builder.AddAttribute(15, "webkitdirectory", Folder);
+        builder.AddAttribute(16, "data-ready", _ready && (_tracked || !(Appends || Folder)) ? "" : null);
         builder.AddAttribute(17, "tabindex", Hidden ? "-1" : null);
         builder.AddComponentParameter(18, nameof(ListeningInputFile.OnListening),
             EventCallback.Factory.Create(this, () => _ready = true));
@@ -417,16 +429,23 @@ public partial class TbFileUpload
             _ = Modules.ImportAsync(Script);
         }
 
-        // InputFile forgets the earlier files when it reports a new choice, so once it listens, the script keeps them.
-        if (Appends && _ready && !_keeping && _input?.Element is { } input)
+        // InputFile forgets the earlier files when it reports a new choice and names each file without its folder, so
+        // once it listens, the script keeps the earlier files or names each file by its path, asked again on a change
+        // while either is on.
+        if ((Appends || Folder) && _ready && _trackedFor != (Appends, Folder) && _input?.Element is { } input)
         {
-            _keeping = true;
+            _trackedFor = (Appends, Folder);
+            _tracked = false;
             var module = await Modules.ImportAsync(Script);
-            await module.InvokeVoidAsync("keepEarlierFiles", input);
+            await module.InvokeVoidAsync("trackFiles", input, Appends, Folder);
+            _tracked = true;
+            StateHasChanged();
         }
     }
 
-    private bool Appends => Append && Multiple;
+    private bool TakesSeveral => Multiple || Folder;
+
+    private bool Appends => Append && TakesSeveral;
 
     private async Task OnChangeAsync(InputFileChangeEventArgs args)
     {
@@ -450,7 +469,7 @@ public partial class TbFileUpload
                 _rejected.Add(
                     string.Format(CultureInfo.CurrentCulture, TooLargeLabel, file.Name, FormatSize(MaxFileSize)));
             }
-            else if (kept.Count + chosen.Count >= (Multiple ? MaxFiles ?? int.MaxValue : 1))
+            else if (kept.Count + chosen.Count >= (TakesSeveral ? MaxFiles ?? int.MaxValue : 1))
             {
                 tooMany = true;
             }
@@ -462,7 +481,7 @@ public partial class TbFileUpload
 
         if (tooMany)
         {
-            var most = Multiple ? MaxFiles ?? 1 : 1;
+            var most = TakesSeveral ? MaxFiles ?? 1 : 1;
             _rejected.Add(Counted(most == 1 ? Labels.TooManyOne : Labels.TooMany, TbStrings.FileUploadTooMany, most));
         }
 
@@ -524,9 +543,11 @@ public partial class TbFileUpload
     private static string SizeText(string template, double amount) => string.Format(CultureInfo.CurrentCulture,
         template, amount.ToString("0.#", CultureInfo.CurrentCulture));
 
-    private string ZoneLabel => Labels.Zone ?? Localizer[TbStrings.FileUploadZone];
+    private string ZoneLabel =>
+        Labels.Zone ?? Localizer[Folder ? TbStrings.FileUploadZoneFolder : TbStrings.FileUploadZone];
     private string UploadButtonLabel => Labels.Upload ?? Localizer[TbStrings.FileUploadUpload];
-    private string ChooseLabel => Labels.Choose ?? Localizer[TbStrings.FileUploadChoose];
+    private string ChooseLabel =>
+        Labels.Choose ?? Localizer[Folder ? TbStrings.FileUploadChooseFolder : TbStrings.FileUploadChoose];
     private string RemoveLabel => Labels.Remove ?? Localizer[TbStrings.FileUploadRemove];
     private string ClearLabel => Labels.Clear ?? Localizer[TbStrings.FileUploadClear];
     private string WrongTypeLabel => Labels.WrongType ?? Localizer[TbStrings.FileUploadWrongType];

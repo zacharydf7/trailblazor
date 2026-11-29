@@ -68,6 +68,29 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Folder_ShouldTakeEveryFileNamedByItsPath_WhenAFolderIsChosen(string browser)
+    {
+        var folder = Directory.CreateTempSubdirectory("trailblazor-trip");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder.FullName, "day-1"));
+            System.IO.File.WriteAllText(Path.Combine(folder.FullName, "route.txt"), new string('x', 100));
+            System.IO.File.WriteAllText(Path.Combine(folder.FullName, "day-1", "map.txt"), new string('x', 50));
+            var page = await OpenAsync(browser, "/file-upload");
+
+            await page.Tb().FileUpload("Trip folder").ChooseAsync(folder.FullName);
+
+            await Expect(page.GetByTestId("trip-read")).ToHaveTextAsync("150 bytes");
+            Assert.Equal([$"{folder.Name}/day-1/map.txt", $"{folder.Name}/route.txt"],
+                (await page.GetByTestId("trip").TextContentAsync())!.Split(", ").Order());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task CancelAndRetry_ShouldKeepTheFocusOnTheFilesButton_WhenPressed(string browser)
     {
         var page = await OpenAsync(browser, "/file-upload");

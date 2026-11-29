@@ -10908,10 +10908,17 @@ public static class ExampleCatalog
                     + "again, or set `Append` to keep them, as [Adding to the files](components/file-upload#append) "
                     + "shows.",
                     typeof(FileUploadReadExample)),
-                new("append", "Adding to the files", "With `Multiple`, `Append` adds each new choice or drop to the "
-                    + "listed files instead of replacing them, and the earlier files can still be read. A file with the "
-                    + "same name, size and last-changed time as one already listed is left out with a message, and "
-                    + "`MaxFiles` counts every listed file.", typeof(FileUploadAppendExample)),
+                new("append", "Adding to the files", "With `Multiple` or `Folder`, `Append` adds each new choice or "
+                    + "drop to the listed files instead of replacing them, and the earlier files can still be read. A "
+                    + "file with the same name, size and last-changed time as one already listed is left out with a "
+                    + "message, and `MaxFiles` counts every listed file.", typeof(FileUploadAppendExample)),
+                new("folder", "Choosing a folder", "`Folder` makes the picker choose a folder in desktop browsers, and "
+                    + "the field takes every file in it and in the folders inside it. Each file's `Name` is its path, "
+                    + "starting with the chosen folder's name, such as \"survey/day-1/track.gpx\", so files with the "
+                    + "same name in different folders stay apart. `MaxFiles` still counts each file. On a phone the "
+                    + "picker may choose files instead, named without a folder, and whether a dropped folder is read "
+                    + "depends on the browser. On Blazor Server a choice sends every file's name in one message, so for "
+                    + "big folders raise `HubOptions.MaximumReceiveMessageSize`.", typeof(FileUploadFolderExample)),
                 new("uploading", "Uploading", "`Upload` sends each chosen file: read it with `OpenReadStream`, report "
                     + "the bytes sent to the `IProgress<long>`, and stop when the token is canceled. The field then "
                     + "shows each file's progress and a button that cancels it while it runs, then \"Uploaded\", or a "
@@ -10976,6 +10983,7 @@ public static class ExampleCatalog
             [
                 "It is the same file input, with a `name` for its form, so a static form posts the chosen files. The "
                     + "list of files and the reasons for any left out show once it is interactive.",
+                "With `Folder`, the picker chooses a folder there too.",
             ],
             Notes =
             [
@@ -11030,6 +11038,9 @@ public static class ExampleCatalog
                     + "giving each the type a browser would for its extension.",
                 "The bUnit `ChooseAsync` also takes `InputFileContent`s made in the test.",
                 "With `Append`, call `ChooseAsync` again to add files, in either kit.",
+                "With `Folder`, the Playwright `ChooseAsync` takes the folder's path: `await page.Tb()"
+                    + ".FileUpload(\"Survey folder\").ChooseAsync(folder)`. In bUnit the field's script doesn't run, so "
+                    + "name each `InputFileContent` with its path, such as \"survey/day-1/track.gpx\".",
                 "`FilesAsync()`, or `Files` in bUnit, reads the names of the files the field lists.",
                 "With `Upload`, `WaitForUploadsAsync()` waits until no file is being sent or waiting its turn, which "
                     + "`data-uploading` on the field's root marks, and `StatusAsync(name)`, or `Status(name)` in bUnit, "

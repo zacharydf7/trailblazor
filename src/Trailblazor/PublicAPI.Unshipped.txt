@@ -9188,3 +9188,7 @@ const Trailblazor.TbStrings.ChatRetry = "Chat.Retry" -> string!
 Trailblazor.ChatLabels.SendFailed.get -> string?
 Trailblazor.ChatLabels.SendFailed.init -> void
 const Trailblazor.TbStrings.ChatSendFailed = "Chat.SendFailed" -> string!
+Trailblazor.TbFileUpload.Folder.get -> bool
+Trailblazor.TbFileUpload.Folder.set -> void
+const Trailblazor.TbStrings.FileUploadZoneFolder = "FileUpload.ZoneFolder" -> string!
+const Trailblazor.TbStrings.FileUploadChooseFolder = "FileUpload.ChooseFolder" -> string!

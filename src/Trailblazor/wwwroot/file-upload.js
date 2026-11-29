@@ -22,18 +22,30 @@ export function openPicker(input) {
     input.click();
 }
 
-// Blazor's InputFile gives the input a new file map for each choice, so a field that adds to its list copies the
-// earlier files into it as it's set, before .NET hears of the choice. File ids never repeat.
-export function keepEarlierFiles(input) {
+// Blazor's InputFile gives the input a new file map for each choice and adds each file to it before .NET hears of the
+// choice. A field that adds to its list copies the earlier files into each new map, and one that takes a folder names
+// each file by its path in the folder, which .NET then reads as the file's name. File ids never repeat.
+export function trackFiles(input, keepEarlier, folder) {
     if (!input) {
         return;
     }
 
+    // The entry itself is renamed, since it's the one InputFile sends to .NET.
+    const named = map => !folder ? map : new Proxy(map, {
+        set(target, id, entry) {
+            if (entry.blob?.webkitRelativePath) {
+                entry.name = entry.blob.webkitRelativePath;
+            }
+
+            target[id] = entry;
+            return true;
+        },
+    });
     let files = input._blazorFilesById ?? {};
     Object.defineProperty(input, '_blazorFilesById', {
         configurable: true,
         get: () => files,
-        set: map => files = Object.assign(map, files),
+        set: map => files = keepEarlier ? Object.assign(named(map), files) : named(map),
     });
     input.tbForgetEarlierFiles = () => files = {};
 }

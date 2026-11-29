@@ -1,0 +1,11 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<TbStack Gap="3" Style="max-inline-size: 28rem">
+    <TbFileUpload Label="Survey folder" @bind-Value="_files" Folder MaxFiles="50"
+                  HelperText="Choose the folder of track logs and photos from the survey, up to 50 files." />
+    <output>@(_files is null ? "No folder chosen yet." : $"Files from the folder: {_files.Count}.")</output>
+</TbStack>
+
+@code {
+    private IReadOnlyList<IBrowserFile>? _files;
+}

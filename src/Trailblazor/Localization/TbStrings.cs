@@ -789,6 +789,13 @@ public static class TbStrings
     /// <summary>"Choose files": names the file upload's choose button.</summary>
     public const string FileUploadChoose = "FileUpload.Choose";
 
+    /// <summary>"Drop a folder here, or click to choose one.": the drop zone of a file upload with <c>Folder</c>.
+    /// </summary>
+    public const string FileUploadZoneFolder = "FileUpload.ZoneFolder";
+
+    /// <summary>"Choose a folder": names the choose button of a file upload with <c>Folder</c>.</summary>
+    public const string FileUploadChooseFolder = "FileUpload.ChooseFolder";
+
     /// <summary>"Remove {0}": names a chosen file's remove button; {0} is the file's name.</summary>
     public const string FileUploadRemove = "FileUpload.Remove";
 
@@ -2584,6 +2591,8 @@ public static class TbStrings
         [FieldUnnamed] = "The field",
         [FileUploadZone] = "Drop files here, or click to choose them.",
         [FileUploadChoose] = "Choose files",
+        [FileUploadZoneFolder] = "Drop a folder here, or click to choose one.",
+        [FileUploadChooseFolder] = "Choose a folder",
         [FileUploadRemove] = "Remove {0}",
         [FileUploadClear] = "Clear",
         [FileUploadChosen] = "{0} files chosen.",

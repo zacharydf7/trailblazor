@@ -1226,9 +1226,9 @@ public sealed class TbFileUploadLocator(ILocator scope, ILocator field) : TbFiel
 {
     private protected override ILocator Control => @field.And(scope.Locator("input[type=file]"));
 
-    /// <summary>Chooses the files at these paths, as dropping them or picking them in the file dialog would, and waits
-    /// until the field has taken the choice and the app's <c>ValueChanged</c> has run. A statically rendered field
-    /// just gets the files.</summary>
+    /// <summary>Chooses the files at these paths, or for a field with <c>Folder</c> the folder's path, as dropping them
+    /// or picking them in the file dialog would, and waits until the field has taken the choice and the app's
+    /// <c>ValueChanged</c> has run. A statically rendered field just gets the files.</summary>
     public Task ChooseAsync(params string[] paths) => ChooseAsync(input => input.SetInputFilesAsync(paths));
 
     /// <summary>Chooses files made in the test, each with a <c>Name</c>, <c>MimeType</c> and <c>Buffer</c>, and waits

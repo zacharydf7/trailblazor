@@ -19,6 +19,9 @@
                   MaxFiles="3" />
     <output data-testid="photos">@Names(_photos)</output>
     <output data-testid="photos-read">@_photosRead</output>
+    <TbFileUpload Label="Trip folder" @bind-Value="_trip" @bind-Value:after="ReadTripAsync" Folder MaxFiles="10" />
+    <output data-testid="trip">@Names(_trip)</output>
+    <output data-testid="trip-read">@_tripRead</output>
 </TbStack>
 
 @code {
@@ -27,6 +30,8 @@
     private IReadOnlyList<IBrowserFile>? _imported;
     private IReadOnlyList<IBrowserFile>? _photos;
     private string _photosRead = "";
+    private IReadOnlyList<IBrowserFile>? _trip;
+    private string _tripRead = "";
     private TbFileUpload _import = default!;
     private string _read = "";
     private long _sent;
@@ -40,6 +45,8 @@
 
     // Read as the value changes, which proves an earlier choice's files are readable as soon as a later one comes.
     private async Task ReadPhotosAsync() => _photosRead = await ReadAllAsync(_photos);
+
+    private async Task ReadTripAsync() => _tripRead = await ReadAllAsync(_trip);
 
     private static async Task<string> ReadAllAsync(IReadOnlyList<IBrowserFile>? files)
     {
