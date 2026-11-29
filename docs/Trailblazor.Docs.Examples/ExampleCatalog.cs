@@ -12330,15 +12330,20 @@ public static class ExampleCatalog
             Sections =
             [
                 new("model", "From a model", "`Model` lists an object's public properties, each with an editor for its "
-                    + "type: text, a number, a switch, a list of an enum's values, a date, a date and time, or a time; "
-                    + "a `[Flags]` enum and any other type show as read-only text. `[Display]`, `[DisplayName]`, `[Description]` and "
-                    + "`[Category]` name, describe and group them, and a missing or `init` setter, `[ReadOnly(true)]` or "
+                    + "type: text, a number, a switch, a list of an enum's values, checkboxes for a `[Flags]` enum, a "
+                    + "date, a date and time, or a time; any other type shows as read-only text. `[Display]`, "
+                    + "`[DisplayName]`, `[Description]` and `[Category]` name, describe and group them, and a missing or `init` setter, `[ReadOnly(true)]` or "
                     + "`[Editable(false)]` makes one read-only. `OnChange` gets the changed property's "
                     + "`PropertyGridField` after its new value is set.", typeof(PropertyGridExample)),
                 new("fields", "From fields", "`Fields` lists properties of your own, such as the settings in a "
                     + "dictionary: each `PropertyGridField` says how to read and set its value, and what to call it. "
                     + "`PropertyGridField.For(model)` gives a model's fields to change before passing them in.",
                     typeof(PropertyGridFieldsExample)),
+                new("flags", "Flags", "A `[Flags]` enum, whose value can combine several of its names, is a group of "
+                    + "checkboxes, one for each name. Checking a name adds it to the value and unchecking it takes it "
+                    + "out; a name that stands for several others is checked while all of them are. A name worth 0, "
+                    + "such as `None` here, is checked while no other is, and checking it clears the rest.",
+                    typeof(PropertyGridFlagsExample)),
             ],
             Api = [typeof(TbPropertyGrid<>), typeof(PropertyGridField)],
             Keyboard =
@@ -12351,6 +12356,8 @@ public static class ExampleCatalog
                 "The grid is a `group` named by `Label`.",
                 "Each editor is labeled by its property's display name or, without one, by its name split into "
                     + "words.",
+                "A `[Flags]` enum's checkboxes are a group named by that label, and each checkbox by its name split "
+                    + "into words.",
             ],
             Announcements =
             [
@@ -12388,6 +12395,8 @@ public static class ExampleCatalog
                     + "fields inside the grid by their labels, as anywhere else: `.NumberField(\"Length "
                     + "(km)\").EnterAsync(\"8\")` or `.Select(\"Surface\").ChooseAsync(\"Dirt\")`.",
                 "In bUnit, `cut.Tb().PropertyGrid(\"Trail properties\")` does the same.",
+                "A `[Flags]` enum's editor is a checkbox group: `.CheckboxGroup(\"Allowed on the trail\")"
+                    + ".CheckAsync(\"Cyclists\")` checks a name, and `Checked` lists the names checked.",
                 "A property's editor is in `[data-part=property][data-name=LengthKm]`.",
             ],
             Telemetry =
@@ -12419,7 +12428,7 @@ public static class ExampleCatalog
             [
                 new("basic", "From a model", "`TbModelFields` sits in a `TbForm` and shows one field per public "
                     + "property of `Model`, with an editor for its type: text, a number, a switch, a list of an "
-                    + "enum's values, a date, a date and time, or a time. `[Display]` names, describes, orders and "
+                    + "enum's values, checkboxes for a `[Flags]` enum, a date, a date and time, or a time. `[Display]` names, describes, orders and "
                     + "groups them, and its `Prompt` is a text field's placeholder. `[DataType]`, `[EmailAddress]`, "
                     + "`[Phone]` and `[Url]` pick a text field's kind, and `[Range]` limits a number. With the form's "
                     + "`DataAnnotations`, `[Required]` marks a field that can be left empty as required, and each "

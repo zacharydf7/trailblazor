@@ -13,9 +13,9 @@ public sealed record PropertyGridField
     /// <summary>The property's name, which tells it apart in <see cref="TbPropertyGrid{TModel}.OnChange"/>.</summary>
     public required string Name { get; init; }
 
-    /// <summary>The property's type, which picks its editor: text, a number, a switch, a list of an enum's values, a
-    /// date, a date and time, or a time. A <see cref="FlagsAttribute"/> enum, whose value can combine several of its
-    /// names, and any other type show as read-only text.</summary>
+    /// <summary>The property's type, which picks its editor: text, a number, a switch, a list of an enum's values,
+    /// checkboxes for a <see cref="FlagsAttribute"/> enum, whose value can combine several of its names, a date, a date
+    /// and time, or a time. Any other type shows as read-only text.</summary>
     public required Type Type { get; init; }
 
     /// <summary>Reads the property's value.</summary>

@@ -23,8 +23,11 @@ public class TbPropertyGridTests : BunitContext
     [Flags]
     public enum Access
     {
+        None = 0,
         Read = 1,
         Write = 2,
+        Share = 4,
+        ReadWrite = Read | Write,
     }
 
     public sealed class Trail
@@ -91,7 +94,6 @@ public class TbPropertyGridTests : BunitContext
     [InlineData("Created")]
     [InlineData("Tags")]
     [InlineData("Code")]
-    [InlineData("Access")]
     public void Render_ShouldMakeThePropertyReadOnly_WhenItHasNoSetterIsMarkedReadOnlyOrHasNoEditor(string name)
     {
         var cut = RenderGrid();
@@ -113,6 +115,42 @@ public class TbPropertyGridTests : BunitContext
         Assert.Equal(("Lake path", 8d, Difficulty.VeryHard, false, (Difficulty?)null),
             (_trail.Name, _trail.LengthKm, _trail.Difficulty, _trail.Open, _trail.Rating));
         Assert.Equal(["Name", "LengthKm", "Difficulty", "Open", "Rating"], _changed);
+    }
+
+    [Fact]
+    public async Task Flags_ShouldCombineAndClearTheEnumsNames_WhenTheirBoxesAreCheckedAndUnchecked()
+    {
+        var cut = RenderGrid();
+        var access = cut.Tb().PropertyGrid("Trail").CheckboxGroup("Access");
+        Assert.Equal(["Read", "Write", "Read write"], access.Checked);
+
+        await access.UncheckAsync("Write");
+        Assert.Equal(Access.Read, _trail.Access);
+        Assert.Equal(["Read"], access.Checked);
+        await access.CheckAsync("Share");
+        Assert.Equal(Access.Read | Access.Share, _trail.Access);
+        await access.CheckAsync("Read write");
+        Assert.Equal(Access.ReadWrite | Access.Share, _trail.Access);
+        Assert.Equal(["Read", "Write", "Read write", "Share"], access.Checked);
+        await access.UncheckAsync("Read write");
+        Assert.Equal(Access.Share, _trail.Access);
+        await access.CheckAsync("None");
+
+        Assert.Equal(Access.None, _trail.Access);
+        Assert.Equal(["None"], access.Checked);
+        Assert.Equal(["Access", "Access", "Access", "Access", "Access"], _changed);
+    }
+
+    [Fact]
+    public async Task Flags_ShouldLeaveTheValue_WhenNoneIsUncheckedWhileNothingElseIs()
+    {
+        _trail.Access = Access.None;
+        var cut = RenderGrid();
+
+        await cut.Tb().PropertyGrid("Trail").CheckboxGroup("Access").UncheckAsync("None");
+
+        Assert.Equal(Access.None, _trail.Access);
+        Assert.Empty(_changed);
     }
 
     [Fact]

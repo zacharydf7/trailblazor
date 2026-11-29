@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.AspNetCore.Components;
@@ -63,10 +64,10 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
         {
             Add<TimeOnly?>(builder, receiver, typeof(TbTimePicker<TimeOnly>));
         }
-        else if ((Nullable.GetUnderlyingType(Type) ?? Type) is { IsEnum: true } enumType
-            && !enumType.IsDefined(typeof(FlagsAttribute), inherit: false))
+        else if ((Nullable.GetUnderlyingType(Type) ?? Type) is { IsEnum: true } enumType)
         {
-            AddEnum(builder, receiver);
+            if (enumType.IsDefined(typeof(FlagsAttribute), inherit: false)) AddFlags(builder, receiver);
+            else AddEnum(builder, receiver);
         }
         else AddReadOnlyText(builder);
     }
@@ -168,6 +169,62 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
         builder.AddComponentParameter(15, nameof(TbSelect<string>.RequiredMessage), RequiredMessage);
         builder.CloseComponent();
     }
+
+    // A [Flags] enum is a checkbox group of its names. A name is checked while the value holds all its bits, and a
+    // name worth 0, such as None, while it holds none; checking that name clears the rest.
+    private void AddFlags(RenderTreeBuilder builder, object receiver) =>
+        ReportingFor(builder, field => AddFlagsField(field, receiver));
+
+    private void AddFlagsField(RenderTreeBuilder builder, object receiver)
+    {
+        var type = Nullable.GetUnderlyingType(Type) ?? Type;
+        builder.OpenComponent<TbCheckboxGroup<string>>(0);
+        builder.AddComponentParameter(1, nameof(TbCheckboxGroup<string>.Label), Label);
+        builder.AddComponentParameter(2, nameof(TbCheckboxGroup<string>.HelperText), Description);
+        builder.AddComponentParameter(3, nameof(TbCheckboxGroup<string>.ReadOnly), ReadOnly);
+        builder.AddComponentParameter(10, nameof(TbCheckboxGroup<string>.Value), CheckedNames(type, Get()));
+        builder.AddComponentParameter(11, nameof(TbCheckboxGroup<string>.ValueChanged),
+            EventCallback.Factory.Create<IReadOnlyList<string>>(receiver, names => ChangeFlagsAsync(type, names)));
+        builder.AddComponentParameter(12, nameof(TbCheckboxGroup<string>.ChildContent), (RenderFragment)(options =>
+        {
+            foreach (var name in Enum.GetNames(type))
+            {
+                options.OpenComponent<TbCheckboxItem<string>>(0);
+                options.SetKey(name);
+                options.AddComponentParameter(1, nameof(TbCheckboxItem<string>.Value), name);
+                options.AddComponentParameter(2, nameof(TbCheckboxItem<string>.Text), NameWords.Of(name));
+                options.CloseComponent();
+            }
+        }));
+        builder.AddComponentParameter(13, nameof(TbCheckboxGroup<string>.Required), Required && Type != type);
+        builder.AddComponentParameter(14, nameof(TbCheckboxGroup<string>.RequiredMessage), RequiredMessage);
+        builder.CloseComponent();
+    }
+
+    private static IReadOnlyList<string> CheckedNames(Type type, object? value) =>
+        value is null ? [] : [.. Enum.GetNames(type).Where(name => Holds(BitsOf(value), FlagBits(type, name)))];
+
+    private static bool Holds(ulong bits, ulong flag) => flag == 0 ? bits == 0 : (bits & flag) == flag;
+
+    // The names checked or unchecked since the value was set: a check sets the name's bits, an uncheck clears them.
+    private Task ChangeFlagsAsync(Type type, IReadOnlyList<string> names)
+    {
+        var current = Get();
+        var was = CheckedNames(type, current);
+        var added = names.Except(was).Select(name => FlagBits(type, name)).ToList();
+        var removed = was.Except(names).Aggregate(0UL, (bits, name) => bits | FlagBits(type, name));
+        var before = current is null ? 0 : BitsOf(current);
+        var after = added.Count > 0 && added.All(flag => flag == 0) ? 0
+            : (before & ~removed) | added.Aggregate(0UL, (bits, flag) => bits | flag);
+        return current is not null && after == before ? Task.CompletedTask : ChangeAsync(Enum.ToObject(type, after));
+    }
+
+    private static ulong FlagBits(Type type, string name) => BitsOf(Enum.Parse(type, name));
+
+    // An enum's value as bits, whatever its underlying type; a negative value keeps its two's-complement bits.
+    private static ulong BitsOf(object value) => Convert.GetTypeCode(value) == TypeCode.UInt64
+        ? Convert.ToUInt64(value, CultureInfo.InvariantCulture)
+        : unchecked((ulong)Convert.ToInt64(value, CultureInfo.InvariantCulture));
 
     // A type with no editor of its own shows its text, read-only.
     private void AddReadOnlyText(RenderTreeBuilder builder)
