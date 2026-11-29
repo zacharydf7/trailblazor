@@ -15282,8 +15282,11 @@ public static class ExampleCatalog
                     + "keeps the user's pins in `PinnedColumns`.", typeof(DataGridPinnedExample)),
                 new("resize-columns", "Resize, move and hide columns", "With `ResizableColumns`, the user resizes "
                     + "a column by dragging its header's edge, or from its column menu, which the keys and a single "
-                    + "click reach. The first resize fixes every column at its width, so the others hold still. A "
-                    + "column's `MinWidth` is the narrowest it goes, and `Resizable=\"false\"` opts it out. With "
+                    + "click reach. The menu's \"Fit Surface to its content\" item sizes the column to its heading, the "
+                    + "rows drawn and its totals, each on one line, and reads the change out; with `Virtualize`, only "
+                    + "the rows drawn near the view count, and block content in a `CellTemplate` keeps its own lines. "
+                    + "The first resize fixes every column at its width, so the others hold still. A column's "
+                    + "`MinWidth` is the narrowest it goes, and `Resizable=\"false\"` opts it out. With "
                     + "`ReorderableColumns`, dragging a header or choosing from its menu moves a column earlier or "
                     + "later; a pinned column moves only among the columns pinned to its side. With "
                     + "`HideableColumns`, the user hides and shows columns from a Columns menu above the rows, or "
@@ -15951,6 +15954,9 @@ public static class ExampleCatalog
                     + "Region\")` or `ChooseAsync(\"Sort Region descending\")`, and the same in bUnit with `cut.Tb()`.",
                 "Pin a column from its menu the same way: `ChooseAsync(\"Pin Region to the start\")`, `\"Pin Region to "
                     + "the end\"` or `\"Unpin Region\"`.",
+                "Fit a column with `ChooseAsync(\"Fit Region to its content\")`. bUnit has no layout, so the width "
+                    + "changes only in Playwright, and arrives after the menu closes: wait for the header's "
+                    + "`data-width` to change before reading it.",
                 "In bUnit, `Columns` reads the column titles in the order they show; in Playwright, use `await "
                     + "ColumnsAsync()`.",
                 "Hide or show a column from the Columns menu: `cut.Tb().Menu(\"Columns\").ChooseAsync(\"Region\")`, "

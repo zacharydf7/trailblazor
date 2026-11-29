@@ -281,6 +281,32 @@ export function createDataGrid(table, waitForReorder) {
         table.dispatchEvent(new CustomEvent('tb-column-widths', { bubbles: true, detail: { widths } }));
     };
 
+    // The widest of these cells' content on one line, plus each cell's own padding and border. A copy of each cell's
+    // content is measured out of the flow, so the cells don't move; every copy goes in before any is read, so the page
+    // lays out once. A copy has no ids or names, since a checked radio that joins its group unchecks the original.
+    const widestOnOneLine = cells => {
+        const probes = cells.map(cell => {
+            const probe = document.createElement('div');
+            probe.style.cssText =
+                'position: absolute; visibility: hidden; inline-size: max-content; white-space: nowrap';
+            probe.append(...[...cell.childNodes].map(node => node.cloneNode(true)));
+            probe.querySelectorAll('[id], [name]').forEach(element => {
+                element.removeAttribute('id');
+                element.removeAttribute('name');
+            });
+            cell.append(probe);
+            return probe;
+        });
+        const widths = cells.map((cell, at) => {
+            const style = getComputedStyle(cell);
+            return probes[at].getBoundingClientRect().width + parseFloat(style.paddingInlineStart)
+                + parseFloat(style.paddingInlineEnd) + parseFloat(style.borderInlineStartWidth)
+                + parseFloat(style.borderInlineEndWidth);
+        });
+        probes.forEach(probe => probe.remove());
+        return Math.ceil(Math.max(...widths));
+    };
+
     // A grid with group headings sizes its columns through its <col>s too, since a fixed table reads its first row.
     const setWidth = (header, width) => {
         header.style.width = width;
@@ -577,6 +603,15 @@ export function createDataGrid(table, waitForReorder) {
             }
 
             return cell !== undefined;
+        },
+        // Fits the column to its header and the cells drawn now, totals included, each on one line.
+        fitColumn(key) {
+            const header = columnHeaders().find(other => other.dataset.column === key);
+            if (header) {
+                const cells = table.querySelectorAll(
+                    `:scope > :is(tbody, tfoot) > tr > td[data-column="${CSS.escape(key)}"]`);
+                reportWidths(header, widestOnOneLine([header, ...cells]));
+            }
         },
         dispose() {
             scrolls++;

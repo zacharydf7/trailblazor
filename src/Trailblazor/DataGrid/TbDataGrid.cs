@@ -1509,6 +1509,15 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
+    private async Task FitWidthAsync(TbColumn<TItem> column)
+    {
+        if (_handle is not null)
+        {
+            await _handle.InvokeVoidAsync("fitColumn", column.Key);
+            Announcer.Polite(Format(Labels.FittedToContent, TbStrings.DataGridFittedToContent, column.Heading));
+        }
+    }
+
     // A menu with nothing to do would be an empty tab stop, as for a column that can't be resized and is alone on its
     // pinned side.
     private bool HasColumnMenu(TbColumn<TItem> column) => CanResize(column) || CanHide(column) || PinnableColumns

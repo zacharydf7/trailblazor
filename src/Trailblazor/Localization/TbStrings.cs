@@ -2160,6 +2160,14 @@ public static class TbStrings
     /// </summary>
     public const string DataGridResetWidths = "DataGrid.ResetWidths";
 
+    /// <summary>"Fit {0} to its content": a column menu item that fits the column to its heading, the rows drawn and
+    /// its totals;
+    /// {0} is the column.</summary>
+    public const string DataGridFitToContent = "DataGrid.FitToContent";
+
+    /// <summary>"{0} fitted to its content": read out once a column menu fits the column; {0} is the column.</summary>
+    public const string DataGridFittedToContent = "DataGrid.FittedToContent";
+
     /// <summary>"{0}: {1}": a group's heading; {0} is the column and {1} the group's value.</summary>
     public const string DataGridGroupHeading = "DataGrid.GroupHeading";
 
@@ -2937,6 +2945,8 @@ public static class TbStrings
         [DataGridWider] = "Make {0} wider",
         [DataGridNarrower] = "Make {0} narrower",
         [DataGridResetWidths] = "Reset column widths",
+        [DataGridFitToContent] = "Fit {0} to its content",
+        [DataGridFittedToContent] = "{0} fitted to its content",
         [DataGridGroupHeading] = "{0}: {1}",
         [DataGridGroupCount] = "Rows: {0}",
         [DataGridGroupNone] = "None",

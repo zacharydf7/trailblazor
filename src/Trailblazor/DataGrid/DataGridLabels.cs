@@ -266,6 +266,16 @@ public sealed record DataGridLabels
     /// Leave it null for the app's text for <see cref="TbStrings.DataGridNarrower"/>.</summary>
     public string? Narrower { get; init; }
 
+    /// <summary>A column menu item that fits the column to its heading, the rows drawn and its totals, each on one line;
+    /// <c>{0}</c> is the column: "Fit {0} to its content" in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridFitToContent"/>.</summary>
+    public string? FitToContent { get; init; }
+
+    /// <summary>Read out once a column menu fits the column to its content; <c>{0}</c> is the column: "{0} fitted to
+    /// its content" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridFittedToContent"/>.
+    /// </summary>
+    public string? FittedToContent { get; init; }
+
     /// <summary>A column menu item that gives every column back the width it started with: "Reset column widths" in
     /// English. Leave it null for the app's text for <see cref="TbStrings.DataGridResetWidths"/>.</summary>
     public string? ResetWidths { get; init; }

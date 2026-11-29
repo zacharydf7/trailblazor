@@ -174,6 +174,21 @@ public class TbDataGridResizeTests : BunitContext
     }
 
     [Fact]
+    public async Task ColumnMenu_ShouldAskTheScriptToFitTheColumnAndReadItOut_WhenFitToContentIsChosen()
+    {
+        var script = JSInterop.SetupModule("./_content/Trailblazor/data-grid.js")
+            .SetupModule("createDataGrid", _ => true);
+        script.Mode = JSRuntimeMode.Loose;
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes();
+
+        await cut.Tb().Menu("Options for Region").ChooseAsync("Fit Region to its content");
+
+        Assert.Equal(["Region"], script.Invocations["fitColumn"].Single().Arguments);
+        Assert.Equal(["Region fitted to its content"], host.FindAll("[role=status] p").Select(p => p.TextContent));
+    }
+
+    [Fact]
     public async Task ColumnMenu_ShouldGiveTheColumnsBackTheirWidths_WhenResetIsChosen()
     {
         var cut = RenderHikes(state: new() { ColumnWidths = new Dictionary<string, double> { ["Name"] = 150 } });

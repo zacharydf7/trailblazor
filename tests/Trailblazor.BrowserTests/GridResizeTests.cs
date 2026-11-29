@@ -29,6 +29,76 @@ public class GridResizeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Grid(page).Tb().Menu($"Options for {column}").ChooseAsync(item);
     }
 
+    // Whether the text in each of the column's cells, header first, shows whole on one line: neither wrapped nor
+    // cut short by a clip.
+    private static Task<bool[]> OnOneLineAsync(IPage page, string column) => Table(page)
+        .Locator($"th[data-column={column}], tbody td[data-column={column}]").EvaluateAllAsync<bool[]>("""
+            cells => cells.map(cell => {
+                const tops = new Set();
+                const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+                while (walker.nextNode()) {
+                    const range = document.createRange();
+                    range.selectNodeContents(walker.currentNode);
+                    [...range.getClientRects()].filter(rect => rect.width > 1)
+                        .forEach(rect => tops.add(Math.round(rect.top)));
+                }
+                const clipped = [cell, ...cell.querySelectorAll('*')].some(element =>
+                    getComputedStyle(element).overflowX === 'hidden' && element.scrollWidth > element.clientWidth + 1);
+                return tops.size === 1 && !clipped;
+            })
+            """);
+
+    private static async Task FitAsync(IPage page, string column)
+    {
+        var header = Header(page, column);
+        var before = await header.GetAttributeAsync("style");
+        await ChooseAsync(page, column, $"Fit {column} to its content");
+        await Expect(header).Not.ToHaveAttributeAsync("style", before ?? "");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ColumnMenu_ShouldFitTheColumnToItsLongestText_WhenFitToContentIsChosen(string browser)
+    {
+        var page = await OpenResizeAsync(browser);
+        var surface = Header(page, "Surface");
+        // At its narrowest, neither "Surface underfoot" nor the longest surface shows whole.
+        for (var step = 0; step < 4; step++)
+        {
+            await ChooseAsync(page, "Surface", "Make Surface narrower");
+        }
+
+        await Expect(page.GetByLabel("Column widths")).ToContainTextAsync("Surface");
+        var narrow = await OnOneLineAsync(page, "Surface");
+
+        await FitAsync(page, "Surface");
+        var fitted = await WidthAsync(surface);
+        var whole = await OnOneLineAsync(page, "Surface");
+        for (var step = 0; step < 4; step++)
+        {
+            await ChooseAsync(page, "Surface", "Make Surface wider");
+        }
+
+        await FitAsync(page, "Surface");
+
+        Assert.Equal([false, true, true, false, true], narrow);
+        Assert.All(whole, Assert.True);
+        Assert.InRange(await WidthAsync(surface), fitted - 1, fitted + 1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ColumnMenu_ShouldLeaveARadioInTheColumnChecked_WhenFitToContentIsChosen(string browser)
+    {
+        // A checked radio, like a rating in a cell template, whose group a copy of it would join.
+        var page = await OpenResizeAsync(browser);
+        var cell = Table(page).Locator("tbody td[data-column=Surface]").First;
+        await cell.EvaluateAsync("cell => cell.insertAdjacentHTML('beforeend', "
+            + "'<input type=\"radio\" name=\"fit-rating\" value=\"3\" checked aria-label=\"Three\">')");
+
+        await FitAsync(page, "Surface");
+
+        Assert.True(await cell.Locator("input[name=fit-rating]").IsCheckedAsync());
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ColumnMenu_ShouldWidenTheColumnAndKeepTheOthers_WhenMakeWiderIsChosen(string browser)
     {

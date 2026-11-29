@@ -9158,3 +9158,9 @@ Trailblazor.TbDataGrid<TItem>.PinnableColumns.get -> bool
 Trailblazor.TbDataGrid<TItem>.PinnableColumns.set -> void
 Trailblazor.ChatMessage.IsMarkdown.get -> bool
 Trailblazor.ChatMessage.IsMarkdown.init -> void
+Trailblazor.DataGridLabels.FitToContent.get -> string?
+Trailblazor.DataGridLabels.FitToContent.init -> void
+const Trailblazor.TbStrings.DataGridFitToContent = "DataGrid.FitToContent" -> string!
+Trailblazor.DataGridLabels.FittedToContent.get -> string?
+Trailblazor.DataGridLabels.FittedToContent.init -> void
+const Trailblazor.TbStrings.DataGridFittedToContent = "DataGrid.FittedToContent" -> string!

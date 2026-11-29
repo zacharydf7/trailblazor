@@ -1040,6 +1040,9 @@
                     <TbMenuItem OnClick="() => StepWidthAsync(column, -WidthStep)">
                         @Format(Labels.Narrower, TbStrings.DataGridNarrower, column.Heading)
                     </TbMenuItem>
+                    <TbMenuItem OnClick="() => FitWidthAsync(column)">
+                        @Format(Labels.FitToContent, TbStrings.DataGridFitToContent, column.Heading)
+                    </TbMenuItem>
                     <TbMenuItem Disabled="_widths.Count == 0" OnClick="ResetWidthsAsync">
                         @Text(Labels.ResetWidths, TbStrings.DataGridResetWidths)
                     </TbMenuItem>
