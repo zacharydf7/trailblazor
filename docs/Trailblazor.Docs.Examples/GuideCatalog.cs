@@ -100,6 +100,8 @@ public static class GuideCatalog
             "Ask before deleting, offer an undo, and keep focus somewhere useful afterward."),
         new("recipes/settings-page", "A settings page", "Split a long form into tabs that save together."),
         new("recipes/master-detail", "Master and detail", "Pick an item from a tree and read about it beside the tree."),
+        new("recipes/file-import", "Import a file",
+            "Read a CSV file the user chooses, with progress, skipped lines and the rows in a data grid."),
         new("recipes/sign-up", "A sign-up form",
             "Collect a few required answers, check them, and confirm what happened."),
     ];

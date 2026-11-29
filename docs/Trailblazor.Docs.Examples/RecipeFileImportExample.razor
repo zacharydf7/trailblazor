@@ -1,0 +1,125 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Forms
+@implements IDisposable
+@inject IToastService Toasts
+
+<TbStack Gap="3">
+    <TbFileUpload Label="Trail list" Accept=".csv" MaxFileSize="MaxSize" @bind-Value="_files"
+                  @bind-Value:after="ImportAsync"
+                  HelperText="A line such as Pine Hollow,8.4 for each trail, with its length in kilometers." />
+    @if (_read is { } read)
+    {
+        <TbProgress Value="read" Label="Reading the trail list" />
+    }
+    @if (_failed)
+    {
+        <TbAlert Tone="Tone.Danger">The file couldn't be read. Choose it again.</TbAlert>
+    }
+    @if (_skipped.Count > 0)
+    {
+        <TbAlert Tone="Tone.Warning" Title="Some lines were skipped">
+            <ul>
+                @foreach (var line in _skipped.Take(ShownSkips))
+                {
+                    <li>@line</li>
+                }
+            </ul>
+            @if (_skipped.Count > ShownSkips)
+            {
+                <TbText>And @(_skipped.Count - ShownSkips) more.</TbText>
+            }
+        </TbAlert>
+    }
+    @if (_trails.Count > 0)
+    {
+        <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Imported trails" KeySelector="trail => trail.Line"
+                    PageSize="10" Size="Size.Small">
+            <TbColumn Field="trail => trail.Name" />
+            <TbColumn Field="trail => trail.Kilometers" Title="Length (km)" Format="N1" />
+        </TbDataGrid>
+    }
+</TbStack>
+
+@code {
+    // The field turns a larger file away, and OpenReadStream needs the same limit.
+    private const long MaxSize = 512_000;
+    private const int ShownSkips = 10;
+
+    private IReadOnlyList<IBrowserFile>? _files;
+    private double? _read;
+    private bool _failed;
+    private IReadOnlyList<Trail> _trails = [];
+    private IReadOnlyList<string> _skipped = [];
+    private CancellationTokenSource? _import;
+
+    private async Task ImportAsync()
+    {
+        // A new choice, or removing the file, stops the import still reading the last one.
+        _import?.Cancel();
+        _import?.Dispose();
+        _import = new CancellationTokenSource();
+        var token = _import.Token;
+        (_trails, _skipped, _failed, _read) = ([], [], false, null);
+        if (_files is not [var file])
+        {
+            return;
+        }
+
+        var (trails, skipped) = (new List<Trail>(), new List<string>());
+        _read = 0;
+        try
+        {
+            using var reader = new StreamReader(file.OpenReadStream(MaxSize, token));
+            var (number, characters) = (0, 0L);
+            while (await reader.ReadLineAsync(token) is { } line)
+            {
+                number++;
+                characters += line.Length + 1;
+                if (line.Split(',') is [var name, var length] && !string.IsNullOrWhiteSpace(name)
+                    && double.TryParse(length, CultureInfo.InvariantCulture, out var kilometers))
+                {
+                    trails.Add(new(number, name.Trim(), kilometers));
+                }
+                else if (!string.IsNullOrWhiteSpace(line))
+                {
+                    var shown = line.Length > 40 ? $"{line[..40]}…" : line;
+                    skipped.Add($"Line {number}, \"{shown}\", isn't a name and a length.");
+                }
+
+                if (number % 200 == 0)
+                {
+                    _read = Math.Min(100, characters * 100.0 / file.Size);
+                    StateHasChanged();
+                    await Task.Yield();
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (IOException)
+        {
+            (_read, _failed) = (null, true);
+            return;
+        }
+
+        (_read, _trails, _skipped) = (null, trails, skipped);
+        if (trails.Count == 0)
+        {
+            Toasts.Show("No trails were imported.", Tone.Warning);
+        }
+        else
+        {
+            Toasts.Show($"Imported {trails.Count} {(trails.Count == 1 ? "trail" : "trails")}.", Tone.Success);
+        }
+    }
+
+    public void Dispose()
+    {
+        _import?.Cancel();
+        _import?.Dispose();
+    }
+
+    private sealed record Trail(int Line, string Name, double Kilometers);
+}

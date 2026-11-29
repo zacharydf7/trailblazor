@@ -1,0 +1,82 @@
+@page "/recipes/file-import"
+
+<PageTitle>Import a file · Trailblazor</PageTitle>
+
+<DocsArticle Class="docs-article--guide">
+    <Contents>
+        <TbTableOfContentsItem TargetId="try-it" Text="Try it" />
+        <TbTableOfContentsItem TargetId="how-it-works" Text="How it works" />
+        <TbTableOfContentsItem TargetId="related" Text="Related" />
+    </Contents>
+    <Header>
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Import a file</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
+            Read a CSV file the user chooses, show progress as it loads, list the lines that were skipped, and put the
+            rows in a data grid.
+        </TbText>
+    </Header>
+    <ChildContent>
+        <DocsHeading Id="try-it" Text="Try it" Class="docs-section" />
+        <div class="docs-example">
+            <RecipeFileImportExample />
+        </div>
+        <CodeBlock Label="RecipeFileImportExample.razor" Code="@RecipeFileImportExampleSource" />
+
+        <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
+        <ul>
+            <li>
+                <code>Accept=".csv"</code> narrows the browser's file picker, and <code>@@bind-Value:after</code> starts
+                the import as soon as a file is chosen.
+            </li>
+            <li>
+                The field turns away a file larger than its <code>MaxFileSize</code>, and <code>OpenReadStream</code>
+                throws above its <code>maxAllowedSize</code>. Both default to 512,000 bytes, so raise both together,
+                to the largest file you expect.
+            </li>
+            <li>
+                The file is read a line at a time, and the progress bar is updated every few hundred lines rather than
+                on every line. The rows go to the grid once the whole file is read.
+            </li>
+            <li>
+                Lengths are parsed with <code>CultureInfo.InvariantCulture</code>, which expects a period before the
+                decimals, because a file's numbers don't change with the user's language. The grid's
+                <code>Format="N1"</code> then shows them in the user's own format. The simple split doesn't handle
+                quoted fields or a header row; a file with those needs a CSV parser.
+            </li>
+            <li>
+                A line that can't be read is skipped and listed with its number in a warning, rather than stopping
+                the whole import. The warning lists the first ten and counts the rest.
+            </li>
+            <li>
+                Choosing another file, or removing it, cancels a read that's still running. If the file can't be read
+                at all, an error alert replaces the toast.
+            </li>
+            <li>
+                Each row's key is its line number, since two lines can name the same trail.
+            </li>
+            <li>A toast says how many rows came in, and screen readers announce it.</li>
+        </ul>
+
+        <DocsHeading Id="related" Text="Related" Class="docs-section" />
+        <ul>
+            <li>
+                <a href="components/file-upload">File upload</a>: limits, several files and reading them.
+            </li>
+            <li>
+                <a href="components/progress">Progress</a>: determinate and indeterminate bars.
+            </li>
+            <li>
+                <a href="components/data-grid">Data grid</a>: sorting, paging and editing the rows.
+            </li>
+            <li>
+                <a href="components/alert">Alert</a> and <a href="components/toast">Toast</a>: the messages it shows.
+            </li>
+        </ul>
+        <GuideFooter Page="GetType()" />
+    </ChildContent>
+</DocsArticle>
+
+@code {
+    private static readonly string RecipeFileImportExampleSource =
+        ExampleSource.Of(typeof(RecipeFileImportExample)).Text;
+}

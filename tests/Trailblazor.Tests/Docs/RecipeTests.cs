@@ -364,4 +364,36 @@ public class RecipeTests : DocsTest
         Assert.Contains("Choose a trail", cut.Find("[aria-label='Trail details']").TextContent);
         Assert.Equal("polite", cut.Find("[aria-label='Trail details']").GetAttribute("aria-live"));
     }
+
+    [Fact]
+    public async Task FileImportExample_ShouldPutEveryRowInTheGrid_WhenTheFileOutlastsAProgressUpdate()
+    {
+        var root = Render<TbRoot>();
+        var cut = Render<RecipeFileImportExample>();
+        var lines = Enumerable.Range(1, 250).Select(at => $"Trail {at},{at}.5").Append("half a line");
+
+        await cut.Tb().FileUpload("Trail list").ChooseAsync(
+            InputFileContent.CreateFromText(string.Join('\n', lines), "trails.csv"));
+
+        cut.WaitForAssertion(() => Assert.Equal("1–10 of 250", cut.Find("[data-part=summary]").TextContent.Trim()));
+        Assert.Equal(["Line 251, \"half a line\", isn't a name and a length."],
+            cut.FindAll("[role=alert] li").Select(item => item.TextContent));
+        Assert.Contains("Imported 250 trails.", root.Find("[data-part=toast]").TextContent);
+    }
+
+    [Fact]
+    public async Task FileImportExample_ShouldListTenSkippedLinesAndCountTheRest_WhenNoLineIsATrail()
+    {
+        var root = Render<TbRoot>();
+        var cut = Render<RecipeFileImportExample>();
+        var lines = Enumerable.Range(1, 12).Select(at => $"Note {at}");
+
+        await cut.Tb().FileUpload("Trail list").ChooseAsync(
+            InputFileContent.CreateFromText(string.Join('\n', lines), "notes.csv"));
+
+        cut.WaitForAssertion(() => Assert.Equal(10, cut.FindAll("[role=alert] li").Count));
+        Assert.Contains("And 2 more.", cut.Find("[role=alert]").TextContent);
+        Assert.Empty(cut.FindAll("table"));
+        Assert.Contains("No trails were imported.", root.Find("[data-part=toast]").TextContent);
+    }
 }
