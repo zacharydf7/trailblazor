@@ -337,6 +337,27 @@ public class TbAppShellTests : BunitContext
     }
 
     [Fact]
+    public void BottomNavigation_ShouldBeANavigationLandmarkNamedLikeTheNavigation_WhenGiven()
+    {
+        var cut = RenderShell(parameters => parameters.Add(shell => shell.BottomNavigation, Menu)
+            .Add(shell => shell.Labels, new() { Navigation = "Trail log" }));
+
+        var bar = cut.Find("nav[data-part=bottom-navigation]");
+        Assert.Equal("Trail log", bar.GetAttribute("aria-label"));
+        Assert.Equal("Trails", bar.QuerySelector("a[data-part=link]")!.TextContent);
+        Assert.Contains("tb-app-shell--bottom-navigation", cut.Find("[data-part=app-shell]").ClassList);
+    }
+
+    [Fact]
+    public void BottomNavigation_ShouldBeLeftOut_WhenNotGiven()
+    {
+        var cut = RenderShell();
+
+        Assert.Empty(cut.FindAll("[data-part=bottom-navigation]"));
+        Assert.DoesNotContain("tb-app-shell--bottom-navigation", cut.Find("[data-part=app-shell]").ClassList);
+    }
+
+    [Fact]
     public void AppBar_ShouldShowNoMenuButton_WhenItIsOutsideAShell()
     {
         var cut = Render<TbAppBar>(parameters => parameters.Add(bar => bar.Start, "logo")

@@ -454,4 +454,47 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Aside(page)).ToHaveCountAsync(0);
         await Expect(button).ToBeFocusedAsync();
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task BottomNavigation_ShouldStayAtTheBottomAndMarkThePage_WhenTheWindowIsNarrow(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell?bottom=true", Narrow);
+        var bar = page.GetByRole(AriaRole.Navigation, new() { Name = "Main" });
+        var trips = bar.GetByRole(AriaRole.Link, new() { Name = "Trips" });
+        await Expect(bar.GetByRole(AriaRole.Link, new() { Name = "Home" }))
+            .ToHaveAttributeAsync("aria-current", "page");
+        var box = (await bar.BoundingBoxAsync())!;
+        Assert.Equal(800, Math.Round(box.Y + box.Height));
+
+        await trips.ClickAsync();
+
+        await Expect(page).ToHaveURLAsync(new Regex("/app-shell/trips\\?bottom=true$"));
+        await Expect(trips).ToHaveAttributeAsync("aria-current", "page");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task BottomNavigation_ShouldBeHidden_WhenTheWindowIsWide(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell?bottom=true");
+
+        await Expect(Beside(page)).ToBeVisibleAsync();
+        await Expect(page.Locator("[data-part=bottom-navigation]")).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task BottomNavigation_ShouldScrollAFocusedControlOutFromUnderTheBar_WhenTheBarCoversIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell?bottom=true", Narrow);
+        var button = page.GetByRole(AriaRole.Button, new() { Name = "At the end" });
+        await button.EvaluateAsync(
+            "button => scrollTo(0, button.getBoundingClientRect().top + scrollY - innerHeight + 20)");
+        await page.WaitForFunctionAsync("() => scrollY > 0");
+
+        await button.FocusAsync();
+
+        var bar = (await page.Locator("[data-part=bottom-navigation]").BoundingBoxAsync())!;
+        var box = (await button.BoundingBoxAsync())!;
+        Assert.True(box.Y + box.Height <= bar.Y + 1,
+            $"The focused button ends at {box.Y + box.Height}, under the bar at {bar.Y}.");
+    }
 }

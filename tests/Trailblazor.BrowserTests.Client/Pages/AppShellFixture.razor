@@ -4,7 +4,8 @@
 
 @* Its links go to pages of its own, so following one keeps the shell on screen. *@
 <TbAppShell @bind-AsideOpen="_asideOpen" Labels="_labels"
-            DrawerBelow="@(Below is null ? Breakpoint.Md : Enum.Parse<Breakpoint>(Below))">
+            DrawerBelow="@(Below is null ? Breakpoint.Md : Enum.Parse<Breakpoint>(Below))"
+            BottomNavigation="@(Bottom ? BottomLinks : null)">
     <Header>
         <TbAppBar>
             <ChildContent>Trail log</ChildContent>
@@ -27,6 +28,7 @@
         <h1>@(Rest ?? "home")</h1>
         <button type="button">After the heading</button>
         <div style="block-size: 3000px"></div>
+        <button type="button">At the end</button>
     </ChildContent>
     <Aside>
         <label>Trip notes <input /></label>
@@ -40,6 +42,16 @@
     // The shell's DrawerBelow, by name, such as ?below=Lg.
     [SupplyParameterFromQuery]
     public string? Below { get; set; }
+
+    // Shows the bar of links along the bottom, with ?bottom=true, which its links keep.
+    [SupplyParameterFromQuery]
+    public bool Bottom { get; set; }
+
+    private static readonly RenderFragment BottomLinks = @<TbNavMenu>
+        <TbNavLink Href="app-shell?bottom=true" Match="NavLinkMatch.All" Icon="BuiltInIcons.Calendar">Home</TbNavLink>
+        <TbNavLink Href="app-shell/trips?bottom=true" Icon="BuiltInIcons.Search">Trips</TbNavLink>
+        <TbNavLink Href="app-shell/settings/profile?bottom=true" Icon="BuiltInIcons.Person">Profile</TbNavLink>
+    </TbNavMenu>;
 
     private readonly AppShellLabels _labels = new() { Aside = "Trip details" };
     private bool _asideOpen;

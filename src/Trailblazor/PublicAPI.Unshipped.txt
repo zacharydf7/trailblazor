@@ -9408,4 +9408,9 @@ Trailblazor.TbAppShell.Breakpoint.set -> void
 =======
 Trailblazor.TbAppShell.DrawerBelow.get -> Trailblazor.Breakpoint
 Trailblazor.TbAppShell.DrawerBelow.set -> void
+<<<<<<< HEAD
 >>>>>>> adf4286d (Rename the shell's Breakpoint to DrawerBelow and refocus the page when the aside leaves)
+=======
+Trailblazor.TbAppShell.BottomNavigation.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbAppShell.BottomNavigation.set -> void
+>>>>>>> cd4c8a5a (Add bottom navigation to the app shell for narrow windows)

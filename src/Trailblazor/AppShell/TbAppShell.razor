@@ -14,7 +14,8 @@
                 Header is null ? "tb-app-shell--no-header" : null,
                 Navigation is null ? "tb-app-shell--no-navigation" : null,
                 _collapsed && Navigation is not null ? "tb-app-shell--collapsed" : null,
-                AsideBeside ? "tb-app-shell--aside" : null, Class)">
+                AsideBeside ? "tb-app-shell--aside" : null,
+                BottomNavigation is null ? null : "tb-app-shell--bottom-navigation", Class)">
     @* An ordinary link before the page is interactive; once it is, it moves focus to the content itself. *@
     <a href="@SkipHref" data-part="skip-link" class="tb-app-shell__skip" @onclick="SkipAsync"
        @onclick:preventDefault>@(Labels.SkipLink ?? Localizer[TbStrings.AppShellSkipToContent])</a>
@@ -36,6 +37,12 @@
         @if (Footer is not null)
         {
             <footer data-part="footer" class="tb-app-shell__footer">@Footer</footer>
+        }
+        @* The stylesheet shows it only below DrawerBelow, where the navigation beside the page is hidden. *@
+        @if (BottomNavigation is not null)
+        {
+            <nav aria-label="@NavigationName" data-part="bottom-navigation"
+                 class="tb-app-shell__bottom">@BottomNavigation</nav>
         }
         @* On a narrow window the navigation beside the page is hidden, and opens in this drawer instead. *@
         @if (Navigation is not null)
@@ -100,6 +107,13 @@
     /// and opens in a drawer from the app bar's menu button on a narrow one.</summary>
     [Parameter]
     public RenderFragment? Navigation { get; set; }
+
+    /// <summary>Three to five of the app's main destinations, usually a <see cref="TbNavMenu"/> of
+    /// <see cref="TbNavLink"/> items with icons, in a bar along the bottom of a window narrower than
+    /// <see cref="DrawerBelow"/>, as phone apps have. It is hidden on a wider window. The app bar's menu button still
+    /// opens <see cref="Navigation"/> in a drawer, for the rest of the app.</summary>
+    [Parameter]
+    public RenderFragment? BottomNavigation { get; set; }
 
     /// <summary>The page's content, in the <c>main</c> landmark.</summary>
     [Parameter]

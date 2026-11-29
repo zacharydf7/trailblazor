@@ -1,0 +1,29 @@
+@* Framed and given a height, so the shell fits on this page; in an app it fills the window. *@
+<div style="block-size: 24rem; overflow: auto; border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
+    <TbAppShell Style="--tb-app-shell-height: 24rem">
+        <Header>
+            <TbAppBar>Trail log</TbAppBar>
+        </Header>
+        <Navigation>
+            <TbNavMenu>
+                <TbNavLink Href="components/app-shell" Icon="ExampleIcons.Trail">Trips</TbNavLink>
+                <TbNavLink Href="components/card" Icon="ExampleIcons.Folder">Saved trails</TbNavLink>
+                <TbNavLink Href="components/drawer" Icon="ExampleIcons.Search">Find a trail</TbNavLink>
+                <TbNavLink Href="components/tabs" Icon="ExampleIcons.Gear">Settings</TbNavLink>
+            </TbNavMenu>
+        </Navigation>
+        <BottomNavigation>
+            <TbNavMenu>
+                <TbNavLink Href="components/app-shell" Icon="ExampleIcons.Trail">Trips</TbNavLink>
+                <TbNavLink Href="components/card" Icon="ExampleIcons.Folder">Saved</TbNavLink>
+                <TbNavLink Href="components/drawer" Icon="ExampleIcons.Search">Find</TbNavLink>
+            </TbNavMenu>
+        </BottomNavigation>
+        <ChildContent>
+            <TbStack Gap="3" class="tb-p-4">
+                <TbText TextStyle="TextStyle.Title">Trips</TbText>
+                <TbText>On a window narrower than 768px, the three main pages sit in a bar along the bottom.</TbText>
+            </TbStack>
+        </ChildContent>
+    </TbAppShell>
+</div>

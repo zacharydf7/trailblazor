@@ -6664,6 +6664,12 @@ public static class ExampleCatalog
                     + "Here it's `Lg`, for pages that need room beside the navigation. The window's width decides, "
                     + "not the shell's, so the layout is right from the first paint, before the page is interactive.",
                     typeof(AppShellDrawerBelowExample)),
+                new("bottom-navigation", "Bottom navigation", "`BottomNavigation` holds three to five of the app's "
+                    + "main pages, as a `TbNavMenu` of `TbNavLink` items with icons, in a bar along the bottom of a "
+                    + "window narrower than `DrawerBelow`, the way phone apps do. Each link shows its icon above a "
+                    + "short label and marks the current page, as in the menu. The bar is hidden on a wider window, "
+                    + "and the menu button still opens the whole `Navigation` in a drawer. Narrow the window below "
+                    + "768px to see it here.", typeof(AppShellBottomNavigationExample)),
                 new("nav-menu", "Nav menu", "Each `TbNavLink` is marked as the current page when the address matches "
                     + "it, the same way Blazor's `NavLink` matches: under its address by default, or exactly with "
                     + "`Match=\"NavLinkMatch.All\"`, as the home page needs. `End` holds a badge or a count. A "
@@ -6702,6 +6708,11 @@ public static class ExampleCatalog
                         </TbNavMenu>
                     </Navigation>
                     <ChildContent>@Body</ChildContent>
+                    <BottomNavigation>
+                        <TbNavMenu>
+                            <TbNavLink Href="…" Icon="…">…</TbNavLink>
+                        </TbNavMenu>
+                    </BottomNavigation>
                     <Aside>…</Aside>
                 </TbAppShell>
                 """,
@@ -6721,6 +6732,8 @@ public static class ExampleCatalog
                     + "`main` landmark.",
                 "The menu button is named by `Labels.Menu` (\"Navigation\" by default), which also titles the "
                     + "drawer.",
+                "The bar along the bottom is a `navigation` landmark with the same name as the navigation beside "
+                    + "the page, which is hidden whenever the bar shows.",
                 "The aside is a `complementary` landmark named by `Labels.Aside` (\"Side panel\" by default), which "
                     + "also titles its drawer.",
                 "The skip link reads \"Skip to content\", or `Labels.SkipLink`.",
@@ -6751,6 +6764,8 @@ public static class ExampleCatalog
                 "Use `Match=\"NavLinkMatch.All\"` on the link to the home page, which every address starts with.",
                 "Give an aside a button that opens and closes it, with `aria-expanded` saying whether it's open, and "
                     + "name it with `Labels.Aside` for what it holds.",
+                "Give each link in `BottomNavigation` an icon and a short label, and keep to three to five links; "
+                    + "put only links there, no groups.",
                 "If the app bar isn't the default 3.5rem tall, set `--tb-app-bar-height` to its height on the "
                     + "root, so a control reached with Shift+Tab scrolls into view below the bar instead of under it.",
             ],
@@ -6783,6 +6798,7 @@ public static class ExampleCatalog
                 new("navigation", "The navigation beside the page."),
                 new("main", "The page's content."),
                 new("aside", "The aside beside the page."),
+                new("bottom-navigation", "The bar of links along the bottom of a narrow window."),
                 new("footer", "The content after the page."),
                 new("app-bar", "The bar across the top."),
                 new("menu-button", "The button that opens the navigation drawer on a narrow window."),
