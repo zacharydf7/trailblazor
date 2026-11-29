@@ -2765,9 +2765,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         AnnouncePageRange();
     });
 
+    // A move that a newer one overtook leaves its read-out to the newer one, whose load is still running.
     private void AnnouncePageRange()
     {
-        if (!_failed && _pageSize is { } size && _total > 0)
+        if (!_failed && !_loading && _pageSize is { } size && _total > 0)
         {
             Announcer.Polite(PageRangeText(size));
         }

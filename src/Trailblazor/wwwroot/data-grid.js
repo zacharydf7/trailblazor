@@ -1286,7 +1286,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
             }
 
             // A group's heading isn't a row to select, so the range stops at the nearest row on the way back to the
-            // row left, and picks up again past the heading.
+            // row focus left, and picks up again past the heading.
             const lines = linesOf(table);
             const back = to > index ? -1 : 1;
             let at = lines.indexOf(reached);
@@ -1298,9 +1298,10 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
                 extendTo(lines[at], row.dataset.key);
             }
         };
-        // Shift with a page key, or Ctrl+Home or End, selects as far as the first or last row, not onto the headers,
-        // the pinned rows or the totals.
-        const selecting = event.shiftKey && (selectsMany(table) || selectsCells());
+        // Shift with a page key, or Ctrl+Home or End, from a row selects as far as the first or last row, not onto the
+        // headers, the pinned rows or the totals.
+        const selecting = event.shiftKey && row.parentElement !== table.tHead && row.parentElement !== table.tFoot
+            && (selectsMany(table) || selectsCells());
         const inBody = to => {
             const head = rows.filter(line => line.parentElement === table.tHead).length;
             const foot = rows.filter(line => line.parentElement === table.tFoot).length;

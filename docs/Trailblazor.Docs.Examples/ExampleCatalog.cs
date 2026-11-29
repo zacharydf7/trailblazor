@@ -12166,7 +12166,8 @@ public static class ExampleCatalog
                 new(["Shift+Home", "Shift+End"], "Chooses the options from the active one to the first or last, and "
                     + "moves there. Ctrl or Cmd with them does the same.")
                     { When = "In a `TbMultiListBox`" },
-                new(["Shift+Space"], "Chooses the options from the one last chosen or toggled to the active one.")
+                new(["Shift+Space"], "Chooses the options from the active one to the one last chosen or toggled, or "
+                    + "the active one alone when none has been.")
                     { When = "In a `TbMultiListBox`" },
             ],
             Labeling =
@@ -12256,10 +12257,10 @@ public static class ExampleCatalog
                 "An option with a `TelemetryName`, such as `\"size-large\"`, counts `trailblazor.control.used` each "
                     + "time it is chosen on its own. A disabled or read-only list box chooses nothing, so it counts "
                     + "nothing; the value is never recorded.",
-                "Choosing several at once, or with Shift+Up or Shift+Down, doesn't count each option. A list box "
-                    + "with its own `TelemetryName` counts one use instead, with `trailblazor.action` `select_all` for "
-                    + "Ctrl+A or `select_range` for Shift+click, Shift+Up or Shift+Down. Its `trailblazor.input` says "
-                    + "whether the pointer or the keys chose the options.",
+                "Choosing several at once, or with a Shift key, doesn't count each option. A list box with its own "
+                    + "`TelemetryName` counts one use instead, with `trailblazor.action` `select_all` for Ctrl+A or "
+                    + "`select_range` for Shift+click, Shift+Up, Shift+Down, Shift+Home, Shift+End or Shift+Space. Its "
+                    + "`trailblazor.input` says whether the pointer or the keys chose the options.",
             ],
         },
         new("transfer-list", "Transfer list", ExampleCategory.Inputs,
@@ -16030,8 +16031,9 @@ public static class ExampleCatalog
                     + "one row more than asked. The pager then offers the pages up to the furthest reached and the "
                     + "next, with no first or last page buttons, and reads \"of many\", until the page that says no "
                     + "more follow gives the count. A virtualized grid instead leaves room to scroll one page past "
-                    + "the rows loaded, and loads that page as it comes into view. Until a page says no more follow, "
-                    + "its `aria-rowcount` is -1, which tells screen readers the count isn't known.",
+                    + "the rows loaded, and loads that page as it comes into view. Either way, until a page says no "
+                    + "more follow, the table's `aria-rowcount` is -1, which tells screen readers the count isn't "
+                    + "known.",
                     typeof(DataGridUncountedExample)),
                 new("prerendered-rows", "Rows from a prerendered page", "On a prerendered page, a grid with a "
                     + "`DataProvider` and no `Virtualize` asks it twice: once while the page prerenders and again "
@@ -16084,7 +16086,8 @@ public static class ExampleCatalog
                 new(["Shift+Up", "Shift+Down"], "Extends the selected rows, and moving back shrinks the range.")
                     { When = "With cell navigation and `SelectionMode.Multiple`" },
                 new(["Shift+Page Up", "Shift+Page Down"], "Extends the selected rows by a screenful, stopping at the "
-                    + "first or last row.") { When = "With cell navigation and `SelectionMode.Multiple`" },
+                    + "first or last row, and moving back shrinks the range.")
+                    { When = "With cell navigation and `SelectionMode.Multiple`" },
                 new(["Ctrl+Shift+Home", "Ctrl+Shift+End"], "Extends the selected rows to the first or last row, "
                     + "and moves there. Cmd does the same.")
                     { When = "With cell navigation and `SelectionMode.Multiple`" },
@@ -16228,9 +16231,10 @@ public static class ExampleCatalog
                 "When one change selects or unselects several rows, such as Ctrl+A, the header's checkbox or a "
                     + "Shift+click, the number of rows selected is read out, such as \"5 selected\" "
                     + "(`Labels.SelectedCount`). A change to one row isn't, since the row says so itself.",
-                "Focus stays on the pager when it moves to another page, or when another page size is chosen, so "
-                    + "the rows the page now shows are read out, as the summary words them, such as \"3–4 of 5\" "
-                    + "(`Labels.Range`).",
+                "When the pager moves to another page, or another page size is chosen, the rows the page now "
+                    + "shows are read out, as the summary words them, such as \"3–4 of 5\" (`Labels.Range`, or "
+                    + "`Labels.RangeOfMany` when the `DataProvider` doesn't count its rows), since focus stays on the "
+                    + "pager.",
                 "After a filter or the search changes, the count of rows shown is read out, such as \"Rows shown: 2.\", or "
                     + "\"Rows shown: at least 10.\" when the `DataProvider` doesn't count the rows and more follow.",
                 "A failed load and a `DataProvider` load with no rows are read out. With `EmptyContent`, set "
@@ -16268,10 +16272,11 @@ public static class ExampleCatalog
                 "A pinned column moves to its side of the table in the page's order too, so screen readers and Tab "
                     + "reach its cells in the order they show.",
                 "With `Virtualize` or a `PageSize`, the table's `aria-rowcount` holds the number of rows, headers, "
-                    + "pinned rows and rows being added included, and each drawn row's `aria-rowindex` its place, so "
-                    + "screen readers can say where a row is among rows that aren't drawn, such as row 4 for the first "
-                    + "row of page 2. A `DataProvider` that doesn't count its rows makes the count -1. A paged grid "
-                    + "with a `DetailTemplate`, or with child rows, leaves both out.",
+                    + "pinned rows, totals and rows being added included, and each drawn row's `aria-rowindex` its "
+                    + "place, so screen readers can say where a row is among rows that aren't drawn, such as row 12 "
+                    + "for the first row of page 2 with ten rows a page and one header row. A `DataProvider` that "
+                    + "doesn't count its rows makes the count -1. A paged grid with a `DetailTemplate`, or with "
+                    + "child rows, leaves both out.",
                 "While rows load the table is `aria-busy`, and while a group from a `DataProvider` loads its rows, "
                     + "its heading row is.",
                 "When a group from a `DataProvider` fails to load its rows, the grid reads out that the rows "

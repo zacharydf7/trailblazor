@@ -114,7 +114,7 @@ public class ListBoxExampleTests : DocsTest
 
         Assert.Equal(["Down", "Down", "Up", "Home", "End", "Page Up", "Page Down", "A letter", "Space", "Down", "Up",
             "Home", "End", "Page Up", "Page Down", "Ctrl", "A", "Cmd", "A", "A letter", "Space", "Shift", "Down", "Shift",
-            "Up"],
+            "Up", "Shift", "Home", "Shift", "End", "Shift", "Space"],
             cut.FindAll("kbd").Select(key => key.TextContent));
         Assert.DoesNotContain("ReadOnly", cut.Find("ul[aria-label=Accessibility]").TextContent);
     }

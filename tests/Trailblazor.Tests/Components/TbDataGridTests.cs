@@ -618,6 +618,33 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
+    public async Task Pager_ShouldReadOutOnlyThePageItLandsOn_WhenASecondMoveOvertakesTheFirstsLoad()
+    {
+        var host = Render<AnnouncerHost>();
+        List<TaskCompletionSource<GridResult<Trail>>> loads = [];
+        var cut = RenderProvided((request, _) =>
+        {
+            if (request.StartIndex == 0)
+            {
+                return Task.FromResult(new GridResult<Trail>([.. Trails.Take(2)], 10));
+            }
+
+            loads.Add(new TaskCompletionSource<GridResult<Trail>>());
+            return loads[^1].Task;
+        });
+        var next = () => cut.Find("nav[aria-label='Pages of Trails'] [data-part=next]").ClickAsync(new());
+        var first = next();
+        var second = next();
+
+        await cut.InvokeAsync(() => loads[0].SetResult(new GridResult<Trail>([.. Trails.Skip(2).Take(2)], 10)));
+        await cut.InvokeAsync(() => loads[1].SetResult(new GridResult<Trail>([.. Trails.Skip(4)], 10)));
+        await Task.WhenAll(first, second);
+
+        host.WaitForAssertion(() => Assert.Equal(["5–6 of 10"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
     public async Task PageSize_ShouldReadOutTheRowsShown_WhenAnotherIsChosen()
     {
         var host = Render<AnnouncerHost>();

@@ -267,6 +267,18 @@ public class TbDataGridGroupTests : BunitContext
     }
 
     [Fact]
+    public async Task Groups_ShouldNumberTheHeadingsAgain_WhenAGroupOnAPagedGridCloses()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Difficulty"])
+            .Add(grid => grid.PageSize, 10));
+
+        await cut.FindAll("[data-part=group-toggle]")[0].ClickAsync(new());
+
+        Assert.Equal(["2", "3"], cut.FindAll("tr[data-part=group]").Take(2)
+            .Select(row => row.GetAttribute("aria-rowindex")));
+    }
+
+    [Fact]
     public async Task Groups_ShouldShowOnlyTheirHeadings_WhenEveryGroupIsClosed()
     {
         var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Difficulty"]));

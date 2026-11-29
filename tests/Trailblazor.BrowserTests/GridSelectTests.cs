@@ -102,6 +102,19 @@ public class GridSelectTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldStayOnTheHeadersAndSelectNothing_WhenShiftPageUpIsPressedThere(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var header = Grid(page).GetByRole(AriaRole.Columnheader, new() { Name = "Name", Exact = true });
+        await header.FocusAsync();
+
+        await page.Keyboard.PressAsync("Shift+PageUp");
+
+        await Expect(header).ToBeFocusedAsync();
+        await Expect(Selected(page)).ToHaveTextAsync("");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Grid_ShouldExtendTheSelectionToTheFirstRow_WhenControlShiftHomeIsPressed(string browser)
     {
         var page = await OpenReadyAsync(browser);
