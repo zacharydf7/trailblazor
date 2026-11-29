@@ -16,9 +16,9 @@ public sealed record QueryField(string Key, string Label, QueryFieldKind Kind)
     /// <summary>The values a <see cref="QueryFieldKind.Choice"/> field offers, in order.</summary>
     public IReadOnlyList<QueryChoice> Choices { get; init; } = [];
 
-    /// <summary>Draws the condition's value editor in place of the built-in one for <see cref="Kind"/>, such as a
-    /// lookup or a control of your own, from a <see cref="QueryValueContext"/> with the value, the comparison, the
-    /// name to give the editor and a way to set the value. <see cref="Kind"/> still picks the comparisons. A
+    /// <summary>Draws the condition's value editor, such as a lookup or a control of your own, in place of the
+    /// built-in one for <see cref="Kind"/>. It gets a <see cref="QueryValueContext"/> with the value, the comparison,
+    /// the name to give the editor and a way to set the value. <see cref="Kind"/> still picks the comparisons. A
     /// <see cref="FilterOperator.Between"/> condition draws it twice, once for each end of its range.</summary>
     public RenderFragment<QueryValueContext>? ValueTemplate { get; init; }
 

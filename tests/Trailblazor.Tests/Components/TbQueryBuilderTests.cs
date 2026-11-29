@@ -92,7 +92,8 @@ public class TbQueryBuilderTests : BunitContext
         await Search(cut).Condition(2).Select("Comparison").ChooseAsync("Is any of");
         await Search(cut).Condition(2).Select("Value").ChooseAsync("Easy", "Hard");
 
-        Assert.Equal(["Is", "Isn't", "Before", "On or before", "After", "On or after", "Between", "Is empty", "Isn't empty"],
+        Assert.Equal(["Is", "Isn't", "Before", "On or before", "After", "On or after", "Between", "Is empty",
+            "Isn't empty"],
             Search(cut).Condition(1).Select("Comparison").Options);
         Assert.Equal(new GridFilter("Difficulty", FilterOperator.IsAnyOf, new object[] { Difficulty.Easy, Difficulty.Hard }),
             Last.Conditions[1]);

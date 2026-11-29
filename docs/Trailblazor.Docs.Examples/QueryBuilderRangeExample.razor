@@ -5,13 +5,13 @@
 </TbStack>
 
 @code {
-    // Trails from 5 to 12 km opened in the summer, leaving out the hard ones.
+    // Trails from 5 to 12 km opened since June, leaving out the hard ones.
     private QueryGroup _query = new()
     {
         Conditions =
         [
             new("LengthKm", FilterOperator.Between, new object?[] { 5m, 12m }),
-            new("Opened", FilterOperator.Between, new object?[] { new DateOnly(2026, 6, 1), new DateOnly(2026, 8, 31) }),
+            new("Opened", FilterOperator.Between, new object?[] { new DateOnly(2026, 6, 1), null }),
             new("Difficulty", FilterOperator.IsNoneOf, new[] { Difficulty.Hard }),
         ],
     };

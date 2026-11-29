@@ -6,20 +6,21 @@ namespace Trailblazor;
 
 public sealed partial record QueryGroup
 {
-    /// <summary>The query as an OData <c>$filter</c>, such as <c>contains(tolower(Name),'ridge') and LengthKm ge 8</c>,
-    /// for an API that takes one. It matches the items <see cref="ToExpression{T}"/> matches: each condition's column
-    /// names one of <typeparamref name="T"/>'s public properties, text compares in lower case, and a date matches a
-    /// <see cref="DateTime"/> or <see cref="DateTimeOffset"/> anywhere on that day through <c>date()</c>. A quote in
-    /// text is doubled, and an enum value is written as its name in quotes, as OData 4.01 allows. A condition still
-    /// waiting for its value is left out, and a query with nothing to check gives an empty string, so leave out
-    /// <c>$filter</c>. Escape the text, such as with <see cref="Uri.EscapeDataString(string)"/>, to put it in an
-    /// address.</summary>
+    /// <summary>The query as an OData <c>$filter</c>, such as <c>tolower(Region) eq 'north ridge' and LengthKm ge 8</c>,
+    /// for an API that takes one. It compares as <see cref="ToExpression{T}"/> does: each condition's column names one
+    /// of <typeparamref name="T"/>'s public properties, text compares in lower case, missing text meets only the
+    /// negative comparisons, and a day matches a <see cref="DateTime"/> anywhere on that day through <c>date()</c>. A
+    /// quote in text is doubled, and an enum value is written as its name in quotes, as OData 4.01 allows. A value
+    /// other than text, a number, a day, yes or no, or an enum value throws. A condition still waiting for its value
+    /// is left out, and a query with nothing to check gives an empty string; leave <c>$filter</c> out of the request
+    /// then. Escape the text, such as with <see cref="Uri.EscapeDataString(string)"/>, to put it in an address.
+    /// </summary>
     public string ToODataFilter<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>() =>
         ODataOf(this, typeof(T), inner: false) ?? "";
 
-    // An inner group of two or more parts is wrapped in parentheses, since OData's and comes before its or, and so is
-    // a group with Not.
+    // An inner group of two or more parts is wrapped in parentheses, since OData's and comes before its or. A group
+    // with Not always is, inside not (...).
     private static string? ODataOf(QueryGroup group,
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type, bool inner)
     {
@@ -63,17 +64,20 @@ public sealed partial record QueryGroup
 
         if (plain == typeof(string))
         {
+            // The server lowers its text without the app's culture, so the values are lowered the invariant way.
+            string Text(object value) => Quoted(value.ToString()!.ToLowerInvariant());
             var lowered = $"tolower({name})";
-            var wanted = Quoted(Lowered(values[0]));
+            var wanted = Text(values[0]);
+            // OData's functions give null for missing text, and not of null is still null, so each function settles
+            // the null case itself, as ToExpression does.
             return condition.Operator switch
             {
-                FilterOperator.IsAnyOf => Joined(values.Select(value => $"{lowered} eq {Quoted(Lowered(value))}"), "or"),
-                FilterOperator.IsNoneOf => Joined(values.Select(value => $"{lowered} ne {Quoted(Lowered(value))}"), "and"),
-                FilterOperator.Contains => $"contains({lowered},{wanted})",
-                // OData's functions give null for missing text, which meets no test, so missing text is let in by name.
+                FilterOperator.IsAnyOf => Joined(values.Select(value => $"{lowered} eq {Text(value)}"), "or"),
+                FilterOperator.IsNoneOf => Joined(values.Select(value => $"{lowered} ne {Text(value)}"), "and"),
+                FilterOperator.Contains => $"({name} ne null and contains({lowered},{wanted}))",
                 FilterOperator.DoesNotContain => $"({name} eq null or not contains({lowered},{wanted}))",
-                FilterOperator.StartsWith => $"startswith({lowered},{wanted})",
-                FilterOperator.EndsWith => $"endswith({lowered},{wanted})",
+                FilterOperator.StartsWith => $"({name} ne null and startswith({lowered},{wanted}))",
+                FilterOperator.EndsWith => $"({name} ne null and endswith({lowered},{wanted}))",
                 FilterOperator.NotEqualTo => $"{lowered} ne {wanted}",
                 _ => $"{lowered} eq {wanted}",
             };

@@ -63,8 +63,8 @@ public sealed record GridState
     } = ReadOnlyDictionary<string, ColumnPin>.Empty;
 
     /// <summary>Whether the other state has equal sorts, filters and groups in the same order, the same search, an
-    /// equal query, the same page and page size, the same column widths, the same column order, the same hidden columns and the same
-    /// pins.</summary>
+    /// equal query, the same page and page size, the same column widths, the same column order, the same hidden
+    /// columns and the same pins.</summary>
     public bool Equals(GridState? other) => other is not null && Sorts.SequenceEqual(other.Sorts)
         && Filters.SequenceEqual(other.Filters) && Search == other.Search && Equals(Query, other.Query)
         && Groups.SequenceEqual(other.Groups)

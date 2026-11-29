@@ -17,8 +17,9 @@ public sealed record GridRequest(int StartIndex, int? Count, IReadOnlyList<GridS
     public string? Search { get; init; }
 
     /// <summary>The grid's <see cref="TbDataGrid{TItem}.Query"/>, which a row must also match, or null for none. Its
-    /// conditions name columns by key, as <see cref="Filters"/> do; for columns named after the item's properties,
-    /// <see cref="QueryGroup.ToExpression{T}"/> turns it into a filter for an EF Core query.</summary>
+    /// conditions name columns by their <see cref="TbColumn{TItem}.Id"/>, as <see cref="Filters"/> do; for columns
+    /// named after the item's properties, <see cref="QueryGroup.ToExpression{T}"/> turns it into a filter for an EF
+    /// Core query.</summary>
     public QueryGroup? Query { get; init; }
 
     /// <summary>The totals to give back in <see cref="GridResult{TItem}.Totals"/>, one for each column with a

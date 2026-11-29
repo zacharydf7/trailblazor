@@ -379,13 +379,15 @@ public class TbDataGridFilterTests : BunitContext
     [Fact]
     public void State_ShouldFilterByItsQuery_WhenReadBackFromJson()
     {
-        var saved = JsonSerializer.Deserialize<GridState>(JsonSerializer.Serialize(new GridState { Query = LongNotHard }))!;
+        var json = JsonSerializer.Serialize(new GridState { Query = LongNotHard });
+        var saved = JsonSerializer.Deserialize<GridState>(json)!;
 
         var cut = RenderHikes(configure: parameters => parameters.Add(grid => grid.State, saved));
 
         Assert.Equal(["Pine Hollow", "Ridge Loop"], Names(cut));
         Assert.Equal(new GridState { Query = LongNotHard }, new GridState { Query = LongNotHard });
-        Assert.NotEqual(new GridState { Query = LongNotHard }, new GridState { Query = LongNotHard with { Not = true } });
+        Assert.NotEqual(new GridState { Query = LongNotHard },
+            new GridState { Query = LongNotHard with { Not = true } });
     }
 
     [Fact]

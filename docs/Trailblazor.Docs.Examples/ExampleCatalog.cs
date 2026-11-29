@@ -12564,20 +12564,22 @@ public static class ExampleCatalog
                     + "A group matches when all of its conditions do, or any of them, and Add group nests another "
                     + "group with its own join. "
                     + "`QueryGroup.ToExpression<T>()` turns the query into a filter for `Where`, here on a list for a "
-                    + "data grid, and the same works on an EF Core query. A [data grid](components/data-grid) also "
-                    + "takes the query as its own `Query`.", typeof(QueryBuilderExample)),
+                    + "data grid, and the same works on an EF Core query. A data grid also takes the query as its "
+                    + "own `Query`, as its [Filter by a query](components/data-grid#query) section shows.",
+                    typeof(QueryBuilderExample)),
                 new("not", "Leave matches out", "Each group's Not button makes it match the items its conditions "
                     + "leave out: with All of these, an item matches unless it meets all of them, and with Any of "
                     + "these, when it meets none of them. Here the inner group leaves out the trails on a ridge and the "
                     + "hard ones. `QueryGroup.Not` holds it, and it carries into `ToExpression<T>()`, "
                     + "`ToODataFilter<T>()` and the JSON.", typeof(QueryBuilderNotExample)),
-                new("ranges", "Ranges and exclusions", "A number or a date offers Between, which takes the start "
-                    + "and end of a range in two editors, both included; either can be left empty to leave that side "
-                    + "open. A field with choices offers Is none of beside Is any of, and switching between the two "
-                    + "keeps the chosen values. A Between condition's value is a list of its two ends, and the "
-                    + "grid's filter menu offers Between for a number too.", typeof(QueryBuilderRangeExample)),
-                new("value-template", "Your own value editor", "A field's `ValueTemplate` draws its value editor in "
-                    + "place of the built-in one, such as a lookup or a control of your own; its `Kind` still picks "
+                new("ranges", "Ranges and exclusions", "A number or a date offers Between, which takes a range's "
+                    + "start and end in two editors; both ends are included, and either can be left empty to leave "
+                    + "that side open, as the date here is. A field with choices offers Is none of beside Is any of, "
+                    + "and switching between the two keeps the chosen values. A Between condition's value is a list "
+                    + "of its two ends. A [data grid's filter menu](components/data-grid#filter-menu) offers Between "
+                    + "for a number too.", typeof(QueryBuilderRangeExample)),
+                new("value-template", "Your own value editor", "A field's `ValueTemplate` draws its value editor, "
+                    + "such as a lookup or a control of your own, in place of the built-in one; its `Kind` still picks "
                     + "the comparisons. The template gets a `QueryValueContext` with the `Value`, the `Operator`, the "
                     + "`Label` to give the editor and `SetValueAsync`, and a Between condition draws it once for each "
                     + "end. Here the ranger is picked from a list as it's typed.", typeof(QueryBuilderTemplateExample)),
@@ -12585,9 +12587,11 @@ public static class ExampleCatalog
                     + "JSON, so a saved search comes back as it was. `MaxDepth` limits how deep groups nest; here it's 2, "
                     + "so the groups inside the outer one can't have groups of their own.", typeof(QueryBuilderSaveExample)),
                 new("odata", "Send a query to an API", "`QueryGroup.ToODataFilter<T>()` writes the query as an OData "
-                    + "`$filter` for an API that takes one, matching what `ToExpression<T>()` matches: text compares in "
-                    + "lower case, a quote in text is doubled, and a date matches a date and time through `date()`. A "
-                    + "query with nothing to check gives an empty string.", typeof(QueryBuilderODataExample)),
+                    + "`$filter` for an API that takes one, comparing as `ToExpression<T>()` does: text compares in "
+                    + "lower case, a quote in text is doubled, and a day matches a date and time through `date()`. An "
+                    + "enum value is written as its name in quotes, as OData 4.01 allows. A query with nothing to "
+                    + "check gives an empty string. Escape the text, such as with `Uri.EscapeDataString`, to put it "
+                    + "in an address.", typeof(QueryBuilderODataExample)),
             ],
             Api =
             [
@@ -12607,7 +12611,7 @@ public static class ExampleCatalog
                 "The query builder is a `group` named by `Label`. Each inner group is a `group` named \"Group\" and its "
                     + "number, and each condition one named \"Condition\" and its number in its group.",
                 "A condition's fields are named Field, Comparison and Value, and a Between condition's second value "
-                    + "field To. Its remove button is named \"Remove condition\" "
+                    + "field is named To. Each condition's remove button is named \"Remove condition\" "
                     + "and its number, so a screen reader hears which condition it's in as it moves.",
                 "Each group's Not button is named by its text, \"Not\".",
                 "A `ValueTemplate` gets the name the built-in editor would have as `QueryValueContext.Label`, Value "
@@ -12666,6 +12670,11 @@ public static class ExampleCatalog
                 new("group-actions", "A group's Add condition and Add group buttons."),
                 new("add-condition", "The button that adds a condition to its group."),
                 new("add-group", "The button that adds a group inside its group."),
+            ],
+            Notes =
+            [
+                new("A group with nothing to check matches every item, with Not or without it."),
+                new("Is none of, like Isn't, matches an item with no value."),
             ],
             TestingTips =
             [
@@ -15528,9 +15537,12 @@ public static class ExampleCatalog
                 new("query", "Filter by a query", "`Query` takes a `QueryGroup`, such as a "
                     + "[query builder](components/query-builder)'s, which rows must match on top of the filters and "
                     + "the search, with its nested groups, joins and Not. Each condition names a column by its `Id`, "
-                    + "which for a `Field` column is its property's name, as `QueryField.For<T>()` names the fields, "
-                    + "and compares the column's value as its own filters do, whether or not the column is "
-                    + "`Filterable`. A `DataProvider` gets it as `GridRequest.Query`, and `GridState` keeps it.",
+                    + "which for a `Field` column is its path from the item, such as `Region`, as "
+                    + "`QueryField.For<T>()` names the fields. Each condition compares the column's value, or its "
+                    + "`FilterBy` value, as the column's own filters do, whether or not the column is `Filterable`. A "
+                    + "condition on a column the grid doesn't have is left out. A `DataProvider` gets it as "
+                    + "`GridRequest.Query`, and `GridState` keeps it, though `ToQueryParameters` leaves it out of "
+                    + "the address, so save it as JSON.",
                     typeof(DataGridQueryExample)),
                 new("group-rows", "Group rows", "The rows can be grouped by any `Groupable` column, picked from the "
                     + "\"Group by\" list or a column's menu ([Resize, move and hide columns]"
@@ -15811,7 +15823,7 @@ public static class ExampleCatalog
                 typeof(DataGridClasses),
                 typeof(GridRequest),
                 typeof(GridResult<>), typeof(GridGroup), typeof(GridGroupContext), typeof(GridSort), typeof(GridFilter), typeof(FilterOperator),
-                typeof(FilterJoin),
+                typeof(FilterJoin), typeof(QueryGroup), typeof(QueryJoin),
                 typeof(GridFilterMode), typeof(GridFilterContext), typeof(ColumnPin), typeof(GridCellEdit<>),
                 typeof(GridCellEditContext<>), typeof(GridEditMode), typeof(GridRowEdit<>), typeof(GridRowDelete<>),
                 typeof(GridState), typeof(GridExportRows), typeof(ColumnAggregate), typeof(GridAggregate), typeof(GridBatchEdit<>),

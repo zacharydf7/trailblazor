@@ -332,9 +332,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>A query rows must also match to show, such as a <see cref="TbQueryBuilder"/>'s, on top of
     /// <see cref="Filters"/> and <see cref="SearchText"/>, with its groups, joins and Not. Each condition's
     /// <see cref="GridFilter.Column"/> names a column by its <see cref="TbColumn{TItem}.Id"/>, which for a
-    /// <see cref="TbColumn{TItem}.Field"/> column is its property's name, as <see cref="QueryField.For{T}"/> names the
-    /// fields, and compares the column's value, or its <see cref="TbColumn{TItem}.FilterBy"/> value, as the column's
-    /// own filters do, whether or not the column is <see cref="TbColumn{TItem}.Filterable"/>. A condition on a column
+    /// <see cref="TbColumn{TItem}.Field"/> column is its path from the item, such as <c>Region</c>, as
+    /// <see cref="QueryField.For{T}"/> names the fields. The condition compares the column's value, or its
+    /// <see cref="TbColumn{TItem}.FilterBy"/> value, as the column's own filters do, whether or not the column is
+    /// <see cref="TbColumn{TItem}.Filterable"/>. A condition on a column
     /// that isn't there, or still waiting for its value, is left out. A <see cref="DataProvider"/> gets it as
     /// <see cref="GridRequest.Query"/>, and <see cref="State"/> keeps it.</summary>
     [Parameter]

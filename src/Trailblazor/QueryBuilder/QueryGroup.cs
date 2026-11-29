@@ -8,8 +8,8 @@ namespace Trailblazor;
 /// <summary>A group of conditions, and of groups inside it, that a <see cref="TbQueryBuilder"/> builds: an item
 /// matches when it meets all of them or any of them, as <see cref="Join"/> says, or the opposite when
 /// <see cref="Not"/> is set. It reads and writes as JSON, so a query can be saved, and <see cref="ToExpression{T}"/>
-/// turns it into a filter for a list or a database query. Two groups are equal when their joins, Not and conditions
-/// are, and their inner groups are, in the same order.</summary>
+/// turns it into a filter for a list or a database query. Two groups are equal when they have the same join and Not,
+/// and equal conditions and inner groups in the same order.</summary>
 public sealed partial record QueryGroup
 {
     /// <summary>Whether the other group has the same join and Not, equal conditions and equal inner groups, in the

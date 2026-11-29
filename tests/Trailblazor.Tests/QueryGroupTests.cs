@@ -228,7 +228,8 @@ public class QueryGroupTests
                 new()
                 {
                     Not = true, Join = QueryJoin.Or,
-                    Conditions = [new("Loop", FilterOperator.EqualTo, true), new("Sites", FilterOperator.GreaterThan, 20m)],
+                    Conditions =
+                        [new("Loop", FilterOperator.EqualTo, true), new("Sites", FilterOperator.GreaterThan, 20m)],
                 },
                 new() { Not = true },
             ],
@@ -284,10 +285,10 @@ public class QueryGroupTests
     }
 
     [Theory]
-    [InlineData("Name", FilterOperator.Contains, "O'Hara", "contains(tolower(Name),'o''hara')")]
+    [InlineData("Name", FilterOperator.Contains, "O'Hara", "(Name ne null and contains(tolower(Name),'o''hara'))")]
     [InlineData("Name", FilterOperator.DoesNotContain, "Ridge", "(Name eq null or not contains(tolower(Name),'ridge'))")]
-    [InlineData("Name", FilterOperator.StartsWith, "Pine", "startswith(tolower(Name),'pine')")]
-    [InlineData("Name", FilterOperator.EndsWith, "Flats", "endswith(tolower(Name),'flats')")]
+    [InlineData("Name", FilterOperator.StartsWith, "Pine", "(Name ne null and startswith(tolower(Name),'pine'))")]
+    [InlineData("Name", FilterOperator.EndsWith, "Flats", "(Name ne null and endswith(tolower(Name),'flats'))")]
     [InlineData("Name", FilterOperator.EqualTo, "Pine Hollow", "tolower(Name) eq 'pine hollow'")]
     [InlineData("Name", FilterOperator.NotEqualTo, "Pine Hollow", "tolower(Name) ne 'pine hollow'")]
     [InlineData("Region", FilterOperator.IsEmpty, null, "(Region eq null or Region eq '')")]
@@ -357,7 +358,8 @@ public class QueryGroupTests
             ],
         };
 
-        Assert.Equal("startswith(tolower(Name),'pine') and (Loop eq false or Sites lt 10) and Sites gt 2",
+        Assert.Equal("(Name ne null and startswith(tolower(Name),'pine')) and (Loop eq false or Sites lt 10) and "
+            + "Sites gt 2",
             query.ToODataFilter<Trail>());
         Assert.Equal("", new QueryGroup().ToODataFilter<Trail>());
     }
@@ -368,11 +370,28 @@ public class QueryGroupTests
         var query = new QueryGroup
         {
             Not = true,
-            Conditions = [new("Name", FilterOperator.StartsWith, "pine")],
+            Conditions = [new("Region", FilterOperator.Contains, "ridge")],
             Groups = [new() { Not = true, Conditions = [new("Loop", FilterOperator.EqualTo, true)] }],
         };
 
-        Assert.Equal("not (startswith(tolower(Name),'pine') and not (Loop eq true))", query.ToODataFilter<Trail>());
+        Assert.Equal("not ((Region ne null and contains(tolower(Region),'ridge')) and not (Loop eq true))",
+            query.ToODataFilter<Trail>());
+    }
+
+    [Fact]
+    public void ToODataFilter_ShouldLowerTextTheInvariantWay_WhenTheAppsCultureLowersItOtherwise()
+    {
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("tr-TR");
+        try
+        {
+            Assert.Equal("tolower(Name) eq 'istanbul'",
+                Where(new GridFilter("Name", FilterOperator.EqualTo, "ISTANBUL")).ToODataFilter<Trail>());
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = culture;
+        }
     }
 
     [Fact]

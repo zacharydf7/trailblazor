@@ -13,8 +13,8 @@ namespace Trailblazor;
 /// <see cref="TbColumn{TItem}.FilterBy"/> value's text, ignoring case; a number, date, enum value or bool for the
 /// others; a list of those for <see cref="FilterOperator.IsAnyOf"/> and <see cref="FilterOperator.IsNoneOf"/>; and a
 /// list of two, the range's start and end, for <see cref="FilterOperator.Between"/>. A number matches any numeric
-/// type and a <see cref="DateOnly"/> matches the day of a <see cref="DateTime"/> or <see cref="DateTimeOffset"/>. Unused by
-/// <see cref="FilterOperator.IsEmpty"/> and <see cref="FilterOperator.IsNotEmpty"/>.</param>
+/// type and a <see cref="DateOnly"/> matches the day of a <see cref="DateTime"/> or <see cref="DateTimeOffset"/>.
+/// Unused by <see cref="FilterOperator.IsEmpty"/> and <see cref="FilterOperator.IsNotEmpty"/>.</param>
 public sealed record GridFilter(string Column, FilterOperator Operator, object? Value = null)
 {
     /// <summary>Whether the other filter has the same column, operator, join and values, with a list of values
