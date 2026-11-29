@@ -3,16 +3,26 @@
 @using System.ComponentModel.DataAnnotations
 
 <div style="max-inline-size: 32rem; padding: 2rem">
-    <TbPropertyGrid Model="_trail" Label="Trail" />
+    <TbPropertyGrid Model="_trail" Label="Trail" OnChange="field => _changed = field.Name" />
+    <p>Changed @_changed: @_trail.Allowed, @_trail.MapColor</p>
 </div>
 
 @code {
     private readonly Trail _trail = new();
+    private string? _changed;
 
     public enum Difficulty
     {
         Easy,
         Hard,
+    }
+
+    [Flags]
+    public enum Visitors
+    {
+        None = 0,
+        Hikers = 1,
+        Cyclists = 2,
     }
 
     public sealed class Trail
@@ -27,5 +37,11 @@
 
         [Category("Status")]
         public bool Open { get; set; } = true;
+
+        [Category("Look")]
+        public Visitors Allowed { get; set; } = Visitors.Hikers;
+
+        [Display(Name = "Map color", GroupName = "Look"), DataType("Color")]
+        public string MapColor { get; set; } = "#336699";
     }
 }
