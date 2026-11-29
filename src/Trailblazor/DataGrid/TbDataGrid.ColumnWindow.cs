@@ -55,11 +55,11 @@ public partial class TbDataGrid<TItem>
         var last = Math.Clamp(_columnWindow.Last + ColumnOverscan, first, middle.Count - 1);
         _drawnColumns =
         [
-            .. _shownColumns.Where(column => column.Pinned == ColumnPin.Start).Select(column => new DrawnColumn(column)),
+            .. _shownColumns.Where(column => PinOf(column) == ColumnPin.Start).Select(column => new DrawnColumn(column)),
             new(null, middle.Take(first).Sum(PixelsOf), _spacerBefore),
             .. middle.GetRange(first, last - first + 1).Select(column => new DrawnColumn(column)),
             new(null, middle.Skip(last + 1).Sum(PixelsOf), _spacerAfter),
-            .. _shownColumns.Where(column => column.Pinned == ColumnPin.End).Select(column => new DrawnColumn(column)),
+            .. _shownColumns.Where(column => PinOf(column) == ColumnPin.End).Select(column => new DrawnColumn(column)),
         ];
     }
 
@@ -92,7 +92,7 @@ public partial class TbDataGrid<TItem>
     private string? UnpinnedWidths => VirtualizeColumns
         ? string.Join(",", Unpinned.Select(column => PixelsOf(column).ToString(CultureInfo.InvariantCulture))) : null;
 
-    private IEnumerable<TbColumn<TItem>> Unpinned => _shownColumns.Where(column => column.Pinned == ColumnPin.None);
+    private IEnumerable<TbColumn<TItem>> Unpinned => _shownColumns.Where(column => PinOf(column) == ColumnPin.None);
 
     private void OnColumnWindow(ColumnWindowEventArgs args)
     {

@@ -202,6 +202,17 @@ public class TbDataGridStateTests : BunitContext
     }
 
     [Fact]
+    public void GridState_ShouldKeepItsPins_WhenWrittenToJsonAndReadBack()
+    {
+        var pinned = new GridState { PinnedColumns = new Dictionary<string, ColumnPin> { ["Name"] = ColumnPin.End } };
+
+        var read = JsonSerializer.Deserialize<GridState>(JsonSerializer.Serialize(pinned));
+
+        Assert.Equal(pinned, read);
+        Assert.NotEqual(new GridState(), pinned);
+    }
+
+    [Fact]
     public void GridState_ShouldReadAMissingOrNullListAsEmpty_WhenReadFromJson()
     {
         var state = JsonSerializer.Deserialize<GridState>("""{"Sorts":null,"Page":3}""")!;

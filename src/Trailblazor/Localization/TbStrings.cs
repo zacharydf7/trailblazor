@@ -2105,6 +2105,25 @@ public static class TbStrings
     /// </summary>
     public const string DataGridUngroupedBy = "DataGrid.UngroupedBy";
 
+    /// <summary>"Pin {0} to the start": a column menu item that pins the column to the start; {0} is the column.
+    /// </summary>
+    public const string DataGridPinStart = "DataGrid.PinStart";
+
+    /// <summary>"Pin {0} to the end": a column menu item that pins the column to the end; {0} is the column.</summary>
+    public const string DataGridPinEnd = "DataGrid.PinEnd";
+
+    /// <summary>"Unpin {0}": a column menu item that unpins the column; {0} is the column.</summary>
+    public const string DataGridUnpin = "DataGrid.Unpin";
+
+    /// <summary>"{0} pinned to the start": read out once a column menu pins the column; {0} is the column.</summary>
+    public const string DataGridPinnedStart = "DataGrid.PinnedStart";
+
+    /// <summary>"{0} pinned to the end": read out once a column menu pins the column; {0} is the column.</summary>
+    public const string DataGridPinnedEnd = "DataGrid.PinnedEnd";
+
+    /// <summary>"{0} unpinned": read out once a column menu unpins the column; {0} is the column.</summary>
+    public const string DataGridUnpinned = "DataGrid.Unpinned";
+
     /// <summary>"{0} hidden": read out after a column is hidden from its own menu; {0} is the column.</summary>
     public const string DataGridColumnHidden = "DataGrid.ColumnHidden";
 
@@ -2901,6 +2920,12 @@ public static class TbStrings
         [DataGridStopGrouping] = "Stop grouping by {0}",
         [DataGridGroupedBy] = "Grouped by {0}",
         [DataGridUngroupedBy] = "No longer grouped by {0}",
+        [DataGridPinStart] = "Pin {0} to the start",
+        [DataGridPinEnd] = "Pin {0} to the end",
+        [DataGridUnpin] = "Unpin {0}",
+        [DataGridPinnedStart] = "{0} pinned to the start",
+        [DataGridPinnedEnd] = "{0} pinned to the end",
+        [DataGridUnpinned] = "{0} unpinned",
         [DataGridColumnHidden] = "{0} hidden",
         [DataGridTotals] = "Totals",
         [DataGridGroupTotals] = "Totals for {0}",

@@ -306,6 +306,30 @@ public sealed record DataGridLabels
     /// <see cref="TbStrings.DataGridUngroupedBy"/>.</summary>
     public string? UngroupedBy { get; init; }
 
+    /// <summary>A column menu item that pins the column to the start of the row; <c>{0}</c> is the column: "Pin {0} to
+    /// the start" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridPinStart"/>.</summary>
+    public string? PinStart { get; init; }
+
+    /// <summary>A column menu item that pins the column to the end of the row; <c>{0}</c> is the column: "Pin {0} to
+    /// the end" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridPinEnd"/>.</summary>
+    public string? PinEnd { get; init; }
+
+    /// <summary>A column menu item that unpins the column; <c>{0}</c> is the column: "Unpin {0}" in English. Leave it
+    /// null for the app's text for <see cref="TbStrings.DataGridUnpin"/>.</summary>
+    public string? Unpin { get; init; }
+
+    /// <summary>Read out once a column menu pins the column to the start; <c>{0}</c> is the column: "{0} pinned to the
+    /// start" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridPinnedStart"/>.</summary>
+    public string? PinnedStart { get; init; }
+
+    /// <summary>Read out once a column menu pins the column to the end; <c>{0}</c> is the column: "{0} pinned to the
+    /// end" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridPinnedEnd"/>.</summary>
+    public string? PinnedEnd { get; init; }
+
+    /// <summary>Read out once a column menu unpins the column; <c>{0}</c> is the column: "{0} unpinned" in English.
+    /// Leave it null for the app's text for <see cref="TbStrings.DataGridUnpinned"/>.</summary>
+    public string? Unpinned { get; init; }
+
     /// <summary>Read out after a column is hidden from its own menu; <c>{0}</c> is the column: "{0} hidden" in English.
     /// Leave it null for the app's text for <see cref="TbStrings.DataGridColumnHidden"/>.</summary>
     public string? ColumnHidden { get; init; }

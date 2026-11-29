@@ -205,7 +205,8 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
 
     /// <summary>Keeps the column in view at the start or end of the row while the rows scroll sideways. A pinned
     /// column moves to its side, after any earlier column pinned to the same side. A column pinned at the start pins
-    /// the selection and order columns with it.</summary>
+    /// the selection and order columns with it. With the grid's <see cref="TbDataGrid{TItem}.PinnableColumns"/>, a
+    /// pin the user picks from the column's menu overrides this one.</summary>
     [Parameter]
     public ColumnPin Pinned { get; set; }
 

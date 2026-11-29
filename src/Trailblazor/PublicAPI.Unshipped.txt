@@ -9134,3 +9134,25 @@ Trailblazor.TbMultiTreeSelect<TItem, TKey>.MaxSelected.set -> void
 Trailblazor.TreeSelectLabels.LimitReached.get -> string?
 Trailblazor.TreeSelectLabels.LimitReached.init -> void
 override Trailblazor.TbMultiTreeSelect<TItem, TKey>.OnAfterRender(bool firstRender) -> void
+Trailblazor.DataGridLabels.PinStart.get -> string?
+Trailblazor.DataGridLabels.PinStart.init -> void
+const Trailblazor.TbStrings.DataGridPinStart = "DataGrid.PinStart" -> string!
+Trailblazor.DataGridLabels.PinEnd.get -> string?
+Trailblazor.DataGridLabels.PinEnd.init -> void
+const Trailblazor.TbStrings.DataGridPinEnd = "DataGrid.PinEnd" -> string!
+Trailblazor.DataGridLabels.Unpin.get -> string?
+Trailblazor.DataGridLabels.Unpin.init -> void
+const Trailblazor.TbStrings.DataGridUnpin = "DataGrid.Unpin" -> string!
+Trailblazor.DataGridLabels.PinnedStart.get -> string?
+Trailblazor.DataGridLabels.PinnedStart.init -> void
+const Trailblazor.TbStrings.DataGridPinnedStart = "DataGrid.PinnedStart" -> string!
+Trailblazor.DataGridLabels.PinnedEnd.get -> string?
+Trailblazor.DataGridLabels.PinnedEnd.init -> void
+const Trailblazor.TbStrings.DataGridPinnedEnd = "DataGrid.PinnedEnd" -> string!
+Trailblazor.DataGridLabels.Unpinned.get -> string?
+Trailblazor.DataGridLabels.Unpinned.init -> void
+const Trailblazor.TbStrings.DataGridUnpinned = "DataGrid.Unpinned" -> string!
+Trailblazor.GridState.PinnedColumns.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Trailblazor.ColumnPin>!
+Trailblazor.GridState.PinnedColumns.init -> void
+Trailblazor.TbDataGrid<TItem>.PinnableColumns.get -> bool
+Trailblazor.TbDataGrid<TItem>.PinnableColumns.set -> void

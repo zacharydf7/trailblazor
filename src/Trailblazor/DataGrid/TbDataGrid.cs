@@ -81,6 +81,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private Dictionary<string, double> _widths = [];
     private List<string> _order = [];
     private List<string> _hidden = [];
+    private Dictionary<string, ColumnPin> _pins = [];
     private Dictionary<string, object?> _totals = [];
     private string _aggregatesAsked = "";
     private string? _focusColumnMenu;
@@ -422,10 +423,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public EventCallback<int> PageChanged { get; set; }
 
-    /// <summary>The rows' sorts, filters, groups, page and page size, and the column widths, in one value. Bind it
-    /// with <c>@bind-State</c> to save how the user has arranged the grid, such as to local storage as JSON, and to
-    /// restore it later; a state set here replaces all of them. A virtualized grid has no pages, so it ignores the
-    /// state's page and page size.</summary>
+    /// <summary>The rows' sorts, filters, groups, page and page size, and the column widths, order, hidden columns
+    /// and pins, in one value. Bind it with <c>@bind-State</c> to save how the user has arranged the grid, such as
+    /// to local storage as JSON, and to restore it later; a state set here replaces all of them. A virtualized grid
+    /// has no pages, so it ignores the state's page and page size.</summary>
     [Parameter]
     public GridState? State { get; set; }
 
@@ -440,8 +441,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public Func<GridState, string>? StateHref { get; set; }
 
-    /// <summary>Raised when the user sorts, filters, groups or pages the rows, picks another page size, or resizes or
-    /// moves a column.</summary>
+    /// <summary>Raised when the user sorts, filters, groups or pages the rows, picks another page size, or resizes,
+    /// moves, hides or pins a column.</summary>
     [Parameter]
     public EventCallback<GridState> StateChanged { get; set; }
 
@@ -464,6 +465,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// </summary>
     [Parameter]
     public bool HideableColumns { get; set; }
+
+    /// <summary>Lets the user pin a column to the start or end of the row, or unpin it, from the column's menu,
+    /// overriding the column's own <see cref="TbColumn{TItem}.Pinned"/>. The pins are kept in <see cref="State"/>.
+    /// </summary>
+    [Parameter]
+    public bool PinnableColumns { get; set; }
 
     /// <summary>Shades every other row.</summary>
     [Parameter]
@@ -692,7 +699,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         {
             var group = level < column.Bands.Count ? column.Bands[level] : null;
             if (group is not null && bands is [.., var last] && last.Group == group
-                && last.Columns[^1].Pinned == column.Pinned)
+                && PinOf(last.Columns[^1]) == PinOf(column))
             {
                 last.Columns.Add(column);
             }
@@ -716,7 +723,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
         var at = _shownColumns.IndexOf(column);
         bool Shares(int beside) => beside >= 0 && beside < _shownColumns.Count
-            && _shownColumns[beside].Bands.Contains(group) && _shownColumns[beside].Pinned == column.Pinned;
+            && _shownColumns[beside].Bands.Contains(group) && PinOf(_shownColumns[beside]) == PinOf(column);
         return (Shares(at - 1), Shares(at + 1)) switch
         {
             (false, false) => "start end",
@@ -728,7 +735,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // A heading pinned to the end sticks where its last column does; one pinned to the start, where its first does.
     private string? BandPinStyle(List<TbColumn<TItem>> columns) =>
-        PinStyle(columns[0].Pinned == ColumnPin.End ? columns[^1] : columns[0]);
+        PinStyle(PinOf(columns[0]) == ColumnPin.End ? columns[^1] : columns[0]);
 
     // Editing a cell or opening a tree's rows, as much as moving between cells, makes the table an ARIA grid.
     private bool IsGrid => CellNavigation || CellSelection || IsTree || _columns.Any(CanEdit) || CanAdd;
@@ -1392,7 +1399,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // A saved state that hides every column shows them all, so the grid is never empty.
     private void ArrangeColumns()
     {
-        _arrangedColumns = [.. _columns.OrderBy(column => column.Pinned switch
+        _arrangedColumns = [.. _columns.OrderBy(column => PinOf(column) switch
         {
             ColumnPin.Start => 0,
             ColumnPin.End => 2,
@@ -1404,7 +1411,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     // The selection and order columns lead each row, so they stay with the columns pinned at the start.
-    private bool PinsLead => _shownColumns is [{ Pinned: ColumnPin.Start }, ..];
+    private bool PinsLead => _shownColumns is [var first, ..] && PinOf(first) == ColumnPin.Start;
 
     private int LeadCount => (CanReorder ? 1 : 0) + (HasDetails ? 1 : 0) + (CanDelete ? 1 : 0)
         + (SelectionMode == SelectionMode.None ? 0 : 1);
@@ -1420,15 +1427,15 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private string? LeadStyle(int slot) => PinsLead ? StartPinStyle(slot) : null;
 
-    private static string? PinSide(TbColumn<TItem> column) =>
-        column.Pinned == ColumnPin.None ? null : column.Pinned.ToString().ToLowerInvariant();
+    private string? PinSide(TbColumn<TItem> column) =>
+        PinOf(column) == ColumnPin.None ? null : PinOf(column).ToString().ToLowerInvariant();
 
     // A pinned cell sticks just after the cells pinned before it on its side; the grid's script measures their widths
     // into variables numbered from that side.
     private string? PinStyle(TbColumn<TItem> column)
     {
         var at = _shownColumns.IndexOf(column);
-        return column.Pinned switch
+        return PinOf(column) switch
         {
             ColumnPin.Start => StartPinStyle(LeadCount + at),
             ColumnPin.End => $"inset-inline-end: var(--_tb-data-grid-pin-end-{_shownColumns.Count - 1 - at}, 0px)",
@@ -1504,7 +1511,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // A menu with nothing to do would be an empty tab stop, as for a column that can't be resized and is alone on its
     // pinned side.
-    private bool HasColumnMenu(TbColumn<TItem> column) => CanResize(column) || CanHide(column)
+    private bool HasColumnMenu(TbColumn<TItem> column) => CanResize(column) || CanHide(column) || PinnableColumns
         || ReorderableColumns && (NeighborOf(column, -1) ?? NeighborOf(column, 1)) is not null;
 
     // The last column shown stays, so the grid is never empty.
@@ -1542,7 +1549,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // The neighbor a column trades places with, among the columns pinned to its side.
     private TbColumn<TItem>? NeighborOf(TbColumn<TItem> column, int by)
     {
-        var side = _shownColumns.Where(other => other.Pinned == column.Pinned).ToList();
+        var side = _shownColumns.Where(other => PinOf(other) == PinOf(column)).ToList();
         var at = side.IndexOf(column) + by;
         return at >= 0 && at < side.Count ? side[at] : null;
     }
@@ -1576,6 +1583,26 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         Announcer.Polite(Format(Labels.ColumnMoved, TbStrings.DataGridColumnMoved, column.Heading, LeadCount + to + 1,
             LeadCount + keys.Count));
         await OnColumnOrderAsync(new() { Order = keys });
+    }
+
+    // The user's pin, if any, over the column's own.
+    private ColumnPin PinOf(TbColumn<TItem> column) => _pins.TryGetValue(column.Key, out var pin) ? pin : column.Pinned;
+
+    private async Task PinFromMenuAsync(TbColumn<TItem> column, ColumnPin pin)
+    {
+        Telemetry.Used(TelemetryName, "pin");
+        _pins[column.Key] = pin;
+        _focusColumnMenu = column.Key;
+        Announcer.Polite(pin switch
+        {
+            ColumnPin.Start => Format(Labels.PinnedStart, TbStrings.DataGridPinnedStart, column.Heading),
+            ColumnPin.End => Format(Labels.PinnedEnd, TbStrings.DataGridPinnedEnd, column.Heading),
+            _ => Format(Labels.Unpinned, TbStrings.DataGridUnpinned, column.Heading),
+        });
+
+        // Rows draw again only when told, and their cells follow the columns' sides.
+        _rowVersion++;
+        await StateChangedAsync();
     }
 
     private async Task ResetWidthsAsync()
@@ -2663,6 +2690,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         ColumnWidths = new Dictionary<string, double>(_widths),
         ColumnOrder = [.. _order],
         HiddenColumns = [.. _hidden],
+        PinnedColumns = new Dictionary<string, ColumnPin>(_pins),
     };
 
     private Task StateChangedAsync() => StateChanged.InvokeAsync(CurrentState);
@@ -2677,7 +2705,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         TakeGroups(state.Groups);
         _page = Virtualize ? 1 : Math.Max(1, state.Page);
         _pageSize = !Virtualize && !(IsTree && DataProvider is null) && state.PageSize is > 0 ? state.PageSize : null;
-        if (!GridState.SameWidths(state.ColumnWidths, _widths))
+        if (!GridState.SameEntries(state.ColumnWidths, _widths))
         {
             _widths = new(state.ColumnWidths);
         }
@@ -2685,6 +2713,14 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         if (!state.ColumnOrder.SequenceEqual(_order))
         {
             _order = [.. state.ColumnOrder];
+            _rowVersion++;
+        }
+
+        // A saved state can hold a side ColumnPin doesn't define, which would leave its column on no side at all.
+        Dictionary<string, ColumnPin> pins = new(state.PinnedColumns.Where(pin => Enum.IsDefined(pin.Value)));
+        if (!GridState.SameEntries(pins, _pins))
+        {
+            _pins = pins;
             _rowVersion++;
         }
 

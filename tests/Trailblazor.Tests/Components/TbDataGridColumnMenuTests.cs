@@ -60,6 +60,9 @@ public class TbDataGridColumnMenuTests : BunitContext
         cut.Find($"th[data-column={column}] [data-part=column-menu]").QuerySelectorAll("[role=menuitem]")
             .Single(each => each.TextContent.Trim() == item).GetAttribute("aria-disabled") == "true";
 
+    private static IReadOnlyList<string?> Headers(IRenderedComponent<TbDataGrid<Hike>> cut) =>
+        [.. cut.FindAll("thead th[data-column]").Select(header => header.GetAttribute("data-column"))];
+
     private static IReadOnlyList<string> Names(IRenderedComponent<TbDataGrid<Hike>> cut) =>
         [.. cut.FindAll("tbody tr[data-key] td[data-column=Name]").Select(cell => cell.TextContent.Trim())];
 
@@ -116,6 +119,63 @@ public class TbDataGridColumnMenuTests : BunitContext
         await cut.Tb().Menu("Options for Length km").ChooseAsync("Sort Length km ascending");
 
         Assert.EndsWith("/hikes?sort=LengthKm-Ascending", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public async Task ColumnMenu_ShouldPinTheColumnAndUnpinIt_WhenThePinItemsAreChosen()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.PinnableColumns, true));
+        var offered = Items(cut, "LengthKm");
+
+        await cut.Tb().Menu("Options for Length km").ChooseAsync("Pin Length km to the start");
+        var pinned = Headers(cut);
+        var side = cut.Find("th[data-column=LengthKm]").GetAttribute("data-pinned");
+        var offeredPinned = Items(cut, "LengthKm");
+        await cut.Tb().Menu("Options for Length km").ChooseAsync("Unpin Length km");
+
+        Assert.Contains("Pin Length km to the end", offered);
+        Assert.DoesNotContain("Unpin Length km", offered);
+        Assert.Equal(["LengthKm", "Name", "Region"], pinned);
+        Assert.Equal("start", side);
+        Assert.DoesNotContain("Pin Length km to the start", offeredPinned);
+        Assert.Contains("Unpin Length km", offeredPinned);
+        Assert.Equal(["Name", "Region", "LengthKm"], Headers(cut));
+        Assert.Equal([ColumnPin.Start, ColumnPin.None], States.Select(state => state.PinnedColumns["LengthKm"]));
+        Assert.Equal(["Length km pinned to the start", "Length km unpinned"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent));
+    }
+
+    [Fact]
+    public async Task ColumnMenu_ShouldMoveTheColumnLast_WhenPinToTheEndIsChosen()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.PinnableColumns, true));
+
+        await cut.Tb().Menu("Options for Name").ChooseAsync("Pin Name to the end");
+
+        Assert.Equal(["Region", "LengthKm", "Name"], Headers(cut));
+        Assert.Equal("end", cut.Find("th[data-column=Name]").GetAttribute("data-pinned"));
+        Assert.Equal(ColumnPin.End, States.Single().PinnedColumns["Name"]);
+    }
+
+    [Fact]
+    public void State_ShouldLeaveAColumnUnpinned_WhenItsPinIsNotASide()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.State,
+            new GridState { PinnedColumns = new Dictionary<string, ColumnPin> { ["Name"] = (ColumnPin)7 } }));
+
+        Assert.Equal(["Name", "Region", "LengthKm"], Headers(cut));
+        Assert.Null(cut.Find("th[data-column=Name]").GetAttribute("data-pinned"));
+    }
+
+    [Fact]
+    public void State_ShouldPinTheColumnsItNames_WhenItHasPinnedColumns()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.State,
+            new GridState { PinnedColumns = new Dictionary<string, ColumnPin> { ["Name"] = ColumnPin.End } }));
+
+        Assert.Equal(["Region", "LengthKm", "Name"], Headers(cut));
+        Assert.Equal("end", cut.Find("th[data-column=Name]").GetAttribute("data-pinned"));
     }
 
     [Fact]

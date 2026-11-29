@@ -3,11 +3,11 @@ using System.Collections.ObjectModel;
 namespace Trailblazor;
 
 /// <summary>How the user has arranged a <see cref="TbDataGrid{TItem}"/>: its sorts, filters, groups, page, page size
-/// and column widths, order and visibility, bound with <see cref="TbDataGrid{TItem}.State"/>. It serializes with
+/// and column widths, order, visibility and pins, bound with <see cref="TbDataGrid{TItem}.State"/>. It serializes with
 /// System.Text.Json, so an app can save it, such as to local storage, and restore it later; a filter's values read
 /// back from JSON take the type of their column's values, except on a column with
 /// <see cref="TbColumn{TItem}.FilterBy"/>, where they keep the types their JSON gives them. Two states are equal when
-/// their lists hold equal items in the same order and their column widths match.</summary>
+/// their lists hold equal items in the same order and their column widths and pins match.</summary>
 public sealed record GridState
 {
     /// <summary>The columns the rows sort by, in order, as in <see cref="TbDataGrid{TItem}.Sorts"/>. A null, such as
@@ -49,17 +49,29 @@ public sealed record GridState
     /// in the order they were hidden. Set it to start with a column hidden. A null reads as none.</summary>
     public IReadOnlyList<string> HiddenColumns { get; init => field = value ?? []; } = [];
 
+    /// <summary>The sides the user has pinned columns to from their menus, by column key, in a grid with
+    /// <see cref="TbDataGrid{TItem}.PinnableColumns"/>. Each takes the place of the column's own
+    /// <see cref="TbColumn{TItem}.Pinned"/>, and <see cref="ColumnPin.None"/> unpins a column pinned in markup. Empty
+    /// until the user pins or unpins a column. A null reads as none.</summary>
+    public IReadOnlyDictionary<string, ColumnPin> PinnedColumns
+    {
+        get;
+        init => field = value ?? ReadOnlyDictionary<string, ColumnPin>.Empty;
+    } = ReadOnlyDictionary<string, ColumnPin>.Empty;
+
     /// <summary>Whether the other state has equal sorts, filters and groups in the same order, the same search, the
-    /// same page and page size, the same column widths, the same column order and the same hidden columns.</summary>
+    /// same page and page size, the same column widths, the same column order, the same hidden columns and the same
+    /// pins.</summary>
     public bool Equals(GridState? other) => other is not null && Sorts.SequenceEqual(other.Sorts)
         && Filters.SequenceEqual(other.Filters) && Search == other.Search && Groups.SequenceEqual(other.Groups)
         && Page == other.Page
-        && PageSize == other.PageSize && SameWidths(ColumnWidths, other.ColumnWidths)
-        && ColumnOrder.SequenceEqual(other.ColumnOrder) && HiddenColumns.SequenceEqual(other.HiddenColumns);
+        && PageSize == other.PageSize && SameEntries(ColumnWidths, other.ColumnWidths)
+        && ColumnOrder.SequenceEqual(other.ColumnOrder) && HiddenColumns.SequenceEqual(other.HiddenColumns)
+        && SameEntries(PinnedColumns, other.PinnedColumns);
 
     /// <summary>A hash code that equal states share.</summary>
     public override int GetHashCode() => HashCode.Combine(Sorts.Count, Filters.Count, Groups.Count, Page, PageSize,
-        ColumnWidths.Count, ColumnOrder.Count, HiddenColumns.Count);
+        ColumnWidths.Count, ColumnOrder.Count, HashCode.Combine(HiddenColumns.Count, PinnedColumns.Count));
 
     /// <summary>The sorts, search, page and page size as query parameters, such as <c>sort=name,-length</c>,
     /// <c>q=ridge</c>, <c>page=2</c> and <c>size=20</c>, for <c>NavigationManager.GetUriWithQueryParameters</c>. A value
@@ -103,7 +115,8 @@ public sealed record GridState
         int.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, out var number) && number > 0
             ? number : null;
 
-    internal static bool SameWidths(IReadOnlyDictionary<string, double> one,
-        IReadOnlyDictionary<string, double> other) => one.Count == other.Count
-        && one.All(width => other.TryGetValue(width.Key, out var value) && value == width.Value);
+    internal static bool SameEntries<TValue>(IReadOnlyDictionary<string, TValue> one,
+        IReadOnlyDictionary<string, TValue> other) => one.Count == other.Count
+        && one.All(entry => other.TryGetValue(entry.Key, out var value)
+            && EqualityComparer<TValue>.Default.Equals(value, entry.Value));
 }

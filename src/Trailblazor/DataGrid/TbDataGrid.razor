@@ -1068,6 +1068,28 @@
                         </TbMenuItem>
                     }
                 }
+                @if (PinnableColumns)
+                {
+                    var pin = PinOf(column);
+                    @if (pin != ColumnPin.Start)
+                    {
+                        <TbMenuItem OnClick="() => PinFromMenuAsync(column, ColumnPin.Start)">
+                            @Format(Labels.PinStart, TbStrings.DataGridPinStart, column.Heading)
+                        </TbMenuItem>
+                    }
+                    @if (pin != ColumnPin.End)
+                    {
+                        <TbMenuItem OnClick="() => PinFromMenuAsync(column, ColumnPin.End)">
+                            @Format(Labels.PinEnd, TbStrings.DataGridPinEnd, column.Heading)
+                        </TbMenuItem>
+                    }
+                    @if (pin != ColumnPin.None)
+                    {
+                        <TbMenuItem OnClick="() => PinFromMenuAsync(column, ColumnPin.None)">
+                            @Format(Labels.Unpin, TbStrings.DataGridUnpin, column.Heading)
+                        </TbMenuItem>
+                    }
+                }
                 @if (HasGroupBy && column.CanGroup)
                 {
                     var grouped = _groups.Contains(column.Key);

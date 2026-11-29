@@ -1,7 +1,7 @@
 <TbStack Gap="3">
-    @* A grid in a narrow panel, whose rows are wider than it. *@
+    @* A grid in a narrow panel, whose rows are wider than it. Each column's menu pins or unpins it. *@
     <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trail log" KeySelector="trail => trail.Id"
-                SelectionMode="SelectionMode.Multiple" Striped Style="max-inline-size: 40rem">
+                SelectionMode="SelectionMode.Multiple" Striped PinnableColumns Style="max-inline-size: 40rem">
         <TbColumn Field="trail => trail.Name" Pinned="ColumnPin.Start" />
         <TbColumn Field="trail => trail.Region" />
         <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" />

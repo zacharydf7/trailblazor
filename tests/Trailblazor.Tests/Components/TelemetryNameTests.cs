@@ -577,7 +577,7 @@ public class TelemetryNameTests : BunitContext
             .Add(grid => grid.TelemetryName, "trails").Add(grid => grid.PageSize, 1)
             .Add(grid => grid.PageSizes, [1, 2]).Add(grid => grid.SelectionMode, SelectionMode.Multiple)
             .Add(grid => grid.ResizableColumns, true).Add(grid => grid.ReorderableColumns, true)
-            .Add(grid => grid.HideableColumns, true)
+            .Add(grid => grid.HideableColumns, true).Add(grid => grid.PinnableColumns, true)
             .AddChildContent<TbColumn<Trail>>(column => column.Add(name => name.Field, trail => trail.Name)
                 .Add(name => name.Sortable, true).Add(name => name.Filterable, true)
                 .Add(name => name.Groupable, true).Add(name => name.Editable, true))
@@ -600,11 +600,14 @@ public class TelemetryNameTests : BunitContext
             new ColumnOrderEventArgs { Order = ["Name"] });
         await cut.Tb().Menu("Columns").ChooseAsync("Id");
         await cut.Tb().Menu("Columns").ChooseAsync("Id");
+        await cut.Tb().Menu("Options for Id").ChooseAsync("Pin Id to the end");
+        cut.Render(parameters => parameters.Add(grid => grid.State,
+            new GridState { PinnedColumns = new Dictionary<string, ColumnPin> { ["Name"] = ColumnPin.Start } }));
 
         Assert.Equal(["trails"], Names(_shown));
         Assert.Equal(
             ["sort", "page", "page_size", "select", "filter", "edit", "group", "collapse", "expand", "resize",
-                "reorder", "hide", "show"],
+                "reorder", "hide", "show", "pin"],
             Uses().Where(use => Equals(use.Name, "trails")).Select(use => use.Action));
     }
 
