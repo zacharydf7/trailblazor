@@ -799,7 +799,6 @@ Trailblazor.Testing.TbTextFieldDriver.ExpectTextAsync(string! text) -> System.Th
 Trailblazor.Testing.TbGridDriver.ExpectRowsAsync(params string![]![]! rows) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.SelectAllAsync() -> System.Threading.Tasks.Task!
-<<<<<<< HEAD
 Trailblazor.Testing.TbGridRowEditDriver
 Trailblazor.Testing.TbGridRowEditDriver.CancelAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridRowEditDriver.SaveAsync() -> System.Threading.Tasks.Task!
@@ -827,13 +826,8 @@ static Trailblazor.Testing.GridRowMatch.Cell(string! text) -> Trailblazor.Testin
 static Trailblazor.Testing.GridRowMatch.Key(string! key) -> Trailblazor.Testing.GridRowMatch!
 static Trailblazor.Testing.GridRowMatch.implicit operator Trailblazor.Testing.GridRowMatch!(string! text) -> Trailblazor.Testing.GridRowMatch!
 Trailblazor.Testing.TbGridDriver.UnselectAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
-=======
 Trailblazor.Testing.TbTreeDriver.MoveUpAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.MoveDownAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.MoveInAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.MoveOutAsync(params string![]! path) -> System.Threading.Tasks.Task!
-<<<<<<< HEAD
->>>>>>> e23d0ed6 (Give movable tree rows a move handle whose menu moves them without dragging)
-=======
 Trailblazor.Testing.TbTreeDriver.RenameAsync(string![]! row, string! text) -> System.Threading.Tasks.Task!
->>>>>>> 10c6eb79 (Rename tree rows in place with F2, OnRename and StartRenameAsync)

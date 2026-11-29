@@ -823,7 +823,6 @@ Trailblazor.Testing.Playwright.TbTextFieldLocator.ExpectTextAsync(string! text) 
 Trailblazor.Testing.Playwright.TbGridLocator.ExpectRowsAsync(params string![]![]! rows) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.SelectAllAsync() -> System.Threading.Tasks.Task!
-<<<<<<< HEAD
 Trailblazor.Testing.Playwright.TbGridRowEditLocator
 Trailblazor.Testing.Playwright.TbGridRowEditLocator.CancelAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridRowEditLocator.SaveAsync() -> System.Threading.Tasks.Task!
@@ -851,13 +850,8 @@ static Trailblazor.Testing.Playwright.GridRowMatch.Cell(string! text) -> Trailbl
 static Trailblazor.Testing.Playwright.GridRowMatch.Key(string! key) -> Trailblazor.Testing.Playwright.GridRowMatch!
 static Trailblazor.Testing.Playwright.GridRowMatch.implicit operator Trailblazor.Testing.Playwright.GridRowMatch!(string! text) -> Trailblazor.Testing.Playwright.GridRowMatch!
 Trailblazor.Testing.Playwright.TbGridLocator.UnselectAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!
-=======
 Trailblazor.Testing.Playwright.TbTreeLocator.MoveUpAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTreeLocator.MoveDownAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTreeLocator.MoveInAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTreeLocator.MoveOutAsync(params string![]! path) -> System.Threading.Tasks.Task!
-<<<<<<< HEAD
->>>>>>> e23d0ed6 (Give movable tree rows a move handle whose menu moves them without dragging)
-=======
 Trailblazor.Testing.Playwright.TbTreeLocator.RenameAsync(string![]! row, string! text) -> System.Threading.Tasks.Task!
->>>>>>> 10c6eb79 (Rename tree rows in place with F2, OnRename and StartRenameAsync)
