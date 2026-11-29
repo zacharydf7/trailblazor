@@ -15510,7 +15510,9 @@ public static class ExampleCatalog
                     + "pages and then a page box, as a [pagination](components/pagination) does. `ShowFirstLast` adds "
                     + "first and last page buttons to it, and `PageSizes` adds a list of page sizes. `Multiple` "
                     + "selection gives each row a checkbox and adds one to the header that selects every row on the "
-                    + "page. `Single` uses radio buttons. A column's `CellTemplate` can hold buttons.",
+                    + "page, or every matching row, as "
+                    + "[Select every matching row](components/data-grid#select-matching) shows. `Single` uses radio "
+                    + "buttons. A column's `CellTemplate` can hold buttons.",
                     typeof(DataGridExample)),
                 new("row-click", "Clicking a row", "With a `SelectionMode` set, a click on a row selects it, unless the "
                     + "click lands on a button, link or field inside the row. `RowClickSelects=\"false\"` leaves "
@@ -15817,10 +15819,12 @@ public static class ExampleCatalog
                     + "selection, bind `AllMatching` and the header's checkbox selects every row that matches the "
                     + "filters and search, on every page, not just the rows loaded; a virtualized grid gets the box "
                     + "too. `AllMatching` then holds a `GridSelection`: the `Request` the rows match, the keys of the "
-                    + "rows unchecked since in `Except`, and how many are selected in `Count`. Run the request as the "
-                    + "provider does, without paging, and leave those keys out, as Mark reviewed does here. Meanwhile "
-                    + "`SelectedItems` is empty. Unchecking the header's box clears the selection, and a new filter or "
-                    + "search clears `AllMatching`, since it no longer says which rows are shown. Without "
+                    + "rows unchecked since then in `Except`, and how many are selected in `Count`, or null when the "
+                    + "provider doesn't count its rows. Run the request as the provider does, without paging, and "
+                    + "leave those keys out, as Mark reviewed does here; exporting the selected rows does the same. "
+                    + "Meanwhile `SelectedItems` is empty. The box is checked only while every matching row is "
+                    + "selected, so rows checked by hand leave it mixed. Unchecking it clears the selection, and a new "
+                    + "filter or search clears `AllMatching`, since it no longer says which rows are shown. Without "
                     + "`AllMatching`, the box selects only the page's rows, and a virtualized grid with a "
                     + "`DataProvider` has none.", typeof(DataGridSelectMatchingExample)),
                 new("server-groups", "Groups from a server", "A `DataProvider` can group the rows itself, so the "
@@ -16042,8 +16046,8 @@ public static class ExampleCatalog
                     + "color, so `GridLines` keeps rows and columns apart there.",
                 "The first sort sets `aria-sort` on its header. With several sorts, each sorted header's button also "
                     + "says its place, such as \"sort 2 of 3, ascending\".",
-                "The header checkbox shows \"mixed\" when only some rows are selected, and with `AllMatching`, until "
-                    + "every matching row is.",
+                "The header checkbox shows \"mixed\" when only some rows are selected. With `AllMatching`, it's "
+                    + "checked only while every matching row is.",
                 "A group's button reports its state with `aria-expanded`.",
                 "A `TbColumnGroup`'s heading is a column header that spans its columns (`colspan`), so screen "
                     + "readers read it with the cells under it.",
@@ -16122,6 +16126,9 @@ public static class ExampleCatalog
                     + "once it's saved.",
                 "Give each pinned row text that says what it is, such as \"Weekly target\" in its first column, since "
                     + "screen readers can't otherwise tell it from the rows around it.",
+                "With `AllMatching`, say how many rows are selected, as the `output` in "
+                    + "[Select every matching row](components/data-grid#select-matching) does, since the header's box "
+                    + "doesn't say.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =

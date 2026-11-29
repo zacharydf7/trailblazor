@@ -223,9 +223,26 @@ public class TbDataGridSelectMatchingTests : BunitContext
         await grid.WaitForRowsAsync();
         await grid.SelectAllAsync();
 
-        cut.Render(parameters => parameters.Add(component => component.SelectedItems, [Trails[1]]));
+        cut.Render(parameters => parameters.Add(component => component.SelectedItems, [Trails[1]])
+            .Add(component => component.AllMatching, _allMatching));
 
         Assert.Equal(["Hollow 2"], grid.Selected.Select(row => row[0]));
+        Assert.Null(_allMatching);
+    }
+
+    [Fact]
+    public async Task AllMatching_ShouldEmptyTheSelectedItemsAndTellTheApp_WhenTheParentSetsIt()
+    {
+        var cut = RenderGrid();
+        var grid = cut.Tb().Grid("Trails");
+        await grid.WaitForRowsAsync();
+        await grid.SelectAsync("Hollow 1");
+
+        cut.Render(parameters => parameters.Add(component => component.SelectedItems, _selected)
+            .Add(component => component.AllMatching, new GridSelection(new GridRequest(0, null, []), [])));
+
+        Assert.Empty(_selected);
+        Assert.Equal(grid.Rows, grid.Selected);
     }
 
     [Fact]

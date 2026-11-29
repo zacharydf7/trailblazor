@@ -23,7 +23,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private List<TbColumn<TItem>> _arrangedColumns = [];
     private List<TbColumn<TItem>> _shownColumns = [];
     private readonly Dictionary<object, TItem> _selection = [];
-    // While every matching row is selected: the selection the app was given, the keys unchecked since, and the
+    // While every matching row is selected: the selection the app was given, the keys unchecked since then, and the
     // filters and search it was made under.
     private GridSelection? _allMatching;
     private readonly HashSet<object> _except = [];
@@ -217,11 +217,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public EventCallback<TItem?> SelectedItemChanged { get; set; }
 
     /// <summary>In a <see cref="SelectionMode.Multiple"/> grid with a <see cref="DataProvider"/>, every row that
-    /// matches the filters and search, on every page and loaded or not, less those the user unchecked since; null while
-    /// the selection is just <see cref="SelectedItems"/>. Bind it with <c>@bind-AllMatching</c>, and the header's
+    /// matches the filters and search, on every page and loaded or not, less those the user unchecked since then; null
+    /// while the selection is just <see cref="SelectedItems"/>. Bind it with <c>@bind-AllMatching</c>, and the header's
     /// checkbox and Ctrl+A select every matching row this way, in a virtualized grid too, and
-    /// <see cref="SelectedItems"/> is empty until the user clears it. A new filter or search clears it. A tree grid
-    /// doesn't use it.</summary>
+    /// <see cref="SelectedItems"/> stays empty until the user clears that selection. A new filter or search clears it
+    /// too. Set it only to a selection made under the grid's current filters and search, such as one the grid gave;
+    /// setting it, or a <see cref="SelectedItems"/> that isn't empty, replaces the other, and the grid raises the
+    /// changed callback of the one replaced. A tree grid doesn't use it.</summary>
     [Parameter]
     public GridSelection? AllMatching { get; set; }
 
@@ -548,7 +550,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Draws only the rows scrolled into view, and a few around them, instead of pages, so the grid can hold
     /// thousands of rows. It needs a <see cref="Height"/> or <see cref="Fill"/> for the rows to scroll in, and can't
     /// have a <see cref="PageSize"/>. With a <see cref="DataProvider"/>, rows load as they scroll into view, and the
-    /// header has no box that selects every row, since most of them aren't loaded.</summary>
+    /// header has no box that selects every row, since most of them aren't loaded, unless <see cref="AllMatching"/>
+    /// is bound, when it selects every matching row.</summary>
     [Parameter]
     public bool Virtualize { get; set; }
 
@@ -621,8 +624,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// leaves it before anything is typed.
     /// The edit's item is the new item, with each value set on it whose column's field the grid can set; add it, or
     /// save it, and the grid shows the rows again. A handler that sets the edit's
-    /// <see cref="GridRowEdit{TItem}.Error"/> keeps the new row open and shows why. A grid that virtualizes its rows,
-    /// or shows no editable column, offers no Add row button.</summary>
+    /// <see cref="GridRowEdit{TItem}.Error"/> keeps the new row open and shows why. A grid that shows no editable
+    /// column offers no Add row button; one that virtualizes its rows keeps the new row in view under the header until
+    /// it's saved.</summary>
     [Parameter]
     public EventCallback<GridRowEdit<TItem>> OnRowAdd { get; set; }
 
@@ -1014,7 +1018,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             _rowVersion++;
         }
 
-        TakeSelectionFromParent();
+        await TakeSelectionFromParentAsync();
         TakeExpandedFromParent();
         var toLoad = TakeOpenParentsFromParent(out var reopened);
         await ShowAsync(force: false);
@@ -2882,8 +2886,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    private void TakeSelectionFromParent()
+    // Each selection the parent sets replaces the other, which the parent then hears was dropped.
+    private async Task TakeSelectionFromParentAsync()
     {
+        var droppedAllMatching = false;
+        var droppedItems = false;
         if (SelectionMode == SelectionMode.Single && !EqualityComparer<TItem>.Default.Equals(SelectedItem,
                 _selectedItemFromParent))
         {
@@ -2910,9 +2917,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 _selection[KeyOf(item)] = item;
             }
 
-            if (_selection.Count > 0)
+            // The AllMatching the parent still passes is the one these items replace.
+            if (_selection.Count > 0 && _allMatching is not null)
             {
                 TakeAllMatching(null);
+                _allMatchingFromParent = AllMatching;
+                droppedAllMatching = true;
             }
         }
 
@@ -2923,8 +2933,20 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             if (SelectsAllMatching && !ReferenceEquals(AllMatching, _allMatching))
             {
                 _rangeAnchor = null;
+                droppedItems = AllMatching is not null && _selection.Count > 0;
                 TakeAllMatching(AllMatching);
             }
+        }
+
+        if (droppedAllMatching && _allMatching is null)
+        {
+            await AllMatchingChanged.InvokeAsync(null);
+        }
+
+        if (droppedItems)
+        {
+            await SelectedItemsChanged.InvokeAsync([]);
+            await SelectedItemChanged.InvokeAsync(default);
         }
     }
 
@@ -2945,7 +2967,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private bool HasSelection => _selection.Count > 0 || _allMatching is not null;
 
-    // Every row matching other filters or another search can't be told apart from the rows shown now, so it's cleared.
+    // A new filter or search clears every matching row, since its request no longer describes the rows shown.
     private async Task ClearAllMatchingForNewFiltersAsync()
     {
         if (_allMatching is null)
@@ -3022,11 +3044,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await SelectedItemChanged.InvokeAsync(selected.FirstOrDefault());
     }
 
-    // Selects every row that matches the request less the rows with these keys, or with no request, nothing, in place
-    // of the items selected.
+    // Replaces the selected items with every row that matches the request, less the rows with these keys; a null
+    // request selects nothing.
     private async Task SetAllMatchingAsync(GridRequest? request, IEnumerable<object> except)
     {
-        // The keys may be a query over those unselected, so they are read before those are cleared.
+        // The keys may be a lazy query over _except, so they're copied before it's cleared.
         List<object> unselected = [.. except];
         var hadItems = _selection.Count > 0;
         var changed = (request is null) != (_allMatching is null) || hadItems || !_except.SetEquals(unselected);

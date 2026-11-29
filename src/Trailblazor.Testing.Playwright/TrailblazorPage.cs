@@ -2045,8 +2045,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         {
             throw new InvalidOperationException("The grid offers no Add row button; give it a NewItem, an editable "
                 + "column, and either an EditMode of Row or Form with an OnRowAdd, or an EditMode of Batch with an "
-                + "OnBatchSave, "
-                + "without Virtualize.");
+                + "OnBatchSave.");
         }
 
         await AnsweredAsync(() => button.ClickAsync());

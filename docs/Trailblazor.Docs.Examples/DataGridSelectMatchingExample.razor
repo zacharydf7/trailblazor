@@ -27,8 +27,8 @@
     private GridSelection? _allMatching;
 
     private string Summary => _allMatching is { } all
-        ? $"All {all.Count} matching hikes selected" + (all.Except.Count > 0 ? $", less {all.Except.Count}." : ".")
-        : $"{_picked.Count} hikes selected.";
+        ? $"{all.Count} matching hikes selected" + (all.Except.Count > 0 ? $", {all.Except.Count} unchecked." : ".")
+        : $"{_picked.Count} {(_picked.Count == 1 ? "hike" : "hikes")} selected.";
 
     // Stands in for a server: the same query finds a page of hikes and, without paging, every hike selected.
     private IEnumerable<Hike> Matching(GridRequest request) => _hikes.Where(hike => request.Filters

@@ -5600,8 +5600,7 @@ public sealed class TbGridDriver
         ?.QuerySelector(":scope > [data-part=toolbar] [data-part=add-row]")
         ?? throw new InvalidOperationException("The grid offers no Add row button; give it a NewItem, an editable "
             + "column, and either an EditMode of Row or Form with an OnRowAdd, or an EditMode of Batch with an "
-            + "OnBatchSave, "
-            + "without Virtualize."))
+            + "OnBatchSave."))
         .ClickAsync(new MouseEventArgs { Detail = 1 });
 
     /// <summary>The row the user is adding, at the top of the rows, with a field for each editable cell and the row's
@@ -5825,7 +5824,7 @@ public sealed class TbGridDriver
         }
     }
 
-    /// <summary>Unselects the row with a cell whose text is exactly this, with its checkbox, unless it isn't selected.
+    /// <summary>Unselects the row with a cell whose text is exactly this, with its checkbox, if it's selected.
     /// </summary>
     public async Task UnselectAsync(string row)
     {
