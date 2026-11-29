@@ -15009,6 +15009,10 @@ public static class ExampleCatalog
                 new("row-classes", "Row classes", "`RowClass` gives a row a class of your own, from its item. Say the "
                     + "same thing in words too, as Status does here, since color and strikethrough don't reach "
                     + "everyone.", typeof(DataGridRowClassExample)),
+                new("grid-lines", "Grid lines", "`GridLines` draws a line under each row (`Horizontal`, the default), "
+                    + "between columns (`Vertical`), both (`Both`) or neither (`None`); the header row keeps its line. "
+                    + "Lines make a dense grid of numbers easier to read across and down, especially one people edit.",
+                    typeof(DataGridGridLinesExample)),
                 new("filter", "Filter", "A `Filterable` column gets a filter under its header that suits its "
                     + "field: text it contains, a number it equals, a range of dates, a choice of an enum's values, "
                     + "or yes or no for a bool. A text filter applies when typing pauses, and the others as soon as "
@@ -15414,6 +15418,8 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "A row drag held near the top or bottom of the scroll box keeps it scrolling, so a drop can reach any row.",
+                "In forced colors, stripes and the hover shade drop away, but grid lines stay in the system's text "
+                    + "color, so `GridLines` keeps rows and columns apart there.",
                 "The first sort sets `aria-sort` on its header. With several sorts, each sorted header's button also "
                     + "says its place, such as \"sort 2 of 3, ascending\".",
                 "The header checkbox shows \"mixed\" when only some rows are selected.",
@@ -15919,6 +15925,10 @@ public static class ExampleCatalog
                 new("wide-tables", "Wide tables and phones", "A table with many columns doesn't fit a phone. Give it a "
                     + "`min-inline-size` and put it in an area with `overflow: auto`, so it scrolls sideways and the "
                     + "page doesn't.", typeof(TableWideExample)),
+                new("grid-lines", "Grid lines and hover", "`GridLines` draws a line under each row (`Horizontal`, the "
+                    + "default), between columns (`Vertical`), both (`Both`) or neither (`None`); the header row keeps "
+                    + "its line. Lines make a dense table of numbers easier to read across and down. `Hover` shades the "
+                    + "row under the pointer.", typeof(TableGridLinesExample)),
             ],
             Api = [typeof(TbTable)],
             Labeling =
@@ -15928,6 +15938,8 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "Screen readers read each cell with its headers, from the `<th>`s and their `scope`.",
+                "In forced colors, stripes and the hover shade drop away, but grid lines stay in the system's text "
+                    + "color, so `GridLines` keeps rows and columns apart there.",
                 "Under a sticky header, a control in a row scrolls clear of the header when it takes focus. A "
                     + "header taller than one row needs a larger `scroll-margin-block-start` on those controls.",
             ],

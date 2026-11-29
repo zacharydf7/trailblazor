@@ -1,0 +1,16 @@
+<TbDataGrid TItem="Hut" Items="_huts" AriaLabel="Hut bookings" KeySelector="hut => hut.Name" GridLines="GridLines.Both"
+            Size="Size.Small">
+    <TbColumn Field="hut => hut.Name" />
+    <TbColumn Field="hut => hut.Beds" />
+    <TbColumn Field="hut => hut.Booked" />
+    <TbColumn Field="hut => hut.Free" />
+</TbDataGrid>
+
+@code {
+    private readonly List<Hut> _huts = [new("Lake camp", 24, 18), new("Summit Gate", 12, 12), new("Pine Hollow", 36, 9)];
+
+    private sealed record Hut(string Name, int Beds, int Booked)
+    {
+        public int Free => Beds - Booked;
+    }
+}

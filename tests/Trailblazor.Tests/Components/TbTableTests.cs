@@ -15,4 +15,26 @@ public class TbTableTests : BunitContext
 
         Assert.Equal(sticky, cut.Find("table").ClassList.Contains("tb-table--sticky-header"));
     }
+
+    [Theory]
+    [InlineData(GridLines.Horizontal, null)]
+    [InlineData(GridLines.None, "tb-table--lines-none")]
+    [InlineData(GridLines.Vertical, "tb-table--lines-vertical")]
+    [InlineData(GridLines.Both, "tb-table--lines-both")]
+    public void Render_ShouldSetTheGridLinesClass_WhenGivenGridLines(GridLines lines, string? modifier)
+    {
+        var cut = Render<TbTable>(parameters => parameters.Add(table => table.GridLines, lines));
+
+        Assert.Equal(modifier, cut.Find("table").ClassList.SingleOrDefault(name => name.StartsWith("tb-table--lines")));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Render_ShouldMarkTheRowsToShadeOnHoverOnlyWhenAsked_WhenGivenHover(bool hover)
+    {
+        var cut = Render<TbTable>(parameters => parameters.Add(table => table.Hover, hover));
+
+        Assert.Equal(hover, cut.Find("table").ClassList.Contains("tb-table--hover"));
+    }
 }

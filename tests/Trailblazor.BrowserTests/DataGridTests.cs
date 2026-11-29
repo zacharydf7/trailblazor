@@ -9,6 +9,33 @@ public class DataGridTests(BrowserFixture fixture) : DataGridKeysTests(fixture)
     protected override bool HoldsTheMouse => true;
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldDrawItsGridLinesAndKeepTheDropLine_WhenAsked(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid");
+        var grid = page.Locator("[data-part=grid]").Filter(new() { Has = page.GetByRole(AriaRole.Table,
+            new() { Name = "Hut bookings", Exact = true }) });
+        var beds = grid.GetByRole(AriaRole.Cell, new() { Name = "24", Exact = true });
+        var lastRow = grid.Locator("tbody tr.tb-data-grid__row").Last;
+
+        await Expect(beds).ToHaveCSSAsync("border-inline-end-style", "solid");
+        await Expect(beds).ToHaveCSSAsync("border-block-end-style", "solid");
+        await grid.EvaluateAsync(
+            "grid => grid.classList.replace('tb-data-grid--lines-both', 'tb-data-grid--lines-none')");
+        await Expect(beds).ToHaveCSSAsync("border-inline-end-style", "none");
+        await Expect(beds).ToHaveCSSAsync("border-block-end-style", "none");
+        await Expect(grid.GetByRole(AriaRole.Columnheader).First).ToHaveCSSAsync("border-block-end-style", "solid");
+        await grid.EvaluateAsync(
+            "grid => grid.classList.replace('tb-data-grid--lines-none', 'tb-data-grid--lines-vertical')");
+        await Expect(beds).ToHaveCSSAsync("border-inline-end-style", "solid");
+        await Expect(beds).ToHaveCSSAsync("border-block-end-style", "none");
+
+        // A refused drop after the last row draws its line on the edge the grid lines leave out.
+        await lastRow.EvaluateAsync("row => { row.dataset.drop = 'after'; row.dataset.dropRefused = ''; }");
+
+        await Expect(lastRow.Locator("td").First).ToHaveCSSAsync("border-block-end-style", "dashed");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Links_ShouldSortAndPageTheGrid_WhenThePageIsStatic(string browser)
     {
         var page = await OpenStaticAsync(browser, "/static-grid-links");

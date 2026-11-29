@@ -144,6 +144,19 @@ public class TbDataGridTests : BunitContext
         Assert.Empty(logs.GetSnapshot());
     }
 
+    [Theory]
+    [InlineData(GridLines.Horizontal, null)]
+    [InlineData(GridLines.None, "tb-data-grid--lines-none")]
+    [InlineData(GridLines.Vertical, "tb-data-grid--lines-vertical")]
+    [InlineData(GridLines.Both, "tb-data-grid--lines-both")]
+    public void Render_ShouldSetTheGridLinesClass_WhenGivenGridLines(GridLines lines, string? modifier)
+    {
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.GridLines, lines));
+
+        Assert.Equal(modifier,
+            cut.Find("[data-part=grid]").ClassList.SingleOrDefault(name => name.StartsWith("tb-data-grid--lines")));
+    }
+
     [Fact]
     public void Render_ShouldTitleFormatAndAlignEachColumn_WhenGivenFields()
     {

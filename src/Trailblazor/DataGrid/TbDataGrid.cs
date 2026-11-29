@@ -408,6 +408,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public bool Striped { get; set; }
 
+    /// <summary>Which lines the grid draws between its cells. Defaults to <see cref="GridLines.Horizontal"/>.
+    /// </summary>
+    [Parameter]
+    public GridLines GridLines { get; set; }
+
     /// <summary>How tall the rows are. <see cref="Size.Small"/> fits more rows. Defaults to <see cref="Size.Medium"/>.
     /// </summary>
     [Parameter]

@@ -18,6 +18,39 @@ public class TableTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Table_ShouldDrawItsGridLinesAndShadeTheHoveredRow_WhenAsked(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/table");
+        var huts = page.GetByRole(AriaRole.Table, new() { Name = "Hut beds" });
+        var row = huts.GetByRole(AriaRole.Row, new() { Name = "Summit Gate" });
+
+        await row.HoverAsync();
+
+        // Both: a line under each row and between columns, but none after the last column.
+        await Expect(huts.GetByRole(AriaRole.Cell, new() { Name = "12" })).ToHaveCSSAsync("border-inline-end-style",
+            "solid");
+        await Expect(huts.GetByRole(AriaRole.Cell, new() { Name = "12" })).ToHaveCSSAsync("border-block-end-style",
+            "solid");
+        await Expect(huts.GetByRole(AriaRole.Cell, new() { Name = "September 15" }))
+            .ToHaveCSSAsync("border-inline-end-style", "none");
+        Assert.NotEqual("rgba(0, 0, 0, 0)",
+            await row.EvaluateAsync<string>("row => getComputedStyle(row).backgroundColor"));
+        // None leaves out the rows' lines but keeps the header's.
+        await huts.EvaluateAsync("table => table.classList.replace('tb-table--lines-both', 'tb-table--lines-none')");
+        await Expect(huts.GetByRole(AriaRole.Cell, new() { Name = "12" })).ToHaveCSSAsync("border-block-end-style",
+            "none");
+        await Expect(huts.GetByRole(AriaRole.Columnheader, new() { Name = "Beds" }))
+            .ToHaveCSSAsync("border-block-end-style", "solid");
+        // Vertical draws the columns' lines and not the rows'.
+        await huts.EvaluateAsync(
+            "table => table.classList.replace('tb-table--lines-none', 'tb-table--lines-vertical')");
+        await Expect(huts.GetByRole(AriaRole.Cell, new() { Name = "12" })).ToHaveCSSAsync("border-inline-end-style",
+            "solid");
+        await Expect(huts.GetByRole(AriaRole.Cell, new() { Name = "12" })).ToHaveCSSAsync("border-block-end-style",
+            "none");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Table_ShouldShadeAStripedRowsHeaderCellWithTheRow_WhenStriped(string browser)
     {
         var page = await OpenAsync(browser, "/examples/table");

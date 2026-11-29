@@ -8890,3 +8890,14 @@ Trailblazor.ToastSettings.Filled.get -> bool
 Trailblazor.ToastSettings.Filled.set -> void
 Trailblazor.ToastSettings.NewestFirst.get -> bool
 Trailblazor.ToastSettings.NewestFirst.set -> void
+Trailblazor.GridLines
+Trailblazor.GridLines.Both = 3 -> Trailblazor.GridLines
+Trailblazor.GridLines.Horizontal = 0 -> Trailblazor.GridLines
+Trailblazor.GridLines.None = 1 -> Trailblazor.GridLines
+Trailblazor.GridLines.Vertical = 2 -> Trailblazor.GridLines
+Trailblazor.TbDataGrid<TItem>.GridLines.get -> Trailblazor.GridLines
+Trailblazor.TbDataGrid<TItem>.GridLines.set -> void
+Trailblazor.TbTable.GridLines.get -> Trailblazor.GridLines
+Trailblazor.TbTable.GridLines.set -> void
+Trailblazor.TbTable.Hover.get -> bool
+Trailblazor.TbTable.Hover.set -> void

@@ -10,7 +10,8 @@
                 Striped ? "tb-data-grid--striped" : null, IsLoading ? "tb-data-grid--loading" : null,
                 IsLoading && !HasNoRows ? "tb-data-grid--reloading" : null,
                 Scrolls ? "tb-data-grid--scrolls" : null, Fill ? "tb-data-grid--fill" : null,
-                Virtualize ? "tb-data-grid--virtual" : null, Class)">
+                Virtualize ? "tb-data-grid--virtual" : null,
+                GridLines == GridLines.Horizontal ? null : ClassNames.Modifier("tb-data-grid", "lines", GridLines), Class)">
     <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
     @{ CheckColumnKeys(); ArrangeColumns(); ArrangeDrawnColumns(); ArrangeForColumns(); UpdateRange(); DrawRowsForReorder(); }
     @{ TakeRenderWait(); _formEdit = EditMode == GridEditMode.Form ? _edit ?? _formEdit : null; }

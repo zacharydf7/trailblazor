@@ -12,6 +12,8 @@ Nothing of its own. It is a native table with no keys, and links or buttons writ
 
 - [x] With `StickyHeader`, the header stays in view as the rows scroll. `TableTests.Table_ShouldKeepItsHeaderInView_WhenItsRowsScrollWithStickyHeader`
 - [x] With `Striped`, every other row is shaded across, its row header cell included. The stripe is a tint of the text's color, so it shows alike in light and dark themes and on any surface, and `--tb-table-stripe-color` sets another. `TableTests.Table_ShouldShadeAStripedRowsHeaderCellWithTheRow_WhenStriped`
+- [x] With `Hover`, the row under the pointer is shaded. `TbTableTests.Render_ShouldMarkTheRowsToShadeOnHoverOnlyWhenAsked_WhenGivenHover`, `TableTests.Table_ShouldDrawItsGridLinesAndShadeTheHoveredRow_WhenAsked`
+- [x] `GridLines` draws lines between rows, columns, both or neither, and the header row keeps its line. In forced colors the lines take the system's text color. `TbTableTests.Render_ShouldSetTheGridLinesClass_WhenGivenGridLines`, `TableTests.Table_ShouldDrawItsGridLinesAndShadeTheHoveredRow_WhenAsked`, `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`
 
 ## Touch
 

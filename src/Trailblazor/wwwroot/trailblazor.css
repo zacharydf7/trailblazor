@@ -9943,6 +9943,26 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         background: var(--tb-color-hover);
     }
 
+    .tb-table--hover tbody tr:hover {
+        background: var(--tb-color-hover);
+    }
+
+    /* Grid lines, on a grid's own cells only, so a grid inside a row's details keeps its own. The header row keeps
+       its line. :where keeps a row's drop line, drawn on the same edge, above this. */
+    .tb-table:is(.tb-table--lines-none, .tb-table--lines-vertical) tbody :is(th, td),
+    :where(.tb-data-grid:is(.tb-data-grid--lines-none, .tb-data-grid--lines-vertical) > .tb-data-grid__scroll)
+        > .tb-data-grid__table > tbody > tr > :is(th, td) {
+        border-block-end-style: none;
+    }
+
+    /* Bands and the columns pinned at the end draw their own line at their start edge. */
+    .tb-table:is(.tb-table--lines-vertical, .tb-table--lines-both) :is(th, td):not(:last-child),
+    .tb-data-grid:is(.tb-data-grid--lines-vertical, .tb-data-grid--lines-both) > .tb-data-grid__scroll
+        > .tb-data-grid__table > * > tr:not(.tb-data-grid__bands)
+        > :is(th, td):not(:last-child, :has(+ [data-pinned="end"])) {
+        border-inline-end: 1px solid var(--tb-border-subtle);
+    }
+
     .tb-data-grid__row:active:not(.tb-data-grid__row--selected) {
         --_tb-data-grid-row-shade: var(--tb-color-pressed);
         background: var(--tb-color-pressed);
