@@ -1080,6 +1080,8 @@ Trailblazor.DataGridLabels.Copied.get -> string?
 Trailblazor.DataGridLabels.Copied.init -> void
 Trailblazor.DataGridLabels.SelectedCount.get -> string?
 Trailblazor.DataGridLabels.SelectedCount.init -> void
+Trailblazor.DataGridLabels.AllMatchingSelected.get -> string?
+Trailblazor.DataGridLabels.AllMatchingSelected.init -> void
 Trailblazor.ListBoxLabels.SelectedCount.get -> string?
 Trailblazor.ListBoxLabels.SelectedCount.init -> void
 Trailblazor.TreeViewLabels.SelectedCount.get -> string?
@@ -8263,6 +8265,7 @@ const Trailblazor.TbStrings.DataGridPasteRejected = "DataGrid.PasteRejected" -> 
 const Trailblazor.TbStrings.DataGridPasted = "DataGrid.Pasted" -> string!
 const Trailblazor.TbStrings.DataGridCopied = "DataGrid.Copied" -> string!
 const Trailblazor.TbStrings.DataGridSelectedCount = "DataGrid.SelectedCount" -> string!
+const Trailblazor.TbStrings.DataGridAllMatchingSelected = "DataGrid.AllMatchingSelected" -> string!
 const Trailblazor.TbStrings.ListBoxSelectedCount = "ListBox.SelectedCount" -> string!
 const Trailblazor.TbStrings.TreeViewSelectedCount = "TreeView.SelectedCount" -> string!
 Trailblazor.TbVirtualList<TItem>.PageProvider.get -> System.Func<Microsoft.AspNetCore.Components.Web.Virtualization.ItemsProviderRequest, System.Threading.Tasks.ValueTask<Trailblazor.VirtualListPage<TItem>!>>?

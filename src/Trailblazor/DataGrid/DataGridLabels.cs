@@ -222,6 +222,12 @@ public sealed record DataGridLabels
     /// app's text for <see cref="TbStrings.DataGridSelectedCount"/>.</summary>
     public string? SelectedCount { get; init; }
 
+    /// <summary>Said when the header's checkbox or Ctrl+A selects every matching row through
+    /// <see cref="TbDataGrid{TItem}.AllMatching"/> and the provider hasn't counted them: "All matching rows selected" in
+    /// English. With a count, <see cref="SelectedCount"/> is said instead. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridAllMatchingSelected"/>.</summary>
+    public string? AllMatchingSelected { get; init; }
+
     /// <summary>Shown when a cell edit leaves empty a column that needs a value; <c>{0}</c> is the column:
     /// "{0} is required." in English. Leave it null for the app's text for <see cref="TbStrings.FieldRequired"/>.
     /// </summary>

@@ -16231,6 +16231,9 @@ public static class ExampleCatalog
                 "When one change selects or unselects several rows, such as Ctrl+A, the header's checkbox or a "
                     + "Shift+click, the number of rows selected is read out, such as \"5 selected\" "
                     + "(`Labels.SelectedCount`). A change to one row isn't, since the row says so itself.",
+                "With `AllMatching`, selecting every matching row reads out how many that is, such as \"12 selected\", "
+                    + "or \"All matching rows selected\" (`Labels.AllMatchingSelected`) when the `DataProvider` hasn't "
+                    + "counted them. Clearing it reads nothing out.",
                 "When the pager moves to another page, or another page size is chosen, the rows the page now "
                     + "shows are read out, as the summary words them, such as \"3–4 of 5\" (`Labels.Range`, or "
                     + "`Labels.RangeOfMany` when the `DataProvider` doesn't count its rows), since focus stays on the "

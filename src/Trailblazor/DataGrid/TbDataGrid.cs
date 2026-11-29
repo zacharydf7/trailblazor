@@ -3148,11 +3148,24 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             : SetSelectionAsync(_selection.Values.Where(item => !_rows.Any(row => Equals(KeyOf(row), KeyOf(item)))));
     });
 
-    private Task SelectAllAsync()
+    private async Task SelectAllAsync()
     {
         _rangeAnchor = null;
-        return SelectsAllMatching ? SetAllMatchingAsync(MatchingRequest, [])
-            : SetSelectionAsync([.. _selection.Values, .. _rows.Where(row => !IsSelected(row))]);
+        if (!SelectsAllMatching)
+        {
+            await SetSelectionAsync([.. _selection.Values, .. _rows.Where(row => !IsSelected(row))]);
+            return;
+        }
+
+        var already = _allMatching is not null && _except.Count == 0;
+        await SetAllMatchingAsync(MatchingRequest, []);
+        // Rows that aren't loaded are selected too, so the count is the provider's, which it may not know.
+        if (!already)
+        {
+            Announcer.Polite(_allMatching?.Count is { } count
+                ? Format(Labels.SelectedCount, TbStrings.DataGridSelectedCount, count)
+                : Text(Labels.AllMatchingSelected, TbStrings.DataGridAllMatchingSelected));
+        }
     }
 
     private void StartRange(object key)

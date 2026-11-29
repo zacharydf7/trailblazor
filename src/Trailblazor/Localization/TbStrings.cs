@@ -2105,6 +2105,10 @@ public static class TbStrings
     /// is how many rows are selected now.</summary>
     public const string DataGridSelectedCount = "DataGrid.SelectedCount";
 
+    /// <summary>"All matching rows selected": said when a data grid's header checkbox or Ctrl+A selects every matching
+    /// row and its provider hasn't counted them.</summary>
+    public const string DataGridAllMatchingSelected = "DataGrid.AllMatchingSelected";
+
     /// <summary>"Save": the button that saves a data grid row's edit.</summary>
     public const string DataGridSave = "DataGrid.Save";
 
@@ -3010,6 +3014,7 @@ public static class TbStrings
         [DataGridPasteRejected] = "Nothing was pasted: {0}",
         [DataGridCopied] = "Copied {0} by {1}",
         [DataGridSelectedCount] = "{0} selected",
+        [DataGridAllMatchingSelected] = "All matching rows selected",
         [DataGridSave] = "Save",
         [DataGridSaveRow] = "Save {0}",
         [DataGridCancel] = "Cancel",

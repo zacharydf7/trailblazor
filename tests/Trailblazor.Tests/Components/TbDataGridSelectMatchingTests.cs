@@ -55,6 +55,68 @@ public class TbDataGridSelectMatchingTests : BunitContext
     }
 
     [Fact]
+    public async Task SelectAll_ShouldReadOutHowManyRowsAreSelected_WhenEveryMatchingRowIsCounted()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderGrid();
+        var grid = cut.Tb().Grid("Trails");
+        await grid.WaitForRowsAsync();
+
+        await grid.SelectAllAsync();
+        await cut.Find("table").TriggerEventAsync("ontbselectall", EventArgs.Empty);
+
+        host.WaitForAssertion(() => Assert.Equal(["12 selected"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public async Task SelectAll_ShouldSayEveryMatchingRowIsSelected_WhenTheProviderDoesntCountThem()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderGrid(counted: false);
+        var grid = cut.Tb().Grid("Trails");
+        await grid.WaitForRowsAsync();
+
+        await grid.SelectAllAsync();
+
+        Assert.NotNull(_allMatching);
+        Assert.Null(_allMatching.Count);
+        host.WaitForAssertion(() => Assert.Equal(["All matching rows selected"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
+    public async Task SelectAll_ShouldReadNothingNewOut_WhenEveryMatchingRowIsUnselected()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderGrid();
+        var grid = cut.Tb().Grid("Trails");
+        await grid.WaitForRowsAsync();
+        await grid.SelectAllAsync();
+
+        await cut.Find("[data-part=select-all]").ChangeAsync(new ChangeEventArgs { Value = false });
+
+        Assert.Null(_allMatching);
+        Assert.Equal(["12 selected"], host.FindAll("[role=status] p").Select(p => p.TextContent));
+    }
+
+    [Fact]
+    public async Task Labels_ShouldWordEveryMatchingRowSelected_WhenGiven()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderGrid(counted: false);
+        cut.Render(parameters => parameters.Add(grid => grid.Labels,
+            new DataGridLabels { AllMatchingSelected = "Every match picked" }));
+        var grid = cut.Tb().Grid("Trails");
+        await grid.WaitForRowsAsync();
+
+        await grid.SelectAllAsync();
+
+        host.WaitForAssertion(() => Assert.Equal(["Every match picked"],
+            host.FindAll("[role=status] p").Select(p => p.TextContent)));
+    }
+
+    [Fact]
     public async Task Unselect_ShouldListTheRowsKeyAndCountOneFewer_WhenEveryMatchingRowIsSelected()
     {
         var cut = RenderGrid();
