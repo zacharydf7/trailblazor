@@ -15,6 +15,7 @@ static Trailblazor.Testing.Playwright.FakeBrowser.UseFakeBrowserAsync(this Micro
 Trailblazor.Testing.Playwright.TbBrowserLocator
 Trailblazor.Testing.Playwright.TbBrowserLocator.TbBrowserLocator(Microsoft.Playwright.ILocator! document) -> void
 Trailblazor.Testing.Playwright.TbBrowserLocator.CopiedAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TbBrowserLocator.SetPickedColorAsync(string? color) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TrailblazorPage.Browser.get -> Trailblazor.Testing.Playwright.TbBrowserLocator!
 Trailblazor.Testing.Playwright.TbAnnouncementsLocator
 Trailblazor.Testing.Playwright.TbAnnouncementsLocator.Assertive.get -> Microsoft.Playwright.ILocator!

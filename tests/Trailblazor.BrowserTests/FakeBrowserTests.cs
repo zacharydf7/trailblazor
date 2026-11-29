@@ -6,6 +6,9 @@ public class FakeBrowserTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     protected override Task PreparePageAsync(IPage page) => page.UseFakeBrowserAsync();
 
+    private static ILocator Eyedropper(IPage page) =>
+        page.GetByRole(AriaRole.Button, new() { Name = "Pick a color from the screen" });
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task UseFakeBrowser_ShouldRecordACopy_WhenTheContextHasNoClipboardPermission(string browser)
     {
@@ -16,6 +19,32 @@ public class FakeBrowserTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal(["dotnet add package Trailblazor"], await page.Tb().Browser.CopiedAsync());
         await Expect(copy.Element).ToHaveTextAsync("Copied");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SetPickedColor_ShouldGiveTheEyedropperThatColor_WhenTheEyedropperIsPressed(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/color-picker/palette");
+
+        await page.Tb().Browser.SetPickedColorAsync("#336699");
+        await Eyedropper(page).ClickAsync();
+
+        await Expect(page.GetByText("Trail marker value: #336699")).ToBeVisibleAsync();
+        Assert.Equal("#336699", await page.Tb().ColorPicker("Trail marker").ValueAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task UseFakeBrowser_ShouldCancelTheEyedropper_WhenNoColorIsSet(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/color-picker/palette");
+        const string Open = "() => new EyeDropper().open().then(result => result.sRGBHex, error => error.name)";
+
+        var first = await page.EvaluateAsync<string>(Open);
+        await page.Tb().Browser.SetPickedColorAsync("#336699");
+        await page.Tb().Browser.SetPickedColorAsync(null);
+        var second = await page.EvaluateAsync<string>(Open);
+
+        Assert.Equal<string[]>(["AbortError", "AbortError"], [first, second]);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

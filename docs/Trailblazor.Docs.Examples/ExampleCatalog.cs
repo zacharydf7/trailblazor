@@ -11064,6 +11064,8 @@ public static class ExampleCatalog
                     + "color.",
                 "`ValueAsync()`, or `Value` in bUnit, reads the color the field holds.",
                 "In bUnit, setting `FakeBrowserService.PickedColor` tests the eyedropper.",
+                "In Playwright, `page.UseFakeBrowserAsync()` gives every browser an eyedropper, so the button shows, "
+                    + "and `page.Tb().Browser.SetPickedColorAsync(\"#336699\")` sets the color it picks.",
                 "`@bind-Open` opens the color panel from code.",
             ],
         },
