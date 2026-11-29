@@ -1,0 +1,27 @@
+@implements IDisposable
+@inject IThemeService Theme
+
+@* A trail map drawn by the app, whose colors follow the page as a canvas's would. *@
+<svg viewBox="0 0 240 80" role="img" aria-label="Trail map" style="max-inline-size: 20rem">
+    <rect width="240" height="80" rx="8" fill="@(Theme.IsDark ? "#1b2a22" : "#e8f3ec")" />
+    <path d="M10 60 C60 10, 120 70, 230 20" fill="none" stroke="@(Theme.IsDark ? "#9fe0b8" : "#1f6b43")"
+          stroke-width="4" />
+</svg>
+<TbText class="tb-mt-2">@(Theme.IsDark ? "The page shows dark." : "The page shows light.")</TbText>
+
+@code {
+    protected override void OnInitialized() => Theme.Changed += OnThemeChanged;
+
+    // Reads the remembered choice and the device's setting, which only an interactive page can do.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && RendererInfo.IsInteractive)
+        {
+            await Theme.LoadAsync();
+        }
+    }
+
+    private void OnThemeChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Theme.Changed -= OnThemeChanged;
+}

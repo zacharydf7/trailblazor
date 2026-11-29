@@ -60,7 +60,8 @@ public static class TrailblazorServiceCollectionExtensions
         services.TryAddScoped<HotkeyRegistry>();
         services.TryAddScoped<FormRegistry>();
         services.TryAddScoped<TimestampTicker>();
-        services.TryAddScoped<IThemeService, ThemeService>();
+        services.TryAddScoped<ThemeService>();
+        services.TryAddScoped<IThemeService>(provider => provider.GetRequiredService<ThemeService>());
         services.AddMetrics();
         services.TryAddSingleton<TelemetryInstruments>();
         services.TryAddSingleton<SeededPalettes>();

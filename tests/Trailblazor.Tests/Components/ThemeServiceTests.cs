@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -82,6 +83,56 @@ public class ThemeServiceTests : BunitContext
 
         Assert.Equal((expectedMode, new Palette(expectedPalette), expectedDensity),
             (Theme.Mode, Theme.Palette, Theme.Density));
+    }
+
+    [Theory]
+    [InlineData("system", "dark", true)]
+    [InlineData("system", "light", false)]
+    [InlineData("dark", "light", true)]
+    [InlineData("light", "dark", false)]
+    public async Task IsDark_ShouldFollowTheModeAndInSystemModeTheDevice_WhenLoaded(string mode, string device,
+        bool dark)
+    {
+        this.AddTrailblazor();
+        _module.Setup<string?[]?>("read").SetResult([mode, null, null, device]);
+
+        await Theme.LoadAsync();
+
+        Assert.Equal(dark, Theme.IsDark);
+    }
+
+    [Fact]
+    public async Task SwitchDevice_ShouldChangeIsDarkAndRaiseChanged_WhenTheModeIsSystem()
+    {
+        this.AddTrailblazor();
+        var fake = Services.GetRequiredService<FakeThemeService>();
+        await fake.SetModeAsync(ThemeMode.Light);
+        var changes = 0;
+        fake.Changed += () => changes++;
+
+        fake.SwitchDevice(dark: true);
+        var whileLight = (fake.IsDark, changes);
+        await fake.SetModeAsync(ThemeMode.System);
+        changes = 0;
+        fake.SwitchDevice(dark: false);
+        fake.SwitchDevice(dark: true);
+        fake.SwitchDevice(dark: true);
+
+        Assert.Equal((false, 0), whileLight);
+        Assert.Equal((true, 2), (fake.IsDark, changes));
+    }
+
+    [Fact]
+    public async Task Load_ShouldKeepTheDevicesSetting_WhenThePageDoesNotReportIt()
+    {
+        this.AddTrailblazor();
+        var fake = Services.GetRequiredService<FakeThemeService>();
+        _module.Setup<string?[]?>("read").SetResult(["system", null, null]);
+        fake.SwitchDevice(dark: true);
+
+        await fake.LoadAsync();
+
+        Assert.True(fake.IsDark);
     }
 
     [Fact]

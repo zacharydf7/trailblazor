@@ -1,0 +1,21 @@
+@page "/theme-dark"
+@implements IDisposable
+@inject IThemeService Theme
+
+@* Shows whether the page is dark, as drawing code would read it, following the device in System mode. *@
+<output aria-label="Dark">@Theme.IsDark</output>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            Theme.Changed += Refresh;
+            await Theme.LoadAsync();
+        }
+    }
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Theme.Changed -= Refresh;
+}

@@ -59,6 +59,13 @@
             site does, and <code>IThemeService</code> changes the mode, palette or density from your own code. Both
             remember the choice in the browser unless <code>Remember</code> is off.
         </TbText>
+        <TbText>
+            Drawing that has to match the page, such as a canvas or a map, reads <code>IThemeService.IsDark</code>
+            after calling <code>LoadAsync</code> once the page is interactive: true in dark mode, false in light, and
+            in System mode whether the device is set to dark. While <code>TbRoot</code> runs interactively (give it
+            <code>HostRenderMode</code> when interactivity is set page by page), <code>Changed</code> is raised when
+            the device switches in System mode, so redraw then.
+        </TbText>
 
         <DocsHeading Id="palettes" Text="Palettes" Class="docs-section" />
         <TbText>

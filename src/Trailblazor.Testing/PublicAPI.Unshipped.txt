@@ -719,3 +719,14 @@ Trailblazor.Testing.TbFieldDriver.Disabled.get -> bool
 Trailblazor.Testing.TbFieldDriver.ReadOnly.get -> bool
 Trailblazor.Testing.TbFieldDriver.Required.get -> bool
 Trailblazor.Testing.TbNumberFieldDriver.Value.get -> decimal?
+Trailblazor.Testing.FakeThemeService
+Trailblazor.Testing.FakeThemeService.Changed -> System.Action?
+Trailblazor.Testing.FakeThemeService.Density.get -> Trailblazor.Density
+Trailblazor.Testing.FakeThemeService.IsDark.get -> bool
+Trailblazor.Testing.FakeThemeService.LoadAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.FakeThemeService.Mode.get -> Trailblazor.ThemeMode
+Trailblazor.Testing.FakeThemeService.Palette.get -> Trailblazor.Palette!
+Trailblazor.Testing.FakeThemeService.SetDensityAsync(Trailblazor.Density density) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.FakeThemeService.SetModeAsync(Trailblazor.ThemeMode mode) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.FakeThemeService.SetPaletteAsync(Trailblazor.Palette! palette) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.FakeThemeService.SwitchDevice(bool dark) -> void

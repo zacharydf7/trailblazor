@@ -13,7 +13,14 @@ public interface IThemeService
     /// <summary>The density the page shows, as of the last <see cref="LoadAsync"/> or change.</summary>
     Density Density { get; }
 
-    /// <summary>Raised after the mode, palette or density changes, or is loaded.</summary>
+    /// <summary>Whether the page shows dark, for drawing that has to match it, such as a canvas or a map: true in dark
+    /// mode, false in light, and in System mode whether the device is set to dark. The device's setting is known once
+    /// <see cref="LoadAsync"/> has run.</summary>
+    bool IsDark { get; }
+
+    /// <summary>Raised after the mode, palette or density changes, or is loaded, and when the device switches between
+    /// light and dark while the mode is System and <see cref="TbRoot"/> runs interactively (see
+    /// <see cref="TbRoot.HostRenderMode"/>).</summary>
     event Action? Changed;
 
     /// <summary>Reads the mode, palette and density the page shows, which <see cref="TbThemeHead"/> may have restored

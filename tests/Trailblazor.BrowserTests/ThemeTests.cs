@@ -242,4 +242,16 @@ public class ThemeTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.All(fonts[..^2], font => Assert.Contains("Georgia", font));
         Assert.All(fonts[^2..], font => Assert.DoesNotContain("Georgia", font));
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task IsDark_ShouldFollowTheDevice_WhenItSwitchesInSystemMode(string browser)
+    {
+        var page = await OpenAsync(browser, "/theme-dark", new() { ColorScheme = ColorScheme.Light });
+        var dark = page.GetByLabel("Dark");
+        await Expect(dark).ToHaveTextAsync("False");
+
+        await page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
+
+        await Expect(dark).ToHaveTextAsync("True");
+    }
 }

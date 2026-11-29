@@ -13,8 +13,9 @@ public class ApiDocsTests
         var theme = ApiDocs.Describe(typeof(IThemeService)).Members;
         var localizer = ApiDocs.Describe(typeof(ITbLocalizer)).Members;
 
-        Assert.Equal(["Mode { get; }", "Palette { get; }", "Density { get; }", "event Changed", "LoadAsync()",
-            "SetModeAsync(ThemeMode mode)", "SetPaletteAsync(Palette palette)", "SetDensityAsync(Density density)"],
+        Assert.Equal(["Mode { get; }", "Palette { get; }", "Density { get; }", "IsDark { get; }", "event Changed",
+            "LoadAsync()", "SetModeAsync(ThemeMode mode)", "SetPaletteAsync(Palette palette)",
+            "SetDensityAsync(Density density)"],
             theme.Select(member => member.Name));
         Assert.Equal(["this[string key] { get; }", "Plural(string key, int count)"],
             localizer.Select(member => member.Name));

@@ -6,14 +6,17 @@ namespace Trailblazor;
 
 internal sealed class ThemeService(JsModuleLoader modules, IOptions<TrailblazorOptions> options) : IThemeService
 {
-    private const string Module = "./_content/Trailblazor/theme.js";
+    internal const string Module = "./_content/Trailblazor/theme.js";
     private readonly ThemeSettings _settings = options.Value.Theme;
+    private bool _deviceDark;
 
     public ThemeMode Mode { get; private set; } = options.Value.Theme.Mode;
 
     public Palette Palette { get; private set; } = options.Value.Theme.Palette;
 
     public Density Density { get; private set; } = options.Value.Theme.Density;
+
+    public bool IsDark => Mode == ThemeMode.Dark || Mode == ThemeMode.System && _deviceDark;
 
     public event Action? Changed;
 
@@ -27,7 +30,29 @@ internal sealed class ThemeService(JsModuleLoader modules, IOptions<TrailblazorO
         Palette = string.IsNullOrWhiteSpace(shown[1]) || shown[1] == _settings.Palette.Name ? _settings.Palette
             : new Palette(shown[1]!);
         Density = Enum.TryParse<Density>(shown[2], ignoreCase: true, out var density) ? density : _settings.Density;
+        // A page that doesn't say keeps what the device last reported, as a bUnit test's SwitchDevice does.
+        if (shown.Length > 3 && shown[3] is { } device)
+        {
+            _deviceDark = device == "dark";
+        }
+
         Changed?.Invoke();
+    }
+
+    // The device switched between light and dark, as TbRoot's ThemeWatch hears it; the page shows it only in System
+    // mode.
+    internal void SetDeviceDark(bool dark)
+    {
+        if (_deviceDark == dark)
+        {
+            return;
+        }
+
+        _deviceDark = dark;
+        if (Mode == ThemeMode.System)
+        {
+            Changed?.Invoke();
+        }
     }
 
     public async Task SetModeAsync(ThemeMode mode)

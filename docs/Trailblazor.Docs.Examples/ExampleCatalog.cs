@@ -4232,6 +4232,10 @@ public static class ExampleCatalog
                 new("custom", "Your own control", "`IThemeService` gives the current `Mode` and `Palette`, sets them, "
                     + "and raises `Changed`, so any control can drive the theme. Call `LoadAsync` once the page is "
                     + "interactive to read the remembered choice.", typeof(ThemePickerCustomExample)),
+                new("dark", "Drawing that matches the page", "`IsDark` says whether the page shows dark: true in dark "
+                    + "mode, false in light, and in System mode whether the device is set to dark. Read it after "
+                    + "`LoadAsync`, and redraw on `Changed`, which is also raised when the device switches in System "
+                    + "mode.", typeof(ThemeDarkExample)),
             ],
             Api = [typeof(TbThemePicker), typeof(ThemePickerLabels), typeof(IThemeService), typeof(ThemeSettings)],
             Keyboard =
@@ -4274,6 +4278,8 @@ public static class ExampleCatalog
             [
                 "A test that needs one theme can set `data-tb-theme` on `html` itself. Focusing a choice shows a "
                     + "`tooltip` role with its name.",
+                "In bUnit, `SwitchDevice(dark: true)` on `FakeThemeService` from `Services` switches the device to "
+                    + "dark; in Playwright, `EmulateMediaAsync` with a `ColorScheme` does.",
             ],
             Telemetry =
             [

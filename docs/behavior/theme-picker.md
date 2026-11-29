@@ -17,6 +17,7 @@ Familiar apps: the Light, Dark and System choice in GitHub's appearance settings
 - [x] Clicking the pressed choice keeps it, so one always stays picked. `TbThemePicker.razor`
 - [x] The device's setting, once picked, follows the device as it changes. `trailblazor.css`
 - [x] The picker follows a mode set elsewhere through `IThemeService`. `TbThemePicker.razor`
+- [x] `IThemeService.IsDark` follows the mode, and in System mode the device, raising `Changed` when the device switches while `TbRoot` is on the page. `ThemeTests.IsDark_ShouldFollowTheDevice_WhenItSwitchesInSystemMode`, `ThemeServiceTests.IsDark_ShouldFollowTheModeAndInSystemModeTheDevice_WhenLoaded`, `ThemeServiceTests.SwitchDevice_ShouldChangeIsDarkAndRaiseChanged_WhenTheModeIsSystem`
 - [x] A hovered choice looks different from the pressed one, and hover shows its name. `ToggleItemsTests.ThemePicker_ShouldShowAChoicesNameAndTellItFromThePressedOne_WhenHovered`
 
 ## Touch

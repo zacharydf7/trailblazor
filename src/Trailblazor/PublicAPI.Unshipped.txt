@@ -8873,3 +8873,4 @@ Trailblazor.TbDialog.Height.get -> string?
 Trailblazor.TbDialog.Height.set -> void
 Trailblazor.ToastOptions.ClickRunsAction.get -> bool
 Trailblazor.ToastOptions.ClickRunsAction.init -> void
+Trailblazor.IThemeService.IsDark.get -> bool
