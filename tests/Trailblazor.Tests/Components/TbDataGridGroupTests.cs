@@ -44,6 +44,51 @@ public class TbDataGridGroupTests : BunitContext
     }
 
     [Fact]
+    public void GroupTemplate_ShouldDrawEachHeadingFromItsGroupWithItsTotals_WhenGiven()
+    {
+        var seen = new List<GridGroupContext>();
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
+            .Add(grid => grid.Groups, ["Difficulty"])
+            .Add(grid => grid.GroupTemplate, group => builder =>
+            {
+                seen.Add(group);
+                builder.AddContent(0, $"{group.Text} ({group.Totals["Name"]} hikes)");
+            })
+            .Add(grid => grid.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbColumn<Hike>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
+                builder.AddAttribute(2, nameof(TbColumn<Hike>.Aggregate), ColumnAggregate.Count);
+                builder.CloseComponent();
+                builder.OpenComponent<TbColumn<Hike>>(3);
+                builder.AddAttribute(4, nameof(TbColumn<Hike>.Field), Field(hike => hike.Difficulty));
+                builder.AddAttribute(5, nameof(TbColumn<Hike>.Groupable), true);
+                builder.CloseComponent();
+            })));
+
+        var toggles = cut.FindAll("[data-part=group-toggle]");
+
+        Assert.Equal(["Easy (2 hikes)", "Moderate (1 hikes)", "Hard (1 hikes)"],
+            toggles.Select(toggle => toggle.QuerySelector("[data-part=group-content]")!.TextContent.Trim()));
+        Assert.Empty(cut.FindAll(".tb-data-grid__group-count"));
+        Assert.Contains(new GridGroupContext("Difficulty", Difficulty.Easy, "Easy", 1, 2, true, seen[0].Totals), seen);
+        Assert.Empty(cut.FindAll("[data-part=group-totals]"));
+    }
+
+    [Fact]
+    public void GroupTemplate_ShouldDrawTheHeadings_WhenTheAppSetsItAfterTheFirstRender()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Difficulty"]));
+
+        cut.Render(parameters => parameters.Add(grid => grid.GroupTemplate,
+            group => builder => builder.AddContent(0, $"{group.Text}, {group.Count}")));
+
+        Assert.Equal(["Easy, 2", "Moderate, 1", "Hard, 1"],
+            cut.FindAll("[data-part=group-content]").Select(content => content.TextContent.Trim()));
+    }
+
+    [Fact]
     public void Groups_ShouldComeLargestFirst_WhenTheirColumnSortsDescending()
     {
         var cut = RenderHikes(parameters => parameters.Add(grid => grid.Groups, ["Difficulty"])

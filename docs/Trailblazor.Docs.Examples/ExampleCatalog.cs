@@ -15101,6 +15101,12 @@ public static class ExampleCatalog
                     + "`GroupTotals` adds a row under each open group with that group's totals. With a "
                     + "`DataProvider`, see [Groups from a server](components/data-grid#server-groups).",
                     typeof(DataGridGroupExample)),
+                new("group-template", "Group headings", "`GroupTemplate` draws a group's heading inside its toggle "
+                    + "button, in place of the name and row count, from a `GridGroupContext`: the group's value as the "
+                    + "column shows it, its level, row count, open state and totals, here each region's trail count "
+                    + "and total length. "
+                    + "The button is named by what it shows, so keep the group's name in it, and put actions beside "
+                    + "the grid, not in the heading.", typeof(DataGridGroupTemplateExample)),
                 new("totals", "Totals", "A column's `Aggregate` shows its `Sum`, `Average`, `Count`, `Min` or `Max` "
                     + "in a totals row under the rows. Each total covers every row the filters leave, not only the "
                     + "page shown. `AggregateBy` works out any other total from the rows in `Items`, and "
@@ -15338,7 +15344,7 @@ public static class ExampleCatalog
                 typeof(SortableLabels), typeof(ComparisonLabels),
                 typeof(DataGridClasses),
                 typeof(GridRequest),
-                typeof(GridResult<>), typeof(GridGroup), typeof(GridSort), typeof(GridFilter), typeof(FilterOperator),
+                typeof(GridResult<>), typeof(GridGroup), typeof(GridGroupContext), typeof(GridSort), typeof(GridFilter), typeof(FilterOperator),
                 typeof(FilterJoin),
                 typeof(GridFilterMode), typeof(GridFilterContext), typeof(ColumnPin), typeof(GridCellEdit<>),
                 typeof(GridCellEditContext<>), typeof(GridEditMode), typeof(GridRowEdit<>), typeof(GridRowDelete<>),
@@ -15462,7 +15468,8 @@ public static class ExampleCatalog
                     + "\"Second value\" field, and a \"Remove the second condition\" button, each worded by "
                     + "`Labels`.",
                 "A group's button is named by the column, the group's value and its row count, such as \"Region: "
-                    + "North ridge Rows: 2\". The \"Group by\" list is a `TbMultiSelect`.",
+                    + "North ridge Rows: 2\", or by what `GroupTemplate` draws. The \"Group by\" list is a "
+                    + "`TbMultiSelect`.",
                 "An edit's field is named by its column, and a row's Save and Cancel buttons by the row, such as "
                     + "\"Save Cedar Flats\".",
                 "A row's move handle is a menu `button` named \"Move\" followed by the row's label.",
@@ -15556,6 +15563,8 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
+                "With `GroupTemplate`, keep the group's name in what it draws, since that names the toggle button, and "
+                    + "keep buttons and links out of it; put actions beside the grid.",
                 "A title in `ToolbarContent` doesn't name the table, so keep `AriaLabel`, and pick the title's heading "
                     + "level to fit the page.",
                 "Without cell navigation, only a pointer clicks a row, so whatever `OnRowClick` does needs a button in "
@@ -15654,6 +15663,7 @@ public static class ExampleCatalog
                 new("export", "The Export menu, which downloads the rows as a file."),
                 new("group", "A group's heading row."),
                 new("group-toggle", "The button that opens and closes a group."),
+                new("group-content", "What `GroupTemplate` draws inside a group's toggle button."),
                 new("select-all", "The checkbox that selects every row on the page."),
                 new("totals", "The totals row, under the rows."),
                 new("group-totals", "A group's totals row, under its rows."),
@@ -15704,6 +15714,7 @@ public static class ExampleCatalog
             Anatomy = """
                 <TbDataGrid Items="_items" AriaLabel="…" KeySelector="item => item.Id">
                     <ToolbarContent>…</ToolbarContent>
+                    <GroupTemplate>…</GroupTemplate>
                     <ChildContent>
                         <TbColumn Field="item => item.Name" Sortable Filterable />
                         <TbColumn Title="…">
@@ -15719,6 +15730,8 @@ public static class ExampleCatalog
                 "Open a row's context menu with `page.Tb().ContextMenu(\"Hut actions\").On(grid.Row(\"Valley hut\"))"
                     + ".ChooseAsync(\"Close Valley hut\")` in Playwright, or `cut.Tb().ContextMenu(\"Hut actions\")"
                     + ".On(\"3\")` in bUnit, where \"3\" is the row's `data-key`.",
+                "With `GroupTemplate`, `ExpandGroupAsync` and `CollapseGroupAsync` find a group by the text its template "
+                    + "draws, as the toggle button is named by it.",
                 "In Playwright, `page.Tb().Grid(\"Trails\")` from `Trailblazor.Testing.Playwright` finds a row with "
                     + "`Row(\"Cedar Flats\")` and a cell with `await CellAsync(\"Cedar Flats\", \"Region\")`.",
                 "`SortAsync(\"Name\", descending: true)`, `FilterAsync(\"Name\", \"ridge\")`, `SelectAsync(...)`, "

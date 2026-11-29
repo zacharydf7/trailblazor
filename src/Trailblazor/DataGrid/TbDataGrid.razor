@@ -1,4 +1,5 @@
 @namespace Trailblazor
+@using System.Collections.ObjectModel
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Web.Virtualization
 @typeparam TItem
@@ -794,10 +795,21 @@
                     {
                         <TbIcon Icon="BuiltInIcons.ChevronEnd" Size="Size.Small" class="tb-data-grid__group-chevron" />
                     }
-                    <span>@GroupName(group)</span>
-                    <span class="tb-data-grid__group-count">
-                        @Format(Labels.GroupCount, TbStrings.DataGridGroupCount, group.Count)
-                    </span>
+                    @if (GroupTemplate is null)
+                    {
+                        <span>@GroupName(group)</span>
+                        <span class="tb-data-grid__group-count">
+                            @Format(Labels.GroupCount, TbStrings.DataGridGroupCount, group.Count)
+                        </span>
+                    }
+                    else
+                    {
+                        <span data-part="group-content" class="tb-data-grid__group-content">
+                            @GroupTemplate(new GridGroupContext(group.Key.Column, group.Shared, group.Value,
+                                group.Level, group.Count, group.Open,
+                                group.Totals ?? ReadOnlyDictionary<string, object?>.Empty))
+                        </span>
+                    }
                 </button>
             </td>
         </tr>;
@@ -940,7 +952,7 @@
 
     // The grid's totals row and each group's totals row share these cells: blank lead cells, then one total per column.
     // Screen readers can't tell a totals row from the rows above it, so the first column's cell starts with its name.
-    private RenderFragment TotalCells(Dictionary<string, object?> totals, string name) =>
+    private RenderFragment TotalCells(IReadOnlyDictionary<string, object?> totals, string name) =>
         @<text>
             @BlankLeadCells
             @foreach (var drawn in _drawnColumns)

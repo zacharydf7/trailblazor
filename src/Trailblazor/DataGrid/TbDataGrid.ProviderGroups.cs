@@ -45,7 +45,7 @@ public partial class TbDataGrid<TItem>
                 var key = new GroupKey(outer, column.Key, group.Value);
                 var open = _openGroups.Contains(key);
                 var heading = new GroupHeading(key, depth + 1, column.Heading, column.TextOf(group.Value), group.Count,
-                    open, _groupLoads.ContainsKey(key));
+                    open, _groupLoads.ContainsKey(key), group.Totals, group.Value);
                 lines.Add(new(default!, lines.Count, heading));
                 if (!open || !_groupContents.TryGetValue(key, out var contents))
                 {
@@ -63,7 +63,7 @@ public partial class TbDataGrid<TItem>
 
                 if (GroupTotals && HasTotals)
                 {
-                    lines.Add(new(default!, lines.Count, Totals: new(heading, new(group.Totals))));
+                    lines.Add(new(default!, lines.Count, Totals: new(heading, group.Totals)));
                 }
             }
         }

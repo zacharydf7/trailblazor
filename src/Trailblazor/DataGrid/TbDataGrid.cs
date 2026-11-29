@@ -228,6 +228,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public Func<TItem, object?>? RowVersion { get; set; }
 
+    /// <summary>What a group's heading shows inside its toggle button, in place of the group's name and row count, such
+    /// as the name with its totals beside it. It's inside the button, so it holds text, not controls; put actions
+    /// beside the grid instead. The button is named by what the template shows, so include the group's name.</summary>
+    [Parameter]
+    public RenderFragment<GridGroupContext>? GroupTemplate { get; set; }
+
     /// <summary>Extra CSS classes for a row. A row whose classes change draws again, even when they come from outside
     /// the item, such as which row is current. A class that shades the row should also set
     /// <c>--_tb-data-grid-row-shade</c> to that color, so the row's pinned cells, which paint a background of their own,
@@ -737,6 +743,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private bool HasTotals => _shownColumns.Any(column => column.HasTotal);
 
+
     private Dictionary<string, object?> TotalsOf(IReadOnlyList<TItem> rows) =>
         _columns.Where(column => column.HasTotal).ToDictionary(column => column.Key, column => column.TotalOf(rows));
 
@@ -894,7 +901,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         // cell navigation, cell selection or part classes change a row's markup. Each row compares its own class and
         // label, which may read from outside the item.
         WarnIfChangedInPlace();
-        object rowOptions = (Items, SelectionMode, CellNavigation, CellSelection, Classes);
+        object rowOptions = (Items, SelectionMode, CellNavigation, CellSelection, Classes, GroupTemplate is null);
         if (!rowOptions.Equals(_rowOptions))
         {
             _rowOptions = rowOptions;
@@ -1314,10 +1321,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         public bool IsRow => Group is null && Totals is null;
     }
 
-    private sealed record GroupTotalsLine(GroupHeading Group, Dictionary<string, object?> Values);
+    private sealed record GroupTotalsLine(GroupHeading Group, IReadOnlyDictionary<string, object?> Values);
 
     private sealed record GroupHeading(GroupKey Key, int Level, string Column, string? Value, int Count, bool Open,
-        bool Loading = false);
+        bool Loading = false, IReadOnlyDictionary<string, object?>? Totals = null, object? Shared = null);
 
     // A group's column and value within its outer group. As its own type, it also keys the heading apart from every
     // row.
@@ -1970,7 +1977,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     private object ArrangedFor(int versions) => (Items, _sorts, _filters, _groups, _page, _pageSize, _columnVersion,
-        GroupTotals && HasTotals, _treeVersion, versions);
+        (GroupTotals && HasTotals, GroupTemplate is null), _treeVersion, versions);
 
     // One value that changes when any item's RowVersion does, a tree's children included, read only when the grid has
     // one. An item met twice, as under two parents, is read once, so a tree that holds itself can't loop.
@@ -2269,15 +2276,18 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             {
                 var key = new GroupKey(outer, column.Key, group.Key);
                 var open = !_closedGroups.Contains(key);
-                var heading = new GroupHeading(key, level + 1, column.Heading,
-                    column.TextOf(column.GroupValueOf(group.First())), group.Count(), open);
+                // A template gets every column's totals, whichever are shown.
+                var totals = GroupTemplate is not null || GroupTotals && HasTotals && open ? TotalsOf([.. group]) : null;
+                var shared = column.GroupValueOf(group.First());
+                var heading = new GroupHeading(key, level + 1, column.Heading, column.TextOf(shared), group.Count(), open,
+                    Totals: totals, Shared: shared);
                 lines.Add(new(default!, lines.Count, heading));
                 if (open)
                 {
                     Add(group, level + 1, key);
-                    if (GroupTotals && HasTotals)
+                    if (GroupTotals && HasTotals && totals is not null)
                     {
-                        lines.Add(new(default!, lines.Count, Totals: new(heading, TotalsOf([.. group]))));
+                        lines.Add(new(default!, lines.Count, Totals: new(heading, totals)));
                     }
                 }
             }

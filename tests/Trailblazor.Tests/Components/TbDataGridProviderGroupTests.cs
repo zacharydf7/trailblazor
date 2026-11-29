@@ -296,6 +296,16 @@ public class TbDataGridProviderGroupTests : BunitContext
     }
 
     [Fact]
+    public void GroupTemplate_ShouldGetEachGroupsTotalsFromTheProvider_WhenTheGroupsAreClosed()
+    {
+        var cut = RenderHikes(["Difficulty"], parameters => parameters.Add(grid => grid.GroupTemplate,
+            group => builder => builder.AddContent(0, $"{group.Text}: {group.Totals["LengthKm"]} km")));
+
+        cut.WaitForAssertion(() => Assert.Contains("Easy: 10 km",
+            cut.FindAll("[data-part=group-content]").Select(content => content.TextContent.Trim())));
+    }
+
+    [Fact]
     public async Task Groups_ShouldCountHeadingsAmongAPagesRows_WhenPaged()
     {
         var cut = RenderHikes(["Difficulty"], parameters => parameters.Add(grid => grid.PageSize, 2));

@@ -9003,3 +9003,29 @@ Trailblazor.TbDataGrid<TItem>.ToolbarContent.set -> void
 Trailblazor.TbDataGrid<TItem>.RowAttributes.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyDictionary<string!, object!>?>?
 Trailblazor.TbDataGrid<TItem>.RowAttributes.set -> void
 Trailblazor.TbDataGrid<TItem>.TryGetItem(string? contextKey, out TItem item) -> bool
+Trailblazor.GridGroupContext
+Trailblazor.GridGroupContext.<Clone>$() -> Trailblazor.GridGroupContext!
+Trailblazor.GridGroupContext.Column.get -> string!
+Trailblazor.GridGroupContext.Column.init -> void
+Trailblazor.GridGroupContext.Count.get -> int
+Trailblazor.GridGroupContext.Count.init -> void
+Trailblazor.GridGroupContext.Deconstruct(out string! Column, out object? Value, out string? Text, out int Level, out int Count, out bool Open, out System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Totals) -> void
+Trailblazor.GridGroupContext.Equals(Trailblazor.GridGroupContext? other) -> bool
+Trailblazor.GridGroupContext.GridGroupContext(string! Column, object? Value, string? Text, int Level, int Count, bool Open, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Totals) -> void
+Trailblazor.GridGroupContext.Level.get -> int
+Trailblazor.GridGroupContext.Level.init -> void
+Trailblazor.GridGroupContext.Open.get -> bool
+Trailblazor.GridGroupContext.Open.init -> void
+Trailblazor.GridGroupContext.Text.get -> string?
+Trailblazor.GridGroupContext.Text.init -> void
+Trailblazor.GridGroupContext.Totals.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
+Trailblazor.GridGroupContext.Totals.init -> void
+Trailblazor.GridGroupContext.Value.get -> object?
+Trailblazor.GridGroupContext.Value.init -> void
+Trailblazor.TbDataGrid<TItem>.GroupTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.GridGroupContext!>?
+Trailblazor.TbDataGrid<TItem>.GroupTemplate.set -> void
+override Trailblazor.GridGroupContext.Equals(object? obj) -> bool
+override Trailblazor.GridGroupContext.GetHashCode() -> int
+override Trailblazor.GridGroupContext.ToString() -> string!
+static Trailblazor.GridGroupContext.operator !=(Trailblazor.GridGroupContext? left, Trailblazor.GridGroupContext? right) -> bool
+static Trailblazor.GridGroupContext.operator ==(Trailblazor.GridGroupContext? left, Trailblazor.GridGroupContext? right) -> bool

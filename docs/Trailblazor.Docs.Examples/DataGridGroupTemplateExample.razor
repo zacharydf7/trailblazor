@@ -1,0 +1,33 @@
+@using System.Globalization
+
+<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trails by region" KeySelector="trail => trail.Id"
+            @bind-Groups="_groups">
+    <GroupTemplate>
+        <strong>@context.Text</strong>
+        @($": {context.Count} trails, {Kilometers(context.Totals["LengthKm"])} km")
+    </GroupTemplate>
+    <ChildContent>
+        <TbColumn Field="trail => trail.Name" />
+        <TbColumn Field="trail => trail.Region" Groupable />
+        <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" Aggregate="ColumnAggregate.Sum" />
+    </ChildContent>
+</TbDataGrid>
+
+@code {
+    private static readonly Trail[] Trails =
+    [
+        new(1, "Pine Hollow loop", "North ridge", 6.4),
+        new(2, "Eagle Ridge traverse", "North ridge", 14.2),
+        new(3, "Cedar Flats", "River valley", 3.1),
+        new(4, "Fern Gully", "River valley", 5.8),
+        new(5, "Summit Gate", "High peaks", 11.9),
+        new(6, "Lake camp", "High peaks", 8.5),
+    ];
+
+    private IReadOnlyList<string> _groups = ["Region"];
+
+    private static string Kilometers(object? total) =>
+        Convert.ToDouble(total, CultureInfo.InvariantCulture).ToString("N1", CultureInfo.CurrentCulture);
+
+    private sealed record Trail(int Id, string Name, string Region, double LengthKm);
+}
