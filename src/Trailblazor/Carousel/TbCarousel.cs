@@ -142,10 +142,9 @@ public partial class TbCarousel
     private int Positions => Math.Max(_slides.Count - SlidesPerView + 1, 1);
 
     private int Current => Math.Clamp(_current, 0, Positions - 1);
+
     [Inject]
     private IOptions<TrailblazorOptions> Options { get; set; } = default!;
-
-    private int Current => _slides.Count == 0 ? 0 : Math.Clamp(_current, 0, _slides.Count - 1);
 
     private bool AutoPlaying => AutoPlayInterval is not null && _handle is not null && !_stopped && !_hovered
         && !_focused && Positions > 1;
