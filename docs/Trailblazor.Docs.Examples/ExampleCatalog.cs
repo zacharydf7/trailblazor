@@ -10561,6 +10561,12 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             Ready = new("[data-part=input]", "the field's button"),
             Target = new("combobox", "Trail Choose a trail"),
+            Telemetry =
+            [
+                "A `LoadChildren` that throws counts in `trailblazor.control.failed` with the action `load`, under the "
+                    + "field's `TelemetryName` and its own component name, and is traced as a span such as "
+                    + "`TbTreeSelect load`. The items it loads are never recorded.",
+            ],
             Blocks = ["tb-tree-select"],
             DataParts =
             [

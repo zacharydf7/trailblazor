@@ -250,7 +250,7 @@
                 <strong>Tree views:</strong> shown as they render, and used with an action: <code>expand</code>,
                 <code>collapse</code>, <code>select</code>, <code>check</code>, <code>activate</code> or
                 <code>move</code>. A <code>LoadChildren</code> that fails counts in
-                <code>trailblazor.control.failed</code>. For grids and trees alike, what code does, such as opening
+                <code>trailblazor.control.failed</code>, as does a tree select's, under the tree select's name. For grids and trees alike, what code does, such as opening
                 rows or scrolling to one, isn't counted.
             </li>
         </ul>
@@ -344,8 +344,8 @@
         <DocsHeading Id="tracing" Text="Tracing" Class="docs-section" />
         <TbText>
             A control with a <code>TelemetryName</code> also traces its calls to your data: a data grid's
-            <code>DataProvider</code> for the rows it shows (an export's isn't traced), a data grid's or a tree
-            view's <code>LoadChildren</code>, an autocomplete's or a mention input's
+            <code>DataProvider</code> for the rows it shows (an export's isn't traced), a data grid's, tree
+            view's or tree select's <code>LoadChildren</code>, an autocomplete's or a mention input's
             <code>Search</code>, a rich text editor's <code>MentionSearch</code>, and an async content region's
             <code>Load</code>. Each call is a span named for the component and what it does, such as
             <code>TbDataGrid load</code>, so your own database or HTTP spans nest under it and a slow grid leads to its

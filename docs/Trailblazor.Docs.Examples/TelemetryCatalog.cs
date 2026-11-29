@@ -36,7 +36,8 @@ public static class TelemetryCatalog
         new("trailblazor.control.failed", "Counter", "{failure}",
             "Loads, searches, exports, uploads and copies that failed in controls with a TelemetryName.",
             [.. CommonTags, ActionTag],
-            "A data grid's DataProvider throws for its rows, or a tree view's LoadChildren throws, with the action "
+            "A data grid's DataProvider throws for its rows, or a tree view's or tree select's LoadChildren throws, "
+            + "with the action "
             + "load. A data grid's export fails, in its DataProvider or while the file is built, such as when a "
             + "column's field throws, with the action export. An autocomplete's or a mention input's Search, or "
             + "a rich text editor's MentionSearch, throws, with the action search. An async content region's Load "

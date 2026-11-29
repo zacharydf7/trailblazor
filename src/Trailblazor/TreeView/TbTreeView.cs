@@ -383,6 +383,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
+    // The tree in a tree select's popup reports its lazy loads under the tree select's name.
+    private (ControlTelemetry Telemetry, string? Name) LoadReporter =>
+        Choice is null ? (Telemetry, TelemetryName) : (Choice.Telemetry, Choice.TelemetryName);
+
     [Inject]
     private JsModuleLoader Modules { get; set; } = default!;
 
@@ -1899,7 +1903,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         _failed.Remove(node.Key);
         Flatten();
         StateHasChanged();
-        var span = Telemetry.StartSpan(TelemetryName, "load");
+        var reporter = LoadReporter;
+        var span = reporter.Telemetry.StartSpan(reporter.Name, "load");
         try
         {
             _loaded[node.Key] = [.. await load(node.Item, cancel.Token)];
@@ -1916,7 +1921,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             span.Finish("failed", failure: exception);
             _failed.Add(node.Key);
             Announcer.Polite(LoadFailedLabel);
-            Telemetry.Failed(TelemetryName, AriaLabel, "load", exception);
+            reporter.Telemetry.Failed(reporter.Name, AriaLabel, "load", exception);
             await OnLoadFailed.InvokeAsync(exception);
         }
         finally

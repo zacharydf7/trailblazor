@@ -95,6 +95,25 @@ public class LoadFailureTests : BunitContext
     }
 
     [Fact]
+    public void TreeSelect_ShouldLogAWarningAndCountTheFailureUnderItsName_WhenLoadingChildrenThrows()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        using var telemetry = this.CollectTelemetry();
+        var cut = Render<TbTreeSelect<string, string>>(parameters => parameters.Add(field => field.Label, "Place")
+            .Add(field => field.TelemetryName, "place-picker").Add(field => field.Items, ["North"])
+            .Add(field => field.ItemText, item => item).Add(field => field.HasChildren, _ => true)
+            .Add(field => field.LoadChildren, (_, _) => Task.FromException<IEnumerable<string>>(new IOException("Down"))));
+
+        cut.Find("[role=treeitem] [data-part=toggle]").Click();
+
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("[data-part=failed]")));
+        AssertFailed("Trailblazor.TbTreeSelect", "TbTreeSelect place-picker failed to load.", "place-picker", "load");
+        var span = Assert.Single(telemetry.Spans("place-picker"));
+        Assert.Equal(("TbTreeSelect load", "failed"),
+            (span.OperationName, (string?)span.GetTagItem("trailblazor.outcome")));
+    }
+
+    [Fact]
     public async Task Autocomplete_ShouldLogAWarningAndCountTheFailure_WhenItsSearchThrows()
     {
         var cut = Render<TbAutocomplete<string>>(parameters => parameters.Add(field => field.Label, "Trail")

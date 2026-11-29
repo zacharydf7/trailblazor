@@ -111,6 +111,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-29
 
+- `TbTreeSelect` and `TbMultiTreeSelect` with a `TelemetryName` count a `LoadChildren` that throws in `trailblazor.control.failed` with the action `load` and trace each load as a span such as `TbTreeSelect load`, under the field's name. The warning a failed load logs names the tree select, not `TbTreeView`.
 - `TbCopyButton` counts a copy the browser refuses in `trailblazor.control.failed` with the action `copy`, in place of a use with the action `failed`, so `trailblazor.control.used` counts only copies that worked.
 - `TbDataGrid` marks its root with `data-saving` while an edit's save runs, and its table with `data-scrolling` while it waits for rows it asked for to be drawn, such as a row it scrolled to or a tree row's children. When no row they look for is drawn, the Playwright kit's row helpers wait for both to clear before walking a virtualized grid, so the walk no longer undoes the grid's scroll to a row it just saved, or the focus that follows.
 - With `AllMatching`, selecting every matching row in `TbDataGrid` reads out how many rows that is, such as "12 selected", or "All matching rows selected" when the provider hasn't counted them. New `DataGridLabels.AllMatchingSelected`, which defaults to `TbStrings.DataGridAllMatchingSelected`.
