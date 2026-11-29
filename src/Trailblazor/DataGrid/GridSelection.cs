@@ -5,8 +5,8 @@ namespace Trailblazor;
 /// through <see cref="TbDataGrid{TItem}.AllMatching"/>, including rows on other pages and rows not loaded yet. Run the
 /// request as the provider would, without paging, and leave out the rows whose keys are in <see cref="Except"/>, such
 /// as in a server query that deletes or exports them.</summary>
-/// <param name="Request">The rows selected: those that meet its <see cref="GridRequest.Filters"/> and
-/// <see cref="GridRequest.Search"/>, from the first, with no <see cref="GridRequest.Count"/>. Its
+/// <param name="Request">The rows selected: those that meet its <see cref="GridRequest.Filters"/>,
+/// <see cref="GridRequest.Search"/> and <see cref="GridRequest.Query"/>, from the first, with no <see cref="GridRequest.Count"/>. Its
 /// <see cref="GridRequest.Sorts"/> are those of when the rows were selected; a later sort keeps the selection without
 /// changing them.</param>
 /// <param name="Except">The keys of the rows the user unchecked after selecting them all, as the grid's

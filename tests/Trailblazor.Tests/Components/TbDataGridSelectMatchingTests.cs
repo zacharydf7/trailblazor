@@ -146,6 +146,34 @@ public class TbDataGridSelectMatchingTests : BunitContext
     }
 
     [Fact]
+    public async Task SelectAll_ShouldHoldTheQuery_WhenTheGridHasOne()
+    {
+        var query = new QueryGroup();
+        var cut = RenderGrid();
+        cut.Render(parameters => parameters.Add(grid => grid.Query, query));
+        var grid = cut.Tb().Grid("Trails");
+        await grid.WaitForRowsAsync();
+
+        await grid.SelectAllAsync();
+
+        Assert.Same(query, _allMatching?.Request.Query);
+    }
+
+    [Fact]
+    public async Task Query_ShouldClearEveryMatchingRow_WhenTheGridsQueryChanges()
+    {
+        var cut = RenderGrid();
+        var grid = cut.Tb().Grid("Trails");
+        await grid.WaitForRowsAsync();
+        await grid.SelectAllAsync();
+
+        cut.Render(parameters => parameters.Add(component => component.Query, new QueryGroup { Not = true })
+            .Add(component => component.AllMatching, _allMatching));
+
+        Assert.Null(_allMatching);
+    }
+
+    [Fact]
     public async Task Filter_ShouldClearEveryMatchingRowAndTellTheApp_WhenTheFiltersChange()
     {
         var cut = RenderGrid();

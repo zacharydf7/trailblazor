@@ -24,7 +24,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private List<TbColumn<TItem>> _shownColumns = [];
     private readonly Dictionary<object, TItem> _selection = [];
     // While every matching row is selected: the selection the app was given, the keys unchecked since then, and the
-    // filters and search it was made under.
+    // filters, search and query it was made under.
     private GridSelection? _allMatching;
     private readonly HashSet<object> _except = [];
     private string? _allMatchingFor;
@@ -217,11 +217,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public EventCallback<TItem?> SelectedItemChanged { get; set; }
 
     /// <summary>In a <see cref="SelectionMode.Multiple"/> grid with a <see cref="DataProvider"/>, every row that
-    /// matches the filters and search, on every page and loaded or not, less those the user unchecked since then; null
+    /// matches the filters, search and <see cref="Query"/>, on every page and loaded or not, less those the user
+    /// unchecked since then; null
     /// while the selection is just <see cref="SelectedItems"/>. Bind it with <c>@bind-AllMatching</c>, and the header's
     /// checkbox and Ctrl+A select every matching row this way, in a virtualized grid too, and
-    /// <see cref="SelectedItems"/> stays empty until that selection is cleared. A new filter or search clears it too.
-    /// Set it only to a selection made under the grid's current filters and search, such as one the grid gave. Setting
+    /// <see cref="SelectedItems"/> stays empty until that selection is cleared. A new filter, search or query clears it
+    /// too. Set it only to a selection made under the grid's current filters, search and query, such as one the grid
+    /// gave. Setting
     /// it replaces <see cref="SelectedItems"/>, and setting a <see cref="SelectedItems"/> that isn't empty replaces it;
     /// either way the grid raises the replaced one's callback, <see cref="SelectedItemsChanged"/> with no items or
     /// <see cref="AllMatchingChanged"/> with null. A tree grid doesn't use it.</summary>
@@ -229,7 +231,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public GridSelection? AllMatching { get; set; }
 
     /// <summary>Raised when the user selects every matching row, unchecks or checks a row while they're selected, or
-    /// clears them, and with null when a new filter or search clears them.</summary>
+    /// clears them, and with null when a new filter, search or query clears them.</summary>
     [Parameter]
     public EventCallback<GridSelection?> AllMatchingChanged { get; set; }
 
@@ -2968,7 +2970,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private bool HasSelection => _selection.Count > 0 || _allMatching is not null;
 
-    // A new filter or search clears every matching row, since its request no longer describes the rows shown.
+    // A new filter, search or query clears every matching row, since its request no longer describes the rows shown.
     private async Task ClearAllMatchingForNewFiltersAsync()
     {
         if (_allMatching is null)
@@ -3072,7 +3074,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    private GridRequest MatchingRequest => new(0, null, [.. _sorts]) { Filters = [.. _filters], Search = SearchOrNull };
+    private GridRequest MatchingRequest => new(0, null, [.. _sorts])
+    {
+        Filters = [.. _filters], Search = SearchOrNull, Query = _query,
+    };
 
     private Task ToggleAsync(TItem item) => _allMatching is { } all
         ? SetAllMatchingAsync(all.Request, IsSelected(item) ? [.. _except, KeyOf(item)]
