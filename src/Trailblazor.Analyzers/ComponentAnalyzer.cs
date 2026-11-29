@@ -451,14 +451,14 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             : tree is not null && Set("DataProvider") && virtualizes
                 ? (tree, "with a DataProvider and LoadChildren can't virtualize its rows; set a PageSize to " +
                     "show many rows")
+            : (virtualizes || IsOn(usage, "VirtualizeColumns")) && Set("StackBelow")
+                && Unwrap(usage.Parameters["StackBelow"].Value)?.ConstantValue is not { HasValue: true, Value: 0 }
+                ? ("StackBelow", "that virtualizes its rows or columns can't stack its rows")
             : virtualizes && Set("DetailTemplate")
                 ? ("DetailTemplate", "that virtualizes its rows can't have a DetailTemplate")
             : virtualizes && (Set("PageSize") || !usage.Has("Height") && !IsOn(usage, "Fill")
                 && !usage.HasSplattedAttributes)
                 ? ("Virtualize", "that virtualizes its rows needs a Height or Fill, and no PageSize")
-            : (virtualizes || IsOn(usage, "VirtualizeColumns")) && Set("StackBelow")
-                && Unwrap(usage.Parameters["StackBelow"].Value)?.ConstantValue is not { HasValue: true, Value: 0 }
-                ? ("StackBelow", "that virtualizes its rows or columns can't stack its rows")
             : (null, null);
         if (problem is not null)
         {

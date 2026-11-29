@@ -27,6 +27,8 @@ public class GridStackTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.NotEqual("none",
             await name.EvaluateAsync<string>("cell => getComputedStyle(cell.parentElement).boxShadow"));
         Assert.Equal("none", await name.EvaluateAsync<string>("cell => getComputedStyle(cell).boxShadow"));
+        await name.EvaluateAsync("cell => cell.parentElement.dataset.dropRefused = ''");
+        await Expect(name.Locator("xpath=parent::tr")).ToHaveCSSAsync("border-block-start-style", "dashed");
         // Grid lines between columns don't cut through a card.
         await page.Locator("[data-part=grid]").EvaluateAsync("grid => grid.classList.add('tb-data-grid--lines-both')");
         await Expect(name).ToHaveCSSAsync("border-inline-end-width", "0px");

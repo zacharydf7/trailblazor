@@ -16764,7 +16764,8 @@ public static class ExampleCatalog
             [
                 "Screen readers read each cell with its headers, from the `<th>`s and their `scope`.",
                 "Stacked rows are still a table to screen readers: the header row is hidden only from view, so each "
-                    + "cell is read with its column's header, and the `data-label` shown above it is left out.",
+                    + "cell is read with its column's header, and the `data-label` shown above it is left out. This is "
+                    + "checked in Chromium's accessibility tree; check other browsers with their screen readers.",
                 "In forced colors, stripes and the hover shade drop away, but grid lines stay in the system's text "
                     + "color, so `GridLines` keeps rows and columns apart there.",
                 "Under a sticky header, a control in a row scrolls clear of the header when it takes focus. A "
@@ -16786,9 +16787,9 @@ public static class ExampleCatalog
             Notes =
             [
                 new("A table with `StackBelow` sits in a box that takes the width its container gives it, not the "
-                    + "table's width: in a row of a flex layout, give the table a width or let it grow. Leave out a "
-                    + "`min-inline-size` like the one under Wide tables and phones, which would keep the cards that "
-                    + "wide."),
+                    + "table's width: in a row of a flex layout, put the table in an element of your own that has a "
+                    + "width or grows. Leave out a `min-inline-size` like the one under Wide tables and phones, which "
+                    + "would keep the cards that wide."),
             ],
             Target = new("table", "Opening hours"),
             Blocks = ["tb-table"],

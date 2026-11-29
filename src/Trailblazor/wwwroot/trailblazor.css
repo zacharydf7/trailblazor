@@ -11027,7 +11027,15 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         box-shadow: inset 0 -2px 0 var(--_tb-sortable-drop);
     }
 
-    /* Forced colors drop shadows, so there the row draws the line as a border; a table row draws none. */
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+        > .tb-data-grid__row[data-drop][data-drop-refused] {
+        box-shadow: none;
+        border-block: 2px dashed var(--_tb-sortable-drop);
+    }
+
+    /* Forced colors mode removes box shadows, so there a stacked row draws its drop line as a border. An unstacked
+       row draws no border of its own, since the table's borders are separate. */
     @media (forced-colors: active) {
         :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
             .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
