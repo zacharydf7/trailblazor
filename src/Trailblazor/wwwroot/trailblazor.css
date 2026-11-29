@@ -10174,7 +10174,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     }
 
     /* Bands and the columns pinned at the end draw their own line at their start edge. */
-    .tb-table:is(.tb-table--lines-vertical, .tb-table--lines-both) :is(th, td):not(:last-child),
+    :where(.tb-table:is(.tb-table--lines-vertical, .tb-table--lines-both)) :is(th, td):not(:last-child),
     .tb-data-grid:is(.tb-data-grid--lines-vertical, .tb-data-grid--lines-both) > .tb-data-grid__scroll
         > .tb-data-grid__table > * > tr:not(.tb-data-grid__bands)
         > :is(th, td):not(:last-child, :has(+ [data-pinned="end"])) {
@@ -10962,6 +10962,169 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
 
         .tb-data-grid__header[data-filtered] .tb-data-grid__filter-menu .tb-icon-button {
             border-color: Highlight;
+        }
+    }
+
+    /* StackBelow: while the box around a table is narrower than a breakpoint, each row is a card of its cells, and
+       each cell shows its data-label above its value. Screen readers still read a table, with each cell's column
+       header, so the label is left out of what they read. What shows only once a row is a flex box sits here, and
+       each breakpoint's query switches the layout. */
+    .tb-table-stack {
+        container: tb-stack / inline-size;
+    }
+
+    .tb-table-stack > .tb-table > * > tr {
+        flex-wrap: wrap;
+        column-gap: var(--tb-space-3);
+        padding-block: var(--tb-space-2);
+        border-block-end: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-table-stack > .tb-table > * > tr > :is(th, td) {
+        flex: 1 1 10rem;
+        min-inline-size: 0;
+    }
+
+    /* A row's header is the card's title, and a cell across the columns, such as an empty message, spans the card. */
+    .tb-table-stack > .tb-table > tbody > tr > th,
+    .tb-table-stack > .tb-table > * > tr > [colspan] {
+        flex-basis: 100%;
+    }
+
+    .tb-table-stack > .tb-table > * > tr > [data-label]::before {
+        content: attr(data-label);
+        content: attr(data-label) / "";
+        display: none;
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-xs);
+        font-weight: var(--tb-font-weight-semibold);
+    }
+
+    @container tb-stack (width < 640px) {
+        .tb-table-stack--below-sm > .tb-table,
+        .tb-table-stack--below-sm > .tb-table > :is(tbody, tfoot) {
+            display: block;
+        }
+
+        .tb-table-stack--below-sm > .tb-table > * > tr {
+            display: flex;
+        }
+
+        .tb-table-stack--below-sm > .tb-table > * > tr > :is(th, td) {
+            display: block;
+            height: auto;
+            padding-block: var(--tb-space-1);
+            border: 0;
+            white-space: normal;
+        }
+
+        .tb-table-stack--below-sm > .tb-table > * > tr > [data-label]::before {
+            display: block;
+        }
+
+        .tb-table-stack--below-sm > .tb-table > thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+
+    @container tb-stack (width < 768px) {
+        .tb-table-stack--below-md > .tb-table,
+        .tb-table-stack--below-md > .tb-table > :is(tbody, tfoot) {
+            display: block;
+        }
+
+        .tb-table-stack--below-md > .tb-table > * > tr {
+            display: flex;
+        }
+
+        .tb-table-stack--below-md > .tb-table > * > tr > :is(th, td) {
+            display: block;
+            height: auto;
+            padding-block: var(--tb-space-1);
+            border: 0;
+            white-space: normal;
+        }
+
+        .tb-table-stack--below-md > .tb-table > * > tr > [data-label]::before {
+            display: block;
+        }
+
+        .tb-table-stack--below-md > .tb-table > thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+
+    @container tb-stack (width < 1024px) {
+        .tb-table-stack--below-lg > .tb-table,
+        .tb-table-stack--below-lg > .tb-table > :is(tbody, tfoot) {
+            display: block;
+        }
+
+        .tb-table-stack--below-lg > .tb-table > * > tr {
+            display: flex;
+        }
+
+        .tb-table-stack--below-lg > .tb-table > * > tr > :is(th, td) {
+            display: block;
+            height: auto;
+            padding-block: var(--tb-space-1);
+            border: 0;
+            white-space: normal;
+        }
+
+        .tb-table-stack--below-lg > .tb-table > * > tr > [data-label]::before {
+            display: block;
+        }
+
+        .tb-table-stack--below-lg > .tb-table > thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+
+    @container tb-stack (width < 1280px) {
+        .tb-table-stack--below-xl > .tb-table,
+        .tb-table-stack--below-xl > .tb-table > :is(tbody, tfoot) {
+            display: block;
+        }
+
+        .tb-table-stack--below-xl > .tb-table > * > tr {
+            display: flex;
+        }
+
+        .tb-table-stack--below-xl > .tb-table > * > tr > :is(th, td) {
+            display: block;
+            height: auto;
+            padding-block: var(--tb-space-1);
+            border: 0;
+            white-space: normal;
+        }
+
+        .tb-table-stack--below-xl > .tb-table > * > tr > [data-label]::before {
+            display: block;
+        }
+
+        .tb-table-stack--below-xl > .tb-table > thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
     }
 

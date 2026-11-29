@@ -1,14 +1,27 @@
 @namespace Trailblazor
 @inherits TbComponentBase
 
-<table @attributes="AdditionalAttributes" style="@Style"
-       class="@ClassNames.Join("tb-table", ClassNames.Modifier("tb-table", Size), Striped ? "tb-table--striped" : null,
-                  StickyHeader ? "tb-table--sticky-header" : null, Hover ? "tb-table--hover" : null,
-                  GridLines == GridLines.Horizontal ? null : ClassNames.Modifier("tb-table", "lines", GridLines), Class)">
-    @ChildContent
-</table>
+@if (StackBelow is { } below and > Breakpoint.Xs)
+{
+    @* A table can't be a size container, so the box around it is the one its stacked layout measures. *@
+    <div class="@ClassNames.Join("tb-table-stack", ClassNames.Modifier("tb-table-stack", "below", below))">@Table</div>
+}
+else
+{
+    @Table
+}
 
 @code {
+    private RenderFragment Table =>
+        @<table @attributes="AdditionalAttributes" style="@Style"
+                class="@ClassNames.Join("tb-table", ClassNames.Modifier("tb-table", Size),
+                           Striped ? "tb-table--striped" : null, StickyHeader ? "tb-table--sticky-header" : null,
+                           Hover ? "tb-table--hover" : null,
+                           GridLines == GridLines.Horizontal ? null : ClassNames.Modifier("tb-table", "lines", GridLines),
+                           Class)">
+            @ChildContent
+        </table>;
+
     /// <summary>A label this table's use is counted under, such as <c>"trail-table"</c>, so the app can count how
     /// often people see it through the <c>Trailblazor</c> meter. Controls that share a label count together; a control
     /// without one isn't counted. It names what the control shows, never the user.</summary>
@@ -46,6 +59,14 @@
     /// </summary>
     [Parameter]
     public bool StickyHeader { get; set; }
+
+    /// <summary>Shows each body row as a card of its cells, one under another, while the table is narrower than this
+    /// breakpoint's width, such as 640px for <see cref="Breakpoint.Sm"/>; <see cref="Breakpoint.Xs"/> never stacks.
+    /// Each cell shows its <c>data-label</c> attribute, such as its column's heading, above its value, and the header
+    /// row is left to screen readers. The table measures the box it sits in, so it stacks in a narrow panel or dialog
+    /// too, and it takes that box's width.</summary>
+    [Parameter]
+    public Breakpoint? StackBelow { get; set; }
 
     /// <summary>How tall the rows are. Defaults to <see cref="Size.Medium"/>.</summary>
     [Parameter]

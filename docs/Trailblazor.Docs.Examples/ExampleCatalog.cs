@@ -16726,6 +16726,11 @@ public static class ExampleCatalog
                 new("wide-tables", "Wide tables and phones", "A table with many columns doesn't fit a phone. Give it a "
                     + "`min-inline-size` and put it in an area with `overflow: auto`, so it scrolls sideways and the "
                     + "page doesn't.", typeof(TableWideExample)),
+                new("stack-below", "Stacked rows", "`StackBelow` shows each row as a card while the table is narrower "
+                    + "than a breakpoint, such as 640px for `Breakpoint.Sm`: the row's header is the card's title, and "
+                    + "each cell shows its `data-label` above its value. It measures the box the table sits in, so it "
+                    + "stacks in a narrow panel or dialog as well as on a phone. Drag the frame's corner here to see "
+                    + "it happen.", typeof(TableStackExample)),
                 new("grid-lines", "Grid lines and hover", "`GridLines` draws a line under each row (`Horizontal`, the "
                     + "default), between columns (`Vertical`), both (`Both`) or neither (`None`); the header row keeps "
                     + "its line. Lines make a dense table of numbers easier to read across and down. `Hover` shades the "
@@ -16739,6 +16744,8 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "Screen readers read each cell with its headers, from the `<th>`s and their `scope`.",
+                "Stacked rows are still a table to screen readers: the header row is hidden only from view, so each "
+                    + "cell is read with its column's header, and the `data-label` shown above it is left out.",
                 "In forced colors, stripes and the hover shade drop away, but grid lines stay in the system's text "
                     + "color, so `GridLines` keeps rows and columns apart there.",
                 "Under a sticky header, a control in a row scrolls clear of the header when it takes focus. A "
@@ -16747,6 +16754,8 @@ public static class ExampleCatalog
             AppDuties =
             [
                 "Name the table, and give each header a `scope`.",
+                "With `StackBelow`, give each data cell a `data-label` with its column's heading, since the table "
+                    + "can't see which header a cell of your markup sits under.",
                 "If the table scrolls in an area of its own, give that area `tabindex=\"0\"`, `role=\"region\"` and a "
                     + "name, so keyboard users can reach and scroll it.",
             ],
@@ -16765,6 +16774,8 @@ public static class ExampleCatalog
             [
                 "Find it by role and name, `GetByRole(AriaRole.Table, new() { Name = \"Opening hours\" })`, and its "
                     + "cells with `GetByRole(AriaRole.Cell, ...)`.",
+                "Stacked rows keep their roles, so the same locators work at a phone's width. A cell's text leaves "
+                    + "out its `data-label`, which only shows on screen.",
             ],
             Telemetry =
             [

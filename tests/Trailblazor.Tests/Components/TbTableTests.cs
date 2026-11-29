@@ -37,4 +37,28 @@ public class TbTableTests : BunitContext
 
         Assert.Equal(hover, cut.Find("table").ClassList.Contains("tb-table--hover"));
     }
+
+    [Theory]
+    [InlineData(Breakpoint.Sm, "tb-table-stack--below-sm")]
+    [InlineData(Breakpoint.Xl, "tb-table-stack--below-xl")]
+    public void Render_ShouldPutTheTableInABoxItsStackedLayoutMeasures_WhenGivenStackBelow(Breakpoint below,
+        string modifier)
+    {
+        var cut = Render<TbTable>(parameters => parameters.Add(table => table.StackBelow, below)
+            .AddUnmatched("aria-label", "Trail conditions"));
+
+        var box = cut.Find("div");
+        Assert.Equal(["tb-table-stack", modifier], box.ClassList);
+        Assert.Equal("Trail conditions", box.QuerySelector(":scope > table.tb-table")?.GetAttribute("aria-label"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(Breakpoint.Xs)]
+    public void Render_ShouldLeaveTheTableUnwrapped_WhenGivenNoStackBelowOrXs(Breakpoint? below)
+    {
+        var cut = Render<TbTable>(parameters => parameters.Add(table => table.StackBelow, below));
+
+        Assert.Equal("TABLE", Assert.Single(cut.Nodes.OfType<AngleSharp.Dom.IElement>()).TagName);
+    }
 }

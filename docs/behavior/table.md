@@ -18,6 +18,8 @@ Nothing of its own. It is a native table with no keys, and links or buttons writ
 ## Touch
 
 - [x] A wide table in an area with `overflow: auto` scrolls sideways there, and the page doesn't. `TableTests.Table_ShouldScrollInItsAreaAndLeaveThePageAlone_WhenItIsWiderThanAPhone`
+- [x] With `StackBelow`, while the box around the table is narrower than the breakpoint, each body row is a card: its row header is the title, each cell shows its `data-label` above its value, and the header row is hidden from view only. A narrow box in a wide window stacks too, and a box at or past the breakpoint shows the table. `Breakpoint.Xs`, or none, leaves the table unwrapped. `TableTests.Table_ShouldStackItsRowsAndKeepTheirRoles_WhenItsBoxIsNarrowerThanStackBelow`, `TbTableTests.Render_ShouldPutTheTableInABoxItsStackedLayoutMeasures_WhenGivenStackBelow`, `TbTableTests.Render_ShouldLeaveTheTableUnwrapped_WhenGivenNoStackBelowOrXs`
+- [x] Stacked rows keep their roles, in the browser's own accessibility tree too, so screen readers still read a table with each cell's column header, the `data-label` is left out of what they read, and axe finds nothing. `TableTests.Table_ShouldStackItsRowsAndKeepTheirRoles_WhenItsBoxIsNarrowerThanStackBelow`
 
 ## Focus
 

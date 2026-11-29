@@ -351,6 +351,17 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         }
         """, color);
 
+    // How many nodes of each role Chromium's own accessibility tree holds, which, unlike Playwright's roles, follows
+    // the layout.
+    protected static async Task<int[]> BrowserRoleCountsAsync(IPage page, params string[] roles)
+    {
+        var cdp = await page.Context.NewCDPSessionAsync(page);
+        var nodes = (await cdp.SendAsync("Accessibility.getFullAXTree"))!.Value.GetProperty("nodes").EnumerateArray()
+            .Select(node => node.TryGetProperty("role", out var role) ? role.GetProperty("value").GetString() : null)
+            .ToList();
+        return [.. roles.Select(role => nodes.Count(each => each == role))];
+    }
+
     // The muted text color in the form getComputedStyle reports, so it compares with an element's color.
     protected static Task<string> MutedColorAsync(IPage page) => page.EvaluateAsync<string>("""
         () => {

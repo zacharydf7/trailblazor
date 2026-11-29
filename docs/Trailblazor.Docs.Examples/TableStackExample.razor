@@ -1,0 +1,38 @@
+@* Drag the corner to make the frame narrower than 640px and watch the rows stack. *@
+<div style="inline-size: 100%; max-inline-size: 48rem; resize: inline; overflow: hidden;
+            border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
+    <TbTable StackBelow="Breakpoint.Sm" aria-label="Trail conditions">
+        <thead>
+            <tr>
+                <th scope="col">Trail</th>
+                <th scope="col">Length</th>
+                <th scope="col">Climb</th>
+                <th scope="col">Surface</th>
+                <th scope="col">Last checked</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">Pine Hollow loop</th>
+                <td data-label="Length">6.4 km</td>
+                <td data-label="Climb">310 m</td>
+                <td data-label="Surface">Dirt, muddy after rain</td>
+                <td data-label="Last checked">June 12</td>
+            </tr>
+            <tr>
+                <th scope="row">Summit Gate</th>
+                <td data-label="Length">11.9 km</td>
+                <td data-label="Climb">980 m</td>
+                <td data-label="Surface">Rock</td>
+                <td data-label="Last checked">June 9</td>
+            </tr>
+            <tr>
+                <th scope="row">Lake camp path</th>
+                <td data-label="Length">3.2 km</td>
+                <td data-label="Climb">40 m</td>
+                <td data-label="Surface">Gravel</td>
+                <td data-label="Last checked">June 14</td>
+            </tr>
+        </tbody>
+    </TbTable>
+</div>
