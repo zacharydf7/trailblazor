@@ -25,7 +25,7 @@ Nothing of its own: its buttons are native buttons in the tab order.
 
 ## Timing
 
-- [x] When the time runs out it goes to `Href`, and `OnElapsed` gets `CountdownEnd.TimeRanOut`; an `OnElapsed` that throws then reaches the renderer. `TbCountdownTests.TbCountdown_ShouldNavigate_WhenTimeRunsOut`, `TbCountdownTests.OnElapsed_ShouldGetTimeRanOut_WhenTimeRunsOut`, `TbCountdownTests.OnElapsed_ShouldHandTheErrorToTheRenderer_WhenItThrowsAsTimeRunsOut`
+- [x] When the time runs out it goes to `Href`, and `OnElapsed` gets `CountdownEnd.TimeRanOut`; an `OnElapsed` that throws then reaches the renderer. `TbCountdownTests.TbCountdown_ShouldNavigate_WhenTimeRunsOut`, `TbCountdownTests.OnElapsed_ShouldGetTimeRanOut_WhenTimeRunsOut`, `TbCountdownTests.OnElapsed_ShouldHandTheErrorToTheRenderer_WhenItThrowsAsTimeRunsOut`, `TimerControlTests.TbCountdown_ShouldAct_WhenTheServersClockReachesZero`
 - [x] The time left shows in seconds under a minute and in whole minutes, rounded up, from a minute on. `TbCountdownTests.Text_ShouldShowSecondsUnderAMinuteAndRoundUpToMinutes_WhenGivenTimeLeft`, `TbCountdownTests.TbCountdown_ShouldShowTheNewMinute_WhenAMinuteBoundaryPasses`
 - [x] It announces its sentence once as it starts, and a countdown longer than 40 seconds once more with 20 seconds left. `TbCountdownTests.TbCountdown_ShouldAnnounceOnce_WhenStarted`, `TbCountdownTests.TbCountdown_ShouldAnnounceAgainNearTheEnd_WhenLong`
 - [x] It can't render without a way to stop or extend it, as WCAG 2.2.1 asks. `TbCountdownTests.Render_ShouldThrow_WhenARequiredSettingIsMissing`, `TbCountdownTests.ShowStay_ShouldLeaveGoNowAndExtend_WhenFalse`

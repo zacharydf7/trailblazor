@@ -36,7 +36,7 @@ Familiar apps: the "Expires Dec 4, 2026" line on a membership page, the sent tim
 ## Relative
 
 - [x] It says how far the moment is from now, in minutes, hours, days, months or years, or "just now". `TbTimestampTests.TbTimestamp_ShouldShowRelativeText_WhenGivenRelative`
-- [x] It keeps up as time passes, on one timer for every relative timestamp on the page, which ticks those with the same wait together and leaves a timestamp that went away. `TbTimestampTests.Relative_ShouldKeepUp_WhenTimePasses`, `TimestampTickerTests.Wait_ShouldFireTheEarlierOwnerFirst_WhenItRegistersSecond`, `TimestampTickerTests.Stop_ShouldKeepTheTickFromFiring_WhenCalledBeforeItIsDue`, `TimestampTickerTests.Fire_ShouldCallEveryDueOwnerOnce_WhenTwoAreDueTogether`
+- [x] It keeps up as time passes, on one timer for every relative timestamp on the page, which ticks those with the same wait together and leaves a timestamp that went away. `TbTimestampTests.Relative_ShouldKeepUp_WhenTimePasses`, `TimestampTickerTests.Wait_ShouldFireTheEarlierOwnerFirst_WhenItRegistersSecond`, `TimestampTickerTests.Stop_ShouldKeepTheTickFromFiring_WhenCalledBeforeItIsDue`, `TimestampTickerTests.Fire_ShouldCallEveryDueOwnerOnce_WhenTwoAreDueTogether`, `TimerControlTests.Relative_ShouldShowItsNextWords_WhenTheServersClockMoves`
 
 ## Not applicable
 

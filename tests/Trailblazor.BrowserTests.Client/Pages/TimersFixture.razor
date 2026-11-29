@@ -1,0 +1,17 @@
+@page "/timers"
+@inject IToastService Toasts
+@inject TimeProvider Time
+
+@* A toast, a countdown and a relative timestamp on the app's TimeProvider, none of which changes within a test's
+   wait on the real clock. *@
+<TbButton OnClick='() => Toasts.Show("Saved", options: new() { Duration = TimeSpan.FromMinutes(1) })'>Save</TbButton>
+<div style="margin-block-start: 4rem">
+    <TbCountdown Duration="TimeSpan.FromSeconds(30)" Text="Going to sign in in {0}." OnElapsed="() => { }" />
+</div>
+<p>Posted <TbTimestamp Value="_posted" Format="TimestampFormat.Relative" /></p>
+
+@code {
+    private DateTimeOffset _posted;
+
+    protected override void OnInitialized() => _posted = Time.GetUtcNow().AddMinutes(-5);
+}
