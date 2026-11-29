@@ -7950,7 +7950,14 @@ public static class ExampleCatalog
                     + "and an icon beside each error. `ValidationStatusChanged` says when the status changes; here it "
                     + "turns off the button until the check answers. The form's `IsValidating` says whether any check is "
                     + "running. `TrailblazorOptions.Fields` turns the status on for every field and sets its icons; "
-                    + "`StatusTemplate` draws it your own way.", typeof(FormCheckStatusExample)),
+                    + "`StatusTemplate` draws it your own way, as "
+                    + "[Your own check status](components/form#status-template) shows.",
+                    typeof(FormCheckStatusExample)),
+                new("status-template", "Your own check status", "`CheckingMessage` words the text shown while a "
+                    + "check runs, and `StatusIcons` swaps the icons, here a trail mark once the permit passes; an "
+                    + "icon left null keeps the app's. `StatusTemplate` draws the checking and valid status yourself, "
+                    + "as the campsite field does, and the input's description includes what it draws. Every field "
+                    + "takes them.", typeof(FormStatusTemplateExample)),
                 new("model-and-annotations", "Model and data annotations", "`Model` and `DataAnnotations` check a "
                     + "class's annotations alongside the fields' own checks. Here each field's `Required` covers "
                     + "empty values, and the annotations cover the rest.", typeof(FormModelExample)),
@@ -8243,7 +8250,8 @@ public static class ExampleCatalog
                     typeof(TextFieldExample)),
                 new("info", "Info button", "`Info` adds a button beside the label that explains the field, and "
                     + "`InfoContent` shows richer content, such as a link. Every field takes them. They need a "
-                    + "`Label`, which also names the button; the field's own name is still just the label.",
+                    + "`Label`, which also names the button; the field's own name is still just the label. "
+                    + "`InfoButtonLabel` words the button's name, with `{0}` for the label.",
                     typeof(TextFieldInfoExample)),
                 new("required", "Required", "`Required` marks the field and, once it is edited or its form validates, "
                     + "shows a message if it is empty or blank. `RequiredMessage` replaces the default, which uses the "
@@ -8311,8 +8319,9 @@ public static class ExampleCatalog
                 new("without-a-visible-label", "Without a visible label", "Where a field's purpose is plain from what "
                     + "surrounds it, such as a filter above a list, `AriaLabel` names it for screen readers. A visible "
                     + "label is better wherever there's room.", typeof(TextFieldAriaLabelExample)),
-                new("when-focus-leaves", "When focus leaves", "`OnBlur` runs when focus leaves the field, which "
-                    + "suits checking or saving what was entered as someone moves on.", typeof(TextFieldBlurExample)),
+                new("when-focus-leaves", "When focus comes and goes", "`OnFocus` runs when focus moves into the "
+                    + "field and `OnBlur` when it leaves, which suits checking or saving what was entered as someone "
+                    + "moves on.", typeof(TextFieldBlurExample)),
             ],
             Api = [typeof(TbTextField<>), typeof(TextFieldLabels), typeof(FieldClasses)],
             Telemetry =

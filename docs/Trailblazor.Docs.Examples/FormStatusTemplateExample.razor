@@ -1,0 +1,39 @@
+@* Type a permit number such as PX-2041, or PX-0000 to see one that has expired. *@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbTextField Label="Permit number" @bind-Value="_permit" ValidationAsync="PermitIsValidAsync"
+                 ShowValidationStatus CheckingMessage="Looking up the permit…" ValidMessage="The permit is valid."
+                 StatusIcons="TrailIcons" />
+    <TbTextField Label="Campsite code" @bind-Value="_campsite" ValidationAsync="CampsiteIsFreeAsync"
+                 ShowValidationStatus>
+        <StatusTemplate>
+            @if (context == FieldValidationStatus.Checking)
+            {
+                <TbText TextStyle="TextStyle.BodySmall">Asking the ranger station…</TbText>
+            }
+            else
+            {
+                <TbText TextStyle="TextStyle.BodySmall">Booked for you until noon tomorrow.</TbText>
+            }
+        </StatusTemplate>
+    </TbTextField>
+</TbStack>
+
+@code {
+    private static readonly FieldStatusIcons TrailIcons = new() { Valid = ExampleIcons.Trail };
+
+    private string? _permit;
+    private string? _campsite;
+
+    // Each check stands in for a call to the server, which a newer value cancels through the token.
+    private static async Task<IEnumerable<string>> PermitIsValidAsync(string? permit, CancellationToken token)
+    {
+        await Task.Delay(800, token);
+        return permit == "PX-0000" ? ["That permit has expired."] : [];
+    }
+
+    private static async Task<IEnumerable<string>> CampsiteIsFreeAsync(string? campsite, CancellationToken token)
+    {
+        await Task.Delay(800, token);
+        return campsite == "C-12" ? ["Someone has already booked that campsite."] : [];
+    }
+}
