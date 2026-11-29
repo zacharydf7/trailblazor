@@ -6436,7 +6436,8 @@ internal static class HandleMenu
 
             var step = index == 0 ? 2 : index == count - 1 ? 3 : index < from ? 0 : 1;
             await TbMenuDriver.ClickAsync(trigger, menu.QuerySelectorAll("[role=menuitem]")[step]);
-            // Move to start or Move to end takes the item where it's going, which a long list may not draw.
+            // Move to start or Move to end lands the item in one step, and a long list may not draw it there, so its
+            // place isn't read again.
             if (step >= 2)
             {
                 return;

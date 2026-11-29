@@ -40,7 +40,7 @@ internal sealed class SortableEvents(Func<Exception, Task> onException,
     [JSInvokable]
     public Task OnListKey(string id, string listId) => Run(() => onListKey?.Invoke(id, listId) ?? Task.CompletedTask);
 
-    // The first item in view, and how many from there to draw, with some to spare either side.
+    // The first item to draw and how many to draw from there: those in view, with some to spare either side.
     [JSInvokable]
     public Task OnView(int start, int count) => Run(() => onView?.Invoke(start, count));
 

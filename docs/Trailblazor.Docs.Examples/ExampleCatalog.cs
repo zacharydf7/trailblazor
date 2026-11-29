@@ -7397,7 +7397,7 @@ public static class ExampleCatalog
                     { When = "On a card's handle" },
                 new(["Enter", "Space"], "Opens its menu: Move up, Move down, Move to the start and Move to the end, then "
                     + "Move to each other column, or with `Lanes` each other cell, such as \"Move to Doing, North "
-                    + "crew\".")
+                    + "crew\". After a move from the menu, focus goes back to the card's handle.")
                     { When = "On a card's handle" },
                 new(["Escape"], "Cancels a drag.") { When = "While dragging" },
                 new(["Enter", "Space"], "Collapses the column, or opens it again.")
@@ -7453,7 +7453,8 @@ public static class ExampleCatalog
                 new("A card's handle sits at the top of the card, as in a [sortable](components/sortable); set "
                     + "`--tb-sortable-handle-align` to `center` to center it instead."),
                 new("With `Virtualize`, a card's content taller than `CardSize` is cut off, so set it to fit your "
-                    + "tallest card.") { Pitfall = true },
+                    + "tallest card. It's in pixels and doesn't grow with the user's font size, so leave room.")
+                    { Pitfall = true },
                 new("With `Virtualize`, a screen reader's browse mode reads only the cards drawn near the view. Tab "
                     + "and the move keys reach the others, since focus scrolls the column and more are drawn."),
             ],
@@ -7485,8 +7486,8 @@ public static class ExampleCatalog
                 new("lanes", "With `Lanes`, the strip of lane titles before the board's columns."),
                 new("lane", "One lane's title, with `data-key` for its `Id`."),
                 new("cell", "With `Lanes`, one lane's list in a column, with `data-lane` for the lane's `Id`."),
-                new("spacer", "With `Virtualize`, stands in a column's list for the cards it leaves out, hidden from "
-                    + "screen readers."),
+                new("spacer", "With `Virtualize`, takes the place of the cards a column's list, or a lane's cell, "
+                    + "leaves out, hidden from screen readers."),
             ],
             Telemetry =
             [
@@ -7519,8 +7520,10 @@ public static class ExampleCatalog
                 "A collapsed column's `CardsAsync` or `Cards` is empty, and `MoveToColumnAsync` finds cards only in "
                     + "open columns and can't move a card into a collapsed one.",
                 "With `Virtualize`, `CardsAsync(column)` or `Cards(column)` reads only the cards drawn near the view, "
-                    + "and `MoveToColumnAsync` finds only those, so scroll the board to reach others. "
-                    + "`Column(title).MoveAsync` still takes a place among all the column's cards.",
+                    + "and `MoveToColumnAsync` finds only those. In Playwright, scroll the board to reach others; bUnit "
+                    + "runs no script, so only a column's first cards are drawn there.",
+                "With `Virtualize`, `Column(title).MoveAsync` takes a place among all the column's cards, though the "
+                    + "card it moves must be drawn.",
                 "A move the app refuses, such as into a full column, is announced, and so is one that breaks a "
                     + "column's limit, which `page.Tb().Announcements` in Playwright or `FakeAnnouncer` in bUnit reads.",
             ],

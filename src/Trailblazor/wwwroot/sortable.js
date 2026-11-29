@@ -1,6 +1,6 @@
 import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { frames, viewOf, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { frames, rowsNearView, watchSizes } from '../Trailblazor.Primitives/pages.js';
 
 const moveKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
 
@@ -223,39 +223,12 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         draggedHandle = null;
     };
 
-    // A list with an item size draws only the items near the view. It tells the server which those are, with some to
-    // spare either side, as the page or a box around the list scrolls, and asks again as the view nears either end of
-    // what it asked for. Every item is the item size tall, and the list's gap apart.
+    // A list with an item size draws only the items near the view, and tells the server which those are as the page or
+    // a box around the list scrolls. Every item is the item size tall, and the list's gap apart.
     const virtual = () => 'itemSize' in list.dataset;
-    const spare = 10;
-    let view = { start: -1, count: 0 };
-    const reportView = () => {
-        if (!virtual()) {
-            return;
-        }
-
-        const pitch = Number(list.dataset.itemSize) + (parseFloat(getComputedStyle(list).rowGap) || 0);
-        const box = list.getBoundingClientRect();
-        let top = Math.max(box.top, 0);
-        let bottom = Math.min(box.bottom, viewOf(list).innerHeight);
-        for (let parent = list.parentElement; parent; parent = parent.parentElement) {
-            if (getComputedStyle(parent).overflowY !== 'visible') {
-                const clip = parent.getBoundingClientRect();
-                top = Math.max(top, clip.top);
-                bottom = Math.min(bottom, clip.bottom);
-            }
-        }
-
-        const first = Math.max(0, Math.floor((top - box.top) / pitch));
-        const end = Math.max(first + 1, Math.ceil((bottom - box.top) / pitch));
-        const near = spare / 2;
-        if ((first >= view.start + near || view.start === 0) && end <= view.start + view.count - near) {
-            return;
-        }
-
-        view = { start: Math.max(0, first - spare), count: end - first + 2 * spare };
-        callDotNet(events, 'OnView', view.start, view.count);
-    };
+    const reportView = rowsNearView(list, () => list.getBoundingClientRect().top,
+        () => Number(list.dataset.itemSize) + (parseFloat(getComputedStyle(list).rowGap) || 0),
+        (start, count) => callDotNet(events, 'OnView', start, count));
     const frame = frames(list, reportView);
     const scheduleView = () => {
         if (virtual()) {
@@ -275,7 +248,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
     list.addEventListener('click', onClick, { capture: true });
     list.addEventListener('pointerdown', onPointerDown, { capture: true });
     list.addEventListener('focusin', onFocusIn);
-    // A list that grows, or a box around it that's resized, can show more items without anything scrolling.
+    // A list that grows, or a window that's resized, can show more items without anything scrolling.
     const resize = watchSizes(scheduleView);
     resize.observe(list);
     document.addEventListener('scroll', scheduleView, { capture: true, passive: true });

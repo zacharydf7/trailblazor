@@ -4,6 +4,8 @@ namespace Trailblazor.BrowserTests;
 
 public class KanbanVirtualizeTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    protected override bool HoldsTheMouse => true;
+
     private static ILocator Backlog(IPage page) =>
         page.GetByRole(AriaRole.List, new() { Name = "Backlog", Exact = true });
 
@@ -85,5 +87,50 @@ public class KanbanVirtualizeTests(BrowserFixture fixture) : BrowserTest(fixture
         await Expect(Handle(page, "Rebuild the stile")).ToBeFocusedAsync();
         await Expect(Handle(page, "Rebuild the stile")).ToBeInViewportAsync();
         Assert.Empty(await page.Tb().Kanban("Survey work").CardsAsync("Surveying"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Kanban_ShouldDropACardDeepInALongColumn_WhenTheBoardScrollsUnderTheDrag(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var board = page.Locator(".tb-kanban");
+        var box = (await board.BoundingBoxAsync())!;
+        var handle = (await Handle(page, "Rebuild the stile").BoundingBoxAsync())!;
+        var backlog = (await Backlog(page).BoundingBoxAsync())!;
+        var x = backlog.X + backlog.Width / 2;
+        await page.Mouse.MoveAsync(handle.X + handle.Width / 2, handle.Y + handle.Height / 2);
+        await page.Mouse.DownAsync();
+
+        // Held near the board's lower edge, the drag scrolls the board, leaving the card it started from far above.
+        await page.Mouse.MoveAsync(x, box.Y + box.Height - 8, new() { Steps = 10 });
+        await board.EvaluateAsync("board => new Promise(done => { const check = () => board.scrollTop > 1500 ? "
+            + "done() : requestAnimationFrame(check); check(); })");
+        await page.Mouse.MoveAsync(x, box.Y + box.Height / 2, new() { Steps = 5 });
+        await Expect(Card(page, "Rebuild the stile")).ToBeAttachedAsync();
+        var target = await page.EvaluateAsync<string>("({ x, y }) => document.elementFromPoint(x, y)"
+            + ".closest('[data-part=item]').getAttribute('aria-posinset')", new { x = (double)x, y = (double)(box.Y + box.Height / 2) });
+        var card = Backlog(page).Locator($"[aria-posinset='{target}']");
+        var onto = (await card.BoundingBoxAsync())!;
+        await page.Mouse.MoveAsync(x, onto.Y + onto.Height / 4, new() { Steps = 3 });
+        await page.Mouse.UpAsync();
+
+        await Expect(Backlog(page).Locator("[data-text='Rebuild the stile']"))
+            .ToHaveAttributeAsync("aria-posinset", target);
+        Assert.True(int.Parse(target) > 20, $"The card was dropped at {target}, near the column's top.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SortableLocator_ShouldMoveACardToAPlaceAmongAllItsCards_WhenTheColumnIsScrolled(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var backlog = page.Tb().Kanban("Survey work").Column("Backlog");
+        await page.Locator(".tb-kanban").EvaluateAsync("board => board.scrollTop = 68 * 1000");
+        await Expect(Card(page, "Check marker 1003")).ToBeInViewportAsync();
+
+        await backlog.MoveAsync("Check marker 1003", 1000);
+        await Expect(Card(page, "Check marker 1003")).ToHaveAttributeAsync("aria-posinset", "1001");
+        await backlog.MoveAsync("Check marker 1005", 1999);
+
+        await Expect(Card(page, "Check marker 1005")).ToHaveAttributeAsync("aria-posinset", "2000");
     }
 }

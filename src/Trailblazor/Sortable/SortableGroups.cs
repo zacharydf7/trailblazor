@@ -3,8 +3,8 @@ namespace Trailblazor;
 // The sortable lists on a page that share a group, so an item can move from one to another. Each has a ListId, which
 // TbSortable requires in a group. Lists are offered in their handles' menus in the order a board gives with Order, such
 // as a Kanban's columns, or else in the order they first joined, and the others redraw when one joins or leaves, so
-// their menus stay current. The board gives both again before its lists draw, since they're forgotten once the last
-// list leaves.
+// their menus stay current. The board gives the order and the item size again before its lists draw, since both are
+// forgotten once the last list leaves.
 internal sealed class SortableGroups
 {
     private readonly Dictionary<string, List<ISortableGroupMember>> _groups = [];

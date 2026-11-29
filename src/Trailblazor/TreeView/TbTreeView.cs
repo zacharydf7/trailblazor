@@ -71,8 +71,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     // The rows being scrolled to while the browser does it, which a virtualized tree keeps rendered till then.
     private readonly List<object> _scrollingKeys = [];
     // With Virtualize, the rows the browser last said were in view; until it says, the first ones render.
-    private int _viewStart;
-    private int _viewCount = 40;
+    private readonly ShownWindow _window = new();
     private ElementReference _tree;
     private IJSObjectReference? _handle;
     private DotNetObjectReference<TreeViewEvents>? _events;
@@ -845,25 +844,15 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             return Enumerable.Range(0, _rows.Count);
         }
 
-        var start = Math.Clamp(_viewStart, 0, Math.Max(0, _rows.Count - _viewCount));
-        var shown = new SortedSet<int>(Enumerable.Range(start, Math.Min(_viewCount, _rows.Count - start)));
         object?[] pinned = [KeyOfId(focusId), KeyOfId(_browserFocusId), _scrollAfterRender?.Key, .. _scrollingKeys];
-        foreach (var key in pinned)
-        {
-            if (key is not null && _rowIndex.TryGetValue(key, out var index))
-            {
-                shown.UnionWith(Enumerable.Range(index - 1, 3).Where(near => near >= 0 && near < _rows.Count));
-            }
-        }
-
-        return shown;
+        return _window.Shown(_rows.Count, pinned.Select(key =>
+            key is not null && _rowIndex.TryGetValue(key, out var index) ? index : -1));
     }
 
     private Task OnViewAsync(int start, int count)
     {
-        if (start != _viewStart || count != _viewCount)
+        if (_window.Move(start, count))
         {
-            (_viewStart, _viewCount) = (start, count);
             StateHasChanged();
         }
 

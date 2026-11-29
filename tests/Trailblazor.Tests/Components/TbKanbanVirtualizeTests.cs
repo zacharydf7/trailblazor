@@ -104,7 +104,7 @@ public class TbKanbanVirtualizeTests : BunitContext
     }
 
     [Fact]
-    public async Task MoveToColumn_ShouldMoveTheCardToTheEndOfTheLongColumn_WhenItsMenuIsClicked()
+    public async Task MoveToColumn_ShouldDrawTheCardAtTheEndOfTheLongColumn_WhenItsMenuIsClicked()
     {
         var cut = RenderBoard();
 
@@ -112,6 +112,18 @@ public class TbKanbanVirtualizeTests : BunitContext
 
         Assert.Equal("Clear the ridge path", _cards["backlog"][^1]);
         Assert.Equal("2001", cut.FindAll("[data-part=count]")[1].TextContent);
+        Assert.Equal("2001", Card(cut, "Backlog", "Clear the ridge path").GetAttribute("aria-posinset"));
+    }
+
+    [Fact]
+    public async Task Column_ShouldDrawTheCardWhereItLands_WhenItsMenuMovesItWellPastTheCardsDrawn()
+    {
+        var cut = RenderBoard();
+
+        await cut.Tb().Kanban().Column("Backlog").MoveAsync("Card 5", 100);
+
+        Assert.Equal(100, _cards["backlog"].IndexOf("Card 5"));
+        Assert.Equal("101", Card(cut, "Backlog", "Card 5").GetAttribute("aria-posinset"));
     }
 
     [Fact]

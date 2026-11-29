@@ -20,10 +20,11 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
     private bool _disposed;
     // Counts the moves the user asked for that the app has answered, made or refused, so a test can wait for its own.
     private int _answered;
-    // With an item size from the group, the items the browser last said were in view; until it says, the first ones.
-    private int _viewStart;
-    private int _viewCount = 40;
-    // The key of the item last focused, dragged or moved by a key, which stays drawn so focus has somewhere to stay.
+    // With an item size from the group, the items the browser last asked to draw, those in view and a few either side;
+    // until it asks, the first ones.
+    private readonly ShownWindow _window = new();
+    // The key of the item last focused, dragged or moved by a key or its menu, which stays drawn so focus has somewhere
+    // to stay.
     private object? _held;
     private bool _focusHeld;
 
@@ -227,14 +228,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
             return Enumerable.Range(0, Items.Count);
         }
 
-        var start = Math.Clamp(_viewStart, 0, Math.Max(0, Items.Count - _viewCount));
-        var shown = new SortedSet<int>(Enumerable.Range(start, Math.Min(_viewCount, Items.Count - start)));
-        if (_held is not null && IndexOfKey(_held) is >= 0 and var held)
-        {
-            shown.UnionWith(Enumerable.Range(held - 1, 3).Where(near => near >= 0 && near < Items.Count));
-        }
-
-        return shown;
+        return _window.Shown(Items.Count, _held is null ? [] : [IndexOfKey(_held)]);
     }
 
     private int IndexOfKey(object key)
@@ -252,9 +246,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
 
     private void OnView(int start, int count)
     {
-        if (start != _viewStart || count != _viewCount)
+        if (_window.Move(start, count))
         {
-            (_viewStart, _viewCount) = (start, count);
             StateHasChanged();
         }
     }
@@ -268,7 +261,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         }
     }
 
-    // A key moves focus with the item, so it's held before the move draws its new place.
+    // A move from a key or the handle's menu keeps focus on the item, so it's held before the move draws its new place.
     private void Hold(int from, TbSortable<TItem> list)
     {
         if (from >= 0 && from < Items.Count)
@@ -311,7 +304,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         string.Format(CultureInfo.CurrentCulture, Labels.MoveToList ?? Localizer[TbStrings.SortableMoveToList],
             peer.Label), peer.Label, peer.Disabled,
         args => UserTransferAsync(IndexOf(IdOf(item)), peer, peer.Items.Count,
-            args.Detail > 0 ? "pointer" : "keyboard")))];
+            args.Detail > 0 ? "pointer" : "keyboard", follow: true)))];
 
     private string? GroupHint =>
         Group is null ? null : Labels.GroupHint ?? Labels.Hint ?? Localizer[TbStrings.SortableGroupHint];
@@ -325,11 +318,11 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
 
     private Task OnDropAsync(string id, string targetId, bool before) =>
         ItemMover<TItem>.DropIndex(IndexOf(id), IndexOf(targetId), before) is { } to
-            ? UserMoveAsync(IndexOf(id), to, "pointer") : Task.CompletedTask;
+            ? UserMoveAsync(IndexOf(id), to, "pointer", follow: false) : Task.CompletedTask;
 
     private Task OnKeyAsync(string id, string key) =>
         IndexOf(id) is >= 0 and var index && ItemMover<TItem>.TargetOf(key, index, Items.Count) is { } to
-            ? UserMoveAsync(index, to, "keyboard") : Task.CompletedTask;
+            ? UserMoveAsync(index, to, "keyboard", follow: true) : Task.CompletedTask;
 
     private Task<MoveCheck> OnDragOverListAsync(string id, string listId, string? targetId, bool before) =>
         !Disabled && Peer(listId) is { Disabled: false } peer && peer.SlotOf(targetId, before) is { } to
@@ -338,18 +331,19 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
 
     private Task OnDropListAsync(string id, string listId, string? targetId, bool before) =>
         Peer(listId) is { } peer && peer.SlotOf(targetId, before) is { } to
-            ? UserTransferAsync(IndexOf(id), peer, to, "pointer") : Task.CompletedTask;
+            ? UserTransferAsync(IndexOf(id), peer, to, "pointer", follow: false) : Task.CompletedTask;
 
     // Left and Right keep the item at its place in the previous or next list, or put it at the end of a shorter one.
     private Task OnListKeyAsync(string id, string listId) =>
         IndexOf(id) is >= 0 and var index && Peer(listId) is { } peer
-            ? UserTransferAsync(index, peer, Math.Min(index, peer.Items.Count), "keyboard") : Task.CompletedTask;
+            ? UserTransferAsync(index, peer, Math.Min(index, peer.Items.Count), "keyboard", follow: true)
+            : Task.CompletedTask;
 
-    private async Task UserTransferAsync(int from, TbSortable<TItem> peer, int to, string input)
+    private async Task UserTransferAsync(int from, TbSortable<TItem> peer, int to, string input, bool follow)
     {
         try
         {
-            if (input == "keyboard")
+            if (follow)
             {
                 Hold(from, peer);
             }
@@ -363,7 +357,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
             }
 
             Telemetry.Used(TelemetryName, "move", input);
-            if (input == "keyboard")
+            if (follow)
             {
                 peer.FocusHeldAfterRender();
             }
@@ -375,14 +369,16 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         }
     }
 
-    // A move chosen from the handle's menu names the item, which is found where it is now.
-    private Task UserMoveAsync(TItem item, int to, string input) => UserMoveAsync(IndexOf(IdOf(item)), to, input);
+    // A move chosen from the handle's menu names the item, which is found where it is now. A key or the menu keeps focus
+    // with the item, since the menu's button may be drawn anew; a drop leaves focus where it is.
+    private Task UserMoveAsync(TItem item, int to, string input) =>
+        UserMoveAsync(IndexOf(IdOf(item)), to, input, follow: true);
 
-    private async Task UserMoveAsync(int from, int to, string input)
+    private async Task UserMoveAsync(int from, int to, string input, bool follow)
     {
         try
         {
-            if (input == "keyboard")
+            if (follow)
             {
                 Hold(from, this);
             }
@@ -393,7 +389,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
             }
 
             Telemetry.Used(TelemetryName, "move", input);
-            if (input == "keyboard")
+            if (follow)
             {
                 FocusHeldAfterRender();
             }

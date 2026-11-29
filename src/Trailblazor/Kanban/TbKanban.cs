@@ -97,14 +97,15 @@ public partial class TbKanban<TItem>
 
     /// <summary>Draws only the cards near the view in each column, or with <see cref="Lanes"/> in each cell, so a
     /// column of thousands of cards stays quick. Every card is then <see cref="CardSize"/> tall, and content past that
-    /// is cut off. Screen readers still hear each card's place among all of its column's, and a card moved by a key or
-    /// its menu to a place that isn't drawn is drawn and scrolled into view with its handle focused. Before the page
-    /// is interactive, including while it prerenders, every card is drawn.</summary>
+    /// is cut off. Screen readers still hear each card's place among all of its column's cards, and a card moved by a
+    /// key or its menu to a place that isn't drawn is drawn and scrolled into view with its handle focused. Before the
+    /// page is interactive, including while it prerenders, every card is drawn.</summary>
     [Parameter]
     public bool Virtualize { get; set; }
 
     /// <summary>The height of every card, in pixels, when <see cref="Virtualize"/> is on, its padding and border
-    /// included. Defaults to 64, which fits a line of text and a line of caption below it.</summary>
+    /// included. Defaults to 64, which fits a line of text and a line of caption below it at the default font size.
+    /// Being in pixels, it doesn't grow with the user's font size, so leave room.</summary>
     [Parameter]
     public float CardSize { get; set; } = 64;
 

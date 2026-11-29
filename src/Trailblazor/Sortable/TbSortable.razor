@@ -12,8 +12,8 @@
         data-commits="@_answered" data-group="@Group" data-list-id="@ListId" data-item-size="@ItemSizeText"
         class="@ClassNames.Join("tb-sortable__list", Items.Count == 0 ? "tb-sortable__list--empty" : null)">
         @{ var next = 0; }
-        @* Every spacer comes from this line: a keyed spacer that moves between lines loses its attributes in the
-           browser. *@
+        @* Every spacer comes from the one <li> below: a keyed spacer that moves between two places in this markup
+           that draw it loses its attributes in the browser. *@
         @foreach (var index in ShownIndexes().Append(Items.Count))
         {
             if (index > next)

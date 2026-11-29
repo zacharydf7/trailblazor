@@ -129,7 +129,8 @@ internal static class HandleMoves
             var choice = index == 0 ? 2 : index == last ? 3 : index < from ? 0 : 1;
             await ChooseAsync(answers, trigger, name,
                 menu => Task.FromResult(menu.Locator("[role=menuitem]").Nth(choice)));
-            // Move to start or Move to end takes the item where it's going, which a long list may not draw.
+            // Move to start or Move to end lands the item in one step, and a long list may not draw it there, so its
+            // place isn't read again.
             if (choice >= 2)
             {
                 return;

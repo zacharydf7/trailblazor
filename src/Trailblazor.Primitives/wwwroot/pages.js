@@ -208,6 +208,37 @@ export function frames(element, callback) {
     };
 }
 
+// For an element that draws only the rows near the view, such as a virtualized tree or list: returns a function that
+// works out which rows show, past its window's edges and any box around it that clips, and calls `report` with the
+// first row to draw and how many, those in view and `spare` more either side. It calls again only as the view nears
+// either end of what it last reported. Each row is `pitch()` pixels from the next, the first at `origin()`, in the
+// window's coordinates.
+export function rowsNearView(element, origin, pitch, report, spare = 10) {
+    let asked = { start: -1, count: 0 };
+    return () => {
+        const box = element.getBoundingClientRect();
+        let top = Math.max(box.top, 0);
+        let bottom = Math.min(box.bottom, viewOf(element).innerHeight);
+        for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+            if (getComputedStyle(parent).overflowY !== 'visible') {
+                const clip = parent.getBoundingClientRect();
+                top = Math.max(top, clip.top);
+                bottom = Math.min(bottom, clip.bottom);
+            }
+        }
+
+        const first = Math.max(0, Math.floor((top - origin()) / pitch()));
+        const end = Math.max(first + 1, Math.ceil((bottom - origin()) / pitch()));
+        const near = spare / 2;
+        if ((first >= asked.start + near || asked.start === 0) && end <= asked.start + asked.count - near) {
+            return;
+        }
+
+        asked = { start: Math.max(0, first - spare), count: end - first + 2 * spare };
+        report(asked.start, asked.count);
+    };
+}
+
 // Firefox runs an IntersectionObserver only as the window that made it draws. Blazor's Virtualize makes its own in
 // the page's window for a list that may be in another one, so the page's IntersectionObserver is this one from before
 // Blazor starts: it keeps a browser's observer in each window that holds a target, and its callback gets this

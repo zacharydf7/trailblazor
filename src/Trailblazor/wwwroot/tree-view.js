@@ -1,7 +1,7 @@
 import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
 import { createTypeahead } from './typeahead.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { frames, viewOf, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { frames, rowsNearView, watchSizes } from '../Trailblazor.Primitives/pages.js';
 
 // Alt+Shift with an arrow moves the focused row: past its neighbors, into the row above, or out of its parent.
 const moveKeys = { ArrowUp: 'MoveUp', ArrowDown: 'MoveDown', ArrowRight: 'Indent', ArrowLeft: 'Outdent' };
@@ -469,32 +469,9 @@ export function createTreeView(tree, events) {
     });
 
     // A virtualized tree tells the server which rows are in view, with some to spare either side, as the tree or the
-    // page scrolls. It tells it again only once the view leaves what was asked for.
-    const spare = 10;
-    let view = { start: -1, count: 0 };
-    const reportView = () => {
-        const size = Number(tree.dataset.rowSize);
-        const box = tree.getBoundingClientRect();
-        let top = Math.max(box.top, 0);
-        let bottom = Math.min(box.bottom, viewOf(tree).innerHeight);
-        for (let parent = tree.parentElement; parent; parent = parent.parentElement) {
-            if (getComputedStyle(parent).overflowY !== 'visible') {
-                const clip = parent.getBoundingClientRect();
-                top = Math.max(top, clip.top);
-                bottom = Math.min(bottom, clip.bottom);
-            }
-        }
-
-        const origin = box.top + tree.clientTop - tree.scrollTop;
-        const first = Math.max(0, Math.floor((top - origin) / size));
-        const end = Math.max(first + 1, Math.ceil((bottom - origin) / size));
-        if (first >= view.start && end <= view.start + view.count) {
-            return;
-        }
-
-        view = { start: Math.max(0, first - spare), count: end - first + 2 * spare };
-        callDotNet(events, 'OnView', view.start, view.count);
-    };
+    // page scrolls. The tree scrolls its own rows, which start below its border.
+    const reportView = rowsNearView(tree, () => tree.getBoundingClientRect().top + tree.clientTop - tree.scrollTop,
+        () => Number(tree.dataset.rowSize), (start, count) => callDotNet(events, 'OnView', start, count));
     const frame = frames(tree, reportView);
     const scheduleView = () => {
         if (virtual()) {
