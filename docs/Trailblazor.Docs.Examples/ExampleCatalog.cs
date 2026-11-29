@@ -15256,6 +15256,14 @@ public static class ExampleCatalog
                     + "below that takes it, with Right into the row above, and with Left into its parent's parent. "
                     + "`Labels` changes what is read out after a move, here with `MovedInside`.",
                     typeof(TreeViewFileIntoExample)),
+                new("rename", "Rename in place", "With `OnRename`, F2 turns the focused row's text into a text box "
+                    + "holding it, selected. Enter saves, leaving the box saves too, and Escape cancels; after Enter or "
+                    + "Escape, focus goes back to the row. While the box is open, its keys are its own, so typing doesn't "
+                    + "find rows and Enter doesn't activate the row. `OnRename` gets the item and the new text, and "
+                    + "the app renames its item, or sets `Error` to keep the box open showing why not, as a blank or "
+                    + "taken name does here. `StartRenameAsync(key)` opens the box from code, as each row's Rename "
+                    + "button does, and `ItemRenamable` decides which rows can be renamed.",
+                    typeof(TreeViewRenameExample)),
                 new("many-rows", "Many rows", "With `Virtualize`, only the rows in view render, so ten thousand rows "
                     + "scroll smoothly. Every row is `ItemSize` pixels tall, and the rows scroll in a tree given a "
                     + "height or in the page's own scroll. Here `SelectionFollowsFocus`, which applies to single "
@@ -15276,7 +15284,8 @@ public static class ExampleCatalog
             Api =
             [
                 typeof(TbTreeView<,>), typeof(TbTreeItem<>), typeof(TbTreeItemEnd), typeof(TreeViewLabels),
-                typeof(TreeMove<>), typeof(MoveCheck), typeof(TreeInsertContext<>), typeof(TreeViewClasses),
+                typeof(TreeMove<>), typeof(MoveCheck), typeof(TreeRename<>), typeof(TreeInsertContext<>),
+                typeof(TreeViewClasses),
             ],
             Keyboard =
             [
@@ -15321,6 +15330,17 @@ public static class ExampleCatalog
                     When = "Moving rows",
                 },
                 new(["Escape"], "Cancels a drag.") { When = "Moving rows" },
+                new(["F2"], "Turns the row's text into a text box holding it, selected, in a tree with `OnRename`.")
+                {
+                    When = "Renaming",
+                },
+                new(["Enter"], "Saves the new name and puts focus back on the row. A name the app refuses keeps the "
+                    + "box open, showing why.") { When = "Renaming" },
+                new(["Escape"], "Cancels, leaving the name as it was, and puts focus back on the row.")
+                {
+                    When = "Renaming",
+                },
+                new(["Tab"], "Leaves the box, which saves the name.") { When = "Renaming" },
             ],
             Labeling =
             [
@@ -15331,6 +15351,9 @@ public static class ExampleCatalog
                 "A row's move handle is named \"Move\" and the row's text, as in \"Move Pine Hollow\". `Labels` "
                     + "changes it with `Handle`, and the menu's items with `MoveUp`, `MoveDown`, `MoveIn` and "
                     + "`MoveOut`.",
+                "A row's rename box is named \"Rename\" and the row's text, as in \"Rename Lake map\". `Labels` "
+                    + "changes it with `Rename`. A refused name marks the box invalid and describes it with the "
+                    + "reason.",
             ],
             Announcements =
             [
@@ -15342,6 +15365,9 @@ public static class ExampleCatalog
                     + "takes it.",
                 "The reason `CanMove` gives for refusing a place is read out when the move is tried.",
                 "A move chosen from a row's handle is read out, or refused, as the matching Alt+Shift key's is.",
+                "A rename is read out, such as \"Lake map renamed to Lake chart.\" `Labels` changes the words with "
+                    + "`Renamed`.",
+                "The reason the app gives in `Error` for refusing a name is read out.",
             ],
             Accessibility =
             [
@@ -15354,6 +15380,7 @@ public static class ExampleCatalog
                 "Each movable row is described by the keys that move it.",
                 "Each movable row has a move handle whose menu moves it with one click or tap, so dragging is never "
                     + "the only way to move a row (WCAG 2.5.7).",
+                "Each row that can be renamed is described by the key that renames it.",
                 "With `Virtualize`, each row still says its level, size and place, the keys and typing reach rows that "
                     + "aren't rendered yet, and the focused row stays rendered.",
             ],
@@ -15364,6 +15391,9 @@ public static class ExampleCatalog
                     + "the [Master and detail recipe](recipes/master-detail) does.",
                 "With `ShowMoveHandles=\"false\"`, give another way to move a row with one click or tap, such as "
                     + "buttons of your own, since dragging and the keys alone don't meet WCAG 2.5.7.",
+                "F2 is a keyboard shortcut people don't find on their own, so give a rename that shows, such as a "
+                    + "Rename button that calls `StartRenameAsync`, which pointer and touch users need too. Word "
+                    + "`Error` so it says what to change, such as \"A name can't be empty.\"",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -15427,6 +15457,7 @@ public static class ExampleCatalog
                 new("With cascading checks, a `TbTreeItem` with no `Value` checks the rows inside it. Such a row is "
                     + "never in the bound keys, so several of them can share a text without needing keys."),
                 new("`ExpandAllAsync` opens rows with `HasChildren` too, and the rows that appear in them."),
+                new("Saving the text a row already has closes its rename box without raising `OnRename`."),
                 new("Put a row's buttons and menus in `ItemEndTemplate`, a `TbTreeItem`'s `End` or a "
                     + "`TbTreeItemEnd`, not directly in `ItemTemplate`. `ItemTemplate` renders in the row's content "
                     + "(`data-part=\"content\"`), where a click selects the row, or opens it when it can't be selected "
@@ -15457,6 +15488,8 @@ public static class ExampleCatalog
                 new("drop-reason", "The reason shown while a dragged row is held over a place it may not go."),
                 new("handle", "A movable row's move handle, the menu button whose menu moves the row. Each menu item "
                     + "carries `data-move`: `up`, `down`, `in` or `out`."),
+                new("rename", "The text box that takes a row's text while it's renamed."),
+                new("rename-error", "Why the app refused a name, shown under the rename box."),
             ],
             Anatomy = """
                 <TbTreeView TItem="string" TKey="string" AriaLabel="…">
@@ -15488,6 +15521,8 @@ public static class ExampleCatalog
                 "`DragBeforeAsync`, `DragAfterAsync` and `DragIntoAsync` drag one row's path onto another's.",
                 "`MoveUpAsync`, `MoveDownAsync`, `MoveInAsync` and `MoveOutAsync` move the row at a path through its "
                     + "handle's menu, in bUnit and Playwright, and throw when the menu doesn't offer the move.",
+                "`RenameAsync(path, text)` presses F2 on a row, types the text and presses Enter, in bUnit and "
+                    + "Playwright. A refused name leaves the box open with `[data-part=\"rename-error\"]`.",
                 "The helpers follow only the tree's own rows, not those of a tree inside a row.",
                 "In a virtualized tree, the helpers scroll until the row renders, and a drag needs both rows in view "
                     + "together.",
@@ -15516,7 +15551,8 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"folders\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders, and `trailblazor.control.used` with `trailblazor.action` `expand`, `collapse`, "
-                    + "`select`, `check`, `activate` or `move` for each of those the user does, by pointer or key.",
+                    + "`select`, `check`, `activate`, `move` or `rename` for each of those the user does, by pointer "
+                    + "or key.",
                 "Rows opened, selected or scrolled to from code aren't counted, and which rows were used is never "
                     + "recorded.",
                 "A `LoadChildren` that fails is counted in `trailblazor.control.failed`, with the action `load`, "

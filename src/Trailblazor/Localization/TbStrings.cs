@@ -2325,6 +2325,16 @@ public static class TbStrings
     /// </summary>
     public const string TreeViewMoveOut = "TreeView.MoveOut";
 
+    /// <summary>"Rename {0}": names the text box a tree row's text turns into while it's renamed, with the row's
+    /// text.</summary>
+    public const string TreeViewRename = "TreeView.Rename";
+
+    /// <summary>"{0} renamed to {1}.": said after a tree row is renamed, with its old and new text.</summary>
+    public const string TreeViewRenamed = "TreeView.Renamed";
+
+    /// <summary>"F2 renames this item.": describes a tree row that can be renamed.</summary>
+    public const string TreeViewRenameHint = "TreeView.RenameHint";
+
     /// <summary>"Filter": names a tree select's filter box and is its placeholder.</summary>
     public const string TreeSelectFilter = "TreeSelect.Filter";
 
@@ -3062,6 +3072,9 @@ public static class TbStrings
         [TreeViewCantMoveIntoItself] = "An item can't move into itself.",
         [TreeViewMoveIn] = "Move into the item above",
         [TreeViewMoveOut] = "Move out one level",
+        [TreeViewRename] = "Rename {0}",
+        [TreeViewRenamed] = "{0} renamed to {1}.",
+        [TreeViewRenameHint] = "F2 renames this item.",
         [TreeSelectFilter] = "Filter",
         [TreeSelectClear] = "Clear",
         [TreeSelectMore] = "{0} more",

@@ -41,6 +41,18 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
             : $"{events.Count} sortable lists or grids are named \"{name}\"; give each its own name to drag in it.");
     }
 
+    // The key events of the tree with this accessible name, among those still in use.
+    public TreeViewEvents Tree(string? name)
+    {
+        var events = Js.Invocations["createTreeView"]
+            .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<TreeViewEvents>)
+            .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
+            .Where(handed => handed.Name() == name).Distinct().ToList();
+        return events.Count == 1 ? events[0] : throw new InvalidOperationException(events.Count == 0
+            ? "The tree's script hasn't attached, as it does once the tree renders interactively."
+            : $"{events.Count} trees are named \"{name}\"; give each its own name to rename in it.");
+    }
+
     // The open dialog element's frame, as handed to the dialog script, which calls it back when Escape is pressed.
     public DialogFrame Dialog(IElement dialog) => Js.Invocations["openDialog"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<DialogFrame>)
@@ -943,7 +955,7 @@ public sealed class TrailblazorMarkup
             : throw new InvalidOperationException(name is null
                 ? $"Expected one tree, found {trees.Count}; name the one to use."
                 : $"No tree is named \"{name}\".");
-    });
+    }, _scripts);
 
     /// <summary>The <c>TbDataGrid</c> whose table has this accessible name, or the only grid in the markup when no
     /// name is given.</summary>
@@ -5285,10 +5297,13 @@ public sealed class TbTreeDriver
 {
     private readonly Func<IElement> _find;
     private readonly string[] _branch;
+    // Null for a tree select's tree, whose rows can't be renamed.
+    private readonly ScriptCalls? _scripts;
 
-    internal TbTreeDriver(Func<IElement> find) : this(find, []) { }
+    internal TbTreeDriver(Func<IElement> find, ScriptCalls? scripts = null) : this(find, [], scripts) { }
 
-    private TbTreeDriver(Func<IElement> find, string[] branch) => (_find, _branch) = (find, branch);
+    private TbTreeDriver(Func<IElement> find, string[] branch, ScriptCalls? scripts) =>
+        (_find, _branch, _scripts) = (find, branch, scripts);
 
     /// <summary>The texts of the rows that show, in order. In a branch, only the rows inside it count.</summary>
     public IReadOnlyList<string> Texts => [.. Shown().Select(row => row.GetAttribute("data-text") ?? "")];
@@ -5296,7 +5311,7 @@ public sealed class TbTreeDriver
     /// <summary>The rows inside the row at this path, as a driver whose paths start there, such as
     /// <c>Branch("Docs").SelectAsync("Guide")</c>. Its steps open the branch's row as they open the rows above.
     /// </summary>
-    public TbTreeDriver Branch(params string[] path) => new(_find, [.. _branch, .. path]);
+    public TbTreeDriver Branch(params string[] path) => new(_find, [.. _branch, .. path], _scripts);
 
     /// <summary>The row with this text at any depth, which must be showing. It throws when no row or several rows show
     /// the text; <see cref="Item"/> tells them apart by their path.</summary>
@@ -5455,6 +5470,29 @@ public sealed class TbTreeDriver
     /// <summary>Opens the rows above the one at this path and moves it out of its parent, from its move handle's
     /// menu, as <see cref="MoveUpAsync"/> does.</summary>
     public Task MoveOutAsync(params string[] path) => MoveFromMenuAsync(path, "out");
+
+    /// <summary>Opens the rows above the one at <paramref name="row"/> and renames it as a user would: F2 on the row,
+    /// then <paramref name="text"/> typed into its box and Enter, which raises the tree's <c>OnRename</c>. When the app
+    /// refuses the name, the box stays open with its message. Throws when the row can't be renamed.</summary>
+    public async Task RenameAsync(string[] row, string text)
+    {
+        await ExpandAsync(row[..^1]);
+        var element = Item(row);
+        if (!element.HasAttribute("data-renamable") || _scripts is null)
+        {
+            throw new InvalidOperationException($"The row at {string.Join(" > ", row)} can't be renamed: the tree "
+                + "needs an OnRename and mustn't be disabled, and the row must be enabled, have a value and be allowed "
+                + "by ItemRenamable.");
+        }
+
+        var key = element.GetAttribute("data-key")!;
+        await _scripts.InvokeAsync(() => _scripts.Tree(_find().GetAttribute("aria-label")).OnKey(key, "F2", false,
+            false));
+        var box = Item(row).QuerySelector("[data-part=rename]")!;
+        await box.TriggerEventAsync("oninput", new ChangeEventArgs { Value = text });
+        await Item(row).QuerySelector("[data-part=rename]")!.TriggerEventAsync("onkeydown",
+            new KeyboardEventArgs { Key = "Enter" });
+    }
 
     // The menu's items are found by their data-move, whatever the app's labels call them.
     private async Task MoveFromMenuAsync(string[] path, string step)

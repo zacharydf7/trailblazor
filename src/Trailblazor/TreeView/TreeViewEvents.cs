@@ -11,6 +11,9 @@ internal sealed class TreeViewEvents(Func<Exception, Task> onException, Func<str
     Func<string, string, Task> onFind)
     : ScriptListener(onException)
 {
+    // The tree's accessible name, by which the bUnit driver tells whose keys these are.
+    public Func<string?> Name { get; init; } = () => null;
+
     [JSInvokable]
     public Task OnFocus(string key) => Run(() => onFocus(key));
 

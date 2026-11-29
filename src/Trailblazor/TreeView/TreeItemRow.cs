@@ -28,4 +28,4 @@ internal sealed class TreeItemRow : ComponentBase
 // version goes up when what the rows show from the tree's parameters changes, when RenderRows or RefreshAsync runs, or
 // when a drop is applied, which covers the rest: the items, the templates and the functions that style them.
 internal readonly record struct TreeRowState(int Version, int Index, int? Place, int? Inside, bool TabStop, int SetSize,
-    int Position, object Context);
+    int Position, object Context, object? Rename);

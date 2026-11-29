@@ -62,4 +62,16 @@ public sealed record TreeViewLabels
     /// <summary>The move handle's menu item that moves the row out of its parent. Leave it null for the app's text for
     /// <see cref="TbStrings.TreeViewMoveOut"/>.</summary>
     public string? MoveOut { get; init; }
+
+    /// <summary>Names a row's rename box, with <c>{0}</c> for the row's text, as in "Rename {0}". Leave it null for the
+    /// app's text for <see cref="TbStrings.TreeViewRename"/>.</summary>
+    public string? Rename { get; init; }
+
+    /// <summary>Read out after a rename, with <c>{0}</c> for the old text and <c>{1}</c> for the new, as in
+    /// "{0} renamed to {1}." Leave it null for the app's text for <see cref="TbStrings.TreeViewRenamed"/>.</summary>
+    public string? Renamed { get; init; }
+
+    /// <summary>Describes a row that can be renamed with the key that renames it. Leave it null for the app's text
+    /// for <see cref="TbStrings.TreeViewRenameHint"/>.</summary>
+    public string? RenameHint { get; init; }
 }

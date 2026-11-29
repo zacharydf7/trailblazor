@@ -95,6 +95,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     // The user's clicks, toggles and drops whose handlers have finished, shown as data-commits.
     private int _commits;
+    // The row whose text is a rename box, or null.
+    private TreeRenaming? _rename;
+    // Set while OnRename runs, so a second Enter, or focus leaving the box, doesn't ask again.
+    private bool _savingRename;
 
     /// <summary>Creates the tree view.</summary>
     public TbTreeView()
@@ -332,6 +336,19 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     [Parameter]
     public bool ShowMoveHandles { get; set; } = true;
 
+    /// <summary>Raised when the user renames a row. F2, or <see cref="StartRenameAsync"/>, turns the row's text into a
+    /// text box holding it; Enter or leaving the box saves, and Escape cancels. The tree doesn't rename the item:
+    /// apply the new text to your item, or set <see cref="TreeRename{TItem}.Error"/> to keep the box open showing why
+    /// not. The tree builds its rows again from your items once this returns. Saving the text the row already has
+    /// closes the box without raising it. Setting it lets rows be renamed.</summary>
+    [Parameter]
+    public EventCallback<TreeRename<TItem>> OnRename { get; set; }
+
+    /// <summary>Decides which rows can be renamed. When null, every row that isn't disabled can be renamed. It runs as
+    /// each row renders, so keep it fast, and don't let it throw: an exception there takes the page down.</summary>
+    [Parameter]
+    public Func<TItem, bool>? ItemRenamable { get; set; }
+
     /// <summary>A slot below each row, such as an "insert here" button, which shows while the pointer is on the row's
     /// lower edge or the slot has keyboard focus. Until it shows, it takes the pointer only on that edge, clear of the
     /// rows' content, so a click on a row's text selects the row. Its context says where an item inserted there would
@@ -353,7 +370,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     /// <summary>A label the tree's use is counted under, such as <c>"folders"</c>, so the app can see how people use it
     /// through the <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>expand</c>,
-    /// <c>collapse</c>, <c>select</c>, <c>check</c>, <c>activate</c> or <c>move</c> each time the user does one.
+    /// <c>collapse</c>, <c>select</c>, <c>check</c>, <c>activate</c>, <c>move</c> or <c>rename</c> each time the user
+    /// does one.
     /// A <see cref="LoadChildren"/> that fails is counted in <c>trailblazor.control.failed</c>, and each call runs in
     /// a span from the <c>Trailblazor</c> source. Opening rows from
     /// code isn't counted, and which rows is never recorded. It names the tree, never the user.</summary>
@@ -380,6 +398,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private string TreeId { get; } = $"tb-tree-{Guid.NewGuid():N}";
 
     private string MoveHintId => $"{TreeId}-move-hint";
+
+    private string RenameHintId => $"{TreeId}-rename-hint";
+
+    private string RenameErrorId => $"{TreeId}-rename-error";
 
     // The row that takes the tree's one tab stop: the last focused, else the first selected, else the first.
     private string? FocusId()
@@ -466,7 +488,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     // compared by method.
     private object RowsFor => (BuiltFor, Classes, Disabled, SelectionMode, Checkable, CascadeChecks, Virtualize,
         (ItemText?.Method, ItemIcon?.Method, ItemClass?.Method, ItemAttributes?.Method, ItemSelectable?.Method,
-            ItemDisabled?.Method, ItemMovable?.Method, OnMove.HasDelegate, ShowMoveHandles, MovePositions),
+            ItemDisabled?.Method, ItemMovable?.Method, OnMove.HasDelegate, ShowMoveHandles, MovePositions,
+            ItemRenamable?.Method, OnRename.HasDelegate),
         (ItemTemplate?.Method, ItemEndTemplate?.Method, InsertTemplate?.Method));
 
     /// <summary>Draws every row again. Call it after changing page state that a template, or a function such as
@@ -684,7 +707,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         }
 
         _events = DotNetObjectReference.Create(new TreeViewEvents(DispatchExceptionAsync, OnFocusAsync, OnKeyAsync,
-            OnExtendAsync, OnItemOrderAsync, OnDragOverAsync, OnViewAsync, OnFindAsync));
+            OnExtendAsync, OnItemOrderAsync, OnDragOverAsync, OnViewAsync, OnFindAsync) { Name = () => AriaLabel });
         var handle = await module.InvokeAsync<IJSObjectReference?>("createTreeView", _tree, _events);
         if (handle is null)
         {
@@ -940,6 +963,11 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         foreach (var gone in _endSlots.Keys.Where(key => !_nodes.ContainsKey(key)).ToList())
         {
             _endSlots.Remove(gone);
+        }
+
+        if (_rename is { } rename && !_nodes.ContainsKey(rename.Key))
+        {
+            _rename = null;
         }
 
         _builtFor = BuiltFor;
@@ -1245,6 +1273,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                 break;
             case "MoveUp" or "MoveDown" or "Indent" or "Outdent" when CanDragRow(node):
                 await MoveByKeyAsync(node, key);
+                break;
+            case "F2":
+                await BeginRenameAsync(node);
                 break;
             case "SelectAll" when SelectionMode == SelectionMode.Multiple:
                 await SetSelectedAsync(_rows.Where(row => row.IsItem && CanSelect(row.Node))
@@ -1926,6 +1957,112 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         return LoadIfNeededAsync(node);
     }
 
+    /// <summary>Turns the text of the row with this key into a text box holding it, selected, as F2 does, after opening
+    /// the rows it sits in and scrolling it into view. A key no row has, or a row that can't be renamed, changes
+    /// nothing.</summary>
+    public async Task StartRenameAsync(TKey key)
+    {
+        if (_nodes.TryGetValue(key, out var node))
+        {
+            await BeginRenameAsync(node);
+        }
+    }
+
+    private bool CanRename(TreeNode<TItem> node) => OnRename.HasDelegate && HasValue(node) && !Disabled
+        && !IsItemDisabled(node) && ItemRenamable?.Invoke(node.Item) != false;
+
+    private async Task BeginRenameAsync(TreeNode<TItem> node)
+    {
+        if (!CanRename(node))
+        {
+            return;
+        }
+
+        if (!Equals(_rename?.Key, node.Key))
+        {
+            _rename = new(node.Key, TextOf(node), null);
+        }
+
+        _focusId = node.Id;
+        await ScrollToAsync((TKey)node.Key);
+        if (_handle is not null && Equals(_rename?.Key, node.Key))
+        {
+            try
+            {
+                await _handle.InvokeVoidAsync("focusRename");
+            }
+            catch (JSDisconnectedException)
+            {
+                // The circuit is gone, and the tree went with it.
+            }
+        }
+    }
+
+    // The box's events draw only the box, so the tree draws itself, once the save is counted for the test helpers.
+    private async Task SaveRenameAsync(string text, bool keepFocus)
+    {
+        if (_rename is not { } rename || _savingRename || !_nodes.TryGetValue(rename.Key, out var node))
+        {
+            return;
+        }
+
+        await CountedAsync(async () =>
+        {
+            _savingRename = true;
+            try
+            {
+                if (text != rename.Text)
+                {
+                    var asked = new TreeRename<TItem>(node.Item, text);
+                    await OnRename.InvokeAsync(asked);
+                    if (asked.Error is { } error)
+                    {
+                        _rename = rename with { Error = error };
+                        Announcer.Polite(error);
+                        return;
+                    }
+
+                    Telemetry.Used(TelemetryName, "rename");
+                    // The app renames its item, often in place, so the rows are built again from the items.
+                    _rowVersion++;
+                    Rebuild();
+                    Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
+                        Labels.Renamed ?? Localizer[TbStrings.TreeViewRenamed], rename.Text,
+                        _nodes.TryGetValue(rename.Key, out var renamed) ? TextOf(renamed) : text));
+                }
+
+                _rename = null;
+            }
+            finally
+            {
+                _savingRename = false;
+            }
+        });
+        StateHasChanged();
+        if (keepFocus && _rename is null)
+        {
+            await ScrollToAsync((TKey)rename.Key, focus: true);
+        }
+    }
+
+    private async Task CancelRenameAsync()
+    {
+        if (_rename is not { } rename)
+        {
+            return;
+        }
+
+        _rename = null;
+        StateHasChanged();
+        await ScrollToAsync((TKey)rename.Key, focus: true);
+    }
+
+    private string RenameLabel(TreeNode<TItem> node) => string.Format(CultureInfo.CurrentCulture,
+        Labels.Rename ?? Localizer[TbStrings.TreeViewRename], TextOf(node));
+
+    // The row being renamed, its text when the box opened, and why the app last refused a name.
+    private sealed record TreeRenaming(object Key, string Text, string? Error);
+
     private void RenderItemRow(RenderTreeBuilder builder, TreeRow<TItem> row, int index, int? place, string? focusId)
     {
         var node = row.Node;
@@ -1934,7 +2071,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         // Only the insert slots show a row's index, so without them a row that moves down needn't draw again.
         builder.AddComponentParameter(1, nameof(TreeItemRow.State), new TreeRowState(_rowVersion,
             InsertTemplate is null ? 0 : index, place,
-            Virtualize ? _inside[index] : null, node.Id == focusId, row.SetSize, row.Position, ContextOf(node)));
+            Virtualize ? _inside[index] : null, node.Id == focusId, row.SetSize, row.Position, ContextOf(node),
+            Equals(_rename?.Key, node.Key) ? _rename : null));
         builder.AddComponentParameter(2, nameof(TreeItemRow.Content),
             (RenderFragment)(rowBuilder => RenderRow(rowBuilder, row, index, place, focusId)));
         builder.CloseComponent();

@@ -1,6 +1,7 @@
 import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
 import { createTypeahead } from './typeahead.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { isComposing } from '../Trailblazor.Primitives/composing.js';
 import { frames, rowsNearView, watchSizes } from '../Trailblazor.Primitives/pages.js';
 
 // Alt+Shift with an arrow moves the focused row: past its neighbors, into the row above, or out of its parent.
@@ -207,8 +208,16 @@ export function createTreeView(tree, events) {
         }
     };
     const onKeyDown = event => {
-        // Keys pressed in a row's own controls, such as a field in its end slot, are theirs.
         const current = event.target;
+        // Enter saves a rename and Escape cancels it, as the server hears them, so neither reaches a form or a dialog
+        // around the tree.
+        if (current.matches('[data-part="rename"]') && owns(current) && ['Enter', 'Escape'].includes(event.key)
+            && !isComposing(event)) {
+            event.preventDefault();
+            return;
+        }
+
+        // Keys pressed in a row's own controls, such as a field in its end slot, are theirs.
         const status = current.matches(statusRow);
         if ((!current.matches('[role="treeitem"][data-key]') && !status) || !owns(current)) {
             return;
@@ -309,6 +318,13 @@ export function createTreeView(tree, events) {
             case '*':
                 send(event.key);
                 break;
+            case 'F2':
+                if (!current.matches('[data-renamable]')) {
+                    return;
+                }
+
+                send('F2');
+                break;
             case ' ':
                 if (typing.typing()) {
                     next = find(' ');
@@ -394,7 +410,8 @@ export function createTreeView(tree, events) {
     const pointerDrag = createPointerDrag(tree, {
         itemSelector: '[role="treeitem"][data-draggable]',
         ownsPress: owns,
-        ignoreSelector: ':is([data-part="toggle"], [data-part="check"], [data-part="end"], [data-part="insert"])',
+        ignoreSelector: ':is([data-part="toggle"], [data-part="check"], [data-part="end"], [data-part="insert"], '
+            + '[data-part="rename"])',
         // Dragging a selected row moves every selected row that can move. While it runs, the insert slots on the
         // rows' edges let the pointer through to the rows.
         onStart: row => {
@@ -498,6 +515,12 @@ export function createTreeView(tree, events) {
     warnAboutHiddenContent();
     tree.dataset.ready = '';
     return {
+        // A row's rename box takes focus with its text selected, so typing replaces it.
+        focusRename() {
+            const box = own('[data-part="rename"]')[0];
+            box?.focus();
+            box?.select();
+        },
         dispose() {
             frame.cancel();
             resize.disconnect();

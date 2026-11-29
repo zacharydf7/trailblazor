@@ -9352,3 +9352,33 @@ Trailblazor.TreeViewLabels.MoveIn.get -> string?
 Trailblazor.TreeViewLabels.MoveIn.init -> void
 Trailblazor.TreeViewLabels.MoveOut.get -> string?
 Trailblazor.TreeViewLabels.MoveOut.init -> void
+const Trailblazor.TbStrings.TreeViewRename = "TreeView.Rename" -> string!
+const Trailblazor.TbStrings.TreeViewRenamed = "TreeView.Renamed" -> string!
+const Trailblazor.TbStrings.TreeViewRenameHint = "TreeView.RenameHint" -> string!
+Trailblazor.TbTreeView<TItem, TKey>.StartRenameAsync(TKey key) -> System.Threading.Tasks.Task!
+Trailblazor.TbTreeView<TItem, TKey>.OnRename.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.TreeRename<TItem>!>
+Trailblazor.TbTreeView<TItem, TKey>.OnRename.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.ItemRenamable.get -> System.Func<TItem, bool>?
+Trailblazor.TbTreeView<TItem, TKey>.ItemRenamable.set -> void
+Trailblazor.TreeRename<TItem>
+Trailblazor.TreeRename<TItem>.<Clone>$() -> Trailblazor.TreeRename<TItem>!
+Trailblazor.TreeRename<TItem>.Deconstruct(out TItem Item, out string! Text) -> void
+Trailblazor.TreeRename<TItem>.Equals(Trailblazor.TreeRename<TItem>? other) -> bool
+Trailblazor.TreeRename<TItem>.Error.get -> string?
+Trailblazor.TreeRename<TItem>.Error.set -> void
+Trailblazor.TreeRename<TItem>.Item.get -> TItem
+Trailblazor.TreeRename<TItem>.Item.init -> void
+Trailblazor.TreeRename<TItem>.Text.get -> string!
+Trailblazor.TreeRename<TItem>.Text.init -> void
+Trailblazor.TreeRename<TItem>.TreeRename(TItem Item, string! Text) -> void
+override Trailblazor.TreeRename<TItem>.Equals(object? obj) -> bool
+override Trailblazor.TreeRename<TItem>.GetHashCode() -> int
+override Trailblazor.TreeRename<TItem>.ToString() -> string!
+static Trailblazor.TreeRename<TItem>.operator !=(Trailblazor.TreeRename<TItem>? left, Trailblazor.TreeRename<TItem>? right) -> bool
+static Trailblazor.TreeRename<TItem>.operator ==(Trailblazor.TreeRename<TItem>? left, Trailblazor.TreeRename<TItem>? right) -> bool
+Trailblazor.TreeViewLabels.Rename.get -> string?
+Trailblazor.TreeViewLabels.Rename.init -> void
+Trailblazor.TreeViewLabels.Renamed.get -> string?
+Trailblazor.TreeViewLabels.Renamed.init -> void
+Trailblazor.TreeViewLabels.RenameHint.get -> string?
+Trailblazor.TreeViewLabels.RenameHint.init -> void

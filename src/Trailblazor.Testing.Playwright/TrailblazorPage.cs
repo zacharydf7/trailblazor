@@ -1595,6 +1595,28 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
     /// menu, as <see cref="MoveUpAsync"/> does.</summary>
     public Task MoveOutAsync(params string[] path) => MoveFromMenuAsync(path, "out");
 
+    /// <summary>Opens the rows above the one at <paramref name="row"/> and renames it as a user would: F2 on the row,
+    /// then <paramref name="text"/> typed into its box and Enter, and waits for the app's answer to the tree's
+    /// <c>OnRename</c>. When the app refuses the name, the box stays open with its message. Throws when the row can't
+    /// be renamed.</summary>
+    public async Task RenameAsync(string[] row, string text)
+    {
+        await ExpandAsync(row[..^1]);
+        var element = await RowAsync(row);
+        if (await element.GetAttributeAsync("data-renamable") is null)
+        {
+            throw new InvalidOperationException($"The row at {string.Join(" > ", row)} can't be renamed: the tree "
+                + "needs an OnRename and mustn't be disabled, and the row must be enabled, have a value and be allowed "
+                + "by ItemRenamable.");
+        }
+
+        await element.FocusAsync();
+        await element.PressAsync("F2");
+        var box = element.Locator("[data-part=rename]");
+        await box.FillAsync(text);
+        await HandledAsync(() => box.PressAsync("Enter"));
+    }
+
     // The menu's items are found by their data-move, whatever the app's labels call them.
     private async Task MoveFromMenuAsync(string[] path, string step)
     {

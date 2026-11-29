@@ -1,0 +1,49 @@
+@* F2 renames the focused row, as its Rename button does; a blank name or one its folder already has is refused. *@
+<TbTreeView @ref="_tree" TItem="Entry" TKey="int" AriaLabel="Trip files" Items="_entries"
+            KeySelector="entry => entry.Id" ChildrenSelector="entry => entry.Children" ItemText="entry => entry.Name"
+            InitialExpandDepth="1" OnRename="Rename">
+    <ItemEndTemplate>
+        <TbIconButton Icon="ExampleIcons.Pencil" Size="Size.Small" AriaLabel="@($"Rename {context.Item.Name}")"
+                      OnClick="() => _tree.StartRenameAsync(context.Key)" />
+    </ItemEndTemplate>
+</TbTreeView>
+
+@code {
+    private readonly List<Entry> _entries =
+    [
+        new(1, "Maps", [new(2, "Ridge map"), new(3, "Lake map")]),
+        new(4, "Permits", [new(5, "Fishing permit")]),
+    ];
+
+    private TbTreeView<Entry, int> _tree = default!;
+
+    // A folder holds files; a file holds nothing.
+    private sealed class Entry(int id, string name, List<Entry>? children = null)
+    {
+        public int Id { get; } = id;
+
+        public string Name { get; set; } = name;
+
+        public List<Entry>? Children { get; } = children;
+    }
+
+    private void Rename(TreeRename<Entry> rename)
+    {
+        var name = rename.Text.Trim();
+        var siblings = _entries.Contains(rename.Item) ? _entries
+            : _entries.First(folder => folder.Children?.Contains(rename.Item) == true).Children!;
+        if (name.Length == 0)
+        {
+            rename.Error = "A name can't be empty.";
+        }
+        else if (siblings.Any(entry => entry != rename.Item
+            && string.Equals(entry.Name, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            rename.Error = $"This folder already has {name}.";
+        }
+        else
+        {
+            rename.Item.Name = name;
+        }
+    }
+}

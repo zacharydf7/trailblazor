@@ -832,4 +832,8 @@ Trailblazor.Testing.TbTreeDriver.MoveUpAsync(params string![]! path) -> System.T
 Trailblazor.Testing.TbTreeDriver.MoveDownAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.MoveInAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.MoveOutAsync(params string![]! path) -> System.Threading.Tasks.Task!
+<<<<<<< HEAD
 >>>>>>> e23d0ed6 (Give movable tree rows a move handle whose menu moves them without dragging)
+=======
+Trailblazor.Testing.TbTreeDriver.RenameAsync(string![]! row, string! text) -> System.Threading.Tasks.Task!
+>>>>>>> 10c6eb79 (Rename tree rows in place with F2, OnRename and StartRenameAsync)
