@@ -17478,10 +17478,10 @@ public static class ExampleCatalog
                     + "the page is interactive.",
                 "By hand, find it with `Locator(\".tb-countdown\")`, its sentence in `[data-part=text]`, and its "
                     + "state in `data-state`: `running`, also before it starts, `paused`, `stayed` or `done`.",
-                "Under Blazor Server its time runs on the server, so a Playwright test hosts the app with a "
-                    + "`FakeTimeProvider` as its `TimeProvider` and advances it, as the [testing "
-                    + "guide](guides/testing#time) shows, once `Tb().Announcements` has the countdown's first "
-                    + "announcement.",
+                "Under Blazor Server, a Playwright test hosts the app with a `FakeTimeProvider` as its "
+                    + "`TimeProvider` and advances it once `Tb().Announcements` has the countdown's first "
+                    + "announcement; under WebAssembly, `page.Clock` moves its timer. The [testing "
+                    + "guide](guides/testing#time) shows both.",
             ],
             Telemetry =
             [
