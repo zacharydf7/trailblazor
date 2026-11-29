@@ -1,0 +1,97 @@
+@using System.Globalization
+
+<TbStepper @bind-ActiveKey="_step" ShowNavigation CanChange="CanMoveAsync" AriaLabel="Book a hut stay">
+    <ChildContent>
+        <TbStep Title="Stay" Description="Hut and night" Error="@_refusal">
+            <TbForm>
+                <TbSelect Label="Hut" Required RequiredMessage="Choose a hut." Placeholder="Choose a hut"
+                          @bind-Value="_hut" @bind-Value:after="() => _refusal = null">
+                    @foreach (var (hut, _) in BedsFree)
+                    {
+                        <TbOption Value="@hut">@hut</TbOption>
+                    }
+                </TbSelect>
+                <TbDatePicker TDate="DateOnly" Label="Night" Required RequiredMessage="Choose the night of your stay."
+                              Min="_today" Max="_today.AddMonths(6)" @bind-Value="_night"
+                              @bind-Value:after="() => _refusal = null" />
+            </TbForm>
+        </TbStep>
+        <TbStep Title="Group" Description="Who's coming" Error="@_refusal">
+            <TbForm>
+                <TbNumberField Label="Hikers" Required RequiredMessage="Enter how many are coming." Min="1" Max="8"
+                               HelperText="Up to 8 in one booking." @bind-Value="_hikers"
+                               @bind-Value:after="() => _refusal = null" />
+                <TbTextField Label="Name for the booking" Required RequiredMessage="Enter a name for the booking."
+                             InputAttributes="NameAttributes" @bind-Value="_name" />
+            </TbForm>
+        </TbStep>
+        <TbStep Title="Review" Description="Check and book">
+            <TbStack Gap="3">
+                <TbDescriptionList>
+                    <TbDescriptionItem Term="Hut" Value="@_hut" />
+                    <TbDescriptionItem Term="Night" Value="@Night" />
+                    <TbDescriptionItem Term="Hikers" Value="@_hikers?.ToString(CultureInfo.CurrentCulture)" />
+                    <TbDescriptionItem Term="Name" Value="@_name" />
+                </TbDescriptionList>
+                @if (_refusal is not null)
+                {
+                    <TbAlert Tone="Tone.Danger" Title="The stay wasn't booked">
+                        @_refusal Go back to Stay to choose another hut or night, or to Group to book fewer hikers.
+                    </TbAlert>
+                }
+                else
+                {
+                    <TbText>To change an answer, choose its step above.</TbText>
+                }
+                <TbText role="status">@(_booking ? "Booking your stay…" : null)</TbText>
+            </TbStack>
+        </TbStep>
+    </ChildContent>
+    <CompletedContent>
+        <TbAlert Tone="Tone.Success" Title="Your stay is booked">
+            @_hut on @Night, for @_hikers @(_hikers == 1 ? "hiker" : "hikers"), under @_name.
+        </TbAlert>
+    </CompletedContent>
+</TbStepper>
+
+@code {
+    private static readonly Dictionary<string, object> NameAttributes = new() { ["autocomplete"] = "name" };
+    private readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+
+    // The beds each hut has left that night, which the server checks when the booking arrives.
+    private static readonly Dictionary<string, int> BedsFree = new()
+    {
+        ["Lower hut"] = 20, ["Ridge hut"] = 12, ["Summit hut"] = 4,
+    };
+
+    private string? _step = "Stay";
+    private string? _hut;
+    private DateOnly? _night;
+    private int? _hikers;
+    private string? _name;
+    private string? _refusal;
+    private bool _booking;
+
+    private string? Night => _night?.ToString("D", CultureInfo.CurrentCulture);
+
+    // Finish books the stay, and stays on Review if the server turns it down.
+    private async Task<bool> CanMoveAsync(StepChange change)
+    {
+        if (change.ToKey is not null)
+        {
+            return true;
+        }
+
+        _booking = true;
+        _refusal = await BookAsync();
+        _booking = false;
+        return _refusal is null;
+    }
+
+    // Stands in for the server, which answers with why it couldn't book the stay, or null once it's booked.
+    private async Task<string?> BookAsync()
+    {
+        await Task.Delay(300);
+        return _hikers > BedsFree[_hut!] ? $"{_hut} has only {BedsFree[_hut!]} beds left that night." : null;
+    }
+}

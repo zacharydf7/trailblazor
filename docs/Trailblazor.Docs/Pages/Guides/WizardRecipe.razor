@@ -1,0 +1,80 @@
+@page "/recipes/wizard"
+
+<PageTitle>A booking wizard · Trailblazor</PageTitle>
+
+<DocsArticle Class="docs-article--guide">
+    <Contents>
+        <TbTableOfContentsItem TargetId="try-it" Text="Try it" />
+        <TbTableOfContentsItem TargetId="how-it-works" Text="How it works" />
+        <TbTableOfContentsItem TargetId="related" Text="Related" />
+    </Contents>
+    <Header>
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">A booking wizard</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
+            Split a booking into steps, check each step's answers with a form, review them, and book on Finish,
+            staying put when the server turns the booking down.
+        </TbText>
+    </Header>
+    <ChildContent>
+        <DocsHeading Id="try-it" Text="Try it" Class="docs-section" />
+        <div class="docs-example">
+            <RecipeWizardExample />
+        </div>
+        <CodeBlock Label="RecipeWizardExample.razor" Code="@RecipeWizardExampleSource" />
+
+        <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
+        <ul>
+            <li>
+                <code>ShowNavigation</code> adds Back, Next and Finish under the current step. Next and Finish check the
+                step's <code>TbForm</code> first, so a step with an empty required field stays put, shows its messages
+                and moves focus to the first field to fix.
+            </li>
+            <li>
+                The stepper is linear, so people go through the steps in order, and a step they left with Next can be
+                chosen again to change its answers. The Review step says so.
+            </li>
+            <li>
+                <code>CanChange</code> is asked before each move people make, once the step's form passes. A change
+                whose <code>ToKey</code> is null is Finish, so that's where the booking is sent. Returning false keeps
+                people on Review, and clicks that come while the server answers are ignored, so the booking isn't sent
+                twice. Meanwhile a status line under the answers says the stay is being booked, and screen readers
+                announce it.
+            </li>
+            <li>
+                When the server turns the booking down, an alert on Review says why and where to fix it, and the
+                <code>Error</code> of the Stay and Group steps marks each with a warning. Changing the hut, the night
+                or the number of hikers clears them.
+            </li>
+            <li>
+                <code>CompletedContent</code> replaces the current step's content and buttons once the booking is
+                made and takes focus, so screen readers read it out.
+            </li>
+            <li>
+                The night's earliest and latest dates are set with <code>Min</code> and <code>Max</code>, and the
+                number of hikers with <code>Min</code>, <code>Max</code> and a helper text that says the limit.
+            </li>
+        </ul>
+
+        <DocsHeading Id="related" Text="Related" Class="docs-section" />
+        <ul>
+            <li>
+                <a href="components/stepper">Stepper</a>: steps, checking a move, and vertical steps.
+            </li>
+            <li>
+                <a href="guides/forms">Forms and validation</a>: messages, server errors and summaries.
+            </li>
+            <li>
+                <a href="components/date-picker">Date picker</a> and <a href="components/number-field">Number field</a>:
+                limits and formats.
+            </li>
+            <li>
+                <a href="components/description-list">Description list</a>: the answers on Review.
+            </li>
+        </ul>
+        <GuideFooter Page="GetType()" />
+    </ChildContent>
+</DocsArticle>
+
+@code {
+    private static readonly string RecipeWizardExampleSource = ExampleSource.Of(typeof(RecipeWizardExample)).Text;
+}

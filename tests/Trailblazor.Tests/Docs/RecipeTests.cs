@@ -396,4 +396,55 @@ public class RecipeTests : DocsTest
         Assert.Empty(cut.FindAll("table"));
         Assert.Contains("No trails were imported.", root.Find("[data-part=toast]").TextContent);
     }
+
+    [Fact]
+    public async Task WizardExample_ShouldBookTheStay_WhenEachStepIsFilledIn()
+    {
+        var cut = Render<RecipeWizardExample>();
+        var booking = cut.Tb().Stepper("Book a hut stay");
+        var night = DateOnly.FromDateTime(DateTime.Today).AddDays(7);
+
+        await cut.Tb().Select("Hut").ChooseAsync("Ridge hut");
+        await cut.Tb().DatePicker("Night").ChooseAsync(night);
+        await booking.NextAsync();
+        await cut.Tb().NumberField("Hikers").EnterAsync("3");
+        await cut.Tb().TextField("Name for the booking").EnterAsync("Robin Hale");
+        await booking.NextAsync();
+        Assert.Equal("3", cut.Tb().DescriptionList().ValueOf("Hikers"));
+        var finishing = booking.FinishAsync();
+        cut.WaitForAssertion(() => Assert.Contains(cut.FindAll("[role=status]"),
+            status => status.TextContent == "Booking your stay…"));
+        await finishing;
+
+        cut.WaitForAssertion(() => Assert.Contains($"Ridge hut on {night:D}, for 3 hikers, under Robin Hale.",
+            cut.Find("[data-part=completed]").TextContent));
+    }
+
+    [Fact]
+    public async Task WizardExample_ShouldStayOnReviewUntilTheGroupFits_WhenTheHutHasTooFewBeds()
+    {
+        var cut = Render<RecipeWizardExample>();
+        var booking = cut.Tb().Stepper("Book a hut stay");
+        await cut.Tb().Select("Hut").ChooseAsync("Summit hut");
+        await cut.Tb().DatePicker("Night").ChooseAsync(DateOnly.FromDateTime(DateTime.Today).AddDays(7));
+        await booking.NextAsync();
+        await cut.Tb().NumberField("Hikers").EnterAsync("5");
+        await cut.Tb().TextField("Name for the booking").EnterAsync("Robin Hale");
+        await booking.NextAsync();
+
+        await booking.FinishAsync();
+
+        cut.WaitForAssertion(() => Assert.Contains("Summit hut has only 4 beds left that night.",
+            cut.Tb().Alert("wasn't booked").Text));
+        Assert.Equal("Review", booking.Current);
+        Assert.Equal("Summit hut has only 4 beds left that night.", cut.Find("[data-part=error]").TextContent);
+
+        await booking.GoToAsync("Group");
+        await cut.Tb().NumberField("Hikers").EnterAsync("4");
+        Assert.Empty(cut.FindAll("[data-part=error]"));
+        await booking.NextAsync();
+        await booking.FinishAsync();
+
+        cut.WaitForAssertion(() => Assert.Contains("for 4 hikers", cut.Find("[data-part=completed]").TextContent));
+    }
 }

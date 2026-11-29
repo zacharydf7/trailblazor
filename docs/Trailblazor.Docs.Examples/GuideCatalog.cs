@@ -103,6 +103,8 @@ public static class GuideCatalog
         new("recipes/master-detail", "Master and detail", "Pick an item from a tree and read about it beside the tree."),
         new("recipes/file-import", "Import a file",
             "Read a CSV file the user chooses, with progress, skipped lines and the rows in a data grid."),
+        new("recipes/wizard", "A booking wizard",
+            "Take a booking in steps, check each step's answers, review them, and book on Finish."),
         new("recipes/sign-up", "A sign-up form",
             "Collect a few required answers, check them, and confirm what happened."),
     ];
