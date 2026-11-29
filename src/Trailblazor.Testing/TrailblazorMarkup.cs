@@ -753,7 +753,8 @@ public sealed class TrailblazorMarkup
     }, _scripts);
 
     /// <summary>The <c>TbNavMenu</c> in the navigation landmark with this name, or the only one in the markup when no
-    /// name is given. While a <c>TbAppShell</c>'s drawer is open, the menu in the drawer is the one found.</summary>
+    /// name is given. While a <c>TbAppShell</c>'s drawer is open, the menu in the drawer is the one found, and
+    /// otherwise the menu beside the page rather than the one in the shell's bar along the bottom.</summary>
     public TbNavMenuDriver NavMenu(string? name = null) => new(() =>
     {
         var menus = _findAll("ul.tb-nav-menu").Where(menu => name is null
@@ -763,6 +764,9 @@ public sealed class TrailblazorMarkup
         // An app shell's open drawer holds a second copy of its menu, the one a user sees on a narrow window.
         var drawn = menus.Where(menu => menu.Closest("dialog[data-part=dialog]") is not null).ToList();
         menus = drawn.Count == 1 ? drawn : menus;
+        // The markup holds the shell's bar along the bottom too, which only a narrow window shows.
+        var beside = menus.Where(menu => menu.Closest("[data-part=bottom-navigation]") is null).ToList();
+        menus = beside.Count == 1 ? beside : menus;
         return menus.Count == 1 ? menus[0] : throw new InvalidOperationException(name is null
             ? $"Expected one nav menu, found {menus.Count}; name the one to use by its navigation landmark."
             : $"Expected one nav menu in a navigation landmark named \"{name}\", found {menus.Count}.");

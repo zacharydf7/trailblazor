@@ -20,7 +20,8 @@
     /// people see it and follow its links through the <c>Trailblazor</c> meter. Controls that share a label count
     /// together; a control without one isn't counted. In a <see cref="TbAppShell"/>, the menu beside the page counts
     /// as shown once, even on a narrow window that hides it, and the drawer's copy counts again each time the drawer
-    /// opens. It names what the control does, never the user, and must never hold a credential.</summary>
+    /// opens; a menu in its <see cref="TbAppShell.BottomNavigation"/> counts as shown once, even on a wide window. It
+    /// names what the control does, never the user, and must never hold a credential.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 

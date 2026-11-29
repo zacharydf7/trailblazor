@@ -9,7 +9,9 @@
 @inject IBrowserService Browser
 @inject JsModuleLoader Modules
 
+@* With an aside, data-ready marks that the shell knows the window's width, which tests wait for. *@
 <div @attributes="AdditionalAttributes" data-part="app-shell" style="@Style"
+     data-ready="@(_window is not null ? "" : null)"
      class="@ClassNames.Join("tb-app-shell", ClassNames.Modifier("tb-app-shell", "drawer-below", DrawerBelow),
                 Header is null ? "tb-app-shell--no-header" : null,
                 Navigation is null ? "tb-app-shell--no-navigation" : null,
@@ -41,7 +43,7 @@
         @* The stylesheet shows it only below DrawerBelow, where the navigation beside the page is hidden. *@
         @if (BottomNavigation is not null)
         {
-            <nav aria-label="@NavigationName" data-part="bottom-navigation"
+            <nav aria-label="@NavigationName" data-part="bottom-navigation" hidden="@_open"
                  class="tb-app-shell__bottom">@BottomNavigation</nav>
         }
         @* On a narrow window the navigation beside the page is hidden, and opens in this drawer instead. *@
@@ -95,6 +97,7 @@
     // Whether the last render put the aside beside the page with the window's width known, so focus may be in it.
     private bool _asideShown;
     private bool _focusMain;
+    private IJSObjectReference? _module;
     private IAsyncDisposable? _breakpoints;
     private bool _observing;
     private bool _disposed;
@@ -110,8 +113,9 @@
 
     /// <summary>Three to five of the app's main destinations, usually a <see cref="TbNavMenu"/> of
     /// <see cref="TbNavLink"/> items with icons, in a bar along the bottom of a window narrower than
-    /// <see cref="DrawerBelow"/>, as phone apps have. It is hidden on a wider window. The app bar's menu button still
-    /// opens <see cref="Navigation"/> in a drawer, for the rest of the app.</summary>
+    /// <see cref="DrawerBelow"/>, as many phone apps do. It is hidden on a wider window, and while the navigation
+    /// drawer is open. The app bar's menu button still opens <see cref="Navigation"/> in a drawer, for the rest of the
+    /// app.</summary>
     [Parameter]
     public RenderFragment? BottomNavigation { get; set; }
 
@@ -141,9 +145,9 @@
     [Parameter]
     public EventCallback<bool> AsideOpenChanged { get; set; }
 
-    /// <summary>The window width below which the navigation and the aside open in drawers; from it up they sit
-    /// beside the page. Defaults to <see cref="Breakpoint.Md"/>, 768px; <see cref="Breakpoint.Xs"/> keeps them beside
-    /// the page at every width.</summary>
+    /// <summary>The window width below which the navigation and the aside open in drawers; from that width up they
+    /// sit beside the page. Defaults to <see cref="Breakpoint.Md"/>, 768px; <see cref="Breakpoint.Xs"/> keeps them
+    /// beside the page at every width.</summary>
     [Parameter]
     public Breakpoint DrawerBelow { get; set; } = Breakpoint.Md;
 
@@ -165,8 +169,9 @@
     [Parameter]
     public EventCallback<bool> NavigationCollapsedChanged { get; set; }
 
-    /// <summary>The words the shell shows and says to screen readers: the navigation and aside landmarks' names, the
-    /// menu button's name and the skip link's text. Each one left null uses the app's text.</summary>
+    /// <summary>The words the shell shows and says to screen readers: the names of the navigation, bottom navigation
+    /// and aside landmarks, the menu button's name and the skip link's text. Each one left null uses the app's text.
+    /// </summary>
     [Parameter]
     public AppShellLabels Labels { get; set; } = new();
 
@@ -244,6 +249,8 @@
         _observing = true;
         try
         {
+            // Imported now, so the focus check goes out before the render that takes the aside off the page.
+            _module = await Modules.ImportAsync("./_content/Trailblazor/app-shell.js");
             var breakpoints = await Browser.ObserveBreakpointAsync(OnBreakpointAsync);
             if (_disposed)
             {
@@ -299,17 +306,16 @@
             return false;
         }
 
-        // Focus taken off the page with the aside goes to the page's content, where the skip link sends it.
+        // The drawer must not open while the script answers, and focus taken off the page with the aside goes to
+        // the page's content, where the skip link sends it.
+        _asideOpen = false;
         _focusMain = _asideShown && await HeldOrDroppedFocusAsync();
         await CloseAsideAsync();
         return true;
     }
 
-    private async Task<bool> HeldOrDroppedFocusAsync()
-    {
-        var module = await Modules.ImportAsync("./_content/Trailblazor/app-shell.js");
-        return await module.InvokeAsync<bool>("heldOrDroppedFocus", _aside);
-    }
+    private async Task<bool> HeldOrDroppedFocusAsync() =>
+        _module is not null && await _module.InvokeAsync<bool>("heldOrDroppedFocus", _aside);
 
     private Task OnBreakpointAsync(Breakpoint window) => InvokeAsync(async () =>
     {

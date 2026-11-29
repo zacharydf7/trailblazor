@@ -6660,16 +6660,18 @@ public static class ExampleCatalog
                     typeof(AppShellAsideExample)),
                 new("drawer-below", "Drawer breakpoint", "`DrawerBelow` sets the window width below which the "
                     + "navigation and the aside open in drawers: `Sm` 640px, `Md` 768px (the default), `Lg` 1024px or "
-                    + "`Xl` 1280px. From it up they sit beside the page, and `Xs` keeps them there at every width. "
-                    + "Here it's `Lg`, for pages that need room beside the navigation. The window's width decides, "
-                    + "not the shell's, so the layout is right from the first paint, before the page is interactive.",
+                    + "`Xl` 1280px. From that width up they sit beside the page, and `Xs` keeps them there at every "
+                    + "width. Here it's `Lg`, for pages that need room beside the navigation. The window's width "
+                    + "decides, not the shell's, so the layout is right from the first paint, before the page is "
+                    + "interactive.",
                     typeof(AppShellDrawerBelowExample)),
-                new("bottom-navigation", "Bottom navigation", "`BottomNavigation` holds three to five of the app's "
-                    + "main pages, as a `TbNavMenu` of `TbNavLink` items with icons, in a bar along the bottom of a "
-                    + "window narrower than `DrawerBelow`, the way phone apps do. Each link shows its icon above a "
-                    + "short label and marks the current page, as in the menu. The bar is hidden on a wider window, "
-                    + "and the menu button still opens the whole `Navigation` in a drawer. Narrow the window below "
-                    + "768px to see it here.", typeof(AppShellBottomNavigationExample)),
+                new("bottom-navigation", "Bottom navigation", "`BottomNavigation` puts three to five of the app's "
+                    + "main pages in a bar along the bottom of a window narrower than `DrawerBelow`, as many phone "
+                    + "apps do, given as a `TbNavMenu` of `TbNavLink` items with icons. Each link shows its icon above "
+                    + "a short label and marks the current page, as in the menu. The bar is hidden on a wider window, "
+                    + "and the menu button still opens the whole `Navigation` in a drawer, which hides the bar while "
+                    + "it's open. Narrow the window below 768px to see it here.",
+                    typeof(AppShellBottomNavigationExample)),
                 new("nav-menu", "Nav menu", "Each `TbNavLink` is marked as the current page when the address matches "
                     + "it, the same way Blazor's `NavLink` matches: under its address by default, or exactly with "
                     + "`Match=\"NavLinkMatch.All\"`, as the home page needs. `End` holds a badge or a count. A "
@@ -6751,8 +6753,11 @@ public static class ExampleCatalog
                     + "goes back to the menu button as it closes. The aside's drawer does the same, giving focus back "
                     + "to the button that opened it.",
                 "Beside the page, the aside opens without taking focus, since the page stays usable beside it.",
-                "When narrowing the window takes the aside off the page while focus is in it, focus moves to the "
-                    + "page's content, where the skip link sends it.",
+                "When narrowing the window takes the aside off the page while focus is in it, or while nothing has "
+                    + "focus, focus moves to the page's content, where the skip link sends it.",
+                "Below the breakpoint, a control focused under the bar along the bottom, such as by Tab, scrolls out "
+                    + "from under it: the shell sets the page's `scroll-padding-block-end` to the bar's height, "
+                    + "`--tb-app-shell-bottom-height` (4rem).",
                 "In forced-colors mode, such as Windows high contrast, the current link takes the system's highlight.",
                 "A disabled link or group has `aria-disabled=\"true\"` and stays a tab stop, so people can find it "
                     + "and hear that it's unavailable; a disabled link has no `href`, and takes the role `link` so it's "
@@ -6764,8 +6769,6 @@ public static class ExampleCatalog
                 "Use `Match=\"NavLinkMatch.All\"` on the link to the home page, which every address starts with.",
                 "Give an aside a button that opens and closes it, with `aria-expanded` saying whether it's open, and "
                     + "name it with `Labels.Aside` for what it holds.",
-                "Give each link in `BottomNavigation` an icon and a short label, and keep to three to five links; "
-                    + "put only links there, no groups.",
                 "If the app bar isn't the default 3.5rem tall, set `--tb-app-bar-height` to its height on the "
                     + "root, so a control reached with Shift+Tab scrolls into view below the bar instead of under it.",
             ],
@@ -6783,12 +6786,16 @@ public static class ExampleCatalog
                 new("The aside's content renders in one place at a time, beside the page or in its drawer, so its "
                     + "components start over when the window crosses the breakpoint. Keep what they hold, such as the "
                     + "filters chosen, in the page or a service."),
+                new("Put only links in `BottomNavigation`, three to five of them, each with an icon and a short "
+                    + "label. A `TbNavGroup` doesn't fit the bar, and a long label is cut short there, though screen "
+                    + "readers still hear all of it.") { Pitfall = true },
                 new("The shell lives in the app's layout, so a page fills the aside through Blazor's sections: a "
                     + "`SectionOutlet` in `Aside` and the page's own `SectionContent` with the same name. Keep "
                     + "`AsideOpen` where both the layout and the page reach it, such as a scoped service that raises "
                     + "an event when it changes, which the layout handles with `StateHasChanged`."),
             ],
             Target = new("navigation", "Main"),
+            Ready = new("[data-part=app-shell]", "a shell with an `Aside`, once it knows the window's width"),
             Blocks = ["tb-app-shell", "tb-app-bar", "tb-nav-menu"],
             DataParts =
             [
@@ -6839,6 +6846,9 @@ public static class ExampleCatalog
                 "Find the aside by its `Labels.Aside` name, \"Side panel\" by default, with "
                     + "`GetByRole(AriaRole.Complementary, new() { Name = \"Side panel\" })`, and its drawer on a "
                     + "narrow window with `GetByRole(AriaRole.Dialog, ...)` by the same name.",
+                "With `BottomNavigation`, `NavMenu(\"Main\")` finds the drawer's menu while it's open, and "
+                    + "otherwise the one shown in Playwright, or the one beside the page in bUnit.",
+                "In bUnit, read the bar along the bottom with `cut.Find(\"[data-part=bottom-navigation]\")`.",
                 "In bUnit, the fake browser's window is 1280px wide, so the aside sits beside the page. To test its "
                     + "drawer, call `ResizeAsync(600, 800)` on `Services.GetRequiredService<FakeBrowserService>()`, "
                     + "before rendering or through `cut.InvokeAsync` after, then open the aside.",
@@ -6853,7 +6863,9 @@ public static class ExampleCatalog
                 "A `TbNavGroup` counts `trailblazor.control.used` under its menu's name, with the action `expand` or "
                     + "`collapse`, each time a person opens or closes it.",
                 "In the shell, the menu beside the page counts as shown once, even on a narrow window that hides it, "
-                    + "and the drawer's copy counts again each time the drawer opens.",
+                    + "and the drawer's copy counts again each time the drawer opens. A menu in `BottomNavigation` "
+                    + "counts as shown once too, even on a wide window that hides it, so give it a `TelemetryName` "
+                    + "of its own.",
                 "With a `TelemetryName` on the `TbAppShell` itself, such as `\"main-shell\"`, it counts "
                     + "`trailblazor.control.shown` as it first renders and `trailblazor.control.used` with the "
                     + "action `open` or `close` as its navigation drawer opens or closes, and `collapse` or `expand` "

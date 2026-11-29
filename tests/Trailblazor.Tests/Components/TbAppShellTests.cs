@@ -349,6 +349,35 @@ public class TbAppShellTests : BunitContext
     }
 
     [Fact]
+    public async Task DrawerBelow_ShouldKeepTheDrawerShutAndFocusTheContent_WhenTheFocusCheckAnswersLater()
+    {
+        var check = JSInterop.SetupModule("./_content/Trailblazor/app-shell.js")
+            .Setup<bool>("heldOrDroppedFocus", _ => true);
+        var changes = new List<bool>();
+        await Browser.ResizeAsync(1000, 800);
+        var cut = RenderWithAside(open: true, changes);
+
+        cut.Render(parameters => parameters.Add(shell => shell.DrawerBelow, Breakpoint.Lg));
+        Assert.Empty(cut.FindAll("dialog"));
+        check.SetResult(true);
+
+        cut.WaitForAssertion(() => JSInterop.VerifyFocusAsyncInvoke());
+        Assert.Empty(cut.FindAll("aside, dialog"));
+        Assert.Equal([false], changes);
+    }
+
+    [Fact]
+    public void BottomNavigation_ShouldHide_WhileTheNavigationDrawerIsOpen()
+    {
+        var cut = RenderShell(parameters => parameters.Add(shell => shell.BottomNavigation, Menu));
+        Assert.False(cut.Find("[data-part=bottom-navigation]").HasAttribute("hidden"));
+
+        cut.Find("[data-part=menu-button]").Click();
+
+        Assert.True(cut.Find("[data-part=bottom-navigation]").HasAttribute("hidden"));
+    }
+
+    [Fact]
     public void BottomNavigation_ShouldBeLeftOut_WhenNotGiven()
     {
         var cut = RenderShell();

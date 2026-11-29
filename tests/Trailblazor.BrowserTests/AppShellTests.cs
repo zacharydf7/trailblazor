@@ -14,6 +14,13 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     private static ILocator Aside(IPage page) => page.Locator("aside[data-part=aside]");
 
+    // The shell closes its aside as the window narrows only once it knows the width, which data-ready marks.
+    private static async Task<ILocator> DetailsAsync(IPage page)
+    {
+        await Expect(page.Locator("[data-part=app-shell][data-ready]")).ToHaveCountAsync(1);
+        return Details(page);
+    }
+
     private static ILocator Details(IPage page) => page.GetByRole(AriaRole.Button, new() { Name = "Details" });
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -337,7 +344,7 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Aside_ShouldCloseOnNarrowingAndMoveBesideThePageOnWidening_WhenTheWindowIsResized(string browser)
     {
         var page = await OpenAsync(browser, "/app-shell", new() { ReducedMotion = ReducedMotion.Reduce });
-        await Details(page).ClickAsync();
+        await (await DetailsAsync(page)).ClickAsync();
         await Expect(Aside(page)).ToBeVisibleAsync();
 
         await page.SetViewportSizeAsync(600, 800);
@@ -428,7 +435,7 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Aside_ShouldGiveFocusToTheContent_WhenTheWindowNarrowsWithFocusInIt(string browser)
     {
         var page = await OpenAsync(browser, "/app-shell", new() { ReducedMotion = ReducedMotion.Reduce });
-        await Details(page).FocusAsync();
+        await (await DetailsAsync(page)).FocusAsync();
         await page.Keyboard.PressAsync("Enter");
         var notes = Aside(page).GetByRole(AriaRole.Textbox, new() { Name = "Trip notes" });
         await notes.FocusAsync();
@@ -443,7 +450,7 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Aside_ShouldLeaveFocusInThePage_WhenTheWindowNarrowsWithFocusThere(string browser)
     {
         var page = await OpenAsync(browser, "/app-shell", new() { ReducedMotion = ReducedMotion.Reduce });
-        await Details(page).FocusAsync();
+        await (await DetailsAsync(page)).FocusAsync();
         await page.Keyboard.PressAsync("Enter");
         await Expect(Aside(page)).ToBeVisibleAsync();
         var button = page.GetByRole(AriaRole.Button, new() { Name = "After the heading" });
@@ -496,5 +503,19 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
         var box = (await button.BoundingBoxAsync())!;
         Assert.True(box.Y + box.Height <= bar.Y + 1,
             $"The focused button ends at {box.Y + box.Height}, under the bar at {bar.Y}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldReadTheBottomBarOrFollowTheDrawersLink_WhenTheWindowIsNarrow(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell?bottom=true", Narrow);
+        var current = await page.Tb().NavMenu("Main").CurrentAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Navigation" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Dialog, new() { Name = "Navigation" })).ToBeVisibleAsync();
+
+        await page.Tb().NavMenu("Main").FollowAsync("Trips");
+
+        Assert.Equal("Home", current);
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("trips");
     }
 }

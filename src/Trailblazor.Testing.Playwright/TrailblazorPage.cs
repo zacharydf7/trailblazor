@@ -358,7 +358,7 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbNavMenu</c> in the navigation landmark with this name, or the only one shown when no name
     /// is given. While a <c>TbAppShell</c>'s drawer is open on a narrow window, the menu in the drawer is the one
-    /// shown.</summary>
+    /// shown; otherwise a narrow window shows the menu in the shell's bar along the bottom, if it has one.</summary>
     public TbNavMenuLocator NavMenu(string? name = null) => new(scope, name);
 
     /// <summary>The <c>TbSpeechToText</c> whose button has this <c>Label</c>, such as "Dictate".</summary>

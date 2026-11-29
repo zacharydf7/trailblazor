@@ -3280,6 +3280,30 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task NavMenu_ShouldFindTheMenuBesideThePage_WhenTheAppShellHasABottomBar()
+    {
+        static RenderFragment Links(string text) => builder =>
+        {
+            builder.OpenComponent<TbNavMenu>(0);
+            builder.AddComponentParameter(1, nameof(TbNavMenu.ChildContent), (RenderFragment)(links =>
+            {
+                links.OpenComponent<TbNavLink>(0);
+                links.AddComponentParameter(1, nameof(TbNavLink.Href), "trails");
+                links.AddComponentParameter(2, nameof(TbNavLink.ChildContent), (RenderFragment)(label =>
+                    label.AddContent(0, text)));
+                links.CloseComponent();
+            }));
+            builder.CloseComponent();
+        };
+        var cut = Render<TbAppShell>(parameters => parameters.Add(shell => shell.Navigation, Links("All trails"))
+            .Add(shell => shell.BottomNavigation, Links("Trails")));
+
+        await cut.Tb().NavMenu("Main").FollowAsync("All trails");
+
+        Assert.EndsWith("/trails", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
+    [Fact]
     public async Task TextField_ShouldEnterOnlyWhatACodeFieldTakes_WhenTheFieldIsACodeField()
     {
         var (value, completed) = ((string?)null, new List<string>());

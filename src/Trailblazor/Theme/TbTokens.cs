@@ -81,7 +81,8 @@ public static class TbTokens
     /// has a default until it is set.</summary>
     public static IReadOnlyList<string> Component { get; } =
     [
-        "--tb-app-bar-height", "--tb-app-shell-aside-width", "--tb-app-shell-height", "--tb-app-shell-navigation-width",
+        "--tb-app-bar-height", "--tb-app-shell-aside-width", "--tb-app-shell-bottom-height", "--tb-app-shell-height",
+        "--tb-app-shell-navigation-width",
         "--tb-app-shell-rail-width",
         "--tb-barcode-background", "--tb-barcode-color", "--tb-blocked-opacity", "--tb-button-height",
         "--tb-button-radius", "--tb-carousel-duration", "--tb-chart-height", "--tb-chat-max-height",
