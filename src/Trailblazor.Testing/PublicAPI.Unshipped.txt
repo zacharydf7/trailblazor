@@ -786,3 +786,7 @@ Trailblazor.Testing.TbGridDriver.PinnedBottomRows.get -> System.Collections.Gene
 Trailblazor.Testing.TbGridDriver.PinnedTopRows.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.TbSpeechToTextDriver.RecordAsync(byte[]! audio) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.LoadOlderAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSelectDriver.ExpectChosenAsync(params string![]! options) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTextFieldDriver.ExpectTextAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.ExpectRowsAsync(params string![]![]! rows) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!

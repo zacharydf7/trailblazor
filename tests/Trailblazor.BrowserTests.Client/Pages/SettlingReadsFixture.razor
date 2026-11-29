@@ -1,0 +1,32 @@
+@page "/settling-reads"
+
+@* A select, a text field and a grid that take their values a moment after Settle is pressed, as when an app fills them
+   in once a load has finished. *@
+<TbSelect TValue="string" Label="Size" @bind-Value="_size">
+    <TbOption Value="@("Small")">Small</TbOption>
+    <TbOption Value="@("Large")">Large</TbOption>
+</TbSelect>
+<TbTextField Label="Name" @bind-Value="_name" />
+<TbDataGrid TItem="string" Items="_gear" AriaLabel="Gear">
+    <TbColumn Field="item => item" Title="Item" />
+</TbDataGrid>
+<TbButton OnClick="Settle">Settle</TbButton>
+
+@code {
+    private string? _size;
+    private string? _name;
+    private List<string> _gear = ["Tent"];
+
+    // The handler returns at once, so the helper's click comes back before the values change.
+    private void Settle() => _ = SettleAsync();
+
+    private async Task SettleAsync()
+    {
+        await Task.Delay(1500);
+        await InvokeAsync(() =>
+        {
+            (_size, _name, _gear) = ("Large", "Ada", ["Tent", "Stove"]);
+            StateHasChanged();
+        });
+    }
+}

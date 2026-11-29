@@ -17,6 +17,11 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
     /// <summary>The text the field shows.</summary>
     public Task<string> TextAsync() => Input.InputValueAsync();
 
+    /// <summary>Waits until the field shows this text, such as once the app has filled it in after a load. Throws
+    /// after five seconds, as Playwright's <c>Expect</c> does, naming the text last read.</summary>
+    public Task ExpectTextAsync(string text) =>
+        Retry.UntilAsync(TextAsync, shown => shown == text, "the text", $"\"{text}\"", shown => $"\"{shown}\"");
+
     /// <summary>Types this text into the field and leaves it, which commits it, and waits until the app has it. A
     /// statically rendered field just gets the text. A read-only or disabled field throws.</summary>
     public async Task EnterAsync(string text)

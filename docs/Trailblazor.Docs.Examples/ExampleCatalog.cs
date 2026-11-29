@@ -8275,7 +8275,8 @@ public static class ExampleCatalog
             [
                 "`await cut.Tb().TextField(\"Trail\").EnterAsync(\"Pine Hollow\")` types the text and commits it, "
                     + "and `page.Tb()` does the same in Playwright, waiting until the app has it.",
-                "`Text` (`TextAsync()` in Playwright) reads what the field shows.",
+                "`Text` (`TextAsync()` in Playwright) reads what the field shows, and `ExpectTextAsync(\"Pine "
+                    + "Hollow\")` waits until it shows that text, such as one the app fills in after a load.",
                 "With `Format` or `Culture`, enter text the way the field shows it, such as "
                     + "`EnterAsync(\"2.000,75\")` for a German `N2` field.",
                 "For fields that share a label, pass a locator in Playwright, as "
@@ -10299,6 +10300,8 @@ public static class ExampleCatalog
                 "`ChooseAsync` throws for a disabled option, one `MaxSelected` blocks included, in either kit.",
                 "With `MaxShown`, `Chosen` still lists every chosen option, while `Text` reads what the field shows, "
                     + "such as \"Coast, Desert, 2 more\"; in Playwright, `ChosenAsync()` and `TextAsync()`.",
+                "`ExpectChosenAsync(\"Express (1 day)\")` waits until those are the chosen options, in either kit, "
+                    + "for a value the app sets once a load has finished.",
             ],
             Telemetry =
             [
@@ -16258,6 +16261,9 @@ public static class ExampleCatalog
                     + "`ScrollToAsync`, before looking for a row further down.",
                 "In both packages, with `Async` names in Playwright, `Rows` and `Selected` read the rows shown and "
                     + "the selected ones as their data cells' texts, and `RowCount` counts the rows shown.",
+                "`ExpectRowsAsync([\"Pine Hollow\", \"North ridge\"], [\"Cedar Flats\", \"Lake country\"])` waits "
+                    + "until the grid shows those rows, and `ExpectRowCountAsync(2)` until it shows that many, such as "
+                    + "once a search has finished.",
                 "A yes-or-no cell reads \"Yes\" or \"No\", or the words of the grid's `Labels.FilterYes` and "
                     + "`FilterNo`, so expect those in `Rows` and in a cell's text, not \"True\" and \"False\".",
                 "`IsBusy` reads whether rows are loading, from a `DataProvider` or while `Loading` is set, and "
@@ -17564,8 +17570,9 @@ public static class ExampleCatalog
                     + "don't."),
                 new("`options.Toasts` in `AddTrailblazor` sets, for the whole app, where toasts appear (`Position`, "
                     + "top end unless set), how many show at once (`MaxVisible`, 3 unless set) and how long they stay "
-                    + "(`Duration`, 5 seconds unless set, or until dismissed when null). `NewestFirst` lists the newest toast at the top, where F8 "
-                    + "still finds it, and `Filled` fills every toast whose own `Filled` isn't set."),
+                    + "(`Duration`, 5 seconds unless set, or until dismissed when null). `NewestFirst` lists the "
+                    + "newest toast at the top, where F8 still finds it, and `Filled` fills every toast whose own "
+                    + "`Filled` isn't set."),
                 new("While a [dock](components/dock-manager) panel is in a browser window of its own, the toasts "
                     + "show in the window the user is working in, the one their last key, press or focus was in. "
                     + "A toast keeps the time it has left as it moves, and F8 and Escape work in that window. The "

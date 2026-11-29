@@ -118,6 +118,7 @@
                         <th scope="row"><code>Select(label).Text</code></th>
                         <td>
                             Reads what the select shows, and <code>Chosen</code> reads the chosen options.
+                            <code>ExpectChosenAsync(options)</code> waits until the chosen options are those.
                             <code>Option(name)</code> reads whether an option is <code>Disabled</code> and
                             <code>Chosen</code>, and <code>Disabled</code> reads the select.
                         </td>
@@ -144,7 +145,7 @@
                         <th scope="row"><code>TextField(label).EnterAsync(text)</code></th>
                         <td>
                             Types text into a text field or code field and commits it, and <code>Text</code> reads what
-                            the field shows.
+                            the field shows. <code>ExpectTextAsync(text)</code> waits until the field shows that text.
                         </td>
                     </tr>
                     <tr>
@@ -839,7 +840,8 @@
                             <code>PasteAsync(row, column, text)</code> pastes tab-separated text at a cell as Ctrl+V
                             does, without the clipboard. <code>Rows</code> and <code>Selected</code> read the rows
                             shown and the selected ones, <code>RowCount</code> counts the rows shown, leaving out a
-                            row being added,
+                            row being added, <code>ExpectRowsAsync(rows)</code> and
+                            <code>ExpectRowCountAsync(count)</code> wait until the grid shows those rows or that many,
                             <code>IsBusy</code> reads whether rows are loading, and <code>WaitForRowsAsync</code> waits
                             until they've loaded.
                             Finds a cell with <code>Cell</code>, and reads the column headers with <code>Columns</code>,
@@ -1361,7 +1363,11 @@
         </DocsCallout>
         <TbText>
             Check what a helper's action changes, such as a value shown elsewhere on the page, with Playwright's
-            <code>Expect</code>, which retries until the page shows it.
+            <code>Expect</code>, which retries until the page shows it. A helper's own reads, such as
+            <code>ChosenAsync()</code>, read once. The select, text field and data grid also have reads that retry:
+            <code>ExpectChosenAsync</code>, <code>ExpectTextAsync</code>, <code>ExpectRowsAsync</code> and
+            <code>ExpectRowCountAsync</code> read again until the value matches, and after five seconds throw, naming
+            the last value read.
         </TbText>
         <CodeBlock Label="A Playwright test" Code="@Playwright" />
 
@@ -1742,7 +1748,9 @@
             Some output changes a render after the event that causes it, such as a count the app updates once a save
             it awaits has finished. A read made straight after the event can still see the old output, so retry the
             check: <code>cut.WaitForAssertion</code> retries it after each render in bUnit, and Playwright's
-            <code>Expect</code> retries until the page shows it.
+            <code>Expect</code> retries until the page shows it. For a select's chosen options, a text field's text or
+            a data grid's rows, the helpers' <code>Expect</code> reads retry in both kits: in bUnit after each render
+            until bUnit's wait times out, and in Playwright for five seconds.
         </TbText>
         <CodeBlock Label="Output that settles later" Code="@Settles" />
 
@@ -1776,7 +1784,8 @@
         new("Select", "Its label", "`Select(label).ChooseAsync(options)` chooses by option names, whether the select "
             + "renders as Trailblazor's list or, on a static page, as a native `<select>`. `UnchooseAsync(options)` "
             + "unchooses options in a multiple select, `ClearAsync()` clears a `Clearable` one, `TextAsync()` reads "
-            + "what it shows, `ChosenAsync()` reads the chosen options, and `OptionsAsync()` reads them all. "
+            + "what it shows, `ChosenAsync()` reads the chosen options, `ExpectChosenAsync(options)` waits until the "
+            + "chosen options are those, and `OptionsAsync()` reads them all. "
             + "`OptionAsync(name)` reads whether an option is disabled and chosen, and `DisabledAsync()` reads the "
             + "select. `OpenAsync()` and `CloseAsync()` open and close its list, and `IsOpenAsync()` reads whether "
             + "it's open. `ChooseAsync` and `OptionAsync` throw for a name the select doesn't have, listing the "
@@ -1784,7 +1793,8 @@
             + "options as the list opens has time to show them; in a long list that shows only the options in view, it "
             + "times out on a missing name instead."),
         new("Text field or code field", "Its label", "`TextField(label).EnterAsync(text)` types the text and waits "
-            + "until the app has it, and `TextAsync()` reads what the field shows."),
+            + "until the app has it, `TextAsync()` reads what the field shows, and `ExpectTextAsync(text)` waits until "
+            + "it shows that text."),
         new("Checkbox and switch", "Its label", "`Checkbox(label).CheckAsync()` and `UncheckAsync()` wait until the "
             + "app has the value, `CheckedAsync()` reads it, and `IndeterminateAsync()` reads a `bool?` checkbox's "
             + "mixed state. `Switch(label)` works the same way."),
@@ -1874,7 +1884,8 @@
             + "field. All of these wait until the app has run its "
             + "callbacks, such as `SortsChanged`, `OnRowClick` or `StateChanged`. `RowsAsync()` and "
             + "`SelectedAsync()` read the rows shown and the selected ones as their data cells' texts, "
-            + "`RowCountAsync()` counts the rows shown, `IsBusyAsync()` reads whether rows are loading, and "
+            + "`RowCountAsync()` counts the rows shown, `ExpectRowsAsync(rows)` and `ExpectRowCountAsync(count)` wait "
+            + "until it shows those rows or that many, `IsBusyAsync()` reads whether rows are loading, and "
             + "`WaitForRowsAsync()` waits until they've loaded."),
         new("Command palette", "Its label", "`CommandPalette(name).OpenAsync()` presses its shortcut, "
             + "`SearchAsync(text)` types and waits for the results, `ResultsAsync()` reads them, "
@@ -2326,6 +2337,10 @@
 
         // Playwright
         await Expect(page.Locator("output")).ToHaveTextAsync("1 saved");
+
+        // Both kits, with cut.Tb() in bUnit
+        await page.Tb().Select("Size").ExpectChosenAsync("Large");
+        await page.Tb().Grid("Orders").ExpectRowCountAsync(3);
         """;
 
     private const string Locators = """

@@ -382,7 +382,7 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbTextField</c> or <c>TbCodeField</c> with this label, or with this <c>AriaLabel</c> when it
     /// has no label.</summary>
     public TbTextFieldDriver TextField(string label) => new(() => Field(label, ".tb-text-field input[data-part=input]",
-        ".tb-text-field textarea[data-part=input]", "input.tb-code-field__input"));
+        ".tb-text-field textarea[data-part=input]", "input.tb-code-field__input"), _scripts);
 
     /// <summary>The <c>TbSelect</c> or <c>TbMultiSelect</c> with this label, or with this <c>AriaLabel</c> when it
     /// has no label.</summary>
@@ -1065,6 +1065,12 @@ public sealed class TbSelectDriver : TbFieldDriver
                 .Select(Choices.NameOf).ToList();
         }
     }
+
+    /// <summary>Waits until the chosen options are these, in order, as <see cref="Chosen"/> reads them, such as when
+    /// the app chooses them once a load has finished. Throws once bUnit's wait times out, naming the options last read.
+    /// </summary>
+    public Task ExpectChosenAsync(params string[] options) => Retry.UntilAsync(_scripts, () => Chosen,
+        chosen => chosen.SequenceEqual(options), "the chosen options", Retry.Quoted(options), Retry.Quoted);
 
     /// <summary>Unchooses the options with these names in a multiple select, as clicking them again does, leaving the
     /// others chosen. A select that takes one option throws; clear it with <see cref="ClearAsync"/>. On a static page,
@@ -3363,11 +3369,18 @@ public sealed class TbPopconfirmDriver
 public sealed class TbTextFieldDriver : TbFieldDriver
 {
     private readonly Func<IElement> _find;
+    private readonly ScriptCalls _scripts;
 
-    internal TbTextFieldDriver(Func<IElement> find) : base(find) => _find = find;
+    internal TbTextFieldDriver(Func<IElement> find, ScriptCalls scripts) : base(find) =>
+        (_find, _scripts) = (find, scripts);
 
     /// <summary>The text the field shows.</summary>
     public string? Text => _find().GetAttribute("value");
+
+    /// <summary>Waits until the field shows this text, such as once the app has filled it in after a load. Throws once
+    /// bUnit's wait times out, naming the text last read.</summary>
+    public Task ExpectTextAsync(string text) => Retry.UntilAsync(_scripts, () => Text, shown => shown == text,
+        "the text", $"\"{text}\"", shown => $"\"{shown}\"");
 
     /// <summary>Types this text into the field and commits it, as typing and then leaving the field does. It sends
     /// whichever of the input and change events the field listens for, so a mask or check runs as in a browser. A
@@ -5502,6 +5515,17 @@ public sealed class TbGridDriver
     /// <summary>The rows the grid's <c>PinnedBottomItems</c> pin below its other rows, each as its data cells' texts,
     /// in the order of <see cref="Columns"/>. <see cref="Rows"/> leaves them out.</summary>
     public IReadOnlyList<IReadOnlyList<string>> PinnedBottomRows => Texts(":scope > tfoot > tr[data-part=pinned-row]");
+    /// <summary>Waits until the grid shows these rows, each as its data cells' texts, as <see cref="Rows"/> reads them,
+    /// such as once a search or a load has finished. Throws once bUnit's wait times out, naming the rows last read.
+    /// </summary>
+    public Task ExpectRowsAsync(params string[][] rows) => Retry.UntilAsync(_scripts, () => Rows,
+        shown => shown.Count == rows.Length && shown.Zip(rows).All(pair => pair.First.SequenceEqual(pair.Second)),
+        "the rows", Retry.Rows(rows), Retry.Rows);
+
+    /// <summary>Waits until the grid shows this many rows, as <see cref="RowCount"/> reads them. Throws once bUnit's
+    /// wait times out, naming the count last read.</summary>
+    public Task ExpectRowCountAsync(int count) => Retry.UntilAsync(_scripts, () => RowCount, shown => shown == count,
+        "the row count", $"{count}", shown => $"{shown}");
 
     /// <summary>The selected rows the grid shows on its current page, each as its data cells' texts, in the order of
     /// <see cref="Columns"/>.</summary>

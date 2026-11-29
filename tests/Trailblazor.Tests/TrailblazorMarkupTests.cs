@@ -833,6 +833,39 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task ExpectChosen_ShouldPassOnceTheAppChoosesAndNameTheLastChoice_WhenItNeverMatches()
+    {
+        var cut = Render<TbSelect<string>>(parameters => parameters.Add(select => select.Label, "Size")
+            .Add(select => select.ChildContent, Options("Small", "Large")));
+        var select = cut.Tb().Select("Size");
+        var chosen = select.ExpectChosenAsync("Large");
+        var waited = chosen.IsCompleted;
+
+        cut.Render(parameters => parameters.Add(select => select.Value, "Large"));
+        await chosen;
+
+        Assert.False(waited);
+        Assert.Equal("The wait for the chosen options to be \"Small\" timed out; the last read was \"Large\".",
+            (await Assert.ThrowsAsync<TimeoutException>(() => select.ExpectChosenAsync("Small"))).Message);
+    }
+
+    [Fact]
+    public async Task ExpectText_ShouldPassOnceTheAppFillsTheFieldAndNameTheLastText_WhenItNeverMatches()
+    {
+        var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "Trail"));
+        var field = cut.Tb().TextField("Trail");
+        var filled = field.ExpectTextAsync("Pine Hollow");
+        var waited = filled.IsCompleted;
+
+        cut.Render(parameters => parameters.Add(text => text.Value, "Pine Hollow"));
+        await filled;
+
+        Assert.False(waited);
+        Assert.Equal("The wait for the text to be \"Cedar Flats\" timed out; the last read was \"Pine Hollow\".",
+            (await Assert.ThrowsAsync<TimeoutException>(() => field.ExpectTextAsync("Cedar Flats"))).Message);
+    }
+
+    [Fact]
     public async Task Select_ShouldThrow_WhenUnchoosingInASelectThatTakesOneOption()
     {
         var cut = RenderForm();
@@ -1696,6 +1729,28 @@ public class TrailblazorMarkupTests : BunitContext
         Assert.True(busy);
         Assert.False(grid.IsBusy);
         Assert.Equal(2, grid.RowCount);
+    }
+
+    [Fact]
+    public async Task ExpectRows_ShouldPassOnceTheRowsLoadAndNameTheLastOnes_WhenTheyNeverMatch()
+    {
+        var rows = new TaskCompletionSource<GridResult<Trail>>();
+        var cut = Render<TbDataGrid<Trail>>(parameters => parameters.Add(grid => grid.AriaLabel, "Trails")
+            .Add(grid => grid.DataProvider, (_, _) => rows.Task).Add(grid => grid.ChildContent, NameColumn));
+        var grid = cut.Tb().Grid("Trails");
+        var shown = grid.ExpectRowsAsync(["Pine Hollow"], ["Cedar Flats"]);
+        var counted = grid.ExpectRowCountAsync(2);
+        var waited = (shown.IsCompleted, counted.IsCompleted);
+
+        rows.SetResult(new GridResult<Trail>([new("Pine Hollow"), new("Cedar Flats")], 2));
+        await Task.WhenAll(shown, counted);
+
+        Assert.Equal((false, false), waited);
+        var rowsError = await Assert.ThrowsAsync<TimeoutException>(() => grid.ExpectRowsAsync(["Pine Hollow"]));
+        Assert.Equal("The wait for the rows to be [\"Pine Hollow\"] timed out; the last read was [\"Pine Hollow\"], "
+            + "[\"Cedar Flats\"].", rowsError.Message);
+        Assert.Equal("The wait for the row count to be 3 timed out; the last read was 2.",
+            (await Assert.ThrowsAsync<TimeoutException>(() => grid.ExpectRowCountAsync(3))).Message);
     }
 
     [Fact]

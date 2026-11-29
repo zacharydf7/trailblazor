@@ -803,3 +803,7 @@ Trailblazor.Testing.Playwright.TbGridLocator.PinnedTopRowsAsync() -> System.Thre
 static Trailblazor.Testing.Playwright.FakeSpeech.RefuseMicrophoneAsync(this Microsoft.Playwright.IPage! page) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSpeechToTextLocator.RecordAsync(byte[]! audio) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbChatLocator.LoadOlderAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSelectLocator.ExpectChosenAsync(params string![]! options) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbTextFieldLocator.ExpectTextAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.ExpectRowsAsync(params string![]![]! rows) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!
