@@ -11,13 +11,14 @@ namespace Trailblazor;
 /// which <see cref="Signature.ToSvg"/> turns into an image, or null before anything is drawn or typed.</summary>
 public partial class TbSignaturePad
 {
-    private ElementReference _surface;
+    private readonly PadSurface _surface = new();
+    private readonly PadSurface _fullScreenSurface = new();
     private ElementReference _typedInput;
     private TbButton? _modeButton;
-    private IJSObjectReference? _handle;
     private bool _typing;
+    private bool _fullScreen;
+    private int _openings;
     private bool _switching;
-    private bool _attaching;
     private bool _disposed;
 
     /// <summary>The words the pad shows and reads out, in place of the app's own text.</summary>
@@ -30,7 +31,7 @@ public partial class TbSignaturePad
     [Parameter]
     public string? StrokeColor { get; set; }
 
-    /// <summary>How wide the pen draws, a positive number in the signature's 600 by 200 space, on the pad and in
+    /// <summary>How wide the pen draws, a positive number in the signature's space, on the pad and in
     /// <see cref="ToPngAsync"/>. Defaults to 3.</summary>
     [Parameter]
     public double StrokeWidth { get; set; } = Signature.DefaultStrokeWidth;
@@ -41,11 +42,32 @@ public partial class TbSignaturePad
     [Parameter]
     public string? Background { get; set; }
 
-    // The pen and background the pad's surface draws with, which the stroke in progress takes too.
+    /// <summary>How high the space a new signature is drawn in is, beside its width of 600, which sets the pad's
+    /// shape: 200 (the default) is 3:1, 300 is 2:1, 400 is 3:2 and 600 is square. A new signature keeps it as its
+    /// <see cref="Signature.SpaceHeight"/>. A signature the pad is given shows in its own space, and strokes added to
+    /// it go there too, until it's cleared. Must be positive.</summary>
+    [Parameter]
+    public double SpaceHeight { get; set; } = Signature.Height;
+
+    /// <summary>Whether a Full screen button opens a dialog as big as the window to draw in, with Undo, Clear and
+    /// Done, which gives a phone more room to sign. The dialog draws on the same signature, larger, in the same shape.
+    /// The button is disabled while the pad is disabled or read-only or a name is typed, and the dialog closes when the
+    /// pad switches to a typed name.</summary>
+    [Parameter]
+    public bool ShowFullScreen { get; set; }
+
+    // The signature's own space while it has strokes, so they never move, or the pad's for a new one.
+    private double ShownSpaceHeight => Value is { Strokes.Count: > 0 } signature ? signature.SpaceHeight : SpaceHeight;
+
+    private string ViewBox => string.Create(CultureInfo.InvariantCulture, $"0 0 {Signature.Width} {ShownSpaceHeight}");
+
+    // The pen and background the pad's surface draws with, which the stroke in progress takes too, and its shape.
     private string? SurfaceStyle => Styles.Join(StrokeColor is null ? null : $"color: {StrokeColor}",
         Background is null ? null : $"background: {Background}",
         StrokeWidth == Signature.DefaultStrokeWidth ? null : string.Create(CultureInfo.InvariantCulture,
-            $"--_tb-signature-pad-stroke-width: {StrokeWidth}"));
+            $"--_tb-signature-pad-stroke-width: {StrokeWidth}"),
+        ShownSpaceHeight == Signature.Height ? null : string.Create(CultureInfo.InvariantCulture,
+            $"--_tb-signature-pad-aspect: {Signature.Width / ShownSpaceHeight}"));
 
     private IReadOnlyList<SignatureStroke> Strokes => Value?.Strokes ?? [];
 
@@ -53,9 +75,12 @@ public partial class TbSignaturePad
         ? Labels.Blank ?? Localizer[TbStrings.SignaturePadBlank]
         : Labels.Drawn ?? Localizer[TbStrings.SignaturePadDrawn], ShownLabel ?? "");
 
-    /// <summary>The signature as a PNG image the size of its space, drawn by the browser from
-    /// <see cref="Signature.ToSvg"/> with the pad's <see cref="StrokeColor"/>, <see cref="StrokeWidth"/> and
-    /// <see cref="Background"/>. Throws when nothing is drawn or typed.</summary>
+    private string FullScreenText => Labels.FullScreen ?? Localizer[TbStrings.SignaturePadFullScreen];
+
+    /// <summary>The signature as a PNG image the size of its space, 600 wide and its
+    /// <see cref="Signature.SpaceHeight"/> high, drawn by the browser from <see cref="Signature.ToSvg"/> with the pad's
+    /// <see cref="StrokeColor"/>, <see cref="StrokeWidth"/> and <see cref="Background"/>. Throws when nothing is drawn
+    /// or typed.</summary>
     public async Task<byte[]> ToPngAsync()
     {
         if (Value is not { IsEmpty: false } signature)
@@ -65,7 +90,7 @@ public partial class TbSignaturePad
 
         var module = await Modules.ImportAsync("./_content/Trailblazor/signature-pad.js");
         var svg = signature.ToSvg(StrokeColor ?? Signature.DefaultColor, StrokeWidth, Background);
-        return await module.InvokeAsync<byte[]>("toPng", svg, Signature.Width, Signature.Height);
+        return await module.InvokeAsync<byte[]>("toPng", svg, Signature.Width, signature.SpaceHeight);
     }
 
     /// <inheritdoc />
@@ -87,6 +112,7 @@ public partial class TbSignaturePad
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(SpaceHeight, 0, nameof(SpaceHeight));
         base.OnParametersSet();
         // A signature the app gives the pad shows as it was made: a typed name in the name field, strokes on the pad.
         // While the toggle's ValueChanged runs, the app may render the old signature, which mustn't undo the switch.
@@ -94,43 +120,54 @@ public partial class TbSignaturePad
         {
             _typing = IsTyped(signature);
         }
+
+        // A typed name has nothing to draw on, so the full-screen dialog closes for one.
+        _fullScreen &= !_typing && ShowFullScreen;
     }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
-        // Typing takes the surface away, whether the toggle or the app switched to it, so the script goes with it.
-        if (_typing && _handle is not null)
+        await AttachAsync(_surface);
+        await AttachAsync(_fullScreenSurface);
+    }
+
+    // Typing takes the pad's surface away, and closing the dialog takes the dialog's, so the script goes with them.
+    private bool IsShown(PadSurface surface) => !_typing && (surface == _surface || _fullScreen);
+
+    private async Task AttachAsync(PadSurface surface)
+    {
+        if (surface.Handle is { } stale && !IsShown(surface))
         {
-            var stale = _handle;
-            _handle = null;
+            surface.Handle = null;
             await stale.DisposeHandleAsync();
         }
 
-        if (_typing || _handle is not null || _attaching || _disposed || !RendererInfo.IsInteractive)
+        if (!IsShown(surface) || surface.Handle is not null || surface.Attaching || surface.Element.Id is null
+            || _disposed || !RendererInfo.IsInteractive)
         {
             return;
         }
 
         // A render during the awaits below would otherwise attach the script a second time.
-        _attaching = true;
+        surface.Attaching = true;
         try
         {
             var module = await Modules.ImportAsync("./_content/Trailblazor/signature-pad.js");
-            var handle = await module.InvokeAsync<IJSObjectReference?>("createSignaturePad", _surface);
+            var handle = await module.InvokeAsync<IJSObjectReference?>("createSignaturePad", surface.Element);
             if (handle is null)
             {
                 return;
             }
 
-            if (_disposed || _typing)
+            if (_disposed || !IsShown(surface))
             {
                 await handle.DisposeHandleAsync();
                 return;
             }
 
-            _handle = handle;
+            surface.Handle = handle;
         }
         catch (JSDisconnectedException)
         {
@@ -138,7 +175,7 @@ public partial class TbSignaturePad
         }
         finally
         {
-            _attaching = false;
+            surface.Attaching = false;
         }
     }
 
@@ -149,26 +186,39 @@ public partial class TbSignaturePad
             return Task.CompletedTask;
         }
 
+        var space = ShownSpaceHeight;
         List<SignaturePoint> points = [];
         for (var at = 0; at + 1 < args.Points.Length; at += 2)
         {
-            points.Add(new(Math.Clamp(args.Points[at], 0, Signature.Width), Math.Clamp(args.Points[at + 1], 0, Signature.Height)));
+            points.Add(new(Math.Clamp(args.Points[at], 0, Signature.Width), Math.Clamp(args.Points[at + 1], 0, space)));
         }
 
         Telemetry.Used(TelemetryName, "draw");
-        return SetValueAsync(new Signature([.. Strokes, new SignatureStroke(points)]));
+        return SetValueAsync(new Signature([.. Strokes, new SignatureStroke(points)]) { SpaceHeight = space });
     }
 
     private Task UndoAsync()
     {
         Telemetry.Used(TelemetryName, "undo");
-        return SetValueAsync(Strokes.Count <= 1 ? null : new Signature([.. Strokes.Take(Strokes.Count - 1)]));
+        return SetValueAsync(Strokes.Count <= 1 ? null
+            : new Signature([.. Strokes.Take(Strokes.Count - 1)]) { SpaceHeight = ShownSpaceHeight });
     }
 
     private Task ClearAsync()
     {
         Telemetry.Used(TelemetryName, "clear");
         return SetValueAsync(null);
+    }
+
+    private void SetFullScreen(bool open)
+    {
+        if (open && !_fullScreen)
+        {
+            _openings++;
+            Telemetry.Used(TelemetryName, "full_screen");
+        }
+
+        _fullScreen = open;
     }
 
     // Switching between drawing and typing starts the signature over, so it's never both at once.
@@ -198,7 +248,7 @@ public partial class TbSignaturePad
 
     private Task TypeAsync(ChangeEventArgs args) =>
         SetValueAsync(args.Value is string { Length: > 0 } name && !string.IsNullOrWhiteSpace(name)
-            ? new Signature([], name) : null);
+            ? new Signature([], name) { SpaceHeight = SpaceHeight } : null);
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
@@ -206,9 +256,20 @@ public partial class TbSignaturePad
         // Blazor calls only DisposeAsync when both exist, so the field's own cleanup has to run from here.
         Dispose();
         _disposed = true;
-        if (_handle is not null)
+        foreach (var surface in new[] { _surface, _fullScreenSurface })
         {
-            await _handle.DisposeHandleAsync();
+            if (surface.Handle is not null)
+            {
+                await surface.Handle.DisposeHandleAsync();
+            }
         }
+    }
+
+    // A drawing area and the script attached to it: the pad's own, or the full-screen dialog's.
+    private sealed class PadSurface
+    {
+        public ElementReference Element;
+        public IJSObjectReference? Handle;
+        public bool Attaching;
     }
 }

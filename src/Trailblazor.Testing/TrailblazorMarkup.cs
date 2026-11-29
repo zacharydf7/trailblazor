@@ -4868,8 +4868,9 @@ public sealed class TbSignaturePadDriver : TbFieldDriver
     public bool IsSigned => _find().QuerySelector("[data-part=surface] > svg:not([data-part=draft]) > path") is not null
         || !string.IsNullOrWhiteSpace(_find().QuerySelector("[data-part=typed-name] input")?.GetAttribute("value"));
 
-    /// <summary>Draws a stroke through these points, in the signature's space of 600 by 200, as a pointer pressed on the
-    /// first and lifted on the last would. Throws when the pad is switched to typing a name.</summary>
+    /// <summary>Draws a stroke through these points, in the space the pad shows, 600 wide and as high as its
+    /// <c>SpaceHeight</c> (200 by default), or as the signature it was given, as a pointer pressed on the first and
+    /// lifted on the last would. Throws when the pad is switched to typing a name.</summary>
     public async Task DrawAsync(params (double X, double Y)[] points) =>
         await (_find().QuerySelector("[data-part=surface]")
             ?? throw new InvalidOperationException("The signature pad is set to typing a name, so it can't be drawn on."))

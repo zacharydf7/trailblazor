@@ -235,10 +235,11 @@
                     <tr>
                         <th scope="row"><code>SignaturePad(label).DrawAsync(points)</code></th>
                         <td>
-                            Draws a stroke through points in the signature's 600 by 200 space and waits until the pad
-                            has it. <code>UndoAsync</code>, <code>ClearAsync</code> and <code>TypeNameAsync(name)</code>
-                            use its buttons and name field, and <code>IsSigned</code> says whether anything is drawn or
-                            typed.
+                            Draws a stroke through points in the space the pad shows, 600 wide and as high as its
+                            <code>SpaceHeight</code> (200 by default), or as the signature it was given, and waits until
+                            the pad has it. <code>UndoAsync</code>, <code>ClearAsync</code> and
+                            <code>TypeNameAsync(name)</code> use its buttons and name field, and <code>IsSigned</code>
+                            says whether anything is drawn or typed.
                         </td>
                     </tr>
                     <tr>
@@ -1836,8 +1837,8 @@
         new("Calendar", "Its label", "`Calendar(label).ChooseAsync(date)` picks a date as a user would, through the "
             + "calendar's years, months and days, and waits until the app's `ValueChanged` has run."),
         new("Signature pad", "Its label", "`SignaturePad(label).DrawAsync(points)` drags the mouse through points in "
-            + "the signature's 600 by 200 space and waits until the pad has the stroke and the app's `ValueChanged` "
-            + "has run; `UndoAsync()`, `ClearAsync()` and `TypeNameAsync(name)` use its buttons and name field and "
+            + "the space the pad shows, 600 wide and as high as its `SpaceHeight` (200 by default), or as the "
+            + "signature it was given, and waits until the pad has the stroke and the app's `ValueChanged` has run; `UndoAsync()`, `ClearAsync()` and `TypeNameAsync(name)` use its buttons and name field and "
             + "wait the same way, and `IsSignedAsync()` says whether anything is drawn or typed."),
         new("Pagination", "Its name", "`Pagination(name).GoToPageAsync(number)` goes to a page and waits until the "
             + "app has run its `PageChanged`, and `PageAsync()` reads the current one."),

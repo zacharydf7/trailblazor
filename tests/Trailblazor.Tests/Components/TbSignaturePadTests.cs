@@ -1,7 +1,12 @@
+using System.Diagnostics.Metrics;
+using System.Text.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.Metrics.Testing;
+using Trailblazor.Internal.Events;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -16,9 +21,11 @@ public class TbSignaturePadTests : BunitContext
 
     private Signature? Signed { get; set; }
 
-    private IRenderedComponent<TbSignaturePad> RenderPad(bool disabled = false, bool readOnly = false) =>
+    private IRenderedComponent<TbSignaturePad> RenderPad(bool disabled = false, bool readOnly = false,
+        double spaceHeight = Signature.Height, bool fullScreen = false) =>
         Render<TbSignaturePad>(parameters => parameters.Add(pad => pad.Label, "Signature")
             .Add(pad => pad.Value, Signed).Add(pad => pad.Disabled, disabled).Add(pad => pad.ReadOnly, readOnly)
+            .Add(pad => pad.SpaceHeight, spaceHeight).Add(pad => pad.ShowFullScreen, fullScreen)
             .Add(pad => pad.ValueChanged, (Signature signature) => Signed = signature));
 
     private static string? SurfaceLabel(IRenderedComponent<TbSignaturePad> cut) =>
@@ -306,12 +313,231 @@ public class TbSignaturePadTests : BunitContext
     }
 
     [Fact]
+    public async Task ToPngAsync_ShouldMakeAnImageTheSizeOfTheSignaturesSpace_WhenTheSpaceIsHigher()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/signature-pad.js");
+        module.Setup<byte[]>("toPng", _ => true).SetResult([1]);
+        var cut = Render<TbSignaturePad>(parameters => parameters.Add(pad => pad.Label, "Signature")
+            .Add(pad => pad.Value, new Signature([new([new(1, 2)])]) { SpaceHeight = 400 }));
+
+        await cut.InvokeAsync(cut.Instance.ToPngAsync);
+
+        Assert.Equal([600d, 400d], module.VerifyInvoke("toPng").Arguments.Skip(1));
+    }
+
+    [Fact]
     public void ToSvg_ShouldWriteTheTypedNameAsText_WhenTheNameIsTyped()
     {
         var svg = new Signature([], "Ada <Byron>").ToSvg();
 
         Assert.Contains(">Ada &lt;Byron&gt;</text>", svg);
         Assert.DoesNotContain("<path", svg);
+    }
+
+    [Fact]
+    public void Render_ShouldGiveThePadTheSpacesShape_WhenGivenASpaceHeight()
+    {
+        var cut = RenderPad(spaceHeight: 400);
+
+        Assert.All(cut.FindAll("[data-part=surface] > svg"),
+            svg => Assert.Equal("0 0 600 400", svg.GetAttribute("viewBox")));
+        Assert.Equal("--_tb-signature-pad-aspect: 1.5", cut.Find("[data-part=surface]").GetAttribute("style"));
+    }
+
+    [Fact]
+    public async Task DrawAsync_ShouldKeepTheStrokeInThePadsSpace_WhenGivenASpaceHeight()
+    {
+        var cut = RenderPad(spaceHeight: 400);
+
+        await cut.Tb().SignaturePad("Signature").DrawAsync((10, 350), (700, 500));
+
+        Assert.Equal([new SignaturePoint(10, 350), new(600, 400)], Signed!.Strokes.Single().Points);
+        Assert.Equal(400, Signed.SpaceHeight);
+    }
+
+    [Fact]
+    public async Task DrawAsync_ShouldKeepAStoredSignatureInItsOwnSpace_WhenThePadsSpaceDiffers()
+    {
+        Signed = new Signature([new([new(10, 20), new(30, 40)])]);
+        var cut = RenderPad(spaceHeight: 400);
+
+        Assert.Equal("0 0 600 200", cut.Find("[data-part=surface] > svg").GetAttribute("viewBox"));
+        Assert.Null(cut.Find("[data-part=surface]").GetAttribute("style"));
+        await cut.Tb().SignaturePad("Signature").DrawAsync((50, 350), (60, 100));
+
+        Assert.Equal((2, 200d), (Signed.Strokes.Count, Signed.SpaceHeight));
+        Assert.Equal(new SignaturePoint(50, 200), Signed.Strokes[1].Points[0]);
+    }
+
+    [Fact]
+    public async Task UndoAsync_ShouldKeepTheSignaturesSpace_WhenAStrokeIsLeft()
+    {
+        var cut = RenderPad(spaceHeight: 600);
+        var pad = cut.Tb().SignaturePad("Signature");
+        await pad.DrawAsync((10, 20), (30, 500));
+        await pad.DrawAsync((100, 20), (130, 40));
+
+        await pad.UndoAsync();
+
+        Assert.Equal((1, 600d), (Signed!.Strokes.Count, Signed.SpaceHeight));
+    }
+
+    [Fact]
+    public async Task TypeNameAsync_ShouldKeepThePadsSpace_WhenGivenASpaceHeight()
+    {
+        var cut = RenderPad(spaceHeight: 300);
+
+        await cut.Tb().SignaturePad("Signature").TypeNameAsync("Ada Lovelace");
+
+        Assert.Equal(300, Signed!.SpaceHeight);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-200)]
+    public void Render_ShouldThrow_WhenGivenASpaceHeightThatIsntPositive(double spaceHeight)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => RenderPad(spaceHeight: spaceHeight));
+    }
+
+    [Fact]
+    public void ToSvg_ShouldDrawTheWholeSpace_WhenTheSpaceIsHigher()
+    {
+        var drawn = new Signature([new([new(1, 380)])]) { SpaceHeight = 400 };
+        var typed = new Signature([], "Ada") { SpaceHeight = 400 };
+
+        var svg = drawn.ToSvg(background: "white");
+
+        Assert.StartsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 400\" width=\"600\" "
+            + "height=\"400\">", svg);
+        Assert.Contains("<rect width=\"600\" height=\"400\"", svg);
+        Assert.Contains("y=\"220\"", typed.ToSvg());
+    }
+
+    [Fact]
+    public void ToSvg_ShouldDrawAsBefore_WhenTheSignatureWasStoredWithoutASpace()
+    {
+        var drawn = JsonSerializer.Deserialize<Signature>(
+            """{"Strokes":[{"Points":[{"X":1,"Y":2},{"X":3,"Y":4}]}]}""")!;
+        var typed = JsonSerializer.Deserialize<Signature>("""{"Strokes":[],"TypedName":"Ada"}""")!;
+
+        Assert.Equal(Signature.Height, drawn.SpaceHeight);
+        Assert.StartsWith("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 200\" width=\"600\" "
+            + "height=\"200\">", drawn.ToSvg());
+        Assert.Contains("<text x=\"300\" y=\"120\"", typed.ToSvg());
+        Assert.Equal(drawn, JsonSerializer.Deserialize<Signature>(JsonSerializer.Serialize(drawn)));
+    }
+
+    [Fact]
+    public void Render_ShouldShowNoFullScreenButton_WhenShowFullScreenIsOff()
+    {
+        var cut = RenderPad();
+
+        Assert.Empty(cut.FindAll("[data-part=full-screen]"));
+        Assert.Empty(cut.FindAll("dialog"));
+    }
+
+    [Fact]
+    public async Task FullScreen_ShouldOpenADialogThatDrawsOnTheSameSignature_WhenPressed()
+    {
+        using var used = new MetricCollector<long>(Services.GetRequiredService<IMeterFactory>(), "Trailblazor",
+            "trailblazor.control.used");
+        var cut = Render<TbSignaturePad>(parameters => parameters.Add(pad => pad.Label, "Signature")
+            .Add(pad => pad.ShowFullScreen, true).Add(pad => pad.SpaceHeight, 300)
+            .Add(pad => pad.TelemetryName, "waiver").Add(pad => pad.ValueChanged, (Signature signature) => Signed = signature));
+
+        await cut.Find("[data-part=full-screen]").ClickAsync(new());
+        var dialog = cut.Find("dialog");
+        await cut.Find("dialog [data-part=surface]").TriggerEventAsync("ontbsignaturestroke",
+            new SignatureStrokeEventArgs { Points = [10, 250, 30, 40] });
+
+        Assert.Contains("tb-dialog--full", dialog.ClassList);
+        Assert.Equal("Signature", cut.Find($"#{dialog.GetAttribute("aria-labelledby")}").TextContent);
+        Assert.Equal("0 0 600 300", cut.Find("dialog [data-part=surface] > svg").GetAttribute("viewBox"));
+        Assert.Equal(new SignaturePoint(10, 250), Signed!.Strokes.Single().Points[0]);
+        Assert.Equal(2, cut.FindAll("[data-part=surface] > svg:not([data-part=draft]) > path").Count);
+        Assert.Contains("full_screen",
+            used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
+        await cut.Find("dialog [data-part=done]").ClickAsync(new());
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("dialog")));
+    }
+
+    [Fact]
+    public async Task FullScreen_ShouldAttachTheScriptToTheDialogsSurface_WhenEachDialogOpens()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var module = JSInterop.SetupModule("./_content/Trailblazor/signature-pad.js");
+        module.SetupModule("createSignaturePad", _ => true);
+        var cut = RenderPad(fullScreen: true);
+
+        await cut.Find("[data-part=full-screen]").ClickAsync(new());
+        cut.WaitForAssertion(() => Assert.Equal(2, module.Invocations["createSignaturePad"].Count));
+        await cut.Find("dialog [data-part=done]").ClickAsync(new());
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("dialog")));
+        await cut.Find("[data-part=full-screen]").ClickAsync(new());
+
+        cut.WaitForAssertion(() => Assert.Equal(3, module.Invocations["createSignaturePad"].Count));
+    }
+
+    [Fact]
+    public async Task FullScreen_ShouldAttachTheScriptToTheNewDialog_WhenOpenedAgainWhileTheLastOneFadesOut()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var module = JSInterop.SetupModule("./_content/Trailblazor/signature-pad.js");
+        module.SetupModule("createSignaturePad", _ => true);
+        // The closed dialog's fade-out ends only when the test says so.
+        var fade = JSInterop.SetupModule("./_content/Trailblazor/dialog.js").SetupModule("openDialog", _ => true)
+            .SetupVoid("close");
+        var cut = RenderPad(fullScreen: true);
+        await cut.Find("[data-part=full-screen]").ClickAsync(new());
+
+        await cut.Find("dialog [data-part=done]").ClickAsync(new());
+        await cut.Find("[data-part=full-screen]").ClickAsync(new());
+        await cut.InvokeAsync(fade.SetVoidResult);
+
+        cut.WaitForAssertion(() => Assert.Equal(
+            Assert.Single(cut.FindAll("dialog [data-part=surface]")).GetAttribute("blazor:elementreference"),
+            ((ElementReference)module.Invocations["createSignaturePad"][^1].Arguments[0]!).Id));
+    }
+
+    [Fact]
+    public async Task FullScreen_ShouldCloseAndStayClosed_WhenShowFullScreenIsTurnedOffAndOnAgain()
+    {
+        var cut = RenderPad(fullScreen: true);
+        await cut.Find("[data-part=full-screen]").ClickAsync(new());
+
+        cut.Render(parameters => parameters.Add(pad => pad.ShowFullScreen, false));
+        cut.Render(parameters => parameters.Add(pad => pad.ShowFullScreen, true));
+
+        Assert.Empty(cut.FindAll("dialog"));
+    }
+
+    [Fact]
+    public void SpaceHeight_ShouldThrow_WhenASignatureIsGivenOneThatIsntPositive()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Signature.Empty with { SpaceHeight = 0 });
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            JsonSerializer.Deserialize<Signature>("""{"Strokes":[],"SpaceHeight":-1}"""));
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void FullScreen_ShouldBeDisabled_WhenThePadIsDisabledOrReadOnly(bool disabled, bool readOnly)
+    {
+        var cut = RenderPad(disabled, readOnly, fullScreen: true);
+
+        Assert.True(cut.Find("[data-part=full-screen]").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public async Task FullScreen_ShouldBeDisabled_WhenTheNameIsTyped()
+    {
+        var cut = RenderPad(fullScreen: true);
+
+        await cut.Tb().SignaturePad("Signature").TypeNameAsync("Ada Lovelace");
+
+        Assert.True(cut.Find("[data-part=full-screen]").HasAttribute("disabled"));
     }
 
     [Fact]
@@ -323,6 +549,7 @@ public class TbSignaturePadTests : BunitContext
         Assert.Equal(Make(3).GetHashCode(), Make(3).GetHashCode());
         Assert.NotEqual(Make(3), Make(5));
         Assert.NotEqual(new Signature([], "Ada"), new Signature([], "Byron"));
+        Assert.NotEqual(Make(3), Make(3) with { SpaceHeight = 400 });
     }
 
     [Fact]

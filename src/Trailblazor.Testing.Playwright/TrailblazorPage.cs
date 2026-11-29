@@ -1139,7 +1139,16 @@ public sealed class TbSignaturePadLocator(ILocator root) : TbFieldLocator
 {
     private protected override ILocator Control => root;
 
-    private ILocator Strokes => root.Locator("[data-part=surface] > svg:not([data-part=draft]) > path");
+    // While the full-screen dialog is open, the pad behind it is inert, so the helpers work in the dialog, but not in
+    // one fading out, which is inert too.
+    private async Task<ILocator> ScopeAsync()
+    {
+        var dialog = root.Locator("dialog[open]:not([data-leaving])");
+        return await dialog.CountAsync() > 0 ? dialog : root;
+    }
+
+    private ILocator Strokes =>
+        root.Locator("[data-part=surface]").First.Locator(":scope > svg:not([data-part=draft]) > path");
 
     /// <summary>Whether something is drawn or a name is typed.</summary>
     public async Task<bool> IsSignedAsync()
@@ -1149,11 +1158,12 @@ public sealed class TbSignaturePadLocator(ILocator root) : TbFieldLocator
             || (await typed.CountAsync() > 0 && !string.IsNullOrWhiteSpace(await typed.InputValueAsync()));
     }
 
-    /// <summary>Draws a stroke with the mouse through these points in the signature's 600 by 200 space, and waits until
-    /// the pad has taken it and the app's <c>ValueChanged</c> has run.</summary>
+    /// <summary>Draws a stroke with the mouse through these points in the space the pad shows, 600 wide and as high as
+    /// its <c>SpaceHeight</c> (200 by default), or as the signature it was given, and waits until the pad has taken it
+    /// and the app's <c>ValueChanged</c> has run. While the full-screen dialog is open, it draws there.</summary>
     public async Task DrawAsync(params (double X, double Y)[] points)
     {
-        var surface = root.Locator("[data-part=surface]");
+        var surface = (await ScopeAsync()).Locator("[data-part=surface]").First;
         if (await surface.CountAsync() == 0)
         {
             throw new InvalidOperationException("The signature pad is set to typing a name, so it can't be drawn on.");
@@ -1164,10 +1174,12 @@ public sealed class TbSignaturePadLocator(ILocator root) : TbFieldLocator
         // The mouse only reaches what's in view.
         await surface.ScrollIntoViewIfNeededAsync();
         var box = (await surface.BoundingBoxAsync())!;
+        var viewBox = await surface.Locator(":scope > svg").First.GetAttributeAsync("viewBox");
+        var height = double.Parse(viewBox!.Split(' ')[3], CultureInfo.InvariantCulture);
         var before = await Strokes.CountAsync();
         var mouse = root.Page.Mouse;
         (float X, float Y) At((double X, double Y) point) =>
-            ((float)(box.X + point.X / 600 * box.Width), (float)(box.Y + point.Y / 200 * box.Height));
+            ((float)(box.X + point.X / 600 * box.Width), (float)(box.Y + point.Y / height * box.Height));
         await Commit.WaitAsync(root, async () =>
         {
             await mouse.MoveAsync(At(points[0]).X, At(points[0]).Y);
@@ -1187,15 +1199,16 @@ public sealed class TbSignaturePadLocator(ILocator root) : TbFieldLocator
     public async Task UndoAsync()
     {
         var before = await Strokes.CountAsync();
-        await Commit.ClickedAsync(root.Locator("[data-part=undo]"));
+        await Commit.ClickedAsync((await ScopeAsync()).Locator("[data-part=undo]").First);
         await Assertions.Expect(Strokes).ToHaveCountAsync(Math.Max(before - 1, 0));
     }
 
     /// <summary>Clicks Clear, and waits until the pad is empty and the app has the change.</summary>
     public async Task ClearAsync()
     {
-        await Commit.ClickedAsync(root.Locator("[data-part=clear]"));
-        await Assertions.Expect(root.Locator("[data-part=clear]")).ToBeDisabledAsync();
+        var clear = (await ScopeAsync()).Locator("[data-part=clear]").First;
+        await Commit.ClickedAsync(clear);
+        await Assertions.Expect(clear).ToBeDisabledAsync();
     }
 
     /// <summary>Switches to typing a name if the pad isn't already, and types this one, which the pad takes as focus

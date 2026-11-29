@@ -1,0 +1,8 @@
+<TbStack Gap="2">
+    <TbSignaturePad Label="Sign for the parcel" @bind-Value="_signature" ShowFullScreen />
+    <TbText Muted>@(_signature is null ? "Not signed yet." : "Signed.")</TbText>
+</TbStack>
+
+@code {
+    private Signature? _signature;
+}

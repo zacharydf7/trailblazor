@@ -1060,6 +1060,13 @@ public static class TbStrings
     /// <summary>"Your full name": the label of the signature pad's field for a typed name.</summary>
     public const string SignaturePadTypedName = "SignaturePad.TypedName";
 
+    /// <summary>"Full screen": the signature pad's button that opens a dialog as big as the window to draw in.
+    /// </summary>
+    public const string SignaturePadFullScreen = "SignaturePad.FullScreen";
+
+    /// <summary>"Done": the button that closes the signature pad's full-screen dialog.</summary>
+    public const string SignaturePadDone = "SignaturePad.Done";
+
     /// <summary>"{0}, nothing drawn": what screen readers hear for an empty signature pad; {0} is its label.</summary>
     public const string SignaturePadBlank = "SignaturePad.Blank";
 
@@ -2657,6 +2664,8 @@ public static class TbStrings
         [SignaturePadClear] = "Clear",
         [SignaturePadTypeName] = "Type your name",
         [SignaturePadTypedName] = "Your full name",
+        [SignaturePadFullScreen] = "Full screen",
+        [SignaturePadDone] = "Done",
         [SignaturePadBlank] = "{0}, nothing drawn",
         [SignaturePadDrawn] = "{0}, signed",
         [SelectFilter] = "Filter",

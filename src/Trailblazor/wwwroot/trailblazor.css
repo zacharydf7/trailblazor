@@ -7289,10 +7289,10 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         font-weight: 600;
     }
 
-    /* The pad keeps the signature's 3:1 shape at any width, and a press on it draws rather than scrolls. */
+    /* The pad keeps the signature's shape at any width, 3:1 by default, and a press on it draws rather than scrolls. */
     .tb-signature-pad__surface {
         position: relative;
-        aspect-ratio: 3;
+        aspect-ratio: var(--_tb-signature-pad-aspect, 3);
         inline-size: 100%;
         max-inline-size: 36rem;
         border: 1px dashed var(--tb-border-strong);
@@ -7345,6 +7345,21 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         display: flex;
         flex-wrap: wrap;
         gap: var(--tb-space-1);
+    }
+
+    /* The full-screen pad is as big as the room between the dialog's header and its buttons allows, in the signature's
+       shape. */
+    .tb-signature-pad__stage {
+        display: grid;
+        flex: 1 1 auto;
+        place-items: center;
+        min-block-size: 0;
+        container-type: size;
+    }
+
+    .tb-signature-pad__stage > .tb-signature-pad__surface {
+        inline-size: min(100cqi, 100cqb * var(--_tb-signature-pad-aspect, 3));
+        max-inline-size: none;
     }
 
     .tb-rating {

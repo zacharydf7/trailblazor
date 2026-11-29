@@ -1,15 +1,14 @@
 const svgNamespace = 'http://www.w3.org/2000/svg';
-const width = 600;
-const height = 200;
 
-// A press on the pad draws a stroke until it lifts, in the pad's own space, whatever size it's shown at. The stroke
-// stays in the draft layer until the server draws it with the rest.
+// A press on the pad draws a stroke until it lifts, in the space its viewBox gives, whatever size it's shown at. The
+// stroke stays in the draft layer until the server draws it with the rest.
 export function createSignaturePad(surface) {
     if (!surface) {
         return null;
     }
 
     const draft = surface.querySelector('[data-part=draft]');
+    /** @type {SVGSVGElement} */
     const ink = surface.querySelector('svg:not([data-part=draft])');
     let points = null;
     let path = null;
@@ -18,8 +17,9 @@ export function createSignaturePad(surface) {
 
     const pointOf = event => {
         const box = surface.getBoundingClientRect();
-        return [Math.round((event.clientX - box.left) / box.width * width * 10) / 10,
-            Math.round((event.clientY - box.top) / box.height * height * 10) / 10];
+        const space = ink.viewBox.baseVal;
+        return [Math.round((event.clientX - box.left) / box.width * space.width * 10) / 10,
+            Math.round((event.clientY - box.top) / box.height * space.height * 10) / 10];
     };
     const draw = () => path.setAttribute('d', `M${points.map(point => point.join(' ')).join(' L')}`);
     const start = event => {

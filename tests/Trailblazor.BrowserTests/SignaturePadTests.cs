@@ -69,6 +69,72 @@ public class SignaturePadTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.InRange(point[1], 48, 52);
     }
 
+    private static async Task<double[]> FirstPointAsync(ILocator surface)
+    {
+        var path = surface.Locator(":scope > svg:not([data-part=draft]) > path").First;
+        var start = (await path.GetAttributeAsync("d"))!.Split(' ', 'L')[..2];
+        return [double.Parse(start[0].TrimStart('M'), CultureInfo.InvariantCulture),
+            double.Parse(start[1], CultureInfo.InvariantCulture)];
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Draw_ShouldMapThePointerIntoTheHigherSpace_WhenGivenASpaceHeight(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/signature-pad/space");
+        var surface = page.Locator("[data-part=surface]");
+        var box = (await surface.BoundingBoxAsync())!;
+        Assert.InRange(box.Width / box.Height, 1.95, 2.05);
+
+        await page.Tb().SignaturePad("Received by").DrawAsync((300, 250), (400, 280));
+
+        var point = await FirstPointAsync(surface);
+        Assert.InRange(point[0], 297, 303);
+        Assert.InRange(point[1], 247, 253);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FullScreen_ShouldDrawInADialogAsBigAsTheWindow_WhenPressed(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/signature-pad/full-screen");
+        var pad = page.Tb().SignaturePad("Sign for the parcel");
+        var inline = (await page.Locator("[data-part=surface]").BoundingBoxAsync())!;
+        var button = page.GetByRole(AriaRole.Button, new() { Name = "Full screen" });
+
+        await button.ClickAsync();
+        var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Sign for the parcel" });
+        await Expect(dialog).ToBeVisibleAsync();
+        var surface = dialog.Locator("[data-part=surface]");
+        var box = (await surface.BoundingBoxAsync())!;
+        await pad.DrawAsync((50, 50), (300, 150));
+
+        Assert.True(box.Width > inline.Width * 1.5, $"{box.Width} against {inline.Width}");
+        Assert.InRange(box.Width / box.Height, 2.95, 3.05);
+        var point = await FirstPointAsync(surface);
+        Assert.InRange(point[0], 48, 52);
+        Assert.InRange(point[1], 48, 52);
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(dialog).ToBeHiddenAsync();
+        await Expect(page.Locator("[data-part=surface] > svg:not([data-part=draft]) > path")).ToHaveCountAsync(1);
+        await Expect(button).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task UndoAsync_ShouldUndoOnThePad_WhenTheFullScreenDialogHasClosed(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/signature-pad/full-screen");
+        var pad = page.Tb().SignaturePad("Sign for the parcel");
+        var dialog = page.GetByRole(AriaRole.Dialog);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Full screen" }).ClickAsync();
+        await Expect(dialog).ToBeVisibleAsync();
+        await pad.DrawAsync((50, 50), (300, 150));
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Done" }).ClickAsync();
+        await Expect(dialog).ToBeHiddenAsync();
+        await pad.UndoAsync();
+
+        Assert.False(await pad.IsSignedAsync());
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task TypeName_ShouldSignFromTheKeyboard_WhenTheToggleIsPressed(string browser)
     {

@@ -5521,11 +5521,15 @@ Trailblazor.SignaturePadLabels.Blank.get -> string?
 Trailblazor.SignaturePadLabels.Blank.init -> void
 Trailblazor.SignaturePadLabels.Clear.get -> string?
 Trailblazor.SignaturePadLabels.Clear.init -> void
-Trailblazor.SignaturePadLabels.Deconstruct(out string? Undo, out string? Clear, out string? TypeName, out string? TypedName, out string? Blank, out string? Drawn) -> void
+Trailblazor.SignaturePadLabels.Deconstruct(out string? Undo, out string? Clear, out string? TypeName, out string? TypedName, out string? Blank, out string? Drawn, out string? FullScreen, out string? Done) -> void
+Trailblazor.SignaturePadLabels.Done.get -> string?
+Trailblazor.SignaturePadLabels.Done.init -> void
 Trailblazor.SignaturePadLabels.Drawn.get -> string?
 Trailblazor.SignaturePadLabels.Drawn.init -> void
 Trailblazor.SignaturePadLabels.Equals(Trailblazor.SignaturePadLabels? other) -> bool
-Trailblazor.SignaturePadLabels.SignaturePadLabels(string? Undo = null, string? Clear = null, string? TypeName = null, string? TypedName = null, string? Blank = null, string? Drawn = null) -> void
+Trailblazor.SignaturePadLabels.FullScreen.get -> string?
+Trailblazor.SignaturePadLabels.FullScreen.init -> void
+Trailblazor.SignaturePadLabels.SignaturePadLabels(string? Undo = null, string? Clear = null, string? TypeName = null, string? TypedName = null, string? Blank = null, string? Drawn = null, string? FullScreen = null, string? Done = null) -> void
 Trailblazor.SignaturePadLabels.TypeName.get -> string?
 Trailblazor.SignaturePadLabels.TypeName.init -> void
 Trailblazor.SignaturePadLabels.TypedName.get -> string?
@@ -8879,6 +8883,14 @@ Trailblazor.TbSignaturePad.Background.get -> string?
 Trailblazor.TbSignaturePad.Background.set -> void
 Trailblazor.TbSignaturePad.StrokeColor.get -> string?
 Trailblazor.TbSignaturePad.StrokeColor.set -> void
+Trailblazor.Signature.SpaceHeight.get -> double
+Trailblazor.Signature.SpaceHeight.init -> void
+Trailblazor.TbSignaturePad.ShowFullScreen.get -> bool
+Trailblazor.TbSignaturePad.ShowFullScreen.set -> void
+Trailblazor.TbSignaturePad.SpaceHeight.get -> double
+Trailblazor.TbSignaturePad.SpaceHeight.set -> void
+const Trailblazor.TbStrings.SignaturePadDone = "SignaturePad.Done" -> string!
+const Trailblazor.TbStrings.SignaturePadFullScreen = "SignaturePad.FullScreen" -> string!
 Trailblazor.TbSignaturePad.StrokeWidth.get -> double
 Trailblazor.TbSignaturePad.StrokeWidth.set -> void
 Trailblazor.IDialogService.AlertAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string? okText = null, Trailblazor.Tone tone = Trailblazor.Tone.Info, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task!

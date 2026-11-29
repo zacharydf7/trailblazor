@@ -9785,9 +9785,10 @@ public static class ExampleCatalog
             [
                 new("basic", "Signature pad", "`@bind-Value` is a `Signature`: either the strokes drawn or the name "
                     + "typed instead, and null until there's one or the other. Strokes are kept in a space 600 wide and "
-                    + "200 high, whatever size the pad is shown at. Undo takes back the last stroke and Clear starts "
-                    + "over. Type your name switches to a field for the name, which is how people sign from the "
-                    + "keyboard or with a screen reader; switching either way starts the signature over.",
+                    + "200 high unless `SpaceHeight` says otherwise (see Shape), whatever size the pad is shown at. "
+                    + "Undo takes back the last stroke and Clear starts over. Type your name switches to a field for "
+                    + "the name, which is how people sign from the keyboard or with a screen reader; switching either "
+                    + "way starts the signature over.",
                     typeof(SignaturePadExample)),
                 new("image", "Keep it as an image", "`ToSvg` turns the signature into an SVG image, drawn strokes or the "
                     + "typed name in a handwriting font, and `ToPngAsync` on the pad has the browser turn it into a "
@@ -9795,25 +9796,51 @@ public static class ExampleCatalog
                 new("pen", "Pen and background", "`StrokeColor` and `StrokeWidth` set the pen, such as a brand's ink, "
                     + "and `Background` the color behind it. `ToPngAsync` draws with them, and `ToSvg` takes the same "
                     + "three, so a stored image matches the pad. Give plain colors, such as `#1F3A93`: a theme token "
-                    + "or gradient shows on the pad but not in the image. The width is in the signature's 600 by 200 "
-                    + "space, so it scales with the pad.", typeof(SignaturePadPenExample)),
+                    + "or gradient shows on the pad but not in the image. The width is in the signature's space, so "
+                    + "it scales with the pad.", typeof(SignaturePadPenExample)),
+                new("space", "Shape", "`SpaceHeight` sets how high the signature's space is beside its width of 600, "
+                    + "which gives the pad its shape: 200, the default, is 3:1, and 300 here is 2:1, for more room to "
+                    + "sign. Each signature keeps its space as `Signature.SpaceHeight`, so its points, `ToSvg` and "
+                    + "`ToPngAsync` match the shape it was drawn in. A signature with none, such as JSON stored "
+                    + "without one, reads as 200 high and shows as it did. A pad given a signature shows it in "
+                    + "the signature's own space, whatever the pad's `SpaceHeight`, until it's cleared.",
+                    typeof(SignaturePadSpaceExample)),
+                new("full-screen", "Full screen", "`ShowFullScreen` adds a Full screen button, which opens a dialog as "
+                    + "big as the window to draw in, with Undo, Clear and Done. It draws on the same signature, in the "
+                    + "same shape, only larger, which helps on a phone. A wide pad gains the most on a phone turned "
+                    + "sideways, and a higher `SpaceHeight` gives more room on one held upright. Full screen is "
+                    + "disabled while the pad is disabled or read-only or a name is typed.",
+                    typeof(SignaturePadFullScreenExample)),
             ],
             Api = [typeof(TbSignaturePad), typeof(Signature), typeof(SignatureStroke), typeof(SignaturePoint),
                 typeof(SignaturePadLabels)],
             Keyboard =
             [
-                new(["Tab"], "Moves through Undo, Clear and Type your name, and into the name field once it shows."),
+                new(["Tab"], "Moves through Undo, Clear, Type your name and Full screen, and into the name field once "
+                    + "it shows."),
                 new(["Enter", "Space"], "Presses the focused button; on Type your name, switches between drawing and typing."),
+                new(["Tab"], "Moves through the dialog's Close button, Undo, Clear and Done, and stays in the dialog.")
+                {
+                    When = "In the full-screen dialog",
+                },
+                new(["Escape"], "Closes the full-screen dialog, keeping what's drawn.")
+                {
+                    When = "In the full-screen dialog",
+                },
             ],
             Labeling =
             [
                 "The `Label` names the pad's group. The drawing area is an image that says whether anything is drawn, "
                     + "such as \"Sign the trail waiver, nothing drawn\", and the name field has its own label, "
                     + "\"Your full name\". `Labels` replaces any of these words.",
+                "The full-screen dialog takes the pad's `Label`, or its `AriaLabel`, as its title, or the Full screen "
+                    + "button's words when it has neither.",
             ],
             Announcements =
             [
                 "Type your name is a toggle button, so screen readers say whether it's pressed.",
+                "Opening the full-screen dialog reads its title and moves focus to its first button that isn't "
+                    + "disabled: Undo once something is drawn, Done before. Closing it puts focus back on Full screen.",
             ],
             Accessibility =
             [
@@ -9822,6 +9849,8 @@ public static class ExampleCatalog
                     + "draw.",
                 "Helper text and messages describe the pad, and `Required` treats an empty pad as missing.",
                 "The drawing area has a dashed border, and a press on it draws rather than scrolls the page.",
+                "The full-screen dialog is modal: focus stays inside it, and the drawing area in it has the same label "
+                    + "as the pad's.",
             ],
             AppDuties =
             [
@@ -9846,6 +9875,10 @@ public static class ExampleCatalog
                 new("undo", "The Undo button."),
                 new("clear", "The Clear button."),
                 new("type-name", "The Type your name toggle."),
+                new("full-screen", "The Full screen button, with `ShowFullScreen`."),
+                new("stage", "The area of the full-screen dialog that holds its drawing area. While the dialog is "
+                    + "open, its own `surface`, `draft`, `undo` and `clear` repeat the pad's, beside `done`."),
+                new("done", "The full-screen dialog's Done button."),
             ],
             Scenario = new("basic", "it draws two strokes and checks what the app says, clears the pad, then types a "
                 + "name and checks the app takes it as the signature."),
@@ -9858,12 +9891,20 @@ public static class ExampleCatalog
                 "In Playwright, `page.Tb().SignaturePad(...)` draws with the mouse and waits until the pad has taken "
                     + "the stroke and the app's `ValueChanged` has run, which the pad counts in `data-commits` on its "
                     + "root.",
+                "`DrawAsync` takes points in the space the pad shows, so with `SpaceHeight=\"300\"` and no "
+                    + "signature given, a point can be as low as 300.",
+                "Open the full-screen dialog by clicking the Full screen button by its role and name, and wait for "
+                    + "it with `page.Tb().Dialog(\"Sign for the parcel\").WaitForAsync()`.",
+                "While the full-screen dialog is open, the Playwright helper's `DrawAsync`, `UndoAsync` and "
+                    + "`ClearAsync` work in it, and once it's hidden, on the pad again. In bUnit, they draw on the pad, "
+                    + "which changes the same signature.",
             ],
             Telemetry =
             [
                 "It also counts `trailblazor.control.used` with an action each time the user does one of these: "
-                    + "`draw` draws a stroke, `undo` takes the last stroke back, `clear` empties the pad, and `type` "
-                    + "or `draw_instead` switches to typing a name or back to drawing.",
+                    + "`draw` draws a stroke, `undo` takes the last stroke back, `clear` empties the pad, `type` "
+                    + "or `draw_instead` switches to typing a name or back to drawing, and `full_screen` opens the "
+                    + "full-screen dialog.",
             ],
         },
         new("select", "Select", ExampleCategory.Inputs,

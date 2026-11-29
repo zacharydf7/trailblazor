@@ -34,22 +34,58 @@
     }
     else
     {
-        @* Drawn with a pointer; the typed name is the way in for keys and screen readers. *@
-        <div @ref="_surface" data-part="surface" role="img" aria-label="@SurfaceLabel"
-             data-locked="@(CantChange || ReadOnly ? "" : null)" class="tb-signature-pad__surface" style="@SurfaceStyle"
-             @ontbsignaturestroke="AddStrokeAsync" @ontbsignaturestroke:stopPropagation>
-            <svg viewBox="0 0 @Signature.Width @Signature.Height" class="tb-signature-pad__ink" aria-hidden="true">
+        @Surface(_surface)
+    }
+    <div data-part="actions" class="tb-signature-pad__actions">
+        @UndoAndClear
+        <TbButton @ref="_modeButton" Variant="Variant.Text" Size="Size.Small" data-part="type-name"
+                  aria-pressed="@(_typing ? "true" : "false")" OnClick="ToggleTypingAsync"
+                  Disabled="@(CantChange || ReadOnly)">
+            @(Labels.TypeName ?? Localizer[TbStrings.SignaturePadTypeName])
+        </TbButton>
+        @if (ShowFullScreen)
+        {
+            <TbButton Variant="Variant.Text" Size="Size.Small" data-part="full-screen"
+                      OnClick="() => SetFullScreen(true)" Disabled="@(CantChange || ReadOnly || _typing)">
+                @FullScreenText
+            </TbButton>
+        }
+    </div>
+    @Messages(null, null, null)
+    @if (ShowFullScreen)
+    {
+        @* Each opening is a new dialog, so its surface renders with the pad and gets the script, even while the last
+           one fades out. *@
+        <TbDialog @key="_openings" Open="_fullScreen" OpenChanged="SetFullScreen" Title="@(ShownLabel ?? FullScreenText)"
+                  Size="DialogSize.Full">
+            <div data-part="stage" class="tb-signature-pad__stage">@Surface(_fullScreenSurface)</div>
+            <TbDialogActions>
+                @UndoAndClear
+                <TbButton data-part="done" OnClick="() => SetFullScreen(false)">
+                    @(Labels.Done ?? Localizer[TbStrings.SignaturePadDone])
+                </TbButton>
+            </TbDialogActions>
+        </TbDialog>
+    }
+</div>
+
+@code {
+    // Drawn with a pointer; the typed name is the way in for keys and screen readers.
+    private RenderFragment Surface(PadSurface surface) =>
+        @<div @ref="surface.Element" data-part="surface" role="img" aria-label="@SurfaceLabel"
+              data-locked="@(CantChange || ReadOnly ? "" : null)" class="tb-signature-pad__surface" style="@SurfaceStyle"
+              @ontbsignaturestroke="AddStrokeAsync" @ontbsignaturestroke:stopPropagation>
+            <svg viewBox="@ViewBox" class="tb-signature-pad__ink" aria-hidden="true">
                 @foreach (var stroke in Strokes)
                 {
                     <path d="@stroke.PathData" />
                 }
             </svg>
             @* The script draws the stroke in progress here, and Blazor never writes inside it. *@
-            <svg data-part="draft" viewBox="0 0 @Signature.Width @Signature.Height" class="tb-signature-pad__ink"
-                 aria-hidden="true"></svg>
-        </div>
-    }
-    <div data-part="actions" class="tb-signature-pad__actions">
+            <svg data-part="draft" viewBox="@ViewBox" class="tb-signature-pad__ink" aria-hidden="true"></svg>
+        </div>;
+
+    private RenderFragment UndoAndClear => @<text>
         <TbButton Variant="Variant.Text" Size="Size.Small" data-part="undo" BusyWhileRunning="false" OnClick="UndoAsync"
                   Disabled="@(CantChange || ReadOnly || Strokes.Count == 0)">
             @(Labels.Undo ?? Localizer[TbStrings.SignaturePadUndo])
@@ -58,11 +94,5 @@
                   Disabled="@(CantChange || ReadOnly || Value is null or { IsEmpty: true })">
             @(Labels.Clear ?? Localizer[TbStrings.SignaturePadClear])
         </TbButton>
-        <TbButton @ref="_modeButton" Variant="Variant.Text" Size="Size.Small" data-part="type-name"
-                  aria-pressed="@(_typing ? "true" : "false")" OnClick="ToggleTypingAsync"
-                  Disabled="@(CantChange || ReadOnly)">
-            @(Labels.TypeName ?? Localizer[TbStrings.SignaturePadTypeName])
-        </TbButton>
-    </div>
-    @Messages(null, null, null)
-</div>
+    </text>;
+}

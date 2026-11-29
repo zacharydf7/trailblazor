@@ -1,0 +1,17 @@
+@using System.Text
+
+<TbStack Gap="2">
+    <TbSignaturePad Label="Received by" @bind-Value="_signature" SpaceHeight="300" />
+    @if (_signature is { IsEmpty: false } signature)
+    {
+        @* The image keeps the signature's own shape, 600 by 300. *@
+        <img src="@ImageOf(signature)" alt="The signature as an image" width="300" height="@(signature.SpaceHeight / 2)" />
+    }
+</TbStack>
+
+@code {
+    private Signature? _signature;
+
+    private static string ImageOf(Signature signature) =>
+        $"data:image/svg+xml;base64,{Convert.ToBase64String(Encoding.UTF8.GetBytes(signature.ToSvg()))}";
+}
