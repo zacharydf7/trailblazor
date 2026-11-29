@@ -245,6 +245,8 @@ Trailblazor.Testing.Playwright.TbSignaturePadLocator.TypeNameAsync(string! name)
 Trailblazor.Testing.Playwright.TbSignaturePadLocator.UndoAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TrailblazorPage.SignaturePad(string! label) -> Trailblazor.Testing.Playwright.TbSignaturePadLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.InteractiveAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TrailblazorPage.ScreenshotAsync(Microsoft.Playwright.ILocator! locator, Microsoft.Playwright.LocatorScreenshotOptions? options = null) -> System.Threading.Tasks.Task<byte[]!>!
+Trailblazor.Testing.Playwright.TrailblazorPage.SettleAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbListBoxLocator.OptionsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbSelectLocator.OptionsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbViewportLocator.FitAsync(Trailblazor.ViewportFit fit) -> System.Threading.Tasks.Task!

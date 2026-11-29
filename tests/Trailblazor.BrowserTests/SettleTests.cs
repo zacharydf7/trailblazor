@@ -1,0 +1,66 @@
+using Trailblazor.Testing.Playwright;
+
+namespace Trailblazor.BrowserTests;
+
+public class SettleTests(BrowserFixture fixture) : BrowserTest(fixture)
+{
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Settle_ShouldWaitForAWebFont_WhenTheFontArrivesLate(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/dialog");
+        var font = File.ReadAllBytes(
+            Path.Combine(AppContext.BaseDirectory, "docs-site", "wwwroot", "fonts", "sora-latin.woff2"));
+        var held = new TaskCompletionSource();
+        await page.RouteAsync("**/late-font.woff2", async route =>
+        {
+            await held.Task;
+            await route.FulfillAsync(new() { BodyBytes = font, ContentType = "font/woff2" });
+        });
+        await page.EvaluateAsync("""
+            () => {
+                const face = new FontFace('Late', 'url(/late-font.woff2)');
+                document.fonts.add(face);
+                face.load();
+            }
+            """);
+
+        var settle = page.Tb().SettleAsync();
+        var waited = await Task.WhenAny(settle, Task.Delay(500, TestContext.Current.CancellationToken)) != settle;
+        held.SetResult();
+        await settle;
+
+        Assert.True(waited, "SettleAsync returned before the font arrived.");
+        Assert.Equal("loaded", await page.EvaluateAsync<string>("() => document.fonts.status"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Settle_ShouldWaitForADialogToLeave_WhenItIsClosing(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/dialog");
+        // Over a slow link the app takes the closed dialog off the page well after its fade has ended.
+        await page.UseSlowLinkAsync(TimeSpan.FromMilliseconds(400));
+        await page.ReloadAsync();
+        await page.Locator("main[data-interactive]").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Delete report" }).ClickAsync();
+        var dialog = page.GetByRole(AriaRole.Alertdialog, new() { Name = "Delete report?" });
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await page.Locator("[data-leaving]").WaitForAsync(new() { State = WaitForSelectorState.Attached });
+
+        await page.Tb().SettleAsync();
+
+        Assert.Equal(0, await page.Locator("[data-leaving]").CountAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Screenshot_ShouldMatchTheShotBefore_WhenTakenTwiceInARow(string browser)
+    {
+        // The skeleton pulses forever, so the shots match only with its animation stopped.
+        var page = await OpenAsync(browser, "/examples/skeleton");
+        var example = page.Locator("main");
+
+        var first = await page.Tb().ScreenshotAsync(example);
+        var second = await page.Tb().ScreenshotAsync(example);
+
+        Assert.Equal(first, second);
+    }
+}

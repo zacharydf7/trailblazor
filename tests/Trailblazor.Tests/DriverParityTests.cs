@@ -121,6 +121,7 @@ public class DriverParityTests
         ["TrailblazorPage.Interactive()"] = "bUnit renders interactively from the start",
         ["TrailblazorPage.Announcements()"] = "bUnit tests read FakeAnnouncer",
         ["TrailblazorPage.Browser()"] = "bUnit tests read FakeBrowserService",
+        ["TrailblazorPage.Settle()"] = "it readies a page for a screenshot, which bUnit has no pixels for",
         ["TbGridLocator.Copy()"] = "pressing Ctrl+C needs the browser's copy event; bUnit reads the same text with "
             + "SelectedCells",
         ["TbDockDriver.Narrow(Boolean)"] = "bUnit has no widths, so the test says the dock is narrow; on a page the dock's "
