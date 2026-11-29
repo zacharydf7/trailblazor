@@ -8,6 +8,9 @@ internal interface ISelect
 {
     bool IsSelected(object? value);
 
+    // Whether an option that isn't chosen is out of reach for now, as at a multiple select's limit.
+    bool Blocks(object? value) => false;
+
     // A single select marks its chosen option with a check, and a single listbox with a fill.
     bool ShowsCheck { get; }
 

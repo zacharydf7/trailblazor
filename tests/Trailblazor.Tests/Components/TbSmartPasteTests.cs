@@ -392,6 +392,19 @@ public class TbSmartPasteTests : BunitContext
         Assert.Equal(["fri", "sun"], Assert.IsAssignableFrom<IReadOnlyList<string>>(_values["Days"]));
     }
 
+    [Fact]
+    public async Task PasteAsync_ShouldLeaveOutWhatPassesTheLimit_WhenAMultiSelectHasMaxSelected()
+    {
+        Finds(new() { ["Gear"] = "Map\nStove\nTent" });
+        var cut = RenderForm(builder => Field<TbMultiSelect<string>, IReadOnlyList<string>>(builder, "Gear",
+            ("Value", new[] { "permit" }), ("MaxSelected", (int?)2), Options<TbOption<string>>(
+                new("permit", "Permit", Disabled: true), new("stove", "Stove"), new("map", "Map"), new("tent", "Tent"))));
+
+        await cut.Tb().SmartPaste().PasteAsync(Signature);
+
+        Assert.Equal(["permit", "map"], Assert.IsAssignableFrom<IReadOnlyList<string>>(_values["Gear"]));
+    }
+
     private sealed record Place(string Key, string Name, params Place[] Inside)
     {
         public bool Heading { get; init; }

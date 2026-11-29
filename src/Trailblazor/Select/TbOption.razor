@@ -10,7 +10,8 @@
 {
     <div @attributes="AdditionalAttributes" id="@OptionId" role="option" data-text="@Text"
          aria-label="@(ChildContent is null ? null : Text)"
-         aria-selected="@(Select!.IsSelected(Value) ? "true" : "false")" aria-disabled="@(Disabled ? "true" : null)"
+         aria-selected="@(Select!.IsSelected(Value) ? "true" : "false")"
+         aria-disabled="@(Disabled || Select.Blocks(Value) ? "true" : null)"
          data-part="option" class="@ClassNames.Join("tb-select__option", Class)" style="@Style" @onclick="ChooseAsync">
         @if (Select.ShowsBox)
         {
@@ -126,8 +127,8 @@ else
     }
 
     // Draws only when what it shows changed: equal values can format differently, and ChildContent can't be compared.
-    private Drawn Shows => new(Select!.Format(Value), Text, ChildContent is null, Disabled, Select.IsSelected(Value),
-        Class, Style);
+    private Drawn Shows => new(Select!.Format(Value), Text, ChildContent is null, Disabled || Select.Blocks(Value),
+        Select.IsSelected(Value), Class, Style);
 
     /// <inheritdoc />
     protected override bool ShouldRender() => ChildContent is not null || !Shows.Equals(_drawn)

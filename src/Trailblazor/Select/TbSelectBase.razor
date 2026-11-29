@@ -123,7 +123,8 @@
     {
         var chosen = IsChosen(option.Value);
         return @<div @key="option.Id" id="@option.Id" role="option" data-text="@option.Text" aria-label="@option.Name"
-                     aria-selected="@(chosen ? "true" : "false")" aria-disabled="@(option.Disabled ? "true" : null)"
+                     aria-selected="@(chosen ? "true" : "false")"
+                     aria-disabled="@(option.Disabled || Blocks(option.Value) ? "true" : null)"
                      data-index="@index" aria-posinset="@(index + 1)"
                      aria-setsize="@(index is null ? null : _shown?.Count)"
                      data-part="option" class="tb-select__option" @onclick="_chooseItem.For(option.Id)">

@@ -1,0 +1,14 @@
+<TbStack Gap="2" Style="max-inline-size: 22rem">
+    <TbMultiSelect Label="Trails this weekend" @bind-Value="_trails" MaxSelected="2" Chips
+                   HelperText="Pick up to two." Placeholder="No trails yet">
+        <TbOption Value="@("Cedar Flats")">Cedar Flats</TbOption>
+        <TbOption Value="@("Fern Gully")">Fern Gully</TbOption>
+        <TbOption Value="@("Pine Hollow")">Pine Hollow</TbOption>
+        <TbOption Value="@("Summit Gate")">Summit Gate</TbOption>
+    </TbMultiSelect>
+    <output aria-label="Weekend trails">@(_trails.Count == 0 ? "None yet." : string.Join(", ", _trails))</output>
+</TbStack>
+
+@code {
+    private IReadOnlyList<string> _trails = [];
+}

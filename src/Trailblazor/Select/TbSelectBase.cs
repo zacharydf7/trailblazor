@@ -124,6 +124,13 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
     private string SelectAllText => Labels.SelectAll ?? Localizer[TbStrings.MultiSelectSelectAll];
 
+    // The most options that can be chosen, or null for no limit. At the limit, the options not chosen are blocked.
+    private protected virtual int? Limit => null;
+
+    private protected virtual bool AtLimit => false;
+
+    private bool Blocks(object? value) => AtLimit && !IsChosen(value);
+
     private bool HasEnabledOptions => _options.Any(option => !option.Disabled);
 
     private bool AllChosen => HasEnabledOptions
@@ -293,6 +300,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
     bool ISelect.IsSelected(object? value) => IsChosen(value);
 
+    bool ISelect.Blocks(object? value) => Blocks(value);
+
     // TbSelect and TbMultiSelect hand over their Items here.
     private protected abstract void UseItems();
 
@@ -344,7 +353,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
     // The script calls this only for a virtualized list, so _shown is never null.
     private Task<int> OnFindAsync(int from, string typed) => Task.FromResult(Typeahead.Find(_shown!.Count,
-        place => _shown[place].Option.Text, place => _shown[place].Option.Disabled, from, typed));
+        place => _shown[place].Option.Text,
+        place => _shown[place].Option.Disabled || Blocks(_shown[place].Option.Value), from, typed));
 
     private readonly record struct ShownOption(int Index, ItemOption Option);
 
@@ -365,7 +375,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
     async Task<bool> ISelect.ChooseAsync(object? value, string input)
     {
-        if (Disabled || ReadOnly)
+        if (Disabled || ReadOnly || Blocks(value))
         {
             return false;
         }
@@ -373,6 +383,12 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         Telemetry.Used(TelemetryName, input: input);
         await SetValueAsync(Choose(value));
         StateHasChanged();
+        if (AtLimit && Limit is int most)
+        {
+            Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
+                Labels.LimitReached ?? Localizer.Plural(TbStrings.MultiSelectLimitReached, most), most));
+        }
+
         return true;
     }
 

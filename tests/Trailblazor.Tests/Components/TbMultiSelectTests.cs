@@ -179,13 +179,69 @@ public class TbMultiSelectTests : BunitContext
         Assert.Contains("must be a Int64", exception.Message);
     }
 
+    [Fact]
+    public void MaxSelected_ShouldDisableTheOptionsNotChosenAndSayIt_WhenTheLimitIsReached()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = RenderMultiSelect(["Cheese"], maxSelected: 2);
+        Assert.Null(cut.FindAll("[role=option]")[2].GetAttribute("aria-disabled"));
+
+        cut.FindAll("[role=option]")[1].Click();
+        cut.FindAll("[role=option]")[2].Click();
+
+        Assert.Equal(["Cheese", "Ham"], Toppings);
+        Assert.Equal([null, null, "true"], cut.FindAll("[role=option]").Select(o => o.GetAttribute("aria-disabled")));
+        Assert.True(cut.Tb().Select("Toppings").Option("Olives").Disabled);
+        Assert.Equal(["You can choose up to 2."], announcer.FindAll("[role=status] p").Select(p => p.TextContent));
+    }
+
+    [Fact]
+    public void MaxSelected_ShouldFreeTheOtherOptions_WhenAChosenOneIsTakenOut()
+    {
+        var cut = RenderMultiSelect(["Cheese", "Ham"], maxSelected: 2);
+
+        cut.FindAll("[role=option]")[0].Click();
+        cut.FindAll("[role=option]")[2].Click();
+
+        Assert.Equal(["Ham", "Olives"], Toppings);
+        Assert.Equal("true", cut.FindAll("[role=option]")[0].GetAttribute("aria-disabled"));
+    }
+
+    [Fact]
+    public void MaxSelected_ShouldSayOnlyOneAndHideSelectAll_WhenTheLimitIsOne()
+    {
+        var announcer = Render<AnnouncerHost>();
+        var cut = RenderMultiSelect([], selectAll: true, maxSelected: 1);
+
+        cut.FindAll("[role=option]")[0].Click();
+
+        Assert.Empty(cut.FindAll("[data-part=select-all]"));
+        Assert.Equal(["You can choose only one."], announcer.FindAll("[role=status] p").Select(p => p.TextContent));
+    }
+
+    [Fact]
+    public void MaxSelected_ShouldDisableItemsNotChosen_WhenTheOptionsComeFromItems()
+    {
+        IReadOnlyList<string> chosen = [];
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Toppings")
+            .Add(select => select.Items, ["Cheese", "Ham", "Olives"]).Add(select => select.MaxSelected, 1)
+            .Add(select => select.ValueChanged, (IReadOnlyList<string> next) => chosen = next));
+
+        cut.FindAll("[role=option]")[1].Click();
+        cut.FindAll("[role=option]")[2].Click();
+
+        Assert.Equal(["Ham"], chosen);
+        Assert.Equal(["true", null, "true"], cut.FindAll("[role=option]").Select(o => o.GetAttribute("aria-disabled")));
+    }
+
     private IRenderedComponent<TbMultiSelect<string>> RenderMultiSelect(IReadOnlyList<string> value,
         Func<IReadOnlyList<string>?, IEnumerable<string>>? validation = null, bool selectAll = false,
-        string? disabled = null, bool readOnly = false)
+        string? disabled = null, bool readOnly = false, int? maxSelected = null)
     {
         Toppings = value;
         return Render<TbMultiSelect<string>>(parameters => parameters
             .Add(select => select.Label, "Toppings")
+            .Add(select => select.MaxSelected, maxSelected)
             .Add(select => select.Placeholder, "Add toppings")
             .Add(select => select.Clearable, true)
             .Add(select => select.SelectAll, selectAll)

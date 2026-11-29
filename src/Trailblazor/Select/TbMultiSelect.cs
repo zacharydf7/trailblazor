@@ -24,9 +24,17 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
     public bool Chips { get; set; }
 
     /// <summary>Starts the list with an option that chooses every enabled option, or takes them all out once they are
-    /// all chosen. It is hidden while the filter has text, and a statically rendered select has none.</summary>
+    /// all chosen. It is hidden while the filter has text or with <see cref="MaxSelected"/>, and a statically rendered
+    /// select has none.</summary>
     [Parameter]
     public bool SelectAll { get; set; }
+
+    /// <summary>The most options the user can choose: null, the default, sets no limit; set 1 or more. Once that many
+    /// are chosen, the rest are disabled until one is taken out, and reaching the limit is read out. Options a
+    /// <see cref="TbSmartPaste"/> fills past the limit are left out. A value the app sets, or a static form posts,
+    /// isn't held to it, so check the limit on the server too.</summary>
+    [Parameter]
+    public int? MaxSelected { get; set; }
 
     /// <summary>The values to offer, such as a long list or one loaded from a database, in place of
     /// <see cref="TbOption{TValue}"/> children. They render without a component each. Past 100, only those in view
@@ -52,7 +60,11 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
 
     private protected override bool ShowChips => Chips;
 
-    private protected override bool ShowSelectAll => SelectAll;
+    private protected override bool ShowSelectAll => SelectAll && MaxSelected is null;
+
+    private protected override int? Limit => MaxSelected;
+
+    private protected override bool AtLimit => MaxSelected is int most && (Value?.Count ?? 0) >= most;
 
     private protected override bool Multiple => true;
 
@@ -75,7 +87,11 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
         : (Value ?? []).Where(chosen => !items.Any(item => OptionValues.Same(Comparer, chosen, item))).ToList();
 
     private protected override IReadOnlyList<TItem> ChoosePasted(IReadOnlyList<object?> named,
-        IReadOnlyList<object?> offered) => OptionValues.Pasted(Comparer, Value, named, offered);
+        IReadOnlyList<object?> offered)
+    {
+        var pasted = OptionValues.Pasted(Comparer, Value, named, offered);
+        return MaxSelected is int most && pasted.Count > most ? [.. pasted.Take(most)] : pasted;
+    }
 
     private protected override string? FormatItem(object? item) =>
         BindConverter.FormatValue((TItem?)item, CultureFor(typeof(TItem)))?.ToString();

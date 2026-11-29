@@ -30,4 +30,8 @@ public sealed record SelectLabels
     /// <summary>Names the option that chooses every option of a multiple select. Leave it null for the app's text for
     /// <see cref="TbStrings.MultiSelectSelectAll"/>.</summary>
     public string? SelectAll { get; init; }
+
+    /// <summary>Read out when a multiple select reaches its <c>MaxSelected</c>, with <c>{0}</c> for the limit. Leave it
+    /// null for the app's text for <see cref="TbStrings.MultiSelectLimitReached"/>.</summary>
+    public string? LimitReached { get; init; }
 }

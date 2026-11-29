@@ -891,6 +891,15 @@ public static class TbStrings
     /// <summary>"Select all": names the option that chooses every option of a multi-select.</summary>
     public const string MultiSelectSelectAll = "MultiSelect.SelectAll";
 
+    /// <summary>"You can choose up to {0}.": announced when a multi-select reaches its limit; {0} is the limit. Asked
+    /// for through <see cref="ITbLocalizer.Plural"/>, with <see cref="MultiSelectLimitReachedOne"/> as its one-form.
+    /// </summary>
+    public const string MultiSelectLimitReached = "MultiSelect.LimitReached";
+
+    /// <summary>"You can choose only one.": announced when a multi-select reaches a limit of one; {0}, if used, is the
+    /// limit.</summary>
+    public const string MultiSelectLimitReachedOne = "MultiSelect.LimitReachedOne";
+
     /// <summary>"Pagination": names the pagination's navigation landmark.</summary>
     public const string PaginationNavigation = "Pagination.Navigation";
 
@@ -2206,6 +2215,7 @@ public static class TbStrings
         [FileUploadTooMany] = FileUploadTooManyOne,
         [RatingStars] = RatingStar,
         [TagInputTooMany] = TagInputTooManyOne,
+        [MultiSelectLimitReached] = MultiSelectLimitReachedOne,
         [SmartPasteFilled] = SmartPasteFilledOne,
         [TimestampMinutesAgo] = TimestampMinutesAgoOne,
         [TimestampInMinutes] = TimestampInMinutesOne,
@@ -2492,6 +2502,8 @@ public static class TbStrings
         [NumberFieldAtMost] = "{0} must be at most {1}.",
         [MultiSelectRemoved] = "{0} removed",
         [MultiSelectSelectAll] = "Select all",
+        [MultiSelectLimitReached] = "You can choose up to {0}.",
+        [MultiSelectLimitReachedOne] = "You can choose only one.",
         [PaginationNavigation] = "Pagination",
         [PaginationPage] = "Page {0}",
         [PaginationPageBox] = "Page",

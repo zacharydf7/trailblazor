@@ -9809,6 +9809,10 @@ public static class ExampleCatalog
                     + "list with an option that chooses every enabled option, and is selected once they all are; "
                     + "choosing it then deselects them all. It hides while the filter has text. `Chips` shows each "
                     + "choice as a chip with a remove button.", typeof(SelectMultipleExample)),
+                new("limit", "A limit on choices", "`MaxSelected` caps how many options a `TbMultiSelect` takes. At the "
+                    + "limit, the options not chosen are disabled until a choice is taken out, and screen readers hear "
+                    + "that the limit is reached. It hides `SelectAll`. A value the app sets, or a static form posts, "
+                    + "isn't held to it, so check the limit on the server too.", typeof(SelectLimitExample)),
                 new("groups", "Groups", "`TbOptionGroup` groups options under a heading. The arrows and typing move "
                     + "through every group.", typeof(SelectGroupsExample)),
                 new("rich-options", "Options with more than text", "An option's content can hold more than text, such "
@@ -9860,7 +9864,7 @@ public static class ExampleCatalog
                     + "`Small`, `Medium` or `Large`.", typeof(SelectSizeExample)),
                 new("labels", "Built-in text", "`Labels` replaces the select's built-in text: the filter box's "
                     + "name, the match count, the no-results message, the empty-list message, the clear button, the chip "
-                    + "removal announcement and the \"Select all\" option.", typeof(SelectLabelsExample)),
+                    + "removal announcement, the limit announcement and the \"Select all\" option.", typeof(SelectLabelsExample)),
             ],
             Api = [typeof(TbSelect<>), typeof(TbMultiSelect<>), typeof(TbOption<>), typeof(TbOptionGroup),
                 typeof(SelectLabels), typeof(FieldClasses)],
@@ -9950,6 +9954,8 @@ public static class ExampleCatalog
                 "The field is marked `aria-invalid`, and once an error is fixed, its message leaves the live region, "
                     + "so no one comes across it there later.",
                 "With `Chips`, a removal is announced.",
+                "With `MaxSelected`, reaching the limit is announced, such as \"You can choose up to 2.\" "
+                    + "(`Labels.LimitReached`).",
                 "With `Filterable`, the number of matches is announced as it changes, such as \"Results: 3\" "
                     + "(`Labels.Results`), except past 100 `Items`, where only the options in view are in the page, "
                     + "and `Labels.NoResults` when nothing matches.",
@@ -9961,6 +9967,8 @@ public static class ExampleCatalog
                     + "not only bolder text.",
                 "The clear button sends focus back to the field.",
                 "\"Select all\" is an option the arrows reach like any other.",
+                "At `MaxSelected`, the options not chosen are marked `aria-disabled`, so the arrows and typing skip "
+                    + "them and screen readers hear them as unavailable.",
                 "With `Chips`, the remove buttons are for the pointer, and options can still be deselected in the list.",
                 "With `Filterable`, the select says it opens a dialog with `aria-haspopup=\"dialog\"`. Opening it "
                     + "moves focus to a filter box above the list, a `combobox` with `aria-autocomplete=\"list\"`.",
@@ -9979,6 +9987,8 @@ public static class ExampleCatalog
                     + "one doesn't post.",
                 "Until the page is interactive, an option with `Text` shows that text instead of its content, since the "
                     + "browser's own list can only show text.",
+                "A native multi-select isn't held to `MaxSelected`, so a static form can post more choices; check the "
+                    + "limit on the server.",
             ],
             Notes =
             [
@@ -10054,8 +10064,11 @@ public static class ExampleCatalog
                 "`OpenAsync()` and `CloseAsync()` open and close the list, so a Playwright test can open it once and "
                     + "look at several options, and a bUnit test can run the app's `OpenChanged`.",
                 "`IsOpenAsync()` (`IsOpen` in bUnit) reads whether the list is open.",
-                "`Option(\"Overnight\")` reads whether an option is `Disabled` and `Chosen`, and `Disabled` reads "
-                    + "the select; in Playwright they're `OptionAsync` and `DisabledAsync()`.",
+                "`Option(\"Overnight\")` reads whether an option is `Disabled`, one `MaxSelected` blocks included, and "
+                    + "`Chosen`, and `Disabled` reads the select; in Playwright they're `OptionAsync` and "
+                    + "`DisabledAsync()`.",
+                "`ChooseAsync` on a disabled option changes nothing in bUnit and times out in Playwright, so check "
+                    + "`Disabled` instead.",
             ],
             Telemetry =
             [

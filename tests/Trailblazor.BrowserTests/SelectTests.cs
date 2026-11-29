@@ -287,6 +287,23 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiSelect_ShouldDisableTheRest_WhenItsLimitIsReached(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/select");
+        var trails = page.Tb().Select("Trails this weekend");
+
+        await trails.ChooseAsync("Cedar Flats", "Pine Hollow");
+        var blocked = await trails.OptionAsync("Fern Gully");
+        await trails.OpenAsync();
+        await page.Keyboard.PressAsync("Home");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+
+        Assert.True(blocked.Disabled);
+        await Expect(page.GetByLabel("Weekend trails", new() { Exact = true })).ToHaveTextAsync("Cedar Flats");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task MultiSelect_ShouldHighlightChosenOptions_WhenColorsAreForced(string browser)
     {
         var page = await OpenAsync(browser, "/select", new() { ForcedColors = ForcedColors.Active });

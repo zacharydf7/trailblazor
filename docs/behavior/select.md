@@ -48,6 +48,8 @@ Familiar apps: a native `<select>`, the dropdowns in Windows and macOS settings
 - [x] The pointer's place is kept for each window and each kind of pointer, so a pointer that rests over the list is still known to rest after a move elsewhere: by a finger while the mouse rests, or in another of the app's windows where each window has a pointer of its own, as in a test browser. The lists share the script that keeps it. `resting-pointer.js`, `RestingPointerTests.Autocomplete_ShouldLeaveTheActiveOptionToTheKeys_WhenAnotherPointerMovedInAnotherWindowSince`
 - [x] Clicking elsewhere closes the list without choosing, since it's a native `popover="auto"`. `TbSelectBase.razor`
 - [x] Clicking a chip's remove button removes that choice without opening the list. `SelectExtrasTests.Chips_ShouldRemoveAChoiceWithoutOpeningTheList_WhenItsButtonIsClicked`
+- [x] At a multi-select's `MaxSelected`, the options not chosen are disabled, so a click or the keys can't choose them, and reaching the limit is read out; taking a choice out frees them. `SelectTests.MultiSelect_ShouldDisableTheRest_WhenItsLimitIsReached`, `TbMultiSelectTests.MaxSelected_ShouldDisableTheOptionsNotChosenAndSayIt_WhenTheLimitIsReached`, `TbMultiSelectTests.MaxSelected_ShouldFreeTheOtherOptions_WhenAChosenOneIsTakenOut`, `TbMultiSelectTests.MaxSelected_ShouldDisableItemsNotChosen_WhenTheOptionsComeFromItems`
+- [x] `MaxSelected` hides Select all, and a smart paste past the limit leaves out the options it would add beyond it. `TbMultiSelectTests.MaxSelected_ShouldSayOnlyOneAndHideSelectAll_WhenTheLimitIsOne`, `TbSmartPasteTests.PasteAsync_ShouldLeaveOutWhatPassesTheLimit_WhenAMultiSelectHasMaxSelected`
 
 ## Touch
 
