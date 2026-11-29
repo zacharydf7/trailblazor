@@ -1662,38 +1662,175 @@
             after the call, or leaves the call out.
         </TbText>
         <CodeBlock Label="Test defaults" Code="@TestDefaults" />
+        <TbText>
+            To move time instead, hold the clock. Every timer the library runs in C# is on the app's
+            <code>TimeProvider</code>, so a test that holds that clock holds them all:
+        </TbText>
+        <ul>
+            <li>
+                In bUnit, register a <code>FakeTimeProvider</code> as the <code>TimeProvider</code> before
+                <code>AddTrailblazor()</code>, and advance it.
+            </li>
+            <li>
+                In Playwright under Blazor Server, the timers run on the server, where the browser's clock can't reach
+                them. Host the app in the test with <code>WebApplicationFactory</code>, register a
+                <code>FakeTimeProvider</code> as its <code>TimeProvider</code>, and advance that. Start it at the real
+                time, <code>new FakeTimeProvider(DateTimeOffset.UtcNow)</code>, since it otherwise starts in 2000.
+            </li>
+            <li>
+                In Playwright under WebAssembly, the timers run in the browser, so <code>page.Clock</code> moves them.
+                Install it before the page opens, and move it with <code>RunForAsync</code>.
+            </li>
+        </ul>
+        <TbText>
+            A fake clock holds every timer in the app, an autocomplete's debounce included, so give the tests that
+            move it a host of their own. Move it once the timer has started: wait for what the page shows when it
+            starts, such as the toast itself. A timer that starts after the move, such as a toast's fade once it times
+            out, waits its whole time from then, so move the clock again for it.
+        </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Skipping waits">
             <table>
                 <thead>
                     <tr>
                         <th scope="col">What waits</th>
-                        <th scope="col">How to skip it</th>
+                        <th scope="col">How long</th>
+                        <th scope="col">In bUnit</th>
+                        <th scope="col">In Playwright</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <th scope="row">
-                            Toasts, announcements and the <code>DebounceDelay</code> of an autocomplete with no
-                            <code>Search</code>
-                        </th>
+                        <th scope="row">Toasts</th>
                         <td>
-                            In bUnit, register a <code>FakeTimeProvider</code> as the <code>TimeProvider</code> before
-                            <code>AddTrailblazor()</code>, and advance it.
+                            Each closes after its <code>Duration</code>, 5 seconds by default, unless it has an action,
+                            and then fades for 200 milliseconds.
+                        </td>
+                        <td>Advance the clock past the duration, and 200 milliseconds more for the fade.</td>
+                        <td>
+                            Move the clock past the duration. <code>Tb().Toasts.WaitForAsync</code> passes over a
+                            toast that has started to fade.
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row">A tooltip's delays, which run in the browser</th>
+                        <th scope="row">Announcements</th>
+                        <td>Each stays in the live region for 7 seconds.</td>
+                        <td>
+                            Nothing to wait for: <code>FakeAnnouncer</code> keeps every message. Advance the clock to
+                            clear the live regions.
+                        </td>
+                        <td>
+                            Read them with <code>Tb().Announcements</code> while they show. A fake clock keeps them
+                            until it moves.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Autocomplete</th>
+                        <td>
+                            With no <code>Search</code>, it raises <code>OnTextChanged</code> once typing stops for its
+                            <code>DebounceDelay</code>, 200 milliseconds by default. A search still running after half
+                            a second is announced.
+                        </td>
+                        <td>Advance the clock by the delay, or set <code>DebounceDelay</code> to zero.</td>
+                        <td>Set <code>DebounceDelay</code> to zero, or move the clock.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Buttons and async content</th>
+                        <td>
+                            A click or a load that runs longer than <code>Busy.ShowDelay</code>, 200 milliseconds by
+                            default, shows as busy for at least <code>Busy.Minimum</code>, 400 milliseconds. A button's
+                            <code>Cooldown</code> keeps it off that long and counts down each second.
+                        </td>
+                        <td>
+                            Advance the clock, or set the <code>Busy</code> times to zero in
+                            <code>AddTrailblazor(options => ...)</code>.
+                        </td>
+                        <td>Move the clock, or set the <code>Busy</code> times to zero in the app under test.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Carousel</th>
+                        <td>With <code>AutoPlayInterval</code>, it turns once per interval.</td>
+                        <td>Advance the clock by the interval.</td>
+                        <td>Move the clock by the interval, or leave <code>AutoPlayInterval</code> unset.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Copy button</th>
+                        <td>It says "Copied" for 2 seconds.</td>
+                        <td>Advance the clock 2 seconds.</td>
+                        <td>Move the clock 2 seconds.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Countdown</th>
+                        <td>
+                            It starts once its first render reaches the browser, shows the time left as it changes and
+                            acts at zero.
+                        </td>
+                        <td>Advance the clock; a second at a time shows each step.</td>
+                        <td>
+                            Move the clock once its first announcement shows:
+                            <code>Tb().Announcements.ExpectAnnouncedAsync</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Timestamps</th>
+                        <td>
+                            A relative one renders again as its words change, and one with <code>FutureText</code> or
+                            <code>PastText</code> as its moment passes.
+                        </td>
+                        <td>Advance the clock, and wait for the new text with <code>WaitForAssertion</code>.</td>
+                        <td>Move the clock.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Calendar and date pickers</th>
+                        <td>
+                            Today is the clock's local date until the page is interactive, and the browser's after.
+                        </td>
+                        <td>Set the fake clock's time with <code>SetUtcNow</code>.</td>
+                        <td>Install <code>page.Clock</code> at the date you want before the page opens.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Chat, timeline, timestamps and date-time picker</th>
+                        <td>
+                            Times show in the clock's local zone when nothing nearer sets one, as the
+                            <a href="guides/time-zones">time zones guide</a> explains.
+                        </td>
+                        <td>
+                            Call <code>SetLocalTimeZone</code> on the fake clock, or cascade a
+                            <code>TimeZoneInfo</code>.
+                        </td>
+                        <td>Under Blazor Server, call <code>SetLocalTimeZone</code> on the app's fake clock.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Dialogs</th>
+                        <td>
+                            With a <code>TelemetryName</code>, <code>trailblazor.dialog.duration</code> records how
+                            long one was open.
+                        </td>
+                        <td>Advance the clock between opening and closing it.</td>
+                        <td>Move the clock between opening and closing it.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A toast or dialog with no <code>TbRoot</code></th>
+                        <td>The warning it logs waits a second, in case <code>TbRoot</code> is still starting.</td>
+                        <td>Advance the clock a second.</td>
+                        <td>Move the clock a second.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Tooltips</th>
+                        <td>Each shows after its <code>ShowDelay</code>, in the browser.</td>
+                        <td>Nothing to wait for: bUnit runs no script.</td>
                         <td>
                             Set its <code>ShowDelay</code> to zero, call <code>UseTestDefaults()</code>, or use
-                            Playwright's <code>page.Clock</code>.
+                            <code>page.Clock</code>.
                         </td>
                     </tr>
                     <tr>
                         <th scope="row">Transitions</th>
+                        <td>Dialogs, drawers, toasts and other parts fade or slide in the browser.</td>
+                        <td>Nothing to wait for: bUnit runs no CSS.</td>
                         <td>
-                            In Playwright, open a page with <code>ReducedMotion = ReducedMotion.Reduce</code>, and they
-                            finish at once. Use it only in the tests that need it: it also hides what happens while a
-                            transition runs, such as a dialog that never finishes closing because its fade never ends.
+                            Open a page with <code>ReducedMotion = ReducedMotion.Reduce</code>, and they finish at
+                            once. Use it only in the tests that need it: it also hides what happens while a transition
+                            runs, such as a dialog that never finishes closing because its fade never ends.
                         </td>
                     </tr>
                 </tbody>
@@ -2465,8 +2602,25 @@
         this.AddTrailblazor();
         time.Advance(TimeSpan.FromSeconds(5));
 
+        // Playwright under Blazor Server: the test hosts the app, with a fake clock of its own.
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        var app = new WebApplicationFactory<Program>().WithWebHostBuilder(host => host.UseUrls("http://127.0.0.1:0")
+            .ConfigureServices(services => services.AddSingleton<TimeProvider>(clock)));
+        app.UseKestrel();
+        app.StartServer();
+        await page.GotoAsync(app.ClientOptions.BaseAddress.ToString());
+        await page.Tb().Button("Save").ClickAsync();
+        var toast = await page.Tb().Toasts.WaitForAsync("Saved");
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await Expect(toast).ToBeHiddenAsync();
+
+        // Playwright under WebAssembly: the browser's clock, installed before the page opens.
+        await page.Clock.InstallAsync();
+        await page.GotoAsync(address);
+        await page.Clock.RunForAsync(5_000);
+
         // Playwright: a page with no transitions, only for a test that needs it.
-        var page = await browser.NewPageAsync(new()
+        var stillPage = await browser.NewPageAsync(new()
         {
             ReducedMotion = ReducedMotion.Reduce,
         });
