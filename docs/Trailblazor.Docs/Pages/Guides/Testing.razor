@@ -530,7 +530,7 @@
                             reads each response's text, newest first, and <code>Statuses</code> their statuses.
                             <code>StopAsync()</code> stops the response that's generating, and <code>CopyAsync()</code>,
                             <code>RetryAsync()</code> and <code>InsertAsync()</code> act on a response, the newest by
-                            default.
+                            default. <code>CopyAsync()</code> returns the text copied.
                         </td>
                     </tr>
                     <tr>
@@ -591,8 +591,9 @@
                     <tr>
                         <th scope="row"><code>CopyButton(label).CopyAsync()</code></th>
                         <td>
-                            Presses the copy button with these words, or the only one; the fake browser service's
-                            <code>Copied</code> then lists the text. <code>State</code> reads <code>idle</code>,
+                            Presses the copy button with these words, or the only one, and returns the text copied,
+                            which the fake browser service's <code>Copied</code> lists too. <code>State</code> reads
+                            <code>idle</code>,
                             <code>copied</code> or <code>failed</code>.
                         </td>
                     </tr>
@@ -2175,7 +2176,7 @@
             + "`ChooseSuggestionAsync(suggestion)` clicks a suggestion, `ResponsesAsync()` reads each "
             + "response's text, newest first, and `StatusesAsync()` their statuses. `StopAsync()` stops the "
             + "response that's generating, and `CopyAsync()`, `RetryAsync()` and `InsertAsync()` act on a "
-            + "response, the newest by default."),
+            + "response, the newest by default. With `UseFakeBrowserAsync()`, `CopyAsync()` returns the text copied."),
         new("Description list", "None; scope the page to tell several apart",
             "`DescriptionList().ValueOfAsync(term)` reads a term's value as it shows, or an empty string for a blank "
             + "one. `TermsAsync()` lists the terms."),
@@ -2207,8 +2208,8 @@
             + "`ShowFullText`, or is cut in the middle to fit its box, on an interactive page. `FullTextAsync()` "
             + "reads its whole text, and `ShownTextAsync()`, which waits the same way, what it shows."),
         new("Copy button", "Its words, or none for the only one", "`CopyButton(label).CopyAsync()` presses the "
-            + "button and returns once it shows how the copy went, and `StateAsync()` reads `idle`, `copied` or "
-            + "`failed`."),
+            + "button and returns once it shows how the copy went, with the text copied when `UseFakeBrowserAsync()` "
+            + "stands in for the clipboard, and `StateAsync()` reads `idle`, `copied` or `failed`."),
         new("Back to top", "Nothing: a page has one", "`BackToTop().ClickAsync()` presses the button, or the first "
             + "button of its `ChildContent`, once it shows and, for the round button or a Trailblazor button, waits "
             + "until the app has handled the press. `IsShownAsync()` reads whether it shows, which it does once the "

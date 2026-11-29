@@ -65,4 +65,14 @@ public static class FakeBrowser
     /// <see cref="TbBrowserLocator.SetPickedColorAsync"/> sets. Call it before the page opens the app, or reload the
     /// page after. What the page copied and saved, and the answers set, are forgotten when it loads again.</summary>
     public static Task UseFakeBrowserAsync(this IPage page) => InitScript.AddAsync(page, Script);
+
+    // The text the press copied through the fake clipboard, or null when it copied nothing or the page has no fake.
+    internal static async Task<string?> CopiedByAsync(ILocator element, Func<Task> press)
+    {
+        const string Copied = "() => window.trailblazorFakeBrowser?.copied ?? null";
+        var before = await element.EvaluateAsync<string[]?>(Copied);
+        await press();
+        var after = await element.EvaluateAsync<string[]?>(Copied);
+        return before is not null && after!.Length > before.Length ? after[^1] : null;
+    }
 }

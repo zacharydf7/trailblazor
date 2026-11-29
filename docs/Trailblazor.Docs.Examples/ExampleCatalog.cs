@@ -2779,7 +2779,9 @@ public static class ExampleCatalog
                 "`ResponsesAsync()` or `Responses` reads each response's text, newest first, and `StatusesAsync()` "
                     + "or `Statuses` reads their statuses.",
                 "`StopAsync()` stops the response that's generating.",
-                "`CopyAsync()`, `RetryAsync()` and `InsertAsync()` act on a response, the newest by default.",
+                "`CopyAsync()`, `RetryAsync()` and `InsertAsync()` act on a response, the newest by default. "
+                    + "`CopyAsync()` returns the text copied; in Playwright, call `page.UseFakeBrowserAsync()` before "
+                    + "the page opens, so the copy needs no clipboard permission.",
                 "In bUnit, pass `Generate` a stub that yields fixed chunks.",
             ],
             Telemetry =
@@ -3585,13 +3587,13 @@ public static class ExampleCatalog
             Target = new("button", "Copy the invite link"),
             Blocks = ["tb-button", "tb-icon-button", "tb-copy-button"],
             DataParts = [],
-            Scenario = new("basic", "it presses the button and checks that it says it copied, and in bUnit what "
-                + "reached the clipboard."),
+            Scenario = new("basic", "it presses the button and checks the text that reached the clipboard and that "
+                + "the button says it copied."),
             TestingTips =
             [
                 "`CopyButton(label)` finds it by its `Labels.Copy` words, kept in `data-label` while it shows how a "
-                    + "copy went, or finds the only one when no label is given. `CopyAsync()` presses it, and `State` "
-                    + "(`StateAsync()` in Playwright) reads `idle`, `copied` or `failed`.",
+                    + "copy went, or finds the only one when no label is given. `CopyAsync()` presses it and returns the "
+                    + "text copied, and `State` (`StateAsync()` in Playwright) reads `idle`, `copied` or `failed`.",
                 "A button with words is named by what it shows, so a role locator for \"Copy\" stops matching after "
                     + "a press; find it with `CopyButton()` instead.",
                 "\"Copied\" shows for two seconds, so assert it right after the press, or hold it in bUnit with a "

@@ -22,6 +22,34 @@ public class FakeBrowserTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CopyAsync_ShouldReturnTheResponse_WhenTheAiPromptCopiesIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/ai-prompt/basic");
+        var prompt = page.Tb().AiPrompt("Ask about the ridge trail");
+        await prompt.PromptAsync("What should I pack?");
+        var answer = "Two liters of water, a rain shell and the map. The ridge has no shade after noon, so add a hat.";
+
+        var copied = await prompt.CopyAsync();
+
+        Assert.Equal(answer, copied);
+        Assert.Equal([answer], await page.Tb().Browser.CopiedAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task UseFakeBrowser_ShouldLeaveDownloadsToPlaywright_WhenTheGridExports(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid/export");
+
+        var download = await page.RunAndWaitForDownloadAsync(() => page.Tb().Menu("Export").ChooseAsync("CSV"));
+
+        await using var stream = await download.CreateReadStreamAsync();
+        using var reader = new StreamReader(stream);
+        var headings = await reader.ReadLineAsync(TestContext.Current.CancellationToken);
+        Assert.Equal("Name,Region,Length in kilometers,Last hiked,Effort", headings);
+        Assert.Empty(await page.Tb().Browser.SavesAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task SetPickedColor_ShouldGiveTheEyedropperThatColor_WhenTheEyedropperIsPressed(string browser)
     {
         var page = await OpenAsync(browser, "/examples/color-picker/palette");
@@ -80,5 +108,15 @@ public class FakeBrowserTests(BrowserFixture fixture) : BrowserTest(fixture)
         await other.GotoAsync(page.Url);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => other.Tb().Browser.CopiedAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CopyAsync_ShouldReturnNull_WhenThePageHasNoFakeBrowser(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/copy-button/basic");
+        var other = await page.Context.NewPageAsync();
+        await other.GotoAsync(page.Url);
+
+        Assert.Null(await other.Tb().CopyButton().CopyAsync());
     }
 }

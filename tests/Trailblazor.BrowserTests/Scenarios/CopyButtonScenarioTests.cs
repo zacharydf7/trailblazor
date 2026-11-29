@@ -6,19 +6,18 @@ namespace Trailblazor.BrowserTests.Scenarios;
 public class CopyButtonScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task InstallCommand_ShouldSayItCopied_WhenCopied(string browser)
+    public async Task InstallCommand_ShouldReachTheClipboard_WhenCopied(string browser)
     {
         var page = await OpenAsync(browser, "/examples/copy-button/basic");
-        // Chromium copies only for a page granted the clipboard.
-        if (browser == "chromium")
-        {
-            await page.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
-        }
-
+        // UseFakeBrowserAsync stands in for the clipboard from the next load on, so copying needs no permission.
+        await page.UseFakeBrowserAsync();
+        await page.ReloadAsync();
         var copy = page.Tb().CopyButton();
 
-        await copy.CopyAsync();
+        // CopyAsync presses the button and returns the text it copied.
+        Assert.Equal("dotnet add package Trailblazor", await copy.CopyAsync());
 
+        Assert.Equal(["dotnet add package Trailblazor"], await page.Tb().Browser.CopiedAsync());
         await Expect(copy.Element).ToHaveTextAsync("Copied");
     }
 }

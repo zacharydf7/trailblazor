@@ -71,8 +71,14 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
         await Assertions.Expect(AiPrompt).Not.ToHaveAttributeAsync("data-generating", "");
     }
 
-    /// <summary>Copies a response's text. A response with no text yet throws.</summary>
-    public async Task CopyAsync(int index = 0) => await Commit.ClickedAsync(await ButtonAsync(index, "copy", "Copy"));
+    /// <summary>Copies a response's text, and returns it while <see cref="FakeBrowser.UseFakeBrowserAsync"/> stands in
+    /// for the clipboard, or null when nothing was copied or the page has no fake browser. A response with no text
+    /// yet throws.</summary>
+    public async Task<string?> CopyAsync(int index = 0)
+    {
+        var copy = await ButtonAsync(index, "copy", "Copy");
+        return await FakeBrowser.CopiedByAsync(copy, () => Commit.ClickedAsync(copy));
+    }
 
     /// <summary>Generates a response again for its prompt, and waits until it's done, stopped or failed. A prompt
     /// that's disabled or still generating throws.</summary>

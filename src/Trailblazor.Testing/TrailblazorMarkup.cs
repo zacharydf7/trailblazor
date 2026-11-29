@@ -266,6 +266,16 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
         }
     }
 
+    // The text the press copied through the kit's fake browser service, or null when it copied nothing or the app
+    // registered its own browser service.
+    public async Task<string?> CopiedByAsync(Func<Task> press)
+    {
+        var browser = services.GetService<IBrowserService>() as FakeBrowserService;
+        var before = browser?.Copied.Count ?? 0;
+        await press();
+        return browser is not null && browser.Copied.Count > before ? browser.Copied[^1] : null;
+    }
+
     private DialogService Dialogs => services.GetRequiredService<DialogService>();
 
     private BunitJSInterop Js => services.GetService<BunitJSInterop>() ?? throw new InvalidOperationException(
@@ -667,7 +677,7 @@ public sealed class TrailblazorMarkup
     public TbAiPromptDriver AiPrompt(string? label = null) => new(() => Only(_findAll("section.tb-ai-prompt")
         .Where(prompt => label is null
             || prompt.QuerySelector(":scope > [data-part=composer] > [data-part=label]")!.TextContent.Trim() == label)
-        .ToList(), "AI prompt", label));
+        .ToList(), "AI prompt", label), _scripts);
 
     /// <summary>The <c>TbChart</c> with this <c>Title</c> or <c>AriaLabel</c>, or the only one in the markup when no
     /// name is given.</summary>
@@ -787,7 +797,8 @@ public sealed class TrailblazorMarkup
     /// <summary>The <c>TbCopyButton</c> with these words, its <c>Labels.Copy</c>, such as "Copy", or the only one
     /// when none are given.</summary>
     public TbCopyButtonDriver CopyButton(string? label = null) => new(() => Only(_findAll(".tb-copy-button")
-        .Where(button => label is null || button.GetAttribute("data-label") == label).ToList(), "copy button", label));
+        .Where(button => label is null || button.GetAttribute("data-label") == label).ToList(), "copy button", label),
+        _scripts);
 
     /// <summary>The <c>TbAsyncContent</c> with this <c>Label</c>, such as "groups", or the only one when no label is
     /// given.</summary>
@@ -2397,8 +2408,9 @@ public sealed class TbChatDriver
 public sealed class TbAiPromptDriver
 {
     private readonly Func<IElement> _find;
+    private readonly ScriptCalls _scripts;
 
-    internal TbAiPromptDriver(Func<IElement> find) => _find = find;
+    internal TbAiPromptDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
     /// <summary>Each response's text, newest first.</summary>
     public IReadOnlyList<string> Responses => [.. Outputs().Select(output =>
@@ -2440,9 +2452,10 @@ public sealed class TbAiPromptDriver
             .ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
-    /// <summary>Copies a response's text; the app's <c>FakeBrowserService</c> records it. A response with no text
+    /// <summary>Copies a response's text, which the kit's <see cref="FakeBrowserService"/> records, and returns it,
+    /// or null when nothing was copied or the app registered its own <c>IBrowserService</c>. A response with no text
     /// yet throws.</summary>
-    public Task CopyAsync(int index = 0) => PressAsync(index, "copy", "Copy");
+    public Task<string?> CopyAsync(int index = 0) => _scripts.CopiedByAsync(() => PressAsync(index, "copy", "Copy"));
 
     /// <summary>Generates a response again for its prompt. A prompt that's disabled or still generating throws.
     /// </summary>
@@ -7261,16 +7274,18 @@ public sealed class TbOverlayDriver
 public sealed class TbCopyButtonDriver
 {
     private readonly Func<IElement> _find;
+    private readonly ScriptCalls _scripts;
 
-    internal TbCopyButtonDriver(Func<IElement> find) => _find = find;
+    internal TbCopyButtonDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
     /// <summary>How its last copy went, while it still shows it: <c>copied</c> or <c>failed</c>; <c>idle</c> before
     /// a copy and once the moment passes.</summary>
     public string State => _find().GetAttribute("data-state")!;
 
-    /// <summary>Presses the button, which copies through the app's <c>IBrowserService</c>. With the kit's
-    /// <see cref="FakeBrowserService"/>, <see cref="FakeBrowserService.Copied"/> then lists the text.</summary>
-    public async Task CopyAsync() => await _find().ClickAsync(new MouseEventArgs());
+    /// <summary>Presses the button, which copies through the app's <c>IBrowserService</c>, and returns the text copied.
+    /// With the kit's <see cref="FakeBrowserService"/>, <see cref="FakeBrowserService.Copied"/> lists it too. Returns
+    /// null when nothing was copied or the app registered its own <c>IBrowserService</c>.</summary>
+    public Task<string?> CopyAsync() => _scripts.CopiedByAsync(() => _find().ClickAsync(new MouseEventArgs()));
 }
 
 /// <summary>A <c>TbValidationSummary</c>, which shows only while its form has messages.</summary>

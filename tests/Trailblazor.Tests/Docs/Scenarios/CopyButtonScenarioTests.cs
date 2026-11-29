@@ -16,7 +16,8 @@ public class CopyButtonScenarioTests : BunitContext
         var cut = Render<CopyButtonExample>();
         var browser = Services.GetRequiredService<FakeBrowserService>();
 
-        await cut.Tb().CopyButton().CopyAsync();
+        // CopyAsync presses the button and returns the text it copied.
+        Assert.Equal("dotnet add package Trailblazor", await cut.Tb().CopyButton().CopyAsync());
 
         Assert.Equal(["dotnet add package Trailblazor"], browser.Copied);
         Assert.Equal("Copied", cut.Find("button").TextContent.Trim());

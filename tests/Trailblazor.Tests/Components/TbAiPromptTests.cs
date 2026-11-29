@@ -185,8 +185,9 @@ public class TbAiPromptTests : BunitContext
         var cut = RenderPrompt(Answer("The ridge trail."));
 
         await cut.Tb().AiPrompt().PromptAsync("Which trail?");
-        await cut.Tb().AiPrompt().CopyAsync();
+        var copied = await cut.Tb().AiPrompt().CopyAsync();
 
+        Assert.Equal("The ridge trail.", copied);
         Assert.Equal(["The ridge trail."], Browser.Copied);
         Assert.Equal("Copied", Announcer.Polite[^1]);
     }

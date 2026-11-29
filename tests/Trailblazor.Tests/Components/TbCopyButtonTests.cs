@@ -124,6 +124,32 @@ public class TbCopyButtonTests : BunitContext
         Assert.Empty(Announcer.Polite);
     }
 
+    [Fact]
+    public async Task CopyAsync_ShouldReturnTheCopiedText_WhenTheCopyWorks()
+    {
+        var cut = RenderButton();
+
+        Assert.Equal(Command, await cut.Tb().CopyButton().CopyAsync());
+    }
+
+    [Fact]
+    public async Task CopyAsync_ShouldReturnNull_WhenTheBrowserRefuses()
+    {
+        Browser.CanCopy = false;
+        var cut = RenderButton();
+
+        Assert.Null(await cut.Tb().CopyButton().CopyAsync());
+    }
+
+    [Fact]
+    public async Task CopyAsync_ShouldReturnNull_WhenTheAppHasItsOwnBrowserService()
+    {
+        Services.AddSingleton<IBrowserService>(new SlowBrowser(Task.FromResult(true)));
+        var cut = RenderButton();
+
+        Assert.Null(await cut.Tb().CopyButton().CopyAsync());
+    }
+
     // Shows the button until told not to.
     private sealed class ToggleHost : ComponentBase
     {

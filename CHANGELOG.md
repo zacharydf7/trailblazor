@@ -113,11 +113,15 @@ they run by version. The docs site's Upgrading page is built from both.
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 - Both testing kits' grid row helpers take a new `GridRowMatch`: a plain string still matches a row by any cell's text, `GridRowMatch.Cell(column, text)` matches one column's cell and `GridRowMatch.Key(key)` the row's `data-key`, and the new `Row(column, text)` and `RowByKey(key)` find a row the same ways. A match that finds several of the rows drawn throws instead of picking one. In a virtualized grid, the helpers scroll from the top until a matching row is drawn, so a second match further down isn't noticed; in Playwright the walk makes the grid's box taller while it runs, so it takes fewer steps. Playwright's helpers find the row by its key once matched, so a row stays found while its cells are edited.
 - `TbDataGrid` counts each finished save, whether taken or refused, and each cancel of an edit in `data-edits` on its root, once the app's handler, such as `OnCellEdit` or `OnRowEdit`, has finished, and a row being edited marks its Save and Cancel buttons (`row-save`, `row-cancel`). Both testing kits' grid helpers gain `EditCellAsync` and `CancelCellEditAsync`, which open a cell, fill its field and press Enter or Escape, and `EditRowAsync`, which returns an edit whose `Tb()`, `SaveAsync` and `CancelAsync` fill and end a row or form edit; in Playwright they wait on `data-edits`, and the text, number and time field helpers commit inside a grid's cell or row edit without leaving the field, since leaving would save the edit.
 =======
 =======
 =======
+=======
+- Both testing kits' `CopyButton().CopyAsync()` and `AiPrompt().CopyAsync()` return the text copied, or null when nothing was copied. In Playwright the text comes from `page.UseFakeBrowserAsync()`'s clipboard, so a page without it gets null; in bUnit it comes from `FakeBrowserService`, so an app with its own `IBrowserService` gets null.
+>>>>>>> e80c9d78 (Return the copied text from both kits' copy button and AI prompt CopyAsync)
 - `page.UseFakeBrowserAsync()` also gives every browser a save dialog, which `IBrowserService.SaveAsync` then uses in place of a download: `page.Tb().Browser.SavesAsync()` reads each file saved, as a `SavedFile` with its name and bytes, and `SetCancelsSaveAsync(true)` makes the user cancel, which the app hears as a canceled save, as with `FakeBrowserService.Saves` and `CancelsSave` in bUnit. A download still goes through Playwright's own download events.
 >>>>>>> 37d2d1ba (Give the Playwright fake browser a save dialog that records each file or cancels)
 - `page.UseFakeBrowserAsync()` also gives every browser an eyedropper, so a color picker shows its eyedropper button, and `page.Tb().Browser.SetPickedColorAsync(color)` sets the color it picks, as a bUnit test sets `FakeBrowserService.PickedColor`; while no color is set, it cancels.

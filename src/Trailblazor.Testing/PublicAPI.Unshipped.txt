@@ -505,7 +505,7 @@ Trailblazor.Testing.TbChatDriver.Typing.get -> string?
 Trailblazor.Testing.TrailblazorMarkup.Chat(string? name = null) -> Trailblazor.Testing.TbChatDriver!
 Trailblazor.Testing.TbAiPromptDriver
 Trailblazor.Testing.TbAiPromptDriver.ChooseSuggestionAsync(string! suggestion) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbAiPromptDriver.CopyAsync(int index = 0) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbAiPromptDriver.CopyAsync(int index = 0) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.TbAiPromptDriver.InsertAsync(int index = 0) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbAiPromptDriver.PromptAsync(string! prompt) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbAiPromptDriver.Responses.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -650,7 +650,7 @@ Trailblazor.Testing.TbDescriptionListDriver.ValueOf(string! term) -> string!
 Trailblazor.Testing.TrailblazorMarkup.DescriptionList() -> Trailblazor.Testing.TbDescriptionListDriver!
 Trailblazor.Testing.TbTextDriver.ShownText.get -> string!
 Trailblazor.Testing.TbCopyButtonDriver
-Trailblazor.Testing.TbCopyButtonDriver.CopyAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCopyButtonDriver.CopyAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.TbCopyButtonDriver.State.get -> string!
 Trailblazor.Testing.TrailblazorMarkup.CopyButton(string? label = null) -> Trailblazor.Testing.TbCopyButtonDriver!
 Trailblazor.Testing.FakeDialogService.AnswerPrompt.get -> System.Func<Trailblazor.DialogReference!, string?>?
