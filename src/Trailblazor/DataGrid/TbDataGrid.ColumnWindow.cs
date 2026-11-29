@@ -68,7 +68,10 @@ public partial class TbDataGrid<TItem>
         VirtualizeColumns ? LeadCount + _columnPlaces[column.Key] + 1 : null;
 
     // A width the grid knows before the column is drawn: the user's, or else Width in px or rem, or else the default.
-    private double PixelsOf(TbColumn<TItem> column)
+    private double PixelsOf(TbColumn<TItem> column) => KnownPixelsOf(column) ?? DefaultColumnWidth;
+
+    // The width the user resized the column to, or its Width in px or rem, or null when neither is known.
+    private double? KnownPixelsOf(TbColumn<TItem> column)
     {
         if (_widths.TryGetValue(column.Key, out var width))
         {
@@ -79,7 +82,7 @@ public partial class TbDataGrid<TItem>
         var (number, scale) = given.EndsWith("rem", StringComparison.Ordinal) ? (given[..^3], _remPixels)
             : given.EndsWith("px", StringComparison.Ordinal) ? (given[..^2], 1) : ("", 0);
         return double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out var size) && size > 0
-            ? size * scale : DefaultColumnWidth;
+            ? size * scale : null;
     }
 
     // The unpinned columns' keys, as a JSON array, and widths, which the script reads to work out which are in view.

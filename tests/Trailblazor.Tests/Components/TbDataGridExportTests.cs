@@ -308,6 +308,94 @@ public class TbDataGridExportTests : BunitContext
     }
 
     [Fact]
+    public async Task ExportExcelAsync_ShouldWriteEachColumnsFormatWidthAndTheTotals_WhenTheGridHasThem()
+    {
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.ChildContent, (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<TbColumn<Hike>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Name));
+            builder.AddAttribute(2, nameof(TbColumn<Hike>.Width), "14rem");
+            builder.CloseComponent();
+            builder.OpenComponent<TbColumn<Hike>>(3);
+            builder.AddAttribute(4, nameof(TbColumn<Hike>.Field),
+                (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.LengthKm));
+            builder.AddAttribute(5, nameof(TbColumn<Hike>.Format), "N2");
+            builder.AddAttribute(6, nameof(TbColumn<Hike>.Width), "70px");
+            builder.AddAttribute(7, nameof(TbColumn<Hike>.Aggregate), ColumnAggregate.Sum);
+            builder.CloseComponent();
+        })));
+
+        var workbook = await ExcelAsync(cut);
+
+        var styles = PartOf(workbook, "xl/styles.xml");
+        var format = styles.Descendants(Sheet + "numFmt").Single(each => (string?)each.Attribute("numFmtId") == "165");
+        Assert.Equal("#,##0.00", (string?)format.Attribute("formatCode"));
+        var sheet = PartOf(workbook, "xl/worksheets/sheet1.xml");
+        Assert.Equal([("1", "32"), ("2", "10")], sheet.Descendants(Sheet + "col")
+            .Select(col => ((string?)col.Attribute("min"), (string?)col.Attribute("width"))));
+        var rows = sheet.Descendants(Sheet + "row").ToList();
+        var length = rows[1].Elements(Sheet + "c").Last();
+        Assert.Equal(("6", "6.4"), ((string?)length.Attribute("s"), length.Value));
+        var totals = rows[^1].Elements(Sheet + "c").ToList();
+        Assert.Equal(("1", "Totals"), ((string?)totals[0].Attribute("s"), totals[0].Value));
+        Assert.Equal("7", (string?)totals[1].Attribute("s"));
+        Assert.Equal(23.7, double.Parse(totals[1].Value, CultureInfo.InvariantCulture), 6);
+    }
+
+    [Fact]
+    public async Task ExportExcelAsync_ShouldWriteACountAsWholeRowsAndADateAsADate_WhenTheyAreTotals()
+    {
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.Items, Hikes)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.ChildContent, (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<TbColumn<Hike>>(0);
+            builder.AddAttribute(1, nameof(TbColumn<Hike>.Field),
+                (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.LengthKm));
+            builder.AddAttribute(2, nameof(TbColumn<Hike>.Format), "P0");
+            builder.AddAttribute(3, nameof(TbColumn<Hike>.Aggregate), ColumnAggregate.Count);
+            builder.CloseComponent();
+            builder.OpenComponent<TbColumn<Hike>>(4);
+            builder.AddAttribute(5, nameof(TbColumn<Hike>.Field),
+                (System.Linq.Expressions.Expression<Func<Hike, object?>>)(hike => hike.Walked));
+            builder.AddAttribute(6, nameof(TbColumn<Hike>.Aggregate), ColumnAggregate.Max);
+            builder.CloseComponent();
+        })));
+
+        var workbook = await ExcelAsync(cut);
+
+        var formats = PartOf(workbook, "xl/styles.xml").Descendants(Sheet + "numFmt")
+            .ToDictionary(each => (string)each.Attribute("numFmtId")!, each => (string)each.Attribute("formatCode")!);
+        var styles = PartOf(workbook, "xl/styles.xml").Descendants(Sheet + "cellXfs").Single().Elements().ToList();
+        var totals = PartOf(workbook, "xl/worksheets/sheet1.xml").Descendants(Sheet + "row").Last()
+            .Elements(Sheet + "c").ToList();
+        var count = styles[int.Parse((string)totals[0].Attribute("s")!, CultureInfo.InvariantCulture)];
+        var date = styles[int.Parse((string)totals[1].Attribute("s")!, CultureInfo.InvariantCulture)];
+        Assert.Equal(("3", "#,##0", "1"), (totals[0].Value, formats[(string)count.Attribute("numFmtId")!],
+            (string?)count.Attribute("fontId")));
+        Assert.Equal(("46212", "14", "1"), (totals[1].Value, (string?)date.Attribute("numFmtId"),
+            (string?)date.Attribute("fontId")));
+    }
+
+    [Theory]
+    [InlineData("N2", "#,##0.00")]
+    [InlineData("n0", "#,##0")]
+    [InlineData("F1", "0.0")]
+    [InlineData("P0", "0%")]
+    [InlineData("D4", "0000")]
+    [InlineData("C", "\"$\"#,##0.00")]
+    [InlineData("0.0#", "0.0#")]
+    [InlineData("#,##0 %", "#,##0 %")]
+    [InlineData("G", null)]
+    [InlineData("yyyy-MM-dd", null)]
+    [InlineData(null, null)]
+    public void NumberFormatOf_ShouldGiveTheMatchingExcelFormat_WhenGivenADotNetFormat(string? format, string? excel)
+    {
+        Assert.Equal(excel, XlsxExport.NumberFormatOf(format, new CultureInfo("en-US")));
+    }
+
+    [Fact]
     public async Task ExportExcelAsync_ShouldKeepEmoji_WhenTheTextOrTheSheetNameHasThem()
     {
         var cut = RenderHikes(parameters => parameters.Add(grid => grid.ExportFileName, "Hikes 🌲"),

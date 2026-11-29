@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Components;
 
@@ -43,7 +44,11 @@ public partial class TbDataGrid<TItem>
     }
 
     /// <summary>The rows as an Excel workbook (.xlsx) of one sheet, with a bold header row that stays in view. Numbers,
-    /// dates and yes-or-no values stay values a spreadsheet can sum and sort; other cells hold the grid's text. Only
+    /// dates and yes-or-no values stay values a spreadsheet can sum and sort; other cells hold the grid's text. A
+    /// column's numeric <see cref="TbColumn{TItem}.Format"/>, such as <c>"N2"</c>, <c>"P0"</c> or <c>"C"</c>, becomes
+    /// its number format, and other formats leave it General. A column the user resized, or whose
+    /// <see cref="TbColumn{TItem}.Width"/> is in px or rem, keeps that width. The totals of columns with an aggregate
+    /// end the sheet in bold, without each group's. Only
     /// columns with a <see cref="TbColumn{TItem}.Field"/> or an <see cref="TbColumn{TItem}.ExportBy"/> are exported,
     /// shown rows grouped by <see cref="Groups"/> come group by group, and a grid with a <see cref="DataProvider"/>
     /// asks it for every row, except for <see cref="GridExportRows.Selected"/>.</summary>
@@ -74,7 +79,25 @@ public partial class TbDataGrid<TItem>
         CsvExport.Write(columns.Select(column => column.ExportHeading), CellsOf(columns, items));
 
     private byte[] ExcelOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items) =>
-        XlsxExport.Write(ExportName, [.. columns.Select(column => column.ExportHeading)], CellsOf(columns, items));
+        XlsxExport.Write(ExportName, [.. columns.Select(column => column.ExportHeading)],
+            [.. columns.Select(column => new XlsxColumn(ExcelFormatOf(column.Format), KnownPixelsOf(column)))],
+            CellsOf(columns, items), columns.Any(column => column.HasTotal) ? ExcelTotalsOf(columns, items) : null);
+
+    private static string? ExcelFormatOf(string? format) => XlsxExport.NumberFormatOf(format, CultureInfo.CurrentCulture);
+
+    // A total is written as a value, not text, so a spreadsheet can use it, in the format the grid writes it with; the
+    // first column names the row unless it has a total.
+    private List<XlsxTotal> ExcelTotalsOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items)
+    {
+        var totals = TotalsOf(items);
+        var name = Text(Labels.Totals, TbStrings.DataGridTotals);
+        return [.. columns.Select((column, at) =>
+        {
+            var total = column.InShownZone(totals.GetValueOrDefault(column.Key));
+            return total is null && at == 0 ? new XlsxTotal(new ExportCell(name, name), null)
+                : new XlsxTotal(new ExportCell(total, column.TotalTextOf(total)), ExcelFormatOf(column.TotalFormatOf(total)));
+        })];
+    }
 
     private byte[] PdfOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items, GridExportRows rows) =>
         PdfExport.Write(ExportFileName ?? AriaLabel ?? "Export", [.. columns.Select(column => column.ExportHeading)],

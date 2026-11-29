@@ -54,7 +54,9 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
     /// without a format. A <see cref="DateTimeOffset"/> is shown, filtered and exported in the shared time zone, as
     /// timestamps and chat times are, which <see cref="TimeSettings.TimeZone"/> describes. An editable
     /// <see cref="DateOnly"/> column's custom format, such as <c>"yyyy-MM-dd"</c>, is also its date box's, while a
-    /// standard one such as <c>"d"</c> leaves the box in the culture's short date.</summary>
+    /// standard one such as <c>"d"</c> leaves the box in the culture's short date. A numeric format, standard such as
+    /// <c>"N2"</c>, <c>"P0"</c> or <c>"C"</c> or custom from digits, grouping, a point and a percent sign, is also the
+    /// column's number format in an Excel export; others leave it General there.</summary>
     [Parameter]
     public string? Format { get; set; }
 
@@ -380,6 +382,16 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
 
         return decimals.Average();
     }
+
+    // The format a total is written with in a spreadsheet, in step with TotalTextOf: a count as whole rows, and an
+    // average the column's format can't show is left to the spreadsheet.
+    internal string? TotalFormatOf(object? total) => total switch
+    {
+        _ when AggregateBy is not null => Format,
+        { } whole when Aggregate == ColumnAggregate.Count && NumberTypes.IsWhole(whole.GetType()) => "N0",
+        decimal when Aggregate == ColumnAggregate.Average && _averageNeedsFallback => null,
+        _ => Format,
+    };
 
     // A count is whole rows whatever the format; an unformatted whole-number or decimal average shows two decimals.
     internal string? TotalTextOf(object? total) => total switch
