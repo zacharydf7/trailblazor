@@ -74,6 +74,19 @@ public class TbDataGridAddTests : BunitContext
             new GridEditKeyEventArgs { Key = key });
 
     [Fact]
+    public async Task AddRow_ShouldNumberTheNewRowBeforeTheRows_WhenTheGridIsPaged()
+    {
+        var cut = RenderHikes();
+        cut.Render(parameters => parameters.Add(grid => grid.PageSize, 2));
+
+        await cut.Tb().Grid("Hikes").AddRowAsync();
+
+        Assert.Equal("3", cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Equal("2", cut.Find("tr[data-new]").GetAttribute("aria-rowindex"));
+        Assert.Equal("3", cut.Find("tr[data-part=row]:not([data-new])").GetAttribute("aria-rowindex"));
+    }
+
+    [Fact]
     public async Task AddRow_ShouldOpenANewRowAtTheTopWithAFieldPerEditableCell_WhenPressed()
     {
         var cut = RenderHikes();

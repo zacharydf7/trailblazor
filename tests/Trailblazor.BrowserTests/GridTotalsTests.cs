@@ -51,6 +51,26 @@ public class GridTotalsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PagedGrid_ShouldMoveThroughTheRowsItShows_WhenItNumbersThemAmongEveryRow(string browser)
+    {
+        var page = await OpenTotalsAsync(browser);
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Trail totals" });
+        await page.GetByRole(AriaRole.Navigation, new() { Name = "Pages of Trail totals" })
+            .GetByRole(AriaRole.Button, new() { Name = "Next page" }).ClickAsync();
+        await Expect(grid.Locator("tbody tr[data-part=row]").First).ToHaveAttributeAsync("aria-rowindex", "6");
+        await Expect(grid).ToHaveAttributeAsync("aria-rowcount", "9");
+        await grid.GetByRole(AriaRole.Gridcell, new() { Name = "Fern Gully" }).ClickAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(grid.GetByRole(AriaRole.Gridcell, new() { Name = "Summit Gate" })).ToBeFocusedAsync();
+
+        // The rows before the page's first aren't drawn, so Up from it goes to the filter row above it.
+        await page.Keyboard.PressAsync("ArrowUp");
+        await page.Keyboard.PressAsync("ArrowUp");
+
+        await Expect(grid.Locator("thead tr[data-part=filters]:focus-within")).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Totals_ShouldLeaveTheFocusedRowInView_WhenTheRowsScrollUnderThem(string browser)
     {
         var page = await OpenAsync(browser, "/grid-totals");

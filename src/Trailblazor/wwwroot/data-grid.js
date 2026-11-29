@@ -657,7 +657,8 @@ export function createDataGrid(table, waitForReorder) {
 // Tab order.
 function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
     const isGrid = () => isGridRole(table);
-    const isVirtual = () => table.hasAttribute('aria-rowcount');
+    // A paged grid numbers its rows too, but draws every row of its page.
+    const isVirtual = () => table.hasAttribute('data-virtual-rows');
     const originalTabIndex = element => 'tbTab' in element.dataset ? element.dataset.tbTab
         : element.getAttribute('tabindex');
     const controlsOf = cell => [...cell.querySelectorAll(focusable)].filter(element =>

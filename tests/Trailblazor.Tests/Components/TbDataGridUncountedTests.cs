@@ -169,6 +169,17 @@ public class TbDataGridUncountedTests : BunitContext
     }
 
     [Fact]
+    public async Task Pager_ShouldNumberThePagesRowsAndCountMinusOne_WhenMoreFollow()
+    {
+        var cut = RenderTrails();
+
+        await cut.Tb().Grid("Trails").GoToPageAsync(2);
+
+        Assert.Equal("-1", cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Equal(["4", "5"], cut.FindAll("tbody tr[data-part=row]").Select(row => row.GetAttribute("aria-rowindex")));
+    }
+
+    [Fact]
     public void Virtualize_ShouldCountTheRows_WhenThePageItAskedForSaysNoMoreFollow()
     {
         var cut = RenderTrails(pageSize: null,

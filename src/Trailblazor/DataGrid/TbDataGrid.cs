@@ -755,7 +755,14 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private bool SelectsAllMatching => SelectionMode == SelectionMode.Multiple && DataProvider is not null && !IsTree
         && AllMatchingChanged.HasDelegate;
 
-    // A virtualized table's aria-rowcount and aria-rowindex count its header rows too.
+    // A virtualized or paged table shows only some of its rows, so it numbers them among all of them. A detail row has
+    // no number of its own, and a paged tree's provider counts only its top rows, so those leave numbering to the page.
+    private bool NumbersRows => Virtualize || _pageSize is not null && DetailTemplate is null && !IsTree;
+
+    // Rows being added come before the body, so they are numbered from just under the headers.
+    private int? RowIndexOf(int at) => NumbersRows ? RowsAboveBody + at + 1 : null;
+
+    // A numbered table's aria-rowcount and aria-rowindex count its header rows too.
     private int HeaderRowCount => BandDepth + (HasFilterRow ? 2 : 1);
 
     // The rows being added, which a virtualized grid keeps above the rows it draws as they scroll.
@@ -833,7 +840,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private bool CanEdit(TbColumn<TItem> column) => column.Editor != ColumnEditor.None
         && (HasEditHandler || column.CanSet);
 
-    // A failed, loading or empty grid shows one row saying so, which a virtualized table counts and numbers too, so
+    // A failed, loading or empty grid shows one row saying so, which a numbered table counts and numbers too, so
     // the keyboard can reach it.
     private bool ShowsStatus => _failed || HasNoRows && (IsLoading || NewRowCount == 0);
 
@@ -1301,7 +1308,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         builder.AddComponentParameter(2, nameof(GridRow<TItem>.Selected), selected);
         builder.AddComponentParameter(3, nameof(GridRow<TItem>.Class), rowClass);
         builder.AddComponentParameter(4, nameof(GridRow<TItem>.Label), label);
-        builder.AddComponentParameter(5, nameof(GridRow<TItem>.Version), (LinesVersion, RowVersion?.Invoke(item)));
+        // A numbered row draws again when its place changes, as when a provider sorts the page it shows.
+        builder.AddComponentParameter(5, nameof(GridRow<TItem>.Version),
+            (LinesVersion, RowVersion?.Invoke(item), RowIndexOf(at)));
         builder.AddComponentParameter(6, nameof(GridRow<TItem>.Editing),
             _edit is { } edit && Equals(edit.Key, key) ? (edit, _editVersion) : null);
         var expanded = HasDetails && IsExpanded(item);

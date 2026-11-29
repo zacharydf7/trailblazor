@@ -16246,9 +16246,11 @@ public static class ExampleCatalog
                     + "its column's header. They carry no `aria-selected`, since they can't be selected.",
                 "A pinned column moves to its side of the table in the page's order too, so screen readers and Tab "
                     + "reach its cells in the order they show.",
-                "With `Virtualize`, the table's `aria-rowcount` holds the number of rows, headers, pinned rows and "
-                    + "rows being added included, and each drawn row's `aria-rowindex` its place, so screen readers "
-                    + "can say where a row is among rows that aren't drawn.",
+                "With `Virtualize` or a `PageSize`, the table's `aria-rowcount` holds the number of rows, headers, "
+                    + "pinned rows and rows being added included, and each drawn row's `aria-rowindex` its place, so "
+                    + "screen readers can say where a row is among rows that aren't drawn, such as row 4 for the first "
+                    + "row of page 2. A `DataProvider` that doesn't count its rows makes the count -1. A paged grid "
+                    + "with a `DetailTemplate`, or with child rows, leaves both out.",
                 "While rows load the table is `aria-busy`, and while a group from a `DataProvider` loads its rows, "
                     + "its heading row is.",
                 "When a group from a `DataProvider` fails to load its rows, the grid reads out that the rows "

@@ -1706,6 +1706,40 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
+    public void Paged_ShouldCountEveryRowAndNumberThePagesRowsAmongThem_WhenOnALaterPage()
+    {
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.PageSize, 2)
+            .Add(grid => grid.Page, 2));
+
+        Assert.Equal("6", cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Equal("1", cut.Find("thead tr").GetAttribute("aria-rowindex"));
+        Assert.Equal(["4", "5"], cut.FindAll("tbody tr[data-part=row]").Select(row => row.GetAttribute("aria-rowindex")));
+    }
+
+    [Fact]
+    public async Task Paged_ShouldNumberTheRowsAgain_WhenASortMovesThemOnThePage()
+    {
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.PageSize, 5));
+
+        await cut.Tb().Grid("Trails").SortAsync("Name");
+
+        Assert.Equal(["Cedar Flats", "Eagle Ridge", "Fern Gully", "Lake Camp", "Pine Hollow"], Names(cut));
+        Assert.Equal(["2", "3", "4", "5", "6"], cut.FindAll("tbody tr[data-part=row]")
+            .Select(row => row.GetAttribute("aria-rowindex")));
+    }
+
+    [Fact]
+    public void Paged_ShouldLeaveRowNumbersToThePageOrder_WhenRowsHaveDetails()
+    {
+        RenderFragment<Trail> detail = trail => builder => builder.AddContent(0, trail.Name);
+        var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.PageSize, 2)
+            .Add(grid => grid.DetailTemplate, detail));
+
+        Assert.Null(cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Empty(cut.FindAll("tr[aria-rowindex]"));
+    }
+
+    [Fact]
     public void Virtualize_ShouldCountEveryRowAndPlaceEachDrawnOne_WhenItemsAreHeld()
     {
         var cut = RenderTrails(configure: parameters => parameters.Add(grid => grid.Virtualize, true)
