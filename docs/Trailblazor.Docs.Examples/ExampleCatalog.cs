@@ -3613,9 +3613,10 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"install-command\"`, it counts `trailblazor.control.shown` as it "
-                    + "first renders interactively, and `trailblazor.control.used` with the action `copied` or "
-                    + "`failed`, both tagged with the name and `trailblazor.component` `TbCopyButton`. The text it "
-                    + "copies is never recorded.",
+                    + "first renders interactively, `trailblazor.control.used` with the action `copied` for each "
+                    + "copy, and `trailblazor.control.failed` with the action `copy` when the browser refuses one, all "
+                    + "tagged with the name and `trailblazor.component` `TbCopyButton`. The text it copies is never "
+                    + "recorded.",
             ],
         },
         new("button-group", "Button group", ExampleCategory.Actions,

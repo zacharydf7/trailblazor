@@ -138,7 +138,9 @@
                 <strong>Buttons, icon buttons, links, list items, toggle items, checkboxes and switches:</strong> shown
                 as they first render, and used each time they are clicked, pressed or changed. A switch counts that it
                 changed, never to what. A click a busy button ignores counts as used with the action
-                <code>ignored_busy</code>.
+                <code>ignored_busy</code>. A copy button counts each copy as used with the action
+                <code>copied</code>, and a copy the browser refuses in <code>trailblazor.control.failed</code> with the
+                action <code>copy</code>.
             </li>
             <li>
                 <strong>Toolbar buttons:</strong> shown as they render, and used each time they're chosen, in the

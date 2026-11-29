@@ -62,7 +62,7 @@ public sealed class TelemetryRecorder : IDisposable
     public IReadOnlyList<TelemetryMeasurement> Used(string telemetryName, string? action = null) =>
         Read("trailblazor.control.used", telemetryName, action);
 
-    /// <summary>Each failed load, search, export or upload of a control with this name
+    /// <summary>Each failed load, search, export, upload or copy of a control with this name
     /// (<c>trailblazor.control.failed</c>), or only those with this <c>trailblazor.action</c>, such as <c>load</c>,
     /// when <paramref name="action"/> is given.</summary>
     public IReadOnlyList<TelemetryMeasurement> Failed(string telemetryName, string? action = null) =>

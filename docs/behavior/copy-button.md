@@ -32,6 +32,7 @@ Nothing of its own: a tap presses it, as any button.
 
 - [x] Before the page is interactive it's turned off, since copying runs in the browser. `TbCopyButtonTests.Render_ShouldBeOff_WhenThePageIsStatic`
 - [x] With a `TelemetryName` it counts copies, never what was copied. `TbCopyButtonTests.Telemetry_ShouldCountCopies_WhenNamed`
+- [x] A copy the browser refuses counts as a failure with the action `copy`, not as a use. `TbCopyButtonTests.Telemetry_ShouldCountAFailureAndNoUse_WhenTheBrowserRefusesTheCopy`
 - [x] A button that goes away while it copies says nothing and leaves nothing running. `TbCopyButtonTests.CopyAsync_ShouldLeaveNothingRunning_WhenTheButtonGoesAwayMidCopy`
 - [x] In forced colors, the button keeps a border. `ForcedColorsTests.Example_ShouldDrawABorderAroundEachButtonAndSurface_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`

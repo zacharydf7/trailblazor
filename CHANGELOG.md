@@ -111,6 +111,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-29
 
+- `TbCopyButton` counts a copy the browser refuses in `trailblazor.control.failed` with the action `copy`, in place of a use with the action `failed`, so `trailblazor.control.used` counts only copies that worked.
 - `TbDataGrid` marks its root with `data-saving` while an edit's save runs, and its table with `data-scrolling` while it waits for rows it asked for to be drawn, such as a row it scrolled to or a tree row's children. When no row they look for is drawn, the Playwright kit's row helpers wait for both to clear before walking a virtualized grid, so the walk no longer undoes the grid's scroll to a row it just saved, or the focus that follows.
 - With `AllMatching`, selecting every matching row in `TbDataGrid` reads out how many rows that is, such as "12 selected", or "All matching rows selected" when the provider hasn't counted them. New `DataGridLabels.AllMatchingSelected`, which defaults to `TbStrings.DataGridAllMatchingSelected`.
 - A paged `TbDataGrid` sets `aria-rowcount` to the number of rows, headers, pinned rows, totals and rows being added included (or -1 when its provider doesn't count them), and sets each drawn row's `aria-rowindex` to its place among them, as a virtualized grid does. A grid with a `DetailTemplate`, or a tree, leaves them out as before. A virtualized grid's table also carries `data-virtual-rows`.

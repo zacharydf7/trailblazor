@@ -245,6 +245,20 @@ public class TbCopyButtonTests : BunitContext
     }
 
     [Fact]
+    public async Task Telemetry_ShouldCountAFailureAndNoUse_WhenTheBrowserRefusesTheCopy()
+    {
+        Browser.CanCopy = false;
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderButton(parameters => parameters.Add(button => button.TelemetryName, "install-command"));
+
+        await cut.Tb().CopyButton().CopyAsync();
+
+        var failed = Assert.Single(telemetry.Failed("install-command"));
+        Assert.Equal(("copy", "TbCopyButton"), (failed.Action, failed.Component));
+        Assert.Empty(telemetry.Used("install-command"));
+    }
+
+    [Fact]
     public async Task Copyable_ShouldCopyTheFieldsText_WhenTheTextFieldsButtonIsPressed()
     {
         var cut = Render<TbTextField<string>>(parameters => parameters.Add(field => field.Label, "API key")

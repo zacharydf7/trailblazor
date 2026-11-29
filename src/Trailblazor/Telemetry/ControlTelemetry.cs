@@ -43,6 +43,15 @@ internal sealed class ControlTelemetry(IServiceProvider services, Type component
         }
     }
 
+    // A failure that throws nothing for the app to fix, such as a copy the browser refused, is counted but not logged.
+    public void Failed(string? telemetryName, string action)
+    {
+        if (telemetryName is not null)
+        {
+            Service?.ControlFailed(telemetryName, component, action);
+        }
+    }
+
     // A span around a call to the app's data, for a control with a TelemetryName; Finish ends it.
     public Activity? StartSpan(string? telemetryName, string action) =>
         telemetryName is null ? null : Service?.StartSpan(telemetryName, component, action);
