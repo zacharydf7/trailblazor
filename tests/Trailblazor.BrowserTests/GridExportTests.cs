@@ -57,4 +57,35 @@ public class GridExportTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(Named("Trail list.pdf", browser), download.SuggestedFilename);
         Assert.Equal("%PDF-1.4"u8.ToArray(), (await ContentOf(download))[..8]);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Print_ShouldShowTheRowsWithoutTheControls_WhenThePageIsPrinted(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid");
+        var grid = page.Locator("[data-part=grid]")
+            .Filter(new() { Has = page.GetByLabel("Trail list", new() { Exact = true }) });
+        await Expect(grid.Locator("[data-part=pager]")).ToBeVisibleAsync();
+
+        await page.EmulateMediaAsync(new() { Media = Media.Print });
+
+        await Expect(grid.Locator("[data-part=toolbar]")).ToBeHiddenAsync();
+        await Expect(grid.Locator("[data-part=pager]")).ToBeHiddenAsync();
+        await Expect(grid.GetByRole(AriaRole.Row)).Not.ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Print_ShouldGrowAGridWithAHeightButKeepAVirtualizedOnesBox_WhenThePageIsPrinted(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid");
+        ILocator Box(string name) => page.Locator("[data-part=grid]")
+            .Filter(new() { Has = page.GetByLabel(name, new() { Exact = true }) }).Locator("[data-part=scroll]");
+        // The fade's attribute is set and read in one script, so the box's resize can't clear it in between.
+        const string Read = "box => { box.setAttribute('data-more-right', ''); const style = getComputedStyle(box); "
+            + "return [style.maxBlockSize, style.maskImage, getComputedStyle(box.querySelector('thead')).position]; }";
+
+        await page.EmulateMediaAsync(new() { Media = Media.Print });
+
+        Assert.Equal(["none", "none", "static"], await Box("Trail markers").EvaluateAsync<string[]>(Read));
+        Assert.Equal("auto", await Box("Readings").EvaluateAsync<string>("box => getComputedStyle(box).overflowY"));
+    }
 }

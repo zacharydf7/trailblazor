@@ -13462,6 +13462,45 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
             background: CanvasText;
         }
     }
+
+    /* A printed grid is its rows: the controls go, the box no longer fades, nothing sticks, so the headings repeat on
+       each sheet, and the box grows to hold every row drawn. A virtualized grid keeps its box, since the space for its
+       rows not drawn would print as blank sheets. The important rules beat the Height the grid sets on the box and the
+       fade's more specific rules. */
+    @media print {
+        .tb-data-grid__toolbar,
+        .tb-data-grid__batch-bar,
+        .tb-data-grid__filters,
+        .tb-data-grid__pager,
+        .tb-data-grid__resize,
+        .tb-data-grid__column-menu,
+        .tb-data-grid [data-part="filter-menu"] {
+            display: none;
+        }
+
+        .tb-data-grid__scroll {
+            mask-image: none !important;
+        }
+
+        .tb-data-grid:not(.tb-data-grid--virtual) > .tb-data-grid__scroll:not(:has(> [data-virtual-columns])) {
+            overflow: visible;
+            max-block-size: none !important;
+        }
+
+        .tb-data-grid--fill:not(.tb-data-grid--virtual) {
+            block-size: auto;
+        }
+
+        .tb-data-grid thead,
+        .tb-data-grid tfoot,
+        .tb-data-grid__table [data-pinned] {
+            position: static;
+        }
+
+        .tb-data-grid tbody tr {
+            break-inside: avoid;
+        }
+    }
 }
 
 @layer tb.utilities {

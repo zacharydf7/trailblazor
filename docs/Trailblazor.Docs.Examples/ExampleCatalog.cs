@@ -15176,7 +15176,10 @@ public static class ExampleCatalog
                     + "formula gets an apostrophe in front. A column drawn only by its `CellTemplate`, such as Effort "
                     + "here, is exported with the value its `ExportBy` gives, and left out without one; on a column "
                     + "with a `Field`, `ExportBy` writes its value in place of the field's. `ExportTitle` gives a column "
-                    + "another heading in the files, such as Length in kilometers here.",
+                    + "another heading in the files, such as Length in kilometers here. A printed grid shows its rows "
+                    + "without the toolbar, filters, pager or menus, at full height, with the headings repeated on each "
+                    + "sheet. It prints the rows drawn, and a virtualized grid only its box, so print every row from "
+                    + "the PDF.",
                     typeof(DataGridExportExample)),
                 new("toolbar", "Toolbar", "`ToolbarContent` puts your own content, here the grid's title and a button, "
                     + "at the start of the bar above the rows, before built-in controls such as the Export menu.",
