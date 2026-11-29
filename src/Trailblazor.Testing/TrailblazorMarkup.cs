@@ -196,6 +196,44 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
 
     public Task WaitForAsync(Func<bool> done) => waitFor(done);
 
+    // For each Virtualize still in use, the call its script makes once the spacer above its rows, so many pixels tall,
+    // scrolls into view. The callbacks are Blazor's own type, so they're called by the name the script uses. No
+    // separation between the spacers leaves the Virtualize its own row height. bUnit's markup doesn't say which grid
+    // each draws for.
+    public IReadOnlyList<Func<float, Task>> VirtualizeScrolls()
+    {
+        List<Func<float, Task>> scrolls = [];
+        foreach (var handed in Js.Invocations["Blazor._internal.Virtualize.init"]
+            .Select(call => call.Arguments.ElementAtOrDefault(0)).OfType<object>().Distinct())
+        {
+            if (Live(() => handed.GetType().GetProperty("Value")!.GetValue(handed)) is not { } callbacks)
+            {
+                continue;
+            }
+
+            var scrolled = callbacks.GetType().GetMethod("OnSpacerBeforeVisible")!;
+            scrolls.Add(spacerSize => InvokeAsync(() =>
+            {
+                scrolled.Invoke(callbacks, [spacerSize, 0f, 1_000_000_000f]);
+                return Task.CompletedTask;
+            }));
+        }
+
+        return scrolls;
+    }
+
+    private static object? Live(Func<object?> read)
+    {
+        try
+        {
+            return read();
+        }
+        catch (System.Reflection.TargetInvocationException error) when (error.InnerException is ObjectDisposedException)
+        {
+            return null;
+        }
+    }
+
     // The closed dialogs the app has answered, as TbRoot's dialog host counts them for the Playwright helpers.
     public int AnsweredDialogs => Dialogs.Answered;
 
@@ -5490,7 +5528,9 @@ public sealed class TbTreeDriver
     }
 }
 
-/// <summary>A <c>TbDataGrid</c>, found by its table's accessible name.</summary>
+/// <summary>A <c>TbDataGrid</c>, found by its table's accessible name. The row helpers take a
+/// <see cref="GridRowMatch"/>: a plain string finds the row with a cell whose text is exactly that, and a match can
+/// also name a column or a key. Columns are found by their header's title.</summary>
 public sealed class TbGridDriver
 {
     private readonly Func<IElement> _find;
@@ -5554,30 +5594,102 @@ public sealed class TbGridDriver
             .Select(cell => cell.TextContent.Trim())])];
 
     /// <summary>The row with a cell whose text is exactly this.</summary>
-    public IElement Row(string cell)
+    public IElement Row(string cell) => RowOf(cell);
+
+    /// <summary>The row whose cell under the column with this title has exactly this text, such as
+    /// <c>Row("City", "Oslo")</c> for one of two rows that share a value in another column.</summary>
+    public IElement Row(string column, string text) => RowOf(GridRowMatch.Cell(column, text));
+
+    /// <summary>The row whose <c>data-key</c> is this, the text of its <c>KeySelector</c> key, such as
+    /// <c>"1042"</c>.</summary>
+    public IElement RowByKey(string key) => RowOf(GridRowMatch.Key(key));
+
+    // The one row the match finds among the grid's own rows, not those of a grid in a row's details.
+    private IElement RowOf(GridRowMatch row)
     {
-        var rows = _find().QuerySelectorAll("tbody tr[data-part=row]")
-            .Where(row => row.Children.Any(td => td.TextContent.Trim() == cell)).ToList();
+        var rows = Matching(row);
         return rows.Count == 1 ? rows[0]
-            : throw new InvalidOperationException(rows.Count == 0
-                ? $"No row has a cell that reads \"{cell}\"."
-                : $"{rows.Count} rows have a cell that reads \"{cell}\".");
+            : throw new InvalidOperationException(rows.Count == 0 ? $"No row has {row}."
+                : $"{rows.Count} rows have {row}; match it by a column's cell or by its key.");
     }
 
-    /// <summary>The cell under the column with this title in the row with a cell whose text is exactly
-    /// <paramref name="row"/>.</summary>
-    public IElement Cell(string row, string column) =>
-        Row(row).QuerySelector($"td[data-column=\"{Header(column).GetAttribute("data-column")}\"]")
-        ?? throw new InvalidOperationException($"The row \"{row}\" has no cell under \"{column}\".");
+    private List<IElement> Matching(GridRowMatch row)
+    {
+        var id = row.Column is { } column ? Header(column).GetAttribute("data-column") : null;
+        return [.. _find().QuerySelectorAll(":scope > tbody > tr[data-part=row]").Where(found => row.KeyText is { } key
+            ? found.GetAttribute("data-key") == key
+            : found.Children.Any(cell => (id is null || cell.GetAttribute("data-column") == id)
+                && cell.TextContent.Trim() == row.Text))];
+    }
 
-    /// <summary>Presses the Delete button of the row with a cell whose text is exactly <paramref name="row"/>, as a
-    /// user does, and returns once the grid has run <c>OnRowDelete</c> or, in a grid that edits in batches, once it has
-    /// marked the row deleted, restored a row already marked, or removed a row added and not yet saved. Throws when
-    /// the grid offers no Delete button, which takes an <c>OnRowDelete</c> or, in a grid that edits in batches,
-    /// <c>Deletable</c> and an <c>OnBatchSave</c>.</summary>
-    public async Task DeleteRowAsync(string row) => await (Row(row).QuerySelector(":scope > td > [data-part=delete]")
-        ?? throw new InvalidOperationException("The grid offers no Delete button; give it an OnRowDelete or, in a "
-            + "batch grid, Deletable and an OnBatchSave.")).ClickAsync(new MouseEventArgs { Detail = 1 });
+    // bUnit draws only the first rows of a virtualized grid, so the walk asks its Virtualize for the rows from each
+    // place down, as the grid's script does while the rows scroll, until a row the match finds is drawn.
+    private async Task ShowRowAsync(GridRowMatch row)
+    {
+        var table = _find();
+        if (!int.TryParse(table.GetAttribute("aria-rowcount"), out var count) || count < 0 || Matching(row).Count > 0)
+        {
+            return;
+        }
+
+        var above = table.QuerySelectorAll(":scope > thead > tr[aria-rowindex]").Length;
+        var end = count - table.QuerySelectorAll(":scope > tfoot > tr[aria-rowindex]").Length - above;
+        // Each row not drawn below the rows drawn adds its height to the spacer after them.
+        var spacer = table.QuerySelector(":scope > tbody > tr:last-child:not([aria-rowindex])")?.GetAttribute("style");
+        var match = System.Text.RegularExpressions.Regex.Match(spacer ?? "", @"height:\s*([\d.]+)px");
+        if (!match.Success || end <= LastDrawn())
+        {
+            return;
+        }
+
+        var height = float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) / (end - LastDrawn());
+        foreach (var scroll in _scripts.VirtualizeScrolls())
+        {
+            for (var place = LastDrawn(); place < end; place = LastDrawn())
+            {
+                // The Virtualize also draws the three rows above the first one in view.
+                await scroll((place + 3) * height);
+                if (_find().QuerySelector(":scope > tbody > tr[data-part=placeholder]") is not null)
+                {
+                    await _scripts.WaitForAsync(
+                        () => _find().QuerySelector(":scope > tbody > tr[data-part=placeholder]") is null);
+                }
+
+                if (Matching(row).Count > 0)
+                {
+                    return;
+                }
+
+                // Another grid's Virtualize leaves this grid's rows where they were.
+                if (LastDrawn() <= place)
+                {
+                    break;
+                }
+            }
+        }
+
+        int LastDrawn() => _find().QuerySelectorAll(":scope > tbody > tr[aria-rowindex]")
+            .Select(line => int.Parse(line.GetAttribute("aria-rowindex")!, CultureInfo.InvariantCulture))
+            .DefaultIfEmpty(above).Max() - above;
+    }
+
+    /// <summary>The cell under the column with this title in the row <paramref name="row"/> matches.</summary>
+    public IElement Cell(GridRowMatch row, string column) =>
+        RowOf(row).QuerySelector($":scope > td[data-column=\"{Header(column).GetAttribute("data-column")}\"]")
+        ?? throw new InvalidOperationException($"The row with {row} has no cell under \"{column}\".");
+
+    /// <summary>Presses the Delete button of the row <paramref name="row"/> matches, as a user does, and returns once
+    /// the grid has run <c>OnRowDelete</c> or, in a grid that edits in batches, once it has marked the row deleted,
+    /// restored a row already marked, or removed a row added and not yet saved. Throws when the grid offers no Delete
+    /// button, which takes an <c>OnRowDelete</c> or, in a grid that edits in batches, <c>Deletable</c> and an
+    /// <c>OnBatchSave</c>.</summary>
+    public async Task DeleteRowAsync(GridRowMatch row)
+    {
+        await ShowRowAsync(row);
+        await (RowOf(row).QuerySelector(":scope > td > [data-part=delete]")
+            ?? throw new InvalidOperationException("The grid offers no Delete button; give it an OnRowDelete or, in a "
+                + "batch grid, Deletable and an OnBatchSave.")).ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
 
     /// <summary>Types this text into the search field of a grid with <c>ShowSearch</c> and commits it, as pressing
     /// Enter does, so it applies without waiting for typing to pause. An empty text clears the search. Throws when the
@@ -5610,12 +5722,12 @@ public sealed class TbGridDriver
         ?? throw new InvalidOperationException("The grid isn't adding a row in its rows; call AddRowAsync first. "
             + "A grid that edits in a form opens its new row in the form's dialog.");
 
-    /// <summary>Pastes this text at the cell under <paramref name="column"/> in the row with a cell whose text is
-    /// exactly <paramref name="row"/>, as Ctrl+V does. Tabs separate the cells and line breaks the rows, as a
+    /// <summary>Pastes this text at the cell under <paramref name="column"/> in the row <paramref name="row"/>
+    /// matches, as Ctrl+V does. Tabs separate the cells and line breaks the rows, as a
     /// spreadsheet copies them. With a range of cells selected, the paste starts at the range's first cell, and one
     /// value fills the range. Throws when the grid doesn't take pasted cells; only a grid that edits in batches
     /// does.</summary>
-    public async Task PasteAsync(string row, string column, string text)
+    public async Task PasteAsync(GridRowMatch row, string column, string text)
     {
         var table = _find();
         if (!table.HasAttribute("data-paste"))
@@ -5624,6 +5736,7 @@ public sealed class TbGridDriver
                 + "give it an editable column.");
         }
 
+        await ShowRowAsync(row);
         var cell = Cell(row, column);
         await table.TriggerEventAsync("ontbcellspaste", new CellsPasteEventArgs
         {
@@ -5634,10 +5747,9 @@ public sealed class TbGridDriver
     }
 
     /// <summary>Selects the cells from the one under <paramref name="fromColumn"/> in the row <paramref name="fromRow"/>
-    /// to the one under <paramref name="toColumn"/> in the row <paramref name="toRow"/>, as a drag across them does. Each
-    /// row is found by a cell whose text is exactly that value. Throws when the grid's <c>CellSelection</c> is off.
-    /// </summary>
-    public async Task SelectCellsAsync(string fromRow, string fromColumn, string toRow, string toColumn)
+    /// to the one under <paramref name="toColumn"/> in the row <paramref name="toRow"/>, as a drag across them does.
+    /// Throws when the grid's <c>CellSelection</c> is off.</summary>
+    public async Task SelectCellsAsync(GridRowMatch fromRow, string fromColumn, GridRowMatch toRow, string toColumn)
     {
         var table = _find();
         if (!table.HasAttribute("data-cell-selection"))
@@ -5645,6 +5757,8 @@ public sealed class TbGridDriver
             throw new InvalidOperationException("The grid doesn't select cells; set its CellSelection.");
         }
 
+        await ShowRowAsync(fromRow);
+        await ShowRowAsync(toRow);
         var (from, to) = (Cell(fromRow, fromColumn), Cell(toRow, toColumn));
         await table.TriggerEventAsync("ontbcellrange", new CellRangeEventArgs
         {
@@ -5695,11 +5809,13 @@ public sealed class TbGridDriver
         await pager.GoToPageAsync(number);
     }
 
-    /// <summary>Clicks the row with a cell whose text is exactly this, as the browser reports a click on a plain cell
-    /// away from the row's controls: the grid raises <c>OnRowClick</c> and, with <c>RowClickSelects</c>, selects it.
-    /// </summary>
-    public async Task ClickRowAsync(string cell) =>
-        await Row(cell).TriggerEventAsync("ontbrowclick", new RowClickEventArgs());
+    /// <summary>Clicks the row this matches, as the browser reports a click on a plain cell away from the row's
+    /// controls: the grid raises <c>OnRowClick</c> and, with <c>RowClickSelects</c>, selects it.</summary>
+    public async Task ClickRowAsync(GridRowMatch row)
+    {
+        await ShowRowAsync(row);
+        await RowOf(row).TriggerEventAsync("ontbrowclick", new RowClickEventArgs());
+    }
 
     /// <summary>Clicks the Save changes button of a grid whose <c>EditMode</c> is <c>Batch</c>. Throws when the grid
     /// holds no changes or doesn't edit in batches; an edit still open doesn't count as a change until it ends.
@@ -5721,30 +5837,31 @@ public sealed class TbGridDriver
             ? throw new InvalidOperationException("The grid holds no changes.") : button;
     }
 
-    /// <summary>Opens the cell under <paramref name="column"/> in the row with a cell whose text is exactly
-    /// <paramref name="row"/>, as a double-click does, unless it's open already; runs <paramref name="fill"/> with the
+    /// <summary>Opens the cell under <paramref name="column"/> in the row <paramref name="row"/> matches, as a
+    /// double-click does, unless it's open already; runs <paramref name="fill"/> with the
     /// helpers scoped to the cell's field, which is named for its column, such as
     /// <c>cell =&gt; cell.NumberField("Length (km)").EnterAsync("12")</c>; then presses Enter in the field and returns
     /// once the grid has saved the edit, through <c>OnCellEdit</c> or, in a row or form edit, <c>OnRowEdit</c>, or
     /// shown why it can't. A grid that edits in batches keeps the edit as a change. Throws when the cell isn't
     /// editable.</summary>
-    public async Task EditCellAsync(string row, string column, Func<TrailblazorMarkup, Task> fill) =>
+    public async Task EditCellAsync(GridRowMatch row, string column, Func<TrailblazorMarkup, Task> fill) =>
         await EndCellEditAsync(row, column, fill, "Enter");
 
-    /// <summary>Opens the cell under <paramref name="column"/> in the row with a cell whose text is exactly
-    /// <paramref name="row"/>, as <see cref="EditCellAsync"/> does, and runs <paramref name="fill"/>, but then presses
+    /// <summary>Opens the cell under <paramref name="column"/> in the row <paramref name="row"/> matches, as
+    /// <see cref="EditCellAsync"/> does, and runs <paramref name="fill"/>, but then presses
     /// Escape, so the edit closes and the cell keeps its value. In a row or form edit, Escape cancels the whole row's
     /// edit. Throws when the cell isn't editable.</summary>
-    public async Task CancelCellEditAsync(string row, string column, Func<TrailblazorMarkup, Task> fill) =>
+    public async Task CancelCellEditAsync(GridRowMatch row, string column, Func<TrailblazorMarkup, Task> fill) =>
         await EndCellEditAsync(row, column, fill, "Escape");
 
-    private async Task EndCellEditAsync(string row, string column, Func<TrailblazorMarkup, Task> fill, string key)
+    private async Task EndCellEditAsync(GridRowMatch row, string column, Func<TrailblazorMarkup, Task> fill, string key)
     {
+        await ShowRowAsync(row);
         var cell = Cell(row, column);
         if (!cell.HasAttribute("data-editable"))
         {
             throw new InvalidOperationException(
-                $"The \"{column}\" cell of the row \"{row}\" can't be edited; make the column Editable.");
+                $"The \"{column}\" cell of the row with {row} can't be edited; make the column Editable.");
         }
 
         var (rowKey, id) = (cell.ParentElement!.GetAttribute("data-key")!, cell.GetAttribute("data-column")!);
@@ -5754,7 +5871,7 @@ public sealed class TbGridDriver
         }
 
         var editor = Editor(rowKey, id) ?? throw new InvalidOperationException(
-            $"The \"{column}\" cell of the row \"{row}\" didn't open for editing.");
+            $"The \"{column}\" cell of the row with {row} didn't open for editing.");
         await fill(new TrailblazorMarkup(selector => (Editor(rowKey, id) ?? editor).QuerySelectorAll(selector).ToList(),
             _scripts));
         // A choice from a select saves a cell's edit as it's made, which leaves nothing to press the key in.
@@ -5773,16 +5890,17 @@ public sealed class TbGridDriver
     private IElement? KeyedRow(string key) => _find().QuerySelectorAll(":scope > tbody > tr[data-part=row]")
         .FirstOrDefault(row => row.GetAttribute("data-key") == key);
 
-    /// <summary>Opens the row with a cell whose text is exactly <paramref name="row"/> for editing, as a double-click
-    /// on its first editable cell does, unless it's open already, in a grid whose <c>EditMode</c> is <c>Row</c> or
+    /// <summary>Opens the row <paramref name="row"/> matches for editing, as a double-click on its first editable cell
+    /// does, unless it's open already, in a grid whose <c>EditMode</c> is <c>Row</c> or
     /// <c>Form</c>. The edit it returns finds the row's fields, named for their columns, with <c>Tb()</c>, and saves or
     /// cancels the row. Throws when the row has no editable cell, or the grid edits cells one at a time; edit those
     /// with <see cref="EditCellAsync"/>.</summary>
-    public async Task<TbGridRowEditDriver> EditRowAsync(string row)
+    public async Task<TbGridRowEditDriver> EditRowAsync(GridRowMatch row)
     {
-        var rowKey = Row(row).GetAttribute("data-key")!;
+        await ShowRowAsync(row);
+        var rowKey = RowOf(row).GetAttribute("data-key")!;
         var cell = KeyedRow(rowKey)!.QuerySelector(":scope > td[data-editable]")
-            ?? throw new InvalidOperationException($"The row \"{row}\" has no editable cell; make a column Editable.");
+            ?? throw new InvalidOperationException($"The row with {row} has no editable cell; make a column Editable.");
         if (RowEdit(rowKey) is null && Form() is null)
         {
             await cell.DoubleClickAsync(new MouseEventArgs { Detail = 2 });
@@ -5812,13 +5930,13 @@ public sealed class TbGridDriver
 
     private IElement? Form() => _find().Closest("[data-part=grid]")?.QuerySelector("[data-part=form]");
 
-    /// <summary>Opens the tree grid row with a cell whose text is exactly this, with its button, so its child rows
+    /// <summary>Opens the tree grid row this matches, with its button, so its child rows
     /// show. A row already open stays open.</summary>
-    public async Task ExpandAsync(string row) => await SetExpandedAsync(row, true);
+    public async Task ExpandAsync(GridRowMatch row) => await SetExpandedAsync(row, true);
 
-    /// <summary>Closes the tree grid row with a cell whose text is exactly this, with its button, so its child rows
+    /// <summary>Closes the tree grid row this matches, with its button, so its child rows
     /// hide. A row already closed stays closed.</summary>
-    public async Task CollapseAsync(string row) => await SetExpandedAsync(row, false);
+    public async Task CollapseAsync(GridRowMatch row) => await SetExpandedAsync(row, false);
 
     /// <summary>Opens the group headed by the last of these names, such as <c>"Region: North ridge"</c>, with its
     /// button, so its rows show, and returns once a <c>DataProvider</c> that groups the rows has given them. Name the
@@ -5856,57 +5974,68 @@ public sealed class TbGridDriver
             : found.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
-    private Task SetExpandedAsync(string row, bool expanded)
+    private async Task SetExpandedAsync(GridRowMatch row, bool expanded)
     {
-        var found = Row(row);
+        await ShowRowAsync(row);
+        var found = RowOf(row);
         var toggle = found.QuerySelector("[data-part=tree-toggle]") ?? throw new InvalidOperationException(
-            $"The row \"{row}\" has no child rows to show; a tree grid's row needs children from its "
+            $"The row with {row} has no child rows to show; a tree grid's row needs children from its "
             + "ChildrenSelector or LoadChildren.");
-        return found.GetAttribute("aria-expanded") == (expanded ? "true" : "false") ? Task.CompletedTask
-            : toggle.ClickAsync(new MouseEventArgs { Detail = 1 });
+        if (found.GetAttribute("aria-expanded") != (expanded ? "true" : "false"))
+        {
+            await toggle.ClickAsync(new MouseEventArgs { Detail = 1 });
+        }
     }
 
-    /// <summary>Moves the row with a cell whose text is exactly <paramref name="row"/> to <paramref name="index"/>
-    /// among all the rows, on every page, through its handle's menu as a user would: Move to start or Move to end for
-    /// the first or last place, else Move up or Move down a place at a time, so <c>CanMove</c> and
-    /// <c>OnMove</c> see each step. A step the app refuses ends the move. The row must be on the page shown, and the
+    /// <summary>Moves the row <paramref name="row"/> matches to <paramref name="index"/> among all the rows, on every
+    /// page, through its handle's menu as a user would: Move to start or Move to end for the first or last place, else
+    /// Move up or Move down a place at a time, so <c>CanMove</c> and <c>OnMove</c> see each step. A step the app
+    /// refuses ends the move. The row must be on the page shown, and the
     /// grid shows the page it lands on. Throws when the rows can't move or <paramref name="index"/> is past the last
     /// row.</summary>
-    public async Task MoveRowAsync(string row, int index) => await HandleMenu.MoveAsync(
-        () => MovableRow(row).Children.First(cell => cell.ClassList.Contains("tb-data-grid__handle"))
-            .FirstElementChild!,
-        () => int.Parse(MovableRow(row).GetAttribute("data-index")!, CultureInfo.InvariantCulture),
-        int.Parse(_find().GetAttribute("data-count") ?? "0", CultureInfo.InvariantCulture), index, row);
+    public async Task MoveRowAsync(GridRowMatch row, int index)
+    {
+        await ShowRowAsync(row);
+        await HandleMenu.MoveAsync(
+            () => MovableRow(row).Children.First(cell => cell.ClassList.Contains("tb-data-grid__handle"))
+                .FirstElementChild!,
+            () => int.Parse(MovableRow(row).GetAttribute("data-index")!, CultureInfo.InvariantCulture),
+            int.Parse(_find().GetAttribute("data-count") ?? "0", CultureInfo.InvariantCulture), index, row.Name);
+    }
 
-    private IElement MovableRow(string cell) => Row(cell) is var row && row.HasAttribute("data-index") ? row
+    private IElement MovableRow(GridRowMatch match) => RowOf(match) is var row && row.HasAttribute("data-index") ? row
         : throw new InvalidOperationException("The grid's rows can't move: it needs an OnMove and in-memory Items, "
             + "and mustn't be sorted, filtered or grouped.");
 
-    /// <summary>Drags the row with a cell whose text is exactly <paramref name="row"/> by its handle onto the top half
-    /// of the row with a cell whose text is exactly <paramref name="target"/>, to move it just before that row,
-    /// reporting the drag and the drop as the grid's script would. Both rows must be on the page shown, and the grid
-    /// needs a name no other grid or sortable list shares, by which the drag reaches its script.</summary>
-    public async Task DragRowBeforeAsync(string row, string target) => await DragRowAsync(row, target, before: true);
+    /// <summary>Drags the row <paramref name="row"/> matches by its handle onto the top half of the row
+    /// <paramref name="target"/> matches, to move it just before that row, reporting the drag and the drop as the
+    /// grid's script would. Both rows must be on the page shown, and the grid needs a name no other grid or sortable
+    /// list shares, by which the drag reaches its script.</summary>
+    public async Task DragRowBeforeAsync(GridRowMatch row, GridRowMatch target) =>
+        await DragRowAsync(row, target, before: true);
 
-    /// <summary>Drags the row with a cell whose text is exactly <paramref name="row"/> by its handle onto the bottom
-    /// half of the row with a cell whose text is exactly <paramref name="target"/>, to move it just after that row,
-    /// reporting the drag and the drop as the grid's script would. Both rows must be on the page shown.</summary>
-    public async Task DragRowAfterAsync(string row, string target) => await DragRowAsync(row, target, before: false);
+    /// <summary>Drags the row <paramref name="row"/> matches by its handle onto the bottom half of the row
+    /// <paramref name="target"/> matches, to move it just after that row, reporting the drag and the drop as the
+    /// grid's script would. Both rows must be on the page shown.</summary>
+    public async Task DragRowAfterAsync(GridRowMatch row, GridRowMatch target) =>
+        await DragRowAsync(row, target, before: false);
 
-    private Task DragRowAsync(string row, string target, bool before)
+    private async Task DragRowAsync(GridRowMatch row, GridRowMatch target, bool before)
     {
+        await ShowRowAsync(row);
         var (source, onto) = (MovableRow(row), MovableRow(target));
         HandleMenu.TriggerOf(source.Children.First(cell => cell.ClassList.Contains("tb-data-grid__handle"))
-            .FirstElementChild!, row);
-        return Drag.DropAsync(_scripts, _find().GetAttribute("aria-label"), source, onto, before);
+            .FirstElementChild!, row.Name);
+        await Drag.DropAsync(_scripts, _find().GetAttribute("aria-label"), source, onto, before);
     }
 
 
-    /// <summary>Selects the row with a cell whose text is exactly this, with its checkbox or radio button, unless it
-    /// is selected already.</summary>
-    public async Task SelectAsync(string row)
+    /// <summary>Selects the row this matches, with its checkbox or radio button, unless it is selected already.
+    /// </summary>
+    public async Task SelectAsync(GridRowMatch row)
     {
-        var found = Row(row);
+        await ShowRowAsync(row);
+        var found = RowOf(row);
         var box = found.QuerySelector("[data-part=select] input")
             ?? throw new InvalidOperationException("The grid's rows can't be selected; set its SelectionMode.");
         if (!found.HasAttribute("data-selected"))

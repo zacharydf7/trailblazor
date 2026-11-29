@@ -852,6 +852,11 @@
                             <code>ExpectRowCountAsync(count)</code> wait until the grid shows those rows or that many,
                             <code>IsBusy</code> reads whether rows are loading, and <code>WaitForRowsAsync</code> waits
                             until they've loaded.
+                            The row helpers take a <code>GridRowMatch</code>: a plain string matches a row by any
+                            cell's text, <code>GridRowMatch.Cell(column, text)</code> by one column's cell and
+                            <code>GridRowMatch.Key(key)</code> by its <code>data-key</code>; <code>Row(column,
+                            text)</code> and <code>RowByKey(key)</code> find a row the same ways. In a virtualized grid
+                            they scroll from the top until the row is drawn.
                             Finds a cell with <code>Cell</code>, and reads the column headers with <code>Columns</code>,
                             a column's total with <code>Total</code> and each group's totals with
                             <code>GroupTotals</code>. In a grid with <code>VirtualizeColumns</code>, these helpers see
@@ -1951,7 +1956,9 @@
             + "`ExpandAsync(row)` and `CollapseAsync(row)` open and close a tree grid's row, and "
             + "`ResizeColumnAsync(column, width)` drags a column's edge, and `SearchAsync(text)` types in the search "
             + "field. `EditCellAsync(row, column, fill)` fills a cell's field and presses Enter, and `EditRowAsync(row)` "
-            + "opens a row or form edit to fill and save or cancel. All of these wait until the app has run its "
+            + "opens a row or form edit to fill and save or cancel. Rows are matched by any cell's text, or by "
+            + "`GridRowMatch.Cell(column, text)` or `GridRowMatch.Key(key)` where rows share a value, and a "
+            + "virtualized grid is scrolled until the row is drawn. All of these wait until the app has run its "
             + "callbacks, such as `SortsChanged`, `OnRowClick`, `OnCellEdit` or `StateChanged`. `RowsAsync()` and "
             + "`SelectedAsync()` read the rows shown and the selected ones as their data cells' texts, "
             + "`RowCountAsync()` counts the rows shown, `ExpectRowsAsync(rows)` and `ExpectRowCountAsync(count)` wait "

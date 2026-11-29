@@ -2,7 +2,8 @@ using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
 
-// The grid helpers that edit cells and rows, and wait for the app's save.
+// The grid helpers that edit cells and rows and wait for the app's save, and that find rows by a column's cell, by key
+// and far down a virtualized grid.
 public class GridDriverTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -68,5 +69,32 @@ public class GridDriverTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal(["Fjord hut", "8"], (await rows.RowsAsync())[0]);
         Assert.Equal("", await page.GetByTestId("row-saved").TextContentAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task EditCellAsync_ShouldEditTheRowEachMatchFinds_WhenRowsShareTheirCities(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-driver");
+        var legs = page.Tb().Grid("Legs");
+
+        await legs.EditCellAsync(GridRowMatch.Cell("To", "Oslo"), "From",
+            cell => cell.TextField("From").EnterAsync("Bodø"));
+        await legs.EditCellAsync(GridRowMatch.Key("3"), "From", cell => cell.TextField("From").EnterAsync("Narvik"));
+
+        Assert.Equal([["Oslo", "Bergen"], ["Bodø", "Oslo"], ["Narvik", "Tromsø"]], await legs.RowsAsync());
+        await Expect(legs.Row("To", "Tromsø")).ToHaveAttributeAsync("data-key", "3");
+        await Expect(legs.RowByKey("2").Locator("td").First).ToHaveTextAsync("Bodø");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task EditCellAsync_ShouldFindAndEditARowFarDown_WhenTheGridIsVirtualized(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-driver");
+        var route = page.Tb().Grid("Long route");
+
+        await route.EditCellAsync("Stop 5000", "To", cell => cell.TextField("To").EnterAsync("Bergen"));
+
+        Assert.Equal("Saved To of leg 5000", await page.GetByTestId("leg-saved").TextContentAsync());
+        await Expect(await route.CellAsync(GridRowMatch.Key("5000"), "To")).ToHaveTextAsync("Bergen");
     }
 }

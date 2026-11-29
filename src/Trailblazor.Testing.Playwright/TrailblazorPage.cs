@@ -1921,8 +1921,10 @@ public sealed class TbTransferListLocator(ILocator scope, ILocator root) : TbFie
     }
 }
 
-/// <summary>A <c>TbDataGrid</c>, found by its table's accessible name or a locator. Rows are found by the exact text
-/// of one of their cells, and columns by their header's title.</summary>
+/// <summary>A <c>TbDataGrid</c>, found by its table's accessible name or a locator. The row helpers take a
+/// <see cref="GridRowMatch"/>: a plain string finds the row with a cell whose text is exactly that, and a match can
+/// also name a column or a key. A virtualized grid is scrolled from the top until such a row is drawn, unless one is
+/// drawn already. Columns are found by their header's title.</summary>
 public sealed class TbGridLocator(ILocator scope, ILocator grid)
 {
     // An id goes on the grid around the table, so the table is also looked for inside the match.
@@ -1984,23 +1986,154 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     public ILocator Row(string cell) => Table.Locator("tbody tr[data-part=row] > td")
         .Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(cell)}$") }).Locator("xpath=parent::tr");
 
-    /// <summary>The cell in the column with this title, of the row with a cell whose text is exactly
-    /// <paramref name="row"/>.</summary>
-    public async Task<ILocator> CellAsync(string row, string column)
+    /// <summary>The row whose cell under the column with this title has exactly this text, such as
+    /// <c>Row("City", "Oslo")</c> for one of two rows that share a value in another column. It finds only a row the
+    /// grid has drawn.</summary>
+    public ILocator Row(string column, string text) => Table.Locator("xpath=./tbody/tr[@data-part='row']"
+        + $"[td[@data-column=string(ancestor::table[1]/thead//th[@data-title={TbTreeLocator.XPathText(column)}]"
+        + $"/@data-column)][normalize-space(.)={TbTreeLocator.XPathText(text)}]]");
+
+    /// <summary>The row whose <c>data-key</c> is this, the text of its <c>KeySelector</c> key, such as
+    /// <c>"1042"</c>. It finds only a row the grid has drawn.</summary>
+    public ILocator RowByKey(string key) =>
+        Table.Locator($":scope > tbody > tr[data-part=row][data-key=\"{CssText(key)}\"]");
+
+    // A CSS string's backslashes and quotes are escaped.
+    private static string CssText(string text) =>
+        text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
+
+    // The keys of the drawn rows the match finds: by key, or by a cell's text in any column or in the one titled.
+    private const string MatchingKeys = """
+        (table, [column, text, key]) => {
+            const id = column === null ? null : [...table.tHead.querySelectorAll('th[data-title]')]
+                .find(header => header.dataset.title === column)?.dataset.column;
+            return [...table.tBodies[0].rows].filter(row => row.dataset.part === 'row' && (key !== null
+                ? row.dataset.key === key
+                : [...row.cells].some(cell => (column === null || cell.dataset.column === id)
+                    && cell.textContent.replace(/\s+/g, ' ').trim() === text))).map(row => row.dataset.key);
+        }
+        """;
+
+    // A virtualized grid draws only the rows in view, so the walk scrolls from the top a screenful at a time until a
+    // matching row is drawn, and leaves that row at the top of the box. It answers the row's key, or null.
+    private const string VirtualKey = $$"""
+        async (table, match) => {
+            const matching = {{MatchingKeys}};
+            const scroll = table.closest('[data-part=scroll]');
+            const lines = () => [...table.tBodies[0].rows];
+            const lineAt = index => lines().find(line => Number(line.getAttribute('aria-rowindex')) === index);
+            const height = () => {
+                const rows = lines().filter(row => row.dataset.part === 'row');
+                return rows.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0) / rows.length || 44;
+            };
+            const drawn = async index => {
+                for (const until = performance.now() + 5000; performance.now() < until;) {
+                    if (lineAt(index)) {
+                        return true;
+                    }
+
+                    await new Promise(requestAnimationFrame);
+                }
+
+                return false;
+            };
+            const above = Math.max(0, ...[...table.tHead.rows].map(row => Number(row.getAttribute('aria-rowindex'))));
+            const count = Number(table.getAttribute('aria-rowcount'));
+            const below = [...(table.tFoot?.rows ?? [])].filter(row => row.hasAttribute('aria-rowindex')).length;
+            const last = count < 0 ? Infinity : count - below;
+            // A taller box draws more rows at once, so the walk takes fewer steps; it gets its size back at the end.
+            const { minBlockSize, maxBlockSize } = scroll.style;
+            scroll.style.minBlockSize = scroll.style.maxBlockSize = `${100 * height()}px`;
+            try {
+                for (let next = above + 1; next <= last;) {
+                    if (!lineAt(next)) {
+                        scroll.scrollTop = (next - above - 1) * height();
+                        if (!await drawn(next)) {
+                            return null;
+                        }
+                    }
+
+                    const [found] = matching(table, match);
+                    if (found !== undefined) {
+                        const row = lines().find(line => line.dataset.key === found);
+                        scroll.scrollTop += row.getBoundingClientRect().top - scroll.getBoundingClientRect().top
+                            - table.tHead.getBoundingClientRect().height;
+                        return found;
+                    }
+
+                    while (lineAt(next)) {
+                        next++;
+                    }
+                }
+
+                return null;
+            } finally {
+                scroll.style.minBlockSize = minBlockSize;
+                scroll.style.maxBlockSize = maxBlockSize;
+            }
+        }
+        """;
+
+    // The one row the match finds, located by its key, so it stays found while its cells are edited or its text
+    // changes. It waits for the row to be drawn, as a locator would, except in a virtualized grid, which is walked.
+    private async Task<ILocator> FindRowAsync(GridRowMatch row)
     {
-        var id = await Header(column).GetAttributeAsync("data-column");
-        return Row(row).Locator($"td[data-column=\"{id}\"]");
+        if (row.Column is { } column && await Header(column).CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"No column is titled \"{column}\".");
+        }
+
+        var match = new[] { row.Column, row.Text, row.KeyText };
+        await using var table = await Table.ElementHandleAsync();
+        string[] keys;
+        try
+        {
+            var found = await (await table.OwnerFrameAsync())!.WaitForFunctionAsync($$"""
+                ([table, match]) => {
+                    const keys = ({{MatchingKeys}})(table, match);
+                    return keys.length > 0 || table.hasAttribute('aria-rowcount') ? keys : null;
+                }
+                """, new object[] { table, match }, new() { Timeout = 5000 });
+            keys = await found.JsonValueAsync<string[]>();
+        }
+        catch (TimeoutException)
+        {
+            keys = [];
+        }
+
+        if (keys.Length == 0 && await table.GetAttributeAsync("aria-rowcount") is not null
+            && await table.EvaluateAsync<string?>(VirtualKey, match) is { } virtualKey)
+        {
+            await Assertions.Expect(RowByKey(virtualKey)).ToBeAttachedAsync();
+            keys = [virtualKey];
+        }
+
+        return keys.Length switch
+        {
+            1 => RowByKey(keys[0]),
+            0 => throw new InvalidOperationException($"No row has {row}."),
+            _ => throw new InvalidOperationException(
+                $"{keys.Length} rows have {row}; match it by a column's cell or by its key."),
+        };
     }
 
-    /// <summary>Presses the Delete button of the row with a cell whose text is exactly <paramref name="row"/>, as a
-    /// user does, and waits until the grid has run <c>OnRowDelete</c> and shown the rows again or, in a grid that edits
-    /// in batches, until it has marked the row deleted, restored a row already marked, or removed a row added and
-    /// not yet saved. Throws when the grid offers no Delete button, which takes an <c>OnRowDelete</c> or, in a grid
-    /// that edits in batches, <c>Deletable</c> and an <c>OnBatchSave</c>.</summary>
-    public async Task DeleteRowAsync(string row)
+    /// <summary>The cell in the column with this title, of the row <paramref name="row"/> matches.</summary>
+    public async Task<ILocator> CellAsync(GridRowMatch row, string column)
+    {
+        var found = await FindRowAsync(row);
+        var id = await Header(column).GetAttributeAsync("data-column");
+        return found.Locator($":scope > td[data-column=\"{id}\"]");
+    }
+
+    /// <summary>Presses the Delete button of the row <paramref name="row"/> matches, as a user does, and waits until
+    /// the grid has run <c>OnRowDelete</c> and shown the rows again or, in a grid that edits in batches, until it has
+    /// marked the row deleted, restored a row already marked, or removed a row added and not yet saved. Throws when the
+    /// grid offers no Delete button, which takes an <c>OnRowDelete</c> or, in a grid that edits in batches,
+    /// <c>Deletable</c> and an <c>OnBatchSave</c>.</summary>
+    public async Task DeleteRowAsync(GridRowMatch row)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
-        var button = Row(row).Locator(":scope > td > [data-part=delete]");
+        var button = (await FindRowAsync(row)).Locator(":scope > td > [data-part=delete]");
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException("The grid offers no Delete button; give it an OnRowDelete or, in a "
@@ -2056,12 +2189,12 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <c>Form</c> opens its new row in the form's dialog instead.</summary>
     public ILocator NewRow => Table.Locator(":scope > tbody > tr[data-new]").First;
 
-    /// <summary>Pastes this text at the cell under <paramref name="column"/> in the row with a cell whose text is
-    /// exactly <paramref name="row"/>, as Ctrl+V does, and waits until the grid has handled it. Tabs separate the cells
+    /// <summary>Pastes this text at the cell under <paramref name="column"/> in the row <paramref name="row"/>
+    /// matches, as Ctrl+V does, and waits until the grid has handled it. Tabs separate the cells
     /// and line breaks the rows, as a spreadsheet copies them. With a range of cells selected, the paste starts at the
     /// range's first cell, and one value fills the range. The text never goes through the system clipboard. Throws
     /// when the grid doesn't take pasted cells; only a grid that edits in batches does.</summary>
-    public async Task PasteAsync(string row, string column, string text)
+    public async Task PasteAsync(GridRowMatch row, string column, string text)
     {
         ArgumentException.ThrowIfNullOrEmpty(text);
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
@@ -2091,9 +2224,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     /// <summary>Selects the cells from the one under <paramref name="fromColumn"/> in the row <paramref name="fromRow"/>
     /// to a different one under <paramref name="toColumn"/> in the row <paramref name="toRow"/>, by clicking the first and
-    /// Shift-clicking the second, then waits until the grid marks the range. Each row is found by a cell whose text is
-    /// exactly that value.</summary>
-    public async Task SelectCellsAsync(string fromRow, string fromColumn, string toRow, string toColumn)
+    /// Shift-clicking the second, then waits until the grid marks the range.</summary>
+    public async Task SelectCellsAsync(GridRowMatch fromRow, string fromColumn, GridRowMatch toRow, string toColumn)
     {
         var from = await CellAsync(fromRow, fromColumn);
         var to = await CellAsync(toRow, toColumn);
@@ -2126,36 +2258,36 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
             ?? throw new InvalidOperationException("Nothing was copied; focus a cell of a grid with CellSelection.");
     }
 
-    /// <summary>Opens the cell under <paramref name="column"/> in the row with a cell whose text is exactly
-    /// <paramref name="row"/>, by double-clicking it as a user does, unless it's open already; runs
+    /// <summary>Opens the cell under <paramref name="column"/> in the row <paramref name="row"/> matches, by
+    /// double-clicking it as a user does, unless it's open already; runs
     /// <paramref name="fill"/> with the helpers scoped to the cell's field, which is named for its column, such as
     /// <c>cell =&gt; cell.NumberField("Length (km)").EnterAsync("12")</c>; then presses Enter in the field and waits
     /// until the grid has saved the edit, through <c>OnCellEdit</c> or, in a row or form edit, <c>OnRowEdit</c>, or
     /// shown why it can't. A grid that edits in batches keeps the edit as a change. Throws when the cell isn't
     /// editable.</summary>
-    public async Task EditCellAsync(string row, string column, Func<TrailblazorPage, Task> fill) =>
+    public async Task EditCellAsync(GridRowMatch row, string column, Func<TrailblazorPage, Task> fill) =>
         await EndCellEditAsync(row, column, fill, "Enter");
 
-    /// <summary>Opens the cell under <paramref name="column"/> in the row with a cell whose text is exactly
-    /// <paramref name="row"/>, as <see cref="EditCellAsync"/> does, and runs <paramref name="fill"/>, but then presses
+    /// <summary>Opens the cell under <paramref name="column"/> in the row <paramref name="row"/> matches, as
+    /// <see cref="EditCellAsync"/> does, and runs <paramref name="fill"/>, but then presses
     /// Escape and waits until the grid has closed the edit, so the cell keeps its value. In a row or form edit,
     /// Escape cancels the whole row's edit. Throws when the cell isn't editable.</summary>
-    public async Task CancelCellEditAsync(string row, string column, Func<TrailblazorPage, Task> fill) =>
+    public async Task CancelCellEditAsync(GridRowMatch row, string column, Func<TrailblazorPage, Task> fill) =>
         await EndCellEditAsync(row, column, fill, "Escape");
 
-    private async Task EndCellEditAsync(string row, string column, Func<TrailblazorPage, Task> fill, string key)
+    private async Task EndCellEditAsync(GridRowMatch row, string column, Func<TrailblazorPage, Task> fill, string key)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
         var cell = await CellAsync(row, column);
         if (await cell.GetAttributeAsync("data-editable") is null)
         {
             throw new InvalidOperationException(
-                $"The \"{column}\" cell of the row \"{row}\" can't be edited; make the column Editable.");
+                $"The \"{column}\" cell of the row with {row} can't be edited; make the column Editable.");
         }
 
         var rowKey = (await cell.Locator("xpath=parent::tr").GetAttributeAsync("data-key"))!;
         var id = (await cell.GetAttributeAsync("data-column"))!;
-        var editor = KeyedRow(rowKey).Locator($":scope > td[data-column=\"{id}\"] > [data-part=editor]")
+        var editor = RowByKey(rowKey).Locator($":scope > td[data-column=\"{id}\"] > [data-part=editor]")
             .Or(Root.Locator($"[data-part=form] > [data-column=\"{id}\"] > [data-part=editor]"));
         if (await editor.CountAsync() == 0)
         {
@@ -2214,21 +2346,20 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         }
     }
 
-    /// <summary>Opens the row with a cell whose text is exactly <paramref name="row"/> for editing, by double-clicking
-    /// its first editable cell as a user does, unless it's open already, in a grid whose <c>EditMode</c> is <c>Row</c>
+    /// <summary>Opens the row <paramref name="row"/> matches for editing, by double-clicking its first editable cell
+    /// as a user does, unless it's open already, in a grid whose <c>EditMode</c> is <c>Row</c>
     /// or <c>Form</c>. The edit it returns finds the row's fields, named for their columns, with <c>Tb()</c>, and
     /// saves or cancels the row. Throws when the row has no editable cell, or the grid edits cells one at a time;
     /// edit those with <see cref="EditCellAsync"/>.</summary>
-    public async Task<TbGridRowEditLocator> EditRowAsync(string row)
+    public async Task<TbGridRowEditLocator> EditRowAsync(GridRowMatch row)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
-        var found = Row(row);
-        var rowKey = (await found.GetAttributeAsync("data-key"))!;
-        var keyed = KeyedRow(rowKey);
+        var keyed = await FindRowAsync(row);
+        var rowKey = (await keyed.GetAttributeAsync("data-key"))!;
         var cell = keyed.Locator(":scope > td[data-editable]").First;
         if (await cell.CountAsync() == 0)
         {
-            throw new InvalidOperationException($"The row \"{row}\" has no editable cell; make a column Editable.");
+            throw new InvalidOperationException($"The row with {row} has no editable cell; make a column Editable.");
         }
 
         var rowSave = keyed.Locator(":scope > td > [data-part=row-actions] > [data-part=row-save]");
@@ -2259,13 +2390,6 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         throw new InvalidOperationException("The grid edits one cell at a time; edit it with EditCellAsync, or set "
             + "its EditMode to Row or Form.");
     }
-
-    private ILocator KeyedRow(string key) =>
-        Table.Locator($":scope > tbody > tr[data-part=row][data-key=\"{CssText(key)}\"]");
-
-    // A CSS string's backslashes and quotes are escaped.
-    private static string CssText(string text) =>
-        text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
 
     /// <summary>Clicks the Save changes button of a grid whose <c>EditMode</c> is <c>Batch</c>, and waits until the app
     /// has taken the changes or shown why it can't. Throws when the grid holds no changes or doesn't edit in
@@ -2313,14 +2437,14 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         return button;
     }
 
-    /// <summary>Opens the tree grid row with a cell whose text is exactly this, with its button, and waits for its
+    /// <summary>Opens the tree grid row this matches, with its button, and waits for its
     /// child rows to show, those <c>LoadChildren</c> loads included. A row already open stays open, and a row whose
     /// children turn out to be none loses its button.</summary>
-    public Task ExpandAsync(string row) => SetExpandedAsync(row, true);
+    public Task ExpandAsync(GridRowMatch row) => SetExpandedAsync(row, true);
 
-    /// <summary>Closes the tree grid row with a cell whose text is exactly this, with its button, and waits for its
+    /// <summary>Closes the tree grid row this matches, with its button, and waits for its
     /// child rows to hide. A row already closed stays closed.</summary>
-    public Task CollapseAsync(string row) => SetExpandedAsync(row, false);
+    public Task CollapseAsync(GridRowMatch row) => SetExpandedAsync(row, false);
 
     /// <summary>Opens the group headed by the last of these names, such as <c>"Region: North ridge"</c>, with its
     /// button, and waits for its rows to show, including those a <c>DataProvider</c> that groups the rows loads for
@@ -2369,9 +2493,9 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await Assertions.Expect(toggle).ToHaveAttributeAsync("aria-expanded", wanted);
     }
 
-    private async Task SetExpandedAsync(string row, bool expanded)
+    private async Task SetExpandedAsync(GridRowMatch row, bool expanded)
     {
-        var found = Row(row);
+        var found = await FindRowAsync(row);
         var wanted = expanded ? "true" : "false";
         if (await found.GetAttributeAsync("aria-expanded") != wanted)
         {
@@ -2390,24 +2514,31 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await Assertions.Expect(found).Not.ToHaveAttributeAsync("aria-busy", "true");
     }
 
-    /// <summary>Moves the row with a cell whose text is exactly <paramref name="row"/> to <paramref name="index"/>
+    /// <summary>Moves the row <paramref name="row"/> matches to <paramref name="index"/>
     /// among all the rows, on every page, through its handle's menu as a user would: Move to start or Move to end for
     /// the first or last place, else Move up or Move down a place at a time, so <c>CanMove</c> and
     /// <c>OnMove</c> see each step. Waits for each step's answer, and a step the app refuses ends the move. The row
     /// must be on the page shown, and the grid shows the page it lands on. Throws when the rows can't move or
     /// <paramref name="index"/> is past the last row.</summary>
-    public Task MoveRowAsync(string row, int index) => HandleMoves.MoveAsync(Root, Handle(row), () => PlaceAsync(row),
-        async () => int.Parse(await Table.GetAttributeAsync("data-count") ?? "0", CultureInfo.InvariantCulture), index,
-        row);
+    public async Task MoveRowAsync(GridRowMatch row, int index)
+    {
+        var found = await FindRowAsync(row);
+        await HandleMoves.MoveAsync(Root, Handle(found), () => PlaceAsync(found),
+            async () => int.Parse(await Table.GetAttributeAsync("data-count") ?? "0", CultureInfo.InvariantCulture),
+            index, row.Name);
+    }
 
-    /// <summary>Clicks the cell whose text is exactly this, away from the row's controls: the grid raises
-    /// <c>OnRowClick</c> and, with <c>RowClickSelects</c>, selects the row.</summary>
-    public async Task ClickRowAsync(string cell)
+    /// <summary>Clicks the row this matches, on the cell whose text it matched, or on its first data cell when it
+    /// matched the key, away from the row's controls: the grid raises <c>OnRowClick</c> and, with
+    /// <c>RowClickSelects</c>, selects the row.</summary>
+    public async Task ClickRowAsync(GridRowMatch row)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
-        var exactly = new Regex($"^\\s*{Regex.Escape(cell)}\\s*$");
-        await AnsweredAsync(() => Row(cell).Locator(":scope > td").Filter(new() { HasTextRegex = exactly }).First
-            .ClickAsync());
+        var found = await FindRowAsync(row);
+        var cells = row.Text is { } text
+            ? found.Locator(":scope > td").Filter(new() { HasTextRegex = new($"^\\s*{Regex.Escape(text)}\\s*$") })
+            : found.Locator(":scope > td[data-column]");
+        await AnsweredAsync(() => cells.First.ClickAsync());
     }
 
     // A row, header or filter shows the user's change before the app's callbacks run, so the helpers wait for the
@@ -2418,23 +2549,27 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         return true;
     });
 
-    /// <summary>Drags the row with a cell whose text is exactly <paramref name="row"/> by its handle onto the top half
-    /// of the row with a cell whose text is exactly <paramref name="target"/>, to move it just before that row, and
-    /// waits for the app's answer. Both rows must be on the page shown.</summary>
-    public Task DragRowBeforeAsync(string row, string target) => DragRowAsync(row, target, before: true);
+    /// <summary>Drags the row <paramref name="row"/> matches by its handle onto the top half of the row
+    /// <paramref name="target"/> matches, to move it just before that row, and waits for the app's answer. Both rows
+    /// must be on the page shown.</summary>
+    public Task DragRowBeforeAsync(GridRowMatch row, GridRowMatch target) => DragRowAsync(row, target, before: true);
 
-    /// <summary>Drags the row with a cell whose text is exactly <paramref name="row"/> by its handle onto the bottom
-    /// half of the row with a cell whose text is exactly <paramref name="target"/>, to move it just after that row, and
-    /// waits for the app's answer. Both rows must be on the page shown.</summary>
-    public Task DragRowAfterAsync(string row, string target) => DragRowAsync(row, target, before: false);
+    /// <summary>Drags the row <paramref name="row"/> matches by its handle onto the bottom half of the row
+    /// <paramref name="target"/> matches, to move it just after that row, and waits for the app's answer. Both rows
+    /// must be on the page shown.</summary>
+    public Task DragRowAfterAsync(GridRowMatch row, GridRowMatch target) => DragRowAsync(row, target, before: false);
 
-    private async Task DragRowAsync(string row, string target, bool before) => await HandleMoves.DragAsync(Root, Root,
-        Handle(row), Row(target), before, await PlaceAsync(row), await PlaceAsync(target), row);
+    private async Task DragRowAsync(GridRowMatch row, GridRowMatch target, bool before)
+    {
+        var (source, onto) = (await FindRowAsync(row), await FindRowAsync(target));
+        await HandleMoves.DragAsync(Root, Root, Handle(source), onto, before, await PlaceAsync(source),
+            await PlaceAsync(onto), row.Name);
+    }
 
-    private ILocator Handle(string row) =>
-        Row(row).Locator(":scope > td > [data-part=handle] > [aria-haspopup=menu]");
+    private static ILocator Handle(ILocator row) =>
+        row.Locator(":scope > td > [data-part=handle] > [aria-haspopup=menu]");
 
-    private async Task<int> PlaceAsync(string row) => int.Parse(await Row(row).GetAttributeAsync("data-index")
+    private static async Task<int> PlaceAsync(ILocator row) => int.Parse(await row.GetAttributeAsync("data-index")
         ?? throw new InvalidOperationException("The grid's rows can't move: it needs an OnMove and in-memory "
             + "Items, and mustn't be sorted, filtered or grouped."), CultureInfo.InvariantCulture);
 
@@ -2463,11 +2598,12 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         await WaitForRowsAsync();
     }
 
-    /// <summary>Selects the row with a cell whose text is exactly this, with its checkbox or radio button.</summary>
-    public async Task SelectAsync(string row)
+    /// <summary>Selects the row this matches, with its checkbox or radio button.</summary>
+    public async Task SelectAsync(GridRowMatch row)
     {
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
-        var box = Row(row).Locator("[data-part=select] input");
+        var found = await FindRowAsync(row);
+        var box = found.Locator("[data-part=select] input");
         // A row already selected raises no change for the app to answer.
         var changes = !await box.IsCheckedAsync();
         await Commit.CountedAsync(Root, "data-commits", async () =>
@@ -2475,7 +2611,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
             await box.CheckAsync();
             return changes;
         });
-        await Assertions.Expect(Row(row)).ToHaveAttributeAsync("data-selected", "");
+        await Assertions.Expect(found).ToHaveAttributeAsync("data-selected", "");
     }
 
     /// <summary>Unselects the row with a cell whose text is exactly this, with its checkbox, if it's selected.

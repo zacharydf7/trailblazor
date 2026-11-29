@@ -168,11 +168,7 @@ Trailblazor.Testing.TrailblazorMarkup.Tree(string? name = null) -> Trailblazor.T
 Trailblazor.Testing.TrailblazorMarkupExtensions
 Trailblazor.Testing.TrailblazorMarkup.Grid(string? name = null) -> Trailblazor.Testing.TbGridDriver!
 Trailblazor.Testing.TbGridDriver
-Trailblazor.Testing.TbGridDriver.ClickRowAsync(string! cell) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.CollapseAsync(string! row) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.ExpandAsync(string! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.Row(string! cell) -> AngleSharp.Dom.IElement!
-Trailblazor.Testing.TbGridDriver.SelectAsync(string! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.FilterAsync(string! column, string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.FilterAsync(string! column, string! condition, string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.FilterAsync(string! column, string! condition, string! from, string! to) -> System.Threading.Tasks.Task!
@@ -198,7 +194,6 @@ Trailblazor.Testing.TrailblazorMarkup.TextField(string! label) -> Trailblazor.Te
 Trailblazor.Testing.TbTextFieldDriver
 Trailblazor.Testing.TbTextFieldDriver.Text.get -> string?
 Trailblazor.Testing.TbTextFieldDriver.EnterAsync(string! text) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.Cell(string! row, string! column) -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbGridDriver.SortAsync(string! column, bool descending = false) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TrailblazorMarkup.Pagination(string? name = null) -> Trailblazor.Testing.TbPaginationDriver!
 Trailblazor.Testing.TrailblazorMarkup.AccordionItem(string! header) -> Trailblazor.Testing.TbAccordionItemDriver!
@@ -235,7 +230,6 @@ Trailblazor.Testing.TrailblazorMarkup.Sortable(string? name = null) -> Trailblaz
 Trailblazor.Testing.TbSortableDriver
 Trailblazor.Testing.TbSortableDriver.Items.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbSortableDriver.MoveAsync(string! item, int index) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.MoveRowAsync(string! row, int index) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCommandPaletteDriver
 Trailblazor.Testing.TbCommandPaletteDriver.ChooseAsync(string! name) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCommandPaletteDriver.IsOpen.get -> bool
@@ -269,7 +263,6 @@ Trailblazor.Testing.TbQueryBuilderDriver.RemoveGroupAsync(params int[]! group) -
 Trailblazor.Testing.TrailblazorMarkup.QueryBuilder(string? label = null) -> Trailblazor.Testing.TbQueryBuilderDriver!
 Trailblazor.Testing.TbGridDriver.DiscardChangesAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.SaveChangesAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.SelectCellsAsync(string! fromRow, string! fromColumn, string! toRow, string! toColumn) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.SelectedCells.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.TbSignaturePadDriver
 Trailblazor.Testing.TbSignaturePadDriver.ClearAsync() -> System.Threading.Tasks.Task!
@@ -279,8 +272,6 @@ Trailblazor.Testing.TbSignaturePadDriver.TypeNameAsync(string! name) -> System.T
 Trailblazor.Testing.TbSignaturePadDriver.UndoAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TrailblazorMarkup.SignaturePad(string! label) -> Trailblazor.Testing.TbSignaturePadDriver!
 Trailblazor.Testing.TbCommandPaletteDriver.OpenAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.DragRowAfterAsync(string! row, string! target) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.DragRowBeforeAsync(string! row, string! target) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSortableDriver.DragAfterAsync(string! item, string! target) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSortableDriver.DragBeforeAsync(string! item, string! target) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSortableDriver.DragToListAsync(string! item, string! list, string? before = null) -> System.Threading.Tasks.Task!
@@ -684,8 +675,6 @@ Trailblazor.Testing.TbKanbanDriver.Cell(string! column, string! lane) -> Trailbl
 Trailblazor.Testing.TbKanbanDriver.Lanes.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbKanbanDriver.MoveToColumnAsync(string! card, string! column, string! lane) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.FilterAsync(string! column, string! condition, string! text, Trailblazor.FilterJoin join, string! secondCondition, string! secondText) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.PasteAsync(string! row, string! column, string! text) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbGridDriver.DeleteRowAsync(string! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.AddRowAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.NewRow.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbGridDriver.CollapseGroupAsync(params string![]! path) -> System.Threading.Tasks.Task!
@@ -818,3 +807,25 @@ Trailblazor.Testing.TbGridRowEditDriver
 Trailblazor.Testing.TbGridRowEditDriver.CancelAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridRowEditDriver.SaveAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridRowEditDriver.Tb() -> Trailblazor.Testing.TrailblazorMarkup!
+Trailblazor.Testing.GridRowMatch
+Trailblazor.Testing.TbGridDriver.CancelCellEditAsync(Trailblazor.Testing.GridRowMatch! row, string! column, System.Func<Trailblazor.Testing.TrailblazorMarkup!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.Cell(Trailblazor.Testing.GridRowMatch! row, string! column) -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbGridDriver.ClickRowAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.CollapseAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.DeleteRowAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.DragRowAfterAsync(Trailblazor.Testing.GridRowMatch! row, Trailblazor.Testing.GridRowMatch! target) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.DragRowBeforeAsync(Trailblazor.Testing.GridRowMatch! row, Trailblazor.Testing.GridRowMatch! target) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.EditCellAsync(Trailblazor.Testing.GridRowMatch! row, string! column, System.Func<Trailblazor.Testing.TrailblazorMarkup!, System.Threading.Tasks.Task!>! fill) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.EditRowAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task<Trailblazor.Testing.TbGridRowEditDriver!>!
+Trailblazor.Testing.TbGridDriver.ExpandAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.MoveRowAsync(Trailblazor.Testing.GridRowMatch! row, int index) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.PasteAsync(Trailblazor.Testing.GridRowMatch! row, string! column, string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.Row(string! column, string! text) -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbGridDriver.RowByKey(string! key) -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbGridDriver.SelectAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.SelectCellsAsync(Trailblazor.Testing.GridRowMatch! fromRow, string! fromColumn, Trailblazor.Testing.GridRowMatch! toRow, string! toColumn) -> System.Threading.Tasks.Task!
+override Trailblazor.Testing.GridRowMatch.ToString() -> string!
+static Trailblazor.Testing.GridRowMatch.Cell(string! column, string! text) -> Trailblazor.Testing.GridRowMatch!
+static Trailblazor.Testing.GridRowMatch.Cell(string! text) -> Trailblazor.Testing.GridRowMatch!
+static Trailblazor.Testing.GridRowMatch.Key(string! key) -> Trailblazor.Testing.GridRowMatch!
+static Trailblazor.Testing.GridRowMatch.implicit operator Trailblazor.Testing.GridRowMatch!(string! text) -> Trailblazor.Testing.GridRowMatch!

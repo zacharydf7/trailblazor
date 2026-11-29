@@ -1,7 +1,7 @@
 @page "/grid-driver"
 
-@* Grids the testing library's edit helpers drive: one whose cell saves are slow, and two that edit whole rows, in the
-   row and in a form, with slow saves. *@
+@* Grids the testing library's edit helpers drive: one whose cell saves are slow, two that edit whole rows, in the row
+   and in a form, with slow saves, one whose rows share their cities, and a virtualized one of 10,000 rows. *@
 <TbDataGrid TItem="Hut" Items="_huts" AriaLabel="Huts" KeySelector="hut => hut.Id" OnCellEdit="SaveCellAsync">
     <TbColumn Field="hut => hut.Name" Editable />
     <TbColumn Field="hut => hut.Beds" Editable />
@@ -18,6 +18,16 @@
     <TbColumn Field="hut => hut.Name" Editable />
     <TbColumn Field="hut => hut.Beds" Editable />
 </TbDataGrid>
+<TbDataGrid TItem="Leg" Items="_legs" AriaLabel="Legs" KeySelector="leg => leg.Id" OnCellEdit="SaveLeg">
+    <TbColumn Field="leg => leg.From" Editable />
+    <TbColumn Field="leg => leg.To" Editable />
+</TbDataGrid>
+<TbDataGrid TItem="Leg" Items="_route" AriaLabel="Long route" KeySelector="leg => leg.Id" OnCellEdit="SaveLeg"
+            Virtualize Height="20rem">
+    <TbColumn Field="leg => leg.From" Editable />
+    <TbColumn Field="leg => leg.To" Editable />
+</TbDataGrid>
+<output data-testid="leg-saved">@_legSaved</output>
 
 @code {
     private readonly List<Hut> _huts = Huts();
@@ -25,6 +35,17 @@
     private readonly List<Hut> _forms = Huts();
     private string _cellSaved = "";
     private string _rowSaved = "";
+    private string _legSaved = "";
+
+    private readonly List<Leg> _legs =
+    [
+        new() { Id = 1, From = "Oslo", To = "Bergen" },
+        new() { Id = 2, From = "Bergen", To = "Oslo" },
+        new() { Id = 3, From = "Oslo", To = "Tromsø" },
+    ];
+
+    private readonly List<Leg> _route =
+        [.. Enumerable.Range(1, 10_000).Select(id => new Leg { Id = id, From = $"Stop {id}", To = "Oslo" })];
 
     private static List<Hut> Huts() =>
         [new() { Id = 1, Name = "Fjord hut", Beds = 8 }, new() { Id = 2, Name = "Moss hut", Beds = 4 }];
@@ -50,6 +71,29 @@
         row.Item.Name = (string)row.Values["Name"]!;
         row.Item.Beds = (int)row.Values["Beds"]!;
         _rowSaved = $"Saved {row.Item.Name} with {row.Item.Beds} beds";
+    }
+
+    private void SaveLeg(GridCellEdit<Leg> edit)
+    {
+        if (edit.Column == "From")
+        {
+            edit.Item.From = (string)edit.Value!;
+        }
+        else
+        {
+            edit.Item.To = (string)edit.Value!;
+        }
+
+        _legSaved = $"Saved {edit.Column} of leg {edit.Item.Id}";
+    }
+
+    private sealed class Leg
+    {
+        public int Id { get; init; }
+
+        public string From { get; set; } = "";
+
+        public string To { get; set; } = "";
     }
 
     private sealed class Hut

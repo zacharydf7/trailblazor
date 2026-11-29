@@ -16392,8 +16392,13 @@ public static class ExampleCatalog
                     + "since leaving would save the edit before the test is done with it.",
                 "The edit helpers' wait follows the grid's count of ended edits, saved, refused or canceled, in "
                     + "`data-edits`.",
-                "A virtualized grid draws only the rows in view, so scroll its `[data-part=scroll]` box, or call "
-                    + "`ScrollToAsync`, before looking for a row further down.",
+                "In a virtualized grid, the row helpers scroll from the top until the row they look for is drawn, in "
+                    + "bUnit and in Playwright. `Row` and `RowByKey` find only a row already drawn.",
+                "Where rows share a value, match one by a column's cell or by its key: "
+                    + "`EditCellAsync(GridRowMatch.Cell(\"Region\", \"North ridge\"), ...)` or "
+                    + "`DeleteRowAsync(GridRowMatch.Key(\"3\"))`. A plain string still matches any cell's text.",
+                "`Row(\"Region\", \"North ridge\")` finds a row by a column's cell, and `RowByKey(\"3\")` by its "
+                    + "`data-key`, which is its `KeySelector` key's text.",
                 "In both packages, with `Async` names in Playwright, `Rows` and `Selected` read the rows shown and "
                     + "the selected ones as their data cells' texts, and `RowCount` counts the rows shown.",
                 "`ExpectRowCountAsync(2)` waits until the grid shows that many rows, such as once a search has "
