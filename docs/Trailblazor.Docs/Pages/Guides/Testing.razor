@@ -1619,8 +1619,9 @@
 
         <DocsHeading Id="fake-browser" Text="Test copies, saves and the eyedropper" Class="docs-section" />
         <TbText>
-            A test browser copies to the clipboard only when the test grants it permission, and a test can't answer a
-            save dialog or the eyedropper, which only some browsers have. Fakes stand in for all three.
+            Chromium copies to the clipboard only when the test grants it permission, other browsers give a test no
+            way to read the clipboard back, and a test can't answer a save dialog or the eyedropper, which only some
+            browsers have. Fakes stand in for all three.
         </TbText>
         <ul>
             <li>
@@ -1638,11 +1639,14 @@
             </li>
             <li>
                 <code>page.Tb().Browser</code> then reads and answers them: <code>CopiedAsync()</code> and
-                <code>SavesAsync()</code> list what was copied and saved, oldest first, with each file's name and
-                bytes; <code>SetCancelsSaveAsync(true)</code> makes the user cancel the save dialog; and
-                <code>SetPickedColorAsync(color)</code> sets the color the eyedropper picks, which cancels while none
-                is set. A download still goes through Playwright's own download events, and everything the fake
-                records or is told is forgotten when the page loads again.
+                <code>SavesAsync()</code> list what was copied and saved, oldest first, with each file's name, bytes
+                and <code>Text</code>; <code>SetCancelsSaveAsync(true)</code> makes the user cancel the save dialog;
+                and <code>SetPickedColorAsync(color)</code> sets the color the eyedropper picks. While none is set, the
+                eyedropper cancels.
+            </li>
+            <li>
+                A download still goes through Playwright's own download events, and everything the fake records or is
+                told is forgotten when the page loads again.
             </li>
         </ul>
         <CodeBlock Label="Checking a copy and a save" Code="@FakeBrowser" />
@@ -2250,7 +2254,8 @@
             + "waits until a message containing this text is announced, politely or assertively. `Messages`, "
             + "`Polite` and `Assertive` are locators for the messages showing."),
         new("Fake browser", "Nothing: it reads what the page did while UseFakeBrowserAsync stands in for the browser",
-            "`Browser.CopiedAsync()` and `SavesAsync()` read what the page copied and saved, oldest first. "
+            "`Browser.CopiedAsync()` and `SavesAsync()` read what the page copied and saved, oldest first, each saved "
+            + "file with its name, bytes and `Text`. "
             + "`SetCancelsSaveAsync(true)` makes the user cancel the save dialog, and `SetPickedColorAsync(color)` sets "
             + "the color the eyedropper picks."),
     ];

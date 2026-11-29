@@ -16,7 +16,7 @@ Familiar apps: the "Ask AI" box in Notion and Google Docs, GitHub Copilot's chat
 - [x] A suggestion fills the box and puts focus in it, ready to change. `AiPromptTests.Suggestion_ShouldFillTheBoxAndFocusIt_WhenClicked`
 - [x] The generate button turns into Stop while a response generates, and back once it ends; Stop works even when the app turns the prompt off meanwhile. `TbAiPromptTests.Prompt_ShouldMarkTheResponseBusyAndOfferStop_WhenItStreams`, `TbAiPromptTests.Stop_ShouldStillWork_WhenThePromptIsTurnedOffMidResponse`
 - [x] Copy puts a response's text on the clipboard and says "Copied". `TbAiPromptTests.Copy_ShouldCopyTheTextAndSaySo_WhenPressed`
-- [x] Both testing kits' `CopyAsync` return the text copied; in Playwright, `UseFakeBrowserAsync` stands in for the clipboard, so it needs no permission. `TbAiPromptTests.Copy_ShouldCopyTheTextAndSaySo_WhenPressed`, `FakeBrowserTests.CopyAsync_ShouldReturnTheResponse_WhenTheAiPromptCopiesIt`
+- [x] Both testing kits' `CopyAsync` return the text copied; in Playwright, `UseFakeBrowserAsync` stands in for the clipboard, so the copy needs no permission. `TbAiPromptTests.Copy_ShouldCopyTheTextAndSaySo_WhenPressed`, `FakeBrowserTests.CopyAsync_ShouldReturnTheResponse_WhenTheAiPromptCopiesIt`
 - [x] Retry generates the response again in its place. `TbAiPromptTests.Retry_ShouldGenerateAgainInPlace_WhenPressedOnAnOlderResponse`
 - [x] Insert hands the response to the app, and shows only when the app sets `OnInsert`. `TbAiPromptTests.Insert_ShouldRaiseOnInsertWithTheResponse_WhenPressed`
 

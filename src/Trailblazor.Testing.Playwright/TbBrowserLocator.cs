@@ -12,8 +12,8 @@ public sealed class TbBrowserLocator(ILocator document)
         await document.EvaluateAsync<string[]?>("() => window.trailblazorFakeBrowser?.copied ?? null")
             ?? throw NotFaked();
 
-    /// <summary>The files the page saved through the save dialog, oldest first. A content type isn't among what the
-    /// dialog is given, so a saved file has none.</summary>
+    /// <summary>The files the page saved through the save dialog, oldest first. The save dialog isn't given a content
+    /// type, so a saved file has none.</summary>
     public async Task<IReadOnlyList<SavedFile>> SavesAsync()
     {
         var saves = await document.EvaluateAsync<string[][]?>("() => window.trailblazorFakeBrowser?.saves ?? null")
@@ -25,8 +25,8 @@ public sealed class TbBrowserLocator(ILocator document)
     /// do, nothing is saved and the app is told the save was canceled.</summary>
     public Task SetCancelsSaveAsync(bool cancels) => SetAsync("cancelsSave", cancels);
 
-    /// <summary>Sets the color the user picks with the eyedropper from now on, as <c>#rrggbb</c>, or null, as at the
-    /// start, for a user who cancels it.</summary>
+    /// <summary>Sets the color the user picks with the eyedropper from now on, as <c>#rrggbb</c>. Null, the value at
+    /// the start, makes the user cancel it.</summary>
     public Task SetPickedColorAsync(string? color) => SetAsync("pickedColor", color);
 
     private async Task SetAsync(string answer, object? value)

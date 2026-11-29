@@ -15,7 +15,7 @@ public sealed class TbCopyButtonLocator(ILocator scope, string? label)
     /// copy and once the moment passes.</summary>
     public async Task<string> StateAsync() => (await Element.GetAttributeAsync("data-state"))!;
 
-    /// <summary>Presses the button, returns once it shows how this copy went, and returns the text it copied while
+    /// <summary>Presses the button and, once it shows how this copy went, returns the text it copied while
     /// <see cref="FakeBrowser.UseFakeBrowserAsync"/> stands in for the clipboard. Returns null when nothing was copied
     /// or the page has no fake browser; without one, Chromium copies only in a context granted
     /// <c>clipboard-read</c> and <c>clipboard-write</c>.</summary>

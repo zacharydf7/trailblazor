@@ -2780,8 +2780,10 @@ public static class ExampleCatalog
                     + "or `Statuses` reads their statuses.",
                 "`StopAsync()` stops the response that's generating.",
                 "`CopyAsync()`, `RetryAsync()` and `InsertAsync()` act on a response, the newest by default. "
-                    + "`CopyAsync()` returns the text copied; in Playwright, call `page.UseFakeBrowserAsync()` before "
-                    + "the page opens, so the copy needs no clipboard permission.",
+                    + "`CopyAsync()` returns the text copied, or null when nothing was copied.",
+                "In Playwright, `CopyAsync()` returns the text only while `page.UseFakeBrowserAsync()` stands in for "
+                    + "the clipboard, and null otherwise. Call it before the page opens the app, or reload the page "
+                    + "after.",
                 "In bUnit, pass `Generate` a stub that yields fixed chunks.",
             ],
             Telemetry =
@@ -3599,10 +3601,11 @@ public static class ExampleCatalog
                 "\"Copied\" shows for two seconds, so assert it right after the press, or hold it in bUnit with a "
                     + "`FakeTimeProvider`.",
                 "In bUnit, the kit's fake browser service lists what was copied in `Copied`; set `CanCopy` to false "
-                    + "to see a refused copy.",
-                "In Playwright, call `page.UseFakeBrowserAsync()` before the page opens, and "
-                    + "`page.Tb().Browser.CopiedAsync()` lists what was copied, in every browser and with no clipboard "
-                    + "permission.",
+                    + "to see a refused copy. An app that registers its own `IBrowserService` gets null from "
+                    + "`CopyAsync()`.",
+                "In Playwright, call `page.UseFakeBrowserAsync()` before the page opens the app, or reload the page "
+                    + "after. `page.Tb().Browser.CopiedAsync()` then lists what was copied, in every browser and with "
+                    + "no clipboard permission; without the fake, `CopyAsync()` returns null.",
             ],
             Telemetry =
             [
@@ -11066,8 +11069,9 @@ public static class ExampleCatalog
                     + "color.",
                 "`ValueAsync()`, or `Value` in bUnit, reads the color the field holds.",
                 "In bUnit, setting `FakeBrowserService.PickedColor` tests the eyedropper.",
-                "In Playwright, `page.UseFakeBrowserAsync()` gives every browser an eyedropper, so the button shows, "
-                    + "and `page.Tb().Browser.SetPickedColorAsync(\"#336699\")` sets the color it picks.",
+                "In Playwright, `page.UseFakeBrowserAsync()`, called before the page opens the app, gives every "
+                    + "browser an eyedropper, so the button shows, and "
+                    + "`page.Tb().Browser.SetPickedColorAsync(\"#336699\")` sets the color it picks.",
                 "`@bind-Open` opens the color panel from code.",
             ],
         },

@@ -10,15 +10,16 @@ public class FakeBrowserTests(BrowserFixture fixture) : BrowserTest(fixture)
         page.GetByRole(AriaRole.Button, new() { Name = "Pick a color from the screen" });
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task UseFakeBrowser_ShouldRecordACopy_WhenTheContextHasNoClipboardPermission(string browser)
+    public async Task UseFakeBrowser_ShouldRecordAClipboardWrite_WhenTheAppWritesAnItem(string browser)
     {
         var page = await OpenAsync(browser, "/examples/copy-button/basic");
-        var copy = page.Tb().CopyButton();
 
-        await copy.CopyAsync();
+        await page.EvaluateAsync("""
+            () => navigator.clipboard.write([
+                new ClipboardItem({ 'text/plain': new Blob(['Ridge loop'], { type: 'text/plain' }) })])
+            """);
 
-        Assert.Equal(["dotnet add package Trailblazor"], await page.Tb().Browser.CopiedAsync());
-        await Expect(copy.Element).ToHaveTextAsync("Copied");
+        Assert.Equal(["Ridge loop"], await page.Tb().Browser.CopiedAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -103,11 +104,30 @@ public class FakeBrowserTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Browser_ShouldThrow_WhenThePageHasNoFakeBrowser(string browser)
     {
         var page = await OpenAsync(browser, "/examples/copy-button/basic");
-        // The fake was added to the first page alone.
+        // The fake was added only to the first page.
         var other = await page.Context.NewPageAsync();
         await other.GotoAsync(page.Url);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => other.Tb().Browser.CopiedAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SavesAsync_ShouldReadEveryByte_WhenTheFileIsNotText(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+        byte[] bytes = [0, 127, 128, 233, 255];
+
+        await page.EvaluateAsync("""
+            async bytes => {
+                const file = await showSaveFilePicker({ suggestedName: 'map.bin' });
+                const writer = (await file.createWritable()).getWriter();
+                await writer.write(new Uint8Array(bytes));
+                await writer.close();
+            }
+            """, bytes.Select(value => (int)value).ToArray());
+
+        var save = Assert.Single(await page.Tb().Browser.SavesAsync());
+        Assert.Equal(("map.bin", "007F80E9FF"), (save.FileName, Convert.ToHexString(save.Content)));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

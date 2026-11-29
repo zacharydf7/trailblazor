@@ -2,9 +2,9 @@ using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
 
-/// <summary>Stands in for the browser's clipboard, which a test browser writes to only with permission, and for its
-/// save dialog and eyedropper, which a test can't answer, so a test can read what the app copied and saved, and say
-/// how the user answers, with <c>page.Tb().Browser</c>, as a bUnit test does with <c>FakeBrowserService</c>.
+/// <summary>Stands in for the browser's clipboard, which Chromium writes to only with permission and other browsers
+/// give a test no way to read back, and for its save dialog and eyedropper, which a test can't answer. A test reads what the app copied and saved, and says how
+/// the user answers, with <c>page.Tb().Browser</c>, as a bUnit test does with <c>FakeBrowserService</c>.
 /// Downloads still go through Playwright's own download events.</summary>
 public static class FakeBrowser
 {
