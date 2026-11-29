@@ -103,6 +103,10 @@ they run by version. The docs site's Upgrading page is built from both.
 
 ### Markup and behavior
 
+#### 2026-11-29
+
+- `IBrowserService` gains `ScrollToAsync`, which scrolls to the first element a selector matches and says whether one did, `ScrollToTopAsync`, and `LockScrollAsync`, which puts `data-tb-scroll-lock` on the root element while any lock is held. An app that implements `IBrowserService` itself must add them. `FakeBrowserService` records the scrolls in `ScrolledToSelectors` and `ScrolledToTop`, says whether a lock is held with `IsScrollLocked`, and answers `ScrollToAsync` with `Matches`.
+
 #### 2026-11-28
 
 - `TbTable` and `TbDataGrid` gain `GridLines` (`Horizontal` by default, or `None`, `Vertical` or `Both`), which adds `tb-table--lines-*` or `tb-data-grid--lines-*` unless it's `Horizontal`. `TbTable` gains `Hover`, which adds `tb-table--hover` and shades the row under the pointer.

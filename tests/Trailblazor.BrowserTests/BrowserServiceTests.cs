@@ -167,6 +167,54 @@ public class BrowserServiceTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ScrollTo_ShouldBringTheMatchIntoViewAndSayWhetherOneMatched_WhenCalled(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+        var note = page.GetByText("The note at the end", new() { Exact = true });
+
+        await Button(page, "Scroll to nothing").ClickAsync();
+        await Expect(page.GetByTestId("result")).ToHaveTextAsync("found False");
+        await Button(page, "Scroll to the note").ClickAsync();
+
+        await Expect(page.GetByTestId("result")).ToHaveTextAsync("found True");
+        await Expect(note).ToBeInViewportAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ScrollToTop_ShouldTakeThePageBackToItsTop_WhenCalled(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+        await Button(page, "Scroll to the end").ClickAsync();
+        await Expect(page.GetByText("The end", new() { Exact = true })).ToBeInViewportAsync();
+
+        await Button(page, "Back to the top").ClickAsync();
+
+        await page.WaitForFunctionAsync("() => scrollY === 0");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LockScroll_ShouldStopThePageScrollingUntilEveryLockIsDisposed_WhenCalled(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+        var root = page.Locator("html");
+
+        var result = page.GetByTestId("result");
+
+        await Button(page, "Lock the page").ClickAsync();
+        await Expect(result).ToHaveTextAsync("locks 1");
+        await Button(page, "Lock the page").ClickAsync();
+        await Expect(result).ToHaveTextAsync("locks 2");
+        await Expect(root).ToHaveCSSAsync("overflow-y", "hidden");
+        await Button(page, "Free the page").ClickAsync();
+        await Expect(result).ToHaveTextAsync("locks 1");
+        await Expect(root).ToHaveCSSAsync("overflow-y", "hidden");
+        await Button(page, "Free the page").ClickAsync();
+        await Expect(result).ToHaveTextAsync("locks 0");
+
+        await Expect(root).ToHaveCSSAsync("overflow-y", "visible");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ObserveViewport_ShouldReportTheSize_WhenTheViewportIsResized(string browser)
     {
         var page = await OpenAsync(browser, "/browser");

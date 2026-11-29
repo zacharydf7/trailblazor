@@ -733,3 +733,41 @@ Trailblazor.Testing.FakeThemeService.SwitchDevice(bool dark) -> void
 Trailblazor.Testing.FakeDialogService.AlertAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string? okText = null, Trailblazor.Tone tone = Trailblazor.Tone.Info, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.FakeDialogService.AskAsync(string! title, string! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
 Trailblazor.Testing.FakeDialogService.ConfirmAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string? confirmText = null, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.FakeBrowserService.IsScrollLocked.get -> bool
+Trailblazor.Testing.FakeBrowserService.LockScrollAsync() -> System.Threading.Tasks.Task<System.IAsyncDisposable!>!
+Trailblazor.Testing.FakeBrowserService.Matches.get -> System.Func<string!, bool>!
+Trailblazor.Testing.FakeBrowserService.Matches.set -> void
+Trailblazor.Testing.FakeBrowserService.ScrollToAsync(string! selector, Trailblazor.ScrollAlignment alignment = Trailblazor.ScrollAlignment.Start, bool smooth = false) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.FakeBrowserService.ScrollToTopAsync(Microsoft.AspNetCore.Components.ElementReference? container = null, bool smooth = false) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.FakeBrowserService.ScrolledToSelectors.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.SelectorScrollRequest!>!
+Trailblazor.Testing.FakeBrowserService.ScrolledToTop.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TopScrollRequest!>!
+Trailblazor.Testing.SelectorScrollRequest
+Trailblazor.Testing.SelectorScrollRequest.<Clone>$() -> Trailblazor.Testing.SelectorScrollRequest!
+Trailblazor.Testing.SelectorScrollRequest.Alignment.get -> Trailblazor.ScrollAlignment
+Trailblazor.Testing.SelectorScrollRequest.Alignment.init -> void
+Trailblazor.Testing.SelectorScrollRequest.Deconstruct(out string! Selector, out Trailblazor.ScrollAlignment Alignment, out bool Smooth) -> void
+Trailblazor.Testing.SelectorScrollRequest.Equals(Trailblazor.Testing.SelectorScrollRequest? other) -> bool
+Trailblazor.Testing.SelectorScrollRequest.Selector.get -> string!
+Trailblazor.Testing.SelectorScrollRequest.Selector.init -> void
+Trailblazor.Testing.SelectorScrollRequest.SelectorScrollRequest(string! Selector, Trailblazor.ScrollAlignment Alignment, bool Smooth) -> void
+Trailblazor.Testing.SelectorScrollRequest.Smooth.get -> bool
+Trailblazor.Testing.SelectorScrollRequest.Smooth.init -> void
+Trailblazor.Testing.TopScrollRequest
+Trailblazor.Testing.TopScrollRequest.<Clone>$() -> Trailblazor.Testing.TopScrollRequest!
+Trailblazor.Testing.TopScrollRequest.Container.get -> Microsoft.AspNetCore.Components.ElementReference?
+Trailblazor.Testing.TopScrollRequest.Container.init -> void
+Trailblazor.Testing.TopScrollRequest.Deconstruct(out Microsoft.AspNetCore.Components.ElementReference? Container, out bool Smooth) -> void
+Trailblazor.Testing.TopScrollRequest.Equals(Trailblazor.Testing.TopScrollRequest? other) -> bool
+Trailblazor.Testing.TopScrollRequest.Smooth.get -> bool
+Trailblazor.Testing.TopScrollRequest.Smooth.init -> void
+Trailblazor.Testing.TopScrollRequest.TopScrollRequest(Microsoft.AspNetCore.Components.ElementReference? Container, bool Smooth) -> void
+override Trailblazor.Testing.SelectorScrollRequest.Equals(object? obj) -> bool
+override Trailblazor.Testing.SelectorScrollRequest.GetHashCode() -> int
+override Trailblazor.Testing.SelectorScrollRequest.ToString() -> string!
+override Trailblazor.Testing.TopScrollRequest.Equals(object? obj) -> bool
+override Trailblazor.Testing.TopScrollRequest.GetHashCode() -> int
+override Trailblazor.Testing.TopScrollRequest.ToString() -> string!
+static Trailblazor.Testing.SelectorScrollRequest.operator !=(Trailblazor.Testing.SelectorScrollRequest? left, Trailblazor.Testing.SelectorScrollRequest? right) -> bool
+static Trailblazor.Testing.SelectorScrollRequest.operator ==(Trailblazor.Testing.SelectorScrollRequest? left, Trailblazor.Testing.SelectorScrollRequest? right) -> bool
+static Trailblazor.Testing.TopScrollRequest.operator !=(Trailblazor.Testing.TopScrollRequest? left, Trailblazor.Testing.TopScrollRequest? right) -> bool
+static Trailblazor.Testing.TopScrollRequest.operator ==(Trailblazor.Testing.TopScrollRequest? left, Trailblazor.Testing.TopScrollRequest? right) -> bool

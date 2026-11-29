@@ -82,6 +82,38 @@ export function scrollIntoView(element, block, smooth) {
     element.scrollIntoView({ block, inline: 'nearest', behavior: smooth && !reduced ? 'smooth' : 'instant' });
 }
 
+/** @param {string} selector @param {ScrollLogicalPosition} block @param {boolean} smooth */
+export function scrollTo(selector, block, smooth) {
+    const element = document.querySelector(selector);
+    if (element) {
+        scrollIntoView(element, block, smooth);
+    }
+
+    return element !== null;
+}
+
+/** @param {Element | null} container @param {boolean} smooth */
+export function scrollToTop(container, smooth) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (container ?? document.scrollingElement ?? document.documentElement)
+        .scrollTo({ top: 0, behavior: smooth && !reduced ? 'smooth' : 'instant' });
+}
+
+// The page stays locked while any lock is held; the CSS that locks it for a modal dialog reads the attribute too.
+let scrollLocks = 0;
+
+export function lockScroll() {
+    scrollLocks++;
+    document.documentElement.setAttribute('data-tb-scroll-lock', '');
+    return {
+        dispose() {
+            if (--scrollLocks === 0) {
+                document.documentElement.removeAttribute('data-tb-scroll-lock');
+            }
+        },
+    };
+}
+
 export function getTimeZone() {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }

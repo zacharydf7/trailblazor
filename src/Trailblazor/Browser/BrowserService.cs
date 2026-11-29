@@ -32,6 +32,17 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
         await (await ImportAsync()).InvokeVoidAsync("scrollIntoView", element, alignment.ToString().ToLowerInvariant(),
             smooth);
 
+    public async Task<bool> ScrollToAsync(string selector, ScrollAlignment alignment = ScrollAlignment.Start,
+        bool smooth = false) =>
+        await (await ImportAsync()).InvokeAsync<bool>("scrollTo", selector, alignment.ToString().ToLowerInvariant(),
+            smooth);
+
+    public async Task ScrollToTopAsync(ElementReference? container = null, bool smooth = false) =>
+        await (await ImportAsync()).InvokeVoidAsync("scrollToTop", container, smooth);
+
+    public async Task<IAsyncDisposable> LockScrollAsync() =>
+        new Observation(await (await ImportAsync()).InvokeAsync<IJSObjectReference>("lockScroll"));
+
     public async Task<TimeZoneInfo?> GetTimeZoneAsync() =>
         TimeZoneInfo.TryFindSystemTimeZoneById(await (await ImportAsync()).InvokeAsync<string>("getTimeZone"),
             out var zone) ? zone : null;
@@ -68,7 +79,7 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
 
     private Task<IJSObjectReference> ImportAsync() => modules.ImportAsync("./_content/Trailblazor/browser.js");
 
-    private sealed class Observation(IJSObjectReference handle, IDisposable listener) : IAsyncDisposable
+    private sealed class Observation(IJSObjectReference handle, IDisposable? listener = null) : IAsyncDisposable
     {
         private bool _disposed;
 
@@ -81,7 +92,7 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
 
             _disposed = true;
             await handle.DisposeHandleAsync();
-            listener.Dispose();
+            listener?.Dispose();
         }
     }
 }

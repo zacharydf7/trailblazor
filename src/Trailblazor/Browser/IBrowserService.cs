@@ -37,6 +37,23 @@ public interface IBrowserService
     Task ScrollIntoViewAsync(ElementReference element, ScrollAlignment alignment = ScrollAlignment.Nearest,
         bool smooth = false);
 
+    /// <summary>Scrolls the first element that matches a CSS selector, such as <c>"#trail-12"</c>, into view, for an
+    /// element the app has no reference to, and returns whether one matched. Unlike
+    /// <see cref="ScrollIntoViewAsync"/>, it lines the element up with the start by default. A smooth scroll jumps
+    /// instead when the user has asked for reduced motion. A selector that isn't valid CSS throws, so write an id that
+    /// may start with a digit as <c>[id="12"]</c>.</summary>
+    /// <returns>Whether an element matched.</returns>
+    Task<bool> ScrollToAsync(string selector, ScrollAlignment alignment = ScrollAlignment.Start, bool smooth = false);
+
+    /// <summary>Scrolls a container, or the page when it's null, back to its top. A smooth scroll jumps instead when
+    /// the user has asked for reduced motion.</summary>
+    Task ScrollToTopAsync(ElementReference? container = null, bool smooth = false);
+
+    /// <summary>Stops the page from scrolling, as an open modal dialog does, for an overlay the app builds itself. The
+    /// page keeps its place, padded where the hidden scrollbar was. Dispose the result to let it scroll again; the page
+    /// stays locked until every lock taken is disposed.</summary>
+    Task<IAsyncDisposable> LockScrollAsync();
+
     /// <summary>The browser's time zone, such as America/New_York, to show a user dates in their own zone on Blazor
     /// Server, where the app's local zone is the server's. Cascade it around the components that show dates.
     /// </summary>

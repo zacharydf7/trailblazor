@@ -5752,6 +5752,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     /* Native modals don't stop the page behind them from scrolling. Padding makes up for the scrollbar this removes, so
        the page holds still and a scrim still reaches the window's edge, which a reserved gutter wouldn't let it do.
        !important because a page's own unlayered styles for its root, such as a reset's padding, would otherwise win. */
+    :root[data-tb-scroll-lock],
     :root:has(.tb-overlay--lock-scroll,
         dialog.tb-dialog:is(:modal, [data-layer="page"][data-backdrop]:not([data-leaving]))) {
         --tb-scroll-lock-offset: var(--_tb-page-scrollbar, 0px);
@@ -5763,6 +5764,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
 
     /* Firefox can draw the scrollbar on the left, on a right-to-left page or in a right-to-left Firefox, so the padding
        goes there and the right edge, which doesn't move, needs no offset. */
+    :root[data-tb-scrollbar-left][data-tb-scroll-lock],
     :root[data-tb-scrollbar-left]:has(.tb-overlay--lock-scroll,
         dialog.tb-dialog:is(:modal, [data-layer="page"][data-backdrop]:not([data-leaving]))) {
         --tb-scroll-lock-offset: 0px;

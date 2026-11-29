@@ -161,6 +161,14 @@ public class TbCopyButtonTests : BunitContext
         public Task ScrollIntoViewAsync(ElementReference element, ScrollAlignment alignment = ScrollAlignment.Nearest,
             bool smooth = false) => _fake.ScrollIntoViewAsync(element, alignment, smooth);
 
+        public Task<bool> ScrollToAsync(string selector, ScrollAlignment alignment = ScrollAlignment.Start,
+            bool smooth = false) => _fake.ScrollToAsync(selector, alignment, smooth);
+
+        public Task ScrollToTopAsync(ElementReference? container = null, bool smooth = false) =>
+            _fake.ScrollToTopAsync(container, smooth);
+
+        public Task<IAsyncDisposable> LockScrollAsync() => _fake.LockScrollAsync();
+
         public Task<TimeZoneInfo?> GetTimeZoneAsync() => _fake.GetTimeZoneAsync();
 
         public Task<Viewport> GetViewportAsync() => _fake.GetViewportAsync();

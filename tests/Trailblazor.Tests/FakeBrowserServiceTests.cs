@@ -81,6 +81,44 @@ public class FakeBrowserServiceTests : BunitContext
     }
 
     [Fact]
+    public async Task ScrollTo_ShouldRecordTheSelectorAndAnswerWhetherItMatches_WhenCalled()
+    {
+        _browser.Matches = selector => selector == "#trail-12";
+
+        var found = await _browser.ScrollToAsync("#trail-12");
+        var missing = await _browser.ScrollToAsync("#trail-99", ScrollAlignment.Center, smooth: true);
+
+        Assert.Equal((true, false), (found, missing));
+        Assert.Equal([new SelectorScrollRequest("#trail-12", ScrollAlignment.Start, false),
+            new SelectorScrollRequest("#trail-99", ScrollAlignment.Center, true)], _browser.ScrolledToSelectors);
+    }
+
+    [Fact]
+    public async Task ScrollToTop_ShouldRecordTheContainerOrThePage_WhenCalled()
+    {
+        var log = new ElementReference("log");
+
+        await _browser.ScrollToTopAsync(log, smooth: true);
+        await _browser.ScrollToTopAsync();
+
+        Assert.Equal([new TopScrollRequest(log, true), new TopScrollRequest(null, false)], _browser.ScrolledToTop);
+    }
+
+    [Fact]
+    public async Task LockScroll_ShouldHoldTheLockUntilEveryOneIsDisposed_WhenTakenTwice()
+    {
+        var first = await _browser.LockScrollAsync();
+        var second = await _browser.LockScrollAsync();
+
+        await first.DisposeAsync();
+        await first.DisposeAsync();
+        var held = _browser.IsScrollLocked;
+        await second.DisposeAsync();
+
+        Assert.Equal((true, false), (held, _browser.IsScrollLocked));
+    }
+
+    [Fact]
     public async Task Resize_ShouldTellBreakpointObserversOnlyOfANewBreakpoint_WhenTheViewportChanges()
     {
         var viewports = new List<Viewport>();

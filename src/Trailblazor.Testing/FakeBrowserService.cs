@@ -12,6 +12,9 @@ public sealed class FakeBrowserService : IBrowserService
     private readonly List<BrowserFile> _downloads = [];
     private readonly List<BrowserFile> _saves = [];
     private readonly List<ScrollRequest> _scrolledTo = [];
+    private readonly List<SelectorScrollRequest> _scrolledToSelectors = [];
+    private readonly List<TopScrollRequest> _scrolledToTop = [];
+    private int _scrollLocks;
     private readonly List<Func<Viewport, Task>> _viewportListeners = [];
     private readonly List<Func<Breakpoint, Task>> _breakpointListeners = [];
 
@@ -38,6 +41,20 @@ public sealed class FakeBrowserService : IBrowserService
 
     /// <summary>The elements scrolled into view and how, oldest first.</summary>
     public IReadOnlyList<ScrollRequest> ScrolledTo => _scrolledTo;
+
+    /// <summary>The selectors scrolled to with <see cref="ScrollToAsync"/> and how, oldest first.</summary>
+    public IReadOnlyList<SelectorScrollRequest> ScrolledToSelectors => _scrolledToSelectors;
+
+    /// <summary>Decides whether a selector matches an element, which <see cref="ScrollToAsync"/> returns. Every
+    /// selector matches unless set.</summary>
+    public Func<string, bool> Matches { get; set; } = _ => true;
+
+    /// <summary>The containers, or the page as null, scrolled to their top with <see cref="ScrollToTopAsync"/>, oldest
+    /// first.</summary>
+    public IReadOnlyList<TopScrollRequest> ScrolledToTop => _scrolledToTop;
+
+    /// <summary>Whether a lock from <see cref="LockScrollAsync"/> is still held.</summary>
+    public bool IsScrollLocked => _scrollLocks > 0;
 
     /// <summary>The browser's time zone, which <see cref="GetTimeZoneAsync"/> answers. Defaults to UTC.</summary>
     public TimeZoneInfo? TimeZone { get; set; } = TimeZoneInfo.Utc;
@@ -107,6 +124,36 @@ public sealed class FakeBrowserService : IBrowserService
     }
 
     /// <inheritdoc />
+    public Task<bool> ScrollToAsync(string selector, ScrollAlignment alignment = ScrollAlignment.Start,
+        bool smooth = false)
+    {
+        _scrolledToSelectors.Add(new SelectorScrollRequest(selector, alignment, smooth));
+        return Task.FromResult(Matches(selector));
+    }
+
+    /// <inheritdoc />
+    public Task ScrollToTopAsync(ElementReference? container = null, bool smooth = false)
+    {
+        _scrolledToTop.Add(new TopScrollRequest(container, smooth));
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task<IAsyncDisposable> LockScrollAsync()
+    {
+        _scrollLocks++;
+        var held = true;
+        return Task.FromResult<IAsyncDisposable>(new Observation(() =>
+        {
+            if (held)
+            {
+                _scrollLocks--;
+                held = false;
+            }
+        }));
+    }
+
+    /// <inheritdoc />
     public Task<TimeZoneInfo?> GetTimeZoneAsync() => Task.FromResult<TimeZoneInfo?>(TimeZone);
 
     /// <inheritdoc />
@@ -147,6 +194,13 @@ public sealed class FakeBrowserService : IBrowserService
 
 /// <summary>An element a component scrolled into view through <see cref="FakeBrowserService"/>, and how.</summary>
 public sealed record ScrollRequest(ElementReference Element, ScrollAlignment Alignment, bool Smooth);
+
+/// <summary>A selector a component scrolled to through <see cref="FakeBrowserService"/>, and how.</summary>
+public sealed record SelectorScrollRequest(string Selector, ScrollAlignment Alignment, bool Smooth);
+
+/// <summary>A container, or the page as null, that a component scrolled to its top through
+/// <see cref="FakeBrowserService"/>, and how.</summary>
+public sealed record TopScrollRequest(ElementReference? Container, bool Smooth);
 
 /// <summary>A file a component downloaded or saved through <see cref="FakeBrowserService"/>.</summary>
 public sealed record BrowserFile(string FileName, string? ContentType, byte[] Content)

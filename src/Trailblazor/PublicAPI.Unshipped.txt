@@ -8901,3 +8901,6 @@ Trailblazor.TbTable.GridLines.get -> Trailblazor.GridLines
 Trailblazor.TbTable.GridLines.set -> void
 Trailblazor.TbTable.Hover.get -> bool
 Trailblazor.TbTable.Hover.set -> void
+Trailblazor.IBrowserService.LockScrollAsync() -> System.Threading.Tasks.Task<System.IAsyncDisposable!>!
+Trailblazor.IBrowserService.ScrollToAsync(string! selector, Trailblazor.ScrollAlignment alignment = Trailblazor.ScrollAlignment.Start, bool smooth = false) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.IBrowserService.ScrollToTopAsync(Microsoft.AspNetCore.Components.ElementReference? container = null, bool smooth = false) -> System.Threading.Tasks.Task!

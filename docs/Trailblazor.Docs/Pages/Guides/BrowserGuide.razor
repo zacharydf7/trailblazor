@@ -99,6 +99,19 @@
                 <code>ScrollIntoViewAsync</code> scrolls an element into view, as little as needed unless you pass a
                 <code>ScrollAlignment</code>.
             </li>
+            <li>
+                <code>ScrollToAsync</code> scrolls to the first element a CSS selector matches, such as
+                <code>"#trail-12"</code>, when you have no reference to it, and returns whether one matched. It lines
+                the element up with the start unless you pass a <code>ScrollAlignment</code>. A selector that isn't
+                valid CSS throws, so write an id that may start with a digit as <code>[id="12"]</code>.
+            </li>
+            <li><code>ScrollToTopAsync</code> takes a container, or the page when you pass none, back to its top.</li>
+            <li>
+                <code>LockScrollAsync</code> stops the page from scrolling behind an overlay you build yourself, as a
+                modal dialog does for its own, and keeps the page in place by padding it where the scrollbar was. Keep
+                what it returns while the overlay is open and dispose it when the overlay closes; the page stays locked
+                until every lock is disposed.
+            </li>
             <li>A smooth scroll jumps instead for users who ask for reduced motion.</li>
             <li>
                 Scrolling doesn't move focus; call <code>FocusAsync</code> on the element when the user should land
@@ -136,10 +149,14 @@
             <code>FakeBrowserService</code>. Get it from <code>Services</code> to:
         </TbText>
         <ul>
-            <li>Check what a component copied, downloaded, saved or scrolled to.</li>
             <li>
-                Set what the browser answers, such as the color the user picks, the viewport's size, or its
-                <code>TimeZone</code>, which is UTC unless set.
+                Check what a component copied, downloaded or saved, what it scrolled to with <code>ScrolledTo</code>,
+                <code>ScrolledToSelectors</code> and <code>ScrolledToTop</code>, and whether it holds the page still
+                with <code>IsScrollLocked</code>.
+            </li>
+            <li>
+                Set what the browser answers, such as the color the user picks, the viewport's size, its
+                <code>TimeZone</code>, which is UTC unless set, or which selectors match, with <code>Matches</code>.
             </li>
         </ul>
         <TbText>Register your own <code>IBrowserService</code> first to use a mock instead.</TbText>
@@ -151,6 +168,11 @@
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
             <li><a href="guides/testing#bunit">Testing</a>: what <code>AddTrailblazor()</code> sets up in bUnit.</li>
+            <li><a href="components/overlay">Overlay</a>: <code>LockScroll</code> locks the page for you.</li>
+            <li>
+                <a href="components/back-to-top">Back to top</a>: a button that scrolls the page to the top and moves
+                focus there.
+            </li>
             <li>
                 <a href="components/color-picker">Color picker</a>: offers the eyedropper where the browser has one.
             </li>
@@ -267,9 +289,27 @@
         """;
 
     private const string Scroll = """
-        <li @ref="newest">...</li>
+        <ol @ref="log">
+            <li @ref="newest">...</li>
+        </ol>
 
         await Browser.ScrollIntoViewAsync(newest, ScrollAlignment.End, smooth: true);
+        await Browser.ScrollToAsync("#trail-12");
+        await Browser.ScrollToTopAsync(log);
+
+        // An overlay of your own: the page holds still from when it opens until it closes.
+        private IAsyncDisposable? scrollLock;
+
+        private async Task OpenAsync() => scrollLock ??= await Browser.LockScrollAsync();
+
+        private async Task CloseAsync()
+        {
+            if (scrollLock is not null)
+            {
+                await scrollLock.DisposeAsync();
+                scrollLock = null;
+            }
+        }
         """;
 
     private const string Observe = """
