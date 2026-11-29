@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor;
 
@@ -38,6 +39,12 @@ public sealed record PropertyGridField
     /// <summary>Edits a <see cref="string"/> property with a color picker, which sets it to hex such as
     /// <c>#336699</c>. <see cref="For{TModel}"/> sets it for a property marked <c>[DataType("Color")]</c>.</summary>
     public bool IsColor { get; init; }
+
+    /// <summary>The editor to show in place of the one <see cref="Type"/> picks, such as a <c>TbRating</c> or a lookup
+    /// of your own. Its context holds the value, and the label, description and read-only state the grid's own editor
+    /// would have had; pass them to the editor so it is labeled and locked as the others are, and call
+    /// <see cref="PropertyEditorContext.SetAsync"/> with each new value.</summary>
+    public RenderFragment<PropertyEditorContext>? EditorTemplate { get; init; }
 
     /// <summary>The fields for <paramref name="model"/>'s public properties, sorted by
     /// <see cref="DisplayAttribute.Order"/>, where a property without one counts as 10000, and in declaration order

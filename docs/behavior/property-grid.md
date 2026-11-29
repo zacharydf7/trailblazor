@@ -17,6 +17,8 @@ Familiar apps: Visual Studio's and Figma's properties panels, a game engine's in
 - [x] A `[Flags]` enum is a group of checkboxes, one per name: checking a name adds its bits, unchecking it takes them out, a name that stands for several is checked while all of them are, and a name worth 0, such as `None`, is checked while no other is and clears the rest when checked. `TbPropertyGridTests.Flags_ShouldCombineAndClearTheEnumsNames_WhenTheirBoxesAreCheckedAndUnchecked`
 - [x] A `string` marked `[DataType("Color")]`, or a field with `IsColor`, is a color picker that sets it to hex. `TbPropertyGridTests.Color_ShouldSetTheHex_WhenAColorIsChosenForAStringMarkedAsAColor`
 - [x] A `System.Drawing.Color` is a color picker with an opacity slider, and keeps the color's opacity. `TbPropertyGridTests.Color_ShouldSetADrawingColorWithItsOpacity_WhenAColorIsChosen`
+- [x] A field's `EditorTemplate` replaces the built-in editor; its context holds the name, value, label, description and read-only state, and `SetAsync` sets the property and raises `OnChange`. `TbPropertyGridTests.EditorTemplate_ShouldReplaceTheBuiltInEditorAndRaiseOnChange_WhenAFieldGivesOne`
+- [x] A template is told the value is read-only when the grid is `ReadOnly` or the field has no `Set`. `TbPropertyGridTests.EditorTemplate_ShouldBeToldTheValueIsReadOnly_WhenTheGridIsReadOnlyOrTheFieldCantBeSet`
 - [x] Unchecking a name worth 0 while nothing else is checked leaves the value as it was and raises no `OnChange`. `TbPropertyGridTests.Flags_ShouldLeaveTheValue_WhenNoneIsUncheckedWhileNothingElseIs`
 - [x] Clearing an editor whose property can't be empty leaves the property as it was. `TbPropertyGridTests.Change_ShouldSetADateButLeaveIt_WhenAnEditorForAValueThatCantBeEmptyIsCleared`
 

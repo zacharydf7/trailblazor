@@ -5246,10 +5246,19 @@ static Trailblazor.HotkeysHelpLabels.operator !=(Trailblazor.HotkeysHelpLabels? 
 static Trailblazor.HotkeysHelpLabels.operator ==(Trailblazor.HotkeysHelpLabels? left, Trailblazor.HotkeysHelpLabels? right) -> bool
 ~override Trailblazor.TbHotkey.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbHotkeysHelp.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Trailblazor.PropertyEditorContext
+Trailblazor.PropertyEditorContext.Description.get -> string?
+Trailblazor.PropertyEditorContext.Label.get -> string!
+Trailblazor.PropertyEditorContext.Name.get -> string!
+Trailblazor.PropertyEditorContext.ReadOnly.get -> bool
+Trailblazor.PropertyEditorContext.SetAsync(object? value) -> System.Threading.Tasks.Task!
+Trailblazor.PropertyEditorContext.Value.get -> object?
 Trailblazor.PropertyGridField
 Trailblazor.PropertyGridField.<Clone>$() -> Trailblazor.PropertyGridField!
 Trailblazor.PropertyGridField.Description.get -> string?
 Trailblazor.PropertyGridField.Description.init -> void
+Trailblazor.PropertyGridField.EditorTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.PropertyEditorContext!>?
+Trailblazor.PropertyGridField.EditorTemplate.init -> void
 Trailblazor.PropertyGridField.Equals(Trailblazor.PropertyGridField? other) -> bool
 Trailblazor.PropertyGridField.Get.get -> System.Func<object?>!
 Trailblazor.PropertyGridField.Get.init -> void

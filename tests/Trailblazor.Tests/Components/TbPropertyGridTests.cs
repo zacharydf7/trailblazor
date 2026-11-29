@@ -188,6 +188,36 @@ public class TbPropertyGridTests : BunitContext
     }
 
     [Fact]
+    public async Task EditorTemplate_ShouldReplaceTheBuiltInEditorAndRaiseOnChange_WhenAFieldGivesOne()
+    {
+        var stars = 3;
+        PropertyEditorContext? given = null;
+        var cut = RenderTemplated(() => stars, value => stars = (int)value!, readOnly: false,
+            context => given = context);
+        Assert.Equal(("StarCount", 3, "Star count", "Out of five.", false),
+            (given!.Name, given.Value, given.Label, given.Description, given.ReadOnly));
+
+        await cut.Tb().PropertyGrid("Review").Rating("Star count").RateAsync(5);
+
+        Assert.Empty(cut.FindComponents<TbNumberField<int>>());
+        Assert.Equal(5, stars);
+        Assert.Equal(["StarCount"], _changed);
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void EditorTemplate_ShouldBeToldTheValueIsReadOnly_WhenTheGridIsReadOnlyOrTheFieldCantBeSet(bool readOnly,
+        bool canSet)
+    {
+        PropertyEditorContext? given = null;
+
+        RenderTemplated(() => 3, canSet ? _ => { } : null, readOnly, context => given = context);
+
+        Assert.True(given!.ReadOnly);
+    }
+
+    [Fact]
     public void Render_ShouldMakeEveryPropertyReadOnly_WhenReadOnlyIsSet()
     {
         var cut = RenderGrid(parameters => parameters.Add(grid => grid.ReadOnly, true));
@@ -283,6 +313,26 @@ public class TbPropertyGridTests : BunitContext
                 .Add(grid => grid.OnChange, (PropertyGridField field) => _changed.Add(field.Name));
             configure?.Invoke(parameters);
         });
+
+    private IRenderedComponent<TbPropertyGrid<object>> RenderTemplated(Func<object?> get, Action<object?>? set,
+        bool readOnly, Action<PropertyEditorContext> seen) =>
+        Render<TbPropertyGrid<object>>(parameters => parameters.Add(grid => grid.Label, "Review")
+            .Add(grid => grid.ReadOnly, readOnly)
+            .Add(grid => grid.OnChange, (PropertyGridField field) => _changed.Add(field.Name))
+            .Add(grid => grid.Fields, [new PropertyGridField
+            {
+                Name = "StarCount", Type = typeof(int), Get = get, Set = set, Description = "Out of five.",
+                EditorTemplate = context => builder =>
+                {
+                    seen(context);
+                    builder.OpenComponent<TbRating>(0);
+                    builder.AddComponentParameter(1, nameof(TbRating.Label), context.Label);
+                    builder.AddComponentParameter(2, nameof(TbRating.Value), (int)context.Value!);
+                    builder.AddComponentParameter(3, nameof(TbRating.ValueChanged),
+                        EventCallback.Factory.Create<int>(this, value => context.SetAsync(value)));
+                    builder.CloseComponent();
+                },
+            }]));
 
     private static AngleSharp.Dom.IElement Property(IRenderedComponent<TbPropertyGrid<Trail>> cut, string name) =>
         cut.Find($"[data-part=property][data-name={name}]");

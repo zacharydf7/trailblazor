@@ -1,0 +1,26 @@
+@using System.ComponentModel.DataAnnotations
+
+<TbStack Gap="3" Style="max-inline-size: 28rem">
+    <TbPropertyGrid TModel="object" Fields="_fields" Label="Trail review" />
+    <TbText Muted>Rating: @_review.Rating of 5</TbText>
+</TbStack>
+
+@code {
+    private readonly Review _review = new();
+    private IReadOnlyList<PropertyGridField> _fields = [];
+
+    protected override void OnInitialized() => _fields = [.. PropertyGridField.For(_review).Select(field =>
+        field.Name == nameof(Review.Rating) ? field with { EditorTemplate = RatingEditor } : field)];
+
+    private RenderFragment<PropertyEditorContext> RatingEditor => context =>
+        @<TbRating Label="@context.Label" HelperText="@context.Description" ReadOnly="context.ReadOnly"
+                   Value="(int)context.Value!" ValueChanged="value => context.SetAsync(value)" />;
+
+    public sealed class Review
+    {
+        public string Trail { get; set; } = "Ridge loop";
+
+        [Display(Description = "How the trail rates, out of five stars.")]
+        public int Rating { get; set; } = 4;
+    }
+}

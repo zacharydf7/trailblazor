@@ -1,0 +1,33 @@
+namespace Trailblazor;
+
+/// <summary>What a <see cref="PropertyGridField.EditorTemplate"/> needs to draw a property's editor as the
+/// <see cref="TbPropertyGrid{TModel}"/> draws its own.</summary>
+public sealed class PropertyEditorContext
+{
+    private readonly Func<object?, Task> _set;
+
+    internal PropertyEditorContext(string name, object? value, string label, string? description, bool readOnly,
+        Func<object?, Task> set) =>
+        (Name, Value, Label, Description, ReadOnly, _set) = (name, value, label, description, readOnly, set);
+
+    /// <summary>The property's <see cref="PropertyGridField.Name"/>.</summary>
+    public string Name { get; }
+
+    /// <summary>The property's value, as <see cref="PropertyGridField.Get"/> read it for this render.</summary>
+    public object? Value { get; }
+
+    /// <summary>The editor's label: the field's <see cref="PropertyGridField.Label"/>, or its name split into
+    /// words.</summary>
+    public string Label { get; }
+
+    /// <summary>The text to show under the editor, if any.</summary>
+    public string? Description { get; }
+
+    /// <summary>Whether the editor must not change the value: the grid is read-only or the field has no
+    /// <see cref="PropertyGridField.Set"/>.</summary>
+    public bool ReadOnly { get; }
+
+    /// <summary>Sets the property to <paramref name="value"/>, which must suit its type, and raises
+    /// <see cref="TbPropertyGrid{TModel}.OnChange"/>, as a change in a built-in editor does.</summary>
+    public Task SetAsync(object? value) => _set(value);
+}

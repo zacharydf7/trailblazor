@@ -77,7 +77,17 @@ public sealed partial class TbPropertyGrid<
         await OnChange.InvokeAsync(field);
     }
 
-    private void AddEditor(RenderTreeBuilder builder, PropertyGridField field) =>
-        new PropertyEditor(field.Type, field.LabelText, field.Description, ReadOnly || field.Set is null, field.Get,
+    private void AddEditor(RenderTreeBuilder builder, PropertyGridField field)
+    {
+        var readOnly = ReadOnly || field.Set is null;
+        if (field.EditorTemplate is { } template)
+        {
+            builder.AddContent(0, template(new PropertyEditorContext(field.Name, field.Get(), field.LabelText,
+                field.Description, readOnly, value => ChangeAsync(field, value))));
+            return;
+        }
+
+        new PropertyEditor(field.Type, field.LabelText, field.Description, readOnly, field.Get,
             value => ChangeAsync(field, value)) { IsColor = field.IsColor }.Add(builder, this);
+    }
 }

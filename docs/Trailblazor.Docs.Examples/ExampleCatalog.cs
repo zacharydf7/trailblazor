@@ -12350,8 +12350,15 @@ public static class ExampleCatalog
                     + "fields, `PropertyGridField.IsColor` does the same. A `System.Drawing.Color` property is a color "
                     + "picker too, with an opacity slider, since a `Color` keeps its opacity.",
                     typeof(PropertyGridColorExample)),
+                new("template", "Your own editor", "A field's `EditorTemplate` draws its editor in place of the one "
+                    + "its type picks, such as a [rating](components/rating) for a number of stars. Its "
+                    + "`PropertyEditorContext` holds the value, and the label, description and read-only state the "
+                    + "grid's own editor would have had; pass them on, so the editor is labeled and locked like the "
+                    + "rest, and call `SetAsync` with each new value, which sets the property and raises `OnChange`. "
+                    + "Here `PropertyGridField.For` reads the model, and the rating's field gets a template.",
+                    typeof(PropertyGridTemplateExample)),
             ],
-            Api = [typeof(TbPropertyGrid<>), typeof(PropertyGridField)],
+            Api = [typeof(TbPropertyGrid<>), typeof(PropertyGridField), typeof(PropertyEditorContext)],
             Keyboard =
             [
                 new(["Tab", "Shift+Tab"], "Moves through the editors and the group headings.") { When = "In the grid" },
@@ -12364,6 +12371,7 @@ public static class ExampleCatalog
                     + "words.",
                 "A `[Flags]` enum's checkboxes are a group named by that label, and each checkbox by its name split "
                     + "into words.",
+                "An `EditorTemplate`'s editor is named by whatever the template does with its context's `Label`.",
             ],
             Announcements =
             [
@@ -12378,6 +12386,8 @@ public static class ExampleCatalog
             [
                 "Give the grid a `Label`, and give each property a `[Display(Name = ...)]` or a "
                     + "`PropertyGridField.Label` that makes sense out of context.",
+                "Give an `EditorTemplate`'s editor its context's `Label`, `Description` and `ReadOnly`, so it is "
+                    + "named, described and locked as the grid's own editors are.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -12405,6 +12415,8 @@ public static class ExampleCatalog
                     + ".CheckAsync(\"Cyclists\")` checks a name, and `Checked` lists the names checked.",
                 "A color's editor is a color picker: `.ColorPicker(\"Line color\").ChooseAsync(\"#336699\")` sets "
                     + "it, and `Value` reads it as hex.",
+                "An `EditorTemplate`'s editor is found inside the grid by its own helper and label, such as "
+                    + "`.Rating(\"Rating\").RateAsync(5)`.",
                 "A property's editor is in `[data-part=property][data-name=LengthKm]`.",
             ],
             Telemetry =
