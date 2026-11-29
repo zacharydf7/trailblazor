@@ -4,8 +4,11 @@ namespace Trailblazor.BrowserTests;
 
 public class GridExportTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    // The page has other grids with an Export menu.
     private static async Task<IDownload> ExportAsync(IPage page, string item) =>
-        await page.RunAndWaitForDownloadAsync(() => page.Tb().Menu("Export").ChooseAsync(item));
+        await page.RunAndWaitForDownloadAsync(() => page.Tb().Menu(page.Locator("[data-part=grid]")
+            .Filter(new() { Has = page.GetByLabel("Trail list", new() { Exact = true }) })
+            .GetByRole(AriaRole.Button, new() { Name = "Export", Exact = true })).ChooseAsync(item));
 
     // WebKit on Linux suggests a file's name with each space turned into an underscore.
     private static string Named(string name, string browser) =>
