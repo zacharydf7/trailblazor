@@ -18,6 +18,11 @@ public sealed class TbFieldRow : TbComponentBase
     [Parameter]
     public string? Columns { get; set; }
 
+    /// <summary>Where the fields' labels sit: above the boxes, the default, or beside each box at the start, each as
+    /// wide as its text, so the whole row is one line. Below 640px wide, the labels go back above the boxes.</summary>
+    [Parameter]
+    public FieldLabelPosition LabelPosition { get; set; }
+
     /// <summary>The fields, buttons and other content of the row. Fields line up when they're the row's own children,
     /// not wrapped in another element.</summary>
     [Parameter]
@@ -30,7 +35,8 @@ public sealed class TbFieldRow : TbComponentBase
         builder.AddMultipleAttributes(1, AdditionalAttributes);
         builder.AddAttribute(2, "style", Styles.Join($"--_tb-field-row-gap: {Spacing.Token(Gap, nameof(Gap))}",
             Columns is null ? null : $"--_tb-field-row-columns: {Columns}", Style));
-        builder.AddAttribute(3, "class", ClassNames.Join("tb-field-row", Class));
+        builder.AddAttribute(3, "class", ClassNames.Join("tb-field-row",
+            LabelPosition == FieldLabelPosition.Start ? "tb-field-row--labels-start" : null, Class));
         builder.AddContent(4, ChildContent);
         builder.CloseElement();
     }

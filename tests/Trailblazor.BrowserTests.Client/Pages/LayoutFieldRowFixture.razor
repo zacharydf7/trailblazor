@@ -12,6 +12,10 @@
     <TbButton>Look up</TbButton>
     <TbIconButton AriaLabel="Clear" Icon="BuiltInIcons.Close" />
 </TbFieldRow>
+<TbFieldRow data-testid="labels-start" LabelPosition="FieldLabelPosition.Start">
+    <TbTextField Label="From" @bind-Value="_from" />
+    <TbTextField Label="To" @bind-Value="_to" />
+</TbFieldRow>
 <TbFieldRow data-testid="mixed">
     <TbTextField Label="Name" @bind-Value="_name" />
     <TbTextField Label="Directions" @bind-Value="_directions" Lines="4" />
@@ -20,6 +24,8 @@
 
 @code {
     private string? _trail;
+    private string? _from;
+    private string? _to;
     private string? _code = "AB";
     private string? _notes;
     private string? _climb;

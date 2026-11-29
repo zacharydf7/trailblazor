@@ -3311,6 +3311,27 @@
         align-self: center;
     }
 
+    /* Labels at the start share the boxes' line, each before its own box, until the window is narrow. */
+    @media (min-width: 40rem) {
+        .tb-field-row--labels-start > .tb-field:has(> [data-part="control"]) {
+            grid-template-columns: auto minmax(0, 1fr);
+            column-gap: var(--tb-space-2);
+        }
+
+        .tb-field-row--labels-start > .tb-field:has(> [data-part="control"])
+            > :is([data-part="label"], .tb-field__label-row) {
+            grid-row: 2;
+            grid-column: 1;
+            align-self: center;
+            margin-block-start: var(--tb-space-1);
+        }
+
+        .tb-field-row--labels-start > .tb-field:has(> [data-part="control"])
+            > :not([data-part="label"], .tb-field__label-row) {
+            grid-column: 2;
+        }
+    }
+
     .tb-container {
         box-sizing: border-box;
         width: 100%;
@@ -11738,6 +11759,37 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         font-size: inherit;
         font-weight: var(--tb-font-weight-semibold);
         line-height: inherit;
+    }
+
+    /* Labels at the start sit in a column of their own, so the boxes line up, and fields without a box, such as a
+       switch, line up with the boxes. Each field measures its own width, so a narrow column puts its label back above.
+       A field is matched by its box rather than by .tb-field, so the token stays off the fields' own pages. */
+    .tb-model-fields--labels-start .tb-model-fields__field {
+        container: tb-model-field / inline-size;
+    }
+
+    @container tb-model-field (min-width: 20rem) {
+        .tb-model-fields--labels-start .tb-model-fields__field > :has(> [data-part="control"]) {
+            display: grid;
+            grid-template-columns: var(--tb-field-label-width, 10rem) minmax(0, 1fr);
+            column-gap: var(--tb-space-3);
+            row-gap: var(--tb-space-1);
+        }
+
+        .tb-model-fields--labels-start .tb-model-fields__field > :has(> [data-part="control"])
+            > :is([data-part="label"], .tb-field__label-row) {
+            grid-column: 1;
+            align-self: center;
+        }
+
+        .tb-model-fields--labels-start .tb-model-fields__field > :has(> [data-part="control"])
+            > :not([data-part="label"], .tb-field__label-row) {
+            grid-column: 2;
+        }
+
+        .tb-model-fields--labels-start .tb-model-fields__field > :not(:has(> [data-part="control"])) {
+            margin-inline-start: calc(var(--tb-field-label-width, 10rem) + var(--tb-space-3));
+        }
     }
 
     @container (max-width: 30rem) {

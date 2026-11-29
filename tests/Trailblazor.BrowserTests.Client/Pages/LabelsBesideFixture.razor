@@ -1,0 +1,36 @@
+@page "/labels-beside"
+@using System.ComponentModel.DataAnnotations
+
+@* Fields with their labels beside the boxes: model fields at a wide width, a narrow width, in two narrow columns and
+   right to left. *@
+<div data-testid="wide" style="inline-size: 40rem">
+    <TbModelFields Model="_wide" LabelPosition="FieldLabelPosition.Start" />
+</div>
+<div data-testid="narrow" style="inline-size: 18rem">
+    <TbModelFields Model="_narrow" LabelPosition="FieldLabelPosition.Start" />
+</div>
+<div data-testid="columns" style="inline-size: 36rem">
+    <TbModelFields Model="_columns" Columns="2" LabelPosition="FieldLabelPosition.Start" />
+</div>
+<div data-testid="rtl" dir="rtl" style="inline-size: 40rem">
+    <TbModelFields Model="_rtl" LabelPosition="FieldLabelPosition.Start" />
+</div>
+
+@code {
+    private readonly Gear _wide = new();
+    private readonly Gear _narrow = new();
+    private readonly Gear _columns = new();
+    private readonly Gear _rtl = new();
+
+    public sealed class Gear
+    {
+        [Display(Name = "Tent")]
+        public string? Tent { get; set; }
+
+        [Display(Name = "Sleeping bags")]
+        public int Bags { get; set; } = 2;
+
+        [Display(Name = "Rented")]
+        public bool Rented { get; set; }
+    }
+}

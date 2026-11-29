@@ -273,4 +273,15 @@ public class TbModelFieldsTests : BunitContext
 
         Assert.Contains("must be inside a TbModelFields", error.Message);
     }
+
+    [Fact]
+    public void LabelPosition_ShouldMarkTheFields_WhenTheLabelsSitAtTheStart()
+    {
+        var cut = Render<TbModelFields<Hike>>(parameters => parameters.Add(fields => fields.Model, _hike)
+            .Add(fields => fields.LabelPosition, FieldLabelPosition.Start));
+        var plain = Render<TbModelFields<Hike>>(parameters => parameters.Add(fields => fields.Model, _hike));
+
+        Assert.Contains("tb-model-fields--labels-start", cut.Find(".tb-model-fields").ClassList);
+        Assert.DoesNotContain("tb-model-fields--labels-start", plain.Find(".tb-model-fields").ClassList);
+    }
 }

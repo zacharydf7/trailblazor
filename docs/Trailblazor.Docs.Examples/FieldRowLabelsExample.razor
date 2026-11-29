@@ -1,0 +1,14 @@
+<TbFieldRow LabelPosition="FieldLabelPosition.Start" Columns="minmax(0, 14rem) minmax(0, 14rem) auto">
+    <TbTextField Label="From" @bind-Value="_from" />
+    <TbTextField Label="To" @bind-Value="_to" />
+    <TbButton OnClick="Find">Find trails</TbButton>
+</TbFieldRow>
+<p>@_found</p>
+
+@code {
+    private string? _from = "Pine Hollow";
+    private string? _to = "Eagle Ridge";
+    private string _found = "";
+
+    private void Find() => _found = $"Looking for trails from {_from} to {_to}.";
+}

@@ -23,6 +23,11 @@ Familiar apps: an admin site's generated edit page, a scaffolded record form
 - [x] Each field is labeled by its property's display name, or its name split into words, with its description as help text, and a `[Required]` one that can be left empty is marked required. `TbModelFieldsTests.Fields_ShouldFollowTheAnnotations_WhenTheyNameDescribeAndLimitAProperty`, `TbModelFieldsTests.Fields_ShouldShowTheAnnotationsMessages_WhenTheFormIsSubmitted`
 - [x] A `TbModelField` changes a field's label, place, width or editor, or hides it. `TbModelFieldsTests.Fields_ShouldApplyAnOverride_WhenAModelFieldChangesALabelPlaceOrWidth`, `TbModelFieldsTests.Fields_ShouldDrawTheOverridesEditor_WhenAModelFieldGivesOne`
 
+## Layout
+
+- [x] With `LabelPosition="FieldLabelPosition.Start"`, each label sits beside its box in a column of its own, so the boxes and a switch line up, and the labels move to the right in right-to-left. `ModelFieldsTests.LabelsAtStart_ShouldSitBesideTheBoxesAndLineThemUp_WhenTheFieldsAreWide`, `ModelFieldsTests.LabelsAtStart_ShouldSitOnTheRight_WhenThePageRunsRightToLeft`, `TbModelFieldsTests.LabelPosition_ShouldMarkTheFields_WhenTheLabelsSitAtTheStart`
+- [x] A field narrower than 20rem, in a narrow form or a narrow column, puts its label back above its box. `ModelFieldsTests.LabelsAtStart_ShouldGoBackAboveTheBoxes_WhenTheFieldsAreNarrow`, `ModelFieldsTests.LabelsAtStart_ShouldGoBackAboveTheBoxes_WhenAColumnIsNarrow`
+
 ## Not applicable
 
 - Keys of its own: the fields are a form's fields, which Tab moves through.

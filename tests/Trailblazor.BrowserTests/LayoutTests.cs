@@ -181,6 +181,31 @@ public class LayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FieldRow_ShouldPutEachLabelBeforeItsBoxUntilTheWindowIsNarrow_WhenLabelPositionIsStart(
+        string browser)
+    {
+        var page = await OpenAtWidthAsync(browser, "/layout-field-row", width: 1200);
+        var row = page.GetByTestId("labels-start");
+        async Task<(LocatorBoundingBoxResult Label, LocatorBoundingBoxResult Box)> LabelAndBox(string label)
+        {
+            var field = row.Locator(".tb-field").Filter(new() { Has = page.GetByLabel(label) });
+            return ((await field.Locator("[data-part=label]").BoundingBoxAsync())!,
+                (await field.Locator("[data-part=control]").BoundingBoxAsync())!);
+        }
+
+        var (fromLabel, fromBox) = await LabelAndBox("From");
+        var (_, toBox) = await LabelAndBox("To");
+        Assert.True(fromLabel.X + fromLabel.Width <= fromBox.X, "The label should end before its box starts.");
+        Assert.InRange(fromLabel.Y + fromLabel.Height / 2, fromBox.Y, fromBox.Y + fromBox.Height);
+        Assert.Equal(fromBox.Y, toBox.Y, 1.0);
+
+        await page.SetViewportSizeAsync(500, 800);
+
+        var (narrowLabel, narrowBox) = await LabelAndBox("From");
+        Assert.True(narrowLabel.Y + narrowLabel.Height <= narrowBox.Y, "The label should be above its box.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task FieldRow_ShouldKeepEachBoxInsideItsColumn_WhenTheColumnIsNarrowerThanTheInput(string browser)
     {
         var page = await OpenAtWidthAsync(browser, "/layout-field-row", width: 1200);

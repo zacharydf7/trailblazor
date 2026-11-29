@@ -1,0 +1,24 @@
+@using System.ComponentModel.DataAnnotations
+
+<TbForm Model="_campsite" aria-label="Campsite" Style="max-inline-size: 36rem">
+    <TbModelFields Model="_campsite" LabelPosition="FieldLabelPosition.Start" />
+</TbForm>
+
+@code {
+    private readonly Campsite _campsite = new();
+
+    public sealed class Campsite
+    {
+        [Display(Name = "Name")]
+        public string? Name { get; set; } = "Lake camp";
+
+        [Range(1, 40), Display(Name = "Tent sites")]
+        public int Sites { get; set; } = 12;
+
+        [Display(Name = "Nearest water", Description = "A stream, lake or tap within a short walk.")]
+        public string? Water { get; set; } = "Lake shore";
+
+        [Display(Name = "Fires allowed")]
+        public bool Fires { get; set; }
+    }
+}

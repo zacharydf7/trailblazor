@@ -3,7 +3,9 @@
 @inherits TbComponentBase
 
 <CascadingValue Value="_overrides" IsFixed="true">@ChildContent</CascadingValue>
-<div @attributes="AdditionalAttributes" class="@ClassNames.Join("tb-model-fields", Class)" style="@RootStyle">
+<div @attributes="AdditionalAttributes" style="@RootStyle"
+     class="@ClassNames.Join("tb-model-fields",
+                LabelPosition == FieldLabelPosition.Start ? "tb-model-fields--labels-start" : null, Class)">
     <div class="tb-model-fields__grid">
         @foreach (var group in Groups())
         {

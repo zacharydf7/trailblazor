@@ -4971,8 +4971,12 @@ public static class ExampleCatalog
                     + "errors take the lines below, so a message under one field moves none of the boxes. Type fewer "
                     + "than five characters in ZIP code, then leave the field to see the error.",
                     typeof(FieldRowErrorsExample)),
+                new("labels-beside", "Labels beside the boxes", "`LabelPosition=\"FieldLabelPosition.Start\"` puts "
+                    + "each label before its own box, each as wide as its text, so the whole row is one line. Below "
+                    + "640px wide, the labels go back above the boxes. For labels that line up in a column, use "
+                    + "[model fields](components/model-fields).", typeof(FieldRowLabelsExample)),
             ],
-            Api = [typeof(TbFieldRow)],
+            Api = [typeof(TbFieldRow), typeof(FieldLabelPosition)],
             Accessibility =
             [
                 "A plain `div`; it only lays out what it holds, and screen readers and the keyboard follow the order "
@@ -12084,12 +12088,21 @@ public static class ExampleCatalog
                     + "widens it across columns, `ReadOnly` locks it and `Hidden` leaves it out. `Editor` draws a "
                     + "field of your own in its place, such as a rating, with the label and helper text it would have "
                     + "had in its context.", typeof(ModelFieldsOverridesExample)),
+                new("labels-beside", "Labels beside the fields", "`LabelPosition=\"FieldLabelPosition.Start\"` puts "
+                    + "each label beside its box, as dense property forms do. The labels share a column as wide as the "
+                    + "`--tb-field-label-width` token (10rem unless set), so the boxes line up, and a field without a "
+                    + "box, such as a switch, lines up with them. A field narrower than 20rem, such as in a narrow "
+                    + "column, puts its label back above its box.",
+                    typeof(ModelFieldsLabelsExample)),
             ],
-            Api = [typeof(TbModelFields<>), typeof(TbModelField), typeof(ModelFieldContext)],
+            Api = [typeof(TbModelFields<>), typeof(TbModelField), typeof(ModelFieldContext),
+                typeof(FieldLabelPosition)],
             Labeling =
             [
                 "Each field is labeled by its property's display name or, without one, by its name split into words.",
                 "A group of properties is a `fieldset` named by its `legend`, the group's name.",
+                "With labels beside the fields, each label is still the field's own `label`, so screen readers read "
+                    + "the same names.",
             ],
             Announcements =
             [

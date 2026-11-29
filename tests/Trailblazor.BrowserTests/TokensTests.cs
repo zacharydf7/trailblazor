@@ -223,6 +223,10 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         ("field radius", "--tb-field-radius", "<div class='tb-field__control'></div>", "border-top-left-radius",
             "37px"),
         ("field height", "--tb-field-height", "<div class='tb-field__control'></div>", "min-height", "37px"),
+        ("field label width", "--tb-field-label-width", "<div class='tb-model-fields tb-model-fields--labels-start' "
+            + "style='inline-size: 40rem'><div class='tb-model-fields__field'><div class='tb-field'>"
+            + "<div data-part='control'></div><label data-part='label'>Tent</label></div></div></div>", "width",
+            "37px"),
         ("field border width", "--tb-field-border-width", "<div class='tb-field__control'></div>",
             "border-bottom-width", "37px"),
         ("floating button radius", "--tb-fab-radius", "<button class='tb-button tb-fab'>Go</button>",

@@ -32,6 +32,13 @@ public sealed partial class TbModelFields<
     [Parameter]
     public int Columns { get; set; } = 1;
 
+    /// <summary>Where the fields' labels sit: above the boxes, the default, or beside them at the start, in a column as
+    /// wide as the <c>--tb-field-label-width</c> token (10rem unless set), so the boxes line up. A field without a box,
+    /// such as a switch, lines up with the boxes. A field narrower than 20rem, such as in a narrow column, puts its
+    /// label back above its box.</summary>
+    [Parameter]
+    public FieldLabelPosition LabelPosition { get; set; }
+
     /// <summary><see cref="TbModelField"/> elements that change how single fields show.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }

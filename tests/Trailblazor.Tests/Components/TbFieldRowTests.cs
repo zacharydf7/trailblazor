@@ -25,4 +25,13 @@ public class TbFieldRowTests : BunitContext
             "--_tb-field-row-gap: var(--tb-space-2); --_tb-field-row-columns: 1fr auto; margin: 0"),
             (row.GetAttribute("class"), row.GetAttribute("style")));
     }
+
+    [Fact]
+    public void Render_ShouldMarkTheRow_WhenItsLabelsSitAtTheStart()
+    {
+        var cut = Render<TbFieldRow>(parameters => parameters.Add(row => row.LabelPosition, FieldLabelPosition.Start)
+            .AddChildContent("Item"));
+
+        Assert.Equal("tb-field-row tb-field-row--labels-start", cut.Find("div").GetAttribute("class"));
+    }
 }

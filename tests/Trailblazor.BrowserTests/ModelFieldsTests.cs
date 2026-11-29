@@ -51,4 +51,59 @@ public class ModelFieldsTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(narrowName.X, narrowLength.X, 1.0);
         Assert.True(narrowLength.Y > narrowName.Y + narrowName.Height);
     }
+
+    private static async Task<(LocatorBoundingBoxResult Label, LocatorBoundingBoxResult Box)> LabelAndBox(IPage page,
+        string area, string label)
+    {
+        var field = page.GetByTestId(area).Locator(".tb-field").Filter(new() { Has = page.GetByText(label) });
+        return ((await field.Locator("[data-part=label]").BoundingBoxAsync())!,
+            (await field.Locator("[data-part=control]").BoundingBoxAsync())!);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LabelsAtStart_ShouldSitBesideTheBoxesAndLineThemUp_WhenTheFieldsAreWide(string browser)
+    {
+        var page = await OpenAsync(browser, "/labels-beside");
+
+        var (tentLabel, tentBox) = await LabelAndBox(page, "wide", "Tent");
+        var (bagsLabel, bagsBox) = await LabelAndBox(page, "wide", "Sleeping bags");
+        var rented = (await page.GetByTestId("wide").GetByRole(AriaRole.Switch).BoundingBoxAsync())!;
+
+        Assert.True(tentLabel.X + tentLabel.Width <= tentBox.X, "The label should end before its box starts.");
+        Assert.InRange(tentLabel.Y + tentLabel.Height / 2, tentBox.Y, tentBox.Y + tentBox.Height);
+        Assert.Equal(tentBox.X, bagsBox.X, 1.0);
+        Assert.Equal(tentLabel.X, bagsLabel.X, 1.0);
+        Assert.Equal(tentBox.X, rented.X, 2.0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LabelsAtStart_ShouldGoBackAboveTheBoxes_WhenTheFieldsAreNarrow(string browser)
+    {
+        var page = await OpenAsync(browser, "/labels-beside");
+
+        var (label, box) = await LabelAndBox(page, "narrow", "Tent");
+
+        Assert.True(label.Y + label.Height <= box.Y, "The label should be above its box.");
+        Assert.Equal(label.X, box.X, 1.0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LabelsAtStart_ShouldSitOnTheRight_WhenThePageRunsRightToLeft(string browser)
+    {
+        var page = await OpenAsync(browser, "/labels-beside");
+
+        var (label, box) = await LabelAndBox(page, "rtl", "Tent");
+
+        Assert.True(box.X + box.Width <= label.X, "The label should start after its box ends, on the right.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task LabelsAtStart_ShouldGoBackAboveTheBoxes_WhenAColumnIsNarrow(string browser)
+    {
+        var page = await OpenAsync(browser, "/labels-beside");
+
+        var (label, box) = await LabelAndBox(page, "columns", "Tent");
+
+        Assert.True(label.Y + label.Height <= box.Y, "The label should be above its box.");
+    }
 }

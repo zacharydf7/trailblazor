@@ -8989,3 +8989,10 @@ Trailblazor.TbFileUpload.Append.set -> void
 Trailblazor.FileUploadLabels.AlreadyListed.get -> string?
 Trailblazor.FileUploadLabels.AlreadyListed.init -> void
 const Trailblazor.TbStrings.FileUploadAlreadyListed = "FileUpload.AlreadyListed" -> string!
+Trailblazor.FieldLabelPosition
+Trailblazor.FieldLabelPosition.Start = 1 -> Trailblazor.FieldLabelPosition
+Trailblazor.FieldLabelPosition.Top = 0 -> Trailblazor.FieldLabelPosition
+Trailblazor.TbFieldRow.LabelPosition.get -> Trailblazor.FieldLabelPosition
+Trailblazor.TbFieldRow.LabelPosition.set -> void
+Trailblazor.TbModelFields<TModel>.LabelPosition.get -> Trailblazor.FieldLabelPosition
+Trailblazor.TbModelFields<TModel>.LabelPosition.set -> void
