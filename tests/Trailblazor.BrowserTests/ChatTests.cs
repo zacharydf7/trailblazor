@@ -206,4 +206,19 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator("[data-part=body] li").Last).ToHaveTextAsync("a jacket");
         Assert.Equal("Robin: Plan\nBring  water:\na map\na jacket", (await chat.MessagesAsync())[^1]);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChatLocator_ShouldRetryAFailedMessage_WhenAskedTo(string browser)
+    {
+        var page = await OpenAsync(browser, "/chat");
+        var chat = page.Tb().Chat("Trip planning");
+        await page.GetByRole(AriaRole.Button, new() { Name = "My message fails" }).ClickAsync();
+        await Expect(page.Locator("[data-part=status][data-status=failed] > span")).ToHaveTextAsync("Not sent");
+
+        await chat.RetryAsync("Can we start earlier?");
+
+        await Expect(page.GetByTestId("sent")).ToHaveTextAsync("retried Can we start earlier?");
+        await Expect(page.Locator("[data-part=status]").Last).ToHaveTextAsync("Sent");
+        await Expect(page.Locator("[data-part=message]").Last).ToBeFocusedAsync();
+    }
 }

@@ -2259,6 +2259,24 @@ public sealed class TbChatDriver
         await button.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
+    /// <summary>Presses the Retry button under the newest message with this text, which raises <c>OnRetry</c>. A
+    /// message that hasn't failed, a chat without <c>OnRetry</c>, or one with <c>Disabled</c> set throws.</summary>
+    public async Task RetryAsync(string text)
+    {
+        var message = _find().QuerySelectorAll(":scope > [data-part=messages] > [data-part=message]")
+            .LastOrDefault(message => BodyText(message.QuerySelector("[data-part=body]")!) == text)
+            ?? throw new InvalidOperationException($"This chat has no message \"{text}\".");
+        var retry = message.QuerySelector("[data-part=retry]")
+            ?? throw new InvalidOperationException($"The message \"{text}\" shows no Retry button: it hasn't failed, or "
+                + "the chat has no OnRetry.");
+        if (retry.HasAttribute("disabled"))
+        {
+            throw new InvalidOperationException("This chat is disabled.");
+        }
+
+        await retry.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
     /// <summary>Presses Stop, which raises <c>OnStop</c>. The send button turns into Stop only while a message is
     /// streaming and the chat has <c>OnStop</c>, so otherwise this throws, as it does for a chat without its composer
     /// or with <c>Disabled</c> set.</summary>

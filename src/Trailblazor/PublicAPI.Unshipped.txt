@@ -9164,3 +9164,27 @@ const Trailblazor.TbStrings.DataGridFitToContent = "DataGrid.FitToContent" -> st
 Trailblazor.DataGridLabels.FittedToContent.get -> string?
 Trailblazor.DataGridLabels.FittedToContent.init -> void
 const Trailblazor.TbStrings.DataGridFittedToContent = "DataGrid.FittedToContent" -> string!
+Trailblazor.ChatMessageStatus
+Trailblazor.ChatMessageStatus.None = 0 -> Trailblazor.ChatMessageStatus
+Trailblazor.ChatMessageStatus.Sending = 1 -> Trailblazor.ChatMessageStatus
+Trailblazor.ChatMessageStatus.Sent = 2 -> Trailblazor.ChatMessageStatus
+Trailblazor.ChatMessageStatus.Failed = 3 -> Trailblazor.ChatMessageStatus
+Trailblazor.ChatMessage.Status.get -> Trailblazor.ChatMessageStatus
+Trailblazor.ChatMessage.Status.init -> void
+Trailblazor.TbChat.OnRetry.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.ChatMessage!>
+Trailblazor.TbChat.OnRetry.set -> void
+Trailblazor.ChatLabels.Sending.get -> string?
+Trailblazor.ChatLabels.Sending.init -> void
+const Trailblazor.TbStrings.ChatSending = "Chat.Sending" -> string!
+Trailblazor.ChatLabels.Sent.get -> string?
+Trailblazor.ChatLabels.Sent.init -> void
+const Trailblazor.TbStrings.ChatSent = "Chat.Sent" -> string!
+Trailblazor.ChatLabels.NotSent.get -> string?
+Trailblazor.ChatLabels.NotSent.init -> void
+const Trailblazor.TbStrings.ChatNotSent = "Chat.NotSent" -> string!
+Trailblazor.ChatLabels.Retry.get -> string?
+Trailblazor.ChatLabels.Retry.init -> void
+const Trailblazor.TbStrings.ChatRetry = "Chat.Retry" -> string!
+Trailblazor.ChatLabels.SendFailed.get -> string?
+Trailblazor.ChatLabels.SendFailed.init -> void
+const Trailblazor.TbStrings.ChatSendFailed = "Chat.SendFailed" -> string!

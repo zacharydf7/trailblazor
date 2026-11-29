@@ -3578,6 +3578,18 @@
         white-space: normal;
     }
 
+    .tb-chat__status {
+        display: flex;
+        align-items: center;
+        gap: var(--tb-space-2);
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-chat__status[data-status="failed"] {
+        color: var(--tb-color-danger-text);
+    }
+
     .tb-chat__attachments {
         display: flex;
         flex-wrap: wrap;

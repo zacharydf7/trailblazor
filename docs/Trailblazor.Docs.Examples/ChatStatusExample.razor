@@ -1,0 +1,42 @@
+@* The first try of each message fails, as a dropped connection would, so Retry has something to do. *@
+<TbChat AriaLabel="Ranger desk" Messages="_messages" CurrentAuthorId="you" OnSend="SendAsync" OnRetry="RetryAsync"
+        Style="max-inline-size: 28rem" />
+
+@code {
+    private static readonly ChatAuthor You = new("you", "You");
+    private static readonly ChatAuthor Ranger = new("ranger", "Ranger desk");
+
+    private IReadOnlyList<ChatMessage> _messages =
+    [
+        new("1", Ranger, "Ask us about trail conditions.", DateTimeOffset.Now.AddMinutes(-6)),
+        new("2", You, "Is the ridge trail open?", DateTimeOffset.Now.AddMinutes(-5))
+        {
+            Status = ChatMessageStatus.Sent,
+        },
+        new("3", You, "And the lower loop?", DateTimeOffset.Now.AddMinutes(-4))
+        {
+            Status = ChatMessageStatus.Failed,
+        },
+    ];
+
+    private async Task SendAsync(ChatSend send)
+    {
+        var message = new ChatMessage($"{_messages.Count + 1}", You, send.Text, DateTimeOffset.Now)
+        {
+            Status = ChatMessageStatus.Sending,
+        };
+        _messages = [.. _messages, message];
+        await Task.Delay(600);
+        Show(message with { Status = ChatMessageStatus.Failed });
+    }
+
+    private async Task RetryAsync(ChatMessage message)
+    {
+        Show(message with { Status = ChatMessageStatus.Sending });
+        await Task.Delay(600);
+        Show(message with { Status = ChatMessageStatus.Sent });
+    }
+
+    private void Show(ChatMessage message) =>
+        _messages = [.. _messages.Select(each => each.Id == message.Id ? message : each)];
+}

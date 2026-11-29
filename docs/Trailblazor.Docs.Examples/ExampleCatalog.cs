@@ -2483,16 +2483,21 @@ public static class ExampleCatalog
                     + "which show as chips above the box, each with a remove button, and a message's `Attachments` "
                     + "show as links. `ShowComposer=\"false\"` leaves out the box for a chat people only read.",
                     typeof(ChatExample)),
+                new("status", "Message status", "A message's `Status` shows under it as sending, sent or not sent. "
+                    + "With `OnRetry`, a failed message gets a Retry button that raises `OnRetry` with the message; "
+                    + "send it again and set its `Status`, as here, where each message's first try fails.",
+                    typeof(ChatStatusExample)),
             ],
             Api =
             [
-                typeof(TbChat), typeof(ChatMessage), typeof(ChatAuthor), typeof(ChatAttachment), typeof(ChatSend),
-                typeof(ChatLabels),
+                typeof(TbChat), typeof(ChatMessage), typeof(ChatMessageStatus), typeof(ChatAuthor),
+                typeof(ChatAttachment), typeof(ChatSend), typeof(ChatLabels),
             ],
             Keyboard =
             [
-                new(["Tab"], "Moves into the messages, to the one that last had focus or else the newest, then to the "
-                    + "suggestions, the box and its buttons."),
+                new(["Tab"], "Moves into the messages, to the one that last had focus or else the newest, then "
+                    + "through any Retry button or file link in the messages, then to the suggestions, the box and "
+                    + "its buttons."),
                 new(["Page Down", "Page Up"], "Moves to the next or previous message.") { When = "In the messages" },
                 new(["Ctrl+End"],
                     "Moves to the first control after the messages, such as a suggestion or the box.")
@@ -2509,6 +2514,8 @@ public static class ExampleCatalog
                 "The box is named \"Message\", the buttons \"Attach files\" and \"Send\", or, with `OnStop` while a "
                     + "reply streams, \"Stop\", the chosen files' list \"Attachments\", and the suggestions' group "
                     + "\"Suggestions\", all changeable with `Labels`. Each suggestion is named by its text.",
+                "A message's status reads \"Sending…\", \"Sent\" or \"Not sent\", and its Retry button is named "
+                    + "\"Retry\", all changeable with `Labels`; the button is described by the message's text.",
             ],
             Announcements =
             [
@@ -2518,9 +2525,13 @@ public static class ExampleCatalog
                 "A reply that streams in is read out once, when `IsStreaming` turns false; meanwhile the message and "
                     + "the feed are `aria-busy`. Who is typing shows but isn't read out.",
                 "A message with `IsMarkdown` is read out as its words, without its marks.",
+                "A message whose `Status` turns to `Failed`, or a new one that arrives failed, is read out as \"A "
+                    + "message wasn't sent.\" (`Labels.SendFailed`). A failed message in history isn't read out, and "
+                    + "neither are `Sending` and `Sent`.",
             ],
             Accessibility =
             [
+                "When a retry works and its button goes away, focus moves to the message itself.",
                 "The view stays on the newest message while the user is there. Once they scroll up, it stays put and "
                     + "a \"Newest messages\" button takes them back.",
                 "Removing a chosen file moves focus to the file in its place, or the one before it, and removing the "
@@ -2537,7 +2548,8 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "The messages show, and sending and the suggestions work once the page is interactive.",
+                "The messages and their status show; sending, the suggestions and Retry work once the page is "
+                    + "interactive.",
             ],
             Ready = new(".tb-chat", "the chat"),
             Target = new("region", "Trip planning"),
@@ -2551,6 +2563,8 @@ public static class ExampleCatalog
                 new("body", "Its text, formatted with `IsMarkdown`, or what `MessageTemplate` draws."),
                 new("attachments", "The files sent with it."),
                 new("attachment", "One file's link."),
+                new("status", "Where a message stands, with `data-status` `sending`, `sent` or `failed`."),
+                new("retry", "The button that sends a failed message again, with `OnRetry`."),
                 new("typing", "Who is typing."),
                 new("newest", "The button that goes back to the newest message."),
                 new("suggestions", "The group of quick replies above the box."),
@@ -2577,6 +2591,9 @@ public static class ExampleCatalog
                     + "disabled.",
                 "`StopAsync()` presses Stop, and in Playwright waits until `OnStop` has run; it throws when no Stop "
                     + "shows or the chat is disabled.",
+                "`RetryAsync(text)` presses the Retry button under the newest message with that text, and in "
+                    + "Playwright waits until `OnRetry` has run; it throws when no message has that text, the message "
+                    + "shows no Retry button, or the chat is disabled.",
                 "The chosen files are a list named \"Attachments\": `GetByRole(AriaRole.List, new() { Name = "
                     + "\"Attachments\" })`, and each file's remove button is named \"Remove\" and the file's name.",
                 "`MessagesAsync()` or `Messages` reads each message as \"Author: text\", and `TypingAsync()` or "
@@ -2586,8 +2603,9 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"support-chat\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders, and `trailblazor.control.used` with the action `send` each time the user sends "
-                    + "a message, `stop` each time they press Stop and `suggestion` each time they pick a suggestion, along "
-                    + "with `send` when the pick sends it. The messages, files and suggestions are never recorded.",
+                    + "a message, `stop` each time they press Stop, `retry` each time they press Retry, and "
+                    + "`suggestion` each time they pick a suggestion, along with `send` when the pick sends it. The "
+                    + "messages, files and suggestions are never recorded.",
             ],
         },
         new("ai-prompt", "AI prompt", ExampleCategory.Inputs,

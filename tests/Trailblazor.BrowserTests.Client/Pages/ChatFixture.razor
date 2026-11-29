@@ -2,10 +2,11 @@
 
 <TbButton>Before</TbButton>
 @* Enough messages to scroll in a short chat; the button below adds a reply from Robin. *@
-<TbChat AriaLabel="Trip planning" Messages="_messages" CurrentAuthorId="you" OnSend="Send" AllowAttachments
-        Style="--tb-chat-max-height: 12rem; max-inline-size: 28rem" />
+<TbChat AriaLabel="Trip planning" Messages="_messages" CurrentAuthorId="you" OnSend="Send" OnRetry="Retry"
+        AllowAttachments Style="--tb-chat-max-height: 12rem; max-inline-size: 28rem" />
 <TbButton OnClick="Reply">Robin replies</TbButton>
 <TbButton OnClick="SendPlan">Robin sends a plan</TbButton>
+<TbButton OnClick="FailToSend">My message fails</TbButton>
 <output data-testid="sent">@_sent</output>
 
 @code {
@@ -37,6 +38,16 @@
     {
         IsMarkdown = true,
     }];
+
+    private void FailToSend() => _messages = [.. _messages, new($"{_messages.Count + 1}", You, "Can we start earlier?",
+        Morning.AddMinutes(_messages.Count + 1)) { Status = ChatMessageStatus.Failed }];
+
+    private void Retry(ChatMessage message)
+    {
+        _sent = $"retried {message.Text}";
+        _messages = [.. _messages.Select(each => each.Id == message.Id ? each with { Status = ChatMessageStatus.Sent }
+            : each)];
+    }
 
     private void Reply() => _messages = [.. _messages,
         new($"{_messages.Count + 1}", Robin, $"Reply {_messages.Count + 1}", Morning.AddMinutes(_messages.Count + 1))];

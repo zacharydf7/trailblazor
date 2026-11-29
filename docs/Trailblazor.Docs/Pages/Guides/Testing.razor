@@ -514,6 +514,7 @@
                             message, <code>Messages</code> reads each message as "Author: text", <code>Typing</code>
                             reads who is typing, <code>StopAsync()</code> presses Stop while a reply streams, and
                             <code>ChooseSuggestionAsync(text)</code> picks a suggestion.
+                            <code>RetryAsync(text)</code> presses Retry under a failed message.
                         </td>
                     </tr>
                     <tr>
@@ -2026,7 +2027,8 @@
             + "message and waits until `OnSend` has run. `AttachAsync(paths)` chooses files for the next "
             + "message, `MessagesAsync()` reads each message as \"Author: text\", `TypingAsync()` reads who "
             + "is typing, `StopAsync()` presses Stop while a reply streams and waits until `OnStop` has run, and "
-            + "`ChooseSuggestionAsync(text)` picks a suggestion and waits until the app has handled it."),
+            + "`ChooseSuggestionAsync(text)` picks a suggestion and waits until the app has handled it. "
+            + "`RetryAsync(text)` presses Retry under a failed message and waits until `OnRetry` has run."),
         new("AI prompt", "Its Label, or none for the only one", "`AiPrompt(label).PromptAsync(prompt)` writes a "
             + "prompt, generates, and waits until the response is done, stopped or failed. "
             + "`ChooseSuggestionAsync(suggestion)` clicks a suggestion, `ResponsesAsync()` reads each "

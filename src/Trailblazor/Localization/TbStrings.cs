@@ -147,6 +147,21 @@ public static class TbStrings
     /// <summary>"Stop": the chat composer's button that stops a reply while it streams.</summary>
     public const string ChatStop = "Chat.Stop";
 
+    /// <summary>"Sending…": shown under a chat message on its way.</summary>
+    public const string ChatSending = "Chat.Sending";
+
+    /// <summary>"Sent": shown under a chat message that was sent.</summary>
+    public const string ChatSent = "Chat.Sent";
+
+    /// <summary>"Not sent": shown under a chat message that wasn't sent.</summary>
+    public const string ChatNotSent = "Chat.NotSent";
+
+    /// <summary>"Retry": the button under a failed chat message that sends it again.</summary>
+    public const string ChatRetry = "Chat.Retry";
+
+    /// <summary>"A message wasn't sent.": read out when a chat message fails to send.</summary>
+    public const string ChatSendFailed = "Chat.SendFailed";
+
     /// <summary>"Attach files": the chat composer's attach button.</summary>
     public const string ChatAttach = "Chat.Attach";
 
@@ -2373,6 +2388,11 @@ public static class TbStrings
         [ChatMessage] = "Message",
         [ChatSend] = "Send",
         [ChatStop] = "Stop",
+        [ChatSending] = "Sending…",
+        [ChatSent] = "Sent",
+        [ChatNotSent] = "Not sent",
+        [ChatRetry] = "Retry",
+        [ChatSendFailed] = "A message wasn't sent.",
         [ChatSuggestions] = "Suggestions",
         [ChatAttach] = "Attach files",
         [ChatAttachments] = "Attachments",

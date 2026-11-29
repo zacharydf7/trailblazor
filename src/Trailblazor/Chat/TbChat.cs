@@ -17,6 +17,13 @@ public partial class TbChat
     // Streamed replies still arriving, read out once they end.
     private readonly HashSet<string> _streaming = [];
     private readonly Dictionary<string, (string Text, string Html, string Plain)> _markdown = [];
+    // Each message's status when the chat last drew, so a failure is read out once, as it happens.
+    private Dictionary<string, ChatMessageStatus> _statuses = [];
+    // Failed messages whose retry the app is still handling, so a second press doesn't send one twice.
+    private readonly HashSet<string> _retrying = [];
+    // Messages whose Retry was pressed; once one leaves Failed its button goes, so focus moves to the message.
+    private readonly HashSet<string> _retried = [];
+    private string? _focusMessage;
     // The newest message the chat has seen; only messages after it are news, not history loaded before it.
     private string? _newest;
     private bool _listened;
@@ -67,6 +74,12 @@ public partial class TbChat
     [Parameter]
     public EventCallback OnStop { get; set; }
 
+    /// <summary>Raised with a message whose <see cref="ChatMessage.Status"/> is
+    /// <see cref="ChatMessageStatus.Failed"/> when the user presses its Retry button, which shows only with this set.
+    /// Send it again and update its status.</summary>
+    [Parameter]
+    public EventCallback<ChatMessage> OnRetry { get; set; }
+
     /// <summary>Quick replies shown as buttons above the box, with the composer, such as "Yes, book it". Picking one
     /// raises <see cref="OnSuggestion"/>, or without a handler sends its text as a message through <see cref="OnSend"/>;
     /// those sends wait, as Enter's do, while a message is being sent or Stop shows, and the buttons are off
@@ -111,7 +124,8 @@ public partial class TbChat
 
     /// <summary>A label this chat's use is counted under, such as <c>"support"</c>, so the app can see how people use
     /// it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders, and
-    /// in <c>trailblazor.control.used</c> each time a message is sent, Stop is pressed or a suggestion is picked.
+    /// in <c>trailblazor.control.used</c> each time a message is sent, Stop or Retry is pressed or a suggestion is
+    /// picked.
     /// Nothing the user writes or picks is recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
@@ -190,10 +204,21 @@ public partial class TbChat
         var newest = _newest is null ? -1 : Messages.Select(message => message.Id).ToList().IndexOf(_newest);
         var start = !_listened || (_newest is not null && newest < 0) ? Messages.Count
             : _newest is null ? Messages.Count - 1 : newest + 1;
+        // A failure is news when a message the chat already had turns to it, or a new message arrives with it.
+        var failed = false;
+        Dictionary<string, ChatMessageStatus> statuses = [];
         for (var at = 0; at < Messages.Count; at++)
         {
             var message = Messages[at];
             var news = at >= start;
+            statuses[message.Id] = message.Status;
+            if (message.Status != ChatMessageStatus.Failed && _retried.Remove(message.Id))
+            {
+                _focusMessage = message.Id;
+            }
+
+            failed |= message.Status == ChatMessageStatus.Failed
+                && (_statuses.TryGetValue(message.Id, out var was) ? was != ChatMessageStatus.Failed : news);
             if (message.IsStreaming)
             {
                 if (news)
@@ -207,6 +232,12 @@ public partial class TbChat
             }
         }
 
+        if (failed)
+        {
+            Announcer.Polite(Text(Labels.SendFailed, TbStrings.ChatSendFailed));
+        }
+
+        _statuses = statuses;
         _newest = Messages.Count > 0 ? Messages[^1].Id : _newest;
         _listened = true;
     }
@@ -223,6 +254,12 @@ public partial class TbChat
         {
             _focusInput = false;
             await _input.FocusAsync();
+        }
+
+        if (_focusMessage is { } retried && _handle is not null)
+        {
+            _focusMessage = null;
+            await _handle.InvokeVoidAsync("focusMessage", retried);
         }
 
         if (!firstRender || !RendererInfo.IsInteractive)
@@ -328,6 +365,39 @@ public partial class TbChat
             _commits++;
         }
     }
+
+    // Counts every press, so a test can wait for the app's answer.
+    private async Task RetryAsync(ChatMessage message)
+    {
+        try
+        {
+            if (!Disabled && _retrying.Add(message.Id))
+            {
+                Telemetry.Used(TelemetryName, "retry");
+                _retried.Add(message.Id);
+                try
+                {
+                    await OnRetry.InvokeAsync(message);
+                }
+                finally
+                {
+                    _retrying.Remove(message.Id);
+                }
+            }
+        }
+        finally
+        {
+            _commits++;
+        }
+    }
+
+    private string? StatusText(ChatMessageStatus status) => status switch
+    {
+        ChatMessageStatus.Sending => Text(Labels.Sending, TbStrings.ChatSending),
+        ChatMessageStatus.Sent => Text(Labels.Sent, TbStrings.ChatSent),
+        ChatMessageStatus.Failed => Text(Labels.NotSent, TbStrings.ChatNotSent),
+        _ => null,
+    };
 
     // Without OnSuggestion, a pick sends as if typed and sent, keeping whatever the box holds, and is counted only if
     // the send goes ahead.

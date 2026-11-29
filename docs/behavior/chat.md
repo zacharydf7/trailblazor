@@ -21,6 +21,7 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 - [x] With `OnStop`, the send button turns into Stop while a reply streams, and pressing it raises `OnStop`; without `OnStop`, Send stays. `TbChatTests.Stop_ShouldTakeTheSendButtonsPlaceAndRaiseOnStop_WhenAReplyStreams`, `TbChatTests.Stop_ShouldNotShow_WhenTheChatHasNoOnStop`
 - [x] The attach button chooses files to go with the next message, and each chosen file can be taken back out. `TbChatTests.Attach_ShouldSendTheChosenFilesAndLetOneBeRemoved_WhenFilesAreChosen`, `ChatTests.Helper_ShouldSendWithAFileAndReadTheMessages_WhenUsed`
 - [x] The view follows new messages while the newest is in view; scrolled up, it stays put and a "Newest messages" button takes the user back. `ChatTests.Feed_ShouldFollowNewMessagesOnlyWhileAtTheNewest_WhenTheyArrive`
+- [x] With `OnRetry`, a failed message has a Retry button that raises `OnRetry` with the message, and both testing kits can press it; a second press while the app handles the first does nothing. `TbChatTests.Retry_ShouldRaiseOnRetryWithTheMessage_WhenItsButtonIsPressed`, `TbChatTests.Retry_ShouldIgnoreASecondPress_WhenTheAppIsStillHandlingTheFirst`, `ChatTests.ChatLocator_ShouldRetryAFailedMessage_WhenAskedTo`
 
 ## Touch
 
@@ -28,6 +29,8 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 
 ## Focus
 
+- [x] When a retry works and its Retry button goes away, focus moves to the message. `ChatTests.ChatLocator_ShouldRetryAFailedMessage_WhenAskedTo`
+- [x] A message's `Status` shows under it, and a change to failed, or a new message that arrives failed, is read out once; a failed message in history, there when the chat first shows or loaded later, isn't. `TbChatTests.Status_ShouldShowUnderEachMessageAndReadOutAFailure_WhenItChanges`, `TbChatTests.Status_ShouldNotReadOutAFailedMessage_WhenItComesInHistoryLoadedLater`
 - [x] A message with `IsMarkdown` shows its text formatted and is read out as its words, without its marks. `TbChatTests.Render_ShouldFormatAMarkdownMessageAndReadOutItsWords_WhenItIsMarkdown`
 - [x] HTML in a Markdown message never becomes markup: images, scripts, event handlers and `javascript:` links are left out. `TbChatTests.Render_ShouldKeepHtmlInAMarkdownMessageFromBecomingMarkup_WhenItIsMarkdown`
 - [x] Screen readers hear a region named by the label and a feed named "Messages", so the chat's name isn't heard twice, and each message as an article named by its author and time, with its place and the total. `TbChatTests.Render_ShouldShowEachMessageAsAnArticleNamedByItsAuthorAndTime_WhenGivenMessages`
@@ -38,7 +41,7 @@ Familiar apps: a team chat such as Slack or Teams, a support chat on a store's s
 - [x] A message's files show as links. `TbChatTests.Attachments_ShouldShowAsLinks_WhenAMessageHasFiles`
 - [x] A message's time shows in the chat's `TimeZone`, else the shared time zone. `TbTimestampTests.Chat_ShouldShowTimesInTheCascadedTimeZone_WhenOneIsCascaded`, `TbChatTests.Time_ShouldShowInTheChatsTimeZone_WhenOneIsGiven`
 - [x] In forced colors, each message keeps its border. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`
-- [x] Its page says what it counts with a `TelemetryName`: shown, each message sent with the action `send`, each press of Stop with `stop`, and each suggestion picked with `suggestion`, along with `send` when the pick sends it. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
+- [x] Its page says what it counts with a `TelemetryName`: shown, each message sent with the action `send`, each press of Stop with `stop`, each press of Retry with `retry`, and each suggestion picked with `suggestion`, along with `send` when the pick sends it. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
 - [x] The chosen files are a list named "Attachments" (`Labels.Attachments`). `TbChatTests.Attach_ShouldListTheChosenFilesInANamedChipGroup_WhenFilesAreChosen`
 - [x] The suggestions are a group named "Suggestions" (`Labels.Suggestions`), and each suggestion is named by its text. `TbChatTests.Suggestions_ShouldRaiseOnSuggestionWithTheText_WhenOneIsPicked`
 - [x] Removing a chosen file moves focus to the file in its place, or the one before it, and removing the only one left moves it to the message box, never to the page. `ChatTests.Attach_ShouldMoveFocusToTheNextFileThenTheBox_WhenAttachmentsAreRemoved`

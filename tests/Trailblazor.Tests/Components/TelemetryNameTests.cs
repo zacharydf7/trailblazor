@@ -40,6 +40,28 @@ public class TelemetryNameTests : BunitContext
     }
 
     [Fact]
+    public async Task Chat_ShouldCountRetriesStopsAndSuggestions_WhenItHasATelemetryName()
+    {
+        ChatAuthor you = new("you", "You");
+        DateTimeOffset sent = new(2026, 11, 16, 9, 0, 0, TimeSpan.Zero);
+        var cut = Render<TbChat>(parameters => parameters.Add(chat => chat.AriaLabel, "Support")
+            .Add(chat => chat.TelemetryName, "support-chat").Add(chat => chat.CurrentAuthorId, "you")
+            .Add(chat => chat.Messages,
+            [
+                new("1", you, "Hello", sent) { Status = ChatMessageStatus.Failed },
+                new("2", new("bot", "Helper"), "Hi", sent) { IsStreaming = true },
+            ])
+            .Add(chat => chat.Suggestions, ["Thanks"]).Add(chat => chat.OnSuggestion, (string _) => { })
+            .Add(chat => chat.OnRetry, (ChatMessage _) => { }).Add(chat => chat.OnStop, () => { }));
+
+        await cut.Tb().Chat().RetryAsync("Hello");
+        await cut.Tb().Chat().StopAsync();
+        await cut.Tb().Chat().ChooseSuggestionAsync("Thanks");
+
+        Assert.Equal(["retry", "stop", "suggestion"], Uses().Select(use => use.Action));
+    }
+
+    [Fact]
     public void TableOfContents_ShouldCountTheLinksFollowed_WhenItHasATelemetryName()
     {
         var cut = Render<TbTableOfContents>(parameters => parameters.Add(contents => contents.TelemetryName,

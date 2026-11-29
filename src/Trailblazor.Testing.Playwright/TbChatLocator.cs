@@ -10,11 +10,14 @@ public sealed class TbChatLocator(ILocator scope, string? name)
 
     /// <summary>Each message, oldest first, as its author's name and its text, such as <c>"Robin: Meet at nine"</c>.
     /// </summary>
-    public async Task<IReadOnlyList<string>> MessagesAsync()
+    public async Task<IReadOnlyList<string>> MessagesAsync() =>
+        [.. (await AuthorsAndBodiesAsync()).Select(message => $"{message[0]}: {message[1]}")];
+
+    // A Markdown message's blocks come one to a line, as screen readers hear it.
+    private async Task<string[][]> AuthorsAndBodiesAsync()
     {
         await Chat.WaitForAsync();
-        // A Markdown message's blocks come one to a line, as screen readers hear it.
-        return await Chat.Locator(":scope > [data-part=messages] > [data-part=message]").EvaluateAllAsync<string[]>("""
+        return await Chat.Locator(":scope > [data-part=messages] > [data-part=message]").EvaluateAllAsync<string[][]>("""
             messages => messages.map(message => {
                 const body = message.querySelector('[data-part=body]');
                 let text = body.textContent;
@@ -33,7 +36,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
                     }
                     text = lines.replaceAll('\u00a0', ' ');
                 }
-                return message.querySelector('[data-part=author]').textContent.trim() + ': ' + text.trim();
+                return [message.querySelector('[data-part=author]').textContent.trim(), text.trim()];
             })
             """);
     }
@@ -80,6 +83,39 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         await Commit.CountedAsync(Chat, "data-commits", async () =>
         {
             await button.ClickAsync();
+            return true;
+        });
+    }
+
+    /// <summary>Presses the Retry button under the newest message with this text and waits until the app's
+    /// <c>OnRetry</c> has run. A message that hasn't failed, a chat without <c>OnRetry</c>, or one with
+    /// <c>Disabled</c> set throws.</summary>
+    public async Task RetryAsync(string text)
+    {
+        var at = (await AuthorsAndBodiesAsync()).ToList().FindLastIndex(message => message[1] == text);
+        if (at < 0)
+        {
+            throw new InvalidOperationException($"This chat has no message \"{text}\".");
+        }
+
+        var retry = Chat.Locator(":scope > [data-part=messages] > [data-part=message]").Nth(at)
+            .Locator("[data-part=retry]");
+        if (await retry.CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"The message \"{text}\" shows no Retry button: it hasn't failed, "
+                + "or the chat has no OnRetry.");
+        }
+
+        if (await retry.IsDisabledAsync())
+        {
+            throw new InvalidOperationException("This chat is disabled.");
+        }
+
+        // A click counts only once the page is interactive, which data-ready marks.
+        await Assertions.Expect(Chat).ToHaveAttributeAsync("data-ready", "");
+        await Commit.CountedAsync(Chat, "data-commits", async () =>
+        {
+            await retry.ClickAsync();
             return true;
         });
     }

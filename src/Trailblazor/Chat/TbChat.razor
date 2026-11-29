@@ -24,7 +24,7 @@
                     <time data-part="time" id="@($"{id}-time")" datetime="@message.Sent.ToString("O")"
                           class="tb-chat__time">@Time(message.Sent)</time>
                 </div>
-                <div data-part="body" class="@ClassNames.Join("tb-chat__body",
+                <div data-part="body" id="@($"{id}-body")" class="@ClassNames.Join("tb-chat__body",
                          message.IsMarkdown && MessageTemplate is null ? "tb-chat__body--markdown" : null)">
                     @if (MessageTemplate is not null)
                     {
@@ -51,6 +51,22 @@
                             </li>
                         }
                     </ul>
+                }
+                @if (StatusText(message.Status) is { } status)
+                {
+                    <div data-part="status" data-status="@message.Status.ToString().ToLowerInvariant()"
+                         class="tb-chat__status">
+                        <span>@status</span>
+                        @if (message.Status == ChatMessageStatus.Failed && OnRetry.HasDelegate)
+                        {
+                            <TbButton Variant="Variant.Text" Size="Size.Small" data-part="retry"
+                                      aria-describedby="@($"{id}-body")"
+                                      Disabled="@(Disabled || _retrying.Contains(message.Id))"
+                                      OnClick="() => RetryAsync(message)">
+                                @Text(Labels.Retry, TbStrings.ChatRetry)
+                            </TbButton>
+                        }
+                    </div>
                 }
             </article>
         }

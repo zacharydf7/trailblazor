@@ -20,4 +20,9 @@ public sealed record ChatMessage(string Id, ChatAuthor Author, string Text, Date
     /// keeps reaches the page, so HTML in the text never becomes markup, and
     /// a link opens in a new tab. A <see cref="TbChat.MessageTemplate"/>, when set, draws the body instead.</summary>
     public bool IsMarkdown { get; init; }
+
+    /// <summary>Where a message the user sent stands: sending, sent or failed, shown under it. A change to
+    /// <see cref="ChatMessageStatus.Failed"/> is read out. Leave it at <see cref="ChatMessageStatus.None"/> to show
+    /// nothing.</summary>
+    public ChatMessageStatus Status { get; init; }
 }

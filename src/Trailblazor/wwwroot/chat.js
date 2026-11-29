@@ -113,6 +113,10 @@ export function createChat(root) {
     showNewest();
 
     return {
+        // Focus goes to the message, which also makes it the feed's tab stop.
+        focusMessage(key) {
+            messages().find(message => message.dataset.key === key)?.focus();
+        },
         dispose() {
             renders.disconnect();
             root.removeEventListener('keydown', onKeyDown);

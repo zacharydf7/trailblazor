@@ -85,6 +85,77 @@ public class TbChatTests : BunitContext
     }
 
     [Fact]
+    public void Status_ShouldShowUnderEachMessageAndReadOutAFailure_WhenItChanges()
+    {
+        var cut = RenderChat([From(Sam, "1", "Here's the route") with { Status = ChatMessageStatus.Failed },
+            From(Sam, "2", "Can we start earlier?") with { Status = ChatMessageStatus.Sending }]);
+        var before = Announcer.Polite.Count;
+
+        cut.Render(parameters => parameters.Add(chat => chat.Messages,
+        [
+            From(Sam, "1", "Here's the route") with { Status = ChatMessageStatus.Failed },
+            From(Sam, "2", "Can we start earlier?") with { Status = ChatMessageStatus.Failed },
+            From(Robin, "3", "Sure."),
+        ]));
+        cut.Render(parameters => parameters.Add(chat => chat.TypingAuthors, [Robin]));
+
+        Assert.Equal(0, before);
+        Assert.Equal([("failed", "Not sent"), ("failed", "Not sent")], cut.FindAll("[data-part=status]")
+            .Select(status => (status.GetAttribute("data-status"), status.QuerySelector("span")!.TextContent)));
+        Assert.Empty(cut.FindAll("[data-part=retry]"));
+        Assert.Equal(["Robin: Sure.", "A message wasn't sent."], Announcer.Polite);
+    }
+
+    [Fact]
+    public void Status_ShouldNotReadOutAFailedMessage_WhenItComesInHistoryLoadedLater()
+    {
+        var cut = RenderChat([]);
+
+        cut.Render(parameters => parameters.Add(chat => chat.Messages,
+            [From(Sam, "1", "Here's the route") with { Status = ChatMessageStatus.Failed },
+                From(Robin, "2", "Thanks")]));
+
+        Assert.Equal(["Robin: Thanks"], Announcer.Polite);
+    }
+
+    [Fact]
+    public void Retry_ShouldIgnoreASecondPress_WhenTheAppIsStillHandlingTheFirst()
+    {
+        var retries = 0;
+        var handled = new TaskCompletionSource();
+        var cut = RenderChat([From(Sam, "1", "Here's the route") with { Status = ChatMessageStatus.Failed }],
+            parameters => parameters.Add(chat => chat.OnRetry, async (ChatMessage _) =>
+            {
+                retries++;
+                await handled.Task;
+            }));
+
+        cut.Find("[data-part=retry]").Click();
+        var waiting = cut.Find("[data-part=retry]").HasAttribute("disabled");
+        cut.Find("[data-part=retry]").Click();
+        handled.SetResult();
+
+        Assert.Equal(1, retries);
+        Assert.True(waiting);
+        cut.WaitForAssertion(() => Assert.False(cut.Find("[data-part=retry]").HasAttribute("disabled")));
+    }
+
+    [Fact]
+    public async Task Retry_ShouldRaiseOnRetryWithTheMessage_WhenItsButtonIsPressed()
+    {
+        ChatMessage? retried = null;
+        var failed = From(Sam, "2", "Can we start earlier?") with { Status = ChatMessageStatus.Failed };
+        var cut = RenderChat([From(Sam, "1", "Here's the route") with { Status = ChatMessageStatus.Sent }, failed],
+            parameters => parameters.Add(chat => chat.OnRetry, (ChatMessage message) => retried = message));
+
+        await cut.Tb().Chat().RetryAsync("Can we start earlier?");
+
+        Assert.Equal(failed, retried);
+        Assert.Equal("Sent", cut.Find("[data-part=status][data-status=sent]").TextContent.Trim());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Chat().RetryAsync("Here's the route"));
+    }
+
+    [Fact]
     public void Messages_ShouldReadOutOnlyNewOnesFromOthers_WhenTheyArrive()
     {
         var cut = RenderChat([From(Robin, "1", "Meet at the trailhead?")]);

@@ -15,6 +15,26 @@ public sealed record ChatLabels
     /// <c>OnStop</c>. Leave it null for the app's text for <see cref="TbStrings.ChatStop"/>.</summary>
     public string? Stop { get; init; }
 
+    /// <summary>Shown under a message being sent. Leave it null for the app's text for
+    /// <see cref="TbStrings.ChatSending"/>.</summary>
+    public string? Sending { get; init; }
+
+    /// <summary>Shown under a message that was sent. Leave it null for the app's text for
+    /// <see cref="TbStrings.ChatSent"/>.</summary>
+    public string? Sent { get; init; }
+
+    /// <summary>Shown under a message that wasn't sent. Leave it null for the app's text for
+    /// <see cref="TbStrings.ChatNotSent"/>.</summary>
+    public string? NotSent { get; init; }
+
+    /// <summary>The text of the button that sends a failed message again, with <c>OnRetry</c>. Leave it null for the
+    /// app's text for <see cref="TbStrings.ChatRetry"/>.</summary>
+    public string? Retry { get; init; }
+
+    /// <summary>Read out when a message fails to send. Leave it null for the app's text for
+    /// <see cref="TbStrings.ChatSendFailed"/>.</summary>
+    public string? SendFailed { get; init; }
+
     /// <summary>The attach button's text. Leave it null for the app's text for <see cref="TbStrings.ChatAttach"/>.
     /// </summary>
     public string? Attach { get; init; }
