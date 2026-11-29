@@ -52,7 +52,8 @@ internal sealed class ToastFrame : ComponentBase, IDisposable
     {
         builder.OpenElement(0, "li");
         builder.AddAttribute(1, "data-part", "toast");
-        builder.AddAttribute(2, "class", ClassNames.Join("tb-toast", ClassNames.Modifier("tb-toast", Toast.Tone)));
+        builder.AddAttribute(2, "class", ClassNames.Join("tb-toast", ClassNames.Modifier("tb-toast", Toast.Tone),
+            Toast.Options.Filled ?? Toasts.Settings.Filled ? "tb-toast--filled" : null));
         builder.AddAttribute(3, "data-leaving", Leaving ? "" : null);
         builder.AddAttribute(4, "inert", Leaving);
         builder.AddAttribute(7, "onfocusin",

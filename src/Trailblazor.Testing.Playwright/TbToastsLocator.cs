@@ -10,8 +10,10 @@ public sealed class TbToastsLocator(ILocator scope)
     /// several match, as when the same action ran twice, this returns the newest.</summary>
     public async Task<ILocator> WaitForAsync(string text)
     {
-        // A toast that is leaving stays on the page while it fades; newer toasts come later on the page.
-        var toast = scope.Locator("[data-part=toast]:not([data-leaving])").Filter(new() { HasText = text }).Last;
+        // A toast that is leaving stays on the page while it fades; newer toasts come later on the page, unless the
+        // app lists the newest first.
+        var matches = scope.Locator("[data-part=toast]:not([data-leaving])").Filter(new() { HasText = text });
+        var toast = await scope.Locator("[data-newest-first]").CountAsync() > 0 ? matches.First : matches.Last;
         await Assertions.Expect(toast).ToBeVisibleAsync();
         return toast;
     }

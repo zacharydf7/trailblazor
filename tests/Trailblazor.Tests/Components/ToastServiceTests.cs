@@ -19,6 +19,52 @@ public class ToastServiceTests : BunitContext
 
     private IToastService Toasts => Services.GetRequiredService<IToastService>();
 
+    [Theory]
+    [InlineData(false, new[] { "First", "Second", "Third" })]
+    [InlineData(true, new[] { "Third", "Second", "First" })]
+    public void NewestFirst_ShouldOrderTheToasts_WhenSetOrNot(bool newestFirst, string[] order)
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Toasts.NewestFirst = newestFirst);
+        var host = Render<ToastHost>();
+
+        foreach (var message in new[] { "First", "Second", "Third" })
+        {
+            Toasts.Show(message);
+        }
+
+        var toasts = host.WaitForElements("[data-part=toast]", 3);
+        Assert.Equal(order, toasts.Select(toast => toast.QuerySelector("[data-part=message]")!.TextContent));
+        Assert.Equal(newestFirst, host.Find("[data-part=toaster]").HasAttribute("data-newest-first"));
+    }
+
+    [Theory]
+    [InlineData(false, null, false)]
+    [InlineData(true, null, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, true)]
+    public void Filled_ShouldFillAToast_WhenTheAppOrItsOptionsSaySo(bool appFilled, bool? toastFilled, bool filled)
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Toasts.Filled = appFilled);
+        var host = Render<ToastHost>();
+
+        Toasts.Show("Saved", Tone.Success, new() { Filled = toastFilled });
+
+        Assert.Equal(filled, host.WaitForElement("[data-part=toast]").ClassList.Contains("tb-toast--filled"));
+    }
+
+    [Fact]
+    public void Changed_ShouldBeRaised_WhenAToastOpensChangesOrCloses()
+    {
+        var changes = 0;
+        Toasts.Changed += () => changes++;
+
+        var toast = Toasts.Show("Uploading", options: new() { Key = "upload", StayOpen = true });
+        Toasts.Show("Uploaded", options: new() { Key = "upload" });
+        toast.Dismiss();
+
+        Assert.Equal(3, changes);
+    }
+
     [Fact]
     public async Task Show_ShouldKeepEveryToast_WhenToastsAreShownFromManyThreadsAtOnce()
     {

@@ -105,6 +105,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-28
 
+- Toasts gain `ToastSettings.NewestFirst`, which lists the newest toast first in the markup too, and `Filled` on `ToastSettings` and `ToastOptions`, which adds `tb-toast--filled`. With `NewestFirst`, the toaster has `data-newest-first`. `IToastService` gains a `Changed` event, raised as toasts open, change or close; an app that implements `IToastService` itself must add it.
 - `TbSignaturePad` gains `StrokeColor`, `StrokeWidth` and `Background`, set on its surface as `color`, `--_tb-signature-pad-stroke-width` and `background`, and `ToPngAsync` draws with them. `Signature.ToSvg` takes a `strokeWidth` and a `background` beside its color.
 - `IDialogService.AskAsync` asks a question with three answers, such as Save, Don't save and Cancel, and returns `bool?`, null for cancel; its dialog shows Cancel as a text button beside the outlined deny button. `ConfirmAsync` and `AlertAsync` gain overloads that take the message as a `RenderFragment`, shown in a `[data-part=message]` that describes the dialog. An app that implements `IDialogService` itself must add them. In bUnit, `FakeDialogService.Answer` confirms or denies a question. With a telemetry name, the deny button counts as the new outcome `denied`.
 - `ToastOptions.ClickRunsAction` makes a click on a toast's title or message run its `Action`; the body then has `tb-toast__body--clickable`. Without an action it does nothing.

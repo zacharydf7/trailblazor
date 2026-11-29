@@ -2404,6 +2404,20 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Toasts_ShouldReturnTheNewestToastWithTheText_WhenTheAppListsTheNewestFirst()
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Toasts.NewestFirst = true);
+        var cut = Render<TbRoot>();
+        var toasts = Services.GetRequiredService<IToastService>();
+
+        await cut.InvokeAsync(() => toasts.Show("Report archived"));
+        await cut.InvokeAsync(() => toasts.Show("Report archived again"));
+        var toast = await cut.Tb().Toasts.WaitForAsync("Report archived");
+
+        Assert.Contains("again", toast.TextContent);
+    }
+
+    [Fact]
     public async Task Toasts_ShouldDismissOneToastAndTakeAnothersAction_WhenTheHelperIsUsed()
     {
         var cut = Render<TbRoot>();

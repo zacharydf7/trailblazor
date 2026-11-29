@@ -7,7 +7,7 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 
 ## Keyboard
 
-- [x] F8 moves focus to the newest toast's first button. `ToastTests.Toaster_ShouldTakeFocusOnF8AndGiveItBackOnEscape_WhenAToastIsOpen`
+- [x] F8 moves focus to the newest toast's first button. The toaster says when the newest toast is listed first, so F8 finds it with `NewestFirst` too. `ToastTests.Toaster_ShouldTakeFocusOnF8AndGiveItBackOnEscape_WhenAToastIsOpen`, `ToastServiceTests.NewestFirst_ShouldOrderTheToasts_WhenSetOrNot`, `toaster.js`
 - [x] Escape sends focus back to where it was and leaves the toast open. `ToastTests.Toaster_ShouldTakeFocusOnF8AndGiveItBackOnEscape_WhenAToastIsOpen`
 - [x] F8 with no toast open, or with a modifier key, is left to the browser. `toaster.js`
 - [x] Enter on Dismiss closes the toast and gives focus back. `ToastTests.Toaster_ShouldGiveFocusBack_WhenTheFocusedToastIsDismissed`
@@ -29,6 +29,8 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] A toast with the same key updates in place and gets its full time again. `ToastServiceTests.Show_ShouldUpdateTheOpenToastAndRestartItsTimer_WhenGivenTheKeyOfOne`
 - [x] Dismissing a toast with the mouse leaves focus alone, so the other toasts' timers keep running. `ToastTests.Toasts_ShouldKeepTiming_WhenAnotherIsDismissedWithTheMouse`
 - [x] With `ClickRunsAction`, a click on a toast's title or message runs its action and closes it; without it, or without an action, a click there does nothing. `ToastServiceTests.ClickRunsAction_ShouldRunTheActionAndCloseTheToast_WhenItsMessageIsClicked`, `ToastServiceTests.ClickRunsAction_ShouldLeaveTheMessageUnclickable_WhenOffOrTheToastHasNoAction`
+- [x] `Filled` fills a toast with its tone's color, from its options or the app's settings. `ToastServiceTests.Filled_ShouldFillAToast_WhenTheAppOrItsOptionsSaySo`
+- [x] `Changed` is raised as toasts open, change and close. `ToastServiceTests.Changed_ShouldBeRaised_WhenAToastOpensChangesOrCloses`
 
 ## Touch
 
@@ -48,8 +50,9 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] The announcer's live regions, which toasts are announced through, aren't atomic, so a screen reader reads only the new message, not the ones still in the region. `AnnouncerTests.AnnouncerHost_ShouldMarkBothRegionsNotAtomic_WhenRendered`
 - [ ] With NVDA and Firefox, and VoiceOver and Safari, a second message said within seven seconds of the first is the only one spoken. UNCONFIRMED
 - [x] Focus anywhere in the toaster pauses every toast, as the pointer does, so none runs out while a keyboard user reads the others (WCAG 2.2.1). `ToastTests.Toasts_ShouldAllStayOpen_WhenFocusIsOnOne`, `ToastTests.Toasts_ShouldTimeOutAgain_WhenTheFocusedToastIsDismissed`
+- [x] With `NewestFirst`, the newest toast is first in the markup too, so Tab and screen readers meet the toasts in the order they show. `ToastServiceTests.NewestFirst_ShouldOrderTheToasts_WhenSetOrNot`
 
 ## Not applicable
 
 - Escape dismissing a toast: it only sends focus back, so it can't close a message by accident.
-- F8 moving on to older toasts: Tab goes through the toaster from the newest one's button.
+- F8 moving on to older toasts: from the newest one's button, Shift+Tab goes through the older toasts, or Tab with `NewestFirst`.

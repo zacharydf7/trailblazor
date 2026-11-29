@@ -6,6 +6,14 @@ public sealed class ToastSettings
     /// <summary>Where toasts appear. Defaults to <see cref="ToastPosition.TopEnd"/>.</summary>
     public ToastPosition Position { get; set; } = ToastPosition.TopEnd;
 
+    /// <summary>Lists the newest toast first, at the top, in place of the oldest. F8 still reaches the newest one.
+    /// </summary>
+    public bool NewestFirst { get; set; }
+
+    /// <summary>Draws toasts filled with their tone's color, in place of the raised surface with a colored edge,
+    /// unless a toast's <see cref="ToastOptions.Filled"/> says otherwise.</summary>
+    public bool Filled { get; set; }
+
     /// <summary>How many toasts show at once, at least 1. Later ones wait until one closes. Defaults to 3.</summary>
     public int MaxVisible
     {

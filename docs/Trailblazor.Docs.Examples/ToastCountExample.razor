@@ -1,0 +1,20 @@
+@implements IDisposable
+@inject IToastService Toasts
+
+<TbStack Row Gap="3" Align="Align.Center">
+    <TbButton Variant="Variant.Outlined" OnClick="Report">Report a trail closure</TbButton>
+    <TbText>@Toasts.Toasts.Count open @(Toasts.Toasts.Count == 1 ? "message" : "messages")</TbText>
+</TbStack>
+
+@code {
+    private int _reports;
+
+    protected override void OnInitialized() => Toasts.Changed += OnToastsChanged;
+
+    private void Report() => Toasts.Show($"Closure {++_reports} reported", options: new() { StayOpen = true });
+
+    // A toast can open or close off the renderer's thread.
+    private void OnToastsChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Toasts.Changed -= OnToastsChanged;
+}

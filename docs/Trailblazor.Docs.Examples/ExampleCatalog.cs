@@ -16885,6 +16885,12 @@ public static class ExampleCatalog
                     + "one that's still open updates that toast instead of adding another.", typeof(ToastKeyExample)),
                 new("icon", "Icon", "`Icon` replaces a toast's tone icon, and `ShowIcon = false` removes it. The "
                     + "tone's icon is decorative, since the text says the same.", typeof(ToastIconExample)),
+                new("filled", "Filled", "`Filled` draws a toast in its tone's color, in place of the raised surface "
+                    + "with a colored edge; `ToastSettings.Filled` makes it the app's look.",
+                    typeof(ToastFilledExample)),
+                new("count", "Counting open toasts", "`Changed` is raised whenever a toast opens, changes or closes, "
+                    + "so a bell or badge can show how many are open. It can be raised off the renderer's thread, so "
+                    + "render with `InvokeAsync(StateHasChanged)`.", typeof(ToastCountExample)),
             ],
             Api = [typeof(IToastService), typeof(ToastOptions), typeof(ToastSettings)],
             Keyboard =
@@ -16931,7 +16937,8 @@ public static class ExampleCatalog
                     + "don't."),
                 new("`options.Toasts` in `AddTrailblazor` sets, for the whole app, where toasts appear (`Position`, "
                     + "top end unless set), how many show at once (`MaxVisible`, 3 unless set) and how long they stay "
-                    + "(`Duration`, 5 seconds unless set)."),
+                    + "(`Duration`, 5 seconds unless set). `NewestFirst` lists the newest toast at the top, where F8 "
+                    + "still finds it, and `Filled` fills every toast whose own `Filled` isn't set."),
                 new("While a [dock](components/dock-manager) panel is in a browser window of its own, the toasts "
                     + "show in the window the user is working in, the one their last key, press or focus was in. "
                     + "A toast keeps the time it has left as it moves, and F8 and Escape work in that window. The "

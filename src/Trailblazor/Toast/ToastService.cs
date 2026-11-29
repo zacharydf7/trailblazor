@@ -22,7 +22,7 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
 
     public ToastSettings Settings => trailblazorOptions.Value.Toasts;
 
-    // Raised when a toast opens, changes or closes, or an action finishes, so the hosts re-render.
+    // Raised when a toast opens, changes or closes, or an action finishes, so the hosts and the app re-render.
     public event Action? Changed;
 
     // The toast actions that have finished running, which the hosts show as data-commits for tests to wait on. An

@@ -8883,3 +8883,10 @@ Trailblazor.TbSignaturePad.StrokeWidth.set -> void
 Trailblazor.IDialogService.AlertAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string? okText = null, Trailblazor.Tone tone = Trailblazor.Tone.Info, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task!
 Trailblazor.IDialogService.AskAsync(string! title, string! message, string! confirmText, string! denyText, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool?>!
 Trailblazor.IDialogService.ConfirmAsync(string! title, Microsoft.AspNetCore.Components.RenderFragment! message, string? confirmText = null, string? cancelText = null, Trailblazor.Tone tone = Trailblazor.Tone.Primary, string? telemetryName = null, Trailblazor.DialogOptions? options = null) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.IToastService.Changed -> System.Action?
+Trailblazor.ToastOptions.Filled.get -> bool?
+Trailblazor.ToastOptions.Filled.init -> void
+Trailblazor.ToastSettings.Filled.get -> bool
+Trailblazor.ToastSettings.Filled.set -> void
+Trailblazor.ToastSettings.NewestFirst.get -> bool
+Trailblazor.ToastSettings.NewestFirst.set -> void

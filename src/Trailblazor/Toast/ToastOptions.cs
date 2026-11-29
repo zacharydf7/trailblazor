@@ -26,6 +26,10 @@ public sealed record ToastOptions
     /// buttons of its own.</summary>
     public bool ClickRunsAction { get; init; }
 
+    /// <summary>Draws the toast filled with its tone's color, in place of the raised surface with a colored edge. Left
+    /// null, it follows <see cref="ToastSettings.Filled"/>.</summary>
+    public bool? Filled { get; init; }
+
     /// <summary>A heading above the message, such as "Upload failed". It is read out with the message.</summary>
     public string? Title { get; init; }
 

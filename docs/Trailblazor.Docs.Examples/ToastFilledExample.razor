@@ -1,0 +1,7 @@
+@inject IToastService Toasts
+
+<TbButton Variant="Variant.Outlined" OnClick="Save">Save the route</TbButton>
+
+@code {
+    private void Save() => Toasts.Show("Route saved", Tone.Success, new() { Filled = true });
+}

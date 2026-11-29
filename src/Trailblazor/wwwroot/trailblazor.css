@@ -9665,30 +9665,65 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
 
     .tb-toast--primary {
         --_tb-toast-accent: var(--tb-color-primary-text);
+        --_tb-toast-fill: var(--tb-color-primary);
+        --_tb-toast-on-fill: var(--tb-color-on-primary);
     }
 
     .tb-toast--neutral {
         --_tb-toast-accent: var(--tb-color-neutral-text);
+        --_tb-toast-fill: var(--tb-color-neutral);
+        --_tb-toast-on-fill: var(--tb-color-on-neutral);
     }
 
     .tb-toast--success {
         --_tb-toast-accent: var(--tb-color-success-text);
+        --_tb-toast-fill: var(--tb-color-success);
+        --_tb-toast-on-fill: var(--tb-color-on-success);
     }
 
     .tb-toast--warning {
         --_tb-toast-accent: var(--tb-color-warning-text);
+        --_tb-toast-fill: var(--tb-color-warning);
+        --_tb-toast-on-fill: var(--tb-color-on-warning);
     }
 
     .tb-toast--danger {
         --_tb-toast-accent: var(--tb-color-danger-text);
+        --_tb-toast-fill: var(--tb-color-danger);
+        --_tb-toast-on-fill: var(--tb-color-on-danger);
     }
 
     .tb-toast--info {
         --_tb-toast-accent: var(--tb-color-info-text);
+        --_tb-toast-fill: var(--tb-color-info);
+        --_tb-toast-on-fill: var(--tb-color-on-info);
     }
 
     .tb-toast--secondary {
         --_tb-toast-accent: var(--tb-color-secondary-text);
+        --_tb-toast-fill: var(--tb-color-secondary);
+        --_tb-toast-on-fill: var(--tb-color-on-secondary);
+    }
+
+    /* A filled toast takes its tone's color, and its icon, focus rings and buttons take the text color on it. */
+    .tb-toast--filled {
+        border-color: transparent;
+        background: var(--_tb-toast-fill);
+        color: var(--_tb-toast-on-fill);
+        --tb-focus-ring-color: var(--_tb-toast-on-fill);
+    }
+
+    .tb-toast--filled .tb-toast__icon {
+        color: inherit;
+    }
+
+    .tb-toast--filled .tb-button {
+        --_tb-button-text: var(--_tb-toast-on-fill);
+        --_tb-button-subtle: color-mix(in oklch, var(--_tb-toast-on-fill) 16%, transparent);
+    }
+
+    .tb-toast--filled :is(a, .tb-link) {
+        color: inherit;
     }
 
     .tb-file-upload__zone,
