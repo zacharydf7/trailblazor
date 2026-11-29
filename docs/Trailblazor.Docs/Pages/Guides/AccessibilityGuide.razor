@@ -139,7 +139,9 @@
             <li>
                 <strong>Axe.</strong> Every example on these pages is checked against the WCAG 2.0 and 2.1 A and AA rules
                 and the 2.2 AA rules, in light and dark. That covers contrast and target size. Some examples with a popup
-                are also checked with it open.
+                are also checked with it open. Each check also runs axe's best-practice rules that judge a component,
+                such as names for dialogs and tree items, roles allowed on each element, and no positive
+                <code>tabindex</code>.
             </li>
             <li>
                 <strong>Palettes and density.</strong> In Chromium only, axe also checks examples with many states in
@@ -172,8 +174,8 @@
                 tests of their own.
             </li>
             <li>
-                <strong>Every popup.</strong> Some examples with a popup, such as the toolbar and data grid, never have it
-                open while axe runs, and others have only their first popup checked.
+                <strong>Every popup.</strong> Some examples with a popup never have it open while axe runs, and others have
+                only their first popup checked.
             </li>
             <li>
                 <strong>Every engine on every change.</strong> A problem only Firefox or WebKit shows can go unnoticed

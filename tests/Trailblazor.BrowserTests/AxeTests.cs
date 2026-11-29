@@ -17,6 +17,21 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         },
     };
 
+    // Best-practice rules that judge a component rather than the docs page around it, so the page's landmark and region
+    // rules stay out.
+    internal static readonly AxeRunOptions BestPractices = new()
+    {
+        RunOnly = new RunOnlyOptions
+        {
+            Type = "rule",
+            Values =
+            [
+                "aria-dialog-name", "aria-treeitem-name", "aria-allowed-role", "presentation-role-conflict",
+                "empty-table-header", "tabindex",
+            ],
+        },
+    };
+
     public static TheoryData<string, string, string> ExamplesInBothThemes => new(
         from browser in AllBrowsers.Names
         from example in ExampleCatalog.All
@@ -31,6 +46,7 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await SetThemeAsync(page, theme);
 
         AssertNoViolations(await page.RunAxe(WcagAA));
+        AssertNoViolations(await page.RunAxe(BestPractices));
     }
 
     // Examples full of states (selection, fills, tones), checked in every palette in chromium alone, since colors don't
@@ -300,6 +316,17 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
                 .GetByRole(AriaRole.Group, new() { Name = "Trip dates" })
                 .GetByRole(AriaRole.Button, new() { Name = "Choose dates" }))),
         ],
+        // The map toolbar is too narrow for its buttons, so its overflow menu shows.
+        ["toolbar"] = [new(new("menu", "More map actions"), page => ClickWhenReadyAsync(
+            page.GetByRole(AriaRole.Toolbar, new() { Name = "Map actions", Exact = true }),
+            Button(page, "More map actions")))],
+        ["data-grid"] =
+        [
+            new(new("menu", "Options for Length (km)"),
+                page => ClickWhenReadyAsync(Grid(page, "Trail widths"), Button(page, "Options for Length (km)"))),
+            new(new("dialog", "Filter Sites"),
+                page => ClickWhenReadyAsync(Grid(page, "Campsites"), Button(page, "Filter Sites"))),
+        ],
         ["color-picker"] =
         [
             new(new("dialog", "Choose a color"), page => ClickWhenReadyAsync(ColorPickerTests
@@ -333,6 +360,16 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(control).ToHaveAttributeAsync("data-ready", "");
         await control.ClickAsync();
     }
+
+    // A control inside a component whose script opens the popup is clicked once that script has attached.
+    private static async Task ClickWhenReadyAsync(ILocator component, ILocator control)
+    {
+        await Expect(component).ToHaveAttributeAsync("data-ready", "");
+        await control.ClickAsync();
+    }
+
+    private static ILocator Grid(IPage page, string name) => page.Locator("[data-part=grid]")
+        .Filter(new() { Has = page.GetByRole(AriaRole.Table, new() { Name = name, Exact = true }) });
 
     internal static Opening[] OpeningsOf(Example example) =>
     [
@@ -393,6 +430,8 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await WaitForFadesAsync(page);
 
         AssertNoViolations(await page.RunAxe(WcagAA));
+        // A dialog is only judged while it shows.
+        AssertNoViolations(await page.RunAxe(BestPractices));
         await Expect(shown).ToBeVisibleAsync();
     }
 
