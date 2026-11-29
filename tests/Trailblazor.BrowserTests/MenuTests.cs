@@ -21,6 +21,17 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.False(await more.IsOpenAsync());
     }
 
+    // The theming guide's claim: a menu keeps its popup inside its element, so a page's scoped CSS reaches it.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Menu_ShouldTakeThePagesScopedCss_WhenARuleReachesItsPopupThroughDeep(string browser)
+    {
+        var page = await OpenAsync(browser, "/scoped-css");
+
+        await page.Tb().Menu("Trail").OpenAsync();
+
+        await Expect(page.Locator("[data-part=menu]")).ToHaveCSSAsync("min-inline-size", "256px");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task OpenAsync_ShouldShowTheMenuUntilClosed_WhenUsedFromTheTestingHelpers(string browser)
     {

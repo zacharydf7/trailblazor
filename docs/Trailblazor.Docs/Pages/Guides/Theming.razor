@@ -275,6 +275,21 @@
             field.
         </TbText>
         <CodeBlock Label="app.css" Code="@QuietFields" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Scoped CSS</TbText>
+        <TbText>
+            A component's <code>.razor.css</code> applies only to the elements that component writes itself, so a rule
+            in it can't reach a Trailblazor component's parts. Put the component inside an element of your own and
+            reach past it with <code>::deep</code>. The element has to be there: <code>::deep</code> needs a scoped
+            element above the part it styles. A menu, popover, select, autocomplete, color picker or date range picker
+            keeps its popup inside the component's element, so <code>::deep</code> reaches the popup too.
+        </TbText>
+        <CodeBlock Label="TrailMenu.razor" Code="@ScopedMarkup" />
+        <CodeBlock Label="TrailMenu.razor.css" Code="@ScopedCss" />
+        <TbText>
+            A page's scoped CSS can't reach what renders in <code>TbRoot</code>: dialogs opened from
+            <code>IDialogService</code> and toasts from <code>IToastService</code>. Give a dialog your class names with
+            <code>DialogOptions.Classes</code> and style them, like toasts, from your global stylesheet.
+        </TbText>
 
         <DocsHeading Id="brand" Text="Try a brand color" Class="docs-section" />
         <TbText>
@@ -465,6 +480,21 @@
             --tb-field-border-width: 0 0 1px;
             --tb-field-radius: 0;
             --tb-field-background: transparent;
+        }
+        """;
+
+    private const string ScopedMarkup = """
+        <div class="trail-menu">
+            <TbMenu Label="Trail">
+                <TbMenuItem>Share</TbMenuItem>
+                <TbMenuItem>Rename</TbMenuItem>
+            </TbMenu>
+        </div>
+        """;
+
+    private const string ScopedCss = """
+        .trail-menu ::deep [data-part="menu"] {
+            min-inline-size: 16rem;
         }
         """;
 

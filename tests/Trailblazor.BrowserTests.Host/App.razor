@@ -9,6 +9,8 @@
     <TbStyles />
     <TbThemeHead Nonce="@Nonce" />
     <link rel="stylesheet" href="@Assets["host.css"]" />
+    @* The pages' scoped CSS, as a Blazor Web App links it. *@
+    <link rel="stylesheet" href="@Assets["Trailblazor.BrowserTests.Host.styles.css"]" />
     <ImportMap nonce="@Nonce" />
     @if (Nonce is not null)
     {

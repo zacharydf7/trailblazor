@@ -1,0 +1,3 @@
+.trail-menu ::deep [data-part="menu"] {
+    min-inline-size: 16rem;
+}
