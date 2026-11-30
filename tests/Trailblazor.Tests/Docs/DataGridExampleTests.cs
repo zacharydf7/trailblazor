@@ -223,9 +223,9 @@ public class DataGridExampleTests : DocsTest
     {
         var cut = Render<DataGridFilterByExample>();
 
-        await cut.Tb().Grid("Alpine trails").FilterAsync("Name", "ecrins");
+        await cut.Tb().Grid("Alpine routes").FilterAsync("Name", "ecrins");
 
-        Assert.Equal(["Tour des Écrins"], Names(cut, "Alpine trails"));
+        Assert.Equal(["Tour des Écrins"], Names(cut, "Alpine routes"));
     }
 
     [Fact]
@@ -251,12 +251,12 @@ public class DataGridExampleTests : DocsTest
     public void RowVersionExample_ShouldSortTheRowsAgain_WhenATrailChangesInPlace()
     {
         var cut = Render<DataGridRowVersionExample>();
-        Assert.Equal(["Pine Hollow loop", "Eagle Ridge traverse", "Cedar Flats"], Names(cut, "Most hiked trails"));
+        Assert.Equal(["Pine Hollow loop", "Eagle Ridge traverse", "Cedar Flats"], Names(cut, "Hike counts"));
 
         Button(cut, "Log a hike on Cedar Flats").Click();
         Button(cut, "Log a hike on Cedar Flats").Click();
 
-        Assert.Equal(["Pine Hollow loop", "Cedar Flats", "Eagle Ridge traverse"], Names(cut, "Most hiked trails"));
+        Assert.Equal(["Pine Hollow loop", "Cedar Flats", "Eagle Ridge traverse"], Names(cut, "Hike counts"));
     }
 
     [Fact]

@@ -8,7 +8,7 @@
             </TbButton>
         }
     </TbStack>
-    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Most hiked trails" KeySelector="trail => trail.Id"
+    <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Hike counts" KeySelector="trail => trail.Id"
                 RowVersion="trail => trail.Version" @bind-Sorts="_sorts">
         <TbColumn Field="trail => trail.Name" Sortable />
         <TbColumn Field="trail => trail.Hikes" Title="Hikes this season" Sortable />

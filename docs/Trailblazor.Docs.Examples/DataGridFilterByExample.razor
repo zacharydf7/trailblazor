@@ -2,7 +2,7 @@
 @using System.Text
 
 @* Type "ecrins" or "crete" in the name filter: the filter reads each name without its accents. *@
-<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Alpine trails" KeySelector="trail => trail.Id">
+<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Alpine routes" KeySelector="trail => trail.Id">
     <TbColumn Field="trail => trail.Name" Filterable FilterBy="trail => WithoutAccents(trail.Name)" />
     <TbColumn Field="trail => trail.Country" Filterable />
 </TbDataGrid>
