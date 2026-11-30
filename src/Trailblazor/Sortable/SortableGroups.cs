@@ -3,13 +3,14 @@ namespace Trailblazor;
 // The sortable lists on a page that share a group, so an item can move from one to another. Each has a ListId, which
 // TbSortable requires in a group. Lists are offered in their handles' menus in the order a board gives with Order, such
 // as a Kanban's columns, or else in the order they first joined, and the others redraw when one joins or leaves, so
-// their menus stay current. The board gives the order and the item size again before its lists draw, since both are
-// forgotten once the last list leaves.
+// their menus stay current. The board gives the order, the item size and what hears its lists' refusals again before
+// its lists draw, since all three are forgotten once the last list leaves.
 internal sealed class SortableGroups
 {
     private readonly Dictionary<string, List<ISortableGroupMember>> _groups = [];
     private readonly Dictionary<string, List<string>> _places = [];
     private readonly Dictionary<string, float> _itemSizes = [];
+    private readonly Dictionary<string, Action> _refusals = [];
 
     // A list that joins later, such as a Kanban column that opens, then takes its place among the others.
     public void Order(string group, IEnumerable<string> listIds) => _places[group] = [.. listIds];
@@ -29,6 +30,11 @@ internal sealed class SortableGroups
     }
 
     public float? ItemSize(string group) => _itemSizes.TryGetValue(group, out var size) ? size : null;
+
+    // A board counts the moves the user asks for that its lists refuse, such as one that would break a limit.
+    public void HearRefusals(string group, Action refused) => _refusals[group] = refused;
+
+    public void Refused(string group) => _refusals.GetValueOrDefault(group)?.Invoke();
 
     public void Join(string group, ISortableGroupMember list)
     {
@@ -72,6 +78,7 @@ internal sealed class SortableGroups
             _groups.Remove(group);
             _places.Remove(group);
             _itemSizes.Remove(group);
+            _refusals.Remove(group);
         }
 
         Changed(lists, list);

@@ -12910,7 +12910,8 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         color: var(--tb-color-text-muted);
     }
 
-    .tb-kanban__column[data-full] .tb-kanban__count {
+    .tb-kanban__column[data-full] > .tb-kanban__header > .tb-kanban__count,
+    .tb-kanban__cell[data-full] > .tb-kanban__cell-header > .tb-kanban__count {
         color: var(--tb-color-danger-text);
     }
 
@@ -13001,6 +13002,65 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         border: 1px solid var(--tb-border-subtle);
         border-radius: var(--tb-radius-md);
         background: var(--tb-color-surface-raised);
+    }
+
+    /* A lane's cell with limits of its own shows its count above its cards. */
+    .tb-kanban__cell {
+        display: flex;
+        flex-direction: column;
+        gap: var(--tb-space-1);
+    }
+
+    .tb-kanban__cell-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--tb-space-2);
+        padding-inline: var(--tb-space-1);
+    }
+
+    /* With a selection, a card's checkbox sits before its content, and with OnCardActivate its body is a button. */
+    .tb-kanban__card {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--tb-space-2);
+        min-block-size: 100%;
+    }
+
+    .tb-kanban__select {
+        flex: none;
+        margin: 0;
+        margin-block-start: 0.2em;
+        accent-color: var(--tb-color-primary);
+    }
+
+    .tb-kanban__body {
+        flex: 1;
+        align-self: stretch;
+        min-inline-size: 0;
+        border-radius: var(--tb-radius-sm);
+    }
+
+    .tb-kanban__body[role="button"] {
+        cursor: pointer;
+    }
+
+    .tb-kanban__body:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
+    /* A selected card has a thicker edge as well as a tint, and the drop marks still show on it. */
+    .tb-kanban__cards .tb-sortable__item:not([data-drop]):has([data-part="select"]:checked) {
+        outline: 2px solid var(--tb-color-primary);
+        outline-offset: -1px;
+        background: var(--tb-color-primary-subtle);
+    }
+
+    @media (forced-colors: active) {
+        .tb-kanban__cards .tb-sortable__item:not([data-drop]):has([data-part="select"]:checked) {
+            outline-color: Highlight;
+        }
     }
 
     .tb-sortable__list {

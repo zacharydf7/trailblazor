@@ -8,6 +8,12 @@ namespace Trailblazor;
 /// <see cref="KanbanColumn{TItem}.Id"/>. A column the lane leaves out has no cards in it.</param>
 public sealed record KanbanLane<TItem>(string Id, string Title, IReadOnlyDictionary<string, IReadOnlyList<TItem>> Cards)
 {
+    /// <summary>Limits for this lane's cell of some columns, by the column's <see cref="KanbanColumn{TItem}.Id"/>,
+    /// such as one urgent card in Doing. They count only the cell's cards and show in the cell, and apply as well as
+    /// the column's own <see cref="KanbanColumn{TItem}.Limit"/> and <see cref="KanbanColumn{TItem}.MinLimit"/>, which
+    /// still count the whole column.</summary>
+    public IReadOnlyDictionary<string, KanbanLimit>? Limits { get; init; }
+
     /// <summary>The id, <c>{Id}/{columnId}</c>, that a move gives as its <see cref="SortableMove{TItem}.FromList"/> or
     /// <see cref="SortableMove{TItem}.ToList"/> for this lane's cell of the column <paramref name="columnId"/>, so the
     /// app can find the cards the move applies to. Lane and column ids can't hold a slash.</summary>

@@ -11,13 +11,15 @@ namespace Trailblazor;
 public sealed record KanbanColumn<TItem>(string Id, string Title, IReadOnlyList<TItem> Cards)
 {
     /// <summary>The most cards the column takes, such as a limit on work in progress. The header shows the count
-    /// against it. A move into a full column from another is refused, with the reason read out, unless the board's
-    /// <see cref="TbKanban{TItem}.AllowOverLimit"/> lets it in and reads out that the column is over its limit.
-    /// </summary>
+    /// against it. A move into a full column from another reads out that the column is over its limit or, with the
+    /// board's <see cref="TbKanban{TItem}.LimitMode"/> set to <see cref="KanbanLimitMode.Refuse"/>, is refused with the
+    /// reason read out.</summary>
     public int? Limit { get; init; }
 
     /// <summary>The fewest cards the column should hold, such as work ready to start. While it holds fewer, its header
     /// says so in words, which screen readers hear with the count, and the column carries <c>data-under</c>. A move
-    /// that takes it under is read out but not refused.</summary>
+    /// out of a column at or under it reads out that the column is under its minimum or, with the board's
+    /// <see cref="TbKanban{TItem}.LimitMode"/> set to <see cref="KanbanLimitMode.Refuse"/>, is refused with the reason
+    /// read out.</summary>
     public int? MinLimit { get; init; }
 }

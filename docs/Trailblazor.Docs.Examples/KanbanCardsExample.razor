@@ -1,0 +1,55 @@
+<TbStack Gap="3">
+    <TbKanban TItem="TrailTask" AriaLabel="Trail tasks" Columns="Columns" CardLabel="task => task.Title"
+              KeySelector="task => task.Id" OnMove="Move" OnCardActivate="task => _opened = task"
+              @bind-SelectedCards="_selected">
+        <CardTemplate Context="task">
+            <TbText>@task.Title</TbText>
+            <TbText TextStyle="TextStyle.Caption" Muted>@task.Trail</TbText>
+        </CardTemplate>
+    </TbKanban>
+    <TbStack Row Wrap Gap="3" Align="Align.Center">
+        <TbButton Variant="Variant.Outlined" Disabled="_selected.Count == 0" OnClick="FinishSelected">
+            Move the selected cards to Done
+        </TbButton>
+        <output>@(_opened is null ? "No card open" : $"Open: {_opened.Title}, on {_opened.Trail}")</output>
+    </TbStack>
+</TbStack>
+
+@code {
+    private readonly Dictionary<string, List<TrailTask>> _cards = new()
+    {
+        ["todo"] = [new(1, "Count the trail users", "Ridge loop"), new(2, "Refill the map box", "River walk")],
+        ["doing"] = [new(3, "Patch the boardwalk", "River walk"), new(4, "Mow the meadow", "Summit trail")],
+        ["done"] = [],
+    };
+
+    private IReadOnlyCollection<TrailTask> _selected = [];
+    private TrailTask? _opened;
+
+    private IReadOnlyList<KanbanColumn<TrailTask>> Columns =>
+    [
+        new("todo", "To do", _cards["todo"]),
+        new("doing", "Doing", _cards["doing"]),
+        new("done", "Done", _cards["done"]),
+    ];
+
+    private void Move(SortableMove<TrailTask> move) =>
+        move.ApplyBetween(_cards[move.FromList!], _cards[move.ToList!]);
+
+    private void FinishSelected()
+    {
+        foreach (var task in _selected)
+        {
+            foreach (var list in _cards.Values)
+            {
+                list.Remove(task);
+            }
+
+            _cards["done"].Add(task);
+        }
+
+        _selected = [];
+    }
+
+    private sealed record TrailTask(int Id, string Title, string Trail);
+}

@@ -7,6 +7,29 @@
    others. With lanes, the board is a grid whose columns share its rows, so a lane's cells line up. *@
 <section @attributes="AdditionalAttributes" @ref="_board" aria-label="@AriaLabel" style="@BoardStyle"
          class="@ClassNames.Join("tb-kanban", ShownLanes is null ? null : "tb-kanban--lanes", Class)">
+    @{
+        @* A card's checkbox and its body, a button, sit beside its handle, so the keys on each never reach another. *@
+        RenderFragment<TItem> card = item =>
+            @<div class="tb-kanban__card">
+                @if (Selectable)
+                {
+                    <input type="checkbox" data-part="select" aria-label="@SelectLabel(item)"
+                           checked="@IsSelected(item)" data-clicks="@Handled" class="tb-kanban__select"
+                           @onchange="() => SelectAsync(item)" />
+                }
+                @if (HasBody)
+                {
+                    <div data-part="body" role="button" tabindex="0" data-clicks="@Handled" class="tb-kanban__body"
+                         @onclick="args => ClickAsync(item, args)"
+                         @onkeydown="args => KeyAsync(item, args)">@CardTemplate(item)</div>
+                }
+                else
+                {
+                    <div class="tb-kanban__body">@CardTemplate(item)</div>
+                }
+            </div>;
+        var cards = HasBody || Selectable ? card : CardTemplate;
+    }
     @if (ShownLanes is { } lanes)
     {
         <div data-part="lanes" class="tb-kanban__lanes">
@@ -34,10 +57,10 @@
              class="@ClassNames.Join("tb-kanban__column", collapsed ? "tb-kanban__column--collapsed" : null)">
             <div data-part="header" class="tb-kanban__header">
                 <span id="@titleId" data-part="title" class="tb-kanban__title">@column.Title</span>
-                <span id="@countId" data-part="count" class="tb-kanban__count">@CountText(column)</span>
+                <span id="@countId" data-part="count" class="tb-kanban__count">@ColumnCount(column)</span>
                 @if (under)
                 {
-                    <span id="@underId" data-part="under" class="tb-kanban__under">@UnderText(column)</span>
+                    <span id="@underId" data-part="under" class="tb-kanban__under">@UnderText(column.MinLimit)</span>
                 }
                 @if (Collapsible)
                 {
@@ -51,24 +74,48 @@
             @* A collapsed column shows no cards, so no card can move into it until it opens again. *@
             @if (!collapsed && ShownLanes is null)
             {
-                <TbSortable TItem="TItem" Items="column.Cards" ItemTemplate="CardTemplate" Label="@column.Title"
+                <TbSortable TItem="TItem" Items="column.Cards" ItemTemplate="cards" Label="@column.Title"
                             ItemLabel="CardLabel" KeySelector="KeySelector" Group="@Group" ListId="@column.Id"
-                            OnMove="MoveAsync" CanMove="move => CheckAsync(column, move)" Disabled="Disabled"
-                            Labels="Labels.Moves" id="@cardsId" class="tb-kanban__cards" />
+                            OnMove="MoveAsync" CanMove="CheckAsync" Disabled="Disabled" Labels="Labels.Moves"
+                            id="@cardsId" class="tb-kanban__cards" />
             }
             else if (!collapsed)
             {
                 @* The cells sit in the box the collapse button's aria-controls names, a subgrid so the board's rows
-                   still line them up. *@
+                   still line them up. A cell with its lane's own limits is a group described by its count. *@
                 <div id="@cardsId" class="tb-kanban__cells">
-                    @foreach (var lane in ShownLanes!)
+                    @for (var row = 0; row < ShownLanes!.Count; row++)
                     {
-                        <TbSortable @key="lane.Id" TItem="TItem" Items="CardsIn(lane, column)"
-                                    ItemTemplate="CardTemplate" Label="@CellLabel(column, lane)" ItemLabel="CardLabel"
-                                    KeySelector="KeySelector" Group="@Group" ListId="@lane.CellId(column.Id)"
-                                    OnMove="MoveAsync" CanMove="move => CheckAsync(column, move)" Disabled="Disabled"
-                                    Labels="Labels.Moves" data-part="cell" data-lane="@lane.Id"
-                                    class="tb-kanban__cards" />
+                        var lane = ShownLanes[row];
+                        var limit = LimitIn(lane, column);
+                        var count = CardsIn(lane, column).Count;
+                        var cellUnder = count < limit?.Min;
+                        var cellCountId = $"{Id}-{index}-{row}-count";
+                        var cellUnderId = $"{Id}-{index}-{row}-under";
+                        var described = cellUnder ? $"{cellCountId} {cellUnderId}" : cellCountId;
+                        <div @key="lane.Id" role="@(limit is null ? null : "group")"
+                             aria-label="@(limit is null ? null : CellLabel(column, lane))"
+                             aria-describedby="@(limit is null ? null : described)" data-part="cell"
+                             data-lane="@lane.Id" data-full="@(count >= limit?.Max ? "" : null)"
+                             data-under="@(cellUnder ? "" : null)" class="tb-kanban__cell">
+                            @if (limit is not null)
+                            {
+                                <div data-part="cell-header" class="tb-kanban__cell-header">
+                                    <span id="@cellCountId" data-part="count"
+                                          class="tb-kanban__count">@CountText(count, limit.Max)</span>
+                                    @if (cellUnder)
+                                    {
+                                        <span id="@cellUnderId" data-part="under"
+                                              class="tb-kanban__under">@UnderText(limit.Min)</span>
+                                    }
+                                </div>
+                            }
+                            <TbSortable TItem="TItem" Items="CardsIn(lane, column)" ItemTemplate="cards"
+                                        Label="@CellLabel(column, lane)" ItemLabel="CardLabel" KeySelector="KeySelector"
+                                        Group="@Group" ListId="@lane.CellId(column.Id)" OnMove="MoveAsync"
+                                        CanMove="CheckAsync" Disabled="Disabled" Labels="Labels.Moves"
+                                        class="tb-kanban__cards" />
+                        </div>
                     }
                 </div>
             }

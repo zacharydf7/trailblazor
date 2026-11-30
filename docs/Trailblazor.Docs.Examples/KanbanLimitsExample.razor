@@ -1,0 +1,41 @@
+<TbStack Gap="3">
+    <TbSwitch Label="Refuse moves that break a limit" @bind-Value="_refuse" />
+    <TbKanban TItem="string" AriaLabel="Crew limits" Columns="Columns" Lanes="Lanes"
+              LimitMode="@(_refuse ? KanbanLimitMode.Refuse : KanbanLimitMode.Warn)"
+              OnMove="(SortableMove<string> move) => move.ApplyBetween(_cells[move.FromList!], _cells[move.ToList!])">
+        <CardTemplate>@context</CardTemplate>
+    </TbKanban>
+</TbStack>
+
+@code {
+    private bool _refuse;
+
+    // Each lane keeps its cards in each column, by the cells' ids, so a move applies between two cells' lists.
+    private readonly Dictionary<string, List<string>> _cells = new()
+    {
+        ["urgent/todo"] = ["Clear a fallen tree"],
+        ["urgent/doing"] = ["Shore up the washout"],
+        ["urgent/done"] = [],
+        ["routine/todo"] = ["Repaint the mile markers", "Mow the meadow loop"],
+        ["routine/doing"] = ["Rake the picnic area"],
+        ["routine/done"] = [],
+    };
+
+    // To do should keep three cards ready across the lanes, and Doing takes three at most across them, while the
+    // urgent lane also takes only one at a time in Doing.
+    private static readonly IReadOnlyList<KanbanColumn<string>> Columns =
+    [
+        new("todo", "To do", []) { MinLimit = 3 },
+        new("doing", "Doing", []) { Limit = 3 },
+        new("done", "Done", []),
+    ];
+
+    private IReadOnlyList<KanbanLane<string>> Lanes =>
+    [
+        Lane("urgent", "Urgent") with { Limits = new Dictionary<string, KanbanLimit> { ["doing"] = new(Max: 1) } },
+        Lane("routine", "Routine"),
+    ];
+
+    private KanbanLane<string> Lane(string id, string title) => new(id, title,
+        Columns.ToDictionary(column => column.Id, column => (IReadOnlyList<string>)_cells[$"{id}/{column.Id}"]));
+}

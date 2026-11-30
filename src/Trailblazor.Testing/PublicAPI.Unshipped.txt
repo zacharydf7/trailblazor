@@ -772,6 +772,12 @@ Trailblazor.Testing.TbAutocompleteDriver.Suggestion(string! name) -> Trailblazor
 Trailblazor.Testing.TbGridDriver.SearchAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbKanbanDriver.IsFull(string! column) -> bool
 Trailblazor.Testing.TbKanbanDriver.IsUnderMinimum(string! column) -> bool
+Trailblazor.Testing.TbKanbanDriver.IsFull(string! column, string! lane) -> bool
+Trailblazor.Testing.TbKanbanDriver.IsUnderMinimum(string! column, string! lane) -> bool
+Trailblazor.Testing.TbKanbanDriver.SelectedCards.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TbKanbanDriver.ActivateCardAsync(string! card) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbKanbanDriver.SelectCardAsync(string! card) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbKanbanDriver.DeselectCardAsync(string! card) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.StopAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.ChooseSuggestionAsync(string! suggestion) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.RetryAsync(string! text) -> System.Threading.Tasks.Task!

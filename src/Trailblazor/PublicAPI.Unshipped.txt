@@ -9215,8 +9215,45 @@ Trailblazor.KanbanLabels.OverLimit.get -> string?
 Trailblazor.KanbanLabels.OverLimit.init -> void
 Trailblazor.KanbanLabels.UnderMinimum.get -> string?
 Trailblazor.KanbanLabels.UnderMinimum.init -> void
-Trailblazor.TbKanban<TItem>.AllowOverLimit.get -> bool
-Trailblazor.TbKanban<TItem>.AllowOverLimit.set -> void
+Trailblazor.TbKanban<TItem>.LimitMode.get -> Trailblazor.KanbanLimitMode
+Trailblazor.TbKanban<TItem>.LimitMode.set -> void
+Trailblazor.KanbanLimit
+Trailblazor.KanbanLimit.<Clone>$() -> Trailblazor.KanbanLimit!
+Trailblazor.KanbanLimit.Deconstruct(out int? Min, out int? Max) -> void
+Trailblazor.KanbanLimit.Equals(Trailblazor.KanbanLimit? other) -> bool
+Trailblazor.KanbanLimit.KanbanLimit(int? Min = null, int? Max = null) -> void
+Trailblazor.KanbanLimit.Max.get -> int?
+Trailblazor.KanbanLimit.Max.init -> void
+Trailblazor.KanbanLimit.Min.get -> int?
+Trailblazor.KanbanLimit.Min.init -> void
+override Trailblazor.KanbanLimit.Equals(object? obj) -> bool
+override Trailblazor.KanbanLimit.GetHashCode() -> int
+override Trailblazor.KanbanLimit.ToString() -> string!
+static Trailblazor.KanbanLimit.operator !=(Trailblazor.KanbanLimit? left, Trailblazor.KanbanLimit? right) -> bool
+static Trailblazor.KanbanLimit.operator ==(Trailblazor.KanbanLimit? left, Trailblazor.KanbanLimit? right) -> bool
+Trailblazor.KanbanLimitMode
+Trailblazor.KanbanLimitMode.Refuse = 1 -> Trailblazor.KanbanLimitMode
+Trailblazor.KanbanLimitMode.Warn = 0 -> Trailblazor.KanbanLimitMode
+Trailblazor.KanbanLane<TItem>.Limits.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Trailblazor.KanbanLimit!>?
+Trailblazor.KanbanLane<TItem>.Limits.init -> void
+Trailblazor.KanbanLabels.AtMinimum.get -> string?
+Trailblazor.KanbanLabels.AtMinimum.init -> void
+const Trailblazor.TbStrings.KanbanAtMinimum = "Kanban.AtMinimum" -> string!
+Trailblazor.KanbanLabels.Select.get -> string?
+Trailblazor.KanbanLabels.Select.init -> void
+const Trailblazor.TbStrings.KanbanSelect = "Kanban.Select" -> string!
+Trailblazor.KanbanLabels.Selected.get -> string?
+Trailblazor.KanbanLabels.Selected.init -> void
+Trailblazor.KanbanLabels.Deselected.get -> string?
+Trailblazor.KanbanLabels.Deselected.init -> void
+const Trailblazor.TbStrings.KanbanSelected = "Kanban.Selected" -> string!
+const Trailblazor.TbStrings.KanbanDeselected = "Kanban.Deselected" -> string!
+Trailblazor.TbKanban<TItem>.OnCardActivate.get -> Microsoft.AspNetCore.Components.EventCallback<TItem>
+Trailblazor.TbKanban<TItem>.OnCardActivate.set -> void
+Trailblazor.TbKanban<TItem>.SelectedCards.get -> System.Collections.Generic.IReadOnlyCollection<TItem>?
+Trailblazor.TbKanban<TItem>.SelectedCards.set -> void
+Trailblazor.TbKanban<TItem>.SelectedCardsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyCollection<TItem>!>
+Trailblazor.TbKanban<TItem>.SelectedCardsChanged.set -> void
 const Trailblazor.TbStrings.KanbanOverLimit = "Kanban.OverLimit" -> string!
 const Trailblazor.TbStrings.KanbanUnderMinimum = "Kanban.UnderMinimum" -> string!
 Trailblazor.ChatLabels.Stop.get -> string?

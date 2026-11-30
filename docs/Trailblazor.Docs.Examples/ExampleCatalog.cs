@@ -7577,23 +7577,24 @@ public static class ExampleCatalog
                 "For records people mostly read, sort or filter, use a [data grid](components/data-grid).",
             ],
             Related = ["sortable", "card", "data-grid"],
+            NoPattern = "No pattern covers a board: each column is a sortable list whose handles are menu buttons, "
+                + "with `OnCardActivate` a card's body is a button, and with `SelectedCards` each card has a checkbox.",
             Sections =
             [
                 new("basic", "Kanban board", "`Columns` holds the columns, left to right, as `KanbanColumn` records, "
                     + "each with an `Id`, a `Title` and its `Cards`. Each column is a "
                     + "[sortable list](components/sortable) of one group, so a card moves within its column and to the "
                     + "others by its handle. `OnMove` gets each move: apply it with `ApplyBetween`, whose `FromList` "
-                    + "and `ToList` are the columns' ids. A column's `Limit` caps its cards, as Doing's does here: a "
-                    + "move into a full column is refused, with the reason read out, before `CanMove` is asked. "
-                    + "A column's `MinLimit` is the fewest cards it should hold, as To do's is here: once it holds "
-                    + "fewer, its header says so in words, and a move that takes it there is read out but not refused. "
-                    + "With `AllowOverLimit`, which the switch here turns on, a move into a full column goes through "
-                    + "instead of being refused, and reads out that the column is over its limit. "
-                    + "`ColumnFooterTemplate` adds something under each column, such as a button that adds a card. A "
-                    + "board wider than its container scrolls sideways, and a scroll that ends near a column's start "
-                    + "comes to rest on that column. Where the browser shows no scrollbar until the board scrolls, as "
-                    + "on a phone, the board fades at each side that has more columns: it gets `data-more-left` and "
-                    + "`data-more-right` for those sides, and a `mask-image` draws the fade.", typeof(KanbanExample)),
+                    + "and `ToList` are the columns' ids. A column's `Limit` is the most cards it takes, as Doing's "
+                    + "two are here, and its `MinLimit` the fewest it should hold, as To do's three are: a column "
+                    + "over or under one says so in its header, and a move that breaks one goes through and reads out "
+                    + "which, such as \"Doing is over its limit of 2.\" Limits, below, shows how to refuse such moves "
+                    + "instead. `ColumnFooterTemplate` adds something under each column, such as a button that adds a "
+                    + "card. A board wider than its container scrolls sideways, and a scroll that ends near a column's "
+                    + "start comes to rest on that column. Where the browser shows no scrollbar until the board "
+                    + "scrolls, as on a phone, the board fades at each side that has more columns: it gets "
+                    + "`data-more-left` and `data-more-right` for those sides, and a `mask-image` draws the fade.",
+                    typeof(KanbanExample)),
                 new("collapsing", "Collapsing columns", "`Collapsible` puts a button in each column's header that "
                     + "collapses the column to a strip with its title and count, and opens it again. "
                     + "`@bind-CollapsedColumns` holds the collapsed columns' ids, so your app can start with some "
@@ -7608,9 +7609,10 @@ public static class ExampleCatalog
                     + "column is a list of its own, named by both, such as \"Doing, North crew\". A move's `FromList` "
                     + "and `ToList` are the cells' `CellId`s, so apply it between your cells' lists. A card's Left "
                     + "and Right stay in its lane, its menu moves it to any cell, and a column's `Limit` and `MinLimit` "
-                    + "count every lane's cards in it: Doing starts full here, so a card moves between its lanes but none can join "
-                    + "it. The lane titles stay in view as the board scrolls sideways, so a board with lanes doesn't "
-                    + "snap to its columns.", typeof(KanbanLanesExample)),
+                    + "count every lane's cards in it: Doing starts full here, so a card that joins it is read out as "
+                    + "over its limit, but one that moves between its lanes isn't. The lane titles stay in view as the "
+                    + "board scrolls sideways, so a board with lanes doesn't snap to its columns.",
+                    typeof(KanbanLanesExample)),
                 new("long-columns", "Long columns", "`Virtualize` draws only the cards near the view in each column, "
                     + "or each lane's cell, so a column of thousands of cards stays quick, as Backlog's 2,000 do here. "
                     + "Every card is then `CardSize` pixels tall, 64 unless set, and content past that is cut off. "
@@ -7618,9 +7620,27 @@ public static class ExampleCatalog
                     + "moved by a key or its menu to a place that isn't drawn, such as with End or \"Move to "
                     + "Backlog\", is drawn there and scrolled into view, and its handle keeps focus. Dragging works "
                     + "as on any board.", typeof(KanbanLongColumnsExample)),
+                new("limits", "Limits", "`LimitMode` says what a move that breaks a limit does. With `Warn`, the "
+                    + "default, the card moves and the move reads out which limit it broke. With `Refuse`, which the "
+                    + "switch here turns on, the card stays where it was, and the reason shows beside a drop and is "
+                    + "read out, such as \"Doing is full: its limit is 3.\" or \"To do can't go under its minimum of "
+                    + "3.\" A drag, a key and the handle's menu are treated alike, and the board checks its limits "
+                    + "before it asks `CanMove`. A lane's `Limits` gives limits for its cell of some columns, by the "
+                    + "column's `Id`, as `KanbanLimit` records with a `Min` and a `Max`: they count only the cell's "
+                    + "cards and show above them, and the column's own limits still count the whole column. Here the "
+                    + "urgent lane takes one card at a time in Doing, and Doing as a whole takes three.",
+                    typeof(KanbanLimitsExample)),
+                new("cards", "Opening and selecting cards", "`OnCardActivate` gets the card a user opens with a "
+                    + "click on its body or Enter, such as to show its details; the text under this board names the "
+                    + "open card. Each card's body beside its handle is then a button that takes focus, and the handle "
+                    + "keeps its own keys and menu. `@bind-SelectedCards` lets people select cards: each card gets a "
+                    + "checkbox, named \"Select\" and the card's `CardLabel`, and Space on a card's body, or a click "
+                    + "on it with Ctrl, or Cmd on a Mac, selects it or deselects it too. A selected card has a thicker "
+                    + "edge. Cards are told apart by `KeySelector`, and here the button moves the selected cards to "
+                    + "Done.", typeof(KanbanCardsExample)),
             ],
-            Api = [typeof(TbKanban<>), typeof(KanbanColumn<>), typeof(KanbanLane<>), typeof(KanbanLabels),
-                typeof(SortableMove<>)],
+            Api = [typeof(TbKanban<>), typeof(KanbanColumn<>), typeof(KanbanLane<>), typeof(KanbanLimit),
+                typeof(KanbanLimitMode), typeof(KanbanLabels), typeof(SortableMove<>)],
             Keyboard =
             [
                 new(["Up", "Down"], "Moves the card one place in its column, and focus stays on the handle.")
@@ -7635,6 +7655,12 @@ public static class ExampleCatalog
                     + "Move to each other column, or with `Lanes` each other cell, such as \"Move to Doing, North "
                     + "crew\". After a move from the menu, focus goes back to the card's handle.")
                     { When = "On a card's handle" },
+                new(["Enter"], "Opens the card, raising `OnCardActivate`.")
+                    { When = "On a card's body, with `OnCardActivate`" },
+                new(["Space"], "Selects the card or deselects it, or opens it on a board without `SelectedCards`.")
+                    { When = "On a card's body, with `OnCardActivate`" },
+                new(["Space"], "Selects the card or deselects it.")
+                    { When = "On a card's checkbox, with `SelectedCards`" },
                 new(["Escape"], "Cancels a drag.") { When = "While dragging" },
                 new(["Enter", "Space"], "Collapses the column, or opens it again.")
                     { When = "On a column's collapse button" },
@@ -7642,14 +7668,22 @@ public static class ExampleCatalog
             Labeling =
             [
                 "The board is a region named by `AriaLabel`. Each column is a `group` named by its title and described "
-                    + "by its count and, under its `MinLimit`, the words that say so, and its cards are a `list` named by its title. With `Lanes`, each lane's cell of "
-                    + "a column is a `list` named by both, such as \"Doing, North crew\", which is how screen readers "
-                    + "hear the lane; the lane titles before the columns are plain text.",
+                    + "by its count and, under its `MinLimit`, the words that say so, and its cards are a `list` named "
+                    + "by its title. With `Lanes`, each lane's cell of a column is a `list` named by both, such as "
+                    + "\"Doing, North crew\", which is how screen readers hear the lane; the lane titles before the "
+                    + "columns are plain text. A cell with its lane's own `Limits` is also a `group` of that name, "
+                    + "described by its count and, under its `Min`, the words that say so.",
+                "With `OnCardActivate`, each card's body is a `button` named by its content. With `SelectedCards`, "
+                    + "each card has a checkbox named \"Select\" followed by the card's `CardLabel`, whose checked "
+                    + "state says whether the card is selected; the cards are in a `list`, whose items can't take "
+                    + "`aria-selected`. `Labels.Select` rewords the checkbox's name, with `{0}` for the card.",
                 "Each card's handle is named \"Move\" followed by the card's `CardLabel`. `Labels.Moves` rewords the "
                     + "handles and their announcements, `Labels.Count` and `Labels.Full` the count and the refusal, and "
                     + "`Labels.Under` the words a column shows while it's under its minimum, with `{0}` for the "
                     + "minimum. `Labels.UnderMinimum` and `Labels.OverLimit` reword what a move that breaks a limit "
-                    + "reads out, with `{0}` for the column's title and `{1}` for the minimum or the limit.",
+                    + "reads out, and `Labels.AtMinimum` the refusal of a move out of a column at or under its "
+                    + "minimum, with `{0}` for the column's title, or for a lane's cell with its own limits, its name, "
+                    + "such as \"Doing, Urgent\", and `{1}` for the minimum or the limit.",
                 "With `Collapsible`, each column's button is named \"Cards in\" followed by the column's title, and "
                     + "`aria-expanded` says whether the column is open, with `aria-controls` pointing to its cards "
                     + "while it is. `Labels.Cards` rewords the name.",
@@ -7658,22 +7692,34 @@ public static class ExampleCatalog
             [
                 "Each move is announced with the card's new place, such as \"Fix the footbridge moved to Done, "
                     + "position 2 of 2.\" With `Lanes`, the cell is named, as in \"moved to Done, South crew\".",
-                "A move into a full column is refused, and the reason is read out, such as \"Doing is full: its "
-                    + "limit is 2.\" A reason `CanMove` gives is read out the same way.",
-                "A move that takes a column under its `MinLimit` is read out, such as \"To do is under its minimum "
-                    + "of 3.\"",
-                "With `AllowOverLimit`, a move into a full column is read out too, such as \"Doing is over its limit "
-                    + "of 2.\" Both come just before the move itself is read out.",
+                "A move into a full column is read out, such as \"Doing is over its limit of 2.\", and so is a move "
+                    + "out of a column at or under its `MinLimit`, such as \"To do is under its minimum of 3.\" Both "
+                    + "come just before the move itself is read out. In a lane's cell with its own `Limits`, the cell "
+                    + "is named, as in \"Doing, Urgent is over its limit of 1.\"",
+                "With `LimitMode` set to `Refuse`, such a move is refused, and the reason is read out instead, such "
+                    + "as \"Doing is full: its limit is 2.\" or \"To do can't go under its minimum of 3.\" A reason "
+                    + "`CanMove` gives is read out the same way.",
+                "With `SelectedCards`, a card's checkbox reads out its own change as checked or not checked. Space "
+                    + "or a click with Ctrl or Cmd on the card's body changes the checkbox beside it, so that is read "
+                    + "out, such as \"Patch the boardwalk selected.\" `Labels.Selected` and `Labels.Deselected` "
+                    + "reword it, with `{0}` for the card.",
             ],
             Accessibility =
             [
                 "A click on a handle opens the same menu as Enter or Space, the single-pointer way that replaces "
                     + "dragging (WCAG 2.5.7).",
-                "A full column's count turns red and says how many it takes, so being full doesn't rely on color.",
+                "A full column's count turns red and says how many it takes, such as \"3 of 2\" once it's over, so "
+                    + "being full doesn't rely on color. A lane's cell with its own `Limits` shows its count the same "
+                    + "way.",
                 "A column under its `MinLimit` says so in words in its header, such as \"Under the minimum of 3\", and "
                     + "those words join the count in the column's description, so screen readers hear them with the "
                     + "column.",
                 "A column's collapse button stays the same element as the column collapses, so focus stays on it.",
+                "A card's body takes focus only with `OnCardActivate`, and its checkbox shows only with "
+                    + "`SelectedCards`. Both sit beside the handle, so the keys pressed on one never reach another, "
+                    + "and the checkbox selects a card by a tap or a screen reader's click as well as by Space. A "
+                    + "selected card has a thicker edge as well as a tint, which forced colors draw in the system's "
+                    + "highlight color.",
                 "With `Virtualize`, each card gives its place and its column's count in `aria-posinset` and "
                     + "`aria-setsize`, so screen readers count every card in the column, not only those drawn. The "
                     + "card whose handle has focus stays drawn as the column scrolls, so focus is never lost.",
@@ -7683,6 +7729,8 @@ public static class ExampleCatalog
                 "Give the board an `AriaLabel` and each column a title, and set `CardLabel` to text that identifies "
                     + "each card, such as a task's title, since it names the card's handle and its move "
                     + "announcements.",
+                "With `OnCardActivate` or `SelectedCards`, make each card's content identify the card, since it names "
+                    + "the card's controls, and keep links, buttons and fields out of `CardTemplate`.",
             ],
             Notes =
             [
@@ -7696,13 +7744,20 @@ public static class ExampleCatalog
                     { Pitfall = true },
                 new("With `Virtualize`, a screen reader's browse mode reads only the cards drawn near the view. Tab "
                     + "and the move keys reach the others, since focus scrolls the column and more are drawn."),
+                new("With `OnCardActivate`, a card's body is a button, so keep links, buttons and fields out of "
+                    + "`CardTemplate`: a click on them opens the card too, and screen readers don't reach them inside "
+                    + "a button. Put a card's own actions in the details it opens.")
+                    { Pitfall = true },
+                new("With `LimitMode` set to `Refuse`, a column under its minimum keeps every card until it's "
+                    + "refilled, since each move out would take it further under."),
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
                 "The columns and cards render, and the board scrolls sideways and snaps to its columns. Columns in "
-                    + "`CollapsedColumns` render collapsed. Dragging, the handles, the collapse buttons and the fade "
-                    + "at the board's sides start working once the page is interactive.",
+                    + "`CollapsedColumns` render collapsed, and the cards in `SelectedCards` render with their "
+                    + "checkboxes checked. Dragging, the handles, the collapse buttons, opening and selecting a card "
+                    + "and the fade at the board's sides start working once the page is interactive.",
                 "With `Virtualize`, every card renders until the page is interactive, and then only those near the "
                     + "view, so a very long column renders faster with prerendering off.",
             ],
@@ -7718,24 +7773,32 @@ public static class ExampleCatalog
                 new("header", "The column's title, count, the words under its `MinLimit` when it holds fewer, "
                     + "and, with `Collapsible`, its collapse button."),
                 new("title", "The column's title."),
-                new("count", "How many cards it holds, against its `Limit` when it has one."),
-                new("under", "The words in the header of a column under its `MinLimit`."),
+                new("count", "How many cards it holds, against its `Limit` when it has one, or in a lane's cell "
+                    + "with its own `Limits`, against that cell's `Max`."),
+                new("under", "The words in the header of a column under its `MinLimit`, or of a lane's cell under "
+                    + "its `Min`."),
                 new("footer", "What `ColumnFooterTemplate` draws under the column, while it's open."),
                 new("collapse", "The button that collapses a column and opens it again, with `Collapsible`."),
                 new("lanes", "With `Lanes`, the strip of lane titles before the board's columns."),
                 new("lane", "One lane's title, with `data-key` for its `Id`."),
-                new("cell", "With `Lanes`, one lane's list in a column, with `data-lane` for the lane's `Id`."),
+                new("cell", "With `Lanes`, one lane's cell of a column, around its list, with `data-lane` for the "
+                    + "lane's `Id`, and with its lane's own `Limits`, `data-full` and `data-under` as a column has."),
+                new("cell-header", "In a lane's cell with its own `Limits`, its count and the words under its `Min`."),
+                new("body", "With `OnCardActivate`, a card's body beside its handle: a button that opens the card."),
+                new("select", "With `SelectedCards`, a card's checkbox, checked while the card is selected."),
                 new("spacer", "With `Virtualize`, takes the place of the cards a column's list, or a lane's cell, "
                     + "leaves out, hidden from screen readers."),
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"trail-work\"`, it counts `trailblazor.control.shown` as it first "
-                    + "renders, and `trailblazor.control.used` with the action `move` for each move, and `collapse` or "
-                    + "`expand` each time a column collapses or opens. Which card or column is never recorded.",
+                    + "renders, and `trailblazor.control.used` with an action: `move` for each move, `refused` for "
+                    + "each move the user asks for that is refused, by a limit or by `CanMove`, `activate` for each "
+                    + "card opened, `select` each time a card is selected or deselected, and `collapse` or `expand` "
+                    + "each time a column collapses or opens. Which card or column is never recorded.",
             ],
             Scenario = new("basic", "it moves a card to another column from its handle's menu, checks both columns, "
-                + "and checks that a move into the full column is refused."),
+                + "and checks that a move into the full column goes through and is read out as over its limit."),
             TestingTips =
             [
                 "`page.Tb().Kanban(\"Trail work\")` in Playwright, or `cut.Tb().Kanban(...)` in bUnit, finds the "
@@ -7753,18 +7816,25 @@ public static class ExampleCatalog
                 "With `Lanes`, `LanesAsync()` or `Lanes` reads the lane titles, `CardsAsync(column, lane)` or "
                     + "`Cards(column, lane)` reads a cell's cards, `Cell(column, lane)` gives the cell's sortable "
                     + "list, and `MoveToColumnAsync(card, column, lane)` moves a card to a cell.",
+                "`IsFullAsync(column, lane)` and `IsUnderMinimumAsync(column, lane)`, or `IsFull` and "
+                    + "`IsUnderMinimum` in bUnit, read a lane's cell with its own `Limits`.",
+                "`ActivateCardAsync(card)` clicks a card's body, which raises `OnCardActivate`, and "
+                    + "`SelectCardAsync(card)` and `DeselectCardAsync(card)` click its checkbox; in Playwright, the "
+                    + "three actions wait until the app has handled them.",
+                "`SelectedCardsAsync()`, or `SelectedCards` in bUnit, reads the selected cards' names.",
                 "On a board with lanes, `CardsAsync(column)` or `Cards(column)`, `MoveToColumnAsync(card, column)` "
                     + "and the bUnit `Column(column)` throw, so a test names the lane; the collapse helpers still "
                     + "take a column alone.",
                 "A collapsed column's `CardsAsync` or `Cards` is empty, and `MoveToColumnAsync` finds cards only in "
                     + "open columns and can't move a card into a collapsed one.",
-                "With `Virtualize`, `CardsAsync(column)` or `Cards(column)` reads only the cards drawn near the view, "
-                    + "and `MoveToColumnAsync` finds only those. In Playwright, scroll the board to reach others; bUnit "
-                    + "runs no script, so only a column's first cards are drawn there.",
+                "With `Virtualize`, `CardsAsync`, `SelectedCardsAsync()` and the card helpers see only the cards "
+                    + "drawn near the view, and `MoveToColumnAsync` finds only those. In Playwright, scroll the board "
+                    + "to reach others; bUnit runs no script, so only a column's first cards are drawn there.",
                 "With `Virtualize`, `Column(title).MoveAsync` takes a place among all the column's cards, though the "
                     + "card it moves must be drawn.",
-                "A move the app refuses, such as into a full column, is announced, and so is one that breaks a "
-                    + "column's limit, which `page.Tb().Announcements` in Playwright or `FakeAnnouncer` in bUnit reads.",
+                "A move that breaks a column's limit is announced, and so is one that's refused, by `CanMove` or "
+                    + "with `LimitMode` set to `Refuse`. `page.Tb().Announcements` in Playwright or `FakeAnnouncer` in "
+                    + "bUnit reads what was announced.",
             ],
         },
         new("badge", "Badge", ExampleCategory.Feedback,

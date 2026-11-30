@@ -6,7 +6,8 @@ namespace Trailblazor.BrowserTests.Scenarios;
 public class KanbanScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task TrailWork_ShouldMoveACardAndRefuseOneOverTheLimit_WhenCardsAreMovedToAColumn(string browser)
+    public async Task TrailWork_ShouldMoveCardsAndSayWhenDoingGoesOverItsLimit_WhenCardsAreMovedToAColumn(
+        string browser)
     {
         var page = await OpenAsync(browser, "/examples/kanban/basic");
         var work = page.Tb().Kanban("Trail work");
@@ -16,9 +17,10 @@ public class KanbanScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(["Fix the footbridge", "Clear fallen trees"], await work.CardsAsync("Doing"));
         Assert.Equal(["Repaint blazes"], await work.CardsAsync("To do"));
 
-        // Doing takes two cards at most, so a third is refused, and screen readers hear why.
+        // Doing takes two cards at most, so a third takes it over its limit, which screen readers hear.
         await work.MoveToColumnAsync("Repaint blazes", "Doing");
-        Assert.Equal(["Repaint blazes"], await work.CardsAsync("To do"));
-        await page.Tb().Announcements.ExpectAnnouncedAsync("Doing is full: its limit is 2.");
+        Assert.Equal(["Fix the footbridge", "Clear fallen trees", "Repaint blazes"], await work.CardsAsync("Doing"));
+        Assert.True(await work.IsFullAsync("Doing"));
+        await page.Tb().Announcements.ExpectAnnouncedAsync("Doing is over its limit of 2.");
     }
 }

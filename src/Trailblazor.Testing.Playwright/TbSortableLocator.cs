@@ -14,9 +14,14 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
 
     private ILocator Items => List.Locator(":scope > [data-part=item]");
 
+    // An item's name, read in the page: the list's ItemLabel, or its text when the list has none. The Kanban locator
+    // names cards so too.
+    internal const string NameOfItem =
+        "item => item.dataset.text ?? item.querySelector(':scope > .tb-sortable__content').innerText.trim()";
+
     /// <summary>The items' names, in the order they show.</summary>
-    public async Task<IReadOnlyList<string>> ItemsAsync() => await Items.EvaluateAllAsync<string[]>("items => items.map("
-        + "item => item.dataset.text ?? item.querySelector(':scope > .tb-sortable__content').innerText.trim())");
+    public async Task<IReadOnlyList<string>> ItemsAsync() =>
+        await Items.EvaluateAllAsync<string[]>($"items => items.map({NameOfItem})");
 
     /// <summary>Moves the item named <paramref name="item"/> to <paramref name="index"/>, through its handle's menu as
     /// a user would: Move to start or Move to end for the first or last place, else Move up or Move down a place at a
@@ -101,9 +106,12 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
         await HandleMoves.DragAsync(List.Locator("xpath=.."), List,
             Handle(item), Item(target), before, await PlaceAsync(item), await PlaceAsync(target), item);
 
-    private ILocator Item(string name) => List.Locator(
-            $":scope > [data-part=item][data-text=\"{name.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"]")
-        .Or(List.Locator(":scope > [data-part=item]:not([data-text]) > .tb-sortable__content")
+    private ILocator Item(string name) => Named(List, ":scope > [data-part=item]", name);
+
+    // The item named name among those the selector finds in the scope, by NameOfItem's rule.
+    internal static ILocator Named(ILocator scope, string items, string name) => scope.Locator(
+            $"{items}[data-text=\"{name.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"]")
+        .Or(scope.Locator($"{items}:not([data-text]) > .tb-sortable__content")
             .Filter(new() { HasTextRegex = new Regex($"^{Regex.Escape(name)}$") }).Locator("xpath=parent::*"));
 
     private ILocator Handle(string item) => Item(item).Locator(":scope > [data-part=handle] > [aria-haspopup=menu]");

@@ -1,6 +1,7 @@
 using System.Diagnostics.Metrics;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Trailblazor.Testing;
@@ -68,17 +69,19 @@ public class TbKanbanTests : BunitContext
     }
 
     [Fact]
-    public async Task AllowOverLimit_ShouldLetTheCardInAndSayTheColumnIsOver_WhenTheColumnIsFull()
+    public async Task MoveToColumn_ShouldLetTheCardInAndSayTheColumnIsOver_WhenTheColumnIsFull()
     {
         _cards["done"].Add("Paint the trail blazes");
         _doneLimit = 1;
-        var cut = RenderBoard(parameters => parameters.Add(board => board.AllowOverLimit, true));
+        var cut = RenderBoard();
 
         await cut.Tb().Kanban().MoveToColumnAsync("Fix the footbridge", "Done");
 
         Assert.Single(_moves);
         Assert.Equal(["Paint the trail blazes", "Fix the footbridge"], cut.Tb().Kanban().Cards("Done"));
-        Assert.Contains("Done is over its limit of 1.", Announcer.Polite);
+        Assert.Equal("2 of 1", cut.Find("[data-key=done] [data-part=count]").TextContent);
+        Assert.True(cut.Tb().Kanban().IsFull("Done"));
+        Assert.Equal("Done is over its limit of 1.", Announcer.Polite[^2]);
     }
 
     [Fact]
@@ -100,9 +103,8 @@ public class TbKanbanTests : BunitContext
         _todoMinimum = 3;
         _cards["done"].Add("Paint the trail blazes");
         _doneLimit = 1;
-        var cut = RenderBoard(parameters => parameters.Add(board => board.AllowOverLimit, true)
-            .Add(board => board.Labels,
-                new KanbanLabels { Under = "Needs {0}", OverLimit = "{0} past {1}", UnderMinimum = "{0} short of {1}" }));
+        var cut = RenderBoard(parameters => parameters.Add(board => board.Labels,
+            new KanbanLabels { Under = "Needs {0}", OverLimit = "{0} past {1}", UnderMinimum = "{0} short of {1}" }));
         _todoMinimum = 2;
         cut.Render(parameters => parameters.Add(board => board.Columns, Columns()));
 
@@ -114,7 +116,7 @@ public class TbKanbanTests : BunitContext
     }
 
     [Fact]
-    public async Task MinLimit_ShouldSayNothing_WhenTheColumnWasAlreadyUnder()
+    public async Task MinLimit_ShouldSayTheColumnIsStillUnder_WhenACardMovesOutOfAColumnAlreadyUnder()
     {
         _todoMinimum = 3;
         var cut = RenderBoard();
@@ -122,7 +124,62 @@ public class TbKanbanTests : BunitContext
         await cut.Tb().Kanban().MoveToColumnAsync("Mark the river ford", "Doing");
 
         Assert.Single(_moves);
-        Assert.DoesNotContain(Announcer.Polite, message => message.Contains("minimum", StringComparison.Ordinal));
+        Assert.Contains("To do is under its minimum of 3.", Announcer.Polite);
+    }
+
+    [Fact]
+    public async Task LimitMode_ShouldRefuseAMoveOutOfAColumnAtItsMinimumAndSayWhy_WhenRefuse()
+    {
+        _todoMinimum = 2;
+        var cut = RenderBoard(parameters => parameters.Add(board => board.LimitMode, KanbanLimitMode.Refuse)
+            .Add(board => board.Labels, new KanbanLabels { AtMinimum = "{0} keeps {1}" }));
+
+        await cut.Tb().Kanban().Column("To do").MoveAsync("Mark the river ford", 0);
+        await cut.Tb().Kanban().MoveToColumnAsync("Mark the river ford", "Doing");
+
+        Assert.Equal([("todo", "todo")], _moves.Select(move => (move.FromList, move.ToList)));
+        Assert.Equal(["Mark the river ford", "Clear the ridge path"], cut.Tb().Kanban().Cards("To do"));
+        Assert.Equal("To do keeps 2", Announcer.Polite[^1]);
+        Assert.False(cut.Tb().Kanban().IsUnderMinimum("To do"));
+    }
+
+    [Fact]
+    public async Task LimitMode_ShouldCheckTheLimitsBeforeCanMove_WhenRefuse()
+    {
+        var asked = 0;
+        _cards["done"].Add("Paint the trail blazes");
+        _doneLimit = 1;
+        var cut = RenderBoard(parameters => parameters.Add(board => board.LimitMode, KanbanLimitMode.Refuse)
+            .Add(board => board.CanMove, (SortableMove<string> _) =>
+            {
+                asked++;
+                return Task.FromResult(MoveCheck.Allow);
+            }));
+
+        await cut.Tb().Kanban().MoveToColumnAsync("Fix the footbridge", "Done");
+        await cut.Tb().Kanban().MoveToColumnAsync("Fix the footbridge", "To do");
+
+        Assert.Equal(1, asked);
+        Assert.Equal([("doing", "todo")], _moves.Select(move => (move.FromList, move.ToList)));
+    }
+
+    [Fact]
+    public async Task LimitMode_ShouldCountEachRefusedMoveOnce_WhenTheBoardHasATelemetryName()
+    {
+        using var used = new MetricCollector<long>(Services.GetRequiredService<IMeterFactory>(), "Trailblazor",
+            "trailblazor.control.used");
+        _cards["done"].Add("Paint the trail blazes");
+        _doneLimit = 1;
+        var cut = RenderBoard(parameters => parameters.Add(board => board.LimitMode, KanbanLimitMode.Refuse)
+            .Add(board => board.TelemetryName, "trail-work"));
+
+        // The drag asks first while the card is over Done, and again as it's dropped there.
+        await cut.Tb().Kanban().Column("Doing").DragToListAsync("Fix the footbridge", "Done");
+        await cut.Tb().Kanban().MoveToColumnAsync("Fix the footbridge", "Done");
+
+        Assert.Empty(_moves);
+        Assert.Equal(["refused", "refused"], used.GetMeasurementSnapshot().Select(measurement =>
+            measurement.Tags["trailblazor.action"]));
     }
 
     [Fact]
@@ -136,11 +193,11 @@ public class TbKanbanTests : BunitContext
     }
 
     [Fact]
-    public async Task MoveToColumn_ShouldBeRefusedAndReadOut_WhenTheColumnIsFull()
+    public async Task LimitMode_ShouldRefuseAMoveIntoAFullColumnAndReadItOut_WhenRefuse()
     {
         _cards["done"].Add("Paint the trail blazes");
         _doneLimit = 1;
-        var cut = RenderBoard();
+        var cut = RenderBoard(parameters => parameters.Add(board => board.LimitMode, KanbanLimitMode.Refuse));
 
         await cut.Tb().Kanban().MoveToColumnAsync("Fix the footbridge", "Done");
 
@@ -169,6 +226,7 @@ public class TbKanbanTests : BunitContext
         _cards["done"].Add("Paint the trail blazes");
         _doneLimit = 1;
         var cut = RenderBoard(parameters => parameters.Add(board => board.Collapsible, true)
+            .Add(board => board.LimitMode, KanbanLimitMode.Refuse)
             .Add(board => board.Labels, new KanbanLabels
             {
                 Count = "{0}/{1}", Full = "No room in {0} ({1})", Cards = "Fold {0}",
@@ -417,12 +475,16 @@ public class TbKanbanTests : BunitContext
         ["south/done"] = [],
     };
 
-    private IRenderedComponent<TbKanban<string>> RenderLanes(int? doingLimit = null, bool allowOverLimit = false) =>
+    private IRenderedComponent<TbKanban<string>> RenderLanes(int? doingLimit = null,
+        KanbanLimitMode mode = KanbanLimitMode.Warn, KanbanLimit? northDoing = null) =>
         Render<TbKanban<string>>(parameters => parameters.Add(board => board.AriaLabel, "Crew board")
-            .Add(board => board.AllowOverLimit, allowOverLimit)
+            .Add(board => board.LimitMode, mode)
             .Add(board => board.Columns, [new("todo", "To do", []), new("doing", "Doing", []) { Limit = doingLimit },
                 new("done", "Done", [])])
-            .Add(board => board.Lanes, [Lane("north", "North crew"), Lane("south", "South crew")])
+            .Add(board => board.Lanes, [Lane("north", "North crew") with
+            {
+                Limits = northDoing is null ? null : new Dictionary<string, KanbanLimit> { ["doing"] = northDoing },
+            }, Lane("south", "South crew")])
             .Add(board => board.CardTemplate, card => builder => builder.AddContent(0, card))
             .Add(board => board.OnMove, (SortableMove<string> move) =>
             {
@@ -493,7 +555,7 @@ public class TbKanbanTests : BunitContext
     [Fact]
     public async Task Lanes_ShouldRefuseAMoveIntoAFullColumnButNotWithinIt_WhenTheColumnHasALimit()
     {
-        var cut = RenderLanes(doingLimit: 2);
+        var cut = RenderLanes(doingLimit: 2, KanbanLimitMode.Refuse);
         var board = cut.Tb().Kanban("Crew board");
 
         await board.MoveToColumnAsync("Fix the footbridge", "Doing", "South crew");
@@ -504,9 +566,9 @@ public class TbKanbanTests : BunitContext
     }
 
     [Fact]
-    public async Task Lanes_ShouldLetAMoveIntoAFullColumnAndSaySo_WhenTheBoardAllowsOverLimit()
+    public async Task Lanes_ShouldLetAMoveIntoAFullColumnAndSaySo_WhenTheBoardWarns()
     {
-        var cut = RenderLanes(doingLimit: 2, allowOverLimit: true);
+        var cut = RenderLanes(doingLimit: 2);
         var board = cut.Tb().Kanban("Crew board");
 
         await board.MoveToColumnAsync("Fix the footbridge", "Doing", "South crew");
@@ -515,6 +577,237 @@ public class TbKanbanTests : BunitContext
 
         Assert.Equal(2, _moves.Count);
         Assert.Contains("Doing is over its limit of 2.", Announcer.Polite);
+    }
+
+    [Fact]
+    public void LaneLimits_ShouldShowTheCellsCountAndMarkIt_WhenTheLaneHasLimitsForTheColumn()
+    {
+        var cut = RenderLanes(northDoing: new(Min: 2, Max: 1));
+        var board = cut.Tb().Kanban("Crew board");
+
+        var cell = cut.Find("[data-key=doing] [data-part=cell][data-lane=north]");
+        var described = cell.GetAttribute("aria-describedby")!.Split(' ').Select(id => cut.Find($"#{id}").TextContent);
+        Assert.Equal(("group", "Doing, North crew"), (cell.GetAttribute("role"), cell.GetAttribute("aria-label")));
+        Assert.Equal(["1 of 1", "Under the minimum of 2"], described);
+        Assert.Equal((true, true), (board.IsFull("Doing", "North crew"), board.IsUnderMinimum("Doing", "North crew")));
+        Assert.False(board.IsFull("Doing", "South crew") || board.IsUnderMinimum("Doing", "South crew"));
+        var plain = cut.Find("[data-key=doing] [data-part=cell][data-lane=south]");
+        Assert.Null(plain.GetAttribute("role"));
+        Assert.Null(plain.QuerySelector("[data-part=cell-header]"));
+    }
+
+    [Fact]
+    public async Task LaneLimits_ShouldNarrowTheColumnsLimitsInTheCell_WhenRefuse()
+    {
+        var cut = RenderLanes(doingLimit: 3, KanbanLimitMode.Refuse, northDoing: new(Max: 1));
+        var board = cut.Tb().Kanban("Crew board");
+
+        // Doing has room, but North crew's own limit is already reached there.
+        await board.MoveToColumnAsync("Clear the ridge path", "Doing", "North crew");
+        await board.MoveToColumnAsync("Mark the river ford", "Doing", "South crew");
+        await board.MoveToColumnAsync("Clear the ridge path", "Doing", "South crew");
+
+        Assert.Equal(["south/todo"], _moves.Select(move => move.FromList));
+        Assert.Equal(["Fix the footbridge"], board.Cards("Doing", "North crew"));
+        Assert.Equal("Doing, North crew is full: its limit is 1.", Announcer.Polite[^3]);
+        Assert.Equal("Doing is full: its limit is 3.", Announcer.Polite[^1]);
+    }
+
+    [Theory]
+    [InlineData(KanbanLimitMode.Refuse)]
+    [InlineData(KanbanLimitMode.Warn)]
+    public async Task LaneLimits_ShouldStillHoldTheColumnToItsLimit_WhenACellWithRoomWouldTakeTheColumnOver(
+        KanbanLimitMode mode)
+    {
+        var cut = RenderLanes(doingLimit: 2, mode, northDoing: new(Max: 2));
+
+        await cut.Tb().Kanban("Crew board").MoveToColumnAsync("Clear the ridge path", "Doing", "North crew");
+
+        Assert.Equal(mode == KanbanLimitMode.Warn ? 1 : 0, _moves.Count);
+        Assert.Contains(
+            mode == KanbanLimitMode.Warn ? "Doing is over its limit of 2." : "Doing is full: its limit is 2.",
+            Announcer.Polite);
+        Assert.DoesNotContain(Announcer.Polite,
+            message => message.StartsWith("Doing, North crew", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task LaneLimits_ShouldSayTheCellIsUnder_WhenACardMovesToAnotherLaneOfTheColumn()
+    {
+        var cut = RenderLanes(northDoing: new(Min: 1));
+        var board = cut.Tb().Kanban("Crew board");
+
+        await board.MoveToColumnAsync("Fix the footbridge", "Doing", "South crew");
+
+        Assert.Single(_moves);
+        Assert.Contains("Doing, North crew is under its minimum of 1.", Announcer.Polite);
+        Assert.True(board.IsUnderMinimum("Doing", "North crew"));
+        Assert.Equal("Under the minimum of 1",
+            cut.Find("[data-key=doing] [data-lane=north] [data-part=under]").TextContent);
+    }
+
+    [Fact]
+    public void Render_ShouldGiveTheCardsNoBodyOrCheckbox_WhenTheBoardHasNeitherOnCardActivateNorSelectedCards()
+    {
+        var cut = RenderBoard();
+
+        Assert.Empty(cut.FindAll("[data-part=body], [data-part=select]"));
+        Assert.Empty(cut.FindAll(".tb-kanban [tabindex='0']"));
+    }
+
+    [Fact]
+    public async Task SelectedCards_ShouldGiveEachCardACheckboxNamedByTheCard_WhenBound()
+    {
+        IReadOnlyCollection<string> selected = [];
+        var cut = RenderBoard(parameters => parameters.Add(board => board.CardLabel, card => $"Task {card}")
+            .Add(board => board.Labels, new KanbanLabels { Select = "Pick {0}" })
+            .Add(board => board.SelectedCardsChanged, (IReadOnlyCollection<string> cards) => selected = cards));
+
+        var box = cut.Find("[data-key=doing] [data-part=select]");
+        await box.ChangeAsync(new ChangeEventArgs { Value = true });
+
+        Assert.Equal(("checkbox", "Pick Task Fix the footbridge"), (box.GetAttribute("type"),
+            box.GetAttribute("aria-label")));
+        Assert.Equal(["Fix the footbridge"], selected);
+        Assert.True(cut.Find("[data-key=doing] [data-part=select]").HasAttribute("checked"));
+        Assert.Empty(cut.FindAll("[data-part=body][role=button]"));
+        await cut.Find("[data-key=doing] [data-part=select]").ChangeAsync(new ChangeEventArgs { Value = false });
+        Assert.Empty(selected);
+        Assert.Equal("Select Clear the ridge path", RenderBoard(parameters => parameters
+            .Add(board => board.SelectedCardsChanged, (IReadOnlyCollection<string> _) => { }))
+            .Find("[data-key=todo] [data-part=select]").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public async Task OnCardActivate_ShouldBeRaisedWithTheCard_WhenItsBodyIsClickedOrEnterOrSpaceIsPressedOnIt()
+    {
+        List<string> opened = [];
+        var cut = RenderBoard(parameters => parameters.Add(board => board.OnCardActivate, card => opened.Add(card)));
+        var body = cut.Find("[data-key=doing] [data-part=body]");
+
+        await body.ClickAsync(new MouseEventArgs { Detail = 1 });
+        await cut.Find("[data-key=doing] [data-part=body]").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        await cut.Find("[data-key=doing] [data-part=body]").KeyDownAsync(new KeyboardEventArgs { Key = " " });
+        await cut.Tb().Kanban().ActivateCardAsync("Clear the ridge path");
+
+        Assert.Equal(["Fix the footbridge", "Fix the footbridge", "Fix the footbridge", "Clear the ridge path"],
+            opened);
+        Assert.Equal(("button", "0", null), (body.GetAttribute("role"), body.GetAttribute("tabindex"),
+            body.GetAttribute("aria-pressed")));
+    }
+
+    [Fact]
+    public async Task OnCardActivate_ShouldNotBeRaised_WhenTheHandleMovesTheCardOrOtherKeysArePressedOnTheBody()
+    {
+        List<string> opened = [];
+        var cut = RenderBoard(parameters => parameters.Add(board => board.OnCardActivate, card => opened.Add(card)));
+
+        var body = cut.Find("[data-key=todo] [data-part=body]");
+        await body.KeyDownAsync(new KeyboardEventArgs { Key = "ArrowDown" });
+        await body.KeyDownAsync(new KeyboardEventArgs { Key = "Enter", Repeat = true });
+        await body.KeyDownAsync(new KeyboardEventArgs { Key = "Enter", ShiftKey = true });
+        Assert.Empty(_moves);
+        await cut.Tb().Kanban().Column("To do").MoveAsync("Clear the ridge path", 1);
+
+        Assert.Empty(opened);
+        Assert.Single(_moves);
+        Assert.Null(body.QuerySelector("[data-part=handle]"));
+    }
+
+    [Fact]
+    public async Task SelectedCards_ShouldToggleACard_WhenSpaceIsPressedOnItsBodyOrItIsClickedWithCtrlOrCmd()
+    {
+        IReadOnlyCollection<string> selected = [];
+        List<string> opened = [];
+        var cut = RenderBoard(parameters => parameters.Add(board => board.OnCardActivate, card => opened.Add(card))
+            .Add(board => board.SelectedCards, selected)
+            .Add(board => board.SelectedCardsChanged, (IReadOnlyCollection<string> cards) => selected = cards));
+        var board = cut.Tb().Kanban();
+
+        await cut.Find("[data-key=todo] [data-part=body]").KeyDownAsync(new KeyboardEventArgs { Key = " " });
+        await cut.FindAll("[data-key=todo] [data-part=body]")[1].ClickAsync(new MouseEventArgs { CtrlKey = true });
+        await cut.Find("[data-key=doing] [data-part=body]").ClickAsync(new MouseEventArgs { MetaKey = true });
+        Assert.Equal(["Clear the ridge path", "Mark the river ford", "Fix the footbridge"], selected);
+        await cut.FindAll("[data-key=todo] [data-part=body]")[1].ClickAsync(new MouseEventArgs { CtrlKey = true });
+        await cut.Find("[data-key=doing] [data-part=body]").ClickAsync(new MouseEventArgs { Detail = 1 });
+
+        Assert.Equal(["Clear the ridge path", "Fix the footbridge"], selected);
+        Assert.Equal(["Clear the ridge path", "Fix the footbridge"], board.SelectedCards);
+        Assert.Equal(["Fix the footbridge"], opened);
+        Assert.Equal([true, false], cut.FindAll("[data-key=todo] [data-part=select]")
+            .Select(box => box.HasAttribute("checked")));
+    }
+
+    [Fact]
+    public async Task SelectedCards_ShouldAnnounceTheChange_WhenAShortcutOnTheBodyTogglesItButNotWhenTheCheckboxDoes()
+    {
+        var cut = RenderBoard(parameters => parameters.Add(board => board.OnCardActivate, (string _) => { })
+            .Add(board => board.SelectedCardsChanged, (IReadOnlyCollection<string> _) => { })
+            .Add(board => board.Labels, new KanbanLabels { Deselected = "{0} dropped" }));
+
+        await cut.Find("[data-key=doing] [data-part=body]").KeyDownAsync(new KeyboardEventArgs { Key = " " });
+        await cut.Find("[data-key=doing] [data-part=body]").ClickAsync(new MouseEventArgs { CtrlKey = true });
+        await cut.Find("[data-key=todo] [data-part=select]").ChangeAsync(new ChangeEventArgs { Value = true });
+
+        Assert.Equal(["Fix the footbridge selected.", "Fix the footbridge dropped"], Announcer.Polite);
+        Assert.Equal(["Clear the ridge path"], cut.Tb().Kanban().SelectedCards);
+    }
+
+    [Fact]
+    public async Task SelectedCards_ShouldShowTheCardsGivenAndKeepTheUsersChoices_WhenTheParentPassesTheSameOnes()
+    {
+        IReadOnlyCollection<string> given = ["Mark the river ford"];
+        var cut = RenderBoard(parameters => parameters.Add(board => board.SelectedCards, given)
+            .Add(board => board.SelectedCardsChanged, (IReadOnlyCollection<string> _) => { }));
+        var board = cut.Tb().Kanban();
+        Assert.Equal(["Mark the river ford"], board.SelectedCards);
+
+        await board.SelectCardAsync("Fix the footbridge");
+        cut.Render(parameters => parameters.Add(board => board.SelectedCards, given));
+
+        Assert.Equal(["Mark the river ford", "Fix the footbridge"], board.SelectedCards);
+        await board.DeselectCardAsync("Mark the river ford");
+        Assert.Equal(["Fix the footbridge"], board.SelectedCards);
+    }
+
+    [Fact]
+    public async Task SelectCardAsync_ShouldThrow_WhenTheCardsCantBeSelectedOrIsAlreadySelected()
+    {
+        var plain = RenderBoard().Tb().Kanban();
+        var opening = RenderBoard(parameters => parameters.Add(board => board.OnCardActivate, (string _) => { }))
+            .Tb().Kanban();
+
+        var noBody = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => plain.ActivateCardAsync("Fix the footbridge"));
+        var notBound = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => opening.SelectCardAsync("Fix the footbridge"));
+        var selecting = RenderBoard(parameters => parameters
+            .Add(board => board.SelectedCardsChanged, (IReadOnlyCollection<string> _) => { })).Tb().Kanban();
+        await selecting.SelectCardAsync("Fix the footbridge");
+        var already = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => selecting.SelectCardAsync("Fix the footbridge"));
+
+        Assert.Contains("OnCardActivate", noBody.Message);
+        Assert.Contains("SelectedCards", notBound.Message);
+        Assert.Contains("already selected", already.Message);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => selecting.DeselectCardAsync("Clear the ridge path"));
+    }
+
+    [Fact]
+    public async Task OnCardActivateAndSelectedCards_ShouldBeCounted_WhenTheBoardHasATelemetryName()
+    {
+        using var used = new MetricCollector<long>(Services.GetRequiredService<IMeterFactory>(), "Trailblazor",
+            "trailblazor.control.used");
+        var cut = RenderBoard(parameters => parameters.Add(board => board.TelemetryName, "trail-work")
+            .Add(board => board.OnCardActivate, (string _) => { })
+            .Add(board => board.SelectedCardsChanged, (IReadOnlyCollection<string> _) => { }));
+
+        await cut.Tb().Kanban().ActivateCardAsync("Fix the footbridge");
+        await cut.Tb().Kanban().SelectCardAsync("Fix the footbridge");
+        await cut.Tb().Kanban().DeselectCardAsync("Fix the footbridge");
+
+        Assert.Equal(["activate", "select", "select"], used.GetMeasurementSnapshot().Select(measurement =>
+            measurement.Tags["trailblazor.action"]));
     }
 
     private IReadOnlyList<KanbanColumn<string>> Columns() =>

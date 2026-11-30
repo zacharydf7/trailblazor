@@ -767,6 +767,12 @@ Trailblazor.Testing.Playwright.TbAutocompleteLocator.SuggestionAsync(string! nam
 Trailblazor.Testing.Playwright.TbGridLocator.SearchAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbKanbanLocator.IsFullAsync(string! column) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbKanbanLocator.IsUnderMinimumAsync(string! column) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbKanbanLocator.IsFullAsync(string! column, string! lane) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbKanbanLocator.IsUnderMinimumAsync(string! column, string! lane) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbKanbanLocator.SelectedCardsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TbKanbanLocator.ActivateCardAsync(string! card) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbKanbanLocator.SelectCardAsync(string! card) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbKanbanLocator.DeselectCardAsync(string! card) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbChatLocator.StopAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbChatLocator.ChooseSuggestionAsync(string! suggestion) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbChatLocator.RetryAsync(string! text) -> System.Threading.Tasks.Task!

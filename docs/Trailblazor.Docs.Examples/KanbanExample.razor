@@ -1,16 +1,12 @@
-<TbStack Gap="3">
-    <TbSwitch Label="Let Doing go over its limit" @bind-Value="_overLimit" />
-    <TbKanban TItem="TrailTask" AriaLabel="Trail work" Columns="Columns" CardLabel="task => task.Title"
-              KeySelector="task => task.Id" OnMove="Move" AllowOverLimit="_overLimit" TelemetryName="trail-work">
-        <CardTemplate Context="task">
-            <TbText>@task.Title</TbText>
-            <TbText TextStyle="TextStyle.Caption" Muted>@task.Trail</TbText>
-        </CardTemplate>
-    </TbKanban>
-</TbStack>
+<TbKanban TItem="TrailTask" AriaLabel="Trail work" Columns="Columns" CardLabel="task => task.Title"
+          KeySelector="task => task.Id" OnMove="Move" TelemetryName="trail-work">
+    <CardTemplate Context="task">
+        <TbText>@task.Title</TbText>
+        <TbText TextStyle="TextStyle.Caption" Muted>@task.Trail</TbText>
+    </CardTemplate>
+</TbKanban>
 
 @code {
-    private bool _overLimit;
     private readonly Dictionary<string, List<TrailTask>> _cards = new()
     {
         ["todo"] = [new(1, "Clear fallen trees", "Ridge loop"), new(2, "Repaint blazes", "River walk")],
@@ -18,8 +14,8 @@
         ["done"] = [new(4, "Trim the switchbacks", "Summit trail")],
     };
 
-    // Doing takes two cards at most, so a third is refused with the reason read out. To do should keep three ready,
-    // and says so while fewer are left.
+    // Doing takes two cards at most, so a third is read out as over its limit. To do should keep three ready, and says
+    // so while fewer are left.
     private IReadOnlyList<KanbanColumn<TrailTask>> Columns =>
     [
         new("todo", "To do", _cards["todo"]) { MinLimit = 3 },

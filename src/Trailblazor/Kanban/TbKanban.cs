@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
 
@@ -7,8 +8,8 @@ namespace Trailblazor;
 
 /// <summary>A board of columns whose cards move within a column and between columns, by dragging a card's handle or
 /// with the keys on it: Up and Down within the column, Left and Right to the column before or after. The board
-/// doesn't move cards itself: <see cref="OnMove"/> asks the app to, and <see cref="CanMove"/> or, unless
-/// <see cref="AllowOverLimit"/> is set, a full column can refuse.</summary>
+/// doesn't move cards itself: <see cref="OnMove"/> asks the app to, and <see cref="CanMove"/> or, with
+/// <see cref="LimitMode"/> set to <see cref="KanbanLimitMode.Refuse"/>, a column's limits can refuse.</summary>
 /// <typeparam name="TItem">The type of the cards.</typeparam>
 public partial class TbKanban<TItem>
 {
@@ -16,12 +17,18 @@ public partial class TbKanban<TItem>
     // The columns' sortable lists share this group, so cards move only between this board's columns.
     private string Group => field ??= $"tb-kanban-{ElementIds.For(Services).Next()}";
     private ElementReference _board;
-    private IJSObjectReference? _edges;
+    private IJSObjectReference? _script;
     private bool _disposed;
     private HashSet<string> _collapsed = [];
     // The collapsed columns last given, so a parent's render that passes the same collection leaves the user's
     // toggles alone.
     private IReadOnlyCollection<string>? _givenCollapsed;
+    private List<TItem> _selected = [];
+    private HashSet<object> _selectedKeys = [];
+    // As with the collapsed columns, a parent's render that passes the same selection keeps the user's choices.
+    private IReadOnlyCollection<TItem>? _givenSelected;
+    // Counts the opens and selections the app has answered, so a test can wait for its own.
+    private int _handled;
 
     /// <summary>Names the board for screen readers, such as "Trail work". Required.</summary>
     [Parameter, EditorRequired]
@@ -63,9 +70,9 @@ public partial class TbKanban<TItem>
     [Parameter]
     public EventCallback<SortableMove<TItem>> OnMove { get; set; }
 
-    /// <summary>Asked while a card is dragged over a place and before a move is made, after the board's own check that
-    /// the column isn't full, which <see cref="AllowOverLimit"/> skips. A refusal's reason shows beside the drop and is
-    /// read out.</summary>
+    /// <summary>Asked while a card is dragged over a place and before a move is made, after the board's own check of
+    /// the limits when <see cref="LimitMode"/> is <see cref="KanbanLimitMode.Refuse"/>. A refusal's reason shows beside
+    /// the drop and is read out.</summary>
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 
@@ -79,11 +86,33 @@ public partial class TbKanban<TItem>
     [Parameter]
     public bool Collapsible { get; set; }
 
-    /// <summary>Lets a card move into a column that's already at its <see cref="KanbanColumn{TItem}.Limit"/> instead
-    /// of refusing the move, and reads out that the column is over its limit. Either way, a move that takes a column
-    /// under its <see cref="KanbanColumn{TItem}.MinLimit"/> is read out.</summary>
+    /// <summary>What the board does with a move that would take a column, or a lane's cell with its own
+    /// <see cref="KanbanLane{TItem}.Limits"/>, over its <see cref="KanbanColumn{TItem}.Limit"/> or under its
+    /// <see cref="KanbanColumn{TItem}.MinLimit"/>. With <see cref="KanbanLimitMode.Warn"/>, the default, the card moves
+    /// and the move reads out which limit it broke; with <see cref="KanbanLimitMode.Refuse"/>, it stays and the reason
+    /// is read out. Moves by drag, key and menu are treated alike.</summary>
     [Parameter]
-    public bool AllowOverLimit { get; set; }
+    public KanbanLimitMode LimitMode { get; set; }
+
+    /// <summary>Raised with the card when the user opens it: a click on its body, or Enter while its body has focus,
+    /// such as to show the card's details. Its body is then a button that takes focus, and Space on it opens the card
+    /// too on a board without <see cref="SelectedCardsChanged"/>. The card's handle keeps its own keys and menu.
+    /// </summary>
+    [Parameter]
+    public EventCallback<TItem> OnCardActivate { get; set; }
+
+    /// <summary>The selected cards. Bind it with <c>@bind-SelectedCards</c> to let people select cards: each card then
+    /// has a checkbox, named "Select" and the card's <see cref="CardLabel"/>, that selects it or deselects it. With
+    /// <see cref="OnCardActivate"/>, Space on a card's body, or a click on it with Ctrl, or Cmd on a Mac, does too, and
+    /// a plain click opens the card. Without <see cref="SelectedCardsChanged"/>, cards can't be selected. Cards are
+    /// told apart by <see cref="KeySelector"/>.</summary>
+    [Parameter]
+    public IReadOnlyCollection<TItem>? SelectedCards { get; set; }
+
+    /// <summary>Raised with the selected cards, in the order they were selected, each time the user selects or
+    /// deselects one.</summary>
+    [Parameter]
+    public EventCallback<IReadOnlyCollection<TItem>> SelectedCardsChanged { get; set; }
 
     /// <summary>The <see cref="KanbanColumn{TItem}.Id"/>s of the collapsed columns. Bind it with
     /// <c>@bind-CollapsedColumns</c> to keep them, such as in the user's settings, or pass the same collection on each
@@ -120,8 +149,10 @@ public partial class TbKanban<TItem>
 
     /// <summary>A label this board's use is counted under, such as <c>"trail-work"</c>, so the app can see how people
     /// use it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders,
-    /// and in <c>trailblazor.control.used</c> each time a card moves, with the action <c>move</c>, or a column
-    /// collapses or opens, with <c>collapse</c> or <c>expand</c>. Which card or column is never recorded.</summary>
+    /// and in <c>trailblazor.control.used</c> with an action: <c>move</c> each time a card moves, <c>refused</c> each
+    /// time a move is refused, <c>activate</c> each time a card is opened, <c>select</c> each time one is selected or
+    /// deselected, and <c>collapse</c> or <c>expand</c> each time a column collapses or opens. Which card or column is
+    /// never recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -146,8 +177,8 @@ public partial class TbKanban<TItem>
 
     private bool IsUnder(KanbanColumn<TItem> column) => CountOf(column) < column.MinLimit;
 
-    private string UnderText(KanbanColumn<TItem> column) => string.Format(CultureInfo.CurrentCulture,
-        Labels.Under ?? Localizer[TbStrings.KanbanUnder], column.MinLimit);
+    private string UnderText(int? minimum) => string.Format(CultureInfo.CurrentCulture,
+        Labels.Under ?? Localizer[TbStrings.KanbanUnder], minimum);
 
     private int CountOf(KanbanColumn<TItem> column) =>
         ShownLanes?.Sum(lane => CardsIn(lane, column).Count) ?? column.Cards.Count;
@@ -165,10 +196,29 @@ public partial class TbKanban<TItem>
     private string? BoardStyle => Styles.Join(ShownLanes is { } lanes
         ? $"--_tb-kanban-lanes: {lanes.Count.ToString(CultureInfo.InvariantCulture)}" : null, Style);
 
-    private string CountText(KanbanColumn<TItem> column) => column.Limit is { } limit
-        ? string.Format(CultureInfo.CurrentCulture, Labels.Count ?? Localizer[TbStrings.KanbanCount],
-            CountOf(column), limit)
-        : CountOf(column).ToString(CultureInfo.CurrentCulture);
+    private string ColumnCount(KanbanColumn<TItem> column) => CountText(CountOf(column), column.Limit);
+
+    private string CountText(int count, int? limit) => limit is not null
+        ? string.Format(CultureInfo.CurrentCulture, Labels.Count ?? Localizer[TbStrings.KanbanCount], count, limit)
+        : count.ToString(CultureInfo.CurrentCulture);
+
+    // A lane's limits for its cell of a column, which apply there as well as the column's own.
+    private static KanbanLimit? LimitIn(KanbanLane<TItem> lane, KanbanColumn<TItem> column) =>
+        lane.Limits?.GetValueOrDefault(column.Id);
+
+    // With OnCardActivate, each card's body is a button.
+    private bool HasBody => OnCardActivate.HasDelegate;
+
+    private bool Selectable => SelectedCardsChanged.HasDelegate;
+
+    private bool IsSelected(TItem card) => _selectedKeys.Contains(KeyOf(card));
+
+    private object KeyOf(TItem card) => KeySelector?.Invoke(card) ?? card!;
+
+    private string SelectLabel(TItem card) => string.Format(CultureInfo.CurrentCulture,
+        Labels.Select ?? Localizer[TbStrings.KanbanSelect], CardLabel?.Invoke(card) ?? card?.ToString());
+
+    private int? Handled => RendererInfo.IsInteractive ? _handled : null;
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -193,16 +243,25 @@ public partial class TbKanban<TItem>
             _collapsed = [.. CollapsedColumns ?? []];
         }
 
+        if (!ReferenceEquals(SelectedCards, _givenSelected))
+        {
+            _givenSelected = SelectedCards;
+            _selected = [.. SelectedCards ?? []];
+            _selectedKeys = [.. _selected.Select(KeyOf)];
+        }
+
         OrderColumns();
     }
 
     // The cards' menus offer the columns in the board's order, even one that opens after the others rendered, and the
-    // columns of a virtualized board, even one that opens, size their cards for it.
+    // columns of a virtualized board, even one that opens, size their cards for it. The board also counts the moves its
+    // columns refuse.
     private void OrderColumns()
     {
         Groups.Order(Group, ShownLanes is not { } lanes ? Columns.Select(column => column.Id)
             : lanes.SelectMany(lane => Columns.Select(column => lane.CellId(column.Id))));
         Groups.SizeItems(Group, Virtualize ? CardSize : null);
+        Groups.HearRefusals(Group, () => Telemetry.Used(TelemetryName, "refused"));
     }
 
     /// <inheritdoc />
@@ -216,21 +275,20 @@ public partial class TbKanban<TItem>
         Telemetry.Rendered(TelemetryName);
         try
         {
-            // The script marks the sides of the board that have more columns past them, which the board fades.
-            var module = await Modules.ImportAsync("./_content/Trailblazor.Primitives/scroll-edges.js");
+            var module = await Modules.ImportAsync("./_content/Trailblazor/kanban.js");
             if (_disposed)
             {
                 return;
             }
 
-            var edges = await module.InvokeAsync<IJSObjectReference?>("markScrollEdges", _board);
-            if (edges is not null && _disposed)
+            var script = await module.InvokeAsync<IJSObjectReference?>("attachKanban", _board);
+            if (script is not null && _disposed)
             {
-                await edges.DisposeHandleAsync();
+                await script.DisposeHandleAsync();
                 return;
             }
 
-            _edges = edges;
+            _script = script;
         }
         catch (JSDisconnectedException)
         {
@@ -242,24 +300,66 @@ public partial class TbKanban<TItem>
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
-        if (_edges is not null)
+        if (_script is not null)
         {
-            await _edges.DisposeHandleAsync();
+            await _script.DisposeHandleAsync();
         }
     }
 
-    // A move within a column never fills it, even to another lane; one from another column does once the column holds
-    // its limit.
-    private async Task<MoveCheck> CheckAsync(KanbanColumn<TItem> column, SortableMove<TItem> move)
+    private async Task<MoveCheck> CheckAsync(SortableMove<TItem> move)
     {
-        if (!AllowOverLimit && ColumnOf(move.FromList) != ColumnOf(move.ToList) && IsFull(column))
+        if (LimitMode == KanbanLimitMode.Refuse && Broken(move, refusing: true).FirstOrDefault() is { } reason)
         {
-            return MoveCheck.Refuse(string.Format(CultureInfo.CurrentCulture,
-                Labels.Full ?? Localizer[TbStrings.KanbanFull], column.Title, column.Limit));
+            return MoveCheck.Refuse(reason);
         }
 
         return CanMove is null ? MoveCheck.Allow : await CanMove(move);
     }
+
+    // The limits a move breaks, worded as why it's refused or as what it did: the list it joins already holds its most
+    // cards, or the one it leaves its fewest. A move within what a limit counts, such as between a column's lanes for
+    // the column's own limits, changes no count.
+    private IEnumerable<string> Broken(SortableMove<TItem> move, bool refusing)
+    {
+        foreach (var to in Limits(move.ToList))
+        {
+            if (to.Max is { } most && to.Count >= most && !Holds(to, move.FromList))
+            {
+                yield return refusing ? Said(Labels.Full, TbStrings.KanbanFull, to.Title, most)
+                    : Said(Labels.OverLimit, TbStrings.KanbanOverLimit, to.Title, most);
+            }
+        }
+
+        foreach (var from in Limits(move.FromList))
+        {
+            if (from.Min is { } least && from.Count <= least && !Holds(from, move.ToList))
+            {
+                yield return refusing ? Said(Labels.AtMinimum, TbStrings.KanbanAtMinimum, from.Title, least)
+                    : Said(Labels.UnderMinimum, TbStrings.KanbanUnderMinimum, from.Title, least);
+            }
+        }
+    }
+
+    // The limits on a list: its lane's own for its cell, when the lane has some for the column, then the column's.
+    private IEnumerable<Limited> Limits(string? list)
+    {
+        if (Columns.FirstOrDefault(column => column.Id == ColumnOf(list)) is not { } column)
+        {
+            yield break;
+        }
+
+        if (ShownLanes?.FirstOrDefault(lane => lane.CellId(column.Id) == list) is { } lane
+            && LimitIn(lane, column) is { } limit)
+        {
+            yield return new(CellLabel(column, lane), CardsIn(lane, column).Count, limit.Max, limit.Min, column.Id,
+                list);
+        }
+
+        yield return new(column.Title, CountOf(column), column.Limit, column.MinLimit, column.Id, null);
+    }
+
+    private bool Holds(Limited limited, string? list) =>
+        limited.Cell is null ? ColumnOf(list) == limited.Column : list == limited.Cell;
 
     private string? ColumnOf(string? list) => ShownLanes is not { } lanes ? list : Columns.FirstOrDefault(column =>
         lanes.Any(lane => lane.CellId(column.Id) == list))?.Id;
@@ -285,19 +385,7 @@ public partial class TbKanban<TItem>
     private async Task MoveAsync(SortableMove<TItem> move)
     {
         Telemetry.Used(TelemetryName, "move");
-        var from = Columns.FirstOrDefault(column => column.Id == ColumnOf(move.FromList));
-        var to = Columns.FirstOrDefault(column => column.Id == ColumnOf(move.ToList));
-        List<string> broken = [];
-        if (from != to && to is { Limit: { } limit } && CountOf(to) >= limit)
-        {
-            broken.Add(Said(Labels.OverLimit, TbStrings.KanbanOverLimit, to.Title, limit));
-        }
-
-        if (from != to && from is { MinLimit: { } least } && CountOf(from) == least)
-        {
-            broken.Add(Said(Labels.UnderMinimum, TbStrings.KanbanUnderMinimum, from.Title, least));
-        }
-
+        List<string> broken = [.. Broken(move, refusing: false)];
         await OnMove.InvokeAsync(move);
         foreach (var message in broken)
         {
@@ -307,4 +395,81 @@ public partial class TbKanban<TItem>
 
     private string Said(string? label, string key, string title, int limit) =>
         string.Format(CultureInfo.CurrentCulture, label ?? Localizer[key], title, limit);
+
+    // A plain click on a card's body opens the card, and with a selection a click with Ctrl or Cmd selects it.
+    private Task ClickAsync(TItem card, MouseEventArgs args) => HandleAsync(() =>
+        Selectable && (args.CtrlKey || args.MetaKey) ? ToggleSelectedAsync(card, announce: true)
+            : ActivateAsync(card));
+
+    // The handle and the checkbox beside the body hear their own keys, so these never reach them.
+    private Task KeyAsync(TItem card, KeyboardEventArgs args)
+    {
+        if (args.Repeat || args.AltKey || args.CtrlKey || args.MetaKey || args.ShiftKey)
+        {
+            return Task.CompletedTask;
+        }
+
+        return args.Key switch
+        {
+            "Enter" => HandleAsync(() => ActivateAsync(card)),
+            " " => HandleAsync(() => Selectable ? ToggleSelectedAsync(card, announce: true) : ActivateAsync(card)),
+            _ => Task.CompletedTask,
+        };
+    }
+
+    private Task SelectAsync(TItem card) => HandleAsync(() => ToggleSelectedAsync(card, announce: false));
+
+    private async Task HandleAsync(Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            _handled++;
+            StateHasChanged();
+        }
+    }
+
+    private Task ActivateAsync(TItem card)
+    {
+        if (!OnCardActivate.HasDelegate)
+        {
+            return Task.CompletedTask;
+        }
+
+        Telemetry.Used(TelemetryName, "activate");
+        return OnCardActivate.InvokeAsync(card);
+    }
+
+    // The checkbox reads out its own change, but a shortcut on the body changes the checkbox beside it, so that is
+    // announced.
+    private async Task ToggleSelectedAsync(TItem card, bool announce)
+    {
+        var key = KeyOf(card);
+        var deselected = _selectedKeys.Remove(key);
+        if (deselected)
+        {
+            _selected.RemoveAll(selected => Equals(KeyOf(selected), key));
+        }
+        else
+        {
+            _selectedKeys.Add(key);
+            _selected.Add(card);
+        }
+
+        Telemetry.Used(TelemetryName, "select");
+        await SelectedCardsChanged.InvokeAsync([.. _selected]);
+        if (announce)
+        {
+            Announcer.Polite(string.Format(CultureInfo.CurrentCulture, deselected
+                ? Labels.Deselected ?? Localizer[TbStrings.KanbanDeselected]
+                : Labels.Selected ?? Localizer[TbStrings.KanbanSelected], CardLabel?.Invoke(card) ?? card?.ToString()));
+        }
+    }
+
+    // The cards a limit counts, with the title a move that breaks it reads out: a column, or a lane's cell with limits
+    // of its own.
+    private sealed record Limited(string Title, int Count, int? Max, int? Min, string Column, string? Cell);
 }

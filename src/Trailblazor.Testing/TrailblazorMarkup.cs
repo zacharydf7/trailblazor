@@ -6906,6 +6906,65 @@ public sealed class TbKanbanDriver
     /// </summary>
     public bool IsUnderMinimum(string column) => ColumnElement(column).HasAttribute("data-under");
 
+    /// <summary>Whether the lane titled <paramref name="lane"/>'s cell of the column titled <paramref name="column"/>
+    /// holds the <c>Max</c> of cards its lane's <c>Limits</c> give for the column, or more. False when they give none.
+    /// </summary>
+    public bool IsFull(string column, string lane) => CellElement(column, lane).HasAttribute("data-full");
+
+    /// <summary>Whether the lane titled <paramref name="lane"/>'s cell of the column titled <paramref name="column"/>
+    /// holds fewer cards than the <c>Min</c> its lane's <c>Limits</c> give for the column. False when they give none.
+    /// </summary>
+    public bool IsUnderMinimum(string column, string lane) =>
+        CellElement(column, lane).HasAttribute("data-under");
+
+    /// <summary>The names of the selected cards drawn, column by column and, with lanes, lane by lane in each.
+    /// </summary>
+    public IReadOnlyList<string> SelectedCards => [.. CardElements()
+        .Where(card => SelectOf(card)?.HasAttribute("checked") == true).Select(TbSortableDriver.NameOf)];
+
+    /// <summary>Opens the card named <paramref name="card"/>, as a click on its body does, which raises the board's
+    /// <c>OnCardActivate</c>. Throws when the board has no such card drawn, or its cards have no body because it has
+    /// no <c>OnCardActivate</c>.</summary>
+    public async Task ActivateCardAsync(string card) =>
+        await (Card(card).QuerySelector(":scope > .tb-sortable__content [data-part=body]")
+            ?? throw new InvalidOperationException("This board's cards can't be opened: give it an OnCardActivate."))
+        .ClickAsync(new MouseEventArgs { Detail = 1 });
+
+    /// <summary>Selects the card named <paramref name="card"/> with its checkbox. Throws when the board has no such
+    /// card drawn, its cards can't be selected because <c>SelectedCards</c> isn't bound, or the card is already
+    /// selected.</summary>
+    public async Task SelectCardAsync(string card) => await ToggleCardAsync(card, select: true);
+
+    /// <summary>Deselects the card named <paramref name="card"/> with its checkbox. Throws as
+    /// <see cref="SelectCardAsync"/> does, or when the card isn't selected.</summary>
+    public async Task DeselectCardAsync(string card) => await ToggleCardAsync(card, select: false);
+
+    private async Task ToggleCardAsync(string card, bool select)
+    {
+        var box = SelectOf(Card(card))
+            ?? throw new InvalidOperationException("This board's cards can't be selected: bind its SelectedCards.");
+        if (box.HasAttribute("checked") == select)
+        {
+            throw new InvalidOperationException(
+                $"The card \"{card}\" is {(select ? "already selected" : "not selected")}.");
+        }
+
+        await box.ChangeAsync(new ChangeEventArgs { Value = select });
+    }
+
+    private List<IElement> CardElements() =>
+        [.. _find().QuerySelectorAll("[data-part=list][data-sortable] > [data-part=item]")];
+
+    private static IElement? SelectOf(IElement card) =>
+        card.QuerySelector(":scope > .tb-sortable__content [data-part=select]");
+
+    private IElement Card(string card)
+    {
+        var found = CardElements().Where(each => TbSortableDriver.NameOf(each) == card).ToList();
+        return found.Count == 1 ? found[0]
+            : throw new InvalidOperationException($"Expected one card named \"{card}\", found {found.Count}.");
+    }
+
     /// <summary>Collapses the column titled <paramref name="column"/>, as its header's button does. Throws when the
     /// board isn't <c>Collapsible</c>, or the column is already collapsed.</summary>
     public async Task CollapseAsync(string column) => await ToggleAsync(column, collapse: true);
@@ -6958,12 +7017,16 @@ public sealed class TbKanbanDriver
 
     /// <summary>The lane titled <paramref name="lane"/>'s cell of the column titled <paramref name="column"/>, as a
     /// sortable list. Throws when the board has no such column or lane, or the column is collapsed.</summary>
-    public TbSortableDriver Cell(string column, string lane) => new(() => ColumnElement(column)
-        .QuerySelectorAll("[data-part=cell] [data-part=list][data-sortable]")
-        .FirstOrDefault(list => list.GetAttribute("aria-label") == $"{column}, {lane}")
+    public TbSortableDriver Cell(string column, string lane) => new(() => CellElement(column, lane)
+        .QuerySelector("[data-part=list][data-sortable]")!, _findAll, _scripts);
+
+    private IElement CellElement(string column, string lane) => ColumnElement(column)
+        .QuerySelectorAll("[data-part=cell]")
+        .FirstOrDefault(cell =>
+            cell.QuerySelector("[data-part=list]")?.GetAttribute("aria-label") == $"{column}, {lane}")
         ?? throw new InvalidOperationException(IsCollapsed(column)
             ? $"The column \"{column}\" is collapsed, so it shows no cards; open it with ExpandAsync first."
-            : $"This board has no lane \"{lane}\" in the column \"{column}\"."), _findAll, _scripts);
+            : $"This board has no lane \"{lane}\" in the column \"{column}\".");
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the lane titled <paramref name="lane"/> in
     /// the column titled <paramref name="column"/>, through its handle's menu as a user would. Throws when the board
@@ -7110,7 +7173,8 @@ public sealed class TbSortableDriver
     private List<IElement> ItemElements() =>
         [.. _find().Children.Where(child => child.GetAttribute("data-part") == "item")];
 
-    private static string NameOf(IElement item) => item.GetAttribute("data-text")
+    // An item's name: the list's ItemLabel, or its text when the list has none. The Kanban driver names cards so too.
+    internal static string NameOf(IElement item) => item.GetAttribute("data-text")
         ?? item.Children.First(child => child.ClassList.Contains("tb-sortable__content")).TextContent.Trim();
 
     private IElement Item(string name)

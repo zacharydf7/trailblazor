@@ -89,6 +89,73 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     public async Task<bool> IsUnderMinimumAsync(string column) =>
         await ColumnElement(column).GetAttributeAsync("data-under") is not null;
 
+    /// <summary>Whether the lane titled <paramref name="lane"/>'s cell of the column titled <paramref name="column"/>
+    /// holds the <c>Max</c> of cards its lane's <c>Limits</c> give for the column, or more. False when they give none.
+    /// </summary>
+    public async Task<bool> IsFullAsync(string column, string lane) =>
+        await CellElement(column, lane).GetAttributeAsync("data-full") is not null;
+
+    /// <summary>Whether the lane titled <paramref name="lane"/>'s cell of the column titled <paramref name="column"/>
+    /// holds fewer cards than the <c>Min</c> its lane's <c>Limits</c> give for the column. False when they give none.
+    /// </summary>
+    public async Task<bool> IsUnderMinimumAsync(string column, string lane) =>
+        await CellElement(column, lane).GetAttributeAsync("data-under") is not null;
+
+    private ILocator CellElement(string column, string lane) => Element.Locator("[data-part=cell]").Filter(new()
+    {
+        Has = Element.Page.GetByRole(AriaRole.List, new() { Name = $"{column}, {lane}", Exact = true }),
+    });
+
+    /// <summary>The names of the selected cards drawn, column by column and, with lanes, lane by lane in each.
+    /// </summary>
+    public async Task<IReadOnlyList<string>> SelectedCardsAsync()
+    {
+        await Element.WaitForAsync();
+        return await Element.Locator("[data-sortable] > [data-part=item]:has([data-part=select]:checked)")
+            .EvaluateAllAsync<string[]>($"cards => cards.map({TbSortableLocator.NameOfItem})");
+    }
+
+    /// <summary>Opens the card named <paramref name="card"/> with a click on its body, which raises the board's
+    /// <c>OnCardActivate</c>, and waits until the app has run it. Throws when the board has no such card drawn, or its
+    /// cards have no body because it has no <c>OnCardActivate</c>.</summary>
+    public async Task ActivateCardAsync(string card) => await Commit.ClickedAsync(await PartAsync(card, "body",
+        "This board's cards can't be opened: give it an OnCardActivate."));
+
+    /// <summary>Selects the card named <paramref name="card"/> with its checkbox, and waits until the app's
+    /// <c>SelectedCardsChanged</c> has run. Throws when the board has no such card drawn, its cards can't be selected
+    /// because <c>SelectedCards</c> isn't bound, or the card is already selected.</summary>
+    public Task SelectCardAsync(string card) => ToggleCardAsync(card, select: true);
+
+    /// <summary>Deselects the card named <paramref name="card"/> with its checkbox, as
+    /// <see cref="SelectCardAsync"/> selects it. Throws as that does, or when the card isn't selected.</summary>
+    public Task DeselectCardAsync(string card) => ToggleCardAsync(card, select: false);
+
+    private async Task ToggleCardAsync(string card, bool select)
+    {
+        var box = await PartAsync(card, "select", "This board's cards can't be selected: bind its SelectedCards.");
+        if (await box.IsCheckedAsync() == select)
+        {
+            throw new InvalidOperationException(
+                $"The card \"{card}\" is {(select ? "already selected" : "not selected")}.");
+        }
+
+        await Commit.ClickedAsync(box);
+    }
+
+    // The card's body or checkbox, or the reason it has none.
+    private async Task<ILocator> PartAsync(string card, string part, string missing)
+    {
+        await Element.WaitForAsync();
+        var found = TbSortableLocator.Named(Element, "[data-sortable] > [data-part=item]", card);
+        if (await found.CountAsync() is var count and not 1)
+        {
+            throw new InvalidOperationException($"Expected one card named \"{card}\", found {count}.");
+        }
+
+        var element = found.Locator($":scope > .tb-sortable__content [data-part={part}]");
+        return await element.CountAsync() == 1 ? element : throw new InvalidOperationException(missing);
+    }
+
     /// <summary>Collapses the column titled <paramref name="column"/>, as its header's button does, and waits until
     /// the app's <c>CollapsedColumnsChanged</c> has run. Throws when the board isn't <c>Collapsible</c>, or the column
     /// is already collapsed.</summary>

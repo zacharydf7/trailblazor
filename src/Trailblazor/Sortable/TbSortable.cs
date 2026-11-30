@@ -116,7 +116,13 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
-    private ItemMover<TItem> Mover => _mover ??= new(Announcer, Localizer);
+    private ItemMover<TItem> Mover => _mover ??= new(Announcer, Localizer, () =>
+    {
+        if (Group is not null)
+        {
+            Groups.Refused(Group);
+        }
+    });
 
     /// <summary>Moves the item at <paramref name="from"/> to <paramref name="to"/>, as the user would, for an app's own
     /// buttons such as "Move up": it asks <see cref="CanMove"/>, raises <see cref="OnMove"/> and says what moved.

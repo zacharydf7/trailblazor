@@ -205,18 +205,105 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Kanban_ShouldRefuseAMoveIntoAFullColumn_WhenItHoldsItsLimit(string browser)
+    public async Task Limits_ShouldRefuseADragAndAMenuMoveThatBreakALimit_WhenTheBoardRefusesThem(string browser)
     {
-        var page = await OpenReadyAsync(browser);
-        var board = page.Tb().Kanban("Trail work");
+        var page = await OpenAsync(browser, "/examples/kanban/limits");
+        await Expect(page.Locator(".tb-kanban .tb-sortable:not([data-ready])")).ToHaveCountAsync(0);
+        var board = page.Tb().Kanban("Crew limits");
+        await page.Tb().Switch("Refuse moves that break a limit").CheckAsync();
 
-        await board.MoveToColumnAsync("Clear fallen trees", "Doing");
-        await board.MoveToColumnAsync("Repaint blazes", "Doing");
+        // The urgent lane takes one card at a time in Doing, which already holds one.
+        await board.Cell("To do", "Urgent").DragToListAsync("Clear a fallen tree", "Doing, Urgent");
+        await page.Tb().Announcements.ExpectAnnouncedAsync("Doing, Urgent is full: its limit is 1.");
+        await board.MoveToColumnAsync("Repaint the mile markers", "Done", "Routine");
+        await page.Tb().Announcements.ExpectAnnouncedAsync("To do can't go under its minimum of 3.");
 
-        Assert.Equal(["Fix the footbridge", "Clear fallen trees"], await board.CardsAsync("Doing"));
-        Assert.Equal(["Repaint blazes"], await board.CardsAsync("To do"));
-        await Expect(board.Element.Locator("[data-part=column][data-key=doing]")).ToHaveAttributeAsync("data-full", "");
+        Assert.Equal(["Clear a fallen tree"], await board.CardsAsync("To do", "Urgent"));
+        Assert.Equal(["Repaint the mile markers", "Mow the meadow loop"], await board.CardsAsync("To do", "Routine"));
+        Assert.True(await board.IsFullAsync("Doing", "Urgent"));
+        Assert.False(await board.IsFullAsync("Doing"));
+        await Expect(board.Element.Locator("[data-key=doing] [data-lane=urgent] [data-part=count]"))
+            .ToHaveTextAsync("1 of 1");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Cards_ShouldOpenOnAClickAndToggleOnACtrlOrCmdClick_WhenClicked(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/kanban/cards");
+        await Expect(page.Locator(".tb-kanban .tb-sortable:not([data-ready])")).ToHaveCountAsync(0);
+        var board = page.Tb().Kanban("Trail tasks");
+        var refill = Body(page, "Refill the map box");
+        var refillBox = Checkbox(page, "Refill the map box");
+
+        await Body(page, "Patch the boardwalk").ClickAsync();
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: Patch the boardwalk, on River walk");
+        await refill.ClickAsync(new() { Modifiers = [KeyboardModifier.ControlOrMeta] });
+        await Expect(refillBox).ToBeCheckedAsync();
+        await Checkbox(page, "Patch the boardwalk").ClickAsync();
+        await board.SelectCardAsync("Mow the meadow");
+        Assert.Equal(["Refill the map box", "Patch the boardwalk", "Mow the meadow"],
+            await board.SelectedCardsAsync());
+        await refill.ClickAsync(new() { Modifiers = [KeyboardModifier.ControlOrMeta] });
+        await Expect(refillBox).Not.ToBeCheckedAsync();
+        await board.DeselectCardAsync("Patch the boardwalk");
+        await board.ActivateCardAsync("Count the trail users");
+
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: Count the trail users, on Ridge loop");
+        Assert.Equal(["Mow the meadow"], await board.SelectedCardsAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Cards_ShouldKeepTheBodysKeysApartFromTheHandles_WhenKeysArePressedOnEach(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/kanban/cards");
+        await Expect(page.Locator(".tb-kanban .tb-sortable:not([data-ready])")).ToHaveCountAsync(0);
+        var board = page.Tb().Kanban("Trail tasks");
+        var body = Body(page, "Count the trail users");
+        var box = Checkbox(page, "Count the trail users");
+        // Space scrolls the page unless the key's default is prevented.
+        await page.EvaluateAsync("() => document.addEventListener('keydown', event => "
+            + "document.body.dataset.spaceScrolls = event.key === ' ' && !event.defaultPrevented)");
+        await Handle(page, "Count the trail users").FocusAsync();
+
+        // The checkbox and then the body come after the handle in the tab order. Space on either selects the card or
+        // deselects it, and Enter on the body opens it.
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(box).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Space");
+        await Expect(box).ToBeCheckedAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(body).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Space");
+        await Expect(box).Not.ToBeCheckedAsync();
+        await Expect(page.Locator("body")).ToHaveAttributeAsync("data-space-scrolls", "false");
+        await page.Keyboard.PressAsync("Space");
+        await Expect(box).ToBeCheckedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(page.Locator("output")).ToHaveTextAsync("Open: Count the trail users, on Ridge loop");
+        Assert.Equal(["Count the trail users", "Refill the map box"], await board.CardsAsync("To do"));
+
+        // The handle's keys still move the card and open its menu, and neither selects nor opens it.
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(Handle(page, "Count the trail users")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(Column(page, "To do").Locator("[data-part=item]").Last)
+            .ToContainTextAsync("Count the trail users");
+        await Expect(Handle(page, "Count the trail users")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Space");
+        await Expect(page.GetByRole(AriaRole.Menu)).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(box).ToBeCheckedAsync();
+        Assert.Equal(["Count the trail users"], await board.SelectedCardsAsync());
+    }
+
+    private static ILocator Checkbox(IPage page, string card) =>
+        page.GetByRole(AriaRole.Checkbox, new() { Name = $"Select {card}", Exact = true });
+
+    private static ILocator Body(IPage page, string card) => page.Locator(".tb-kanban [data-part=item]")
+        .Filter(new() { Has = Handle(page, card) }).Locator("[data-part=body]");
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Kanban_ShouldKeepItsCardEdges_WhenColorsAreForced(string browser)

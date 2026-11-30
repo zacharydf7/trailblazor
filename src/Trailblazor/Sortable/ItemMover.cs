@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Components;
 namespace Trailblazor;
 
 // Asks whether a move is allowed, has the app make it, and says what happened, for TbSortable and the data grid's rows.
-internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer localizer)
+// refused hears each move the check turns down.
+internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer localizer, Action? refused = null)
 {
     private bool _moving;
 
@@ -80,6 +81,7 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
                     announcer.Polite(reason);
                 }
 
+                refused?.Invoke();
                 return false;
             }
 
