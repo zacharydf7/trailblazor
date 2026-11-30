@@ -24,7 +24,7 @@ public static class IconSet
                 ?? throw new InvalidOperationException($"{fileName} has no letter or digit to name its icon after.");
             if (!files.TryAdd(name, fileName))
             {
-                throw new InvalidOperationException($"{files[name]} and {fileName} would both be named {name}.");
+                throw new InvalidOperationException($"{files[name]} and {fileName} would both be named {name}; rename one of them.");
             }
 
             icons.Add(name, Load(file, viewBox, strokeWidth));
@@ -79,6 +79,10 @@ public static class IconSet
         .Replace("\"", "\\\"", StringComparison.Ordinal).Replace("\r", "\\r", StringComparison.Ordinal)
         .Replace("\n", "\\n", StringComparison.Ordinal).Replace("\t", "\\t", StringComparison.Ordinal) + "\"";
 
+    // Names a property can't take: object's members, which it would hide.
+    private static readonly string[] Taken = ["Equals", "GetHashCode", "GetType", "ToString", "ReferenceEquals",
+        "MemberwiseClone", "Finalize"];
+
     /// <summary>The source of a static class with the given properties, each its own member so that trimming leaves
     /// out the icons an app never uses.</summary>
     /// <param name="origin">What the icons were made from, for the file's header.</param>
@@ -110,11 +114,17 @@ public static class IconSet
             source.AppendLine($"public static partial class {container}").AppendLine("{");
         }
 
-        source.AppendLine($"{indent}/// <summary>{summary}</summary>")
+        source.AppendLine($"{indent}/// <summary>{new XText(summary)}</summary>")
             .AppendLine($"{indent}public static class {className}")
             .AppendLine($"{indent}{{");
         foreach (var (name, expression) in properties)
         {
+            if (name == className || Taken.Contains(name))
+            {
+                throw new InvalidOperationException($"An icon can't be named {name}, which {className} already has; "
+                    + "rename its file.");
+            }
+
             source.AppendLine($"{indent}    public static Icon {name} => {expression};");
         }
 

@@ -3225,7 +3225,7 @@ public static class ExampleCatalog
                 new("font-icons", "Font and class icons", "`Icon.FromClass` takes an icon font's classes, such as "
                     + "Font Awesome's `fa-solid fa-user`, and `Icon.FromLigature` a font's word and class, such as "
                     + "`home` and `material-symbols-outlined`. The app loads the font's CSS, and the icon works in "
-                    + "every slot that takes one, sized by `Size`.",
+                    + "every slot that takes one but the [rating](components/rating)'s, sized by `Size`.",
                     typeof(IconFontExample)),
                 new("direction", "Right to left", "An icon keeps its direction on a right-to-left page, as a check "
                     + "mark or a clock should. One that points along the text, such as a forward arrow, a send icon or "
@@ -3261,6 +3261,11 @@ public static class ExampleCatalog
                     + "such as `fa-2x` has no effect; use `Size` or `Style` instead."),
             ],
             Target = new("img", "Failed"),
+            DataParts =
+            [
+                new("glyph", "A font or class icon's element with the font's classes, and a ligature's word in its "
+                    + "`data-ligature`."),
+            ],
             Blocks = ["tb-icon"],
             Scenario = new("meaning", "it checks that each labeled icon is an image with its label as its name.")
             {

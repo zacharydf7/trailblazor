@@ -40,7 +40,7 @@ catch (Exception exception) when (exception is InvalidOperationException or IOEx
     return 1;
 }
 
-// Each option with its value, or null when one has none or isn't known.
+// Each option with its value, or null when one has none, isn't known or is given twice.
 static Dictionary<string, string>? Options(string[] options)
 {
     string[] known = ["--class", "--namespace", "--view-box", "--stroke"];
@@ -49,8 +49,16 @@ static Dictionary<string, string>? Options(string[] options)
         return null;
     }
 
-    var named = options.Chunk(2).ToDictionary(option => option[0], option => option[1]);
-    return named.Keys.All(known.Contains) ? named : null;
+    var named = new Dictionary<string, string>();
+    foreach (var option in options.Chunk(2))
+    {
+        if (!known.Contains(option[0]) || !named.TryAdd(option[0], option[1]))
+        {
+            return null;
+        }
+    }
+
+    return named;
 }
 
 static void WriteMaterial(string package, string output)

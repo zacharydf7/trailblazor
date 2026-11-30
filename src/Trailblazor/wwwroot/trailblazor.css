@@ -2522,10 +2522,15 @@
         container-type: size;
     }
 
-    /* !important because an icon font's own unlayered CSS sets the glyph's size, and the icon's box decides it here. */
+    /* !important because an icon font's unlayered CSS would otherwise beat this layered rule and set the glyph's size. */
     .tb-icon__glyph {
         font-size: 100cqmin !important;
         line-height: 1 !important;
+    }
+
+    /* Generated content, so menu type-ahead, copying and selection don't read the word as text. */
+    .tb-icon__glyph[data-ligature]::after {
+        content: attr(data-ligature);
     }
 
     .tb-icon--primary {

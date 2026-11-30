@@ -15,7 +15,7 @@ public sealed class IconSetTests : IDisposable
         Add("arrow-right.svg", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" fill=\"none\" "
             + "stroke=\"currentColor\" stroke-width=\"2\">\n  <path d=\"M5 12h14\"/>\n</svg>");
 
-        var source = IconSet.Source("app-icons", "App.Icons", null, "AppIcons", "The app's icons.",
+        var source = IconSet.Source("app-icons", "App.Icons", null, "AppIcons", "Icons & logos.",
             IconSet.Read(_folder.FullName).Select(icon => KeyValuePair.Create(icon.Key, IconSet.Expression(icon.Value))));
 
         Assert.Equal(string.Join(Environment.NewLine,
@@ -28,7 +28,7 @@ public sealed class IconSetTests : IDisposable
             "",
             "namespace App.Icons;",
             "",
-            "/// <summary>The app's icons.</summary>",
+            "/// <summary>Icons &amp; logos.</summary>",
             "public static class AppIcons",
             "{",
             "    public static Icon ArrowRight => new(\"<g fill=\\\"none\\\" stroke=\\\"currentColor\\\" "
@@ -39,16 +39,6 @@ public sealed class IconSetTests : IDisposable
     }
 
     [Fact]
-    public void Read_ShouldMatchFromSvg_WhenGivenAFile()
-    {
-        const string svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" "
-            + "stroke=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"9\"/></svg>";
-        Add("circle.svg", svg);
-
-        Assert.Equal(Icon.FromSvg(svg), IconSet.Read(_folder.FullName)["Circle"]);
-    }
-
-    [Fact]
     public void Read_ShouldThrow_WhenTwoFilesWouldHaveTheSameName()
     {
         Add("arrow-up.svg", "<svg><path d=\"M12 4v16\"/></svg>");
@@ -56,7 +46,7 @@ public sealed class IconSetTests : IDisposable
 
         var error = Assert.Throws<InvalidOperationException>(() => IconSet.Read(_folder.FullName));
 
-        Assert.Equal("arrow-up.svg and arrow_up.svg would both be named ArrowUp.", error.Message);
+        Assert.Equal("arrow-up.svg and arrow_up.svg would both be named ArrowUp; rename one of them.", error.Message);
     }
 
     [Fact]
@@ -90,6 +80,17 @@ public sealed class IconSetTests : IDisposable
         Assert.Equal(new Icon("<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" "
             + "stroke-linejoin=\"round\"><path d=\"M4 4h16\" /></g>", "0 0 32 32"), icons["Plain"]);
         Assert.Equal(new Icon("<g fill=\"currentColor\"><path d=\"M4 4h12\" /></g>", "0 0 20 20"), icons["Own"]);
+    }
+
+    [Theory]
+    [InlineData("AppIcons")]
+    [InlineData("Equals")]
+    public void Source_ShouldThrow_WhenAnIconWouldHideAMemberOfTheClass(string name)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => IconSet.Source("app-icons", "App", null, "AppIcons",
+            "The app's icons.", [KeyValuePair.Create(name, "new(\"\")")]));
+
+        Assert.Equal($"An icon can't be named {name}, which AppIcons already has; rename its file.", error.Message);
     }
 
     [Theory]

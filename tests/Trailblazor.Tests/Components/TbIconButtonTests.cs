@@ -29,7 +29,7 @@ public class TbIconButtonTests : BunitContext
 
         var icon = cut.Find("button > [data-part=icon]");
         Assert.Equal("true", icon.GetAttribute("aria-hidden"));
-        Assert.Contains("fa-trash", icon.QuerySelector(".tb-icon__glyph")!.ClassList);
+        Assert.Contains("fa-trash", icon.QuerySelector("[data-part=glyph]")!.ClassList);
     }
 
     [Fact]

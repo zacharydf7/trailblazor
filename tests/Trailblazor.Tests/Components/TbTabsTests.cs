@@ -643,8 +643,9 @@ public class TbTabsTests : BunitContext
             builder.CloseComponent();
         })));
 
-        var glyph = cut.Find("[role=tab] [data-part=icon] > .tb-icon__glyph");
-        Assert.Equal("forum", glyph.TextContent);
+        var glyph = cut.Find("[role=tab] [data-part=icon] > [data-part=glyph]");
+        Assert.Equal("forum", glyph.GetAttribute("data-ligature"));
+        Assert.Equal("Comments", cut.Find("[role=tab]").TextContent.Trim());
         Assert.Contains("material-symbols-outlined", glyph.ClassList);
     }
 

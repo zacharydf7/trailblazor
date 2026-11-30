@@ -161,15 +161,17 @@ public class TbMenuTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldShowTheFontIconInTheItem_WhenGivenAClassIcon()
+    public void Render_ShouldShowTheFontIconInTheItem_WhenGivenALigatureIcon()
     {
         var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
-            .AddChildContent<TbMenuItem>(item => item.Add(i => i.Icon, Icon.FromClass("bi bi-pencil"))
+            .AddChildContent<TbMenuItem>(item => item.Add(i => i.Icon, Icon.FromLigature("edit", "material-symbols"))
                 .AddChildContent("Rename")));
 
-        var icon = cut.Find("[role=menuitem] [data-part=icon]");
-        Assert.Contains("tb-icon--small", icon.ClassList);
-        Assert.Contains("bi-pencil", icon.QuerySelector(".tb-icon__glyph")!.ClassList);
+        var item = cut.Find("[role=menuitem]");
+        Assert.Contains("tb-icon--small", item.QuerySelector("[data-part=icon]")!.ClassList);
+        Assert.Equal("edit", item.QuerySelector("[data-part=glyph]")!.GetAttribute("data-ligature"));
+        // Type-ahead reads the item's text, so the word mustn't be part of it.
+        Assert.Equal("Rename", item.TextContent.Trim());
     }
 
     [Fact]

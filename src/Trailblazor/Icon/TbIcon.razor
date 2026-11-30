@@ -5,7 +5,8 @@
 {
     <span @attributes="AdditionalAttributes" role="@(Label is null ? null : "img")" aria-label="@Label"
           aria-hidden="@(Label is null ? "true" : null)" class="@Classes("tb-icon--font")" style="@Style">
-        <span class="@ClassNames.Join("tb-icon__glyph", className)">@Icon.Ligature</span>
+        <span class="@ClassNames.Join("tb-icon__glyph", className)" data-part="glyph"
+              data-ligature="@Icon.Ligature"></span>
     </span>
 }
 else

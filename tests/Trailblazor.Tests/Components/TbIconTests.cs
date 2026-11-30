@@ -123,19 +123,21 @@ public class TbIconTests : BunitContext
         var icon = cut.Find("span.tb-icon");
         Assert.Equal(["tb-icon", "tb-icon--font", "tb-icon--small"], icon.ClassList);
         Assert.Equal(("true", null), (icon.GetAttribute("aria-hidden"), icon.GetAttribute("role")));
-        Assert.Equal(["tb-icon__glyph", "fa-solid", "fa-user"], icon.QuerySelector("span")!.ClassList);
+        var glyph = icon.QuerySelector("[data-part=glyph]")!;
+        Assert.Equal(["tb-icon__glyph", "fa-solid", "fa-user"], glyph.ClassList);
+        Assert.False(glyph.HasAttribute("data-ligature"));
         Assert.Empty(icon.TextContent.Trim());
         Assert.Empty(cut.FindAll("svg"));
     }
 
     [Fact]
-    public void Render_ShouldPutTheWordInTheGlyph_WhenGivenALigatureIcon()
+    public void Render_ShouldGiveTheGlyphTheWordAsAnAttribute_WhenGivenALigatureIcon()
     {
         var cut = Render<TbIcon>(parameters => parameters
             .Add(icon => icon.Icon, Icon.FromLigature("home", "material-symbols-outlined")));
 
-        var glyph = cut.Find(".tb-icon > .tb-icon__glyph");
-        Assert.Equal("home", glyph.TextContent);
+        var glyph = cut.Find(".tb-icon > [data-part=glyph]");
+        Assert.Equal(("home", ""), (glyph.GetAttribute("data-ligature"), glyph.TextContent));
         Assert.Contains("material-symbols-outlined", glyph.ClassList);
     }
 

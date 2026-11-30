@@ -18,7 +18,7 @@
     <Header>
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Icons</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
-            <code>TbIcon</code> draws any SVG icon, or an icon font's. The <code>Trailblazor.Icons.Material</code>
+            <code>TbIcon</code> draws any SVG icon, or an icon from an icon font. The <code>Trailblazor.Icons.Material</code>
             package adds Google's Material Symbols, more than 3,900 of them in six styles, as values you pass to it.
         </TbText>
     </Header>
@@ -94,16 +94,19 @@
 
         <DocsHeading Id="font-icons" Text="Font and class icons" Class="docs-section" />
         <TbText>
-            An icon font, such as a Font Awesome kit, Bootstrap Icons' font or a company's own, works in every
-            component that takes an <code>Icon</code>. <code>Icon.FromClass</code> takes the classes that draw the
+            An icon font, such as Font Awesome, Bootstrap Icons' font or a company's own, works in every component
+            that takes an <code>Icon</code> except the rating, whose unchosen stars are SVG outlines. <code>Icon.FromClass</code> takes the classes that draw the
             icon, and <code>Icon.FromLigature</code> takes the word a ligature font turns into its symbol, with the
-            font's class. Load the font's CSS in the app, as its own instructions say.
+            font's class. Load the font's CSS in the app, as its own instructions say. Use the web font version: Font
+            Awesome's SVG and JavaScript version swaps the element for an <code>&lt;svg&gt;</code>, which Blazor can
+            then no longer update.
         </TbText>
         <CodeBlock Label="Icons.cs" Code="@Fonts" />
         <ul>
             <li>
-                <code>TbIcon</code> draws a font or class icon as a <code>&lt;span&gt;</code> that holds an element
-                with the classes, and the ligature's word if there is one.
+                <code>TbIcon</code> draws a font or class icon as a <code>&lt;span&gt;</code> around an element that
+                has the classes. A ligature's word goes in the element's <code>data-ligature</code> and shows through
+                CSS, so it isn't part of the page's text.
             </li>
             <li>
                 <code>Size</code>, <code>Tone</code>, <code>Label</code> and <code>MirrorsInRightToLeft</code> work as

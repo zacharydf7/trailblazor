@@ -47,22 +47,24 @@ public class IconTests(BrowserFixture fixture) : BrowserTest(fixture)
             """);
 
         Assert.Equal([16d, 20, 24, 48], boxes.Select(box => box[0]));
-        Assert.All(boxes, box => Assert.Equal([box[0], box[0], box[0], 0, 0], box[1..].Select(length => Math.Round(length))));
+        Assert.All(boxes, box =>
+            Assert.Equal([box[0], box[0], box[0], 0, 0], box[1..].Select(length => Math.Round(length))));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task FontIcon_ShouldSizeTheLigatureToItsBox_WhenItsFontSetsASizeOfItsOwn(string browser)
+    public async Task FontIcon_ShouldDrawTheLigatureAtItsBoxsSize_WhenItsFontSetsASizeOfItsOwn(string browser)
     {
         var page = await OpenAsync(browser, "/font-icons");
 
-        var sizes = await page.EvaluateAsync<string[]>("""
+        var drawn = await page.EvaluateAsync<string[]>("""
             () => {
-                const glyph = document.querySelector('#ligature .tb-icon__glyph');
-                return [getComputedStyle(glyph).fontSize, getComputedStyle(glyph).lineHeight];
+                const glyph = document.querySelector('#ligature [data-part=glyph]');
+                return [getComputedStyle(glyph).fontSize, getComputedStyle(glyph).lineHeight,
+                    getComputedStyle(glyph, '::after').content];
             }
             """);
 
-        Assert.Equal(["20px", "20px"], sizes);
+        Assert.Equal(["20px", "20px", "\"home\""], drawn);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

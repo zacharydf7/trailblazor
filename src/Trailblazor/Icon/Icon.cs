@@ -5,7 +5,7 @@ using System.Xml.Linq;
 namespace Trailblazor;
 
 /// <summary>An icon: SVG markup and its view box, or an icon font's class. Icon packs expose these as static values;
-/// an app can also make its own from raw SVG, with <see cref="FromClass"/> or with <see cref="FromLigature"/>.
+/// an app can also make its own from raw SVG, or with <see cref="FromClass"/> or <see cref="FromLigature"/>.
 /// </summary>
 /// <param name="Svg">The SVG content, such as one or more <c>&lt;path&gt;</c> elements. It is rendered as markup, so
 /// it must come from the app's code, never from user input. It's empty for a font or class icon.</param>
@@ -89,8 +89,8 @@ public readonly record struct Icon(string Svg, string ViewBox = "0 0 24 24")
     /// <c>fa-solid fa-user</c> or Bootstrap Icons' <c>bi bi-alarm</c>. The app loads the font's CSS; size, tone and
     /// mirroring work as they do for an SVG icon.</summary>
     /// <param name="className">One or more classes, separated by spaces.</param>
-    /// <exception cref="ArgumentException"><paramref name="className"/> is empty or holds markup rather than
-    /// classes.</exception>
+    /// <exception cref="ArgumentException"><paramref name="className"/> is empty or holds markup or quotes rather
+    /// than classes.</exception>
     public static Icon FromClass(string className) => new("") { ClassName = Classes(className) };
 
     /// <summary>Makes an icon from a font that turns a word into its symbol, such as Material Symbols:
@@ -98,7 +98,7 @@ public readonly record struct Icon(string Svg, string ViewBox = "0 0 24 24")
     /// <param name="ligature">The word the font draws as the icon.</param>
     /// <param name="className">The font's class, or several separated by spaces.</param>
     /// <exception cref="ArgumentException"><paramref name="ligature"/> is empty, or <paramref name="className"/> is
-    /// empty or holds markup rather than classes.</exception>
+    /// empty or holds markup or quotes rather than classes.</exception>
     public static Icon FromLigature(string ligature, string className)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ligature);
@@ -110,7 +110,7 @@ public readonly record struct Icon(string Svg, string ViewBox = "0 0 24 24")
         ArgumentException.ThrowIfNullOrWhiteSpace(className);
         if (className.AsSpan().IndexOfAny("<>\"'") >= 0)
         {
-            throw new ArgumentException($"\"{className}\" holds markup; pass only the classes, such as "
+            throw new ArgumentException($"\"{className}\" holds markup or quotes; pass only the classes, such as "
                 + "\"fa-solid fa-user\".", nameof(className));
         }
 
