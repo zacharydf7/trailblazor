@@ -96,10 +96,12 @@ public class TbDataGridEditDriverTests : BunitContext
         var edit = cut.Tb().Grid("Hikes").EditCellAsync("Eagle Ridge", "Length (km)",
             cell => cell.NumberField("Length (km)").EnterAsync("15"));
         Assert.False(edit.IsCompleted);
+        Assert.True(cut.Find("[data-part=grid]").HasAttribute("data-saving"));
         save.SetResult();
         await edit;
 
         Assert.Single(_cellEdits);
+        Assert.False(cut.Find("[data-part=grid]").HasAttribute("data-saving"));
     }
 
     [Theory]

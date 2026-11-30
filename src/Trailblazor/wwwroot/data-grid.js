@@ -234,11 +234,19 @@ export function createDataGrid(table, waitForReorder) {
         return rows.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0) / rows.length || 0;
     };
 
-    // Drawing a row can take a trip to the server, so this waits up to five seconds for it to appear.
+    // Drawing a row can take a trip to the server, so this waits up to five seconds for it to appear. Meanwhile the
+    // table carries data-scrolling, so a test's helpers leave the grid to draw the rows it asked for.
+    let waits = 0;
     const waitFor = find => find() ?? new Promise(resolve => {
+        waits++;
+        table.dataset.scrolling = '';
         const done = () => {
             watch.disconnect();
             clearTimeout(timer);
+            if (--waits === 0) {
+                delete table.dataset.scrolling;
+            }
+
             resolve(find());
         };
         const watch = new MutationObserver(() => find() && done());

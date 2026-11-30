@@ -2162,8 +2162,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         """;
 
     // The one row the match finds, located by its key, so it stays found while its cells are edited or its text
-    // changes. It waits for the row to be drawn, as a locator would, except in a virtualized grid, which is walked;
-    // there, only the rows drawn are checked for a second match.
+    // changes. It waits for the row to be drawn, as a locator would, except in a virtualized grid, which is walked
+    // when no drawn row matches; there, only the rows drawn are checked for a second match.
     private async Task<ILocator> FindRowAsync(GridRowMatch row)
     {
         if (row.Column is { } column && await Header(column).CountAsync() == 0)
@@ -2174,26 +2174,40 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         var match = new[] { row.Column, row.Text, row.KeyText };
         await using var table = await Table.ElementHandleAsync();
         string[] keys;
-        try
+        if (await table.GetAttributeAsync("aria-rowcount") is not null)
         {
-            var found = await (await table.OwnerFrameAsync())!.WaitForFunctionAsync($$"""
-                ([table, match]) => {
-                    const keys = ({{MatchingKeys}})(table, match);
-                    return keys.length > 0 || table.hasAttribute('aria-rowcount') ? keys : null;
-                }
-                """, new object[] { table, match });
-            keys = await found.JsonValueAsync<string[]>();
-        }
-        catch (TimeoutException)
-        {
-            keys = [];
-        }
+            keys = await table.EvaluateAsync<string[]>(MatchingKeys, match);
+            if (keys.Length == 0)
+            {
+                // Before the walk, a grid still saving an edit, or drawing rows it scrolled to, as it does to the row
+                // it saved, is left to finish, so the walk doesn't undo its scroll and the focus that follows it.
+                await Assertions.Expect(Root).Not.ToHaveAttributeAsync("data-saving", "");
+                await Assertions.Expect(Table).Not.ToHaveAttributeAsync("data-scrolling", "");
+                keys = await table.EvaluateAsync<string[]>(MatchingKeys, match);
+            }
 
-        if (keys.Length == 0 && await table.GetAttributeAsync("aria-rowcount") is not null
-            && await table.EvaluateAsync<string[]?>(VirtualKey, match) is { Length: > 0 } drawn)
+            if (keys.Length == 0 && await table.EvaluateAsync<string[]?>(VirtualKey, match) is { Length: > 0 } drawn)
+            {
+                await Assertions.Expect(RowByKey(drawn[0])).ToBeAttachedAsync();
+                keys = drawn;
+            }
+        }
+        else
         {
-            await Assertions.Expect(RowByKey(drawn[0])).ToBeAttachedAsync();
-            keys = drawn;
+            try
+            {
+                var found = await (await table.OwnerFrameAsync())!.WaitForFunctionAsync($$"""
+                    ([table, match]) => {
+                        const keys = ({{MatchingKeys}})(table, match);
+                        return keys.length > 0 ? keys : null;
+                    }
+                    """, new object[] { table, match });
+                keys = await found.JsonValueAsync<string[]>();
+            }
+            catch (TimeoutException)
+            {
+                keys = [];
+            }
         }
 
         return keys.Length switch

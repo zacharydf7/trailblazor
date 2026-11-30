@@ -7,7 +7,7 @@
 
 <div @attributes="AdditionalAttributes" data-part="grid" style="@Style"
      data-commits="@(RendererInfo.IsInteractive ? _answered : null)"
-     data-edits="@(RendererInfo.IsInteractive ? _editsEnded : null)"
+     data-edits="@(RendererInfo.IsInteractive ? _editsEnded : null)" data-saving="@(_saving > 0 ? "" : null)"
      class="@ClassNames.Join("tb-data-grid", ClassNames.Modifier("tb-data-grid", Size),
                 Striped ? "tb-data-grid--striped" : null, IsLoading ? "tb-data-grid--loading" : null,
                 IsLoading && !HasNoRows ? "tb-data-grid--reloading" : null,

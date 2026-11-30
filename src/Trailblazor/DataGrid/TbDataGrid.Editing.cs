@@ -24,6 +24,8 @@ public partial class TbDataGrid<TItem>
     // Counts each finished try at saving an edit, whether it was taken or refused, once the app's handler has run, and
     // each cancel, so a test can wait.
     private int _editsEnded;
+    // The saves still running, which the grid shows as data-saving, so a test's helpers leave the rows to it until then.
+    private int _saving;
 
     /// <summary>Starts an edit in this item's row from code, such as an app's own Edit button, as a double-click on one
     /// of its cells does. <paramref name="columnId"/> names the cell to start in by its column's <c>Id</c> or field
@@ -167,12 +169,14 @@ public partial class TbDataGrid<TItem>
 
     private async Task<bool> EndedAsync(Task<bool> save)
     {
+        _saving++;
         try
         {
             return await save;
         }
         finally
         {
+            _saving--;
             _editsEnded++;
             StateHasChanged();
         }
