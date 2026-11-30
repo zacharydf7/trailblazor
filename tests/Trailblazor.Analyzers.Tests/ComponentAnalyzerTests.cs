@@ -1716,6 +1716,93 @@ public class ComponentAnalyzerTests
         Assert.Empty(ids);
     }
 
+    private const string NameSources = """
+        private enum ExportFormat { Csv, Pdf }
+        private const string Export = "export";
+        private readonly ExportFormat _format = ExportFormat.Csv;
+        private readonly bool _pdf = true;
+        private readonly int _id = 1;
+        private string _name = "export";
+        private readonly (string Name, int Id)[] _rows = [("Trail", 1)];
+        private string GetName() => "export";
+
+        public record Entry(string Name, string? TelemetryName);
+
+        [Parameter]
+        public string? TelemetryName { get; set; }
+
+        [Parameter]
+        public Entry Row { get; set; } = new("Trail", "trail");
+
+        private readonly TbButton _button = new();
+        """;
+
+    [Theory]
+    [InlineData("_name")]
+    [InlineData("GetName()")]
+    [InlineData("_rows[0].Name")]
+    [InlineData("$\"row-{_id}\"")]
+    [InlineData("\"row-\" + _id")]
+    [InlineData("$\"export-{_format}-{_name}\"")]
+    [InlineData("_pdf ? \"export-pdf\" : _name")]
+    [InlineData("_format switch { ExportFormat.Pdf => \"export-pdf\", _ => GetName() }")]
+    [InlineData("Row.Name")]
+    public async Task ComponentAnalyzer_ShouldReportTelemetryNameFromData_WhenTheNameIsntAConstant(string value)
+    {
+        var diagnostics = await RunAsync($$"""
+            __builder.OpenComponent<TbButton>(0);
+            __builder.AddComponentParameter(1, nameof(TbButton.TelemetryName), {{value}});
+            __builder.CloseComponent();
+            """, NameSources);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("TB016", diagnostic.Id);
+        Assert.Equal("TbButton's TelemetryName is built from data, which splits its counts and can record what " +
+            "people work on. Give it a constant name.", diagnostic.GetMessage());
+    }
+
+    [Theory]
+    [InlineData("\"export-csv\"")]
+    [InlineData("Export")]
+    [InlineData("_pdf ? \"export-pdf\" : \"export-csv\"")]
+    [InlineData("_format switch { ExportFormat.Pdf => \"export-pdf\", _ => Export }")]
+    [InlineData("$\"export-{_format}\"")]
+    [InlineData("$\"export-{_pdf}\"")]
+    [InlineData("\"export-\" + _format")]
+    [InlineData("TelemetryName")]
+    [InlineData("Row.TelemetryName")]
+    [InlineData("_button.Class")]
+    public async Task ComponentAnalyzer_ShouldReportNothing_WhenTheNameIsAConstantOrPassedAlong(string value)
+    {
+        var ids = await IdsAsync($$"""
+            __builder.OpenComponent<TbButton>(0);
+            __builder.AddComponentParameter(1, nameof(TbButton.TelemetryName), {{value}});
+            __builder.CloseComponent();
+            """, NameSources);
+
+        Assert.Empty(ids);
+    }
+
+    [Fact]
+    public async Task ComponentAnalyzer_ShouldReportNothing_WhenAComponentOutsideTrailblazorGetsANameFromData()
+    {
+        var ids = await IdsAsync("""
+            __builder.OpenComponent<Counter>(0);
+            __builder.AddComponentParameter(1, nameof(Counter.TelemetryName), _name);
+            __builder.CloseComponent();
+            """, """
+            private string _name = "export";
+
+            public class Counter : ComponentBase
+            {
+                [Parameter]
+                public string? TelemetryName { get; set; }
+            }
+            """);
+
+        Assert.Empty(ids);
+    }
+
     [Fact]
     public void ComponentAnalyzer_ShouldNameOnlyComponentsWithALabelAndAnIcon_WhenItsLabeledTableIsRead()
     {

@@ -17,8 +17,9 @@
             a value that snaps back after the user changes it, a type parameter given under the wrong name, a
             component written outside the one it belongs in, an option whose value isn't its list's type, a slider of
             something other than a number, a tree view or data grid whose parameters don't go together, code written
-            as plain text without its <code>@@</code>, hotkey keys that can't be used as written, and a form with
-            <code>OnSubmit</code> beside <code>OnValidSubmit</code> or <code>OnInvalidSubmit</code>. It also suggests a
+            as plain text without its <code>@@</code>, hotkey keys that can't be used as written, a form with
+            <code>OnSubmit</code> beside <code>OnValidSubmit</code> or <code>OnInvalidSubmit</code>, and a
+            <code>TelemetryName</code> built from data. It also suggests a
             filterable select where an autocomplete opens a known list, and a <code>KeySelector</code> for a tree whose
             items are their own keys and compare by reference.
         </TbText>
@@ -214,6 +215,19 @@
                             <code>OnSubmit</code> with <code>ValidateAsync</code> and remove the other two.
                         </td>
                     </tr>
+                    <tr id="tb016">
+                        <th scope="row">TB016</th>
+                        <td>
+                            A component's <code>TelemetryName</code> is built from data: read from a variable, field,
+                            property or method, such as <code>TelemetryName="@@row.Id"</code>, or text with such a
+                            value in it, such as <code>$"row-{row.Id}"</code>. Each value is a new name, so the counts
+                            split, and the names can carry what people work on.
+                        </td>
+                        <td>
+                            Give it a constant name, such as <code>TelemetryName="export-csv"</code>, or choose among
+                            constants, such as <code>pdf ? "export-pdf" : "export-csv"</code>.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -330,6 +344,15 @@
                 variable are checked by the hotkey as it renders. A hotkey given attributes spread with
                 <code>@@attributes</code> may get <code>AllowCharacterKey</code> from them, so a key people type isn't
                 reported.
+            </li>
+            <li>
+                TB016 counts a constant, a choice among constants with <code>?:</code> or <code>switch</code>, and text
+                whose only values are enums or bools, such as <code>$"export-{format}"</code> with an enum, as a
+                constant name, since each has a few names known as the app builds. A name passed along from a parameter,
+                such as your component's own <code>TelemetryName</code>, or from another object's
+                <code>TelemetryName</code>, such as a menu item's, isn't reported either, since it was set elsewhere.
+                Only Trailblazor's components are checked, so a name given to a component of yours isn't followed to
+                the Trailblazor component inside.
             </li>
         </ul>
 

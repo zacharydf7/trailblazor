@@ -129,7 +129,8 @@
         </ul>
         <DocsCallout Tone="Tone.Warning" Title="Keep names stable, short and few">
             Dashboards group by them. A name made from data, such as a record's id, would split the counts and could
-            leak what users work on.
+            leak what users work on. The analyzer warns about a name built from data in markup:
+            <a href="guides/analyzers#tb016">TB016</a>.
         </DocsCallout>
 
         <DocsHeading Id="what-each-control-counts" Text="What each control counts" Class="docs-section" />
@@ -628,8 +629,8 @@
         """;
 
     private const string CatalogEntry = """
-        // In any .cs file of the app. The page binds
-        // TelemetryName="@($"export-{format}")", so list each name it takes.
+        // In any .cs file of the app. The page chooses the name in code, as in
+        // TelemetryName="@(pdf ? "export-pdf" : "export-csv")", so list each name it takes.
         [assembly: TelemetryCatalogEntry("export-csv", "TbButton")]
         [assembly: TelemetryCatalogEntry("export-pdf", "TbButton")]
         """;

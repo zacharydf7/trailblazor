@@ -117,7 +117,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         Rules.NoAccessibleName, Rules.NoDialogTitle, Rules.ValueWithoutValueChanged, Rules.NoFieldLabel,
         Rules.TypeParameterAsAttribute, Rules.OutsideItsParent, Rules.ItemTypeMismatch, Rules.SliderNotANumber,
         Rules.TreeSetup, Rules.CodeAsText, Rules.KnownListAutocomplete, Rules.ReferenceKeys, Rules.GridSetup,
-        Rules.HotkeyKeys, Rules.SubmitHandlers);
+        Rules.HotkeyKeys, Rules.SubmitHandlers, Rules.TelemetryNameFromData);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -213,6 +213,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         CheckGridSetup(context, usage, types.DataGrid);
         CheckHotkeyKeys(context, usage, types.Hotkey);
         CheckSubmitHandlers(context, usage, types.Form);
+        CheckTelemetryName(context, usage);
 
         if (component.ContainingNamespace.ToDisplayString() == "Trailblazor" && Property(component, "Value") is not null
             && Property(component, "ValueChanged") is not null && usage.Has("Value") && !usage.Has("ValueChanged")
@@ -507,6 +508,37 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    private static void CheckTelemetryName(OperationAnalysisContext context, ComponentUsage usage)
+    {
+        if (usage.Component.ContainingNamespace.ToDisplayString() == "Trailblazor"
+            && usage.Parameters.TryGetValue("TelemetryName", out var name) && IsBuiltFromData(name.Value))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rules.TelemetryNameFromData, name.Location,
+                usage.Component.Name));
+        }
+    }
+
+    // A name that isn't a constant, a choice among constants, or text whose only values are enums or bools, which
+    // have few values each. A parameter, or another TelemetryName, passed along carries a name set elsewhere.
+    private static bool IsBuiltFromData(IOperation? value) => Unwrap(value) switch
+    {
+        null or { ConstantValue.HasValue: true } => false,
+        IConditionalOperation choice => IsBuiltFromData(choice.WhenTrue) || IsBuiltFromData(choice.WhenFalse),
+        ISwitchExpressionOperation choice => choice.Arms.Any(arm => IsBuiltFromData(arm.Value)),
+        IInterpolatedStringOperation text =>
+            text.Parts.OfType<IInterpolationOperation>().Any(hole => IsDataInText(hole.Expression)),
+        IBinaryOperation { OperatorKind: BinaryOperatorKind.Add } join =>
+            IsDataInText(join.LeftOperand) || IsDataInText(join.RightOperand),
+        var other => !IsPassedAlong(other),
+    };
+
+    private static bool IsDataInText(IOperation part) =>
+        Unwrap(part)?.Type is { } type && NonNullable(type) is not { TypeKind: TypeKind.Enum }
+            and not { SpecialType: SpecialType.System_Boolean } && IsBuiltFromData(part);
+
+    private static bool IsPassedAlong(IOperation? value) => value is IPropertyReferenceOperation { Property: var property }
+        && (IsParameter(property) || property.Name == "TelemetryName");
+
     // OpenOnFocus on a list the page already has is there so people can pick without typing, which is a select's
     // job. A select has no Search, FreeText, OnTextChanged, Columns or MinCharacters, and splatted attributes may
     // hold any of them.
@@ -580,10 +612,12 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         null => true,
         { ConstantValue: { HasValue: true, Value: null } } => false,
         IConditionalOperation => false,
-        IPropertyReferenceOperation { Property: var property } => !property.GetAttributes().Any(attribute =>
-            attribute.AttributeClass?.ToDisplayString() == "Microsoft.AspNetCore.Components.ParameterAttribute"),
+        IPropertyReferenceOperation { Property: var property } => !IsParameter(property),
         _ => true,
     };
+
+    private static bool IsParameter(IPropertySymbol property) => property.GetAttributes().Any(attribute =>
+        attribute.AttributeClass?.ToDisplayString() == "Microsoft.AspNetCore.Components.ParameterAttribute");
 
     // Whether each item can be its own key, as the tree view checks with TKey.IsAssignableFrom(TItem).
     private static bool AreOwnKeys(Compilation compilation, INamedTypeSymbol tree)

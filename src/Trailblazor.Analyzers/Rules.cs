@@ -109,4 +109,13 @@ internal static class Rules
         DiagnosticSeverity.Warning, isEnabledByDefault: true, "OnSubmit is raised in place of the form's own " +
         "check, so a form with it never raises OnValidSubmit or OnInvalidSubmit. A form given both throws as it " +
         "renders, which ends a Blazor Server circuit.", Guide + "tb015");
+
+    public static readonly DiagnosticDescriptor TelemetryNameFromData = new("TB016",
+        "A TelemetryName is built from data", "{0}'s TelemetryName is built from data, which splits its counts and " +
+        "can record what people work on. Give it a constant name.", Usage, DiagnosticSeverity.Warning,
+        isEnabledByDefault: true, "Dashboards group counts by TelemetryName. A name read from a variable, field, " +
+        "property or method, or text with such a value in it, is a new name for each value: the counts split, and " +
+        "the names can carry a record's id or what people type. A constant, a choice among constants, text whose " +
+        "only values are enums or bools, and a parameter or another TelemetryName passed along aren't reported.",
+        Guide + "tb016");
 }

@@ -20,3 +20,4 @@ TB012 | Usage | Info | A tree's items are their own keys and compare by referenc
 TB013 | Usage | Warning | A data grid's parameters don't go together
 TB014 | Usage | Warning | A hotkey's keys can't be used as written
 TB015 | Usage | Warning | A form has OnSubmit beside OnValidSubmit or OnInvalidSubmit
+TB016 | Usage | Warning | A TelemetryName is built from data

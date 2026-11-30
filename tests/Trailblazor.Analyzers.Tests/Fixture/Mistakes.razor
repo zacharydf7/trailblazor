@@ -16,6 +16,7 @@
 <TbDataGrid Items="_trails" Virtualize="true" />
 <TbHotkey Keys="g" />
 <TbForm OnSubmit="Save" OnValidSubmit="Save" />
+<TbButton TelemetryName="@($"trail-{_trail}")">Go</TbButton>
 
 @code {
     private string? _trail;
