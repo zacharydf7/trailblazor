@@ -6,8 +6,8 @@ import { markScrollEdges } from '../Trailblazor.Primitives/scroll-edges.js';
 // The arrow keys, Home and End move focus between enabled tabs; with automatic activation they also select it, through
 // `order` rather than a click, so the tab's OnClick hears only clicks. The headers follow the order in which tabs
 // register, so the tabs' order in the markup is reported to `order` too. Delete or Backspace on a closable tab closes
-// it, as on a chip. In a list with data-reorderable, a tab dragged along the list, or moved by Alt+Shift with an arrow
-// along it, Home or End, as a tree's row is, is reported to `order`, and the app moves it.
+// it, as on a chip. In a list with data-reorderable, a drag along the list or Alt+Shift with an arrow along it, Home or
+// End moves a tab as it does a tree's row: the move is reported to `order`, and the app makes it.
 export function attachTabs(list, order, followsSelection) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!list) {

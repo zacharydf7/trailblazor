@@ -15775,7 +15775,7 @@ public static class ExampleCatalog
                     + "`Key`; move the tab in your list there, as `ApplyTo` does. Give each `TbTab` in the loop a "
                     + "`@key`, so a moved tab keeps its panel. The selected tab stays selected, the move is read out "
                     + "once made, and moving a tab doesn't ask `CanChange`, since the selection doesn't change. "
-                    + "Dragging a tab near either end of a row that scrolls scrolls the row.",
+                    + "Dragging a tab near either end of a scrolling row scrolls the row.",
                     typeof(TabsReorderExample)),
                 new("add", "Adding tabs", "`OnAdd` ends the row of tabs with an add button, named by `Labels.Add`, or "
                     + "\"Add tab\" in English. Add a tab there, and select it to show it. The button stays at the row's "
@@ -15836,8 +15836,8 @@ public static class ExampleCatalog
                     + "since a tab can't hold a button.",
                 "With `Reorderable`, each enabled tab names its move keys in `aria-keyshortcuts` and is described by "
                     + "\"Alt+Shift and the arrow keys move this tab.\", which `Labels.MoveHint` rewords. After a move, "
-                    + "\"Falls moved to position 3 of 4.\" is read out politely once the app has made the move, which "
-                    + "`Labels.Moved` rewords. A move the app doesn't make says nothing.",
+                    + "a message such as \"Falls moved to position 3 of 4.\" is read out politely once the app has "
+                    + "made the move, which `Labels.Moved` rewords. A move the app doesn't make says nothing.",
             ],
             Accessibility =
             [
@@ -15862,8 +15862,8 @@ public static class ExampleCatalog
                     + "on a touch screen can't reach the close mark.",
                 "When `CanChange` refuses without asking, tell the user why, such as with a message beside the tabs.",
                 "With `Reorderable`, also offer a way to move a tab without dragging or keys, such as Move left and "
-                    + "Move right in the tab's panel, for people who use one pointer; moving the tab in your list "
-                    + "moves it.",
+                    + "Move right buttons in the tab's panel, for people who can't drag or use the keys; moving the "
+                    + "tab in your list is all it takes.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -15925,7 +15925,8 @@ public static class ExampleCatalog
                 "Both `Tabs` helpers also have `CloseAsync(\"Summary\")`, which clicks the close mark of a tab with "
                     + "an `OnClose`, and `AddAsync()`, which clicks the add button.",
                 "With `Reorderable`, both `Tabs` helpers have `MoveAsync(\"Summary\", 0)`, which moves a tab to a "
-                    + "position as Alt+Shift and the keys do, a place at a time, so `OnReorder` sees each step.",
+                    + "position with Alt+Shift and the keys, as a user would: Home or End for the first or last place, "
+                    + "otherwise the arrow a place at a time, so `OnReorder` sees each step.",
                 "In a browser, `MoveAsync` waits until the tabs show the app's new order. In bUnit, it reports that "
                     + "order as the browser would, so the tabs follow too.",
                 "A drag needs a real pointer, so test one in a browser with `page.Mouse`.",
