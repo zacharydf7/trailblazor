@@ -2,8 +2,8 @@ using System.Text.RegularExpressions;
 
 namespace Trailblazor.Analyzers;
 
-// The attributes a component may pass on to its element: HTML's own, aria-*, data-*, an event such as onclick (as
-// @onclick writes it), and the patterns an app lists in .editorconfig.
+// The attributes a component may pass on to its element: HTML's own and SVG's common ones, aria-*, data-*, an
+// event such as onclick (as @onclick writes it), and the patterns an app lists in .editorconfig.
 internal static class HtmlAttributes
 {
     // The .editorconfig key that lists an app's own attributes, separated by commas, with * for any text.
@@ -27,6 +27,10 @@ internal static class HtmlAttributes
         "download", "fetchpriority", "headers", "href", "hreflang", "ismap", "loading", "loop", "media", "muted",
         "open", "ping", "playsinline", "poster", "preload", "referrerpolicy", "rel", "reversed", "rowspan",
         "sandbox", "scope", "sizes", "span", "srcdoc", "srcset", "start", "target", "usemap", "webkitdirectory",
+        // SVG, which icons, charts and codes draw.
+        "fill", "fill-opacity", "fill-rule", "focusable", "opacity", "preserveaspectratio", "stroke",
+        "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-opacity", "stroke-width",
+        "transform", "viewbox", "xmlns",
     };
 
     private static readonly Regex Event = new("^on[a-z]+$", RegexOptions.CultureInvariant);

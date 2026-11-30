@@ -235,7 +235,8 @@
                         <td>
                             A component is given an attribute under the name one of its parameters had before it was
                             renamed, such as <code>Visible</code> on a <code>TbOverlay</code>, now <code>Open</code>.
-                            The component passes it on to its element, where it does nothing.
+                            Most components pass it on to their element, where it does nothing. One that takes no other
+                            attributes, such as a grid's <code>TbColumn</code>, throws as it renders.
                         </td>
                         <td>
                             Write the name the warning gives. Every rename is listed on the
@@ -245,10 +246,10 @@
                     <tr id="tb018">
                         <th scope="row">TB018</th>
                         <td>
-                            A Trailblazor component is given an attribute that isn't one of its parameters and isn't an
-                            HTML attribute, an <code>aria-*</code> or <code>data-*</code> attribute, or an event such as
-                            <code>onclick</code>, such as a misspelled <code>Lable</code>. The component passes it on to
-                            its element, where it does nothing. A component that takes no attributes beyond its
+                            A Trailblazor component is given an attribute that isn't one of its parameters, such as a
+                            misspelled <code>Lable</code>. The component passes it on to its element, where it does
+                            nothing. An HTML or common SVG attribute, an <code>aria-*</code> or <code>data-*</code>
+                            attribute, or an event such as <code>onclick</code> isn't reported. A component that takes no attributes beyond its
                             parameters, such as a chart's <code>TbXAxis</code>, throws as it renders for any attribute
                             that isn't a parameter, HTML or not.
                         </td>
@@ -266,8 +267,8 @@
 
         <DocsHeading Id="what-it-can-see" Text="What it can see" Class="docs-section" />
         <TbText>
-            The analyzer reads the values written in markup. A name held in a variable or worked out by an expression
-            isn't known until the page runs, so the analyzer leaves it to the component. Most of the controls above
+            The analyzer reads the values written in markup. An accessible name or label held in a variable or worked
+            out by an expression isn't known until the page runs, so the analyzer leaves it to the component. Most of the controls above
             check it when they render and throw if it's blank.
         </TbText>
 
@@ -376,21 +377,24 @@
                 reported.
             </li>
             <li>
-                TB016 counts a constant, a choice among constants with <code>?:</code> or <code>switch</code>, and text
-                whose only values are enums or bools, such as <code>$"export-{format}"</code> with an enum, as a
-                constant name, since each has a few names known as the app builds. A name passed along from a parameter,
-                such as your component's own <code>TelemetryName</code>, or from another object's
-                <code>TelemetryName</code>, such as a menu item's, isn't reported either, since it was set elsewhere.
+                TB016 treats these as constant names, since each has a few names known when the app builds: a constant,
+                a choice among constants with <code>?:</code>, <code>??</code> or <code>switch</code>, and text whose
+                only values are enums or bools, such as <code>$"export-{format}"</code> with an enum. A name passed
+                along from a parameter, such as your component's own <code>TelemetryName</code>, or from another
+                object's <code>TelemetryName</code>, such as a menu item's, isn't reported either, since it was set
+                elsewhere.
                 Only Trailblazor's components are checked, so a name given to a component of yours isn't followed to
                 the Trailblazor component inside.
             </li>
             <li>
-                TB017 checks Trailblazor's components and yours that inherit one. TB018 checks only Trailblazor's own,
-                since a component of yours may read attributes of its own. A parameter's name matches in any case, as
-                Blazor matches it. An event attribute passes TB018 only in
-                lowercase, as <code>@@onclick</code> writes it, so a misspelled parameter such as
-                <code>OnClik</code> is still reported. A renamed parameter gets TB017 instead, and a name shaped like
-                a type parameter on a generic component gets TB005.
+                TB017 checks Trailblazor's components and yours that inherit one, and matches an old name in any case,
+                as Blazor matches a parameter's name.
+            </li>
+            <li>
+                TB018 checks only Trailblazor's own components, since one of yours may read attributes of its own. An
+                event attribute passes only in lowercase, as <code>@@onclick</code> writes it, so a misspelled
+                parameter such as <code>OnClik</code> is still reported. A renamed parameter gets TB017 instead, and a
+                name shaped like a type parameter on a generic component gets TB005.
             </li>
         </ul>
 
@@ -422,10 +426,11 @@
             <code>trailblazor_known_attributes</code> in an <code>.editorconfig</code> section for your
             <code>.razor</code> files. List names or patterns separated by commas, with <code>*</code> for any text.
             The SDK reads the <code>.editorconfig</code> files in the folders above the project's <code>.cs</code>
-            files, so a project of only <code>.razor</code> files lists its file as an <code>EditorConfigFiles</code>
-            item.
+            files, so a project with only <code>.razor</code> files adds its <code>.editorconfig</code> as an
+            <code>EditorConfigFiles</code> item.
         </TbText>
         <CodeBlock Label=".editorconfig" Code="@KnownAttributes" />
+        <CodeBlock Label="MyApp.csproj, with only .razor files" Code="@EditorConfigItem" />
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
@@ -476,6 +481,12 @@
     private const string KnownAttributes = """
         [*.razor]
         trailblazor_known_attributes = hx-*, x-data
+        """;
+
+    private const string EditorConfigItem = """
+        <ItemGroup>
+          <EditorConfigFiles Include=".editorconfig" />
+        </ItemGroup>
         """;
 
     private const string NoWarn = """

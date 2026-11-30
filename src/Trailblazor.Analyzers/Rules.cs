@@ -122,8 +122,8 @@ internal static class Rules
     public static readonly DiagnosticDescriptor RenamedParameter = new("TB017", "A parameter was renamed",
         "{0} has no {1} parameter, which was renamed. Write {2}.", Usage, DiagnosticSeverity.Warning,
         isEnabledByDefault: true, "Most components pass an attribute they don't know on to their element, where it " +
-        "does nothing, so a parameter set under the name it had before a rename still builds but no longer sets " +
-        "anything.", Guide + "tb017");
+        "does nothing, so a parameter set under the name it had before a rename often still builds but no longer " +
+        "sets anything. A component that takes no other attributes throws as it renders.", Guide + "tb017");
 
     public static readonly DiagnosticDescriptor UnknownAttribute = new("TB018",
         "An attribute isn't a parameter or an HTML attribute", "{0} has no {1} parameter{2}", Usage,

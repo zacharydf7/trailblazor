@@ -18,7 +18,8 @@
 <TbForm OnSubmit="Save" OnValidSubmit="Save" />
 <TbButton TelemetryName="@($"trail-{_trail}")">Go</TbButton>
 <TbOverlay Visible="true" />
-<TbButton Lable="Go" hx-get="/trails">Go</TbButton>
+<TbButton Lable="Go">Go</TbButton>
+<TbButton hx-get="/trails">Go</TbButton>
 
 @code {
     private string? _trail;

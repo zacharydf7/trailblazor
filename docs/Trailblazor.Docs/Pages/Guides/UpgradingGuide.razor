@@ -20,9 +20,9 @@
     <ChildContent>
         <DocsHeading Id="renamed" Text="Renamed and removed" Class="docs-section" />
         <DocsCallout Tone="Tone.Warning" Title="Search your markup for the old names">
-            A renamed parameter still set as an attribute isn't a build error: most components pass an attribute they
-            don't know on to their element, where it does nothing. The analyzer warns about one and names its new name
-            (<a href="guides/analyzers#tb017">TB017</a>). Code that calls a renamed member does fail to build.
+            A renamed parameter still set as an attribute isn't always a build error: most components pass an attribute
+            they don't know on to their element, where it does nothing. The analyzer warns about one and gives its new
+            name (<a href="guides/analyzers#tb017">TB017</a>). Code that calls a renamed member does fail to build.
         </DocsCallout>
         @foreach (var changes in UpgradeCatalog.All)
         {

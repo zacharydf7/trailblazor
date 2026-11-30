@@ -529,6 +529,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
     {
         null or { ConstantValue.HasValue: true } => false,
         IConditionalOperation choice => IsBuiltFromData(choice.WhenTrue) || IsBuiltFromData(choice.WhenFalse),
+        ICoalesceOperation choice => IsBuiltFromData(choice.Value) || IsBuiltFromData(choice.WhenNull),
+        IConditionalAccessOperation access => IsBuiltFromData(access.WhenNotNull),
         ISwitchExpressionOperation choice => choice.Arms.Any(arm => IsBuiltFromData(arm.Value)),
         IInterpolatedStringOperation text =>
             text.Parts.OfType<IInterpolationOperation>().Any(hole => IsDataInText(hole.Expression)),

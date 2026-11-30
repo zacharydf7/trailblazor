@@ -1738,6 +1738,7 @@ public class ComponentAnalyzerTests
         public Entry Row { get; set; } = new("Trail", "trail");
 
         private readonly TbButton _button = new();
+        private readonly Entry? _entry = null;
         """;
 
     [Theory]
@@ -1750,6 +1751,8 @@ public class ComponentAnalyzerTests
     [InlineData("_pdf ? \"export-pdf\" : _name")]
     [InlineData("_format switch { ExportFormat.Pdf => \"export-pdf\", _ => GetName() }")]
     [InlineData("Row.Name")]
+    [InlineData("TelemetryName ?? _name")]
+    [InlineData("_entry?.Name")]
     public async Task ComponentAnalyzer_ShouldReportTelemetryNameFromData_WhenTheNameIsntAConstant(string value)
     {
         var diagnostics = await RunAsync($$"""
@@ -1774,6 +1777,8 @@ public class ComponentAnalyzerTests
     [InlineData("\"export-\" + _format")]
     [InlineData("TelemetryName")]
     [InlineData("Row.TelemetryName")]
+    [InlineData("TelemetryName ?? \"export\"")]
+    [InlineData("_entry?.TelemetryName")]
     [InlineData("_button.Class")]
     public async Task ComponentAnalyzer_ShouldReportNothing_WhenTheNameIsAConstantOrPassedAlong(string value)
     {
@@ -1896,6 +1901,7 @@ public class ComponentAnalyzerTests
     [InlineData("aria-label", "")]
     [InlineData("data-testid", "")]
     [InlineData("onclick", "")]
+    [InlineData("stroke-width", "")]
     [InlineData("variant", "")]
     [InlineData("hx-get", "hx-*, x-data")]
     [InlineData("x-data", "hx-*, x-data")]
