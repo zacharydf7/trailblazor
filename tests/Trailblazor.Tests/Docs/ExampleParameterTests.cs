@@ -43,7 +43,6 @@ public partial class ExampleParameterTests
         ["TbBackToTop.Position"] = Plain,
         ["TbBanner.Icon"] = Plain,
         ["TbCard.As"] = Plain,
-        ["TbCard.HeadingLevel"] = Plain,
         ["TbCarousel.Swipeable"] = Plain,
         ["TbContextMenu.Disabled"] = Plain,
         ["TbCopyButton.Disabled"] = Plain,
@@ -148,7 +147,7 @@ public partial class ExampleParameterTests
         "TbDockManager.CompactBelow", "TbDockManager.PoppedOutChanged", "TbDockPanel.AllowPopOut",
         "TbMentionInput.Items", "TbMentionInput.ItemTemplate", "TbMentionInput.OnSearchFailed",
         "TbRichTextEditor.MaxMentionItems", "TbRichTextEditor.MentionItemTemplate", "TbRichTextEditor.MentionSearch",
-        "TbRichTextEditor.OnMentionSearchFailed",
+        "TbRichTextEditor.OnMentionSearchFailed", "TbTreeView.ItemRenamable", "TbTreeView.ShowMoveHandles",
     ];
 
     [Fact]
