@@ -2174,6 +2174,8 @@ Trailblazor.TbForm.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFra
 Trailblazor.TbForm.ChildContent.set -> void
 Trailblazor.TbForm.DataAnnotations.get -> bool
 Trailblazor.TbForm.DataAnnotations.set -> void
+Trailblazor.TbForm.Validator.get -> System.Func<object!, string?, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IDictionary<string!, string![]!>!>!>?
+Trailblazor.TbForm.Validator.set -> void
 Trailblazor.TbForm.Dispose() -> void
 Trailblazor.TbForm.EditContext.get -> Microsoft.AspNetCore.Components.Forms.EditContext?
 Trailblazor.TbForm.EditContext.set -> void

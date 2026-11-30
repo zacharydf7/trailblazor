@@ -8,6 +8,7 @@
         <TbTableOfContentsItem TargetId="required-fields" Text="Required fields and messages" />
         <TbTableOfContentsItem TargetId="custom-validation" Text="Custom validation" />
         <TbTableOfContentsItem TargetId="model-and-data-annotations" Text="Model and data annotations" />
+        <TbTableOfContentsItem TargetId="fluentvalidation" Text="FluentValidation and other validators" />
         <TbTableOfContentsItem TargetId="your-own-edit-context" Text="Your own edit context" />
         <TbTableOfContentsItem TargetId="server-errors" Text="Server errors" />
         <TbTableOfContentsItem TargetId="when-validation-runs" Text="When validation runs" />
@@ -142,6 +143,53 @@
         </TbText>
         <CodeBlock Label="Checking nested objects" Code="@Nested" />
 
+        <DocsHeading Id="fluentvalidation" Text="FluentValidation and other validators" Class="docs-section" />
+        <TbText>
+            A validator from a library such as FluentValidation plugs in three ways. Trailblazor itself takes no
+            dependency on any of them: the app adds FluentValidation, and Blazilla for the third way. The examples on
+            the Form page use a small class in place of FluentValidation, so they run without the package.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Per field</TbText>
+        <TbText>
+            A field's <code>Validation</code> can ask the validator about the property it edits. The model already
+            holds the new value when <code>Validation</code> runs, so the check can read it there.
+        </TbText>
+        <CodeBlock Label="A validator per field" Code="@PerField" />
+        <TbText>
+            <a href="components/form#validator-per-field">A validator per field</a> on the Form page shows this running.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">For the whole model</TbText>
+        <TbText>
+            Give the form a <code>Model</code> and a <code>Validator</code>. When a field bound to one of the model's
+            properties changes, the form calls <code>Validator</code> with that property's name; on a submit or
+            <code>ValidateAsync()</code>, it calls it with no name to check the whole model. It returns messages by
+            property name, as FluentValidation's <code>ToDictionary()</code> does, and each field shows its property's
+            messages. A call for one property keeps only that property's messages. From the check of the whole model,
+            a message under any other name, such as an empty one for the whole model, shows in <code>Errors</code> and
+            a <a href="components/validation-summary">validation summary</a>.
+        </TbText>
+        <CodeBlock Label="A validator for the whole model" Code="@WholeModel" />
+        <TbText>
+            Async rules, such as <code>MustAsync</code>, work here: a newer value cancels the running call through its
+            token, and a submit and <code>ValidateAsync()</code> wait for every call before deciding. Per-property calls
+            name only the model's own properties, so a change to a nested object's property is checked on submit, and a
+            nested rule's message shows in the summary rather than under the field. A call that throws goes to the
+            renderer, and when the check of the whole model throws, that submit or <code>ValidateAsync()</code>
+            fails.
+            <a href="components/form#validator-for-the-model">A validator for the whole model</a> on the Form page
+            shows this running.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">With a validator component</TbText>
+        <TbText>
+            A component that validates the form's <code>EditContext</code>, such as <code>FluentValidator</code> from
+            the Blazilla package, goes inside the form, as a <code>DataAnnotationsValidator</code> would. Each field
+            shows the messages it adds, they make <code>IsValid</code> false, and a failed submit moves focus to the
+            first one. On .NET 10 the form validates its <code>EditContext</code> without waiting, though, so a submit
+            can't wait for a component's async rules. Put those in <code>Validator</code>, or call Blazilla's
+            <code>editContext.ValidateAsync()</code> yourself from <code>OnSubmit</code>.
+        </TbText>
+        <CodeBlock Label="A validator component" Code="@Component" />
+
         <DocsHeading Id="your-own-edit-context" Text="Your own edit context" Class="docs-section" />
         <TbText>
             A form makes an <code>EditContext</code> for its model. Pass your own when you need more from it, such as
@@ -190,6 +238,13 @@
                         <td>When a value changes, for that field; when the form validates, for the whole model</td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>Validator</code></th>
+                        <td>
+                            When a value changes, for that property; on a submit or <code>ValidateAsync()</code>, for
+                            the whole model. Each message shows once the call answers
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>Error</code></th>
                         <td>As soon as the parent sets it</td>
                     </tr>
@@ -199,7 +254,8 @@
         <TbText>
             The form validates on a submit, and when you call <code>ValidateAsync()</code>. A text field's value changes
             as the user leaves it or presses Enter, or as they type with <code>UpdateOnInput</code>.
-            <code>ResetValidationAsync()</code> hides the fields' messages again, as on a form nobody has touched.
+            <code>ResetValidationAsync()</code> hides the fields' messages and <code>Validator</code>'s again, as on a
+            form nobody has touched.
         </TbText>
         <TbText>
             <code>@@bind-IsValid</code> is different. It updates as the form changes and never shows a message.
@@ -451,6 +507,59 @@
             [StringLength(80)]
             public string? Site { get; set; }
         }
+        """;
+
+    private const string PerField = """
+        // TripValidator.cs
+        public sealed class TripValidator : AbstractValidator<Trip>
+        {
+            public TripValidator() => RuleFor(trip => trip.Code).Matches("^[A-Za-z]{2}[0-9]+$")
+                .WithMessage("Enter two letters and a number, such as PC12.");
+        }
+
+        // TripForm.razor
+        <TbTextField Label="Trail code" @bind-Value="_trip.Code" Validation="_ => Check(nameof(Trip.Code))" />
+
+        @code {
+            private readonly Trip _trip = new();
+            private readonly TripValidator _validator = new();
+
+            private IEnumerable<string> Check(string property) =>
+                _validator.Validate(_trip, options => options.IncludeProperties(property))
+                    .Errors.Select(error => error.ErrorMessage);
+        }
+        """;
+
+    private const string WholeModel = """
+        <TbForm Model="_booking" Validator="CheckAsync" OnValidSubmit="BookAsync">
+            <TbTextField Label="Hut" @bind-Value="_booking.Hut" Required />
+            <TbButton Type="ButtonType.Submit">Book hut</TbButton>
+        </TbForm>
+
+        @code {
+            private readonly Booking _booking = new();
+            // Has RuleFor(booking => booking.Hut).MustAsync(HasRoomAsync), which asks the server.
+            [Inject]
+            private IValidator<Booking> BookingValidator { get; set; } = default!;
+
+            private async Task<IDictionary<string, string[]>> CheckAsync(object model, string? property,
+                CancellationToken token)
+            {
+                var result = property is null
+                    ? await BookingValidator.ValidateAsync((Booking)model, token)
+                    : await BookingValidator.ValidateAsync((Booking)model,
+                        options => options.IncludeProperties(property), token);
+                return result.ToDictionary();
+            }
+        }
+        """;
+
+    private const string Component = """
+        <TbForm Model="_trip" OnValidSubmit="PlanAsync">
+            <FluentValidator />
+            <TbTextField Label="Trail code" @bind-Value="_trip.Code" />
+            <TbButton Type="ButtonType.Submit">Plan trip</TbButton>
+        </TbForm>
         """;
 
     private const string ServerError = """

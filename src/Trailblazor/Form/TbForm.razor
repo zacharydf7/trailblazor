@@ -66,6 +66,12 @@
     private bool? _modelPasses;
     private ControlTelemetry? _telemetry;
     private (bool Disabled, bool ReadOnly) _fieldState;
+    private ValidationMessageStore? _validatorMessages;
+    // Validator's calls: the last whole-model call, and the latest call for each property changed since it began.
+    private readonly Dictionary<string, (CancellationTokenSource Cancel, Task Answer)> _propertyCalls = [];
+    private (CancellationTokenSource Cancel, Task Answer)? _modelCall;
+    // Whether Validator's last check of the whole model threw, which fails the validation that started it.
+    private bool _validatorFailed;
 
     /// <inheritdoc />
     public TbForm() => _editContext = new EditContext(_noModel);
@@ -89,6 +95,20 @@
     /// objects.</summary>
     [Parameter]
     public bool DataAnnotations { get; set; }
+
+    /// <summary>Checks the model with a validator of your own, such as a FluentValidation one. When a field bound to
+    /// one of the model's own properties changes, it's called with the model, that property's name and a cancellation
+    /// token; on a submit or <see cref="ValidateAsync"/>, it's called with a null name to check the whole model. It
+    /// returns messages by property name, as FluentValidation's <c>ToDictionary()</c> does, and a field bound to a
+    /// property shows that property's messages. A call for one property keeps only that property's messages; only the
+    /// check of the whole model shows the rest, such as those under an empty name for the whole model, in
+    /// <see cref="Errors"/>. A newer call for the same property, a check of the whole model, a reset or
+    /// <see cref="ResetValidationAsync"/> cancels a call still running, and its answer is dropped.
+    /// <see cref="ValidateAsync"/> and a submit wait for every call. A call that throws goes to the renderer, as a
+    /// field's <c>ValidationAsync</c> does, and a check of the whole model that throws makes that validation fail. It
+    /// needs a <see cref="Model"/> or an <see cref="EditContext"/>.</summary>
+    [Parameter]
+    public Func<object, string?, CancellationToken, Task<IDictionary<string, string[]>>>? Validator { get; set; }
 
     /// <summary>Names the form, so it posts as a static SSR form.</summary>
     [Parameter]
@@ -299,7 +319,31 @@
             _editContext.OnValidationStateChanged -= OnValidationStateChanged;
             _annotations?.Dispose();
             _annotations = null;
+            CancelValidatorCalls();
+            _validatorFailed = false;
+            _validatorMessages?.Clear();
+            _validatorMessages = null;
             _editContext = context;
+        }
+
+        if (Validator is not null)
+        {
+            if (ReferenceEquals(_editContext.Model, _noModel))
+            {
+                throw new InvalidOperationException($"{nameof(TbForm)} needs a {nameof(Model)} or an "
+                    + $"{nameof(EditContext)} for its {nameof(Validator)} to check.");
+            }
+
+            _validatorMessages ??= new ValidationMessageStore(_editContext);
+        }
+        else if (_validatorMessages is not null)
+        {
+            // A Validator taken away takes its messages and running calls with it.
+            CancelValidatorCalls();
+            _validatorFailed = false;
+            _validatorMessages.Clear();
+            _validatorMessages = null;
+            _editContext.NotifyValidationStateChanged();
         }
 
         if (DataAnnotations != _annotations is not null)
@@ -364,11 +408,15 @@
     {
         // Code may have changed the model without any field reporting it.
         _modelPasses = null;
-        bool valid;
+        if (Validator is not null)
+        {
+            CallValidator(null);
+        }
+
         _edits++;
         try
         {
-            valid = _editContext.Validate();
+            _editContext.Validate();
             // Validate only asks the fields to check themselves, so they are told to show what they found.
             _editContext.NotifyValidationStateChanged();
         }
@@ -377,15 +425,16 @@
             _edits--;
         }
 
-        // A field's ValidationAsync may still be running, and its answer counts toward whether the form is valid. A
-        // newer value can start another check while the form waits, so it waits until none is running.
-        while (_fields.Select(field => field.CheckingAsync()).Where(check => !check.IsCompleted).ToList() is
-            { Count: > 0 } running)
+        // A field's ValidationAsync or a Validator call may still be running, and its answer counts toward whether the
+        // form is valid. A newer value can start another while the form waits, so it waits until none is running.
+        while (_fields.Select(field => field.CheckingAsync()).Concat(ValidatorCalls())
+            .Where(check => !check.IsCompleted).ToList() is { Count: > 0 } running)
         {
             await Task.WhenAll(running);
         }
 
-        valid = valid && !_editContext.GetValidationMessages().Any() && !_fields.Any(field => field.AwaitsCheck());
+        var valid = !_validatorFailed && !_editContext.GetValidationMessages().Any()
+            && !_fields.Any(field => field.AwaitsCheck());
         await ReportAsync();
         return valid;
     }
@@ -394,15 +443,20 @@
     /// meanwhile. It raises no event of its own; a field's <c>ValidationStatusChanged</c> is the one to watch.</summary>
     public bool IsValidating => _fields.Any(member => member.IsChecking());
 
-    /// <summary>Hides the messages from the fields' own <c>Required</c> and <c>Validation</c> checks, as on a form the
-    /// user hasn't touched yet.
-    /// Messages a validator such as <c>DataAnnotationsValidator</c> added stay until it validates again.</summary>
+    /// <summary>Hides the messages from the fields' own <c>Required</c> and <c>Validation</c> checks and from
+    /// <see cref="Validator"/>, as on a form the user hasn't touched yet, and cancels any <see cref="Validator"/> call
+    /// still running. Messages a validator such as <c>DataAnnotationsValidator</c> added stay until it validates
+    /// again.</summary>
     public async Task ResetValidationAsync()
     {
         foreach (var field in _fields)
         {
             field.HideMessages();
         }
+
+        CancelValidatorCalls();
+        _validatorMessages?.Clear();
+        _validatorFailed = false;
 
         _edits++;
         try
@@ -418,13 +472,14 @@
     }
 
     /// <summary>Takes every field back to the value its parent last gave it, or its value when
-    /// <see cref="MarkAsSavedAsync"/> last ran, updating what it's bound to, and hides
-    /// the messages from the fields' own checks and from <see cref="DataAnnotations"/>, as a button with
-    /// <see cref="ButtonType.Reset"/> does. Focus stays where it is. A field's <c>Error</c> from the parent stays. A
-    /// message from a validator inside the form stays too, unless the reset changes the field's value, in which case the
-    /// validator checks the field again. A value the parent set in answer to an edit, such as a trimmed one, is the value
-    /// the field goes back to. Text still being typed in a focused input isn't part of the reset: if the field's value
-    /// doesn't change, the text stays and becomes the value once it's committed.</summary>
+    /// <see cref="MarkAsSavedAsync"/> last ran, updating what it's bound to, and hides the messages from the fields'
+    /// own checks, from <see cref="DataAnnotations"/> and from <see cref="Validator"/>, as a button with
+    /// <see cref="ButtonType.Reset"/> does. It also cancels any <see cref="Validator"/> call still running. Focus stays
+    /// where it is. A field's <c>Error</c> from the parent stays. A message from a validator inside the form stays
+    /// too, unless the reset changes the field's value, in which case the validator checks the field again. A value
+    /// the parent set in answer to an edit, such as a trimmed one, is the value the field goes back to. Text still
+    /// being typed in a focused input isn't part of the reset: if the field's value doesn't change, the text stays and
+    /// becomes the value once it's committed.</summary>
     public async Task ResetAsync()
     {
         _modelPasses = null;
@@ -443,6 +498,9 @@
                 _annotations = _editContext.EnableDataAnnotationsValidation(Services);
             }
 
+            CancelValidatorCalls();
+            _validatorMessages?.Clear();
+            _validatorFailed = false;
             _editContext.MarkAsUnmodified();
             _editContext.NotifyValidationStateChanged();
         }
@@ -597,7 +655,113 @@
     private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
     {
         _modelPasses = null;
+        // Only the model's own properties have a name the Validator knows; a nested object's are checked on submit.
+        if (Validator is not null && ReferenceEquals(e.FieldIdentifier.Model, _editContext.Model))
+        {
+            CallValidator(e.FieldIdentifier.FieldName);
+        }
+
         ReportFromEvent();
+    }
+
+    // Calls Validator for one property, or for the whole model when the name is null, which replaces every call
+    // still running.
+    private void CallValidator(string? property)
+    {
+        if (property is null)
+        {
+            CancelValidatorCalls();
+            _validatorFailed = false;
+        }
+        else if (_propertyCalls.TryGetValue(property, out var stale))
+        {
+            stale.Cancel.Cancel();
+        }
+
+        var cancel = new CancellationTokenSource();
+        var answer = CallValidatorAsync(property, cancel.Token);
+        if (property is null)
+        {
+            _modelCall = (cancel, answer);
+        }
+        else
+        {
+            _propertyCalls[property] = (cancel, answer);
+        }
+    }
+
+    private async Task CallValidatorAsync(string? property, CancellationToken token)
+    {
+        bool atOnce;
+        IDictionary<string, string[]> found;
+        try
+        {
+            var call = Validator!(_editContext.Model, property, token);
+            atOnce = call.IsCompleted;
+            found = await call;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception exception)
+        {
+            // As with a field's ValidationAsync, the failure goes to the renderer, and a failed whole-model check fails
+            // the validation that started it.
+            _validatorFailed |= property is null && !token.IsCancellationRequested;
+            await DispatchExceptionAsync(exception);
+            return;
+        }
+
+        if (token.IsCancellationRequested)
+        {
+            return;
+        }
+
+        var shown = _fields.Select(field => (Field: field, Before: field.ShownErrors().ToList())).ToList();
+        if (property is null)
+        {
+            // A property a field changed since this call began has a newer call of its own, so it keeps its messages.
+            var newer = _propertyCalls.Keys.ToDictionary(name => name, name => _validatorMessages![Of(name)].ToArray());
+            _validatorMessages!.Clear();
+            foreach (var (name, messages) in found.Where(pair => !newer.ContainsKey(pair.Key)).Concat(newer))
+            {
+                _validatorMessages.Add(Of(name), messages);
+            }
+        }
+        else
+        {
+            _validatorMessages!.Clear(Of(property));
+            _validatorMessages.Add(Of(property), found.TryGetValue(property, out var messages) ? messages : []);
+        }
+
+        _editContext.NotifyValidationStateChanged();
+        // Only a property call that answered later reads out its new messages: one that answered at once did so inside
+        // the field's edit, which already read them out, and a submit reads out nothing.
+        if (property is not null && !atOnce)
+        {
+            foreach (var (field, before) in shown)
+            {
+                field.AnnounceNewErrors(before);
+            }
+        }
+    }
+
+    private FieldIdentifier Of(string property) => new(_editContext.Model, property);
+
+    private IEnumerable<Task> ValidatorCalls() =>
+        _propertyCalls.Values.Select(call => call.Answer).Concat(_modelCall is { } model ? [model.Answer] : []);
+
+    private void CancelValidatorCalls()
+    {
+        foreach (var call in _propertyCalls.Values)
+        {
+            call.Cancel.Cancel();
+        }
+
+        _propertyCalls.Clear();
+        _modelCall?.Cancel.Cancel();
+        _modelCall = null;
     }
 
     private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs e) => ReportFromEvent();
@@ -690,7 +854,7 @@
         var options = Services.GetService<IOptions<ValidationOptions>>()?.Value;
         if (options is null || !options.TryGetValidatableTypeInfo(model.GetType(), out var type))
         {
-            return Validator.TryValidateObject(model, validation, null, true);
+            return System.ComponentModel.DataAnnotations.Validator.TryValidateObject(model, validation, null, true);
         }
 
         var context = new ValidateContext { ValidationOptions = options, ValidationContext = validation };
@@ -711,5 +875,6 @@
         _editContext.OnFieldChanged -= OnFieldChanged;
         _editContext.OnValidationStateChanged -= OnValidationStateChanged;
         _annotations?.Dispose();
+        CancelValidatorCalls();
     }
 }

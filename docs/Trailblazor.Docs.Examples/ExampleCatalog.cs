@@ -8026,9 +8026,9 @@ public static class ExampleCatalog
                 new("check-status", "Showing a check's status", "`ShowValidationStatus` shows \"Checking…\" and a "
                     + "spinner under the field while its check runs, a check mark and `ValidMessage` once it passes, "
                     + "and an icon beside each error. `ValidationStatusChanged` says when the status changes; here it "
-                    + "turns off the button until the check answers. The form's `IsValidating` says whether any check is "
-                    + "running. `TrailblazorOptions.Fields` turns the status on for every field and sets its icons; "
-                    + "`StatusTemplate` draws it your own way, as "
+                    + "turns off the button until the check answers. The form's `IsValidating` says whether any "
+                    + "field's check is running. `TrailblazorOptions.Fields` turns the status on for every field and "
+                    + "sets its icons; `StatusTemplate` draws it your own way, as "
                     + "[Your own check status](components/form#status-template) shows.",
                     typeof(FormCheckStatusExample)),
                 new("status-template", "Your own check status", "`CheckingMessage` words the text shown while a "
@@ -8039,6 +8039,15 @@ public static class ExampleCatalog
                 new("model-and-annotations", "Model and data annotations", "`Model` and `DataAnnotations` check a "
                     + "class's annotations alongside the fields' own checks. Here each field's `Required` covers "
                     + "empty values, and the annotations cover the rest.", typeof(FormModelExample)),
+                new("validator-per-field", "A validator per field", "A field's `Validation` can ask a validator from a "
+                    + "library such as FluentValidation about the property the field edits. Here a small class stands "
+                    + "in for the validator, and the [guide](guides/forms#fluentvalidation) shows the FluentValidation "
+                    + "code.", typeof(FormValidatorFieldExample)),
+                new("validator-for-the-model", "A validator for the whole model", "`Validator` checks the model with "
+                    + "a validator of your own: the changed property when a field changes, and the whole model on "
+                    + "submit. It answers with messages by property name, and each field shows its own. The hut check "
+                    + "takes time, as an async rule does, so you can see a newer value cancel the call still running "
+                    + "and a submit wait for it.", typeof(FormValidatorExample)),
                 new("your-own-edit-context", "Your own edit context", "An `EditContext` of your own tells you what "
                     + "has changed, and can clear that after a save. `ResetValidationAsync` hides the messages again "
                     + "after an undo.", typeof(FormEditContextExample)),
@@ -8141,6 +8150,18 @@ public static class ExampleCatalog
                 new("`@bind-IsValid` checks the fields' `Validation`, and with `DataAnnotations` the model's "
                     + "annotations, without showing any message. When the app calls `AddValidation` and marks the "
                     + "model `[ValidatableType]`, it checks nested objects too, as a submit does."),
+                new("`@bind-IsValid` counts a `Validator`'s messages once they show. The form calls `Validator` only "
+                    + "when a field changes, on a submit or on `ValidateAsync()`, so a property no field has changed "
+                    + "counts as passing until a submit."),
+                new("`Validator` is called per property only for the model's own properties. A change to a nested "
+                    + "object's property is checked with the whole model, on a submit or `ValidateAsync()`, and "
+                    + "messages under a nested name such as `Camp.Site` show in `Errors` and a validation summary, not "
+                    + "under a field."),
+                new("`IsValidating` and a field's `ShowValidationStatus` follow `ValidationAsync` checks only; a "
+                    + "running `Validator` call doesn't count."),
+                new("A `Validator` call that throws goes to the renderer, where an error boundary catches it, as a "
+                    + "field's `ValidationAsync` does. When the check of the whole model throws, that submit or "
+                    + "`ValidateAsync()` fails."),
                 new("A field's `Error`, like a `Required` field left empty, keeps the form from submitting and "
                     + "`IsValid` false. `Invalid` marks a field without a message and doesn't stop a submit."),
                 new("A field bound to a `[Required]` text or nullable property is marked required. It shows one "
@@ -8178,8 +8199,11 @@ public static class ExampleCatalog
                     + "show.",
                 "To check one field, look at its input: `ToHaveAttributeAsync(\"aria-invalid\", \"true\")`, and its "
                     + "message with `ToHaveAccessibleDescriptionAsync`.",
-                "A `ValidationAsync` message shows only once its check answers, so wait for it: use "
+                "A `ValidationAsync` or `Validator` message shows only once its check answers, so wait for it: use "
                     + "`WaitForAssertion` in bUnit, or let Playwright's assertions retry.",
+                "To test a form with a FluentValidation validator, render it with the real validator; nothing needs "
+                    + "faking. To control when an async rule answers, give `Validator` a function that returns a "
+                    + "`TaskCompletionSource`'s task, and complete it inside `cut.InvokeAsync`.",
                 "Each field's own helper, such as `TextField(label).EnterAsync(text)`, is on that field's page: "
                     + "[text field](components/text-field), [number field](components/number-field) and "
                     + "[checkbox](components/checkbox) for the ones the test above uses.",

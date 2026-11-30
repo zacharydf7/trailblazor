@@ -1,0 +1,53 @@
+<TbForm Model="_booking" Validator="_rules.ValidateAsync" OnValidSubmit="Book" OnInvalidSubmit="() => _booked = null"
+        aria-label="Hut booking" Style="max-inline-size: 24rem">
+    <TbTextField Label="Hut" @bind-Value="_booking.Hut" Required RequiredMessage="Enter the hut to stay in."
+                 HelperText="Alder and Birch are full." />
+    <TbNumberField Label="Group size" @bind-Value="_booking.Size" Required RequiredMessage="Enter the group size." />
+    <TbButton Type="ButtonType.Submit">Book hut</TbButton>
+    <output>@_booked</output>
+</TbForm>
+
+@code {
+    private readonly Booking _booking = new();
+    private readonly BookingRules _rules = new();
+    private string? _booked;
+
+    private void Book() => _booked = $"Booked {_booking.Hut} for {_booking.Size} people.";
+
+    private sealed class Booking
+    {
+        public string? Hut { get; set; }
+
+        public int? Size { get; set; }
+    }
+
+    // Stands in for a FluentValidation validator, whose ValidateAsync result's ToDictionary() answers the same way.
+    private sealed class BookingRules
+    {
+        private static readonly string[] Full = ["Alder", "Birch"];
+
+        public async Task<IDictionary<string, string[]>> ValidateAsync(object model, string? property,
+            CancellationToken token)
+        {
+            var booking = (Booking)model;
+            var found = new Dictionary<string, string[]>();
+            if (property is null or nameof(Booking.Size) && booking.Size is > 12)
+            {
+                found[nameof(Booking.Size)] = ["Enter a group of 12 people or fewer."];
+            }
+
+            if (property is null or nameof(Booking.Hut) && !string.IsNullOrWhiteSpace(booking.Hut))
+            {
+                // Stands in for an async rule, such as a FluentValidation MustAsync that asks the server whether the
+                // hut has room.
+                await Task.Delay(400, token);
+                if (Full.Contains(booking.Hut.Trim(), StringComparer.OrdinalIgnoreCase))
+                {
+                    found[nameof(Booking.Hut)] = ["That hut is full. Choose another hut."];
+                }
+            }
+
+            return found;
+        }
+    }
+}

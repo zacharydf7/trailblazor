@@ -1,0 +1,38 @@
+@using System.Text.RegularExpressions
+
+<TbForm aria-label="Trip plan" OnValidSubmit="Plan" OnInvalidSubmit="() => _planned = null"
+        Style="max-inline-size: 24rem">
+    <TbTextField Label="Trail code" @bind-Value="_trip.Code" Required RequiredMessage="Enter the trail code."
+                 Validation="_ => _rules.Check(_trip, nameof(Trip.Code))" />
+    <TbNumberField Label="Group size" @bind-Value="_trip.Size" Required RequiredMessage="Enter the group size."
+                   Validation="_ => _rules.Check(_trip, nameof(Trip.Size))" />
+    <TbButton Type="ButtonType.Submit">Plan trip</TbButton>
+    <output>@_planned</output>
+</TbForm>
+
+@code {
+    private readonly Trip _trip = new();
+    private readonly TripRules _rules = new();
+    private string? _planned;
+
+    private void Plan() => _planned = $"Planned {_trip.Code} for {_trip.Size} people.";
+
+    private sealed class Trip
+    {
+        public string? Code { get; set; }
+
+        public int? Size { get; set; }
+    }
+
+    // Stands in for a FluentValidation validator, which the Forms guide shows checking one property the same way.
+    private sealed class TripRules
+    {
+        public IEnumerable<string> Check(Trip trip, string property) => property switch
+        {
+            nameof(Trip.Code) when !Regex.IsMatch(trip.Code ?? "", "^[A-Za-z]{2}[0-9]+$") =>
+                ["Enter two letters and a number, such as PC12."],
+            nameof(Trip.Size) when trip.Size is not (>= 1 and <= 12) => ["Enter a group of 1 to 12 people."],
+            _ => [],
+        };
+    }
+}

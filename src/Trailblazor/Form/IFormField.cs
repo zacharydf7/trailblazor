@@ -9,6 +9,9 @@ internal interface IFormField
     // The messages the field shows under it now.
     IReadOnlyList<string> ShownErrors();
 
+    // Reads out the messages the field shows now that it didn't before, as its own edits do.
+    void AnnounceNewErrors(List<string> before);
+
     // The id of the element a link to the field points at: its control, or the element holding its controls.
     string ControlId { get; }
 

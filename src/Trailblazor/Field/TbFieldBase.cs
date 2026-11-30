@@ -1024,6 +1024,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     IReadOnlyList<string> IFormField.ShownErrors() => Errors;
 
+    void IFormField.AnnounceNewErrors(List<string> before) => AnnounceNewErrors(before);
+
     string IFormField.ControlId => ControlId;
 
     // The element a link to the field points at: the input, or what a field without one input renders instead.

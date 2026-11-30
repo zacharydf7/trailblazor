@@ -324,4 +324,47 @@ public class FormExampleTests : DocsTest
         cut.WaitForAssertion(() => Assert.Equal("That name is taken.",
             cut.Find("[data-part=error]").TextContent.Trim()), TimeSpan.FromSeconds(5));
     }
+
+    [Fact]
+    public async Task ValidatorFieldExample_ShouldShowTheRulesMessageAndThenPlan_WhenTheCodeIsFixed()
+    {
+        var cut = Render<FormValidatorFieldExample>();
+        await cut.Tb().NumberField("Group size").EnterAsync("4");
+
+        await Field(cut, "Trail code").ChangeAsync(new() { Value = "12" });
+        Assert.Equal("Enter two letters and a number, such as PC12.", cut.Find("[data-part=error]").TextContent.Trim());
+        await Field(cut, "Trail code").ChangeAsync(new() { Value = "PC12" });
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Empty(cut.FindAll("[data-part=error]"));
+        Assert.Equal("Planned PC12 for 4 people.", cut.Find("output").TextContent);
+    }
+
+    [Fact]
+    public async Task ValidatorExample_ShouldSayTheHutIsFullAndNotBook_WhenSubmittedWithAFullHut()
+    {
+        var cut = Render<FormValidatorExample>();
+        await cut.Tb().NumberField("Group size").EnterAsync("4");
+        await Field(cut, "Hut").ChangeAsync(new() { Value = "Alder" });
+
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal("That hut is full. Choose another hut.", cut.Find("[data-part=error]").TextContent.Trim());
+        Assert.Empty(cut.Find("output").TextContent);
+    }
+
+    [Fact]
+    public async Task ValidatorExample_ShouldSayTheHutIsFullAndThenBook_WhenAnotherHutIsChosen()
+    {
+        var cut = Render<FormValidatorExample>();
+        await cut.Tb().NumberField("Group size").EnterAsync("4");
+
+        await Field(cut, "Hut").ChangeAsync(new() { Value = "Birch" });
+        cut.WaitForAssertion(() => Assert.Equal("That hut is full. Choose another hut.",
+            cut.Find("[data-part=error]").TextContent.Trim()), TimeSpan.FromSeconds(5));
+        await Field(cut, "Hut").ChangeAsync(new() { Value = "Cedar" });
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal("Booked Cedar for 4 people.", cut.Find("output").TextContent);
+    }
 }
