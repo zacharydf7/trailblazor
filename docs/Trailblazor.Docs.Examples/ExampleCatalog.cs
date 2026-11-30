@@ -945,17 +945,50 @@ public static class ExampleCatalog
                 new("progress", "Progress", "`Icon` puts an icon in an event's dot, such as a check for a step that's "
                     + "done. Say in the title which event is the current one, since the color alone doesn't reach "
                     + "everyone.", typeof(TimelineProgressExample)),
+                new("row", "In a row", "`Row` lays the events out side by side, such as an order's progress along the "
+                    + "top of its page, here with its titles above the line. Each event takes at least 10rem, and a "
+                    + "timeline wider than its box scrolls sideways.", typeof(TimelineRowExample)),
+                new("sides", "Sides", "`Position` puts the events after the line with `End`, the default, before it "
+                    + "with `Start`, or on each side in turn with `Alternate`. In a row, start is above the line and "
+                    + "end is below it. An alternating column folds into one column on a window narrower than 768px, "
+                    + "the medium breakpoint.", typeof(TimelineAlternateExample)),
+                new("opposite", "Opposite content", "`Opposite` puts content across the line from an event, such as "
+                    + "the elevation at each stop on a hike. The event's `Time` moves there too, above that content. "
+                    + "To keep the time with the event instead, leave `Time` out and put a "
+                    + "[timestamp](components/timestamp) in its content, under the title.",
+                    typeof(TimelineOppositeExample)),
+                new("newest-first", "Newest first", "`Reverse` says the events are listed newest first, as an "
+                    + "activity feed lists them. The list then carries `reversed` for code that reads it; screen "
+                    + "readers announce each event's position in the order shown. List the events newest first "
+                    + "yourself, such as by looping over them in reverse.", typeof(TimelineReverseExample)),
             ],
-            Api = [typeof(TbTimeline), typeof(TbTimelineItem)],
+            Api = [typeof(TbTimeline), typeof(TbTimelineItem), typeof(TimelinePosition)],
             Anatomy = """
-                <TbTimeline AriaLabel="…">
-                    <TbTimelineItem Title="…" Time="…" Tone="…">…</TbTimelineItem>
+                <TbTimeline AriaLabel="…" Row="…" Position="…" Reverse="…">
+                    <TbTimelineItem Title="…" Time="…" Tone="…">
+                        <Opposite>…</Opposite>
+                        <ChildContent>…</ChildContent>
+                    </TbTimelineItem>
                 </TbTimeline>
                 """,
+            Keyboard =
+            [
+                new(["Left", "Right"], "Scrolls the events sideways, as in any box that scrolls.")
+                    { When = "On a row" },
+            ],
+            RightToLeftKeys = "Left scrolls toward the later events and Right toward the earlier ones, as the row runs "
+                + "from right to left.",
             Labeling =
             [
                 "A list named by `AriaLabel`. Screen readers hear each event's place in it, as in \"2 of 4\". Leave "
-                    + "`AriaLabel` out when a heading just before the timeline already names it.",
+                    + "`AriaLabel` out of a column timeline when a heading just before it already names it.",
+                "A `Row` timeline is always a tab stop, so it needs a name: `AriaLabel`, or `aria-labelledby` pointing "
+                    + "at its heading.",
+            ],
+            Announcements =
+            [
+                "Tabbing to a `Row` timeline, screen readers hear a list by its name and its number of events. A "
+                    + "column timeline takes no focus.",
             ],
             Accessibility =
             [
@@ -963,6 +996,13 @@ public static class ExampleCatalog
                     + "content.",
                 "In forced-colors mode, such as Windows high contrast, the dots and the line keep the system's text "
                     + "color.",
+                "Whatever side an event sits on, the markup keeps the events in the order given, so screen readers and "
+                    + "the Tab key meet them in that order. An event's time and opposite content are heard before its "
+                    + "title.",
+                "A `Row` timeline is always a tab stop, so the arrow keys can scroll it when it's wider than its box.",
+                "With `Reverse`, the list carries `reversed` for code that reads it; screen readers announce each "
+                    + "event's position in the order shown.",
+                "In right-to-left text, the line's sides and a row's order swap.",
             ],
             AppDuties =
             [
@@ -974,6 +1014,11 @@ public static class ExampleCatalog
             [
                 PlainHtml,
             ],
+            Notes =
+            [
+                new("Only an alternating timeline folds on a narrow window; keep opposite content short in a `Start` "
+                    + "or `End` column."),
+            ],
             Target = new("list", "Trip history"),
             Blocks = ["tb-timeline"],
             DataParts =
@@ -981,9 +1026,10 @@ public static class ExampleCatalog
                 new("timeline", "The list of events."),
                 new("timeline-item", "One event."),
                 new("dot", "An event's dot, or its icon."),
-                new("time", "When the event happened."),
+                new("time", "When the event happened, in the opposite content when the event has some."),
                 new("title", "What happened."),
                 new("content", "More about the event."),
+                new("opposite", "The content across the line from the event."),
             ],
             Scenario = new("basic", "it reads the events' titles in order, and the first event's time as machines "
                 + "read it.") { WithoutHelpers = true },
@@ -992,6 +1038,10 @@ public static class ExampleCatalog
                 "Find the timeline with `GetByRole(AriaRole.List, new() { Name = \"Trip history\" })` and an event "
                     + "with `GetByRole(AriaRole.Listitem).Filter(new() { HasText = \"Trip booked\" })`.",
                 "A `time` element's `datetime` attribute holds the time in ISO 8601, whatever the culture.",
+                "An event's time moves into its `opposite` part when it has opposite content, so find it with "
+                    + "`Locator(\"time\")` on the event, which finds it on either side.",
+                "A `Reverse` timeline keeps its events in the order the app lists them, newest first, and only marks "
+                    + "the list `reversed`, so read the events in that order.",
             ],
             Telemetry =
             [

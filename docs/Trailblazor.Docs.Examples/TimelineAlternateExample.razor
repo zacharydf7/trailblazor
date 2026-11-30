@@ -1,0 +1,18 @@
+<TbTimeline Position="TimelinePosition.Alternate" AriaLabel="Trail building">
+    <TbTimelineItem Title="Route surveyed" Time="@Surveyed" TimeFormat="MMMM yyyy">
+        <Opposite><TbText>Ranger crew</TbText></Opposite>
+        <ChildContent><TbText>Rangers walked the ridge and marked the line.</TbText></ChildContent>
+    </TbTimelineItem>
+    <TbTimelineItem Title="First mile cut" Time="@Surveyed.AddMonths(4)" TimeFormat="MMMM yyyy">
+        <Opposite><TbText>40 volunteers</TbText></Opposite>
+        <ChildContent><TbText>Volunteers cleared brush and set the first steps.</TbText></ChildContent>
+    </TbTimelineItem>
+    <TbTimelineItem Title="Bridge over the creek" Time="@Surveyed.AddMonths(9)" TimeFormat="MMMM yyyy">
+        <TbText>A footbridge replaced the stepping stones.</TbText>
+    </TbTimelineItem>
+    <TbTimelineItem Title="Trail opened" Time="@Surveyed.AddMonths(14)" TimeFormat="MMMM yyyy" Tone="Tone.Success" />
+</TbTimeline>
+
+@code {
+    private static readonly DateTimeOffset Surveyed = new(2025, 4, 1, 12, 0, 0, TimeSpan.Zero);
+}

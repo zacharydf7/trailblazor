@@ -1,0 +1,18 @@
+<TbTimeline Reverse AriaLabel="Recent activity">
+    @foreach (var change in Changes.AsEnumerable().Reverse())
+    {
+        <TbTimelineItem Title="@change.Title" Time="@change.Time" TimeFormat="MMM d, h:mm tt" />
+    }
+</TbTimeline>
+
+@code {
+    private static readonly DateTimeOffset Start = new(2026, 3, 3, 9, 30, 0, TimeSpan.Zero);
+
+    // Oldest first, as they happened; the timeline lists them newest first.
+    private static readonly (string Title, DateTimeOffset Time)[] Changes =
+    [
+        ("Trip created", Start),
+        ("Sam joined the trip", Start.AddHours(5)),
+        ("Campsite booked", Start.AddDays(1)),
+    ];
+}

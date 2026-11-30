@@ -1,0 +1,14 @@
+<TbTimeline Row Position="TimelinePosition.Start" AriaLabel="Order status">
+    <TbTimelineItem Title="Ordered" Time="@Ordered" TimeFormat="MMM d" Tone="Tone.Success" Icon="ExampleIcons.Check" />
+    <TbTimelineItem Title="Packed" Time="@Ordered.AddDays(1)" TimeFormat="MMM d" Tone="Tone.Success"
+                    Icon="ExampleIcons.Check" />
+    <TbTimelineItem Title="Shipped, now on its way" Time="@Ordered.AddDays(2)" TimeFormat="MMM d" Tone="Tone.Primary">
+        <TbText>With the courier until it reaches the local depot.</TbText>
+    </TbTimelineItem>
+    <TbTimelineItem Title="Out for delivery" />
+    <TbTimelineItem Title="Delivered" />
+</TbTimeline>
+
+@code {
+    private static readonly DateTimeOffset Ordered = new(2026, 3, 3, 9, 30, 0, TimeSpan.Zero);
+}

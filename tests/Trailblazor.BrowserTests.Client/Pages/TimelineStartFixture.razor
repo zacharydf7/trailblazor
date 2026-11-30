@@ -1,0 +1,15 @@
+@page "/timeline-start"
+
+@* Start columns with and without opposite content, which the docs examples don't show. *@
+<TbTimeline Position="TimelinePosition.Start" AriaLabel="Booking steps">
+    <TbTimelineItem Title="Trip booked" />
+    <TbTimelineItem Title="Gear packed" />
+</TbTimeline>
+<TbTimeline Position="TimelinePosition.Start" AriaLabel="Hike stops">
+    <TbTimelineItem Title="Left the trailhead">
+        <Opposite>1,200 m</Opposite>
+    </TbTimelineItem>
+    <TbTimelineItem Title="Summit">
+        <Opposite>2,410 m</Opposite>
+    </TbTimelineItem>
+</TbTimeline>

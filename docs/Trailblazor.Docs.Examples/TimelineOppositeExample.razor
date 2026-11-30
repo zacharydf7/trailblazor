@@ -1,0 +1,17 @@
+<TbTimeline AriaLabel="Hike log">
+    <TbTimelineItem Title="Left the trailhead" Time="@Start" TimeFormat="h:mm tt">
+        <Opposite><TbText>1,200 m</TbText></Opposite>
+        <ChildContent><TbText>Clear skies and a cool wind.</TbText></ChildContent>
+    </TbTimelineItem>
+    <TbTimelineItem Title="Reached the lake" Time="@Start.AddHours(2)" TimeFormat="h:mm tt">
+        <Opposite><TbText>1,850 m</TbText></Opposite>
+    </TbTimelineItem>
+    <TbTimelineItem Title="Summit" Time="@Start.AddHours(4)" TimeFormat="h:mm tt" Tone="Tone.Success">
+        <Opposite><TbText>2,410 m</TbText></Opposite>
+        <ChildContent><TbText>Lunch with a view of three valleys.</TbText></ChildContent>
+    </TbTimelineItem>
+</TbTimeline>
+
+@code {
+    private static readonly DateTimeOffset Start = new(2026, 7, 18, 7, 0, 0, TimeSpan.Zero);
+}

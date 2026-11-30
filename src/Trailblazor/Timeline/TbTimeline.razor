@@ -2,8 +2,10 @@
 @inherits TbComponentBase
 
 @* Safari drops the list role from a list without bullets, so it is set again. *@
-<ol @attributes="AdditionalAttributes" role="list" aria-label="@AriaLabel" data-part="timeline" style="@Style"
-    class="@ClassNames.Join("tb-timeline", Class)">
+<ol @attributes="AdditionalAttributes" role="list" aria-label="@AriaLabel" reversed="@Reverse" data-part="timeline"
+    tabindex="@(Row ? "0" : null)" style="@Style"
+    class="@ClassNames.Join("tb-timeline", ClassNames.Modifier("tb-timeline", Position),
+               Row ? "tb-timeline--row" : null, Class)">
     @ChildContent
 </ol>
 
@@ -22,12 +24,31 @@
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
 
-    /// <summary>The <see cref="TbTimelineItem"/> events, in the order they happened or will happen.</summary>
+    /// <summary>The <see cref="TbTimelineItem"/> events, in the order they happened or will happen, or newest first
+    /// with <see cref="Reverse"/>.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>Names the list for screen readers, such as "Trip history". Leave it out when a heading just before the
-    /// timeline already says what it is.</summary>
+    /// <summary>Names the list for screen readers, such as "Trip history". Leave it out of a column timeline when a
+    /// heading just before it already says what it is. A <see cref="Row"/> timeline is always a tab stop, so it needs a
+    /// name: this, or <c>aria-labelledby</c> pointing at its heading.</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
+
+    /// <summary>Lays the events out in a row, joined by a line across, instead of a column. A row scrolls sideways
+    /// when it's too wide for its box, and is always a tab stop so the arrow keys can scroll it.</summary>
+    [Parameter]
+    public bool Row { get; set; }
+
+    /// <summary>Which side of the line the events sit on. Defaults to <see cref="TimelinePosition.End"/>, after the
+    /// line. <see cref="TimelinePosition.Alternate"/> puts them on each side in turn, and folds a column timeline into
+    /// one column below the medium breakpoint.</summary>
+    [Parameter]
+    public TimelinePosition Position { get; set; }
+
+    /// <summary>Says the events are listed newest first, as an activity feed lists them. The list then carries
+    /// <c>reversed</c> for code that reads it; screen readers announce each event's position in the order shown. List
+    /// the events newest first yourself, for example by looping over them in reverse.</summary>
+    [Parameter]
+    public bool Reverse { get; set; }
 }

@@ -9562,3 +9562,15 @@ Trailblazor.TbSelectBase<TValue>.Footer.get -> Microsoft.AspNetCore.Components.R
 Trailblazor.TbSelectBase<TValue>.Footer.set -> void
 Trailblazor.TbSelectBase<TValue>.Header.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbSelectBase<TValue>.Header.set -> void
+Trailblazor.TbTimeline.Position.get -> Trailblazor.TimelinePosition
+Trailblazor.TbTimeline.Position.set -> void
+Trailblazor.TbTimeline.Reverse.get -> bool
+Trailblazor.TbTimeline.Reverse.set -> void
+Trailblazor.TbTimeline.Row.get -> bool
+Trailblazor.TbTimeline.Row.set -> void
+Trailblazor.TbTimelineItem.Opposite.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbTimelineItem.Opposite.set -> void
+Trailblazor.TimelinePosition
+Trailblazor.TimelinePosition.Alternate = 2 -> Trailblazor.TimelinePosition
+Trailblazor.TimelinePosition.End = 0 -> Trailblazor.TimelinePosition
+Trailblazor.TimelinePosition.Start = 1 -> Trailblazor.TimelinePosition

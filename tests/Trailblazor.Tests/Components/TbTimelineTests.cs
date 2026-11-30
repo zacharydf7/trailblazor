@@ -92,4 +92,74 @@ public class TbTimelineTests : BunitContext
         Assert.Empty(cut.Find("[data-part=dot]").Children);
         Assert.False(cut.Find("ol").HasAttribute("aria-label"));
     }
+
+    [Theory]
+    [InlineData(TimelinePosition.End, false, "tb-timeline--end", null)]
+    [InlineData(TimelinePosition.Start, false, "tb-timeline--start", null)]
+    [InlineData(TimelinePosition.Alternate, true, "tb-timeline--alternate", "0")]
+    public void Render_ShouldMarkTheListWithItsPositionAndRow_WhenGivenAPositionAndRow(TimelinePosition position,
+        bool row, string modifier, string? tabIndex)
+    {
+        var cut = Render<TbTimeline>(parameters => parameters.Add(timeline => timeline.Position, position)
+            .Add(timeline => timeline.Row, row)
+            .AddChildContent<TbTimelineItem>(item => item.Add(i => i.Title, "Ordered")));
+
+        var list = cut.Find("ol");
+
+        Assert.Equal(row ? ["tb-timeline", modifier, "tb-timeline--row"] : ["tb-timeline", modifier], list.ClassList);
+        Assert.Equal(tabIndex, list.GetAttribute("tabindex"));
+        Assert.Equal("list", list.GetAttribute("role"));
+    }
+
+    [Theory]
+    [InlineData(TimelinePosition.End, false), InlineData(TimelinePosition.End, true)]
+    [InlineData(TimelinePosition.Start, false), InlineData(TimelinePosition.Start, true)]
+    [InlineData(TimelinePosition.Alternate, false), InlineData(TimelinePosition.Alternate, true)]
+    public void Render_ShouldMoveTheTimeAboveTheOppositeContent_WhenGivenOppositeContentAndATime(
+        TimelinePosition position, bool row)
+    {
+        var cut = Render<TbTimeline>(parameters => parameters.Add(timeline => timeline.Position, position)
+            .Add(timeline => timeline.Row, row)
+            .AddChildContent<TbTimelineItem>(item => item.Add(i => i.Title, "Left the trailhead")
+                .Add(i => i.Time, Booked).Add(i => i.Opposite, "<span>1,200 m</span>").AddChildContent("Clear skies."))
+            .AddChildContent<TbTimelineItem>(item => item.Add(i => i.Title, "Reached the lake")
+                .Add(i => i.Time, Booked)));
+
+        var items = cut.FindAll("li");
+        var opposite = items[0].QuerySelector("[data-part=opposite]")!;
+
+        Assert.Equal(["tb-timeline__marker", "tb-timeline__opposite", "tb-timeline__body"],
+            items[0].Children.Select(part => part.ClassName));
+        Assert.Equal(["TIME", "SPAN"], opposite.Children.Select(part => part.TagName));
+        Assert.Equal("1,200 m", opposite.Children[1].TextContent);
+        Assert.Null(items[0].QuerySelector(".tb-timeline__body time"));
+        Assert.Null(items[1].QuerySelector("[data-part=opposite]"));
+        Assert.NotNull(items[1].QuerySelector(".tb-timeline__body > time[data-part=time]"));
+    }
+
+    [Fact]
+    public void Render_ShouldShowOnlyTheOppositeContent_WhenGivenOppositeContentWithoutATime()
+    {
+        var cut = Render<TbTimeline>(parameters => parameters.AddChildContent<TbTimelineItem>(item => item
+            .Add(i => i.Title, "Summit").Add(i => i.Opposite, "2,410 m")));
+
+        Assert.Equal("2,410 m", cut.Find("[data-part=opposite]").TextContent);
+        Assert.Empty(cut.FindAll("time"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Render_ShouldMarkTheListReversedAndKeepTheGivenOrder_WhenGivenReverse(bool reverse)
+    {
+        var cut = Render<TbTimeline>(parameters => parameters.Add(timeline => timeline.Reverse, reverse)
+            .AddChildContent<TbTimelineItem>(item => item.Add(i => i.Title, "Campsite booked"))
+            .AddChildContent<TbTimelineItem>(item => item.Add(i => i.Title, "Trip created")));
+
+        var list = cut.Find("ol");
+
+        Assert.Equal(reverse, list.HasAttribute("reversed"));
+        Assert.Equal(["Campsite booked", "Trip created"],
+            cut.FindAll("[data-part=title]").Select(title => title.TextContent));
+    }
 }

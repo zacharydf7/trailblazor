@@ -14,6 +14,20 @@ public class TimelineTests(BrowserFixture fixture) : BrowserTest(fixture)
         return [getComputedStyle(marker, '::after').content, String(gap)];
     })";
 
+    // For each event, the side of its marker its body sits on, then its opposite content's side, if it has any.
+    private const string Sides = @"items => items.map(item => {
+        const middle = part => { const box = part.getBoundingClientRect(); return box.left + box.width / 2; };
+        const marker = middle(item.querySelector('.tb-timeline__marker'));
+        return ['.tb-timeline__body', '.tb-timeline__opposite'].map(selector => item.querySelector(selector))
+            .filter(part => part).map(part => middle(part) < marker ? 'left' : 'right').join(' ');
+    })";
+
+    private static Task<string[]> SidesAsync(IPage page, string timeline) => page.GetByRole(AriaRole.List,
+        new() { Name = timeline }).GetByRole(AriaRole.Listitem).EvaluateAllAsync<string[]>(Sides);
+
+    private static BrowserNewContextOptions Window(int width) =>
+        new() { ViewportSize = new() { Width = width, Height = 800 } };
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Timeline_ShouldJoinEachDotToTheNextAndEndAtTheLast_WhenRendered(string browser)
     {
@@ -35,5 +49,76 @@ public class TimelineTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(first.Locator("[data-part=dot]")).ToHaveCSSAsync("background-color", text);
         Assert.Equal(text, await first.Locator(".tb-timeline__marker")
             .EvaluateAsync<string>("marker => getComputedStyle(marker, '::after').backgroundColor"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RowTimeline_ShouldLineUpItsDotsAndScrollSideways_WhenNarrowerThanItsEvents(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/timeline/row", Window(400));
+        var status = page.GetByRole(AriaRole.List, new() { Name = "Order status" });
+
+        var tops = await status.Locator("[data-part=dot]").EvaluateAllAsync<double[]>(
+            "dots => dots.map(dot => { const box = dot.getBoundingClientRect(); return box.top + box.height / 2; })");
+        var gaps = await status.GetByRole(AriaRole.Listitem).EvaluateAllAsync<double[]>(@"items => items.slice(0, -1)
+            .map(item => item.nextElementSibling.querySelector('[data-part=dot]').getBoundingClientRect().left
+                - item.querySelector('.tb-timeline__marker').getBoundingClientRect().right)");
+        var lines = await status.Locator(".tb-timeline__marker").EvaluateAllAsync<string[]>(
+            "markers => markers.map(marker => getComputedStyle(marker, '::after').height)");
+        // The example puts its events at the start, which in a row is above the line.
+        var above = await status.GetByRole(AriaRole.Listitem).EvaluateAllAsync<bool[]>(@"items => items.map(item =>
+            item.querySelector('.tb-timeline__body').getBoundingClientRect().bottom
+                <= item.querySelector('[data-part=dot]').getBoundingClientRect().top)");
+
+        Assert.All(tops, top => Assert.Equal(tops[0], top, 0.5));
+        Assert.All(gaps, gap => Assert.InRange(gap, 0, 8));
+        Assert.Equal(["2px", "2px", "2px", "2px"], lines.Take(4));
+        Assert.All(above, Assert.True);
+        Assert.True(await status.EvaluateAsync<bool>("list => list.scrollWidth > list.clientWidth"));
+        await status.FocusAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.WaitForFunctionAsync("() => document.querySelector('[aria-label=\"Order status\"]').scrollLeft > 0");
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(status).ToHaveJSPropertyAsync("scrollLeft", 0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Timeline_ShouldPutItsEventsAndOppositeContentOnTheirSides_WhenTheWindowIsWide(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/timeline", Window(1000));
+
+        Assert.Equal(["right left", "left right", "right", "left"], await SidesAsync(page, "Trail building"));
+        Assert.Equal(["right left", "right left", "right left"], await SidesAsync(page, "Hike log"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task StartTimeline_ShouldPutItsEventsBeforeTheLine_WhenGivenStart(string browser)
+    {
+        var page = await OpenAsync(browser, "/timeline-start", Window(1000));
+
+        Assert.Equal(["left", "left"], await SidesAsync(page, "Booking steps"));
+        Assert.Equal(["left right", "left right"], await SidesAsync(page, "Hike stops"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task AlternateTimeline_ShouldFoldIntoOneColumn_WhenTheWindowIsNarrowerThanTheMediumBreakpoint(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/timeline/sides", Window(600));
+
+        Assert.Equal(["right right", "right right", "right", "right"], await SidesAsync(page, "Trail building"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Timeline_ShouldMirrorItsSidesAndRow_WhenRightToLeft(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/timeline", Window(1000));
+        await page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
+
+        var lefts = await page.GetByRole(AriaRole.List, new() { Name = "Order status" }).Locator("[data-part=dot]")
+            .EvaluateAllAsync<double[]>("dots => dots.map(dot => dot.getBoundingClientRect().left)");
+
+        Assert.Equal(["left right", "right left", "left", "right"], await SidesAsync(page, "Trail building"));
+        Assert.Equal(["left right", "left right", "left right"], await SidesAsync(page, "Hike log"));
+        Assert.Equal(lefts.OrderDescending(), lefts);
     }
 }
