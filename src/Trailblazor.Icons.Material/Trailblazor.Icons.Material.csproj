@@ -3,6 +3,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- The icon paths come from Google's Material Symbols, under Apache 2.0; the code around them is MIT. -->
     <PackageLicenseExpression>MIT AND Apache-2.0</PackageLicenseExpression>

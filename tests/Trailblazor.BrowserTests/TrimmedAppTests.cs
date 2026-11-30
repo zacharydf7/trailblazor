@@ -31,4 +31,14 @@ public class TrimmedAppTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.GetByTestId("length")).ToHaveTextAsync("6.25");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Icon_ShouldDrawItsMaterialSymbol_WhenTheAppIsFullyTrimmed(string browser)
+    {
+        var page = await OpenTrimmedAppAsync(browser);
+
+        var icon = page.GetByRole(AriaRole.Img, new() { Name = "Hiking" });
+
+        await Expect(icon.Locator("path")).ToHaveCountAsync(1);
+    }
 }
