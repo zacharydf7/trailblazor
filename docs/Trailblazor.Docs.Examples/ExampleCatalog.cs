@@ -16647,8 +16647,9 @@ public static class ExampleCatalog
                     + "custom `Format`, such as `yyyy-MM-dd`, is also its date box's format. A `DateTimeOffset` is "
                     + "edited in the time zone the cell shows it in, and text the date box can't read keeps the edit "
                     + "open. The Reopens column under Edit in batches edits with a date picker. `EditTemplate` gives a "
-                    + "column a field of its own, as [A custom cell editor](components/data-grid#custom-editor) shows.",
-                    typeof(DataGridEditExample)),
+                    + "column a field of its own, as [A custom cell editor](components/data-grid#custom-editor) shows. "
+                    + "Ctrl+V on a cell pastes one value and saves it, as "
+                    + "[Paste from a spreadsheet](components/data-grid#paste) describes.", typeof(DataGridEditExample)),
                 new("custom-editor", "A custom cell editor", "`EditTemplate` draws the field a cell is edited with, "
                     + "here a rating for Scenery. Its context holds the row's `Item` and the `Value` being edited, "
                     + "which `SetValue` changes; `SaveAsync` and `CancelAsync` end the edit as Enter and Escape do. "
@@ -16688,7 +16689,8 @@ public static class ExampleCatalog
                     + "pressing it again restores the row. Marking a row drops an edit open on it, and its cells "
                     + "can't be edited or pasted into until it's restored. `OnBatchSave` gets the deleted items in "
                     + "`Deleted`, without their rows' changes. With `NewItem`, an Add row button adds rows too, as "
-                    + "[Add rows](components/data-grid#add-rows) describes.", typeof(DataGridBatchExample)),
+                    + "[Add rows](components/data-grid#add-rows) describes. Ctrl+Z undoes a change, as "
+                    + "[Undo, redo and fill down](components/data-grid#undo) shows.", typeof(DataGridBatchExample)),
                 new("delete-rows", "Delete rows", "With `OnRowDelete`, each row gets a Delete button, named for the "
                     + "row, in a column at its start, and with cell navigation Delete on one of its cells presses it. "
                     + "Remove the item in the handler and the grid shows the rows again, with focus on the row that "
@@ -16731,7 +16733,20 @@ public static class ExampleCatalog
                     + "clears the value. With `CellSelection`, a paste starts at a selected range's first cell, and "
                     + "one value fills the range. Cells past the last row or column shown are left out, and columns "
                     + "that can't be edited, or that edit with an `EditTemplate`, keep their values. If any cell "
-                    + "can't hold its value, nothing is pasted and the grid says why.", typeof(DataGridPasteExample)),
+                    + "can't hold its value, nothing is pasted and the grid says why. In a grid whose `EditMode` is "
+                    + "`Cell`, Ctrl+V pastes one value into the cell in focus and saves it through `OnCellEdit`, as "
+                    + "a typed value is saved. A value that fails the column's checks, or that the handler turns "
+                    + "down, leaves the cell open showing why; text the cell can't read, or that holds more than one "
+                    + "cell, pastes nothing and the grid says why; try it under "
+                    + "[Edit cells](components/data-grid#edit-cells).", typeof(DataGridPasteExample)),
+                new("undo", "Undo, redo and fill down", "In a grid that edits in batches, Ctrl+Z (Cmd+Z on a Mac) on "
+                    + "a cell undoes the last typed edit, paste or fill down, a step at a time, and Ctrl+Y or "
+                    + "Ctrl+Shift+Z redoes it; a cell's open field keeps these keys for its own text. Marking a row "
+                    + "deleted or adding a row isn't a step, since the row's Delete button takes it back, and saving "
+                    + "or discarding the changes clears the steps. With `CellSelection`, Ctrl+D fills a selected "
+                    + "range down from its first row, checking each cell as a typed value is; if any cell fails, "
+                    + "nothing is filled and the grid says why. Select Region from Pine Hollow down to Cedar Flats "
+                    + "here and press Ctrl+D, then Ctrl+Z.", typeof(DataGridBatchExample)),
                 new("cell-selection", "Select and copy cells", "With `CellSelection` on, drag across cells, or hold "
                     + "Shift and click a cell or press an arrow key, Home or End, to select a range. Ctrl+C (Cmd+C on "
                     + "a Mac) copies it as tab-separated text and as a table, so it pastes into a spreadsheet's "
@@ -16931,6 +16946,14 @@ public static class ExampleCatalog
                 new(["Ctrl+V", "Cmd+V"], "Pastes cells as changes, starting at the cell in focus or at a selected "
                     + "range's first cell; one value fills the range. A row added and not yet saved takes none.")
                     { When = "In a grid that edits in batches" },
+                new(["Ctrl+Z", "Cmd+Z"], "Undoes the last typed edit, paste or fill down. In a cell's open field, "
+                    + "undoes typing instead.") { When = "On a cell, in a grid that edits in batches" },
+                new(["Ctrl+Y", "Ctrl+Shift+Z"], "Redoes the last change undone. Cmd does the same.")
+                    { When = "On a cell, in a grid that edits in batches" },
+                new(["Ctrl+D", "Cmd+D"], "Fills the selected range down from its first row.")
+                    { When = "In a grid that edits in batches, with `CellSelection` and a range" },
+                new(["Ctrl+V", "Cmd+V"], "Pastes one value into the cell and saves it, as a typed value is saved.")
+                    { When = "On a cell, in a grid whose `EditMode` is `Cell`" },
                 new(["Enter"], "In a value field, applies the filter.") { When = "In a filter menu" },
                 new(["Enter"], "Searches at once, without waiting for typing to pause.") { When = "In the search field" },
                 new(["Escape"], "Closes the menu.") { When = "In a filter menu" },
@@ -17012,7 +17035,15 @@ public static class ExampleCatalog
                     + "such as \"There is already a trail called Pine Hollow.\"",
                 "Why the app turned down a row's edit, in a row or in a form, is read out too.",
                 "A paste is read out, such as \"Cells pasted: 4\", or why nothing was pasted, such as \"Nothing was "
-                    + "pasted: Length (km) can't hold that value.\"",
+                    + "pasted: Length (km) can't hold that value.\" In a grid that edits a cell at a time, text that "
+                    + "holds more than one cell reads \"Nothing was pasted: Paste one cell at a time.\" "
+                    + "(`Labels.PasteOneCell`).",
+                "Undo and redo are read out, such as \"Undid the change to Region in Pine Hollow\", or, for a step "
+                    + "that changed several cells, such as most pastes and fills, \"Undid the change to 4 cells\" or "
+                    + "\"Redid the change to 4 cells\" (`Labels.Undid`, `Labels.UndidCells`, `Labels.Redid` and "
+                    + "`Labels.RedidCells`). With nothing to undo or redo, nothing is read out. A fill down is read out, such as \"Cells filled: 2\" "
+                    + "(`Labels.Filled`), or why nothing was filled, such as \"Nothing was filled: Name is "
+                    + "required.\" (`Labels.FillRejected`).",
                 "Copying a range of cells reads out its size, rows first, such as \"Copied 3 by 2\" "
                     + "(`Labels.Copied`). Copying the cell in focus alone reads nothing out.",
                 "When one change selects or unselects several rows, such as Ctrl+A, the header's checkbox or a "
@@ -17203,6 +17234,8 @@ public static class ExampleCatalog
                     + "rows and totals scroll with the cards; all come back when the grid is wide again."),
                 new("A row's `data-key` is its key's text for a string, number or date key, and a made-up id such as "
                     + "`key-3` for any other key, when the text is empty, or when another key has it."),
+                new("Undo, redo and fill down have keys only. On touch, editing a cell back or Discard changes takes "
+                    + "a change back."),
             ],
             Ready = new("[data-part=grid]", "the grid"),
             Target = new("table", "Trails"),
@@ -17364,7 +17397,14 @@ public static class ExampleCatalog
                     + "`PinnedBottomRows` in bUnit, or `PinnedTopRowsAsync()` and `PinnedBottomRowsAsync()` in "
                     + "Playwright. A pinned row is `thead [data-part=pinned-row]` or `tfoot [data-part=pinned-row]`.",
                 "In a grid that edits in batches, `PasteAsync(row, column, text)` pastes tab-separated text at a "
-                    + "cell as Ctrl+V does, in bUnit and in Playwright, where it doesn't use the system clipboard.",
+                    + "cell as Ctrl+V does (one value in a grid that edits a cell at a time), in bUnit and in "
+                    + "Playwright, where it doesn't use the system clipboard.",
+                "In a grid that edits in batches, `UndoAsync()` and `RedoAsync()` undo and redo a step as Ctrl+Z and "
+                    + "Ctrl+Y do, and `FillDownAsync()` fills a range selected with `SelectCellsAsync` as Ctrl+D does, "
+                    + "in bUnit and in Playwright.",
+                "In Playwright, `UndoAsync()`, `RedoAsync()` and `FillDownAsync()` press the keys on the row cell in "
+                    + "focus, or the first row's first cell. In both packages they throw while a cell's edit is open, "
+                    + "since the keys would go to its field; save or cancel the edit first.",
                 "With a `StateHref`, the sort headers and the pager are links.",
                 "In an interactive grid with a `StateHref`, `SortAsync` and `GoToPageAsync` still work; on a static "
                     + "page, click the header's link, and `GoToPageAsync` follows the pager's.",
@@ -17481,14 +17521,16 @@ public static class ExampleCatalog
                     + "`page`, `page_size`, `select`, `move`, `group`, `expand`, `collapse`, `edit`, `resize`, "
                     + "`reorder`, `hide`, `show`, `pin` (unpinning too), `open_detail`, `close_detail`, `save_changes`, "
                     + "`discard_changes`, "
-                    + "`copy`, `paste`, `delete`, `undo_delete`, `add`, `export_csv`, `export_excel` or `export_pdf` "
+                    + "`copy`, `paste`, `fill_down`, `undo`, `redo`, `delete`, `undo_delete`, `add`, `export_csv`, "
+                    + "`export_excel` or `export_pdf` "
                     + "for each of those the user does; a `move` also says whether a `pointer` or the `keyboard` made "
                     + "it. An export of the selected rows counts the same, and turning \"Selected rows only\" on or "
                     + "off isn't counted. A resize with the keys counts one `resize` when its width is kept, and none "
                     + "when Escape cancels it. "
                     + "In a grid that edits in batches, `delete` and `undo_delete` count marking and restoring a row, "
                     + "which is deleted only once the changes are saved, `add` counts each press of Add row, and "
-                    + "`delete` also counts removing an added row.",
+                    + "`delete` also counts removing an added row. A paste into a grid that edits a cell at a time "
+                    + "counts `paste`, and `edit` once the cell is saved.",
                 "A page `ScrollToAsync` moves to, or a group it opens, isn't counted, and which column, filter "
                     + "value, page, group, rows or width were used, what was searched for, what value an edit saved, "
                     + "or what text was pasted, is never recorded.",

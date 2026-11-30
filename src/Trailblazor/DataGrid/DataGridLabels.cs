@@ -212,6 +212,40 @@ public sealed record DataGridLabels
     /// </summary>
     public string? PasteRejected { get; init; }
 
+    /// <summary>The reason <see cref="PasteRejected"/> gives when a grid that edits a cell at a time is given more than
+    /// one cell: "Paste one cell at a time." in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridPasteOneCell"/>.</summary>
+    public string? PasteOneCell { get; init; }
+
+    /// <summary>Said once Ctrl+D fills a range of cells down from its first row; <c>{0}</c> is how many cells: "Cells
+    /// filled: {0}" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridFilled"/>.</summary>
+    public string? Filled { get; init; }
+
+    /// <summary>Said when a cell Ctrl+D would fill can't hold the value, so nothing is filled; <c>{0}</c> says why:
+    /// "Nothing was filled: {0}" in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridFillRejected"/>.</summary>
+    public string? FillRejected { get; init; }
+
+    /// <summary>Said when Ctrl+Z undoes a change to one cell; <c>{0}</c> is the column and <c>{1}</c> the row's label:
+    /// "Undid the change to {0} in {1}" in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridUndid"/>.</summary>
+    public string? Undid { get; init; }
+
+    /// <summary>Said when Ctrl+Z undoes a paste or fill that changed several cells; <c>{0}</c> is how many: "Undid
+    /// the change to {0} cells" in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridUndidCells"/>.</summary>
+    public string? UndidCells { get; init; }
+
+    /// <summary>Said when Ctrl+Y or Ctrl+Shift+Z redoes a change to one cell; <c>{0}</c> is the column and <c>{1}</c>
+    /// the row's label: "Redid the change to {0} in {1}" in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridRedid"/>.</summary>
+    public string? Redid { get; init; }
+
+    /// <summary>Said when Ctrl+Y or Ctrl+Shift+Z redoes a paste or fill that changed several cells; <c>{0}</c> is how
+    /// many: "Redid the change to {0} cells" in English. Leave it null for the app's text for
+    /// <see cref="TbStrings.DataGridRedidCells"/>.</summary>
+    public string? RedidCells { get; init; }
+
     /// <summary>Said once a range of cells is copied; <c>{0}</c> is how many rows and <c>{1}</c> how many columns:
     /// "Copied {0} by {1}" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridCopied"/>.
     /// </summary>

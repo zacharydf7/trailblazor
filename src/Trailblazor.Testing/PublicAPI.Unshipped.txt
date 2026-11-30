@@ -904,3 +904,6 @@ Trailblazor.Testing.OptionInfo.Group.get -> string?
 Trailblazor.Testing.OptionInfo.Group.init -> void
 Trailblazor.Testing.TbFieldDriver.Label.get -> string!
 Trailblazor.Testing.TrailblazorMarkup.All<TDriver>() -> System.Collections.Generic.IReadOnlyList<TDriver!>!
+Trailblazor.Testing.TbGridDriver.UndoAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.RedoAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.FillDownAsync() -> System.Threading.Tasks.Task!

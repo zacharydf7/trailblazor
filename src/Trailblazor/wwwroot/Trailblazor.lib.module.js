@@ -240,6 +240,9 @@ function registerEvents(blazor) {
     });
     register('tbcellscopy', { browserEventName: 'tb-cells-copy', createEventArgs: () => ({}) });
     register('tbcellspaste', { browserEventName: 'tb-cells-paste', createEventArgs: event => event.detail });
+    register('tbcellsundo', { browserEventName: 'tb-cells-undo', createEventArgs: () => ({}) });
+    register('tbcellsredo', { browserEventName: 'tb-cells-redo', createEventArgs: () => ({}) });
+    register('tbcellsfill', { browserEventName: 'tb-cells-fill', createEventArgs: () => ({}) });
     register('tbsignaturestroke', {
         browserEventName: 'tb-signature-stroke',
         createEventArgs: event => ({ points: event.detail.points }),

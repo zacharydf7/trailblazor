@@ -5,16 +5,62 @@ namespace Trailblazor;
 
 public partial class TbDataGrid<TItem>
 {
-    // A batch grid keeps pasted cells as changes, saved with the rest.
-    private bool CanPaste => EditMode == GridEditMode.Batch && _shownColumns.Any(CanPasteInto);
+    // A batch grid keeps pasted cells as changes, saved with the rest; a grid that edits a cell at a time saves the one
+    // pasted into as a typed edit.
+    private bool CanPaste => EditMode is GridEditMode.Batch or GridEditMode.Cell && _shownColumns.Any(CanPasteInto);
 
     private bool CanPasteInto(TbColumn<TItem> column) => CanEdit(column) && column.Editor != ColumnEditor.Custom;
 
     private Task OnCellsPastedAsync(CellsPasteEventArgs args) => AnsweredAsync(() =>
     {
+        if (EditMode == GridEditMode.Cell)
+        {
+            return PasteIntoCellAsync(args);
+        }
+
         Paste(args);
         return Task.CompletedTask;
     });
+
+    // One value goes into the cell, which opens with it and saves as if it were typed there, so a value that fails a
+    // check, or that OnCellEdit turns down, leaves the edit open showing why.
+    private async Task PasteIntoCellAsync(CellsPasteEventArgs args)
+    {
+        if (EndOf(args.Row, args.Column) is not { } focused || string.IsNullOrEmpty(args.Text)
+            || _shownColumns.FirstOrDefault(column => column.Key == focused.Column) is not { } column
+            || !CanPasteInto(column))
+        {
+            return;
+        }
+
+        if (TabSeparated.Read(args.Text) is not [[var text]])
+        {
+            Announcer.Assertive(Format(Labels.PasteRejected, TbStrings.DataGridPasteRejected,
+                Text(Labels.PasteOneCell, TbStrings.DataGridPasteOneCell)));
+            return;
+        }
+
+        if (!TryReadPasted(column, text, out var value))
+        {
+            Announcer.Assertive(Format(Labels.PasteRejected, TbStrings.DataGridPasteRejected,
+                Format(Labels.EditInvalid, TbStrings.DataGridEditInvalid, column.Heading)));
+            return;
+        }
+
+        // An edit open elsewhere that can't be saved stays open, and the paste is dropped.
+        await StartEditAsync(focused.Row, column);
+        if (_edit is not { } edit || !Equals(edit.Key, focused.Row) || edit.Start != column)
+        {
+            return;
+        }
+
+        edit.StartCell.Value = value;
+        Telemetry.Used(TelemetryName, "paste");
+        if (await SaveEditAsync(refocus: true))
+        {
+            Announcer.Polite(Format(Labels.Pasted, TbStrings.DataGridPasted, 1));
+        }
+    }
 
     // Nothing is kept unless every pasted cell reads as its column's value and passes the column's checks. A paste that
     // lands on no cell it can change, such as on a read-only column, does nothing.
@@ -42,15 +88,58 @@ public partial class TbDataGrid<TItem>
             pasted.Add((row, column, value));
         }
 
-        foreach (var (row, column, value) in pasted)
-        {
-            KeepChange(KeyOf(row), row, column, value);
-        }
-
+        KeepStep(pasted.Select(cell => (KeyOf(cell.Row), cell.Row, cell.Column, cell.Value)));
         _editVersion++;
         _rowVersion++;
         Telemetry.Used(TelemetryName, "paste");
         Announcer.Polite(Format(Labels.Pasted, TbStrings.DataGridPasted, pasted.Count));
+    }
+
+    private Task OnFillDownAsync() => AnsweredAsync(() =>
+    {
+        FillDown();
+        return Task.CompletedTask;
+    });
+
+    // The range's first row is copied down its other rows, each value checked as a typed one is, into the cells a paste
+    // could change. Nothing is kept unless every cell passes.
+    private void FillDown()
+    {
+        List<TItem> rows = [.. _rows.Where(row => _rangeRows.Contains(KeyOf(row)))];
+        if (EditMode != GridEditMode.Batch || rows is not [var first, _, ..])
+        {
+            return;
+        }
+
+        List<(TbColumn<TItem> Column, object? Value)> sources = [.. _shownColumns
+            .Where(column => _rangeColumns.Contains(column.Key) && CanPasteInto(column))
+            .Select(column => (column, ChangeOf(KeyOf(first), column) is { } change ? change.Value
+                : column.ValueOf(first)))];
+        List<(TItem Row, TbColumn<TItem> Column, object? Value)> filled = [];
+        foreach (var row in rows.Skip(1).Where(row => !IsDeleted(KeyOf(row))))
+        {
+            foreach (var (column, source) in sources)
+            {
+                if (CheckEdit(row, new CellEdit(column, source), out var value) is { } error)
+                {
+                    Announcer.Assertive(Format(Labels.FillRejected, TbStrings.DataGridFillRejected, error));
+                    return;
+                }
+
+                filled.Add((row, column, value));
+            }
+        }
+
+        if (filled.Count == 0)
+        {
+            return;
+        }
+
+        KeepStep(filled.Select(cell => (KeyOf(cell.Row), cell.Row, cell.Column, cell.Value)));
+        _editVersion++;
+        _rowVersion++;
+        Telemetry.Used(TelemetryName, "fill_down");
+        Announcer.Polite(Format(Labels.Filled, TbStrings.DataGridFilled, filled.Count));
     }
 
     // Each pasted value with the cell it lands in. One value pasted over a range fills it; otherwise the values run from

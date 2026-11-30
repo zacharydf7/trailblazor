@@ -256,12 +256,8 @@ public partial class TbDataGrid<TItem>
     // A batch grid keeps each checked value as a change.
     private void KeepChanges(GridEdit edit, Dictionary<CellEdit, object?> values)
     {
-        foreach (var (cell, value) in values)
-        {
-            KeepChange(edit.Key, _rows.FirstOrDefault(row => Equals(KeyOf(row), edit.Key)) ?? edit.Item, cell.Column,
-                value);
-        }
-
+        var item = _rows.FirstOrDefault(row => Equals(KeyOf(row), edit.Key)) ?? edit.Item;
+        KeepStep(values.Select(pair => (edit.Key, item, pair.Key.Column, pair.Value)));
         _edit = null;
         _editVersion++;
         _rowVersion++;
@@ -335,6 +331,7 @@ public partial class TbDataGrid<TItem>
         _batchError = null;
         _sending = [.. sent.Select(pair => pair.Key)];
         _sendingAdded = [.. added.Select(pair => pair.Key)];
+        var savedSteps = _history.DoneCount;
         try
         {
             if (OnBatchSave.HasDelegate)
@@ -364,7 +361,8 @@ public partial class TbDataGrid<TItem>
             return;
         }
 
-        // Changes made while the batch was on its way stay for the next save.
+        // Changes made while the batch was on its way stay for the next save, and so do their steps.
+        _history.DropSaved(savedSteps);
         foreach (var (key, change) in sent)
         {
             if (ReferenceEquals(_changes.GetValueOrDefault(key), change))
@@ -382,10 +380,12 @@ public partial class TbDataGrid<TItem>
             }
         }
 
-        // An added row's changes made while its save was on its way move onto the saved row, for the next save.
+        // An added row's changes made while its save was on its way move onto the saved row, for the next save; their
+        // steps name the row's old key, so they go.
         foreach (var (key, item) in added)
         {
             _added.Remove(key);
+            _history.Forget(key);
             foreach (var (change, edit) in _changes.Where(pair => Equals(pair.Key.Key, key)).ToList())
             {
                 _changes.Remove(change);
@@ -407,6 +407,7 @@ public partial class TbDataGrid<TItem>
         _changes.Clear();
         _deleted.Clear();
         _added.Clear();
+        _history.Clear();
         _batchError = null;
         RenderRows();
         return Task.CompletedTask;
@@ -649,6 +650,7 @@ public partial class TbDataGrid<TItem>
             _changes.Remove(change);
         }
 
+        _history.Forget(key);
         if (_edit is { } open && Equals(open.Key, key))
         {
             _edit = null;

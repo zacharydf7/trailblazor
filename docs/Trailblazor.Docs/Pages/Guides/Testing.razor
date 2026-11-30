@@ -878,9 +878,12 @@
                             Discard changes buttons. In a grid with <code>CellSelection</code>,
                             <code>SelectCellsAsync</code> selects a range, <code>SelectedCells</code> reads its text,
                             and in Playwright <code>CopyAsync</code> presses Ctrl+C and returns what was copied, with
-                            no clipboard permission needed. In a grid that edits in batches,
-                            <code>PasteAsync(row, column, text)</code> pastes tab-separated text at a cell as Ctrl+V
-                            does, without the clipboard. <code>Rows</code> and <code>Selected</code> read the rows
+                            no clipboard permission needed. In a grid that edits in batches, or one value in a grid
+                            that edits a cell at a time, <code>PasteAsync(row, column, text)</code> pastes
+                            tab-separated text at a cell as Ctrl+V does, without the clipboard. In a grid that edits
+                            in batches, <code>UndoAsync</code> and <code>RedoAsync</code> undo and redo a step as
+                            Ctrl+Z and Ctrl+Y do, and <code>FillDownAsync</code> fills a range selected with
+                            <code>SelectCellsAsync</code> as Ctrl+D does. <code>Rows</code> and <code>Selected</code> read the rows
                             shown and the selected ones, <code>RowCount</code> counts the rows shown, leaving out a
                             row being added, <code>ExpectRowsAsync(rows)</code> and
                             <code>ExpectRowCountAsync(count)</code> wait until the grid shows those rows or that many,

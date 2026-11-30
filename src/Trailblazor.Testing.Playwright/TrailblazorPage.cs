@@ -2486,16 +2486,18 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <summary>Pastes this text at the cell under <paramref name="column"/> in the row <paramref name="row"/>
     /// matches, as Ctrl+V does, and waits until the grid has handled it. Tabs separate the cells
     /// and line breaks the rows, as a spreadsheet copies them. With a range of cells selected, the paste starts at the
-    /// range's first cell, and one value fills the range. The text never goes through the system clipboard. Throws
-    /// when the grid doesn't take pasted cells; only a grid that edits in batches does.</summary>
+    /// range's first cell, and one value fills the range. A grid whose <c>EditMode</c> is <c>Cell</c> takes a
+    /// single value into that cell and saves it through <c>OnCellEdit</c> as a typed value. The text never goes through the
+    /// system clipboard. Throws when the grid doesn't take pasted cells; only a grid that edits in batches or a cell at
+    /// a time does.</summary>
     public async Task PasteAsync(GridRowMatch row, string column, string text)
     {
         ArgumentException.ThrowIfNullOrEmpty(text);
         await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
         if (await Table.GetAttributeAsync("data-paste") is null)
         {
-            throw new InvalidOperationException("The grid doesn't take pasted cells; set its EditMode to Batch and "
-                + "give it an editable column.");
+            throw new InvalidOperationException("The grid doesn't take pasted cells; set its EditMode to Batch or "
+                + "Cell and give it an editable column.");
         }
 
         var cell = await CellAsync(row, column);
@@ -2542,6 +2544,53 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     public async Task<IReadOnlyList<IReadOnlyList<string>>> SelectedCellsAsync() =>
         await Root.Locator(":scope > [data-part=copy] tr").EvaluateAllAsync<string[][]>(
             "rows => rows.map(row => [...row.cells].map(cell => cell.textContent))");
+
+    /// <summary>Presses Ctrl+Z (Cmd+Z on a Mac) in a grid whose <c>EditMode</c> is <c>Batch</c>, undoing its last
+    /// typed edit, paste or fill down, and waits until the grid has handled it. The keys go to the row cell in focus,
+    /// or to the first row's first cell when focus is elsewhere. Throws when the grid doesn't edit in batches, or when
+    /// a cell's edit is open, since the keys then go to its field; save or cancel the edit first.</summary>
+    public Task UndoAsync() => PressOnCellAsync("ControlOrMeta+z");
+
+    /// <summary>Presses Ctrl+Y (Cmd+Y on a Mac) on the cell <see cref="UndoAsync"/> would use, redoing the last change
+    /// it or Ctrl+Z undid, and waits until the grid has handled it. Throws when the grid doesn't edit in batches, or
+    /// when a cell's edit is open.</summary>
+    public Task RedoAsync() => PressOnCellAsync("ControlOrMeta+y");
+
+    /// <summary>Presses Ctrl+D (Cmd+D on a Mac) in a grid whose <c>EditMode</c> is <c>Batch</c>, filling the selected
+    /// range of cells down from its first row, and waits until the grid has handled it. Select the range first with
+    /// <see cref="SelectCellsAsync"/>. Throws when the grid doesn't edit in batches, no range is selected, or a cell's
+    /// edit is open.</summary>
+    public Task FillDownAsync() => PressOnCellAsync("ControlOrMeta+d", needsRange: true);
+
+    private async Task PressOnCellAsync(string keys, bool needsRange = false)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        if (await Table.GetAttributeAsync("data-batch") is null)
+        {
+            throw new InvalidOperationException("The grid doesn't edit in batches; set its EditMode to Batch.");
+        }
+
+        if (await Table.Locator(":scope > tbody > tr > td > [data-part=editor]").CountAsync() > 0)
+        {
+            throw new InvalidOperationException("A cell's edit is open, and the keys would go to its field; save "
+                + "or cancel the edit first.");
+        }
+
+        if (needsRange && await Table.GetAttributeAsync("data-cell-range") is null)
+        {
+            throw new InvalidOperationException("The grid has no range of cells selected; select one with "
+                + "SelectCellsAsync first.");
+        }
+
+        // The grid takes these keys only on one of its row cells.
+        const string Cells = ":scope > tbody > tr[data-part=row] > td[data-column]";
+        if (await Table.Locator($"{Cells}:focus-within").CountAsync() == 0)
+        {
+            await Table.Locator(Cells).First.FocusAsync();
+        }
+
+        await AnsweredAsync(() => Root.Page.Keyboard.PressAsync(keys));
+    }
 
     /// <summary>Presses Ctrl+C (Cmd+C on a Mac) on the grid's cell in focus and returns the text it copied, as
     /// tab-separated lines. The text is read from the copy as it happens, so the test needs no clipboard permission.

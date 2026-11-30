@@ -1355,6 +1355,20 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
             return;
         }
 
+        // In a grid that edits in batches, Ctrl+Z undoes a change, Ctrl+Y or Ctrl+Shift+Z redoes it, and Ctrl+D fills a
+        // range down from its first row. A cell's open field keeps these keys for its own text.
+        const letter = event.key.toLowerCase();
+        const step = letter === 'z' ? (event.shiftKey ? 'tb-cells-redo' : 'tb-cells-undo')
+            : event.shiftKey ? null
+            : letter === 'y' ? 'tb-cells-redo'
+            : letter === 'd' && table.hasAttribute('data-cell-range') ? 'tb-cells-fill' : null;
+        if (control && step && table.hasAttribute('data-batch') && bodyCellOf(cell)
+            && !event.target.closest('[data-part=editor]')) {
+            event.preventDefault();
+            table.dispatchEvent(new CustomEvent(step, { bubbles: true }));
+            return;
+        }
+
         if (selectsCells() && control && !event.shiftKey && event.key.toLowerCase() === 'c') {
             event.preventDefault();
             copyCells(cell);

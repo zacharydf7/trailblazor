@@ -2125,6 +2125,34 @@ public static class TbStrings
     /// why, such as "Price can't hold that value."</summary>
     public const string DataGridPasteRejected = "DataGrid.PasteRejected";
 
+    /// <summary>"Paste one cell at a time.": why nothing was pasted into a data grid that edits a cell at a time, when
+    /// the text holds more than one cell.</summary>
+    public const string DataGridPasteOneCell = "DataGrid.PasteOneCell";
+
+    /// <summary>"Cells filled: {0}": said once Ctrl+D fills a data grid's selected range down from its first row; {0}
+    /// is how many cells.</summary>
+    public const string DataGridFilled = "DataGrid.Filled";
+
+    /// <summary>"Nothing was filled: {0}": said when a cell Ctrl+D would fill can't hold the value; {0} says why, such
+    /// as "Price can't hold that value."</summary>
+    public const string DataGridFillRejected = "DataGrid.FillRejected";
+
+    /// <summary>"Undid the change to {0} in {1}": said when Ctrl+Z undoes a change to one data grid cell; {0} is the
+    /// column and {1} the row.</summary>
+    public const string DataGridUndid = "DataGrid.Undid";
+
+    /// <summary>"Undid the change to {0} cells": said when Ctrl+Z undoes a paste or fill that changed several data
+    /// grid cells; {0} is how many.</summary>
+    public const string DataGridUndidCells = "DataGrid.UndidCells";
+
+    /// <summary>"Redid the change to {0} in {1}": said when Ctrl+Y or Ctrl+Shift+Z redoes a change to one data
+    /// grid cell; {0} is the column and {1} the row.</summary>
+    public const string DataGridRedid = "DataGrid.Redid";
+
+    /// <summary>"Redid the change to {0} cells": said when Ctrl+Y or Ctrl+Shift+Z redoes a paste or fill that
+    /// changed several data grid cells; {0} is how many.</summary>
+    public const string DataGridRedidCells = "DataGrid.RedidCells";
+
     /// <summary>"Copied {0} by {1}": said once a data grid copies a range of cells; {0} is how many rows and {1} how
     /// many columns.</summary>
     public const string DataGridCopied = "DataGrid.Copied";
@@ -3073,6 +3101,13 @@ public static class TbStrings
         [DataGridEditInvalid] = "{0} can't hold that value.",
         [DataGridPasted] = "Cells pasted: {0}",
         [DataGridPasteRejected] = "Nothing was pasted: {0}",
+        [DataGridPasteOneCell] = "Paste one cell at a time.",
+        [DataGridFilled] = "Cells filled: {0}",
+        [DataGridFillRejected] = "Nothing was filled: {0}",
+        [DataGridUndid] = "Undid the change to {0} in {1}",
+        [DataGridUndidCells] = "Undid the change to {0} cells",
+        [DataGridRedid] = "Redid the change to {0} in {1}",
+        [DataGridRedidCells] = "Redid the change to {0} cells",
         [DataGridCopied] = "Copied {0} by {1}",
         [DataGridSelectedCount] = "{0} selected",
         [DataGridAllMatchingSelected] = "All matching rows selected",

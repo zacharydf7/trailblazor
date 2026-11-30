@@ -1,0 +1,39 @@
+@page "/grid-undo"
+
+@* A grid that edits in batches and selects cells, for undo, redo and fill down, and one that edits a cell at a time,
+   for a paste into one cell. *@
+<TbDataGrid TItem="Gear" Items="_gear" AriaLabel="Gear" KeySelector="gear => gear.Id" EditMode="GridEditMode.Batch"
+            CellSelection>
+    <TbColumn Field="gear => gear.Name" Editable />
+    <TbColumn Field="gear => gear.Price" Editable />
+</TbDataGrid>
+<TbDataGrid TItem="Gear" Items="_prices" AriaLabel="Prices" KeySelector="gear => gear.Id" OnCellEdit="Save">
+    <TbColumn Field="gear => gear.Name" Editable />
+    <TbColumn Field="gear => gear.Price" Editable />
+</TbDataGrid>
+<output aria-label="Saved">@_saved</output>
+
+@code {
+    private readonly List<Gear> _gear = [new(1, "Tent", 100), new(2, "Stove", 40), new(3, "Lantern", 25)];
+    private readonly List<Gear> _prices = [new(1, "Tent", 100), new(2, "Stove", 40)];
+    private string _saved = "";
+
+    public sealed class Gear(int id, string name, decimal price)
+    {
+        public int Id { get; } = id;
+
+        public string Name { get; set; } = name;
+
+        public decimal Price { get; set; } = price;
+    }
+
+    private void Save(GridCellEdit<Gear> edit)
+    {
+        if (edit.Column == nameof(Gear.Price))
+        {
+            edit.Item.Price = (decimal)edit.Value!;
+        }
+
+        _saved = $"{edit.Item.Name} {edit.Column} {edit.Value}";
+    }
+}

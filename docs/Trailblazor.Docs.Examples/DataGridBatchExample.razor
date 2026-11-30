@@ -1,6 +1,6 @@
 <TbStack Gap="3">
     <TbDataGrid TItem="Trail" Items="_trails" AriaLabel="Trail closures" KeySelector="trail => trail.Id"
-                EditMode="GridEditMode.Batch" Deletable NewItem="NewTrail" OnBatchSave="Save">
+                EditMode="GridEditMode.Batch" CellSelection Deletable NewItem="NewTrail" OnBatchSave="Save">
         <TbColumn Field="trail => trail.Name" Editable />
         <TbColumn Field="trail => trail.Region" Editable />
         <TbColumn Field="trail => trail.Reopens" Format="d" Editable />

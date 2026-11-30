@@ -3379,9 +3379,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private object KeyOf(TItem item) => KeySelector?.Invoke(item) ?? item!;
 
-    // The selection and a batch's changes hold the item they were made on, so swap in the reloaded item with the same
-    // key. A change on its way to the save handler keeps its item: once the handler returns, the save matches it by
-    // reference.
+    // The selection, a batch's changes and its undo steps hold the item they were made on, so swap in the reloaded
+    // item with the same key. A change on its way to the save handler keeps its item: once the handler returns, the
+    // save matches it by reference.
     private void TakeReloadedItems(List<TItem> rows)
     {
         // Without a data provider every item is known, including those on other pages, filtered out or under a closed
@@ -3422,6 +3422,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 _deleted[key] = row;
             }
         }
+
+        _history.TakeReloaded(loaded);
     }
 
     private string IdOf(TItem item) => _ids.IdOf(KeyOf(item));

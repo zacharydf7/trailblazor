@@ -6124,15 +6124,16 @@ public sealed class TbGridDriver
     /// <summary>Pastes this text at the cell under <paramref name="column"/> in the row <paramref name="row"/>
     /// matches, as Ctrl+V does. Tabs separate the cells and line breaks the rows, as a
     /// spreadsheet copies them. With a range of cells selected, the paste starts at the range's first cell, and one
-    /// value fills the range. Throws when the grid doesn't take pasted cells; only a grid that edits in batches
-    /// does.</summary>
+    /// value fills the range. A grid whose <c>EditMode</c> is <c>Cell</c> takes a single value into that cell and
+    /// saves it through <c>OnCellEdit</c> as a typed value. Throws when the grid doesn't take pasted cells; only a grid that
+    /// edits in batches or a cell at a time does.</summary>
     public async Task PasteAsync(GridRowMatch row, string column, string text)
     {
         var table = _find();
         if (!table.HasAttribute("data-paste"))
         {
-            throw new InvalidOperationException("The grid doesn't take pasted cells; set its EditMode to Batch and "
-                + "give it an editable column.");
+            throw new InvalidOperationException("The grid doesn't take pasted cells; set its EditMode to Batch or "
+                + "Cell and give it an editable column.");
         }
 
         await ShowRowAsync(row);
@@ -6179,6 +6180,43 @@ public sealed class TbGridDriver
             ? [.. copy.QuerySelectorAll("tr").Select(row => (IReadOnlyList<string>)
                 [.. row.QuerySelectorAll("td").Select(cell => cell.TextContent)])]
             : [];
+
+    /// <summary>Undoes the last typed edit, paste or fill down of a grid whose <c>EditMode</c> is <c>Batch</c>, as
+    /// Ctrl+Z does. Does nothing when there is nothing to undo. Throws when the grid doesn't edit in batches, or when a
+    /// cell's edit is open, since the keys then go to its field; save or cancel the edit first.</summary>
+    public async Task UndoAsync() => await BatchTable().TriggerEventAsync("ontbcellsundo", EventArgs.Empty);
+
+    /// <summary>Redoes the last change <see cref="UndoAsync"/> or Ctrl+Z undid, as Ctrl+Y does. Does nothing when there
+    /// is nothing to redo. Throws when the grid doesn't edit in batches, or when a cell's edit is open.</summary>
+    public async Task RedoAsync() => await BatchTable().TriggerEventAsync("ontbcellsredo", EventArgs.Empty);
+
+    /// <summary>Fills the selected range of cells down from its first row, as Ctrl+D does, in a grid whose
+    /// <c>EditMode</c> is <c>Batch</c>. Select the range first with <see cref="SelectCellsAsync"/>. Throws when the
+    /// grid doesn't edit in batches, no range is selected, or a cell's edit is open.</summary>
+    public async Task FillDownAsync()
+    {
+        var table = BatchTable();
+        if (!table.HasAttribute("data-cell-range"))
+        {
+            throw new InvalidOperationException("The grid has no range of cells selected; select one with "
+                + "SelectCellsAsync first.");
+        }
+
+        await table.TriggerEventAsync("ontbcellsfill", EventArgs.Empty);
+    }
+
+    private IElement BatchTable()
+    {
+        var table = _find();
+        if (!table.HasAttribute("data-batch"))
+        {
+            throw new InvalidOperationException("The grid doesn't edit in batches; set its EditMode to Batch.");
+        }
+
+        return table.QuerySelector(":scope > tbody > tr > td > [data-part=editor]") is null ? table
+            : throw new InvalidOperationException("A cell's edit is open, and the keys would go to its field; save "
+                + "or cancel the edit first.");
+    }
 
     /// <summary>Sorts the rows by this column alone, ascending or descending, clicking its header until it shows that
     /// order.</summary>

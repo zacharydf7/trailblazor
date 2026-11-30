@@ -9614,3 +9614,24 @@ Trailblazor.TbTextField<TValue>.Masks.set -> void
 Trailblazor.TextFieldLabels.MaskOr.get -> string?
 Trailblazor.TextFieldLabels.MaskOr.init -> void
 const Trailblazor.TbStrings.TextFieldMaskOr = "TextField.MaskOr" -> string!
+Trailblazor.DataGridLabels.PasteOneCell.get -> string?
+Trailblazor.DataGridLabels.PasteOneCell.init -> void
+const Trailblazor.TbStrings.DataGridPasteOneCell = "DataGrid.PasteOneCell" -> string!
+Trailblazor.DataGridLabels.Filled.get -> string?
+Trailblazor.DataGridLabels.Filled.init -> void
+const Trailblazor.TbStrings.DataGridFilled = "DataGrid.Filled" -> string!
+Trailblazor.DataGridLabels.FillRejected.get -> string?
+Trailblazor.DataGridLabels.FillRejected.init -> void
+const Trailblazor.TbStrings.DataGridFillRejected = "DataGrid.FillRejected" -> string!
+Trailblazor.DataGridLabels.Undid.get -> string?
+Trailblazor.DataGridLabels.Undid.init -> void
+const Trailblazor.TbStrings.DataGridUndid = "DataGrid.Undid" -> string!
+Trailblazor.DataGridLabels.UndidCells.get -> string?
+Trailblazor.DataGridLabels.UndidCells.init -> void
+const Trailblazor.TbStrings.DataGridUndidCells = "DataGrid.UndidCells" -> string!
+Trailblazor.DataGridLabels.Redid.get -> string?
+Trailblazor.DataGridLabels.Redid.init -> void
+const Trailblazor.TbStrings.DataGridRedid = "DataGrid.Redid" -> string!
+Trailblazor.DataGridLabels.RedidCells.get -> string?
+Trailblazor.DataGridLabels.RedidCells.init -> void
+const Trailblazor.TbStrings.DataGridRedidCells = "DataGrid.RedidCells" -> string!
