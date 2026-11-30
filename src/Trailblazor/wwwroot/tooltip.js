@@ -210,15 +210,17 @@ document.addEventListener('pointermove', event => {
 });
 document.addEventListener('pointerup', liftLongPress);
 document.addEventListener('pointercancel', liftLongPress);
-// Captured on the window, so the click a long press ends with never reaches the trigger or the app.
-window.addEventListener('click', event => {
+// Captured on the trigger's own window, so the click a long press ends with never reaches the trigger or the app.
+// A trigger in another window gets the click there before the page hears its copy.
+const holdBackClick = (/** @type {MouseEvent} */ event) => {
     if (pressing?.shown && performance.now() <= pressing.until
         && pressing.anchor.contains(/** @type {Node} */ (event.target))) {
         event.preventDefault();
         event.stopImmediatePropagation();
         pressing = null;
     }
-}, true);
+};
+onEachPage(page => page.defaultView.addEventListener('click', holdBackClick, true));
 // Some browsers fire contextmenu for a resting finger sooner than the delay, which then counts as the long press.
 document.addEventListener('contextmenu', event => {
     if (pressing && pressing.until === Infinity && pressing.anchor.contains(/** @type {Node} */ (event.target))) {
