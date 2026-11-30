@@ -304,7 +304,7 @@ break. Fixes ship in a patch of the latest minor release; older ones aren't patc
 
 ## Releasing
 
-All five packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
+All six packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
 of the others it uses, since some read each other's internals. Before tagging, move the entries in each
 `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt` and the analyzer's `AnalyzerReleases.Unshipped.md` entries into
 `AnalyzerReleases.Shipped.md` under the new version, and put the CHANGELOG's Unreleased lists under it too. Tag a

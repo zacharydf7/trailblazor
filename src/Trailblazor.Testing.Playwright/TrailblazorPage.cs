@@ -488,6 +488,30 @@ public sealed class TrailblazorPage(ILocator scope)
     public Task<byte[]> ScreenshotAsync(ILocator locator, LocatorScreenshotOptions? options = null) =>
         Settle.ScreenshotAsync(locator, options);
 
+    /// <summary>Moves the app's server clock on by <paramref name="by"/>, firing each timer that comes due on the way,
+    /// and returns its new time. The app must call <c>AddTrailblazorTestClock</c> and <c>MapTrailblazorTestClock</c>
+    /// from Trailblazor.Testing.Server; pass <paramref name="path"/> when it maps the clock elsewhere. The request
+    /// goes to the page's address, so open the app first. It returns once the timers have fired on the server, before
+    /// the page shows what they changed, so check the page with <c>Expect</c>, which waits for it.</summary>
+    /// <exception cref="InvalidOperationException">The page has no app open, or the app doesn't answer at
+    /// <paramref name="path"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="by"/> is negative.</exception>
+    public Task<DateTimeOffset> AdvanceTimeAsync(TimeSpan by, string path = ServerClock.Path)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(by, TimeSpan.Zero);
+        return ServerClock.PostAsync(scope.Page, path, "advance", "by",
+            by.ToString("c", CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Sets the date and time on the app's server clock, as changing the system's clock does, and returns it.
+    /// Timers keep the time they have left, so a component that shows the time keeps its text until its next timer
+    /// fires; follow with <see cref="AdvanceTimeAsync"/> to fire it. The app maps the clock as for
+    /// <see cref="AdvanceTimeAsync"/>.</summary>
+    /// <exception cref="InvalidOperationException">The page has no app open, or the app doesn't answer at
+    /// <paramref name="path"/>.</exception>
+    public Task<DateTimeOffset> SetTimeAsync(DateTimeOffset to, string path = ServerClock.Path) =>
+        ServerClock.PostAsync(scope.Page, path, "set", "to", to.ToString("O", CultureInfo.InvariantCulture));
+
     /// <summary>The <c>TbTabs</c> with this accessible name, or the only one in the scope when no name is
     /// given.</summary>
     // A name and a locator are never confused, and the name stays optional as on the other helpers.

@@ -9,6 +9,7 @@
     <Project Path="src/Trailblazor.Icons.Material/Trailblazor.Icons.Material.csproj" />
     <Project Path="src/Trailblazor.Primitives/Trailblazor.Primitives.csproj" />
     <Project Path="src/Trailblazor.Testing.Playwright/Trailblazor.Testing.Playwright.csproj" />
+    <Project Path="src/Trailblazor.Testing.Server/Trailblazor.Testing.Server.csproj" />
     <Project Path="src/Trailblazor.Testing/Trailblazor.Testing.csproj" />
     <Project Path="src/Trailblazor/Trailblazor.csproj" />
   </Folder>
@@ -23,6 +24,7 @@
     <Project Path="tests/Trailblazor.TrimmedApp/Trailblazor.TrimmedApp.csproj" />
     <Project Path="tests/Trailblazor.BrowserTests/Trailblazor.BrowserTests.csproj" />
     <Project Path="tests/Trailblazor.PlaywrightFloorTests/Trailblazor.PlaywrightFloorTests.csproj" />
+    <Project Path="tests/Trailblazor.Testing.Server.Tests/Trailblazor.Testing.Server.Tests.csproj" />
     <Project Path="tests/Trailblazor.Tests/Trailblazor.Tests.csproj" />
   </Folder>
 </Solution>

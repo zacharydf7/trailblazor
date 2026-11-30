@@ -9,6 +9,8 @@ The packages ship together, at one version:
 - **Trailblazor.Primitives**: the headless behaviors the components share.
 - **Trailblazor.Testing**: bUnit setup and a driver for each component, for testing apps built with Trailblazor.
 - **Trailblazor.Testing.Playwright**: Playwright helpers that find components by role and label.
+- **Trailblazor.Testing.Server**: a test clock for the app's server, so Playwright tests of an app running in its own
+  process can move its timers.
 - **Trailblazor.Icons.Material**: Material Symbols for `TbIcon`.
 
 Getting started, the component pages and the guides are at [trailblazor.dev](https://trailblazor.dev/).

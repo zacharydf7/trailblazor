@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Description>A test clock for apps built with Trailblazor, so Playwright tests of an app in its own process can move the server's timers.</Description>
+    <PackageTags>blazor;testing;playwright;timeprovider</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Trailblazor.Testing.Server.Tests" />
+  </ItemGroup>
+
+</Project>

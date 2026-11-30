@@ -1729,10 +1729,29 @@
                 zone is UTC; call <code>SetLocalTimeZone</code> for another.
             </li>
             <li>
+                In Playwright under Blazor Server, against an app that runs in its own process, as with
+                <code>dotnet run</code>, reference <code>Trailblazor.Testing.Server</code> from the app, once it's
+                available to install, and call <code>builder.Services.AddTrailblazorTestClock()</code> and
+                <code>app.MapTrailblazorTestClock()</code> only in a test build or a test environment; each throws in
+                Production. It replaces the app's whole <code>TimeProvider</code>, so whatever else in the app reads it
+                moves too. An app that requires sign-in for every page lets the test in with
+                <code>app.MapTrailblazorTestClock().AllowAnonymous()</code>. The test moves the clock with
+                <code>page.Tb().AdvanceTimeAsync</code>.
+            </li>
+            <li>
                 In Playwright under WebAssembly, the timers run in the browser, so <code>page.Clock</code> moves them.
                 Install it before the page opens, and move it with <code>RunForAsync</code>.
             </li>
         </ul>
+        <CodeBlock Label="Mapping the test clock" Code="@TestClock" />
+        <TbText>
+            The test clock starts at the real time, in the machine's zone. <code>page.Tb().SetTimeAsync</code> sets its
+            date and time, as changing the system's clock does: timers keep the time they have left, so a component
+            that shows the time updates when its next timer fires, after an <code>AdvanceTimeAsync</code>. The clock
+            moves only when a test moves it, and every test that opens that app shares it, so run a second instance of
+            the app with the test clock for the tests that move time, and don't run them in parallel against one
+            instance.
+        </TbText>
         <TbText>
             A fake clock holds every timer the library runs in C#, an autocomplete's debounce without
             <code>Search</code> included, so give the tests that move it a host of their own. Move it once the timer has
@@ -1860,7 +1879,11 @@
                             Call <code>SetLocalTimeZone</code> on the fake clock, or cascade a
                             <code>TimeZoneInfo</code>.
                         </td>
-                        <td>Under Blazor Server, call <code>SetLocalTimeZone</code> on the app's fake clock.</td>
+                        <td>
+                            Under Blazor Server, call <code>SetLocalTimeZone</code> on the app's fake clock; the test
+                            clock uses the machine's zone, so cascade a <code>TimeZoneInfo</code> in the app or start it
+                            in the zone you want.
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row">Dialogs</th>
@@ -2587,6 +2610,10 @@
             + "file with its name, bytes and `Text`. "
             + "`SetCancelsSaveAsync(true)` makes the user cancel the save dialog, and `SetPickedColorAsync(color)` "
             + "sets the color the eyedropper picks."),
+        new("Server clock", "Nothing: it moves the clock of the app the page opened",
+            "`AdvanceTimeAsync(by)` moves the app's test clock on, firing the timers that come due, and "
+            + "`SetTimeAsync(to)` sets its date and time; both return the clock's new time. The app maps the clock "
+            + "with Trailblazor.Testing.Server; see Time and motion."),
     ];
 
     private const string Scoped = """
@@ -2787,6 +2814,27 @@
         builder.Services.AddTrailblazor(options => options.UseTestDefaults());
         """;
 
+    private const string TestClock = """
+        // The app's Program.cs, run with ASPNETCORE_ENVIRONMENT=Testing
+        using Trailblazor.Testing.Server;
+
+        var testing = builder.Environment.IsEnvironment("Testing");
+        if (testing)
+        {
+            builder.Services.AddTrailblazorTestClock();
+        }
+
+        var app = builder.Build();
+        if (testing)
+        {
+            // AllowAnonymous only when the app requires sign-in for every page.
+            app.MapTrailblazorTestClock().AllowAnonymous();
+        }
+
+        // The test
+        await page.Tb().AdvanceTimeAsync(TimeSpan.FromMinutes(1));
+        """;
+
     private const string TimeAndMotion = """
         // bUnit: toasts close when the fake time passes their duration.
         var time = new FakeTimeProvider();
@@ -2807,6 +2855,12 @@
         var toast = await page.Tb().Toasts.WaitForAsync("Saved");
         clock.Advance(TimeSpan.FromSeconds(5));
         await Expect(toast).ToBeHiddenAsync();
+
+        // Playwright against an app in its own process, which maps the test clock: the test moves it.
+        await page.Tb().Button("Save").ClickAsync();
+        var saved = await page.Tb().Toasts.WaitForAsync("Saved");
+        await page.Tb().AdvanceTimeAsync(TimeSpan.FromSeconds(5));
+        await Expect(saved).ToBeHiddenAsync();
 
         // Playwright under WebAssembly: the browser's clock, installed before the page opens.
         await page.Clock.InstallAsync();

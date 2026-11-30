@@ -38,10 +38,12 @@ src/
   Trailblazor.Icons.Material/  Google's Material Symbols as icons for TbIcon (paths under Apache 2.0)
   Trailblazor.Testing/       bUnit setup for consumers: this.AddTrailblazor()
   Trailblazor.Testing.Playwright/  Playwright helpers for consumers: page.Tb().Select("Size").ChooseAsync("Medium")
+  Trailblazor.Testing.Server/  a test clock an app maps, so Playwright tests can move its server's timers
 docs/Trailblazor.Docs/       WebAssembly docs site
 tools/Trailblazor.Icons.Generator/  writes an icon class from a folder of SVG files, and the Material pack's classes
 tests/
   Trailblazor.Tests/         bUnit unit tests
+  Trailblazor.Testing.Server.Tests/  unit tests of the test clock, in their own project since they need ASP.NET Core
   Trailblazor.Analyzers.Tests/  analyzer tests, on generated code and on a real Razor build
   Trailblazor.BrowserTests/  Playwright browser tests
 ```

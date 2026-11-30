@@ -14,6 +14,8 @@ public class DriverParityTests
     private const string NotInteractive = "not interactive";
     private const string InTestFile = "each package takes its own file made in the test: Playwright's FilePayload and "
         + "bUnit's InputFileContent";
+    private const string OwnClock = "it moves the server clock of an app in its own process; a bUnit test moves the "
+        + "FakeTimeProvider it registers";
 
     // The helper in both packages that finds each component.
     internal static readonly Dictionary<string, string> Helpers = new()
@@ -129,6 +131,8 @@ public class DriverParityTests
         ["TrailblazorPage.Announcements()"] = "bUnit tests read FakeAnnouncer",
         ["TrailblazorPage.Browser()"] = "bUnit tests read FakeBrowserService",
         ["TrailblazorPage.Settle()"] = "it readies a page for a screenshot, which bUnit has no pixels for",
+        ["TrailblazorPage.AdvanceTime(TimeSpan, String)"] = OwnClock,
+        ["TrailblazorPage.SetTime(DateTimeOffset, String)"] = OwnClock,
         ["TbGridLocator.Copy()"] = "pressing Ctrl+C needs the browser's copy event; bUnit reads the same text with "
             + "SelectedCells",
         ["TbDockDriver.Narrow(Boolean)"] = "bUnit has no widths, so the test says the dock is narrow; on a page the dock's "

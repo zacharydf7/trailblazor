@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.Localization;
 using Trailblazor.BrowserTests.Host;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Testing.Server;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,12 @@ builder.Services.AddRazorComponents()
     })
     .AddInteractiveWebAssemblyComponents();
 builder.Services.AddTrailblazor(TestAppOptions.Configure);
+// The test clock tests start the host again with TestClock=true, and move its clock over HTTP.
+var testClock = builder.Configuration.GetValue<bool>("TestClock");
+if (testClock)
+{
+    builder.Services.AddTrailblazorTestClock();
+}
 
 var app = builder.Build();
 
@@ -54,6 +61,11 @@ app.MapGet("/slow.css", async (int wait, string? css, string? gate, Cancellation
     return Results.Text(css ?? "", "text/css");
 });
 app.MapGet("/open-gate", (string gate) => gates.GetOrAdd(gate, _ => new()).TrySetResult());
+if (testClock)
+{
+    app.MapTrailblazorTestClock();
+}
+
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode().AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(Routes).Assembly);
 

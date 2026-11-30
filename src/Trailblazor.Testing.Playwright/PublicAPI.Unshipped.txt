@@ -895,3 +895,5 @@ Trailblazor.Testing.Playwright.OptionInfo.Group.get -> string?
 Trailblazor.Testing.Playwright.OptionInfo.Group.init -> void
 Trailblazor.Testing.Playwright.TbFieldLocator.LabelAsync() -> System.Threading.Tasks.Task<string!>!
 Trailblazor.Testing.Playwright.TrailblazorPage.AllAsync<TLocator>() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<TLocator!>!>!
+Trailblazor.Testing.Playwright.TrailblazorPage.AdvanceTimeAsync(System.TimeSpan by, string! path = "/_trailblazor/test-clock") -> System.Threading.Tasks.Task<System.DateTimeOffset>!
+Trailblazor.Testing.Playwright.TrailblazorPage.SetTimeAsync(System.DateTimeOffset to, string! path = "/_trailblazor/test-clock") -> System.Threading.Tasks.Task<System.DateTimeOffset>!

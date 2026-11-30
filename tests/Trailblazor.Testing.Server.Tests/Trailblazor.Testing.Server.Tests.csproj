@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Apart from Trailblazor.Tests, whose bUnit tests would otherwise get ASP.NET Core's analyzers with the server
+       package's framework reference. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Five minutes with no test finishing ends the run, with a dump and a log of the tests still running. -->
+    <TestingPlatformCommandLineArguments>--hangdump --hangdump-timeout 5m --hangdump-type Mini</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Testing.Extensions.HangDump" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Trailblazor\Trailblazor.csproj" />
+    <ProjectReference Include="..\..\src\Trailblazor.Testing.Server\Trailblazor.Testing.Server.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>
