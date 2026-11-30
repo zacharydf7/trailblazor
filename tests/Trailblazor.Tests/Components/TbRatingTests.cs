@@ -180,6 +180,15 @@ public class TbRatingTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldThrow_WhenGivenAFontIcon()
+    {
+        var error = Assert.Throws<ArgumentException>(() => RenderRating(0, configure: parameters => parameters
+            .Add(rating => rating.Icon, Icon.FromClass("fa-solid fa-star"))));
+
+        Assert.Equal("Icon", error.ParamName);
+    }
+
+    [Fact]
     public void Click_ShouldMarkTheRatingInvalid_WhenARequiredRatingIsTakenBack()
     {
         var cut = RenderRating(3, configure: parameters => parameters.Add(rating => rating.Required, true)

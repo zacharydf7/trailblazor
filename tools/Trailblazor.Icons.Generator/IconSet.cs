@@ -24,7 +24,8 @@ public static class IconSet
                 ?? throw new InvalidOperationException($"{fileName} has no letter or digit to name its icon after.");
             if (!files.TryAdd(name, fileName))
             {
-                throw new InvalidOperationException($"{files[name]} and {fileName} would both be named {name}; rename one of them.");
+                throw new InvalidOperationException(
+                    $"{files[name]} and {fileName} would both be named {name}; rename one of them.");
             }
 
             icons.Add(name, Load(file, viewBox, strokeWidth));

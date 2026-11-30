@@ -58,8 +58,8 @@
     [Parameter]
     public int Max { get; set; } = 5;
 
-    /// <summary>The shape of each star, an SVG icon, since the unchosen stars are its outline. Defaults to a star.
-    /// </summary>
+    /// <summary>The shape of each star, an SVG icon, since the unchosen stars are its outline; a font or class icon
+    /// throws. Defaults to a star.</summary>
     [Parameter]
     public Icon? Icon { get; set; }
 
@@ -96,6 +96,11 @@
     {
         base.OnParametersSet();
         ArgumentOutOfRangeException.ThrowIfLessThan(Max, 1);
+        if (Icon?.ClassName is not null)
+        {
+            throw new ArgumentException("TbRating needs an SVG icon, since its unchosen stars are outlines.",
+                nameof(Icon));
+        }
     }
 
     /// <inheritdoc />
