@@ -42,7 +42,7 @@ public class BreadcrumbsTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Breadcrumbs_ShouldArriveFoldedAndFollowAFoldedStep_WhenThePageIsStatic(string browser)
     {
-        var page = await OpenStaticAsync(browser, "/examples/breadcrumbs");
+        var page = await OpenStaticAsync(browser, "/static-breadcrumbs");
         var trail = page.GetByRole(AriaRole.Navigation, new() { Name = "Folder path" });
 
         Assert.Equal(["Home", "Trails", "Ridge loop"], await page.Tb().Breadcrumbs("Folder path").ItemsAsync());

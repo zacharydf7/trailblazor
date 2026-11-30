@@ -22,6 +22,8 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/examples/file-upload");
         var input = page.Locator("main input[type=file]").First;
         await Expect(input).ToHaveAttributeAsync("data-ready", "");
+        // Starts waiting before tabbing: Playwright's interception isn't awaited, and Enter opens on key down.
+        var chooser = page.WaitForFileChooserAsync();
 
         for (var stop = 0; stop < 20 && !await input.EvaluateAsync<bool>("input => input === document.activeElement");
             stop++)
@@ -30,9 +32,9 @@ public class FileUploadTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
 
         await Expect(input).ToBeFocusedAsync();
-        var chooser = await page.RunAndWaitForFileChooserAsync(() => page.Keyboard.PressAsync(key));
+        await page.Keyboard.PressAsync(key);
 
-        Assert.NotNull(chooser);
+        Assert.NotNull(await chooser);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
