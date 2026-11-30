@@ -1,5 +1,5 @@
 <TbStack Gap="3">
-    <TbQueryBuilder Label="Trail search" Fields="Fields" @bind-Value="_query" />
+    <TbQueryBuilder Label="API search" Fields="Fields" @bind-Value="_query" />
     <TbText Muted>Filter for the API:</TbText>
     <pre role="region" tabindex="0" aria-label="Filter for the API" class="tb-m-0" style="overflow: auto"><code>@(
         "$filter=" + _query.ToODataFilter<Trail>())</code></pre>

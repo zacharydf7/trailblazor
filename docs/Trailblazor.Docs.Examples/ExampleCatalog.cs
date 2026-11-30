@@ -6731,14 +6731,15 @@ public static class ExampleCatalog
                     + "`Xl` 1280px. From that width up they sit beside the page, and `Xs` keeps them there at every "
                     + "width. Here it's `Lg`, for pages that need room beside the navigation. The window's width "
                     + "decides, not the shell's, so the layout is right from the first paint, before the page is "
-                    + "interactive.",
+                    + "interactive. `Labels.Navigation` names the navigation, here after the app, \"Trail log\".",
                     typeof(AppShellDrawerBelowExample)),
                 new("bottom-navigation", "Bottom navigation", "`BottomNavigation` puts three to five of the app's "
                     + "main pages in a bar along the bottom of a window narrower than `DrawerBelow`, as many phone "
                     + "apps do, given as a `TbNavMenu` of `TbNavLink` items with icons. Each link shows its icon above "
                     + "a short label and marks the current page, as in the menu. The bar is hidden on a wider window, "
                     + "and the menu button still opens the whole `Navigation` in a drawer, which hides the bar while "
-                    + "it's open. Narrow the window below 768px to see it here.",
+                    + "it's open. `Labels.Navigation` names the bar as it names the navigation, here \"Pages\". Narrow "
+                    + "the window below 768px to see it here.",
                     typeof(AppShellBottomNavigationExample)),
                 new("nav-menu", "Nav menu", "Each `TbNavLink` is marked as the current page when the address matches "
                     + "it, the same way Blazor's `NavLink` matches: under its address by default, or exactly with "

@@ -1,5 +1,5 @@
 <TbStack Gap="3">
-    <TbQueryBuilder Label="Trail search" Fields="Fields" @bind-Value="_query" />
+    <TbQueryBuilder Label="Exclusion search" Fields="Fields" @bind-Value="_query" />
     <TbText>Matching trails: @string.Join(", ", Trails.AsQueryable().Where(_query.ToExpression<Trail>())
         .Select(trail => trail.Name))</TbText>
 </TbStack>

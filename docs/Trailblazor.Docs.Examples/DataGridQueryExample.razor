@@ -1,6 +1,6 @@
 <TbStack Gap="4">
     <TbQueryBuilder Label="Trail search" Fields="Fields" MaxDepth="2" @bind-Value="_query" />
-    <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Matching trails" KeySelector="trail => trail.Name"
+    <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Query results" KeySelector="trail => trail.Name"
                 Query="_query">
         <TbColumn Field="trail => trail.Name" />
         <TbColumn Field="trail => trail.Region" />
