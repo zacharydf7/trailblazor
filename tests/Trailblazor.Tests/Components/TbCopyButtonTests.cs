@@ -205,6 +205,9 @@ public class TbCopyButtonTests : BunitContext
 
         public Task<IAsyncDisposable> ObserveBreakpointAsync(Func<Breakpoint, Task> onChange) =>
             _fake.ObserveBreakpointAsync(onChange);
+
+        public Task<IAsyncDisposable> ObserveMediaQueryAsync(string query, Func<bool, Task> onChange) =>
+            _fake.ObserveMediaQueryAsync(query, onChange);
     }
 
     [Fact]

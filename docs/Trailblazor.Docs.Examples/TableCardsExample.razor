@@ -1,0 +1,43 @@
+@* The table shows from 768px wide and the cards below that; narrow the window to see them swap. *@
+<TbTable class="tb-hide-below-md" aria-label="Trail conditions">
+    <thead>
+        <tr>
+            <th scope="col">Trail</th>
+            <th scope="col">Length</th>
+            <th scope="col">Climb</th>
+            <th scope="col">Surface</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var trail in Trails)
+        {
+            <tr>
+                <th scope="row">@trail.Name</th>
+                <td>@trail.Length</td>
+                <td>@trail.Climb</td>
+                <td>@trail.Surface</td>
+            </tr>
+        }
+    </tbody>
+</TbTable>
+<TbStack As="LayoutElement.Ul" Gap="3" class="tb-hide-from-md" aria-label="Trail conditions">
+    @foreach (var trail in Trails)
+    {
+        <li>
+            <TbCard Title="@trail.Name" Subtitle="@($"{trail.Length}, {trail.Climb} of climb")" Outlined>
+                <TbText>@trail.Surface</TbText>
+            </TbCard>
+        </li>
+    }
+</TbStack>
+
+@code {
+    private sealed record Trail(string Name, string Length, string Climb, string Surface);
+
+    private static readonly Trail[] Trails =
+    [
+        new("Pine Hollow loop", "6.4 km", "310 m", "Dirt, muddy after rain"),
+        new("Summit Gate", "11.9 km", "980 m", "Rock"),
+        new("Lake camp path", "3.2 km", "40 m", "Gravel"),
+    ];
+}

@@ -145,6 +145,46 @@ public class FakeBrowserServiceTests : BunitContext
         Assert.Equal([new Viewport(1280, 720)], viewports);
     }
 
+    [Fact]
+    public async Task SetMediaQuery_ShouldTellThatQuerysObserversOnlyOfAChange_WhenCalled()
+    {
+        var portrait = new List<bool>();
+        var hover = new List<bool>();
+        await _browser.ObserveMediaQueryAsync("(orientation: portrait)", matches => Add(portrait, matches));
+        await _browser.ObserveMediaQueryAsync("(hover: none)", matches => Add(hover, matches));
+
+        await _browser.SetMediaQueryAsync("(orientation: portrait)", true);
+        await _browser.SetMediaQueryAsync("(orientation: portrait)", true);
+        await _browser.SetMediaQueryAsync("(orientation: portrait)", false);
+
+        Assert.Equal([false, true, false], portrait);
+        Assert.Equal([false], hover);
+    }
+
+    [Fact]
+    public async Task ObserveMediaQuery_ShouldReportTheMatchSetBefore_WhenTheQueryWasSet()
+    {
+        var reported = new List<bool>();
+        await _browser.SetMediaQueryAsync("(hover: none)", true);
+
+        await _browser.ObserveMediaQueryAsync("(hover: none)", matches => Add(reported, matches));
+
+        Assert.Equal([true], reported);
+    }
+
+    [Fact]
+    public async Task SetMediaQuery_ShouldTellNoOne_WhenTheObservationIsDisposed()
+    {
+        var reported = new List<bool>();
+        var observation = await _browser.ObserveMediaQueryAsync("(hover: none)", matches => Add(reported, matches));
+
+        await observation.DisposeAsync();
+        await _browser.SetMediaQueryAsync("(hover: none)", true);
+
+        Assert.Equal([false], reported);
+    }
+
+
     private static Task Add<T>(List<T> list, T item)
     {
         list.Add(item);

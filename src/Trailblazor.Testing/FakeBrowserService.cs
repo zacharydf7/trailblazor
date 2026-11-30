@@ -17,6 +17,8 @@ public sealed class FakeBrowserService : IBrowserService
     private int _scrollLocks;
     private readonly List<Func<Viewport, Task>> _viewportListeners = [];
     private readonly List<Func<Breakpoint, Task>> _breakpointListeners = [];
+    private readonly Dictionary<string, bool> _mediaQueries = [];
+    private readonly List<(string Query, Func<bool, Task> OnChange)> _mediaQueryListeners = [];
 
     /// <summary>The text copied to the clipboard, oldest first.</summary>
     public IReadOnlyList<string> Copied => _copied;
@@ -78,6 +80,27 @@ public sealed class FakeBrowserService : IBrowserService
             foreach (var listener in _breakpointListeners.ToArray())
             {
                 await listener(Viewport.Breakpoint);
+            }
+        }
+    }
+
+    /// <summary>Sets whether a media query matches, and tells its observers when that changes, as the browser would.
+    /// The query is compared as written, and doesn't match until set, whatever the viewport's size. Call it through
+    /// the rendered component's <c>InvokeAsync</c> when an observer renders.</summary>
+    public async Task SetMediaQueryAsync(string query, bool matches)
+    {
+        var changed = _mediaQueries.GetValueOrDefault(query) != matches;
+        _mediaQueries[query] = matches;
+        if (!changed)
+        {
+            return;
+        }
+
+        foreach (var (observed, listener) in _mediaQueryListeners.ToArray())
+        {
+            if (observed == query)
+            {
+                await listener(matches);
             }
         }
     }
@@ -173,6 +196,15 @@ public sealed class FakeBrowserService : IBrowserService
         _breakpointListeners.Add(onChange);
         await onChange(Viewport.Breakpoint);
         return new Observation(() => _breakpointListeners.Remove(onChange));
+    }
+
+    /// <inheritdoc />
+    public async Task<IAsyncDisposable> ObserveMediaQueryAsync(string query, Func<bool, Task> onChange)
+    {
+        var listener = (query, onChange);
+        _mediaQueryListeners.Add(listener);
+        await onChange(_mediaQueries.GetValueOrDefault(query));
+        return new Observation(() => _mediaQueryListeners.Remove(listener));
     }
 
     private static async Task<BrowserFile> ReadAsync(Stream content, string fileName, string? contentType)

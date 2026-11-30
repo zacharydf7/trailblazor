@@ -14,7 +14,7 @@
         <TbTableOfContentsItem TargetId="downloads-and-saves" Text="Downloads and saves" />
         <TbTableOfContentsItem TargetId="eyedropper" Text="Eyedropper" />
         <TbTableOfContentsItem TargetId="scrolling" Text="Scrolling" />
-        <TbTableOfContentsItem TargetId="viewport-and-breakpoints" Text="Viewport and breakpoints" />
+        <TbTableOfContentsItem TargetId="viewport-and-breakpoints" Text="Viewport, breakpoints and media queries" />
         <TbTableOfContentsItem TargetId="testing" Text="Testing" />
         <TbTableOfContentsItem TargetId="api" Text="API" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -23,7 +23,7 @@
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Browser</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             <code>IBrowserService</code> reaches browser features from C#: the clipboard, downloads and saves, the
-            eyedropper, scrolling, the viewport's size, and the browser's time zone, which the
+            eyedropper, scrolling, the viewport's size and media queries, and the browser's time zone, which the
             <a href="guides/time-zones">time zones guide</a> puts to use. <code>AddTrailblazor()</code> registers it,
             so inject it where you need it.
         </TbText>
@@ -120,7 +120,7 @@
         </ul>
         <CodeBlock Label="Scrolling" Code="@Scroll" />
 
-        <DocsHeading Id="viewport-and-breakpoints" Text="Viewport and breakpoints" Class="docs-section" />
+        <DocsHeading Id="viewport-and-breakpoints" Text="Viewport, breakpoints and media queries" Class="docs-section" />
         <TbText>
             <code>GetViewportAsync</code> gives the viewport's size and its <code>Breakpoint</code>: <code>Xs</code>
             below 640px, then <code>Sm</code>, <code>Md</code>, <code>Lg</code> and <code>Xl</code> from the
@@ -129,6 +129,11 @@
         <ul>
             <li><code>ObserveBreakpointAsync</code> calls back with the breakpoint now and each time it changes.</li>
             <li><code>ObserveViewportAsync</code> does the same with the size, once resizing pauses.</li>
+            <li>
+                <code>ObserveMediaQueryAsync</code> calls back with whether a CSS media query matches, now and each time
+                that changes, such as <code>"(hover: none)"</code>, <code>"(orientation: portrait)"</code> or
+                <code>"(prefers-reduced-motion: reduce)"</code>. A query the browser can't parse never matches.
+            </li>
             <li>Dispose the result to stop.</li>
             <li>
                 What the callback throws is logged as an error. It reaches no <code>ErrorBoundary</code>, since
@@ -137,10 +142,14 @@
                 so a test gets the failure from the call that reported the viewport.
             </li>
         </ul>
+        <TbText>When the table and the cards are too heavy to send both, choose one in C#:</TbText>
         <CodeBlock Label="Following the breakpoint" Code="@Observe" />
+        <CodeBlock Label="Following a media query" Code="@ObserveQuery" />
         <DocsCallout Title="Prefer CSS for layout">
-            Use CSS media queries for layout, and the breakpoint observers when the markup itself must change, such as a
-            table that becomes a list of cards.
+            To show or hide markup by breakpoint, such as a table that becomes a list of cards on a phone, use the
+            <a href="guides/spacing#hide-by-breakpoint"><code>tb-hide-*</code> classes</a>: they need no script, so the
+            right markup shows before the page is interactive. Reach for the observers when the markup is too heavy to
+            send twice, or when C# must know.
         </DocsCallout>
 
         <DocsHeading Id="testing" Text="Testing" Class="docs-section" />
@@ -157,6 +166,11 @@
             <li>
                 Set what the browser answers, such as the color the user picks, the viewport's size, its
                 <code>TimeZone</code>, which is UTC unless set, or which selectors match, with <code>Matches</code>.
+            </li>
+            <li>
+                Set whether a media query matches with <code>SetMediaQueryAsync(query, matches)</code>, which tells
+                that query's observers when it changes. Write the query as the component does, since the fake compares
+                the text. A query matches only once set, whatever the viewport's size.
             </li>
         </ul>
         <TbText>Register your own <code>IBrowserService</code> first to use a mock instead.</TbText>
@@ -357,6 +371,26 @@
         }
         """;
 
+    private const string ObserveQuery = """
+        @* TripList draws the trips as a .trip-list, easier to tap than the table. *@
+        @if (touchOnly)
+        {
+            <TripList Trips="trips" />
+        }
+
+        @code {
+            private bool touchOnly;
+
+            // In OnAfterRenderAsync on the first render, as above:
+            observation = await Browser.ObserveMediaQueryAsync("(hover: none)", matches =>
+            {
+                touchOnly = matches;
+                StateHasChanged();
+                return Task.CompletedTask;
+            });
+        }
+        """;
+
     private const string Test = """
         public class TripPageTests : BunitContext
         {
@@ -383,6 +417,16 @@
                 await page.InvokeAsync(() => Browser.ResizeAsync(400, 800));
 
                 Assert.NotEmpty(page.FindAll(".trip-card"));
+            }
+
+            [Fact]
+            public async Task Render_ShouldOfferTheListView_WhenThePointerCantHover()
+            {
+                var page = Render<TripPage>();
+
+                await page.InvokeAsync(() => Browser.SetMediaQueryAsync("(hover: none)", true));
+
+                Assert.NotEmpty(page.FindAll(".trip-list"));
             }
         }
         """;

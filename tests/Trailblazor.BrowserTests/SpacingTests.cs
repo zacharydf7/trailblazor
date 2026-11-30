@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Trailblazor.BrowserTests;
 
 public class SpacingTests(BrowserFixture fixture) : BrowserTest(fixture)
@@ -55,4 +57,56 @@ public class SpacingTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(box.Y, top.Y, tolerance: 1);
         Assert.InRange(bottom.Y + bottom.Height, box.Y + box.Height - bottom.Height, box.Y + box.Height + 1);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task HideClasses_ShouldSwapWhatShowsAtEachBreakpointToken_WhenTheWindowCrossesIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/hide-by-breakpoint");
+        var names = new[] { "sm", "md", "lg", "xl" };
+        var widths = await page.EvaluateAsync<string[]>("""
+            names => names.map(name =>
+                getComputedStyle(document.documentElement).getPropertyValue(`--tb-breakpoint-${name}`))
+            """, names);
+
+        for (var index = 0; index < names.Length; index++)
+        {
+            var width = int.Parse(widths[index].Trim().TrimEnd('p', 'x'), CultureInfo.InvariantCulture);
+            var below = Line(page, $"hide-below-{names[index]}");
+            var from = Line(page, $"hide-from-{names[index]}");
+            await page.SetViewportSizeAsync(width - 1, 600);
+            await Expect(below).ToBeHiddenAsync();
+            await Expect(from).ToBeVisibleAsync();
+            await page.SetViewportSizeAsync(width, 600);
+            await Expect(below).ToBeVisibleAsync();
+            await Expect(from).ToBeHiddenAsync();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task HideClasses_ShouldHideAnElement_WhenItSetsItsOwnDisplay(string browser)
+    {
+        var page = await OpenAsync(browser, "/hide-by-breakpoint");
+
+        await Expect(page.GetByText("hide-from-md with its own display")).ToBeHiddenAsync();
+        await Expect(page.GetByText("hide-from-md on a stack")).ToBeHiddenAsync();
+    }
+
+    // Blazor's script never loads, so the page stays as the server prerendered it.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task HideClasses_ShouldHideTheRightLines_WhenThePageIsNotInteractiveYet(string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/hide-by-breakpoint",
+            new() { ViewportSize = new() { Width = 700, Height = 800 } });
+        await page.RouteAsync("**/_framework/blazor.web*.js", route => route.AbortAsync());
+
+        await page.ReloadAsync();
+
+        await Expect(page.Locator("main[data-interactive]")).ToHaveCountAsync(0);
+        await Expect(Line(page, "hide-below-sm")).ToBeVisibleAsync();
+        await Expect(Line(page, "hide-from-sm")).ToBeHiddenAsync();
+        await Expect(Line(page, "hide-below-md")).ToBeHiddenAsync();
+        await Expect(Line(page, "hide-from-md")).ToBeVisibleAsync();
+    }
+
+    private static ILocator Line(IPage page, string text) => page.GetByText(text, new() { Exact = true });
 }

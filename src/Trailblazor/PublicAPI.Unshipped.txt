@@ -9459,3 +9459,4 @@ static Trailblazor.ContrastProblem.operator ==(Trailblazor.ContrastProblem? left
 ~override Trailblazor.TbPaletteStyle.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 static Trailblazor.Icon.FromClass(string! className) -> Trailblazor.Icon
 static Trailblazor.Icon.FromLigature(string! ligature, string! className) -> Trailblazor.Icon
+Trailblazor.IBrowserService.ObserveMediaQueryAsync(string! query, System.Func<bool, System.Threading.Tasks.Task!>! onChange) -> System.Threading.Tasks.Task<System.IAsyncDisposable!>!

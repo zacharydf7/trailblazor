@@ -30,11 +30,11 @@ public static class GuideCatalog
         },
         new("guides/palettes", "Palettes", "Every built-in palette on real components, in light and dark."),
         new("guides/spacing", "Spacing",
-            "Pad, space and push apart your own markup with tb-* classes on the components' spacing scale, and hold "
-                + "bars in view with tb-sticky-*."),
+            "Pad, space and push apart your own markup with tb-* classes on the components' spacing scale, hold bars "
+                + "in view with tb-sticky-*, and hide content by breakpoint with tb-hide-*."),
         new("guides/browser", "Browser",
-            "Copy to the clipboard, download and save files, pick colors, scroll, follow the viewport, and read the "
-                + "time zone from C#.")
+            "Copy to the clipboard, download and save files, pick colors, scroll, follow the viewport and media "
+                + "queries, and read the time zone from C#.")
         {
             Api = [typeof(IBrowserService)],
         },

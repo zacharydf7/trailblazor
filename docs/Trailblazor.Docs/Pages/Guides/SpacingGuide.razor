@@ -10,6 +10,7 @@
         <TbTableOfContentsItem TargetId="sides" Text="Sides follow the writing direction" />
         <TbTableOfContentsItem TargetId="text-alignment" Text="Text alignment" />
         <TbTableOfContentsItem TargetId="sticky" Text="Sticky bars" />
+        <TbTableOfContentsItem TargetId="hide-by-breakpoint" Text="Show or hide by breakpoint" />
         <TbTableOfContentsItem TargetId="layouts" Text="With TbStack and TbGrid" />
         <TbTableOfContentsItem TargetId="which-wins" Text="Which style wins" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -18,8 +19,8 @@
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Spacing</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             Small <code>tb-*</code> classes add padding, margin and gap on the same spacing scale the components use, so
-            one-off space in your own markup stays in step with the rest of the page, and hold bars in view with
-            <code>tb-sticky-*</code>.
+            one-off space in your own markup stays in step with the rest of the page, hold bars in view with
+            <code>tb-sticky-*</code>, and hide content by breakpoint with <code>tb-hide-*</code>.
         </TbText>
     </Header>
     <ChildContent>
@@ -163,6 +164,56 @@
         <CodeBlock Label="A form with its actions held at the bottom" Code="@Sticky" />
         <CodeBlock Label="In your stylesheet" Code="@StickyCss" Language="CodeLanguage.Css" />
 
+        <DocsHeading Id="hide-by-breakpoint" Text="Show or hide by breakpoint" Class="docs-section" />
+        <TbText>
+            <code>tb-hide-below-*</code> hides an element while the window is narrower than a breakpoint, and
+            <code>tb-hide-from-*</code> hides it from that width up. The breakpoints are the
+            <code>--tb-breakpoint-*</code> tokens' default widths, the same ones <code>TbAppShell</code>'s
+            <code>DrawerBelow</code> and <code>TbStack</code>'s <code>RowFrom</code> use. Media queries can't read
+            custom properties, so changing a token doesn't move them.
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Hide classes">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Breakpoint</th>
+                        <th scope="col">Hidden below it</th>
+                        <th scope="col">Hidden from it</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var (name, width) in Breakpoints)
+                    {
+                        <tr>
+                            <td>@name (@width)</td>
+                            <td><code>tb-hide-below-@name</code></td>
+                            <td><code>tb-hide-from-@name</code></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <ul>
+            <li>
+                Only the stylesheet decides, so the right content shows on a static page, and on a prerendered one
+                before it's interactive, without a flash of the other.
+            </li>
+            <li>
+                They follow the window's width, not the width of the box the element sits in. A table's
+                <code>StackBelow</code> measures its own box instead, so it also stacks in a narrow panel.
+            </li>
+            <li>
+                What they hide is hidden from screen readers too, but it still renders and reaches the browser. For
+                markup too heavy to send twice, pick which one to render in C# with
+                <a href="guides/browser#viewport-and-breakpoints"><code>ObserveBreakpointAsync</code></a> once the page
+                is interactive.
+            </li>
+        </ul>
+        <CodeBlock Label="A table on a wide window and cards on a phone" Code="@Hide" />
+        <TbText>
+            The table's page shows it working under <a href="components/table#cards-on-a-phone">Cards on a phone</a>.
+        </TbText>
+
         <DocsHeading Id="layouts" Text="With TbStack and TbGrid" Class="docs-section" />
         <TbText>
             For space between siblings, use the layouts' own <code>Gap</code>: <code>&lt;TbStack Gap="4"&gt;</code> and
@@ -175,7 +226,9 @@
         <TbText>
             The classes sit in their own cascade layer, <code>tb.utilities</code>, after the components' layer. A class
             on a component therefore beats the component's own spacing, whatever the selectors. Your own CSS, outside
-            any layer, beats both, so nothing needs <code>!important</code>.
+            any layer, beats both, so nothing needs <code>!important</code>. The <code>tb-hide-*</code> classes are
+            the exception: they are <code>!important</code>, so they hide an element even when your own CSS sets its
+            <code>display</code>.
         </TbText>
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
@@ -186,6 +239,10 @@
             </li>
             <li>
                 <a href="guides/theming#tokens">Change tokens</a>: how to change the <code>--tb-space-*</code> scale.
+            </li>
+            <li>
+                <a href="guides/browser#viewport-and-breakpoints">Browser</a>: choose markup in C# by breakpoint or
+                media query.
             </li>
         </ul>
         <GuideFooter Page="GetType()" />
@@ -219,6 +276,23 @@
         ("tb-m-auto, tb-mx-auto, tb-my-auto, tb-mt-auto, tb-mb-auto, tb-ms-auto, tb-me-auto", "auto margins"),
         ("tb-gap-{step}, tb-gap-x-{step}, tb-gap-y-{step}", "gap, column-gap, row-gap"),
     ];
+
+    private static readonly (string Name, string Width)[] Breakpoints =
+    [
+        ("sm", "640px"), ("md", "768px"), ("lg", "1024px"), ("xl", "1280px"),
+    ];
+
+    private const string Hide = """
+        <TbTable class="tb-hide-below-md" aria-label="Trail conditions">
+            @* The rows … *@
+        </TbTable>
+        <TbStack As="LayoutElement.Ul" Gap="3" class="tb-hide-from-md" aria-label="Trail conditions">
+            @foreach (var trail in trails)
+            {
+                <li><TbCard Title="@trail.Name" Subtitle="@trail.Length" Outlined /></li>
+            }
+        </TbStack>
+        """;
 
     private const string Together = """
         <TbStack Row Gap="4" Align="Align.Center" class="tb-p-6">

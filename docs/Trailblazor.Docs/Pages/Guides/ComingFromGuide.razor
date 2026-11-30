@@ -306,8 +306,11 @@
                     <tr>
                         <th scope="row">A component that shows content only at some window widths</th>
                         <td>
-                            No direct equivalent. <a href="guides/browser"><code>IBrowserService</code></a>'s
-                            <code>ObserveBreakpointAsync</code> reports the breakpoint as the window changes.
+                            No direct equivalent. The <a href="guides/spacing#hide-by-breakpoint"><code>tb-hide-*</code>
+                            classes</a> hide content by breakpoint with no script, and
+                            <a href="guides/browser"><code>IBrowserService</code></a>'s
+                            <code>ObserveBreakpointAsync</code> and <code>ObserveMediaQueryAsync</code> report the
+                            breakpoint, or whether a media query matches, as it changes.
                         </td>
                     </tr>
                     <tr>

@@ -22,6 +22,7 @@
     <output data-testid="viewport-control">@_viewportControl</output>
     <output data-testid="breakpoint">@_breakpoint</output>
     <output data-testid="breakpoint-reports">@_breakpointReports</output>
+    <output data-testid="portrait">@_portrait</output>
     <div style="block-size: 300vh"></div>
     <p @ref="_end">The end</p>
     <p id="end-note">The note at the end</p>
@@ -33,12 +34,14 @@
     private ElementReference _end;
     private IAsyncDisposable? _viewportObservation;
     private IAsyncDisposable? _breakpointObservation;
+    private IAsyncDisposable? _portraitObservation;
     private string _result = "";
     private string _viewport = "";
     // Never stopped, so a test can tell when the stopped observer would have reported.
     private string _viewportControl = "";
     private Breakpoint? _breakpoint;
     private int _breakpointReports;
+    private bool? _portrait;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -60,6 +63,12 @@
             {
                 _breakpoint = breakpoint;
                 _breakpointReports++;
+                StateHasChanged();
+                return Task.CompletedTask;
+            });
+            _portraitObservation = await Browser.ObserveMediaQueryAsync("(orientation: portrait)", matches =>
+            {
+                _portrait = matches;
                 StateHasChanged();
                 return Task.CompletedTask;
             });
@@ -122,6 +131,11 @@
         if (_breakpointObservation is not null)
         {
             await _breakpointObservation.DisposeAsync();
+        }
+
+        if (_portraitObservation is not null)
+        {
+            await _portraitObservation.DisposeAsync();
         }
     }
 }

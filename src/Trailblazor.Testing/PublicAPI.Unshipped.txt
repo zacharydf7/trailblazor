@@ -890,3 +890,5 @@ Trailblazor.Testing.TbTreeDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbValidationSummaryDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbViewportDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbVirtualListDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.FakeBrowserService.ObserveMediaQueryAsync(string! query, System.Func<bool, System.Threading.Tasks.Task!>! onChange) -> System.Threading.Tasks.Task<System.IAsyncDisposable!>!
+Trailblazor.Testing.FakeBrowserService.SetMediaQueryAsync(string! query, bool matches) -> System.Threading.Tasks.Task!

@@ -55,6 +55,9 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
     public Task<IAsyncDisposable> ObserveBreakpointAsync(Func<Breakpoint, Task> onChange) =>
         ObserveAsync("observeBreakpoint", onChange, Viewport.MinWidths);
 
+    public Task<IAsyncDisposable> ObserveMediaQueryAsync(string query, Func<bool, Task> onChange) =>
+        ObserveAsync("observeMediaQuery", onChange, query);
+
     private async Task<IAsyncDisposable> ObserveAsync<T>(string function, Func<T, Task> onChange, params object[] args)
     {
         var listener = DotNetObjectReference.Create(new BrowserListener<T>(LogFailure, onChange));
@@ -73,7 +76,7 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
     // The app's callback belongs to no component, so its failure has no renderer to go to and is logged instead.
     private Task LogFailure(Exception exception)
     {
-        logger?.LogError(exception, "A callback that observes the viewport or its breakpoint failed.");
+        logger?.LogError(exception, "A callback that observes the viewport, its breakpoint or a media query failed.");
         return Task.CompletedTask;
     }
 

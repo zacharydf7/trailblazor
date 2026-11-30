@@ -161,3 +161,16 @@ export function observeBreakpoint(listener, minWidths) {
         },
     };
 }
+
+/** @param {string} query */
+export function observeMediaQuery(listener, query) {
+    const list = matchMedia(query);
+    const report = () => callDotNet(listener, 'OnChange', list.matches);
+    list.addEventListener('change', report);
+    report();
+    return {
+        dispose() {
+            list.removeEventListener('change', report);
+        },
+    };
+}

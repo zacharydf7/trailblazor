@@ -1,0 +1,10 @@
+@page "/hide-by-breakpoint"
+
+@* A line for each tb-hide-* class, its text the class's name. *@
+@foreach (var name in new[] { "sm", "md", "lg", "xl" })
+{
+    <p class="tb-hide-below-@name">hide-below-@name</p>
+    <p class="tb-hide-from-@name">hide-from-@name</p>
+}
+<div class="tb-hide-from-md" style="display: flex">hide-from-md with its own display</div>
+<TbStack Row class="tb-hide-from-md">hide-from-md on a stack</TbStack>

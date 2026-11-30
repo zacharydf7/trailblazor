@@ -73,4 +73,10 @@ public interface IBrowserService
     /// Dispose the result to stop. What the callback throws is handled as for <see cref="ObserveViewportAsync"/>.
     /// </summary>
     Task<IAsyncDisposable> ObserveBreakpointAsync(Func<Breakpoint, Task> onChange);
+
+    /// <summary>Calls <paramref name="onChange"/> with whether a CSS media query, such as <c>"(hover: none)"</c> or
+    /// <c>"(orientation: portrait)"</c>, matches now, and again each time that changes. A query the browser can't
+    /// parse never matches. Dispose the result to stop. What the callback throws is handled as for
+    /// <see cref="ObserveViewportAsync"/>.</summary>
+    Task<IAsyncDisposable> ObserveMediaQueryAsync(string query, Func<bool, Task> onChange);
 }

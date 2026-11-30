@@ -17114,6 +17114,11 @@ public static class ExampleCatalog
                     + "the card's title, and each cell shows its `data-label` above its value. Because it measures that "
                     + "box, it stacks in a narrow panel or dialog as well as on a phone. Drag the frame's corner here to "
                     + "see it happen.", typeof(TableStackExample)),
+                new("cards-on-a-phone", "Cards on a phone", "When a phone should get other markup, such as a card for "
+                    + "each row, write both and hide one by the window's width with the [`tb-hide-*` classes]"
+                    + "(guides/spacing#hide-by-breakpoint): `tb-hide-below-md` on the table and `tb-hide-from-md` on "
+                    + "the cards. Only the stylesheet decides, so the right one shows before the page is interactive "
+                    + "too. Narrow the window below 768px to see them swap.", typeof(TableCardsExample)),
                 new("grid-lines", "Grid lines and hover", "`GridLines` draws a line under each row (`Horizontal`, the "
                     + "default), between columns (`Vertical`), both (`Both`) or neither (`None`); the header row keeps "
                     + "its line. Lines make a dense table of numbers easier to read across and down. `Hover` shades the "
@@ -17154,6 +17159,11 @@ public static class ExampleCatalog
                     + "table's width: in a row of a flex layout, put the table in an element of your own that has a "
                     + "width or grows. Leave out a `min-inline-size` like the one under Wide tables and phones, which "
                     + "would keep the cards that wide."),
+                new("Under Cards on a phone, the markup a `tb-hide-*` class hides is hidden from screen readers too, "
+                    + "so they read only the table or only the cards."),
+                new("Under Cards on a phone, the page holds both the table and the cards, whichever shows. For markup "
+                    + "too heavy to send twice, choose one in C# with `IBrowserService.ObserveBreakpointAsync` once "
+                    + "the page is interactive, as the [browser guide](guides/browser#viewport-and-breakpoints) shows."),
             ],
             Target = new("table", "Opening hours"),
             Blocks = ["tb-table"],

@@ -37,6 +37,24 @@ public class BrowserServiceTests : BunitContext
     }
 
     [Fact]
+    public async Task ObserveMediaQuery_ShouldPassTheQueryAndCallBack_WhenTheBrowserReports()
+    {
+        _module.SetupModule("observeMediaQuery", _ => true);
+        var reported = new List<bool>();
+
+        await Browser.ObserveMediaQueryAsync("(hover: none)", matches =>
+        {
+            reported.Add(matches);
+            return Task.CompletedTask;
+        });
+        var arguments = _module.Invocations["observeMediaQuery"].Single().Arguments;
+        await ((DotNetObjectReference<BrowserListener<bool>>)arguments[0]!).Value.OnChange(true);
+
+        Assert.Equal("(hover: none)", arguments[1]);
+        Assert.Equal([true], reported);
+    }
+
+    [Fact]
     public async Task ObserveViewport_ShouldLogTheFailureAndNotThrow_WhenTheAppsCallbackThrows()
     {
         var logs = new FakeLogCollector();

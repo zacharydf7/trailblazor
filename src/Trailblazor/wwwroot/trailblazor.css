@@ -14359,6 +14359,56 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         border: 0;
     }
 
+    /* Hidden below or from a breakpoint. These widths repeat the --tb-breakpoint-* tokens, which media queries can't
+       read, and !important keeps an app's own display rule, outside any layer, from showing what they hide. */
+    @media (width < 640px) {
+        .tb-hide-below-sm {
+            display: none !important;
+        }
+    }
+
+    @media (width >= 640px) {
+        .tb-hide-from-sm {
+            display: none !important;
+        }
+    }
+
+    @media (width < 768px) {
+        .tb-hide-below-md {
+            display: none !important;
+        }
+    }
+
+    @media (width >= 768px) {
+        .tb-hide-from-md {
+            display: none !important;
+        }
+    }
+
+    @media (width < 1024px) {
+        .tb-hide-below-lg {
+            display: none !important;
+        }
+    }
+
+    @media (width >= 1024px) {
+        .tb-hide-from-lg {
+            display: none !important;
+        }
+    }
+
+    @media (width < 1280px) {
+        .tb-hide-below-xl {
+            display: none !important;
+        }
+    }
+
+    @media (width >= 1280px) {
+        .tb-hide-from-xl {
+            display: none !important;
+        }
+    }
+
     /* Spacing on the --tb-space-* scale. Sides are logical: x is inline, y is block, t and b are block start
        and end, s and e are inline start and end, so they follow the writing direction. */
     .tb-p-0 {

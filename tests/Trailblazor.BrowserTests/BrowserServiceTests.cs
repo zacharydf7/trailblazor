@@ -262,6 +262,20 @@ public class BrowserServiceTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ObserveMediaQuery_ShouldReportWhetherItMatches_WhenTheViewportChangesShape(string browser)
+    {
+        var page = await OpenAsync(browser, "/browser");
+        var portrait = page.GetByTestId("portrait");
+        await Expect(portrait).ToHaveTextAsync("False");
+
+        await page.SetViewportSizeAsync(500, 800);
+        await Expect(portrait).ToHaveTextAsync("True");
+        await page.SetViewportSizeAsync(800, 500);
+
+        await Expect(portrait).ToHaveTextAsync("False");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Observe_ShouldStopReporting_WhenTheObservationIsDisposed(string browser)
     {
         var page = await OpenAsync(browser, "/browser");
@@ -272,11 +286,12 @@ public class BrowserServiceTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Button(page, "Stop observing").ClickAsync();
         await Expect(Result(page)).ToHaveTextAsync("stopped");
-        await page.SetViewportSizeAsync(700, 500);
-        await Expect(page.GetByTestId("viewport-control")).ToHaveTextAsync("700x500");
+        await page.SetViewportSizeAsync(500, 700);
+        await Expect(page.GetByTestId("viewport-control")).ToHaveTextAsync("500x700");
 
         await Expect(page.GetByTestId("viewport")).ToHaveTextAsync("1280x720 Xl");
         await Expect(page.GetByTestId("breakpoint")).ToHaveTextAsync("Xl");
+        await Expect(page.GetByTestId("portrait")).ToHaveTextAsync("False");
         Assert.Empty(errors);
     }
 }

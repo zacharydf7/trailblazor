@@ -164,4 +164,19 @@ public class TableTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(scrolls);
         Assert.False(pageScrolls);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Example_ShouldShowCardsInPlaceOfTheTable_WhenTheWindowIsNarrowerThanMd(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/table/cards-on-a-phone");
+        var table = page.GetByRole(AriaRole.Table, new() { Name = "Trail conditions" });
+        var cards = page.GetByRole(AriaRole.List, new() { Name = "Trail conditions" });
+        await Expect(table).ToBeVisibleAsync();
+        await Expect(cards).ToHaveCountAsync(0);
+
+        await page.SetViewportSizeAsync(390, 800);
+
+        await Expect(cards.GetByRole(AriaRole.Listitem)).ToHaveCountAsync(3);
+        await Expect(table).ToHaveCountAsync(0);
+    }
 }
