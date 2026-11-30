@@ -1428,6 +1428,9 @@ public static class TbStrings
     /// <summary>"Press Delete to close": describes a tab that can be closed, since nothing else says how.</summary>
     public const string TabsCloseHint = "Tabs.CloseHint";
 
+    /// <summary>"Alt+Shift and the arrow keys move this tab.": describes a tab that can be moved.</summary>
+    public const string TabsMoveHint = "Tabs.MoveHint";
+
     /// <summary>"Scroll to earlier tabs": names the button that scrolls an overflowing tab row toward its start.
     /// </summary>
     public const string TabsScrollStart = "Tabs.ScrollStart";
@@ -2922,6 +2925,7 @@ public static class TbStrings
         [TableOfContentsNavigation] = "On this page",
         [TabsAdd] = "Add tab",
         [TabsCloseHint] = "Press Delete to close",
+        [TabsMoveHint] = "Alt+Shift and the arrow keys move this tab.",
         [TabsScrollStart] = "Scroll to earlier tabs",
         [TabsScrollEnd] = "Scroll to later tabs",
         [TagInputHint] = "Enter adds a tag. Left Arrow moves to the tags.",

@@ -1,19 +1,53 @@
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 import { isTabbable } from '../Trailblazor.Primitives/focus-scope.js';
 import { watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
 import { markScrollEdges } from '../Trailblazor.Primitives/scroll-edges.js';
 // The arrow keys, Home and End move focus between enabled tabs; with automatic activation they also select it, through
 // `order` rather than a click, so the tab's OnClick hears only clicks. The headers follow the order in which tabs
 // register, so the tabs' order in the markup is reported to `order` too. Delete or Backspace on a closable tab closes
-// it, as on a chip.
+// it, as on a chip. In a list with data-reorderable, a tab dragged along the list, or moved by Alt+Shift with an arrow
+// along it, Home or End, as a tree's row is, is reported to `order`, and the app moves it.
 export function attachTabs(list, order, followsSelection) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!list) {
         return null;
     }
 
+    const reorderable = () => 'reorderable' in list.dataset;
+    // One move at a time, so the next counts from the order the app's answer to the last one leaves.
+    let moving = false;
+    let moved = null;
+    const move = (tab, method, ...args) => {
+        if (moving) {
+            return;
+        }
+
+        moving = true;
+        moved = { tab, at: [...list.children].indexOf(tab) };
+        callDotNet(order, method, ...args).finally(() => {
+            moving = false;
+        });
+    };
+    // Whether the moved tab just took its place, in view under the pointer or with the focus Blazor keeps on it.
+    const justMoved = () => {
+        if (!moved?.tab.isConnected || [...list.children].indexOf(moved.tab) === moved.at) {
+            return false;
+        }
+
+        moved = null;
+        return true;
+    };
+
     const onKeyDown = event => {
         const tab = event.target;
+        const key = reorderable() && tab.parentElement === list ? moveKey(list, event) : null;
+        if (key) {
+            event.preventDefault();
+            move(tab, 'OnMove', tab.id, key, nameOf(tab));
+            return;
+        }
+
         // Prevented on every tab, closable or not, so an app's shortcut that skips prevented keys leaves these alone.
         if ((event.key === 'Delete' || event.key === 'Backspace') && !event.altKey && !event.ctrlKey && !event.metaKey
             && tab.parentElement === list) {
@@ -39,9 +73,10 @@ export function attachTabs(list, order, followsSelection) {
     };
 
     // Scrolling only the list leaves the page where it is. A tab is revealed only as it becomes selected or moves, so a
-    // row the user has since scrolled stays put. A hidden row can't be measured, so it waits until it's shown.
+    // row the user has since scrolled stays put. A hidden row can't be measured, so it waits until it's shown. A move
+    // the user just made leaves the row as it is, with the moved tab in view, and only notes the selected tab's place.
     let revealed = null;
-    const revealSelected = () => {
+    const revealSelected = (scroll = true) => {
         const tab = list.querySelector(':scope > [aria-selected="true"]');
         if (!tab) {
             revealed = null;
@@ -54,6 +89,10 @@ export function attachTabs(list, order, followsSelection) {
         }
 
         revealed = place;
+        if (!scroll) {
+            return;
+        }
+
         if (list.getAttribute('aria-orientation') === 'vertical') {
             scrollTabIntoColumn(list, tab);
         } else {
@@ -188,7 +227,7 @@ export function attachTabs(list, order, followsSelection) {
     const selection = new MutationObserver(records => {
         refocus(records);
         shown = selectedTab();
-        revealSelected();
+        revealSelected(!justMoved());
         watchTabs();
         updateScrollers();
     });
@@ -259,6 +298,57 @@ export function attachTabs(list, order, followsSelection) {
         childList: true, subtree: true, characterData: true, attributes: true,
         attributeFilter: ['disabled', 'hidden', 'data-focusable-panels'],
     });
+    // A press on a close mark is a click, not a drag, and a drop that would leave the tab in place moves nothing.
+    let dragged = null;
+    let over = null;
+    const clearDrop = () => {
+        over?.tab.removeAttribute('data-drop');
+        over = null;
+    };
+    const endDrag = () => {
+        dragged?.removeAttribute('data-dragging');
+        root.removeAttribute('data-dragging');
+        dragged = null;
+        clearDrop();
+    };
+    const pointerDrag = createPointerDrag(list, {
+        itemSelector: '[role="tab"]:not(:disabled)',
+        ignoreSelector: '[data-part="close"]',
+        ownsPress: target => reorderable() && target.closest('[role="tab"]')?.parentElement === list,
+        scrollsSideways: () => !inColumn(),
+        onStart: tab => {
+            dragged = tab;
+            tab.dataset.dragging = '';
+            root.dataset.dragging = '';
+        },
+        onMove: event => {
+            const target = dropTarget(list, event);
+            const tabs = [...list.children];
+            const from = tabs.indexOf(dragged);
+            const slot = target ? tabs.indexOf(target.tab) + (target.before ? 0 : 1) : from;
+            if (slot === from || slot === from + 1) {
+                clearDrop();
+                return;
+            }
+
+            if (over?.tab === target.tab && over.before === target.before) {
+                return;
+            }
+
+            clearDrop();
+            target.tab.dataset.drop = target.before ? 'before' : 'after';
+            over = target;
+        },
+        onDrop: () => {
+            const [tab, target] = [dragged, over];
+            endDrag();
+            if (tab && target) {
+                move(tab, 'OnDrop', tab.id, target.tab.id, target.before, nameOf(tab));
+            }
+        },
+        onCancel: endDrag,
+    });
+
     // A tab may have rendered between the first render and this call.
     reportOrder();
     // Decided before data-ready is set, so whoever waits for that mark finds the stop settled.
@@ -276,6 +366,8 @@ export function attachTabs(list, order, followsSelection) {
             }
         },
         dispose() {
+            pointerDrag.dispose();
+            endDrag();
             observer.disconnect();
             selection.disconnect();
             sizes.disconnect();
@@ -332,6 +424,55 @@ export function nextTab(list, event) {
         Home: tabs[0],
         End: tabs.at(-1),
     }[event.key];
+}
+
+// The move Alt+Shift with this key asks for: ArrowUp back and ArrowDown on, whichever way the list runs, Home or End.
+function moveKey(list, event) {
+    if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) {
+        return null;
+    }
+
+    if (event.key === 'Home' || event.key === 'End') {
+        return event.key;
+    }
+
+    const [back, forward] = list.getAttribute('aria-orientation') === 'vertical' ? ['ArrowUp', 'ArrowDown']
+        : getComputedStyle(list).direction === 'rtl' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
+    return { [back]: 'ArrowUp', [forward]: 'ArrowDown' }[event.key] ?? null;
+}
+
+// The tab nearest the pointer along the list, and whether the pointer is over its first half in reading order.
+function dropTarget(list, event) {
+    const column = list.getAttribute('aria-orientation') === 'vertical';
+    const along = column ? event.clientY : event.clientX;
+    const backward = !column && getComputedStyle(list).direction === 'rtl';
+    let nearest = null;
+    let distance = Infinity;
+    for (const tab of list.querySelectorAll(':scope > [role="tab"]')) {
+        const box = tab.getBoundingClientRect();
+        const [start, end] = column ? [box.top, box.bottom] : [box.left, box.right];
+        const away = Math.max(start - along, 0, along - end);
+        if (away < distance) {
+            [nearest, distance] = [{ tab, middle: (start + end) / 2 }, away];
+        }
+    }
+
+    return nearest && { tab: nearest.tab, before: (along < nearest.middle) !== backward };
+}
+
+// A tab's name as screen readers read it: its text, without the icon and close mark hidden from them.
+function nameOf(tab) {
+    const walker = tab.ownerDocument.createTreeWalker(tab, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, node =>
+        node.nodeType === Node.ELEMENT_NODE && /** @type {Element} */ (node).getAttribute('aria-hidden') === 'true'
+            ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+    let name = '';
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            name += /** @type {Text} */ (node).data;
+        }
+    }
+
+    return name.trim();
 }
 
 const pictures = 'img:not([alt=""]), svg, canvas, video';

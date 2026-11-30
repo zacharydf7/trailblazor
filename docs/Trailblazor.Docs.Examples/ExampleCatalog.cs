@@ -15666,8 +15666,8 @@ public static class ExampleCatalog
         new("tabs", "Tabs", ExampleCategory.Navigation,
             "Switches between panels of related content, one at a time.")
         {
-            RightToLeftKeys = "In a row, Left moves to the next tab and Right to the previous one; Up and Down in a "
-                + "column don't change.",
+            RightToLeftKeys = "In a row, Left moves to the next tab and Right to the previous one, and with Alt+Shift "
+                + "they move the focused tab on or back the same way; Up and Down in a column don't change.",
             FullWidth = true,
             WhenToUse =
             [
@@ -15768,6 +15768,15 @@ public static class ExampleCatalog
                     + "the selected one, focus goes to the enabled tab selected in its place, such as one you select "
                     + "as you remove it.",
                     typeof(TabsClosableExample)),
+                new("reorder", "Moving tabs", "With `Reorderable`, people move a tab by dragging it along the list, or "
+                    + "with Alt+Shift and the arrow keys along the list, Home or End while it has focus. A finger holds "
+                    + "still on a tab for a moment before it drags, so a swipe still scrolls the row. Each move "
+                    + "raises `OnReorder` with a `TabMove`, which names the tab's place before and after it and its "
+                    + "`Key`; move the tab in your list there, as `ApplyTo` does. Give each `TbTab` in the loop a "
+                    + "`@key`, so a moved tab keeps its panel. The selected tab stays selected, the move is read out "
+                    + "once made, and moving a tab doesn't ask `CanChange`, since the selection doesn't change. "
+                    + "Dragging a tab near either end of a row that scrolls scrolls the row.",
+                    typeof(TabsReorderExample)),
                 new("add", "Adding tabs", "`OnAdd` ends the row of tabs with an add button, named by `Labels.Add`, or "
                     + "\"Add tab\" in English. Add a tab there, and select it to show it. The button stays at the row's "
                     + "end while the tabs scroll, and sits under them in a column.", typeof(TabsAddExample)),
@@ -15781,7 +15790,8 @@ public static class ExampleCatalog
                     + "don't. In a column, `Start` sits above the tabs and `End` under them. When you set "
                     + "`Start` or `End`, put the tabs inside `<ChildContent>`.", typeof(TabsBesideExample)),
             ],
-            Api = [typeof(TbTabs), typeof(TbTab), typeof(TabChange), typeof(TabsLabels), typeof(TabsClasses)],
+            Api = [typeof(TbTabs), typeof(TbTab), typeof(TabChange), typeof(TabMove), typeof(TabsLabels),
+                typeof(TabsClasses)],
             Keyboard =
             [
                 new(["Left", "Right"], "Moves between tabs and selects the one reached, unless activation is manual. "
@@ -15800,6 +15810,18 @@ public static class ExampleCatalog
                     + "panel's first control when the panel starts with one. Any `Start` content comes before the "
                     + "tab list, and the add button and any `End` content come between the tab list and the panel."),
                 new(["Delete", "Backspace"], "Closes the focused tab.") { When = "On a tab with an `OnClose`" },
+                new(["Alt+Shift+Left", "Alt+Shift+Right"], "Moves the focused tab a place back or on.")
+                {
+                    When = "With `Reorderable`, in a row",
+                },
+                new(["Alt+Shift+Up", "Alt+Shift+Down"], "Moves the focused tab a place up or down.")
+                {
+                    When = "With `Reorderable`, in a column",
+                },
+                new(["Alt+Shift+Home", "Alt+Shift+End"], "Moves the focused tab to the start or the end.")
+                {
+                    When = "With `Reorderable`",
+                },
             ],
             Labeling =
             [
@@ -15812,6 +15834,10 @@ public static class ExampleCatalog
                 "A tab that can close has `aria-keyshortcuts=\"Delete Backspace\"` and is described by \"Press Delete "
                     + "to close\", which `Labels.CloseHint` rewords. Its close mark is hidden from screen readers, "
                     + "since a tab can't hold a button.",
+                "With `Reorderable`, each enabled tab names its move keys in `aria-keyshortcuts` and is described by "
+                    + "\"Alt+Shift and the arrow keys move this tab.\", which `Labels.MoveHint` rewords. After a move, "
+                    + "\"Falls moved to position 3 of 4.\" is read out politely once the app has made the move, which "
+                    + "`Labels.Moved` rewords. A move the app doesn't make says nothing.",
             ],
             Accessibility =
             [
@@ -15819,11 +15845,13 @@ public static class ExampleCatalog
                     + "panel is one, so keyboard users can reach content that has no controls.",
                 "A screen reader on a touch screen can't reach a tab's close mark, and a double tap selects the tab.",
                 "In forced-colors mode, such as Windows high contrast, the selected tab keeps its line, on the edge "
-                    + "facing the panels, in the system's highlight color, and a selected pill keeps an outline in it.",
+                    + "facing the panels, in the system's highlight color, and a selected pill keeps an outline in it. "
+                    + "The line that marks where a dragged tab would land takes that color too.",
                 "Whatever the `Placement`, the tab list comes before the panels in the page, so screen readers read "
                     + "the tabs first and Tab moves from them into the panel.",
                 "A change `CanChange` refuses puts focus back on the selected tab, so a screen reader announces it "
                     + "again.",
+                "A tab moved with its keys keeps focus in its new place, and is scrolled into view.",
             ],
             AppDuties =
             [
@@ -15833,6 +15861,9 @@ public static class ExampleCatalog
                 "When tabs can close, also offer a way to close one from its panel or a menu, since a screen reader "
                     + "on a touch screen can't reach the close mark.",
                 "When `CanChange` refuses without asking, tell the user why, such as with a message beside the tabs.",
+                "With `Reorderable`, also offer a way to move a tab without dragging or keys, such as Move left and "
+                    + "Move right in the tab's panel, for people who use one pointer; moving the tab in your list "
+                    + "moves it.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -15843,8 +15874,8 @@ public static class ExampleCatalog
                     + "does nothing until the page is interactive. On a prerendered page, the selection goes back to "
                     + "`ActiveIndex` once the page is interactive. A tab with an `OnClose` shows its close mark, and tabs with "
                     + "an `OnAdd` show their add button, once the page is interactive. `Start` and `End` content "
-                    + "render before the page is interactive, and on a static page too. `CanChange` is asked only "
-                    + "once the page is interactive.",
+                    + "render before the page is interactive, and on a static page too. `CanChange` is asked, and "
+                    + "`Reorderable` tabs move, only once the page is interactive.",
                 "The startup script checks how the shown panel starts, as it loads, after an enhanced navigation "
                     + "and as a tab is selected. So before the page is interactive, and on a static page, a panel "
                     + "that starts with a control isn't a tab stop either. Until that script has loaded, every shown "
@@ -15856,7 +15887,8 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("list", "The row of tabs, with `data-more-left` and `data-more-right` on the sides that fade."),
-                new("tab", "One tab."),
+                new("tab", "One tab. While a tab is dragged, it has `data-dragging`, and the tab it would land "
+                    + "beside has `data-drop`, `before` or `after`."),
                 new("tab-anchor", "A hidden marker that keeps a tab's place when tabs move."),
                 new("icon", "A tab's icon."),
                 new("close", "The close mark of a tab with an `OnClose`."),
@@ -15892,6 +15924,11 @@ public static class ExampleCatalog
                     + "and `SelectAsync` finishes.",
                 "Both `Tabs` helpers also have `CloseAsync(\"Summary\")`, which clicks the close mark of a tab with "
                     + "an `OnClose`, and `AddAsync()`, which clicks the add button.",
+                "With `Reorderable`, both `Tabs` helpers have `MoveAsync(\"Summary\", 0)`, which moves a tab to a "
+                    + "position as Alt+Shift and the keys do, a place at a time, so `OnReorder` sees each step.",
+                "In a browser, `MoveAsync` waits until the tabs show the app's new order. In bUnit, it reports that "
+                    + "order as the browser would, so the tabs follow too.",
+                "A drag needs a real pointer, so test one in a browser with `page.Mouse`.",
                 "In a browser, `CloseAsync` and `AddAsync` wait until the app's handler has run.",
                 "In bUnit, a handler that waits for the user, such as one that opens a dialog, keeps the helper "
                     + "waiting until `FakeDialogService.Answer` answers it. The Playwright helpers return once the "
@@ -15918,7 +15955,8 @@ public static class ExampleCatalog
                 "A tab with a `TelemetryName`, such as `\"billing-tab\"`, counts `trailblazor.control.shown` as its "
                     + "header first renders and `trailblazor.control.used` each time the user selects it, or with "
                     + "`trailblazor.action` `close` when the user closes it, or `refused` when the user chooses it "
-                    + "and `CanChange` refuses.",
+                    + "and `CanChange` refuses, or `move` when the user moves it, with `trailblazor.input` `pointer` "
+                    + "for a drag or `keyboard` for its keys.",
             ],
         },
         new("accordion", "Accordion", ExampleCategory.Navigation,

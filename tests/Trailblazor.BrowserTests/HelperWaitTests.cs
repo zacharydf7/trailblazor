@@ -49,6 +49,17 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabsMove_ShouldReturnOnceTheTabsShowTheAppsOrder_WhenEachStepTakesARoundTrip(string browser)
+    {
+        var page = await OpenAsync(browser, "/tabs-reorder");
+
+        await page.Tb().Tabs("Day plan").MoveAsync("Trailhead", 2);
+
+        Assert.Equal(["Falls", "Lookout", "Trailhead", "Lake"], await page.Tb().Tabs("Day plan").TabsAsync());
+        Assert.Equal("Falls, Lookout, Trailhead, Lake", await page.GetByTestId("stops").TextContentAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Choices_ShouldReturnOnceTheAppHasTheValue_WhenCheckedOrChosen(string browser)
     {
         var boxes = await OpenAsync(browser, "/examples/checkbox");

@@ -138,7 +138,7 @@
 
     private bool IsSelected => Tabs!.ActiveTab == this;
 
-    internal void CountUse(string? action = null) => Telemetry.Used(TelemetryName, action);
+    internal void CountUse(string? action = null, string? input = null) => Telemetry.Used(TelemetryName, action, input);
 
     /// <inheritdoc />
     protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);

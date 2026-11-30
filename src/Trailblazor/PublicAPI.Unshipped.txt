@@ -9657,3 +9657,29 @@ Trailblazor.TbMultiSelect<TItem>.OnSearchFailed.get -> Microsoft.AspNetCore.Comp
 Trailblazor.TbMultiSelect<TItem>.OnSearchFailed.set -> void
 Trailblazor.TbMultiSelect<TItem>.Search.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<TItem>!>!>?
 Trailblazor.TbMultiSelect<TItem>.Search.set -> void
+const Trailblazor.TbStrings.TabsMoveHint = "Tabs.MoveHint" -> string!
+Trailblazor.TabMove
+Trailblazor.TabMove.<Clone>$() -> Trailblazor.TabMove!
+Trailblazor.TabMove.ApplyTo<TItem>(System.Collections.Generic.IList<TItem>! items) -> void
+Trailblazor.TabMove.Deconstruct(out int From, out int To, out string? Key) -> void
+Trailblazor.TabMove.Equals(Trailblazor.TabMove? other) -> bool
+Trailblazor.TabMove.From.get -> int
+Trailblazor.TabMove.From.init -> void
+Trailblazor.TabMove.Key.get -> string?
+Trailblazor.TabMove.Key.init -> void
+Trailblazor.TabMove.TabMove(int From, int To, string? Key) -> void
+Trailblazor.TabMove.To.get -> int
+Trailblazor.TabMove.To.init -> void
+Trailblazor.TabsLabels.MoveHint.get -> string?
+Trailblazor.TabsLabels.MoveHint.init -> void
+Trailblazor.TabsLabels.Moved.get -> string?
+Trailblazor.TabsLabels.Moved.init -> void
+Trailblazor.TbTabs.OnReorder.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.TabMove!>
+Trailblazor.TbTabs.OnReorder.set -> void
+Trailblazor.TbTabs.Reorderable.get -> bool
+Trailblazor.TbTabs.Reorderable.set -> void
+override Trailblazor.TabMove.Equals(object? obj) -> bool
+override Trailblazor.TabMove.GetHashCode() -> int
+override Trailblazor.TabMove.ToString() -> string!
+static Trailblazor.TabMove.operator !=(Trailblazor.TabMove? left, Trailblazor.TabMove? right) -> bool
+static Trailblazor.TabMove.operator ==(Trailblazor.TabMove? left, Trailblazor.TabMove? right) -> bool

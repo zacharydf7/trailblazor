@@ -10191,6 +10191,66 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         cursor: default;
     }
 
+    /* Dragging a tab that moves doesn't select its text or open a touch callout. */
+    .tb-tabs__list[data-reorderable] > .tb-tabs__tab {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    .tb-tabs[data-dragging],
+    .tb-tabs[data-dragging] * {
+        cursor: grabbing;
+    }
+
+    .tb-tabs__list > .tb-tabs__tab[data-dragging] {
+        opacity: 0.5;
+    }
+
+    /* While a tab is dragged, a line on an edge of the tab it points to marks where it would land: across a row, or
+       along a column. */
+    :where(.tb-tabs__list > .tb-tabs__tab[data-drop]) {
+        position: relative;
+    }
+
+    .tb-tabs__list > .tb-tabs__tab[data-drop]::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inline-size: 2px;
+        background: var(--tb-color-primary);
+    }
+
+    .tb-tabs__list > .tb-tabs__tab[data-drop="before"]::before {
+        inset-inline-start: 0;
+    }
+
+    .tb-tabs__list > .tb-tabs__tab[data-drop="after"]::before {
+        inset-inline-end: 0;
+    }
+
+    .tb-tabs--vertical > .tb-tabs__list > .tb-tabs__tab[data-drop]::before {
+        inset-inline: 0;
+        inline-size: auto;
+        block-size: 2px;
+    }
+
+    .tb-tabs--vertical > .tb-tabs__list > .tb-tabs__tab[data-drop="before"]::before {
+        inset-block: 0 auto;
+    }
+
+    .tb-tabs--vertical > .tb-tabs__list > .tb-tabs__tab[data-drop="after"]::before {
+        inset-block: auto 0;
+    }
+
+    /* Forced colors would paint the line over, so it takes the system's highlight. */
+    @media (forced-colors: active) {
+        .tb-tabs__list > .tb-tabs__tab[data-drop]::before {
+            forced-color-adjust: none;
+            background: Highlight;
+        }
+    }
+
     .tb-tabs__panel {
         padding-block: var(--tb-space-4);
     }

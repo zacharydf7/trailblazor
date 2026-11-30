@@ -53,6 +53,14 @@ internal sealed class ScriptCalls(IServiceProvider services, Func<Func<Task>, Ta
             : $"{events.Count} trees are named \"{name}\"; give each its own name to rename in it.");
     }
 
+    // The callback the tabs script reports to for the tabs that hold the tab with this element id.
+    public TabOrder Tabs(string tabId) => Js.Invocations["attachTabs"]
+        .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<TabOrder>)
+        .Where(handed => handed is not null && IsLive(handed)).Select(handed => handed!.Value)
+        .LastOrDefault(order => order.Holds(tabId))
+            ?? throw new InvalidOperationException("The tabs' script hasn't attached, as it does once the tabs render "
+                + "interactively.");
+
     // The open dialog element's frame, as handed to the dialog script, which calls it back when Escape is pressed.
     public DialogFrame Dialog(IElement dialog) => Js.Invocations["openDialog"]
         .Select(call => call.Arguments.ElementAtOrDefault(1) as DotNetObjectReference<DialogFrame>)
@@ -7384,6 +7392,68 @@ public sealed class TbTabsDriver
             ?.QuerySelector("[data-part=add]");
         await (add ?? throw new InvalidOperationException("The tabs have no add button."))
             .ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
+    /// <summary>Moves the tab with this text to <paramref name="index"/>, counting from 0, as Alt+Shift and the keys
+    /// on it do: Home or End for the first or last place, else a place at a time, so the tabs' <c>OnReorder</c> sees
+    /// each step. After each step, the tabs take the order the app renders them in, as the browser reports it. A step
+    /// the app doesn't make ends the move. Throws when the tabs aren't <c>Reorderable</c>, the tab is disabled, or
+    /// <paramref name="index"/> is past the last tab.</summary>
+    public async Task MoveAsync(string tab, int index)
+    {
+        if (!_find().HasAttribute("data-reorderable"))
+        {
+            throw new InvalidOperationException("The tabs can't be moved: they aren't Reorderable, or the page isn't "
+                + "interactive.");
+        }
+
+        var count = Headers().Count;
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, count);
+        if (Find(tab).HasAttribute("disabled"))
+        {
+            throw new InvalidOperationException($"The tab \"{tab}\" is disabled, so it can't be moved.");
+        }
+
+        var order = _scripts.Tabs(Find(tab).Id!);
+        var from = Headers().IndexOf(Find(tab));
+        while (from != index)
+        {
+            var key = index == 0 ? "Home" : index == count - 1 ? "End" : index < from ? "ArrowUp" : "ArrowDown";
+            var header = Find(tab);
+            await _scripts.InvokeAsync(() => order.OnMove(header.Id!, key, NameOf(header)));
+            await _scripts.InvokeAsync(() => order.OnReorder(AnchorOrder()));
+            var now = Headers().IndexOf(Find(tab));
+            if (now == from || key is "Home" or "End")
+            {
+                return;
+            }
+
+            from = now;
+        }
+    }
+
+    private List<IElement> Headers() => [.. _find().QuerySelectorAll("[role=tab]")];
+
+    // The tabs' ids in the order the app renders them, which the tabs script reports as their markup order. Tabs
+    // nested in a panel leave anchors too, but have no header in this list.
+    private string[] AnchorOrder()
+    {
+        var ids = Headers().Select(header => header.Id).ToHashSet();
+        return [.. _find().ParentElement!.QuerySelectorAll("[data-part=tab-anchor]")
+            .Select(anchor => anchor.GetAttribute("data-tab")!).Where(ids.Contains)];
+    }
+
+    // A tab's name as screen readers read it, without its icon and close mark.
+    private static string NameOf(IElement header)
+    {
+        var copy = (IElement)header.Clone();
+        foreach (var hidden in copy.QuerySelectorAll("[aria-hidden=true]"))
+        {
+            hidden.Remove();
+        }
+
+        return copy.TextContent.Trim();
     }
 
     private IElement Find(string tab) =>

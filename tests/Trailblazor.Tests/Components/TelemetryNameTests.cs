@@ -506,6 +506,32 @@ public class TelemetryNameTests : BunitContext
     }
 
     [Fact]
+    public async Task Tab_ShouldCountEachMoveWithItsInput_WhenTheUserMovesIt()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove _) => { })
+            .Add(tabs => tabs.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbTab>(0);
+                builder.AddAttribute(1, nameof(TbTab.Text), "Overview");
+                builder.CloseComponent();
+                builder.OpenComponent<TbTab>(2);
+                builder.AddAttribute(3, nameof(TbTab.Text), "Billing");
+                builder.AddAttribute(4, nameof(TbTab.TelemetryName), "billing-tab");
+                builder.CloseComponent();
+            })));
+        var order = (DotNetObjectReference<TabOrder>)JSInterop.Invocations["attachTabs"].Single().Arguments[1]!;
+        var ids = cut.FindAll("[role=tab]").Select(tab => tab.Id!).ToArray();
+
+        await cut.InvokeAsync(() => order.Value.OnMove(ids[1], "Home", "Billing"));
+        await cut.InvokeAsync(() => order.Value.OnDrop(ids[1], ids[0], true, "Billing"));
+
+        Assert.Equal([("billing-tab", "TbTab", "move"), ("billing-tab", "TbTab", "move")], Uses());
+        Assert.Equal(["keyboard", "pointer"],
+            _used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.input"]));
+    }
+
+    [Fact]
     public void Switch_ShouldCountEachChangeButNotTheValue_WhenItHasATelemetryName()
     {
         var cut = Render<TbSwitch>(parameters => parameters.Add(toggle => toggle.Label, "Email alerts")

@@ -902,3 +902,4 @@ Trailblazor.Testing.Playwright.TbGridLocator.RedoAsync() -> System.Threading.Tas
 Trailblazor.Testing.Playwright.TbGridLocator.FillDownAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSelectLocator.AddAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSelectLocator.SearchAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbTabsLocator.MoveAsync(string! tab, int index) -> System.Threading.Tasks.Task!

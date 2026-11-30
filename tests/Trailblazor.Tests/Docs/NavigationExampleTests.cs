@@ -53,6 +53,19 @@ public class NavigationExampleTests : DocsTest
         Assert.Equal("Plans for day 3.", cut.Find("[role=tabpanel]").TextContent.Trim());
     }
 
+    [Fact]
+    public async Task TabsReorderExample_ShouldMoveTheStopAndKeepItSelected_WhenMovedWithTheHelper()
+    {
+        var cut = Render<TabsReorderExample>();
+
+        await cut.Tb().Tabs("Day plan").MoveAsync("Falls", 2);
+        await cut.Tb().Tabs("Day plan").MoveAsync("Lake", 0);
+
+        Assert.Equal(["Lake", "Trailhead", "Lookout", "Falls"], cut.Tb().Tabs("Day plan").Tabs);
+        Assert.Equal("Falls", cut.Tb().Tabs("Day plan").Selected);
+        Assert.Contains("Order of the day: Lake, Trailhead, Lookout, Falls", cut.Markup);
+    }
+
     // bUnit's markup loses a re-rendered header's reference id, so the tab's own reference is compared instead.
     private static ElementReference Header(IRenderedComponent<TabsClosableExample> cut, string text) =>
         cut.FindComponents<TbTab>().Single(tab => tab.Instance.Text == text).Instance.Header;

@@ -1,0 +1,46 @@
+@page "/tabs-reorder"
+
+@* Tabs that move: a row whose tabs can also close, with the selection bound and CanChange counting its asks, a column,
+   and a long row with scroll buttons whose second tab is selected. *@
+<TbTabs AriaLabel="Day plan" Reorderable OnReorder="move => move.ApplyTo(_stops)" @bind-ActiveIndex="_index"
+        CanChange="Ask">
+    @foreach (var stop in _stops)
+    {
+        <TbTab @key="stop" Text="@stop" OnClose="() => _stops.Remove(stop)">@stop panel</TbTab>
+    }
+</TbTabs>
+<p data-testid="stops">@string.Join(", ", _stops)</p>
+<p data-testid="selected">@_index</p>
+<p data-testid="asked">@_asked</p>
+
+<TbTabs AriaLabel="Packing" Placement="Placement.Start" Reorderable OnReorder="move => move.ApplyTo(_packs)">
+    @foreach (var pack in _packs)
+    {
+        <TbTab @key="pack" Text="@pack">@pack panel</TbTab>
+    }
+</TbTabs>
+<p data-testid="packs">@string.Join(", ", _packs)</p>
+
+<div style="inline-size: 20rem">
+    <TbTabs AriaLabel="Long trip" ScrollButtons Reorderable OnReorder="move => move.ApplyTo(_legs)" ActiveIndex="1">
+        @foreach (var leg in _legs)
+        {
+            <TbTab @key="leg" Text="@leg">@leg panel</TbTab>
+        }
+    </TbTabs>
+</div>
+<p data-testid="legs">@string.Join(", ", _legs)</p>
+
+@code {
+    private readonly List<string> _stops = ["Trailhead", "Falls", "Lookout", "Lake"];
+    private readonly List<string> _packs = ["Food", "Water", "Shelter"];
+    private readonly List<string> _legs = [.. Enumerable.Range(1, 12).Select(leg => $"Leg {leg}")];
+    private int _index = 1;
+    private int _asked;
+
+    private Task<bool> Ask(TabChange change)
+    {
+        _asked++;
+        return Task.FromResult(true);
+    }
+}

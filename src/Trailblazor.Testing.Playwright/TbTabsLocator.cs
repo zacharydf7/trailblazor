@@ -69,6 +69,75 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
         });
     }
 
+    /// <summary>Moves the tab with this name to <paramref name="index"/>, counting from 0, with Alt+Shift and the keys
+    /// as a user would: Home or End for the first or last place, else the arrow along the list a place at a time, so
+    /// the tabs' <c>OnReorder</c> sees each step. Waits for each step's answer and for the tabs to show the app's new
+    /// order, and a step the app doesn't make ends the move. Throws when the tabs aren't <c>Reorderable</c>, the tab
+    /// is disabled, or <paramref name="index"/> is past the last tab.</summary>
+    public async Task MoveAsync(string tab, int index)
+    {
+        await Assertions.Expect(List).ToHaveAttributeAsync("data-ready", "");
+        if (await List.GetAttributeAsync("data-reorderable") is null)
+        {
+            throw new InvalidOperationException("The tabs can't be moved: they aren't Reorderable, or the page isn't "
+                + "interactive.");
+        }
+
+        var tabs = List.GetByRole(AriaRole.Tab);
+        var button = List.GetByRole(AriaRole.Tab, new() { Name = tab, Exact = true });
+        var last = await tabs.CountAsync() - 1;
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, last);
+        if (await button.IsDisabledAsync())
+        {
+            throw new InvalidOperationException($"The tab \"{tab}\" is disabled, so it can't be moved.");
+        }
+
+        // The arrow keys follow the list: Up and Down in a column, and Left and Right in a row, swapped in
+        // right-to-left text.
+        var (back, forward) = await List.EvaluateAsync<string>("list => list.getAttribute('aria-orientation') === "
+            + "'vertical' ? 'column' : getComputedStyle(list).direction") switch
+        {
+            "column" => ("ArrowUp", "ArrowDown"),
+            "rtl" => ("ArrowRight", "ArrowLeft"),
+            _ => ("ArrowLeft", "ArrowRight"),
+        };
+        var from = await PlaceAsync(button);
+        while (from != index)
+        {
+            var key = index == 0 ? "Home" : index == last ? "End" : index < from ? back : forward;
+            await Commit.WaitAsync(List, async () =>
+            {
+                await button.PressAsync($"Alt+Shift+{key}");
+                return true;
+            });
+            // The app's answer moves the tabs in its markup, which the tabs' script reports before the tabs follow.
+            await Retry.UntilAsync(List, () => List.EvaluateAsync<bool>(InMarkupOrder), done => done,
+                "the tabs", "in the app's order", _ => "not yet");
+            var now = await PlaceAsync(button);
+            if (now == from || key is "Home" or "End")
+            {
+                return;
+            }
+
+            from = now;
+        }
+    }
+
+    // Whether the tabs show in the order the app renders them, which their hidden anchors keep. Tabs nested in a
+    // panel leave anchors too, but have no tab in this list.
+    private const string InMarkupOrder = """
+        list => {
+            const tabs = [...list.querySelectorAll(':scope > [role=tab]')].map(tab => tab.id);
+            const anchors = [...list.parentElement.querySelectorAll('[data-part=tab-anchor]')]
+                .map(anchor => anchor.dataset.tab).filter(id => tabs.includes(id));
+            return tabs.join(' ') === anchors.join(' ');
+        }
+        """;
+
+    private static Task<int> PlaceAsync(ILocator tab) =>
+        tab.EvaluateAsync<int>("tab => [...tab.parentElement.children].indexOf(tab)");
+
     /// <summary>Clicks the close mark of the tab with this name and waits until the tab's <c>OnClose</c> has run.
     /// </summary>
     public async Task CloseAsync(string tab)

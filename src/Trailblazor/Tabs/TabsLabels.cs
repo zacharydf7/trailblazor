@@ -10,6 +10,16 @@ public sealed record TabsLabels
     /// for <see cref="TbStrings.TabsCloseHint"/>.</summary>
     public string? CloseHint { get; init; }
 
+    /// <summary>Describes each tab that can be moved, telling screen reader users how, with
+    /// <see cref="TbTabs.Reorderable"/>. Leave it null for the app's text for <see cref="TbStrings.TabsMoveHint"/>.
+    /// </summary>
+    public string? MoveHint { get; init; }
+
+    /// <summary>Read out after the user moves a tab, with <c>{0}</c> for the tab's name, <c>{1}</c> for its new
+    /// position and <c>{2}</c> for the number of tabs. Leave it null for the app's text for
+    /// <see cref="TbStrings.SortableMoved"/>, which a sortable list reads out too.</summary>
+    public string? Moved { get; init; }
+
     /// <summary>Names the button that scrolls the tab row toward its start, or a column up. Leave it null for the
     /// app's text for <see cref="TbStrings.TabsScrollStart"/>.</summary>
     public string? ScrollStart { get; init; }

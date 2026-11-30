@@ -1582,6 +1582,43 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Tabs_ShouldStopMoving_WhenTheAppDoesNotMakeTheMove()
+    {
+        var moves = new List<TabMove>();
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove move) => moves.Add(move)).Add(tabs => tabs.ChildContent, ThreeTabs));
+
+        await cut.Tb().Tabs().MoveAsync("Gear", 1);
+
+        Assert.Equal([new TabMove(0, 1, null)], moves);
+        Assert.Equal(["Gear", "Route", "Camp"], cut.Tb().Tabs().Tabs);
+        Assert.Empty(Services.GetRequiredService<Trailblazor.Testing.FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task Tabs_ShouldRefuseToMoveATab_WhenTheTabsAreNotReorderableOrThePlaceIsPastTheLastTab()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ChildContent, ThreeTabs));
+
+        var still = await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Tabs().MoveAsync("Gear", 1));
+        cut.Render(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove _) => { }));
+
+        Assert.Contains("aren't Reorderable", still.Message);
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => cut.Tb().Tabs().MoveAsync("Gear", 3));
+    }
+
+    private static readonly RenderFragment ThreeTabs = builder =>
+    {
+        foreach (var text in new[] { "Gear", "Route", "Camp" })
+        {
+            builder.OpenComponent<TbTab>(0);
+            builder.AddAttribute(1, nameof(TbTab.Text), text);
+            builder.CloseComponent();
+        }
+    };
+
+    [Fact]
     public async Task Tabs_ShouldFindAFieldInOneTabsPanel_WhenEveryPanelHasOneWithTheSameLabel()
     {
         var notes = new List<string>();

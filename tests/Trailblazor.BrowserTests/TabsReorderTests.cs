@@ -1,0 +1,267 @@
+using Trailblazor.Testing.Playwright;
+
+namespace Trailblazor.BrowserTests;
+
+public class TabsReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
+{
+    protected override bool HoldsTheMouse => true;
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldMarkWhereTheTabLandsAndRaiseOnReorder_WhenDroppedOnAnotherTabsLastHalf(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var lookout = (await Tab(page, "Day plan", "Lookout").BoundingBoxAsync())!;
+
+        await DragAsync(page, Tab(page, "Day plan", "Trailhead"), lookout.X + lookout.Width * 0.75f,
+            lookout.Y + lookout.Height / 2, async () =>
+            {
+                await Expect(Tab(page, "Day plan", "Lookout")).ToHaveAttributeAsync("data-drop", "after");
+                await Expect(Tab(page, "Day plan", "Trailhead")).ToHaveAttributeAsync("data-dragging", "");
+                Assert.Equal("2px down the right", await LineAsync(Tab(page, "Day plan", "Lookout")));
+            });
+
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Falls, Lookout, Trailhead, Lake");
+        await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Falls", "Lookout", "Trailhead", "Lake"]);
+        await Expect(Announced(page)).ToHaveTextAsync("Trailhead moved to position 3 of 4.");
+        // Falls stays selected in its new place, and moving a tab asks CanChange nothing.
+        await Expect(Tab(page, "Day plan", "Falls")).ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(page.GetByTestId("selected")).ToHaveTextAsync("0");
+        await Expect(page.GetByTestId("asked")).ToHaveTextAsync("0");
+        await Expect(page.Locator("[data-drop], [data-dragging]")).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldLandAfterTheTabsLeftHalf_WhenTheRowIsRightToLeft(string browser)
+    {
+        var page = await OpenReadyAsync(browser, rightToLeft: true);
+        var lookout = (await Tab(page, "Day plan", "Lookout").BoundingBoxAsync())!;
+
+        await DragAsync(page, Tab(page, "Day plan", "Trailhead"), lookout.X + lookout.Width * 0.25f,
+            lookout.Y + lookout.Height / 2, async () =>
+            {
+                await Expect(Tab(page, "Day plan", "Lookout")).ToHaveAttributeAsync("data-drop", "after");
+                Assert.Equal("2px down the left", await LineAsync(Tab(page, "Day plan", "Lookout")));
+            });
+
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Falls, Lookout, Trailhead, Lake");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldMarkTheTabsTopOrBottomEdge_WhenTheTabsStandInAColumn(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var shelter = (await Tab(page, "Packing", "Shelter").BoundingBoxAsync())!;
+        var food = (await Tab(page, "Packing", "Food").BoundingBoxAsync())!;
+
+        await DragAsync(page, Tab(page, "Packing", "Food"), shelter.X + shelter.Width / 2,
+            shelter.Y + shelter.Height * 0.75f, async () =>
+            {
+                await Expect(Tab(page, "Packing", "Shelter")).ToHaveAttributeAsync("data-drop", "after");
+                Assert.Equal("2px across the bottom", await LineAsync(Tab(page, "Packing", "Shelter")));
+            });
+        await Expect(page.GetByTestId("packs")).ToHaveTextAsync("Water, Shelter, Food");
+        await Expect(Tabs(page, "Packing")).ToHaveTextAsync(["Water", "Shelter", "Food"]);
+        // Water is now where Food was, and a drop on its top half puts Food back before it.
+        await DragAsync(page, Tab(page, "Packing", "Food"), food.X + food.Width / 2, food.Y + food.Height * 0.25f,
+            async () => Assert.Equal("2px across the top", await LineAsync(Tab(page, "Packing", "Water"))));
+
+        await Expect(page.GetByTestId("packs")).ToHaveTextAsync("Food, Water, Shelter");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldNeitherMoveNorSelectTheTab_WhenLetGoWhereItStartedOrStartedOnItsCloseMark(
+        string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var lake = Tab(page, "Day plan", "Lake");
+        var box = (await lake.BoundingBoxAsync())!;
+
+        // Dragged a little within itself, the tab is let go where it was, and the click that follows is the drag's.
+        await DragAsync(page, lake, box.X + box.Width * 0.6f, box.Y + box.Height / 2, async () =>
+        {
+            await Expect(lake).ToHaveAttributeAsync("data-dragging", "");
+            await Expect(page.Locator("[data-drop]")).ToHaveCountAsync(0);
+        });
+        // A press on the close mark doesn't start a drag.
+        var close = (await lake.Locator("[data-part=close]").BoundingBoxAsync())!;
+        var falls = (await Tab(page, "Day plan", "Falls").BoundingBoxAsync())!;
+        await page.Mouse.MoveAsync(close.X + close.Width / 2, close.Y + close.Height / 2);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(falls.X + falls.Width / 4, falls.Y + falls.Height / 2, new() { Steps = 10 });
+        await Expect(page.Locator("[data-dragging], [data-drop]")).ToHaveCountAsync(0);
+        await page.Mouse.UpAsync();
+
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Trailhead, Falls, Lookout, Lake");
+        await Expect(lake).ToHaveAttributeAsync("aria-selected", "false");
+        await Expect(page.GetByTestId("asked")).ToHaveTextAsync("0");
+        // A click on the close mark of a tab that moves still closes it.
+        await page.Tb().Tabs("Day plan").CloseAsync("Lake");
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Trailhead, Falls, Lookout");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldScrollTheRowAndLeaveItThere_WhenATabIsDroppedPastTheEndOfARowThatOverflows(
+        string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var list = List(page, "Long trip");
+        await Expect(list.Locator("xpath=..").Locator("[data-part=scroll-end]")).ToBeVisibleAsync();
+        var row = (await list.BoundingBoxAsync())!;
+        var first = (await Tab(page, "Long trip", "Leg 1").BoundingBoxAsync())!;
+
+        await page.Mouse.MoveAsync(first.X + first.Width / 2, first.Y + first.Height / 2);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(first.X + first.Width / 2 + 8, first.Y + first.Height / 2, new() { Steps = 2 });
+        await page.Mouse.MoveAsync(row.X + row.Width - 4, first.Y + first.Height / 2, new() { Steps = 10 });
+        await list.EvaluateAsync("""
+            list => new Promise((done, fail) => {
+                const late = setTimeout(() => fail(new Error('The row never scrolled to its end.')), 5000);
+                const check = () => list.scrollLeft >= list.scrollWidth - list.clientWidth - 1
+                    ? (clearTimeout(late), done()) : requestAnimationFrame(check);
+                check();
+            })
+            """);
+        // The scroll moves the tabs under a pointer that holds still, so the line follows to the last tab.
+        await Expect(Tab(page, "Long trip", "Leg 12")).ToHaveAttributeAsync("data-drop", "after");
+        await page.Mouse.UpAsync();
+
+        await Expect(page.GetByTestId("legs")).ToHaveTextAsync(string.Join(", ",
+            Enumerable.Range(2, 11).Select(leg => $"Leg {leg}").Append("Leg 1")));
+        // Leg 1 passed the selected Leg 2, whose place changed, but the row stays on the tab just dropped.
+        await Expect(Tabs(page, "Long trip").Last).ToHaveTextAsync("Leg 1");
+        await Expect(Tab(page, "Long trip", "Leg 2")).ToHaveAttributeAsync("aria-selected", "true");
+        Assert.True(await list.EvaluateAsync<bool>(
+            "list => list.scrollLeft >= list.scrollWidth - list.clientWidth - 1"), "The row scrolled away from the drop.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldMoveTheFocusedTabAndKeepItFocused_WhenAltShiftWithAnArrowHomeOrEndIsPressed(
+        string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var falls = Tab(page, "Day plan", "Falls");
+        await falls.FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowRight");
+        await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Trailhead", "Lookout", "Falls", "Lake"]);
+        await Expect(falls).ToBeFocusedAsync();
+        await Expect(Announced(page)).ToHaveTextAsync("Falls moved to position 3 of 4.");
+        await page.Keyboard.PressAsync("Alt+Shift+Home");
+        await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Falls", "Trailhead", "Lookout", "Lake"]);
+        await Expect(falls).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Alt+Shift+End");
+        await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Trailhead", "Lookout", "Lake", "Falls"]);
+        await Expect(falls).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowLeft");
+        // Keys across the row move nothing.
+        await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Trailhead", "Lookout", "Falls", "Lake"]);
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowDown");
+
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Trailhead, Lookout, Falls, Lake");
+        await Expect(falls).ToBeFocusedAsync();
+        await Expect(falls).ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(page.GetByTestId("selected")).ToHaveTextAsync("2");
+        await Expect(page.GetByTestId("asked")).ToHaveTextAsync("0");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldFollowTheListsAxisAndDirection_WhenAColumnOrARightToLeftRowMovesATab(string browser)
+    {
+        var page = await OpenReadyAsync(browser, rightToLeft: true);
+        await Tab(page, "Day plan", "Falls").FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowLeft");
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Trailhead, Lookout, Falls, Lake");
+        await Expect(Tab(page, "Day plan", "Falls")).ToBeFocusedAsync();
+        await Tab(page, "Packing", "Water").FocusAsync();
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowDown");
+        await Expect(page.GetByTestId("packs")).ToHaveTextAsync("Food, Shelter, Water");
+        await Expect(Tab(page, "Packing", "Water")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowLeft");
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowUp");
+
+        await Expect(page.GetByTestId("packs")).ToHaveTextAsync("Food, Water, Shelter");
+        await Expect(Tab(page, "Packing", "Water")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldBringTheMovedTabIntoView_WhenItMovesPastTheEndOfARowThatOverflows(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var leg = Tab(page, "Long trip", "Leg 3");
+        await leg.FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+Shift+End");
+
+        await Expect(Tabs(page, "Long trip").Last).ToHaveTextAsync("Leg 3");
+        await Expect(leg).ToBeFocusedAsync();
+        // Firefox leaves a fraction of a pixel under the row's edge.
+        await Expect(leg).ToBeInViewportAsync(new() { Ratio = 0.99f });
+        var (row, moved) = ((await List(page, "Long trip").BoundingBoxAsync())!, (await leg.BoundingBoxAsync())!);
+        Assert.True(moved.X + moved.Width <= row.X + row.Width + 1, "The moved tab is past the row's end.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldMoveATabAPlaceAtATime_WhenTheTabsRunInARowAColumnOrRightToLeft(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await page.Tb().Tabs("Day plan").MoveAsync("Trailhead", 2);
+        Assert.Equal(["Falls", "Lookout", "Trailhead", "Lake"], await page.Tb().Tabs("Day plan").TabsAsync());
+        await page.Tb().Tabs("Packing").MoveAsync("Shelter", 0);
+        Assert.Equal(["Shelter", "Food", "Water"], await page.Tb().Tabs("Packing").TabsAsync());
+        await page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
+        await page.Tb().Tabs("Day plan").MoveAsync("Lake", 1);
+
+        Assert.Equal(["Falls", "Lake", "Lookout", "Trailhead"], await page.Tb().Tabs("Day plan").TabsAsync());
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Falls, Lake, Lookout, Trailhead");
+    }
+
+    // Presses the tab, moves to the point, checks what shows, and lets go.
+    private static async Task DragAsync(IPage page, ILocator tab, double x, double y, Func<Task> whileOver)
+    {
+        var from = (await tab.BoundingBoxAsync())!;
+        await page.Mouse.MoveAsync(from.X + from.Width / 2, from.Y + from.Height / 2);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(from.X + from.Width / 2, from.Y + from.Height / 2 + 8, new() { Steps = 2 });
+        await page.Mouse.MoveAsync((float)x, (float)y, new() { Steps = 10 });
+        await whileOver();
+        await page.Mouse.UpAsync();
+    }
+
+    // The drop line drawn on the tab: how thick it is, and the edge it lies along.
+    private static Task<string> LineAsync(ILocator tab) => tab.EvaluateAsync<string>("""
+        tab => {
+            const [line, box] = [getComputedStyle(tab, '::before'), tab.getBoundingClientRect()];
+            const [width, height] = [parseFloat(line.width), parseFloat(line.height)];
+            const near = (value, to) => Math.abs(parseFloat(value) - to) < 0.5;
+            return width === 2 ? `2px down the ${near(line.left, 0) ? 'left' : near(line.left, box.width - 2) ? 'right'
+                    : 'middle'}`
+                : height === 2 ? `2px across the ${near(line.top, 0) ? 'top' : near(line.top, box.height - 2) ? 'bottom'
+                    : 'middle'}`
+                : 'no line';
+        }
+        """);
+
+    private async Task<IPage> OpenReadyAsync(string browser, bool rightToLeft = false)
+    {
+        var page = await OpenAsync(browser, "/tabs-reorder");
+        await Expect(page.Locator("[role=tablist]:not([data-ready])")).ToHaveCountAsync(0);
+        if (rightToLeft)
+        {
+            await page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
+        }
+
+        return page;
+    }
+
+    private static ILocator List(IPage page, string name) =>
+        page.GetByRole(AriaRole.Tablist, new() { Name = name, Exact = true });
+
+    private static ILocator Tabs(IPage page, string list) => List(page, list).GetByRole(AriaRole.Tab);
+
+    private static ILocator Tab(IPage page, string list, string name) =>
+        List(page, list).GetByRole(AriaRole.Tab, new() { Name = name, Exact = true });
+
+    private static ILocator Announced(IPage page) => page.Locator("[data-part=announcer] [role=status] p").Last;
+}

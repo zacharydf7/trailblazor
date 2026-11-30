@@ -1,0 +1,16 @@
+<TbStack Gap="3">
+    <TbTabs AriaLabel="Day plan" Reorderable OnReorder="move => move.ApplyTo(_stops)" @bind-ActiveKey="_stop">
+        @foreach (var stop in _stops)
+        {
+            <TbTab @key="stop" Key="@stop" Text="@stop" OnClose="() => _stops.Remove(stop)">
+                <TbText>Notes for @stop.</TbText>
+            </TbTab>
+        }
+    </TbTabs>
+    <TbText>Order of the day: @string.Join(", ", _stops)</TbText>
+</TbStack>
+
+@code {
+    private readonly List<string> _stops = ["Trailhead", "Falls", "Lookout", "Lake"];
+    private string? _stop = "Falls";
+}

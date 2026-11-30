@@ -869,6 +869,215 @@ public class TbTabsTests : BunitContext
         Assert.Equal([1], changes);
     }
 
+    [Fact]
+    public void Render_ShouldMarkTheListAndNameEachMovableTabsKeysAndHint_WhenReorderable()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove _) => { }).Add(tabs => tabs.ChildContent, ClosableTabs(() => { })));
+
+        Assert.True(cut.Find("[role=tablist]").HasAttribute("data-reorderable"));
+        var tabs = cut.FindAll("[role=tab]");
+        Assert.Equal("Alt+Shift+ArrowLeft Alt+Shift+ArrowRight Alt+Shift+Home Alt+Shift+End",
+            tabs[0].GetAttribute("aria-keyshortcuts"));
+        Assert.Equal("Alt+Shift and the arrow keys move this tab.",
+            cut.Find($"[id='{tabs[0].GetAttribute("aria-describedby")}']").TextContent);
+        // A closable tab names its close keys and hint first, and a disabled tab can't be moved.
+        Assert.StartsWith("Delete Backspace Alt+Shift+ArrowLeft", tabs[1].GetAttribute("aria-keyshortcuts"));
+        Assert.Equal(["Press Delete to close", "Alt+Shift and the arrow keys move this tab."],
+            tabs[1].GetAttribute("aria-describedby")!.Split(' ').Select(id => cut.Find($"[id='{id}']").TextContent));
+        Assert.Null(tabs[2].GetAttribute("aria-keyshortcuts"));
+        Assert.Null(tabs[2].GetAttribute("aria-describedby"));
+        cut.Render(parameters => parameters.Add(tabs => tabs.Placement, Placement.End));
+        Assert.Equal("Alt+Shift+ArrowUp Alt+Shift+ArrowDown Alt+Shift+Home Alt+Shift+End",
+            cut.FindAll("[role=tab]")[0].GetAttribute("aria-keyshortcuts"));
+    }
+
+    [Fact]
+    public void Render_ShouldLeaveTheTabsUnmovable_WhenThePageIsStatic()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove _) => { }).Add(tabs => tabs.ChildContent, WithIntroAfterOverview));
+
+        Assert.False(cut.Find("[role=tablist]").HasAttribute("data-reorderable"));
+        Assert.All(cut.FindAll("[role=tab]"), tab => Assert.Null(tab.GetAttribute("aria-keyshortcuts")));
+        Assert.Empty(cut.FindAll("[id$=move-hint]"));
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenReorderableHasNoOnReorder()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => Render<TbTabs>(parameters =>
+            parameters.Add(tabs => tabs.Reorderable, true).Add(tabs => tabs.ChildContent, WithIntroAfterOverview)));
+
+        Assert.Contains(nameof(TbTabs.OnReorder), exception.Message);
+    }
+
+    [Fact]
+    public async Task Move_ShouldRaiseOnReorderAndReadTheMoveOut_WhenTheKeysMoveATab()
+    {
+        var order = SetUpOrder();
+        var cut = Render<ReorderHost>();
+        var falls = cut.FindAll("[role=tab]")[1].Id!;
+
+        await cut.InvokeAsync(() => order().Value.OnMove(falls, "ArrowDown", "Falls"));
+        await ReportMarkupOrderAsync(cut, order());
+        await cut.InvokeAsync(() => order().Value.OnMove(falls, "Home", "Falls"));
+        await ReportMarkupOrderAsync(cut, order());
+        await cut.InvokeAsync(() => order().Value.OnMove(falls, "End", "Falls"));
+        await ReportMarkupOrderAsync(cut, order());
+
+        Assert.Equal([new TabMove(1, 2, null), new TabMove(2, 0, null), new TabMove(0, 2, null)],
+            cut.Instance.Moves);
+        Assert.Equal(["Trailhead", "Lake", "Falls"], cut.Instance.Stops);
+        Assert.Equal(["Falls moved to position 3 of 3.", "Falls moved to position 1 of 3.",
+            "Falls moved to position 3 of 3."], Services.GetRequiredService<FakeAnnouncer>().Polite);
+        Assert.Equal("3", cut.Find("[role=tablist]").GetAttribute("data-commits"));
+    }
+
+    [Fact]
+    public async Task Move_ShouldPutTheTabBeforeOrAfterTheTarget_WhenItIsDroppedThere()
+    {
+        var order = SetUpOrder();
+        var cut = Render<ReorderHost>();
+        var ids = cut.FindAll("[role=tab]").Select(tab => tab.Id!).ToArray();
+
+        await cut.InvokeAsync(() => order().Value.OnDrop(ids[0], ids[2], false, "Trailhead"));
+        await ReportMarkupOrderAsync(cut, order());
+        await cut.InvokeAsync(() => order().Value.OnDrop(ids[0], ids[1], true, "Trailhead"));
+
+        Assert.Equal([new TabMove(0, 2, null), new TabMove(2, 0, null)], cut.Instance.Moves);
+        Assert.Equal(["Trailhead", "Falls", "Lake"], cut.Instance.Stops);
+    }
+
+    [Fact]
+    public async Task Move_ShouldKeepTheSelectedTabAndAskNoCanChange_WhenTheAppMovesTheSelectedTab()
+    {
+        var order = SetUpOrder();
+        var cut = Render<ReorderHost>(parameters => parameters.Add(host => host.Index, 1));
+        var falls = cut.FindAll("[role=tab]")[1].Id!;
+
+        await cut.InvokeAsync(() => order().Value.OnMove(falls, "ArrowDown", "Falls"));
+        await ReportMarkupOrderAsync(cut, order());
+
+        Assert.Equal(["Trailhead", "Lake", "Falls"], cut.FindAll("[role=tab]").Select(tab => tab.TextContent));
+        Assert.Equal("Falls", cut.Find("[role=tab][aria-selected=true]").TextContent);
+        Assert.Equal("Falls panel", cut.Find("[role=tabpanel]").TextContent.Trim());
+        Assert.Equal(2, cut.Instance.Index);
+        Assert.Equal(0, cut.Instance.Asked);
+    }
+
+    [Fact]
+    public async Task Move_ShouldRaiseNothing_WhenTheTabIsDisabledOrWouldStayOrTheTabsAreNotReorderable()
+    {
+        var order = SetUpOrder();
+        var moves = new List<TabMove>();
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove move) => moves.Add(move))
+            .Add(tabs => tabs.ChildContent, ClosableTabs(() => { })));
+        var ids = cut.FindAll("[role=tab]").Select(tab => tab.Id!).ToArray();
+
+        await cut.InvokeAsync(() => order().Value.OnMove(ids[2], "ArrowUp", "Reviews"));
+        await cut.InvokeAsync(() => order().Value.OnMove(ids[0], "ArrowUp", "Overview"));
+        await cut.InvokeAsync(() => order().Value.OnDrop(ids[0], ids[1], true, "Overview"));
+        cut.Render(parameters => parameters.Add(tabs => tabs.Reorderable, false));
+        await cut.InvokeAsync(() => order().Value.OnMove(ids[0], "ArrowDown", "Overview"));
+
+        Assert.Empty(moves);
+        Assert.Empty(Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task Move_ShouldReadNothingOut_WhenTheAppDoesNotMakeTheMove()
+    {
+        var order = SetUpOrder();
+        var moves = new List<TabMove>();
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove move) => moves.Add(move))
+            .Add(tabs => tabs.ChildContent, WithIntroAfterOverview));
+        var ids = cut.FindAll("[role=tab]").Select(tab => tab.Id!).ToArray();
+
+        await cut.InvokeAsync(() => order().Value.OnMove(ids[1], "Home", "Intro"));
+        // A report of another order, such as one a tab the app adds brings, isn't the move.
+        await cut.InvokeAsync(() => order().Value.OnReorder([ids[0], ids[2], ids[1], ids[3]]));
+
+        Assert.Equal([new TabMove(1, 0, null)], moves);
+        Assert.Empty(Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task Labels_ShouldWordTheMoveHintAndWhatIsReadOutAfterAMove_WhenGiven()
+    {
+        var order = SetUpOrder();
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Reorderable, true)
+            .Add(tabs => tabs.OnReorder, (TabMove _) => { })
+            .Add(tabs => tabs.Labels, new TabsLabels { MoveHint = "Move with Alt+Shift.", Moved = "{0}: {1}/{2}" })
+            .Add(tabs => tabs.ChildContent, WithIntroAfterOverview));
+        var ids = cut.FindAll("[role=tab]").Select(tab => tab.Id!).ToArray();
+        var intro = cut.FindAll("[role=tab]")[1];
+
+        await cut.InvokeAsync(() => order().Value.OnMove(intro.Id!, "Home", "Intro"));
+        // The browser reports the order the app moved its tabs to.
+        await cut.InvokeAsync(() => order().Value.OnReorder([ids[1], ids[0], ids[2], ids[3]]));
+
+        Assert.Equal("Move with Alt+Shift.", cut.Find($"[id='{intro.GetAttribute("aria-describedby")}']").TextContent);
+        Assert.Equal(["Intro: 1/4"], Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    // The tabs script reports the order the tabs render in, as it does once the app has moved one.
+    private static Task ReportMarkupOrderAsync(IRenderedComponent<ReorderHost> cut,
+        DotNetObjectReference<TabOrder> order)
+    {
+        var ids = cut.FindAll("[data-part=tab-anchor]").Select(anchor => anchor.GetAttribute("data-tab")!).ToArray();
+        return cut.InvokeAsync(() => order.Value.OnReorder(ids));
+    }
+
+    // Keyed tabs the user can move, made by OnReorder; the selection is bound by index and CanChange counts its asks.
+    private sealed class ReorderHost : ComponentBase
+    {
+        public List<string> Stops { get; } = ["Trailhead", "Falls", "Lake"];
+
+        public List<TabMove> Moves { get; } = [];
+
+        public int Asked { get; private set; }
+
+        [Parameter]
+        public int Index { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TbTabs>(0);
+            builder.AddAttribute(1, nameof(TbTabs.Reorderable), true);
+            builder.AddAttribute(2, nameof(TbTabs.OnReorder), EventCallback.Factory.Create<TabMove>(this, move =>
+            {
+                Moves.Add(move);
+                move.ApplyTo(Stops);
+            }));
+            builder.AddAttribute(3, nameof(TbTabs.ActiveIndex), Index);
+            builder.AddAttribute(4, nameof(TbTabs.ActiveIndexChanged),
+                EventCallback.Factory.Create<int>(this, index => Index = index));
+            builder.AddAttribute(5, nameof(TbTabs.CanChange), (Func<TabChange, Task<bool>>)(_ =>
+            {
+                Asked++;
+                return Task.FromResult(true);
+            }));
+            builder.AddAttribute(6, nameof(TbTabs.ChildContent), (RenderFragment)(content =>
+            {
+                foreach (var stop in Stops)
+                {
+                    content.OpenComponent<TbTab>(7);
+                    content.SetKey(stop);
+                    content.AddAttribute(8, nameof(TbTab.Text), stop);
+                    content.AddAttribute(9, nameof(TbTab.ChildContent),
+                        (RenderFragment)(panel => panel.AddContent(0, $"{stop} panel")));
+                    content.CloseComponent();
+                }
+            }));
+            builder.CloseComponent();
+        }
+    }
+
     // The tabs script's callback, once the tabs have attached it.
     private Func<DotNetObjectReference<TabOrder>> SetUpOrder()
     {

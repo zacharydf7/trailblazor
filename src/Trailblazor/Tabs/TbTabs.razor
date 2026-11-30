@@ -6,6 +6,7 @@
 @implements IAsyncDisposable
 @inject JsModuleLoader Modules
 @inject ITbLocalizer Localizer
+@inject IAnnouncer Announcer
 
 <div @attributes="AdditionalAttributes" style="@Style"
      class="@ClassNames.Join("tb-tabs", ClassNames.Modifier("tb-tabs", Variant), ClassNames.Modifier("tb-tabs", Size),
@@ -31,7 +32,7 @@
     @* The script sets data-ready here once the arrow keys work, which tests wait for. data-settling is here until the
        parent's new index is applied, so the script waits for the final selection before it moves focus. *@
     <div @ref="_list" role="tablist" aria-label="@AriaLabel" data-part="list" data-commits="@_answered"
-         data-settling="@(Settling ? "" : null)"
+         data-settling="@(Settling ? "" : null)" data-reorderable="@(CanReorder ? "" : null)"
          aria-orientation="@(InColumn ? "vertical" : "horizontal")"
          data-activation="@(Activation == TabActivation.Automatic ? "automatic" : "manual")"
          data-focusable-panels="@PanelStops"
@@ -45,8 +46,8 @@
                     aria-selected="@(selected ? "true" : "false")"
                     aria-controls="@(tab.IsPanelRendered ? tab.PanelId : null)"
                     tabindex="@(tab == FocusableTab ? 0 : -1)" disabled="@tab.Disabled" data-part="tab"
-                    aria-keyshortcuts="@WithTheirs(tab, "aria-keyshortcuts", tab.CanClose ? "Delete Backspace" : null)"
-                    aria-describedby="@WithTheirs(tab, "aria-describedby", tab.CanClose ? CloseHintId : null)"
+                    aria-keyshortcuts="@WithTheirs(tab, "aria-keyshortcuts", ShortcutsOf(tab))"
+                    aria-describedby="@WithTheirs(tab, "aria-describedby", HintsOf(tab))"
                     data-ready="@(RendererInfo.IsInteractive ? "" : null)"
                     class="@ClassNames.Join("tb-tabs__tab", Classes?.Tab, tab.HeaderClass)"
                     @onclick="_click.For(tab)">@tab.HeaderContent</button>
@@ -64,6 +65,10 @@
     @if (_tabs.Any(tab => tab.CanClose))
     {
         <span id="@CloseHintId" hidden>@(Labels.CloseHint ?? Localizer[TbStrings.TabsCloseHint])</span>
+    }
+    @if (CanReorder)
+    {
+        <span id="@MoveHintId" hidden>@(Labels.MoveHint ?? Localizer[TbStrings.TabsMoveHint])</span>
     }
     @* A tab list holds only tabs, so the add button and the End content follow it. *@
     @if (HasActions)
@@ -86,11 +91,14 @@
     private IServiceProvider Services { get; set; } = default!;
 
     private string CloseHintId => field ??= $"tb-tabs-{ElementIds.For(Services).Next()}-close-hint";
+    private string MoveHintId => field ??= $"tb-tabs-{ElementIds.For(Services).Next()}-move-hint";
     private readonly List<TbTab> _tabs = [];
     // The tabs that have been selected, the latest last.
     private readonly List<TbTab> _recent = [];
-    // Counts the tab clicks, adds and closes the app has answered, so a test can wait until its own has run.
+    // Counts the tab clicks, adds, closes and moves the app has answered, so a test can wait until its own has run.
     private int _answered;
+    // What a move the user asked for will read out, and the order that shows the app made it.
+    private (List<TbTab> Order, string Said)? _pendingMove;
     private ElementReference _list;
     private IJSObjectReference? _handle;
     // A CanChange answer is pending, so another change is ignored.
@@ -153,6 +161,21 @@
     /// interactive.</summary>
     [Parameter]
     public Func<TabChange, Task<bool>>? CanChange { get; set; }
+
+    /// <summary>Lets the user put the tabs in another order, by dragging a tab along the list, or with Alt+Shift and the
+    /// arrow keys along the list, Home or End, on the focused tab. Each move raises <see cref="OnReorder"/>, which
+    /// must make it, and is read out once the app has made it. It needs an interactive page; a static page can't move
+    /// tabs.</summary>
+    [Parameter]
+    public bool Reorderable { get; set; }
+
+    /// <summary>Raised when the user moves a tab, with <see cref="Reorderable"/>. Move the tab in the list the tabs
+    /// are rendered from, as <see cref="TabMove.ApplyTo{TItem}"/> does, and give each <see cref="TbTab"/> rendered in
+    /// a loop a <c>@key</c>, so a moved tab keeps its panel. The tabs follow once they render in the new order, and
+    /// the selected tab stays selected; with <see cref="ActiveIndex"/>, <see cref="ActiveIndexChanged"/> reports its
+    /// new position.</summary>
+    [Parameter]
+    public EventCallback<TabMove> OnReorder { get; set; }
 
     /// <summary>Decides when the selected tab's panel is a tab stop of its own, which lets the Tab key reach a panel
     /// that holds no control. Defaults to <see cref="TabPanelFocus.Auto"/>: a panel that starts with a control is no
@@ -223,8 +246,9 @@
     [Parameter]
     public EventCallback OnAdd { get; set; }
 
-    /// <summary>The words the tabs say to screen readers: the add button's name and the scroll buttons' names. Each
-    /// one left null uses the app's text.</summary>
+    /// <summary>The words the tabs say to screen readers: the add button's name, the scroll buttons' names, the hints
+    /// that say how to close or move a tab, and what is read out after a move. Each one left null uses the app's
+    /// text.</summary>
     [Parameter]
     public TabsLabels Labels { get; set; } = new();
 
@@ -275,6 +299,19 @@
 
     private bool ShowsScrollButtons => ScrollButtons && RendererInfo.IsInteractive;
 
+    // Moving needs the script, so a static page can't.
+    private bool CanReorder => Reorderable && RendererInfo.IsInteractive;
+
+    private string? ShortcutsOf(TbTab tab) => ClassNames.Joined([tab.CanClose ? "Delete Backspace" : null,
+        CanReorder && !tab.Disabled ? (InColumn ? ColumnMoveKeys : RowMoveKeys) : null], " ");
+
+    private string? HintsOf(TbTab tab) =>
+        ClassNames.Joined([tab.CanClose ? CloseHintId : null, CanReorder && !tab.Disabled ? MoveHintId : null], " ");
+
+    private const string RowMoveKeys = "Alt+Shift+ArrowLeft Alt+Shift+ArrowRight Alt+Shift+Home Alt+Shift+End";
+
+    private const string ColumnMoveKeys = "Alt+Shift+ArrowUp Alt+Shift+ArrowDown Alt+Shift+Home Alt+Shift+End";
+
     // Vertical is shorthand for Start, so it counts only while Placement is left at Top.
     private Placement Side => Vertical && Placement == Placement.Top ? Placement.Start : Placement;
 
@@ -318,6 +355,12 @@
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        if (Reorderable && !OnReorder.HasDelegate)
+        {
+            throw new InvalidOperationException($"{nameof(TbTabs)} with {nameof(Reorderable)} needs an "
+                + $"{nameof(OnReorder)} that moves the tab in the list the tabs are rendered from.");
+        }
+
         // Only a new value from the parent moves the selection, so re-rendering with the old one keeps a click.
         if (ActiveKey != _lastActiveKey)
         {
@@ -396,8 +439,8 @@
                 return;
             }
 
-            _order = DotNetObjectReference.Create(
-                new TabOrder(DispatchExceptionAsync, ReorderAsync, SelectAsync, CloseFromKeyAsync));
+            _order = DotNetObjectReference.Create(new TabOrder(DispatchExceptionAsync, ReorderAsync, SelectAsync,
+                CloseFromKeyAsync, MoveByKeyAsync, DropAsync, tabId => IndexOfTab(tabId) >= 0));
             var attached = await module.InvokeAsync<TabsAttachment?>("attachTabs", _list, _order, ReturnsToEarlierTab);
             if (attached is null)
             {
@@ -522,6 +565,16 @@
             return;
         }
 
+        // A move is read out only once this report shows the app made it; a move the app didn't make says nothing.
+        if (_pendingMove is { } pending)
+        {
+            _pendingMove = null;
+            if (ordered.SequenceEqual(pending.Order))
+            {
+                Announcer.Polite(pending.Said);
+            }
+        }
+
         var keepIndex = _keepIndexOnReorder;
         _keepIndexOnReorder = false;
         if (ordered.SequenceEqual(_tabs))
@@ -555,6 +608,43 @@
         if (_tabs.Find(tab => tab.TabId == tabId) is { } tab)
         {
             await ActivateAsync(tab);
+            StateHasChanged();
+        }
+    }
+
+    private int IndexOfTab(string tabId) => _tabs.FindIndex(tab => tab.TabId == tabId);
+
+    private Task MoveByKeyAsync(string tabId, string key, string name) =>
+        IndexOfTab(tabId) is >= 0 and var from && ItemMover<TbTab>.TargetOf(key, from, _tabs.Count) is { } to
+            ? MoveAsync(from, to, "keyboard", name) : Task.CompletedTask;
+
+    private Task DropAsync(string tabId, string targetId, bool before, string name) =>
+        ItemMover<TbTab>.DropIndex(IndexOfTab(tabId), IndexOfTab(targetId), before) is { } to
+            ? MoveAsync(IndexOfTab(tabId), to, "pointer", name) : Task.CompletedTask;
+
+    // The app moves the tab; the headers follow once the browser reports the tabs' new order, as for any reorder.
+    private async Task MoveAsync(int from, int to, string input, string name)
+    {
+        var tab = _tabs[from];
+        if (!CanReorder || tab.Disabled)
+        {
+            return;
+        }
+
+        try
+        {
+            List<TbTab> order = [.. _tabs];
+            order.RemoveAt(from);
+            order.Insert(to, tab);
+            // Set first, since an OnReorder that awaits lets the report of its new order arrive before it returns.
+            _pendingMove = (order, string.Format(CultureInfo.CurrentCulture,
+                Labels.Moved ?? Localizer[TbStrings.SortableMoved], name, to + 1, _tabs.Count));
+            await OnReorder.InvokeAsync(new TabMove(from, to, tab.Key));
+            tab.CountUse("move", input);
+        }
+        finally
+        {
+            _answered++;
             StateHasChanged();
         }
     }
