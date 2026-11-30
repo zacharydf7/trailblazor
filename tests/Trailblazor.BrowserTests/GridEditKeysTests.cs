@@ -1,4 +1,5 @@
 using System.Globalization;
+using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
 
@@ -326,6 +327,39 @@ public class GridEditKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(grid.Locator("tr[data-key='1'] td[data-column=Tag]")).ToHaveTextAsync("Ridge");
         await Expect(page.GetByTestId("row-saves")).ToHaveTextAsync("0");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RowEdit_ShouldKeepTheOldValues_WhenCancelIsPressedWhereButtonsTakeNoFocus(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-edit-keys");
+        await MakeButtonsTakeNoFocusAsync(page);
+        var rows = page.Tb().Grid("Note rows");
+        var edit = await rows.EditRowAsync("Row text");
+
+        await edit.Element.Locator("td[data-column=Tag] input").FillAsync("Pass");
+        await edit.Element.GetByRole(AriaRole.Textbox, new() { Name = "Row text" }).FillAsync("New row text");
+        await edit.CancelAsync();
+
+        Assert.Equal(["Row text", "Ridge"], (await rows.RowsAsync())[0]);
+        await Expect(page.GetByTestId("row-saves")).ToHaveTextAsync("0");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RowEdit_ShouldSaveTheTypedText_WhenSaveIsPressedWhereButtonsTakeNoFocus(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-edit-keys");
+        await MakeButtonsTakeNoFocusAsync(page);
+        var rows = page.Tb().Grid("Note rows");
+        var edit = await rows.EditRowAsync("Row text");
+
+        // Focus stays in Row text, whose field commits its text on change, which it sends only as focus leaves it.
+        await edit.Element.Locator("td[data-column=Tag] input").FillAsync("Pass");
+        await edit.Element.GetByRole(AriaRole.Textbox, new() { Name = "Row text" }).FillAsync("New row text");
+        await edit.SaveAsync();
+
+        Assert.Equal(["New row text", "Pass"], (await rows.RowsAsync())[0]);
+        await Expect(page.GetByTestId("row-saves")).ToHaveTextAsync("1");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

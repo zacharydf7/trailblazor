@@ -525,10 +525,10 @@ export function createDataGrid(table, waitForReorder) {
     };
     window.addEventListener('keydown', sendEditKey);
 
-    // Pressing an option in a cell's field, or a row's Save or Cancel in browsers where a click doesn't focus a
-    // button, would take focus from the field, which saves the edit before the click arrives.
+    // Pressing an option in a cell's field would take focus from the field, which saves the edit before the click
+    // arrives.
     const keepEditFocused = event => {
-        if (event.target.closest?.('[data-part=editor] [role=listbox], [data-part=row-actions] button')) {
+        if (event.target.closest?.('[data-part=editor] [role=listbox]')) {
             event.preventDefault();
         }
     };

@@ -110,6 +110,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] Double-clicking an editable cell opens its edit and selects the row only once. `DataGridTests.CellEdit_ShouldSelectTheRowOnce_WhenADoubleClickOpensAnEdit`
 - [x] Clicking away from a cell's edit, or a row's edit, saves it. `DataGridTests.CellEdit_ShouldSave_WhenFocusLeavesItsField`
 - [x] A row's Cancel button throws the edit away instead of saving it as focus leaves. `DataGridTests.RowEdit_ShouldSaveNothing_WhenCancelIsClicked`
+- [x] Pressing a row's Save or Cancel keeps focus in the field and commits its text, so Save keeps text that a template's field commits only on change, and a browser that doesn't focus a pressed button, as Safari and Firefox on macOS don't, doesn't save before Cancel. `GridEditKeysTests.RowEdit_ShouldKeepTheOldValues_WhenCancelIsPressedWhereButtonsTakeNoFocus`, `GridEditKeysTests.RowEdit_ShouldSaveTheTypedText_WhenSaveIsPressedWhereButtonsTakeNoFocus`
 - [x] Dragging a row's handle moves the row. `SortableTests.GridRows_ShouldReorderByKeysAndByDragging_WhenTheGridLetsRowsMove`
 - [x] A refused move leaves the order alone and says why. `TbDataGridTests.RowMove_ShouldAskFirstAndLeaveTheOrder_WhenTheMoveIsRefused`
 - [x] Escape during a drag cancels it, and its release doesn't open the handle's menu. `sortable.js`, `SortableTests.Handle_ShouldLeaveItsMenuClosed_WhenEscapeCancelsAMouseDragBeforeTheRelease`

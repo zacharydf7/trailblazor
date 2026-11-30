@@ -95,14 +95,7 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/in-place-editor/blur");
         var trailhead = page.Tb().InPlaceEditor("Trailhead");
-        // Safari and Firefox on macOS leave focus on the page when a button is pressed, unless the press is prevented.
-        await page.EvaluateAsync("""
-            () => document.addEventListener('mousedown', event => {
-                if (!event.defaultPrevented && event.target.closest('button')) {
-                    document.activeElement.blur();
-                }
-            })
-            """);
+        await MakeButtonsTakeNoFocusAsync(page);
 
         await trailhead.EditAsync();
         await page.Keyboard.TypeAsync("Eagle Ridge lot");

@@ -22,7 +22,7 @@
             <CascadingValue Value="_fields" IsFixed="true">
                 @Editor(_draft)
             </CascadingValue>
-            <span data-part="actions" class="tb-in-place-editor__actions">
+            <span data-part="actions" class="tb-in-place-editor__actions" data-tb-edit-actions>
                 <TbIconButton Icon="BuiltInIcons.Check"
                               AriaLabel="@(Labels.Save ?? Localizer[TbStrings.InPlaceEditorSave])" Size="Size.Small"
                               Loading="_saving" OnClick="SaveAsync" data-part="save" />

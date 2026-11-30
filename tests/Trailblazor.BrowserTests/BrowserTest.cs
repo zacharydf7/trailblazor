@@ -313,6 +313,15 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
 
     private static readonly TimeSpan PauseMargin = TimeSpan.FromSeconds(5);
 
+    // Safari and Firefox on macOS leave focus on the page when a button is pressed, unless the press is prevented.
+    protected static Task MakeButtonsTakeNoFocusAsync(IPage page) => page.EvaluateAsync("""
+        () => document.addEventListener('mousedown', event => {
+            if (!event.defaultPrevented && event.target.closest('button')) {
+                document.activeElement.blur();
+            }
+        })
+        """);
+
     // A slow tap: a finger holds still on the target past the moment that picks a draggable item up, then lifts where
     // it was. Returns whether the hold picked the item up: whether the target, or the ancestor it is carried with, had
     // the attribute that marks a carried item. The target is brought to the middle of the window first: a finger held

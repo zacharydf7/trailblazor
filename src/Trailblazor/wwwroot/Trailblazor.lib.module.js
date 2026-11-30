@@ -187,6 +187,23 @@ function registerEvents(blazor) {
         }
     }, true);
 
+    // Safari and Firefox on macOS don't focus a pressed button, so pressing an edit's own Save or Cancel, in a data
+    // grid's row or an in-place editor that saves on blur, would leave the edit, and save it, before the click. The
+    // press keeps focus in the field, which then sends the change that leaving it would have, so its text commits.
+    document.addEventListener('mousedown', event => {
+        const edit = /** @type {Element} */ (event.target).closest?.('[data-tb-edit-actions] button')
+            ?.closest('[data-tb-focus-root="edit"]');
+        const active = edit?.ownerDocument.activeElement;
+        if (event.button !== 0 || !edit?.contains(active)) {
+            return;
+        }
+
+        event.preventDefault();
+        if (active.matches('input, select, textarea')) {
+            active.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }, true);
+
     // A click on a data grid row says whether the row should ignore it, as when it landed on a control in the row,
     // whose click is the control's own.
     const rowControls = 'a[href], button, input, select, textarea, label, summary, [contenteditable], '

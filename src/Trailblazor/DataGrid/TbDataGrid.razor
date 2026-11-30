@@ -722,8 +722,8 @@
     // A row's edit offers its own Save and Cancel, so a pointer can cancel it too, and Escape on them cancels. Why the
     // app turned the row down shows beside them, since it may not concern any one field.
     private RenderFragment RowActions(GridEdit edit, string label) =>
-        @<div data-part="row-actions" class="tb-data-grid__row-actions" @ontbeditkey="OnRowActionKeyAsync"
-              @onkeydown:stopPropagation>
+        @<div data-part="row-actions" class="tb-data-grid__row-actions" data-tb-edit-actions
+              @ontbeditkey="OnRowActionKeyAsync" @onkeydown:stopPropagation>
             @if (edit.Error is not null)
             {
                 <span data-part="row-error" class="tb-data-grid__row-error">@edit.Error</span>
