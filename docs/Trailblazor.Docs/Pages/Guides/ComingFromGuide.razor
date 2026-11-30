@@ -5,6 +5,7 @@
 <DocsArticle Class="docs-article--guide">
     <Contents>
         <TbTableOfContentsItem TargetId="setup" Text="One root instead of providers" />
+        <TbTableOfContentsItem TargetId="components" Text="Components by another name" />
         <TbTableOfContentsItem TargetId="names" Text="Names that differ" />
         <TbTableOfContentsItem TargetId="habits" Text="Habits the analyzers catch" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -94,6 +95,242 @@
                         <td>
                             <code>IAnnouncer</code>'s <code>Polite</code> and <code>Assertive</code>, which
                             <code>TbRoot</code> hosts as well
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <DocsHeading Id="components" Text="Components by another name" Class="docs-section" />
+        <TbText>
+            Many components share a name across libraries, such as a button, a select or tabs. These are the ones known
+            by another name, and the ideas with no component of their own.
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Components by another name">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Often called elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Expansion panels, or a collapse</th>
+                        <td>
+                            <a href="components/accordion"><code>TbAccordion</code></a>, with a
+                            <code>TbAccordionItem</code> for each panel
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Paper</th>
+                        <td><a href="components/surface"><code>TbSurface</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A simple table, written as markup</th>
+                        <td>
+                            <a href="components/table"><code>TbTable</code></a>; a
+                            <a href="components/data-grid"><code>TbDataGrid</code></a> sorts, filters and pages
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A focus trap</th>
+                        <td>
+                            <a href="components/focus-scope#trapping"><code>TbFocusScope</code></a> with
+                            <code>Trapped</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A scroll-to-top button</th>
+                        <td><a href="components/back-to-top"><code>TbBackToTop</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A drop zone, or drag-and-drop containers</th>
+                        <td>
+                            <a href="components/sortable"><code>TbSortable</code></a> for a list people put in order,
+                            <a href="components/kanban"><code>TbKanban</code></a> for cards across columns, and
+                            <a href="components/file-upload#drop-zone"><code>TbFileUpload</code></a> for dropped files
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A text highlighter</th>
+                        <td><a href="components/highlight"><code>TbHighlight</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A snackbar</th>
+                        <td>A <a href="components/toast">toast</a>, shown with <code>IToastService.Show</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A message box</th>
+                        <td>
+                            <a href="components/dialog#confirming"><code>IDialogService.ConfirmAsync</code></a> or
+                            <code>AlertAsync</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A chip set</th>
+                        <td><a href="components/chip"><code>TbChipGroup</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An app bar or top bar</th>
+                        <td><a href="components/app-shell"><code>TbAppBar</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A layout with a drawer beside the main content</th>
+                        <td>
+                            <a href="components/app-shell"><code>TbAppShell</code></a>, whose <code>Navigation</code>
+                            sits beside the page and narrows to a rail
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A navigation menu with links and groups</th>
+                        <td>
+                            <a href="components/app-shell#nav-menu"><code>TbNavMenu</code></a>, with
+                            <code>TbNavLink</code> and <code>TbNavGroup</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A typography component</th>
+                        <td><a href="components/text"><code>TbText</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A flex box, or a horizontal or vertical stack</th>
+                        <td><a href="components/stack"><code>TbStack</code></a>, with <code>Row</code> for a row</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An item in a responsive grid</th>
+                        <td>
+                            <a href="components/grid"><code>TbGridItem</code></a> in a <code>TbGrid</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A numeric field</th>
+                        <td><a href="components/number-field"><code>TbNumberField</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A text area, or a multi-line text field</th>
+                        <td>
+                            <a href="components/text-field#several-lines"><code>TbTextField</code></a> with
+                            <code>Lines</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A password field</th>
+                        <td>
+                            <a href="components/text-field#show-password"><code>TbTextField</code></a> with
+                            <code>Type="TextFieldType.Password"</code> and <code>Revealable</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A masked field</th>
+                        <td>
+                            <a href="components/text-field#mask"><code>TbTextField</code></a> with
+                            <code>Mask</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A toggle</th>
+                        <td><a href="components/switch"><code>TbSwitch</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A range slider</th>
+                        <td><a href="components/slider#range"><code>TbRangeSlider</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A toggle button group</th>
+                        <td>
+                            <a href="components/toggle-group"><code>TbToggleGroup</code></a>, or
+                            <code>TbMultiToggleGroup</code> to press several
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A speed dial</th>
+                        <td>
+                            <a href="components/floating-action-button#speed-dial"><code>TbSpeedDial</code></a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A linear or circular progress indicator, or a spinner</th>
+                        <td>
+                            <a href="components/progress#circular"><code>TbProgress</code></a>, with
+                            <code>Circular</code> for a ring
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A loading overlay</th>
+                        <td><a href="components/overlay"><code>TbOverlay</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A message bar or callout</th>
+                        <td>
+                            <a href="components/alert"><code>TbAlert</code></a>; a
+                            <a href="components/banner"><code>TbBanner</code></a> for a notice across the top of the
+                            app
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A wizard</th>
+                        <td><a href="components/stepper"><code>TbStepper</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A drop-down button</th>
+                        <td><a href="components/menu"><code>TbMenu</code></a> with a <code>Label</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An item of a select</th>
+                        <td><a href="components/select"><code>TbOption</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A date picker shown in place rather than in a popup</th>
+                        <td><a href="components/calendar"><code>TbCalendar</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An image gallery viewer</th>
+                        <td><a href="components/lightbox"><code>TbLightbox</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A no-data or not-found placeholder</th>
+                        <td><a href="components/empty-state"><code>TbEmptyState</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A wrapper that shows loading, error and empty states for async data</th>
+                        <td><a href="components/async-content"><code>TbAsyncContent</code></a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A component that shows content only at some window widths</th>
+                        <td>
+                            No direct equivalent. <a href="guides/browser"><code>IBrowserService</code></a>'s
+                            <code>ObserveBreakpointAsync</code> reports the breakpoint as the window changes.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A scheduler or event calendar</th>
+                        <td>
+                            No direct equivalent. Closest: <a href="components/calendar"><code>TbCalendar</code></a>
+                            to pick a date, and <a href="components/timeline"><code>TbTimeline</code></a> to list
+                            events in order.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A spreadsheet</th>
+                        <td>
+                            No direct equivalent. Closest:
+                            <a href="components/data-grid#edit-cells"><code>TbDataGrid</code></a> with cell editing.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A pivot grid</th>
+                        <td>
+                            No direct equivalent. Closest:
+                            <a href="components/data-grid#group-rows"><code>TbDataGrid</code></a> with grouped rows and
+                            totals.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A map</th>
+                        <td>
+                            No direct equivalent. Closest: <a href="components/viewport"><code>TbViewport</code></a>,
+                            which pans and zooms an image or drawing.
                         </td>
                     </tr>
                 </tbody>
