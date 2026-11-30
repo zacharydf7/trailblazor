@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -504,7 +505,7 @@ public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
                 input.value = '(555) 12';
                 document.body.append(input);
                 input.focus();
-                createMask(input, '(000) 000-0000');
+                createMask(input, ['(000) 000-0000'], {});
                 let changes = 0;
                 input.addEventListener('change', () => changes++);
                 input.blur();
@@ -589,6 +590,195 @@ public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("pings")).ToHaveTextAsync("2");
 
         await Expect(late).ToHaveAttributeAsync("data-ready", "");
+    }
+
+    // TextMaskTests runs the same cases through TextMask, so the browser and the server fit text alike.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Mask_ShouldFitEachSharedCaseAsTheServerDoes_WhenGivenTheSharedCases(string browser)
+    {
+        var page = await OpenAsync(browser, "/text-mask");
+        await Expect(page.GetByLabel("Work phone")).ToHaveAttributeAsync("data-ready", "");
+        var json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "TextMaskCases.json"));
+        var expected = JsonSerializer.Deserialize<SharedMaskCase[]>(json, JsonSerializerOptions.Web)!;
+
+        var shown = await page.EvaluateAsync<string[]>("""
+            async json => {
+                const { createMask } = await import(new URL('_content/Trailblazor/text-mask.js', document.baseURI));
+                return JSON.parse(json).map(({ masks, tokens, text }) => {
+                    const input = document.createElement('input');
+                    document.body.append(input);
+                    const mask = createMask(input, masks, tokens ?? {});
+                    input.value = text;
+                    input.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste' }));
+                    mask.dispose();
+                    input.remove();
+                    return input.value;
+                });
+            }
+            """, json);
+
+        Assert.Equal(expected.Select(shared => $"{shared.Name}: {shared.Shown}"),
+            expected.Zip(shown, (shared, text) => $"{shared.Name}: {text}"));
+    }
+
+    private sealed record SharedMaskCase(string Name, string Shown);
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TextField_ShouldFillOptionalSlotsAndKeepTheCaret_WhenTheMaskHasOptionalSlots(string browser)
+    {
+        var page = await OpenAsync(browser, "/text-mask");
+        var phone = page.GetByLabel("Work phone");
+        await Expect(phone).ToHaveAttributeAsync("data-ready", "");
+
+        await phone.PressSequentiallyAsync("5551234567");
+        await Expect(phone).ToHaveValueAsync("(555) 123-4567");
+        await phone.PressSequentiallyAsync("89");
+        await Expect(phone).ToHaveValueAsync("(555) 123-4567 x89");
+        // A digit typed after the bracket pushes the others along, into the extension.
+        await phone.EvaluateAsync("input => input.setSelectionRange(1, 1)");
+        await page.Keyboard.TypeAsync("0");
+        await Expect(phone).ToHaveValueAsync("(055) 512-3456 x789");
+        Assert.Equal(2, await Caret(phone));
+        await phone.PressAsync("End");
+        foreach (var _ in "789")
+        {
+            await page.Keyboard.PressAsync("Backspace");
+        }
+
+        await Expect(phone).ToHaveValueAsync("(055) 512-3456");
+        Assert.Equal(14, await Caret(phone));
+        await phone.BlurAsync();
+
+        await Expect(page.GetByTestId("work")).ToHaveTextAsync("0555123456");
+        await Expect(phone).Not.ToHaveAttributeAsync("aria-invalid", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TextField_ShouldSwitchMasksAsTheUserTypes_WhenGivenMasks(string browser)
+    {
+        var page = await OpenAsync(browser, "/text-mask");
+        var card = page.GetByLabel("Card number");
+        await Expect(card).ToHaveAttributeAsync("data-ready", "");
+
+        await card.PressSequentiallyAsync("411111111");
+        await Expect(card).ToHaveValueAsync("4111 1111 1");
+        // A 3 and a 4 at the start make it an American Express number, grouped 4-6-5.
+        await card.EvaluateAsync("input => input.setSelectionRange(0, 0)");
+        await page.Keyboard.TypeAsync("3");
+        await Expect(card).ToHaveValueAsync("3411 111111");
+        Assert.Equal(1, await Caret(card));
+        await card.PressAsync("End");
+        await page.Keyboard.TypeAsync("11111");
+        await Expect(card).ToHaveValueAsync("3411 111111 11111");
+        await card.BlurAsync();
+
+        await Expect(page.GetByTestId("card")).ToHaveTextAsync("341111111111111");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TextField_ShouldMoveToTheLongerMask_WhenTypingOutgrowsTheMaskWhoseSeparatorsItShows(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/text-mask");
+        var callback = page.GetByLabel("Callback number");
+        await Expect(callback).ToHaveAttributeAsync("data-ready", "");
+
+        await callback.PressSequentiallyAsync("5551234");
+        await Expect(callback).ToHaveValueAsync("555-1234");
+        await callback.PressSequentiallyAsync("567");
+        await Expect(callback).ToHaveValueAsync("(555) 123-4567");
+        await callback.BlurAsync();
+
+        await Expect(page.GetByTestId("callback")).ToHaveTextAsync("5551234567");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Mask_ShouldThrowNamingTheToken_WhenJavaScriptCantReadItsPattern(string browser)
+    {
+        var page = await OpenAsync(browser, "/text-mask");
+        await Expect(page.GetByLabel("Work phone")).ToHaveAttributeAsync("data-ready", "");
+
+        var message = await page.EvaluateAsync<string>("""
+            async () => {
+                const { createMask } = await import(new URL('_content/Trailblazor/text-mask.js', document.baseURI));
+                try {
+                    createMask(document.createElement('input'), ['hh'], { h: ['[a-z-[aeiou]]\\-', 'None'] });
+                    return 'no error';
+                } catch (error) {
+                    return error.message;
+                }
+            }
+            """);
+
+        Assert.StartsWith("The mask token 'h' has the pattern \"[a-z-[aeiou]]\\-\"", message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TextField_ShouldFitPastedTextToTheMaskItMatches_WhenGivenMasksOptionalSlotsOrTokens(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/text-mask");
+        var card = page.GetByLabel("Card number");
+        var phone = page.GetByLabel("Work phone");
+        var key = page.GetByLabel("Product key");
+        await Expect(key).ToHaveAttributeAsync("data-ready", "");
+        await Expect(card).ToHaveAttributeAsync("data-ready", "");
+        await Expect(phone).ToHaveAttributeAsync("data-ready", "");
+
+        await card.FillAsync("3782-822463-10005");
+        await Expect(card).ToHaveValueAsync("3782 822463 10005");
+        await card.FillAsync("4111-1111-1111-1111");
+        await Expect(card).ToHaveValueAsync("4111 1111 1111 1111");
+        await phone.FillAsync("(555) 123-4567 ext. 89");
+        await Expect(phone).ToHaveValueAsync("(555) 123-4567 x89");
+        await key.FillAsync("ab12-cd34");
+        await Expect(key).ToHaveValueAsync("AB12-CD34");
+        await key.BlurAsync();
+
+        await Expect(page.GetByTestId("key")).ToHaveTextAsync("AB12CD34");
+        await Expect(page.GetByTestId("card")).ToHaveTextAsync("4111111111111111");
+        await Expect(page.GetByTestId("work")).ToHaveTextAsync("555123456789");
+    }
+
+    [Theory, MemberData(nameof(CodeFieldTests.ComposingEnters), MemberType = typeof(CodeFieldTests))]
+    public async Task TextField_ShouldFitComposedTextAndCommitAfterTheComposition_WhenATokenChangesCase(
+        string browser, string composing)
+    {
+        var page = await OpenAsync(browser, "/text-mask");
+        var key = page.GetByLabel("Product key");
+        await Expect(key).ToHaveAttributeAsync("data-ready", "");
+        await key.FocusAsync();
+
+        var result = await key.EvaluateAsync<string>($$"""
+            input => {
+                let changes = 0;
+                input.addEventListener('change', () => changes++);
+                input.dispatchEvent(new CompositionEvent('compositionstart', { data: '' }));
+                input.value = 'ab12cd34';
+                input.dispatchEvent(new InputEvent('input',
+                    { inputType: 'insertCompositionText', data: 'ab12cd34', isComposing: true, bubbles: true }));
+                input.dispatchEvent(new CompositionEvent('compositionend', { data: 'ab12cd34' }));
+                input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, {{composing}} }));
+                const composed = changes;
+                input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+                return `${input.value} ${composed} ${changes}`;
+            }
+            """);
+
+        Assert.Equal("AB12-CD34 0 1", result);
+        await Expect(page.GetByTestId("key")).ToHaveTextAsync("AB12CD34");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TextFieldLocator_ShouldEnterTextIntoTheMaskItMatches_WhenTheFieldHasMasks(string browser)
+    {
+        var page = await OpenAsync(browser, "/text-mask");
+        var card = page.Tb().TextField("Card number");
+
+        await card.EnterAsync("378282246310005");
+
+        await card.ExpectTextAsync("3782 822463 10005");
+        await Expect(page.GetByTestId("card")).ToHaveTextAsync("378282246310005");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

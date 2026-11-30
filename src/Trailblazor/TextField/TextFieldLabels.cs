@@ -21,6 +21,11 @@ public sealed record TextFieldLabels
     /// text for <see cref="TbStrings.TextFieldMaskFormat"/>.</summary>
     public string? MaskFormat { get; init; }
 
+    /// <summary>Joins the filled-in patterns of a field with several <c>Masks</c> in <see cref="MaskFormat"/> and
+    /// <see cref="MaskIncomplete"/>, with <c>{0}</c> for the ones joined so far and <c>{1}</c> for the next. Leave it
+    /// null for the app's text for <see cref="TbStrings.TextFieldMaskOr"/>.</summary>
+    public string? MaskOr { get; init; }
+
     /// <summary>The message for a value longer than <c>MaxLength</c>, with <c>{0}</c> for the field's label and
     /// <c>{1}</c> for the limit. Leave it null for the app's text for <see cref="TbStrings.TextFieldTooLong"/>.
     /// </summary>

@@ -1,0 +1,9 @@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbTextField Label="Work number" @bind-Value="_phone" Mask="(000) 000-0000 x0?0?0?0?"
+                 Labels="@(new() { MaskFormat = "Enter it as {0}. The extension is optional." })" />
+    <output>Digits: @_phone</output>
+</TbStack>
+
+@code {
+    private string? _phone;
+}

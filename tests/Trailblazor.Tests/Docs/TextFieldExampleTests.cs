@@ -99,6 +99,41 @@ public class TextFieldExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task MaskOptionalExample_ShouldTakeANumberWithoutAnExtensionAndSayItsOptional_WhenEntered()
+    {
+        var cut = Render<TextFieldMaskOptionalExample>();
+
+        await cut.Tb().TextField("Work number").EnterAsync("5551234567");
+
+        Assert.Contains("Digits: 5551234567", cut.Markup);
+        Assert.Equal("Enter it as (123) 456-7890 x1234. The extension is optional.",
+            cut.Find("[data-part=mask-format]").TextContent);
+    }
+
+    [Fact]
+    public async Task MaskTokensExample_ShouldShowTheKeyInUppercase_WhenTypedInLowercase()
+    {
+        var cut = Render<TextFieldMaskTokensExample>();
+
+        await cut.Tb().TextField("License key").EnterAsync("ab12cd34ef56");
+
+        Assert.Equal("AB12-CD34-EF56", cut.Tb().TextField("License key").Text);
+        Assert.Contains("Key: AB12CD34EF56", cut.Markup);
+    }
+
+    [Fact]
+    public async Task MasksExample_ShouldGroupAnAmericanExpressNumberItsOwnWay_WhenOneIsEntered()
+    {
+        var cut = Render<TextFieldMasksExample>();
+        var card = cut.Tb().TextField("Card number");
+
+        await card.EnterAsync("378282246310005");
+
+        Assert.Equal("3782 822463 10005", card.Text);
+        Assert.Contains("Digits: 378282246310005", cut.Markup);
+    }
+
+    [Fact]
     public void StatesExample_ShouldMarkEachField_WhenRendered()
     {
         var cut = Render<TextFieldStatesExample>();

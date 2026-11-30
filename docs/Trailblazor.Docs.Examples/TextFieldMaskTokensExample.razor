@@ -1,0 +1,14 @@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbTextField Label="License key" @bind-Value="_key" Mask="hhhh-hhhh-hhhh" MaskTokens="Tokens" />
+    <output>Key: @_key</output>
+</TbStack>
+
+@code {
+    // h takes a hex digit, typed in either case and shown in uppercase.
+    private static readonly Dictionary<char, MaskToken> Tokens = new()
+    {
+        ['h'] = new("[0-9A-F]") { Case = MaskCase.Upper },
+    };
+
+    private string? _key;
+}

@@ -34,6 +34,7 @@
 
   <ItemGroup>
     <None Include="..\RichTextCorpus\*.html" LinkBase="RichTextCorpus" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\TextMaskCases.json" Link="TextMaskCases.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

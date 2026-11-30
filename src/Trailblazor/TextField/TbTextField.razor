@@ -13,7 +13,7 @@
     private ElementReference _input;
     private TextMask? _mask;
     private IJSObjectReference? _maskHandle;
-    private string? _maskAttached;
+    private TextMask? _maskAttached;
     private bool _disposed;
     private bool _revealed;
 
@@ -96,14 +96,36 @@
     public TimeSpan? UpdateDelay { get; set; }
 
     /// <summary>Fits what is typed to a pattern, such as <c>"(000) 000-0000"</c>: <c>0</c> takes a digit, <c>a</c> a
-    /// letter and <c>*</c> either, <c>\</c> makes the next character literal, and every other character is shown as
-    /// it is. Text that leaves a slot empty isn't valid. The placeholder shows the pattern unless one is given. A
-    /// static form post binds the text as it was sent, so validate it on the model too.</summary>
+    /// letter and <c>*</c> either, a <c>?</c> after one of them lets its slot stay empty, as in
+    /// <c>"(000) 000-0000 x0?0?0?0?"</c>, <c>\</c> makes the next character literal, and every other character is
+    /// shown as it is. <see cref="MaskTokens"/> adds tokens. Text that leaves a required slot empty isn't valid. The
+    /// placeholder shows the pattern unless one is given. A static form post binds the text as it was sent, so
+    /// validate it on the model too.</summary>
     [Parameter]
     public string? Mask { get; set; }
 
-    /// <summary>Keeps the <see cref="Mask"/>'s own characters, such as a phone number's brackets and dashes, in the
-    /// value. Otherwise the value holds only what was typed into the slots.</summary>
+    /// <summary>Patterns written as for <see cref="Mask"/>, such as <c>"0000 000000 00000"</c> and
+    /// <c>"0000 0000 0000 0000"</c> for card numbers. Text fits the pattern that skips the fewest of its characters,
+    /// counting only characters some slot could take, so separators such as dashes don't count. On a tie, one the
+    /// text fills wins, then the earlier one in the list. The browser picks again as each character is typed. So list
+    /// the most specific first, such as a pattern whose first slots take only some digits through
+    /// <see cref="MaskTokens"/>. The placeholder shows the first pattern. Give at least one pattern. Set this or
+    /// <see cref="Mask"/>, not both.</summary>
+    [Parameter]
+    public IReadOnlyList<string>? Masks { get; set; }
+
+    /// <summary>More tokens for <see cref="Mask"/> and <see cref="Masks"/>, each a character in the mask and a
+    /// <see cref="MaskToken"/> saying what its slot takes, such as
+    /// <c>['h'] = new("[0-9A-F]") { Case = MaskCase.Upper }</c> for a hex digit typed in either case and shown in
+    /// uppercase. A token here replaces a built-in one of the same character; <c>\</c> and
+    /// <c>?</c> can't be tokens. Write each pattern to read the same in .NET and in JavaScript's Unicode mode, such as
+    /// <c>[0-9]</c> rather than <c>\d</c>, as <see cref="MaskToken.Pattern"/> explains.</summary>
+    [Parameter]
+    public IReadOnlyDictionary<char, MaskToken>? MaskTokens { get; set; }
+
+    /// <summary>Keeps the <see cref="Mask"/>'s own characters (with <see cref="Masks"/>, those of the pattern the text
+    /// fits), such as a phone number's brackets and dashes, in the value. Otherwise the value holds only what was typed
+    /// into the slots.</summary>
     [Parameter]
     public bool IncludeMaskLiterals { get; set; }
 
@@ -189,7 +211,7 @@
         // Tests wait for data-ready before typing, since a prerendered field is replaced and loses the text. With a mask,
         // the mask's script sets it once it has attached.
         builder.AddAttribute(21, "data-static", PostsInvariant ? "" : null);
-        builder.AddAttribute(22, "data-ready", RendererInfo.IsInteractive && Mask is null ? "" : null);
+        builder.AddAttribute(22, "data-ready", RendererInfo.IsInteractive && _mask is null ? "" : null);
         if (!area && OnEnter.HasDelegate)
         {
             builder.AddAttribute(23, "ontbenter", OnEnter);
@@ -225,7 +247,11 @@
 
     // The format in words, since a placeholder of underscores goes as soon as typing starts.
     private string MaskFormat => string.Format(CultureInfo.CurrentCulture,
-        Labels.MaskFormat ?? Localizer[TbStrings.TextFieldMaskFormat], _mask!.Example);
+        Labels.MaskFormat ?? Localizer[TbStrings.TextFieldMaskFormat], MaskExample);
+
+    // Each of the mask's patterns filled in, such as "(123) 456-7890", joined as "A or B".
+    private string MaskExample => _mask!.Examples.Aggregate((joined, next) => string.Format(CultureInfo.CurrentCulture,
+        Labels.MaskOr ?? Localizer[TbStrings.TextFieldMaskOr], joined, next));
 
     private protected override RenderFragment? AfterMessages => builder =>
     {
@@ -290,7 +316,13 @@
                 $"A clearable text field needs a nullable value type, such as {typeof(TValue).Name}?.");
         }
 
-        if (Mask is not null && Lines > 1)
+        if (Mask is not null && Masks is not null)
+        {
+            throw new InvalidOperationException("A text field takes a Mask or a list of Masks, not both.");
+        }
+
+        IReadOnlyList<string>? patterns = Mask is not null ? [Mask] : Masks;
+        if (patterns is not null && Lines > 1)
         {
             throw new InvalidOperationException("A mask fits one line of text, so a text area can't have one.");
         }
@@ -311,19 +343,20 @@
             _revealed = false;
         }
 
-        _mask = Mask is null ? null : _mask?.Pattern == Mask ? _mask : new TextMask(Mask);
+        _mask = patterns is null ? null
+            : _mask?.IsFor(patterns, MaskTokens) == true ? _mask : new TextMask(patterns, MaskTokens);
     }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
-        if (Mask == _maskAttached)
+        if (_mask == _maskAttached)
         {
             return;
         }
 
-        var mask = _maskAttached = Mask;
+        var mask = _maskAttached = _mask;
         try
         {
             if (_maskHandle is { } old)
@@ -339,7 +372,8 @@
             }
 
             var module = await Modules.ImportAsync("./_content/Trailblazor/text-mask.js");
-            var handle = await module.InvokeAsync<IJSObjectReference>("createMask", _input, mask);
+            var handle = await module.InvokeAsync<IJSObjectReference>("createMask", _input, mask.Patterns,
+                mask.ScriptTokens);
             // The field went, or its mask changed, while this one was being attached.
             if (_disposed || mask != _maskAttached)
             {
@@ -429,7 +463,8 @@
                 : CountedMessage(TbStrings.TextFieldTooLong, max)
             : null;
 
-    // Text that leaves a slot empty isn't valid; the rest converts what the slots hold, with the literals if asked.
+    // Text that leaves a required slot empty isn't valid; the rest converts what the slots hold, with the literals if
+    // asked.
     private protected override bool TryParse(string? text, out TValue? value, out string? error)
     {
         if (_mask is null || string.IsNullOrEmpty(text))
@@ -437,11 +472,11 @@
             return ParseText(text, out value, out error);
         }
 
-        var (shown, slotted) = _mask.Fit(text, hasLiterals: true);
-        if (slotted.Length > 0 && slotted.Length < _mask.Slots)
+        var (shown, slotted, complete, _) = _mask.Fit(text, hasLiterals: true);
+        if (slotted.Length > 0 && !complete)
         {
             value = default;
-            error = FormatMessage(Labels.MaskIncomplete ?? Localizer[TbStrings.TextFieldMaskIncomplete], _mask.Example);
+            error = FormatMessage(Labels.MaskIncomplete ?? Localizer[TbStrings.TextFieldMaskIncomplete], MaskExample);
             return false;
         }
 

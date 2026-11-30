@@ -1501,6 +1501,11 @@ public static class TbStrings
     /// filled in, such as "(123) 456-7890".</summary>
     public const string TextFieldMaskFormat = "TextField.MaskFormat";
 
+    /// <summary>"{0} or {1}": joins the filled-in patterns of a text field with several masks, such as "12345 or
+    /// A1B 2C3", for <see cref="TextFieldMaskFormat"/> and <see cref="TextFieldMaskIncomplete"/>; with three or more,
+    /// {0} is the ones joined so far.</summary>
+    public const string TextFieldMaskOr = "TextField.MaskOr";
+
     /// <summary>"Formatting": names a rich text editor's toolbar.</summary>
     public const string RichTextEditorToolbar = "RichTextEditor.Toolbar";
 
@@ -2901,6 +2906,7 @@ public static class TbStrings
         [TextFieldCharactersLeftOne] = "{0} character left.",
         [TextFieldMaskIncomplete] = "{0} isn't complete. Enter it as {1}.",
         [TextFieldMaskFormat] = "Enter it as {0}.",
+        [TextFieldMaskOr] = "{0} or {1}",
         [RichTextEditorToolbar] = "Formatting",
         [RichTextEditorBold] = "Bold",
         [RichTextEditorItalic] = "Italic",

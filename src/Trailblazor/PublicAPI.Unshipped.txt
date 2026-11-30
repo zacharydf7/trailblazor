@@ -9589,3 +9589,28 @@ Trailblazor.TbSortable<TItem>.Wrap.set -> void
 const Trailblazor.TbStrings.SortableRowHint = "Sortable.RowHint" -> string!
 Trailblazor.TbTabs.Placement.get -> Trailblazor.Placement
 Trailblazor.TbTabs.Placement.set -> void
+Trailblazor.MaskCase
+Trailblazor.MaskCase.Lower = 2 -> Trailblazor.MaskCase
+Trailblazor.MaskCase.None = 0 -> Trailblazor.MaskCase
+Trailblazor.MaskCase.Upper = 1 -> Trailblazor.MaskCase
+Trailblazor.MaskToken
+Trailblazor.MaskToken.<Clone>$() -> Trailblazor.MaskToken!
+Trailblazor.MaskToken.Case.get -> Trailblazor.MaskCase
+Trailblazor.MaskToken.Case.init -> void
+Trailblazor.MaskToken.Deconstruct(out string! Pattern) -> void
+Trailblazor.MaskToken.Equals(Trailblazor.MaskToken? other) -> bool
+Trailblazor.MaskToken.MaskToken(string! Pattern) -> void
+Trailblazor.MaskToken.Pattern.get -> string!
+Trailblazor.MaskToken.Pattern.init -> void
+override Trailblazor.MaskToken.Equals(object? obj) -> bool
+override Trailblazor.MaskToken.GetHashCode() -> int
+override Trailblazor.MaskToken.ToString() -> string!
+static Trailblazor.MaskToken.operator !=(Trailblazor.MaskToken? left, Trailblazor.MaskToken? right) -> bool
+static Trailblazor.MaskToken.operator ==(Trailblazor.MaskToken? left, Trailblazor.MaskToken? right) -> bool
+Trailblazor.TbTextField<TValue>.MaskTokens.get -> System.Collections.Generic.IReadOnlyDictionary<char, Trailblazor.MaskToken!>?
+Trailblazor.TbTextField<TValue>.MaskTokens.set -> void
+Trailblazor.TbTextField<TValue>.Masks.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Trailblazor.TbTextField<TValue>.Masks.set -> void
+Trailblazor.TextFieldLabels.MaskOr.get -> string?
+Trailblazor.TextFieldLabels.MaskOr.init -> void
+const Trailblazor.TbStrings.TextFieldMaskOr = "TextField.MaskOr" -> string!

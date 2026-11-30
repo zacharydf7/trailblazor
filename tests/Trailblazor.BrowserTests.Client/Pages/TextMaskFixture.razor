@@ -1,6 +1,7 @@
 @page "/text-mask"
 
-@* Masks whose literals a typed character can match, or that end in one, and masks the page takes away. *@
+@* Masks whose literals a typed character can match, or that end in one, masks the page takes away, and masks with
+   optional slots, tokens that change case, and alternatives. *@
 <TbTextField Label="UK phone" @bind-Value="_phone" Mask="+44 0000 000000" />
 <TbTextField Label="Area" @bind-Value="_area" Mask="(000)" IncludeMaskLiterals />
 <output data-testid="area">@_area</output>
@@ -10,8 +11,24 @@
 <output data-testid="pings">@_pings</output>
 <TbTextField Label="Late" @bind-Value="_late" Mask="@_lateMask" />
 <button type="button" @onclick="() => _lateMask = null">Drop the late mask</button>
+<TbTextField Label="Work phone" @bind-Value="_work" Mask="(000) 000-0000 x0?0?0?0?" />
+<output data-testid="work">@_work</output>
+<TbTextField Label="Card number" @bind-Value="_card" Masks="_cards" MaskTokens="_cardTokens" />
+<output data-testid="card">@_card</output>
+<TbTextField Label="Product key" @bind-Value="_key" Mask="hhhh-hhhh" MaskTokens="_keyTokens" />
+<output data-testid="key">@_key</output>
+<TbTextField Label="Callback number" @bind-Value="_callback" Masks="_phones" />
+<output data-testid="callback">@_callback</output>
 
 @code {
+    private readonly string[] _cards = ["3X00 000000 00000", "0000 0000 0000 0000"];
+    private readonly string[] _phones = ["000-0000", "(000) 000-0000"];
+    private readonly Dictionary<char, MaskToken> _cardTokens = new() { ['3'] = new("3"), ['X'] = new("[47]") };
+    private readonly Dictionary<char, MaskToken> _keyTokens = new()
+    {
+        ['h'] = new("[0-9A-F]") { Case = MaskCase.Upper },
+    };
+
     private string? _phone;
     private string? _area;
     private string? _code;
@@ -19,4 +36,8 @@
     private int _pings;
     private string? _late;
     private string? _lateMask = "000";
+    private string? _work;
+    private string? _card;
+    private string? _key;
+    private string? _callback;
 }

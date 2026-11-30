@@ -8590,6 +8590,25 @@ public static class ExampleCatalog
                     + "since the placeholder of underscores goes as soon as typing starts. A partly filled field says "
                     + "it isn't complete and how to enter it, or the message in `Labels.MaskIncomplete`.",
                 typeof(TextFieldMaskExample)),
+                new("optional-slots", "Optional slots", "A `?` after `0`, `a` or `*` makes a slot optional, so the "
+                    + "value is complete without it, as with the extension here. Literals before an optional slot show "
+                    + "once something is typed into it. Put optional slots where text can end, since each takes the "
+                    + "next character it fits. `Labels.MaskFormat` can say which part is optional, as here.",
+                    typeof(TextFieldMaskOptionalExample)),
+                new("custom-tokens", "Custom tokens", "`MaskTokens` adds a token: a character in the mask and a "
+                    + "`MaskToken` with a pattern for the one character its slot takes, such as `[0-9A-F]` for a hex "
+                    + "digit. Its `Case` makes what's typed `Upper` or `Lower` before the pattern checks it, so here a "
+                    + "typed b shows as B. A token can replace `0`, `a` or `*`, and `?` makes it optional too.",
+                    typeof(TextFieldMaskTokensExample)),
+                new("alternatives", "Alternative masks", "`Masks` takes several patterns, and the text takes the "
+                    + "pattern that skips the fewest of its characters, counting only characters some slot could "
+                    + "take, so separators such as dashes don't count. On a tie, a pattern the text fills wins, then "
+                    + "the earlier one in the list. The browser picks again with each character, so here a card "
+                    + "number that starts with 34 or 37 switches to American Express's grouping. Likewise, "
+                    + "`000-0000` listed with `(000) 000-0000` takes a phone number with or without its area code. "
+                    + "List the most specific pattern first; the placeholder shows it. "
+                    + "The format in words lists every pattern, joined by `Labels.MaskOr`.",
+                    typeof(TextFieldMasksExample)),
                 new("format-and-culture", "Format and culture", "A field bound to a date, a number or another "
                     + "formattable value shows it in `Format`, such as `dd MMM yyyy` or `N2`, and in `Culture`, which "
                     + "defaults to the current culture. A date is read back only in its format, so its day and month "
@@ -8620,7 +8639,11 @@ public static class ExampleCatalog
                     + "field. `OnBlur` runs when it leaves, which suits checking or saving what was entered as "
                     + "someone moves on.", typeof(TextFieldBlurExample)),
             ],
-            Api = [typeof(TbTextField<>), typeof(TextFieldLabels), typeof(FieldClasses)],
+            Api =
+            [
+                typeof(TbTextField<>), typeof(TextFieldLabels), typeof(FieldClasses), typeof(MaskToken),
+                typeof(MaskCase),
+            ],
             Telemetry =
             [
                 "A `Revealable` field also counts `trailblazor.control.used` with the action `reveal` each time the "
@@ -8638,6 +8661,11 @@ public static class ExampleCatalog
                 "A masked field's description says its format, such as \"Enter it as (123) 456-7890.\", while no "
                     + "error message shows, since the placeholder of underscores goes once typing starts. The "
                     + "incomplete message says the format instead.",
+                "With `Masks`, the description and the incomplete message say every format, such as \"Enter it as "
+                    + "3412 345678 90123 or 1234 5678 9012 3456.\" (the card number in Alternative masks). To say "
+                    + "that a slot is optional or to name a "
+                    + "format, put it in `Labels.MaskFormat`, such as \"Enter it as {0}. The extension is optional.\", "
+                    + "since the filled-in pattern can't show it.",
             ],
             Announcements =
             [
@@ -8675,7 +8703,8 @@ public static class ExampleCatalog
                     + "reads a static form's post that way; such a page ignores `Format` and `Culture`. For numbers "
                     + "typed in the user's own format, use a number field.",
                 "A static form post binds a `Mask`ed field's text as it was sent, so check it on the model too, with a "
-                    + "`[RegularExpression]` for example.",
+                    + "`[RegularExpression]` for example. The page it sends back shows that text fitted to the mask, "
+                    + "or to the one of the `Masks` it matches, as the browser would have.",
             ],
             Notes =
             [
@@ -8692,8 +8721,16 @@ public static class ExampleCatalog
                     + "user types. Enter in a single-line field, or leaving the field, updates the value at once. A "
                     + "`Clearable` field's clear button follows the value, so it shows or goes once typing pauses."),
                 new("`MaxLines` needs a browser with CSS `field-sizing`."),
-                new("With a `Mask`, empty slots make the field invalid, the placeholder shows the pattern, and a pattern "
-                    + "of digits brings up a number keyboard."),
+                new("With a `Mask` or `Masks`, empty slots make the field invalid unless they're optional, the "
+                    + "placeholder shows the (first) pattern, and patterns whose slots are all `0`, or a token with "
+                    + "that same `[0-9]` pattern, bring up a number keyboard. For other tokens that take only digits, "
+                    + "set `inputmode=\"numeric\"` yourself, as the card number in Alternative masks does."),
+                new("A `MaskToken`'s pattern must read the same in .NET and in JavaScript's Unicode mode, since the "
+                    + "browser fits typing with it too. A plain character class such as `[0-9A-F]` does. `\\d` and "
+                    + "`\\w` don't, since .NET's also take other scripts' digits and letters, so write `[0-9]`. "
+                    + "JavaScript refuses both `\\-` outside a class and .NET's class subtraction, such as "
+                    + "`[a-z-[aeiou]]`. The field throws for a pattern .NET can't read, and the browser's script "
+                    + "throws, naming the token, for one JavaScript can't."),
                 new("Each `Size` is set from the theme's density, as a button's is."),
                 new("`MaxLength` counts as the browser does, in UTF-16 code units, so an emoji can take two. On a "
                     + "static page the counter shows the length the page was sent with."),
@@ -8717,8 +8754,8 @@ public static class ExampleCatalog
                 new("count", "The counter under the field, with `ShowCount`."),
                 new("count-shown", "The counter's text, such as 12 / 200, which screen readers skip."),
                 new("count-said", "The counter's words for screen readers, such as 12 of 200 characters."),
-                new("mask-format", "With a `Mask`, the hidden format in words that describes the field while no "
-                    + "error message shows."),
+                new("mask-format", "With a `Mask` or `Masks`, the hidden format in words that describes the field "
+                    + "while no error message shows."),
             ],
             Scenario = new("validation-and-server-errors", "it enters a permit number that is too short, reads the "
                 + "field's error, and fixes the number; then it checks a handle that is taken, reads the error the "
@@ -8731,6 +8768,9 @@ public static class ExampleCatalog
                     + "Hollow\")` waits until it shows that text, such as one the app fills in after a load.",
                 "With `Format` or `Culture`, enter text the way the field shows it, such as "
                     + "`EnterAsync(\"2.000,75\")` for a German `N2` field.",
+                "A masked field takes text with or without the mask's literals, and with `Masks` the text picks the "
+                    + "pattern, so `EnterAsync(\"378282246310005\")` shows \"3782 822463 10005\" in bUnit as in the "
+                    + "browser. bUnit runs no script, so it shows the fitted text once the text is committed.",
                 "For fields that share a label, pass a locator in Playwright, as "
                     + "`TextField(row.GetByLabel(\"Name\"))`.",
                 "A field with `UpdateDelay` takes its value once typing pauses, so assert with Playwright's "
