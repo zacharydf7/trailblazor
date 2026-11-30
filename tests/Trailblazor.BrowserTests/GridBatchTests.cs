@@ -57,6 +57,8 @@ public class GridBatchTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(name.Locator("input")).ToHaveValueAsync("Pine loop");
         await page.Keyboard.PressAsync("Enter");
         await Expect(name).ToHaveAttributeAsync("data-changed", "");
+        // The cell takes focus back a round trip after its mark, and an arrow pressed before that goes nowhere.
+        await Expect(name).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("ArrowDown");
 
         await Expect(name).Not.ToBeFocusedAsync();
