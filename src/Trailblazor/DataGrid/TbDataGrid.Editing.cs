@@ -499,7 +499,7 @@ public partial class TbDataGrid<TItem>
 
             // A new row from a row edit is found by its item's key once saved; any other row keeps its own key.
             await _handle.InvokeVoidAsync("focusCell", IsNew(edit.Key) ? IdOf(edit.Item) : _ids.IdOf(edit.Key),
-                edit.Start.Key);
+                edit.Start.Key, true);
         }
     }
 

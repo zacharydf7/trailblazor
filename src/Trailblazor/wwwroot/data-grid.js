@@ -577,7 +577,11 @@ export function createDataGrid(table, waitForReorder) {
         },
         // A cell whose edit ended takes focus back once its field is gone, or its place does when the edit moved
         // its row away, such as by its sort.
-        focusCell(id, column) {
+        focusCell(id, column, afterEdit = false) {
+            if (afterEdit && navigation.movedSinceReturn()) {
+                return;
+            }
+
             const row = bodyRowsOf(table).find(line => line.dataset.key === id);
             const cell = row && [...row.cells].find(other => other.dataset.column === column);
             if (cell) {
@@ -694,6 +698,11 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
     let steering = false;
     let moves = 0;
     let holdsFocus = false;
+    // The control focused in one of this grid's edits, and the stop that took focus back when that control went. Until
+    // the server says where focus goes after the edit, focus the user moves from that stop stays where they put it.
+    let editFocus = null;
+    let returned = null;
+    let returnedMoves = 0;
     // While a column is scrolled into view, the cell that had focus can leave with the columns behind it; focus waits
     // for the column rather than falling back to the place it left.
     let revealing = false;
@@ -888,6 +897,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
 
         const rows = linesOf(table);
         let refocus = false;
+        let returning = false;
         for (const row of rows) {
             if (row.dataset.part === 'detail') {
                 row.cells[0].tabIndex = -1;
@@ -947,12 +957,23 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
                 }
                 holdsFocus = refocus;
             }
+        } else if (holdsFocus && editFocus && !editFocus.isConnected
+            && stop.ownerDocument.activeElement === stop.ownerDocument.body) {
+            // The edit's field went as the edit ended. Focus comes back to its cell at once, not a round trip later,
+            // so a key pressed meanwhile reaches the grid.
+            refocus = true;
+            returning = true;
         }
 
         if (stop) {
             stop.tabIndex = 0;
             if (refocus) {
                 stop.focus();
+                // The focus counts as a move, so the count after it tells whether a key has moved on since.
+                if (returning) {
+                    returned = stop;
+                    returnedMoves = moves;
+                }
             }
         }
     };
@@ -1424,6 +1445,13 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
             takeTyped(event.target);
         }
 
+        // A grid inside a row's details has edits of its own.
+        const edit = event.target.closest?.('[data-part=editor], [data-part=row-actions]');
+        editFocus = edit?.closest('table') === table ? event.target : null;
+        if (editFocus) {
+            returned = null;
+        }
+
         const cell = event.target.closest?.('td, th');
         if (isGrid() && cell?.closest('table') === table && !event.target.closest('[popover]')) {
             holdsFocus = true;
@@ -1460,6 +1488,13 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
     table.addEventListener('selectstart', keepCellsUnselected);
     return {
         focusCell,
+        // Whether focus moved on from the stop that took it back, and so the server's own focus would undo the move.
+        movedSinceReturn() {
+            const moved = returned !== null
+                && (returned.ownerDocument.activeElement !== returned || moves !== returnedMoves);
+            returned = null;
+            return moved;
+        },
         // Reporting the box's columns while a column is being drawn for a key press would undo it before the column
         // takes focus.
         revealing: () => revealing,

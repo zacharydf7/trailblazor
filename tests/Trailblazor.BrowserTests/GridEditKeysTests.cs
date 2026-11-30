@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Trailblazor.BrowserTests;
 
 public class GridEditKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
@@ -5,12 +7,13 @@ public class GridEditKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
     private async Task<IPage> OpenReadyAsync(string browser)
     {
         var page = await OpenAsync(browser, "/examples/data-grid");
-        await Expect(page.Locator("[data-part=grid]").Filter(new() { Has = Grid(page) }))
-            .ToHaveAttributeAsync("data-ready", "");
+        await Expect(GridRoot(page)).ToHaveAttributeAsync("data-ready", "");
         return page;
     }
 
     private static ILocator Grid(IPage page) => page.GetByRole(AriaRole.Grid, new() { Name = "Trail edits" });
+
+    private static ILocator GridRoot(IPage page) => page.Locator("[data-part=grid]").Filter(new() { Has = Grid(page) });
 
     private static ILocator Cell(IPage page, int row, string column) =>
         Grid(page).Locator($"tr[data-key='{row}'] td[data-column={column}]");
@@ -156,6 +159,65 @@ public class GridEditKeysTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(cell.Locator("[data-part=editor]")).ToHaveCountAsync(0);
         await Expect(cell).ToBeFocusedAsync();
     }
+
+    // Pressed as soon as the field is gone, before the server's own word on focus arrives a round trip later.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Arrow_ShouldMoveOnFromTheSavedCell_WhenPressedJustAfterEnter(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var name = Cell(page, 1, "Name");
+        var edits = await SavesAsync(page);
+        await StartEditAsync(name);
+        await name.Locator("input").FillAsync("Pine loop");
+
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(name.Locator("[data-part=editor]")).ToHaveCountAsync(0);
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(GridRoot(page)).ToHaveAttributeAsync("data-edits", $"{edits + 1}");
+
+        await Expect(Cell(page, 2, "Name")).ToBeFocusedAsync();
+        await Expect(name).ToHaveTextAsync("Pine loop");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tab_ShouldLeaveTheGrid_WhenPressedJustAfterEnter(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var name = Cell(page, 1, "Name");
+        var edits = await SavesAsync(page);
+        await StartEditAsync(name);
+        await name.Locator("input").FillAsync("Pine loop");
+
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(name.Locator("[data-part=editor]")).ToHaveCountAsync(0);
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(GridRoot(page)).ToHaveAttributeAsync("data-edits", $"{edits + 1}");
+
+        await Expect(Grid(page).Locator(":focus")).ToHaveCountAsync(0);
+        await Expect(name).ToHaveTextAsync("Pine loop");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Click_ShouldKeepFocusWhereItLands_WhenItComesJustAfterEnter(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var name = Cell(page, 1, "Name");
+        var length = Cell(page, 3, "LengthKm");
+        var edits = await SavesAsync(page);
+        await StartEditAsync(name);
+        await name.Locator("input").FillAsync("Pine loop");
+
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(name.Locator("[data-part=editor]")).ToHaveCountAsync(0);
+        await length.ClickAsync();
+        await Expect(GridRoot(page)).ToHaveAttributeAsync("data-edits", $"{edits + 1}");
+
+        await Expect(length).ToBeFocusedAsync();
+    }
+
+    // How many edits the grid has ended, which counts one more once a save and the focus after it are done.
+    private static async Task<int> SavesAsync(IPage page) =>
+        int.Parse((await GridRoot(page).GetAttributeAsync("data-edits"))!, CultureInfo.InvariantCulture);
 
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tab_ShouldSaveAndOpenTheNextCell_WhenPressedInACellsEdit(string browser)
