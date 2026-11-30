@@ -107,12 +107,17 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     // A frame overflows when its content is wider than it, and an element cuts off what it holds when it hides its
     // overflow and has more than fits. Text cut short with an ellipsis or a line clamp is cut on purpose, and a box a
-    // pixel or two across is a visually hidden label, which is meant to clip.
+    // pixel or two across is a visually hidden label, which is meant to clip. So is a child that an endless animation
+    // slides through its box, such as an indeterminate progress bar's indicator.
     private const string Problems = """
         () => {
             const hides = value => value === 'hidden' || value === 'clip';
             const shown = element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
             const name = element => element.localName + [...element.classList].map(each => `.${each}`).join('');
+            const moving = element => element.getAnimations().some(animation =>
+                animation.effect?.getComputedTiming().iterations === Infinity
+                && animation.effect.getKeyframes().some(frame => 'translate' in frame
+                    || String(frame.transform ?? '').includes('translate')));
             const problems = [];
             const stages = document.querySelectorAll('.docs-example__stage');
             for (const stage of stages) {
@@ -126,6 +131,7 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
                     if (!shown(element) || element.clientWidth <= 2 || element.clientHeight <= 2) continue;
                     const style = getComputedStyle(element);
                     if (style.textOverflow === 'ellipsis' || (style.webkitLineClamp ?? 'none') !== 'none') continue;
+                    if ([...element.children].some(moving)) continue;
                     const wide = hides(style.overflowX) && element.scrollWidth > element.clientWidth + 1;
                     const tall = hides(style.overflowY) && element.scrollHeight > element.clientHeight + 1;
                     if (wide || tall) {
