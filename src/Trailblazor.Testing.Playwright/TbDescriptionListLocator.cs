@@ -8,14 +8,14 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbDescriptionListLocator(ILocator scope)
 {
     /// <summary>The list, leaving out one inside another's value.</summary>
-    public ILocator List => scope.Locator(".tb-description-list:not(.tb-description-list *)");
+    public ILocator Element => scope.Locator(".tb-description-list:not(.tb-description-list *)");
 
     /// <summary>The terms, in order.</summary>
     public async Task<IReadOnlyList<string>> TermsAsync() =>
         [.. (await Items.Locator(":scope > [data-part=term]").AllTextContentsAsync()).Select(term => term.Trim())];
 
     // The list's own pairs, not those of another list inside a value.
-    private ILocator Items => List.Locator(":scope > [data-part=list] > [data-part=item]");
+    private ILocator Items => Element.Locator(":scope > [data-part=list] > [data-part=item]");
 
     /// <summary>The value of the term with this text, as it shows, or an empty string for a blank value, which shows a
     /// dash. Waits for the term to show.</summary>

@@ -31,7 +31,7 @@ public class StepperTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/examples/stepper");
         var booking = page.Tb().Stepper("Trip booking");
         await page.GetByRole(AriaRole.Button, new() { Name = "Next" }).First.ClickAsync();
-        await Expect(booking.Stepper.Locator("[aria-current=step]")).ToContainTextAsync("Gear");
+        await Expect(booking.Element.Locator("[aria-current=step]")).ToContainTextAsync("Gear");
 
         await booking.GoToAsync("Trip");
 
@@ -120,7 +120,7 @@ public class StepperTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.GetByRole(AriaRole.Textbox, new() { Name = "Email" }).FillAsync("robin@example.com");
         await signUp.NextAsync();
-        await Expect(signUp.Stepper.GetByRole(AriaRole.Button, new() { Name = "Profile" })).ToBeFocusedAsync();
+        await Expect(signUp.Element.GetByRole(AriaRole.Button, new() { Name = "Profile" })).ToBeFocusedAsync();
         await page.GetByRole(AriaRole.Textbox, new() { Name = "Display name" }).FillAsync("Robin");
         await signUp.NextAsync();
         await page.GetByRole(AriaRole.Textbox, new() { Name = "Trail you hike most" }).FillAsync("Eagle Ridge");

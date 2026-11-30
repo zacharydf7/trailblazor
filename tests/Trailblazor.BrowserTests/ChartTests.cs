@@ -668,7 +668,7 @@ public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
         // The field being edited hears Escape before the chart and the dialog do, and keeps it.
         await page.Keyboard.PressAsync("Escape");
 
-        await Expect(name.InPlaceEditor.Locator("[data-part=editor]")).ToHaveCountAsync(0);
+        await Expect(name.Element.Locator("[data-part=editor]")).ToHaveCountAsync(0);
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Note" }).ClickAsync();
         await Expect(dialog.GetByTestId("noted")).ToHaveTextAsync("1");
     }
@@ -678,7 +678,7 @@ public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/chart/split");
         var chart = page.Tb().Chart("Hikers a day by trail");
-        var lines = chart.Chart.Locator("path.tb-chart__line[data-series]");
+        var lines = chart.Element.Locator("path.tb-chart__line[data-series]");
 
         Assert.Equal(["Ridge", "Lake", "Summit"], await chart.SeriesAsync());
         await Expect(lines).ToHaveCountAsync(3);
@@ -753,7 +753,7 @@ public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
         await hiding;
 
         Assert.True(await chart.IsSeriesHiddenAsync("Summit"));
-        await Expect(chart.Chart.GetByRole(AriaRole.Button, new() { Name = "Summit" }))
+        await Expect(chart.Element.GetByRole(AriaRole.Button, new() { Name = "Summit" }))
             .ToHaveAttributeAsync("aria-pressed", "false");
     }
 

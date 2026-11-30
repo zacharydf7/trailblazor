@@ -7,14 +7,14 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbAiPromptLocator(ILocator scope, string? label)
 {
     /// <summary>The AI prompt's region.</summary>
-    public ILocator AiPrompt => Scope.ByRole(scope, AriaRole.Region, label).And(scope.Locator("section.tb-ai-prompt"));
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Region, label).And(scope.Locator("section.tb-ai-prompt"));
 
-    private ILocator Outputs => AiPrompt.Locator(":scope > [data-part=outputs] > [data-part=output]");
+    private ILocator Outputs => Element.Locator(":scope > [data-part=outputs] > [data-part=output]");
 
     /// <summary>Each response's text, newest first.</summary>
     public async Task<IReadOnlyList<string>> ResponsesAsync()
     {
-        await AiPrompt.WaitForAsync();
+        await Element.WaitForAsync();
         return await Outputs.EvaluateAllAsync<string[]>(
             "outputs => outputs.map(output => output.querySelector('[data-part=text]').textContent.trim())");
     }
@@ -22,7 +22,7 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     /// <summary>Each response's status, newest first.</summary>
     public async Task<IReadOnlyList<AiPromptStatus>> StatusesAsync()
     {
-        await AiPrompt.WaitForAsync();
+        await Element.WaitForAsync();
         var statuses = await Outputs.EvaluateAllAsync<string[]>("outputs => outputs.map(output => output.dataset.status)");
         return [.. statuses.Select(status => Enum.Parse<AiPromptStatus>(status, ignoreCase: true))];
     }
@@ -33,7 +33,7 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     {
         var input = await ComposerAsync();
         await input.FillAsync(prompt);
-        await Commit.CountedAsync(AiPrompt, "data-commits", async () =>
+        await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             await input.PressAsync("Enter");
             return true;
@@ -45,7 +45,7 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     public async Task ChooseSuggestionAsync(string suggestion)
     {
         var input = await ComposerAsync();
-        var button = AiPrompt.Locator(":scope > [data-part=composer] [data-part=suggestion]")
+        var button = Element.Locator(":scope > [data-part=composer] [data-part=suggestion]")
             .GetByText(suggestion, new() { Exact = true });
         if (await button.CountAsync() == 0)
         {
@@ -60,15 +60,15 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     /// nothing generating throws.</summary>
     public async Task StopAsync()
     {
-        await AiPrompt.WaitForAsync();
-        if (await AiPrompt.GetAttributeAsync("data-generating") is null)
+        await Element.WaitForAsync();
+        if (await Element.GetAttributeAsync("data-generating") is null)
         {
             throw new InvalidOperationException("Nothing is generating in this AI prompt.");
         }
 
-        await Assertions.Expect(AiPrompt).ToHaveAttributeAsync("data-ready", "");
-        await AiPrompt.Locator(":scope > [data-part=composer] [data-part=generate]").PressAsync("Escape");
-        await Assertions.Expect(AiPrompt).Not.ToHaveAttributeAsync("data-generating", "");
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Element.Locator(":scope > [data-part=composer] [data-part=generate]").PressAsync("Escape");
+        await Assertions.Expect(Element).Not.ToHaveAttributeAsync("data-generating", "");
     }
 
     /// <summary>Copies a response's text, and returns it while <see cref="FakeBrowser.UseFakeBrowserAsync"/> stands in
@@ -85,7 +85,7 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     public async Task RetryAsync(int index = 0)
     {
         var retry = await ButtonAsync(index, "retry", "Retry");
-        await Commit.CountedAsync(AiPrompt, "data-commits", async () =>
+        await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             await retry.ClickAsync();
             return true;
@@ -99,26 +99,26 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
 
     private async Task<ILocator> ComposerAsync()
     {
-        await AiPrompt.WaitForAsync();
-        var input = AiPrompt.Locator(":scope > [data-part=composer] [data-part=input]");
+        await Element.WaitForAsync();
+        var input = Element.Locator(":scope > [data-part=composer] [data-part=input]");
         if (await input.IsDisabledAsync())
         {
             throw new InvalidOperationException("This AI prompt is disabled.");
         }
 
-        if (await AiPrompt.GetAttributeAsync("data-generating") is not null)
+        if (await Element.GetAttributeAsync("data-generating") is not null)
         {
             throw new InvalidOperationException("This AI prompt is still generating; stop it or let it finish.");
         }
 
         // Enter generates only once the script has attached, which data-ready marks.
-        await Assertions.Expect(AiPrompt).ToHaveAttributeAsync("data-ready", "");
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
         return input;
     }
 
     private async Task<ILocator> ButtonAsync(int index, string part, string name)
     {
-        await AiPrompt.WaitForAsync();
+        await Element.WaitForAsync();
         var count = await Outputs.CountAsync();
         if (index < 0 || index >= count)
         {

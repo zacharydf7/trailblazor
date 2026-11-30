@@ -7,19 +7,19 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbMenubarLocator(ILocator scope, string? name)
 {
     /// <summary>The bar.</summary>
-    public ILocator Menubar => Scope.ByRole(scope, AriaRole.Menubar, name).And(scope.Locator(".tb-menubar"));
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Menubar, name).And(scope.Locator(".tb-menubar"));
 
-    private ILocator Triggers => Menubar.Locator(":scope > .tb-menu > [data-part=trigger]");
+    private ILocator Triggers => Element.Locator(":scope > .tb-menu > [data-part=trigger]");
 
     /// <summary>The names of the bar's menus, in order.</summary>
     public async Task<IReadOnlyList<string>> MenusAsync()
     {
-        await Menubar.WaitForAsync();
+        await Element.WaitForAsync();
         return [.. (await Triggers.AllInnerTextsAsync()).Select(text => text.Trim())];
     }
 
     /// <summary>The bar's menu with this name, to open it or choose its items, as in
     /// <c>Menu("Edit").ChooseAsync("Undo")</c>.</summary>
-    public TbMenuLocator Menu(string name) => new(Menubar,
-        Menubar.GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true }).And(Triggers));
+    public TbMenuLocator Menu(string name) => new(Element,
+        Element.GetByRole(AriaRole.Menuitem, new() { Name = name, Exact = true }).And(Triggers));
 }

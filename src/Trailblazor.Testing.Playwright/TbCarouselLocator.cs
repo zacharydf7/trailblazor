@@ -7,15 +7,15 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbCarouselLocator(ILocator scope, string? name)
 {
     /// <summary>The carousel's region.</summary>
-    public ILocator Carousel => Scope.ByRole(scope, AriaRole.Region, name)
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Region, name)
         .And(scope.Locator("section.tb-carousel"));
 
-    private ILocator Slides => Carousel.Locator(":scope > [data-part=slides] > [data-part=slide]");
+    private ILocator Slides => Element.Locator(":scope > [data-part=slides] > [data-part=slide]");
 
     /// <summary>How many slides there are.</summary>
     public async Task<int> CountAsync()
     {
-        await Carousel.WaitForAsync();
+        await Element.WaitForAsync();
         return await Slides.CountAsync();
     }
 
@@ -23,8 +23,8 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
     /// a move between slides, it's the slide arriving.</summary>
     public async Task<int> ActiveIndexAsync()
     {
-        await Carousel.WaitForAsync();
-        return await Carousel.EvaluateAsync<int>("carousel => [...carousel.querySelectorAll("
+        await Element.WaitForAsync();
+        return await Element.EvaluateAsync<int>("carousel => [...carousel.querySelectorAll("
             + "':scope > [data-part=slides] > [data-part=slide]')].findIndex(slide => !slide.hidden && !slide.inert)");
     }
 
@@ -44,7 +44,7 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
     public async Task GoToAsync(int index)
     {
         await ReadyAsync();
-        var picks = Carousel.Locator(":scope > [data-part=picker] > [data-part=pick]");
+        var picks = Element.Locator(":scope > [data-part=picker] > [data-part=pick]");
         var count = await picks.CountAsync();
         if (count == 0)
         {
@@ -53,7 +53,7 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
 
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, count);
-        var picker = Carousel.Locator(":scope > [data-part=picker]");
+        var picker = Element.Locator(":scope > [data-part=picker]");
         // Picking the slide that shows changes nothing, so the app has nothing to answer.
         await Commit.CountedAsync(picker, "data-commits", async () =>
         {
@@ -71,7 +71,7 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
     private async Task PressAsync(string part, int step)
     {
         await ReadyAsync();
-        var button = Carousel.Locator($":scope > [data-part=controls] > [data-part={part}]");
+        var button = Element.Locator($":scope > [data-part=controls] > [data-part={part}]");
         if (await button.GetAttributeAsync("aria-disabled") == "true")
         {
             throw new InvalidOperationException($"There's no {part} slide; the carousel doesn't loop.");
@@ -79,7 +79,7 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
 
         // With several slides shown, the first can't pass the slides' count less the shown ones, so a turn wraps at the
         // places rather than the slides.
-        var count = await Carousel.EvaluateAsync<int>("carousel => { const slides = [...carousel.querySelectorAll("
+        var count = await Element.EvaluateAsync<int>("carousel => { const slides = [...carousel.querySelectorAll("
             + "':scope > [data-part=slides] > [data-part=slide]')]; "
             + "return slides.length - slides.filter(slide => !slide.hidden && !slide.inert).length + 1; }");
         var target = ((await ActiveIndexAsync() + step) % count + count) % count;
@@ -91,26 +91,26 @@ public sealed class TbCarouselLocator(ILocator scope, string? name)
     private async Task SettledAsync(int index)
     {
         await Assertions.Expect(Slides.Nth(index)).ToBeVisibleAsync();
-        await Assertions.Expect(Carousel.Locator(":scope > [data-part=slides]"))
+        await Assertions.Expect(Element.Locator(":scope > [data-part=slides]"))
             .Not.ToHaveAttributeAsync("data-move", new Regex("."));
     }
 
     private async Task ReadyAsync()
     {
-        if (await Carousel.GetAttributeAsync("data-static") is not null)
+        if (await Element.GetAttributeAsync("data-static") is not null)
         {
             throw new InvalidOperationException("On a static page the carousel's buttons do nothing; render the page "
                 + "interactively to move it.");
         }
 
         // A prerendered carousel is replaced once the page is interactive, and its buttons would lose the click.
-        await Assertions.Expect(Carousel).ToHaveAttributeAsync("data-ready", "");
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
 
         // Slides that turn by themselves could turn before the click lands, so the pointer pauses them first.
-        if (await Carousel.Locator(":scope > [data-part=controls] > [data-part=rotation]").CountAsync() > 0)
+        if (await Element.Locator(":scope > [data-part=controls] > [data-part=rotation]").CountAsync() > 0)
         {
-            await Carousel.HoverAsync();
-            await Assertions.Expect(Carousel.Locator(":scope > [data-part=slides]"))
+            await Element.HoverAsync();
+            await Assertions.Expect(Element.Locator(":scope > [data-part=slides]"))
                 .ToHaveAttributeAsync("aria-live", "polite");
         }
     }

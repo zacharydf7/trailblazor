@@ -168,8 +168,8 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
         const string Whole = "Robin: Sounds good. I'll bring the map and meet you at the trailhead at eight.";
         var page = await OpenAsync(browser, "/examples/chat");
         var chat = page.Tb().Chat("Trip planning");
-        var stop = chat.Chat.Locator("[data-part=send][data-stop]");
-        var send = chat.Chat.Locator("[data-part=send]:not([data-stop])");
+        var stop = chat.Element.Locator("[data-part=send][data-stop]");
+        var send = chat.Element.Locator("[data-part=send]:not([data-stop])");
         await chat.SendAsync("Meet at eight?");
         await stop.FocusAsync();
 
@@ -322,9 +322,9 @@ public class ChatTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/chat-older");
         var chat = page.Tb().Chat("Trip planning");
         var none = await Assert.ThrowsAsync<InvalidOperationException>(chat.LoadOlderAsync);
-        await Expect(chat.Chat).ToHaveAttributeAsync("data-ready", "");
+        await Expect(chat.Element).ToHaveAttributeAsync("data-ready", "");
         await page.GetByRole(AriaRole.Button, new() { Name = "More history" }).ClickAsync();
-        await Expect(chat.Chat.Locator("[data-part=messages]")).ToHaveAttributeAsync("data-older", "");
+        await Expect(chat.Element.Locator("[data-part=messages]")).ToHaveAttributeAsync("data-older", "");
 
         await chat.LoadOlderAsync();
 

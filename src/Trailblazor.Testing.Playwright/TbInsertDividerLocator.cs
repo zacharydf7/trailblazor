@@ -6,7 +6,7 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbInsertDividerLocator(ILocator scope, string label)
 {
     /// <summary>The divider.</summary>
-    public ILocator Divider => scope.Locator(".tb-insert-divider").Filter(new()
+    public ILocator Element => scope.Locator(".tb-insert-divider").Filter(new()
     {
         Has = scope.Page.GetByRole(AriaRole.Button, new() { Name = label, Exact = true }),
     });
@@ -15,15 +15,15 @@ public sealed class TbInsertDividerLocator(ILocator scope, string label)
     /// has run. Throws for a disabled divider, or on a static page, where the button does nothing.</summary>
     public async Task InsertAsync()
     {
-        await Divider.WaitForAsync(new() { State = WaitForSelectorState.Attached });
-        if (await Divider.GetAttributeAsync("data-static") is not null)
+        await Element.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        if (await Element.GetAttributeAsync("data-static") is not null)
         {
             throw new InvalidOperationException("On a static page the insert button does nothing; render the page "
                 + "interactively to use it.");
         }
 
-        await Assertions.Expect(Divider).ToHaveAttributeAsync("data-ready", "");
-        var insert = Divider.Locator("[data-part=insert]");
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        var insert = Element.Locator("[data-part=insert]");
         if (await insert.IsDisabledAsync())
         {
             throw new InvalidOperationException("This insert divider is disabled.");

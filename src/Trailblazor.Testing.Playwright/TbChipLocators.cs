@@ -12,7 +12,7 @@ public sealed class TbChipLocator
     internal TbChipLocator(ILocator chips, string text) => (_chips, _text) = (chips, text);
 
     /// <summary>The chip.</summary>
-    public ILocator Chip => _chips.Filter(new()
+    public ILocator Element => _chips.Filter(new()
     {
         Has = _chips.Page.Locator("[data-part=label]", new()
         {
@@ -22,7 +22,7 @@ public sealed class TbChipLocator
 
     /// <summary>Whether a chip that toggles is selected.</summary>
     public async Task<bool> IsSelectedAsync() =>
-        await Chip.Locator("[data-part=action]").GetAttributeAsync("aria-pressed") == "true";
+        await Element.Locator("[data-part=action]").GetAttributeAsync("aria-pressed") == "true";
 
     /// <summary>Clicks the chip, as a user does, once the page is interactive. A chip that toggles is selected or
     /// cleared and one with an <c>OnClick</c> runs it; either way the call waits until the app's handlers have run. One
@@ -63,7 +63,7 @@ public sealed class TbChipLocator
             throw new InvalidOperationException("This chip has no remove button; it shows only when OnRemove is set.");
         }
 
-        await Commit.CountedAsync(Chip, "data-commits", async () =>
+        await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             await remove.ClickAsync();
             return true;
@@ -72,7 +72,7 @@ public sealed class TbChipLocator
 
     private async Task<ILocator> UnlockedAsync()
     {
-        var chip = Chip;
+        var chip = Element;
         if (await chip.EvaluateAsync<bool>("chip => chip.classList.contains('tb-chip--disabled')"))
         {
             throw new InvalidOperationException("This chip is disabled, so a user can't click it.");
@@ -94,13 +94,13 @@ public sealed class TbChipLocator
 public sealed class TbChipGroupLocator(ILocator scope, string? name)
 {
     /// <summary>The group's list.</summary>
-    public ILocator Group => Scope.ByRole(scope, AriaRole.List, name)
+    public ILocator Element => Scope.ByRole(scope, AriaRole.List, name)
         .And(scope.Locator(".tb-chip-group"));
 
     /// <summary>The chips' texts, in order.</summary>
     public async Task<IReadOnlyList<string>> ChipsAsync() =>
-        [.. (await Group.Locator(".tb-chip [data-part=label]").AllInnerTextsAsync()).Select(text => text.Trim())];
+        [.. (await Element.Locator(".tb-chip [data-part=label]").AllInnerTextsAsync()).Select(text => text.Trim())];
 
     /// <summary>The chip in the group whose text is this.</summary>
-    public TbChipLocator Chip(string text) => new(Group.Locator(".tb-chip"), text);
+    public TbChipLocator Chip(string text) => new(Element.Locator(".tb-chip"), text);
 }

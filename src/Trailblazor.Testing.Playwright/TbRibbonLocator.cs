@@ -9,17 +9,17 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
     private const string Own = ":not(:scope .tb-ribbon *)";
 
     /// <summary>The ribbon.</summary>
-    public ILocator Ribbon => name is null ? scope.Locator(".tb-ribbon") : scope.Locator(".tb-ribbon").Filter(new()
+    public ILocator Element => name is null ? scope.Locator(".tb-ribbon") : scope.Locator(".tb-ribbon").Filter(new()
     {
         // By its own tabs, since a ribbon that holds another one has that one's tabs inside it too.
         Has = scope.Page.Locator(":scope > .tb-tabs > [role=tablist]")
             .And(scope.Page.GetByRole(AriaRole.Tablist, new() { Name = name, Exact = true })),
     });
 
-    private TbTabsLocator TabList => new(Ribbon, Ribbon.Locator("> .tb-tabs > [role=tablist]"));
+    private TbTabsLocator TabList => new(Element, Element.Locator("> .tb-tabs > [role=tablist]"));
 
     // The selected tab's row of commands: the other tabs' rows stay on the page, hidden, once they have been shown.
-    private ILocator Commands => Ribbon.Locator("> .tb-tabs > [role=tabpanel]:not([hidden]) > [data-part=commands]");
+    private ILocator Commands => Element.Locator("> .tb-tabs > [role=tabpanel]:not([hidden]) > [data-part=commands]");
 
     /// <summary>The tabs' titles, in order.</summary>
     public Task<IReadOnlyList<string>> TabsAsync() => TabList.TabsAsync();
@@ -46,8 +46,8 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
         }
 
         // A prerendered ribbon shows its commands until the page is interactive, whatever Collapsed says.
-        await Assertions.Expect(Ribbon).ToHaveAttributeAsync("data-ready", "");
-        return await Ribbon.GetAttributeAsync("data-collapsed") is not null;
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        return await Element.GetAttributeAsync("data-collapsed") is not null;
     }
 
     /// <summary>Collapses the ribbon to its tabs with its collapse button, unless it already is, and waits until it
@@ -61,8 +61,8 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
 
     private async Task<bool> IsStaticAsync()
     {
-        await Ribbon.WaitForAsync(new() { State = WaitForSelectorState.Attached });
-        return await Ribbon.GetAttributeAsync("data-static") is not null;
+        await Element.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        return await Element.GetAttributeAsync("data-static") is not null;
     }
 
     private async Task SetCollapsedAsync(bool collapsed)
@@ -74,7 +74,7 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
         }
 
         var isCollapsed = await IsCollapsedAsync();
-        var button = Ribbon.Locator($"[data-part=collapse]{Own}");
+        var button = Element.Locator($"[data-part=collapse]{Own}");
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException("The ribbon has no collapse button; set Collapsible to give it one.");
@@ -86,7 +86,7 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
         }
 
         await button.ClickAsync();
-        var marked = Assertions.Expect(Ribbon);
+        var marked = Assertions.Expect(Element);
         await (collapsed ? marked : marked.Not).ToHaveAttributeAsync("data-collapsed", "");
     }
 
@@ -109,9 +109,9 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
             throw new ArgumentException($"A key tip is one letter or digit, and \"{wrong}\" isn't.", nameof(keyTips));
         }
 
-        await Assertions.Expect(Ribbon).ToHaveAttributeAsync("data-ready", "");
-        var keyboard = Ribbon.Page.Keyboard;
-        var showing = Ribbon.Page.Locator("[data-part=ribbon][data-key-tips]");
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        var keyboard = Element.Page.Keyboard;
+        var showing = Element.Page.Locator("[data-part=ribbon][data-key-tips]");
         // Alt would only hide key tips that a tab's key left showing in an earlier call, so they're put away first.
         if (await showing.CountAsync() > 0)
         {
@@ -122,10 +122,10 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
         await keyboard.PressAsync("Alt");
         // Alt goes to the ribbon with focus, or else to the first one on the page. When that is another ribbon, its
         // key tips are put away and focus moves into this one, as a user's would.
-        if (await Ribbon.GetAttributeAsync("data-key-tips") is null && await showing.CountAsync() > 0)
+        if (await Element.GetAttributeAsync("data-key-tips") is null && await showing.CountAsync() > 0)
         {
             await keyboard.PressAsync("Alt");
-            await Ribbon.Locator(":scope > .tb-tabs > [role=tablist] > [role=tab][tabindex='0']").FocusAsync();
+            await Element.Locator(":scope > .tb-tabs > [role=tablist] > [role=tab][tabindex='0']").FocusAsync();
             await keyboard.PressAsync("Alt");
         }
 
@@ -138,7 +138,7 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
                     $"Key tips end once a command is chosen, so \"{keyTip}\" has nothing to reach.");
             }
 
-            var control = Ribbon.Locator($"[data-key-tip-shown][data-key-tip='{keyTip}' i]");
+            var control = Element.Locator($"[data-key-tip-shown][data-key-tip='{keyTip}' i]");
             await Assertions.Expect(control).ToBeVisibleAsync();
             // A tab's key and a collapsed group's leave the key tips showing, and any other key ends them.
             var isTab = await control.GetAttributeAsync("role") == "tab";
@@ -173,10 +173,10 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
     {
         await Commands.WaitForAsync(new() { State = WaitForSelectorState.Attached });
         // A ribbon collapsed to its tabs shows the selected tab's commands once that tab is chosen.
-        if (await IsCollapsedAsync() && await Ribbon.GetAttributeAsync("data-peek") is null)
+        if (await IsCollapsedAsync() && await Element.GetAttributeAsync("data-peek") is null)
         {
-            await Ribbon.Locator("> .tb-tabs > [role=tablist] > [aria-selected=true]").ClickAsync();
-            await Assertions.Expect(Ribbon).ToHaveAttributeAsync("data-peek", "");
+            await Element.Locator("> .tb-tabs > [role=tablist] > [aria-selected=true]").ClickAsync();
+            await Assertions.Expect(Element).ToHaveAttributeAsync("data-peek", "");
         }
 
         // A collapsed group's buttons are hidden until the group is opened, and the button a group collapses into

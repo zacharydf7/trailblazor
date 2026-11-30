@@ -7,11 +7,11 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbOverlayLocator(ILocator scope, string? name)
 {
     /// <summary>The overlay, which is on the page only while it is open.</summary>
-    public ILocator Overlay => name is null ? scope.Locator(".tb-overlay")
+    public ILocator Element => name is null ? scope.Locator(".tb-overlay")
         : scope.GetByLabel(name, new() { Exact = true }).And(scope.Locator(".tb-overlay"));
 
     /// <summary>Whether the overlay is open, which is when it is on the page.</summary>
-    public async Task<bool> IsOpenAsync() => await Overlay.CountAsync() > 0;
+    public async Task<bool> IsOpenAsync() => await Element.CountAsync() > 0;
 
     /// <summary>Clicks the overlay outside its content, as a user does, once the page is interactive. That raises its
     /// <c>OnClick</c> and closes an overlay with <c>CloseOnClick</c>, and the call waits until the <c>OnClick</c> has
@@ -45,20 +45,20 @@ public sealed class TbOverlayLocator(ILocator scope, string? name)
     // replaces it then and a click on the prerendered copy would be lost.
     private async Task<ILocator> OpenOverlayAsync()
     {
-        await Assertions.Expect(Overlay.First).ToBeAttachedAsync();
-        var count = await Overlay.CountAsync();
+        await Assertions.Expect(Element.First).ToBeAttachedAsync();
+        var count = await Element.CountAsync();
         if (count > 1)
         {
             throw new InvalidOperationException($"{count} overlays are open; name the one to use with its aria-label.");
         }
 
-        if (await Overlay.GetAttributeAsync("data-static") is not null)
+        if (await Element.GetAttributeAsync("data-static") is not null)
         {
             throw new InvalidOperationException("On a static page the overlay does nothing; render the page "
                 + "interactively to use it.");
         }
 
-        await Assertions.Expect(Overlay).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
-        return Overlay;
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
+        return Element;
     }
 }

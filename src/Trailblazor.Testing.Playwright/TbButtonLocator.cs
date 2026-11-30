@@ -7,7 +7,7 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbButtonLocator(ILocator scope, string name)
 {
     /// <summary>The button or link.</summary>
-    public ILocator Button => scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })
+    public ILocator Element => scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })
         .Or(scope.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })).And(scope.Locator(".tb-button"));
 
     /// <summary>Whether the button is busy, as <c>Loading</c> or a click still running makes it; a busy button ignores
@@ -23,10 +23,10 @@ public sealed class TbButtonLocator(ILocator scope, string name)
     private async Task<string?> AttributeAsync(string attribute)
     {
         await FoundAsync();
-        return await Button.GetAttributeAsync(attribute);
+        return await Element.GetAttributeAsync(attribute);
     }
 
-    private Task FoundAsync() => Lookup.FoundAsync(Button,
+    private Task FoundAsync() => Lookup.FoundAsync(Element,
         scope.GetByRole(AriaRole.Button).Or(scope.GetByRole(AriaRole.Link)).And(scope.Locator(".tb-button")), "button",
         name);
 
@@ -41,52 +41,52 @@ public sealed class TbButtonLocator(ILocator scope, string name)
     public async Task ClickAsync()
     {
         await FoundAsync();
-        await Button.WaitForAsync();
-        if (await Button.GetAttributeAsync("data-static") is not null)
+        await Element.WaitForAsync();
+        if (await Element.GetAttributeAsync("data-static") is not null)
         {
             // A link, or a form's submit or reset button, still works without the app.
-            if (!await Button.EvaluateAsync<bool>("button => button.localName === 'a' "
+            if (!await Element.EvaluateAsync<bool>("button => button.localName === 'a' "
                     + "|| (button.type === 'submit' || button.type === 'reset') && button.form !== null"))
             {
                 throw new InvalidOperationException("On a static page the button does nothing; render the page "
                     + "interactively to use it.");
             }
 
-            if (await Button.IsDisabledAsync() || await Button.GetAttributeAsync("aria-disabled") == "true")
+            if (await Element.IsDisabledAsync() || await Element.GetAttributeAsync("aria-disabled") == "true")
             {
                 throw new InvalidOperationException("The button is disabled, so a user can't click it.");
             }
 
-            await Button.ClickAsync();
+            await Element.ClickAsync();
             return;
         }
 
         // A prerendered button is replaced once the page is interactive, and would lose the click.
-        await Assertions.Expect(Button).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
-        await Assertions.Expect(Button).Not.ToHaveAttributeAsync("aria-busy", "true");
-        if (await Button.IsDisabledAsync() || await Button.GetAttributeAsync("aria-disabled") == "true")
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
+        await Assertions.Expect(Element).Not.ToHaveAttributeAsync("aria-busy", "true");
+        if (await Element.IsDisabledAsync() || await Element.GetAttributeAsync("aria-disabled") == "true")
         {
             throw new InvalidOperationException("The button is disabled, so a user can't click it.");
         }
 
         async Task<bool> ClickAsync()
         {
-            await Button.ClickAsync();
+            await Element.ClickAsync();
             return true;
         }
 
         // A submit button submits its form after the click, and a TbForm counts a submit once it has handled it. The
         // form is the button's owner, which a form attribute can name from outside it or from inside another form.
-        var form = await Button.EvaluateAsync<string?>("button => button.type === 'submit' "
+        var form = await Element.EvaluateAsync<string?>("button => button.type === 'submit' "
             + "&& button.form?.hasAttribute('data-submits') ? button.form.id : null");
         if (form is not null)
         {
-            await Commit.CountedAsync(Button, "data-clicks", Scope.Document(scope).Locator($"[id='{form}']"),
+            await Commit.CountedAsync(Element, "data-clicks", Scope.Document(scope).Locator($"[id='{form}']"),
                 "data-submits", ClickAsync);
             return;
         }
 
         // The wait follows the button it marks, so it holds when the click renames the button.
-        await Commit.CountedAsync(Button, "data-clicks", ClickAsync);
+        await Commit.CountedAsync(Element, "data-clicks", ClickAsync);
     }
 }

@@ -11,13 +11,13 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbKanbanLocator(ILocator scope, string? name)
 {
     /// <summary>The board's region.</summary>
-    public ILocator Kanban => Scope.ByRole(scope, AriaRole.Region, name).And(scope.Locator("section.tb-kanban"));
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Region, name).And(scope.Locator("section.tb-kanban"));
 
     /// <summary>The columns' titles, left to right.</summary>
     public async Task<IReadOnlyList<string>> ColumnsAsync()
     {
-        await Kanban.WaitForAsync();
-        return await Kanban.Locator(":scope > [data-part=column] > [data-part=header] > [data-part=title]")
+        await Element.WaitForAsync();
+        return await Element.Locator(":scope > [data-part=column] > [data-part=header] > [data-part=title]")
             .EvaluateAllAsync<string[]>("titles => titles.map(title => title.textContent.trim())");
     }
 
@@ -32,8 +32,8 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     /// <summary>The lanes' titles, top to bottom, or none on a board without lanes.</summary>
     public async Task<IReadOnlyList<string>> LanesAsync()
     {
-        await Kanban.WaitForAsync();
-        return await Kanban.Locator(":scope > [data-part=lanes] > [data-part=lane]")
+        await Element.WaitForAsync();
+        return await Element.Locator(":scope > [data-part=lanes] > [data-part=lane]")
             .EvaluateAllAsync<string[]>("lanes => lanes.map(lane => lane.textContent.trim())");
     }
 
@@ -43,7 +43,7 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
 
     /// <summary>The lane titled <paramref name="lane"/>'s cell of the column titled <paramref name="column"/>, as a
     /// sortable list named "{column}, {lane}".</summary>
-    public TbSortableLocator Cell(string column, string lane) => new(Kanban, $"{column}, {lane}");
+    public TbSortableLocator Cell(string column, string lane) => new(Element, $"{column}, {lane}");
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the lane titled <paramref name="lane"/> in
     /// the column titled <paramref name="column"/>, through its handle's menu as a user would. Throws when the board
@@ -73,7 +73,7 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     /// <summary>The column titled <paramref name="column"/>, as a sortable list: its cards move within it with
     /// <c>MoveAsync</c> or a drag, or to another column with <c>MoveToListAsync</c> or <c>DragToListAsync</c>. On a
     /// board with lanes, use <see cref="Cell"/>.</summary>
-    public TbSortableLocator Column(string column) => new(Kanban, column);
+    public TbSortableLocator Column(string column) => new(Element, column);
 
     /// <summary>Whether the column titled <paramref name="column"/> is collapsed.</summary>
     public async Task<bool> IsCollapsedAsync(string column) =>
@@ -116,9 +116,9 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
         await Commit.ClickedAsync(button);
     }
 
-    private ILocator ColumnElement(string column) => Kanban.Locator(":scope > [data-part=column]").Filter(new()
+    private ILocator ColumnElement(string column) => Element.Locator(":scope > [data-part=column]").Filter(new()
     {
-        Has = Kanban.Page.Locator("[data-part=header] > [data-part=title]",
+        Has = Element.Page.Locator("[data-part=header] > [data-part=title]",
             new() { HasTextRegex = new Regex($"^{Regex.Escape(column)}$") }),
     });
 

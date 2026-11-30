@@ -120,7 +120,7 @@ public class AiPromptTests(BrowserFixture fixture) : BrowserTest(fixture)
         await prompt.InsertAsync();
         await Box(page).FillAsync("one two three four five six seven eight nine ten");
         await Box(page).PressAsync("Enter");
-        await Expect(prompt.AiPrompt).ToHaveAttributeAsync("data-generating", "");
+        await Expect(prompt.Element).ToHaveAttributeAsync("data-generating", "");
         await prompt.StopAsync();
 
         Assert.Equal(["stopped", "done"], (await prompt.StatusesAsync()).Select(status =>

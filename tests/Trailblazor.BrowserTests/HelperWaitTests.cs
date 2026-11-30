@@ -100,7 +100,7 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/stepper");
         await page.GetByRole(AriaRole.Button, new() { Name = "Next" }).First.ClickAsync();
-        await Expect(page.Tb().Stepper("Trip booking").Stepper.Locator("[aria-current=step]"))
+        await Expect(page.Tb().Stepper("Trip booking").Element.Locator("[aria-current=step]"))
             .ToContainTextAsync("Gear");
 
         await page.Tb().Stepper("Trip booking").GoToAsync("Trip");

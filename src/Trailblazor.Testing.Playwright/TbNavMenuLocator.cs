@@ -7,15 +7,15 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbNavMenuLocator(ILocator scope, string? name)
 {
     /// <summary>The menu's list, as shown.</summary>
-    public ILocator Menu => (name is null ? scope.Locator("ul.tb-nav-menu")
+    public ILocator Element => (name is null ? scope.Locator("ul.tb-nav-menu")
         : Scope.ByRole(scope, AriaRole.Navigation, name).Locator("ul.tb-nav-menu")).Locator("visible=true");
 
     /// <summary>The text of the link marked as the current page, or null when none is. A link stays current on the
     /// pages under its address, so when several are current, it's the one with the longest address.</summary>
     public async Task<string?> CurrentAsync()
     {
-        await Menu.WaitForAsync();
-        var current = await Menu.Locator("[data-part=link][aria-current=page]").EvaluateAllAsync<string[][]>(
+        await Element.WaitForAsync();
+        var current = await Element.Locator("[data-part=link][aria-current=page]").EvaluateAllAsync<string[][]>(
             "links => links.map(link => [link.getAttribute('href'), "
             + "link.querySelector(':scope > [data-part=label]').textContent.trim()])");
         return current.MaxBy(link => link[0].Length)?[1];
@@ -49,8 +49,8 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
     public async Task<bool> IsExpandedAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
-        await Menu.WaitForAsync();
-        var within = Menu;
+        await Element.WaitForAsync();
+        var within = Element;
         foreach (var group in path[..^1])
         {
             within = Items(await OnlyAsync(within, "group-toggle", group, "groups"));
@@ -86,8 +86,8 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
     // Opens the groups in order and returns the list of the last one's items, or the menu when given no groups.
     private async Task<ILocator> OpenAsync(string[] groups)
     {
-        await Menu.WaitForAsync();
-        var within = Menu;
+        await Element.WaitForAsync();
+        var within = Element;
         foreach (var group in groups)
         {
             var toggle = await VisibleToggleAsync(within, group);
@@ -115,13 +115,13 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
             throw new InvalidOperationException($"The group \"{group}\" is disabled.");
         }
 
-        if (await Menu.GetAttributeAsync("data-static") is not null)
+        if (await Element.GetAttributeAsync("data-static") is not null)
         {
             throw new InvalidOperationException($"On a static page the group \"{group}\" doesn't "
                 + $"{(expanded ? "open" : "close")}; render the page interactively to use it.");
         }
 
-        await Assertions.Expect(Menu).ToHaveAttributeAsync("data-ready", "");
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
         await Commit.CountedAsync(toggle, "data-commits", async () =>
         {
             await toggle.ClickAsync();

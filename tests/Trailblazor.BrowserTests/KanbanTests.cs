@@ -59,13 +59,13 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await board.CollapseAsync("Done");
 
-        var done = await board.Kanban.Locator("[data-part=column][data-key=done]").BoundingBoxAsync();
-        var lanes = await board.Kanban.Locator("[data-part=lanes]").BoundingBoxAsync();
+        var done = await board.Element.Locator("[data-part=column][data-key=done]").BoundingBoxAsync();
+        var lanes = await board.Element.Locator("[data-part=lanes]").BoundingBoxAsync();
         Assert.True(done!.Width < 100, $"The collapsed column is {done.Width}px wide.");
         Assert.True(lanes!.Width < 200, $"The lane titles take {lanes.Width}px.");
         Assert.Equal(southTop!.Y,
             (await page.Locator("[data-part=cell][data-lane=south]").First.BoundingBoxAsync())!.Y, 0.5);
-        var button = await board.Kanban.Locator("[data-key=done] [data-part=collapse]").BoundingBoxAsync();
+        var button = await board.Element.Locator("[data-key=done] [data-part=collapse]").BoundingBoxAsync();
         Assert.True(button!.Y - done.Y < 40, $"The collapsed column's button is {button.Y - done.Y}px down it.");
         Assert.Equal(["Paint the signs"], await board.CardsAsync("Doing", "South crew"));
         await Assert.ThrowsAsync<InvalidOperationException>(() => board.CardsAsync("Doing"));
@@ -76,7 +76,7 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/kanban/lanes");
         await page.SetViewportSizeAsync(390, 800);
-        var board = page.Tb().Kanban("Crew board").Kanban;
+        var board = page.Tb().Kanban("Crew board").Element;
 
         await board.EvaluateAsync("board => board.scrollLeft = 300");
 
@@ -189,7 +189,7 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(await board.IsUnderMinimumAsync("To do"));
         Assert.True(await board.IsFullAsync("Doing"));
         Assert.False(await board.IsFullAsync("Done"));
-        await Expect(board.Kanban.Locator("[data-part=column][data-key=todo] [data-part=under]"))
+        await Expect(board.Element.Locator("[data-part=column][data-key=todo] [data-part=under]"))
             .ToHaveTextAsync("Under the minimum of 3");
     }
 
@@ -215,7 +215,7 @@ public class KanbanTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal(["Fix the footbridge", "Clear fallen trees"], await board.CardsAsync("Doing"));
         Assert.Equal(["Repaint blazes"], await board.CardsAsync("To do"));
-        await Expect(board.Kanban.Locator("[data-part=column][data-key=doing]")).ToHaveAttributeAsync("data-full", "");
+        await Expect(board.Element.Locator("[data-part=column][data-key=doing]")).ToHaveAttributeAsync("data-full", "");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -38,7 +38,7 @@ public class ChipTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.True(await filters.Chip("Queued").IsSelectedAsync());
         Assert.False(await page.Tb().Chip("Running").IsSelectedAsync());
-        await Expect(tags.Group.Locator(".tb-chip")).ToHaveCountAsync(2);
+        await Expect(tags.Element.Locator(".tb-chip")).ToHaveCountAsync(2);
         Assert.Equal(["Invoices", "2026"], await tags.ChipsAsync());
         await Assert.ThrowsAsync<InvalidOperationException>(() => tags.Chip("Invoices").ClickAsync());
     }
@@ -54,7 +54,7 @@ public class ChipTests(BrowserFixture fixture) : BrowserTest(fixture)
         held.SetResult();
         await removing;
 
-        await Expect(tags.Group.Locator(".tb-chip")).ToHaveCountAsync(2);
+        await Expect(tags.Element.Locator(".tb-chip")).ToHaveCountAsync(2);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

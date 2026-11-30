@@ -9,7 +9,7 @@ public class ChartValueTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Values_ShouldSitPastTheBarsEndsClearOfTheTitleAndTheNames_WhenThePageRunsEitherWay(string browser)
     {
         var page = await OpenAsync(browser, "/chart-values");
-        var chart = page.Tb().Chart("Change by month").Chart;
+        var chart = page.Tb().Chart("Change by month").Element;
         var bars = chart.Locator("g[data-series] rect");
         var labels = chart.Locator(".tb-chart__values > span");
         await Expect(labels).ToHaveTextAsync(["12", "-10", "20", "5"]);
@@ -44,7 +44,7 @@ public class ChartValueTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Values_ShouldAllBeHidden_WhenTheBarsAreNarrowerThanTheLongestLabel(string browser)
     {
         var page = await OpenAsync(browser, "/chart-values");
-        var labels = page.Tb().Chart("Too narrow").Chart.Locator(".tb-chart__values > span");
+        var labels = page.Tb().Chart("Too narrow").Element.Locator(".tb-chart__values > span");
         await Expect(labels).ToHaveCountAsync(4);
 
         for (var place = 0; place < 4; place++)
@@ -53,7 +53,7 @@ public class ChartValueTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
 
         // Given room, the same chart shows them all.
-        await page.Tb().Chart("Too narrow").Chart.EvaluateAsync(
+        await page.Tb().Chart("Too narrow").Element.EvaluateAsync(
             "chart => { chart.parentElement.style.width = '30rem'; }");
 
         for (var place = 0; place < 4; place++)
@@ -66,7 +66,7 @@ public class ChartValueTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task StackedValues_ShouldBeInTheMiddleOfEachBar_WhenTheBarIsALineOfTextHigh(string browser)
     {
         var page = await OpenAsync(browser, "/chart-values");
-        var chart = page.Tb().Chart("Stacked by month").Chart;
+        var chart = page.Tb().Chart("Stacked by month").Element;
         var bar = await chart.Locator("g[data-series='Free'] rect").Nth(1).BoundingBoxAsync();
         var label = await chart.Locator(".tb-chart__values > span").Filter(new() { HasText = "16" })
             .BoundingBoxAsync();
@@ -87,7 +87,7 @@ public class ChartValueTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Values_ShouldBeBesideTheBarsEnds_WhenTheChartIsHorizontalInEitherDirection(string browser)
     {
         var page = await OpenAsync(browser, "/chart-values");
-        var chart = page.Tb().Chart("Booked across").Chart;
+        var chart = page.Tb().Chart("Booked across").Element;
 
         foreach (var direction in new[] { "ltr", "rtl" })
         {
@@ -112,10 +112,10 @@ public class ChartValueTests(BrowserFixture fixture) : BrowserTest(fixture)
         string browser)
     {
         var page = await OpenAsync(browser, "/chart-values");
-        var change = page.Tb().Chart("Change across").Chart;
+        var change = page.Tb().Chart("Change across").Element;
         var lowest = await change.Locator(".tb-chart__values > span").Nth(1).BoundingBoxAsync();
         var names = await change.Locator(".tb-chart__y").BoundingBoxAsync();
-        var longChart = page.Tb().Chart("Long across").Chart;
+        var longChart = page.Tb().Chart("Long across").Element;
         var longest = await longChart.Locator(".tb-chart__values > span").Nth(2).BoundingBoxAsync();
         var figure = await longChart.BoundingBoxAsync();
 
@@ -134,7 +134,7 @@ public class ChartValueTests(BrowserFixture fixture) : BrowserTest(fixture)
         string browser)
     {
         var page = await OpenAsync(browser, "/chart-values");
-        var chart = page.Tb().Chart("Level along").Chart;
+        var chart = page.Tb().Chart("Level along").Element;
         var labels = chart.Locator(".tb-chart__values > span");
 
         foreach (var direction in new[] { "ltr", "rtl" })
@@ -160,7 +160,7 @@ public class ChartValueTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task LineValues_ShouldSitOverTheirMarkers_WhenDrawn(string browser)
     {
         var page = await OpenAsync(browser, "/chart-values");
-        var chart = page.Tb().Chart("Level by month").Chart;
+        var chart = page.Tb().Chart("Level by month").Element;
         var marker = await chart.Locator(".tb-chart__marker").Nth(1).BoundingBoxAsync();
         var label = await chart.Locator(".tb-chart__values > span").Nth(1).BoundingBoxAsync();
 
@@ -173,7 +173,7 @@ public class ChartValueTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Values_ShouldBeInTheTextColorAndLeaveThePointerToTheMarks_WhenDrawn(string browser)
     {
         var page = await OpenAsync(browser, "/chart-values");
-        var label = page.Tb().Chart("Change by month").Chart.Locator(".tb-chart__values > span").First;
+        var label = page.Tb().Chart("Change by month").Element.Locator(".tb-chart__values > span").First;
 
         await Expect(label).ToHaveCSSAsync("color", await SystemColorAsync(page, "var(--tb-color-text)"));
         await Expect(label).Not.ToHaveCSSAsync("background-color", "rgba(0, 0, 0, 0)");

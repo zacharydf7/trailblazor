@@ -7,31 +7,31 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbAlertLocator(ILocator scope, string text)
 {
     /// <summary>The alert.</summary>
-    public ILocator Alert => scope.Locator(".tb-alert").Filter(new() { HasText = text });
+    public ILocator Element => scope.Locator(".tb-alert").Filter(new() { HasText = text });
 
     /// <summary>The alert's message, without its title, with runs of whitespace collapsed.</summary>
-    public Task<string> TextAsync() => Notices.MessageAsync(Alert);
+    public Task<string> TextAsync() => Notices.MessageAsync(Element);
 
     /// <summary>Waits until the page is interactive, then presses the close button, which raises <c>OnClose</c>. Only
     /// an alert with an <c>OnClose</c> has the button, so this throws for one without, and on a static page, where the
     /// button does nothing.</summary>
-    public Task CloseAsync() => Notices.CloseAsync(Alert);
+    public Task CloseAsync() => Notices.CloseAsync(Element);
 }
 
 /// <summary>A <c>TbBanner</c>, found by its name, or the only one in the scope.</summary>
 public sealed class TbBannerLocator(ILocator scope, string? name)
 {
     /// <summary>The banner's region.</summary>
-    public ILocator Banner => Scope.ByRole(scope, AriaRole.Region, name)
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Region, name)
         .And(scope.Locator("section.tb-banner"));
 
     /// <summary>The banner's message, without its title, with runs of whitespace collapsed.</summary>
-    public Task<string> TextAsync() => Notices.MessageAsync(Banner);
+    public Task<string> TextAsync() => Notices.MessageAsync(Element);
 
     /// <summary>Waits until the page is interactive, then presses the close button, which raises <c>OnClose</c>. Only
     /// a banner with an <c>OnClose</c> has the button, so this throws for one without, and on a static page, where the
     /// button does nothing.</summary>
-    public Task CloseAsync() => Notices.CloseAsync(Banner);
+    public Task CloseAsync() => Notices.CloseAsync(Element);
 }
 
 internal static class Notices

@@ -11,7 +11,7 @@ public class ChartZoomTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Keys_ShouldZoomMoveAndShowAll_WhenThePlotHasFocusAndThePageRunsEitherWay(string browser)
     {
         var page = await OpenAsync(browser, "/chart-zoom");
-        var plot = page.Tb().Chart("Readings").Chart.Locator("[data-part=plot]");
+        var plot = page.Tb().Chart("Readings").Element.Locator("[data-part=plot]");
         var view = page.GetByTestId("view");
         await Expect(plot).ToHaveAttributeAsync("data-ready", "");
 
@@ -43,7 +43,7 @@ public class ChartZoomTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Drag_ShouldMoveTheViewWithTheMarksAndNotClickAPoint_WhenThePageRunsEitherWay(string browser)
     {
         var page = await OpenAsync(browser, "/chart-zoom");
-        var chart = page.Tb().Chart("Readings").Chart;
+        var chart = page.Tb().Chart("Readings").Element;
         var plot = chart.Locator("[data-part=plot]");
         var marks = plot.Locator(".tb-chart__marks");
         var view = page.GetByTestId("view");
@@ -84,7 +84,7 @@ public class ChartZoomTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task CtrlWheel_ShouldZoomAroundThePointerANotchAtATime_WhenTurnedEitherWay(string browser)
     {
         var page = await OpenAsync(browser, "/chart-zoom");
-        var plot = page.Tb().Chart("Readings").Chart.Locator("[data-part=plot]");
+        var plot = page.Tb().Chart("Readings").Element.Locator("[data-part=plot]");
         var view = page.GetByTestId("view");
         await Expect(plot).ToHaveAttributeAsync("data-ready", "");
         var box = (await plot.BoundingBoxAsync())!;
@@ -143,7 +143,7 @@ public class ChartZoomTests(BrowserFixture fixture) : BrowserTest(fixture)
         string browser)
     {
         var page = await OpenAsync(browser, "/chart-zoom");
-        var plot = page.Tb().Chart("Rungs").Chart.Locator("[data-part=plot]");
+        var plot = page.Tb().Chart("Rungs").Element.Locator("[data-part=plot]");
         var view = page.GetByTestId("turned");
         await Expect(plot).ToHaveAttributeAsync("data-ready", "");
 

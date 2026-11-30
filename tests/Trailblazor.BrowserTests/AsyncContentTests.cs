@@ -20,7 +20,7 @@ public class AsyncContentTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.PressAsync("Enter");
         await Expect(page.GetByText("Dawn hikers")).ToBeVisibleAsync();
 
-        await Expect(groups.Region).ToBeFocusedAsync();
+        await Expect(groups.Element).ToBeFocusedAsync();
         Assert.Equal(AsyncContentState.Content, await groups.StateAsync());
     }
 }

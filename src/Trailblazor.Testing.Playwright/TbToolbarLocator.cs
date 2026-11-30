@@ -6,7 +6,7 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbToolbarLocator(ILocator scope, string? name)
 {
     /// <summary>The toolbar.</summary>
-    public ILocator Toolbar => Scope.ByRole(scope, AriaRole.Toolbar, name).And(scope.Locator(".tb-toolbar"));
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Toolbar, name).And(scope.Locator(".tb-toolbar"));
 
     /// <summary>Clicks the toolbar's button with this name, as a user does, once the toolbar has fitted its buttons,
     /// and waits until the app's handler has run. A button that moved into the overflow menu is chosen from that menu
@@ -14,21 +14,21 @@ public sealed class TbToolbarLocator(ILocator scope, string? name)
     /// the toolbar doesn't have, or a static page, where the buttons do nothing.</summary>
     public async Task ClickAsync(string button)
     {
-        await Toolbar.WaitForAsync(new() { State = WaitForSelectorState.Attached });
-        if (await Toolbar.GetAttributeAsync("data-static") is not null)
+        await Element.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        if (await Element.GetAttributeAsync("data-static") is not null)
         {
             throw new InvalidOperationException("On a static page the toolbar's buttons do nothing; render the page "
                 + "interactively to use them.");
         }
 
-        await Assertions.Expect(Toolbar).ToHaveAttributeAsync("data-ready", "");
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
         // A resize refits the toolbar a frame later and can move a button into the overflow menu, so this waits a frame
         // for the toolbar's resize observer to mark the fit, then for that fit to finish.
-        await Toolbar.EvaluateAsync("toolbar => new Promise(done => requestAnimationFrame(() => setTimeout(done)))");
-        await Assertions.Expect(Toolbar).Not.ToHaveAttributeAsync("data-fitting", "");
+        await Element.EvaluateAsync("toolbar => new Promise(done => requestAnimationFrame(() => setTimeout(done)))");
+        await Assertions.Expect(Element).Not.ToHaveAttributeAsync("data-fitting", "");
         // The overflow menu's button, shown once a button moves into the menu, isn't one of the toolbar's own.
-        var shown = Toolbar.GetByRole(AriaRole.Button, new() { Name = button, Exact = true })
-            .And(Toolbar.Locator(":not([data-part=overflow] *)"));
+        var shown = Element.GetByRole(AriaRole.Button, new() { Name = button, Exact = true })
+            .And(Element.Locator(":not([data-part=overflow] *)"));
         if (await shown.CountAsync() > 0)
         {
             if (await shown.IsDisabledAsync())
@@ -40,7 +40,7 @@ public sealed class TbToolbarLocator(ILocator scope, string? name)
             return;
         }
 
-        var overflow = Toolbar.Locator("[data-part=overflow][data-shown]");
+        var overflow = Element.Locator("[data-part=overflow][data-shown]");
         if (await overflow.CountAsync() == 0)
         {
             throw new InvalidOperationException($"The toolbar has no button named \"{button}\".");

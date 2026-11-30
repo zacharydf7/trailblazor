@@ -12,7 +12,7 @@ public class BackToTopTests(BrowserFixture fixture) : BrowserTest(fixture)
     private static async Task<TbBackToTopLocator> ReadyAsync(IPage page)
     {
         var top = page.Tb().BackToTop();
-        await Expect(top.BackToTop).ToHaveAttributeAsync("data-ready", "");
+        await Expect(top.Element).ToHaveAttributeAsync("data-ready", "");
         return top;
     }
 

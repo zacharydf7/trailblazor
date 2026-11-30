@@ -9,9 +9,9 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/in-place-editor");
         var name = page.Tb().InPlaceEditor("Trail name");
-        await Expect(name.InPlaceEditor).ToHaveAttributeAsync("data-ready", "");
-        var display = name.InPlaceEditor.Locator("[data-part=display]");
-        var input = name.InPlaceEditor.GetByRole(AriaRole.Textbox, new() { Name = "Trail name" });
+        await Expect(name.Element).ToHaveAttributeAsync("data-ready", "");
+        var display = name.Element.Locator("[data-part=display]");
+        var input = name.Element.GetByRole(AriaRole.Textbox, new() { Name = "Trail name" });
         // A dialog around the editor closes on an Escape that reaches the page unused; this listener notes one.
         await page.EvaluateAsync("() => document.addEventListener('keydown', event => "
             + "window.escapeLeaked ||= event.key === 'Escape' && !event.defaultPrevented)");
@@ -21,7 +21,7 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(input).ToBeFocusedAsync();
         await page.Keyboard.TypeAsync("Ridge loop");
         await page.Keyboard.PressAsync("Enter");
-        await Expect(name.InPlaceEditor).Not.ToHaveAttributeAsync("data-editing", "");
+        await Expect(name.Element).Not.ToHaveAttributeAsync("data-editing", "");
         await Expect(display).ToBeFocusedAsync();
         Assert.Equal("Ridge loop", await name.TextAsync());
 
@@ -44,7 +44,7 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Keyboard.TypeAsync("Ridge loop");
         await page.Keyboard.PressAsync("Enter");
 
-        await Expect(name.InPlaceEditor).Not.ToHaveAttributeAsync("data-editing", "");
+        await Expect(name.Element).Not.ToHaveAttributeAsync("data-editing", "");
         Assert.Equal("Ridge loop", await name.TextAsync());
         await Expect(page.GetByTestId("submits")).ToHaveTextAsync("0");
     }

@@ -23,15 +23,15 @@ public sealed class TbPieChartLocator(ILocator scope, string? name)
         """;
 
     /// <summary>The chart's figure.</summary>
-    public ILocator Chart => Scope.ByRole(scope, AriaRole.Figure, name).And(scope.Locator("figure.tb-pie"));
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Figure, name).And(scope.Locator("figure.tb-pie"));
 
-    private ILocator Plot => Chart.Locator(":scope > .tb-pie__body > [data-part=plot]");
+    private ILocator Plot => Element.Locator(":scope > .tb-pie__body > [data-part=plot]");
 
     /// <summary>The labels of the chart's items, in order, those that have no slice too.</summary>
     public async Task<IReadOnlyList<string>> SlicesAsync()
     {
-        await Chart.WaitForAsync();
-        return await Chart.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
+        await Element.WaitForAsync();
+        return await Element.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
             + "'[data-part=table] tbody th')].map(heading => heading.textContent)");
     }
 
@@ -70,7 +70,7 @@ public sealed class TbPieChartLocator(ILocator scope, string? name)
 
     // The text of one of the two cells the data table has for this item: its value, then its share.
     private async Task<string> CellAsync(string slice, int column) =>
-        await Chart.Locator("[data-part=table] tbody tr").Nth(await RowAsync(slice)).Locator("td").Nth(column)
+        await Element.Locator("[data-part=table] tbody tr").Nth(await RowAsync(slice)).Locator("td").Nth(column)
             .EvaluateAsync<string>("cell => cell.textContent");
 
     // Which of the data table's rows, and so which of the items, has this label.

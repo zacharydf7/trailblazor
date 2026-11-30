@@ -356,7 +356,7 @@ public class OverlayTests(BrowserFixture fixture) : BrowserTest(fixture)
         var closable = page.GetByRole(AriaRole.Button, new() { Name = "Closable" });
 
         await closable.ClickAsync();
-        await Expect(overlay.Overlay).ToBeVisibleAsync();
+        await Expect(overlay.Element).ToBeVisibleAsync();
         var opened = await overlay.IsOpenAsync();
         await overlay.PressEscapeAsync();
         var afterEscape = await overlay.IsOpenAsync();

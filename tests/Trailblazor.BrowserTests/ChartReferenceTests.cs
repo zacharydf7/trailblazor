@@ -20,7 +20,7 @@ public class ChartReferenceTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task References_ShouldSitAtTheirValuesWithTheirTextOnThem_WhenDrawn(string browser)
     {
         var page = await OpenAsync(browser, "/examples/chart/references");
-        var chart = page.Tb().Chart(River).Chart;
+        var chart = page.Tb().Chart(River).Element;
         var plot = await chart.Locator("[data-part=plot]").BoundingBoxAsync();
         var line = await chart.Locator(".tb-chart__reference").First.EvaluateAsync<double[]>(Ends);
         var band = await chart.Locator(".tb-chart__band").BoundingBoxAsync();
@@ -51,7 +51,7 @@ public class ChartReferenceTests(BrowserFixture fixture) : BrowserTest(fixture)
         string browser)
     {
         var page = await OpenAsync(browser, "/examples/chart/references");
-        var chart = page.Tb().Chart(River).Chart;
+        var chart = page.Tb().Chart(River).Element;
         var plot = await chart.Locator("[data-part=plot]").BoundingBoxAsync();
         var line = await chart.Locator(".tb-chart__reference").Last.EvaluateAsync<double[]>(Ends);
         var storm = chart.Locator("[data-part=reference]").Filter(new() { HasText = "Storm" });
@@ -71,7 +71,7 @@ public class ChartReferenceTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task References_ShouldTakeTheirTonesAndLeaveThePointerToTheMarks_WhenDrawn(string browser)
     {
         var page = await OpenAsync(browser, "/examples/chart/references");
-        var chart = page.Tb().Chart(River).Chart;
+        var chart = page.Tb().Chart(River).Element;
 
         await Expect(chart.Locator(".tb-chart__reference").First).ToHaveCSSAsync("stroke",
             await SystemColorAsync(page, "var(--tb-color-danger-text)"));
@@ -94,7 +94,7 @@ public class ChartReferenceTests(BrowserFixture fixture) : BrowserTest(fixture)
         string browser)
     {
         var page = await OpenAsync(browser, "/chart-reference");
-        var chart = page.Tb().Chart("Hikers by trail").Chart;
+        var chart = page.Tb().Chart("Hikers by trail").Element;
 
         foreach (var direction in new[] { "ltr", "rtl" })
         {
@@ -136,7 +136,7 @@ public class ChartReferenceTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Reference_ShouldBeInTheMutedTextColor_WhenItHasNoTone(string browser)
     {
         var page = await OpenAsync(browser, "/chart-reference");
-        var chart = page.Tb().Chart("Hikers by trail").Chart;
+        var chart = page.Tb().Chart("Hikers by trail").Element;
         var muted = await SystemColorAsync(page, "var(--tb-color-text-muted)");
 
         await Expect(chart.Locator(".tb-chart__band")).ToHaveCSSAsync("fill", muted);
@@ -148,7 +148,7 @@ public class ChartReferenceTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/chart/references",
             new() { ForcedColors = ForcedColors.Active });
-        var chart = page.Tb().Chart(River).Chart;
+        var chart = page.Tb().Chart(River).Element;
         var text = await SystemColorAsync(page, "CanvasText");
 
         // The line keeps its dashes, and the band has a dotted outline in place of its tint.

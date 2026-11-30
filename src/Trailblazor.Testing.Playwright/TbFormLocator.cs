@@ -7,14 +7,14 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbFormLocator(ILocator scope, string? name)
 {
     /// <summary>The form element.</summary>
-    public ILocator Form => (name is null ? scope.Locator("form.tb-form")
+    public ILocator Element => (name is null ? scope.Locator("form.tb-form")
         : scope.GetByRole(AriaRole.Form, new() { Name = name, Exact = true }).And(scope.Locator("form.tb-form")));
 
     /// <summary>The messages the form's fields show, in order.</summary>
     public async Task<IReadOnlyList<string>> ErrorsAsync()
     {
-        await Form.WaitForAsync();
-        return [.. (await Form.Locator("[data-part=error] [data-part=message]").AllTextContentsAsync())
+        await Element.WaitForAsync();
+        return [.. (await Element.Locator("[data-part=error] [data-part=message]").AllTextContentsAsync())
             .Select(text => text.Trim())];
     }
 
@@ -26,19 +26,19 @@ public sealed class TbFormLocator(ILocator scope, string? name)
     /// posts with the browser, without the wait.</summary>
     public async Task SubmitAsync()
     {
-        await Form.WaitForAsync();
+        await Element.WaitForAsync();
         const string Submit = "form => form.requestSubmit()";
-        if (await Form.GetAttributeAsync("data-static") is not null)
+        if (await Element.GetAttributeAsync("data-static") is not null)
         {
-            await Form.EvaluateAsync(Submit);
+            await Element.EvaluateAsync(Submit);
             return;
         }
 
         // A prerendered form is replaced once the page is interactive, and would lose the submit.
-        await Assertions.Expect(Form).ToHaveAttributeAsync("data-submits", new Regex(@"^\d+$"));
-        await Commit.CountedAsync(Form, "data-submits", async () =>
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-submits", new Regex(@"^\d+$"));
+        await Commit.CountedAsync(Element, "data-submits", async () =>
         {
-            await Form.EvaluateAsync(Submit);
+            await Element.EvaluateAsync(Submit);
             return true;
         });
     }

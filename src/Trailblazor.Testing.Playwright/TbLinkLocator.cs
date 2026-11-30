@@ -7,7 +7,7 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbLinkLocator(ILocator scope, string name)
 {
     /// <summary>The link, or the button a link without an address renders.</summary>
-    public ILocator Link => scope.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })
+    public ILocator Element => scope.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })
         .Or(scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })).And(scope.Locator(".tb-link"));
 
     /// <summary>Clicks the link, as a user does, once the page is interactive, and waits until the app has run its
@@ -17,32 +17,32 @@ public sealed class TbLinkLocator(ILocator scope, string name)
     /// <see cref="TimeoutException"/> that lists the links there.</summary>
     public async Task ClickAsync()
     {
-        await Lookup.FoundAsync(Link, scope.GetByRole(AriaRole.Link).Or(scope.GetByRole(AriaRole.Button))
+        await Lookup.FoundAsync(Element, scope.GetByRole(AriaRole.Link).Or(scope.GetByRole(AriaRole.Button))
             .And(scope.Locator(".tb-link")), "link", name);
 
-        await Link.WaitForAsync();
-        if (await Link.GetAttributeAsync("data-static") is not null)
+        await Element.WaitForAsync();
+        if (await Element.GetAttributeAsync("data-static") is not null)
         {
             await ThrowIfDisabledAsync();
-            if (await Link.GetAttributeAsync("href") is null)
+            if (await Element.GetAttributeAsync("href") is null)
             {
                 throw new InvalidOperationException("On a static page a link without an address does nothing; render "
                     + "the page interactively to use it.");
             }
 
-            await Link.ClickAsync();
+            await Element.ClickAsync();
             return;
         }
 
         // A prerendered link is replaced once the page is interactive, and would lose the click's OnClick.
-        await Assertions.Expect(Link).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-clicks", new Regex(@"^\d+$"));
         await ThrowIfDisabledAsync();
-        await Commit.ClickedAsync(Link);
+        await Commit.ClickedAsync(Element);
     }
 
     private async Task ThrowIfDisabledAsync()
     {
-        if (await Link.IsDisabledAsync() || await Link.GetAttributeAsync("aria-disabled") == "true")
+        if (await Element.IsDisabledAsync() || await Element.GetAttributeAsync("aria-disabled") == "true")
         {
             throw new InvalidOperationException("The link is disabled, so a user can't click it.");
         }

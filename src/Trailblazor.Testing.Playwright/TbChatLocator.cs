@@ -6,7 +6,7 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbChatLocator(ILocator scope, string? name)
 {
     /// <summary>The chat's region.</summary>
-    public ILocator Chat => Scope.ByRole(scope, AriaRole.Region, name).And(scope.Locator("section.tb-chat"));
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Region, name).And(scope.Locator("section.tb-chat"));
 
     /// <summary>Each message, oldest first, as its author's name and its text, such as <c>"Robin: Meet at nine"</c>.
     /// </summary>
@@ -16,8 +16,8 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     // A Markdown message's blocks come one to a line, as screen readers hear it.
     private async Task<string[][]> AuthorsAndBodiesAsync()
     {
-        await Chat.WaitForAsync();
-        return await Chat.Locator(":scope > [data-part=messages] > [data-part=message]").EvaluateAllAsync<string[][]>("""
+        await Element.WaitForAsync();
+        return await Element.Locator(":scope > [data-part=messages] > [data-part=message]").EvaluateAllAsync<string[][]>("""
             messages => messages.map(message => {
                 const body = message.querySelector('[data-part=body]');
                 let text = body.textContent;
@@ -44,8 +44,8 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     /// <summary>Who the chat says is typing, such as <c>"Robin is typing…"</c>, or null when no one is.</summary>
     public async Task<string?> TypingAsync()
     {
-        await Chat.WaitForAsync();
-        var typing = Chat.Locator(":scope > [data-part=typing]");
+        await Element.WaitForAsync();
+        var typing = Element.Locator(":scope > [data-part=typing]");
         return await typing.CountAsync() == 0 ? null : (await typing.TextContentAsync())?.Trim();
     }
 
@@ -55,7 +55,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     {
         var input = await ComposerAsync();
         await input.FillAsync(text);
-        await Commit.CountedAsync(Chat, "data-commits", async () =>
+        await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             await input.PressAsync("Enter");
             return true;
@@ -68,7 +68,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     public async Task ChooseSuggestionAsync(string suggestion)
     {
         await ComposerAsync();
-        var button = Chat.Locator(":scope > [data-part=suggestions] [data-part=suggestion]")
+        var button = Element.Locator(":scope > [data-part=suggestions] [data-part=suggestion]")
             .GetByText(suggestion, new() { Exact = true });
         if (await button.CountAsync() == 0)
         {
@@ -80,7 +80,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
             throw new InvalidOperationException("The suggestions wait while a message is being sent or Stop shows.");
         }
 
-        await Commit.CountedAsync(Chat, "data-commits", async () =>
+        await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             await button.ClickAsync();
             return true;
@@ -98,7 +98,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
             throw new InvalidOperationException($"This chat has no message \"{text}\".");
         }
 
-        var retry = Chat.Locator(":scope > [data-part=messages] > [data-part=message]").Nth(at)
+        var retry = Element.Locator(":scope > [data-part=messages] > [data-part=message]").Nth(at)
             .Locator("[data-part=retry]");
         if (await retry.CountAsync() == 0)
         {
@@ -112,8 +112,8 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         }
 
         // A click counts only once the page is interactive, which data-ready marks.
-        await Assertions.Expect(Chat).ToHaveAttributeAsync("data-ready", "");
-        await Commit.CountedAsync(Chat, "data-commits", async () =>
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             await retry.ClickAsync();
             return true;
@@ -125,8 +125,8 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     /// one. A chat without <c>HasOlder</c> or <c>OnLoadOlder</c> throws.</summary>
     public async Task LoadOlderAsync()
     {
-        await Chat.WaitForAsync();
-        var feed = Chat.Locator(":scope > [data-part=messages]");
+        await Element.WaitForAsync();
+        var feed = Element.Locator(":scope > [data-part=messages]");
         if (await feed.GetAttributeAsync("data-older") is null)
         {
             throw new InvalidOperationException("This chat has no older messages to load: HasOlder is off, or it has no "
@@ -134,8 +134,8 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         }
 
         // The script asks for older messages only once it has attached, which data-ready marks.
-        await Assertions.Expect(Chat).ToHaveAttributeAsync("data-ready", "");
-        await Commit.CountedAsync(Chat, "data-commits", async () =>
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+        await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             // A feed already at its top fires no scroll event of its own.
             await feed.EvaluateAsync("feed => { feed.scrollTop = 0; feed.dispatchEvent(new Event('scroll')); }");
@@ -149,14 +149,14 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     public async Task StopAsync()
     {
         await ComposerAsync();
-        var stop = Chat.Locator("[data-part=send][data-stop]");
+        var stop = Element.Locator("[data-part=send][data-stop]");
         if (await stop.CountAsync() == 0)
         {
             throw new InvalidOperationException("The chat shows no Stop button: no message is streaming, or it has no "
                 + "OnStop.");
         }
 
-        await Commit.CountedAsync(Chat, "data-commits", async () =>
+        await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             await stop.ClickAsync();
             return true;
@@ -177,7 +177,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
     private async Task AttachAsync(Func<ILocator, Task> choose, IEnumerable<string?> names)
     {
         await ComposerAsync();
-        var input = Chat.Locator(":scope > [data-part=composer] [data-part=attach] input[type=file]");
+        var input = Element.Locator(":scope > [data-part=composer] [data-part=attach] input[type=file]");
         if (await input.CountAsync() == 0)
         {
             throw new InvalidOperationException("This chat doesn't take files; turn AllowAttachments on.");
@@ -191,15 +191,15 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         await choose(input);
         foreach (var file in names)
         {
-            await Assertions.Expect(Chat.Locator(":scope > [data-part=composer] [data-part=chosen]")
+            await Assertions.Expect(Element.Locator(":scope > [data-part=composer] [data-part=chosen]")
                 .GetByText(file!, new() { Exact = true })).ToBeVisibleAsync();
         }
     }
 
     private async Task<ILocator> ComposerAsync()
     {
-        await Chat.WaitForAsync();
-        var input = Chat.Locator(":scope > [data-part=composer] [data-part=input]");
+        await Element.WaitForAsync();
+        var input = Element.Locator(":scope > [data-part=composer] [data-part=input]");
         if (await input.CountAsync() == 0)
         {
             throw new InvalidOperationException("This chat has no composer; turn ShowComposer on.");
@@ -211,7 +211,7 @@ public sealed class TbChatLocator(ILocator scope, string? name)
         }
 
         // Enter sends only once the script has attached, which data-ready marks.
-        await Assertions.Expect(Chat).ToHaveAttributeAsync("data-ready", "");
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
         return input;
     }
 }

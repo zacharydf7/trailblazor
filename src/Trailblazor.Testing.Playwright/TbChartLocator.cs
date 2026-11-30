@@ -35,23 +35,23 @@ public sealed class TbChartLocator(ILocator scope, string? name)
         """;
 
     /// <summary>The chart's figure.</summary>
-    public ILocator Chart => Scope.ByRole(scope, AriaRole.Figure, name).And(scope.Locator("figure.tb-chart"));
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Figure, name).And(scope.Locator("figure.tb-chart"));
 
-    private ILocator Plot => Chart.Locator(":scope > .tb-chart__body > [data-part=plot]");
+    private ILocator Plot => Element.Locator(":scope > .tb-chart__body > [data-part=plot]");
 
     /// <summary>The names of the chart's series, in the order its legend and data table list them.</summary>
     public async Task<IReadOnlyList<string>> SeriesAsync()
     {
-        await Chart.WaitForAsync();
-        return await Chart.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
+        await Element.WaitForAsync();
+        return await Element.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
             + "'[data-part=table] thead tr > :not(:first-child)')].map(heading => heading.textContent)");
     }
 
     /// <summary>What the chart's items are called along it, in order.</summary>
     public async Task<IReadOnlyList<string>> PlacesAsync()
     {
-        await Chart.WaitForAsync();
-        return await Chart.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
+        await Element.WaitForAsync();
+        return await Element.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
             + "'[data-part=table] tbody th')].map(heading => heading.textContent)");
     }
 
@@ -59,8 +59,8 @@ public sealed class TbChartLocator(ILocator scope, string? name)
     /// the chart lists them under its data table. A chart without any gives an empty list.</summary>
     public async Task<IReadOnlyList<string>> ReferencesAsync()
     {
-        await Chart.WaitForAsync();
-        return await Chart.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
+        await Element.WaitForAsync();
+        return await Element.EvaluateAsync<string[]>("chart => [...chart.querySelectorAll("
             + "'[data-part=references] li')].map(item => item.textContent)");
     }
 
@@ -86,14 +86,14 @@ public sealed class TbChartLocator(ILocator scope, string? name)
             throw new InvalidOperationException(Missing(column < 0 ? "series" : "place", series, place));
         }
 
-        return Chart.Locator("[data-part=table] tbody tr").Nth(row).Locator("td").Nth(column);
+        return Element.Locator("[data-part=table] tbody tr").Nth(row).Locator("td").Nth(column);
     }
 
     /// <summary>Whether this series is hidden: left out of the drawing, with its values still in the data table. A
     /// series the chart doesn't have throws.</summary>
     public async Task<bool> IsSeriesHiddenAsync(string series) => !(await SeriesAsync()).Contains(series)
         ? throw new InvalidOperationException(Missing("series", series, ""))
-        : !await Chart.EvaluateAsync<bool>(Drawn, series);
+        : !await Element.EvaluateAsync<bool>(Drawn, series);
 
     /// <summary>Hides this series, if it shows, by pressing its button in the legend, and waits for the app's
     /// <c>HiddenChanged</c> to run. A series the chart doesn't have throws, and so does a legend with no buttons: a
@@ -114,8 +114,8 @@ public sealed class TbChartLocator(ILocator scope, string? name)
             return;
         }
 
-        var button = Chart.Locator("[data-part=legend] button")
-            .And(Chart.GetByRole(AriaRole.Button, new() { Name = series, Exact = true }));
+        var button = Element.Locator("[data-part=legend] button")
+            .And(Element.GetByRole(AriaRole.Button, new() { Name = series, Exact = true }));
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException($"The chart's legend has no button for \"{series}\".");
@@ -161,21 +161,21 @@ public sealed class TbChartLocator(ILocator scope, string? name)
     /// interactive first.</summary>
     public async Task<string?> ViewAsync()
     {
-        await Chart.WaitForAsync();
+        await Element.WaitForAsync();
         // A prerendered chart has no zoom buttons until the page is interactive.
         if (await Plot.GetAttributeAsync("data-static") is null)
         {
             await Assertions.Expect(Plot).ToHaveAttributeAsync("data-ready", "");
         }
 
-        return await Chart.EvaluateAsync<string?>(
+        return await Element.EvaluateAsync<string?>(
             "chart => chart.querySelector('[data-part=zoom] [data-part=view]')?.textContent ?? null");
     }
 
     /// <summary>Whether a zoomable chart shows only part of its scale.</summary>
     public async Task<bool> IsZoomedAsync()
     {
-        await Chart.WaitForAsync();
+        await Element.WaitForAsync();
         return await Plot.GetAttributeAsync("data-zoomed") is not null;
     }
 
@@ -206,7 +206,7 @@ public sealed class TbChartLocator(ILocator scope, string? name)
 
     private async Task PressZoomAsync(string part, string cannot)
     {
-        await Chart.WaitForAsync();
+        await Element.WaitForAsync();
         if (await Plot.GetAttributeAsync("data-static") is not null)
         {
             throw new InvalidOperationException("The chart has no zoom buttons: the page is static.");
@@ -214,7 +214,7 @@ public sealed class TbChartLocator(ILocator scope, string? name)
 
         // A prerendered chart has no zoom buttons until the page is interactive.
         await Assertions.Expect(Plot).ToHaveAttributeAsync("data-ready", "");
-        var button = Chart.Locator($"[data-part=zoom] [data-part={part}]");
+        var button = Element.Locator($"[data-part=zoom] [data-part={part}]");
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException("The chart has no zoom buttons: its TbXAxis isn't Zoomable.");

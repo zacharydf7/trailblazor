@@ -11,7 +11,7 @@ public class RibbonContextTabsTests(BrowserFixture fixture) : BrowserTest(fixtur
     private async Task<IPage> OpenWithTheTableSelectedAsync(string browser, BrowserNewContextOptions? options = null)
     {
         var page = await OpenAsync(browser, "/examples/ribbon", options);
-        await Expect(page.Tb().Ribbon("Trail journal").Ribbon).ToHaveAttributeAsync("data-ready", "");
+        await Expect(page.Tb().Ribbon("Trail journal").Element).ToHaveAttributeAsync("data-ready", "");
         await page.GetByRole(AriaRole.Checkbox, new() { Name = "Select the table" }).CheckAsync();
         await Expect(Tab(page, "Table layout")).ToBeVisibleAsync();
         return page;
@@ -77,7 +77,7 @@ public class RibbonContextTabsTests(BrowserFixture fixture) : BrowserTest(fixtur
     {
         var page = await OpenAsync(browser, "/examples/ribbon");
         var ribbon = page.Tb().Ribbon("Trail journal");
-        await Expect(ribbon.Ribbon).ToHaveAttributeAsync("data-ready", "");
+        await Expect(ribbon.Element).ToHaveAttributeAsync("data-ready", "");
         await ribbon.SelectAsync("Proof");
         var table = page.GetByRole(AriaRole.Checkbox, new() { Name = "Select the table" });
 
@@ -99,7 +99,7 @@ public class RibbonContextTabsTests(BrowserFixture fixture) : BrowserTest(fixtur
     public async Task ContextTab_ShouldHandItsFocusToTheTabSelectedAgain_WhenItGoesAwayWithFocus(string browser)
     {
         var page = await OpenAsync(browser, "/ribbon-context");
-        await Expect(page.Tb().Ribbon("Sketchbook").Ribbon).ToHaveAttributeAsync("data-ready", "");
+        await Expect(page.Tb().Ribbon("Sketchbook").Element).ToHaveAttributeAsync("data-ready", "");
         await Expect(page.GetByRole(AriaRole.Tablist, new() { Name = "Sketchbook" }))
             .ToHaveAttributeAsync("data-ready", "");
         await Tab(page, "Design").ClickAsync();
@@ -118,7 +118,7 @@ public class RibbonContextTabsTests(BrowserFixture fixture) : BrowserTest(fixtur
     public async Task ContextTab_ShouldHandFocusToTheTabTheAppSelects_WhenTheAppSelectsOneAsItGoesAway(string browser)
     {
         var page = await OpenAsync(browser, "/ribbon-context");
-        await Expect(page.Tb().Ribbon("Sketchbook").Ribbon).ToHaveAttributeAsync("data-ready", "");
+        await Expect(page.Tb().Ribbon("Sketchbook").Element).ToHaveAttributeAsync("data-ready", "");
         await Expect(page.GetByRole(AriaRole.Tablist, new() { Name = "Sketchbook" }))
             .ToHaveAttributeAsync("data-ready", "");
         await Tab(page, "Design").ClickAsync();
@@ -137,7 +137,7 @@ public class RibbonContextTabsTests(BrowserFixture fixture) : BrowserTest(fixtur
     public async Task ContextTab_ShouldHandFocusToTheTabTheAppSelects_WhenTheRibbonIsBoundByIndex(string browser)
     {
         var page = await OpenAsync(browser, "/ribbon-context");
-        await Expect(page.Tb().Ribbon("Ledger").Ribbon).ToHaveAttributeAsync("data-ready", "");
+        await Expect(page.Tb().Ribbon("Ledger").Element).ToHaveAttributeAsync("data-ready", "");
         await Expect(page.GetByRole(AriaRole.Tablist, new() { Name = "Ledger" }))
             .ToHaveAttributeAsync("data-ready", "");
         await Tab(page, "Totals").ClickAsync();

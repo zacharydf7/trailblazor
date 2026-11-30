@@ -27,7 +27,7 @@ public class KanbanVirtualizeTests(BrowserFixture fixture) : BrowserTest(fixture
     public async Task Kanban_ShouldDrawOnlyTheCardsNearTheView_WhenAColumnHoldsTwoThousand(string browser)
     {
         var page = await OpenReadyAsync(browser);
-        var board = page.Tb().Kanban("Survey work").Kanban;
+        var board = page.Tb().Kanban("Survey work").Element;
         await Expect(Card(page, "Check marker 1")).ToHaveAttributeAsync("aria-setsize", "2000");
         Assert.InRange(await Backlog(page).Locator(":scope > [data-part=item]").CountAsync(), 5, 60);
 
@@ -60,7 +60,7 @@ public class KanbanVirtualizeTests(BrowserFixture fixture) : BrowserTest(fixture
     public async Task Kanban_ShouldKeepTheFocusedCardAndMoveIt_WhenTheBoardIsScrolledAway(string browser)
     {
         var page = await OpenReadyAsync(browser);
-        var board = page.Tb().Kanban("Survey work").Kanban;
+        var board = page.Tb().Kanban("Survey work").Element;
         await Handle(page, "Check marker 2").FocusAsync();
 
         await board.EvaluateAsync("board => board.scrollTop = board.scrollHeight");

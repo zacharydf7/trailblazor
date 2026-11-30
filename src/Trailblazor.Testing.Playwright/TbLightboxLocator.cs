@@ -9,7 +9,7 @@ public sealed class TbLightboxLocator(ILocator scope, string? title)
     private readonly TbDialogLocator _dialog = new(scope, title);
 
     /// <summary>The lightbox's dialog.</summary>
-    public ILocator Lightbox => (title is null ? scope.GetByRole(AriaRole.Dialog)
+    public ILocator Element => (title is null ? scope.GetByRole(AriaRole.Dialog)
         : scope.GetByRole(AriaRole.Dialog, new() { Name = title, Exact = true }))
         .And(scope.Locator("dialog.tb-lightbox:not([data-leaving])"));
 
@@ -91,5 +91,5 @@ public sealed class TbLightboxLocator(ILocator scope, string? title)
         await button.ClickAsync();
     }
 
-    private ILocator Part(string part) => Lightbox.Locator($"[data-part={part}]");
+    private ILocator Part(string part) => Element.Locator($"[data-part={part}]");
 }

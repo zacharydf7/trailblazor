@@ -11,21 +11,21 @@ public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
         "[data-part=breadcrumb] > [data-part=link], [data-part=breadcrumb] > [data-part=text]";
 
     /// <summary>The trail's navigation landmark.</summary>
-    public ILocator Trail => Scope.ByRole(scope, AriaRole.Navigation, name).And(scope.Locator(".tb-breadcrumbs"));
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Navigation, name).And(scope.Locator(".tb-breadcrumbs"));
 
     /// <summary>The items' texts, from the top of the site down to the current page. Steps folded into the "…"
     /// button aren't included.</summary>
     public async Task<IReadOnlyList<string>> ItemsAsync()
     {
-        await Trail.WaitForAsync();
-        return [.. (await Trail.Locator(Labels).AllTextContentsAsync()).Select(text => text.Trim())];
+        await Element.WaitForAsync();
+        return [.. (await Element.Locator(Labels).AllTextContentsAsync()).Select(text => text.Trim())];
     }
 
     /// <summary>The text of the item marked as the current page, or null when none is.</summary>
     public async Task<string?> CurrentAsync()
     {
-        await Trail.WaitForAsync();
-        var current = Trail.Locator(Labels).And(scope.Locator("[aria-current=page]"));
+        await Element.WaitForAsync();
+        var current = Element.Locator(Labels).And(scope.Locator("[aria-current=page]"));
         return await current.CountAsync() == 0 ? null : (await current.TextContentAsync())?.Trim();
     }
 
@@ -33,13 +33,13 @@ public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
     /// is chosen from its menu. It throws for an item without a link.</summary>
     public async Task FollowAsync(string item)
     {
-        await Trail.WaitForAsync();
-        var label = Trail.Locator(Labels).Filter(new() { HasTextRegex = new Regex($@"^\s*{Regex.Escape(item)}\s*$") });
+        await Element.WaitForAsync();
+        var label = Element.Locator(Labels).Filter(new() { HasTextRegex = new Regex($@"^\s*{Regex.Escape(item)}\s*$") });
         var count = await label.CountAsync();
-        var fold = Trail.Locator("[data-part=breadcrumb-fold] [aria-haspopup=menu]");
+        var fold = Element.Locator("[data-part=breadcrumb-fold] [aria-haspopup=menu]");
         if (count == 0 && await fold.CountAsync() == 1)
         {
-            await new TbMenuLocator(Trail, fold).ChooseAsync(item);
+            await new TbMenuLocator(Element, fold).ChooseAsync(item);
             return;
         }
 

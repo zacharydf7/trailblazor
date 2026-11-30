@@ -7,23 +7,23 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbVirtualListLocator(ILocator scope, string? name)
 {
     /// <summary>The list: a feed, or a group while it has no items.</summary>
-    public ILocator Feed => Scope.ByRole(scope, AriaRole.Feed, name).Or(Scope.ByRole(scope, AriaRole.Group, name))
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Feed, name).Or(Scope.ByRole(scope, AriaRole.Group, name))
         .And(scope.Locator(".tb-virtual-list"));
 
     /// <summary>How many items the list has, drawn or not, once it has drawn its first items or its empty content.
     /// With a <c>PageProvider</c> that hasn't said where its items end, it's the items loaded so far.</summary>
     public async Task<int> CountAsync()
     {
-        await Feed.WaitForAsync();
+        await Element.WaitForAsync();
         // Virtualize asks an ItemsProvider for items only once the browser reports the view, so until it draws what
         // came back, the count is still 0.
-        if (await Feed.GetAttributeAsync("data-static") is null)
+        if (await Element.GetAttributeAsync("data-static") is null)
         {
-            await Feed.Locator(":scope > :is([data-part=item], [data-part=empty])").First.WaitForAsync();
-            await Assertions.Expect(Feed).ToHaveAttributeAsync("aria-busy", "false");
+            await Element.Locator(":scope > :is([data-part=item], [data-part=empty])").First.WaitForAsync();
+            await Assertions.Expect(Element).ToHaveAttributeAsync("aria-busy", "false");
         }
 
-        return int.Parse((await Feed.GetAttributeAsync("data-count"))!, CultureInfo.InvariantCulture);
+        return int.Parse((await Element.GetAttributeAsync("data-count"))!, CultureInfo.InvariantCulture);
     }
 
     /// <summary>The item at this index, from 0. The list draws only the items near its view, so this scrolls the
@@ -33,15 +33,15 @@ public sealed class TbVirtualListLocator(ILocator scope, string? name)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         var count = await CountAsync();
-        var room = await Feed.GetAttributeAsync("data-room") is { } more
+        var room = await Element.GetAttributeAsync("data-room") is { } more
             ? int.Parse(more, CultureInfo.InvariantCulture) : count;
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, room);
-        var item = Feed.Locator($":scope > [data-part=item][data-index='{index}']");
+        var item = Element.Locator($":scope > [data-part=item][data-index='{index}']");
         // A static page draws every item.
-        if (await Feed.GetAttributeAsync("data-static") is null)
+        if (await Element.GetAttributeAsync("data-static") is null)
         {
-            await Assertions.Expect(Feed).ToHaveAttributeAsync("data-ready", "");
-            await Feed.EvaluateAsync(
+            await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
+            await Element.EvaluateAsync(
                 "(feed, index) => feed.dispatchEvent(new CustomEvent('tb-scroll-to', { detail: index }))", index);
         }
 

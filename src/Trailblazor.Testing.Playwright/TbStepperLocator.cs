@@ -6,26 +6,26 @@ namespace Trailblazor.Testing.Playwright;
 public sealed class TbStepperLocator(ILocator scope, string? name)
 {
     /// <summary>The stepper's list.</summary>
-    public ILocator Stepper => Scope.ByRole(scope, AriaRole.List, name).And(scope.Locator("ol[data-part=stepper]"));
+    public ILocator Element => Scope.ByRole(scope, AriaRole.List, name).And(scope.Locator("ol[data-part=stepper]"));
 
-    private ILocator Steps => Stepper.Locator(":scope > [data-part=step]");
+    private ILocator Steps => Element.Locator(":scope > [data-part=step]");
 
     // A vertical stepper's current step also holds its content, which can have titles of its own.
-    private ILocator Titles => Stepper.Locator(":scope > [data-part=step] > [data-part=step-button] [data-part=title], "
+    private ILocator Titles => Element.Locator(":scope > [data-part=step] > [data-part=step-button] [data-part=title], "
         + ":scope > [data-part=step] > [data-part=step-header] [data-part=title]");
 
     /// <summary>The steps' titles, in order.</summary>
     public async Task<IReadOnlyList<string>> StepsAsync()
     {
-        await Stepper.WaitForAsync();
+        await Element.WaitForAsync();
         return [.. (await Titles.AllTextContentsAsync()).Select(text => text.Trim())];
     }
 
     /// <summary>The title of the current step, or null when no step is current.</summary>
     public async Task<string?> CurrentAsync()
     {
-        await Stepper.WaitForAsync();
-        var current = Stepper.Locator(":scope > [data-part=step] > [aria-current=step] [data-part=title]");
+        await Element.WaitForAsync();
+        var current = Element.Locator(":scope > [data-part=step] > [aria-current=step] [data-part=title]");
         return await current.CountAsync() == 0 ? null : (await current.TextContentAsync())?.Trim();
     }
 
@@ -51,9 +51,9 @@ public sealed class TbStepperLocator(ILocator scope, string? name)
                 + "the current step in a linear stepper.");
         }
 
-        await Assertions.Expect(Stepper).ToHaveAttributeAsync("data-ready", "");
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
         // Clicking the current step changes nothing, so the app has nothing to answer.
-        await Commit.CountedAsync(Stepper, "data-commits", async () =>
+        await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             if (await button.GetAttributeAsync("aria-current") == "step")
             {
@@ -65,7 +65,7 @@ public sealed class TbStepperLocator(ILocator scope, string? name)
         });
         // The click's commit comes with the render that moves the stepper, unless a dialog the click opened is asking.
         if (await button.GetAttributeAsync("aria-current") == "step"
-            || await Stepper.Page.Locator("dialog[open]:not([data-tb-open-before])").CountAsync() > 0)
+            || await Element.Page.Locator("dialog[open]:not([data-tb-open-before])").CountAsync() > 0)
         {
             return;
         }
@@ -94,20 +94,20 @@ public sealed class TbStepperLocator(ILocator scope, string? name)
 
     // A vertical stepper's buttons are in the current step's content; a horizontal one's follow the list, after its
     // content.
-    private ILocator Navigation => Stepper.Locator(
-        ":scope > [data-part=step] > [data-part=content] > [data-part=navigation]").Or(Stepper.Locator(
+    private ILocator Navigation => Element.Locator(
+        ":scope > [data-part=step] > [data-part=content] > [data-part=navigation]").Or(Element.Locator(
         "xpath=following-sibling::*[position() <= 2][@data-part='navigation']"));
 
     private async Task PressAsync(string part, string name)
     {
-        await Assertions.Expect(Stepper).ToHaveAttributeAsync("data-ready", "");
+        await Assertions.Expect(Element).ToHaveAttributeAsync("data-ready", "");
         var button = Navigation.Locator($":scope > [data-part={part}]");
         if (await button.CountAsync() == 0)
         {
             throw new InvalidOperationException($"The stepper shows no {name} button.");
         }
 
-        await Commit.CountedAsync(Stepper, "data-commits", async () =>
+        await Commit.CountedAsync(Element, "data-commits", async () =>
         {
             await button.ClickAsync();
             return true;
