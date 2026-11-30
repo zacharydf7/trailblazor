@@ -1100,6 +1100,15 @@ public static class ExampleCatalog
                     + "stands for, and the legend's key stays the series'. Base the tone on the value itself, as "
                     + "this limit does, and say in text what the tone means: the data table and screen readers "
                     + "have the values, not the colors.", typeof(ChartItemToneExample)),
+                new("ramps", "Colors for values in order", "For series that are steps of one scale, such as ratings "
+                    + "from poor to excellent, give each a step of a ramp through `Color` rather than the series "
+                    + "colors. `--tb-chart-diverging-1` to `-9` run from blue through a gray midpoint at step 5 to "
+                    + "amber, for answers either side of a middle, and `--tb-chart-sequential-1` to `-9` run through "
+                    + "one blue from the least to the most, for amounts such as a range of heights. Steps 1, 2, 8 and "
+                    + "9 of the diverging ramp and steps 5 to 9 of the sequential one have 3:1 contrast against the "
+                    + "surface; the others are pale, so use them for marks with their values written on them. The "
+                    + "theming guide's [Chart colors](guides/theming#chart-colors) lists every step.",
+                    typeof(ChartRampExample)),
                 new("references", "Reference lines and bands", "A `TbReferenceLine` draws a dashed line across the "
                     + "plot at a `Value` of the value axis, such as a target or a limit, and a `TbReferenceBand` "
                     + "tints the plot between its `From` and its `To`, such as a usual range. Each needs a `Name`, "

@@ -15,6 +15,7 @@
         <TbTableOfContentsItem TargetId="other-stylesheets" Text="Other stylesheets" />
         <TbTableOfContentsItem TargetId="seeded-palette" Text="A palette from seed colors" />
         <TbTableOfContentsItem TargetId="custom-palette" Text="Your own palette" />
+        <TbTableOfContentsItem TargetId="chart-colors" Text="Chart colors" />
         <TbTableOfContentsItem TargetId="reduced-motion" Text="Reduced motion" />
         <TbTableOfContentsItem TargetId="token-reference" Text="Token reference" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -390,6 +391,44 @@
             <code>Palette.BuiltIn</code> lists the built-in palettes.
         </TbText>
         <CodeBlock Label="Program.cs" Code="@CustomPaletteOption" />
+
+        <DocsHeading Id="chart-colors" Text="Chart colors" Class="docs-section" />
+        <TbText>Charts take their colors from three sets of tokens, each with a light and a dark value:</TbText>
+        <ul>
+            <li>
+                <code>--tb-chart-series-1</code> to <code>-8</code>: a color for each series, in an order that keeps
+                neighbors easy to tell apart for color-blind readers. Each has 3:1 contrast against the surface.
+            </li>
+            <li>
+                <code>--tb-chart-sequential-1</code> to <code>-9</code>: one blue from the least value to the most,
+                for amounts in order, such as a range of heights or a heat map's cells.
+            </li>
+            <li>
+                <code>--tb-chart-diverging-1</code> to <code>-9</code>: blue below a gray midpoint at step 5 and amber
+                above it, for values either side of a middle, such as a change from last year or answers from poor to
+                excellent. Blue and amber stay apart for color-blind readers.
+            </li>
+        </ul>
+        <div class="docs-ramps" aria-hidden="true">
+            @foreach (var ramp in new[] { "series", "sequential", "diverging" })
+            {
+                <span>@ramp</span>
+                <span>
+                    @for (var step = 1; step <= (ramp == "series" ? 8 : 9); step++)
+                    {
+                        <span class="docs-swatch" style="@($"background: var(--tb-chart-{ramp}-{step})")"></span>
+                    }
+                </span>
+            }
+        </div>
+        <TbText>
+            On both ramps, more is further from the surface: the steps run light to dark in light mode and dark to light
+            in dark mode. Sequential steps 5 to 9 and diverging steps 1, 2, 8 and 9 have 3:1 contrast against the
+            surface. The other steps are pale, so use them for marks with their values written on them, or that the
+            reader doesn't need to pick out alone. A series takes a step through its <code>Color</code>, as the
+            chart's <a href="components/chart#ramps">Colors for values in order</a> shows. Set a token on the root, or
+            on an element, to change it there.
+        </TbText>
 
         <DocsHeading Id="reduced-motion" Text="Reduced motion" Class="docs-section" />
         <TbText>When the device asks for reduced motion:</TbText>

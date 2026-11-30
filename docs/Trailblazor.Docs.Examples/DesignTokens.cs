@@ -48,7 +48,7 @@ public static partial class DesignTokens
 
     public static bool IsColor(string name) =>
         name.Contains("color", StringComparison.Ordinal) || name.StartsWith("--tb-border-", StringComparison.Ordinal)
-        || name.StartsWith("--tb-chart-series", StringComparison.Ordinal);
+        || name.StartsWith("--tb-chart-", StringComparison.Ordinal);
 
     // What a theme token is for, from its name: the page's colors one by one, a tone's family by its suffix and the
     // scales by their prefix. A token none of these knows gets no role, which a test catches.
@@ -92,6 +92,11 @@ public static partial class DesignTokens
         _ when name.StartsWith("--tb-shadow", StringComparison.Ordinal) => "Shadow",
         _ when name.StartsWith("--tb-chart-series", StringComparison.Ordinal) =>
             $"A chart's {Ordinals[name[^1] - '1']} series",
+        "--tb-chart-diverging-5" => "The diverging ramp's midpoint, a gray",
+        _ when name.StartsWith("--tb-chart-sequential", StringComparison.Ordinal) =>
+            $"Step {name[^1]} of 9 on the sequential ramp, where 1 is the least",
+        _ when name.StartsWith("--tb-chart-diverging", StringComparison.Ordinal) =>
+            $"Step {name[^1]} of 9 on the diverging ramp, {(name[^1] < '5' ? "below" : "above")} its midpoint",
         _ when name.StartsWith("--tb-motion-duration", StringComparison.Ordinal) => "Animation length",
         _ when name.StartsWith("--tb-motion-easing", StringComparison.Ordinal) => "Animation curve",
         _ when name.StartsWith("--tb-focus-ring", StringComparison.Ordinal) => "The focus ring's width and offset",

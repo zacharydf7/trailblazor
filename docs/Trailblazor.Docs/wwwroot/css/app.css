@@ -897,6 +897,20 @@ code {
     vertical-align: middle;
 }
 
+/* The theming guide's chart colors, a row of swatches for each set of tokens. */
+.docs-ramps {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--tb-space-2) var(--tb-space-3);
+    align-items: center;
+    margin-block: var(--tb-space-3);
+    font-size: var(--tb-font-size-sm);
+}
+
+.docs-ramps .docs-swatch {
+    margin-inline-end: var(--tb-space-1);
+}
+
 .docs-brand-preview {
     display: grid;
     gap: var(--tb-space-3);

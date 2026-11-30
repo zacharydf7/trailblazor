@@ -633,6 +633,67 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, MemberData(nameof(BrowsersPalettesAndThemes))]
+    public async Task ChartColors_ShouldReachThreeToOneOnThePage_WhenAPaletteAndThemeAreApplied(string browser,
+        string palette, string theme)
+    {
+        var page = await OpenAsync(browser, "/tokens");
+        await page.EvaluateAsync("palette => document.documentElement.dataset.tbPalette = palette", palette);
+        await SetThemeAsync(page, theme);
+        string[] strong =
+        [
+            .. Enumerable.Range(1, 8).Select(step => $"--tb-chart-series-{step}"),
+            .. Enumerable.Range(5, 5).Select(step => $"--tb-chart-sequential-{step}"),
+            .. new[] { 1, 2, 8, 9 }.Select(step => $"--tb-chart-diverging-{step}"),
+        ];
+
+        var failures = new List<string>();
+        foreach (var background in new[] { "--tb-color-background", "--tb-color-surface" })
+        {
+            var under = await GetLuminanceAsync(page, background);
+            foreach (var token in strong)
+            {
+                var ratio = ContrastRatio(await GetLuminanceAsync(page, token), under);
+                if (ratio < 3)
+                {
+                    failures.Add($"{token} on {background}: {ratio:F2}");
+                }
+            }
+        }
+
+        Assert.Empty(failures);
+    }
+
+    // Only a browser resolves light-dark(), so this is where the dark steps are read in their real order.
+    [Theory, MemberData(nameof(BrowsersAndThemes))]
+    public async Task ChartRamps_ShouldMoveAwayFromTheSurfaceStepByStep_WhenAThemeIsApplied(string browser,
+        string theme)
+    {
+        var page = await OpenAsync(browser, "/tokens");
+        await SetThemeAsync(page, theme);
+        var surface = await GetLuminanceAsync(page, "--tb-color-surface");
+        async Task<double> RatioAsync(string token) => ContrastRatio(await GetLuminanceAsync(page, token), surface);
+
+        var sequential = new List<double>();
+        var diverging = new List<double>();
+        for (var step = 1; step <= 9; step++)
+        {
+            sequential.Add(await RatioAsync($"--tb-chart-sequential-{step}"));
+            diverging.Add(await RatioAsync($"--tb-chart-diverging-{step}"));
+        }
+
+        Assert.Equal(sequential.Order(), sequential);
+        Assert.Equal(9, sequential.Distinct().Count());
+        // The steps below the midpoint get further from the surface toward step 1, and the ones above toward step 9.
+        Assert.Equal(diverging.Take(5).OrderDescending(), diverging.Take(5));
+        Assert.Equal(diverging.Skip(4).Order(), diverging.Skip(4));
+        Assert.Equal(9, diverging.Distinct().Count());
+        // Light mode runs light to dark and dark mode dark to light.
+        var (first, last) = (await GetLuminanceAsync(page, "--tb-chart-sequential-1"),
+            await GetLuminanceAsync(page, "--tb-chart-sequential-9"));
+        Assert.True(theme == "light" ? first > last : first < last, $"{first:F3} then {last:F3}");
+    }
+
+    [Theory, MemberData(nameof(BrowsersPalettesAndThemes))]
     public async Task SliderTrack_ShouldReachThreeToOneOnTheSurface_WhenAPaletteAndThemeAreApplied(string browser,
         string palette, string theme)
     {

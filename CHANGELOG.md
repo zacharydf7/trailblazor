@@ -111,6 +111,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-29
 
+- The stylesheet has two ramps for charts, each from step 1, the least, to step 9, the most: `--tb-chart-sequential-1` to `-9` in one blue, and `--tb-chart-diverging-1` to `-9` from blue through a gray midpoint at step 5 to amber. More is further from the surface, so the steps run light to dark in light mode and dark to light in dark mode. `TbTokens.Theme` lists them, and a series takes one through its `Color`.
 - Each analyzer rule has a help link to its row in the analyzers guide (`https://trailblazor.dev/guides/analyzers#tb001`, and so on), so the editor opens it from the warning.
 - The analyzer has a new warning, TB016, for a `TelemetryName` built from data, such as `TelemetryName="@row.Id"` or `$"row-{row.Id}"`, which splits the counts and can record what people work on. A constant, a choice among constants, text whose only values are enums or bools, and a parameter or another object's `TelemetryName` passed along aren't reported.
 - The analyzer has a new warning, TB017, for an attribute written under the name a parameter had before it was renamed, such as `Visible` on a `TbOverlay`. Most components pass it on to their element, where it does nothing; one that takes no other attributes, such as `TbColumn`, throws as it renders. The warning gives the new name.

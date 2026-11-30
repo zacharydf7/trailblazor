@@ -353,6 +353,30 @@
         --tb-chart-series-7: light-dark(var(--tb-moss-700), var(--tb-moss-600));
         --tb-chart-series-8: var(--tb-teal-500);
 
+        /* Ramps for values in order: step 1 is the least and step 9 the most. More moves away from the surface, so
+           the steps run light to dark in light mode and dark to light in dark mode. Sequential steps 5 to 9 and
+           diverging steps 1, 2, 8 and 9 have 3:1 against the surface in both modes. */
+        --tb-chart-sequential-1: light-dark(var(--tb-blue-100), var(--tb-blue-900));
+        --tb-chart-sequential-2: light-dark(var(--tb-blue-200), var(--tb-blue-800));
+        --tb-chart-sequential-3: light-dark(var(--tb-blue-300), var(--tb-blue-700));
+        --tb-chart-sequential-4: light-dark(var(--tb-blue-400), var(--tb-blue-600));
+        --tb-chart-sequential-5: var(--tb-blue-500);
+        --tb-chart-sequential-6: light-dark(var(--tb-blue-600), var(--tb-blue-400));
+        --tb-chart-sequential-7: light-dark(var(--tb-blue-700), var(--tb-blue-300));
+        --tb-chart-sequential-8: light-dark(var(--tb-blue-800), var(--tb-blue-200));
+        --tb-chart-sequential-9: light-dark(var(--tb-blue-900), var(--tb-blue-100));
+
+        /* Blue below the midpoint and amber above it, which color-blind readers tell apart, around a gray. */
+        --tb-chart-diverging-1: light-dark(var(--tb-blue-800), var(--tb-blue-200));
+        --tb-chart-diverging-2: light-dark(var(--tb-blue-600), var(--tb-blue-400));
+        --tb-chart-diverging-3: light-dark(var(--tb-blue-400), var(--tb-blue-600));
+        --tb-chart-diverging-4: light-dark(var(--tb-blue-200), var(--tb-blue-800));
+        --tb-chart-diverging-5: light-dark(var(--tb-gray-100), var(--tb-gray-900));
+        --tb-chart-diverging-6: light-dark(var(--tb-amber-200), var(--tb-amber-800));
+        --tb-chart-diverging-7: light-dark(var(--tb-amber-400), var(--tb-amber-600));
+        --tb-chart-diverging-8: light-dark(var(--tb-amber-600), var(--tb-amber-400));
+        --tb-chart-diverging-9: light-dark(var(--tb-amber-800), var(--tb-amber-200));
+
         --tb-motion-duration-fast: 100ms;
         --tb-motion-duration-normal: 200ms;
         --tb-motion-duration-slow: 300ms;

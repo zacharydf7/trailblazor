@@ -1,0 +1,17 @@
+<TbChart Items="Facilities" X="facility => facility.Name" Title="How visitors rated each facility"
+         Stacking="ChartStacking.Percent" Horizontal Height="12rem">
+    <TbBarSeries Name="Poor" Value="facility => facility.Poor" Color="var(--tb-chart-diverging-1)" />
+    <TbBarSeries Name="Fair" Value="facility => facility.Fair" Color="var(--tb-chart-diverging-2)" />
+    <TbBarSeries Name="Good" Value="facility => facility.Good" Color="var(--tb-chart-diverging-8)" />
+    <TbBarSeries Name="Excellent" Value="facility => facility.Excellent" Color="var(--tb-chart-diverging-9)" />
+</TbChart>
+
+@code {
+    private static readonly Ratings[] Facilities =
+    [
+        new("Parking", 34, 51, 72, 23), new("Signposts", 12, 30, 96, 42), new("Huts", 8, 22, 81, 69),
+        new("Shuttle", 41, 38, 64, 17),
+    ];
+
+    private sealed record Ratings(string Name, int Poor, int Fair, int Good, int Excellent);
+}
