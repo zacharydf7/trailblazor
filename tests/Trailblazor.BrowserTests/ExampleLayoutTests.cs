@@ -16,13 +16,13 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
     };
 
     // Sections that overflow their frame or cut off what they hold on purpose, or until a design choice settles them.
-    private static readonly (string Example, string Section, string Reason)[] Allowed =
+    private static readonly (string Example, string Section, string View, string Reason)[] Allowed =
     [
-        ("field-row", "labels-beside", "A field row keeps its items on one line, so on a phone the two place names "
-            + "and the button leave each box narrower than its value."),
+        ("field-row", "labels-beside", "phone", "A field row keeps its items on one line, so on a phone the two fields "
+            + "and the button share the width and each box is narrower than the place name in it."),
     ];
 
-    // Examples whose picture fails to load on purpose, to show its fallback, name it missing-*.
+    // Examples that show a picture's fallback load a missing-* file on purpose, so its failed load isn't an error.
     private const string MissingPicture = "/missing-";
 
     // TRAILBLAZOR_GALLERY names a folder that gets a screenshot of each page, by browser and view, for a person to
@@ -62,8 +62,9 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
         await SetThemeAsync(page, theme);
         await WaitForFadesAsync(page);
 
-        var problems = (await page.EvaluateAsync<Problem[]>(Problems))
-            .Where(problem => !Allowed.Any(allowed => allowed.Example == example && allowed.Section == problem.Section))
+        var found = await page.EvaluateAsync<Found>(Problems);
+        var problems = found.Problems.Where(problem => !Allowed.Any(allowed => allowed.Example == example
+                && allowed.Section == problem.Section && allowed.View == view))
             .Select(problem => $"{problem.Section}: {problem.Text}").ToList();
         if (Gallery is not null)
         {
@@ -78,6 +79,7 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
             Assert.True(_errors.Count == 0, string.Join(Environment.NewLine, _errors));
         }
 
+        Assert.Equal(ExampleCatalog.Find(example)!.Sections.Count, found.Frames);
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
@@ -89,6 +91,13 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
     }
 
+    private sealed class Found
+    {
+        public int Frames { get; set; }
+
+        public Problem[] Problems { get; set; } = [];
+    }
+
     private sealed class Problem
     {
         public string Section { get; set; } = "";
@@ -97,15 +106,16 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     // A frame overflows when its content is wider than it, and an element cuts off what it holds when it hides its
-    // overflow and has more than fits. An element that ends its text with an ellipsis or clamps it to some lines means
-    // to, and a box a pixel or two across is a visually hidden label, which is meant to clip.
+    // overflow and has more than fits. Text cut short with an ellipsis or a line clamp is cut on purpose, and a box a
+    // pixel or two across is a visually hidden label, which is meant to clip.
     private const string Problems = """
         () => {
             const hides = value => value === 'hidden' || value === 'clip';
             const shown = element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
             const name = element => element.localName + [...element.classList].map(each => `.${each}`).join('');
             const problems = [];
-            for (const stage of document.querySelectorAll('.docs-example__stage')) {
+            const stages = document.querySelectorAll('.docs-example__stage');
+            for (const stage of stages) {
                 const section = stage.parentElement.querySelector('.docs-example__code').id.slice('code-'.length);
                 if (stage.scrollWidth > stage.clientWidth + 1) {
                     const by = stage.scrollWidth - stage.clientWidth;
@@ -126,7 +136,7 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
                 }
             }
 
-            return problems;
+            return { frames: stages.length, problems };
         }
         """;
 }

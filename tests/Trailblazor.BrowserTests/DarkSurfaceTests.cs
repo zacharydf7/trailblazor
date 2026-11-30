@@ -22,12 +22,12 @@ public class DarkSurfaceTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal(6, steps.Count);
         Assert.All(steps, step => Assert.True(step.Value >= MinimumStep,
-            $"{step.Key} stands {step.Value:F3} from the page, less than {MinimumStep}."));
+            $"{step.Key} is {step.Value:F3} from the page in OKLCH lightness, under the {MinimumStep} minimum."));
     }
 
     // For each surface, how far its background or its edge (a border, or a ring drawn by an unblurred box-shadow) is
-    // from the page's background in OKLCH lightness, whichever is farther. A color is drawn on a canvas over the page's
-    // background, so a translucent one counts as it shows.
+    // from the page's background in OKLCH lightness, whichever is farther. Each color is drawn on a canvas over the
+    // page's background, so a translucent one is measured as it appears on the page.
     private const string Steps = """
         () => {
             const canvas = document.createElement('canvas');
