@@ -1046,6 +1046,10 @@
                 search or a file upload, with its outcome and how long it took, in seconds, or only those with that
                 action.
             </li>
+            <li>
+                <code>Handlers(name, action)</code>: each run of the app's handler for a click, such as a button's
+                <code>OnClick</code>, with how long it took, in seconds, and the exception's type when it threw.
+            </li>
             <li><code>DialogClosed(name)</code>: each close of a dialog, with how it closed.</li>
             <li>
                 <code>FormSubmitted(name, valid)</code>: each submit of a form, or only the valid or the invalid ones.
@@ -1058,8 +1062,8 @@
         <TbText>
             Each count or duration is a <code>TelemetryMeasurement</code>. Its <code>Value</code> is 1 for a count or
             the seconds for a duration, and <code>Tags</code> holds every tag, your own included.
-            <code>Component</code>, <code>Action</code>, <code>Input</code> and <code>Outcome</code> read the tags most
-            tests check. The counts come from the test's own meter factory, and the spans are the ones the test's own
+            <code>Component</code>, <code>Action</code>, <code>Input</code>, <code>Outcome</code> and
+            <code>ErrorType</code> read the tags most tests check. The counts come from the test's own meter factory, and the spans are the ones the test's own
             renderer started, so tests running alongside never mix in, even with the same <code>TelemetryName</code>.
             Dispose of the recorder to stop listening, as <code>using var</code> does.
         </TbText>

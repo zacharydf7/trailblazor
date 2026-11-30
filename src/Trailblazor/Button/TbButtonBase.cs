@@ -323,7 +323,7 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
 
         if (!RunsBusy)
         {
-            await OnClick.InvokeAsync(args);
+            await Telemetry.InvokeAsync(TelemetryName, "click", OnClick, args);
             CoolDown();
             return;
         }
@@ -333,7 +333,7 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
         SetBusyTimer(ShowBusy, Options.Busy.ShowDelay);
         try
         {
-            await OnClick.InvokeAsync(args);
+            await Telemetry.InvokeAsync(TelemetryName, "click", OnClick, args);
             CoolDown();
         }
         finally

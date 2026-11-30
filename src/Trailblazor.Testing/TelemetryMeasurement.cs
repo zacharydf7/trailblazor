@@ -28,5 +28,9 @@ public sealed class TelemetryMeasurement
     /// when the component gave none.</summary>
     public string? Outcome => Tag(Telemetry.OutcomeTag);
 
+    /// <summary>The <c>error.type</c> tag: the type of the exception a failed click handler threw, such as
+    /// <c>System.TimeoutException</c>, or null when it didn't throw.</summary>
+    public string? ErrorType => Tag(Telemetry.ErrorTypeTag);
+
     private string? Tag(string name) => Tags.GetValueOrDefault(name) as string;
 }

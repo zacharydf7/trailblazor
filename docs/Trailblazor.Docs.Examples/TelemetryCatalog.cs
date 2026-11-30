@@ -21,6 +21,9 @@ public static class TelemetryCatalog
     // How a dialog, toast, form submit or load ended.
     public const string OutcomeTag = "trailblazor.outcome";
 
+    // The type of the exception a failed click handler threw.
+    public const string ErrorTypeTag = "error.type";
+
     public static IReadOnlyList<TelemetryInstrument> Instruments { get; } =
     [
         new("trailblazor.control.shown", "Counter", "{control}",
@@ -34,9 +37,9 @@ public static class TelemetryCatalog
             + "on an alert, and a choice in a select or list box, or of an option, whether a pointer or the keyboard "
             + "made it, as trailblazor.input."),
         new("trailblazor.control.failed", "Counter", "{failure}",
-            "Loads, searches, exports, uploads, generated responses, extractions and copies that failed in "
-            + "controls with a TelemetryName.",
-            [.. CommonTags, ActionTag],
+            "Loads, searches, exports, uploads, generated responses, extractions, copies and click handlers that "
+            + "failed in controls with a TelemetryName.",
+            [.. CommonTags, ActionTag, ErrorTypeTag],
             "A data grid's DataProvider throws for its rows, or a tree view's or tree select's LoadChildren throws, "
             + "with the action load. A data grid's export fails, in its DataProvider or while the file is built, "
             + "such as when a column's field throws, with the action export. An autocomplete's or a mention input's "
@@ -44,8 +47,11 @@ public static class TelemetryCatalog
             + "region's Load throws, with the action load. A file upload's Upload or a rich text editor's "
             + "UploadImage throws, with the action upload. An AI prompt's Generate throws, with the action "
             + "generate, or a smart paste's Extract, with the action extract. A copy button's copy is refused by "
-            + "the browser, with the action copy. A load or a search that was canceled or replaced isn't counted. Each failure but a refused copy is also logged as a warning, "
-            + "whether or not the control has a TelemetryName."),
+            + "the browser, with the action copy. A load or a search that was canceled or replaced isn't counted. Each "
+            + "failure but a refused copy or a click handler is also logged as a warning, whether or not the control "
+            + "has a TelemetryName. A button's, icon button's, floating action button's or menu item's OnClick "
+            + "throws, with the action click and error.type, the exception's type; the exception still reaches the "
+            + "app, which Blazor logs."),
         new("trailblazor.load.duration", "Histogram", "s",
             "How long loads, searches and other calls to the app's code took in controls with a TelemetryName, by "
             + "whether they loaded or failed.",
@@ -58,6 +64,14 @@ public static class TelemetryCatalog
             + "streamed; and extract for a smart paste's Extract. An async content region's time leaves out how long "
             + "a spinner is held to its minimum. A call that was canceled or replaced before it finished isn't "
             + "recorded.", [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]),
+        new("trailblazor.handler.duration", "Histogram", "s",
+            "How long the app's handlers for clicks took in controls with a TelemetryName, with error.type when one "
+            + "threw.",
+            [.. CommonTags, ActionTag, ErrorTypeTag],
+            "A button's, icon button's, floating action button's or menu item's OnClick finishes, with the seconds "
+            + "it took and the action click, in a toolbar or its overflow menu too. One that threw also has "
+            + "error.type, the exception's type. A control without an OnClick, or a handler that was canceled, "
+            + "isn't recorded.", [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]),
         new("trailblazor.dialog.closed", "Counter", "{dialog}",
             "Dialogs with a TelemetryName that closed, by how they closed.", [.. CommonTags, OutcomeTag],
             "A dialog with a TelemetryName closes: confirmed, canceled, or dismissed by escape, backdrop or "

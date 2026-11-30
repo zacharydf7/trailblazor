@@ -34,6 +34,7 @@ Familiar apps: Windows and macOS menus, VS Code's and Google Docs' menus
 - [x] A click on the trigger opens the menu with its first item focused. `MenuTests.Menu_ShouldOpenWithTheFirstItemFocused_WhenTheTriggerIsClicked`
 - [x] A second click on the trigger, or a click outside, closes it. `TbMenu.razor`
 - [x] A click on an item runs it and closes every open list. `MenuTests.SubMenu_ShouldRunTheItemAndCloseEveryMenu_WhenOneOfItsItemsIsChosen`
+- [x] With a `TelemetryName`, an item records how long its `OnClick` took in `trailblazor.handler.duration`. `HandlerDurationTests.MenuItem_ShouldRecordHowLongItsHandlerTook_WhenChosen`
 - [x] A click on a disabled item leaves the menu open and runs nothing. `MenuTests.Menu_ShouldStayOpenAndDoNothing_WhenADisabledItemIsChosen`
 - [x] With a `Comparer` on a radio group, such as one matching entities by id, a value loaded again still checks its item. `ComparerTests.MenuRadioGroup_ShouldCheckTheReloadedValuesItem_WhenGivenAComparer`
 - [x] Resting on a submenu's item opens the submenu, and focus doesn't go into it. `MenuTests.SubMenu_ShouldOpenWithoutTakingFocus_WhenThePointerRestsOnItsItem`

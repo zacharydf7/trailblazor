@@ -137,6 +137,7 @@ Trailblazor.Testing.TbTreeDriver.Texts.get -> System.Collections.Generic.IReadOn
 Trailblazor.Testing.TelemetryMeasurement
 Trailblazor.Testing.TelemetryMeasurement.Action.get -> string?
 Trailblazor.Testing.TelemetryMeasurement.Component.get -> string?
+Trailblazor.Testing.TelemetryMeasurement.ErrorType.get -> string?
 Trailblazor.Testing.TelemetryMeasurement.Input.get -> string?
 Trailblazor.Testing.TelemetryMeasurement.Outcome.get -> string?
 Trailblazor.Testing.TelemetryMeasurement.Tags.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
@@ -146,6 +147,7 @@ Trailblazor.Testing.TelemetryRecorder.DialogClosed(string! telemetryName) -> Sys
 Trailblazor.Testing.TelemetryRecorder.Dispose() -> void
 Trailblazor.Testing.TelemetryRecorder.Failed(string! telemetryName, string? action = null) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
 Trailblazor.Testing.TelemetryRecorder.FormSubmitted(string! telemetryName, bool? valid = null) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
+Trailblazor.Testing.TelemetryRecorder.Handlers(string! telemetryName, string? action = null) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
 Trailblazor.Testing.TelemetryRecorder.Loads(string! telemetryName, string? action = null) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
 Trailblazor.Testing.TelemetryRecorder.Shown(string! telemetryName) -> System.Collections.Generic.IReadOnlyList<Trailblazor.Testing.TelemetryMeasurement!>!
 Trailblazor.Testing.TelemetryRecorder.Spans(string! telemetryName) -> System.Collections.Generic.IReadOnlyList<System.Diagnostics.Activity!>!

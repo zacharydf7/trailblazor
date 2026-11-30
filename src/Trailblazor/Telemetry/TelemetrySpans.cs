@@ -22,7 +22,7 @@ internal static class TelemetrySpans
 
         if (failure is not null)
         {
-            span.SetTag("error.type", failure.GetType().FullName).SetStatus(ActivityStatusCode.Error);
+            span.SetTag(Telemetry.ErrorTypeTag, failure.GetType().FullName).SetStatus(ActivityStatusCode.Error);
         }
 
         span.Dispose();

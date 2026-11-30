@@ -307,7 +307,15 @@ public static class ExampleCatalog
             + "click it ignores because it is loading, its form is submitting, or its last click is still running "
             + "counts as `trailblazor.control.used` with the action `ignored_busy`; many of those point to a slow "
             + "handler. Without a `TelemetryName` it counts nothing.",
+        "With a `TelemetryName`, how long each `OnClick` took is recorded in `trailblazor.handler.duration` with the "
+            + "action `click`. One that throws also counts in `trailblazor.control.failed` with the action `click`, "
+            + "and both carry `error.type`, the exception's type. The exception still reaches the app.",
     ];
+
+    // What a menu item's OnClick reports, wherever the item is.
+    private const string MenuItemHandlerTelemetry = "How long a labeled item's `OnClick` took is recorded in "
+        + "`trailblazor.handler.duration` with the action `click`. One that throws also counts in "
+        + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the exception's type.";
 
     private const string InlineClickNote = "Blazor matches parameter names regardless of case, so `onclick` binds to "
         + "the `OnClick` parameter: an inline script such as `onclick=\"reveal()\"` doesn't compile, and an `onclick` "
@@ -3858,6 +3866,7 @@ public static class ExampleCatalog
                 "A speed dial with a `TelemetryName` counts `trailblazor.control.shown` as it first renders and "
                     + "`trailblazor.control.used` each time it opens, tagged `trailblazor.component` `TbSpeedDial`. An "
                     + "action with its own `TelemetryName` counts `trailblazor.control.used` each time it is chosen.",
+                MenuItemHandlerTelemetry,
             ],
         },
         new("back-to-top", "Back to top", ExampleCategory.Actions,
@@ -4983,6 +4992,10 @@ public static class ExampleCatalog
                     + "overflow menu are tagged `TbMenuItem`. A press in the row on a disabled button with a "
                     + "`DisabledReason` counts as `trailblazor.control.used` with the action `pressed_off`; its "
                     + "item in the overflow menu counts nothing.",
+                "With a `TelemetryName`, how long each `OnClick` took is recorded in `trailblazor.handler.duration` "
+                    + "with the action `click`, in the row or from the overflow menu. One that throws also counts in "
+                    + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the "
+                    + "exception's type.",
                 "The toolbar itself counts nothing, and neither do the other controls in it unless they have a "
                     + "`TelemetryName` of their own.",
             ],
@@ -13375,6 +13388,7 @@ public static class ExampleCatalog
                     + "how often its items are seen.",
                 "An item with its own `TelemetryName` counts `trailblazor.control.used` each time it is chosen. Items "
                     + "render hidden until the menu opens, so they count uses only.",
+                MenuItemHandlerTelemetry,
             ],
         },
         new("menubar", "Menubar", ExampleCategory.Navigation,
@@ -13444,6 +13458,7 @@ public static class ExampleCatalog
                     + "counts `trailblazor.control.shown` as it first renders and `trailblazor.control.used` each "
                     + "time it opens, as a [menu](components/menu) on its own does. An item with its own "
                     + "`TelemetryName` counts `trailblazor.control.used` each time it is chosen.",
+                MenuItemHandlerTelemetry,
             ],
             Ready = new("[role=menubar]", "the bar"),
             Target = new("menubar", "Trail editor"),
@@ -13597,6 +13612,7 @@ public static class ExampleCatalog
                     + "its items are seen.",
                 "An item with its own `TelemetryName` counts `trailblazor.control.used` each time it is chosen. Items "
                     + "render hidden until the menu opens, so they count uses only.",
+                MenuItemHandlerTelemetry,
             ],
         },
         new("command-palette", "Command palette", ExampleCategory.Overlays,

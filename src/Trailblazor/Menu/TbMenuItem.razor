@@ -167,6 +167,7 @@ else
         }
 
         Telemetry.Used(TelemetryName);
-        return Commits is null ? OnClick.InvokeAsync(args) : Commits.RunAsync(() => OnClick.InvokeAsync(args));
+        Task Run() => Telemetry.InvokeAsync(TelemetryName, "click", OnClick, args);
+        return Commits is null ? Run() : Commits.RunAsync(Run);
     }
 }

@@ -20,6 +20,8 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
 
     public const string ItemsTag = "trailblazor.items";
 
+    public const string ErrorTypeTag = "error.type";
+
     // One source for the whole process, as ActivitySource is meant to be used; an app listens with AddSource.
     internal static readonly ActivitySource Spans = new(TelemetryInstruments.MeterName);
 
@@ -46,6 +48,21 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     // The action says what failed, such as a load or a search.
     public void ControlFailed(string telemetryName, Type component, string action) =>
         Add(instruments.ControlsFailed, 1, telemetryName, NameOf(component), (ActionTag, action));
+
+    // A handler that threw is also a failure. Both carry the exception's type only, since its message may hold the
+    // app's data.
+    public void HandlerFinished(string telemetryName, Type component, string action, TimeSpan took,
+        Exception? failure)
+    {
+        var errorType = failure?.GetType().FullName;
+        Add(instruments.HandlerDuration, took.TotalSeconds, telemetryName, NameOf(component), (ActionTag, action),
+            (ErrorTypeTag, errorType));
+        if (failure is not null)
+        {
+            Add(instruments.ControlsFailed, 1, telemetryName, NameOf(component), (ActionTag, action),
+                (ErrorTypeTag, errorType));
+        }
+    }
 
     public void LoadFinished(string telemetryName, Type component, string action, string outcome, TimeSpan took) =>
         Add(instruments.LoadDuration, took.TotalSeconds, telemetryName, NameOf(component), (ActionTag, action),

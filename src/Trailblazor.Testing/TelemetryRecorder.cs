@@ -76,6 +76,13 @@ public sealed class TelemetryRecorder : IDisposable
     public IReadOnlyList<TelemetryMeasurement> Loads(string telemetryName, string? action = null) =>
         Read("trailblazor.load.duration", telemetryName, action);
 
+    /// <summary>Each run of the app's handler for a click on a control with this name, such as a button's
+    /// <c>OnClick</c> (<c>trailblazor.handler.duration</c>), or only those with this <c>trailblazor.action</c> when
+    /// <paramref name="action"/> is given: its <see cref="TelemetryMeasurement.Value"/> is how long it took, in
+    /// seconds, and its <see cref="TelemetryMeasurement.ErrorType"/> the exception's type when it threw.</summary>
+    public IReadOnlyList<TelemetryMeasurement> Handlers(string telemetryName, string? action = null) =>
+        Read("trailblazor.handler.duration", telemetryName, action);
+
     /// <summary>Each close of a dialog with this name (<c>trailblazor.dialog.closed</c>), whose
     /// <see cref="TelemetryMeasurement.Outcome"/> says how it closed, such as <c>confirmed</c> or
     /// <c>escape</c>.</summary>

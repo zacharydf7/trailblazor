@@ -144,6 +144,13 @@
                 action <code>copy</code>.
             </li>
             <li>
+                <strong>Click handlers:</strong> a labeled button, icon button, floating action button or menu item
+                records how long its <code>OnClick</code> took in <code>trailblazor.handler.duration</code>, with the
+                action <code>click</code>, in a toolbar and its overflow menu too. A handler that throws also counts
+                in <code>trailblazor.control.failed</code> with the action <code>click</code>, and both carry
+                <code>error.type</code>, the exception's type. The exception still reaches your app as before.
+            </li>
+            <li>
                 <strong>Toolbar buttons:</strong> shown as they render, and used each time they're chosen, in the
                 toolbar or from its overflow menu. The button counts as a <code>TbButton</code> or
                 <code>TbIconButton</code>, and its overflow item as a <code>TbMenuItem</code>, under the same name.
@@ -277,8 +284,8 @@
         </ul>
         <TbText>
             Uses also carry <code>trailblazor.action</code>, what the component did, for components that do more than
-            one thing, and failures and load times carry it to say what failed or was timed. The table shows each
-            instrument's tags.
+            one thing, and failures, load times and handler times carry it to say what failed or was timed. A click
+            handler that threw adds <code>error.type</code>. The table shows each instrument's tags.
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="The Trailblazor meter's instruments">
             <table>
@@ -476,7 +483,7 @@
             Check what a page reports in bUnit with <code>this.CollectTelemetry()</code> from
             <code>Trailblazor.Testing</code>. Its reads take a <code>TelemetryName</code> and cover the counts and
             spans most tests check: <code>Shown</code>, <code>Used</code>, <code>Failed</code>, <code>Loads</code>,
-            <code>DialogClosed</code>, <code>FormSubmitted</code> and <code>Spans</code>. It hears only this test's
+            <code>Handlers</code>, <code>DialogClosed</code>, <code>FormSubmitted</code> and <code>Spans</code>. It hears only this test's
             components, even with other tests running alongside under the same names. Dialog durations, toast closes
             and invalid fields have no read of their own: check them with <code>MetricCollector&lt;T&gt;</code> from
             <code>Microsoft.Extensions.Diagnostics.Testing</code>, given the test's <code>IMeterFactory</code>.
