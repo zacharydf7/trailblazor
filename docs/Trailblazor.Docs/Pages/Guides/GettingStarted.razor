@@ -411,6 +411,11 @@
                 (<a href="guides/analyzers#tb019">TB019</a>) where trim warnings show.
             </li>
             <li>
+                <code>GridRequest.ApplyTo</code> and <code>ToResultAsync</code> find column members by reflection and
+                make generic methods at run time, so they warn under trimming and don't support Native AOT. Run them on
+                the server, or keep the row type's public members.
+            </li>
+            <li>
                 A WebAssembly app hides trim warnings, TB019 among them, unless
                 <code>SuppressTrimAnalysisWarnings</code> is set to <code>false</code>.
             </li>

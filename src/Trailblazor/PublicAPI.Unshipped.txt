@@ -248,6 +248,11 @@ Trailblazor.GridAggregate.Equals(Trailblazor.GridAggregate? other) -> bool
 Trailblazor.GridAggregate.GridAggregate(string! Column, Trailblazor.ColumnAggregate Aggregate) -> void
 Trailblazor.GridRequest.Aggregates.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.GridAggregate!>!
 Trailblazor.GridRequest.Aggregates.init -> void
+Trailblazor.GridRequest.SearchColumns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.GridRequest.SearchColumns.init -> void
+Trailblazor.GridRequest.ApplyTo<T, TKey>(System.Linq.IQueryable<T>! rows, System.Linq.Expressions.Expression<System.Func<T, TKey>!>! key, System.Collections.Generic.IReadOnlyDictionary<string!, System.Linq.Expressions.Expression<System.Func<T, object?>!>!>? columns = null) -> System.Linq.IQueryable<T>!
+Trailblazor.GridRequest.ToResultAsync<T, TKey>(System.Linq.IQueryable<T>! rows, System.Linq.Expressions.Expression<System.Func<T, TKey>!>! key, System.Func<System.Linq.IQueryable<T>!, System.Threading.Tasks.Task<int>!>! countAsync, System.Func<System.Linq.IQueryable<T>!, System.Threading.Tasks.Task<System.Collections.Generic.List<T>!>!>! listAsync, System.Func<System.Linq.IQueryable<Trailblazor.GridGroup!>!, System.Threading.Tasks.Task<System.Collections.Generic.List<Trailblazor.GridGroup!>!>!>? listGroupsAsync = null, System.Collections.Generic.IReadOnlyDictionary<string!, System.Linq.Expressions.Expression<System.Func<T, object?>!>!>? columns = null) -> System.Threading.Tasks.Task<Trailblazor.GridResult<T>!>!
+static Trailblazor.GridRequest.Json.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<Trailblazor.GridRequest!>!
 Trailblazor.GridResult<TItem>.Totals.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
 Trailblazor.GridResult<TItem>.Totals.init -> void
 Trailblazor.GridState.ColumnOrder.get -> System.Collections.Generic.IReadOnlyList<string!>!

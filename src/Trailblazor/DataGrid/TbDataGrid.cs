@@ -1365,6 +1365,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         {
             Filters = [.. _filters],
             Search = SearchOrNull,
+            SearchColumns = SearchedKeys,
             Query = _query,
             Aggregates = Aggregates,
         };
@@ -2038,6 +2039,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         {
             Filters = [.. _filters],
             Search = SearchOrNull,
+            SearchColumns = SearchedKeys,
             Query = _query,
             Aggregates = Aggregates,
         };
@@ -2722,7 +2724,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         var columns = filtered ? AppliedFilters.GroupBy(applied => applied.Column).ToList() : [];
         var query = filtered && _query is not null ? QueryMatcher(_query) : null;
         var search = filtered ? Searched : "";
-        var searched = search.Length == 0 ? [] : _shownColumns.Where(column => column.CanFilter).ToList();
+        var searched = search.Length == 0 ? [] : SearchedColumns.ToList();
         return item => columns.All(filters =>
         {
             var value = filters.Key.FilterValueOf(item);
@@ -2966,6 +2968,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private string? SearchOrNull => Searched.Length == 0 ? null : Searched;
 
+    private IEnumerable<TbColumn<TItem>> SearchedColumns => _shownColumns.Where(column => column.CanFilter);
+
+    private List<string> SearchedKeys => [.. SearchedColumns.Select(column => column.Key)];
+
     private void TakeFilters(IReadOnlyList<GridFilter> filters)
     {
         if (!filters.SequenceEqual(_filters))
@@ -3198,7 +3204,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private GridRequest MatchingRequest => new(0, null, [.. _sorts])
     {
-        Filters = [.. _filters], Search = SearchOrNull, Query = _query,
+        Filters = [.. _filters], Search = SearchOrNull, SearchColumns = SearchedKeys, Query = _query,
     };
 
     private Task ToggleAsync(TItem item) => _allMatching is { } all

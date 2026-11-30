@@ -200,6 +200,7 @@ public partial class TbDataGrid<TItem>
         {
             Filters = shown ? [.. _filters] : [],
             Search = shown ? SearchOrNull : null,
+            SearchColumns = shown ? SearchedKeys : [],
             Query = shown ? _query : null,
         };
         IReadOnlyList<TItem> exported = (await DataProvider(request, _exporting.Token)).Items;

@@ -18,6 +18,7 @@ public partial class TbDataGrid<TItem>
     {
         Filters = [.. _filters],
         Search = SearchOrNull,
+        SearchColumns = SearchedKeys,
         Query = _query,
         Aggregates = Aggregates,
         Groups = [.. AppliedGroups.Select(column => column.Key)],

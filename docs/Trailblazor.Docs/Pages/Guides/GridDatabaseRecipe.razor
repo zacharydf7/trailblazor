@@ -6,6 +6,7 @@
     <Contents>
         <TbTableOfContentsItem TargetId="the-code" Text="The code" />
         <TbTableOfContentsItem TargetId="how-it-works" Text="How it works" />
+        <TbTableOfContentsItem TargetId="on-a-webassembly-page" Text="On a WebAssembly page" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
     <Header>
@@ -29,24 +30,73 @@
         <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
         <ul>
             <li>
-                <code>DataProvider</code> gets a <code>GridRequest</code> with the filters, the sorts, and which rows to
-                give. It answers with those rows and the count of all the rows that pass the filters.
+                <code>DataProvider</code> gets a <code>GridRequest</code> with the filters, the search, the sorts, the
+                groups and which rows to give. <code>ToResultAsync</code> turns it into an EF Core query, so the
+                database does the work, and answers with those rows and the count of all the rows that pass the
+                filters, or with the groups the grid asked for.
             </li>
             <li>
-                Each filter and sort becomes part of the query, so the database does the work. The request identifies
-                each column by its field name, and <code>nameof</code> keeps those names in step with the class.
+                <code>ToResultAsync</code> runs the query through the methods it's given, here EF Core's
+                <code>CountAsync</code> and <code>ToListAsync</code>, so the Trailblazor package doesn't depend on EF
+                Core. Leave out the groups delegate, <code>groups =&gt; groups.ToListAsync(cancel)</code>, when the grid
+                never groups its rows.
             </li>
             <li>
-                If the query can't apply a filter or sort, it throws, so the grid shows that the load failed instead of
-                seeming to ignore a control. Add a case for each column you make sortable or filterable.
+                The request names each column by its key, which for a column with a <code>Field</code> is the field's
+                path, such as <code>Trail</code> or <code>Shipping.City</code>. A key that names no member throws,
+                naming the column, so the grid shows that the load failed instead of seeming to ignore a control.
             </li>
             <li>
-                A <code>Contains</code> here follows the database's collation, so it can be case-sensitive, where a grid
-                given <code>Items</code> ignores case. Check how your database compares text.
+                Map a column whose key isn't a member path (one with an <code>Id</code>, a template column named by its
+                <code>Title</code>, or a computed <code>Field</code>) in <code>columns</code>:
+                <code>columns: new Dictionary&lt;string, Expression&lt;Func&lt;Hike, object?&gt;&gt;&gt; { ["trail"] =
+                hike =&gt; hike.Trail }</code>. The map is then an allow-list: a key that isn't in it throws, so list
+                every column the grid sorts, filters, searches or groups.
+            </li>
+            <li>
+                A column's <code>SortBy</code>, <code>FilterBy</code> and <code>GroupBy</code>, and grouping by the text
+                a <code>Format</code> shows, aren't applied: the query reads the member's own value. Map such a column
+                in <code>columns</code> to the value it needs, such as a <code>Format="d"</code> date and time column
+                grouped by day to <code>trip =&gt; trip.Start.Date</code>.
+            </li>
+            <li>
+                Text compares in lower case on both sides, so a filter ignores case whatever the database's collation,
+                as a grid given <code>Items</code> does.
+            </li>
+            <li>
+                The search looks only in <code>string</code> columns, where a grid given <code>Items</code> also
+                searches the shown text of numbers, dates, enums and yes/no values.
+            </li>
+            <li>
+                Text typed for a column of another type, such as a time or a <code>Guid</code>, is read as that type,
+                where a grid given <code>Items</code> compares it with the cell's text. A text comparison such as
+                Contains on such a column, or text that can't be read as the column's type, throws.
+            </li>
+            <li>
+                A time, <code>Guid</code> or <code>char</code> column filters with Contains by default, so map it to its
+                text in <code>columns</code>, such as <code>["code"] = booking =&gt; booking.Code.ToString()</code>, and
+                the query compares that text as it does a <code>string</code> column's.
+            </li>
+            <li>
+                A day filters a <code>DateTimeOffset</code> in UTC, where a grid given <code>Items</code> uses the time
+                zone it shows dates in.
+            </li>
+            <li>
+                Sorts run in the database: text sorts by its collation and nulls go where the database puts them, where
+                a grid given <code>Items</code> sorts text in the current culture with nulls first. Unsorted rows come
+                in key order.
             </li>
             <li>
                 The id comes last in the sort. Without it, rows with the same values can change places between pages,
                 and a row can show twice or not at all.
+            </li>
+            <li>
+                <code>ToResultAsync</code> doesn't work out the totals of <code>Aggregate</code> columns; add them to
+                its result with <code>with { Totals = ... }</code>.
+            </li>
+            <li>
+                <code>ApplyTo</code> gives the filtered, searched and sorted query alone: it doesn't page, list groups
+                or narrow to <code>Group</code>.
             </li>
             <li>
                 <code>RefreshAsync</code> loads the rows again after a save, because the grid can't tell that the
@@ -67,8 +117,37 @@
                 The token passed to <code>DataProvider</code> cancels the query when a newer request replaces it.
             </li>
             <li>
-                EF Core needs to run on the server. On a WebAssembly page, have <code>DataProvider</code> call an API that runs
-                this query, and send it the request's filters, sorts, start index and count.
+                EF Core runs on the server, and so do <code>ToResultAsync</code> and <code>ApplyTo</code>. On a
+                WebAssembly page, have <code>DataProvider</code> send the request to an API that runs the query, as On a
+                WebAssembly page shows.
+            </li>
+        </ul>
+
+        <DocsHeading Id="on-a-webassembly-page" Text="On a WebAssembly page" Class="docs-section" />
+        <CodeBlock Label="Program.cs and the page" Code="@WebAssembly" />
+        <ul>
+            <li>
+                <code>GridRequest.Json</code> writes and reads the request without reflection, so it works in a trimmed
+                app, and the server turns each value back into its member's type.
+            </li>
+            <li>
+                This API serves rows only, without groups, so its grid has no <code>Groupable</code> column: group
+                values that come back through JSON aren't turned back into their types on the page yet.
+            </li>
+            <li>
+                Without <code>columns</code>, a key can name any public member path of the rows, navigations included,
+                so a client could filter on a member the grid doesn't show. The API applies the request to
+                <code>HikeRow</code>, a projection that holds only the grid's fields; passing <code>columns</code> also
+                limits the keys.
+            </li>
+            <li>
+                The API runs whatever request it's sent; a request without a <code>Count</code> lists every matching
+                row, which the grid asks for when it opens a group or exports, so limit it in the API if that's too
+                many.
+            </li>
+            <li>
+                In a trimmed app, also read the result with your <code>JsonSerializerContext</code>'s metadata for
+                <code>GridResult&lt;HikeRow&gt;</code>.
             </li>
         </ul>
 
@@ -91,5 +170,40 @@
         using Microsoft.EntityFrameworkCore;
 
         builder.Services.AddDbContextFactory<HikeContext>(options => options.UseSqlServer(connectionString));
+        """;
+
+    private const string WebAssembly = """
+        // The fields the grid shows, shared by the server and the page.
+        public sealed class HikeRow
+        {
+            public int Id { get; init; }
+
+            public DateOnly Date { get; init; }
+
+            public required string Trail { get; init; }
+
+            public double Hours { get; init; }
+        }
+
+        // Program.cs: the server's API runs the request as a query over HikeRow, so it can't reach other members.
+        // It serves rows only, without groups.
+        app.MapPost("/api/hikes", async (HttpRequest http, IDbContextFactory<HikeContext> contexts,
+            CancellationToken cancel) =>
+        {
+            var request = await http.ReadFromJsonAsync(GridRequest.Json, cancel);
+            await using var context = await contexts.CreateDbContextAsync(cancel);
+            var hikes = context.Hikes.Select(hike =>
+                new HikeRow { Id = hike.Id, Date = hike.Date, Trail = hike.Trail, Hours = hike.Hours });
+            return await request!.ToResultAsync(hikes, hike => hike.Id, rows => rows.CountAsync(cancel),
+                rows => rows.ToListAsync(cancel));
+        });
+
+        // The page's provider sends the request there.
+        private async Task<GridResult<HikeRow>> LoadHikesAsync(GridRequest request, CancellationToken cancel)
+        {
+            using var response = await Http.PostAsJsonAsync("api/hikes", request, GridRequest.Json, cancel);
+            response.EnsureSuccessStatusCode();
+            return (await response.Content.ReadFromJsonAsync<GridResult<HikeRow>>(cancel))!;
+        }
         """;
 }

@@ -34,7 +34,7 @@ internal static class FilterJson
     };
 
     // A date filter holds a day, whatever the column's type, as its range picker gives one.
-    private static object TextValueOf(string text, Type? type) => type switch
+    public static object TextValueOf(string text, Type? type) => type switch
     {
         { IsEnum: true } when Enum.TryParse(type, text, ignoreCase: true, out var choice) => choice!,
         _ when type == typeof(DateOnly) || type == typeof(DateTime) || type == typeof(DateTimeOffset) =>

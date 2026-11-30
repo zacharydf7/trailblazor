@@ -313,12 +313,12 @@ public class TbDataGridFilterTests : BunitContext
     }
 
     [Fact]
-    public async Task DataProvider_ShouldBeAskedWithTheSearch_WhenItChanges()
+    public async Task DataProvider_ShouldBeAskedWithTheSearchAndTheColumnsItLooksIn_WhenItChanges()
     {
         var requests = new List<GridRequest>();
         var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.AriaLabel, "Hikes")
             .Add(grid => grid.PageSize, 2).Add(grid => grid.ShowSearch, true)
-            .Add(grid => grid.ChildContent, Columns(_ => true))
+            .Add(grid => grid.ChildContent, Columns(id => id != "Date"))
             .Add(grid => grid.DataProvider, (GridRequest request, CancellationToken _) =>
             {
                 requests.Add(request);
@@ -328,6 +328,7 @@ public class TbDataGridFilterTests : BunitContext
         await cut.Tb().Grid("Hikes").SearchAsync("ridge");
 
         Assert.Equal((0, "ridge"), (requests[^1].StartIndex, requests[^1].Search));
+        Assert.Equal(["Name", "LengthKm", "Difficulty", "Loop"], requests[^1].SearchColumns);
     }
 
     // Hikes longer than 5 km that aren't hard, with a condition on a column the grid doesn't have left out.

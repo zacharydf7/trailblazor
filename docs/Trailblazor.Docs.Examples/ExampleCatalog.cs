@@ -13269,7 +13269,8 @@ public static class ExampleCatalog
                     + "so the groups inside the outer one can't have groups of their own.", typeof(QueryBuilderSaveExample)),
                 new("odata", "Send a query to an API", "`QueryGroup.ToODataFilter<T>()` writes the query as an OData "
                     + "`$filter` for an API that takes one, comparing as `ToExpression<T>()` does: text compares in "
-                    + "lower case, a quote in text is doubled, and a day matches a date and time through `date()`. An "
+                    + "lower case, a quote in text is doubled, and a day matches a date and time through `date()`, "
+                    + "which reads a `DateTimeOffset` in its own offset, not in UTC as `ToExpression<T>()` does. An "
                     + "enum value is written as its name in quotes, as OData 4.01 allows. A query with nothing to "
                     + "check gives an empty string. Escape the text, such as with `Uri.EscapeDataString`, to put it "
                     + "in an address.", typeof(QueryBuilderODataExample)),
@@ -16672,12 +16673,18 @@ public static class ExampleCatalog
                 new("failed-load", "A failed load", "When a `DataProvider` fails, the grid says so and offers to try "
                     + "again, and `OnLoadFailed` gets the exception. `RefreshAsync` loads again from code.",
                     typeof(DataGridFailedLoadExample)),
-                new("server-data", "Rows from a server", "A `DataProvider` loads one page at a time, sorted by the "
-                    + "server, which says how many rows there are in all. It receives the page, the sorts and the "
-                    + "filters the grid asks for, and a new request cancels the last one. With `FilterMode` set to "
-                    + "`Menu`, a column's second filter can have `Join` set to `Or`, so a provider that applies each "
-                    + "filter as a `Where` must join those with or, or refuse them. The [data grid from a "
-                    + "database](recipes/grid-from-database) recipe does this with an EF Core query.",
+                new("server-data", "Rows from a server", "A `DataProvider` loads one page at a time, filtered and "
+                    + "sorted by the server, which says how many rows there are in all. It receives the page, the "
+                    + "sorts, the filters and the search the grid asks for, and a new request cancels the last one. "
+                    + "`GridRequest.ToResultAsync` answers it from an `IQueryable`, such as an EF Core `DbSet`: it "
+                    + "applies the filters with their joins, the search, the `Query` and the sorts, sorts by the key "
+                    + "last so rows don't move between pages, and counts and pages the rows through the methods it's "
+                    + "given, such as EF Core's `CountAsync` and `ToListAsync`. Each column key is the path of a "
+                    + "member, such as `Trail` or `Shipping.City`, or is mapped to one in its `columns`, and a key it "
+                    + "can't find throws. `ApplyTo` gives the filtered, searched and sorted query alone: it doesn't "
+                    + "page, list groups or narrow to `Group`. Here the request reaches a stand-in "
+                    + "server as JSON, through `GridRequest.Json`, as a WebAssembly page sends it. The [data grid from "
+                    + "a database](recipes/grid-from-database) recipe runs it over EF Core.",
                     typeof(DataGridServerExample)),
                 new("select-matching", "Select every matching row", "With a `DataProvider` and `Multiple` "
                     + "selection, bind `AllMatching` and the header's checkbox selects every row that matches the "
@@ -16702,7 +16709,9 @@ public static class ExampleCatalog
                     + "again and raises `OnLoadFailed`, and opening it tries again. A new sort or filter loads the "
                     + "groups again, and the open ones with them. With `GroupTotals`, each group's totals row shows "
                     + "its `GridGroup.Totals`, worked out for the request's `Aggregates`, and the top-level request's "
-                    + "`Totals` fill the totals row. A virtualized grid groups only rows held in `Items`.",
+                    + "`Totals` fill the totals row. A virtualized grid groups only rows held in `Items`. "
+                    + "`GridRequest.ToResultAsync` answers these requests too, given a way to list the groups, such as "
+                    + "`groups => groups.ToListAsync(cancel)`, though it leaves the totals to the app.",
                     typeof(DataGridProviderGroupExample)),
                 new("uncounted-rows", "Rows without a count", "When counting the rows would be slow, a provider can "
                     + "leave `TotalCount` null and set `HasMore` while more rows follow the page, such as by taking "
@@ -17235,6 +17244,12 @@ public static class ExampleCatalog
                 "The grid shows a change before its callbacks run, so the Playwright helpers' wait follows its count "
                     + "of answered changes in `data-commits`.",
                 "In Playwright, sorting, filtering and paging also wait for a `DataProvider`'s rows.",
+                "A provider built on `GridRequest.ToResultAsync` can be tested without a database: give it a list's "
+                    + "`AsQueryable()`, with `rows => Task.FromResult(rows.Count())` and "
+                    + "`rows => Task.FromResult(rows.ToList())`.",
+                "A test of `ToResultAsync` over a list doesn't check that your database translates the query, and in "
+                    + "memory a null object on a nested path such as `Shipping.City` throws, so give the test rows "
+                    + "their nested objects.",
                 "In bUnit, `cut.Tb().Grid(\"Trails\")` from `Trailblazor.Testing` has the same `Row`, `SelectAsync`, "
                     + "`SortAsync` and `FilterAsync`, and `Cell(row, column)` finds a cell.",
                 "With `OnRowDelete`, `DeleteRowAsync(row)` presses a row's Delete button and waits for the app, in "

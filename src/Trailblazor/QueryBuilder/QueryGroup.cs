@@ -38,22 +38,30 @@ public sealed partial record QueryGroup
     /// <summary>A filter that's true for the items that match, for <c>Where</c> on a list or on an EF Core query. Each
     /// condition's column names one of <typeparamref name="T"/>'s public properties. Text compares in lower case, so
     /// it ignores case in memory and wherever the database lowers text, and a date matches a
-    /// <see cref="DateTime"/> anywhere on that day. A condition still waiting for its value is left out, and a query
-    /// with nothing to check matches every item.</summary>
+    /// <see cref="DateTime"/> anywhere on that day, or a <see cref="DateTimeOffset"/> anywhere on that day in UTC. A
+    /// condition still waiting for its value is left out, and a query with nothing to check matches every item.
+    /// </summary>
     public Expression<Func<T, bool>> ToExpression<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>()
     {
         var item = Expression.Parameter(typeof(T), "item");
-        return Expression.Lambda<Func<T, bool>>(BodyOf(this, item, typeof(T)) ?? Expression.Constant(true), item);
+        return Expression.Lambda<Func<T, bool>>(
+            BodyOf(this, column => PropertyOf(item, typeof(T), column)) ?? Expression.Constant(true), item);
     }
 
-    private static Expression? BodyOf(QueryGroup group, ParameterExpression item,
-        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type)
+    private static MemberExpression PropertyOf(ParameterExpression item,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type, string column) =>
+        Expression.Property(item, type.GetProperty(column, BindingFlags.Public | BindingFlags.Instance)
+            ?? throw new InvalidOperationException(
+                $"{type.Name} has no public property \"{column}\" for a query's condition."));
+
+    internal static Expression? BodyOf(QueryGroup group, Func<string, Expression> memberOf)
     {
         List<Expression> parts =
         [
-            .. group.Conditions.Select(condition => ConditionOf(condition, item, type)).OfType<Expression>(),
-            .. group.Groups.Select(inner => BodyOf(inner, item, type)).OfType<Expression>(),
+            .. group.Conditions.Select(condition => ConditionOf(condition, memberOf(condition.Column)))
+                .OfType<Expression>(),
+            .. group.Groups.Select(inner => BodyOf(inner, memberOf)).OfType<Expression>(),
         ];
         if (parts.Count == 0)
         {
@@ -64,13 +72,9 @@ public sealed partial record QueryGroup
         return group.Not ? Expression.Not(body) : body;
     }
 
-    private static Expression? ConditionOf(GridFilter condition, ParameterExpression item,
-        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type)
+    // Null for a condition still waiting for its value.
+    internal static Expression? ConditionOf(GridFilter condition, Expression member)
     {
-        var property = type.GetProperty(condition.Column, BindingFlags.Public | BindingFlags.Instance)
-            ?? throw new InvalidOperationException(
-                $"{type.Name} has no public property \"{condition.Column}\" for a query's condition.");
-        var member = Expression.Property(item, property);
         var plain = Nullable.GetUnderlyingType(member.Type) ?? member.Type;
         var canBeNull = !member.Type.IsValueType || plain != member.Type;
         // A query read back from JSON holds JSON values, which take the property's type.
@@ -82,12 +86,12 @@ public sealed partial record QueryGroup
                 return member.Type == typeof(string) ? Expression.OrElse(isNull!, Expression.Equal(member,
                     Expression.Constant(""))) : isNull ?? Expression.Constant(false);
             case FilterOperator.IsNotEmpty:
-                return Expression.Not(ConditionOf(condition with { Operator = FilterOperator.IsEmpty }, item, type)!);
+                return Expression.Not(ConditionOf(condition with { Operator = FilterOperator.IsEmpty }, member)!);
             case FilterOperator.IsNoneOf:
-                return ConditionOf(condition with { Operator = FilterOperator.IsAnyOf }, item, type) is { } any
+                return ConditionOf(condition with { Operator = FilterOperator.IsAnyOf }, member) is { } any
                     ? Expression.Not(any) : null;
             case FilterOperator.Between:
-                return EndsOf(condition, end => ConditionOf(end, item, type), Expression.AndAlso);
+                return EndsOf(condition, end => ConditionOf(end, member), Expression.AndAlso);
         }
 
         var values = condition.Values.Where(value => value is not (null or "")).Select(value => value!).ToList();
@@ -104,17 +108,35 @@ public sealed partial record QueryGroup
                 : TextOf(condition.Operator, member, isNull!, Lowered(values[0]));
         }
 
-        if (plain == typeof(DateTime) && values[0] is DateOnly day)
+        if (condition.Operator is FilterOperator.Contains or FilterOperator.DoesNotContain
+            or FilterOperator.StartsWith or FilterOperator.EndsWith)
+        {
+            throw new NotSupportedException($"The \"{condition.Column}\" column holds {plain.Name} values, not text, "
+                + $"so a query can't apply {condition.Operator} to it.");
+        }
+
+        // Text typed for a column of another type, such as a time or a number, is read as that type.
+        values = [.. values.Select(value => value is not string text ? value
+            : NumberTypes.IsNumber(plain)
+                && decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number
+            : FilterJson.TextValueOf(text, plain))];
+        if (values.Any(value => value is string))
+        {
+            throw new NotSupportedException($"The \"{condition.Column}\" column holds {plain.Name} values, which a "
+                + $"query can't read from the text of its {condition.Operator} condition.");
+        }
+
+        if ((plain == typeof(DateTime) || plain == typeof(DateTimeOffset)) && values[0] is DateOnly day)
         {
             return DayOf(condition.Operator, member, day);
         }
 
-        // A whole-number property compares as a decimal, so a decimal value against it neither rounds nor overflows.
         if (NumberTypes.IsNumber(plain) && NumberTypes.IsWhole(plain))
         {
-            var number = Expression.Convert(member, canBeNull ? typeof(decimal?) : typeof(decimal));
-            return Matching(condition.Operator, values, number, value =>
-                Expression.Constant(Convert.ToDecimal(value, CultureInfo.InvariantCulture), number.Type));
+            return condition.Operator == FilterOperator.IsAnyOf
+                ? values.Select(value => WholeOf(FilterOperator.EqualTo, member, isNull, value))
+                    .Aggregate(Expression.OrElse)
+                : WholeOf(condition.Operator, member, isNull, values[0]);
         }
 
         // Other numbers compare in their own type, since a double such as NaN can't convert to a decimal.
@@ -126,6 +148,41 @@ public sealed partial record QueryGroup
 
         return Matching(condition.Operator, values, member, value =>
             Expression.Constant(plain.IsEnum ? Enum.ToObject(plain, value) : value, member.Type));
+    }
+
+    // A whole-number member compares in its own type, so an index can serve it. A bound with a fraction rounds to the
+    // whole number that gives the same rows, and one past the type's range matches every row with a value or none.
+    private static Expression WholeOf(FilterOperator op, Expression member, Expression? isNull, object value)
+    {
+        if (op == FilterOperator.NotEqualTo)
+        {
+            return Expression.Not(WholeOf(FilterOperator.EqualTo, member, isNull, value));
+        }
+
+        var plain = Nullable.GetUnderlyingType(member.Type) ?? member.Type;
+        var (min, max) = NumberTypes.Limits(plain);
+        // NaN sorts below every number, as the grid compares it in memory.
+        var number = NumberTypes.TryToDecimal(value, out var exact) ? exact
+            : Convert.ToDouble(value, CultureInfo.InvariantCulture) > 0 ? decimal.MaxValue : decimal.MinValue;
+        var (floor, ceiling) = (decimal.Floor(number), decimal.Ceiling(number));
+        Expression Every() => isNull is null ? Expression.Constant(true) : Expression.Not(isNull);
+        Expression None() => Expression.Constant(false);
+        Expression Bound(decimal bound) =>
+            Expression.Constant(Convert.ChangeType(bound, plain, CultureInfo.InvariantCulture), member.Type);
+        return op switch
+        {
+            FilterOperator.EqualTo => number != floor || number < min || number > max ? None()
+                : Expression.Equal(member, Bound(number)),
+            FilterOperator.LessThan => ceiling > max ? Every() : ceiling <= min ? None()
+                : Expression.LessThan(member, Bound(ceiling)),
+            FilterOperator.LessThanOrEqualTo => floor >= max ? Every() : floor < min ? None()
+                : Expression.LessThanOrEqual(member, Bound(floor)),
+            FilterOperator.GreaterThan => floor < min ? Every() : floor >= max ? None()
+                : Expression.GreaterThan(member, Bound(floor)),
+            FilterOperator.GreaterThanOrEqualTo => ceiling <= min ? Every() : ceiling > max ? None()
+                : Expression.GreaterThanOrEqual(member, Bound(ceiling)),
+            _ => throw new InvalidOperationException($"A query can't compare a value with {op}."),
+        };
     }
 
     // A range is a condition on each end it has, and an item must meet both.
@@ -170,10 +227,13 @@ public sealed partial record QueryGroup
         };
     }
 
-    // A date and time is on a day when it's from that day's start up to the next day's.
+    // A date and time is on a day when it's from that day's start up to the next day's, in UTC for one with an offset.
     private static Expression DayOf(FilterOperator op, Expression member, DateOnly day)
     {
-        Expression Start(DateOnly date) => Expression.Constant(date.ToDateTime(TimeOnly.MinValue), member.Type);
+        var withOffset = (Nullable.GetUnderlyingType(member.Type) ?? member.Type) == typeof(DateTimeOffset);
+        Expression Start(DateOnly date) => Expression.Constant(withOffset
+            ? new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero)
+            : (object)date.ToDateTime(TimeOnly.MinValue), member.Type);
         var next = day.AddDays(1);
         return op switch
         {

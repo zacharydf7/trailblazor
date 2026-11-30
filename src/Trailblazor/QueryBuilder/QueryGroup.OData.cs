@@ -9,11 +9,12 @@ public sealed partial record QueryGroup
     /// <summary>The query as an OData <c>$filter</c>, such as <c>tolower(Region) eq 'north ridge' and LengthKm ge 8</c>,
     /// for an API that takes one. It compares as <see cref="ToExpression{T}"/> does: each condition's column names one
     /// of <typeparamref name="T"/>'s public properties, text compares in lower case, missing text meets only the
-    /// negative comparisons, and a day matches a <see cref="DateTime"/> anywhere on that day through <c>date()</c>. A
-    /// quote in text is doubled, and an enum value is written as its name in quotes, as OData 4.01 allows. A value
-    /// other than text, a number, a day, yes or no, or an enum value throws. A condition still waiting for its value
-    /// is left out, and a query with nothing to check gives an empty string; leave <c>$filter</c> out of the request
-    /// then. Escape the text, such as with <see cref="Uri.EscapeDataString(string)"/>, to put it in an address.
+    /// negative comparisons, and a day matches a <see cref="DateTime"/> anywhere on that day through <c>date()</c>,
+    /// which reads a <see cref="DateTimeOffset"/> in its own offset, not in UTC as <see cref="ToExpression{T}"/>
+    /// does. A quote in text is doubled, and an enum value is written as its name in quotes, as OData 4.01 allows. A
+    /// value other than text, a number, a day, yes or no, or an enum value throws. A condition still waiting for its
+    /// value is left out, and a query with nothing to check gives an empty string; leave <c>$filter</c> out of the
+    /// request then. Escape the text, such as with <see cref="Uri.EscapeDataString(string)"/>, to put it in an address.
     /// </summary>
     public string ToODataFilter<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] T>() =>

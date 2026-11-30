@@ -194,6 +194,29 @@ public class QueryGroupTests
         Assert.Equal(expected.Split(','), Matching(Where(new GridFilter(field, FilterOperator.Between, range))));
     }
 
+    public sealed record Visit(DateTimeOffset At);
+
+    [Fact]
+    public void ToExpression_ShouldReadNumberTextAsANumber_WhenAWholeOrADoublePropertyIsCompared()
+    {
+        Assert.Equal(["Cedar Flats"], Matching(Where(new GridFilter("Sites", FilterOperator.EqualTo, "30"))));
+        Assert.Equal(["Eagle Ridge", "Ridge Loop"],
+            Matching(Where(new GridFilter("LengthKm", FilterOperator.GreaterThan, "8.4"))));
+    }
+
+    [Fact]
+    public void ToExpression_ShouldMatchTheDayInUtc_WhenADayMeetsATimeWithAnOffset()
+    {
+        Visit[] visits =
+        [
+            new(new(2026, 6, 1, 23, 30, 0, TimeSpan.FromHours(-2))),
+            new(new(2026, 6, 1, 23, 30, 0, TimeSpan.Zero)),
+        ];
+        var query = Where(new GridFilter("At", FilterOperator.EqualTo, new DateOnly(2026, 6, 1)));
+
+        Assert.Equal([visits[1]], visits.AsQueryable().Where(query.ToExpression<Visit>()));
+    }
+
     [Fact]
     public void ToExpression_ShouldMatchWholeDaysInARange_WhenADateAndTimeIsBetweenTwoDates()
     {

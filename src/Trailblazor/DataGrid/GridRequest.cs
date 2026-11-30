@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization.Metadata;
+
 namespace Trailblazor;
 
 /// <summary>The rows a <see cref="TbDataGrid{TItem}"/> asks its <see cref="TbDataGrid{TItem}.DataProvider"/> for.
@@ -5,7 +7,7 @@ namespace Trailblazor;
 /// <param name="StartIndex">How many filtered and sorted rows come before the first one asked for.</param>
 /// <param name="Count">How many rows to give, or null for every row.</param>
 /// <param name="Sorts">The columns to sort by, in order.</param>
-public sealed record GridRequest(int StartIndex, int? Count, IReadOnlyList<GridSort> Sorts)
+public sealed partial record GridRequest(int StartIndex, int? Count, IReadOnlyList<GridSort> Sorts)
 {
     /// <summary>The conditions a row must meet to be counted and given: every column's filters, each joined to those
     /// before it on its column by its <see cref="GridFilter.Join"/>, which a filter menu's second condition can set to
@@ -15,6 +17,10 @@ public sealed record GridRequest(int StartIndex, int? Count, IReadOnlyList<GridS
     /// <summary>The grid's <see cref="TbDataGrid{TItem}.SearchText"/>, trimmed: text the rows must hold in any shown
     /// filterable column, ignoring case, or null for no search. It applies on top of <see cref="Filters"/>.</summary>
     public string? Search { get; init; }
+
+    /// <summary>The keys of the columns <see cref="Search"/> looks in: the grid's shown filterable columns, in the
+    /// order they show.</summary>
+    public IReadOnlyList<string> SearchColumns { get; init; } = [];
 
     /// <summary>The grid's <see cref="TbDataGrid{TItem}.Query"/>, which a row must also match, or null for none. Its
     /// conditions name columns by their <see cref="TbColumn{TItem}.Id"/>, as <see cref="Filters"/> do; for columns
@@ -37,4 +43,12 @@ public sealed record GridRequest(int StartIndex, int? Count, IReadOnlyList<GridS
     /// <see cref="GridResult{TItem}.Groups"/>, sorted by <see cref="Sorts"/> when one of them sorts their column; once
     /// it holds a value for each, give the group's rows. Either way, give them all, without paging.</summary>
     public IReadOnlyList<object?> Group { get; init; } = [];
+
+    /// <summary>The JSON metadata for a request, generated at build time, so a trimmed WebAssembly app can send one to
+    /// its server without reflection, such as with <c>Http.PostAsJsonAsync(url, request, GridRequest.Json)</c>, and the
+    /// server can read it with <c>ReadFromJsonAsync(GridRequest.Json)</c>. A filter's and a group's values are written
+    /// as text, numbers, true or false, ISO 8601 dates and times, enum names, or lists of those, and read back as
+    /// <see cref="System.Text.Json.JsonElement"/>s, which <see cref="ApplyTo{T, TKey}"/> and
+    /// <see cref="ToResultAsync{T, TKey}"/> turn into their members' types.</summary>
+    public static JsonTypeInfo<GridRequest> Json => GridRequestJson.Default.GridRequest;
 }
