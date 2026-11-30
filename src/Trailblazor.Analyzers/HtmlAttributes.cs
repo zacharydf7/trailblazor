@@ -27,7 +27,7 @@ internal static class HtmlAttributes
         "download", "fetchpriority", "headers", "href", "hreflang", "ismap", "loading", "loop", "media", "muted",
         "open", "ping", "playsinline", "poster", "preload", "referrerpolicy", "rel", "reversed", "rowspan",
         "sandbox", "scope", "sizes", "span", "srcdoc", "srcset", "start", "target", "usemap", "webkitdirectory",
-        // SVG, which icons, charts and codes draw.
+        // SVG, which icons, charts, barcodes and QR codes draw.
         "fill", "fill-opacity", "fill-rule", "focusable", "opacity", "preserveaspectratio", "stroke",
         "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-opacity", "stroke-width",
         "transform", "viewbox", "xmlns",

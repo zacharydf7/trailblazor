@@ -249,9 +249,9 @@
                             A Trailblazor component is given an attribute that isn't one of its parameters, such as a
                             misspelled <code>Lable</code>. The component passes it on to its element, where it does
                             nothing. An HTML or common SVG attribute, an <code>aria-*</code> or <code>data-*</code>
-                            attribute, or an event such as <code>onclick</code> isn't reported. A component that takes no attributes beyond its
-                            parameters, such as a chart's <code>TbXAxis</code>, throws as it renders for any attribute
-                            that isn't a parameter, HTML or not.
+                            attribute, or an event such as <code>onclick</code> isn't reported. A component that takes
+                            no attributes beyond its parameters, such as a chart's <code>TbXAxis</code>, throws as it
+                            renders for any attribute that isn't a parameter, HTML or not.
                         </td>
                         <td>
                             Correct the parameter's name. For an attribute of your own, such as a script library's
@@ -268,8 +268,8 @@
         <DocsHeading Id="what-it-can-see" Text="What it can see" Class="docs-section" />
         <TbText>
             The analyzer reads the values written in markup. An accessible name or label held in a variable or worked
-            out by an expression isn't known until the page runs, so the analyzer leaves it to the component. Most of the controls above
-            check it when they render and throw if it's blank.
+            out by an expression isn't known until the page runs, so the analyzer leaves it to the component. Most of
+            the controls above check it when they render and throw if it's blank.
         </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What names a field</TbText>
@@ -379,12 +379,13 @@
             <li>
                 TB016 treats these as constant names, since each has a few names known when the app builds: a constant,
                 a choice among constants with <code>?:</code>, <code>??</code> or <code>switch</code>, and text whose
-                only values are enums or bools, such as <code>$"export-{format}"</code> with an enum. A name passed
-                along from a parameter, such as your component's own <code>TelemetryName</code>, or from another
-                object's <code>TelemetryName</code>, such as a menu item's, isn't reported either, since it was set
-                elsewhere.
-                Only Trailblazor's components are checked, so a name given to a component of yours isn't followed to
-                the Trailblazor component inside.
+                only values are enums or bools, such as <code>$"export-{format}"</code> with an enum.
+            </li>
+            <li>
+                TB016 doesn't report a name passed along from a parameter, such as your component's own
+                <code>TelemetryName</code>, or from another object's <code>TelemetryName</code>, such as a menu item's,
+                since it was set elsewhere. It checks only Trailblazor's components, so a name given to a component of
+                yours isn't followed to the Trailblazor component inside.
             </li>
             <li>
                 TB017 checks Trailblazor's components and yours that inherit one, and matches an old name in any case,
