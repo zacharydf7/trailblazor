@@ -4423,6 +4423,8 @@ public static class ExampleCatalog
                     + "text from the fill by at least 4.5:1.",
                 "The focused segment shows the focus ring around it, since its radio is hidden.",
                 "In forced-colors mode the chosen segment takes the system highlight.",
+                "A segment's shade and fill fade in briefly as it is pointed at or chosen; with reduced motion they "
+                    + "change at once.",
             ],
             AppDuties =
             [
@@ -6848,6 +6850,7 @@ public static class ExampleCatalog
                 "A disabled link or group has `aria-disabled=\"true\"` and stays a tab stop, so people can find it "
                     + "and hear that it's unavailable; a disabled link has no `href`, and takes the role `link` so it's "
                     + "still read as one. In forced-colors mode it takes the system's gray.",
+                "A nav link's hover and press fills fade in briefly; with reduced motion they change at once.",
             ],
             AppDuties =
             [
@@ -7201,6 +7204,7 @@ public static class ExampleCatalog
             [
                 "In forced-colors mode, such as Windows high contrast, every chip keeps an outline and a selected "
                     + "one is outlined in the system's highlight color.",
+                "A chip's hover and selected fills fade in briefly; with reduced motion they change at once.",
             ],
             AppDuties =
             [
@@ -7311,6 +7315,7 @@ public static class ExampleCatalog
                 "The `End` content sits outside the link or button, so buttons in it are separate tab stops, "
                     + "reached right after their item.",
                 "`Selected` sets `aria-current`: `page` on a link and `true` on a button or plain item.",
+                "An action's hover and press fills fade in briefly; with reduced motion they change at once.",
             ],
             AppDuties =
             [
@@ -11566,6 +11571,7 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "In forced-colors mode, such as Windows high contrast, the chosen day takes the system's highlight, and today, or this month or year, is underlined.",
+                "A day's hover and selection fills fade in briefly; with reduced motion they change at once.",
             ],
             AppDuties =
             [
@@ -13009,6 +13015,7 @@ public static class ExampleCatalog
                     + "to the value.",
                 "Enter and Escape are kept from the page while editing, so a form around the editor doesn't submit "
                     + "and a dialog around it doesn't close.",
+                "The value's hover fill fades in briefly; with reduced motion it changes at once.",
             ],
             AppDuties =
             [
@@ -15337,6 +15344,7 @@ public static class ExampleCatalog
                     + "except with reduced motion.",
                 "When code closes a section while focus is in its panel, focus moves to that section's title, unless "
                     + "that title is disabled.",
+                "A header's hover and press fills fade in briefly; with reduced motion they change at once.",
             ],
             AppDuties =
             [
@@ -15656,6 +15664,7 @@ public static class ExampleCatalog
                 "Each row that can be renamed is described by the key that renames it.",
                 "With `Virtualize`, each row still says its level, size and place, the keys and typing reach rows that "
                     + "aren't rendered yet, and the focused row stays rendered.",
+                "A row's hover, press and selection fills fade in briefly; with reduced motion they change at once.",
             ],
             AppDuties =
             [
@@ -17330,6 +17339,7 @@ public static class ExampleCatalog
                     + "Finish moves focus to `CompletedContent`.",
                 "Next or Finish on a step whose form is invalid shows the form's messages and moves focus to the "
                     + "first invalid field.",
+                "A step header's hover and press fills fade in briefly; with reduced motion they change at once.",
             ],
             AppDuties =
             [

@@ -123,7 +123,9 @@ public class SharedStateStyleTests(BrowserFixture fixture) : BrowserTest(fixture
         string token)
     {
         var colors = await element.EvaluateAsync<string[]>("""
-            (element, [property, token]) => {
+            async (element, [property, token]) => {
+                // The fill fades in, so it is read once it has finished.
+                await Promise.allSettled(element.getAnimations().map(animation => animation.finished));
                 const probe = document.createElement('div');
                 probe.style.setProperty(property, token);
                 element.parentElement.append(probe);

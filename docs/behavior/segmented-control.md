@@ -20,6 +20,7 @@ Familiar apps: the unit switch (°C or °F) in a weather app's settings, and the
 - [x] Pointing at a segment shades it, unless it is chosen or can't be chosen. `SegmentedControlTests.SegmentedControl_ShouldShadeOnlySegmentsItCanChoose_WhenHovered`
 - [x] A click on a read-only control's segment changes nothing. `ReadOnlyTests.ReadOnlyRadioGroup_ShouldKeepItsChoice_WhenTheUserTriesAnother`
 - [x] In forced-colors mode, the chosen segment takes the system's highlight. `SegmentedControlTests.SegmentedControl_ShouldHighlightTheChosenSegment_WhenColorsAreForced`
+- [x] A segment's hover shade and its fill as it is chosen fade in over the fast motion token, and change at once with reduced motion. `MotionTests.ItemFill_ShouldFadeIn_WhenHovered`, `MotionTests.ItemFill_ShouldChangeAtOnce_WhenHoveredWithReducedMotion`, `MotionTests.Segment_ShouldFadeItsFill_WhenChosen`
 
 ## Touch
 
@@ -34,4 +35,4 @@ Familiar apps: the unit switch (°C or °F) in a weather app's settings, and the
 ## Not applicable
 
 - Choosing several segments at once: use a toggle group, whose items each stay pressed.
-- A sliding thumb that animates between segments: the fill jumps straight to the chosen segment, with no animation.
+- A sliding thumb that animates between segments: the chosen segment's fill fades in where it is, rather than sliding over from the last one.

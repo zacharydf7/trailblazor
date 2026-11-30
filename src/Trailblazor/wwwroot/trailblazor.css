@@ -956,6 +956,16 @@
         outline: none;
     }
 
+    /* Hover, press and selection fills fade as quickly as a button's. With no specificity, a component's own
+       transition replaces this one. */
+    :where(.tb-menu__item, .tb-select__option, .tb-command-palette__option, .tb-list__action, .tb-nav-menu__link,
+        .tb-tree__item, button.tb-stepper__header, .tb-accordion__trigger, .tb-chip, .tb-chip__action,
+        .tb-chip__remove, .tb-radio-group--segmented .tb-radio, .tb-calendar__cell, .tb-calendar__title,
+        .tb-in-place-editor__display, .tb-tabs__close, .tb-dock__close, .tb-data-grid__tree-toggle) {
+        transition: background-color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard),
+            color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard);
+    }
+
     .tb-text {
         margin: 0;
         font-family: inherit;
@@ -9643,6 +9653,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         /* The selected tab's underline sits on the list's border. */
         box-shadow: inset 0 -2px 0 transparent;
         transition: color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard),
+            background-color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard),
             box-shadow var(--tb-motion-duration-fast) var(--tb-motion-easing-standard);
     }
 

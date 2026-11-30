@@ -112,6 +112,7 @@ they run by version. The docs site's Upgrading page is built from both.
 #### 2026-11-30
 
 - `TbDateTimePicker`'s date box is never narrower than its longest date, and its time box is as wide as its longest time plus one character, in place of a fixed 7em, so neither cuts off its text in a wide font such as DejaVu Sans. In a data grid's date and time cell the date box still shrinks to its column
+- The hover, press and selection fills of menu items, options, list actions, nav links, tabs, tree rows, stepper and accordion headers, chips, segments and calendar days fade in over `--tb-motion-duration-fast`, as a button's does, and change at once with reduced motion.
 
 #### 2026-11-29
 

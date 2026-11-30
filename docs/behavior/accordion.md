@@ -25,6 +25,7 @@ Familiar apps: FAQ pages, settings pages with collapsible sections, the sections
 - [x] What was typed in a panel survives closing and opening it. `AccordionTests.Accordion_ShouldKeepWhatWasTyped_WhenAnItemIsClosedAndOpenedAgain`
 - [x] Before the page is interactive, a header still opens its item and closes the open one, or leaves the others open with `Multiple`. `AccordionTests.Accordion_ShouldOpenAnItemAndCloseTheOthers_WhenThePageIsStatic`, `AccordionTests.Accordion_ShouldLeaveTheOthersOpen_WhenThePageIsStaticAndSeveralMayBeOpen`
 - [x] Before the page is interactive, the browser's find opens the item whose closed panel holds a match, unless the item is disabled. `AccordionTests.Accordion_ShouldOpenTheItemHoldingTheText_WhenTheBrowserFindsItOnAStaticPage`, `TbAccordionTests.Render_ShouldKeepADisabledItemsPanelOutOfFind_WhenThePageIsStatic`
+- [x] A header's hover fill fades in over the fast motion token, and changes at once with reduced motion; its press fill does the same. `MotionTests.ItemFill_ShouldFadeIn_WhenHovered`, `MotionTests.ItemFill_ShouldChangeAtOnce_WhenHoveredWithReducedMotion`, `trailblazor.css`
 
 ## Touch
 

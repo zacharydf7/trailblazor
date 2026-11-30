@@ -31,6 +31,7 @@ Familiar apps: the sidebar and top bar of a mail app, and of a cloud provider's 
 - [x] The app bar and the navigation stay in view as the page scrolls. `AppShellTests.AppShell_ShouldKeepTheBarAndNavigationInView_WhenThePageScrolls`
 - [x] `--tb-app-shell-height` and `--tb-app-shell-navigation-width` set on the root size the shell and its navigation. `AppShellTests.AppShell_ShouldTakeItsHeightAndNavigationWidth_WhenTheRootSetsThem`
 - [x] A control focused under the sticky app bar, such as by Shift+Tab, scrolls out from under it, also when an app sets `--tb-app-bar-height` on the root. `AppShellTests.AppShell_ShouldScrollAFocusedControlOutFromUnderTheBar_WhenTheBarCoversIt`, `AppShellTests.AppShell_ShouldScrollAFocusedControlOutFromUnderATallerBar_WhenTheRootSetsItsHeight`
+- [x] A nav link's hover fill fades in over the fast motion token, and changes at once with reduced motion; its press fill does the same. `MotionTests.ItemFill_ShouldFadeIn_WhenHovered`, `MotionTests.ItemFill_ShouldChangeAtOnce_WhenHoveredWithReducedMotion`, `trailblazor.css`
 
 ## Touch
 
