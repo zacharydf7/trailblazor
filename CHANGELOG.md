@@ -111,6 +111,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-29
 
+- When a control with a `TelemetryName` counts a use inside Blazor's own span for an event, from the `Microsoft.AspNetCore.Components` source, it tags that span with `trailblazor.telemetry_name`, `trailblazor.component` and, for a use with one, `trailblazor.action`, so a trace names the feature rather than only Trailblazor's handler. A span from any other source is left alone.
 - `TbDataGrid` and `TbTreeView` take `PrerenderJson`, the JSON metadata an app's `JsonSerializerContext` generates for the item type. With it, the items kept under a `PrerenderKey` are written and read without reflection, so a trimmed app keeps what they need. The analyzer has a new warning, TB019, for a `PrerenderKey` without `PrerenderJson` in a project whose trim analysis is on.
 - A dialog opened from code renders its content directly, with no `DynamicComponent` around it, and an app published trimmed with its trim warnings on no longer gets IL2110 from Trailblazor's dialogs or IL2091 from the number fields of `TbPropertyGrid` and `TbModelFields`.
 - `PaletteSeeds.Chart` and `ChartDark` give a seeded palette up to eight chart series colors, which `TbThemeHead` writes as `--tb-chart-series-1` onward in the palette's rule; a series past the list keeps the stylesheet's color. The contrast warning names a chart color under 3:1 against the background or the surface, and a palette with more dark chart colors than light ones throws.

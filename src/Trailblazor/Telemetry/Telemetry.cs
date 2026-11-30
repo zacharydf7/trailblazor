@@ -26,6 +26,9 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     // Toasts come from a service, not a component, so they share one component name.
     private const string ToastComponent = "Toast";
 
+    // The source of Blazor's own spans, such as the one around each event it dispatches.
+    private const string BlazorSource = "Microsoft.AspNetCore.Components";
+
     public void ControlShown(string telemetryName, Type component) =>
         Add(instruments.ControlsShown, 1, telemetryName, NameOf(component));
 
@@ -34,8 +37,11 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
 
     // A component with more than one thing to do, such as a grid that sorts and pages, says which it did, and a
     // choice says whether a pointer or the keyboard made it.
-    public void ControlUsed(string telemetryName, Type component, string? action = null, string? input = null) =>
+    public void ControlUsed(string telemetryName, Type component, string? action = null, string? input = null)
+    {
         Add(instruments.ControlsUsed, 1, telemetryName, NameOf(component), (ActionTag, action), (InputTag, input));
+        TagBlazorSpan(telemetryName, component, action);
+    }
 
     // The action says what failed, such as a load or a search.
     public void ControlFailed(string telemetryName, Type component, string action) =>
@@ -81,6 +87,16 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
         }
 
         return span;
+    }
+
+    // Blazor names its span for an event after the handler it calls, which is Trailblazor's own, such as
+    // TbButton.OnClickAsync; the tags name the feature instead.
+    private void TagBlazorSpan(string telemetryName, Type component, string? action)
+    {
+        if (options.Value.Telemetry.Enabled && Activity.Current is { Source.Name: BlazorSource } span)
+        {
+            span.SetTag(NameTag, telemetryName).SetTag(ComponentTag, NameOf(component)).SetTag(ActionTag, action);
+        }
     }
 
     // Nothing is built when no one listens, so an unwatched control costs a check.

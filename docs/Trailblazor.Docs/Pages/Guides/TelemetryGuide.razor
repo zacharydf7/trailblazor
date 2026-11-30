@@ -386,6 +386,12 @@
             </li>
             <li>A control without a <code>TelemetryName</code> starts no span, as it counts nothing.</li>
             <li>
+                Blazor traces each event it hands to a component in a span of its own, named for the handler it
+                calls, such as <code>TbButton.OnClickAsync</code>. When a labeled control counts a use in that span, it
+                adds <code>trailblazor.telemetry_name</code>, <code>trailblazor.component</code> and, for a use with
+                one, <code>trailblazor.action</code>, so the span names the feature.
+            </li>
+            <li>
                 Unlike the counts, spans don't wait for the page to be interactive. A grid, a tree view's open rows or
                 a static page's async content region that loads on the server is traced there, so a prerendered grid
                 or tree gives two spans, one for each load, unless a <code>PrerenderKey</code> keeps what it loaded.

@@ -16,6 +16,7 @@ Familiar apps: the buttons in any native dialog, Gmail's and GitHub's action but
 ## Pointer
 
 - [x] A click runs `OnClick`. `TbButtonTests.Click_ShouldInvokeOnClick_WhenEnabled`
+- [x] With a `TelemetryName`, a click it counts tags Blazor's span for the event with the name, the component and any action, and leaves a span from another source alone. `BlazorEventSpanTests.Button_ShouldTagBlazorsEventSpanWithItsNameAndComponent_WhenClicked`, `BlazorEventSpanTests.Button_ShouldLeaveTheSpanUntagged_WhenItComesFromAnotherSource`
 - [x] A disabled button ignores clicks. `TbButtonTests.Click_ShouldNotInvokeOnClick_WhenDisabled`
 - [x] A focusable disabled button ignores clicks. `TbButtonTests.Click_ShouldIgnoreTheClickButStayFocusable_WhenDisabledButFocusable`
 - [x] A loading button ignores clicks and shows a spinner. `TbButtonTests.Click_ShouldNotInvokeOnClickButStayFocusable_WhenLoading`
