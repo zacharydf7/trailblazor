@@ -3,6 +3,7 @@ import { focusForLastInput, focusOrigin } from '../Trailblazor.Primitives/pointe
 import { alwaysUsable, hold, release } from './inert.js';
 import { isComposing } from '../Trailblazor.Primitives/composing.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { watchDrawerSwipe } from './drawer.js';
 import { currentPage, frames, onPagesChange, otherPages, pagesChanged, watchSizes }
     from '../Trailblazor.Primitives/pages.js';
 
@@ -647,6 +648,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
     dialog.addEventListener('click', onClickAfterDrag, { capture: true });
     dialog.addEventListener('keydown', onArrowKey, { capture: true });
     window.addEventListener('resize', keepInside);
+    const stopSwipes = watchDrawerSwipe(dialog, () => callDotNet(dotNet, 'Dismiss', 'CloseButton'));
 
     // Removes the listeners and the stack entry once, however the dialog ends; true the first time.
     function finish() {
@@ -669,6 +671,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
         dialog.removeEventListener('click', onClickAfterDrag, { capture: true });
         dialog.removeEventListener('keydown', onArrowKey, { capture: true });
         window.removeEventListener('resize', keepInside);
+        stopSwipes();
         settlers.delete(settle);
         drawn?.disconnect();
         refocus.cancel();
@@ -762,6 +765,7 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
         // Closes the dialog and gives focus back to whatever opened it, unless focus has already moved on.
         async close() {
             const giveBack = dialog.contains(page.activeElement) || page.activeElement === page.body;
+            const { translate: from } = getComputedStyle(dialog);
             finish();
             // A modal keeps the page inert, so it fades out as a popover and the page takes input at once. Its content
             // goes inert first, so showing it again doesn't move focus into it.
@@ -776,15 +780,16 @@ export function openDialog(dialog, dotNet, options, outsidePopups, modal, window
                 dialog.dataset.leavingModal = '';
                 show(dialog, false, true);
                 // Shown again, it would start its transition afresh, which WebKit sometimes drops, so it fades out as
-                // an animation with the transition's timing; reduced motion makes that 0s. A drawer also slides back
-                // to the translate its data-leaving rule sets; a dialog has no translate, so it only fades.
+                // an animation with the transition's timing; reduced motion makes that 0s. A drawer also slides to
+                // the translate its data-leaving rule sets, starting from wherever a swipe left it; a dialog has no
+                // translate, so it only fades.
                 const { transitionDuration, transitionTimingFunction, translate } = getComputedStyle(dialog);
                 const timing = {
                     duration: parseFloat(transitionDuration) * 1000,
                     easing: firstListItem(transitionTimingFunction),
                 };
                 if (timing.duration > 0) {
-                    dialog.animate([{ opacity: 1, translate: 'none' }, { opacity: 0, translate }], timing);
+                    dialog.animate([{ opacity: 1, translate: from }, { opacity: 0, translate }], timing);
                     dialog.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, pseudoElement: '::backdrop' });
                 }
             }

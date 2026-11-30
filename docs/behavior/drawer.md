@@ -25,6 +25,15 @@ Familiar apps: the filter panel on a shop's search results, and the share sheet 
 ## Touch
 
 - [x] Tapping does what clicking does, and nothing depends on hover. `TbDrawer.razor`
+- [x] A finger dragging the header toward the drawer's edge takes the drawer along, and letting go past a third of the way closes it as the close button does: focus goes back to the opener and `Open` turns false. `DrawerSwipeTests.Drawer_ShouldFollowTheFingerAndClose_WhenABottomSheetIsDraggedDownFarEnough`
+- [x] A flick toward the edge closes it short of a third of the way, once it has moved at least 48 pixels; a shorter flick slides back. `DrawerSwipeTests.Drawer_ShouldClose_WhenFlickedTowardItsEdge`, `DrawerSwipeTests.Drawer_ShouldSlideBack_WhenFlickedLessThanTheSwipeDistance`
+- [x] Letting go slowly before a third of the way slides it back, at once under reduced motion, and so does letting go there after holding still, however fast the drag was; a drag away from the edge doesn't move it. `DrawerSwipeTests.Drawer_ShouldSlideBack_WhenLetGoSlowlyBeforeAThirdOfItsWidthOrDraggedAwayFromItsEdge`, `DrawerSwipeTests.Drawer_ShouldSlideBack_WhenHeldStillShortOfAThirdBeforeLettingGo`
+- [x] A drawer at the start swipes toward the right in right-to-left text. `DrawerSwipeTests.Drawer_ShouldCloseTowardTheRight_WhenAStartDrawerIsSwipedInRightToLeftText`
+- [x] A mouse drag on the header, or a finger on the body, doesn't move the drawer, so the body's content still scrolls. `DrawerSwipeTests.Drawer_ShouldStayPut_WhenAMouseDragsItsHeaderOrAFingerDragsItsBody`
+- [x] A drawer that `CanDismiss` keeps open after a swipe slides back. `DrawerSwipeTests.Drawer_ShouldSlideBack_WhenCanDismissKeepsItOpen`
+- [x] A drawer without its close button doesn't swipe, and its header leaves touches to the browser. `DrawerSwipeTests.Drawer_ShouldIgnoreSwipes_WhenItHasNoCloseButton`
+- [x] `Swipeable="false"` turns swiping off. `TbDrawerTests.Swipeable_ShouldLeaveTheMarkOut_WhenTurnedOff`, `TbDrawerTests.Swipeable_ShouldMarkTheDrawerForItsScript_WhenLeftOn`, `DrawerSwipeTests.Drawer_ShouldIgnoreSwipes_WhenNotMarkedSwipeable`
+- [ ] A real swipe on a phone closes a bottom sheet, and a real drag in its body scrolls the content. UNCONFIRMED #332
 
 ## Focus
 
@@ -37,5 +46,4 @@ Familiar apps: the filter panel on a shop's search results, and the share sheet 
 
 ## Not applicable
 
-- Dragging a bottom sheet down to close it: the close button, Escape and the backdrop close it.
 - Staying open as part of the page's layout, as an app's navigation does: that's `TbAppShell`'s `Aside`, which sits beside the page on a wide window and opens in a drawer on a narrow one, since the library ships the app's layout.

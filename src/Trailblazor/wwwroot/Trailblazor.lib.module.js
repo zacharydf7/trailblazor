@@ -44,6 +44,7 @@ import './autocomplete.js';
 import './browser.js';
 import './date-grid.js';
 import './dialog.js';
+import './drawer.js';
 import './field.js';
 import './field-slots.js';
 import './inert.js';

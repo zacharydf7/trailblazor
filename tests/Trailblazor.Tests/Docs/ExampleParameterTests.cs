@@ -53,6 +53,7 @@ public partial class ExampleParameterTests
         ["TbCopyButton.Variant"] = Plain,
         ["TbDockManager.MinGroupSize"] = Plain,
         ["TbDrawer.Size"] = Plain,
+        ["TbDrawer.Swipeable"] = Plain,
         ["TbFieldRow.Gap"] = Plain,
         ["TbForm.Disabled"] = Plain,
         ["TbForm.RequiredMarkers"] = Plain,

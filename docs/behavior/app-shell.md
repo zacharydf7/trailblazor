@@ -44,6 +44,7 @@ Familiar apps: the sidebar and top bar of a mail app, and of a cloud provider's 
 ## Touch
 
 - [x] Tapping does what clicking does, and nothing depends on hover. `TbNavLink.razor`
+- [x] On a narrow window, a finger dragging the navigation drawer's title bar toward its edge closes it, as on any drawer. `DrawerSwipeTests.AppShell_ShouldCloseItsNavigationDrawer_WhenItsTitleBarIsSwipedTowardTheStart`
 
 ## Focus
 

@@ -3,7 +3,7 @@
 
 @* A drawer is a dialog docked to an edge, so it traps focus, closes on Escape and gives focus back as a dialog does. *@
 <TbDialog @attributes="AdditionalAttributes" Open="Open" OpenChanged="OpenChanged" Title="@Title"
-          Options="DrawerOptions" CanDismiss="CanDismiss" Style="@Style"
+          Options="DrawerOptions" CanDismiss="CanDismiss" Style="@Style" data-swipe="@(Swipeable ? "" : null)"
           Class="@ClassNames.Join("tb-drawer", ClassNames.Modifier("tb-drawer", Side), Class)">
     @ChildContent
 </TbDialog>
@@ -44,11 +44,19 @@
     [Parameter]
     public string? Width { get; set; }
 
-    /// <summary>Asked when the user presses Escape, clicks the backdrop or presses the close button. Return false to
-    /// keep the drawer open, for example to ask about unsaved changes first. Setting <see cref="Open"/> to false
-    /// doesn't ask.</summary>
+    /// <summary>Asked when the user presses Escape, clicks the backdrop, presses the close button or swipes the drawer
+    /// closed. Return false to keep the drawer open, for example to ask about unsaved changes first. Setting
+    /// <see cref="Open"/> to false doesn't ask.</summary>
     [Parameter]
     public Func<DialogDismissReason, Task<bool>>? CanDismiss { get; set; }
+
+    /// <summary>Lets a finger or pen drag the drawer by its header toward its edge, mirrored in right-to-left text.
+    /// Let go past a third of the way, or with a flick, and it closes as the close button closes it, with
+    /// <see cref="DialogDismissReason.CloseButton"/>; otherwise it slides back. A drawer without the close button
+    /// doesn't swipe, and neither does a non-modal one with <see cref="DialogOptions.Draggable"/> in
+    /// <see cref="Options"/>, since its header already moves it. On by default.</summary>
+    [Parameter]
+    public bool Swipeable { get; set; } = true;
 
     /// <summary>A label the drawer's use is counted under, such as <c>"trail-filters"</c>, through the
     /// <c>Trailblazor</c> meter, as for a dialog: shown each time it opens, and counted with how it closed. Its title

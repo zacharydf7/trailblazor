@@ -13,6 +13,6 @@ public enum DialogDismissReason
     /// <summary>The user clicked the backdrop outside a modal dialog.</summary>
     Backdrop,
 
-    /// <summary>The user pressed the close button in the dialog's header.</summary>
+    /// <summary>The user pressed the close button in the dialog's header, or swiped a drawer closed.</summary>
     CloseButton,
 }

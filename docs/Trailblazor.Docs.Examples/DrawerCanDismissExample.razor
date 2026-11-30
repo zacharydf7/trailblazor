@@ -14,7 +14,7 @@
     private string? _note = "Bring the ford map.";
     private string? _draft = "Bring the ford map.";
 
-    // Escape, the backdrop and the close button ask first; a changed note is kept unless the user discards it.
+    // Escape, the backdrop, swipes and the close button ask first; a changed note is kept unless the user discards it.
     private async Task<bool> CanDismissAsync(DialogDismissReason reason)
     {
         if (_draft == _note)

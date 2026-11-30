@@ -111,4 +111,22 @@ public class TbDrawerTests : BunitContext
         Assert.Equal([DialogDismissReason.CloseButton], asked);
         Assert.Single(cut.FindAll("dialog"));
     }
+
+    [Fact]
+    public void Swipeable_ShouldMarkTheDrawerForItsScript_WhenLeftOn()
+    {
+        var cut = Render<TbDrawer>(parameters => parameters.Add(drawer => drawer.Open, true)
+            .Add(drawer => drawer.Title, "Filters"));
+
+        Assert.True(cut.Find("dialog").HasAttribute("data-swipe"));
+    }
+
+    [Fact]
+    public void Swipeable_ShouldLeaveTheMarkOut_WhenTurnedOff()
+    {
+        var cut = Render<TbDrawer>(parameters => parameters.Add(drawer => drawer.Open, true)
+            .Add(drawer => drawer.Title, "Filters").Add(drawer => drawer.Swipeable, false));
+
+        Assert.False(cut.Find("dialog").HasAttribute("data-swipe"));
+    }
 }

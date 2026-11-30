@@ -6387,6 +6387,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         max-height: 100dvh;
         margin: 0;
         border-radius: 0;
+        translate: var(--_tb-drawer-swipe, none);
         transition: opacity var(--tb-motion-duration-normal) var(--tb-motion-easing-standard),
             translate var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
     }
@@ -6462,6 +6463,15 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
 
     .tb-drawer[data-leaving] {
         translate: var(--_tb-drawer-from);
+    }
+
+    /* A finger dragging a swipeable drawer's header moves the drawer at once (drawer.js), and two fingers still zoom. */
+    .tb-drawer[data-swipe]:not(.tb-dialog--draggable) > .tb-dialog__header:has([data-part="close"]) {
+        touch-action: pinch-zoom;
+    }
+
+    .tb-drawer[data-swiping] {
+        transition: none;
     }
 
     /* A drawer's body stacks its content, and so does the body of a full, maximized or set-height dialog, so the

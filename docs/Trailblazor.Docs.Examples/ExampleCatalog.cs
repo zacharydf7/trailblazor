@@ -6930,6 +6930,8 @@ public static class ExampleCatalog
                 "On a narrow window the navigation opens in a modal drawer, so focus moves into it, stays there, and "
                     + "goes back to the menu button as it closes. The aside's drawer does the same, giving focus back "
                     + "to the button that opened it.",
+                "On a touch screen, dragging a drawer's title bar toward its edge closes it, as on any drawer; the "
+                    + "close button and Escape still close it.",
                 "Beside the page, the aside opens without taking focus, since the page stays usable beside it.",
                 "When narrowing the window takes the aside off the page while focus is in it, or while nothing has "
                     + "focus, focus moves to the page's content, where the skip link sends it.",
@@ -14768,14 +14770,19 @@ public static class ExampleCatalog
                     + "`Modal`, `Size` and `Width` override the matching options when set.", typeof(DrawerExample)),
                 new("sides", "Sides and sheets", "`Side` sets the edge it slides in from: `End` unless set, or `Start`, "
                     + "`Top` or `Bottom`. Start and end follow the reading direction. A drawer at the top or bottom "
-                    + "is a sheet across the window, as tall as its content.", typeof(DrawerSideExample)),
+                    + "is a sheet across the window, as tall as its content. On a touch screen, dragging the header "
+                    + "toward the drawer's edge takes the drawer along, as people pull a bottom sheet down on a "
+                    + "phone: let go past a third of its width, or a sheet's height, or with a flick, and it closes "
+                    + "as the close button closes it; otherwise it slides back. `Swipeable=\"false\"` turns this off.",
+                    typeof(DrawerSideExample)),
                 new("non-modal", "Beside the page", "With `Modal=\"false\"` the page stays usable while the drawer is "
                     + "open, with no backdrop, so people can pick another item and see it in the same drawer.",
                     typeof(DrawerNonModalExample)),
                 new("can-dismiss", "Keeping unsaved changes", "`CanDismiss` is asked when people press Escape, click "
-                    + "the backdrop or press the close button; return false to keep the drawer open. Here, closing "
-                    + "with unsaved changes asks first whether to discard them. Setting `Open` to false doesn't ask. "
-                    + "`Width` sets the drawer's width, here 28rem.", typeof(DrawerCanDismissExample)),
+                    + "the backdrop, press the close button or swipe the drawer closed; return false to keep the "
+                    + "drawer open. Here, closing with unsaved changes asks first whether to discard them. Setting "
+                    + "`Open` to false doesn't ask. `Width` sets the drawer's width, here 28rem.",
+                    typeof(DrawerCanDismissExample)),
             ],
             Api =
             [
@@ -14804,13 +14811,27 @@ public static class ExampleCatalog
                 "A drawer is a dialog docked to an edge, so it behaves as one: a modal drawer makes the rest of the "
                     + "page inert and keeps it from scrolling, a click on the backdrop closes it, and focus goes back "
                     + "to the button that opened it as it closes.",
-                "It slides in and out with the motion tokens; reduced motion opens and closes it at once.",
+                "It slides in and out with the motion tokens; reduced motion opens and closes it at once, and a "
+                    + "drawer swiped too little to close goes back at once.",
+                "The close button, which every drawer that swipes has, and Escape stay for mouse, keyboard and "
+                    + "switch users, so nothing depends on finding the gesture. A swipe closes the drawer the way the "
+                    + "close button does, with the same events and focus return.",
                 "A field that takes focus behind the buttons in `TbDialogActions` scrolls clear of them as long as "
                     + "they fit on one row, as in a dialog.",
             ],
             AppDuties =
             [
                 "Open it from a button whose text says what the drawer holds, such as \"Filters\".",
+            ],
+            Notes =
+            [
+                new("Only a finger or pen on the header swipes, so the body's content still scrolls and its controls "
+                    + "work as usual, and a mouse drag does nothing. A drawer without its close button, such as with "
+                    + "`ShowHeader` or `CloseButton` false in `Options` or with a `TbDialogHeader`, doesn't swipe, "
+                    + "and neither does a non-modal drawer with `Draggable` in `Options`, since its header already "
+                    + "moves it."),
+                new("`CanDismiss` hears a swipe as `DialogDismissReason.CloseButton`. While it decides, the drawer "
+                    + "waits where the finger left it, and slides back if it stays open."),
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =
@@ -14822,7 +14843,8 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("dialog", "The drawer's panel."),
-                new("header", "The title bar, with the title and the close button."),
+                new("header", "The title bar, with the title and the close button. A finger drags it to swipe the "
+                    + "drawer closed."),
                 new("close", "The button that closes the drawer."),
                 new("body", "The drawer's content."),
                 new("actions", "The buttons at the bottom of the drawer."),
@@ -14841,12 +14863,18 @@ public static class ExampleCatalog
                 "`IDialogService.OpenDialogs` lists the open drawers along with the dialogs, and each one's "
                     + "`Options.Position` is its side.",
                 "A drawer opens only once the page is interactive, so open it after the page is ready.",
+                "Swipes are handled in the browser script, so only Playwright can make one. The helpers don't "
+                    + "swipe: `CancelAsync()` presses Escape instead.",
+                "To swipe, send the drawer's title bubbling touch `pointerdown`, `pointermove` and `pointerup` "
+                    + "events with the same `pointerId` and `isPrimary: true`, with the `pointerup` at least a third "
+                    + "of the drawer's width (a sheet's height) past the `pointerdown`, toward its edge.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, it counts as a dialog does: `trailblazor.control.shown` each time it "
                     + "opens, and `trailblazor.dialog.closed` and `trailblazor.dialog.duration` with how it closed. "
-                    + "Its `trailblazor.component` is `TbDialog`.",
+                    + "A swipe counts as `close_button`, since it closes the drawer as that button does. Its "
+                    + "`trailblazor.component` is `TbDialog`.",
             ],
         },
         new("lightbox", "Lightbox", ExampleCategory.Overlays,

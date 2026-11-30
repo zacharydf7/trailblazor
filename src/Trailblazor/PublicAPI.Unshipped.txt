@@ -4303,6 +4303,8 @@ Trailblazor.TbDrawer.Side.get -> Trailblazor.DrawerSide
 Trailblazor.TbDrawer.Side.set -> void
 Trailblazor.TbDrawer.Size.get -> Trailblazor.DialogSize?
 Trailblazor.TbDrawer.Size.set -> void
+Trailblazor.TbDrawer.Swipeable.get -> bool
+Trailblazor.TbDrawer.Swipeable.set -> void
 Trailblazor.TbDrawer.TbDrawer() -> void
 Trailblazor.TbDrawer.TelemetryName.get -> string?
 Trailblazor.TbDrawer.TelemetryName.set -> void
