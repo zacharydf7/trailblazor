@@ -2018,6 +2018,46 @@ public class ComponentAnalyzerTests
 
     private static string NameOf(Type type) => type.Name.Split('`')[0];
 
+    [Theory]
+    [InlineData("TbDataGrid<string>", "TbDataGrid")]
+    [InlineData("TbTreeView<string, string>", "TbTreeView")]
+    public async Task ComponentAnalyzer_ShouldReportPrerenderByReflection_WhenATrimmedAppSetsPrerenderKeyAlone(
+        string component, string name)
+    {
+        var diagnostics = await RunAsync($$"""
+            __builder.OpenComponent<{{component}}>(0);
+            __builder.AddComponentParameter(1, "AriaLabel", "Trails");
+            __builder.AddComponentParameter(2, "PrerenderKey", "trails");
+            __builder.CloseComponent();
+            """, trims: true);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("TB019", diagnostic.Id);
+        Assert.Equal($"{name} keeps its prerendered items by reflection, which trimming can break. Set PrerenderJson "
+            + "to the metadata a JsonSerializerContext generates for its item type.", diagnostic.GetMessage());
+    }
+
+    [Theory]
+    [InlineData("""__builder.AddComponentParameter(3, "PrerenderJson", Json);""", true)]
+    [InlineData("""__builder.AddMultipleAttributes(3, Attributes);""", true)]
+    [InlineData("", false)]
+    public async Task ComponentAnalyzer_ShouldNotReportPrerenderByReflection_WhenGivenJsonOrAnUntrimmedApp(
+        string json, bool trims)
+    {
+        var ids = await IdsAsync($$"""
+            __builder.OpenComponent<TbDataGrid<string>>(0);
+            __builder.AddComponentParameter(1, "AriaLabel", "Trails");
+            __builder.AddComponentParameter(2, "PrerenderKey", "trails");
+            {{json}}
+            __builder.CloseComponent();
+            """, """
+            private System.Text.Json.Serialization.Metadata.JsonTypeInfo<string> Json { get; } = null!;
+            private Dictionary<string, object> Attributes { get; } = new();
+            """, trims: trims);
+
+        Assert.Empty(ids);
+    }
+
     [Fact]
     public void ComponentAnalyzer_ShouldLinkEachRuleToItsRowInTheGuide_WhenItsRulesAreRead()
     {

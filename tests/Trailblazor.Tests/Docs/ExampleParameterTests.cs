@@ -32,6 +32,10 @@ public partial class ExampleParameterTests
 
     private const string Wording = "Rewords one built-in string, which the localization guide covers.";
 
+    private const string PrerenderJson = "Takes the metadata of a JsonSerializerContext, which lives in a .cs file "
+        + "an example can't show, and changes nothing a demo shows; Getting Started's Trimming and AOT section shows "
+        + "it.";
+
     // Parameters no example sets, keyed by the type that declares them, each with the reason.
     private static readonly Dictionary<string, string> Allowlist = new()
     {
@@ -122,6 +126,8 @@ public partial class ExampleParameterTests
             + "default does.",
         ["TbTreeView.ItemSize"] = "The height of each row in a virtualized tree, which has to match the rows; the "
             + "default does.",
+        ["TbDataGrid.PrerenderJson"] = PrerenderJson,
+        ["TbTreeView.PrerenderJson"] = PrerenderJson,
         ["TbVirtualList.OverscanCount"] = "Only draws more items past each end for fast scrolling, which a demo "
             + "can't show.",
         ["TbLineSeries.ShowValues"] = "Works as on the bar and area series, which the Values on marks and Areas "

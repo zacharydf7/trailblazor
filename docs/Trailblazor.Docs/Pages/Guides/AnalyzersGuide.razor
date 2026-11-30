@@ -20,8 +20,9 @@
             something other than a number, a tree view or data grid whose parameters don't go together, code written
             as plain text without its <code>@@</code>, hotkey keys that can't be used as written, a form with
             <code>OnSubmit</code> beside <code>OnValidSubmit</code> or <code>OnInvalidSubmit</code>, a
-            <code>TelemetryName</code> built from data, a parameter set under the name it had before a rename, and an
-            attribute that is neither a parameter nor HTML. It also suggests a filterable select where an autocomplete
+            <code>TelemetryName</code> built from data, a parameter set under the name it had before a rename, an
+            attribute that is neither a parameter nor HTML, and, in a trimmed app, a <code>PrerenderKey</code> that
+            goes to JSON by reflection. It also suggests a filterable select where an autocomplete
             opens a known list, and a <code>KeySelector</code> for a tree whose items are their own keys and compare by
             reference.
         </TbText>
@@ -257,6 +258,22 @@
                             Correct the parameter's name. For an attribute of your own, such as a script library's
                             <code>hx-get</code>, list it in <code>.editorconfig</code>, as
                             <a href="guides/analyzers#your-own-attributes">Your own attributes</a> shows.
+                        </td>
+                    </tr>
+                    <tr id="tb019">
+                        <th scope="row">TB019</th>
+                        <td>
+                            In a project whose trim analysis is on, a data grid or tree view has a
+                            <code>PrerenderKey</code> and no <code>PrerenderJson</code>, so it writes what it loaded
+                            while prerendering to JSON and reads it back by reflection. Trimming can remove the
+                            constructors and properties that needs, and the items then load a second time. A
+                            WebAssembly app turns trim analysis on when <code>SuppressTrimAnalysisWarnings</code> is
+                            <code>false</code>.
+                        </td>
+                        <td>
+                            Set <code>PrerenderJson</code> to the metadata your <code>JsonSerializerContext</code>
+                            generates for the item type, as
+                            <a href="guides/getting-started#trimming">Trimming and AOT</a> shows.
                         </td>
                     </tr>
                 </tbody>

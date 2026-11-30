@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Text.Json.Serialization.Metadata;
 using Bunit;
 using Bunit.TestDoubles;
 using Microsoft.AspNetCore.Components;
@@ -183,6 +184,17 @@ public class TbDataGridPrerenderTests : BunitContext
         Assert.Equal("2", cut.Find("[data-part=pager] nav").GetAttribute("data-page-count"));
     }
 
+    [Fact]
+    public void PrerenderJson_ShouldKeepTheRowsThroughTheAppsMetadata_WhenItIsSet()
+    {
+        Prerender(json: MarkedJson.Default.Hike);
+
+        var cut = RenderGrid(LoadAsync, json: MarkedJson.Default.Hike);
+
+        Assert.Single(_requests);
+        Assert.Equal(["Pine Hollow", "Eagle Ridge"], Names(cut));
+    }
+
     private Task<GridResult<Hike>> UncountedAsync(GridRequest request)
     {
         _requests.Add(request);
@@ -195,11 +207,11 @@ public class TbDataGridPrerenderTests : BunitContext
 
     // Renders the grid as a static pass, keeps what it persists, and leaves the renderer interactive for the next grid.
     private IRenderedComponent<TbDataGrid<Hike>> Prerender(Func<GridRequest, Task<GridResult<Hike>>>? load = null,
-        bool total = false, int passes = 1, int page = 1)
+        bool total = false, int passes = 1, int page = 1, JsonTypeInfo<Hike>? json = null)
     {
         _ = State;
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));
-        var cut = RenderGrid(load ?? LoadAsync, total, page);
+        var cut = RenderGrid(load ?? LoadAsync, total, page, json);
         for (var pass = 1; pass < passes; pass++)
         {
             cut.Render();
@@ -229,10 +241,11 @@ public class TbDataGridPrerenderTests : BunitContext
         [.. cut.FindAll("[data-part=row]").Select(row => row.Children[0].TextContent.Trim())];
 
     private IRenderedComponent<TbDataGrid<Hike>> RenderGrid(Func<GridRequest, Task<GridResult<Hike>>> load,
-        bool total = false, int page = 1) =>
+        bool total = false, int page = 1, JsonTypeInfo<Hike>? json = null) =>
         Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.DataProvider, (request, _) => load(request))
             .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.PageSize, 2).Add(grid => grid.PrerenderKey, "hikes")
-            .Add(grid => grid.KeySelector, hike => hike.Id).Add(grid => grid.Page, page)
+            .Add(grid => grid.PrerenderJson, json).Add(grid => grid.KeySelector, hike => hike.Id)
+            .Add(grid => grid.Page, page)
             .Add(grid => grid.ChildContent, (RenderFragment)(builder => Columns(builder, total))));
 
     private static void Columns(RenderTreeBuilder builder, bool total)

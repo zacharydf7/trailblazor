@@ -132,4 +132,13 @@ internal static class Rules
         "attribute, an aria-* or data-* attribute, an event such as onclick, or a name matching a pattern in the " +
         "trailblazor_known_attributes setting of .editorconfig is passed on without a warning. A component that " +
         "takes no attributes beyond its parameters throws as it renders for any other name.", Guide + "tb018");
+
+    public static readonly DiagnosticDescriptor PrerenderByReflection = new("TB019",
+        "A PrerenderKey goes to JSON by reflection in a trimmed app", "{0} keeps its prerendered items by " +
+        "reflection, which trimming can break. Set PrerenderJson to the metadata a JsonSerializerContext generates " +
+        "for its item type.", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true, "A data grid or tree " +
+        "view with a PrerenderKey writes the items it loaded while prerendering to JSON and reads them back in the " +
+        "interactive page. Without PrerenderJson it does so by reflection, and trimming can remove the constructors " +
+        "and properties that needs, so the items are lost and loaded a second time. It's reported only in a " +
+        "project whose trim analysis is on, as it is in a WebAssembly app.", Guide + "tb019");
 }

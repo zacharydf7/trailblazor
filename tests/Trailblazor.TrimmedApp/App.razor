@@ -8,6 +8,12 @@
 <TbNumberField @bind-Value="_length" Label="Length in miles" />
 <output data-testid="length">@_length</output>
 
+@* A grid that keeps its prerendered rows through the app's source-generated JSON, so trimming checks that path. *@
+<TbDataGrid TItem="Trail" DataProvider="LoadTrailsAsync" PrerenderKey="trails" PrerenderJson="TrailJson.Default.Trail"
+            KeySelector="trail => trail.Id" AriaLabel="Trails">
+    <TbColumn Field="trail => trail.Name" />
+</TbDataGrid>
+
 @code {
     private string _name = "Ridge loop";
     private decimal? _length = 4.5m;
@@ -18,4 +24,7 @@
             parameters => parameters.Set(dialog => dialog.Name, _name));
         _name = result.Value ?? _name;
     }
+
+    private static Task<GridResult<Trail>> LoadTrailsAsync(GridRequest request, CancellationToken cancel) =>
+        Task.FromResult(new GridResult<Trail>([new(1, "Ridge loop"), new(2, "Creek path")], 2));
 }

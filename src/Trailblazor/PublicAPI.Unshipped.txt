@@ -9419,3 +9419,7 @@ Trailblazor.PaletteSeeds.Chart.get -> System.Collections.Generic.IReadOnlyList<s
 Trailblazor.PaletteSeeds.Chart.init -> void
 Trailblazor.PaletteSeeds.ChartDark.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Trailblazor.PaletteSeeds.ChartDark.init -> void
+Trailblazor.TbDataGrid<TItem>.PrerenderJson.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<TItem>?
+Trailblazor.TbDataGrid<TItem>.PrerenderJson.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.PrerenderJson.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<TItem>?
+Trailblazor.TbTreeView<TItem, TKey>.PrerenderJson.set -> void

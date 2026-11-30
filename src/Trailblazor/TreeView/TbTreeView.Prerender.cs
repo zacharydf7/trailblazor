@@ -1,5 +1,5 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -20,26 +20,32 @@ public partial class TbTreeView<TItem, TKey>
     /// as when a property has a private setter, aren't kept, and the tree logs a warning and loads the children
     /// again. What is kept holds every public property of each parent that was open and of its children, and with
     /// WebAssembly or Auto rendering it is readable in the page. It does nothing without
-    /// <see cref="LoadChildren"/>.</summary>
+    /// <see cref="LoadChildren"/>. The items go to JSON by reflection unless <see cref="PrerenderJson"/> is set.
+    /// </summary>
     [Parameter]
     public string? PrerenderKey { get; set; }
+
+    /// <summary>The JSON metadata for the item type that the app's <c>JsonSerializerContext</c> generates, such as
+    /// <c>AppJson.Default.Place</c>, which <see cref="PrerenderKey"/> then writes and reads the items with instead of
+    /// reflection, so a trimmed app keeps what the items need. The items go to JSON with the context's options, such
+    /// as its naming policy. It does nothing without a <see cref="PrerenderKey"/>.</summary>
+    [Parameter]
+    public JsonTypeInfo<TItem>? PrerenderJson { get; set; }
 
     private PersistentComponentState? Persisted => Services.GetService<PersistentComponentState>();
 
     // The framework reads the callback's target to decide which render mode gets the state, so it must be this
     // component's own method.
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Getting Started tells a trimmed app that "
-        + "sets PrerenderKey to keep the item type's constructors and properties.")]
     private void TakePrerenderedChildren()
     {
-        if (PrerenderKey is null || LoadChildren is null)
+        if (PrerenderKey is null || LoadChildren is null || Persisted is not { } persisted)
         {
             return;
         }
 
         if (!RendererInfo.IsInteractive)
         {
-            _keepsPrerendered ??= Persisted?.RegisterOnPersisting(PersistChildrenAsync);
+            _keepsPrerendered ??= persisted.RegisterOnPersisting(PersistChildrenAsync);
             return;
         }
 
@@ -51,11 +57,15 @@ public partial class TbTreeView<TItem, TKey>
         _lookedForPrerendered = true;
         try
         {
-            if (Persisted?.TryTakeFromJson<List<LoadedChildren>>(PrerenderKey, out var kept) is not true
-                || kept is null)
+            if (!PrerenderedState.TryTake(persisted, PrerenderKey, PrerenderedJson.Default.ListPrerenderedChildren,
+                out var json))
             {
                 return;
             }
+
+            List<(TItem Parent, List<TItem> Children)> kept = [.. json.Select(loaded =>
+                (PrerenderedState.Read(loaded.Parent, PrerenderJson),
+                    loaded.Children.Select(child => PrerenderedState.Read(child, PrerenderJson)).ToList()))];
 
             // Parents that came back sharing a key, as when the key's property was lost on the way, would each
             // show the last one's children.
@@ -111,33 +121,34 @@ public partial class TbTreeView<TItem, TKey>
     }
 
     // Each parent item is kept, not its key, since the key may be any object; it's worked out again from the item.
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Getting Started tells a trimmed app that "
-        + "sets PrerenderKey to keep the item type's constructors and properties.")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "The items go through the serializer that the "
-        + "framework's own PersistAsJson uses on the next line, on the server that prerenders.")]
     private Task PersistChildrenAsync()
     {
-        List<LoadedChildren> kept = [.. _loaded.Where(loaded => _nodes.ContainsKey(loaded.Key))
-            .Select(loaded => new LoadedChildren(_nodes[loaded.Key].Item, loaded.Value))];
-        if (kept.Count == 0 || PrerenderKey is null)
+        if (PrerenderKey is null || Persisted is not { } persisted)
         {
             return Task.CompletedTask;
         }
 
-        if (PrerenderedState.ComesBack(kept, out var failure))
+        List<PrerenderedChildren> kept = [];
+        foreach (var (key, children) in _loaded.Where(loaded => _nodes.ContainsKey(loaded.Key)))
         {
-            Persisted?.PersistAsJson(PrerenderKey, kept);
+            if (!PrerenderedState.TryWrite([_nodes[key].Item], PrerenderJson, out var parent, out var failure)
+                || !PrerenderedState.TryWrite(children, PrerenderJson, out var written, out failure))
+            {
+                // Items that lost a property would show blank rows, or file children under the wrong parent.
+                Logger?.LogWarning(failure, "The tree {Tree} didn't keep its loaded children under PrerenderKey "
+                    + "{Key}, so it loads them again once the page is interactive: items of type {ItemType} {Why}",
+                    Name, PrerenderKey, typeof(TItem), PrerenderedState.Why(failure));
+                return Task.CompletedTask;
+            }
+
+            kept.Add(new(parent[0], written));
         }
-        else
+
+        if (kept.Count > 0)
         {
-            // Items that lost a property would show blank rows, or file children under the wrong parent.
-            Logger?.LogWarning(failure, "The tree {Tree} didn't keep its loaded children under PrerenderKey {Key}, "
-                + "so it loads them again once the page is interactive: items of type {ItemType} {Why}", Name,
-                PrerenderKey, typeof(TItem), PrerenderedState.Why(failure));
+            PrerenderedState.Persist(persisted, PrerenderKey, kept, PrerenderedJson.Default.ListPrerenderedChildren);
         }
 
         return Task.CompletedTask;
     }
-
-    private sealed record LoadedChildren(TItem Parent, List<TItem> Children);
 }

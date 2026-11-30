@@ -15463,7 +15463,9 @@ public static class ExampleCatalog
                     + "loaded when it turns interactive, so each row loads once. Give each tree on a page its own "
                     + "key. The items must write to JSON and read back, and a parent's key must come out the same "
                     + "afterward: set a `KeySelector`, or use items that compare by value, such as records whose "
-                    + "members all do. This site doesn't prerender, so here the row just loads.",
+                    + "members all do. In a [trimmed app](guides/getting-started#trimming), also set "
+                    + "`PrerenderJson` to the metadata your `JsonSerializerContext` generates for the item type, so "
+                    + "they go to JSON without reflection. This site doesn't prerender, so here the row just loads.",
                     typeof(TreeViewPrerenderedExample)),
                 new("empty", "Empty", "With no rows, the tree says so. `EmptyContent` shows your own content, such as "
                     + "a way to add the first row. `ShowEmpty=\"false\"` shows nothing, for a page that already says "
@@ -16221,9 +16223,11 @@ public static class ExampleCatalog
                     + "when it turns interactive, and the prerendered rows give way to the loading row in between. "
                     + "With a `PrerenderKey`, the grid keeps the prerendered rows with the page and shows them as it "
                     + "turns interactive, so the provider is asked once. Give each grid on a page its own key. The "
-                    + "rows must write to JSON and read back, as a record with public properties does. Totals "
-                    + "aren't kept, so a grid with an `Aggregate` column asks once more for them, with the rows in "
-                    + "view. This site doesn't prerender, so here the grid just loads.",
+                    + "rows must write to JSON and read back, as a record with public properties does. In a "
+                    + "[trimmed app](guides/getting-started#trimming), also set `PrerenderJson` to the metadata your "
+                    + "`JsonSerializerContext` generates for the row type, so they go to JSON without reflection. "
+                    + "Totals aren't kept, so a grid with an `Aggregate` column asks once more for them, with the rows "
+                    + "in view. This site doesn't prerender, so here the grid just loads.",
                     typeof(DataGridPrerenderedExample)),
                 new("reorder-rows", "Reorder rows", "With `OnMove`, rows held in `Items` can be put in order while "
                     + "the grid isn't sorted or filtered. Each row gets a handle in an \"Order\" column: drag it, press "

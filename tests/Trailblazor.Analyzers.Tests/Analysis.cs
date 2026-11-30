@@ -15,9 +15,10 @@ internal static class Analysis
             .Select(path => MetadataReference.CreateFromFile(path)),
     ];
 
-    // knownAttributes is the trailblazor_known_attributes setting an app gives in .editorconfig.
+    // knownAttributes is the trailblazor_known_attributes setting an app gives in .editorconfig, and trims says
+    // whether the project's trim analysis is on.
     public static async Task<ImmutableArray<Diagnostic>> RunAsync(string render, string members = "",
-        string attributes = "", string? knownAttributes = null)
+        string attributes = "", string? knownAttributes = null, bool trims = false)
     {
         var source = $$"""
             using System.Collections.Generic;
@@ -42,31 +43,37 @@ internal static class Analysis
         var tree = CSharpSyntaxTree.ParseText(source, path: "Page.razor.g.cs");
         var compilation = CSharpCompilation.Create("Page", [tree], References, options);
         Assert.Empty(compilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
-        var settings = new AnalyzerOptions([], new Settings(knownAttributes));
+        var settings = new AnalyzerOptions([], new Settings(knownAttributes, trims));
         return await compilation.WithAnalyzers([new ComponentAnalyzer()], settings)
             .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
     }
 
     public static async Task<IEnumerable<string>> IdsAsync(string render, string members = "",
-        string attributes = "") => (await RunAsync(render, members, attributes)).Select(diagnostic => diagnostic.Id);
+        string attributes = "", bool trims = false) =>
+        (await RunAsync(render, members, attributes, trims: trims)).Select(diagnostic => diagnostic.Id);
 
     // The page's code is set up the way an .editorconfig section for every file would set it.
-    private sealed class Settings(string? knownAttributes) : AnalyzerConfigOptionsProvider
+    private sealed class Settings(string? knownAttributes, bool trims) : AnalyzerConfigOptionsProvider
     {
         private readonly Values _values = new(knownAttributes);
 
-        public override AnalyzerConfigOptions GlobalOptions { get; } = new Values(null);
+        public override AnalyzerConfigOptions GlobalOptions { get; } = new Values(null, trims);
 
         public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => _values;
 
         public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _values;
     }
 
-    private sealed class Values(string? knownAttributes) : AnalyzerConfigOptions
+    private sealed class Values(string? knownAttributes, bool trims = false) : AnalyzerConfigOptions
     {
         public override bool TryGetValue(string key, [NotNullWhen(true)] out string? value)
         {
-            value = key == "trailblazor_known_attributes" ? knownAttributes : null;
+            value = key switch
+            {
+                "trailblazor_known_attributes" => knownAttributes,
+                "build_property.EnableTrimAnalyzer" when trims => "true",
+                _ => null,
+            };
             return value is not null;
         }
     }

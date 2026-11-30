@@ -138,6 +138,17 @@ public class TbTreeViewPrerenderTests : BunitContext
         Assert.Equal([1, 10], Assert.Single(reported).Order());
     }
 
+    [Fact]
+    public void PrerenderJson_ShouldKeepTheChildrenThroughTheAppsMetadata_WhenItIsSet()
+    {
+        Prerender(more: tree => tree.Add(tree => tree.PrerenderJson, MarkedJson.Default.Place));
+
+        var cut = RenderPlaces(LoadAsync, tree => tree.Add(tree => tree.PrerenderJson, MarkedJson.Default.Place));
+
+        Assert.Equal(["North"], _loaded);
+        Assert.Equal(["North", "North loop", "South"], Texts(cut));
+    }
+
     // Renders the tree as a static pass, keeps what it persists, and leaves the renderer interactive for the next tree.
     private void Prerender(Func<Place, Task<IEnumerable<Place>>>? load = null,
         Action<ComponentParameterCollectionBuilder<TbTreeView<Place, int>>>? more = null)

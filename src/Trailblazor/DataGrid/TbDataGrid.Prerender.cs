@@ -1,5 +1,5 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -20,9 +20,16 @@ public partial class TbDataGrid<TItem>
     /// page. The provider is still asked when the interactive grid's first request differs from the prerendered
     /// one, as it does when a column has an <see cref="TbColumn{TItem}.Aggregate"/>, whose totals aren't kept; the
     /// kept rows stay in view meanwhile. It does nothing for <see cref="Items"/> or with <see cref="Virtualize"/>.
-    /// </summary>
+    /// The rows go to JSON by reflection unless <see cref="PrerenderJson"/> is set.</summary>
     [Parameter]
     public string? PrerenderKey { get; set; }
+
+    /// <summary>The JSON metadata for the row type that the app's <c>JsonSerializerContext</c> generates, such as
+    /// <c>AppJson.Default.Trail</c>, which <see cref="PrerenderKey"/> then writes and reads the rows with instead of
+    /// reflection, so a trimmed app keeps what the rows need. The rows go to JSON with the context's options, such
+    /// as its naming policy. It does nothing without a <see cref="PrerenderKey"/>.</summary>
+    [Parameter]
+    public JsonTypeInfo<TItem>? PrerenderJson { get; set; }
 
     private PersistentComponentState? Persisted => Services.GetService<PersistentComponentState>();
 
@@ -36,23 +43,19 @@ public partial class TbDataGrid<TItem>
         }
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Getting Started tells a trimmed app that "
-        + "sets PrerenderKey to keep the row type's constructors and properties.")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "The rows go through the serializer that the "
-        + "framework's own PersistAsJson uses on the next line, on the server that prerenders.")]
     private Task PersistRowsAsync()
     {
-        // Totals are untyped objects that come back from JSON as JsonElement, so a load with totals is kept without
-        // its request and the interactive grid asks again.
-        if (PrerenderKey is null || _loaded is null || _loading || _failed)
+        if (PrerenderKey is null || _loaded is null || _loading || _failed || Persisted is not { } persisted)
         {
             return Task.CompletedTask;
         }
 
-        var kept = new PrerenderedRows(_totals.Count == 0 ? _loaded : null, _rows, _total, CountUnknown, _uncounted);
-        if (PrerenderedState.ComesBack(kept, out var failure))
+        if (PrerenderedState.TryWrite(_rows, PrerenderJson, out var rows, out var failure))
         {
-            Persisted?.PersistAsJson(PrerenderKey, kept);
+            // Totals are untyped objects that come back from JSON as JsonElement, so a load with totals is kept
+            // without its request and the interactive grid asks again.
+            PrerenderedState.Persist(persisted, PrerenderKey, new PrerenderedRows(_totals.Count == 0 ? _loaded : null,
+                rows, _total, CountUnknown, _uncounted), PrerenderedJson.Default.PrerenderedRows);
         }
         else
         {
@@ -67,23 +70,24 @@ public partial class TbDataGrid<TItem>
 
     // Shows the rows kept while prerendering, once, as the interactive grid starts. Their request becomes the loaded
     // one, so the provider is asked only if the grid's first request differs.
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Getting Started tells a trimmed app that "
-        + "sets PrerenderKey to keep the row type's constructors and properties.")]
     private bool TryShowPrerenderedRows()
     {
-        if (_lookedForPrerendered || PrerenderKey is null)
+        if (_lookedForPrerendered || PrerenderKey is null || Persisted is not { } persisted)
         {
             return false;
         }
 
         _lookedForPrerendered = true;
         PrerenderedRows? kept;
+        List<TItem> rows;
         try
         {
-            if (Persisted?.TryTakeFromJson(PrerenderKey, out kept) is not true || kept is null)
+            if (!PrerenderedState.TryTake(persisted, PrerenderKey, PrerenderedJson.Default.PrerenderedRows, out kept))
             {
                 return false;
             }
+
+            rows = [.. kept.Items.Select(row => PrerenderedState.Read(row, PrerenderJson))];
         }
         catch (Exception exception) when (exception is JsonException or NotSupportedException)
         {
@@ -94,7 +98,7 @@ public partial class TbDataGrid<TItem>
         }
 
         // Rows that came back sharing a key, as when the key's property was lost on the way, can't be shown.
-        if (kept.Items.Select(KeyOf).Distinct().Count() != kept.Items.Count)
+        if (rows.Select(KeyOf).Distinct().Count() != rows.Count)
         {
             Logger?.LogWarning("The grid {Grid} couldn't show the rows kept under PrerenderKey {Key}, so it asks its "
                 + "DataProvider again: two of them have the same key. The row type must come back from JSON with "
@@ -102,7 +106,7 @@ public partial class TbDataGrid<TItem>
             return false;
         }
 
-        ShowRows(kept.Items);
+        ShowRows(rows);
         _total = kept.TotalCount;
         // An uncounted grid goes on from the rows the prerender reached, and the count it learned if any.
         _uncounted = kept.Uncounted;
@@ -115,7 +119,4 @@ public partial class TbDataGrid<TItem>
     private ILogger? Logger => Services.GetService<ILogger<TbDataGrid<TItem>>>();
 
     private string Name => AriaLabel ?? nameof(TbDataGrid<TItem>);
-
-    private sealed record PrerenderedRows(string? Asked, List<TItem> Items, int TotalCount, bool HasMore,
-        bool Uncounted);
 }

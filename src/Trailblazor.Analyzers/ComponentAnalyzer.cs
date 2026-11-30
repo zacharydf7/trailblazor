@@ -13,9 +13,9 @@ namespace Trailblazor.Analyzers;
 /// one they belong in, items whose value isn't their list's type, sliders of something other than a number, tree
 /// views and data grids whose parameters don't go together, string parameters given text that looks like code, hotkey
 /// keys that can't be used as written, forms given OnSubmit beside OnValidSubmit or OnInvalidSubmit, a TelemetryName
-/// built from data, parameters set under their names from before a rename, and attributes that are neither a
-/// parameter nor HTML. It also suggests a filterable select for an autocomplete that opens a known list on focus.
-/// </summary>
+/// built from data, parameters set under their names from before a rename, attributes that are neither a parameter
+/// nor HTML, and a PrerenderKey without PrerenderJson in a trimmed app. It also suggests a filterable select for an
+/// autocomplete that opens a known list on focus.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ComponentAnalyzer : DiagnosticAnalyzer
 {
@@ -120,7 +120,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         Rules.TypeParameterAsAttribute, Rules.OutsideItsParent, Rules.ItemTypeMismatch, Rules.SliderNotANumber,
         Rules.TreeSetup, Rules.CodeAsText, Rules.KnownListAutocomplete, Rules.ReferenceKeys, Rules.GridSetup,
         Rules.HotkeyKeys, Rules.SubmitHandlers, Rules.TelemetryNameFromData,
-        Rules.RenamedParameter, Rules.UnknownAttribute);
+        Rules.RenamedParameter, Rules.UnknownAttribute, Rules.PrerenderByReflection);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -154,12 +154,17 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             var razorFiles = start.Options.AdditionalFiles
                 .Where(file => file.Path.EndsWith(".razor", StringComparison.OrdinalIgnoreCase))
                 .ToImmutableDictionary(file => file.Path, StringComparer.OrdinalIgnoreCase);
-            start.RegisterOperationAction(operation => Analyze(operation, types, razorFiles), OperationKind.Invocation);
+            // The SDK passes this to analyzers when trimming, ahead-of-time compilation or IsTrimmable turns it on.
+            var trims = start.Options.AnalyzerConfigOptionsProvider.GlobalOptions
+                .TryGetValue("build_property.EnableTrimAnalyzer", out var trimAnalysis)
+                && string.Equals(trimAnalysis, "true", StringComparison.OrdinalIgnoreCase);
+            start.RegisterOperationAction(operation => Analyze(operation, types, razorFiles, trims),
+                OperationKind.Invocation);
         });
     }
 
     private static void Analyze(OperationAnalysisContext context, KnownTypes types,
-        ImmutableDictionary<string, AdditionalText> razorFiles)
+        ImmutableDictionary<string, AdditionalText> razorFiles, bool trims)
     {
         var invocation = (IInvocationOperation)context.Operation;
         if (SymbolEqualityComparer.Default.Equals(invocation.TargetMethod.ContainingType, types.DialogService))
@@ -219,6 +224,10 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         CheckTelemetryName(context, usage);
         CheckRenamed(context, usage, types.Renamed);
         CheckUnknownAttributes(context, usage, types.Renamed, razorFiles);
+        if (trims)
+        {
+            CheckPrerenderJson(context, usage, types);
+        }
 
         if (component.ContainingNamespace.ToDisplayString() == "Trailblazor" && Property(component, "Value") is not null
             && Property(component, "ValueChanged") is not null && usage.Has("Value") && !usage.Has("ValueChanged")
@@ -470,6 +479,22 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         {
             context.ReportDiagnostic(Diagnostic.Create(Rules.GridSetup, usage.Parameters[parameter!].Location,
                 problem));
+        }
+    }
+
+    // A key or metadata that may be null as the page runs counts as written. Splatted attributes may hold
+    // PrerenderJson.
+    private static void CheckPrerenderJson(OperationAnalysisContext context, ComponentUsage usage, KnownTypes types)
+    {
+        bool Written(string name) => usage.Parameters.TryGetValue(name, out var parameter)
+            && Unwrap(parameter.Value)?.ConstantValue is not { HasValue: true, Value: null };
+        var component = usage.Component.OriginalDefinition;
+        if ((SymbolEqualityComparer.Default.Equals(component, types.DataGrid)
+                || SymbolEqualityComparer.Default.Equals(component, types.TreeView))
+            && Written("PrerenderKey") && !Written("PrerenderJson") && !usage.HasSplattedAttributes)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rules.PrerenderByReflection,
+                usage.Parameters["PrerenderKey"].Location, usage.Component.Name));
         }
     }
 
