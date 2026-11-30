@@ -885,4 +885,57 @@ public class TbSelectTests : BunitContext
         Assert.Equal(2, module.Invocations["createSelect"].Count);
         Assert.Equal([true, true], handle.Invocations["setOpen"].Select(call => (bool)call.Arguments[0]!));
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Render_ShouldPutTheHeaderAndFooterInThePopupOutsideTheListbox_WhenGivenThem(bool filterable)
+    {
+        var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Trails")
+            .Add(select => select.Items, ["Ridge loop", "Lake shore"]).Add(select => select.Filterable, filterable)
+            .Add(select => select.SelectAll, true).Add(select => select.Header, "Open trails")
+            .Add(select => select.Footer, builder => builder.AddMarkupContent(0, "<button>Add a trail</button>")));
+
+        var popup = cut.Find("[data-part=popup]");
+        var listbox = cut.Find("[role=listbox]");
+        Assert.Equal("auto", popup.GetAttribute("popover"));
+        Assert.False(listbox.HasAttribute("popover"));
+        Assert.Equal(filterable ? popup.Id : listbox.Id, cut.Find("[role=combobox]").GetAttribute("aria-controls"));
+        Assert.Equal(["header", "listbox", "footer"], popup.Children.Select(part => part.GetAttribute("data-part"))
+            .Where(part => part is "header" or "listbox" or "footer"));
+        Assert.Equal("Open trails", cut.Find("[data-part=header]").TextContent);
+        Assert.Empty(listbox.QuerySelectorAll("button"));
+        Assert.Equal(3, listbox.QuerySelectorAll("[role=option]").Length);
+    }
+
+    [Fact]
+    public void Render_ShouldLeaveOutTheHeaderAndFooter_WhenRenderedStatically()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbSelect<string>>(parameters => parameters.Add(select => select.Label, "Trail")
+            .Add(select => select.Items, ["Ridge loop"]).Add(select => select.Header, "Open trails")
+            .Add(select => select.Footer, "Add a trail"));
+
+        Assert.DoesNotContain("Open trails", cut.Markup);
+        Assert.DoesNotContain("Add a trail", cut.Markup);
+    }
+
+    [Fact]
+    public void Footer_ShouldAttachTheScriptAgainToTheNewList_WhenItComesOrGoes()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/select.js");
+        module.SetupModule("createSelect", _ => true).Mode = JSRuntimeMode.Loose;
+        var cut = Render<TbSelect<string>>(parameters => parameters.Add(select => select.Label, "Trail")
+            .Add(select => select.Items, ["Ridge loop", "Lake shore"]));
+
+        cut.Render(parameters => parameters.Add(select => select.Footer, "Add a trail"));
+        cut.Render(parameters => parameters.Add(select => select.Header, "Open trails"));
+        Assert.Equal(2, module.Invocations["createSelect"].Count);
+        cut.Render(parameters => parameters.Add(select => select.Footer, (RenderFragment?)null)
+            .Add(select => select.Header, (RenderFragment?)null));
+
+        Assert.Equal(3, module.Invocations["createSelect"].Count);
+        Assert.Empty(cut.FindAll("[data-part=popup]"));
+    }
 }

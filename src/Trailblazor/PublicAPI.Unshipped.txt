@@ -9471,3 +9471,17 @@ static Trailblazor.ContrastProblem.operator ==(Trailblazor.ContrastProblem? left
 static Trailblazor.Icon.FromClass(string! className) -> Trailblazor.Icon
 static Trailblazor.Icon.FromLigature(string! ligature, string! className) -> Trailblazor.Icon
 Trailblazor.IBrowserService.ObserveMediaQueryAsync(string! query, System.Func<bool, System.Threading.Tasks.Task!>! onChange) -> System.Threading.Tasks.Task<System.IAsyncDisposable!>!
+Trailblazor.TbAutocomplete<TValue>.Footer.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbAutocomplete<TValue>.Footer.set -> void
+Trailblazor.TbAutocomplete<TValue>.Header.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbAutocomplete<TValue>.Header.set -> void
+Trailblazor.TbAutocomplete<TValue>.ItemGroup.get -> System.Func<TValue, string?>?
+Trailblazor.TbAutocomplete<TValue>.ItemGroup.set -> void
+Trailblazor.TbMultiSelect<TItem>.ItemGroup.get -> System.Func<TItem, string?>?
+Trailblazor.TbMultiSelect<TItem>.ItemGroup.set -> void
+Trailblazor.TbSelect<TValue>.ItemGroup.get -> System.Func<TValue, string?>?
+Trailblazor.TbSelect<TValue>.ItemGroup.set -> void
+Trailblazor.TbSelectBase<TValue>.Footer.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbSelectBase<TValue>.Footer.set -> void
+Trailblazor.TbSelectBase<TValue>.Header.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbSelectBase<TValue>.Header.set -> void

@@ -27,12 +27,23 @@
                 <input data-part="filter" type="text" role="combobox" autocomplete="off" aria-autocomplete="list"
                        aria-expanded="true" aria-controls="@ListboxId" aria-label="@FilterText"
                        placeholder="@FilterText" class="tb-select__filter" />
+                @PopupHeader
                 @Listbox
                 <div role="status" data-part="no-results" class="tb-select__no-results"
                      data-text="@(Labels.NoResults ?? Localizer[TbStrings.SelectNoResults])">
                 </div>
                 <div role="status" data-part="result-count" class="tb-visually-hidden"
                      data-text="@(Labels.Results ?? Localizer[TbStrings.SelectResults])"></div>
+                @PopupFooter
+            </div>
+        }
+        else if (InPopup)
+        {
+            @* The header and footer sit outside the listbox, so they don't change the options' count or places. *@
+            <div id="@PopupId" popover="auto" data-part="popup" class="tb-select__popup">
+                @PopupHeader
+                @Listbox
+                @PopupFooter
             </div>
         }
         else
@@ -62,10 +73,16 @@
                 }
             }
             <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
-            @foreach (var option in _itemOptions)
+            @foreach (var run in ItemGroups.Runs(_itemOptions, option => option.Group))
             {
-                <option value="@FormatItem(option.Value)" selected="@IsChosen(option.Value)"
-                        disabled="@option.Disabled">@option.Text</option>
+                @if (run.Group is null)
+                {
+                    @NativeOptions(run.Items)
+                }
+                else
+                {
+                    <optgroup label="@run.Group">@NativeOptions(run.Items)</optgroup>
+                }
             }
             @if (_options.Count == 0)
             {
@@ -77,7 +94,7 @@
 
 @code {
     private RenderFragment Listbox =>
-        @<div @ref="_listbox" id="@ListboxId" popover="@(Filterable ? null : "auto")" role="listbox"
+        @<div @ref="_listbox" id="@ListboxId" popover="@(InPopup ? null : "auto")" role="listbox"
               aria-labelledby="@(ShownLabel is null ? null : LabelId)" aria-multiselectable="@(Multiple ? "true" : null)"
               data-count="@_shown?.Count" data-chosen="@ChosenIndex"
               data-culture="@System.Globalization.CultureInfo.CurrentCulture.Name" data-part="listbox"
@@ -93,17 +110,53 @@
             }
             @* Not fixed, so every option re-renders with the select and its aria-selected follows the value. *@
             <CascadingValue Value="this">@ChildContent</CascadingValue>
-            @if (_shown is not null)
+            @if (_rows is not null)
             {
-                <Virtualize Items="_shown" ItemSize="OptionSize" OverscanCount="OptionsBeyondView" Context="shown">
-                    @ItemOptionView(shown.Option, shown.Index)
+                <Virtualize Items="_rows" ItemSize="OptionSize" OverscanCount="OptionsBeyondView" Context="row">
+                    @if (row.Heading is not null)
+                    {
+                        @* Its group may be scrolled out of the page, so each option's group carries the name. *@
+                        <div aria-hidden="true" data-part="group-label" class="tb-select__group-label">
+                            @row.Heading
+                        </div>
+                    }
+                    else if (row.Shown.Option.Group is { } group)
+                    {
+                        <div role="group" aria-label="@group" data-part="group" class="tb-select__group">
+                            @ItemOptionView(row.Shown.Option, row.Shown.Index)
+                        </div>
+                    }
+                    else
+                    {
+                        @ItemOptionView(row.Shown.Option, row.Shown.Index)
+                    }
                 </Virtualize>
             }
             else
             {
-                @foreach (var option in _itemOptions)
+                var place = 0;
+                @foreach (var run in ItemGroups.Runs(_itemOptions, option => option.Group))
                 {
-                    @ItemOptionView(option, null)
+                    var labelId = $"{ListboxId}-group-{place++}";
+                    @if (run.Group is null)
+                    {
+                        @foreach (var option in run.Items)
+                        {
+                            @ItemOptionView(option, null)
+                        }
+                    }
+                    else
+                    {
+                        @* Marked up as a TbOptionGroup is. *@
+                        <div role="group" aria-labelledby="@labelId" data-part="group" class="tb-select__group">
+                            <div id="@labelId" role="presentation" data-part="group-label"
+                                 class="tb-select__group-label">@run.Group</div>
+                            @foreach (var option in run.Items)
+                            {
+                                @ItemOptionView(option, null)
+                            }
+                        </div>
+                    }
                 }
             }
             @if (_options.Count == 0)
@@ -140,6 +193,21 @@
             }
         </div>;
     }
+
+    private RenderFragment? PopupHeader => Header is null ? null :
+        @<div data-part="header" class="tb-select__header">@Header</div>;
+
+    private RenderFragment? PopupFooter => Footer is null ? null :
+        @<div data-part="footer" class="tb-select__footer">@Footer</div>;
+
+    private RenderFragment NativeOptions(IEnumerable<ItemOption> options) =>
+        @<text>
+            @foreach (var option in options)
+            {
+                <option value="@FormatItem(option.Value)" selected="@IsChosen(option.Value)"
+                        disabled="@option.Disabled">@option.Text</option>
+            }
+        </text>;
 
     private RenderFragment Buttons =>
         @<text>

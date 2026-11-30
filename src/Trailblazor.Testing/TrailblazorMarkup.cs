@@ -1442,8 +1442,13 @@ internal static class Choices
     internal static OptionInfo Describe(IEnumerable<IElement> options, string text)
     {
         var option = Named(options.ToList(), text);
-        return new(text, IsDisabled(option), IsChosen(option));
+        return new(text, IsDisabled(option), IsChosen(option)) { Group = GroupOf(option) };
     }
+
+    // A native option's group is its optgroup, and an interactive one's is the group around it inside its list.
+    private static string? GroupOf(IElement option) => option.Closest("optgroup")?.GetAttribute("label")
+        ?? (option.Closest("[role=group], [role=listbox]") is { } group && group.GetAttribute("role") == "group"
+            ? NameOf(group) : null);
 
     // A tree select's item is chosen when selected, or in a multi tree select when checked.
     internal static bool IsChosen(IElement option) => option.GetAttribute("aria-selected") == "true"

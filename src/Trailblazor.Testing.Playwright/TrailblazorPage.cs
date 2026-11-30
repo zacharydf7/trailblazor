@@ -3237,6 +3237,18 @@ internal static class Choices
         + "option.getAttribute('aria-selected') === 'true' || option.selected === true "
         + "|| option.getAttribute('aria-checked') === 'true']";
 
+    // A native option's group is its optgroup, and an interactive one's is the group around it inside its list, named
+    // by the elements its aria-labelledby lists or its aria-label.
+    public const string GroupOf = """
+        option => {
+            const group = option.closest('optgroup, [role=group], [role=listbox]');
+            if (group?.localName === 'optgroup') return group.label;
+            if (group?.getAttribute('role') !== 'group') return null;
+            const ids = group.getAttribute('aria-labelledby')?.split(' ').filter(Boolean) ?? [];
+            const named = ids.length ? ids.map(id => option.ownerDocument.getElementById(id)).filter(Boolean) : [group];
+            return named.map(
+        """ + NameOf + ").join(' '); }";
+
     // The bUnit drivers' message: the name asked for and the names there are.
     public static InvalidOperationException NoOption(string name, IReadOnlyCollection<string> names) =>
         new(names.Count == 0 ? $"No option reads \"{name}\": there are none."
@@ -3262,7 +3274,7 @@ internal static class Choices
         }
 
         var state = await option.EvaluateAsync<bool[]>(State);
-        return new(name, state[0], state[1]);
+        return new(name, state[0], state[1]) { Group = await option.EvaluateAsync<string?>(GroupOf) };
     }
 }
 

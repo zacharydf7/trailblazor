@@ -1,0 +1,34 @@
+@* The footer offers to add what was typed. With the list open, Tab reaches its button and keeps the typed text. *@
+<TbStack Gap="2" Style="max-inline-size: 24rem">
+    <TbAutocomplete TValue="string" Label="Base camp" Items="_camps" @bind-Value="_camp" @bind-Open="_open"
+                    OnTextChanged="text => _typed = text.Trim()">
+        <Header>
+            <TbText TextStyle="TextStyle.Caption" Muted>@_camps.Count camps on the map</TbText>
+        </Header>
+        <Footer>
+            @if (_typed.Length > 0 && !_camps.Contains(_typed, StringComparer.CurrentCultureIgnoreCase))
+            {
+                <TbButton Variant="Variant.Text" Size="Size.Small" OnClick="AddCamp">Add "@_typed"</TbButton>
+            }
+            else
+            {
+                <TbText TextStyle="TextStyle.Caption" Muted>Type a name to add a camp.</TbText>
+            }
+        </Footer>
+    </TbAutocomplete>
+    <output aria-label="Base camp chosen">@(_camp is null ? "No base camp yet." : $"Meeting at {_camp}.")</output>
+</TbStack>
+
+@code {
+    private readonly List<string> _camps = ["Alder flats", "Birch hollow", "Cedar bend", "Dune ridge"];
+    private string? _camp;
+    private string _typed = "";
+    private bool _open;
+
+    private void AddCamp()
+    {
+        _camps.Add(_typed);
+        _camp = _typed;
+        _open = false;
+    }
+}

@@ -3,9 +3,12 @@ import { discard, flush } from './debounced-input.js';
 import { isComposing } from '../Trailblazor.Primitives/composing.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 import { pointerMoved } from '../Trailblazor.Primitives/resting-pointer.js';
+import { firstTabbable } from '../Trailblazor.Primitives/focus-scope.js';
+import { viewOf } from '../Trailblazor.Primitives/pages.js';
 
 // The list opens as the user types and the server fills it; the keys move an active option in the browser, and
-// choosing clicks it, which reaches the server. Focus never leaves the input.
+// choosing clicks it, which reaches the server. Focus stays in the input, unless Tab takes it to a control in the
+// app's header or footer.
 export function createAutocomplete(input, listbox, events) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!input || !listbox) {
@@ -13,11 +16,21 @@ export function createAutocomplete(input, listbox, events) {
     }
 
     const control = input.closest('[data-part="control"]') ?? input.parentElement;
+    const view = viewOf(input);
+    // The list is the popup, or the popup holds the app's header and footer above and below it.
+    const popup = listbox.closest('[popover]');
     let position = null;
     let active = null;
     let pressedOutside = false;
+    // Moving into the header or footer isn't leaving the field, so the change it would bring waits until focus leaves
+    // the field, which then settles the typed text.
+    let entering = false;
+    let unsettled = false;
 
-    const isOpen = () => listbox.matches(':popover-open');
+    const isOpen = () => popup.matches(':popover-open');
+    const extras = '[data-part="header"], [data-part="footer"]';
+    // The first control in the header or footer, which Tab moves to from the input.
+    const extraStop = () => [...popup.querySelectorAll(extras)].map(firstTabbable).find(Boolean);
     const choosable = '[role="option"]:not([aria-disabled="true"])';
     const options = () => [...listbox.querySelectorAll(choosable)];
 
@@ -38,13 +51,13 @@ export function createAutocomplete(input, listbox, events) {
             return;
         }
 
-        listbox.showPopover();
+        popup.showPopover();
         document.addEventListener('pointerdown', onDocumentPointerDown, true);
         document.addEventListener('pointercancel', onDocumentPointerCancel, true);
         document.addEventListener('contextmenu', onDocumentPointerCancel, true);
         document.addEventListener('click', onDocumentClick, true);
         document.addEventListener('keydown', onDocumentKeyDown, true);
-        position = createAnchoredPosition(listbox, control, { side: 'Bottom', align: 'Start', offset: 4 });
+        position = createAnchoredPosition(popup, control, { side: 'Bottom', align: 'Start', offset: 4 });
         input.setAttribute('aria-expanded', 'true');
         callDotNet(events, 'OnToggle', true);
         if (browse) {
@@ -59,7 +72,11 @@ export function createAutocomplete(input, listbox, events) {
             return;
         }
 
-        listbox.hidePopover();
+        if (popup.contains(input.ownerDocument.activeElement)) {
+            input.focus();
+        }
+
+        popup.hidePopover();
         stopListening();
         position?.dispose();
         position = null;
@@ -110,13 +127,27 @@ export function createAutocomplete(input, listbox, events) {
                 break;
             case 'Enter':
                 // With no option active, Enter closes the list, and the browser's change event settles what was typed.
+                // Text left from a visit to the header or footer, which no change follows, is settled a task later.
                 if (!active) {
                     close();
+                    setTimeout(settle);
                     return;
                 }
 
                 active.click();
                 break;
+            case 'Tab': {
+                // A control in the header or footer is the next stop, and the list stays open while focus is there.
+                const stop = isOpen() && !event.shiftKey ? extraStop() : null;
+                if (!stop) {
+                    return;
+                }
+
+                entering = true;
+                stop.focus();
+                entering = false;
+                break;
+            }
             default:
                 return;
         }
@@ -175,14 +206,46 @@ export function createAutocomplete(input, listbox, events) {
             open(true);
         }
     };
-    // A primary press elsewhere is left to onDocumentClick, so a button that toggles the list doesn't reopen it.
     const onFocusOut = event => {
-        if (!listbox.contains(event.relatedTarget) && !pressedOutside) {
+        if (!popup.contains(event.relatedTarget)) {
+            leave(event.relatedTarget);
+        }
+    };
+    const onPopupFocusOut = event => {
+        if (event.relatedTarget !== input && !popup.contains(event.relatedTarget)) {
+            leave(event.relatedTarget);
+        }
+    };
+    const settle = () => {
+        if (unsettled) {
+            unsettled = false;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    };
+    // A primary press elsewhere is left to onDocumentClick, so a button that toggles the list doesn't reopen it.
+    const leave = to => {
+        if (!control.contains(to)) {
+            settle();
+        }
+
+        if (!pressedOutside) {
             close();
         }
     };
-    // Pressing an option would take focus from the input, which closes the list before the click arrives.
-    const onListboxPointerDown = event => event.preventDefault();
+    // Blazor hears change on the document as it passes down, so stopping it at the window keeps it from the server.
+    const onChange = event => {
+        if (event.target !== input) {
+            return;
+        }
+
+        unsettled = entering;
+        if (entering) {
+            event.stopPropagation();
+        }
+    };
+    // Pressing an option, the header or the footer would take focus from the input, which closes the list before the
+    // click arrives.
+    const onPopupPointerDown = event => event.preventDefault();
     // A choice replaces the typed text, so text still waiting is dropped rather than searched and reported first.
     const onListboxClick = event => {
         if (event.target.closest(choosable)) {
@@ -208,8 +271,10 @@ export function createAutocomplete(input, listbox, events) {
     input.addEventListener('keydown', onKeyDown);
     input.addEventListener('focusin', onFocusIn);
     input.addEventListener('focusout', onFocusOut);
+    view.addEventListener('change', onChange, { capture: true });
     control.addEventListener('click', onControlClick);
-    listbox.addEventListener('pointerdown', onListboxPointerDown);
+    popup.addEventListener('pointerdown', onPopupPointerDown);
+    popup.addEventListener('focusout', onPopupFocusOut);
     listbox.addEventListener('click', onListboxClick);
     listbox.addEventListener('pointermove', onListboxPointerMove);
     // Marks that the keys work, which tests wait for.
@@ -234,8 +299,10 @@ export function createAutocomplete(input, listbox, events) {
             input.removeEventListener('keydown', onKeyDown);
             input.removeEventListener('focusin', onFocusIn);
             input.removeEventListener('focusout', onFocusOut);
+            view.removeEventListener('change', onChange, { capture: true });
             control.removeEventListener('click', onControlClick);
-            listbox.removeEventListener('pointerdown', onListboxPointerDown);
+            popup.removeEventListener('pointerdown', onPopupPointerDown);
+            popup.removeEventListener('focusout', onPopupFocusOut);
             listbox.removeEventListener('click', onListboxClick);
             listbox.removeEventListener('pointermove', onListboxPointerMove);
         },

@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -176,14 +177,81 @@ public class SelectItemsTests : BunitContext
         Assert.Equal(found, await cut.InvokeAsync(() => Toggle().OnFind(from, typed)));
     }
 
+    [Fact]
+    public void ItemGroup_ShouldListEachGroupsItemsTogetherUnderItsName_WhenGiven()
+    {
+        var cut = Render<TbSelect<Trail>>(parameters => parameters.Add(select => select.Label, "Trail")
+            .Add(select => select.Items, [.. Trails, new(4, "Ridge spur")])
+            .Add(select => select.ItemText, trail => trail.Name)
+            .Add(select => select.ItemGroup, trail => trail.Name.StartsWith("Ridge") ? "Ridges" : null));
+
+        var listbox = cut.Find("[role=listbox]");
+        var group = listbox.QuerySelector(":scope > [role=group]")!;
+        Assert.Equal("Ridges", cut.Find($"#{group.GetAttribute("aria-labelledby")}").TextContent);
+        Assert.Equal(["Ridge loop", "Ridge spur"],
+            group.QuerySelectorAll("[role=option]").Select(option => option.GetAttribute("data-text")));
+        Assert.Equal(["Ridge loop", "Ridge spur", "Lake shore", "Cedar flats"], cut.Tb().Select("Trail").Options);
+        Assert.Equal("Ridges", cut.Tb().Select("Trail").Option("Ridge spur").Group);
+        Assert.Null(cut.Tb().Select("Trail").Option("Lake shore").Group);
+    }
+
+    [Fact]
+    public void ItemGroup_ShouldListEachGroupsItemsInANativeOptionGroup_WhenThePageIsStatic()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var cut = Render<TbMultiSelect<Trail>>(parameters => parameters.Add(select => select.Label, "Trails")
+            .Add(select => select.Items, Trails).Add(select => select.ItemText, trail => trail.Name)
+            .Add(select => select.ItemGroup, trail => trail.Id == 2 ? "Water" : "Land"));
+
+        Assert.Equal(["Land", "Water"], cut.FindAll("optgroup").Select(group => group.GetAttribute("label")));
+        Assert.Equal(["Ridge loop", "Cedar flats"],
+            cut.FindAll("optgroup")[0].QuerySelectorAll("option").Select(option => option.TextContent));
+        Assert.Equal("Water", cut.Tb().Select("Trails").Option("Lake shore").Group);
+    }
+
+    [Fact]
+    public void ItemGroup_ShouldPutAHeadingRowBeforeEachGroupAndNameEachOptionsGroup_WhenTheListIsVirtualized()
+    {
+        var cut = RenderLong(count: 150, value: null, grouped: true);
+
+        var listbox = cut.Find("[role=listbox]");
+        Assert.Equal("150", listbox.GetAttribute("data-count"));
+        var rows = listbox.QuerySelectorAll("[data-part=group-label], [role=option]").ToList();
+        Assert.Equal(("Trails 1-50", "true"), (rows[0].TextContent, rows[0].GetAttribute("aria-hidden")));
+        var first = cut.Find("[role=option][data-index='0']");
+        Assert.Equal(("group", "Trails 1-50"), (first.ParentElement!.GetAttribute("role"),
+            first.ParentElement.GetAttribute("aria-label")));
+        Assert.Equal(("1", "150"), (first.GetAttribute("aria-posinset"), first.GetAttribute("aria-setsize")));
+        Assert.Equal("Trails 1-50", cut.Tb().Select("Trail").Option("Trail 3").Group);
+    }
+
+    [Fact]
+    public async Task ItemGroup_ShouldStillFindAndFilterEveryItem_WhenTheListIsVirtualized()
+    {
+        var cut = RenderLong(count: 150, value: null, grouped: true);
+
+        // Trail 120 is in the last group, past the options drawn.
+        Assert.Equal(119, await cut.InvokeAsync(() => Toggle().OnFind(-1, "trail 120")));
+        await cut.InvokeAsync(() => Toggle().OnFilter("trail 11"));
+
+        Assert.Equal("11", cut.Find("[role=listbox]").GetAttribute("data-count"));
+        Assert.Equal(["Trails 1-50", "Trails 101-150"],
+            cut.FindAll("[data-part=group-label]").Select(heading => heading.TextContent));
+    }
+
     // Trail 2 is disabled, so typing "trail 2" finds Trail 20.
-    private IRenderedComponent<TbSelect<Trail>> RenderLong(int count, int? value) =>
+    private IRenderedComponent<TbSelect<Trail>> RenderLong(int count, int? value, bool grouped = false) =>
         Render<TbSelect<Trail>>(parameters => parameters.Add(select => select.Label, "Trail")
             .Add(select => select.Filterable, true)
             .Add(select => select.Items, Enumerable.Range(1, count).Select(id => new Trail(id, $"Trail {id}")).ToList())
             .Add(select => select.ItemText, trail => trail.Name)
             .Add(select => select.ItemDisabled, trail => trail.Id == 2)
+            .Add(select => select.ItemGroup, grouped ? FiftyOf : null)
             .Add(select => select.Value, value is null ? null : new Trail(value.Value, $"Trail {value}")));
+
+    // Each 50 trails are a group, such as "Trails 51-100".
+    private static string? FiftyOf(Trail trail) => $"Trails {(trail.Id - 1) / 50 * 50 + 1}-{(trail.Id + 49) / 50 * 50}";
 
     private SelectToggle Toggle() =>
         ((DotNetObjectReference<SelectToggle>)JSInterop.Invocations["createSelect"].Last().Arguments[2]!).Value;

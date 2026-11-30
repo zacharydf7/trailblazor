@@ -4,12 +4,33 @@
 
 @Layout(Classes, @<text>
     @Input
-    @if (RendererInfo.IsInteractive)
+    @if (RendererInfo.IsInteractive && !InPopup)
     {
-        <div @ref="_listbox" id="@ListboxId" popover="manual" role="listbox" data-part="listbox"
-             aria-labelledby="@(ShownLabel is null ? null : LabelId)" aria-busy="@(_searching ? "true" : null)"
-             data-results-for="@_resultsFor" data-handled="@_handled" data-columns="@(ShowsColumns ? "" : null)"
-             class="tb-select__listbox tb-autocomplete__listbox">
+        @Listbox(popup: true)
+    }
+    else if (RendererInfo.IsInteractive)
+    {
+        @* The header and footer sit outside the listbox, so they don't change the suggestions' count or places. *@
+        <div popover="manual" data-part="popup" class="tb-select__popup">
+            @if (Header is not null)
+            {
+                <div data-part="header" class="tb-select__header">@Header</div>
+            }
+            @Listbox(popup: false)
+            @if (Footer is not null)
+            {
+                <div data-part="footer" class="tb-select__footer">@Footer</div>
+            }
+        </div>
+    }
+</text>, Start, Joined(End, ClearButton))
+
+@code {
+    private RenderFragment Listbox(bool popup) =>
+        @<div @ref="_listbox" id="@ListboxId" popover="@(popup ? "manual" : null)" role="listbox" data-part="listbox"
+              aria-labelledby="@(ShownLabel is null ? null : LabelId)" aria-busy="@(_searching ? "true" : null)"
+              data-results-for="@_resultsFor" data-handled="@_handled" data-columns="@(ShowsColumns ? "" : null)"
+              class="tb-select__listbox tb-autocomplete__listbox">
             @if (ShowsColumns)
             {
                 @* Sighted users see the titles here; screen readers hear them in each suggestion's name. *@
@@ -31,35 +52,54 @@
                         : Labels.TypeToSearch ?? Localizer[TbStrings.AutocompleteTypeToSearch])
                 </div>
             }
-            @for (var index = 0; index < _results.Count; index++)
+            @{ var index = 0; }
+            @foreach (var run in ItemGroups.Runs(_results, item => ItemGroup?.Invoke(item)))
             {
-                var item = _results[index];
-                <div id="@($"{ListboxId}-{index}")" role="option" data-part="option" class="tb-select__option"
-                     aria-selected="@(IsChosen(item) ? "true" : "false")" @onclick="_choose.For(item)"
-                     aria-disabled="@(IsDisabled(item) ? "true" : null)"
-                     aria-label="@(ShowsColumns ? ColumnsLabel(item) : null)" style="@ColumnsStyle">
-                    @if (ShowsColumns)
+                var labelId = $"{ListboxId}-group-{index}";
+                @if (run.Group is null)
+                {
+                    @foreach (var item in run.Items)
                     {
-                        @foreach (var column in Columns!)
+                        @Suggestion(item, index++)
+                    }
+                }
+                else
+                {
+                    @* Marked up as a select's option group is. *@
+                    <div role="group" aria-labelledby="@labelId" data-part="group" class="tb-select__group">
+                        <div id="@labelId" role="presentation" data-part="group-label"
+                             class="tb-select__group-label">@run.Group</div>
+                        @foreach (var item in run.Items)
                         {
-                            <span data-part="cell" class="tb-autocomplete__cell">@column.Value(item)</span>
+                            @Suggestion(item, index++)
                         }
-                    }
-                    else if (ItemTemplate is null)
-                    {
-                        @TextOf(item)
-                    }
-                    else
-                    {
-                        @ItemTemplate(item)
-                    }
-                </div>
+                    </div>
+                }
             }
-        </div>
-    }
-</text>, Start, Joined(End, ClearButton))
+        </div>;
 
-@code {
+    private RenderFragment Suggestion(TValue item, int index) =>
+        @<div id="@($"{ListboxId}-{index}")" role="option" data-part="option" class="tb-select__option"
+              aria-selected="@(IsChosen(item) ? "true" : "false")" @onclick="_choose.For(item)"
+              aria-disabled="@(IsDisabled(item) ? "true" : null)"
+              aria-label="@(ShowsColumns ? ColumnsLabel(item) : null)" style="@ColumnsStyle">
+            @if (ShowsColumns)
+            {
+                @foreach (var column in Columns!)
+                {
+                    <span data-part="cell" class="tb-autocomplete__cell">@column.Value(item)</span>
+                }
+            }
+            else if (ItemTemplate is null)
+            {
+                @TextOf(item)
+            }
+            else
+            {
+                @ItemTemplate(item)
+            }
+        </div>;
+
     // Method groups keep their handler ids between renders, unlike @bind's closures; value syncs as with @bind.
     private RenderFragment Input => builder =>
     {

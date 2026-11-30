@@ -110,7 +110,8 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         from name in new[]
         {
             "Notify me about", "Trails to hike", "Route", "Time zone", "Guide", "Permit number", "Huts", "Campsite",
-            "Saved trail", "Saved routes", "Start day", "Permit type", "Map style", "Season",
+            "Saved trail", "Saved routes", "Start day", "Permit type", "Map style", "Season", "Shelter",
+            "Trail by region", "Trails by region",
         }
         from theme in new[] { "light", "dark" }
         select (name, theme));
@@ -152,6 +153,8 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
             ("Map style", "sat", "Satellite", false),
             ("Peak", "eag", "Eagle", false),
             ("River", "wil", "Willow", false),
+            ("Base camp", "zzz", "No matches", false),
+            ("Summit", "e", "Eagle peak", false),
         }
         from theme in new[] { "light", "dark" }
         select (state.Item1, state.Item2, state.Item3, state.Item4, theme));

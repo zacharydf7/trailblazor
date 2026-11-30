@@ -125,6 +125,74 @@ public class TbAutocompleteTests : BunitContext
         Assert.Null(chosen);
     }
 
+    [Fact]
+    public void Render_ShouldPutTheHeaderAndFooterInThePopupOutsideTheListbox_WhenGivenThem()
+    {
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, Trails).Add(field => field.Header, "Open trails")
+            .Add(field => field.Footer, builder => builder.AddMarkupContent(0, "<button>Add a trail</button>")));
+        cut.Find("input").Input("pine");
+
+        var popup = cut.Find("[data-part=popup]");
+        var listbox = cut.Find("[role=listbox]");
+        Assert.Equal("manual", popup.GetAttribute("popover"));
+        Assert.False(listbox.HasAttribute("popover"));
+        Assert.Equal(["header", "listbox", "footer"], popup.Children.Select(part => part.GetAttribute("data-part")));
+        Assert.Equal("Open trails", popup.Children[0].TextContent);
+        Assert.Empty(listbox.QuerySelectorAll("button"));
+        Assert.Equal(2, listbox.QuerySelectorAll("[role=option]").Length);
+    }
+
+    [Fact]
+    public void Render_ShouldKeepTheListboxAsThePopup_WhenThereIsNoHeaderOrFooter()
+    {
+        var cut = RenderTrails();
+
+        Assert.Equal("manual", cut.Find("[role=listbox]").GetAttribute("popover"));
+        Assert.Empty(cut.FindAll("[data-part=popup]"));
+    }
+
+    [Fact]
+    public void Footer_ShouldAttachTheScriptAgainToTheNewList_WhenItComesOrGoes()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/autocomplete.js");
+        module.SetupModule("createAutocomplete", _ => true).Mode = JSRuntimeMode.Loose;
+        var cut = RenderTrails();
+
+        cut.Render(parameters => parameters.Add(field => field.Footer, "Add a trail"));
+        cut.Render(parameters => parameters.Add(field => field.Header, "Open trails"));
+        Assert.Equal(2, module.Invocations["createAutocomplete"].Count);
+        cut.Render(parameters => parameters.Add(field => field.Footer, (RenderFragment?)null)
+            .Add(field => field.Header, (RenderFragment?)null));
+
+        Assert.Equal(3, module.Invocations["createAutocomplete"].Count);
+    }
+
+    [Fact]
+    public void ItemGroup_ShouldListEachGroupsSuggestionsTogetherUnderItsName_WhenGiven()
+    {
+        string[] trails = ["Pine Hollow", "Eagle Ridge", "Pine Bluff", "Cedar Flats"];
+        var regions = new Dictionary<string, string?>
+        {
+            ["Pine Hollow"] = "North", ["Eagle Ridge"] = "South", ["Pine Bluff"] = "North", ["Cedar Flats"] = null,
+        };
+        var cut = Render<TbAutocomplete<string?>>(parameters => parameters.Add(field => field.Label, "Trail")
+            .Add(field => field.Items, trails).Add(field => field.ItemGroup, trail => regions[trail!]));
+
+        cut.Find("input").Input("e");
+
+        var groups = cut.FindAll("[role=listbox] > [role=group]");
+        Assert.Equal(["North", "South"], groups.Select(group =>
+            cut.Find($"#{group.GetAttribute("aria-labelledby")}").TextContent));
+        Assert.Equal(["Pine Hollow", "Pine Bluff"], groups[0].QuerySelectorAll("[role=option]")
+            .Select(option => option.TextContent.Trim()));
+        Assert.Equal(["Pine Hollow", "Pine Bluff", "Eagle Ridge", "Cedar Flats"],
+            cut.Tb().Autocomplete("Trail").Suggestions);
+        Assert.Equal("South", cut.Tb().Autocomplete("Trail").Suggestion("Eagle Ridge").Group);
+        Assert.Null(cut.Tb().Autocomplete("Trail").Suggestion("Cedar Flats").Group);
+        Assert.Equal(["0", "1", "2", "3"], cut.FindAll("[role=option]").Select(option => option.Id!.Split('-')[^1]));
+    }
+
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]

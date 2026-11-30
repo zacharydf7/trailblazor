@@ -1,0 +1,27 @@
+@* The footer's button adds a shelter and chooses it; with the list open, Tab reaches it. *@
+<TbStack Gap="2" Style="max-inline-size: 24rem">
+    <TbSelect TValue="string" Label="Shelter" Items="_shelters" Placeholder="Choose a shelter" @bind-Value="_shelter"
+              @bind-Open="_open">
+        <Header>
+            <TbText TextStyle="TextStyle.Caption" Muted>Shelters with space tonight</TbText>
+        </Header>
+        <Footer>
+            <TbButton Variant="Variant.Text" Size="Size.Small" OnClick="AddShelter">Add a shelter</TbButton>
+        </Footer>
+    </TbSelect>
+    <output aria-label="Shelter">@(_shelter is null ? "No shelter chosen." : $"Staying at {_shelter}.")</output>
+</TbStack>
+
+@code {
+    private readonly List<string> _shelters = ["Bear Creek hut", "Fern lodge", "Lake cabin"];
+    private string? _shelter;
+    private bool _open;
+
+    private void AddShelter()
+    {
+        var name = $"Shelter {_shelters.Count + 1}";
+        _shelters.Add(name);
+        _shelter = name;
+        _open = false;
+    }
+}

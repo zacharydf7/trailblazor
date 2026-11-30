@@ -884,3 +884,5 @@ Trailblazor.Testing.Playwright.TbToggleGroupLocator.Element.get -> Microsoft.Pla
 Trailblazor.Testing.Playwright.TbTooltipLocator.Element.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbTreeLocator.Element.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbViewportLocator.Element.get -> Microsoft.Playwright.ILocator!
+Trailblazor.Testing.Playwright.OptionInfo.Group.get -> string?
+Trailblazor.Testing.Playwright.OptionInfo.Group.init -> void

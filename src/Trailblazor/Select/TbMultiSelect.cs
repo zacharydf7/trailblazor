@@ -63,7 +63,13 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
     [Parameter]
     public Func<TItem, bool>? ItemDisabled { get; set; }
 
-    private protected override void UseItems() => UseItems(Items, ItemText, ItemTemplate, ItemDisabled);
+    /// <summary>The name of the group an item is listed under, or null for none. Each group's items are shown together
+    /// under its name as a heading, in the order the groups first appear, and screen readers hear the group's name.
+    /// </summary>
+    [Parameter]
+    public Func<TItem, string?>? ItemGroup { get; set; }
+
+    private protected override void UseItems() => UseItems(Items, ItemText, ItemTemplate, ItemDisabled, ItemGroup);
 
     private protected override bool ShowChips => Chips;
 

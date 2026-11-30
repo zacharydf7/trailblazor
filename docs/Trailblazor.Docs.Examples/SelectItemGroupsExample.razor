@@ -1,0 +1,27 @@
+@* 240 trails, so only the rows in view are in the page; ItemGroup puts each under its region's heading, in
+   either select. *@
+<TbStack Gap="2" Style="max-inline-size: 24rem">
+    <TbSelect TValue="Trail" Label="Trail by region" Items="Trails" ItemText="trail => trail.Name"
+              ItemGroup="trail => trail.Region" Filterable Placeholder="Choose a trail" @bind-Value="_trail" />
+    <output aria-label="Chosen trail">
+        @(_trail is null ? "No trail chosen." : $"{_trail.Name}, {_trail.Region}")
+    </output>
+    <TbMultiSelect TItem="Trail" Label="Trails by region" Items="Trails" ItemText="trail => trail.Name"
+                   ItemGroup="trail => trail.Region" Filterable Placeholder="Choose trails" @bind-Value="_trails" />
+</TbStack>
+
+@code {
+    private static readonly string[] Regions =
+        ["North ridge", "River valley", "High peaks", "Lake country", "Pine barrens", "Desert canyons"];
+
+    private static readonly Trail[] Trails =
+    [
+        .. Regions.SelectMany(region =>
+            Enumerable.Range(1, 40).Select(number => new Trail($"{region} trail {number}", region))),
+    ];
+
+    private Trail? _trail;
+    private IReadOnlyList<Trail> _trails = [];
+
+    private sealed record Trail(string Name, string Region);
+}

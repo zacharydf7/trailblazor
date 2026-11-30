@@ -123,7 +123,7 @@ public class AutocompleteExampleTests : DocsTest
     {
         var cut = ComponentPage("autocomplete");
 
-        Assert.Equal(["Down", "Alt", "Down", "Up", "Enter", "Down", "Up", "Enter", "Escape"],
+        Assert.Equal(["Down", "Alt", "Down", "Up", "Enter", "Down", "Up", "Enter", "Escape", "Tab", "Shift", "Tab"],
             cut.FindAll("kbd").Select(key => key.TextContent));
         Assert.DoesNotContain("ReadOnly", cut.Find("ul[aria-label=Accessibility]").TextContent);
     }

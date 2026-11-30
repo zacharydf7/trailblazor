@@ -8010,6 +8010,21 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         display: none;
     }
 
+    /* The app's header and footer are set off from the options by a line. */
+    .tb-select__header,
+    .tb-select__footer {
+        padding: var(--tb-space-2) var(--tb-space-3);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-select__header {
+        border-block-end: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-select__footer {
+        border-block-start: 1px solid var(--tb-border-subtle);
+    }
+
     /* A cascader's lists sit side by side, one for each level, each scrolling on its own. */
     .tb-cascader__popup {
         max-inline-size: calc(100vw - 2 * var(--tb-space-2));
@@ -8086,7 +8101,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     }
 
     .tb-autocomplete__columns,
-    .tb-autocomplete__listbox[data-columns] > .tb-select__option {
+    .tb-autocomplete__listbox[data-columns] .tb-select__option {
         display: grid;
         grid-template-columns: var(--_tb-autocomplete-columns);
         column-gap: var(--tb-space-3);

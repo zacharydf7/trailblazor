@@ -1,0 +1,44 @@
+@page "/list-extras"
+@using System.Globalization
+
+@* Long enough to be virtualized, in groups of 10, so most headings aren't in the page. *@
+<TbSelect TValue="string" Label="Grouped trail" Items="LongTrails" ItemGroup="TenOf" @bind-Value="_groupedTrail" />
+<p data-testid="grouped-trail">@_groupedTrail</p>
+<TbSelect TValue="string" Label="Short trail" Items="ShortTrails"
+          ItemGroup="@(trail => trail == "Lake shore" ? "Water" : "Land")"
+          @bind-Value="_shortTrail" />
+
+<TbSelect TValue="string" Label="Shelter" Items="Shelters" @bind-Value="_shelter">
+    <Header>Shelters with space tonight</Header>
+    <Footer><button type="button" @onclick="() => _added++">Add a shelter</button></Footer>
+</TbSelect>
+<output aria-label="Shelters added">@_added</output>
+<output aria-label="Shelter chosen">@_shelter</output>
+
+@* With no FreeText, leaving the field puts back the value's text, so the footer must be reached without leaving it. *@
+<TbAutocomplete TValue="string" Label="Camp" Items="Camps" @bind-Value="_camp" OnTextChanged="text => _typed = text">
+    <Footer><button type="button" @onclick="() => _newCamp = _typed">Add "@_typed"</button></Footer>
+</TbAutocomplete>
+<output aria-label="New camp">@_newCamp</output>
+<output aria-label="Camp chosen">@_camp</output>
+<button type="button">After the fields</button>
+
+@code {
+    private static readonly string[] LongTrails = Enumerable.Range(1, 1000).Select(id => $"Trail {id}").ToArray();
+    private static readonly string[] Shelters = ["Bear hut", "Fern lodge", "Lake cabin"];
+    private static readonly string[] Camps = ["Alder camp", "Birch camp", "Cedar camp"];
+    private static readonly string[] ShortTrails = ["Ridge loop", "Lake shore", "Cedar flats"];
+    private string? _groupedTrail;
+    private string? _shortTrail;
+    private string? _shelter;
+    private int _added;
+    private string? _camp;
+    private string _typed = "";
+    private string? _newCamp;
+
+    private static string? TenOf(string trail)
+    {
+        var start = (int.Parse(trail["Trail ".Length..], CultureInfo.InvariantCulture) - 1) / 10 * 10;
+        return $"Trails {start + 1}-{start + 10}";
+    }
+}

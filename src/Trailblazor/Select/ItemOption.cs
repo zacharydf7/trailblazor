@@ -5,7 +5,7 @@ namespace Trailblazor;
 // An option made from one of a select's Items, so a long list keeps no component per option. Text names it, and
 // Content shows in the list and, once chosen, in the select.
 internal sealed class ItemOption(string id, object? value, string text, bool disabled, RenderFragment content,
-    string? name) : ISelectOption
+    string? name, string? group) : ISelectOption
 {
     public string Id => id;
 
@@ -20,4 +20,7 @@ internal sealed class ItemOption(string id, object? value, string text, bool dis
     public string? Name => name;
 
     public string? PlainText => text;
+
+    // The group ItemGroup puts it in, or null.
+    public string? Group => group;
 }

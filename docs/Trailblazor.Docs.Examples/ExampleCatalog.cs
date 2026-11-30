@@ -10331,6 +10331,14 @@ public static class ExampleCatalog
                     + "an option with content needs one for that too.", typeof(SelectContentExample)),
                 new("filtering", "Filtering", "`Filterable` adds a box above the list. Matching ignores case and "
                     + "accents, and groups with no matches hide.", typeof(SelectFilterExample)),
+                new("header-and-footer", "Header and footer", "`Header` and `Footer` put content above and below the "
+                    + "options, such as a note on what the list holds or a button that adds what it lacks. They sit "
+                    + "outside the list, so screen readers hear each option's place among the options alone. With the "
+                    + "list open, Tab moves to the first control in them and leaves the list open, choosing nothing; "
+                    + "Shift+Tab goes back to the list, and Escape closes it. A click on one leaves focus on the "
+                    + "select. Here the footer's button adds a shelter, chooses it and closes the list through "
+                    + "`@bind-Open`.",
+                    typeof(SelectHeaderFooterExample)),
                 new("options-that-load-late", "Options that load late", "In a single select, a value no option has "
                     + "still shows: as its own text, or as whatever `UnmatchedText` returns. That lets a chosen key "
                     + "show its name before the options arrive. A multi-select shows only the chosen values whose "
@@ -10357,6 +10365,12 @@ public static class ExampleCatalog
                     + "shows. Past 100 items, only the options in view are in "
                     + "the page, so a list of thousands opens quickly; the keys, type-ahead and the filter still reach "
                     + "every one.", typeof(SelectItemsExample)),
+                new("item-groups", "Groups from a list", "`ItemGroup` names the group of each of the `Items`, and "
+                    + "the list shows each group's items together under its name, in the order the groups first "
+                    + "appear. Screen readers hear each group's name. It works past 100 items too, as here, where a "
+                    + "group's heading is a row of its own among those in view, and the keys, type-ahead and the "
+                    + "filter still reach every item. `TbMultiSelect` takes it too, as the second field shows.",
+                    typeof(SelectItemGroupsExample)),
                 new("comparer", "Values loaded again", "`Comparer` decides whether two values are the same, so a value "
                     + "from another query, equal only by id, still matches its option.", typeof(SelectComparerExample)),
                 new("required", "Required", "`Required` shows a marker. Once the select is changed or its form "
@@ -10439,6 +10453,19 @@ public static class ExampleCatalog
                 new(["Home", "End"], "Moves within the filter's text.") { When = "With `Filterable`" },
                 new(["Enter"], "Chooses the active option.") { When = "With `Filterable`" },
                 new(["Escape"], "Closes the list and returns focus to the select.") { When = "With `Filterable`" },
+                new(["Tab"], "Moves to the first control in the header or footer, leaving the list open and choosing "
+                    + "nothing.")
+                {
+                    When = "With a control in `Header` or `Footer`",
+                },
+                new(["Shift+Tab"], "From the first control in the header or footer, goes back to the list.")
+                {
+                    When = "With a control in `Header` or `Footer`",
+                },
+                new(["Escape"], "From the header or footer, closes the list and returns focus to the select.")
+                {
+                    When = "With a control in `Header` or `Footer`",
+                },
             ],
             Labeling =
             [
@@ -10447,7 +10474,8 @@ public static class ExampleCatalog
                     + "which field it clears.",
                 "An option's words name it, chosen or not. Content without words, such as an image, is named by its "
                     + "`Text`; with neither, it gets a warning in the browser console.",
-                "A `TbOptionGroup` is a `group` named by its `Label`.",
+                "A `TbOptionGroup` is a `group` named by its `Label`, and so is each group `ItemGroup` makes, by its "
+                    + "name.",
                 "The \"Select all\" option is named by `Labels.SelectAll`.",
                 "With `Filterable`, the popup is a `dialog` named by the `Label`, and the filter box by "
                     + "`Labels.Filter`.",
@@ -10481,6 +10509,10 @@ public static class ExampleCatalog
                 "At `MaxSelected`, the options not chosen are marked `aria-disabled`, so the arrows and typing skip "
                     + "them and screen readers hear them as unavailable.",
                 "With `Chips`, the remove buttons are for the pointer, and options can still be deselected in the list.",
+                "`Header` and `Footer` sit in the popup outside the `listbox`, so the count and places screen readers "
+                    + "hear are the options' alone. Their controls are in the tab order while the list is open.",
+                "Past 100 `Items`, a group's heading can scroll out of the page, so each option sits in a `group` "
+                    + "named by its group's name, and the headings are hidden from screen readers.",
                 "With `Filterable`, the select says it opens a dialog with `aria-haspopup=\"dialog\"`. Opening it "
                     + "moves focus to a filter box above the list, a `combobox` with `aria-autocomplete=\"list\"`.",
                 "The list fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
@@ -10489,6 +10521,8 @@ public static class ExampleCatalog
             [
                 "If a single select's options load as the list opens, give it an `UnmatchedText`, such as a lookup of "
                     + "the value's name, so the chosen value doesn't show as a key such as a `Guid` before they arrive.",
+                "When a control in `Header` or `Footer` finishes a task, such as adding an option, close the list "
+                    + "through `@bind-Open` if it should close; focus then goes back to the select.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -10501,6 +10535,8 @@ public static class ExampleCatalog
                     + "browser's own list can only show text.",
                 "A native multi-select isn't held to `MaxSelected`, so a static form can post more choices; check the "
                     + "limit on the server.",
+                "`Header` and `Footer` don't show until the page is interactive, since the browser's own list can't "
+                    + "hold them, and the groups `ItemGroup` makes are native option groups.",
             ],
             Notes =
             [
@@ -10530,11 +10566,14 @@ public static class ExampleCatalog
                 new("more", "The count of chosen options that `MaxShown` leaves out, after the chips."),
                 new("clear", "The button that clears the choice."),
                 new("chevron", "The arrow that shows the list can open."),
-                new("popup", "The popup that holds the filter and the list."),
+                new("popup", "The popup that holds the list with the filter, the header or the footer."),
+                new("header", "The app's `Header` content, above the list."),
+                new("footer", "The app's `Footer` content, below the list."),
                 new("filter", "The box that filters the options."),
                 new("listbox", "The list of options."),
-                new("group", "A group of options."),
-                new("group-label", "A group's heading."),
+                new("group", "A group of options. Past 100 `Items`, each option has one of its own."),
+                new("group-label", "A group's heading. Past 100 `Items`, a row of its own, hidden from screen "
+                    + "readers."),
                 new("option", "One option."),
                 new("check", "The check beside a chosen option."),
                 new("select-all", "The option that chooses every option."),
@@ -10553,6 +10592,11 @@ public static class ExampleCatalog
                 <TbMultiSelect Label="…" @bind-Value="_values">
                     <TbOption Value="…" />
                 </TbMultiSelect>
+
+                <TbSelect Label="…" Items="…" ItemGroup="…" @bind-Value="_value">
+                    <Header>…</Header>
+                    <Footer>…</Footer>
+                </TbSelect>
                 """,
             Scenario = new("multiple", "it chooses two more topics, takes one away and clears the field, and checks "
                 + "the value the app has after each step."),
@@ -10580,6 +10624,11 @@ public static class ExampleCatalog
                 "`Option(\"Overnight\")` reads whether an option is `Disabled`, one `MaxSelected` blocks included, and "
                     + "`Chosen`, and `IsDisabled` reads the select; in Playwright they're `OptionAsync` and "
                     + "`IsDisabledAsync()`.",
+                "`Option(name).Group` reads the name of the group an option is in, from a `TbOptionGroup` or "
+                    + "`ItemGroup`, or null; in Playwright, through `OptionAsync`.",
+                "A control in `Header` or `Footer` is an ordinary one on the page, so find it by its role and name "
+                    + "once the list is open, as "
+                    + "`page.GetByRole(AriaRole.Button, new() { Name = \"Add a shelter\" })`.",
                 "`ChooseAsync` throws for a disabled option, one `MaxSelected` blocks included, in either kit.",
                 "With `MaxShown`, `Selected` still lists every selected option, while `Text` reads what the field "
                     + "shows, such as \"Coast, Desert, 2 more\"; in Playwright, `SelectedAsync()` and `TextAsync()`.",
@@ -10826,9 +10875,21 @@ public static class ExampleCatalog
                     + "the arrow keys skip it, and neither a click nor, without `FreeText`, typing its name chooses "
                     + "it.",
                     typeof(AutocompleteDisabledExample)),
+                new("groups", "Groups", "`ItemGroup` names the group of each suggestion, and the list shows each "
+                    + "group's matches together under its name, in the order the groups first appear. Screen readers "
+                    + "hear each group's name, and the arrow keys move through every group. Type \"e\" to see three "
+                    + "ranges.", typeof(AutocompleteGroupsExample)),
                 new("free-text", "Free text", "With `FreeText`, typed text that isn't a suggestion becomes the value, "
                     + "converted to the value's type. Without it, leaving the field puts back the chosen value's text.",
                     typeof(AutocompleteFreeTextExample)),
+                new("header-and-footer", "Header and footer", "`Header` and `Footer` put content above and below the "
+                    + "suggestions, such as a count or a button that adds what was typed. They sit outside the list, "
+                    + "so screen readers hear each suggestion's place among the suggestions alone. With the list open, "
+                    + "Tab moves to the first control in them and keeps the typed text, which is settled only once "
+                    + "focus leaves the field; Shift+Tab goes back to the input, and Escape closes the list. A "
+                    + "click on one leaves focus in the input. Here `OnTextChanged` gives the footer the typed text, "
+                    + "and its button adds it as a camp, chooses it and closes the list through `@bind-Open`.",
+                    typeof(AutocompleteHeaderFooterExample)),
                 new("search-states", "Searching, no results and failure", "The list says when a search is running, when "
                     + "nothing matches, and when a search fails, which also raises `OnSearchFailed`. The field stays "
                     + "usable, and typing again searches again. Type a campsite's name, then something that matches "
@@ -10899,10 +10960,20 @@ public static class ExampleCatalog
                 new(["Enter"], "Chooses the active suggestion. With none active, closes the list and does what Enter "
                     + "does while closed.") { When = "While open" },
                 new(["Escape"], "Closes the list, wherever focus is.") { When = "While open" },
+                new(["Tab"], "Moves to the first control in the header or footer, leaving the list open and the "
+                    + "typed text as it is.")
+                {
+                    When = "With a control in `Header` or `Footer`",
+                },
+                new(["Shift+Tab"], "From the first control in the header or footer, goes back to the input.")
+                {
+                    When = "With a control in `Header` or `Footer`",
+                },
             ],
             Labeling =
             [
                 "The input is a `combobox` named by its `Label`.",
+                "Each group `ItemGroup` makes is a `group` named by the group's name.",
                 "The clear button is named \"Clear\" and described by the field's label, so a screen reader says "
                     + "which field it clears.",
             ],
@@ -10929,12 +11000,15 @@ public static class ExampleCatalog
                 "The input has `aria-autocomplete=\"list\"` and controls a `listbox` of `option`s. Up and Down move "
                     + "through the list, not the caret.",
                 "A suggestion `ItemDisabled` marks has `aria-disabled`, so screen readers say it's unavailable.",
+                "`Header` and `Footer` sit in the popup outside the `listbox`, so the count and places screen readers "
+                    + "hear are the suggestions' alone. Their controls are in the tab order while the list is open.",
                 "The list fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
-                "It is a plain text input, so a static form still posts what was typed.",
+                "It is a plain text input, so a static form still posts what was typed. `Header` and `Footer` don't "
+                    + "show until the page is interactive.",
             ],
             Ready = new("[role=combobox]", "the input"),
             Target = new("combobox", "Trailhead"),
@@ -10944,7 +11018,13 @@ public static class ExampleCatalog
                 .. FieldParts,
                 new("input", "The combobox the user types in."),
                 new("clear", "The button that clears the text."),
+                new("popup", "The popup that holds the list with the header or footer. Without them, the list is "
+                    + "the popup."),
+                new("header", "The app's `Header` content, above the list."),
+                new("footer", "The app's `Footer` content, below the list."),
                 new("listbox", "The list of suggestions."),
+                new("group", "A group of suggestions that `ItemGroup` makes."),
+                new("group-label", "A group's heading."),
                 new("option", "One suggestion. With `Columns`, it's named by each column's title and value."),
                 new("columns", "The columns' titles above the suggestions, hidden from screen readers."),
                 new("column-title", "One column's title."),
@@ -10962,7 +11042,9 @@ public static class ExampleCatalog
                 "`SuggestionsAsync()`, or `Suggestions` in bUnit, reads the suggestions in the list, which stay "
                     + "after a choice closes it.",
                 "`SuggestionAsync(name)`, or `Suggestion(name)` in bUnit, reads whether one suggestion is disabled "
-                    + "and chosen. `ChooseAsync` throws for a disabled one.",
+                    + "and chosen, and its `Group`. `ChooseAsync` throws for a disabled one.",
+                "A control in `Header` or `Footer` is an ordinary one on the page, so find it by its role and name "
+                    + "once the list is open.",
                 "In Playwright, the helpers that type wait until the list's `data-results-for` holds the typed text, "
                     + "which shows the results are for it.",
                 "In Playwright, `ChooseAsync`, `TypeAsync`, `EnterAsync` and `ClearAsync` also wait until the app's "

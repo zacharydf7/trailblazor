@@ -27,6 +27,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     // One click handler per option id that looks the option up when it runs, since options are rebuilt on each render.
     private readonly ItemHandlers<string, Func<MouseEventArgs, Task>> _chooseItem;
     private List<ShownOption>? _shown;
+    // The rows the virtualizer draws: the shown options, each group's after a row for its heading.
+    private List<ShownRow>? _rows;
     private string _query = "";
     private ElementReference _combobox;
     private ElementReference _listbox;
@@ -37,8 +39,9 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     private bool _lastOpen;
     private bool _openFromParent;
     private bool _attaching;
-    // Whether the script was attached to a filtered select, whose list sits in another element.
-    private bool _attachedFiltered;
+    // How the list was laid out when the script was attached: filtered, or in a popup of its own. A change to either
+    // replaces the elements the script holds.
+    private (bool Filterable, bool InPopup) _attachedTo;
     private bool _disposed;
 
     protected TbSelectBase() => _chooseItem = new(id => args => ChooseItemAsync(id, args));
@@ -61,6 +64,19 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     /// </summary>
     [Parameter]
     public RenderFragment? End { get; set; }
+
+    /// <summary>Content above the options in the list's popup, such as a note on what the list holds. It isn't an
+    /// option: the arrow keys pass it by, and a control in it is reached with Tab while the list is open.</summary>
+    [Parameter]
+    public RenderFragment? Header { get; set; }
+
+    /// <summary>Content below the options in the list's popup, such as a button that adds what the list lacks. It isn't
+    /// an option: the arrow keys pass it by, and a control in it is reached with Tab while the list is open.</summary>
+    [Parameter]
+    public RenderFragment? Footer { get; set; }
+
+    // The list sits in a popup of its own when something else shares it.
+    private bool InPopup => Filterable || Header is not null || Footer is not null;
 
     /// <summary>Extra CSS classes for the field's inner parts.</summary>
     [Parameter]
@@ -217,7 +233,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
                 _attaching = true;
                 await AttachAsync();
             }
-            else if (_handle is not null && _attachedFiltered != Filterable)
+            else if (_handle is not null && _attachedTo != (Filterable, InPopup))
             {
                 // Taken out first, so a render during the awaits neither disposes it twice nor skips the new one.
                 var old = _handle;
@@ -283,7 +299,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
         _toggle = DotNetObjectReference.Create(new SelectToggle(DispatchExceptionAsync, OnToggleAsync,
             OnRemoveChipAsync, OnFilterAsync, OnFindAsync, InputId));
-        _attachedFiltered = Filterable;
+        _attachedTo = (Filterable, InPopup);
         var handle = await module.InvokeAsync<IJSObjectReference?>("createSelect", _combobox, _listbox, _toggle);
         if (handle is null)
         {
@@ -297,8 +313,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         }
 
         _handle = handle;
-        // A Filterable that changed during the awaits takes effect on the next render.
-        if (_attachedFiltered != Filterable)
+        // A Filterable, Header or Footer that changed during the awaits takes effect on the next render.
+        if (_attachedTo != (Filterable, InPopup))
         {
             StateHasChanged();
         }
@@ -314,17 +330,20 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     // Options are made again on each render, as TbOption children are, so items added to a list in place,
     // and an ItemDisabled that reads the page's state, take effect.
     private protected void UseItems<TItem>(IEnumerable<TItem>? items, Func<TItem, string>? itemText,
-        RenderFragment<TItem>? itemTemplate, Func<TItem, bool>? itemDisabled)
+        RenderFragment<TItem>? itemTemplate, Func<TItem, bool>? itemDisabled, Func<TItem, string?>? itemGroup)
     {
         _options.RemoveAll(option => option is ItemOption);
 
-        _itemOptions = items?.Select((item, index) =>
-        {
-            var text = itemText?.Invoke(item) ?? FormatItem(item) ?? "";
-            return new ItemOption($"{FieldId}-item-{index}", item, text, itemDisabled?.Invoke(item) ?? false,
-                itemTemplate?.Invoke(item) ?? (builder => builder.AddContent(0, text)),
-                itemTemplate is null ? null : text);
-        }).ToList() ?? [];
+        var grouped = (items ?? []).Select(item => (Item: item, Group: itemGroup?.Invoke(item)));
+        _itemOptions = (itemGroup is null ? grouped : ItemGroups.Order(grouped, each => each.Group)).Select(
+            (each, index) =>
+            {
+                var text = itemText?.Invoke(each.Item) ?? FormatItem(each.Item) ?? "";
+                return new ItemOption($"{FieldId}-item-{index}", each.Item, text,
+                    itemDisabled?.Invoke(each.Item) ?? false,
+                    itemTemplate?.Invoke(each.Item) ?? (builder => builder.AddContent(0, text)),
+                    itemTemplate is null ? null : text, each.Group);
+            }).ToList();
         _chooseItem.KeepOnly(_itemOptions.Select(option => option.Id));
         _options.AddRange(_itemOptions);
         Show();
@@ -336,6 +355,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         if (!RendererInfo.IsInteractive || _itemOptions.Count <= VirtualizeAbove)
         {
             _shown = null;
+            _rows = null;
             return;
         }
 
@@ -343,6 +363,10 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         _shown = _itemOptions.Where(option => query == ""
                 || TextFold.Fold(option.Text).Contains(query, StringComparison.Ordinal))
             .Select((option, index) => new ShownOption(index, option)).ToList();
+        // A heading is a row of its own, so the virtualizer counts it as it places the rows.
+        _rows = [.. ItemGroups.Runs(_shown, shown => shown.Option.Group).SelectMany(run => run.Group is null
+            ? run.Items.Select(shown => new ShownRow(null, shown))
+            : [new ShownRow(run.Group, default), .. run.Items.Select(shown => new ShownRow(null, shown))])];
     }
 
     // Where the list opens: the chosen option's place, which may not be in the page.
@@ -363,6 +387,9 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         place => _shown[place].Option.Disabled || Blocks(_shown[place].Option.Value), from, typed));
 
     private readonly record struct ShownOption(int Index, ItemOption Option);
+
+    // A row of a virtualized list: a group's heading, or a shown option.
+    private readonly record struct ShownRow(string? Heading, ShownOption Shown);
 
     // A choice the script makes for a key, such as Enter, is a click with no count of presses.
     private async Task ChooseItemAsync(string id, MouseEventArgs args)

@@ -7,6 +7,7 @@ import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 import { viewOf } from '../Trailblazor.Primitives/pages.js';
 import { pointerMoved } from '../Trailblazor.Primitives/resting-pointer.js';
 import { inAppControl } from './field-slots.js';
+import { firstTabbable } from '../Trailblazor.Primitives/focus-scope.js';
 
 // Keys, typing and the open list stay in the browser; choosing clicks the option, which reaches the server.
 export function createSelect(combobox, listbox, toggle) {
@@ -16,7 +17,8 @@ export function createSelect(combobox, listbox, toggle) {
     }
 
     const control = combobox.parentElement;
-    // A filterable select's popup holds a filter box and a status above and below the listbox.
+    // The list is the popup, or a popup holds it with a filterable select's filter box and statuses, or with the app's
+    // header and footer.
     const popup = listbox.closest('[popover]');
     const filter = popup.querySelector('[data-part="filter"]');
     const status = popup.querySelector('[data-part="no-results"]');
@@ -31,6 +33,9 @@ export function createSelect(combobox, listbox, toggle) {
     const typing = createTypeahead();
 
     const isOpen = () => popup.matches(':popover-open');
+    const extras = '[data-part="header"], [data-part="footer"]';
+    // The first control in the header or footer, which Tab moves to from the list.
+    const extraStop = () => [...popup.querySelectorAll(extras)].map(firstTabbable).find(Boolean);
     // A long list from Items is virtualized: only the options in view are in the page, each with its place.
     const virtual = () => 'count' in listbox.dataset;
     const count = () => Number(listbox.dataset.count);
@@ -376,7 +381,15 @@ export function createSelect(combobox, listbox, toggle) {
             case 'Escape':
                 close();
                 break;
-            case 'Tab':
+            case 'Tab': {
+                // A control in the header or footer is the next stop, and the list stays open while focus is there.
+                const stop = event.shiftKey ? null : extraStop();
+                if (stop) {
+                    event.preventDefault();
+                    stop.focus();
+                    return;
+                }
+
                 // Tab keeps the active option, as a native select does, then moves on.
                 if (!multiple()) {
                     choose(active);
@@ -384,6 +397,7 @@ export function createSelect(combobox, listbox, toggle) {
 
                 close();
                 return;
+            }
             default:
                 if (key.length === 1 && !event.altKey) {
                     event.preventDefault();
@@ -474,10 +488,25 @@ export function createSelect(combobox, listbox, toggle) {
         }
     };
     const onLabelClick = () => combobox.focus();
+    // Focus leaving the header or footer for the page closes the list, as Tab from the list does.
+    const onPopupFocusOut = event => {
+        const to = event.relatedTarget;
+        if (event.target.closest(extras) && to && !popup.contains(to) && to !== combobox) {
+            close();
+        }
+    };
+    const onPopupKeyDown = event => {
+        if (event.key === 'Escape' && event.target.closest(extras)) {
+            event.preventDefault();
+            close();
+        }
+    };
 
     popup.addEventListener('beforetoggle', onBeforeToggle);
     popup.addEventListener('toggle', onToggle);
     popup.addEventListener('pointerdown', onPopupPointerDown);
+    popup.addEventListener('focusout', onPopupFocusOut);
+    popup.addEventListener('keydown', onPopupKeyDown);
     filter?.addEventListener('input', onFilterInput);
     filter?.addEventListener('keydown', onFilterKeyDown);
     listbox.addEventListener('click', onListboxClick);
@@ -515,6 +544,8 @@ export function createSelect(combobox, listbox, toggle) {
             popup.removeEventListener('beforetoggle', onBeforeToggle);
             popup.removeEventListener('toggle', onToggle);
             popup.removeEventListener('pointerdown', onPopupPointerDown);
+            popup.removeEventListener('focusout', onPopupFocusOut);
+            popup.removeEventListener('keydown', onPopupKeyDown);
             filter?.removeEventListener('input', onFilterInput);
             filter?.removeEventListener('keydown', onFilterKeyDown);
             listbox.removeEventListener('click', onListboxClick);

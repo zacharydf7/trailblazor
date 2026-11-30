@@ -34,6 +34,8 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     private bool _open;
     private bool _lastOpen;
     private bool _openFromParent;
+    // Whether a popup held the list when the script was attached. A change to that replaces the elements it holds.
+    private bool _attachedInPopup;
     private bool _disposed;
     private readonly ItemHandlers<TValue, Func<Task>> _choose;
 
@@ -70,6 +72,23 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     public Func<TValue, bool>? ItemDisabled { get; set; }
 
     private bool IsDisabled(TValue item) => ItemDisabled?.Invoke(item) == true;
+
+    /// <summary>The name of the group a suggestion is listed under, or null for none. Each group's suggestions are
+    /// shown together under its name as a heading, in the order the groups first appear, and screen readers hear the
+    /// group's name.</summary>
+    [Parameter]
+    public Func<TValue, string?>? ItemGroup { get; set; }
+
+    /// <summary>Content above the suggestions in the list's popup, such as a note on what the list holds. It isn't a
+    /// suggestion: the arrow keys pass it by, and a control in it is reached with Tab while the list is open.</summary>
+    [Parameter]
+    public RenderFragment? Header { get; set; }
+
+    /// <summary>Content below the suggestions in the list's popup, such as a button that adds what was typed. It isn't
+    /// a suggestion: the arrow keys pass it by, and a control in it is reached with Tab while the list is open, which
+    /// leaves the typed text as it is until focus leaves the field.</summary>
+    [Parameter]
+    public RenderFragment? Footer { get; set; }
 
     /// <summary>Shows each suggestion as a row of columns under their titles, like a small grid, such as a trail's
     /// name, length and region. Screen readers hear each suggestion as each column's title and value. When
@@ -217,28 +236,18 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         {
             if (firstRender)
             {
-                var module = await Modules.ImportAsync("./_content/Trailblazor/autocomplete.js");
-                if (_disposed)
-                {
-                    return;
-                }
-
-                _events = DotNetObjectReference.Create(
-                    new AutocompleteEvents(DispatchExceptionAsync, OnToggleAsync, BrowseAsync));
-                var handle = await module.InvokeAsync<IJSObjectReference?>("createAutocomplete", _input, _listbox,
-                    _events);
-                if (handle is null)
-                {
-                    return;
-                }
-
-                if (_disposed)
-                {
-                    await handle.DisposeHandleAsync();
-                    return;
-                }
-
-                _handle = handle;
+                await AttachAsync();
+            }
+            else if (_handle is not null && _attachedInPopup != InPopup)
+            {
+                // Taken out first, so a render during the awaits neither disposes it twice nor skips the new one.
+                var old = _handle;
+                _handle = null;
+                await old.DisposeHandleAsync();
+                _events?.Dispose();
+                await AttachAsync();
+                // A list that was open opens again through the new script.
+                _openFromParent = _open;
             }
 
             if (_handle is not null && _openFromParent)
@@ -262,6 +271,40 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
             // The circuit is gone, and the field went with it.
         }
     }
+
+    private async Task AttachAsync()
+    {
+        var module = await Modules.ImportAsync("./_content/Trailblazor/autocomplete.js");
+        if (_disposed)
+        {
+            return;
+        }
+
+        _events = DotNetObjectReference.Create(
+            new AutocompleteEvents(DispatchExceptionAsync, OnToggleAsync, BrowseAsync));
+        _attachedInPopup = InPopup;
+        var handle = await module.InvokeAsync<IJSObjectReference?>("createAutocomplete", _input, _listbox, _events);
+        if (handle is null)
+        {
+            return;
+        }
+
+        if (_disposed)
+        {
+            await handle.DisposeHandleAsync();
+            return;
+        }
+
+        _handle = handle;
+        // A Header or Footer that came or went during the awaits takes effect on the next render.
+        if (_attachedInPopup != InPopup)
+        {
+            StateHasChanged();
+        }
+    }
+
+    // The list sits in a popup of its own when a header or footer shares it.
+    private bool InPopup => Header is not null || Footer is not null;
 
     private string TextOf(TValue item) => ItemText?.Invoke(item) ?? FormatValue(item) ?? "";
 
@@ -393,7 +436,8 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
             }
 
             token.ThrowIfCancellationRequested();
-            _results = [.. MaxItems is int most ? found.Take(most) : found];
+            var shown = MaxItems is int most ? found.Take(most) : found;
+            _results = ItemGroup is null ? [.. shown] : ItemGroups.Order(shown, ItemGroup);
             call?.Finish("succeeded", _results.Count);
             _choose.KeepOnly(_results);
             _searching = false;

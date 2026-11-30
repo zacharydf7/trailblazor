@@ -1,0 +1,20 @@
+@* ItemGroup lists the matching summits under their ranges' names. *@
+<TbStack Gap="2" Style="max-inline-size: 24rem">
+    <TbAutocomplete TValue="Summit" Label="Summit" Items="Summits" ItemText="summit => summit.Name"
+                    ItemGroup="summit => summit.Range" @bind-Value="_summit" />
+    <output aria-label="Summit chosen">
+        @(_summit is null ? "No summit chosen." : $"{_summit.Name}, in the {_summit.Range}")
+    </output>
+</TbStack>
+
+@code {
+    private static readonly Summit[] Summits =
+    [
+        new("Eagle peak", "North range"), new("Granite dome", "South range"), new("Elk point", "North range"),
+        new("Echo crest", "South range"), new("Ember knob", "East range"), new("Gray tower", "North range"),
+    ];
+
+    private Summit? _summit;
+
+    private sealed record Summit(string Name, string Range);
+}
