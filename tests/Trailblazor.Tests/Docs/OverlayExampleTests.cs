@@ -3,9 +3,23 @@ using Trailblazor.Docs.Examples;
 
 namespace Trailblazor.Tests.Docs;
 
-// The overlay, focus scope and menu pages' examples, as the docs show them.
+// The overlay, focus scope, menu and drawer pages' examples, as the docs show them.
 public class OverlayExampleTests : DocsTest
 {
+    [Fact]
+    public async Task DrawerCanDismissExample_ShouldStayOpenAndSayWhy_WhenClosedWithAnUnsavedNote()
+    {
+        var cut = Render<DrawerCanDismissExample>();
+        var note = cut.Tb().Dialog("Trip note");
+        await cut.Tb().Button("Trip note").ClickAsync();
+
+        await cut.Tb().TextField("Note").EnterAsync("Bring the ford map and a rope.");
+        await note.CancelAsync();
+
+        Assert.True(note.IsOpen);
+        Assert.Contains("Save or discard the note before closing.", cut.Markup);
+    }
+
     [Fact]
     public void OverlayClickExample_ShouldCountAClickOnTheOverlay_WhenTheMapIsLocked()
     {

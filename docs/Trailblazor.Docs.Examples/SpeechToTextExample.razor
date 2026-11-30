@@ -1,6 +1,6 @@
 <TbStack Gap="3" Style="max-inline-size: 28rem">
     <TbTextField TValue="string" Label="Trail notes" @bind-Value="_notes">
-        <End><TbSpeechToText Label="Dictate notes" OnText="Append" OnError="Failed" /></End>
+        <End><TbSpeechToText Label="Dictate notes" Language="en-US" OnText="Append" OnError="Failed" /></End>
     </TbTextField>
     <output>@_status</output>
 </TbStack>

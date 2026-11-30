@@ -1,0 +1,28 @@
+<TbStack Gap="2" Style="max-inline-size: 24rem">
+    <TbCascader TValue="string" @bind-Value="_area" Label="Area to survey" Items="Regions" AllowParents
+                Separator=" › " Placeholder="A region, trail or campsite" MaxItems="5" />
+    <output>Area value: @(_area ?? "null")</output>
+</TbStack>
+
+@code {
+    private static readonly CascaderItem<string>[] Regions =
+    [
+        new("North ridge", "north")
+        {
+            Children =
+            [
+                new("Pine Hollow", "pine") { Children = [new("Site 1", "pine-1"), new("Site 2", "pine-2")] },
+                new("Eagle Ridge", "eagle") { Children = [new("Site 1", "eagle-1"), new("Site 2", "eagle-2")] },
+            ],
+        },
+        new("River valley", "river")
+        {
+            Children =
+            [
+                new("Cedar Flats", "cedar") { Children = [new("Site 1", "cedar-1"), new("Site 2", "cedar-2")] },
+            ],
+        },
+    ];
+
+    private string? _area;
+}

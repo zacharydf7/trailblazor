@@ -1,17 +1,37 @@
-@* Items makes the options from the list, with no TbOption children; ItemText names each one. *@
-<TbSelect TValue="Trail" Label="Trail" Items="Trails" ItemText="trail => trail.Name"
-          ItemDisabled="trail => trail.Closed" Placeholder="Choose a trail" @bind-Value="_trail" />
+@* Items makes the options from the list, with no TbOption children; ItemText names each one, and ItemTemplate
+   shows its length beside the name. *@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbSelect TValue="Trail" Label="Trail" Items="Trails" ItemText="trail => trail.Name"
+              ItemDisabled="trail => trail.Closed" Placeholder="Choose a trail" @bind-Value="_trail">
+        <ItemTemplate>
+            <TbStack Row Gap="2" Align="Align.Baseline">
+                <span>@context.Name</span>
+                <TbText TextStyle="TextStyle.Caption" Muted>@context.LengthKm km</TbText>
+            </TbStack>
+        </ItemTemplate>
+    </TbSelect>
+    <TbMultiSelect TItem="Trail" Label="Trails this week" Items="Trails" ItemText="trail => trail.Name"
+                   ItemDisabled="trail => trail.Closed" Placeholder="Choose trails" @bind-Value="_week">
+        <ItemTemplate>
+            <TbStack Row Gap="2" Align="Align.Baseline">
+                <span>@context.Name</span>
+                <TbText TextStyle="TextStyle.Caption" Muted>@context.LengthKm km</TbText>
+            </TbStack>
+        </ItemTemplate>
+    </TbMultiSelect>
+</TbStack>
 
 @code {
     private static readonly Trail[] Trails =
     [
-        new("Cedar flats", Closed: false),
-        new("Eagle ridge", Closed: true),
-        new("Lake shore", Closed: false),
-        new("Pine hollow", Closed: false),
+        new("Cedar flats", 3.1, Closed: false),
+        new("Eagle ridge", 14.2, Closed: true),
+        new("Lake shore", 5.8, Closed: false),
+        new("Pine hollow", 6.4, Closed: false),
     ];
 
     private Trail? _trail;
+    private IReadOnlyList<Trail> _week = [];
 
-    private sealed record Trail(string Name, bool Closed);
+    private sealed record Trail(string Name, double LengthKm, bool Closed);
 }

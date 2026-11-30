@@ -1,0 +1,9 @@
+<TbStack Gap="3">
+    <TbCodeField Label="Hut booking reference" Characters="CodeCharacters.LettersAndDigits" @bind-Value="_reference"
+                 HelperText="The six letters and digits on your booking email." />
+    <output aria-label="Booking reference">@(_reference ?? "No reference yet.")</output>
+</TbStack>
+
+@code {
+    private string? _reference;
+}

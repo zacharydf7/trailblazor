@@ -1,0 +1,11 @@
+@* Rate the hike, then follow a link on this site: the page asks first. Save, and it lets you go. *@
+<TbStack Gap="3" Align="Align.Start">
+    <TbRating Label="Today's hike" @bind-Value="_rating" />
+    <TbButton OnClick="() => _saved = _rating">Save the rating</TbButton>
+    <TbLeaveGuard When="_rating != _saved" Labels="@(new() { Title = "Leave without saving the rating?" })" />
+</TbStack>
+
+@code {
+    private int _rating;
+    private int _saved;
+}

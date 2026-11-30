@@ -2,7 +2,8 @@
     <TbTreeSelect TItem="Place" TKey="string" Label="Trail" Items="Places" KeySelector="place => place.Id"
                   ItemText="place => place.Name" ChildrenSelector="place => place.Children"
                   ItemSelectable="place => place.Children is null" Placeholder="Choose a trail" Filterable Clearable
-                  @bind-Value="_trail" />
+                  ItemIcon="place => place.Children is null ? ExampleIcons.Trail : ExampleIcons.Folder"
+                  ItemDisabled="place => place.Closed" @bind-Value="_trail" />
     <output aria-label="Chosen trail">@(_trail is null ? "No trail chosen." : $"Chosen: {_trail}.")</output>
 </TbStack>
 
@@ -11,10 +12,10 @@
     [
         new("north", "North ridge", [new("pine", "Pine Hollow loop"), new("eagle", "Eagle Ridge traverse")]),
         new("valley", "River valley", [new("cedar", "Cedar Flats"), new("fern", "Fern Gully")]),
-        new("peaks", "High peaks", [new("summit", "Summit Gate")]),
+        new("peaks", "High peaks", [new("summit", "Summit Gate", Closed: true)]),
     ];
 
     private string? _trail;
 
-    private sealed record Place(string Id, string Name, IReadOnlyList<Place>? Children = null);
+    private sealed record Place(string Id, string Name, IReadOnlyList<Place>? Children = null, bool Closed = false);
 }

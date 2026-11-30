@@ -4,7 +4,8 @@
             <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Trail name" />
         </Editor>
     </TbInPlaceEditor>
-    <TbInPlaceEditor Label="Length in miles" @bind-Value="_miles">
+    <TbInPlaceEditor Label="Length" @bind-Value="_miles">
+        <Display>@context miles</Display>
         <Editor>
             <TbNumberField TValue="int" @bind-Value="context.Draft" AriaLabel="Length in miles" Min="1" />
         </Editor>

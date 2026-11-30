@@ -7,6 +7,14 @@ namespace Trailblazor.Tests.Docs;
 public class SelectExampleTests : DocsTest
 {
     [Fact]
+    public void TreeSelectLoadExample_ShouldNameTheSavedTrail_WhenItsRegionHasNotLoaded()
+    {
+        var cut = Render<TreeSelectLoadExample>();
+
+        Assert.Equal("Cedar Flats", cut.Tb().TreeSelect("Saved trail").Text);
+    }
+
+    [Fact]
     public async Task SelectExample_ShouldShowTheBoundValue_WhenAnOptionIsChosen()
     {
         var cut = Render<SelectExample>();

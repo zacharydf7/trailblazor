@@ -1,5 +1,6 @@
 @* Change the trail, then follow a link on this site: the form asks first. Save, and it lets you go. *@
-<TbForm @ref="_form" aria-label="Trail route" ConfirmLeave OnValidSubmit="Save" Style="max-inline-size: 24rem">
+<TbForm @ref="_form" aria-label="Trail route" ConfirmLeave OnValidSubmit="Save" Style="max-inline-size: 24rem"
+        LeaveLabels="@(new() { Title = "Leave without saving the route?" })">
     <TbTextField Label="Trail" @bind-Value="_trail" />
     <TbButton Type="ButtonType.Submit">Save route</TbButton>
 </TbForm>

@@ -1,0 +1,18 @@
+<TbStack Gap="2" Align="Align.Start">
+    <TbPopconfirm Title="Cancel the Saturday hike?" ConfirmText="Cancel the hike" CancelText="Keep it"
+                  Tone="Tone.Danger" OnConfirm="@(() => _status = "Hike canceled.")">
+        <Trigger>
+            <TbButton Variant="Variant.Outlined" Tone="Tone.Danger" @attributes="context.Attributes">
+                Cancel hike
+            </TbButton>
+        </Trigger>
+        <ChildContent>
+            <TbText>The 12 people signed up get an email, and the bus booking is released.</TbText>
+        </ChildContent>
+    </TbPopconfirm>
+    <output>@_status</output>
+</TbStack>
+
+@code {
+    private string _status = "";
+}

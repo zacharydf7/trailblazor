@@ -1,0 +1,13 @@
+@* W alone adds a waypoint, outside text fields, until the switch turns single-key shortcuts off. *@
+<TbStack Gap="3">
+    <TbSwitch Label="Single-key shortcuts" @bind-Value="_singleKeys" />
+    <TbHotkey Keys="W" AllowCharacterKey Disabled="!_singleKeys" Description="Add a waypoint"
+              OnPress="() => _waypoints++" />
+    <TbText>Press <TbKbd Keys="W" /> to add a waypoint.</TbText>
+    <output aria-label="Waypoints">Waypoints: @_waypoints</output>
+</TbStack>
+
+@code {
+    private bool _singleKeys = true;
+    private int _waypoints;
+}

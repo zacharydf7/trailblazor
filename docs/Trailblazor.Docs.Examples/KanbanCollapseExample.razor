@@ -1,6 +1,13 @@
 <TbKanban TItem="string" AriaLabel="Season plan" Columns="Columns" Collapsible @bind-CollapsedColumns="_collapsed"
-          OnMove="(SortableMove<string> move) => move.ApplyBetween(_cards[move.FromList!], _cards[move.ToList!])">
+          OnMove="(SortableMove<string> move) => move.ApplyBetween(_cards[move.FromList!], _cards[move.ToList!])"
+          CanMove="KeepThePastAsync">
     <CardTemplate>@context</CardTemplate>
+    <ColumnFooterTemplate Context="column">
+        @if (column.Id == "ideas")
+        {
+            <TbButton Variant="Variant.Text" Size="Size.Small" OnClick="AddIdea">Add an idea</TbButton>
+        }
+    </ColumnFooterTemplate>
 </TbKanban>
 <output>Collapsed: @(_collapsed.Count == 0 ? "none" : string.Join(", ", _collapsed))</output>
 
@@ -14,6 +21,15 @@
 
     // Past starts collapsed; an app can save this bound list, such as in the user's settings, to restore it.
     private IReadOnlyCollection<string> _collapsed = ["past"];
+
+    private int _ideas;
+
+    // An event that has happened can't be planned again.
+    private static Task<MoveCheck> KeepThePastAsync(SortableMove<string> move) =>
+        Task.FromResult(move.FromList == "past" && move.ToList != "past"
+            ? MoveCheck.Refuse("A past event stays past.") : MoveCheck.Allow);
+
+    private void AddIdea() => _cards["ideas"].Add($"New idea {++_ideas}");
 
     private IReadOnlyList<KanbanColumn<string>> Columns =>
     [

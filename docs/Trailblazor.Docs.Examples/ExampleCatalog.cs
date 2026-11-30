@@ -530,7 +530,8 @@ public static class ExampleCatalog
                 new("zones", "Time zones", "A timestamp shows its moment in its own `TimeZone`, else a "
                     + "`TimeZoneInfo` cascaded around it, else `options.Times.TimeZone` from `AddTrailblazor`, else "
                     + "the `TimeProvider`'s local zone, which on Blazor Server is the server's. Here the chosen zone "
-                    + "is cascaded, as an app would cascade each user's. `ShowZone` adds the UTC offset, such as UTC+9, "
+                    + "is cascaded, as an app would cascade each user's, and the last timestamp's own `TimeZone` "
+                    + "keeps it in London's time. `ShowZone` adds the UTC offset, such as UTC+9, "
                     + "or an abbreviation the app names in `options.Times.Abbreviations`. The chat, the timeline and "
                     + "the data grid's `DateTimeOffset` columns follow the same zone; the date pickers show a value as "
                     + "it is written. The [time zones guide](guides/time-zones) says how to find each user's.",
@@ -763,14 +764,16 @@ public static class ExampleCatalog
             [
                 new("qr-code", "QR code", "`Value` is the text or link the code holds. `ErrorCorrection` sets how much "
                     + "of the code can be covered or scratched and still scan: `Medium` by default, `High` for a "
-                    + "printout that gets handled. Each module is 4 pixels unless `Width` sets the width and height, "
+                    + "printout that gets handled. Each module is 4 pixels unless `Width` sets the width and "
+                    + "height, as on the second code, "
                     + "or a narrower container shrinks the code to fit. A value too long for the code throws, so "
                     + "check one from users or data with `TbQrCode.CanEncode` first.", typeof(QrCodeExample)),
                 new("barcode", "Barcode", "`Format` is `Code128`, the default, for printable ASCII text, or `Ean13` "
                     + "for a 13-digit product number: give 12 digits and the check digit is added, or all 13 and it's "
                     + "checked. `ShowText` prints the value under the bars. Each module is 2 pixels wide unless "
                     + "`Width` sets the width or a narrower container shrinks the barcode to fit, and `Height` sets "
-                    + "the bars' height. A value the format can't hold throws, so check one from users or data with "
+                    + "the bars' height, as on the shuttle ticket, which `AriaLabel` names in place of its value. A "
+                    + "value the format can't hold throws, so check one from users or data with "
                     + "`TbBarcode.CanEncode` first.",
                     typeof(BarcodeExample)),
             ],
@@ -1023,7 +1026,7 @@ public static class ExampleCatalog
                     + "dips below the points it joins. With two or more series, a legend names each one. A chart with "
                     + "only lines starts its axis at a round value near the lowest one, not at zero, as this one "
                     + "starts at 10. A series of up to 30 points has a marker on each one, and `Markers` turns them "
-                    + "on or off.", typeof(ChartLineExample)),
+                    + "on or off, as Valley turns them off.", typeof(ChartLineExample)),
                 new("steps", "Steps", "`Curve=\"ChartCurve.Stepped\"` holds each value level until the next point, "
                     + "then jumps, for something that changes at once, such as a price. `TbYAxis` with `Min=\"0\"` "
                     + "starts this line's axis at zero.", typeof(ChartSteppedExample)),
@@ -1044,7 +1047,8 @@ public static class ExampleCatalog
                     + "too, and places the items down the chart by their `X`.", typeof(ChartHorizontalExample)),
                 new("area", "Areas", "A `TbAreaSeries` draws a line and fills the area between it and zero in a tint "
                     + "of its color, for an amount whose size matters as well as how it changes. Its axis reaches "
-                    + "zero, as a bar's does, and it takes `Curve` and `Markers` as a line series does.",
+                    + "zero, as a bar's does, and it takes `Curve`, `Markers` and `ShowValues` as a line series does: "
+                    + "here it has no markers and writes each hour's count over its point.",
                     typeof(ChartAreaExample)),
                 new("stacked-areas", "Stacked areas", "`Stacking` piles area series too. Stacked, the top line is the "
                     + "total and each band is one part of it, and as `Percent` each band is its share of the total. "
@@ -1094,7 +1098,8 @@ public static class ExampleCatalog
                 new("combined", "Bars with a line", "Bar and line series share a chart and its one value axis, so "
                     + "give them values in the same unit. `Tone` gives a series the color of what it means, in "
                     + "place of the one its position gives it: here danger, for cancellations. `Color` gives it "
-                    + "any CSS color, and wins over the series' `Tone`.", typeof(ChartCombinedExample)),
+                    + "any CSS color, here the success color for bookings, and wins over the series' `Tone`.",
+                    typeof(ChartCombinedExample)),
                 new("tones", "Tones", "`Tone` gives a whole series the color of what it means, as the cancellations "
                     + "in the chart above have. `ItemTone` gives single items a tone: the item's bar, its scatter "
                     + "mark or its marker on a line takes the tone's color, and the others keep the series' own. "
@@ -2934,9 +2939,13 @@ public static class ExampleCatalog
             Sections =
             [
                 new("basic", "Watermark", "`Text` tiles across the content, a line for each `\\n`, slanted by "
-                    + "`Rotate` with `Gap` between marks; `Image` tiles an image `ImageWidth` wide instead, with `Alt` "
-                    + "saying what it means. The marks lie over the content but take no clicks, so the button still "
-                    + "works, and they print.", typeof(WatermarkExample)),
+                    + "`Rotate` with `Gap` between marks, here -30 degrees and 64 pixels. The marks lie over the "
+                    + "content but take no clicks, so the button still works, and they print.",
+                    typeof(WatermarkExample)),
+                new("image", "Image marks", "`Image` tiles an image `ImageWidth` wide instead of text, with `Alt` "
+                    + "saying what it means. `Decorative` leaves out what screen readers hear for marks that only "
+                    + "decorate, such as the club's mark behind a newsletter that already names the club.",
+                    typeof(WatermarkImageExample)),
             ],
             Api = [typeof(TbWatermark)],
             Labeling =
@@ -3320,8 +3329,8 @@ public static class ExampleCatalog
                     + "only shows the reason. The reason applies only while the button is off, through `Disabled`, a "
                     + "disabled button group, or a disabled form for a submit or reset button, so it can stay set "
                     + "while the button is on. "
-                    + "`FocusableWhenDisabled` keeps a disabled button a tab stop without a reason.",
-                    typeof(ButtonDisabledExample)),
+                    + "`FocusableWhenDisabled` keeps a disabled button a tab stop without a reason, as Sold out is "
+                    + "here.", typeof(ButtonDisabledExample)),
                 new("links", "Links", "`Href` renders a link drawn as a button, so it can open in a new tab. A "
                     + "disabled one has no `href`, so it can't be followed.", typeof(ButtonLinkExample)),
                 new("toggle", "Toggle", "`@bind-Pressed` makes the button a toggle that stays pressed. Keep its text "
@@ -3958,7 +3967,7 @@ public static class ExampleCatalog
                     + "each phrase heard, which the app adds to its field. It stops after one phrase or, with "
                     + "`Continuous`, when pressed again. `OnError` hands the app why it stopped without hearing "
                     + "anything, such as a microphone that isn't allowed; without one, the button says why itself. "
-                    + "`Language` sets the language spoken.",
+                    + "`Language` sets the language spoken, here American English.",
                     typeof(SpeechToTextExample)),
                 new("interim", "Words so far", "`OnInterimText` hands the app the words of a phrase heard so far, which "
                     + "can still change, to show as a preview until `OnText` brings the finished phrase. It isn't "
@@ -4234,8 +4243,9 @@ public static class ExampleCatalog
                 new("label", "Label and helper text", "`Label` shows above the items and names the group, so it takes "
                     + "the place of `AriaLabel`. `HelperText` shows under them, and screen readers read it with the "
                     + "group.", typeof(ToggleGroupLabelExample)),
-                new("items", "Items", "In either group, an item shows its `Text`, or `ChildContent` for richer content. "
-                    + "It can have an `Icon` or be `Disabled`, and one with only an icon needs an `AriaLabel`.",
+                new("items", "Items", "In either group, an item shows its `Text`, or `ChildContent` for richer "
+                    + "content, such as Water's count here. It can have an `Icon` or be `Disabled`, and one with only "
+                    + "an icon needs an `AriaLabel`.",
                     typeof(ToggleGroupItemsExample)),
                 new("clearable", "Clearable", "`Clearable` lets people clear a `TbToggleGroup` by pressing its pressed "
                     + "item again. Without it, that item stays pressed.", typeof(ToggleGroupClearableExample)),
@@ -7502,7 +7512,8 @@ public static class ExampleCatalog
                     + "collapsed, as Past is here, or keep them in the user's settings; a one-way value has to be the "
                     + "same collection on each render, or it resets the user's choices. A collapsed column shows no "
                     + "cards and no `ColumnFooterTemplate`, so none can move into it until it's open, and a card's "
-                    + "Left and Right skip it.", typeof(KanbanCollapseExample)),
+                    + "Left and Right skip it. Here Ideas' footer adds an idea, and `CanMove` keeps a past event from "
+                    + "moving back, saying why.", typeof(KanbanCollapseExample)),
                 new("lanes", "Swimlanes", "`Lanes` adds rows across the columns, such as a crew or a priority, as "
                     + "`KanbanLane` records, each with an `Id`, a `Title` and its `Cards` in each column by the "
                     + "column's `Id`. The columns then give only their headings and limits, and each lane's cell of a "
@@ -8011,11 +8022,14 @@ public static class ExampleCatalog
                     typeof(FormChangesExample)),
                 new("asking-before-leaving", "Asking before leaving", "`ConfirmLeave` asks before the user leaves "
                     + "while the form has unsaved changes. A link or other navigation inside the app opens a confirm "
-                    + "dialog, \"Leave this page?\", which `LeaveLabels` can reword. Leaving the site, reloading or "
-                    + "closing the tab shows the browser's own prompt, whose words the browser sets. For unsaved work "
-                    + "that isn't a form, such as a drawing, put a `TbLeaveGuard` on the page with `When` set while "
-                    + "there's work to lose, as in `<TbLeaveGuard When=\"_drawing.HasChanges\" />`.",
+                    + "dialog, \"Leave this page?\", which `LeaveLabels` can reword, as it does here. Leaving the "
+                    + "site, reloading or closing the tab shows the browser's own prompt, whose words the browser "
+                    + "sets.",
                     typeof(FormLeaveExample)),
+                new("leave-guard", "Unsaved work outside a form", "For unsaved work that isn't a form, such as a "
+                    + "drawing or a rating, put a `TbLeaveGuard` on the page with `When` set while there's work to "
+                    + "lose. It asks as a form's `ConfirmLeave` does and shows nothing itself, and its `Labels` reword "
+                    + "the dialog.", typeof(FormLeaveGuardExample)),
                 new("static-form-post", "Static form post", "A `FormName` lets the form post from a static page, "
                     + "with its model supplied by `[SupplyParameterFromForm]`. These docs run in the browser with no "
                     + "server, so here the same code submits without a post.", typeof(FormStaticExample)),
@@ -10254,8 +10268,9 @@ public static class ExampleCatalog
                     typeof(SelectManyExample)),
                 new("items", "Options from a list", "`Items` makes the options from a list, such as one loaded from "
                     + "a database, in place of `TbOption` children, and renders them without a component each. "
-                    + "`ItemText` names each one, `ItemTemplate` shows more than text, and `ItemDisabled` turns some "
-                    + "off. `TbMultiSelect` takes the same parameters. Past 100 items, only the options in view are in "
+                    + "`ItemText` names each one, `ItemTemplate` shows more than text, here each trail's length, and "
+                    + "`ItemDisabled` turns some off. `TbMultiSelect` takes the same parameters, as the second field "
+                    + "shows. Past 100 items, only the options in view are in "
                     + "the page, so a list of thousands opens quickly; the keys, type-ahead and the filter still reach "
                     + "every one.", typeof(SelectItemsExample)),
                 new("comparer", "Values loaded again", "`Comparer` decides whether two values are the same, so a value "
@@ -10519,18 +10534,23 @@ public static class ExampleCatalog
                     + "Choosing an item, by click, Enter or Space, closes the tree and shows its text in the field; "
                     + "choosing the item already chosen just closes it. The key type's default, such as 0 for an "
                     + "`int`, means nothing is chosen. `ItemSelectable` lets headings such as a region open without "
-                    + "being chosen. `Filterable` adds a filter box that keeps the items whose text contains what's "
-                    + "typed, with the items above and below them, once typing pauses. Matching ignores case and "
-                    + "accents. `LoadChildren` loads a branch when it opens, and the filter covers only the branches "
-                    + "loaded so far. `UnmatchedText` names a "
-                    + "value whose item hasn't loaded, such as a saved choice in a branch not yet opened. `Clearable` "
+                    + "being chosen. `ItemIcon` puts an icon before an item's text, and `ItemDisabled` shows an item "
+                    + "that can't be chosen, here the closed Summit Gate. `Filterable` adds a filter box that keeps "
+                    + "the items whose text contains what's typed, with the items above and below them, once typing "
+                    + "pauses. Matching ignores case and accents. `Clearable` "
                     + "adds a button that clears the choice. `@bind-Open` opens or closes the tree from code, though "
                     + "a disabled or read-only field stays closed. `Labels` words the filter box, its no-match "
                     + "message, the clear button, the limit message and the tree's own text.",
                     typeof(TreeSelectExample)),
+                new("load-on-open", "Branches that load when opened", "`LoadChildren` loads a branch's items when it "
+                    + "first opens, and `HasChildren` says which items have some, so they show as openable before "
+                    + "then. The filter covers only the branches loaded so far. `UnmatchedText` names a value whose "
+                    + "item hasn't loaded, such as the saved Cedar Flats here, in a region not yet opened.",
+                    typeof(TreeSelectLoadExample)),
                 new("choose-several", "Choosing several items", "`TbMultiTreeSelect` binds a list of keys. Its tree "
                     + "has a checkbox on each row, and stays open while items are checked by click, Enter or Space; "
-                    + "the field shows their text, separated by commas. Past `MaxShown` items (3 unless set), the "
+                    + "the field shows their text, separated by commas. Past `MaxShown` items (3 unless set, 2 here), "
+                    + "the "
                     + "field counts the rest, as in \"4 more\", and `Labels.More` words the count. Checking an item "
                     + "checks the items inside it, and a parent shows whether all, some or none of them are checked; "
                     + "`CascadeChecks=\"false\"` "
@@ -10904,6 +10924,11 @@ public static class ExampleCatalog
                     + "field shows the path, joined by `Separator`. Typing searches every level and lists the "
                     + "paths that match. `AllowParents` lets any choice be the value, and `Disabled` on an item keeps "
                     + "it from being chosen, as High peaks is here.", typeof(CascaderExample)),
+                new("parents", "Choosing a level above", "`AllowParents` lets any choice be the value, not only one "
+                    + "at the end of a path, so a whole region or trail can be surveyed; choosing one with more "
+                    + "under it also opens its list. `Separator` joins the path, here with ›, and `Placeholder` shows "
+                    + "while the field is empty. `MaxItems` caps the paths a search lists, here at 5; type \"site\" "
+                    + "to see it.", typeof(CascaderParentsExample)),
             ],
             Api = [typeof(TbCascader<>), typeof(CascaderItem<>), typeof(CascaderLabels), typeof(FieldClasses)],
             Keyboard =
@@ -11612,6 +11637,12 @@ public static class ExampleCatalog
                     + "first day `Min` allows in it. A value your app sets keeps its day. `IsDateDisabled`, "
                     + "`ShowWeekNumbers`, `FirstDayOfWeek` and `DayTemplate` don't apply, and `MonthChanged` isn't "
                     + "raised.", typeof(DatePickerPickExample)),
+                new("format-and-weeks", "Format, culture and weeks", "`Format` sets how the box shows and reads "
+                    + "dates, here year first. The box shows the format while it's empty; `Placeholder` replaces it, "
+                    + "so give the format in the helper text, as the permit date does. `Culture` sets the format, the "
+                    + "month and day names and the first day of the week, here German's. `ShowWeekNumbers` numbers "
+                    + "each week by the culture's rule, and `FirstDayOfWeek` starts the weeks on another day.",
+                    typeof(DatePickerFormatExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the date from changing: the "
                     + "box can't be edited and the calendar button turns off. `Disabled` takes the field out of the tab "
                     + "order and the post.", typeof(DatePickerStatesExample)),
@@ -11846,8 +11877,10 @@ public static class ExampleCatalog
                     + "`context` and the month are `DateOnly`, whatever `TDateTime` is.",
                     typeof(DateTimePickerDayTemplateExample)),
                 new("culture", "Culture", "`Culture` sets the date's format, the month and day names, the first day of "
-                    + "the week and the time's form, here German's day-first dates and 24-hour times. `FirstDayOfWeek` "
-                    + "starts the calendar's weeks on a day other than the culture's.",
+                    + "the week and the time's form, here German's day-first dates and 24-hour times. `Format` sets "
+                    + "the date box's own format, here year first, and `Placeholder` replaces the format shown while "
+                    + "the box is empty, so the helper text gives the format. `FirstDayOfWeek` starts the calendar's "
+                    + "weeks on a day other than the culture's, and `ShowWeekNumbers` numbers them.",
                     typeof(DateTimePickerCultureExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the value from changing: the "
                     + "boxes can't be edited and the calendar button turns off. `Disabled` takes the field out of the "
@@ -12469,6 +12502,9 @@ public static class ExampleCatalog
                     typeof(CodeFieldExample)),
                 new("masked", "Hiding the code", "`Masked` shows dots in place of what's typed, as a password field "
                     + "does, for a code such as a PIN that others nearby shouldn't see.", typeof(CodeFieldMaskedExample)),
+                new("letters", "Letters and digits", "`Characters=\"CodeCharacters.LettersAndDigits\"` takes letters "
+                    + "too, shown in capitals, for a code such as a booking reference.",
+                    typeof(CodeFieldLettersExample)),
             ],
             Api = [typeof(TbCodeField), typeof(CodeCharacters), typeof(CodeFieldLabels), typeof(FieldClasses)],
             Keyboard =
@@ -12926,7 +12962,7 @@ public static class ExampleCatalog
                     + "save and cancel buttons. Saving sets the value through `@bind-Value`; canceling throws the "
                     + "draft away. The draft starts as the value itself, so for an object, set `Draft` to a changed "
                     + "copy, such as a record made `with` the change: canceling can't undo a change made to the "
-                    + "object. `Display` shows the value some other way, such as with a unit.",
+                    + "object. `Display` shows the value some other way, such as Length here with its unit.",
                     typeof(InPlaceEditorExample)),
             ],
             Api = [typeof(TbInPlaceEditor<>), typeof(InPlaceEditorContext<>), typeof(InPlaceEditorLabels)],
@@ -13699,6 +13735,10 @@ public static class ExampleCatalog
                     + "zoom, under its `Group` beside the hotkeys. It never fires, so its `Keys` can name any key or "
                     + "gesture, such as `\"Mod+Wheel\"`. Write each without spaces, since a space separates "
                     + "alternates.", typeof(HotkeysEntriesExample)),
+                new("character-keys", "Single-key shortcuts", "A key people type, such as W or ?, works as a "
+                    + "shortcut only with `AllowCharacterKey`, and never while someone types in a field. People who "
+                    + "speak commands or press keys by accident need a way to turn such shortcuts off (WCAG 2.1.4), "
+                    + "so give one, as the switch here does through `Disabled`.", typeof(HotkeysCharacterExample)),
             ],
             Api =
             [
@@ -14241,6 +14281,10 @@ public static class ExampleCatalog
                 new("non-modal", "Beside the page", "With `Modal=\"false\"` the page stays usable while the drawer is "
                     + "open, with no backdrop, so people can pick another item and see it in the same drawer.",
                     typeof(DrawerNonModalExample)),
+                new("can-dismiss", "Keeping unsaved changes", "`CanDismiss` is asked when people press Escape, click "
+                    + "the backdrop or press the close button; return false to keep the drawer open, such as while a "
+                    + "note has unsaved changes, as here. Setting `Open` to false doesn't ask. `Width` sets the "
+                    + "drawer's width, here 28rem.", typeof(DrawerCanDismissExample)),
             ],
             Api =
             [
@@ -14711,6 +14755,10 @@ public static class ExampleCatalog
                     + "the confirmation closes. `Icon` makes the trigger an icon button, named by `AriaLabel`. "
                     + "`Trigger` takes a button of your own, as on a [popover](components/popover#custom-trigger).",
                     typeof(PopconfirmSlowExample)),
+                new("trigger-and-content", "Your own trigger and content", "`Trigger` takes your own button in place "
+                    + "of the built-in one; put `@attributes=\"context.Attributes\"` on it. Content inside the "
+                    + "popconfirm shows under the title in place of `Description`, and `CancelText` words the cancel "
+                    + "button.", typeof(PopconfirmTriggerExample)),
             ],
             Api = [typeof(TbPopconfirm)],
             Keyboard =

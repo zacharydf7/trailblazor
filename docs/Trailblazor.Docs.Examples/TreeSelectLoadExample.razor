@@ -1,0 +1,26 @@
+@* The saved trail sits in a region that hasn't loaded, so UnmatchedText names it until the region opens. *@
+<TbStack Gap="3">
+    <TbTreeSelect TItem="Place" TKey="string" Label="Saved trail" Items="Regions" KeySelector="place => place.Id"
+                  ItemText="place => place.Name" LoadChildren="LoadTrailsAsync" HasChildren="place => place.IsRegion"
+                  ItemSelectable="place => !place.IsRegion" UnmatchedText="key => SavedNames[key]"
+                  @bind-Value="_trail" />
+    <output aria-label="Saved trail">@(_trail is null ? "No trail saved." : $"Saved: {_trail}.")</output>
+</TbStack>
+
+@code {
+    private static readonly Place[] Regions = [new("north", "North ridge", true), new("valley", "River valley", true)];
+
+    private static readonly Dictionary<string, string> SavedNames = new() { ["cedar"] = "Cedar Flats" };
+
+    private string? _trail = "cedar";
+
+    // Stands in for a call to the server for a region's trails.
+    private static async Task<IEnumerable<Place>> LoadTrailsAsync(Place region, CancellationToken token)
+    {
+        await Task.Delay(400, token);
+        return region.Id == "north" ? [new("pine", "Pine Hollow loop"), new("eagle", "Eagle Ridge traverse")]
+            : [new("cedar", "Cedar Flats"), new("fern", "Fern Gully")];
+    }
+
+    private sealed record Place(string Id, string Name, bool IsRegion = false);
+}
