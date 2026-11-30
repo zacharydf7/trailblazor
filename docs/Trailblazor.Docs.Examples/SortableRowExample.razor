@@ -3,10 +3,12 @@
     {
         <TbStack Gap="1">
             <TbText TextStyle="TextStyle.Label">@day.Name</TbText>
-            <TbSortable TItem="string" Items="day.Stops" Label="@($"{day.Name} stops")" Row Group="weekend"
-                        ListId="@day.Id" OnMove="Move">
-                <ItemTemplate>@context</ItemTemplate>
-            </TbSortable>
+            <div style="overflow-x: auto; padding: 0.25rem">
+                <TbSortable TItem="string" Items="day.Stops" Label="@($"{day.Name} stops")" Row Group="weekend"
+                            ListId="@day.Id" OnMove="Move">
+                    <ItemTemplate>@context</ItemTemplate>
+                </TbSortable>
+            </div>
         </TbStack>
     }
 </TbStack>

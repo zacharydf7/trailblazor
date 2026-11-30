@@ -7510,11 +7510,14 @@ public static class ExampleCatalog
                     + "right-to-left text, and in a `Group` Up and Down move it to the previous or next list. A drag "
                     + "points to the nearest item, and a line at its start or end edge marks where the item will land. "
                     + "In a `Row`, the menu's Move up and Move down move the item one place back or on in reading "
-                    + "order; `Labels` can reword them.", typeof(SortableRowExample)),
+                    + "order; `Labels` can reword them. A row doesn't wrap, so put a long one in a box that scrolls "
+                    + "sideways, as each day is here; a drag held near the box's start or end scrolls it.",
+                    typeof(SortableRowExample)),
                 new("wrap", "Wrapping cards", "`Wrap` lets the items wrap onto more lines when they don't fit. With "
                     + "`Row`, they wrap into a grid of cards, as here; without it, a column wraps into more columns "
-                    + "when its root has a fixed height, a `block-size` rather than only a maximum. A drag points to the nearest item, on another line too, so a drop in a gap "
-                    + "or past the end of a short line still lands.", typeof(SortableWrapExample)),
+                    + "when its root has a fixed height, a `block-size` rather than only a maximum. A drag points to "
+                    + "the nearest item, on another line too, so a drop in a gap or past the end of a short line still "
+                    + "lands.", typeof(SortableWrapExample)),
                 new("content", "Your own content", "`ItemTemplate` draws each item, and long text wraps inside it. "
                     + "`ItemLabel` names the handle when items aren't strings, and `KeySelector` tells items apart as "
                     + "they move.", typeof(SortableContentExample)),
