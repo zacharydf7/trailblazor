@@ -19,6 +19,7 @@ import './field-box.js';
 import './range-slider.js';
 import './slider-keys.js';
 import './chip.js';
+import './closing-popups.js';
 import './tooltip.js';
 import './throttled-input.js';
 import './debounced-input.js';

@@ -1862,8 +1862,10 @@
                         <th scope="row">Transitions</th>
                         <td>
                             Dialogs, drawers, toasts, popups and other parts fade or slide in the browser. In Chrome
-                            and Edge a closed popup stays on screen while it fades out, but a helper's
-                            <code>IsOpenAsync</code> already reads it as closed.
+                            and Edge a closed popup stays on screen while it fades out. Role queries such as
+                            <code>GetByRole</code> skip it at once, as screen readers do, and a helper's
+                            <code>IsOpenAsync</code> reads it as closed, but <code>ToBeHiddenAsync</code> waits for the
+                            fade to end.
                         </td>
                         <td>Nothing to wait for: bUnit runs no CSS.</td>
                         <td>

@@ -77,7 +77,7 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, MemberData(nameof(PopupsInEveryBrowser))]
-    public async Task Popup_ShouldStayShownInertAndCountAsClosedWhileItFadesOut_WhenEscapeIsPressed(string browser,
+    public async Task Popup_ShouldStayShownButInertHiddenAndClosedWhileItFadesOut_WhenEscapeIsPressed(string browser,
         string kind)
     {
         var page = await OpenAsync(browser, $"/examples/{kind}");
@@ -94,9 +94,12 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.NotEqual("none", display);
         Assert.Equal("inert", interactivity);
         Assert.False(await IsOpenAsync(page, kind));
+        Assert.Equal(0, await page.GetByRole(Role(kind)).CountAsync());
         await Expect(Trigger(page, kind)).ToBeFocusedAsync();
         Assert.True(await popup.IsVisibleAsync());
         await Expect(popup).ToBeHiddenAsync();
+        await OpenPopupAsync(page, kind);
+        await Expect(page.GetByRole(Role(kind))).ToHaveCountAsync(1);
     }
 
     [Theory, MemberData(nameof(PopupsInEveryBrowser))]
@@ -129,6 +132,8 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
     private static ILocator Trigger(IPage page, string kind) => kind == "menu"
         ? page.GetByRole(AriaRole.Button, new() { Name = "Actions", Exact = true })
         : page.GetByRole(AriaRole.Combobox, new() { Name = "Shipping" });
+
+    private static AriaRole Role(string kind) => kind == "menu" ? AriaRole.Menu : AriaRole.Listbox;
 
     private static Task OpenPopupAsync(IPage page, string kind) =>
         kind == "menu" ? page.Tb().Menu("Actions").OpenAsync() : page.Tb().Select("Shipping").OpenAsync();

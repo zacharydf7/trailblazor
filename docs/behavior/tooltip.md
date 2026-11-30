@@ -55,7 +55,7 @@ Familiar apps: Windows and macOS toolbar tips, VS Code's toolbar, a browser's `t
 - [x] With `Describes` turned off, the tooltip takes its description back from the trigger, and gives it back when turned on again. `TooltipTests.Tooltip_ShouldTakeBackAndGiveBackItsDescription_WhenDescribesTurnsOffAndOn`
 - [x] A tooltip on a static page shows and describes its trigger. `TooltipTests.Tooltip_ShouldShowAndDescribeItsTrigger_WhenThePageIsStatic`
 - [x] In forced colors, the tooltip has a border, since its dark fill is dropped there, and no arrow, which would cut a gap in that border. `TooltipTests.Tooltip_ShouldHaveABorder_WhenColorsAreForced`, `TooltipTests.Arrow_ShouldBeHidden_WhenColorsAreForced`
-- [x] A tooltip fades in, and in Chrome and Edge fades out once hidden; one replaced by another closes at once, though it may still be fading out. With reduced motion it shows and hides at once. `TooltipTests.Tooltip_ShouldHideOneWaitingToHide_WhenAnotherShows`, `trailblazor.css`
+- [x] A tooltip fades in, and in Chrome and Edge fades out once hidden; one replaced by another closes and leaves screen readers and role queries at once, though it may still be fading out, and still describes its trigger. With reduced motion it shows and hides at once. `TooltipTests.Tooltip_ShouldHideOneWaitingToHide_WhenAnotherShows`, `ToggleItemsTests.Item_ShouldShowItsName_WhenTheKeysMoveFocusToAnIconOnlyItem`, `TooltipTests.Tooltip_ShouldStillDescribeTheTrigger_WhenItHasShownAndClosed`, `trailblazor.css`
 
 ## Not applicable
 

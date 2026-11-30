@@ -340,6 +340,22 @@ public class TooltipTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(save).ToHaveAccessibleDescriptionAsync("Saved. Saves a copy");
     }
 
+    // A closed tooltip is hidden from screen readers while it fades out, but it still describes its trigger.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldStillDescribeTheTrigger_WhenItHasShownAndClosed(string browser)
+    {
+        var page = await OpenAsync(browser, "/tooltip");
+        var save = page.GetByRole(AriaRole.Button, new() { Name = "Save" });
+        var tooltip = page.GetByRole(AriaRole.Tooltip, new() { Name = "Saves a copy" });
+        await save.HoverAsync();
+        await Expect(tooltip).ToBeVisibleAsync();
+
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(tooltip).ToBeHiddenAsync();
+        await Expect(save).ToHaveAccessibleDescriptionAsync("Saves a copy");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tooltip_ShouldDescribeTheTriggerWithItsContent_WhenGivenRichContent(string browser)
     {

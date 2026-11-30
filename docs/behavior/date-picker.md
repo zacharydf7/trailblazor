@@ -40,7 +40,7 @@ Familiar apps: the date field of a booking or travel form, a due-date field in a
 - [x] In forced colors, the chosen day takes the system's highlight, as in the calendar it shows. `CalendarTests.Calendar_ShouldDrawTheChosenDayInTheSystemHighlight_WhenColorsAreForced`
 - [x] The chosen day, or month or year with `Pick`, in its calendar says "selected" in its name. `TbCalendarTests.TbCalendar_ShouldSayTheDayIsSelected_WhenItIsTheValue`, `DatePickerTests.Picker_ShouldOpenOnTheChosenDayAndPickWithTheKeys_WhenTheCalendarButtonIsPressed`
 - [x] The calendar button is described by the field's label, so several pickers' buttons can be told apart. `TbDatePickerTests.Render_ShouldDescribeTheCalendarButtonByTheFieldsLabel_WhenLabeled`
-- [x] The panel fades in, and in Chrome and Edge fades out, inert, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
+- [x] The panel fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
 ## Not applicable
 

@@ -1,6 +1,7 @@
 import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
 import { isComposing } from '../Trailblazor.Primitives/composing.js';
 import { onEachPage } from '../Trailblazor.Primitives/pages.js';
+import { hiddenWhileClosed } from './closing-popups.js';
 
 // Hover, focus and Escape stay in the browser, and one set of listeners serves every tooltip, so a tooltip costs the
 // server nothing, even to set up. The JS initializer imports this at startup; each bubble carries its own settings.
@@ -284,14 +285,14 @@ document.addEventListener('keydown', event => {
 
 // Adds the tooltip's id to the trigger's description unless it's already there, and takes it back while the
 // tooltip only repeats the trigger's name (which a screen reader would then read twice) or is hidden from screen
-// readers. Then it sets a TbTooltip's data-ready, which tests wait for before hovering; text marks its own once it
-// is measured.
+// readers for good, not only while it's closed. Then it sets a TbTooltip's data-ready, which tests wait for before
+// hovering; text marks its own once it is measured.
 function describe(tooltip) {
     const anchor = tooltip.parentElement;
     const trigger = anchor.querySelector(focusableSelector) ?? anchor;
     const ids = describedBy(trigger);
     const repeatsName = trigger.getAttribute('aria-label')?.trim() === tooltip.textContent.trim()
-        || tooltip.getAttribute('aria-hidden') === 'true';
+        || (tooltip.getAttribute('aria-hidden') === 'true' && !hiddenWhileClosed(tooltip));
     if (!ids.includes(tooltip.id) && !repeatsName) {
         trigger.setAttribute('aria-describedby', [...ids, tooltip.id].join(' '));
     } else if (ids.includes(tooltip.id) && repeatsName) {

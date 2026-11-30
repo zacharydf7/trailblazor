@@ -978,8 +978,9 @@
         }
     }
 
-    /* A closing popup fades out before it leaves the top layer, inert so focus, presses and screen readers pass it
-       by. A browser that can't keep it in the top layer, or make it inert, closes it at once. */
+    /* A closing popup fades out before it leaves the top layer, inert so focus and presses pass it by, while
+       closing-popups.js hides it from screen readers. A browser that can't keep it in the top layer, or make it inert,
+       closes it at once. */
     @supports (overlay: auto) and (interactivity: inert) {
         :where(.tb-menu__list, .tb-popover__panel, .tb-select__popup, .tb-select__listbox[popover],
             .tb-date-range__panel, .tb-tooltip):not(:popover-open) {
