@@ -9,16 +9,21 @@ public sealed class TbCheckboxLocator : TbFieldLocator
 
     private readonly ILocator _box;
 
-    internal TbCheckboxLocator(ILocator scope, ILocator box, bool isSwitch) =>
-        _box = box.And(scope.Locator(isSwitch ? ".tb-switch input[role=switch]" : ".tb-checkbox input[type=checkbox]"));
+    internal TbCheckboxLocator(ILocator scope, ILocator box, bool? isSwitch) => _box = isSwitch switch
+    {
+        true => box.And(scope.Locator(".tb-switch input[role=switch]")),
+        false => box.And(scope.Locator(".tb-checkbox input[type=checkbox]")),
+        // AllAsync lists checkboxes and switches alike, so it leaves the kind open.
+        null => box,
+    };
 
     /// <summary>Whether it's checked, or on for a switch.</summary>
-    public Task<bool> IsCheckedAsync() => _box.IsCheckedAsync();
+    public Task<bool> IsCheckedAsync() => OnceFoundAsync(() => _box.IsCheckedAsync());
 
     /// <summary>Whether a <c>bool?</c> checkbox is mixed, for a null value; on a static page the box itself doesn't
     /// show it.</summary>
-    public async Task<bool> IsIndeterminateAsync() =>
-        await _box.Locator("xpath=ancestor::*[@data-commits][1]").GetAttributeAsync("data-indeterminate") is not null;
+    public async Task<bool> IsIndeterminateAsync() => await OnceFoundAsync(() =>
+        _box.Locator("xpath=ancestor::*[@data-commits][1]").GetAttributeAsync("data-indeterminate")) is not null;
 
     /// <summary>Checks it, as clicking it does, unless it's checked already, and waits until the app has it. A
     /// statically rendered one is checked the native way. A read-only or disabled one throws.</summary>
@@ -27,7 +32,7 @@ public sealed class TbCheckboxLocator : TbFieldLocator
     /// <summary>Unchecks it, unless it's unchecked already, and waits as <see cref="CheckAsync"/> does.</summary>
     public Task UncheckAsync() => SetAsync(false);
 
-    private Task SetAsync(bool on) => Ticks.SetAsync(_box, on);
+    private Task SetAsync(bool on) => OnceFoundAsync(() => Ticks.SetAsync(_box, on));
 }
 
 // Checks or unchecks a checkbox or radio: natively on a static page, otherwise once the page is interactive, waiting

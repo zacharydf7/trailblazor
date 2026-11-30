@@ -12,17 +12,18 @@ public sealed class TbRatingLocator(ILocator scope, ILocator rating) : TbFieldLo
     private ILocator Stars => Rating.Locator("[data-part=stars] input[type=radio]");
 
     /// <summary>How many stars are chosen, or 0 when none are.</summary>
-    public Task<int> ValueAsync() => Rating.EvaluateAsync<int>(
-        "rating => Number(rating.querySelector('[data-part=stars] input:checked')?.value ?? 0)");
+    public Task<int> ValueAsync() => OnceFoundAsync(() => Rating.EvaluateAsync<int>(
+        "rating => Number(rating.querySelector('[data-part=stars] input:checked')?.value ?? 0)"));
 
     /// <summary>How many stars there are.</summary>
-    public Task<int> MaxAsync() => Stars.CountAsync();
+    public Task<int> MaxAsync() => OnceFoundAsync(() => Stars.CountAsync());
 
     /// <summary>Chooses this many stars and waits until the app has them. A statically rendered rating is chosen the
     /// native way. A read-only or disabled rating throws.</summary>
     public async Task RateAsync(int stars)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(stars, 1);
+        await FoundAsync();
         ArgumentOutOfRangeException.ThrowIfGreaterThan(stars, await Stars.CountAsync());
         await ThrowIfReadOnlyAsync();
         await Ticks.SetAsync(Stars.Nth(stars - 1), on: true);
@@ -33,6 +34,7 @@ public sealed class TbRatingLocator(ILocator scope, ILocator rating) : TbFieldLo
     /// where clicking a chosen radio doesn't clear it.</summary>
     public async Task ClearAsync()
     {
+        await FoundAsync();
         if (await Rating.GetAttributeAsync("data-clearable") is null)
         {
             throw new InvalidOperationException("This rating isn't Clearable, so its stars can't be taken back.");

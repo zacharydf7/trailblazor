@@ -8,27 +8,47 @@ internal static class Lookup
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(5);
 
     // What a screen reader reads, as bUnit's helpers work it out: the elements aria-labelledby names, else an
-    // aria-label, else the text outside hidden parts.
-    private const string Names = """
-        elements => {
-            const text = node => [...node.childNodes].map(child => child.nodeType === 3 ? child.data
-                : child.nodeType !== 1 || child.getAttribute('aria-hidden') === 'true' || child.hasAttribute('hidden')
-                    ? '' : child.getAttribute('aria-label') ? ` ${child.getAttribute('aria-label')} `
-                    : child.localName === 'img' ? ` ${child.getAttribute('alt') ?? ''} ` : text(child)).join('');
-            const own = element => element.getAttribute('aria-label') ?? (element.getAttribute('aria-hidden') === 'true'
-                ? '' : text(element).split(/[ \t\n\f\r]+/).filter(word => word).join(' '));
-            return elements.map(element => {
-                const labels = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(id => id)
-                    .map(id => element.ownerDocument.getElementById(id)).filter(label => label).map(own)
-                    .filter(name => name);
-                return labels.length > 0 ? labels.join(' ') : own(element);
-            });
-        }
+    // aria-label, else the text outside hidden parts. A field's label is the text of its label part, without the
+    // hidden asterisk of a required one, and a group's legend holds its info button beside that text.
+    private const string Read = """
+        const text = node => [...node.childNodes].map(child => child.nodeType === 3 ? child.data
+            : child.nodeType !== 1 || child.getAttribute('aria-hidden') === 'true' || child.hasAttribute('hidden')
+                ? '' : child.getAttribute('aria-label') ? ` ${child.getAttribute('aria-label')} `
+                : child.localName === 'img' ? ` ${child.getAttribute('alt') ?? ''} ` : text(child)).join('');
+        const own = element => element.getAttribute('aria-label') ?? (element.getAttribute('aria-hidden') === 'true'
+            ? '' : text(element).split(/[ \t\n\f\r]+/).filter(word => word).join(' '));
+        const name = element => {
+            const labels = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(id => id)
+                .map(id => element.ownerDocument.getElementById(id)).filter(label => label).map(own)
+                .filter(name => name);
+            return labels.length > 0 ? labels.join(' ') : own(element);
+        };
+        const label = control => {
+            const part = control.closest('[data-commits]')?.querySelector('[data-part=label]');
+            return !part ? name(control)
+                : own(part.localName === 'legend' ? part.querySelector(':scope > span') ?? part : part);
+        };
         """;
+
+    private const string Names = $"elements => {{ {Read} return elements.map(name); }}";
+
+    private const string Labels = $"controls => {{ {Read} return controls.map(label); }}";
+
+    // The label of a field, from its control, as TbFieldLocator.LabelAsync reads it.
+    public const string Label = $"control => {{ {Read} return label(control); }}";
 
     // Waits a short while for the element with this name, then fails, listing up to a dozen of its kind that are
     // there, so a misspelled name doesn't cost the action's whole timeout.
-    public static async Task FoundAsync(ILocator found, ILocator kind, string noun, string name)
+    public static Task FoundAsync(ILocator found, ILocator kind, string noun, string name) => WaitAsync(found,
+        $"No {noun} named \"{name}\"", () => kind.EvaluateAllAsync<string[]>(Names), $"{noun}s", "named");
+
+    // Waits for a field with this label as FoundAsync waits for a name, listing the labels of the fields of its kind.
+    public static Task LabeledAsync(ILocator found, ILocator kind, string noun, string nouns, string label) =>
+        WaitAsync(found, $"No {noun} labeled \"{label}\"", () => kind.EvaluateAllAsync<string[]>(Labels), nouns,
+            "labeled");
+
+    private static async Task WaitAsync(ILocator found, string missing, Func<Task<string[]>> present, string kind,
+        string verb)
     {
         try
         {
@@ -39,18 +59,17 @@ internal static class Lookup
         }
         catch (TimeoutException error)
         {
-            var names = await kind.EvaluateAllAsync<string[]>(Names);
-            throw new TimeoutException($"No {noun} named \"{name}\" appeared within {Wait.TotalSeconds} seconds."
-                + Present($"{noun}s", names), error);
+            throw new TimeoutException($"{missing} appeared within {Wait.TotalSeconds} seconds."
+                + Present(kind, verb, await present()), error);
         }
     }
 
-    private static string Present(string kind, IEnumerable<string> names)
+    private static string Present(string kind, string verb, IEnumerable<string> names)
     {
         const int Most = 12;
         var present = names.Where(name => name != "").Distinct().ToList();
-        return present.Count == 0 ? $" There are no {kind}."
-            : $" The {kind} are named: {string.Join(", ", present.Take(Most).Select(name => $"\"{name}\""))}"
+        return present.Count == 0 ? " There are none."
+            : $" The {kind} are {verb}: {string.Join(", ", present.Take(Most).Select(name => $"\"{name}\""))}"
                 + (present.Count > Most ? $" and {present.Count - Most} more." : ".");
     }
 }

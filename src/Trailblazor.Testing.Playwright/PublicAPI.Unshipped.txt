@@ -887,3 +887,5 @@ Trailblazor.Testing.Playwright.TbTreeLocator.Element.get -> Microsoft.Playwright
 Trailblazor.Testing.Playwright.TbViewportLocator.Element.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.OptionInfo.Group.get -> string?
 Trailblazor.Testing.Playwright.OptionInfo.Group.init -> void
+Trailblazor.Testing.Playwright.TbFieldLocator.LabelAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TrailblazorPage.AllAsync<TLocator>() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<TLocator!>!>!

@@ -14,10 +14,10 @@ public sealed class TbSliderLocator(ILocator scope, ILocator input) : TbFieldLoc
     /// <summary>Moves the slider to this value and waits until the field has taken it and the app's
     /// <c>ValueChanged</c> and <c>OnValueCommitted</c> have run. A value between steps lands on the nearest step, as it
     /// would for the user. A statically rendered slider just moves.</summary>
-    public Task SetAsync(decimal value) => SliderThumb.MoveAsync(Input, value);
+    public Task SetAsync(decimal value) => OnceFoundAsync(() => SliderThumb.MoveAsync(Input, value));
 
     /// <summary>The value the field holds.</summary>
-    public Task<decimal> ValueAsync() => SliderThumb.ValueAsync(Input);
+    public Task<decimal> ValueAsync() => OnceFoundAsync(() => SliderThumb.ValueAsync(Input));
 }
 
 /// <summary>A <c>TbRangeSlider</c>, found by its label or a locator.</summary>
@@ -48,6 +48,7 @@ public sealed class TbRangeSliderLocator(ILocator scope, ILocator root) : TbFiel
             throw new ArgumentOutOfRangeException(nameof(start), start, $"The start can't be after the end, {end}.");
         }
 
+        await FoundAsync();
         if (await SliderThumb.SnapAsync(Start, start) > await SliderThumb.ValueAsync(End))
         {
             await SliderThumb.MoveAsync(End, end);
@@ -60,8 +61,11 @@ public sealed class TbRangeSliderLocator(ILocator scope, ILocator root) : TbFiel
     }
 
     /// <summary>The start and end the field holds.</summary>
-    public async Task<(decimal Start, decimal End)> RangeAsync() =>
-        (await SliderThumb.ValueAsync(Start), await SliderThumb.ValueAsync(End));
+    public async Task<(decimal Start, decimal End)> RangeAsync()
+    {
+        await FoundAsync();
+        return (await SliderThumb.ValueAsync(Start), await SliderThumb.ValueAsync(End));
+    }
 }
 
 internal static class SliderThumb

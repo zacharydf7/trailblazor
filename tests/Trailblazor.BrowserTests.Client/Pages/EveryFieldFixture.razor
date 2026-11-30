@@ -1,0 +1,85 @@
+@page "/every-field"
+
+@* One of each field, with two text fields more in their own section, beside buttons and a link in theirs, and the
+   components that render fields, a tree or tabs for themselves: a filterable transfer list, a date picker, a tree
+   select, a data grid with its search, page size and filters, a pager with its page box, a query builder and a
+   ribbon. *@
+<TbTextField TValue="string" Label="Text" Required />
+<TbCodeField Label="Code" />
+<TbSelect TValue="string" Label="Select">
+    <TbOption Value="@("Pine")">Pine</TbOption>
+</TbSelect>
+<TbMultiSelect TItem="string" Label="Multi select">
+    <TbOption Value="@("Pine")">Pine</TbOption>
+</TbMultiSelect>
+<TbListBox TValue="string" Label="List box">
+    <TbOption Value="@("Pine")">Pine</TbOption>
+</TbListBox>
+<TbTransferList TItem="string" Label="Transfer" Items="Towns" Filterable />
+<TbCheckbox TValue="bool" Label="Checkbox" />
+<TbSwitch Label="Switch" />
+<TbCheckboxGroup TItem="string" Label="Checkbox group" Required>
+    <TbCheckboxItem TValue="string" Value="@("Pine")">Pine</TbCheckboxItem>
+</TbCheckboxGroup>
+<TbRadioGroup TValue="string" Label="Radio group">
+    <TbRadio TValue="string" Value="@("Pine")">Pine</TbRadio>
+</TbRadioGroup>
+<TbRating Label="Rating" />
+<TbToggleGroup TValue="string" Label="Toggle group">
+    <TbToggleItem TValue="string" Value="@("Map")">Map</TbToggleItem>
+</TbToggleGroup>
+<TbNumberField TValue="int" Label="Number" />
+<TbSlider TValue="int" Label="Slider" />
+<TbRangeSlider TValue="int" Label="Range" />
+<TbAutocomplete TValue="string" Label="Autocomplete" Items="Towns" />
+<TbMentionInput Label="Mention" />
+<TbCascader TValue="string" Label="Cascader" Items="Array.Empty<CascaderItem<string>>()" />
+<TbColorPicker Label="Color" />
+<TbFileUpload Label="File" />
+<TbTagInput Label="Tags" />
+<TbCalendar TDate="DateOnly" Label="Calendar" />
+<TbSignaturePad Label="Signature" />
+<TbRichTextEditor Label="Rich text" />
+<TbMarkdownEditor Label="Markdown" />
+<TbTimePicker TTime="TimeOnly" Label="Time" />
+<TbDatePicker TDate="DateOnly" Label="Date" />
+<TbDateTimePicker TDateTime="DateTime" Label="Date and time" />
+<TbDateRangePicker TDate="DateOnly" Label="Date range" />
+<TbTreeSelect TItem="string" TKey="string" Label="Tree select" Items="Towns" ItemText="town => town" />
+<TbDataGrid TItem="Hike" AriaLabel="Hikes" Items="Hikes" ShowSearch PageSize="10" PageSizes="PageSizes"
+            FilterMode="GridFilterMode.Row" EditMode="GridEditMode.Row">
+    <TbColumn TItem="Hike" Field="hike => hike.Name" Filterable Editable />
+</TbDataGrid>
+<TbPagination AriaLabel="Pages" PageCount="10" Compact />
+<TbQueryBuilder Label="Search" Fields="QueryField.For<Hike>()" />
+<TbTreeView TItem="string" TKey="string" AriaLabel="Outline">
+    <TbTreeItem TItem="string" Text="Part one" />
+</TbTreeView>
+<TbTabs AriaLabel="Views">
+    <TbTab Text="Map">Map panel</TbTab>
+</TbTabs>
+<TbRibbon AriaLabel="Planner">
+    <TbRibbonTab Title="Home" />
+</TbRibbon>
+<section aria-label="Contact">
+    <TbTextField TValue="string" Label="Name" />
+    <TbTextField TValue="string" AriaLabel="Email" @bind-Value="_email" />
+</section>
+<section aria-label="Actions">
+    <TbButton>Save</TbButton>
+    <TbIconButton AriaLabel="Close" Icon="BuiltInIcons.Close" />
+    <TbLink Href="/every-field">Guide</TbLink>
+</section>
+
+@code {
+    private static readonly IReadOnlyList<string> Towns = ["Pine", "Oak"];
+    private static readonly IReadOnlyList<int> PageSizes = [10, 20];
+    private static readonly IReadOnlyList<Hike> Hikes = [new("Pine")];
+
+    private string? _email;
+
+    public sealed class Hike(string name)
+    {
+        public string Name { get; set; } = name;
+    }
+}

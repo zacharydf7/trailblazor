@@ -13,16 +13,20 @@ public sealed class TbMentionInputLocator(ILocator scope, ILocator field) : TbFi
     private ILocator Listbox => scope.Page.Locator(".tb-mention-input__listbox:popover-open");
 
     /// <summary>The text the field shows.</summary>
-    public Task<string> TextAsync() => Input.InputValueAsync();
+    public Task<string> TextAsync() => OnceFoundAsync(() => Input.InputValueAsync());
 
     /// <summary>The names of the suggestions in the open list, in order, or none while it's closed.</summary>
-    public async Task<IReadOnlyList<string>> SuggestionsAsync() =>
-        await Listbox.CountAsync() == 0 ? [] : await Listbox.EvaluateAsync<string[]>(Choices.OptionNames);
+    public async Task<IReadOnlyList<string>> SuggestionsAsync()
+    {
+        await FoundAsync();
+        return await Listbox.CountAsync() == 0 ? [] : await Listbox.EvaluateAsync<string[]>(Choices.OptionNames);
+    }
 
     /// <summary>Types this text, as a user does with the caret at its end. When it ends with a trigger and the start of
     /// a mention, such as <c>"Thanks @an"</c>, this waits for the suggestions.</summary>
     public async Task TypeAsync(string text)
     {
+        await FoundAsync();
         await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
         var listbox = scope.Page.Locator($"[id='{await Input.GetAttributeAsync("aria-controls")}']");
         var searched = await listbox.GetAttributeAsync("data-results-for");
@@ -57,6 +61,7 @@ public sealed class TbMentionInputLocator(ILocator scope, ILocator field) : TbFi
     /// shows the mention. Type the start of the mention first with <see cref="TypeAsync"/>.</summary>
     public async Task ChooseAsync(string suggestion)
     {
+        await FoundAsync();
         var option = Listbox.GetByRole(AriaRole.Option, new() { Name = suggestion, Exact = true });
         var insert = await option.GetAttributeAsync("data-insert");
         await option.ClickAsync();

@@ -330,6 +330,13 @@ public abstract class TbFieldDriver
     /// <c>data-readonly</c> and <c>data-required</c> say its state, whatever parts it has. </summary>
     public IElement Element => _control().Closest("[data-commits]")!;
 
+    /// <summary>The field's label, as its helper finds it: the label's text without a required field's asterisk, or
+    /// the field's <c>AriaLabel</c> when it shows no label.</summary>
+    // A group's legend holds its info button beside the label's text.
+    public string Label => Element.QuerySelector("[data-part=label]") is { } label
+        ? Choices.NameOf(label.LocalName == "legend" ? label.QuerySelector(":scope > span") ?? label : label)
+        : Choices.NameOf(_control());
+
     /// <summary>The field's first error message, such as "Name is required.", or null when it shows none.</summary>
     public string? Error => Errors.FirstOrDefault();
 
@@ -393,6 +400,115 @@ public sealed class TrailblazorMarkup
     /// each time a helper looks for a component, since one found before a render is stale after it.</summary>
     public TrailblazorMarkup Within(Func<IElement> scope) =>
         new(selector => scope().QuerySelectorAll(selector).ToList(), _scripts);
+
+    /// <summary>Every component that <typeparamref name="TDriver"/> drives in the markup, in document order, as bUnit's
+    /// <c>FindComponents</c> finds components: <c>cut.Tb().All&lt;TbSelectDriver&gt;()</c>. It works for the fields,
+    /// toggle groups, buttons, links, data grids, trees and tabs, and returns an empty list when there are none.
+    /// Fields, buttons and other components a component renders for itself, such as a data grid's search box, aren't
+    /// listed. Pick from the list with LINQ over the drivers' reads, as in
+    /// <c>All&lt;TbSelectDriver&gt;().Where(select =&gt; select.Label.StartsWith("Ship"))</c>. Each driver finds its
+    /// component again by its place in the list whenever it's used, as Playwright's locators from <c>AllAsync</c> do,
+    /// so a component added or removed before it shifts which one it finds.</summary>
+    /// <exception cref="NotSupportedException"><typeparamref name="TDriver"/> drives another kind of component, which
+    /// its own helper finds by name.</exception>
+    public IReadOnlyList<TDriver> All<TDriver>()
+        where TDriver : class
+    {
+        if (!Kinds.TryGetValue(typeof(TDriver), out var kind))
+        {
+            throw new NotSupportedException("All lists fields, toggle groups, buttons, links, data grids, trees and "
+                + $"tabs, not {typeof(TDriver).Name}s; find one by its name instead.");
+        }
+
+        return [.. Enumerable.Range(0, Listed(kind.Selector).Count)
+            .Select(index => (TDriver)kind.Create(this, () => Nth(kind.Selector, index)))];
+    }
+
+    private List<IElement> Listed(string selector) => [.. _findAll(selector).Where(found => found.Matches(Unowned))];
+
+    private IElement Nth(string selector, int index) => Listed(selector) is var found && index < found.Count
+        ? found[index] : throw new InvalidOperationException($"The component listed at position {index + 1} is "
+            + $"gone; only {found.Count} are in the markup now.");
+
+    // What a component renders for itself in these parts, such as a data grid's search box, belongs to that component.
+    private const string Unowned = ":not(.tb-transfer-list *):not(nav[data-page-count] *)"
+        + ":not([data-part=query-builder] *):not(.tb-data-grid__search *):not(.tb-data-grid__group-by-bar *)"
+        + ":not(.tb-data-grid__filters *):not([data-part=grid] [data-part=filter-menu] *)"
+        + ":not(.tb-data-grid__editor *):not(.tb-data-grid__pager *)";
+
+    // For each driver All lists, what finds the element its own helper hands it and how the driver is made. The
+    // selectors leave out the parts of other components, such as the calendar inside a date picker.
+    private static readonly Dictionary<Type, (string Selector, Func<TrailblazorMarkup, Func<IElement>, object> Create)>
+        Kinds = new()
+        {
+            [typeof(TbTextFieldDriver)] = (".tb-text-field input[data-part=input], "
+                + ".tb-text-field textarea[data-part=input], input.tb-code-field__input",
+                (markup, find) => new TbTextFieldDriver(find, markup._scripts)),
+            [typeof(TbSelectDriver)] = (".tb-select__trigger[role=combobox]:not(.tb-tree-select__trigger), "
+                + "select.tb-select__native",
+                (markup, find) => new TbSelectDriver(find, markup._findAll, markup._scripts)),
+            [typeof(TbListBoxDriver)] = (".tb-listbox[data-part=input]",
+                (_, find) => new TbListBoxDriver(find)),
+            [typeof(TbTransferListDriver)] = ("fieldset.tb-transfer-list", (_, find) => new TbTransferListDriver(find)),
+            [typeof(TbCheckboxDriver)] = (".tb-checkbox input[type=checkbox][data-part=input], "
+                + ".tb-switch input[role=switch][data-part=input]", (_, find) => new TbCheckboxDriver(find)),
+            [typeof(TbCheckboxGroupDriver)] = ("fieldset.tb-checkbox-group",
+                (_, find) => new TbCheckboxGroupDriver(find)),
+            [typeof(TbRadioGroupDriver)] = ("fieldset.tb-radio-group", (_, find) => new TbRadioGroupDriver(find)),
+            [typeof(TbRatingDriver)] = ("fieldset.tb-rating", (_, find) => new TbRatingDriver(find)),
+            [typeof(TbToggleGroupDriver)] = (".tb-toggle-group[role=group]",
+                (_, find) => new TbToggleGroupDriver(find)),
+            [typeof(TbNumberFieldDriver)] = ("input[data-part=input][type=number], "
+                + "input[data-part=input][role=spinbutton]", (_, find) => new TbNumberFieldDriver(find)),
+            [typeof(TbSliderDriver)] = (".tb-slider input[type=range][data-part=input]",
+                (_, find) => new TbSliderDriver(find)),
+            [typeof(TbRangeSliderDriver)] = (".tb-slider--range input[type=range][data-part=start-thumb]",
+                (_, find) => new TbRangeSliderDriver(find)),
+            [typeof(TbAutocompleteDriver)] = (".tb-autocomplete input[data-part=input]",
+                (markup, find) => new TbAutocompleteDriver(find, markup._findAll, markup._scripts)),
+            [typeof(TbMentionInputDriver)] = (".tb-mention-input__input",
+                (markup, find) => new TbMentionInputDriver(find, markup._findAll, markup._scripts)),
+            [typeof(TbCascaderDriver)] = (".tb-cascader input[data-part=input]",
+                (markup, find) => new TbCascaderDriver(find, markup._findAll)),
+            [typeof(TbColorPickerDriver)] = (".tb-color-picker input[data-part=input]",
+                (_, find) => new TbColorPickerDriver(find)),
+            [typeof(TbFileUploadDriver)] = (".tb-file-upload input[type=file][data-part=input]",
+                (markup, find) => new TbFileUploadDriver(find, markup._scripts)),
+            [typeof(TbTagInputDriver)] = ("input.tb-tag-input__input[data-part=input]",
+                (_, find) => new TbTagInputDriver(find)),
+            // A date picker's calendar is part of the picker.
+            [typeof(TbCalendarDriver)] = (".tb-calendar[role=group]:not(.tb-field *)",
+                (_, find) => new TbCalendarDriver(find)),
+            [typeof(TbSignaturePadDriver)] = (".tb-signature-pad", (_, find) => new TbSignaturePadDriver(find)),
+            [typeof(TbRichTextEditorDriver)] = (".tb-rich-text-editor__content[role=textbox]",
+                (markup, find) => new TbRichTextEditorDriver(find, markup._findAll, markup._scripts)),
+            [typeof(TbMarkdownEditorDriver)] = ("textarea.tb-markdown-editor__input",
+                (_, find) => new TbMarkdownEditorDriver(find)),
+            // A time picker's box is a combobox that suggests no text, or the browser's own time box on a static page.
+            [typeof(TbTimePickerDriver)] = ("input[data-part=input][role=combobox][aria-autocomplete=none], "
+                + "input[data-part=input][type=time]", (_, find) => new TbTimePickerDriver(find)),
+            [typeof(TbDatePickerDriver)] = ("input[data-part=input][data-format], "
+                + "input[data-part=input][type=date]:not(.tb-calendar__input)",
+                (_, find) => new TbDatePickerDriver(find)),
+            [typeof(TbDateTimePickerDriver)] = (".tb-date-time__boxes[role=group], "
+                + "input[data-part=input][type=datetime-local]", (_, find) => new TbDateTimePickerDriver(find)),
+            [typeof(TbDateRangePickerDriver)] = (".tb-date-range__boxes[role=group]",
+                (_, find) => new TbDateRangePickerDriver(find)),
+            [typeof(TbTreeSelectDriver)] = (".tb-tree-select__trigger",
+                (markup, find) => new TbTreeSelectDriver(find, markup._findAll)),
+            [typeof(TbButtonDriver)] = ("button.tb-button, a.tb-button",
+                (markup, find) => new TbButtonDriver(find, markup._scripts)),
+            [typeof(TbLinkDriver)] = ("a.tb-link, button.tb-link",
+                (markup, find) => new TbLinkDriver(find, markup._scripts)),
+            [typeof(TbGridDriver)] = ("div[data-part=grid] table:not([data-part])",
+                (markup, find) => new TbGridDriver(markup._findAll, find, markup._scripts)),
+            // A tree select's tree is part of the tree select.
+            [typeof(TbTreeDriver)] = (".tb-tree:not(.tb-tree-select__tree)",
+                (markup, find) => new TbTreeDriver(find, markup._scripts)),
+            // A ribbon's tabs are part of the ribbon.
+            [typeof(TbTabsDriver)] = (".tb-tabs:not(.tb-ribbon *) > [role=tablist]",
+                (markup, find) => new TbTabsDriver(find, markup._findAll, markup._scripts)),
+        };
 
     /// <summary>The fields of the <c>TbPropertyGrid</c> with this label, found by their labels as anywhere else:
     /// <c>cut.Tb().PropertyGrid("Trail properties").NumberField("Length (km)")</c>. Given a <paramref name="path"/>,

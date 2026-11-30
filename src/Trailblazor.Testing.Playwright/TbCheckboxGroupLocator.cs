@@ -11,7 +11,7 @@ public sealed class TbCheckboxGroupLocator(ILocator scope, ILocator group) : TbF
 
     /// <summary>The checked options' names, in order.</summary>
     public async Task<IReadOnlyList<string>> CheckedAsync() =>
-        await Group.EvaluateAsync<string[]>(Choices.CheckedNames);
+        await OnceFoundAsync(() => Group.EvaluateAsync<string[]>(Choices.CheckedNames));
 
     /// <summary>Checks the options with these names, leaving the others as they are, and waits until the app has each.
     /// A disabled group or option throws.</summary>
@@ -24,6 +24,7 @@ public sealed class TbCheckboxGroupLocator(ILocator scope, ILocator group) : TbF
     private async Task SetAsync(string[] options, bool on)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
+        await FoundAsync();
         foreach (var option in options)
         {
             await Ticks.SetAsync(Group.GetByRole(AriaRole.Checkbox, new() { Name = option, Exact = true }), on);

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
@@ -61,8 +62,29 @@ internal static class Scope
 /// <summary>The Trailblazor components on a page, or in one part of it.</summary>
 public sealed class TrailblazorPage(ILocator scope)
 {
+    /// <summary>Every component that <typeparamref name="TLocator"/> drives in the scope, in document order:
+    /// <c>await page.Tb().AllAsync&lt;TbSelectLocator&gt;()</c>. It works for the fields, toggle groups, buttons,
+    /// links, data grids, trees and tabs, and returns an empty list when there are none. Fields, buttons and other
+    /// components a component renders for itself, such as a data grid's search box, aren't listed. Like Playwright's
+    /// <c>Locator.AllAsync</c>, it doesn't wait: it lists what is on the page as it's called, so wait for the page to
+    /// show what you expect first. Each locator finds its component by its place in the list, so a component added or
+    /// removed before it shifts which one it finds. Pick from the list by awaiting the locators' reads, such as
+    /// <c>LabelAsync</c>, in a loop.</summary>
+    /// <exception cref="NotSupportedException"><typeparamref name="TLocator"/> drives another kind of component, which
+    /// its own helper finds by name.</exception>
+    public async Task<IReadOnlyList<TLocator>> AllAsync<TLocator>()
+        where TLocator : class
+    {
+        var kind = Kinds.Find(typeof(TLocator)) ?? throw new NotSupportedException("AllAsync lists fields, toggle "
+            + $"groups, buttons, links, data grids, trees and tabs, not {typeof(TLocator).Name}s; find one by its name "
+            + "instead.");
+        var found = await Kinds.In(scope, kind).AllAsync();
+        return [.. found.Select(element => (TLocator)kind.Create(scope, element))];
+    }
+
     /// <summary>The <c>TbSelect</c> or <c>TbMultiSelect</c> with this label.</summary>
-    public TbSelectLocator Select(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbSelectLocator Select(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbSelect</c> or <c>TbMultiSelect</c> this finds, inside the scope, such as one in a row of
     /// fields that share their labels, as <c>row.GetByLabel("Size")</c>, or one with an id, as
@@ -70,25 +92,28 @@ public sealed class TrailblazorPage(ILocator scope)
     public TbSelectLocator Select(ILocator field) => new(scope, field);
 
     /// <summary>The <c>TbAutocomplete</c> with this label.</summary>
-    public TbAutocompleteLocator Autocomplete(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbAutocompleteLocator Autocomplete(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbMentionInput</c> with this label.</summary>
     public TbMentionInputLocator MentionInput(string label) =>
-        new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+        new(scope, scope.GetByLabel(FieldLabel.Matching(label))) { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbMentionInput</c> whose field this finds, inside the scope, such as one with an id, as
     /// <c>page.Locator("#comment")</c>.</summary>
     public TbMentionInputLocator MentionInput(ILocator field) => new(scope, field);
 
     /// <summary>The <c>TbCascader</c> with this label.</summary>
-    public TbCascaderLocator Cascader(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbCascaderLocator Cascader(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbAutocomplete</c> this finds, inside the scope, such as one in a row of fields that share their
     /// labels, as <c>row.GetByLabel("Town")</c>, or one with an id, as <c>page.Locator("#town")</c>.</summary>
     public TbAutocompleteLocator Autocomplete(ILocator field) => new(scope, field);
 
     /// <summary>The <c>TbListBox</c> or <c>TbMultiListBox</c> with this label.</summary>
-    public TbListBoxLocator ListBox(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbListBoxLocator ListBox(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbListBox</c> or <c>TbMultiListBox</c> whose list this finds, inside the scope, such as one
     /// whose label the app draws itself, as <c>page.Locator("#stops")</c>.</summary>
@@ -96,21 +121,24 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbTransferList</c> with this label.</summary>
     public TbTransferListLocator TransferList(string label) =>
-        new(scope, scope.GetByRole(AriaRole.Group, new() { NameRegex = FieldLabel.Matching(label) }));
+        new(scope, scope.GetByRole(AriaRole.Group, new() { NameRegex = FieldLabel.Matching(label) }))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbTransferList</c> whose root this finds, inside the scope, such as one whose label the app
     /// draws itself, as <c>page.Locator("#crew")</c>.</summary>
     public TbTransferListLocator TransferList(ILocator root) => new(scope, root);
 
     /// <summary>The <c>TbColorPicker</c> with this label.</summary>
-    public TbColorPickerLocator ColorPicker(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbColorPickerLocator ColorPicker(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbColorPicker</c> this finds, inside the scope, such as one in a row of fields that share their
     /// labels, as <c>row.GetByLabel("Color")</c>, or one with an id, as <c>page.Locator("#color")</c>.</summary>
     public TbColorPickerLocator ColorPicker(ILocator field) => new(scope, field);
 
     /// <summary>The <c>TbFileUpload</c> with this label.</summary>
-    public TbFileUploadLocator FileUpload(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbFileUploadLocator FileUpload(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbFileUpload</c> whose file input this finds, inside the scope, such as one whose label the app
     /// draws itself, as <c>page.Locator("#maps")</c>.</summary>
@@ -118,7 +146,8 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbSignaturePad</c> with this label, or with this <c>AriaLabel</c> when it has no label.</summary>
     public TbSignaturePadLocator SignaturePad(string label) =>
-        new(scope.GetByRole(AriaRole.Group, new() { NameRegex = FieldLabel.Matching(label) }));
+        new(scope.GetByRole(AriaRole.Group, new() { NameRegex = FieldLabel.Matching(label) }))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbSignaturePad</c> whose root this finds, inside the scope, such as one whose label the app
     /// draws itself, as <c>page.Locator("#signed")</c>.</summary>
@@ -126,7 +155,7 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbDateRangePicker</c> with this label.</summary>
     public TbDateRangePickerLocator DateRangePicker(string label) =>
-        new(scope, scope.GetByRole(AriaRole.Group, new() { Name = label, Exact = true }));
+        new(scope, scope.GetByRole(AriaRole.Group, new() { Name = label, Exact = true })) { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbDateRangePicker</c> this finds, by its group of boxes or the field around it, inside the
     /// scope, such as one whose label the app draws itself, as <c>page.Locator("#trip")</c>.</summary>
@@ -175,28 +204,32 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbSlider</c> with this label.</summary>
     public TbSliderLocator Slider(string label) =>
-        new(scope, scope.GetByRole(AriaRole.Slider, new() { NameRegex = FieldLabel.Matching(label) }));
+        new(scope, scope.GetByRole(AriaRole.Slider, new() { NameRegex = FieldLabel.Matching(label) }))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbSlider</c> whose range input this finds, inside the scope, such as one whose label the app
     /// draws itself, as <c>page.Locator("#pace")</c>.</summary>
     public TbSliderLocator Slider(ILocator slider) => new(scope, slider);
 
     /// <summary>The <c>TbRangeSlider</c> with this label.</summary>
-    public TbRangeSliderLocator RangeSlider(string label) => new(scope, TbRangeSliderLocator.Named(scope, label));
+    public TbRangeSliderLocator RangeSlider(string label) => new(scope, TbRangeSliderLocator.Named(scope, label))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbRangeSlider</c> whose root this finds, inside the scope, such as one whose label the app draws
     /// itself, as <c>page.Locator("#elevation")</c>.</summary>
     public TbRangeSliderLocator RangeSlider(ILocator slider) => new(scope, slider);
 
     /// <summary>The <c>TbTimePicker</c> with this label.</summary>
-    public TbTimePickerLocator TimePicker(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbTimePickerLocator TimePicker(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbTimePicker</c> whose time box this finds, inside the scope, such as one whose label the app
     /// draws itself, as <c>page.Locator("#start")</c>.</summary>
     public TbTimePickerLocator TimePicker(ILocator input) => new(scope, input);
 
     /// <summary>The <c>TbDatePicker</c> with this label.</summary>
-    public TbDatePickerLocator DatePicker(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbDatePickerLocator DatePicker(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbDatePicker</c> whose date box this finds, inside the scope, such as one whose label the app
     /// draws itself, as <c>page.Locator("#departure")</c>.</summary>
@@ -205,7 +238,8 @@ public sealed class TrailblazorPage(ILocator scope)
     /// <summary>The <c>TbDateTimePicker</c> with this label.</summary>
     public TbDateTimePickerLocator DateTimePicker(string label) =>
         new(scope, scope.GetByRole(AriaRole.Group, new() { NameRegex = FieldLabel.Matching(label) })
-            .Or(scope.GetByLabel(FieldLabel.Matching(label)).And(scope.Locator("input[data-static]"))));
+            .Or(scope.GetByLabel(FieldLabel.Matching(label)).And(scope.Locator("input[data-static]"))))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbDateTimePicker</c> this finds, by its group of boxes or the field around it, inside the
     /// scope, such as one whose label the app draws itself, as <c>page.Locator("#start")</c>.</summary>
@@ -213,14 +247,16 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbCalendar</c> with this label.</summary>
     public TbCalendarLocator Calendar(string label) =>
-        new(scope, scope.GetByRole(AriaRole.Group, new() { NameRegex = FieldLabel.Matching(label) }));
+        new(scope, scope.GetByRole(AriaRole.Group, new() { NameRegex = FieldLabel.Matching(label) }))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbCalendar</c> this finds, by its grid or any other element in it, inside the scope, such as one
     /// whose label the app draws itself, as <c>page.Locator("#hike")</c>.</summary>
     public TbCalendarLocator Calendar(ILocator calendar) => new(scope, calendar);
 
     /// <summary>The <c>TbTreeSelect</c> or <c>TbMultiTreeSelect</c> with this label.</summary>
-    public TbTreeSelectLocator TreeSelect(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbTreeSelectLocator TreeSelect(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbTreeSelect</c> or <c>TbMultiTreeSelect</c> whose button this finds, inside the scope, such as
     /// one whose label the app draws itself, as <c>page.Locator("#region")</c>.</summary>
@@ -475,7 +511,8 @@ public sealed class TrailblazorPage(ILocator scope)
     public TbBrowserLocator Browser => new(Scope.Document(scope));
 
     /// <summary>The <c>TbTextField</c> or <c>TbCodeField</c> with this label.</summary>
-    public TbTextFieldLocator TextField(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbTextFieldLocator TextField(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbTextField</c> or <c>TbCodeField</c> this finds, inside the scope, such as one in a row of
     /// fields that share their labels, as <c>row.GetByLabel("Name")</c>, or one with an id, as
@@ -484,7 +521,7 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbCheckbox</c> with this label.</summary>
     public TbCheckboxLocator Checkbox(string label) =>
-        new(scope, scope.GetByLabel(FieldLabel.Matching(label)), isSwitch: false);
+        new(scope, scope.GetByLabel(FieldLabel.Matching(label)), isSwitch: false) { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbCheckbox</c> whose box this finds, inside the scope, such as one whose label the app
     /// draws itself, as <c>page.Locator("#terms")</c>.</summary>
@@ -492,7 +529,7 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbSwitch</c> with this label.</summary>
     public TbCheckboxLocator Switch(string label) =>
-        new(scope, scope.GetByLabel(FieldLabel.Matching(label)), isSwitch: true);
+        new(scope, scope.GetByLabel(FieldLabel.Matching(label)), isSwitch: true) { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbSwitch</c> whose switch this finds, inside the scope, such as one whose label the app
     /// draws itself, as <c>page.Locator("#alerts")</c>.</summary>
@@ -500,7 +537,8 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbCheckboxGroup</c> with this label.</summary>
     public TbCheckboxGroupLocator CheckboxGroup(string label) =>
-        new(scope, scope.GetByRole(AriaRole.Group, new() { NameRegex = FieldLabel.Matching(label) }));
+        new(scope, scope.GetByRole(AriaRole.Group, new() { NameRegex = FieldLabel.Matching(label) }))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbCheckboxGroup</c> whose group this finds, inside the scope, such as one whose label the app
     /// draws itself, as <c>page.Locator("#gear")</c>.</summary>
@@ -508,7 +546,8 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbRadioGroup</c> with this label.</summary>
     public TbRadioGroupLocator RadioGroup(string label) =>
-        new(scope, scope.GetByRole(AriaRole.Radiogroup, new() { NameRegex = FieldLabel.Matching(label) }));
+        new(scope, scope.GetByRole(AriaRole.Radiogroup, new() { NameRegex = FieldLabel.Matching(label) }))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbRadioGroup</c> whose group this finds, inside the scope, such as one whose label the app draws
     /// itself, as <c>page.Locator("#route")</c>.</summary>
@@ -516,7 +555,8 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbRating</c> with this label.</summary>
     public TbRatingLocator Rating(string label) =>
-        new(scope, scope.GetByRole(AriaRole.Radiogroup, new() { NameRegex = FieldLabel.Matching(label) }));
+        new(scope, scope.GetByRole(AriaRole.Radiogroup, new() { NameRegex = FieldLabel.Matching(label) }))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbRating</c> whose group this finds, inside the scope, such as one whose label the app draws
     /// itself, as <c>page.Locator("#effort")</c>.</summary>
@@ -525,7 +565,7 @@ public sealed class TrailblazorPage(ILocator scope)
     /// <summary>The <c>TbToggleGroup</c> or <c>TbMultiToggleGroup</c> with this label, or with this
     /// <c>AriaLabel</c> when it has no label.</summary>
     public TbToggleGroupLocator ToggleGroup(string label) =>
-        new(scope, scope.GetByRole(AriaRole.Group, new() { Name = label, Exact = true }));
+        new(scope, scope.GetByRole(AriaRole.Group, new() { Name = label, Exact = true })) { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbToggleGroup</c> or <c>TbMultiToggleGroup</c> this finds, by its group or the field around it,
     /// inside the scope, such as one whose label the app draws itself, as <c>page.Locator("#view")</c>.</summary>
@@ -540,14 +580,16 @@ public sealed class TrailblazorPage(ILocator scope)
     public TbOverlayLocator Overlay(string? name = null) => new(scope, name);
 
     /// <summary>The <c>TbNumberField</c> with this label.</summary>
-    public TbNumberFieldLocator NumberField(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbNumberFieldLocator NumberField(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbNumberField</c> this finds, inside the scope, such as one in a row of fields that share their
     /// labels, as <c>row.GetByLabel("Count")</c>, or one with an id, as <c>page.Locator("#count")</c>.</summary>
     public TbNumberFieldLocator NumberField(ILocator field) => new(scope, field);
 
     /// <summary>The <c>TbTagInput</c> with this label.</summary>
-    public TbTagInputLocator TagInput(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+    public TbTagInputLocator TagInput(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
+        { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbTagInput</c> whose input this finds, inside the scope, such as one whose label the app draws
     /// itself, as <c>page.Locator("#tags")</c>.</summary>
@@ -555,7 +597,7 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbRichTextEditor</c> with this label.</summary>
     public TbRichTextEditorLocator RichTextEditor(string label) =>
-        new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+        new(scope, scope.GetByLabel(FieldLabel.Matching(label))) { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbRichTextEditor</c> whose editing area this finds, inside the scope, such as one whose label
     /// the app draws itself, as <c>page.Locator("#notes")</c>.</summary>
@@ -566,7 +608,7 @@ public sealed class TrailblazorPage(ILocator scope)
 
     /// <summary>The <c>TbMarkdownEditor</c> with this label.</summary>
     public TbMarkdownEditorLocator MarkdownEditor(string label) =>
-        new(scope, scope.GetByLabel(FieldLabel.Matching(label)));
+        new(scope, scope.GetByLabel(FieldLabel.Matching(label))) { FoundBy = (scope, label) };
 
     /// <summary>The <c>TbMarkdownEditor</c> whose text area this finds, inside the scope, such as one whose label the
     /// app draws itself, as <c>page.Locator("#notes")</c>.</summary>
@@ -718,8 +760,15 @@ public abstract class TbFieldLocator
 
     private protected abstract ILocator Control { get; }
 
+    // The scope and label a helper found the field by, so a label no field has fails after a short wait.
+    internal (ILocator Scope, string Label)? FoundBy { get; init; }
+
     /// <summary>The field's root, around its label, control and messages.</summary>
     public ILocator Element => Control.Locator("xpath=ancestor-or-self::*[@data-commits][1]");
+
+    /// <summary>The field's label, as its helper finds it: the label's text without a required field's asterisk, or
+    /// the field's <c>AriaLabel</c> when it shows no label.</summary>
+    public Task<string> LabelAsync() => OnceFoundAsync(() => Control.EvaluateAsync<string>(Lookup.Label));
 
     /// <summary>Whether the field is turned off, by its own <c>Disabled</c> or its form's. A prerendered field is
     /// replaced once the page is interactive, so this waits for that.</summary>
@@ -736,6 +785,7 @@ public abstract class TbFieldLocator
 
     private async Task<bool[]> StatesAsync()
     {
+        await FoundAsync();
         await SettleAsync();
         return await Control.EvaluateAsync<bool[]>(States);
     }
@@ -748,16 +798,45 @@ public abstract class TbFieldLocator
     public async Task<string?> ErrorAsync() => (await ErrorsAsync()).FirstOrDefault();
 
     /// <summary>The error messages the field shows, in order.</summary>
-    public async Task<IReadOnlyList<string>> ErrorsAsync() => await Control.EvaluateAsync<string[]>(Messages);
+    public async Task<IReadOnlyList<string>> ErrorsAsync() =>
+        await OnceFoundAsync(() => Control.EvaluateAsync<string[]>(Messages));
 
     /// <summary>Whether the field's control, or a part of it such as a date range's end, is marked invalid through
     /// <c>aria-invalid</c>, which screen readers announce.</summary>
-    public Task<bool> IsInvalidAsync() => Control.EvaluateAsync<bool>(Marked);
+    public Task<bool> IsInvalidAsync() => OnceFoundAsync(() => Control.EvaluateAsync<bool>(Marked));
 
     /// <summary>Moves focus out of the field, as tabbing away does, which raises its <c>OnBlur</c>. Does nothing when
     /// focus isn't in the field, since a user who isn't in a field can't leave it. Wait for what the app does next with
     /// <c>Expect</c>.</summary>
-    public Task LeaveAsync() => Control.EvaluateAsync(Leave);
+    public Task LeaveAsync() => OnceFoundAsync(() => Control.EvaluateAsync(Leave));
+
+    // When the field was found by its label, waits a short while for it, then fails, listing the labels of the fields
+    // of its kind that are there, so a misspelled label doesn't cost the action's whole timeout.
+    private protected Task FoundAsync()
+    {
+        if (FoundBy is not { } found)
+        {
+            return Task.CompletedTask;
+        }
+
+        var kind = Kinds.Find(GetType()) ?? throw new InvalidOperationException(
+            $"{GetType().Name} is missing from the testing kit's kinds of field, so it can't list the labels there.");
+        // It lists every field of the kind that this helper can find, those a component renders for itself included.
+        return Lookup.LabeledAsync(Control, found.Scope.Locator(kind.Selector), kind.Noun!, kind.Nouns!,
+            found.Label);
+    }
+
+    private protected async Task<T> OnceFoundAsync<T>(Func<Task<T>> read)
+    {
+        await FoundAsync();
+        return await read();
+    }
+
+    private protected async Task OnceFoundAsync(Func<Task> act)
+    {
+        await FoundAsync();
+        await act();
+    }
 }
 
 /// <summary>A <c>TbSelect</c> or <c>TbMultiSelect</c>, found by its label or a locator.</summary>
@@ -771,6 +850,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     public async Task ChooseAsync(params string[] options)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
+        await FoundAsync();
         if (await NativeSelect.TryChooseAsync(Control, options, "select"))
         {
             return;
@@ -787,6 +867,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     public async Task UnchooseAsync(params string[] options)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
+        await FoundAsync();
         await NativeSelect.ThrowIfStaticAsync(Control);
         await SetChosenAsync(options, choose: false);
     }
@@ -796,6 +877,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     /// static page.</summary>
     public async Task ClearAsync()
     {
+        await FoundAsync();
         var control = Control;
         await NativeSelect.ThrowIfStaticAsync(control);
         await Scope.ReadyAsync(scope, control);
@@ -819,6 +901,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     /// out.</summary>
     public async Task<string?> TextAsync()
     {
+        await FoundAsync();
         var shown = await Control.EvaluateAsync<string[]>(Choices.ShownNames);
         return shown.Length > 0 ? string.Join(", ", shown) : null;
     }
@@ -836,12 +919,17 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     public async Task<OptionInfo> OptionAsync(string name) => await Choices.DescribeAsync(await ListAsync(), name);
 
     /// <summary>Whether the select's list is open. One still fading out after it closed isn't.</summary>
-    public async Task<bool> IsOpenAsync() => await Scope.IsOpenAsync(await ListboxAsync(Control));
+    public async Task<bool> IsOpenAsync()
+    {
+        await FoundAsync();
+        return await Scope.IsOpenAsync(await ListboxAsync(Control));
+    }
 
     /// <summary>Opens the select's list, as pressing Down on it does, and waits until it shows. A statically rendered,
     /// disabled or read-only select throws, since its list can't open.</summary>
     public async Task OpenAsync()
     {
+        await FoundAsync();
         var control = Control;
         await NativeSelect.ThrowIfStaticAsync(control, "open its list");
         // The keys work once the select's script has attached.
@@ -867,6 +955,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     /// as it is.</summary>
     public async Task CloseAsync()
     {
+        await FoundAsync();
         var listbox = await ListboxAsync(Control);
         if (await Scope.IsOpenAsync(listbox))
         {
@@ -890,12 +979,18 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     /// <summary>Waits until the selected options are these, in order, as <see cref="SelectedAsync"/> reads them, such
     /// as when the app chooses them once a load has finished. Throws after five seconds, as Playwright's <c>Expect</c>
     /// does, naming the options last read.</summary>
-    public Task ExpectSelectedAsync(params string[] options) => Retry.UntilAsync(Control, SelectedAsync,
-        selected => selected.SequenceEqual(options), "the selected options", Retry.Quoted(options), Retry.Quoted);
+    public async Task ExpectSelectedAsync(params string[] options)
+    {
+        var waited = Stopwatch.StartNew();
+        await FoundAsync();
+        await Retry.UntilAsync(Control, SelectedAsync, selected => selected.SequenceEqual(options),
+            "the selected options", Retry.Quoted(options), Retry.Quoted, waited);
+    }
 
     // The native select itself, or the listbox an interactive one shows.
     private async Task<ILocator> ListAsync()
     {
+        await FoundAsync();
         var control = Control;
         // A prerendered select is replaced by the interactive one, which holds its own list.
         await Assertions.Expect(control).Not.ToHaveAttributeAsync("data-prerender", "");
@@ -993,7 +1088,7 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
     private protected override ILocator Control => @field.And(scope.Locator("input"));
 
     /// <summary>The text the field shows.</summary>
-    public Task<string> TextAsync() => Control.InputValueAsync();
+    public Task<string> TextAsync() => OnceFoundAsync(() => Control.InputValueAsync());
 
     /// <summary>The names of the suggestions in the field's list, in order, from its last search; they stay after a
     /// choice closes the list.</summary>
@@ -1050,6 +1145,7 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
     /// disabled has no clear button, so this throws.</summary>
     public async Task ClearAsync()
     {
+        await FoundAsync();
         if (await Control.GetAttributeAsync("data-static") is not null)
         {
             throw new InvalidOperationException("An autocomplete on a static page is a plain input that posts with its "
@@ -1095,12 +1191,16 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
             }
             """));
 
-    private async Task<ILocator> ListboxAsync() =>
-        Scope.Document(scope).Locator($"[id='{await Control.GetAttributeAsync("aria-controls")}']");
+    private async Task<ILocator> ListboxAsync()
+    {
+        await FoundAsync();
+        return Scope.Document(scope).Locator($"[id='{await Control.GetAttributeAsync("aria-controls")}']");
+    }
 
     // Whether the field is interactive and searched; a static one just gets the text.
     private async Task<bool> TypeAndSearchAsync(string text)
     {
+        await FoundAsync();
         var input = Control;
         if (await input.GetAttributeAsync("data-static") is not null)
         {
@@ -1136,6 +1236,7 @@ public sealed partial class TbColorPickerLocator(ILocator scope, ILocator field)
     /// a plain input whose text posts with its form.</summary>
     public async Task<string?> ValueAsync()
     {
+        await FoundAsync();
         var input = Control;
         if (await input.GetAttributeAsync("data-static") is not null)
         {
@@ -1156,6 +1257,7 @@ public sealed partial class TbColorPickerLocator(ILocator scope, ILocator field)
             throw new ArgumentException($"Pass the color as #rrggbb or #rrggbbaa, not {color}.", nameof(color));
         }
 
+        await FoundAsync();
         var input = Control;
         if (await input.GetAttributeAsync("data-static") is not null)
         {
@@ -1192,6 +1294,7 @@ public sealed class TbSignaturePadLocator(ILocator root) : TbFieldLocator
     // one fading out, which is inert too.
     private async Task<ILocator> ScopeAsync()
     {
+        await FoundAsync();
         var dialog = root.Locator("dialog[open]:not([data-leaving])");
         return await dialog.CountAsync() > 0 ? dialog : root;
     }
@@ -1202,6 +1305,7 @@ public sealed class TbSignaturePadLocator(ILocator root) : TbFieldLocator
     /// <summary>Whether something is drawn or a name is typed.</summary>
     public async Task<bool> IsSignedAsync()
     {
+        await FoundAsync();
         var typed = root.Locator("[data-part=typed-name] input");
         return await Strokes.CountAsync() > 0
             || (await typed.CountAsync() > 0 && !string.IsNullOrWhiteSpace(await typed.InputValueAsync()));
@@ -1264,6 +1368,7 @@ public sealed class TbSignaturePadLocator(ILocator root) : TbFieldLocator
     /// leaves the field. Waits until the app's <c>ValueChanged</c> has run for the switch and for the name.</summary>
     public async Task TypeNameAsync(string name)
     {
+        await FoundAsync();
         var toggle = root.Locator("[data-part=type-name]");
         if (await toggle.GetAttributeAsync("aria-pressed") != "true")
         {
@@ -1299,28 +1404,31 @@ public sealed class TbFileUploadLocator(ILocator scope, ILocator field) : TbFiel
 
     /// <summary>The names of the files the field lists as chosen, in order. A field with <c>Hidden</c> set lists none,
     /// and neither does one on a static page, whose files post with the form.</summary>
-    public async Task<IReadOnlyList<string>> FilesAsync() => await Root.Locator("[data-part=file]")
-        .EvaluateAllAsync<string[]>("files => files.map(file => file.dataset.name)");
+    public async Task<IReadOnlyList<string>> FilesAsync() => await OnceFoundAsync(() => Root.Locator("[data-part=file]")
+        .EvaluateAllAsync<string[]>("files => files.map(file => file.dataset.name)"));
 
     /// <summary>Where the listed file with this name stands: <c>Chosen</c> for a field without <c>Upload</c>. It reads
     /// the field as it is; to wait for uploads to end, call <see cref="WaitForUploadsAsync"/> first.</summary>
     public async Task<FileUploadStatus> StatusAsync(string file) =>
-        await Listed(file).GetAttributeAsync("data-status") is { } status
+        await OnceFoundAsync(() => Listed(file).GetAttributeAsync("data-status")) is { } status
             ? Enum.Parse<FileUploadStatus>(status, ignoreCase: true) : FileUploadStatus.Chosen;
 
     /// <summary>Waits until no file is being sent or waiting its turn, so the app's <c>Upload</c> has finished with each.
     /// </summary>
-    public Task WaitForUploadsAsync() => Assertions.Expect(Root).Not.ToHaveAttributeAsync("data-uploading", "");
+    public Task WaitForUploadsAsync() =>
+        OnceFoundAsync(() => Assertions.Expect(Root).Not.ToHaveAttributeAsync("data-uploading", ""));
 
     /// <summary>Sends the chosen files that haven't been sent, as the Upload button does when <c>AutoUpload</c> is
     /// off.</summary>
-    public Task UploadAsync() => Commit.ClickedAsync(Root.Locator("[data-part=upload]"));
+    public Task UploadAsync() => OnceFoundAsync(() => Commit.ClickedAsync(Root.Locator("[data-part=upload]")));
 
     /// <summary>Stops the upload of the listed file with this name, as its cancel button does.</summary>
-    public Task CancelAsync(string file) => Commit.ClickedAsync(Listed(file).Locator("[data-part=cancel]"));
+    public Task CancelAsync(string file) =>
+        OnceFoundAsync(() => Commit.ClickedAsync(Listed(file).Locator("[data-part=cancel]")));
 
     /// <summary>Sends the listed file with this name again, as its retry button does.</summary>
-    public Task RetryAsync(string file) => Commit.ClickedAsync(Listed(file).Locator("[data-part=retry]"));
+    public Task RetryAsync(string file) =>
+        OnceFoundAsync(() => Commit.ClickedAsync(Listed(file).Locator("[data-part=retry]")));
 
     private ILocator Root =>
         Control.Locator("xpath=ancestor::*[contains(concat(' ', @class, ' '), ' tb-file-upload ')][1]");
@@ -1330,6 +1438,7 @@ public sealed class TbFileUploadLocator(ILocator scope, ILocator field) : TbFiel
 
     private async Task ChooseAsync(Func<ILocator, Task> choose)
     {
+        await FoundAsync();
         var input = Control;
         if (await input.GetAttributeAsync("data-static") is not null)
         {
@@ -1361,6 +1470,7 @@ public sealed class TbDateRangePickerLocator(ILocator scope, ILocator field) : T
     /// box empty. A statically rendered field gets them in the browser's own date boxes.</summary>
     public async Task ChooseAsync(DateOnly? start, DateOnly? end)
     {
+        await FoundAsync();
         var group = Control;
         var boxes = group.Locator("input");
         if (await boxes.First.GetAttributeAsync("data-static") is not null)
@@ -1397,6 +1507,7 @@ public sealed class TbDateRangePickerLocator(ILocator scope, ILocator field) : T
     /// rendered field throws, and so does a read-only or disabled one.</summary>
     public async Task EnterAsync(string? start, string? end)
     {
+        await FoundAsync();
         var group = Control;
         var boxes = group.Locator("input");
         foreach (var (box, text) in new[] { (boxes.Nth(0), start), (boxes.Nth(1), end) })
@@ -1414,6 +1525,7 @@ public sealed class TbDateRangePickerLocator(ILocator scope, ILocator field) : T
     /// field, this reads the browser's own date boxes.</summary>
     public async Task<(DateOnly? Start, DateOnly? End)> RangeAsync()
     {
+        await FoundAsync();
         var group = Control;
         var boxes = group.Locator("input");
         if (await boxes.First.GetAttributeAsync("data-static") is not null)
@@ -1895,6 +2007,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
     public async Task ChooseAsync(params string[] options)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
+        await FoundAsync();
         if (await NativeSelect.TryChooseAsync(Field, options, "listbox"))
         {
             return;
@@ -1909,6 +2022,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
     public async Task UnchooseAsync(params string[] options)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
+        await FoundAsync();
         await NativeSelect.ThrowIfStaticAsync(Field);
         await SetChosenAsync(options, choose: false);
     }
@@ -1926,6 +2040,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
     /// its own is named by its <c>Text</c>.</summary>
     public async Task<IReadOnlyList<string>> OptionsAsync()
     {
+        await FoundAsync();
         // A prerendered list box is replaced by the interactive one.
         await Assertions.Expect(Field).Not.ToHaveAttributeAsync("data-prerender", "");
         return await Field.EvaluateAsync<string[]>(Choices.OptionNames);
@@ -1935,6 +2050,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
     /// or more than one option has this name.</summary>
     public async Task<OptionInfo> OptionAsync(string name)
     {
+        await FoundAsync();
         // A prerendered list box is replaced by the interactive one.
         await Assertions.Expect(Field).Not.ToHaveAttributeAsync("data-prerender", "");
         return await Choices.DescribeAsync(Field, name);
@@ -1943,6 +2059,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
     /// <summary>The names of the selected options, in order.</summary>
     public async Task<IReadOnlyList<string>> SelectedAsync()
     {
+        await FoundAsync();
         // A prerendered list box is replaced by the interactive one.
         await Assertions.Expect(Field).Not.ToHaveAttributeAsync("data-prerender", "");
         // A native list box has no placeholder, so every chosen option counts.
@@ -1995,7 +2112,7 @@ public sealed class TbTransferListLocator(ILocator scope, ILocator root) : TbFie
 
     /// <summary>The chosen items' text, in order.</summary>
     public Task<IReadOnlyList<string>> ChosenAsync() =>
-        Root.Locator("[data-part=chosen] [role=option]").AllInnerTextsAsync();
+        OnceFoundAsync(() => Root.Locator("[data-part=chosen] [role=option]").AllInnerTextsAsync());
 
     /// <summary>Marks the available items with this text, moves them to the chosen list with its button, and waits
     /// until the app has them.</summary>
@@ -2008,6 +2125,7 @@ public sealed class TbTransferListLocator(ILocator scope, ILocator root) : TbFie
     private async Task MoveAsync(string from, string button, string[] items)
     {
         ArgumentOutOfRangeException.ThrowIfZero(items.Length, nameof(items));
+        await FoundAsync();
         var list = Root.Locator($"[data-part={from}] [role=listbox]");
         // The keys and clicks work once the list's script has attached.
         await Assertions.Expect(list).ToHaveAttributeAsync("data-ready", "");

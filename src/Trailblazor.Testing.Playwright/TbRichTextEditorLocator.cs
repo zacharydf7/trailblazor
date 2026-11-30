@@ -15,6 +15,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
     /// paste.</summary>
     public async Task EnterAsync(string html)
     {
+        await FoundAsync();
         // Until the script has attached, the editing area is plain markup that a paste would bypass.
         await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
         await Commit.WaitAsync(Input, () => PasteAsync(html));
@@ -33,6 +34,7 @@ public sealed class TbRichTextEditorLocator(ILocator scope, ILocator input) : Tb
 
     private async Task ChooseAsync(string typed, string option)
     {
+        await FoundAsync();
         // The list is there once the editor suggests mentions or has slash commands, and its script has attached.
         var list = scope.Page.Locator("[data-part=mention-list][data-ready]")
             .And(scope.Page.Locator($"[id='{await Input.GetAttributeAsync("aria-controls")}']"));

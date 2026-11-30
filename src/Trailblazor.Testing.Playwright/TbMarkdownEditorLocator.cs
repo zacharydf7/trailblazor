@@ -16,17 +16,22 @@ public sealed class TbMarkdownEditorLocator(ILocator scope, ILocator input) : Tb
     public ILocator Preview => Editor.Locator("[data-part=preview]:not([hidden])");
 
     /// <summary>The markdown the editor holds.</summary>
-    public Task<string> TextAsync() => Input.InputValueAsync();
+    public Task<string> TextAsync() => OnceFoundAsync(() => Input.InputValueAsync());
 
     /// <summary>The HTML the preview shows, or null while it isn't shown.</summary>
-    public async Task<string?> PreviewHtmlAsync() => await Preview.CountAsync() == 0 ? null
-        // Blazor marks where it renders with comments, which aren't part of the preview.
-        : await Preview.EvaluateAsync<string>(@"preview => preview.innerHTML.replace(/<!--[\s\S]*?-->/g, '')");
+    public async Task<string?> PreviewHtmlAsync()
+    {
+        await FoundAsync();
+        return await Preview.CountAsync() == 0 ? null
+            // Blazor marks where it renders with comments, which aren't part of the preview.
+            : await Preview.EvaluateAsync<string>(@"preview => preview.innerHTML.replace(/<!--[\s\S]*?-->/g, '')");
+    }
 
     /// <summary>Replaces the editor's markdown with this text and leaves the editor, then waits until the app has it.
     /// A read-only or disabled editor throws.</summary>
     public async Task EnterAsync(string text)
     {
+        await FoundAsync();
         if (!await Input.IsEditableAsync())
         {
             throw new InvalidOperationException(
@@ -48,6 +53,7 @@ public sealed class TbMarkdownEditorLocator(ILocator scope, ILocator input) : Tb
     /// <c>Input.SelectTextAsync()</c>.</summary>
     public async Task PressAsync(string button)
     {
+        await FoundAsync();
         await ReadyAsync();
         var tool = Editor.Locator("[data-part=toolbar]")
             .GetByRole(AriaRole.Button, new() { Name = button, Exact = true });
@@ -69,6 +75,7 @@ public sealed class TbMarkdownEditorLocator(ILocator scope, ILocator input) : Tb
 
     private async Task PreviewAsync(bool shown)
     {
+        await FoundAsync();
         var toggle = Editor.Locator("[data-part=preview-toggle]");
         if (await toggle.CountAsync() == 0)
         {

@@ -130,6 +130,10 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
             + "in Playwright) read whether the field is turned off, read-only or required.",
         "`Element` is the field's root, around its label, control and messages, for checking what the helper doesn't "
             + "read. It's an `IElement` in bUnit, and in Playwright a locator to use with `Expect`, a screenshot or axe.",
+        "`Label` (`LabelAsync()` in Playwright) reads the field's label, to pick one from `All<TDriver>()` or "
+            + "`AllAsync<TLocator>()`.",
+        "In Playwright, when no field of the kind has the label, the helper fails after five seconds, not the action's "
+            + "30, listing the labels there; wait with `Expect` first for a field that takes longer to appear.",
     ];
 
     private const string FieldAppDuty = "Give the field a `Label`, or an `AriaLabel` where its purpose is plain from "

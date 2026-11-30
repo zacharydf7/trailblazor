@@ -18,6 +18,7 @@ public sealed class TbTimePickerLocator(ILocator scope, ILocator input) : TbFiel
     /// </summary>
     public async Task ChooseAsync(TimeOnly? time)
     {
+        await FoundAsync();
         var input = Input;
         if (!await input.IsEditableAsync())
         {
@@ -53,7 +54,10 @@ public sealed class TbTimePickerLocator(ILocator scope, ILocator input) : TbFiel
     }
 
     /// <summary>The time the field holds, or null when it has none.</summary>
-    public async Task<TimeOnly?> ValueAsync() =>
-        (await Input.GetAttributeAsync("data-value") ?? await Input.InputValueAsync()) is { Length: > 0 } text
-        ? TimeOnly.ParseExact(text, ["HH:mm", "HH:mm:ss", "HH:mm:ss.FFF"], CultureInfo.InvariantCulture) : null;
+    public async Task<TimeOnly?> ValueAsync()
+    {
+        await FoundAsync();
+        return (await Input.GetAttributeAsync("data-value") ?? await Input.InputValueAsync()) is { Length: > 0 } text
+            ? TimeOnly.ParseExact(text, ["HH:mm", "HH:mm:ss", "HH:mm:ss.FFF"], CultureInfo.InvariantCulture) : null;
+    }
 }

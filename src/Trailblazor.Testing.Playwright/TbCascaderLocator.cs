@@ -9,12 +9,15 @@ public sealed class TbCascaderLocator(ILocator scope, ILocator field) : TbFieldL
     private protected override ILocator Control => @field.And(scope.Locator("input"));
 
     /// <summary>The text the field shows: the chosen path, or what was typed.</summary>
-    public Task<string> TextAsync() => Control.InputValueAsync();
+    public Task<string> TextAsync() => OnceFoundAsync(() => Control.InputValueAsync());
 
     /// <summary>The paths that match what was typed, as the field shows them.</summary>
-    public async Task<IReadOnlyList<string>> ResultsAsync() =>
-        await (await PopupAsync()).Locator("[data-part=results] [data-part=option]").EvaluateAllAsync<string[]>(
+    public async Task<IReadOnlyList<string>> ResultsAsync()
+    {
+        await FoundAsync();
+        return await (await PopupAsync()).Locator("[data-part=results] [data-part=option]").EvaluateAllAsync<string[]>(
             "options => options.map(" + Choices.NameOf + ")");
+    }
 
     /// <summary>Chooses a path a level at a time, as a user clicks through the lists: the choice with each text in
     /// turn, such as <c>ChooseAsync("Canada", "Ontario", "Toronto")</c>. Waits until the app has heard each choice.
@@ -22,6 +25,7 @@ public sealed class TbCascaderLocator(ILocator scope, ILocator field) : TbFieldL
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
+        await FoundAsync();
         var popup = await OpenAsync();
         for (var level = 0; level < path.Length; level++)
         {
@@ -52,6 +56,7 @@ public sealed class TbCascaderLocator(ILocator scope, ILocator field) : TbFieldL
     /// results; read them with <see cref="ResultsAsync"/>.</summary>
     public async Task SearchAsync(string text)
     {
+        await FoundAsync();
         var popup = await OpenAsync();
         await Commit.CountedAsync(popup, "data-handled", async () =>
         {

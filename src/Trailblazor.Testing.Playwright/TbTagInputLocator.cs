@@ -16,8 +16,11 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
     public ILocator Tags => Field.Locator("[data-part=tag]");
 
     /// <summary>The tags the field shows, in order.</summary>
-    public async Task<IReadOnlyList<string>> TagsAsync() =>
-        [.. (await Tags.Locator(".tb-chip__label").AllTextContentsAsync()).Select(text => text.Trim())];
+    public async Task<IReadOnlyList<string>> TagsAsync()
+    {
+        await FoundAsync();
+        return [.. (await Tags.Locator(".tb-chip__label").AllTextContentsAsync()).Select(text => text.Trim())];
+    }
 
     private ILocator Field => Input.Locator("xpath=ancestor::*[@data-part='control'][1]");
 
@@ -25,6 +28,7 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
     /// the app has added it or turned it down.</summary>
     public async Task AddAsync(string text)
     {
+        await FoundAsync();
         // A prerendered field is replaced once the page is interactive, and would lose the text.
         await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
         await Commit.WaitAsync(Input, async () =>
@@ -36,10 +40,10 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
     }
 
     /// <summary>Removes this tag with its remove button and waits until the app has taken it out.</summary>
-    public Task RemoveAsync(string tag) => Commit.WaitAsync(Input, async () =>
+    public Task RemoveAsync(string tag) => OnceFoundAsync(() => Commit.WaitAsync(Input, async () =>
     {
         await Tags.Filter(new() { HasTextRegex = new Regex($@"^\s*{Regex.Escape(tag)}\s*$") })
             .Locator("[data-part=remove]").ClickAsync();
         return true;
-    });
+    }));
 }

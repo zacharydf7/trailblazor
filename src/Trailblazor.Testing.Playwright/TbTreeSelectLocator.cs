@@ -76,6 +76,7 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
     /// is.</summary>
     public async Task CloseAsync()
     {
+        await FoundAsync();
         if (await Trigger.GetAttributeAsync("aria-expanded") == "true")
         {
             await scope.Page.Keyboard.PressAsync("Escape");
@@ -84,7 +85,8 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
     }
 
     /// <summary>Whether the tree is showing.</summary>
-    public async Task<bool> IsOpenAsync() => await Trigger.GetAttributeAsync("aria-expanded") == "true";
+    public async Task<bool> IsOpenAsync() =>
+        await OnceFoundAsync(() => Trigger.GetAttributeAsync("aria-expanded")) == "true";
 
     private protected override async Task SettleAsync()
     {
@@ -99,6 +101,7 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
     /// <summary>The text the field shows for its value, or null while it shows its placeholder.</summary>
     public async Task<string?> TextAsync()
     {
+        await FoundAsync();
         var value = Trigger.Locator("[data-part=value]");
         return await value.GetAttributeAsync("class") is { } classes && classes.Contains("tb-select__placeholder")
             ? null : (await value.InnerTextAsync()).Trim();
@@ -134,6 +137,7 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
     // yet, so the disabled check waits for the script.
     private async Task<TbTreeLocator> OpenTreeAsync()
     {
+        await FoundAsync();
         if (await Trigger.GetAttributeAsync("aria-controls") is null)
         {
             throw Closed();

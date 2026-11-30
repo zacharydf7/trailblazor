@@ -11,12 +11,13 @@ public sealed class TbRadioGroupLocator(ILocator scope, ILocator group) : TbFiel
 
     /// <summary>The checked option's name, or null when none is checked.</summary>
     public async Task<string?> CheckedAsync() =>
-        (await Group.EvaluateAsync<string[]>(Choices.CheckedNames)).SingleOrDefault();
+        (await OnceFoundAsync(() => Group.EvaluateAsync<string[]>(Choices.CheckedNames))).SingleOrDefault();
 
     /// <summary>Chooses the option with this name and waits until the app has it. A statically rendered group is
     /// chosen the native way. A read-only or disabled group or option throws.</summary>
     public async Task ChooseAsync(string option)
     {
+        await FoundAsync();
         if (await Group.GetAttributeAsync("aria-readonly") == "true")
         {
             throw new InvalidOperationException("This group is read-only, so its options can't be chosen.");

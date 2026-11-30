@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
@@ -15,19 +16,24 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
         Input.Locator("xpath=ancestor::*[@data-part='control'][1]").Locator("[data-part=reveal]");
 
     /// <summary>The text the field shows.</summary>
-    public Task<string> TextAsync() => Input.InputValueAsync();
+    public Task<string> TextAsync() => OnceFoundAsync(() => Input.InputValueAsync());
 
     /// <summary>Waits until the field shows this text, such as once the app has filled it in after a load. Throws
     /// after five seconds, as Playwright's <c>Expect</c> does, naming the text last read.</summary>
-    public Task ExpectTextAsync(string text) =>
-        Retry.UntilAsync(Input, TextAsync, shown => shown == text, "the text", $"\"{text}\"",
-            shown => $"\"{shown}\"");
+    public async Task ExpectTextAsync(string text)
+    {
+        var waited = Stopwatch.StartNew();
+        await FoundAsync();
+        await Retry.UntilAsync(Input, TextAsync, shown => shown == text, "the text", $"\"{text}\"",
+            shown => $"\"{shown}\"", waited);
+    }
 
     /// <summary>Types this text into the field and leaves it, which commits it, and waits until the app has it. A
     /// statically rendered field just gets the text. A read-only or disabled field throws. In a data grid's cell or
     /// row edit, it commits the text without leaving the field, since leaving would save the edit.</summary>
     public async Task EnterAsync(string text)
     {
+        await FoundAsync();
         var input = Input;
         if (!await input.IsEditableAsync())
         {
@@ -54,8 +60,11 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
     }
 
     /// <summary>Whether a <c>Revealable</c> password field shows its password.</summary>
-    public async Task<bool> IsPasswordShownAsync() =>
-        await RevealButton.CountAsync() > 0 && await RevealButton.GetAttributeAsync("aria-pressed") == "true";
+    public async Task<bool> IsPasswordShownAsync()
+    {
+        await FoundAsync();
+        return await RevealButton.CountAsync() > 0 && await RevealButton.GetAttributeAsync("aria-pressed") == "true";
+    }
 
     /// <summary>Shows the password with the field's show-password button, as a user does, unless it shows already, and
     /// waits until it shows. A field that isn't <c>Revealable</c>, or is read-only or disabled, throws.</summary>
@@ -67,6 +76,7 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
 
     private async Task RevealAsync(bool shown)
     {
+        await FoundAsync();
         var button = RevealButton;
         if (await button.CountAsync() == 0)
         {

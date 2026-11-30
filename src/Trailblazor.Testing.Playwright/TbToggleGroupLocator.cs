@@ -12,12 +12,16 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
     private ILocator Group => @group.Locator("xpath=descendant-or-self::*[@role='group'][1]")
         .And(scope.Locator(".tb-toggle-group"));
 
+    // The scope and name a helper found the group by, so a name no group has fails after a short wait.
+    internal (ILocator Scope, string Name)? FoundBy { get; init; }
+
     /// <summary>The group.</summary>
     public ILocator Element => Group;
 
     /// <summary>The pressed items' names, in order, once a theme picker has read the page's theme.</summary>
     public async Task<IReadOnlyList<string>> PressedAsync()
     {
+        await FoundAsync();
         await Assertions.Expect(Group).Not.ToHaveAttributeAsync("aria-busy", "true");
         return await Group.EvaluateAsync<string[]>(Choices.PressedNames);
     }
@@ -35,6 +39,7 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
     private async Task SetAsync(string[] items, bool pressed)
     {
         ArgumentOutOfRangeException.ThrowIfZero(items.Length, nameof(items));
+        await FoundAsync();
         if (await Group.GetAttributeAsync("data-static") is not null)
         {
             throw new InvalidOperationException("A toggle group on a static page can't be pressed; render it on an "
@@ -73,4 +78,8 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
             }
         }
     }
+
+    private Task FoundAsync() => FoundBy is { } found ? Lookup.FoundAsync(Group,
+        found.Scope.Locator(Kinds.Find(typeof(TbToggleGroupLocator))!.Selector), "toggle group", found.Name)
+        : Task.CompletedTask;
 }

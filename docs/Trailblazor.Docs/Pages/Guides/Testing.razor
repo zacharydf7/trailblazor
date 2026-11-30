@@ -170,6 +170,13 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>All&lt;TbSelectDriver&gt;()</code></th>
+                        <td>
+                            Lists every field, toggle group, button, link, data grid, tree or tabs of one kind in the
+                            scope, in document order, or none. See <a href="guides/testing#finding">Find components</a>.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>NumberField(label).EnterAsync(text)</code></th>
                         <td>
                             Types a number and waits until the app has it. <code>StepAsync(count)</code> clicks the
@@ -913,7 +920,9 @@
             </li>
         </ul>
         <TbText>
-            Every field's helper reads the field's error messages: <code>Error</code> is the first one,
+            Every field's helper reads the field's label: <code>Label</code>, or <code>LabelAsync()</code> in
+            Playwright, is the label's text without a required field's asterisk, or its <code>AriaLabel</code> when it
+            shows no label. Each also reads the field's error messages: <code>Error</code> is the first one,
             <code>Errors</code> all of them in order, and <code>IsInvalid</code> whether the field is marked invalid.
             In Playwright they're <code>ErrorAsync()</code>, <code>ErrorsAsync()</code> and
             <code>IsInvalidAsync()</code>. <code>IsDisabled</code>, <code>IsReadOnly</code> and <code>IsRequired</code>
@@ -1994,9 +2003,10 @@
             its own text. A field is found by its label, by its <code>aria-label</code>, or by the text of any one
             element its input's <code>aria-labelledby</code> names. When no button, link or field has the name a
             bUnit test asked for, the helper's message lists the names that are there, up to a dozen. In Playwright, the
-            button and link helpers wait up to five seconds for one with the name, rather than the action's 30, and then
-            throw a <code>TimeoutException</code> that lists the buttons or links there the same way. For a button or
-            link that takes longer to appear, wait for it with <code>Expect</code> first.
+            button, link and field helpers wait up to five seconds for one with the name or label, rather than the
+            action's 30, and then throw a <code>TimeoutException</code> that lists, the same way, the names of the
+            buttons or links there, or the labels of the fields of that kind (their names, for toggle groups). For a
+            component that takes longer to appear, wait for it with <code>Expect</code> first.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">By role</TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Roles">
@@ -2111,6 +2121,29 @@
             id goes on, which for a menu is its trigger.
         </TbText>
         <CodeBlock Label="Finding components" Code="@Locators" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Every one of a kind</TbText>
+        <TbText>
+            <code>All&lt;TDriver&gt;()</code> in bUnit and <code>AllAsync&lt;TLocator&gt;()</code> in Playwright list
+            every component one helper drives in the scope, in document order, such as every select in a form. They work
+            for the fields, toggle groups, buttons, links, data grids, trees and tabs, and throw a
+            <code>NotSupportedException</code> for other helpers, which find their component by its name. Fields,
+            buttons and other components a component renders for itself aren't listed: the list boxes and filters of a
+            transfer list, the calendar inside a date or date-time picker, the tree inside a tree select, a data grid's
+            search, page-size and filter fields, a pager's page box, a query builder's own fields, and the tabs of a
+            ribbon. That includes fields an app puts in a grid's <code>EditTemplate</code> or
+            <code>FilterTemplate</code>, which the grid's row edit and filter helpers reach. Each item finds its
+            component by its place in the list, so a component added or removed before it shifts which one it finds.
+            Playwright's list, like <code>Locator.AllAsync()</code>, holds what is on the page as it's called, so wait
+            for the page to show what you expect first.
+        </TbText>
+        <TbText>
+            To pick some of them, filter the list on what the helpers read, such as a field's <code>Label</code>. The
+            lookups take no condition of their own. In bUnit, a LINQ <code>Where</code> over the reads does that job.
+            In Playwright, each read is a call to the browser that has to be awaited, which a condition passed to a
+            locator can't do, so await the reads in a loop.
+        </TbText>
+        <CodeBlock Label="Every one of a kind" Code="@AllOfAKind" />
 
         <DocsHeading Id="recipes" Text="Recipes" Class="docs-section" />
         <TbText>
@@ -2423,6 +2456,9 @@
             + "the app has run its `OnClick`, the page it goes to has replaced this one, or a dialog opens. On a static "
             + "page it follows a link with an address and throws for one without. With no link of that name after five "
             + "seconds, it throws, listing the links there."),
+        new("Every field, toggle group, button, link, data grid, tree or tabs of one kind", "Its locator's type",
+            "`AllAsync<TbSelectLocator>()` lists each one in the scope, in document order, or none. See "
+            + "[Find components](guides/testing#finding)."),
         new("Virtual list", "Its name, or none for the only one", "`VirtualList(name).ItemAsync(index)` scrolls "
             + "the list to the item at an index, as a user does, and returns it once drawn; `CountAsync()` reads how "
             + "many items there are, once a provider has answered, or those loaded so far while a `PageProvider` "
@@ -2844,6 +2880,24 @@
         // Both kits, with cut.Tb() in bUnit
         await page.Tb().Select("Size").ExpectSelectedAsync("Large");
         await page.Tb().Grid("Orders").ExpectRowCountAsync(3);
+        """;
+
+    private const string AllOfAKind = """
+        // bUnit
+        var shipping = cut.Tb().All<TbSelectDriver>().Where(select => select.Label.StartsWith("Ship")).ToList();
+        await shipping[0].ChooseAsync("Express");
+
+        // Playwright
+        var shippingSelects = new List<TbSelectLocator>();
+        foreach (var select in await page.Tb().AllAsync<TbSelectLocator>())
+        {
+            if ((await select.LabelAsync()).StartsWith("Ship"))
+            {
+                shippingSelects.Add(select);
+            }
+        }
+
+        await shippingSelects[0].ChooseAsync("Express");
         """;
 
     private const string Locators = """

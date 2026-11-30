@@ -21,6 +21,7 @@ public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFie
     /// read-only or disabled calendar throws, and so does a date it doesn't let the user choose.</summary>
     public async Task ChooseAsync(DateOnly date)
     {
+        await FoundAsync();
         var input = Root.Locator("input[data-static]");
         if (await input.CountAsync() > 0)
         {

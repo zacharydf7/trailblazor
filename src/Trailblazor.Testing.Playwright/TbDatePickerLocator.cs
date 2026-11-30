@@ -16,6 +16,7 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
     /// statically rendered field gets it in the browser's own date box.</summary>
     public async Task ChooseAsync(DateOnly? date)
     {
+        await FoundAsync();
         if (await Input.GetAttributeAsync("data-static") is not null)
         {
             await Input.FillAsync(date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "");
@@ -49,13 +50,14 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
     /// <summary>Types this text in the field as it is, leaves the field and waits until the field has taken it, so a
     /// test can enter text the field can't read and see its error. A statically rendered field, whose date box is the
     /// browser's own, throws, and so does a read-only or disabled one.</summary>
-    public Task EnterAsync(string text) => Dates.EnterAsync(Input, text,
-        () => Assertions.Expect(Input).ToHaveAttributeAsync("data-format", new Regex(".+")));
+    public Task EnterAsync(string text) => OnceFoundAsync(() => Dates.EnterAsync(Input, text,
+        () => Assertions.Expect(Input).ToHaveAttributeAsync("data-format", new Regex(".+"))));
 
     /// <summary>The date the field holds, or null when it has none. For a statically rendered field, this reads the
     /// browser's own date box.</summary>
     public async Task<DateOnly?> ValueAsync()
     {
+        await FoundAsync();
         if (await Input.GetAttributeAsync("data-static") is not null)
         {
             return ReadIso(await Input.InputValueAsync());

@@ -6,8 +6,13 @@ namespace Trailblazor.Testing.Playwright;
 /// <summary>A <c>TbButton</c>, <c>TbIconButton</c> or <c>TbFab</c>, found by its accessible name.</summary>
 public sealed class TbButtonLocator(ILocator scope, string name)
 {
+    // A button AllAsync listed was there already, so it has no name to wait for.
+    private readonly ILocator? _listed;
+
+    internal TbButtonLocator(ILocator scope, ILocator listed) : this(scope, "") => _listed = listed;
+
     /// <summary>The button or link.</summary>
-    public ILocator Element => scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })
+    public ILocator Element => _listed ?? scope.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })
         .Or(scope.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })).And(scope.Locator(".tb-button"));
 
     /// <summary>Whether the button is busy, as <c>Loading</c> or a click still running makes it; a busy button ignores
@@ -26,7 +31,7 @@ public sealed class TbButtonLocator(ILocator scope, string name)
         return await Element.GetAttributeAsync(attribute);
     }
 
-    private Task FoundAsync() => Lookup.FoundAsync(Element,
+    private Task FoundAsync() => _listed is not null ? Task.CompletedTask : Lookup.FoundAsync(Element,
         scope.GetByRole(AriaRole.Button).Or(scope.GetByRole(AriaRole.Link)).And(scope.Locator(".tb-button")), "button",
         name);
 

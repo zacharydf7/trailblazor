@@ -11,12 +11,13 @@ public sealed class TbNumberFieldLocator(ILocator scope, ILocator field) : TbFie
     private ILocator Input => @field.And(scope.Locator("input"));
 
     /// <summary>The text the field shows.</summary>
-    public Task<string> TextAsync() => Input.InputValueAsync();
+    public Task<string> TextAsync() => OnceFoundAsync(() => Input.InputValueAsync());
 
     /// <summary>The number the field holds, whatever culture and format show it, or null while it's empty or holds
     /// text that isn't a number.</summary>
     public async Task<decimal?> ValueAsync()
     {
+        await FoundAsync();
         // A formatted field says its number in aria-valuenow; a plain number input holds it with a period.
         var input = Input;
         var number = await input.GetAttributeAsync("aria-valuenow")
@@ -29,6 +30,7 @@ public sealed class TbNumberFieldLocator(ILocator scope, ILocator field) : TbFie
     /// leaving the field, since leaving would save the edit.</summary>
     public async Task EnterAsync(string text)
     {
+        await FoundAsync();
         var input = Input;
         if (await input.GetAttributeAsync("data-static") is not null)
         {
@@ -55,6 +57,7 @@ public sealed class TbNumberFieldLocator(ILocator scope, ILocator field) : TbFie
     public async Task StepAsync(int count)
     {
         ArgumentOutOfRangeException.ThrowIfZero(count);
+        await FoundAsync();
         var input = Input;
         if (await input.GetAttributeAsync("data-static") is not null || !await input.IsEditableAsync())
         {

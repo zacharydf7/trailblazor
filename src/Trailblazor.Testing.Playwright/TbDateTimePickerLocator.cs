@@ -7,7 +7,8 @@ namespace Trailblazor.Testing.Playwright;
 /// <summary>A <c>TbDateTimePicker</c>, found by its label or a locator.</summary>
 public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : TbFieldLocator
 {
-    private protected override ILocator Control => Group;
+    // A statically rendered field has only the browser's own box.
+    private protected override ILocator Control => Group.Or(StaticBox);
 
     /// <summary>The group that holds the date box, the calendar button and the time box.</summary>
     // An id goes on the field around the group, so the group is also looked for inside the match.
@@ -31,6 +32,7 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
     /// clears the date. A statically rendered field gets the value in the browser's own date and time box.</summary>
     public async Task ChooseAsync(DateTime? value)
     {
+        await FoundAsync();
         var staticBox = StaticBox;
         if (await staticBox.CountAsync() > 0)
         {
@@ -82,6 +84,7 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
     /// field throws, and so does a read-only or disabled one.</summary>
     public async Task EnterAsync(string text)
     {
+        await FoundAsync();
         var staticBox = StaticBox;
         await Dates.EnterAsync(await staticBox.CountAsync() > 0 ? staticBox : DateInput, text,
             () => Assertions.Expect(Group).ToHaveAttributeAsync("data-format", new Regex(".+")));
@@ -91,6 +94,7 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
     /// reads the browser's own date and time box.</summary>
     public async Task<DateTime?> ValueAsync()
     {
+        await FoundAsync();
         var staticBox = StaticBox;
         var text = await staticBox.CountAsync() > 0 ? await staticBox.InputValueAsync() : null;
         if (text is null)

@@ -896,3 +896,5 @@ Trailblazor.Testing.FakeBrowserService.ObserveMediaQueryAsync(string! query, Sys
 Trailblazor.Testing.FakeBrowserService.SetMediaQueryAsync(string! query, bool matches) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.OptionInfo.Group.get -> string?
 Trailblazor.Testing.OptionInfo.Group.init -> void
+Trailblazor.Testing.TbFieldDriver.Label.get -> string!
+Trailblazor.Testing.TrailblazorMarkup.All<TDriver>() -> System.Collections.Generic.IReadOnlyList<TDriver!>!

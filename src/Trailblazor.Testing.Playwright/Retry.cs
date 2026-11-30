@@ -11,14 +11,16 @@ internal static class Retry
 
     // Reads until the value matches, or throws with the last value read once the wait is over. The control is waited
     // for first, within the same time, since a read of one that isn't there waits out the action's timeout, and a
-    // count of a missing grid's rows is 0.
+    // count of a missing grid's rows is 0. A wait already started, such as a field's for its label, shares the time.
     public static async Task UntilAsync<T>(ILocator control, Func<Task<T>> read, Func<T, bool> matches, string what,
-        string expected, Func<T, string> show)
+        string expected, Func<T, string> show, Stopwatch? waited = null)
     {
-        var waited = Stopwatch.StartNew();
+        waited ??= Stopwatch.StartNew();
+        // Playwright reads a timeout of 0 as none, so at least a millisecond is left.
         await control.WaitForAsync(new()
         {
-            State = WaitForSelectorState.Attached, Timeout = (float)Timeout.TotalMilliseconds,
+            State = WaitForSelectorState.Attached,
+            Timeout = (float)Math.Max((Timeout - waited.Elapsed).TotalMilliseconds, 1),
         });
         while (true)
         {
