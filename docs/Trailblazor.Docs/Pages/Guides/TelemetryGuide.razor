@@ -147,7 +147,7 @@
             <li>
                 <strong>Click handlers:</strong> a labeled button, icon button, floating action button or menu item
                 records how long its <code>OnClick</code> took in <code>trailblazor.handler.duration</code>, with the
-                action <code>click</code>, in a toolbar and its overflow menu too. A handler that throws also counts
+                action <code>click</code>, in a toolbar, a ribbon or an overflow menu too. A handler that throws also counts
                 in <code>trailblazor.control.failed</code> with the action <code>click</code>, and both carry
                 <code>error.type</code>, the exception's type. The exception still reaches your app as before. A
                 canceled handler, such as one whose HTTP call timed out, is timed with its <code>error.type</code> but
