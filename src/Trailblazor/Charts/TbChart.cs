@@ -16,7 +16,7 @@ public partial class TbChart<TItem>
     // A line with more points than this has no markers unless it asks for them: they would run together.
     private const int MostMarkers = 30;
 
-    // The series colors the theme has; a ninth series starts over at the first.
+    // The series colors the theme has; a ninth series starts over at the first, drawn differently.
     private const int Slots = 8;
 
     // The lines' drawing has this box however large the plot is, and is stretched to fit it.
@@ -778,9 +778,10 @@ public partial class TbChart<TItem>
         return $"inset-inline-{side}: {ChartPath.Percent(at)}; max-inline-size: {ChartPath.Percent(room)}";
     }
 
-    // A series' classes: the color its position gives it, and its tone's color in place of that when it has one.
-    private string Slot(int index) =>
-        ClassNames.Join($"tb-chart__series--{index % Slots + 1}", ToneClass(_parts[index].Tone));
+    // A series' classes: the color its position gives it, marked as a repeat once the colors start over, and its
+    // tone's color in place of that when it has one.
+    private string Slot(int index) => ClassNames.Join($"tb-chart__series--{index % Slots + 1}",
+        index >= Slots ? "tb-chart__series--repeat" : null, ToneClass(_parts[index].Tone));
 
     private static string? ToneClass(Tone? tone) =>
         tone is { } one ? ClassNames.Modifier("tb-chart__tone", one) : null;

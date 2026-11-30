@@ -13091,7 +13091,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     }
 
     /* Each series takes the next of the theme's eight colors in the order the series first render; a ninth starts
-       over. */
+       over, and is marked as a repeat. */
     .tb-chart__series--1 { --_tb-chart-series: var(--tb-chart-series-1); }
     .tb-chart__series--2 { --_tb-chart-series: var(--tb-chart-series-2); }
     .tb-chart__series--3 { --_tb-chart-series: var(--tb-chart-series-3); }
@@ -13100,6 +13100,34 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     .tb-chart__series--6 { --_tb-chart-series: var(--tb-chart-series-6); }
     .tb-chart__series--7 { --_tb-chart-series: var(--tb-chart-series-7); }
     .tb-chart__series--8 { --_tb-chart-series: var(--tb-chart-series-8); }
+
+    /* A series past the eighth has the color of the one eight before it, so it differs by more than its color: a line
+       is dashed, and a bar, a slice or a marker is a tint inside an outline of its color. A ring is dashed instead.
+       Forced colors have their own patterns. */
+    @media (forced-colors: none) {
+        .tb-chart__series--repeat.tb-chart__line {
+            stroke-dasharray: 6 4;
+        }
+
+        .tb-chart__series--repeat > :is(.tb-chart__bar, .tb-chart__marker:not(.tb-chart__marker--ring)),
+        .tb-chart__series--repeat.tb-pie__slice {
+            fill: color-mix(in srgb, var(--_tb-chart-series) 30%, var(--tb-color-surface));
+            stroke: var(--_tb-chart-series);
+        }
+
+        .tb-chart__series--repeat > .tb-chart__bar {
+            stroke-width: 4;
+        }
+
+        .tb-chart__series--repeat > .tb-chart__marker--ring {
+            stroke-dasharray: 2 2;
+        }
+
+        /* A bar's outline is cut to its inner half, so the bar keeps its size; a rounded end, below, clips it too. */
+        :where(.tb-chart__series--repeat) > .tb-chart__bar {
+            clip-path: inset(0);
+        }
+    }
 
     /* A tone's color takes the place of the one a series' position gives it, for the whole series or for one of
        its marks. They are the colors a progress bar's tones have. */

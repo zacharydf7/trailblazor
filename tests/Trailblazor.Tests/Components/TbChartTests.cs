@@ -563,7 +563,7 @@ public class TbChartTests : BunitContext
         var cut = RenderChart([.. Enumerable.Range(1, 9).Select(number =>
             Bars($"Series {number}", month => month.Completed))]);
 
-        Assert.Equal(["tb-chart__series--8", "tb-chart__series--1"],
+        Assert.Equal(["tb-chart__series--8", "tb-chart__series--1 tb-chart__series--repeat"],
             cut.FindAll("g[data-series]").Skip(7).Select(series => series.ClassName));
     }
 

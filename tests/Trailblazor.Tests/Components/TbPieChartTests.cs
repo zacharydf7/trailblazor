@@ -23,6 +23,18 @@ public class TbPieChartTests : BunitContext
     private sealed record Pass(string Kind, double? Sold);
 
     [Fact]
+    public void Render_ShouldMarkTheNinthAndTenthSlicesAndKeysAsRepeats_WhenGivenTenItems()
+    {
+        var cut = RenderPie(items: [.. Enumerable.Range(1, 10).Select(number => new Pass($"Hut {number}", number))]);
+
+        Assert.Equal(["tb-pie__slice tb-chart__series--8", "tb-pie__slice tb-chart__series--1 tb-chart__series--repeat",
+            "tb-pie__slice tb-chart__series--2 tb-chart__series--repeat"],
+            cut.FindAll("svg.tb-chart__marks path").Skip(7).Select(slice => slice.ClassName));
+        Assert.Equal("tb-chart__key tb-chart__series--2 tb-chart__series--repeat",
+            cut.FindAll("[data-part=legend] svg")[9].ClassName);
+    }
+
+    [Fact]
     public void Render_ShouldDrawASliceForEachItemInItsOwnColor_WhenGivenItems()
     {
         var cut = RenderPie();

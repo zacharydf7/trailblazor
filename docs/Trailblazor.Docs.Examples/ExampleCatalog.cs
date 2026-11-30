@@ -1109,6 +1109,13 @@ public static class ExampleCatalog
                     + "surface; the others are pale, so use them for marks with their values written on them. The "
                     + "theming guide's [Chart colors](guides/theming#chart-colors) lists every step.",
                     typeof(ChartRampExample)),
+                new("many-series", "More than eight series", "The theme has eight series colors, so a ninth series "
+                    + "takes the first one's color again, and a tenth the second one's. A series past the eighth is "
+                    + "drawn so it differs by more than its color: a line, or an area's line, is dashed, and a bar, a "
+                    + "slice or a marker is a pale fill inside an outline of its color, as Ivy and Juniper are here. "
+                    + "Its legend key is drawn the same way. A seventeenth series looks like the ninth, so fold small "
+                    + "series into one, such as \"Other\", or split them across charts: past about eight, series are "
+                    + "hard to tell apart however they're drawn.", typeof(ChartManySeriesExample)),
                 new("references", "Reference lines and bands", "A `TbReferenceLine` draws a dashed line across the "
                     + "plot at a `Value` of the value axis, such as a target or a limit, and a `TbReferenceBand` "
                     + "tints the plot between its `From` and its `To`, such as a usual range. Each needs a `Name`, "
@@ -1310,6 +1317,8 @@ public static class ExampleCatalog
                     + "with a pointer; the arrow keys still reach each one.",
                 "The eight series colors each have 3:1 contrast against the surface in both themes, and colors next "
                     + "to each other in the order stay easy to tell apart for people with red-green color blindness.",
+                "A series past the eighth has the color of the series eight before it, and is dashed or outlined, in "
+                    + "the plot and in its legend key, so the two don't differ by color alone.",
                 "Two or more series always have a legend, whose keys are drawn as the marks are: a block for bars, "
                     + "a stroke for a line, a stroke over its tint for an area, and a scatter's own mark. Two "
                     + "series of the same kind differ by color in the drawing, and two scatter series by the shape "
@@ -1646,7 +1655,9 @@ public static class ExampleCatalog
                 new("donut", "Donut", "`Donut` leaves a hole in the middle, and what is inside the component shows "
                     + "there, such as the total. Keep it to a few words: it has about half the pie's width.",
                     typeof(PieChartDonutExample)),
-                new("tones", "Tones", "Slices take the theme's eight series colors in the order of the items. "
+                new("tones", "Tones", "Slices take the theme's eight series colors in the order of the items. A "
+                    + "ninth slice takes the first color again, as a pale fill inside an outline of it, but a pie of "
+                    + "more than about six slices is hard to read, so fold the smallest into one. "
                     + "`ItemTone` gives single items a tone's color in place of that, such as danger for closed "
                     + "trails. The legend names the slice, so the tone is never the only thing that tells it apart.",
                     typeof(PieChartToneExample)),

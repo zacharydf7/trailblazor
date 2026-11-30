@@ -1,0 +1,26 @@
+@page "/chart-repeat"
+
+@* Ten series of lines, of bars and of slices, so the ninth and the tenth of each take the first two colors again. *@
+<div style="width: 32rem">
+    <TbChart TItem="Month" Items="Months" X="month => month.Name" Title="Lines" Height="10rem">
+        @foreach (var hut in Huts)
+        {
+            <TbLineSeries @key="hut" Name="@($"Hut {hut}")" Value="month => month.Hikers * hut" />
+        }
+    </TbChart>
+    <TbChart TItem="Month" Items="Months" X="month => month.Name" Title="Bars" Height="10rem">
+        @foreach (var hut in Huts)
+        {
+            <TbBarSeries @key="hut" Name="@($"Hut {hut}")" Value="month => month.Hikers * hut" />
+        }
+    </TbChart>
+    <TbPieChart TItem="int" Items="Huts" Label="@(hut => $"Hut {hut}")" Value="hut => hut" Title="Slices" />
+</div>
+
+@code {
+    private static readonly int[] Huts = [.. Enumerable.Range(1, 10)];
+
+    private static readonly Month[] Months = [new("Jun", 3), new("Jul", 5), new("Aug", 4)];
+
+    private sealed record Month(string Name, int Hikers);
+}

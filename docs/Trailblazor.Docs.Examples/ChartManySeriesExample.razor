@@ -1,0 +1,23 @@
+<TbChart Items="Months" X="month => month.Name" Title="Nights booked at each hut"
+         Stacking="ChartStacking.Stacked">
+    @for (var index = 0; index < Huts.Length; index++)
+    {
+        var hut = index;
+        <TbBarSeries @key="hut" Name="@Huts[hut]" Value="month => month.Nights[hut]" />
+    }
+</TbChart>
+
+@code {
+    private static readonly string[] Huts =
+        ["Alder", "Birch", "Cedar", "Dogwood", "Elm", "Fir", "Gorse", "Hazel", "Ivy", "Juniper"];
+
+    // Each month's nights at each hut, in the order of Huts.
+    private static readonly Month[] Months =
+    [
+        new("Jun", [40, 32, 28, 25, 22, 18, 15, 12, 10, 8]),
+        new("Jul", [52, 44, 35, 30, 27, 24, 19, 16, 14, 11]),
+        new("Aug", [48, 41, 33, 29, 26, 21, 18, 15, 12, 9]),
+    ];
+
+    private sealed record Month(string Name, int[] Nights);
+}

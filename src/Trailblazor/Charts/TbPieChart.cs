@@ -221,8 +221,10 @@ public partial class TbPieChart<TItem>
     private static string Percent(double share) =>
         share.ToString(share < 0.01 ? "P1" : "P0", CultureInfo.CurrentCulture);
 
-    // A slice's classes: the color its item's place gives it, and its tone's color in place of that when it has one.
+    // A slice's classes: the color its item's place gives it, marked as a repeat once the colors start over, and its
+    // tone's color in place of that when it has one.
     private static string? Color(int place, Row row) => ClassNames.Join($"tb-chart__series--{place % Slots + 1}",
+        place >= Slots ? "tb-chart__series--repeat" : null,
         row.Tone is { } tone ? ClassNames.Modifier("tb-chart__tone", tone) : null);
 
     // One line for each item, for the script to read. A name with a line break in it would count as two.
