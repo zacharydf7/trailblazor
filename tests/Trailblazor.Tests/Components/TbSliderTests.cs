@@ -340,6 +340,22 @@ public class TbSliderTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldMarkEveryThumbVertical_WhenVertical()
+    {
+        var cut = RenderSlider(50);
+        var range = RenderRange(new(500, 1500));
+        Assert.Null(cut.Find("input").GetAttribute("aria-orientation"));
+
+        cut.Render(parameters => parameters.Add(slider => slider.Vertical, true));
+        range.Render(parameters => parameters.Add(slider => slider.Vertical, true));
+
+        Assert.Equal(["vertical", "vertical", "vertical"], cut.FindAll("input").Concat(range.FindAll("input"))
+            .Select(input => input.GetAttribute("aria-orientation")));
+        Assert.Contains("tb-slider--vertical", cut.Find(".tb-slider").ClassList);
+        Assert.Contains("tb-slider--vertical", range.Find(".tb-slider").ClassList);
+    }
+
+    [Fact]
     public async Task Sliding_ShouldReachTheSlider_WhenItRendersBetweenATestReadingTheThumbAndRaisingItsEvents()
     {
         var committed = new List<int>();

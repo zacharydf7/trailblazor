@@ -1,0 +1,16 @@
+<TbStack Row Gap="6">
+    <TbSlider @bind-Value="_volume" Label="Volume" Vertical ShowValue ValueFormatter="@(value => $"{value}%")"
+              Step="10" Marks="VolumeMarks" />
+    <TbRangeSlider @bind-Value="_comfort" Label="Comfort" Vertical Min="10" Max="30" ShowValue
+                   ValueFormatter="@(value => $"{value} °C")" />
+</TbStack>
+
+@code {
+    private static readonly SliderMark[] VolumeMarks =
+    [
+        new() { Value = 0, Label = "Mute" }, new() { Value = 50, Label = "Half" }, new() { Value = 100, Label = "Full" },
+    ];
+
+    private int _volume = 60;
+    private SliderRange<int> _comfort = new(18, 24);
+}

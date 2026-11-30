@@ -1,0 +1,28 @@
+@page "/vertical-slider"
+
+@* Vertical sliders in left-to-right and right-to-left text, each in steps of 10 from 0 to 100. *@
+<div style="display: flex; gap: 4rem; padding: 2rem">
+    <TbSlider TValue="int" Label="Volume" Vertical Step="10" @bind-Value="_volume" OnValueCommitted="_ => _commits++" />
+    <TbRangeSlider TValue="int" Label="Band" Vertical Step="10" @bind-Value="_band" />
+    <div dir="rtl" style="display: flex; gap: 4rem">
+        <TbSlider TValue="int" Label="Flipped volume" Vertical Step="10" @bind-Value="_flippedVolume"
+                  OnValueCommitted="_ => _commits++" />
+        <TbRangeSlider TValue="int" Label="Flipped band" Vertical Step="10" @bind-Value="_flippedBand" />
+    </div>
+    @* Only as wide as its content, with a mark label as long as the column leaves room for. *@
+    <TbSlider TValue="int" Label="Level" Vertical Step="10" @bind-Value="_level" ShowValue Marks="LevelMarks"
+              ValueFormatter="@(value => $"{value} dB")" />
+</div>
+<output>@_commits</output>
+
+@code {
+    private int _volume = 50;
+    private int _flippedVolume = 50;
+    private SliderRange<int> _band = new(20, 80);
+    private SliderRange<int> _flippedBand = new(20, 80);
+    private int _level = 70;
+    private int _commits;
+
+    private static readonly SliderMark[] LevelMarks =
+        [new() { Value = 0, Label = "Silent" }, new() { Value = 100, Label = "Loudest" }];
+}

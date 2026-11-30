@@ -45,10 +45,11 @@
         builder.AddAttribute(19, "aria-readonly", ReadOnly ? "true" : null);
         builder.AddAttribute(20, "aria-invalid", ShowsInvalid ? "true" : null);
         builder.AddAttribute(21, "aria-describedby", InputDescribedBy);
-        builder.AddAttribute(22, "class", ClassNames.Join("tb-slider__input", SharedClass, Classes?.Input));
+        builder.AddAttribute(22, "aria-orientation", Orientation);
+        builder.AddAttribute(23, "class", ClassNames.Join("tb-slider__input", SharedClass, Classes?.Input));
         if (start)
         {
-            builder.AddElementReferenceCapture(23, input => _start = input);
+            builder.AddElementReferenceCapture(24, input => _start = input);
         }
 
         builder.CloseElement();

@@ -14,6 +14,7 @@ Familiar apps: the volume slider in an OS or video player, the price range filte
 - [x] On a range slider, Tab moves between the thumbs, and each stops at the other. `SliderTests.RangeSlider_ShouldMoveEachThumbAndStopItAtTheOther_WhenUsedWithTheKeys`
 - [x] A read-only slider's keys change nothing, on either kind. `ReadOnlyTests.ReadOnlySlider_ShouldKeepItsValue_WhenDraggedOrMovedWithTheKeys`, `ReadOnlyTests.ReadOnlySwitchAndRangeSlider_ShouldKeepTheirValues_WhenTheUserTriesToChangeThem`
 - [x] In right-to-left text, Left raises the value and Right lowers it, in WebKit too. `SliderTests.Slider_ShouldRaiseTheValueWithTheLeftArrow_WhenTheTextIsRightToLeft`, `SliderTests.RangeSlider_ShouldRaiseAThumbWithTheLeftArrow_WhenTheTextIsRightToLeft`
+- [x] On a vertical slider or range slider, Up and Right raise the value and Down and Left lower it, in right-to-left text too, and Page Up and Page Down move by the browser's larger amount. `VerticalSliderTests.Sliders_ShouldRaiseTheValueWithUpAndRight_WhenVerticalInEitherTextDirection`
 
 ## Pointer
 
@@ -31,7 +32,10 @@ Familiar apps: the volume slider in an OS or video player, the price range filte
 - [x] A thumb dragged into the other and back keeps moving. `SliderDragTests.RangeSlider_ShouldKeepDraggingAThumb_WhenItMeetsTheOtherAndComesBack`
 - [x] A press on a read-only or disabled range slider's track changes nothing. `SliderDragTests.RangeSlider_ShouldChangeNothing_WhenItsTrackIsPressedWhileReadOnlyOrDisabled`
 - [x] Dragging a read-only slider changes nothing, on either kind. `ReadOnlyTests.ReadOnlySlider_ShouldKeepItsValue_WhenDraggedOrMovedWithTheKeys`, `ReadOnlyTests.ReadOnlyRangeSlider_ShouldKeepItsThumb_WhenDragged`
+- [x] A vertical slider's thumb drags up and down, with the value rising upward in right-to-left text too, and commits on release. `VerticalSliderDragTests.Slider_ShouldFollowTheThumbUpAndCommit_WhenItsVerticalThumbIsDragged`
+- [x] On a vertical range slider, a press on the track moves the nearer thumb, and neither a track press dragged past the other thumb nor a thumb dragged past it lets the thumbs cross. `VerticalSliderDragTests.RangeSlider_ShouldMoveTheNearerThumbAndStopItAtTheOther_WhenAVerticalTrackIsPressedAndDragged`, `VerticalSliderDragTests.RangeSlider_ShouldStopAThumbAtTheOther_WhenItsVerticalThumbIsDraggedPastIt`
 - [x] A mark's label lines up with its tick in step with where it sits, so the first starts at its tick and the last ends at it, and on a narrow page neither reaches past the slider. `SliderTests.Marks_ShouldKeepTheirLabelsInTheSliderAndTicksOnTheirValues_WhenThePageIsNarrow`
+- [x] A vertical slider's mark labels and shown value stay inside the slider, even when it is only as wide as its content. `VerticalSliderTests.Slider_ShouldKeepItsMarkLabelsAndValueInside_WhenVerticalAndAsWideAsItsContent`
 
 ## Touch
 
@@ -39,6 +43,9 @@ Familiar apps: the volume slider in an OS or video player, the price range filte
 - [x] Each `Size` scales the thumb and track, and the slider stays 24px high at every size, so it's easy to press. `SizeTests.Slider_ShouldScaleTheTrackButKeepA24PixelTarget_WhenSmallMediumOrLarge`
 - [x] On a range slider, a tap on the track moves the nearer thumb, and a finger sliding across drags it. A finger sliding from thumbs on one value separates them, and so does one sliding from thumbs that overlap, in Chromium. `SliderDragTests.RangeSlider_ShouldMoveTheNearerThumb_WhenTheTrackIsTapped`, `SliderDragTests.RangeSlider_ShouldFollowAFinger_WhenItSlidesAcrossTheTrack`, `SliderDragTests.RangeSlider_ShouldSeparateItsThumbs_WhenAFingerSlidesFromThem`, `SliderDragTests.RangeSlider_ShouldMoveTheThumbOnTheSideAFingerHeadsTo_WhenItsThumbsOverlap`
 - [x] A finger scrolling the page from a range slider's track changes nothing and takes no focus, in Chromium. From thumbs that overlap, the page doesn't scroll, since their own touch handling is held back, but the swipe still changes nothing and takes no focus. `SliderDragTests.RangeSlider_ShouldStayPut_WhenAFingerStartsScrollingOnTheTrack`, `SliderDragTests.RangeSlider_ShouldStayPut_WhenAFingerStartsScrollingOnOverlappingThumbs`
+- [x] On a vertical range slider, a finger sliding up or down the track drags the nearer thumb, in Chromium. `VerticalSliderDragTests.RangeSlider_ShouldFollowAFinger_WhenItSlidesUpAVerticalTrack`
+- [ ] A finger sliding sideways from a vertical range slider's track scrolls the page and changes nothing. UNCONFIRMED
+- [ ] A finger dragging a single vertical slider's thumb up or down moves it rather than scrolling the page. UNCONFIRMED
 - [ ] A finger scrolling the page from a range slider's track changes nothing on phones, which relies on the browser canceling the press. UNCONFIRMED
 - [ ] Two fingers on one range slider can each drag a thumb. UNCONFIRMED
 - [ ] A finger sliding from thumbs that overlap separates them on phones, which relies on the browser letting the page hold back a thumb's own touch handling. UNCONFIRMED
@@ -49,6 +56,7 @@ Familiar apps: the volume slider in an OS or video player, the price range filte
 
 - [x] The track stands out from the surface at 3:1 or more in every palette and theme (WCAG 1.4.11), and the thumbs, filled with the surface, stand out from the track. `TokensTests.SliderTrack_ShouldReachThreeToOneOnTheSurface_WhenAPaletteAndThemeAreApplied`
 - [x] The thumb shows a focus ring for keyboard focus, and forced colors keep it. `SliderTests.Slider_ShouldRingItsThumb_WhenFocusedWithColorsForced`
+- [x] Forced colors keep a vertical slider's track and fill in system colors, and the fill rises from the bottom in right-to-left text too. `VerticalSliderTests.Slider_ShouldFillUpFromTheBottomInSystemColors_WhenVerticalWithColorsForced`
 - [x] A click on a range slider's track focuses the thumb without the ring, and the ring appears once a key is pressed, or when focus comes back. `SliderDragTests.RangeSlider_ShouldHoldBackTheRingUntilAKey_WhenTheTrackIsClicked`, `SliderDragTests.RangeSlider_ShouldStopHoldingBackTheRing_WhenFocusLeavesTheThumb`
 - [x] A read-only slider stays focusable. `ReadOnlyTests.ReadOnlySlider_ShouldKeepItsValue_WhenDraggedOrMovedWithTheKeys`
 - [x] A disabled slider can't take focus. `SliderExampleTests.StatesExample_ShouldMarkOneReadOnlySoItPostsAndDisableTheOther_WhenRendered`
@@ -56,9 +64,9 @@ Familiar apps: the volume slider in an OS or video player, the price range filte
 - [x] `FocusAsync` moves focus to the thumb, or to a range slider's start thumb. `FieldFocusTests.FocusAsync_ShouldMoveFocusToTheFieldsInput_WhenCalled`
 - [x] Moving between a range slider's thumbs doesn't raise `OnFocus` or `OnBlur`. `TbFieldBase.cs`
 - [x] A range slider's thumbs are named by the label followed by "Minimum" or "Maximum", which `Labels` replaces. `TbSliderTests.Render_ShouldNameEachThumbByTheLabelAndItsEnd_WhenARangeSlider`, `TbSliderTests.Labels_ShouldNameTheThumbs_WhenGiven`
+- [x] A vertical slider's thumbs have `aria-orientation="vertical"`. `TbSliderTests.Render_ShouldMarkEveryThumbVertical_WhenVertical`
 
 ## Not applicable
 
-- A vertical slider: there is no orientation setting, and a slider here always runs along the reading direction.
 - The mouse wheel: the pattern doesn't ask for it, and it would catch page scrolling.
 - Clicking a mark or its label: marks are decoration, hidden from screen readers.

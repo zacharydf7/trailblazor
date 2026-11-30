@@ -31,9 +31,14 @@ document.addEventListener('pointerdown', event => {
     const [min, max, step] = [Number(start.min), Number(start.max), Number(start.step)];
     const thumbSize = thumbWidth(where);
     const box = start.getBoundingClientRect();
+    // A vertical slider runs up from the bottom in either text direction.
+    const vertical = where.closest('.tb-slider--vertical') !== null;
     const rtl = getComputedStyle(start).direction === 'rtl';
-    const span = (max - min) / (box.width - thumbSize);
-    const valueAt = x => min + ((rtl ? box.right - x : x - box.left) - thumbSize / 2) * span;
+    const span = (max - min) / ((vertical ? box.height : box.width) - thumbSize);
+    const valueAt = point => min + ((vertical ? box.bottom - point.clientY
+        : rtl ? box.right - point.clientX : point.clientX - box.left) - thumbSize / 2) * span;
+    const along = point => vertical ? point.clientY : point.clientX;
+    const across = point => vertical ? point.clientX : point.clientY;
 
     const moveTo = (input, value) => {
         const before = input.value;
@@ -44,7 +49,7 @@ document.addEventListener('pointerdown', event => {
         }
     };
 
-    const pressed = valueAt(event.clientX);
+    const pressed = valueAt(event);
     const [low, high] = [Number(start.value), Number(end.value)];
     // A press on both thumbs moves the one on the side the pointer heads to, which keeps its offset from the pointer.
     const reach = thumbSize / 2 * span;
@@ -70,7 +75,7 @@ document.addEventListener('pointerdown', event => {
         thumb.focus({ preventScroll: true });
     };
     // A finger may be about to scroll, which cancels the press, so it takes focus and moves a thumb only once it slides
-    // sideways or lifts.
+    // along the track or lifts.
     const finger = event.pointerType !== 'mouse';
     if (!finger) {
         focusThumb();
@@ -84,9 +89,10 @@ document.addEventListener('pointerdown', event => {
             return;
         }
 
-        if (finger && !moved && Math.abs(move.clientX - event.clientX) < 10) {
-            // A finger held on both thumbs can't scroll the page, so a swipe up or down lets go rather than focusing.
-            if (pressedThumb && Math.abs(move.clientY - event.clientY) >= 10) {
+        if (finger && !moved && Math.abs(along(move) - along(event)) < 10) {
+            // A finger held on both thumbs can't scroll the page, so a swipe across the track lets go rather than
+            // focusing.
+            if (pressedThumb && Math.abs(across(move) - across(event)) >= 10) {
                 where.releasePointerCapture(event.pointerId);
             }
 
@@ -98,7 +104,7 @@ document.addEventListener('pointerdown', event => {
         }
 
         moved = true;
-        const at = valueAt(move.clientX);
+        const at = valueAt(move);
         // The choice follows the pointer back past the press, and the thumb left behind returns, so a wobble can't
         // lock in the wrong thumb.
         const choice = !onThumbs ? input : at - pressed <= -step / 2 ? start : at - pressed >= step / 2 ? end : input;

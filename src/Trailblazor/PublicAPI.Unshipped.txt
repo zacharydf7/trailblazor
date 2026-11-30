@@ -2723,6 +2723,8 @@ Trailblazor.TbSliderBase<TValue>.ShowValue.set -> void
 Trailblazor.TbSliderBase<TValue>.Step.get -> decimal
 Trailblazor.TbSliderBase<TValue>.Step.set -> void
 Trailblazor.TbSliderBase<TValue>.TbSliderBase() -> void
+Trailblazor.TbSliderBase<TValue>.Vertical.get -> bool
+Trailblazor.TbSliderBase<TValue>.Vertical.set -> void
 Trailblazor.TbSliderBase<TValue>.OnValueCommitted.get -> Microsoft.AspNetCore.Components.EventCallback<TValue>
 Trailblazor.TbSliderBase<TValue>.OnValueCommitted.set -> void
 Trailblazor.TbSortable<TItem>

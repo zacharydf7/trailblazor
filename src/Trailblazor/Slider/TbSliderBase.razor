@@ -15,7 +15,7 @@
     private protected RenderFragment Layout(string? labelFor, double? from, double to, RenderFragment thumbs) =>
         @<div @attributes="RootAttributes" style="@Style" data-commits="@Commits"
               class="@ClassNames.Join("tb-slider", ClassNames.Modifier("tb-slider", Size),
-                         from is null ? null : "tb-slider--range",
+                         from is null ? null : "tb-slider--range", Vertical ? "tb-slider--vertical" : null,
                          ShowsInvalid ? "tb-slider--invalid" : null, CantChange ? "tb-slider--disabled" : null,
                          Class)">
             @if (ShownLabel is not null)
@@ -42,7 +42,7 @@
             @Messages(Classes?.Helper, Classes?.Status, Classes?.Error)
         </div>;
 
-    // A thumb's value, shown above it when ShowValue is set.
+    // A thumb's value, shown above it, or before it on a vertical slider, when ShowValue is set.
     private protected RenderFragment Bubble(double at, string text) =>
         @<text>
             @if (ShowValue)

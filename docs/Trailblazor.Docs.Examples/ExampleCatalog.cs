@@ -9791,7 +9791,8 @@ public static class ExampleCatalog
             ],
             Related = ["number-field", "radio-group", "form"],
             Pattern = new("slider", "https://www.w3.org/WAI/ARIA/apg/patterns/slider/"),
-            RightToLeftKeys = "Left raises the value and Right lowers it, so the thumb moves the way the key points.",
+            RightToLeftKeys = "Left raises the value and Right lowers it, so the thumb moves the way the key points. A "
+                + "vertical slider isn't flipped, so Up and Right still raise the value.",
             Sections =
             [
                 new("value", "Value", "`ShowValue` shows the value above the thumb, and `ValueFormatter` sets its "
@@ -9806,9 +9807,15 @@ public static class ExampleCatalog
                     + "overlap, separate in the direction they're dragged. `Labels.Start` and `Labels.End` name the "
                     + "thumbs.",
                     typeof(SliderRangeExample)),
+                new("vertical", "Vertical", "On a slider or a range slider, `Vertical` runs the track up from `Min` at "
+                    + "the bottom, which suits a level in a narrow panel or toolbar. Up and Right raise the value, and "
+                    + "right-to-left text doesn't flip the direction. Marks sit beside the track, and the shown value "
+                    + "sits before it. `--tb-slider-length` sets how tall it is, 12rem by default.",
+                    typeof(SliderVerticalExample)),
                 new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`, and scales the thumb, the track and the "
-                    + "label. The slider stays at least 24 pixels high, so it is still easy to press. Unlike other "
-                    + "components' sizes, a slider's don't change with density.",
+                    + "label. The slider stays at least 24 pixels across its track (high, or wide when vertical), so "
+                    + "it is still easy to press. Unlike other components' sizes, a slider's don't change with "
+                    + "density.",
                     typeof(SliderSizeExample)),
                 new("validation", "Validation", "The thumb always sits on a value, so `Required` only catches a "
                     + "nullable slider still bound to `null`. `Validation` checks the value once it is changed or its "
@@ -9843,6 +9850,7 @@ public static class ExampleCatalog
                 "`ValueFormatter` sets the text screen readers hear for the value (`aria-valuetext`).",
                 "Screen readers read a `ReadOnly` thumb as read only.",
                 "Mark labels aren't read out, so use `ValueFormatter` when the words matter.",
+                "On a `Vertical` slider, screen readers hear that it runs vertically (`aria-orientation`).",
                 "A validation message that appears as someone moves a thumb is read out once, and a failed submit "
                     + "reads none out, as on a [text field](components/text-field).",
             ],
@@ -9855,6 +9863,9 @@ public static class ExampleCatalog
             Notes =
             [
                 new("A value outside `Min` and `Max` shows at the nearest end."),
+                new("A vertical slider leaves room for a shown value of about six characters before its track, and for "
+                    + "mark labels of about eight characters beside it. Longer text reaches past the slider's edge, so "
+                    + "leave space there."),
                 new("While the thumb moves, `ValueChanged` is raised at most every 50 ms, and once more when it stops, so "
                     + "a drag over a slow link doesn't send a message per frame. `OnValueCommitted` always has the value "
                     + "where the thumb was let go."),
@@ -9882,10 +9893,10 @@ public static class ExampleCatalog
                 new("label", "The slider's label."),
                 new("helper", "The help text under the slider."),
                 new("error", "The validation message, shown while the value is invalid."),
-                new("value", "The value shown above each thumb."),
+                new("value", "The value shown above each thumb, or before it on a vertical slider."),
                 new("track", "The track the thumbs move along."),
                 new("fill", "The part of the track up to the value, or between a range's two values."),
-                new("mark", "A tick mark under the track, with an optional label."),
+                new("mark", "A tick mark under the track, or beside a vertical one, with an optional label."),
                 new("input", "A single slider's range input."),
                 new("start-thumb", "A range slider's input for its low end."),
                 new("end-thumb", "A range slider's input for its high end."),
@@ -9905,6 +9916,8 @@ public static class ExampleCatalog
                 "In bUnit, `cut.Tb().Slider(\"Map brightness\").SetAsync(80)` moves the slider as a drag does, "
                     + "landing on the nearest step, and `Value` reads it.",
                 "In bUnit, `Range` reads a range slider's thumbs.",
+                "`SetAsync` in both packages doesn't depend on which way the track runs, so it moves a `Vertical` "
+                    + "slider the same way.",
             ],
         },
         new("radio-group", "Radio group", ExampleCategory.Inputs,

@@ -28,13 +28,19 @@ public abstract partial class TbSliderBase<[DynamicallyAccessedMembers(Dynamical
     [Parameter]
     public decimal Step { get; set; } = 1;
 
-    /// <summary>Shows each thumb's value above it.</summary>
+    /// <summary>Shows each thumb's value above it, or before it on a vertical slider.</summary>
     [Parameter]
     public bool ShowValue { get; set; }
 
-    /// <summary>Tick marks under the track, with optional labels.</summary>
+    /// <summary>Tick marks under the track, or beside a vertical one, with optional labels.</summary>
     [Parameter]
     public IReadOnlyList<SliderMark>? Marks { get; set; }
+
+    /// <summary>Runs the track up from <see cref="Min"/> at the bottom. Up and Right raise the value, and right-to-left
+    /// text doesn't flip the direction. The <c>--tb-slider-length</c> token sets how tall it is, 12rem by default.
+    /// </summary>
+    [Parameter]
+    public bool Vertical { get; set; }
 
     /// <summary>Raised once the user lets go of a thumb, or finishes moving it with the keyboard, with the value it
     /// settled on; <c>ValueChanged</c> is raised as the thumb moves.</summary>
@@ -75,6 +81,8 @@ public abstract partial class TbSliderBase<[DynamicallyAccessedMembers(Dynamical
     // Where a number sits along the track, from 0 at the start to 1 at the end.
     private protected double Fraction(decimal number) =>
         Min == Max ? 0 : (double)((Math.Clamp(number, Min, Max) - Min) / (Max - Min));
+
+    private protected string? Orientation => Vertical ? "vertical" : null;
 
     // A track with only one value leaves nothing to choose, so the thumb can't move.
     private protected override bool CantChange => Disabled || Min == Max;

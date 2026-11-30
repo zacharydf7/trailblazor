@@ -58,6 +58,21 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Sliders_ShouldMoveByValue_WhenVertical()
+    {
+        var single = Render<TbSlider<int>>(parameters => parameters.Add(field => field.Label, "Volume")
+            .Add(field => field.Vertical, true).Add(field => field.Step, 10));
+        var range = Render<TbRangeSlider<int>>(parameters => parameters.Add(field => field.Label, "Band")
+            .Add(field => field.Vertical, true).Add(field => field.Value, new(20, 40)).Add(field => field.Step, 10));
+
+        await single.Tb().Slider("Volume").SetAsync(70);
+        await range.Tb().RangeSlider("Band").SetAsync(60, 90);
+
+        Assert.Equal(70, single.Tb().Slider("Volume").Value);
+        Assert.Equal((60m, 90m), range.Tb().RangeSlider("Band").Range);
+    }
+
+    [Fact]
     public async Task RangeSlider_ShouldMoveTheEndFirst_WhenTheStartSnapsPastAnEndBetweenSteps()
     {
         var cut = Render<TbRangeSlider<int>>(parameters => parameters.Add(field => field.Label, "Elevation")
