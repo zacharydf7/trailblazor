@@ -39,7 +39,7 @@ src/
   Trailblazor.Testing/       bUnit setup for consumers: this.AddTrailblazor()
   Trailblazor.Testing.Playwright/  Playwright helpers for consumers: page.Tb().Select("Size").ChooseAsync("Medium")
 docs/Trailblazor.Docs/       WebAssembly docs site
-tools/Trailblazor.Icons.Generator/  writes the icon pack's classes from the Material Symbols npm package
+tools/Trailblazor.Icons.Generator/  writes an icon class from a folder of SVG files, and the Material pack's classes
 tests/
   Trailblazor.Tests/         bUnit unit tests
   Trailblazor.Analyzers.Tests/  analyzer tests, on generated code and on a real Razor build

@@ -1,79 +1,98 @@
-using System.Text;
 using System.Text.RegularExpressions;
+using Trailblazor;
+using Trailblazor.Icons.Generator;
 
-// Writes Trailblazor.Icons.Material's icon classes from an unpacked @material-symbols/svg-400 npm package:
-// dotnet run --project tools/Trailblazor.Icons.Generator -- <package folder> src/Trailblazor.Icons.Material
-if (args.Length != 2)
+// Writes a static class of icons from a folder of SVG files, or Trailblazor.Icons.Material's classes from an unpacked
+// @material-symbols/svg-400 npm package:
+// dotnet run --project tools/Trailblazor.Icons.Generator -- svg <folder> <output file> --class AppIcons --namespace App
+// dotnet run --project tools/Trailblazor.Icons.Generator -- material <package folder> src/Trailblazor.Icons.Material
+const string Usage = """
+    Usage:
+      svg <folder of SVG files> <output .cs file> --class <name> --namespace <namespace> [--view-box "<box>"]
+          [--stroke <width>]
+      material <unpacked @material-symbols/svg-400 package folder> <output folder>
+    """;
+
+try
 {
-    Console.Error.WriteLine("Usage: <unpacked @material-symbols/svg-400 package folder> <output folder>");
+    switch (args)
+    {
+        case ["svg", var folder, var output, .. var options] when Options(options) is { } named
+            && named.TryGetValue("--class", out var className) && named.TryGetValue("--namespace", out var space):
+            var origin = Path.GetFileName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)));
+            var icons = IconSet.Read(folder, named.GetValueOrDefault("--view-box"), named.GetValueOrDefault("--stroke"));
+            File.WriteAllText(output, IconSet.Source(origin, space, null, className,
+                $"Icons made from the SVG files in {origin}.",
+                icons.Select(icon => KeyValuePair.Create(icon.Key, IconSet.Expression(icon.Value)))));
+            Console.WriteLine($"Wrote {icons.Count} icons to {output}.");
+            return 0;
+        case ["material", var package, var output]:
+            WriteMaterial(package, output);
+            return 0;
+        default:
+            Console.Error.WriteLine(Usage);
+            return 1;
+    }
+}
+catch (Exception exception) when (exception is InvalidOperationException or IOException)
+{
+    Console.Error.WriteLine(exception.Message);
     return 1;
 }
 
-var (package, output) = (args[0], args[1]);
-var version = Regex.Match(File.ReadAllText(Path.Combine(package, "package.json")), "\"version\": \"([^\"]+)\"")
-    .Groups[1].Value;
-
-foreach (var style in new[] { "Outlined", "Rounded", "Sharp" })
+// Each option with its value, or null when one has none or isn't known.
+static Dictionary<string, string>? Options(string[] options)
 {
-    var folder = Path.Combine(package, style.ToLowerInvariant());
-    var names = Directory.GetFiles(folder, "*.svg").Select(Path.GetFileNameWithoutExtension)
-        .Where(name => !name!.EndsWith("-fill", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
-    var plain = new StringBuilder();
-    var filled = new StringBuilder();
-    foreach (var name in names)
+    string[] known = ["--class", "--namespace", "--view-box", "--stroke"];
+    if (options.Length % 2 != 0)
     {
-        var path = PathOf(Path.Combine(folder, $"{name}.svg"));
-        var filledPath = PathOf(Path.Combine(folder, $"{name}-fill.svg"));
-        var property = PropertyName(name!);
-        plain.AppendLine($"        public static Icon {property} => new(\"<path d=\\\"{path}\\\" />\", ViewBox);");
-        filled.AppendLine(filledPath == path
-            ? $"        public static Icon {property} => {style}.{property};"
-            : $"        public static Icon {property} => new(\"<path d=\\\"{filledPath}\\\" />\", ViewBox);");
+        return null;
     }
 
-    Write(style, $"Material Symbols in the {style} style.", plain);
-    Write($"{style}Filled", $"Material Symbols in the {style} style, filled.", filled);
+    var named = options.Chunk(2).ToDictionary(option => option[0], option => option[1]);
+    return named.Keys.All(known.Contains) ? named : null;
 }
 
-return 0;
-
-// Every icon in the package is one path on the same 960-unit grid.
-static string PathOf(string file)
+static void WriteMaterial(string package, string output)
 {
-    var svg = File.ReadAllText(file);
-    var paths = Regex.Matches(svg, "<path d=\"([^\"]+)\"/>");
-    if (paths.Count != 1 || !svg.Contains("viewBox=\"0 -960 960 960\"", StringComparison.Ordinal))
+    var version = Regex.Match(File.ReadAllText(Path.Combine(package, "package.json")), "\"version\": \"([^\"]+)\"")
+        .Groups[1].Value;
+    foreach (var style in new[] { "Outlined", "Rounded", "Sharp" })
+    {
+        var folder = Path.Combine(package, style.ToLowerInvariant());
+        var names = Directory.GetFiles(folder, "*.svg").Select(Path.GetFileNameWithoutExtension).OfType<string>()
+            .Where(name => !name.EndsWith("-fill", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
+        var plain = new List<KeyValuePair<string, string>>();
+        var filled = new List<KeyValuePair<string, string>>();
+        foreach (var name in names)
+        {
+            var path = MaterialPath(Path.Combine(folder, $"{name}.svg"));
+            var filledPath = MaterialPath(Path.Combine(folder, $"{name}-fill.svg"));
+            var property = IconSet.PropertyName(name)!;
+            plain.Add(KeyValuePair.Create(property, $"new({IconSet.Literal(path)}, ViewBox)"));
+            filled.Add(KeyValuePair.Create(property, filledPath == path
+                ? $"{style}.{property}"
+                : $"new({IconSet.Literal(filledPath)}, ViewBox)"));
+        }
+
+        Write(style, $"Material Symbols in the {style} style.", plain);
+        Write($"{style}Filled", $"Material Symbols in the {style} style, filled.", filled);
+    }
+
+    void Write(string className, string summary, List<KeyValuePair<string, string>> properties) =>
+        File.WriteAllText(Path.Combine(output, $"MaterialSymbols.{className}.g.cs"),
+            IconSet.Source($"@material-symbols/svg-400 {version}", "Trailblazor.Icons.Material", "MaterialSymbols",
+                className, summary, properties));
+}
+
+// Every icon in the package is one path on the same 960-unit grid, which MaterialSymbols.ViewBox holds.
+static string MaterialPath(string file)
+{
+    var icon = IconSet.Load(file);
+    if (icon.ViewBox != "0 -960 960 960" || !Regex.IsMatch(icon.Svg, "^<path d=\"[^\"]+\" />$"))
     {
         throw new InvalidOperationException($"{file} isn't a single path on the 960-unit grid.");
     }
 
-    return paths[0].Groups[1].Value;
-}
-
-// add_circle becomes AddCircle, and 10k becomes _10k, since a name can't start with a digit.
-static string PropertyName(string name)
-{
-    var pascal = string.Concat(name.Split('_').Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
-    return char.IsDigit(pascal[0]) ? $"_{pascal}" : pascal;
-}
-
-void Write(string className, string summary, StringBuilder properties)
-{
-    var file = new StringBuilder()
-        .AppendLine("// <auto-generated>")
-        .AppendLine($"// Made by tools/Trailblazor.Icons.Generator from @material-symbols/svg-400 {version}.")
-        .AppendLine("// </auto-generated>")
-        .AppendLine("#pragma warning disable CS1591")
-        .AppendLine()
-        .AppendLine("namespace Trailblazor.Icons.Material;")
-        .AppendLine()
-        .AppendLine("public static partial class MaterialSymbols")
-        .AppendLine("{")
-        .AppendLine($"    /// <summary>{summary}</summary>")
-        .AppendLine($"    public static class {className}")
-        .AppendLine("    {")
-        .Append(properties)
-        .AppendLine("    }")
-        .AppendLine("}");
-    File.WriteAllText(Path.Combine(output, $"MaterialSymbols.{className}.g.cs"), file.ToString());
+    return icon.Svg;
 }
