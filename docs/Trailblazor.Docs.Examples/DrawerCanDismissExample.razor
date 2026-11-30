@@ -1,35 +1,36 @@
+@inject IDialogService Dialogs
+
 <TbButton Variant="Variant.Outlined" OnClick="() => _open = true">Trip note</TbButton>
 
-<TbDrawer @bind-Open="_open" Title="Trip note" Width="28rem" CanDismiss="CanDismiss">
-    <TbStack Gap="3">
-        <TbTextField Label="Note" @bind-Value="_draft" UpdateOnInput />
-        @if (_warned)
-        {
-            <TbText>Save or discard the note before closing.</TbText>
-        }
-    </TbStack>
+<TbDrawer @bind-Open="_open" Title="Trip note" Width="28rem" CanDismiss="CanDismissAsync">
+    <TbTextField Label="Note" @bind-Value="_draft" UpdateOnInput />
     <TbDialogActions>
-        <TbButton Variant="Variant.Text" OnClick="Discard">Discard</TbButton>
         <TbButton OnClick="Save">Save</TbButton>
     </TbDialogActions>
 </TbDrawer>
 
 @code {
     private bool _open;
-    private bool _warned;
     private string? _note = "Bring the ford map.";
     private string? _draft = "Bring the ford map.";
 
-    // Escape, the backdrop and the close button ask first; a changed note keeps the drawer open. A Func isn't an
-    // EventCallback, so the page draws the warning itself.
-    private Task<bool> CanDismiss(DialogDismissReason reason)
+    // Escape, the backdrop and the close button ask first; a changed note is kept unless the user discards it.
+    private async Task<bool> CanDismissAsync(DialogDismissReason reason)
     {
-        _warned = _draft != _note;
-        StateHasChanged();
-        return Task.FromResult(!_warned);
+        if (_draft == _note)
+        {
+            return true;
+        }
+
+        var discard = await Dialogs.ConfirmAsync("Discard the changes?", "The note hasn't been saved.", "Discard",
+            "Keep editing", Tone.Danger);
+        if (discard)
+        {
+            _draft = _note;
+        }
+
+        return discard;
     }
 
-    private void Save() => (_note, _warned, _open) = (_draft, false, false);
-
-    private void Discard() => (_draft, _warned, _open) = (_note, false, false);
+    private void Save() => (_note, _open) = (_draft, false);
 }

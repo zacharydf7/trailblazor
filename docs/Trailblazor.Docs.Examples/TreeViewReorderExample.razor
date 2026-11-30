@@ -1,5 +1,5 @@
-@* Rows that only change order: each row's top half goes before it and its bottom half after. The tent always goes
-   in first, so its row can't be dragged. *@
+@* Rows that only change order: each row's top half goes before it and its bottom half after. The tent's row can't
+   be moved, though other rows can still go before it. *@
 <TbTreeView TItem="string" TKey="string" AriaLabel="Packing order" Items="_items" KeySelector="item => item"
             ItemText="item => item" MovePositions="TreeMovePositions.Before | TreeMovePositions.After" OnMove="Move"
             ItemMovable="@(item => item != "Tent")" />

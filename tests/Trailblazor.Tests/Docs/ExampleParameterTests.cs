@@ -5,8 +5,9 @@ using Trailblazor.Docs.Examples;
 
 namespace Trailblazor.Tests.Docs;
 
-// Every public component parameter is set in an example, a recipe, a guide or a page's controls, so a reader can see
-// what it does. A parameter declared on a base class counts as shown when any component that inherits it shows it.
+// Checks that every public component parameter is set in an example, a recipe, a guide or a page's controls, so a
+// reader can see what it does, or is listed below with a reason. A parameter declared on a base class counts as shown
+// when any component that inherits it shows it.
 public partial class ExampleParameterTests
 {
     private static readonly string[] Everywhere = ["Class", "Style", "Classes", "TelemetryName"];
@@ -29,7 +30,7 @@ public partial class ExampleParameterTests
 
     private const string Plain = "Its effect is plain from its name, and its API row says the rest.";
 
-    private const string Wording = "Rewords one built-in string, as the localization guide shows for built-in text.";
+    private const string Wording = "Rewords one built-in string, which the localization guide covers.";
 
     // Parameters no example sets, keyed by the type that declares them, each with the reason.
     private static readonly Dictionary<string, string> Allowlist = new()
@@ -135,7 +136,8 @@ public partial class ExampleParameterTests
             + "can't show.",
         ["TbMarkdownEditor.Schema"] = "Takes a `RichTextSchema`, which the rich text guide shows.",
         ["TbStep.Key"] = "Defaults to the step's title, which the stepper examples key their steps by.",
-        ["TbTab.HeaderAttributes"] = "Adds attributes for a tour or a script to find a tab by, which shows nothing.",
+        ["TbTab.HeaderAttributes"] = "Adds attributes for a tour or a script to find a tab by, which has no visible "
+            + "effect.",
     };
 
     // Parameters still waiting for an example.
@@ -155,32 +157,40 @@ public partial class ExampleParameterTests
         var missing = Unshown().Where(parameter => !Allowlist.ContainsKey(parameter)
             && !Shared.ContainsKey(parameter.Split('.')[1]) && !NotYetShown.Contains(parameter)).ToList();
 
-        Assert.True(missing.Count == 0, $"No example sets {string.Join(", ", missing)}.");
+        Assert.True(missing.Count == 0, $"No example sets {string.Join(", ", missing)}. Show each in an example, or "
+            + "add it to the allowlist with a reason.");
     }
 
     [Fact]
     public void ExampleCatalog_ShouldAllowlistOnlyParametersNoExampleShows_WhenCalled()
     {
         var shown = Allowlist.Keys.Concat(NotYetShown).Except(Unshown()).ToList();
+        var gone = Shared.Keys.Except(Parameters().Select(parameter => parameter.Property.Name)).ToList();
 
-        Assert.True(shown.Count == 0, $"An example sets {string.Join(", ", shown)}, so the allowlist can drop them.");
+        Assert.True(shown.Count == 0,
+            $"An example now sets {string.Join(", ", shown)}, so remove them from Allowlist or NotYetShown.");
+        Assert.True(gone.Count == 0, $"No component has {string.Join(", ", gone)}, so remove them from Shared.");
     }
 
     private static List<string> Unshown()
     {
         var used = UsedParameters();
-        var components = typeof(TbButton).Assembly.GetExportedTypes()
-            .Where(type => type.IsAssignableTo(typeof(IComponent)) && !type.IsAbstract);
-        var parameters = components.SelectMany(component => component.GetProperties()
-            .Where(property => Attribute.IsDefined(property, typeof(ParameterAttribute), true)
-                && !Everywhere.Contains(property.Name)
-                && property.GetCustomAttribute<ParameterAttribute>(true)!.CaptureUnmatchedValues is false)
-            .Select(property => (Key: $"{NameOf(property.GetMethod!.GetBaseDefinition().DeclaringType!)}"
-                + $".{property.Name}", Shown: used.Contains((NameOf(component), property.Name)))));
+        var parameters = Parameters().Select(parameter => (Key: $"{NameOf(parameter.Property.GetMethod!
+            .GetBaseDefinition().DeclaringType!)}.{parameter.Property.Name}",
+            Shown: used.Contains((NameOf(parameter.Component), parameter.Property.Name))));
 
         return [.. parameters.GroupBy(parameter => parameter.Key)
             .Where(group => !group.Any(parameter => parameter.Shown)).Select(group => group.Key).Order()];
     }
+
+    private static IEnumerable<(Type Component, PropertyInfo Property)> Parameters() =>
+        typeof(TbButton).Assembly.GetExportedTypes()
+            .Where(type => type.IsAssignableTo(typeof(IComponent)) && !type.IsAbstract)
+            .SelectMany(component => component.GetProperties()
+                .Where(property => Attribute.IsDefined(property, typeof(ParameterAttribute), true)
+                    && !Everywhere.Contains(property.Name)
+                    && property.GetCustomAttribute<ParameterAttribute>(true)!.CaptureUnmatchedValues is false)
+                .Select(property => (component, property)));
 
     // Each component and parameter an example, recipe or guide sets in markup, and each a page's controls change.
     private static HashSet<(string Component, string Parameter)> UsedParameters()

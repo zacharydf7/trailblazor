@@ -1,5 +1,7 @@
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Docs;
 
@@ -7,8 +9,10 @@ namespace Trailblazor.Tests.Docs;
 public class OverlayExampleTests : DocsTest
 {
     [Fact]
-    public async Task DrawerCanDismissExample_ShouldStayOpenAndSayWhy_WhenClosedWithAnUnsavedNote()
+    public async Task DrawerCanDismissExample_ShouldAskAndStayOpen_WhenClosedWithAnUnsavedNoteThatIsKept()
     {
+        var dialogs = Services.GetRequiredService<FakeDialogService>();
+        dialogs.Answer = _ => false;
         var cut = Render<DrawerCanDismissExample>();
         var note = cut.Tb().Dialog("Trip note");
         await cut.Tb().Button("Trip note").ClickAsync();
@@ -17,7 +21,7 @@ public class OverlayExampleTests : DocsTest
         await note.CancelAsync();
 
         Assert.True(note.IsOpen);
-        Assert.Contains("Save or discard the note before closing.", cut.Markup);
+        Assert.Equal("Discard the changes?", dialogs.LastConfirm().Title);
     }
 
     [Fact]

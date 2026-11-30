@@ -11,7 +11,7 @@ public class FeedbackExampleTests : DocsTest
     {
         var cut = Render<AsyncContentFailedContentExample>();
 
-        cut.WaitForAssertion(() => Assert.Contains("The ranger station didn't answer.", cut.Markup),
+        cut.WaitForAssertion(() => Assert.Contains("The ranger station didn't answer", cut.Markup),
             TimeSpan.FromSeconds(5));
         Assert.Equal("Failed loads: 1", cut.Find("output").TextContent);
         await Button(cut, "Try again").ClickAsync(new());

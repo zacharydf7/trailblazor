@@ -770,11 +770,11 @@ public static class ExampleCatalog
                     + "check one from users or data with `TbQrCode.CanEncode` first.", typeof(QrCodeExample)),
                 new("barcode", "Barcode", "`Format` is `Code128`, the default, for printable ASCII text, or `Ean13` "
                     + "for a 13-digit product number: give 12 digits and the check digit is added, or all 13 and it's "
-                    + "checked. `ShowText` prints the value under the bars. Each module is 2 pixels wide unless "
-                    + "`Width` sets the width or a narrower container shrinks the barcode to fit, and `Height` sets "
-                    + "the bars' height, as on the shuttle ticket, which `AriaLabel` names in place of its value. A "
-                    + "value the format can't hold throws, so check one from users or data with "
-                    + "`TbBarcode.CanEncode` first.",
+                    + "checked. `ShowText`, on by default, prints the value under the bars. Each module is 2 pixels "
+                    + "wide unless `Width` sets the width or a narrower container shrinks the barcode to fit, and "
+                    + "`Height` sets the bars' height, as on the shuttle ticket. `AriaLabel` names that ticket in "
+                    + "place of its value, and `ShowText=\"false\"` leaves its value off. A value the format can't "
+                    + "hold throws, so check one from users or data with `TbBarcode.CanEncode` first.",
                     typeof(BarcodeExample)),
             ],
             Api = [typeof(TbQrCode), typeof(TbBarcode)],
@@ -5249,8 +5249,9 @@ public static class ExampleCatalog
                     + "640px, `SpanMd` from 768px, `SpanLg` from 1024px and `SpanXl` from 1280px.",
                     typeof(GridExample)),
                 new("offsets", "Offsets", "`Offset` leaves columns empty before an item, and `OffsetSm`, `OffsetMd`, "
-                    + "`OffsetLg` and `OffsetXl` take over from 640px, 768px, 1024px and 1280px, as the last item's "
-                    + "do with its spans to keep it centered. An offset doesn't change the reading order.",
+                    + "`OffsetLg` and `OffsetXl` take over from 640px, 768px, 1024px and 1280px. The last item "
+                    + "changes its offset with its span at each width to stay centered. An offset doesn't change the "
+                    + "reading order.",
                     typeof(GridOffsetExample)),
                 new("auto-and-grow", "Sizing to content", "`GridSpan.Auto` sizes an item to its content, and "
                     + "`GridSpan.Grow` takes what's left of its row. An item that doesn't fit starts the next row.",
@@ -6554,12 +6555,13 @@ public static class ExampleCatalog
                 new("zoom-from-code", "Zoom from code", "`@bind-Zoom` and `@bind-Fit` read and set the zoom and the "
                     + "fit. A fit sets the zoom itself, again whenever the box or the content resizes, until the user "
                     + "zooms, which sets the fit back to `None`. `ShowControls=\"false\"` leaves the controls to the "
-                    + "app, as here, and `DragToPan=\"false\"` leaves the box to scroll as any other does, for content "
-                    + "whose text people select.", typeof(ViewportZoomExample)),
+                    + "app, as here. `DragToPan=\"false\"` leaves the box to scroll as any other does, for content "
+                    + "whose text people select, as [Zoom limits and selectable text](components/viewport#zoom-limits) "
+                    + "shows.", typeof(ViewportZoomExample)),
                 new("zoom-limits", "Zoom limits and selectable text", "`MinZoom` and `MaxZoom` set how far the content "
-                    + "zooms out and in, here from 50% to 200%, and `ZoomStep` what each zoom in multiplies the zoom "
-                    + "by, here 1.5. With `DragToPan=\"false\"`, a drag selects the notice's text instead of panning, "
-                    + "and the box scrolls as any other does.", typeof(ViewportLimitsExample)),
+                    + "zooms out and in, here from 50% to 200%, and `ZoomStep` the factor each step multiplies the "
+                    + "zoom by, here 1.5. With `DragToPan=\"false\"`, a drag selects the notice's text instead of "
+                    + "panning, and the box scrolls as any other does.", typeof(ViewportLimitsExample)),
             ],
             Api = [typeof(TbViewport), typeof(ViewportFit), typeof(ViewportLabels)],
             Keyboard =
@@ -7987,9 +7989,9 @@ public static class ExampleCatalog
                     typeof(FormCheckStatusExample)),
                 new("status-template", "Your own check status", "`CheckingMessage` words the text shown while a "
                     + "check runs, and `StatusIcons` swaps the icons, here a trail mark once the permit passes; an "
-                    + "icon left null keeps the app's. `StatusTemplate` draws the checking and valid status yourself, "
-                    + "as the campsite field does, and the input's description includes what it draws. Every field "
-                    + "takes them.", typeof(FormStatusTemplateExample)),
+                    + "icon left null keeps the app's. `StatusTemplate` draws the checking and valid status your "
+                    + "own way, as the campsite field does, and the input's description includes what it draws. "
+                    + "Every field takes them.", typeof(FormStatusTemplateExample)),
                 new("model-and-annotations", "Model and data annotations", "`Model` and `DataAnnotations` check a "
                     + "class's annotations alongside the fields' own checks. Here each field's `Required` covers "
                     + "empty values, and the annotations cover the rest.", typeof(FormModelExample)),
@@ -8355,8 +8357,8 @@ public static class ExampleCatalog
                     + "surrounds it, such as a filter above a list, `AriaLabel` names it for screen readers. A visible "
                     + "label is better wherever there's room.", typeof(TextFieldAriaLabelExample)),
                 new("when-focus-leaves", "When focus comes and goes", "`OnFocus` runs when focus moves into the "
-                    + "field and `OnBlur` when it leaves, which suits checking or saving what was entered as someone "
-                    + "moves on.", typeof(TextFieldBlurExample)),
+                    + "field. `OnBlur` runs when it leaves, which suits checking or saving what was entered as "
+                    + "someone moves on.", typeof(TextFieldBlurExample)),
             ],
             Api = [typeof(TbTextField<>), typeof(TextFieldLabels), typeof(FieldClasses)],
             Telemetry =
@@ -10558,7 +10560,8 @@ public static class ExampleCatalog
                     + "while checks cascade; the checkbox checks the items inside it, including those that load "
                     + "later, but the heading isn't part of the value. The value lists keys in tree order, except "
                     + "that with `LoadChildren` the keys of loaded items come after the rest. The filter, "
-                    + "`LoadChildren` and `UnmatchedText` work as they do for one item.",
+                    + "`LoadChildren` and `UnmatchedText` work as they do for one item. `InitialExpandDepth` sets "
+                    + "how many levels start open, here the first.",
                     typeof(MultiTreeSelectExample)),
                 new("limit", "A limit on choices", "`MaxSelected` caps how many items a `TbMultiTreeSelect` takes. "
                     + "Each item whose check would pass the limit is disabled until another is unchecked. With "
@@ -10922,8 +10925,8 @@ public static class ExampleCatalog
                     + "`Text`, its `Value` and the `Children` under it. Choosing one with children opens their list "
                     + "beside it; choosing one at the end of a path makes its `Value` the field's value, and the "
                     + "field shows the path, joined by `Separator`. Typing searches every level and lists the "
-                    + "paths that match. `AllowParents` lets any choice be the value, and `Disabled` on an item keeps "
-                    + "it from being chosen, as High peaks is here.", typeof(CascaderExample)),
+                    + "paths that match. `Disabled` on an item keeps it from being chosen, as High peaks is here.",
+                    typeof(CascaderExample)),
                 new("parents", "Choosing a level above", "`AllowParents` lets any choice be the value, not only one "
                     + "at the end of a path, so a whole region or trail can be surveyed; choosing one with more "
                     + "under it also opens its list. `Separator` joins the path, here with ›, and `Placeholder` shows "
@@ -14282,8 +14285,9 @@ public static class ExampleCatalog
                     + "open, with no backdrop, so people can pick another item and see it in the same drawer.",
                     typeof(DrawerNonModalExample)),
                 new("can-dismiss", "Keeping unsaved changes", "`CanDismiss` is asked when people press Escape, click "
-                    + "the backdrop or press the close button; return false to keep the drawer open, such as while a "
-                    + "note has unsaved changes, as here. Setting `Open` to false doesn't ask. `Width` sets the "
+                    + "the backdrop or press the close button; return false to keep the drawer open. Here a note with "
+                    + "unsaved changes asks first whether to discard them. Setting `Open` to false doesn't ask. "
+                    + "`Width` sets the "
                     + "drawer's width, here 28rem.", typeof(DrawerCanDismissExample)),
             ],
             Api =
@@ -14753,7 +14757,8 @@ public static class ExampleCatalog
                     typeof(PopconfirmExample)),
                 new("slow", "A slow action", "The confirm button shows it's busy until `OnConfirm` finishes, and then "
                     + "the confirmation closes. `Icon` makes the trigger an icon button, named by `AriaLabel`. "
-                    + "`Trigger` takes a button of your own, as on a [popover](components/popover#custom-trigger).",
+                    + "`Trigger` takes a button of your own, as "
+                    + "[Your own trigger and content](components/popconfirm#trigger-and-content) shows.",
                     typeof(PopconfirmSlowExample)),
                 new("trigger-and-content", "Your own trigger and content", "`Trigger` takes your own button in place "
                     + "of the built-in one; put `@attributes=\"context.Attributes\"` on it. Content inside the "
@@ -15480,8 +15485,8 @@ public static class ExampleCatalog
                     + "`TreeMovePositions.Before | TreeMovePositions.After`, a drop on a row's top half goes before it "
                     + "and on its bottom half after it. Alt+Shift+Right, which would move a row into the one above, "
                     + "does nothing. In a nested tree, rows can still move to another parent; refuse that with "
-                    + "`CanMove` to keep them where they are. `ItemMovable` turns dragging off for single rows, here "
-                    + "the tent, which always goes in first.",
+                    + "`CanMove` to keep them where they are. `ItemMovable` keeps single rows from moving, by drag "
+                    + "or keys, here the tent.",
                     typeof(TreeViewReorderExample)),
                 new("file-into", "Drop onto a row", "With `TreeMovePositions.Inside`, a drop anywhere on a row files "
                     + "what moved under it. Alt+Shift with Up or Down files the row into the nearest row above or "
@@ -16059,9 +16064,9 @@ public static class ExampleCatalog
                 new("custom-editor", "A custom cell editor", "`EditTemplate` draws the field a cell is edited with, "
                     + "here a rating for Scenery. Its context holds the row's `Item` and the `Value` being edited, "
                     + "which `SetValue` changes; `SaveAsync` and `CancelAsync` end the edit as Enter and Escape do. "
-                    + "`Error` holds why the last save failed, here the column's `Validate` turning down no stars, for "
-                    + "the field to show. Give the field an `AriaLabel` that names the row, since the cell has no "
-                    + "visible label.", typeof(DataGridEditTemplateExample)),
+                    + "`Error` holds why the last save failed, for the field to show: here the column's `Validate` "
+                    + "refuses a rating of no stars. Give the field an `AriaLabel` that names the row, since the cell "
+                    + "has no visible label.", typeof(DataGridEditTemplateExample)),
                 new("edit-button", "Edit from a button", "An app's own button, such as an Edit button in an action "
                     + "column, calls `StartEditAsync(item, columnId)` to start an edit in that cell, or, without a "
                     + "column id, in the first editable one. `CancelEditAsync()` cancels the open edit, but focus "
@@ -16128,7 +16133,7 @@ public static class ExampleCatalog
                     typeof(DataGridAddExample)),
                 new("row-version", "Items changed in place", "The grid can't see a change made inside an item it "
                     + "already holds. `RowVersion` gives it a value that changes with the item, such as a database's "
-                    + "row version or `UpdatedAt`. When the parent renders again, a row whose version changed draws "
+                    + "row version or `UpdatedAt`. When the parent renders, a row whose version changed draws "
                     + "again, and the rows sort, filter and page again, with no `RefreshAsync`. Log a hike here and "
                     + "the trail moves up the list. The grid reads every item's version on each render.",
                     typeof(DataGridRowVersionExample)),
@@ -17692,9 +17697,11 @@ public static class ExampleCatalog
                     + "reload shows the message above what loaded before. Here every other load fails: the first, and "
                     + "the first Reload after a Retry.", typeof(AsyncContentFailureExample)),
                 new("failed-content", "Your own failure message", "`FailedContent` takes the place of the message and "
-                    + "its Retry button, given the `Exception` and `RetryAsync`, which loads again and keeps the "
-                    + "message in view meanwhile. Screen readers still hear the built-in message, so set `Labels`' "
-                    + "`LoadFailed` to match. Here `OnLoadFailed` counts the failures, as an app would log them.",
+                    + "its Retry button. Its context holds the `Exception` and `RetryAsync`, which loads again and "
+                    + "keeps your message in view meanwhile. Word the message yourself rather than showing the "
+                    + "exception's, which is written for developers. Screen readers still hear the built-in message, "
+                    + "so set `Labels.LoadFailed` to match. Here `OnLoadFailed` counts the failures, as an app would "
+                    + "log them.",
                     typeof(AsyncContentFailedContentExample)),
                 new("skeleton", "Reloading, with a skeleton first", "`LoadingContent` takes the spinner's place on a "
                     + "first load, such as a [skeleton](components/skeleton) in the content's shape; screen readers "
