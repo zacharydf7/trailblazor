@@ -9,6 +9,7 @@
         <TbTableOfContentsItem TargetId="names" Text="Names that differ" />
         <TbTableOfContentsItem TargetId="values" Text="Values that differ" />
         <TbTableOfContentsItem TargetId="theme" Text="Theme settings" />
+        <TbTableOfContentsItem TargetId="icons" Text="Icon names" />
         <TbTableOfContentsItem TargetId="habits" Text="Habits the analyzers catch" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
@@ -1001,6 +1002,132 @@
         <TbText>A theme object's palettes and shape, carried over:</TbText>
         <CodeBlock Label="Program.cs" Code="@ThemeOptions" />
         <CodeBlock Label="app.css" Code="@ThemeTokens" Language="CodeLanguage.Css" />
+
+        <DocsHeading Id="icons" Text="Icon names" Class="docs-section" />
+        <TbText>
+            Many Blazor apps use Google's older Material Icons. The <a href="guides/icons">icon package</a> has Material
+            Symbols, which took their place and renamed or dropped some icons. A symbol's name follows Google's, so
+            <code>arrow_back</code> is <code>MaterialSymbols.Outlined.ArrowBack</code>, and each name is the same in
+            every style.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Styles</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Icon styles">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Material Icons style</th>
+                        <th scope="col">Closest symbol style</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Filled, the default</th>
+                        <td><code>MaterialSymbols.OutlinedFilled</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Outlined</th>
+                        <td><code>MaterialSymbols.Outlined</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Round</th>
+                        <td><code>MaterialSymbols.RoundedFilled</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Sharp</th>
+                        <td><code>MaterialSymbols.SharpFilled</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Two Tone</th>
+                        <td>No match; <code>MaterialSymbols.Outlined</code> comes nearest</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Common names that changed</TbText>
+        <TbText>
+            A name that isn't on this list may have changed too; the <a href="guides/icons#find-an-icon">icon
+            finder</a> searches the names the package has.
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Icon names that changed">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Material Icons name</th>
+                        <th scope="col">Symbol</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row"><code>clear</code></th>
+                        <td><code>MaterialSymbols.Outlined.Close</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>create</code></th>
+                        <td><code>MaterialSymbols.Outlined.Edit</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>do_not_disturb_alt</code></th>
+                        <td><code>MaterialSymbols.Outlined.Block</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>done</code></th>
+                        <td>No symbol of that name; <code>MaterialSymbols.Outlined.Check</code> draws the same mark</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>expand_less</code></th>
+                        <td>
+                            No symbol of that name; <code>MaterialSymbols.Outlined.KeyboardArrowUp</code> draws the
+                            same chevron
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>expand_more</code></th>
+                        <td>
+                            No symbol of that name; <code>MaterialSymbols.Outlined.KeyboardArrowDown</code> draws the
+                            same chevron
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>file_download</code></th>
+                        <td><code>MaterialSymbols.Outlined.Download</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>file_upload</code></th>
+                        <td><code>MaterialSymbols.Outlined.Upload</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>help_outline</code></th>
+                        <td><code>MaterialSymbols.Outlined.Help</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>image_not_supported</code></th>
+                        <td>No symbol of that name; choose another in the icon finder</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>remove_circle</code></th>
+                        <td><code>MaterialSymbols.Outlined.DoNotDisturbOn</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>remove_red_eye</code></th>
+                        <td><code>MaterialSymbols.Outlined.Visibility</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>report_gmailerrorred</code></th>
+                        <td><code>MaterialSymbols.Outlined.Report</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>restore</code></th>
+                        <td><code>MaterialSymbols.Outlined.History</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>warning_amber</code></th>
+                        <td><code>MaterialSymbols.Outlined.Warning</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
         <DocsHeading Id="habits" Text="Habits the analyzers catch" Class="docs-section" />
         <TbText>
