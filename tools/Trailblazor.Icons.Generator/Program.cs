@@ -3,7 +3,7 @@ using Trailblazor;
 using Trailblazor.Icons.Generator;
 
 // Writes a static class of icons from a folder of SVG files, or Trailblazor.Icons.Material's classes from an unpacked
-// @material-symbols/svg-400 npm package:
+// @material-symbols/svg-400 npm package and the older names in the output folder's MaterialIconsNames.txt:
 // dotnet run --project tools/Trailblazor.Icons.Generator -- svg <folder> <output file> --class AppIcons --namespace App
 // dotnet run --project tools/Trailblazor.Icons.Generator -- material <package folder> src/Trailblazor.Icons.Material
 const string Usage = """
@@ -65,6 +65,15 @@ static void WriteMaterial(string package, string output)
 {
     var version = Regex.Match(File.ReadAllText(Path.Combine(package, "package.json")), "\"version\": \"([^\"]+)\"")
         .Groups[1].Value;
+    var renames = File.ReadLines(Path.Combine(output, "MaterialIconsNames.txt"))
+        .Where(line => line.Length > 0 && !line.StartsWith('#'))
+        .Select(line => line.Split(' ') is [var old, var symbol, .. var marks]
+            && marks.All(mark => mark is "outline" or "filled" or "drawing")
+                ? (Old: old, Symbol: symbol, Outline: marks.Contains("outline"), Filled: marks.Contains("filled"),
+                    Drawing: marks.Contains("drawing"))
+                : throw new InvalidOperationException(
+                    $"MaterialIconsNames.txt's line \"{line}\" isn't a name, a symbol and known marks."))
+        .Where(rename => rename.Symbol != "-").ToList();
     foreach (var style in new[] { "Outlined", "Rounded", "Sharp" })
     {
         var folder = Path.Combine(package, style.ToLowerInvariant());
@@ -83,14 +92,44 @@ static void WriteMaterial(string package, string output)
                 : $"new({IconSet.Literal(filledPath)}, ViewBox)"));
         }
 
-        Write(style, $"Material Symbols in the {style} style.", plain);
-        Write($"{style}Filled", $"Material Symbols in the {style} style, filled.", filled);
+        var symbols = plain.Select(icon => icon.Key).ToHashSet();
+        var aliases = new List<IconAlias>();
+        var filledAliases = new List<IconAlias>();
+        foreach (var (old, symbol, outline, solid, drawing) in renames)
+        {
+            var alias = IconSet.PropertyName(old)!;
+            var target = IconSet.PropertyName(symbol)!;
+            if (!symbols.Contains(target))
+            {
+                throw new InvalidOperationException(
+                    $"MaterialIconsNames.txt renames {old} to {symbol}, which the package doesn't have.");
+            }
+
+            if (symbols.Contains(alias))
+            {
+                throw new InvalidOperationException(
+                    $"MaterialIconsNames.txt lists {old}, which the package now has; remove its line.");
+            }
+
+            aliases.Add(Alias(old, alias, solid ? $"{style}Filled.{target}" : target, drawing));
+            filledAliases.Add(Alias(old, alias, outline ? $"{style}.{target}" : target, drawing));
+        }
+
+        Write(style, $"Material Symbols in the {style} style.", plain, aliases);
+        Write($"{style}Filled", $"Material Symbols in the {style} style, filled.", filled, filledAliases);
     }
 
-    void Write(string className, string summary, List<KeyValuePair<string, string>> properties) =>
+    static IconAlias Alias(string old, string name, string target, bool drawing) => new(name, target, drawing
+        ? $"Material Icons' <c>{old}</c>, which Material Symbols dropped; use <see cref=\"{target}\"/>, which draws "
+            + "the same mark."
+        : $"Material Icons' <c>{old}</c>, which Material Symbols renamed <see cref=\"{target}\"/>; use that name "
+            + "instead.");
+
+    void Write(string className, string summary, List<KeyValuePair<string, string>> properties,
+        List<IconAlias> aliases) =>
         File.WriteAllText(Path.Combine(output, $"MaterialSymbols.{className}.g.cs"),
-            IconSet.Source($"@material-symbols/svg-400 {version}", "Trailblazor.Icons.Material", "MaterialSymbols",
-                className, summary, properties));
+            IconSet.Source($"@material-symbols/svg-400 {version} and MaterialIconsNames.txt",
+                "Trailblazor.Icons.Material", "MaterialSymbols", className, summary, properties, aliases));
 }
 
 // Every icon in the package is one path on the same 960-unit grid, which MaterialSymbols.ViewBox holds.

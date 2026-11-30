@@ -39,6 +39,24 @@ public sealed class IconSetTests : IDisposable
     }
 
     [Fact]
+    public void Source_ShouldWriteHiddenAliasesAfterTheIcons_WhenGivenAliases()
+    {
+        var source = IconSet.Source("app-icons", "App", "AppIcons", "Outlined", "Outlined icons.",
+            [KeyValuePair.Create("Close", "new(\"<path d=\\\"M4 4h16\\\" />\")")],
+            [new IconAlias("Clear", "Close", "Once named <c>clear</c>; use <see cref=\"Close\"/>.")]);
+
+        Assert.EndsWith(string.Join(Environment.NewLine,
+            "        public static Icon Close => new(\"<path d=\\\"M4 4h16\\\" />\");",
+            "",
+            "        /// <summary>Once named <c>clear</c>; use <see cref=\"Close\"/>.</summary>",
+            "        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]",
+            "        public static Icon Clear => Close;",
+            "    }",
+            "}",
+            ""), source);
+    }
+
+    [Fact]
     public void Read_ShouldThrow_WhenTwoFilesWouldHaveTheSameName()
     {
         Add("arrow-up.svg", "<svg><path d=\"M12 4v16\"/></svg>");

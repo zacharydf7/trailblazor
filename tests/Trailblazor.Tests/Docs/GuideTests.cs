@@ -262,6 +262,20 @@ public class GuideTests : DocsTest
     }
 
     [Fact]
+    public void IconsGuide_ShouldLeaveOutTheOlderMaterialIconsNames_WhenSearched()
+    {
+        var cut = PageAt("guides/icons");
+
+        Input(cut.Find(".docs-article"), "Icon name").Input("clear");
+        var icons = Texts(cut.FindAll("[role=list][aria-label='Matching icons'] button"));
+        Assert.Contains("ClearAll", icons);
+        Assert.DoesNotContain("Clear", icons);
+
+        Input(cut.Find(".docs-article"), "Icon name").Input("warning_amber");
+        Assert.Equal("No icons match.", cut.Find(".docs-example [role=status]").TextContent);
+    }
+
+    [Fact]
     public void RichTextGuide_ShouldShowTheValueAndTextTheHtmlReadsAs_WhenHtmlIsEntered()
     {
         var cut = PageAt("guides/rich-text");

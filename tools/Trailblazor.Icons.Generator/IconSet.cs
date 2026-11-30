@@ -92,8 +92,9 @@ public static class IconSet
     /// <param name="className">The class's name.</param>
     /// <param name="summary">The class's XML doc summary.</param>
     /// <param name="properties">Each property's name and the C# expression for its icon.</param>
+    /// <param name="aliases">Older names for some of the icons, as hidden properties after the others.</param>
     public static string Source(string origin, string space, string? container, string className, string summary,
-        IEnumerable<KeyValuePair<string, string>> properties)
+        IEnumerable<KeyValuePair<string, string>> properties, IEnumerable<IconAlias>? aliases = null)
     {
         var indent = container is null ? "" : "    ";
         var source = new StringBuilder()
@@ -129,6 +130,15 @@ public static class IconSet
             source.AppendLine($"{indent}    public static Icon {name} => {expression};");
         }
 
+        foreach (var alias in aliases ?? [])
+        {
+            source.AppendLine()
+                .AppendLine($"{indent}    /// <summary>{alias.Summary}</summary>")
+                .AppendLine($"{indent}    [System.ComponentModel.EditorBrowsable("
+                    + "System.ComponentModel.EditorBrowsableState.Never)]")
+                .AppendLine($"{indent}    public static Icon {alias.Name} => {alias.Target};");
+        }
+
         source.AppendLine($"{indent}}}");
         if (container is not null)
         {
@@ -138,3 +148,9 @@ public static class IconSet
         return source.ToString();
     }
 }
+
+/// <summary>An older name for an icon of the class, kept so code that uses it still compiles.</summary>
+/// <param name="Name">The older name.</param>
+/// <param name="Target">The name of the icon it returns.</param>
+/// <param name="Summary">Its XML doc summary, which may hold tags such as <c>&lt;see cref="..."/&gt;</c>.</param>
+public sealed record IconAlias(string Name, string Target, string Summary);

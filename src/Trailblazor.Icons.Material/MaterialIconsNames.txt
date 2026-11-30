@@ -1,0 +1,394 @@
+# Older Material Icons names that Material Symbols lacks, each followed by the symbol Google renamed it to, or by "-"
+# when it has none, and then by any marks. tools/Trailblazor.Icons.Generator adds each renamed name to every
+# MaterialSymbols style as a hidden alias that returns its symbol, and the coming-from guide lists the names with none.
+#
+# Marks:
+# outline  Material Icons' filled font drew the name as an outline, so in OutlinedFilled, RoundedFilled and SharpFilled
+#          its alias returns the plain style's symbol: Outlined's, Rounded's and Sharp's.
+# filled   Material Icons drew the name solid in its outlined style too, so in Outlined, Rounded and Sharp its alias
+#          returns the filled style's symbol: OutlinedFilled's, RoundedFilled's and SharpFilled's.
+# drawing  No symbol shares the name's codepoint; the coming-from guide's table pairs it with a symbol that draws the
+#          same mark, checked by drawing.
+#
+# Made from Google's files at https://github.com/google/material-design-icons (Apache-2.0), commit
+# 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7: font/MaterialIcons-Regular.codepoints for the older names, and
+# variablefont/MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].codepoints for the symbols. To make it again for a new
+# package, list each older name that @material-symbols/svg-400 has no icon for, take its codepoint from the symbols
+# file (or from the older file when the symbols file lacks the name), and pair it with the package's icon that the
+# symbols file gives the same codepoint, the alphabetically first when two do. Last made for @material-symbols/svg-400
+# 0.48.2.
+#
+# For the outline marks, each renamed name's drawing in the filled font (src/<category>/<name>/materialicons/24px.svg
+# at the same commit, or that of a name with its codepoint) was drawn at 96 pixels beside its symbol's plain and
+# filled drawings. A name is marked when its drawing overlaps the plain drawing more than the filled one and covers
+# less of the filled shape than halfway between what the plain drawing covers and all of it. Where those two tests
+# disagree, a name with outline, border or off_alt in it is marked. For the filled marks, each renamed name with filled
+# in it was compared the same way using its drawing in the outlined font (materialiconsoutlined/24px.svg), or in the
+# filled font for home_filled, which has no outlined drawing, and is marked when both tests point to the filled symbol.
+access_alarm alarm outline
+access_alarms alarm outline
+access_time schedule outline
+access_time_filled schedule filled
+ad_units mobile_text
+add_alarm alarm_add outline
+add_circle_outline add_circle outline
+add_ic_call add_call
+add_to_home_screen mobile_arrow_up_right
+add_to_photos -
+addchart add_chart outline
+adobe -
+airplanemode_active -
+airplanemode_off airplanemode_inactive
+airplanemode_on -
+announcement feedback
+aod mobile_text_2
+app_blocking mobile_block
+app_settings_alt mobile_gear
+app_shortcut mobile_share
+apple -
+assessment insert_chart
+assistant -
+assistant_photo flag
+audiotrack music_note
+auto_awesome -
+auto_fix_high -
+auto_fix_normal -
+auto_fix_off -
+auto_graph -
+auto_mode -
+battery_saver -
+battery_std battery_full
+block_flipped -
+bluetooth_audio bluetooth_searching
+book_online mobile_ticket
+bookmark_border bookmark outline
+bookmark_outline -
+brightness_high -
+brightness_low -
+browser_not_supported web_asset_off
+business domain
+camera_alt photo_camera
+camera_enhance -
+camera_front mobile_camera_front
+camera_rear mobile_camera_rear
+card_giftcard redeem
+catching_pokemon -
+charging_station mobile_charge
+chat_bubble_outline chat_bubble outline
+check_circle_outline check_circle outline
+class book
+clear close
+closed_caption_off closed_caption outline
+cloud_queue cloud outline
+cloudy_snowing -
+collections filter
+color_lens palette
+confirmation_num confirmation_number
+control_point add_circle outline
+create edit
+crop_din crop_square outline
+crop_original image outline
+data_saver_off data_usage
+delete_outline delete outline
+delivery_dining moped
+developer_mode mobile_code
+device_unknown mobile_question
+directions_boat_filled directions_boat
+directions_bus_filled directions_bus
+directions_car_filled directions_car
+directions_ferry -
+directions_railway_filled directions_railway
+directions_subway_filled directions_subway
+directions_train -
+directions_transit directions_subway
+directions_transit_filled directions_subway
+discord -
+discount -
+dnd_forwardslash -
+do_disturb block outline
+do_disturb_alt -
+do_disturb_off do_not_disturb_off
+do_disturb_on do_not_disturb_on
+do_not_disturb -
+do_not_disturb_alt block outline
+dock mobile_dock
+done check drawing
+drive_eta directions_car
+drive_file_move_outline drive_file_move outline
+drive_file_move_rtl drive_file_move
+drive_file_rename_outline -
+edgesensor_high mobile_sensor_hi
+edgesensor_low mobile_sensor_lo
+email mail
+emoji_emotions mood
+emoji_events trophy
+emoji_flags flag
+enhance_photo_translate -
+error_outline error outline
+expand_less keyboard_arrow_up drawing
+expand_more keyboard_arrow_down drawing
+exposure_minus_1 exposure_neg_1
+exposure_minus_2 exposure_neg_2
+face_retouching_natural -
+facebook -
+favorite_border favorite outline
+favorite_outline favorite outline
+feed -
+file_download download
+file_download_done download_done
+file_upload upload
+filter_hdr -
+filter_list_alt -
+fire_hydrant_alt -
+fitbit -
+flourescent fluorescent
+fmd_good location_on
+format_underline format_underlined
+free_breakfast local_cafe
+games gamepad
+generating_tokens -
+get_app download
+goat -
+gpp_good verified_user
+gps_fixed my_location
+gps_not_fixed location_searching
+gps_off location_disabled
+grade star
+headset headphones
+help_outline help outline
+highlight_alt ink_selection
+highlight_off cancel outline
+highlight_remove cancel outline
+home_filled home filled
+hourglass_full -
+https lock
+image_not_supported -
+import_export swap_vert
+info_outline -
+insert_chart_outlined insert_chart outline
+insert_comment comment
+insert_drive_file draft
+insert_emoticon mood outline
+insert_invitation event
+insert_link link
+insert_photo image
+insights -
+install_mobile mobile_arrow_down
+invert_colors_on invert_colors
+iso exposure
+join_full join
+keyboard_command -
+keyboard_control more_horiz
+keyboard_option -
+keyboard_voice mic
+label_important_outline label_important outline
+label_outline label outline
+laptop computer outline
+launch open_in_new
+leave_bags_at_home -
+lens brightness_1
+lightbulb_outline lightbulb outline
+local_airport -
+local_attraction -
+local_grocery_store shopping_cart
+local_hotel hotel
+local_movies theaters
+local_offer sell
+local_phone call
+local_play local_activity
+local_print_shop -
+local_printshop print
+local_restaurant -
+location_history person_pin
+location_pin location_on
+lock_outline lock outline
+loop autorenew
+mail_outline mail outline
+maps_home_work home_work
+markunread mail
+message chat
+messenger -
+messenger_outline chat_bubble outline
+mic_none mic outline
+miscellaneous_services -
+mobile_friendly mobile_check
+mobile_screen_share mobile_share outline
+mode edit
+mode_edit edit
+mode_edit_outline edit
+monetization_on -
+money_off_csred money_off
+motion_photos_off -
+motion_photos_pause motion_photos_paused
+movie_creation movie
+movie_filter -
+multitrack_audio graphic_eq
+my_library_add -
+my_library_books library_books
+my_library_music library_music
+navigate_before chevron_left
+navigate_next chevron_right
+new_releases verified
+nightlight_round nightlight
+nights_stay partly_cloudy_night
+no_cell -
+no_encryption_gmailerrorred no_encryption
+no_meals_ouline -
+not_interested block outline
+note draft
+notifications_none notifications outline
+notifications_on notifications_active
+now_wallpaper wallpaper
+now_widgets widgets
+offline_bolt -
+offline_share mobile_share_stack outline
+ondemand_video live_tv outline
+outbond -
+outlined_flag flag outline
+panorama_fish_eye -
+panorama_fisheye -
+panorama_horizontal_select -
+panorama_photosphere_select -
+panorama_vertical_select -
+panorama_wide_angle_select -
+pause_circle_filled pause_circle filled
+pause_circle_outline pause_circle outline
+payment credit_card outline
+paypal -
+people group
+people_alt group
+people_outline group outline
+perm_contact_cal perm_contact_calendar
+perm_device_info -
+perm_device_information mobile_info outline
+perm_identity person outline
+person_add_alt person_add
+person_add_alt_1 -
+person_outline person outline
+person_remove_alt_1 -
+personal_video tv outline
+phone call
+phone_android mobile_2 outline
+phone_iphone mobile_3 outline
+phonelink devices
+phonelink_erase mobile_cancel
+phonelink_lock mobile_lock_portrait
+phonelink_off devices_off outline
+phonelink_ring mobile_sound
+phonelink_setup mobile_gear
+photo_filter -
+photo_size_select_actual photo
+pie_chart_outline pie_chart outline
+pie_chart_outlined pie_chart outline
+pix -
+place location_on
+play_circle_fill -
+play_circle_filled -
+play_circle_outline -
+plus_one exposure_plus_1
+poll insert_chart
+portrait account_box outline
+push_pin -
+query_builder schedule outline
+question_answer forum
+queue library_add
+quick_contacts_dialer -
+quick_contacts_mail contact_mail
+quora -
+radio_button_off radio_button_unchecked
+radio_button_on radio_button_checked
+reddit -
+remove_circle do_not_disturb_on
+remove_circle_outline do_not_disturb_on outline
+remove_red_eye visibility
+replay_circle_filled -
+report_gmailerrorred report outline
+report_problem warning
+restaurant_menu local_dining
+restore history
+room location_on
+save_alt download
+screen_lock_landscape mobile_lock_landscape outline
+screen_lock_portrait mobile_lock_portrait outline
+screen_lock_rotation mobile_rotate_lock outline
+screen_rotation mobile_rotate outline
+screenshot -
+sd_storage sd_card
+security_update mobile_arrow_down
+security_update_good mobile_check
+security_update_warning mobile_alert
+send_to_mobile mobile_arrow_right
+sentiment_satisfied_alt sentiment_satisfied outline
+settings_cell mobile_menu outline
+settings_display settings_brightness outline
+settings_input_composite settings_input_component
+settings_suggest -
+share_arrival_time -
+shop_2 shop_two
+shopify -
+shortcut forward
+signal_cellular_no_sim no_sim
+signal_wifi_4_bar_lock wifi_lock
+signal_wifi_connected_no_internet_4 signal_wifi_bad
+signal_wifi_statusbar_4_bar signal_wifi_4_bar
+signal_wifi_statusbar_connected_no_internet_4 -
+sim_card_alert sd_card_alert
+smart_button -
+smart_screen mobile_dots
+smartphone mobile outline
+sms_failed feedback
+snapchat -
+source topic
+star_border star outline
+star_border_purple500 star outline
+star_outline star outline
+star_purple500 star
+stay_current_landscape mobile_landscape outline
+stay_current_portrait mobile outline
+stay_primary_landscape mobile_landscape outline
+stay_primary_portrait mobile_alert
+store_mall_directory store
+swap_vert_circle swap_vertical_circle
+system_security_update mobile_arrow_down
+system_security_update_good mobile_check
+system_security_update_warning mobile_alert
+system_update mobile_arrow_down
+system_update_tv system_update_alt
+tag_faces mood outline
+tap_and_play mobile_cast
+telegram -
+terrain landscape
+textsms sms
+thumb_down_alt thumb_down
+thumb_down_off_alt thumb_down outline
+thumb_up_alt thumb_up
+thumb_up_off_alt thumb_up outline
+tiktok -
+time_to_leave directions_car
+tips_and_updates -
+transcribe -
+trending_neutral trending_flat
+try reviews
+tungsten fluorescent
+turned_in bookmark
+turned_in_not bookmark outline
+vibration mobile_vibrate outline
+video_collection video_library
+view_comfortable view_comfy
+volume_down_alt -
+wallet_giftcard redeem
+wallet_membership card_membership outline
+wallet_travel card_travel outline
+warning_amber warning outline
+watch_later schedule
+wb_cloudy cloud
+wb_twighlight -
+wechat -
+wifi_calling_3 -
+wifi_tethering_error_rounded -
+woo_commerce -
+wordpress -
+work_off -
+work_outline work outline
+workspaces_filled -
+workspaces_outline workspaces outline

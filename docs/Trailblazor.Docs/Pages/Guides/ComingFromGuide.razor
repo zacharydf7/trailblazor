@@ -1122,8 +1122,15 @@
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Common names that changed</TbText>
         <TbText>
-            A name that isn't on this list may have changed too; the <a href="guides/icons#find-an-icon">icon
-            finder</a> searches the names the package has.
+            Ported code still compiles with a name Google renamed: each style keeps it as an alias that returns its
+            symbol, so <code>MaterialSymbols.OutlinedFilled.Clear</code> draws <code>Close</code>. A name that Material
+            Icons' filled style drew as an outline returns the plain style's symbol in the filled styles, so
+            <code>MaterialSymbols.OutlinedFilled.FavoriteBorder</code> draws
+            <code>MaterialSymbols.Outlined.Favorite</code>. The other way round, a name that Material Icons' outlined
+            style drew solid, such as <code>PauseCircleFilled</code>, returns the filled style's symbol in the
+            plain styles. The aliases don't show in IntelliSense or the
+            <a href="guides/icons#find-an-icon">icon finder</a>, and each one's documentation names the symbol to use
+            in new code. Every name in this table has an alias except <code>image_not_supported</code>:
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Icon names that changed">
             <table>
@@ -1203,6 +1210,18 @@
                 </tbody>
             </table>
         </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Names with no alias</TbText>
+        <TbText>
+            No symbol shares these older names' codepoints or draws the same mark, so the package has no alias for them.
+            Choose a symbol in the <a href="guides/icons#find-an-icon">icon finder</a> instead.
+        </TbText>
+        <ul class="docs-icon-names" aria-label="Icon names with no alias">
+            @foreach (var name in OlderIconNames.WithNoAlias)
+            {
+                <li><code>@name</code></li>
+            }
+        </ul>
 
         <DocsHeading Id="habits" Text="Habits the analyzers catch" Class="docs-section" />
         <TbText>

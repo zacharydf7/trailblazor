@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Bunit;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Icons.Generator;
 using Trailblazor.Icons.Material;
 
 namespace Trailblazor.Tests.Docs;
@@ -56,6 +57,17 @@ public partial class ComingFromGuideTests : DocsTest
                     $"{link} has no such section.");
             }
         });
+    }
+
+    [Fact]
+    public void ComingFromGuide_ShouldListOnlyOlderIconNamesThePackageLacks_WhenRendered()
+    {
+        var names = PageAt(GuidePath).FindAll("[aria-label='Icon names with no alias'] code")
+            .Select(code => code.TextContent).ToList();
+
+        Assert.Contains("image_not_supported", names);
+        Assert.Equal([], names.Where(name => typeof(MaterialSymbols.Outlined).GetProperty(IconSet.PropertyName(name)!)
+            is not null));
     }
 
     // A dotted name such as Tone.Danger or TrailblazorOptions.Theme.Mode must lead from a public type through its

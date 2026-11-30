@@ -1,9 +1,10 @@
 # Third-party notices
 
 The icon paths in this package are Google's Material Symbols (https://github.com/google/material-design-icons), taken
-from the `@material-symbols/svg-400` npm package (https://github.com/marella/material-symbols) and turned into C#. They
-are licensed under the Apache License, Version 2.0, whose text follows. The rest of Trailblazor.Icons.Material is
-under the MIT license.
+from the `@material-symbols/svg-400` npm package (https://github.com/marella/material-symbols) and turned into C#. The
+older Material Icons names the package keeps as aliases, and the symbols they return, were matched using the
+codepoints files and icon drawings in that same Google repository. The paths and those files are under the Apache
+License, Version 2.0, whose text follows. The rest of Trailblazor.Icons.Material is under the MIT license.
 
 ```text
 

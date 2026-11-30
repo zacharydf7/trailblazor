@@ -1,4 +1,5 @@
 @page "/guides/icons"
+@using System.ComponentModel
 @using System.Reflection
 @using Trailblazor.Icons.Material
 @inject IBrowserService Browser
@@ -75,9 +76,12 @@
                 form is the same as the plain one.
             </li>
             <li>
-                Coming from Google's older Material Icons? The
+                Coming from Google's older Material Icons? A name Google renamed still compiles as a hidden alias of
+                its symbol, so <code>MaterialSymbols.OutlinedFilled.Clear</code> draws <code>Close</code>. A name that
+                their filled style drew as an outline, such as <code>FavoriteBorder</code>, returns the plain style's
+                symbol in the filled styles. The
                 <a href="guides/coming-from-another-library#icons">icon names</a> section of the coming-from guide maps
-                their styles to symbol styles and lists common names that changed.
+                their styles to symbol styles and lists the common names that changed and the names with no alias.
             </li>
         </ul>
 
@@ -144,6 +148,7 @@
     private Type _style = typeof(MaterialSymbols.Outlined);
 
     private IEnumerable<PropertyInfo> Matches => _style.GetProperties(BindingFlags.Public | BindingFlags.Static)
+        .Where(icon => icon.GetCustomAttribute<EditorBrowsableAttribute>()?.State != EditorBrowsableState.Never)
         .Where(icon => string.IsNullOrWhiteSpace(_query)
             || icon.Name.Contains(_query.Replace(" ", "").Replace("_", ""), StringComparison.OrdinalIgnoreCase));
 

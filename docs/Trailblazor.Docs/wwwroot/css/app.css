@@ -582,6 +582,11 @@ a:focus-visible {
     overflow-wrap: break-word;
 }
 
+.docs-icon-names {
+    columns: 10rem;
+    overflow-wrap: anywhere;
+}
+
 .docs-palette__summary {
     margin-block: var(--tb-space-1) var(--tb-space-3);
     color: var(--tb-color-text-muted);
