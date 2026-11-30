@@ -637,6 +637,26 @@ public class NumberFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(seats).ToHaveValueAsync(chosen.ToString(CultureInfo.InvariantCulture));
     }
 
+    // A listener on the button itself, which an app's script may add, doesn't hear the click either, in a window of its
+    // own too.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task StepButton_ShouldHoldBackTheClickThatEndsAHold_WhenLetGo(string browser)
+    {
+        var page = await OpenAsync(browser, "/number-step");
+        var seats = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Seats" });
+        await Expect(seats).ToHaveAttributeAsync("data-ready", "");
+        var increase = seats.Locator("xpath=..").Locator("[data-part=increment]");
+        await increase.EvaluateAsync(
+            "button => { window.clicks = 0; button.addEventListener('click', () => window.clicks++); }");
+
+        await increase.HoverAsync();
+        await page.Mouse.DownAsync();
+        await Expect(seats).ToHaveValueAsync(new Regex("^([7-9]|[1-9][0-9]+)$"));
+        await page.Mouse.UpAsync();
+
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => window.clicks"));
+    }
+
     [Fact]
     public async Task StepButton_ShouldStepFromTheTypedTextAndChangeTheValueOnce_WhenHeldByATouch()
     {

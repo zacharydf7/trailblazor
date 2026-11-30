@@ -1,5 +1,5 @@
 import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { onEachPage, watchSizes } from '../Trailblazor.Primitives/pages.js';
 // A formatted number field is a text box acting as a spin button, so Up and Down step it rather than move the caret.
 // Text the user edited commits first, so the step starts from it; unedited text matches the rendered aria-valuetext,
 // and committing that would round the value to what the format shows. The JS initializer imports this at startup.
@@ -144,14 +144,16 @@ document.addEventListener('pointerdown', event => {
 }, { capture: true });
 document.addEventListener('pointerup', release, { capture: true });
 document.addEventListener('pointercancel', release, { capture: true });
-window.addEventListener('click', event => {
+// Captured on the button's own window, so the click never reaches the button or the app, even in another window.
+const dropClick = (/** @type {MouseEvent} */ event) => {
     if (dropping && performance.now() < dropping.until && dropping.button.contains(event.target)) {
         event.stopPropagation();
         event.preventDefault();
     }
 
     dropping = null;
-}, { capture: true });
+};
+onEachPage(page => page.defaultView.addEventListener('click', dropClick, { capture: true }));
 // A long press on a touch screen would open a menu, on some systems only once it lifts.
 document.addEventListener('contextmenu', event => {
     if (holding || dropping?.button.contains(event.target)) {
