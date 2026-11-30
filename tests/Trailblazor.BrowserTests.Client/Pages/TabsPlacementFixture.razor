@@ -1,0 +1,66 @@
+@page "/tabs-placement"
+
+@* Each side of the panels, then again in right-to-left text. *@
+@foreach (var (name, direction) in new[] { ("", "ltr"), ("Flipped ", "rtl") })
+{
+    <div dir="@direction">
+        <TbTabs AriaLabel="@($"{name}below")" Placement="Placement.Bottom">
+            <TbTab Text="North">North panel</TbTab>
+            <TbTab Text="South">South panel</TbTab>
+        </TbTabs>
+        <TbTabs AriaLabel="@($"{name}before")" Placement="Placement.Start">
+            <TbTab Text="North">North panel</TbTab>
+            <TbTab Text="South">South panel</TbTab>
+        </TbTabs>
+        <TbTabs AriaLabel="@($"{name}after")" Placement="Placement.End" OnAdd="() => { }">
+            <TbTab Text="North">North panel</TbTab>
+            <TbTab Text="South">South panel</TbTab>
+        </TbTabs>
+    </div>
+}
+
+@* A column too long for its box. *@
+<div style="block-size: 10rem">
+    <TbTabs AriaLabel="Tall" Placement="Placement.End" Fill ScrollButtons>
+        @for (var index = 1; index <= 12; index++)
+        {
+            <TbTab Text="@($"Leg {index}")">Leg panel</TbTab>
+        }
+    </TbTabs>
+</div>
+
+@* A column whose selected tab starts out of view. *@
+<div style="block-size: 10rem">
+    <TbTabs AriaLabel="Picked" Placement="Placement.End" Fill ActiveIndex="11">
+        @for (var index = 1; index <= 12; index++)
+        {
+            <TbTab Text="@($"Stop {index}")">Stop panel</TbTab>
+        }
+    </TbTabs>
+</div>
+
+@* A row under its panel, too long for its box, with an add button. *@
+<div style="block-size: 12rem; inline-size: 20rem">
+    <TbTabs AriaLabel="Footer" Placement="Placement.Bottom" Fill ScrollButtons OnAdd="() => { }">
+        @for (var index = 1; index <= 12; index++)
+        {
+            <TbTab Text="@($"Page {index}")">Page panel</TbTab>
+        }
+    </TbTabs>
+</div>
+
+@* A row under its panel whose tabs can all be closed. *@
+<div style="block-size: 12rem">
+    <TbTabs AriaLabel="Closing" Placement="Placement.Bottom" Fill OnAdd="AddNote">
+        @foreach (var note in _notes)
+        {
+            <TbTab @key="note" Text="@note" OnClose="() => _notes.Remove(note)">@note panel</TbTab>
+        }
+    </TbTabs>
+</div>
+
+@code {
+    private readonly List<string> _notes = ["Note 1", "Note 2"];
+
+    private void AddNote() => _notes.Add($"Note {_notes.Count + 1}");
+}

@@ -662,6 +662,31 @@ public class TbTabsTests : BunitContext
     }
 
     [Theory]
+    [InlineData(Placement.Top, false, "horizontal", null)]
+    [InlineData(Placement.Bottom, false, "horizontal", "tb-tabs--placement-bottom")]
+    [InlineData(Placement.Start, false, "vertical", "tb-tabs--placement-start")]
+    [InlineData(Placement.End, false, "vertical", "tb-tabs--placement-end")]
+    [InlineData(Placement.Top, true, "vertical", "tb-tabs--placement-start")]
+    [InlineData(Placement.Bottom, true, "horizontal", "tb-tabs--placement-bottom")]
+    [InlineData(Placement.End, true, "vertical", "tb-tabs--placement-end")]
+    public void Render_ShouldMarkTheListsSideAndAxis_WhenGivenAPlacement(Placement placement, bool vertical,
+        string orientation, string? modifier)
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.Placement, placement)
+            .Add(tabs => tabs.Vertical, vertical)
+            .Add(tabs => tabs.ChildContent, (RenderFragment)(builder => AddTab(builder, 0, "Overview", "Panel"))));
+
+        var classes = cut.Find(".tb-tabs").ClassList;
+        Assert.Equal(orientation, cut.Find("[role=tablist]").GetAttribute("aria-orientation"));
+        Assert.Equal(orientation == "vertical", classes.Contains("tb-tabs--vertical"));
+        Assert.Equal(modifier, classes.SingleOrDefault(name => name.StartsWith("tb-tabs--placement-",
+            StringComparison.Ordinal)));
+        // The list stays before the panel in the markup, wherever it shows.
+        var roles = cut.Find(".tb-tabs").Children.Select(child => child.GetAttribute("role")).ToList();
+        Assert.True(roles.IndexOf("tablist") < roles.IndexOf("tabpanel"));
+    }
+
+    [Theory]
     [InlineData(Variant.Text, "tb-tabs--text")]
     [InlineData(Variant.Soft, "tb-tabs--soft")]
     [InlineData(Variant.Filled, "tb-tabs--filled")]
@@ -1138,17 +1163,31 @@ public class TbTabsTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldPutNoScrollButtons_WhenTheListIsVerticalOrThePageIsStatic()
+    public void Render_ShouldPutNoScrollButtons_WhenThePageIsStatic()
     {
-        var vertical = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ScrollButtons, true)
-            .Add(tabs => tabs.Vertical, true)
-            .Add(tabs => tabs.ChildContent, (RenderFragment)(builder => AddTab(builder, 0, "Overview", "Panel"))));
         SetRendererInfo(new RendererInfo("Static", isInteractive: false));
-        var @static = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ScrollButtons, true)
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ScrollButtons, true)
             .Add(tabs => tabs.ChildContent, (RenderFragment)(builder => AddTab(builder, 0, "Overview", "Panel"))));
 
-        Assert.Empty(vertical.FindAll(".tb-tabs__scroll"));
-        Assert.Empty(@static.FindAll(".tb-tabs__scroll"));
+        Assert.Empty(cut.FindAll(".tb-tabs__scroll"));
+    }
+
+    [Theory]
+    [InlineData(Placement.Start), InlineData(Placement.End)]
+    public void Render_ShouldPointTheScrollButtonsUpAndDown_WhenTheTabsStandInAColumn(Placement placement)
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ScrollButtons, true)
+            .Add(tabs => tabs.Placement, placement)
+            .Add(tabs => tabs.ChildContent, (RenderFragment)(builder => AddTab(builder, 0, "Overview", "Panel"))));
+
+        var list = cut.Find("[role=tablist]");
+        Assert.Contains($"d=\"{list.PreviousElementSibling!.QuerySelector("path")!.GetAttribute("d")}\"",
+            BuiltInIcons.ChevronUp.Svg);
+        Assert.Contains($"d=\"{list.NextElementSibling!.QuerySelector("path")!.GetAttribute("d")}\"",
+            BuiltInIcons.ChevronDown.Svg);
+        Assert.Equal(("Scroll to earlier tabs", "Scroll to later tabs"),
+            (cut.Find("[data-part=scroll-start]").GetAttribute("aria-label"),
+                cut.Find("[data-part=scroll-end]").GetAttribute("aria-label")));
     }
 
     [Fact]

@@ -1,0 +1,17 @@
+<TbStack Gap="3">
+    <TbToggleGroup @bind-Value="_placement" Label="Tabs on">
+        <TbToggleItem Value="Placement.Top" Text="Top" />
+        <TbToggleItem Value="Placement.Bottom" Text="Bottom" />
+        <TbToggleItem Value="Placement.Start" Text="Start" />
+        <TbToggleItem Value="Placement.End" Text="End" />
+    </TbToggleGroup>
+    <TbTabs AriaLabel="Gear list" Placement="_placement">
+        <TbTab Text="Packs"><TbText>A 40-liter pack with a rain cover.</TbText></TbTab>
+        <TbTab Text="Shelter"><TbText>A two-person tent and a ground sheet.</TbText></TbTab>
+        <TbTab Text="Cooking"><TbText>A canister stove, a pot and a spork.</TbText></TbTab>
+    </TbTabs>
+</TbStack>
+
+@code {
+    private Placement _placement = Placement.Bottom;
+}

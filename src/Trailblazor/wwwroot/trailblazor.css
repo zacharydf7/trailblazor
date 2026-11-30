@@ -9781,6 +9781,10 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         mask-repeat: no-repeat;
     }
 
+    .tb-tabs--placement-bottom > .tb-tabs__list:is([data-more-left], [data-more-right]) {
+        mask-position: 0 0, top;
+    }
+
     .tb-tabs--vertical {
         display: flex;
     }
@@ -9798,6 +9802,27 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         min-width: 0;
         padding-block: 0;
         padding-inline-start: var(--tb-space-4);
+    }
+
+    /* Tabs placed under or after their panels come after them in the layout, with the line between on the side
+       facing the panels. The tab list stays first in the markup, so Tab still goes from the tabs into the panel. */
+    .tb-tabs--placement-bottom:not(.tb-tabs--start, .tb-tabs--actions, .tb-tabs--scrolls) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tb-tabs--placement-bottom > :is(.tb-tabs__start, .tb-tabs__scroll, .tb-tabs__list, .tb-tabs__actions) {
+        order: 1;
+        border-block-end: none;
+        border-block-start: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-tabs--placement-end > .tb-tabs__list {
+        order: 1;
+    }
+
+    .tb-tabs--placement-end > .tb-tabs__panel {
+        padding-inline: 0 var(--tb-space-4);
     }
 
     /* The Start content, the scroll buttons, and the add button with the End content each have a cell of their own
@@ -9864,17 +9889,33 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         display: none;
     }
 
-    /* In a column, the Start content sits above the tabs, the add button and the End content under them, and the
-       panels beside all three. */
-    .tb-tabs--vertical:is(.tb-tabs--start, .tb-tabs--actions) {
+    /* Under the panels, the panels' row comes first and takes the height a filling container leaves, even with no
+       panel shown; the tabs' cells share the row after it. */
+    .tb-tabs--placement-bottom:is(.tb-tabs--start, .tb-tabs--actions, .tb-tabs--scrolls) {
+        grid-template-rows: [panels] 1fr [tabs] max-content;
+    }
+
+    .tb-tabs--placement-bottom:is(.tb-tabs--start, .tb-tabs--actions, .tb-tabs--scrolls)
+        > :is(.tb-tabs__start, .tb-tabs__scroll, .tb-tabs__list, .tb-tabs__actions) {
+        grid-row: tabs;
+    }
+
+    .tb-tabs--placement-bottom:is(.tb-tabs--start, .tb-tabs--actions, .tb-tabs--scrolls)
+        > :not(.tb-tabs__start, .tb-tabs__list, .tb-tabs__actions, .tb-tabs__scroll) {
+        grid-row: panels;
+    }
+
+    /* In a column, the Start content sits above the tabs, the scroll buttons just above and below them, the add
+       button and the End content under them, and the panels beside them all. */
+    .tb-tabs--vertical:is(.tb-tabs--start, .tb-tabs--actions, .tb-tabs--scrolls) {
         grid-template-columns: auto minmax(0, 1fr);
-        grid-template-rows: [start] auto [list] auto [actions] 1fr;
+        grid-template-rows: [start] auto [scroll-start] auto [list] auto [scroll-end] auto [actions] 1fr;
     }
 
     /* With nothing under the tabs, their list takes the height left over, so the line beside it runs all the way
        down the panel. */
-    .tb-tabs--vertical.tb-tabs--start:not(.tb-tabs--actions) {
-        grid-template-rows: [start] auto [list] 1fr [actions] auto;
+    .tb-tabs--vertical:is(.tb-tabs--start, .tb-tabs--scrolls):not(.tb-tabs--actions) {
+        grid-template-rows: [start] auto [scroll-start] auto [list] 1fr [scroll-end] auto [actions] auto;
     }
 
     /* Placed explicitly, so each stays where it is even when no panel shows beside the tabs. */
@@ -9886,8 +9927,22 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         border-inline-end: 1px solid var(--tb-border-subtle);
     }
 
-    .tb-tabs--vertical:is(.tb-tabs--start, .tb-tabs--actions) > .tb-tabs__list {
+    .tb-tabs--vertical:is(.tb-tabs--start, .tb-tabs--actions, .tb-tabs--scrolls) > .tb-tabs__list {
         grid-area: list / 1;
+    }
+
+    .tb-tabs--vertical > .tb-tabs__scroll--start {
+        grid-area: scroll-start / 1;
+    }
+
+    .tb-tabs--vertical > .tb-tabs__scroll--end {
+        grid-area: scroll-end / 1;
+    }
+
+    .tb-tabs--vertical > .tb-tabs__scroll {
+        justify-content: center;
+        border-block-end: none;
+        border-inline-end: 1px solid var(--tb-border-subtle);
     }
 
     .tb-tabs--vertical > .tb-tabs__actions {
@@ -9898,10 +9953,31 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         border-inline-end: 1px solid var(--tb-border-subtle);
     }
 
-    .tb-tabs--vertical:is(.tb-tabs--start, .tb-tabs--actions)
-        > :not(.tb-tabs__start, .tb-tabs__list, .tb-tabs__actions) {
+    .tb-tabs--vertical:is(.tb-tabs--start, .tb-tabs--actions, .tb-tabs--scrolls)
+        > :not(.tb-tabs__start, .tb-tabs__list, .tb-tabs__actions, .tb-tabs__scroll) {
         grid-column: 2;
         grid-row: 1 / -1;
+    }
+
+    /* After the panels, the column takes the second cell of each row. */
+    .tb-tabs--placement-end:is(.tb-tabs--start, .tb-tabs--actions, .tb-tabs--scrolls) {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .tb-tabs--placement-end:is(.tb-tabs--start, .tb-tabs--actions, .tb-tabs--scrolls)
+        > :is(.tb-tabs__start, .tb-tabs__scroll, .tb-tabs__list, .tb-tabs__actions) {
+        grid-column: 2;
+    }
+
+    .tb-tabs--placement-end:is(.tb-tabs--start, .tb-tabs--actions, .tb-tabs--scrolls)
+        > :not(.tb-tabs__start, .tb-tabs__list, .tb-tabs__actions, .tb-tabs__scroll) {
+        grid-column: 1;
+    }
+
+    /* After the column's own cell rules, which this overrides, so each line faces the panels. */
+    .tb-tabs--placement-end > :is(.tb-tabs__start, .tb-tabs__scroll, .tb-tabs__list, .tb-tabs__actions) {
+        border-inline-end: none;
+        border-inline-start: 1px solid var(--tb-border-subtle);
     }
 
     /* Filling tabs keep the list in place and give the shown panel the rest of the height, scrolling inside it. */
@@ -9994,6 +10070,36 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
             var(--tb-tabs-indicator-color, var(--tb-color-primary));
     }
 
+    /* Tabs under or after their panels round the corners away from the panels, and mark the selected tab on the edge
+       facing them. */
+    .tb-tabs--placement-bottom > .tb-tabs__list > .tb-tabs__tab {
+        border-radius: 0 0 var(--tb-radius-sm) var(--tb-radius-sm);
+    }
+
+    .tb-tabs--placement-bottom:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
+        > .tb-tabs__tab[aria-selected="true"] {
+        box-shadow: inset 0 var(--tb-tabs-indicator-size, 2px) 0
+            var(--tb-tabs-indicator-color, var(--tb-color-primary));
+    }
+
+    .tb-tabs--placement-end > .tb-tabs__list > .tb-tabs__tab {
+        border-radius: 0;
+        border-start-end-radius: var(--tb-radius-sm);
+        border-end-end-radius: var(--tb-radius-sm);
+    }
+
+    .tb-tabs--placement-end:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
+        > .tb-tabs__tab[aria-selected="true"] {
+        box-shadow: inset var(--tb-tabs-indicator-size, 2px) 0 0
+            var(--tb-tabs-indicator-color, var(--tb-color-primary));
+    }
+
+    .tb-tabs--placement-end:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
+        > .tb-tabs__tab[aria-selected="true"]:dir(rtl) {
+        box-shadow: inset calc(-1 * var(--tb-tabs-indicator-size, 2px)) 0 0
+            var(--tb-tabs-indicator-color, var(--tb-color-primary));
+    }
+
     /* Soft and filled tabs are pills with no line under the row; the selected one takes the variant's fill. */
     :is(.tb-tabs--soft, .tb-tabs--filled)
         > :is(.tb-tabs__start, .tb-tabs__list, .tb-tabs__actions, .tb-tabs__scroll) {
@@ -10050,6 +10156,22 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
             border-inline-end: 2px solid Highlight;
             padding-block-end: var(--tb-space-2);
             padding-inline-end: calc(var(--tb-space-3) - 2px);
+        }
+
+        .tb-tabs--placement-bottom:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
+            > .tb-tabs__tab[aria-selected="true"] {
+            border-block-end: none;
+            border-block-start: 2px solid Highlight;
+            padding-block-end: var(--tb-space-2);
+            padding-block-start: calc(var(--tb-space-2) - 2px);
+        }
+
+        .tb-tabs--placement-end:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
+            > .tb-tabs__tab[aria-selected="true"] {
+            border-inline-end: none;
+            border-inline-start: 2px solid Highlight;
+            padding-inline-end: var(--tb-space-3);
+            padding-inline-start: calc(var(--tb-space-3) - 2px);
         }
     }
 

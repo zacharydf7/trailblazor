@@ -15500,7 +15500,8 @@ public static class ExampleCatalog
         new("tabs", "Tabs", ExampleCategory.Navigation,
             "Switches between panels of related content, one at a time.")
         {
-            RightToLeftKeys = "Left moves to the next tab and Right to the previous one.",
+            RightToLeftKeys = "In a row, Left moves to the next tab and Right to the previous one; Up and Down in a "
+                + "column don't change.",
             FullWidth = true,
             WhenToUse =
             [
@@ -15526,7 +15527,8 @@ public static class ExampleCatalog
                         ExampleControl.Choice(nameof(TbTabs.Variant), Variant.Text),
                         ExampleControl.Choice(nameof(TbTabs.Activation), TabActivation.Automatic),
                         ExampleControl.Choice(nameof(TbTabs.Size), Size.Medium),
-                        ExampleControl.Switch(nameof(TbTabs.Vertical)), ExampleControl.Switch(nameof(TbTabs.Centered))),
+                        ExampleControl.Choice(nameof(TbTabs.Placement), Placement.Top),
+                        ExampleControl.Switch(nameof(TbTabs.Centered))),
                 },
                 new("tabs", "Tabs and panels", "Each `TbTab` adds a tab and its panel. `Text` or `TextContent` is the "
                     + "tab's name, so a count inside it is read as part of the name, and `Disabled` turns a tab off. "
@@ -15539,11 +15541,18 @@ public static class ExampleCatalog
                     typeof(TabsExample)),
                 new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`, and sets the tabs' height and text "
                     + "size, the same steps as a button's.", typeof(TabsSizeExample)),
-                new("variants", "Variants", "`Variant` marks the selected tab: `Text` and `Outlined` underline it, and "
-                    + "`Soft` and `Filled` make it a pill, in vertical lists too. `--tb-tabs-indicator-color` and "
-                    + "`--tb-tabs-indicator-size` restyle the underline.", typeof(TabsVariantExample)),
+                new("variants", "Variants", "`Variant` marks the selected tab: `Text` and `Outlined` mark it with a "
+                    + "line on the edge facing the panels (an underline with the default `Top`), and `Soft` and "
+                    + "`Filled` make it a pill, in vertical lists too. `--tb-tabs-indicator-color` and "
+                    + "`--tb-tabs-indicator-size` restyle that line.", typeof(TabsVariantExample)),
                 new("vertical", "Vertical", "`Vertical` stands a tab list beside its panel, and `Icon` adds an icon to "
                     + "a tab. The icon isn't read out.", typeof(TabsVerticalExample)),
+                new("placement", "Placement", "`Placement` puts the tabs on any side of their panels. `Top`, the "
+                    + "default, and `Bottom` lay them in a row, moved between with Left and Right; `Start` and `End` "
+                    + "stand them in a column, moved between with Up and Down. `Start` and `End` follow the reading "
+                    + "direction, and `Vertical` is shorthand for `Start`. The selected tab's line runs along the edge "
+                    + "that faces the panels. The tab list still comes first in the page, so Tab goes from the tabs "
+                    + "into the panel wherever they show.", typeof(TabsPlacementExample)),
                 new("fill", "Filling a container", "`Fill` makes the tabs as tall as their container, which "
                     + "needs a height of its own. The tab list stays in place, and the shown panel takes the rest and "
                     + "scrolls.", typeof(TabsFillExample)),
@@ -15573,8 +15582,9 @@ public static class ExampleCatalog
                 new("scroll-buttons", "Scroll buttons", "`ScrollButtons` puts a button at each end of the tab list; a "
                     + "click scrolls the tabs by most of the row's width. They show only while the row overflows, each "
                     + "turns off at its own end, and they're for the pointer, since the arrow keys already bring each "
-                    + "tab into view. A `Vertical` list has none. `Labels.ScrollStart` and `Labels.ScrollEnd` name the "
-                    + "buttons.",
+                    + "tab into view. In a column, they sit above and below the tabs and scroll them up and down; a "
+                    + "column overflows only when its height is limited, as with `Fill`. `Labels.ScrollStart` and "
+                    + "`Labels.ScrollEnd` name the buttons.",
                     typeof(TabsScrollButtonsExample)),
                 new("forms", "A form across tabs", "`RenderAllPanels` renders every panel from the start, hidden, so a "
                     + "form across the tabs validates and saves every field. A hidden panel's fields can't take focus, "
@@ -15594,7 +15604,7 @@ public static class ExampleCatalog
                     typeof(TabsClosableExample)),
                 new("add", "Adding tabs", "`OnAdd` ends the row of tabs with an add button, named by `Labels.Add`, or "
                     + "\"Add tab\" in English. Add a tab there, and select it to show it. The button stays at the row's "
-                    + "end while the tabs scroll, and sits under them in a `Vertical` list.", typeof(TabsAddExample)),
+                    + "end while the tabs scroll, and sits under them in a column.", typeof(TabsAddExample)),
                 new("panel-stops", "Panels and the Tab key", "Tab moves from the selected tab into its panel. A panel "
                     + "that starts with a control is no tab stop of its own, so focus goes to that control. Any other "
                     + "panel is a tab stop itself, so its text can be reached. `FocusablePanels` set to `Always` makes "
@@ -15602,7 +15612,7 @@ public static class ExampleCatalog
                 new("beside", "Content beside the tabs", "`Start` puts content before the tabs in their row, and "
                     + "`End` after them, following the add button: a menu for the whole set, say, or a button that "
                     + "acts on every tab. Both sit outside the tab list, so Tab reaches them and the arrow keys "
-                    + "don't. In a `Vertical` list, `Start` sits above the tabs and `End` under them. When you set "
+                    + "don't. In a column, `Start` sits above the tabs and `End` under them. When you set "
                     + "`Start` or `End`, put the tabs inside `<ChildContent>`.", typeof(TabsBesideExample)),
             ],
             Api = [typeof(TbTabs), typeof(TbTab), typeof(TabChange), typeof(TabsLabels), typeof(TabsClasses)],
@@ -15611,12 +15621,12 @@ public static class ExampleCatalog
                 new(["Left", "Right"], "Moves between tabs and selects the one reached, unless activation is manual. "
                     + "Skips disabled tabs and wraps at the ends.")
                 {
-                    When = "In a horizontal list",
+                    When = "In a row, with `Placement` `Top` or `Bottom`",
                 },
                 new(["Up", "Down"], "Moves between tabs and selects the one reached, unless activation is manual. "
                     + "Skips disabled tabs and wraps at the ends.")
                 {
-                    When = "In a `Vertical` list",
+                    When = "In a column, with `Placement` `Start` or `End`, or `Vertical`",
                 },
                 new(["Home", "End"], "Jumps to the first or last tab and selects it, unless activation is manual."),
                 new(["Enter", "Space"], "Selects the focused tab.") { When = "With manual activation" },
@@ -15631,8 +15641,8 @@ public static class ExampleCatalog
             ],
             Announcements =
             [
-                "A `tablist` of `tab`s, each controlling a `tabpanel`. A `Vertical` list has "
-                    + "`aria-orientation=\"vertical\"`.",
+                "A `tablist` of `tab`s, each controlling a `tabpanel`. A column, with `Placement` `Start` or `End` "
+                    + "or `Vertical`, has `aria-orientation=\"vertical\"`.",
                 "A tab that can close has `aria-keyshortcuts=\"Delete Backspace\"` and is described by \"Press Delete "
                     + "to close\", which `Labels.CloseHint` rewords. Its close mark is hidden from screen readers, "
                     + "since a tab can't hold a button.",
@@ -15642,8 +15652,10 @@ public static class ExampleCatalog
                 "A panel that starts with a control is no tab stop, since Tab reaches that control anyway. Any other "
                     + "panel is one, so keyboard users can reach content that has no controls.",
                 "A screen reader on a touch screen can't reach a tab's close mark, and a double tap selects the tab.",
-                "In forced-colors mode, such as Windows high contrast, the selected tab keeps its underline in the "
-                    + "system's highlight color, and a selected pill keeps an outline in it.",
+                "In forced-colors mode, such as Windows high contrast, the selected tab keeps its line, on the edge "
+                    + "facing the panels, in the system's highlight color, and a selected pill keeps an outline in it.",
+                "Whatever the `Placement`, the tab list comes before the panels in the page, so screen readers read "
+                    + "the tabs first and Tab moves from them into the panel.",
                 "A change `CanChange` refuses puts focus back on the selected tab, so a screen reader announces it "
                     + "again.",
             ],
@@ -15683,8 +15695,10 @@ public static class ExampleCatalog
                 new("icon", "A tab's icon."),
                 new("close", "The close mark of a tab with an `OnClose`."),
                 new("add", "The add button that `OnAdd` shows."),
-                new("scroll-start", "The button that scrolls the row toward its start, with `ScrollButtons`."),
-                new("scroll-end", "The button that scrolls the row toward its end, with `ScrollButtons`."),
+                new("scroll-start", "The button that scrolls the row toward its start, or a column up, with "
+                    + "`ScrollButtons`."),
+                new("scroll-end", "The button that scrolls the row toward its end, or a column down, with "
+                    + "`ScrollButtons`."),
                 new("panel", "A tab's panel."),
             ],
             Anatomy = """
@@ -15725,6 +15739,9 @@ public static class ExampleCatalog
                     + "those inside a hidden panel. So in a browser, name the outer list when a shown panel holds "
                     + "another.",
                 "Where Tab goes from a tab depends on how the panel starts, which only the browser checks.",
+                "`Placement` changes only where the tabs show and which arrow keys move between them, so the helpers "
+                    + "work the same on every side. So with `Start` or `End`, a browser test moves between tabs with "
+                    + "Up and Down.",
                 "In bUnit the shown panel keeps `tabindex=\"0\"` unless `FocusablePanels` is `Never`, so test the "
                     + "tab order in a browser, once the list has `data-ready`.",
                 "On a static page, wait for `data-tb-script` on the `<html>` element instead of the list's "

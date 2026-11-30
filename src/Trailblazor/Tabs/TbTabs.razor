@@ -9,7 +9,9 @@
 
 <div @attributes="AdditionalAttributes" style="@Style"
      class="@ClassNames.Join("tb-tabs", ClassNames.Modifier("tb-tabs", Variant), ClassNames.Modifier("tb-tabs", Size),
-                Vertical ? "tb-tabs--vertical" : null, Fill ? "tb-tabs--fill" : null,
+                InColumn ? "tb-tabs--vertical" : null,
+                Side == Placement.Top ? null : ClassNames.Modifier("tb-tabs", "placement", Side),
+                Fill ? "tb-tabs--fill" : null,
                 Start is not null ? "tb-tabs--start" : null, HasActions ? "tb-tabs--actions" : null,
                 ShowsScrollButtons ? "tb-tabs--scrolls" : null, Class)">
     @* A tab list holds only tabs, so the Start content comes before it. *@
@@ -21,7 +23,7 @@
     @if (ShowsScrollButtons)
     {
         <div class="tb-tabs__scroll tb-tabs__scroll--start" hidden>
-            <TbIconButton Icon="ScrollStartIcon"
+            <TbIconButton Icon="@(InColumn ? BuiltInIcons.ChevronUp : ScrollStartIcon)"
                           AriaLabel="@(Labels.ScrollStart ?? Localizer[TbStrings.TabsScrollStart])" Size="Size"
                           Class="@Classes?.ScrollButton" tabindex="-1" data-part="scroll-start" />
         </div>
@@ -30,7 +32,7 @@
        parent's new index is applied, so the script waits for the final selection before it moves focus. *@
     <div @ref="_list" role="tablist" aria-label="@AriaLabel" data-part="list" data-commits="@_answered"
          data-settling="@(Settling ? "" : null)"
-         aria-orientation="@(Vertical ? "vertical" : "horizontal")"
+         aria-orientation="@(InColumn ? "vertical" : "horizontal")"
          data-activation="@(Activation == TabActivation.Automatic ? "automatic" : "manual")"
          data-focusable-panels="@PanelStops"
          class="@ClassNames.Join("tb-tabs__list", Centered ? "tb-tabs__list--centered" : null, Classes?.List)">
@@ -53,7 +55,7 @@
     @if (ShowsScrollButtons)
     {
         <div class="tb-tabs__scroll tb-tabs__scroll--end" hidden>
-            <TbIconButton Icon="ScrollEndIcon"
+            <TbIconButton Icon="@(InColumn ? BuiltInIcons.ChevronDown : ScrollEndIcon)"
                           AriaLabel="@(Labels.ScrollEnd ?? Localizer[TbStrings.TabsScrollEnd])" Size="Size"
                           Class="@Classes?.ScrollButton" tabindex="-1" data-part="scroll-end" />
         </div>
@@ -160,9 +162,20 @@
     [Parameter]
     public TabPanelFocus FocusablePanels { get; set; }
 
-    /// <summary>Stacks the tabs in a column beside their panels, moved between with Up and Down.</summary>
+    /// <summary>Stacks the tabs in a column before their panels, moved between with Up and Down: shorthand for
+    /// <see cref="Placement"/> set to <see cref="Trailblazor.Placement.Start"/>. A <see cref="Placement"/> other than
+    /// <see cref="Trailblazor.Placement.Top"/> wins over it.</summary>
     [Parameter]
     public bool Vertical { get; set; }
+
+    /// <summary>Which side of their panels the tabs sit on. <see cref="Trailblazor.Placement.Top"/>, the default, and
+    /// <see cref="Trailblazor.Placement.Bottom"/> put them in a row, moved between with Left and Right;
+    /// <see cref="Trailblazor.Placement.Start"/> and <see cref="Trailblazor.Placement.End"/> stack them in a column
+    /// before or after the panels, following the reading direction, and Up and Down move between them. The selected
+    /// tab's line runs along its edge that faces the panels. The tab list still comes first in the markup, so Tab
+    /// moves from the tabs into the panel wherever they show.</summary>
+    [Parameter]
+    public Placement Placement { get; set; }
 
     /// <summary>Makes the tabs as tall as their container, which needs a height of its own, as a full or maximized
     /// dialog's body has. The tab list stays in place, and the shown panel takes the rest and scrolls.</summary>
@@ -175,11 +188,11 @@
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
 
-    /// <summary>How the selected tab is marked: <see cref="Trailblazor.Variant.Text"/>, the default, underlines it;
+    /// <summary>How the selected tab is marked: <see cref="Trailblazor.Variant.Text"/>, the default, marks it with a
+    /// line on the edge facing the panels (an underline with the default <see cref="Trailblazor.Placement.Top"/>);
     /// <see cref="Trailblazor.Variant.Soft"/> and <see cref="Trailblazor.Variant.Filled"/> draw it as a tinted or
-    /// filled pill; <see cref="Trailblazor.Variant.Outlined"/> underlines it as Text does. The underline
-    /// takes its color and thickness from <c>--tb-tabs-indicator-color</c> and <c>--tb-tabs-indicator-size</c>.
-    /// </summary>
+    /// filled pill; <see cref="Trailblazor.Variant.Outlined"/> marks it with a line as Text does. That line takes its
+    /// color and thickness from <c>--tb-tabs-indicator-color</c> and <c>--tb-tabs-indicator-size</c>.</summary>
     [Parameter]
     public Variant Variant { get; set; } = Variant.Text;
 
@@ -217,7 +230,8 @@
 
     /// <summary>Puts a button at each end of the tab row; a click scrolls the row by most of its width.
     /// The buttons show only while the row overflows and the page is interactive, and are for the pointer: the arrow
-    /// keys already bring each tab into view. A <see cref="Vertical"/> list has none.</summary>
+    /// keys already bring each tab into view. In a column, they sit above and below the tabs and scroll them up and
+    /// down; a column overflows only when its height is limited, as with <see cref="Fill"/>.</summary>
     [Parameter]
     public bool ScrollButtons { get; set; }
 
@@ -259,7 +273,12 @@
         _ => null,
     };
 
-    private bool ShowsScrollButtons => ScrollButtons && !Vertical && RendererInfo.IsInteractive;
+    private bool ShowsScrollButtons => ScrollButtons && RendererInfo.IsInteractive;
+
+    // Vertical is shorthand for Start, so it counts only while Placement is left at Top.
+    private Placement Side => Vertical && Placement == Placement.Top ? Placement.Start : Placement;
+
+    private bool InColumn => Side is Placement.Start or Placement.End;
 
     private static readonly Icon ScrollStartIcon = BuiltInIcons.ChevronStart with { MirrorsInRightToLeft = true };
 

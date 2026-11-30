@@ -54,18 +54,25 @@ export function attachTabs(list, order, followsSelection) {
         }
 
         revealed = place;
-        scrollTabIntoRow(list, tab);
+        if (list.getAttribute('aria-orientation') === 'vertical') {
+            scrollTabIntoColumn(list, tab);
+        } else {
+            scrollTabIntoRow(list, tab);
+        }
     };
     // Scroll buttons show while the row overflows, each turned off at its own end; a click scrolls by most of the row.
+    // A column scrolls up and down instead.
     const scrollStep = 0.8;
     // Some zoom levels leave the row a fraction of a pixel from its end.
     const tolerance = 1;
     const root = list.parentElement;
+    const inColumn = () => list.getAttribute('aria-orientation') === 'vertical';
     const scrollers = () => [...root.querySelectorAll(':scope > .tb-tabs__scroll')];
     const updateScrollers = () => {
-        const overflow = list.scrollWidth - list.clientWidth;
+        const column = inColumn();
+        const overflow = column ? list.scrollHeight - list.clientHeight : list.scrollWidth - list.clientWidth;
         // Right-to-left rows scroll to negative positions.
-        const along = Math.abs(list.scrollLeft);
+        const along = column ? list.scrollTop : Math.abs(list.scrollLeft);
         for (const cell of scrollers()) {
             const hide = overflow <= tolerance;
             if (cell.hidden !== hide) {
@@ -86,9 +93,14 @@ export function attachTabs(list, order, followsSelection) {
             return;
         }
 
-        const backward = cell.classList.contains('tb-tabs__scroll--start')
-            !== (getComputedStyle(list).direction === 'rtl');
+        const toStart = cell.classList.contains('tb-tabs__scroll--start');
         const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+        if (inColumn()) {
+            list.scrollBy({ top: (toStart ? -1 : 1) * list.clientHeight * scrollStep, behavior });
+            return;
+        }
+
+        const backward = toStart !== (getComputedStyle(list).direction === 'rtl');
         list.scrollBy({ left: (backward ? -1 : 1) * list.clientWidth * scrollStep, behavior });
     };
     // A press leaves focus where it was, as on a number field's step buttons.
@@ -292,6 +304,14 @@ export function scrollTabIntoRow(list, tab) {
     const end = own.right - row.right + (wider ? 0 : after);
     const left = wider ? (style.direction === 'rtl' ? end : start) : start < 0 ? start : Math.max(end, 0);
     list.scrollBy({ left, behavior: 'instant' });
+}
+
+// Scrolls a column of tabs, and only the column, until the tab shows. A tab taller than the column shows its top.
+function scrollTabIntoColumn(list, tab) {
+    const own = tab.getBoundingClientRect();
+    const column = list.getBoundingClientRect();
+    const [above, below] = [own.top - column.top, own.bottom - column.bottom];
+    list.scrollBy({ top: above < 0 || own.height > column.height ? above : Math.max(below, 0), behavior: 'instant' });
 }
 
 // The enabled tab that an arrow key, Home or End moves to from the focused one, if the key moves at all.

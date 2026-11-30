@@ -9585,3 +9585,5 @@ Trailblazor.TbSortable<TItem>.Row.set -> void
 Trailblazor.TbSortable<TItem>.Wrap.get -> bool
 Trailblazor.TbSortable<TItem>.Wrap.set -> void
 const Trailblazor.TbStrings.SortableRowHint = "Sortable.RowHint" -> string!
+Trailblazor.TbTabs.Placement.get -> Trailblazor.Placement
+Trailblazor.TbTabs.Placement.set -> void

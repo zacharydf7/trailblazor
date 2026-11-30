@@ -83,7 +83,8 @@ public class ExampleControlsTests : DocsTest
 
     [Theory]
     [InlineData("text-field", "Disabled", ".tb-field--disabled")]
-    [InlineData("select", "Disabled", ".tb-field--disabled"), InlineData("tabs", "Vertical", ".tb-tabs--vertical")]
+    [InlineData("select", "Disabled", ".tb-field--disabled")]
+    [InlineData("tabs", "Centered", ".tb-tabs__list--centered")]
     public void ExampleFrame_ShouldChangeTheDemoAndShowTheParameter_WhenItsSwitchIsTurnedOn(string page,
         string parameter, string changed)
     {

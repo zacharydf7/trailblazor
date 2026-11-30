@@ -250,7 +250,8 @@ The same idea gets the same name on every component.
 - A component that lays its items in a column unless told otherwise, such as the stack and the radio and checkbox
   groups, takes `Row`. One that lays them in a row unless told otherwise, such as the toolbar, tabs, stepper, splitter
   and button and toggle groups, takes `Vertical`, and so does the divider, whose line runs across unless told otherwise.
-  The flag always names the direction that isn't the default.
+  The flag always names the direction that isn't the default. The tabs also take `Placement`, the enum the popups
+  use, since their list can sit on any side of their panels; their `Vertical` stays as shorthand for `Start`.
 - A function that says at once how each item of a list or tree shows or behaves starts with `Item`, such as
   `ItemText`, `ItemDisabled`, `ItemMovable` and `ItemSelectable`. `HasChildren` and a tree's `Filter` keep their names,
   since they ask about the data rather than how an item shows, and a calendar's `IsDateDisabled` asks about a date, not

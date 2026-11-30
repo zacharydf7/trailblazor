@@ -10,11 +10,11 @@ public sealed record TabsLabels
     /// for <see cref="TbStrings.TabsCloseHint"/>.</summary>
     public string? CloseHint { get; init; }
 
-    /// <summary>Names the button that scrolls the tab row toward its start. Leave it null for the app's text for
-    /// <see cref="TbStrings.TabsScrollStart"/>.</summary>
+    /// <summary>Names the button that scrolls the tab row toward its start, or a column up. Leave it null for the
+    /// app's text for <see cref="TbStrings.TabsScrollStart"/>.</summary>
     public string? ScrollStart { get; init; }
 
-    /// <summary>Names the button that scrolls the tab row toward its end. Leave it null for the app's text for
-    /// <see cref="TbStrings.TabsScrollEnd"/>.</summary>
+    /// <summary>Names the button that scrolls the tab row toward its end, or a column down. Leave it null for the
+    /// app's text for <see cref="TbStrings.TabsScrollEnd"/>.</summary>
     public string? ScrollEnd { get; init; }
 }
