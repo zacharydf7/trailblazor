@@ -456,9 +456,9 @@
             </li>
             <li>
                 <code>--tb-motion-duration-fast</code> also times popups: menus, popovers, tooltips, and the lists and
-                panels of selects, autocompletes, cascaders and pickers. Each fades in, and all but a tooltip move a
-                few pixels away from their trigger as they come. A closed popup fades out in Chrome and Edge; other
-                browsers can't keep it above the page while it fades, so they take it away at once.
+                panels of selects, autocompletes, cascaders and pickers. Each fades in, and in Chrome and Edge a
+                closed one fades out; other browsers can't keep it above the page while it fades, so they take it away
+                at once.
             </li>
             <li>
                 <code>--tb-motion-duration-normal</code> (200ms): dialogs, drawers, toasts and overlays coming and
@@ -470,8 +470,8 @@
                 <code>--tb-carousel-duration</code> says otherwise.
             </li>
             <li>
-                <code>--tb-motion-easing-emphasized</code>: the curve of a popup coming in, which runs a little past
-                its place and settles back.
+                <code>--tb-motion-easing-emphasized</code>: the curve of a popup fading in, quick at first and
+                easing off.
             </li>
             <li><code>--tb-motion-easing-standard</code>: the curve of everything else.</li>
         </ul>
@@ -479,7 +479,7 @@
         <DocsHeading Id="reduced-motion" Text="Reduced motion" Class="docs-section" />
         <TbText>When the device asks for reduced motion:</TbText>
         <ul>
-            <li>Transitions finish at once, so popups open and close without fading or moving.</li>
+            <li>Transitions finish at once, so popups open and close without fading.</li>
             <li>A busy button's spinner stops, and so does a tree row's spinner while its children load.</li>
             <li>A skeleton stops its pulse or wave and shows as a still placeholder.</li>
             <li>An indeterminate progress bar or circle fills and gently pulses in place instead of moving.</li>

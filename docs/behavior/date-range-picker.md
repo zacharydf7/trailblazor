@@ -66,7 +66,7 @@ Familiar apps: the date ranges on flight and hotel booking sites, Google Analyti
 - [x] In forced colors, the range's days, its first and last included, take the system's highlight colors. `DateRangePickerTests.Range_ShouldTakeTheHighlight_WhenColorsAreForced`
 - [x] The days between the start and the end say "in range" in their names, as the ends say which end they are. `TbDateRangePickerTests.Render_ShouldSayWhichEndOfTheRangeADayIsOrThatItsInIt_WhenGivenARange`
 - [x] The calendar button is described by the field's label, as the clear button is. `TbDateRangePickerTests.Render_ShouldDescribeTheCalendarButtonByTheFieldsLabel_WhenLabeled`
-- [x] The panel fades in, starting a few pixels nearer what opened it, and in Chrome and Edge fades out once closed, inert; with reduced motion it opens and closes at once. `trailblazor.css`
+- [x] The panel fades in, and in Chrome and Edge fades out, inert, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
 ## Not applicable
 

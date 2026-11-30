@@ -362,8 +362,6 @@ public class AutocompleteTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Field(page, "Trailhead").PressSequentiallyAsync("ridge");
         await Expect(listbox).ToHaveAttributeAsync("data-side", "bottom");
-        // The list moves a few pixels as it fades in, so it is measured once it has stopped.
-        await WaitForFadesAsync(page);
 
         var control = page.Locator("[data-part=control]").Filter(new() { Has = Field(page, "Trailhead") });
         var controlBox = await control.BoundingBoxAsync();

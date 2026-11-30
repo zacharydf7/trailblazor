@@ -25,7 +25,7 @@ Familiar apps: the month view beside a booking form, a phone's calendar app jump
 - [x] A date left alone keeps its time of day; a picked one is midnight. `TbCalendarTests.Click_ShouldKeepTheTimeOfDayOnlyOnTheSameDay_WhenTheValueIsADateTime`
 - [x] In forced-colors mode, the chosen day takes the system's highlight. `CalendarTests.Calendar_ShouldDrawTheChosenDayInTheSystemHighlight_WhenColorsAreForced`
 - [x] In forced-colors mode, today is underlined, since every cell's border takes the text color. `CalendarTests.Today_ShouldBeUnderlined_WhenColorsAreForced`
-- [x] A day's hover fill fades in over the fast motion token, and changes at once with reduced motion; its fill as it is chosen does the same. `MotionTests.ItemFill_ShouldFadeIn_WhenHovered`, `MotionTests.ItemFill_ShouldChangeAtOnce_WhenHoveredWithReducedMotion`, `trailblazor.css`
+- [x] A day's hover fill fades in over the fast motion token, and changes at once with reduced motion; its fill as it is chosen does the same. `MotionTests.ItemFill_ShouldFadeIn_WhenHovered`, `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `trailblazor.css`
 
 ## Touch
 

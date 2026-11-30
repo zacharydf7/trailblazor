@@ -47,7 +47,7 @@ Familiar apps: Windows and macOS context menus, VS Code's editor and explorer, G
 - [x] In forced colors, the open menu has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] In forced colors, the item whose submenu is open takes the system's highlight colors, as in a menu. `MenuTests.SubMenu_ShouldHighlightTheItemThatOpenedIt_WhenColorsAreForced`
 - [x] When the chosen item's handler removes what the menu was opened on, focus moves to the control that took its place, or the one before it, instead of falling to the page. `FocusFallbackTests.ContextMenu_ShouldFocusTheNextControl_WhenItsItemRemovesWhatItWasOpenedOn`
-- [x] The menu fades in, starting a few pixels nearer what opened it, and in Chrome and Edge fades out once closed, inert; with reduced motion it opens and closes at once. `trailblazor.css`
+- [x] The menu fades in, and in Chrome and Edge fades out, inert, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
 ## Not applicable
 

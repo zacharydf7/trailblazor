@@ -1861,17 +1861,15 @@
                     <tr>
                         <th scope="row">Transitions</th>
                         <td>
-                            Dialogs, drawers, toasts, popups and other parts fade or slide in the browser. A closed
-                            popup stays on screen while it fades out, but a helper's <code>IsOpenAsync</code> already
-                            reads it as closed.
+                            Dialogs, drawers, toasts, popups and other parts fade or slide in the browser. In Chrome
+                            and Edge a closed popup stays on screen while it fades out, but a helper's
+                            <code>IsOpenAsync</code> already reads it as closed.
                         </td>
                         <td>Nothing to wait for: bUnit runs no CSS.</td>
                         <td>
                             Open a page with <code>ReducedMotion = ReducedMotion.Reduce</code>, and they finish at
                             once. Use it only in the tests that need it: it also hides what happens while a transition
-                            runs, such as a dialog that never finishes closing because its fade never ends. To measure
-                            where a popup sits, call <code>page.Tb().SettleAsync()</code> first, since it moves a few
-                            pixels as it opens.
+                            runs, such as a dialog that never finishes closing because its fade never ends.
                         </td>
                     </tr>
                 </tbody>

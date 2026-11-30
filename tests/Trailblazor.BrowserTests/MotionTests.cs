@@ -33,11 +33,12 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(await RanAsync(item, "background-color"));
     }
 
-    [Theory, MemberData(nameof(HoverItemsInEveryBrowser))]
-    public async Task ItemFill_ShouldChangeAtOnce_WhenHoveredWithReducedMotion(string browser, string example)
+    // Reduced motion zeroes the token every item's fill reads, so one item stands for them all.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ItemFill_ShouldChangeAtOnce_WhenHoveredWithReducedMotion(string browser)
     {
-        var page = await OpenAsync(browser, $"/examples/{example}", new() { ReducedMotion = ReducedMotion.Reduce });
-        var item = page.Locator(HoverItems.Single(entry => entry.Example == example).Selector).First;
+        var page = await OpenAsync(browser, "/examples/app-shell", new() { ReducedMotion = ReducedMotion.Reduce });
+        var item = page.Locator(HoverItems[0].Selector).First;
         await WatchTransitionsAsync(page);
 
         await item.HoverAsync();
@@ -63,18 +64,16 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
         from browser in AllBrowsers.Names from popup in new[] { "menu", "select" } select (browser, popup));
 
     [Theory, MemberData(nameof(PopupsInEveryBrowser))]
-    public async Task Popup_ShouldStartFadedAndMovedTowardItsTrigger_WhenItOpens(string browser, string kind)
+    public async Task Popup_ShouldStartFaded_WhenItOpens(string browser, string kind)
     {
         var page = await OpenAsync(browser, $"/examples/{kind}");
         await WatchPopupAsync(page, kind);
 
         await OpenPopupAsync(page, kind);
 
-        var (display, opacity, translate, _) = await FrameAfterAsync(page, "open");
+        var (display, opacity, _) = await FrameAfterAsync(page, "open");
         Assert.NotEqual("none", display);
         Assert.True(double.Parse(opacity, CultureInfo.InvariantCulture) < 1, $"The popup showed at {opacity}.");
-        // Both open below their trigger, so each starts a little higher.
-        Assert.Matches(@"^0px -[\d.]+px$", translate);
     }
 
     [Theory, MemberData(nameof(PopupsInEveryBrowser))]
@@ -91,7 +90,7 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Keyboard.PressAsync("Escape");
 
-        var (display, _, _, interactivity) = await FrameAfterAsync(page, "closed");
+        var (display, _, interactivity) = await FrameAfterAsync(page, "closed");
         Assert.NotEqual("none", display);
         Assert.Equal("inert", interactivity);
         Assert.False(await IsOpenAsync(page, kind));
@@ -123,7 +122,7 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
         var opened = await FrameAfterAsync(page, "open");
         await page.Keyboard.PressAsync("Escape");
 
-        Assert.Equal(("1", "none"), (opened.Opacity, opened.Translate));
+        Assert.Equal("1", opened.Opacity);
         Assert.Equal("none", (await FrameAfterAsync(page, "closed")).Display);
     }
 
@@ -149,21 +148,20 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
                 window.tbToggles = [];
                 popup.addEventListener('beforetoggle', event => requestAnimationFrame(() => {
                     const style = getComputedStyle(popup);
-                    window.tbToggles.push([event.newState, style.display, style.opacity, style.translate,
-                        style.interactivity ?? '']);
+                    window.tbToggles.push([event.newState, style.display, style.opacity, style.interactivity ?? '']);
                 }));
             }
             """);
         return popup;
     }
 
-    private static async Task<(string Display, string Opacity, string Translate, string Interactivity)>
-        FrameAfterAsync(IPage page, string state)
+    private static async Task<(string Display, string Opacity, string Interactivity)> FrameAfterAsync(IPage page,
+        string state)
     {
         await page.WaitForFunctionAsync("state => window.tbToggles.some(([toggled]) => toggled === state)", state);
         var frame = await page.EvaluateAsync<string[]>(
             "state => window.tbToggles.find(([toggled]) => toggled === state)", state);
-        return (frame[1], frame[2], frame[3], frame[4]);
+        return (frame[1], frame[2], frame[3]);
     }
 
     // Records each transition that starts on the page, with its element and property.

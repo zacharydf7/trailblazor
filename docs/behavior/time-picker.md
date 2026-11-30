@@ -33,7 +33,7 @@ Familiar apps: the start time of a calendar event, a pickup slot in a booking fo
 - [x] In forced colors, the list of times has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] In forced colors, the active time keeps its outline, since focus stays in the box. `TimePickerTests.ActiveTime_ShouldKeepItsOutline_WhenColorsAreForced`
 - [x] The clock button is described by the field's label. `TbTimePickerTests.Render_ShouldDescribeTheListButtonByTheFieldsLabel_WhenLabeled`
-- [x] The list fades in, starting a few pixels nearer what opened it, and in Chrome and Edge fades out once closed, inert; with reduced motion it opens and closes at once. `trailblazor.css`
+- [x] The list fades in, and in Chrome and Edge fades out, inert, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
 ## Not applicable
 

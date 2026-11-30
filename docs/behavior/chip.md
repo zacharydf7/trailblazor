@@ -21,7 +21,7 @@ Familiar apps: a mail app's recipient chips, the filter chips on a shopping or s
 - [x] While an async `OnRemove` runs, another click on the remove button doesn't ask again, and a held Delete or Backspace asks only once. `TbChipTests.Click_ShouldAskOnce_WhenTheRemoveButtonIsClickedAgainWhileOnRemoveRuns`, `TbChipTests.KeyDown_ShouldAskOnce_WhenARemovalKeyIsHeld`
 - [x] A link chip is a real link until it is disabled. `TbChipTests.Render_ShouldLinkToTheAddressUnlessDisabled_WhenHrefIsSet`
 - [x] A chip with no action is plain text with nothing to click. `TbChipTests.Render_ShouldBePlainTextInASoftNeutralPill_WhenItHasNoActions`
-- [x] A chip's hover fill fades in over the fast motion token, and changes at once with reduced motion; its fill as it is selected does the same. `MotionTests.ItemFill_ShouldFadeIn_WhenHovered`, `MotionTests.ItemFill_ShouldChangeAtOnce_WhenHoveredWithReducedMotion`, `trailblazor.css`
+- [x] A chip's hover fill fades in over the fast motion token, and changes at once with reduced motion; its fill as it is selected does the same. `MotionTests.ItemFill_ShouldFadeIn_WhenHovered`, `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `trailblazor.css`
 
 ## Touch
 

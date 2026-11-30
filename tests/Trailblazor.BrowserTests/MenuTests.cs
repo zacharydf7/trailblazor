@@ -1198,8 +1198,6 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
         var menu = page.GetByRole(AriaRole.Menu, new() { Name = label, Exact = true });
         await trigger.ClickAsync();
         await Expect(menu).ToHaveAttributeAsync("style", new Regex("--_tb-anchored-offset"));
-        // The menu moves a few pixels as it fades in, so it is measured once it has stopped.
-        await WaitForFadesAsync(page);
         return ((await trigger.BoundingBoxAsync())!, (await menu.BoundingBoxAsync())!);
     }
 

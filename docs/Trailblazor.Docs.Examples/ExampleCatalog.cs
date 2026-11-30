@@ -13333,8 +13333,8 @@ public static class ExampleCatalog
                 "Choosing an item gives focus back to the trigger. If the item's handler removes the trigger, such as "
                     + "a Delete item that removes the trigger's row, focus moves to the first control in what took its "
                     + "place, such as the next row, instead of falling to the page.",
-                "The menu fades in, and in Chrome and Edge fades out too, and its items' fills fade as they are "
-                    + "pointed at; reduced motion makes all of it immediate.",
+                "The menu fades in, and in Chrome and Edge fades out too. Its items' fills fade as they are pointed "
+                    + "at, and reduced motion makes all of it immediate.",
             ],
             AppDuties =
             [

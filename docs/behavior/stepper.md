@@ -30,7 +30,7 @@ Familiar apps: the checkout steps of a shop, and the setup of a new phone
 - [x] After Finish with `CompletedContent`, the steps can't be chosen; when the app changes `ActiveKey`, the stepper starts over. `TbStepperTests.Navigation_ShouldMoveThroughTheStepsAndShowTheCompletedContent_WhenItsButtonsArePressed`, `TbStepperTests.ActiveKey_ShouldStartTheStepperOver_WhenTheAppSetsItAfterFinish`
 - [x] `CanChange` isn't asked when the app sets `ActiveKey`. `TbStepperTests.CanChange_ShouldNotBeAsked_WhenTheAppSetsActiveKey`
 - [x] With a bound `ActiveKey`, Back after a Finish without `CompletedContent` keeps the steps left with Next completed. `TbStepperTests.Back_ShouldKeepTheStepsLeftWithNext_WhenPressedAfterFinishWithABoundActiveKey`
-- [x] A step header's hover fill fades in over the fast motion token, and changes at once with reduced motion; its press fill does the same. `MotionTests.ItemFill_ShouldFadeIn_WhenHovered`, `MotionTests.ItemFill_ShouldChangeAtOnce_WhenHoveredWithReducedMotion`, `trailblazor.css`
+- [x] A step header's hover fill fades in over the fast motion token, and changes at once with reduced motion; its press fill does the same. `MotionTests.ItemFill_ShouldFadeIn_WhenHovered`, `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `trailblazor.css`
 
 ## Touch
 
