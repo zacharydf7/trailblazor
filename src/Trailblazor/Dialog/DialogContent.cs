@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 
@@ -32,14 +31,14 @@ internal sealed class DialogContent : ComponentBase, IDisposable
         Dialog.ParametersChanged += OnParametersChanged;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2111", Justification = "DynamicComponent's Type is only given "
-        + "ContentType, which keeps every member of the dialog's content.")]
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        builder.OpenComponent<DynamicComponent>(0);
-        builder.AddComponentParameter(1, nameof(DynamicComponent.Type), Dialog.ContentType);
-        builder.AddComponentParameter(2, nameof(DynamicComponent.Parameters),
-            _parameters.ToDictionary(pair => pair.Key, pair => pair.Value!));
+        builder.OpenComponent(0, Dialog.ContentType!);
+        foreach (var (name, value) in _parameters)
+        {
+            builder.AddComponentParameter(1, name, value);
+        }
+
         builder.CloseComponent();
     }
 

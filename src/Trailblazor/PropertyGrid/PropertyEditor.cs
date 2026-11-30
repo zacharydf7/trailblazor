@@ -137,7 +137,7 @@ internal sealed record PropertyEditor(Type Type, string Label, string? Descripti
             field.AddComponentParameter(22, nameof(TbTextField<string>.Lines), Lines);
         });
 
-    private void AddNumber<TValue>(RenderTreeBuilder builder, object receiver) =>
+    private void AddNumber<[DynamicallyAccessedMembers(Component)] TValue>(RenderTreeBuilder builder, object receiver) =>
         Add<TValue>(builder, receiver, typeof(TbNumberField<TValue>), field =>
         {
             field.AddComponentParameter(20, nameof(TbNumberField<TValue>.Min), Min);

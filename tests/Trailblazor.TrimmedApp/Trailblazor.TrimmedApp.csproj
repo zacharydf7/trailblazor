@@ -1,10 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
 
-  <!-- Published with full trimming, so a browser test finds what trimming would break in an app's dialogs and fields,
-       and the trim analysis fails the build on any warning. -->
+  <!-- Published with full trimming, so a browser test finds what trimming would break in an app's dialogs and fields.
+       Blazor WebAssembly hides trim warnings by default, so they're turned on, and any warning in this app or in the
+       Trailblazor code it uses fails the publish; the trimmer doesn't analyze code the app never reaches. The
+       framework's assemblies each collapse their own warnings into one IL2104, which is left out; project references
+       never collapse, so IL2104 can't hide one of Trailblazor's. -->
   <PropertyGroup>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <TrimMode>full</TrimMode>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+    <NoWarn>$(NoWarn);IL2104</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
