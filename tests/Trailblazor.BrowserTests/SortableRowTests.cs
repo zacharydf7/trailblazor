@@ -217,6 +217,29 @@ public class SortableRowTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("cards")).ToHaveTextAsync("Summit, North, East, South, West");
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RefusedDrop_ShouldShowItsReasonUnderTheItemInTheTopLayer_WhenTheRowsBoxClipsWhatOverflows(
+        string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var photos = page.Locator(".tb-sortable",
+            new() { Has = page.GetByRole(AriaRole.List, new() { Name = "Photos" }) });
+        await photos.EvaluateAsync("root => root.style.overflow = 'auto'");
+        var pine = (await Item(page, "Pine").BoundingBoxAsync())!;
+
+        await DragAsync(page, "Ridge", pine.X + pine.Width * 0.25f, pine.Y + pine.Height / 2, async () =>
+        {
+            var reason = photos.Locator("[data-part=drop-reason]");
+            await Expect(reason).ToHaveTextAsync("The cover photo stays first.");
+            Assert.True(await reason.EvaluateAsync<bool>("box => box.matches(':popover-open')"));
+            var shown = (await reason.BoundingBoxAsync())!;
+            var box = (await photos.BoundingBoxAsync())!;
+            Assert.InRange(shown.Y, pine.Y + pine.Height - 1, pine.Y + pine.Height + 1);
+            Assert.True(shown.Y + shown.Height > box.Y + box.Height, "The reason should reach past the box it's in.");
+        });
+        await Expect(photos.Locator("[data-part=drop-reason]")).ToBeHiddenAsync();
+    }
+
     // Presses the item's handle, moves to the point, checks what shows, and lets go.
     private static async Task DragAsync(IPage page, string item, double x, double y, Func<Task> whileOver)
     {

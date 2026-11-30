@@ -123,6 +123,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] Pressing a row's Save or Cancel keeps focus in the field and commits its text, so Save keeps text that a template's field commits only on change, and a browser that doesn't focus a pressed button, as Safari and Firefox on macOS don't, doesn't save before Cancel. `GridEditKeysTests.RowEdit_ShouldKeepTheOldValues_WhenCancelIsPressedWhereButtonsTakeNoFocus`, `GridEditKeysTests.RowEdit_ShouldSaveTheTypedText_WhenSaveIsPressedWhereButtonsTakeNoFocus`
 - [x] Dragging a row's handle moves the row. `SortableTests.GridRows_ShouldReorderByKeysAndByDragging_WhenTheGridLetsRowsMove`
 - [x] A refused move leaves the order alone and says why. `TbDataGridTests.RowMove_ShouldAskFirstAndLeaveTheOrder_WhenTheMoveIsRefused`
+- [x] A refused row drop's reason shows under the row, inside the grid, even when the grid is scrolled sideways and the row starts out of view. `SortableTests.GridRows_ShouldShowAReasonInsideTheGrid_WhenARefusedRowRunsPastItsScrollBox`
 - [x] Escape during a drag cancels it, and its release doesn't open the handle's menu. `sortable.js`, `SortableTests.Handle_ShouldLeaveItsMenuClosed_WhenEscapeCancelsAMouseDragBeforeTheRelease`
 - [x] Handles go away while the rows are sorted, filtered or grouped, since a move would mean nothing. `TbDataGridTests.RowMove_ShouldOfferNoHandles_WhenTheGridIsSorted`
 - [x] A drag held still near the top or bottom of the scroll box keeps scrolling. `DragScrollTests.DataGrid_ShouldKeepScrolling_WhenARowDragIsHeldStillNearTheBottom`

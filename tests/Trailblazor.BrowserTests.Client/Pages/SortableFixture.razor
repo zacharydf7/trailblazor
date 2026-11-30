@@ -33,7 +33,8 @@
 </TbDataGrid>
 @* Rows far wider than the grid's own scroll box, whose middles are out of view. *@
 <div style="width: 320px">
-    <TbDataGrid TItem="string" Items="_camps" AriaLabel="Camps" Height="160px" OnMove="move => move.ApplyTo(_camps)">
+    <TbDataGrid TItem="string" Items="_camps" AriaLabel="Camps" Height="160px" OnMove="move => move.ApplyTo(_camps)"
+                CanMove="CheckCampAsync">
         <TbColumn TItem="string" Title="Camp" Id="camp">
             <CellTemplate>@context</CellTemplate>
         </TbColumn>
@@ -50,6 +51,9 @@
     private readonly List<string> _camps = ["Pine camp", "Fern camp", "Ridge camp"];
     private readonly List<string> _crews = ["North crew", "South crew"];
     private readonly List<string> _members = ["Ada", "Ben"];
+
+    private static Task<MoveCheck> CheckCampAsync(SortableMove<string> move) =>
+        Task.FromResult(move.To == 0 ? MoveCheck.Refuse("Pine camp opens the list.") : MoveCheck.Allow);
 
     private Task<MoveCheck> CheckAsync(SortableMove<string> move) =>
         Task.FromResult(move.Item == "Catch-all" || move.To == _rules.Count - 1

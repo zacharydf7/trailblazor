@@ -11199,11 +11199,6 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         text-align: center;
     }
 
-    /* A grid whose rows move holds its drop reason, placed below the row it is about. */
-    .tb-data-grid:has(> .tb-sortable__reason) {
-        position: relative;
-    }
-
     .tb-data-grid__handle {
         width: 2.75rem;
         padding-block: 0;
@@ -13457,9 +13452,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     }
 
     .tb-sortable__reason {
-        position: absolute;
-        inset-inline-start: var(--tb-space-2);
-        z-index: 1;
+        border: 0;
         padding: var(--tb-space-1) var(--tb-space-2);
         border-radius: var(--tb-radius-sm);
         background: var(--tb-color-surface-raised);

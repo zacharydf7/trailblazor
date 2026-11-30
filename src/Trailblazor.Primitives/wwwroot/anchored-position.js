@@ -83,6 +83,12 @@ function position(floating, anchor, options) {
     const size = { width: floating.offsetWidth, height: floating.offsetHeight };
     const point = place(side, options.align, anchorRect, size, options.offset, rtl);
 
+    // An anchor that runs past a box clipping it sideways, such as a scrolled row, keeps the popup inside that box.
+    if (options.within) {
+        const box = options.within.getBoundingClientRect();
+        point.x = Math.min(Math.max(point.x, box.left), Math.max(box.left, box.right - size.width));
+    }
+
     // Content too wide for the room on either side of its anchor stays on screen and overlaps the anchor.
     point.x = Math.max(viewportPadding, Math.min(point.x, viewport.width - size.width - viewportPadding));
     if (side === 'left' || side === 'right') {

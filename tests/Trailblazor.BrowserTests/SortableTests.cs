@@ -327,6 +327,31 @@ public class SortableTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(["Fern camp", "Pine camp", "Ridge camp"], await camps.AllInnerTextsAsync());
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task GridRows_ShouldShowAReasonInsideTheGrid_WhenARefusedRowRunsPastItsScrollBox(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var grid = page.Locator(".tb-data-grid",
+            new() { Has = page.GetByRole(AriaRole.Table, new() { Name = "Camps" }) });
+        await grid.ScrollIntoViewIfNeededAsync();
+        var from = (await Handle(page, "Fern camp").BoundingBoxAsync())!;
+        var to = (await grid.Locator("tr[data-part=row]").First.BoundingBoxAsync())!;
+        await page.Mouse.MoveAsync(from.X + from.Width / 2, from.Y + from.Height / 2);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(from.X + from.Width / 2, to.Y + to.Height * 0.25f, new() { Steps = 10 });
+        await grid.Locator("[data-part=scroll]").EvaluateAsync("box => box.scrollLeft = 400");
+        await page.Mouse.MoveAsync(from.X + from.Width / 2 + 2, to.Y + to.Height * 0.25f);
+        // The scroll moves the reason on its next frame, so it's read after that.
+        await page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+
+        var reason = grid.Locator("[data-part=drop-reason]");
+        await Expect(reason).ToHaveTextAsync("Pine camp opens the list.");
+        var shown = (await reason.BoundingBoxAsync())!;
+        var box = (await grid.BoundingBoxAsync())!;
+        Assert.InRange(shown.X, box.X, box.X + box.Width - shown.Width);
+        await page.Mouse.UpAsync();
+    }
+
     // The lists and the grids hear drags and keys once their scripts have attached.
     private async Task<IPage> OpenReadyAsync(string browser, BrowserNewContextOptions? options = null)
     {

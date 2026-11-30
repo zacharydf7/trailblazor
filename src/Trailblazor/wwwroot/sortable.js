@@ -1,3 +1,4 @@
+import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
 import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 import { frames, rowsNearView, viewOf, watchSizes } from '../Trailblazor.Primitives/pages.js';
@@ -37,6 +38,26 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
 
     // A grid renders its reason box only once the app handles moves, so it is looked up when needed.
     const reason = (of = root) => of.querySelector(':scope > [data-part="drop-reason"]');
+    // A reason shows in the top layer under the refused item, so a box around the list that scrolls or clips it can't
+    // hide it. Each shown box keeps the item it sits under and its placement.
+    const shown = new Map();
+    // The nearest box that clips the item sideways, such as a grid's scroll box, which the reason stays within.
+    const clipOf = element => {
+        for (let around = element.parentElement; around; around = around.parentElement) {
+            if (viewOf(around).getComputedStyle(around).overflowX !== 'visible') {
+                return around;
+            }
+        }
+
+        return null;
+    };
+    const hideReason = box => {
+        shown.get(box)?.placement.dispose();
+        shown.delete(box);
+        if (box.matches(':popover-open')) {
+            box.hidePopover();
+        }
+    };
 
     // A drag over another list of the group marks that list, or its item, and shows a refusal in its own box.
     const clearDrop = () => {
@@ -47,24 +68,25 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         });
         for (const box of [reason(), over?.list && reason(over.list.closest('.tb-sortable'))]) {
             if (box) {
-                box.hidden = true;
+                hideReason(box);
             }
         }
 
         over = null;
     };
 
-    // In a list on both axes, the reason shows under the refused item rather than at the list's start.
     const showRefusal = (element, text, of = root) => {
         element.dataset.dropRefused = '';
         const box = reason(of);
         if (box && text) {
-            const [place, around] = [element.getBoundingClientRect(), of.getBoundingClientRect()];
             box.textContent = text;
-            box.style.insetBlockStart = `${place.bottom - around.top}px`;
-            box.style.insetInlineStart = element.matches(itemSelector) && onBothAxes(element.parentElement)
-                ? `${rightToLeft(of) ? around.right - place.right : place.left - around.left}px` : '';
-            box.hidden = false;
+            if (shown.get(box)?.element !== element) {
+                hideReason(box);
+                box.showPopover();
+                const placement = createAnchoredPosition(box, element,
+                    { side: 'Bottom', align: 'Start', offset: 0, within: clipOf(element) });
+                shown.set(box, { element, placement });
+            }
         }
     };
 
@@ -330,6 +352,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
             document.removeEventListener('scroll', scheduleView, { capture: true });
             removeEventListener('resize', scheduleView);
             pointerDrag.dispose();
+            [...shown.keys()].forEach(hideReason);
         },
     };
 }
