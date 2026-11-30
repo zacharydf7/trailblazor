@@ -246,7 +246,7 @@ Trailblazor.Testing.TbSortableDriver.MoveToListAsync(string! item, string! list)
 Trailblazor.Testing.TbHotkeyDriver
 Trailblazor.Testing.TbHotkeyDriver.PressAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TrailblazorMarkup.Hotkey(string! keys) -> Trailblazor.Testing.TbHotkeyDriver!
-Trailblazor.Testing.TrailblazorMarkup.PropertyGrid(string! label) -> Trailblazor.Testing.TrailblazorMarkup!
+Trailblazor.Testing.TrailblazorMarkup.PropertyGrid(string! label, string? path = null) -> Trailblazor.Testing.TrailblazorMarkup!
 Trailblazor.Testing.TbViewportDriver
 Trailblazor.Testing.TbViewportDriver.ActualSizeAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbViewportDriver.FitAsync(Trailblazor.ViewportFit fit) -> System.Threading.Tasks.Task!

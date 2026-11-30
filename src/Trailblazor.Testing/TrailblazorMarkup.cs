@@ -395,13 +395,29 @@ public sealed class TrailblazorMarkup
         new(selector => scope().QuerySelectorAll(selector).ToList(), _scripts);
 
     /// <summary>The fields of the <c>TbPropertyGrid</c> with this label, found by their labels as anywhere else:
-    /// <c>cut.Tb().PropertyGrid("Trail properties").NumberField("Length (km)")</c>.</summary>
-    public TrailblazorMarkup PropertyGrid(string label) => Within(() =>
+    /// <c>cut.Tb().PropertyGrid("Trail properties").NumberField("Length (km)")</c>. Given a <paramref name="path"/>,
+    /// only that property's fields, so a label that repeats in another nested object can be told apart:
+    /// <c>PropertyGrid("Trail properties", "Start.City").TextField("City")</c>. A nested object's properties show
+    /// once its button is clicked.</summary>
+    public TrailblazorMarkup PropertyGrid(string label, string? path = null) => Within(() =>
     {
         var grids = _findAll(".tb-property-grid[role=group]").Where(grid => grid.GetAttribute("aria-label") == label)
             .ToList();
-        return grids.Count == 1 ? grids[0]
-            : throw new InvalidOperationException($"Expected one property grid labeled \"{label}\", found {grids.Count}.");
+        if (grids.Count != 1)
+        {
+            throw new InvalidOperationException(
+                $"Expected one property grid labeled \"{label}\", found {grids.Count}.");
+        }
+
+        if (path is null)
+        {
+            return grids[0];
+        }
+
+        return grids[0].QuerySelectorAll("[data-part=property]")
+            .FirstOrDefault(property => property.GetAttribute("data-name") == path)
+            ?? throw new InvalidOperationException($"The property grid labeled \"{label}\" shows no property "
+                + $"\"{path}\"; click the button of each object it is in first.");
     });
 
     /// <summary>The <c>TbViewport</c> whose box has this <c>Label</c>, or the only one in the markup when no label is

@@ -13,6 +13,8 @@ public sealed partial class TbPropertyGrid<
 {
     private ControlTelemetry? _telemetry;
     private IReadOnlyList<PropertyGridField> _fields = [];
+    private readonly HashSet<string> _open = [];
+    private readonly Dictionary<string, string> _objectIds = [];
 
     /// <summary>The object whose public properties are listed, as <see cref="PropertyGridField.For{T}"/> reads them.
     /// Required unless <see cref="Fields"/> lists them.</summary>
@@ -48,6 +50,10 @@ public sealed partial class TbPropertyGrid<
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
+    private string Id => field ??= $"tb-property-grid-{ElementIds.For(Services).Next()}";
+
+    private static readonly Icon Chevron = BuiltInIcons.ChevronEnd with { MirrorsInRightToLeft = true };
+
     // The properties without a group come first, then each group in the order its first property comes.
     private IEnumerable<IGrouping<string?, PropertyGridField>> Groups =>
         _fields.GroupBy(property => property.Group).OrderBy(group => group.Key is null ? 0 : 1);
@@ -77,18 +83,33 @@ public sealed partial class TbPropertyGrid<
         await OnChange.InvokeAsync(field);
     }
 
-    private void AddEditor(RenderTreeBuilder builder, PropertyGridField field)
+    // A null object has no properties to show, so it shows as an empty value.
+    private static bool IsObject(PropertyGridField field) =>
+        field is { Fields: not null, EditorTemplate: null } && field.Get() is not null;
+
+    private string ObjectId(PropertyGridField field) => _objectIds.TryGetValue(field.Name, out var id) ? id
+        : _objectIds[field.Name] = $"{Id}-{_objectIds.Count}";
+
+    private void Toggle(PropertyGridField field)
+    {
+        if (!_open.Remove(field.Name))
+        {
+            _open.Add(field.Name);
+        }
+    }
+
+    private void AddEditor(RenderTreeBuilder builder, PropertyGridField field, bool nested)
     {
         var readOnly = ReadOnly || field.Set is null;
         if (field.EditorTemplate is { } template)
         {
-            builder.AddContent(0, template(new PropertyEditorContext(field.Name, field.Get(), field.LabelText,
+            builder.AddContent(0, template(new PropertyEditorContext(field.Name, field.Get(), field.LabelText(nested),
                 field.Description, readOnly,
                 readOnly ? _ => Task.CompletedTask : value => ChangeAsync(field, value))));
             return;
         }
 
-        new PropertyEditor(field.Type, field.LabelText, field.Description, readOnly, field.Get,
+        new PropertyEditor(field.Type, field.LabelText(nested), field.Description, readOnly, field.Get,
             value => ChangeAsync(field, value)) { IsColor = field.IsColor }.Add(builder, this);
     }
 }

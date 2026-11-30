@@ -78,6 +78,48 @@ public class TbPropertyGridTests : BunitContext
         public string Secret { get; set; } = "hidden";
     }
 
+    public sealed class Address
+    {
+        public string City { get; set; } = "Boulder";
+
+        [Display(Name = "Postal code")]
+        public string PostalCode { get; set; } = "80302";
+    }
+
+    [TypeConverter(typeof(ExpandableObjectConverter))]
+    public sealed class Place
+    {
+        public string Name { get; set; } = "Trailhead";
+
+        public Address Address { get; set; } = new();
+
+        public Place? Next { get; set; }
+    }
+
+    public struct Spot
+    {
+        public double Latitude { get; set; }
+    }
+
+    public sealed class Hike
+    {
+        [Description("Where the hike starts.")]
+        public Place Start { get; set; } = new() { Next = new() };
+
+        [TypeConverter(typeof(ExpandableObjectConverter))]
+        public Address Base { get; } = new();
+
+        public Address Mail { get; set; } = new();
+
+        public Place? End { get; set; }
+
+        [ReadOnly(true), TypeConverter(typeof(ExpandableObjectConverter))]
+        public Address Office { get; set; } = new();
+
+        [TypeConverter(typeof(ExpandableObjectConverter))]
+        public Spot Summit { get; set; }
+    }
+
     [Fact]
     public void Render_ShouldListEachVisiblePropertyWithAnEditorForItsTypeUnderItsGroup_WhenGivenAModel()
     {
@@ -355,6 +397,179 @@ public class TbPropertyGridTests : BunitContext
 
         Assert.Contains(message, error.Message);
     }
+
+    [Fact]
+    public void Render_ShouldGiveOnlyMarkedObjectsAButton_WhenTheirTypeOrPropertyIsMarkedExpandable()
+    {
+        var cut = RenderHike(new Hike());
+
+        Assert.Equal(["Start", "Base", "Office"], cut.FindAll("[data-part=object-toggle]").Select(Choices.NameOf));
+        Assert.Equal(["Start", "Base", "Mail", "End", "Office", "Summit"],
+            Names(cut.Find(".tb-property-grid"), direct: true));
+        // An unmarked class and a null object each show as one read-only value, as a type without an editor does.
+        Assert.Equal((true, true, null), (cut.Tb().TextField("Mail").IsReadOnly, cut.Tb().TextField("End").IsReadOnly,
+            cut.Tb().TextField("End").Text));
+    }
+
+    [Fact]
+    public async Task Toggle_ShouldShowAndHideTheObjectsProperties_WhenItsButtonIsClicked()
+    {
+        var cut = RenderHike(new Hike());
+        var start = cut.Tb().PropertyGrid("Hike", "Start");
+        var button = start.Button("Start");
+        var properties = cut.Find("[data-name=Start] > [data-part=object-properties]");
+        Assert.Equal(("false", true),
+            (button.Element.GetAttribute("aria-expanded"), properties.HasAttribute("hidden")));
+        Assert.Empty(properties.Children);
+
+        await button.ClickAsync();
+
+        properties = cut.Find("[data-name=Start] > [data-part=object-properties]");
+        Assert.Equal(("true", false),
+            (button.Element.GetAttribute("aria-expanded"), properties.HasAttribute("hidden")));
+        Assert.Equal((properties.Id, "group", "Start"),
+            (button.Element.GetAttribute("aria-controls"), properties.GetAttribute("role"),
+                properties.GetAttribute("aria-label")));
+        Assert.Equal("Where the hike starts.",
+            cut.Find($"[id='{button.Element.GetAttribute("aria-describedby")}']").TextContent);
+        Assert.Equal(["Start.Name", "Start.Address", "Start.Next"], Names(properties, direct: true));
+        await button.ClickAsync();
+        Assert.Equal("false", button.Element.GetAttribute("aria-expanded"));
+        Assert.Empty(cut.FindAll("[data-name='Start.Name']"));
+    }
+
+    [Fact]
+    public async Task Render_ShouldShowATypeAsAValueInsideItself_WhenAnObjectHoldsAnotherOfItsType()
+    {
+        var cut = RenderHike(new Hike());
+
+        await cut.Tb().Button("Start").ClickAsync();
+
+        // Start.Next is a Place inside a Place, so it isn't expanded again.
+        Assert.Equal(["Start", "Base", "Office"], cut.FindAll("[data-part=object-toggle]").Select(Choices.NameOf));
+        Assert.True(cut.Tb().PropertyGrid("Hike", "Start.Next").TextField("Next").IsReadOnly);
+        Assert.Null(PropertyGridField.For(new Hike()).Single(field => field.Name == "Start").Fields!
+            .Single(field => field.Name == "Start.Next").Fields);
+    }
+
+    [Fact]
+    public async Task Change_ShouldSetTheNestedPropertyAndReportItsPath_WhenAFieldInsideAnObjectIsEdited()
+    {
+        var hike = new Hike();
+        var cut = RenderHike(hike);
+        await cut.Tb().Button("Base").ClickAsync();
+        await cut.Tb().Button("Start").ClickAsync();
+
+        // Both objects have a City, so the path tells them apart.
+        await cut.Tb().PropertyGrid("Hike", "Base.City").TextField("City").EnterAsync("Denver");
+        await cut.Tb().PropertyGrid("Hike", "Base.PostalCode").TextField("Postal code").EnterAsync("80202");
+        await cut.Tb().PropertyGrid("Hike", "Start.Name").TextField("Name").EnterAsync("Lake gate");
+
+        Assert.Equal(("Denver", "80202", "Lake gate", "Boulder"),
+            (hike.Base.City, hike.Base.PostalCode, hike.Start.Name, hike.Office.City));
+        Assert.Equal(["Base.City", "Base.PostalCode", "Start.Name"], _changed);
+    }
+
+    [Fact]
+    public async Task Render_ShouldMakeAnObjectsPropertiesReadOnly_WhenTheObjectIsMarkedReadOnly()
+    {
+        var cut = RenderHike(new Hike());
+
+        await cut.Tb().Button("Office").ClickAsync();
+        await cut.Tb().Button("Base").ClickAsync();
+
+        Assert.True(cut.Tb().PropertyGrid("Hike", "Office.City").TextField("City").IsReadOnly);
+        // Base has no setter, but its object's properties can still be set.
+        Assert.False(cut.Tb().PropertyGrid("Hike", "Base.City").TextField("City").IsReadOnly);
+    }
+
+    [Fact]
+    public void Render_ShouldShowAStructAsOneReadOnlyValue_WhenItsPropertyIsMarkedExpandable()
+    {
+        var cut = RenderHike(new Hike());
+
+        Assert.Empty(cut.FindAll("[data-name=Summit] [data-part=object-toggle]"));
+        Assert.True(cut.Tb().TextField("Summit").IsReadOnly);
+    }
+
+    [Fact]
+    public async Task Fields_ShouldListAHandBuiltObjectsFieldsInOrderAndReportTheirPath_WhenItsButtonIsClicked()
+    {
+        var city = "Boulder";
+        var cut = RenderHandBuilt(new PropertyGridField
+        {
+            Name = "Trailhead", Type = typeof(object), Get = () => new object(),
+            Fields =
+            [
+                new()
+                {
+                    Name = "Trailhead.City", Type = typeof(string), Get = () => city,
+                    Set = value => city = (string)value!, Group = "Place",
+                },
+                new() { Name = "Trailhead.PostalCode", Type = typeof(string), Get = () => "80302" },
+            ],
+        });
+
+        await cut.Tb().Button("Trailhead").ClickAsync();
+        // A name that is a path is labeled by its last part.
+        await cut.Tb().TextField("City").EnterAsync("Lyons");
+
+        // Groups aren't shown inside an object.
+        Assert.Equal(["Trailhead.City", "Trailhead.PostalCode"],
+            Names(cut.Find("[data-part=object-properties]"), direct: true));
+        Assert.Empty(cut.FindAll("[data-part=group-label]"));
+        Assert.Equal("Lyons", city);
+        Assert.Equal(["Trailhead.City"], _changed);
+    }
+
+    [Fact]
+    public void Fields_ShouldShowAnEmptyReadOnlyValue_WhenTheObjectIsNull()
+    {
+        var cut = RenderHandBuilt(new PropertyGridField
+        {
+            Name = "Trailhead", Type = typeof(object), Get = () => null,
+            Fields = [new() { Name = "Trailhead.City", Type = typeof(string), Get = () => "Boulder" }],
+        });
+
+        Assert.Empty(cut.FindAll("[data-part=object-toggle]"));
+        Assert.Equal((true, null), (cut.Tb().TextField("Trailhead").IsReadOnly, cut.Tb().TextField("Trailhead").Text));
+    }
+
+    [Fact]
+    public void Fields_ShouldGiveWayToTheTemplate_WhenAFieldHasBothFieldsAndAnEditorTemplate()
+    {
+        var cut = RenderHandBuilt(new PropertyGridField
+        {
+            Name = "Trailhead", Type = typeof(object), Get = () => new object(),
+            Fields = [new() { Name = "Trailhead.City", Type = typeof(string), Get = () => "Boulder" }],
+            EditorTemplate = context => builder => builder.AddMarkupContent(0, $"<p>{context.Label} summary</p>"),
+        });
+
+        Assert.Empty(cut.FindAll("[data-part=object-toggle]"));
+        Assert.Equal("Trailhead summary", cut.Find("[data-name=Trailhead] p").TextContent);
+    }
+
+    [Fact]
+    public void PropertyGrid_ShouldSayToOpenTheObject_WhenNoPropertyShownHasThePath()
+    {
+        var cut = RenderHike(new Hike());
+
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            cut.Tb().PropertyGrid("Hike", "Start.Name").TextField("Name").Text);
+
+        Assert.Contains("shows no property \"Start.Name\"; click the button of each object it is in first",
+            error.Message);
+    }
+
+    private IRenderedComponent<TbPropertyGrid<Hike>> RenderHike(Hike hike) =>
+        Render<TbPropertyGrid<Hike>>(parameters => parameters.Add(grid => grid.Model, hike)
+            .Add(grid => grid.Label, "Hike")
+            .Add(grid => grid.OnChange, (PropertyGridField field) => _changed.Add(field.Name)));
+
+    private IRenderedComponent<TbPropertyGrid<object>> RenderHandBuilt(PropertyGridField field) =>
+        Render<TbPropertyGrid<object>>(parameters => parameters.Add(grid => grid.Label, "Trail")
+            .Add(grid => grid.OnChange, (PropertyGridField changed) => _changed.Add(changed.Name))
+            .Add(grid => grid.Fields, [field]));
 
     private IRenderedComponent<TbPropertyGrid<Trail>> RenderGrid(
         Action<ComponentParameterCollectionBuilder<TbPropertyGrid<Trail>>>? configure = null) =>

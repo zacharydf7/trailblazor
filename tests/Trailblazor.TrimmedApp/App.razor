@@ -18,7 +18,11 @@
     <TbColumn Field="trail => trail.Name" />
 </TbDataGrid>
 
+@* A property grid with a nested object, whose properties it reads by reflection. *@
+<TbPropertyGrid Model="_hike" Label="Hike" />
+
 @code {
+    private readonly Hike _hike = new();
     private string _name = "Ridge loop";
     private decimal? _length = 4.5m;
 

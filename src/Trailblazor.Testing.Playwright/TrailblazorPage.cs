@@ -339,9 +339,17 @@ public sealed class TrailblazorPage(ILocator scope)
     public TbPopconfirmLocator Popconfirm(string trigger) => new(new TbPopoverLocator(scope, trigger));
 
     /// <summary>The fields of the <c>TbPropertyGrid</c> with this label, found by their labels as anywhere else:
-    /// <c>page.Tb().PropertyGrid("Trail properties").NumberField("Length (km)")</c>.</summary>
-    public TrailblazorPage PropertyGrid(string label) =>
-        new(scope.GetByRole(AriaRole.Group, new() { Name = label, Exact = true }).And(scope.Locator(".tb-property-grid")));
+    /// <c>page.Tb().PropertyGrid("Trail properties").NumberField("Length (km)")</c>. Given a <paramref name="path"/>,
+    /// only that property's fields, so a label that repeats in another nested object can be told apart:
+    /// <c>PropertyGrid("Trail properties", "Start.City").TextField("City")</c>. A nested object's properties show
+    /// once its button is clicked.</summary>
+    public TrailblazorPage PropertyGrid(string label, string? path = null)
+    {
+        var grid = scope.GetByRole(AriaRole.Group, new() { Name = label, Exact = true })
+            .And(scope.Locator(".tb-property-grid"));
+        return new(path is null ? grid : grid.Locator(
+            $"[data-part=property][data-name=\"{path.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"]"));
+    }
 
     /// <summary>The <c>TbLink</c> with this name, a link or, without an address, a button.</summary>
     public TbLinkLocator Link(string name) => new(scope, name);

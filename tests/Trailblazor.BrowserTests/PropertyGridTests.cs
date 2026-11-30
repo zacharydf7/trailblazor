@@ -46,4 +46,36 @@ public class PropertyGridTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.GetByRole(AriaRole.Spinbutton, new() { Name = "Length (km)" })).ToBeFocusedAsync();
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Object_ShouldShowAndHideItsProperties_WhenItsButtonIsPressedWithTheKeyboard(string browser)
+    {
+        var page = await OpenAsync(browser, "/property-grid");
+        var button = page.GetByRole(AriaRole.Button, new() { Name = "Trailhead" });
+        var town = page.GetByRole(AriaRole.Textbox, new() { Name = "Town" });
+        await page.GetByRole(AriaRole.Switch, new() { Name = "Open" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(button).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(button).ToHaveAttributeAsync("aria-expanded", "true");
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(town).ToBeFocusedAsync();
+        await button.FocusAsync();
+        await page.Keyboard.PressAsync("Space");
+
+        await Expect(button).ToHaveAttributeAsync("aria-expanded", "false");
+        await Expect(town).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Object_ShouldReportAChangeInsideItByPath_WhenItsFieldIsFoundByPath(string browser)
+    {
+        var page = await OpenAsync(browser, "/property-grid");
+        await page.Tb().PropertyGrid("Trail").Button("Trailhead").ClickAsync();
+
+        await page.Tb().PropertyGrid("Trail", "Trailhead.Town").TextField("Town").EnterAsync("Lyons");
+
+        await Expect(page.GetByText("Changed Trailhead.Town: Hikers, #336699, Lyons")).ToBeVisibleAsync();
+    }
 }

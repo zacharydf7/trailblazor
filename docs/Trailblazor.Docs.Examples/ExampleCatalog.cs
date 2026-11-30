@@ -12782,6 +12782,8 @@ public static class ExampleCatalog
                 "To edit many objects side by side, use a [data grid](components/data-grid).",
             ],
             Related = ["form", "text-field", "number-field", "checkbox-group", "color-picker", "data-grid"],
+            NoPattern = "It's a form of labeled fields, which no single pattern covers; each group and nested object "
+                + "follows the [disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/) pattern.",
             Sections =
             [
                 new("model", "From a model", "`Model` lists an object's public properties, each with an editor for its "
@@ -12805,6 +12807,16 @@ public static class ExampleCatalog
                     + "fields, `PropertyGridField.IsColor` does the same. A `System.Drawing.Color` property is a color "
                     + "picker too, with an opacity slider, since a `Color` keeps its opacity.",
                     typeof(PropertyGridColorExample)),
+                new("objects", "Nested objects", "A property whose class, or the property itself, is marked "
+                    + "`[TypeConverter(typeof(ExpandableObjectConverter))]`, .NET's mark for an object that lists its "
+                    + "own properties, gets a button that shows and hides them under it. `OnChange` names a change "
+                    + "inside by its path, such as `Trailhead.City`. Marking the object's property `[ReadOnly(true)]` "
+                    + "or `[Editable(false)]` makes its properties read-only too, as for the ranger station here; a "
+                    + "property with no setter still lets them change. A null object, such as the second trailhead "
+                    + "here, shows as an empty value, and an object nested inside another of its own type shows as a "
+                    + "read-only value. A struct stays one value even when marked, since a change would set a copy. "
+                    + "Any other class, such as a `Uri`, shows as read-only text. Hand-built fields list an object's "
+                    + "properties in `PropertyGridField.Fields`.", typeof(PropertyGridObjectsExample)),
                 new("template", "Your own editor", "A field's `EditorTemplate` draws its editor in place of the one "
                     + "its type picks, such as a [rating](components/rating) for a number of stars. Its "
                     + "`PropertyEditorContext` holds the value, plus the label, description and read-only state the "
@@ -12816,8 +12828,11 @@ public static class ExampleCatalog
             Api = [typeof(TbPropertyGrid<>), typeof(PropertyGridField), typeof(PropertyEditorContext)],
             Keyboard =
             [
-                new(["Tab", "Shift+Tab"], "Moves through the editors and the group headings.") { When = "In the grid" },
+                new(["Tab", "Shift+Tab"], "Moves through the editors, the group headings and nested objects' "
+                    + "buttons.") { When = "In the grid" },
                 new(["Enter", "Space"], "Folds a group away or opens it again.") { When = "On a group heading" },
+                new(["Enter", "Space"], "Shows or hides the object's properties.")
+                    { When = "On a nested object's button" },
             ],
             Labeling =
             [
@@ -12827,15 +12842,21 @@ public static class ExampleCatalog
                 "A `[Flags]` enum's checkboxes are a group named by that label, and each checkbox by its name split "
                     + "into words.",
                 "An `EditorTemplate`'s editor is named by whatever the template does with its context's `Label`.",
+                "A nested object's button is named by the object's label, and its properties are in a `group` named "
+                    + "the same, so screen readers say which object a field belongs to as focus moves in.",
             ],
             Announcements =
             [
                 "Each group heading is a `summary` that screen readers announce as expanded or collapsed.",
+                "A nested object's button is announced as collapsed or expanded through `aria-expanded`, with the "
+                    + "object's description, if any.",
                 "Each editor is announced as it would be on its own, with its description as its help text.",
             ],
             Accessibility =
             [
                 "Every property is a labeled field, so the grid reads like a form, in the order the properties come.",
+                "A nested object is a disclosure: a button with `aria-expanded` and `aria-controls` for the group "
+                    + "of its properties, which starts closed.",
             ],
             AppDuties =
             [
@@ -12849,14 +12870,30 @@ public static class ExampleCatalog
             [
                 "The properties and their values render, and the group headings fold, but changes need the page to be "
                     + "interactive.",
+                "A nested object's button shows its properties only once the page is interactive.",
+            ],
+            Notes =
+            [
+                new("A nested object's properties are read by reflection. In a [trimmed app](guides/getting-started#"
+                    + "trimming), keep each nested class's public properties, for example with "
+                    + "`[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(Address))]` on the "
+                    + "model's constructor; without it, the trimmer can remove them and the object shows nothing "
+                    + "under it.") { Pitfall = true },
+                new("Only the `typeof(ExpandableObjectConverter)` marker expands an object; a subclass of it, or the "
+                    + "attribute's string form, doesn't."),
             ],
             Target = new("group", "Trail properties"),
             Blocks = ["tb-property-grid"],
             DataParts =
             [
-                new("property", "One property's editor, with its name in `data-name`."),
+                new("property", "One property's row: its editor, or a nested object's button and properties, with "
+                    + "its name in `data-name` (its path, such as `Trailhead.City`, when nested)."),
                 new("group", "A group of properties."),
                 new("group-label", "A group's heading, which folds it."),
+                new("object-toggle", "A nested object's button, which shows and hides its properties."),
+                new("object-description", "A nested object's description, under its button."),
+                new("object-properties", "The `group` of a nested object's properties, each a `property` with its "
+                    + "path in `data-name`."),
             ],
             Scenario = new("model", "it reads a property, changes two others, and checks which property the app says "
                 + "changed each time."),
@@ -12874,7 +12911,13 @@ public static class ExampleCatalog
                     + "hex.",
                 "An `EditorTemplate`'s editor is found inside the grid by its own helper and label: in the \"Your own "
                     + "editor\" example, `PropertyGrid(\"Trail review\").Rating(\"Rating\").RateAsync(5)`.",
-                "A property's editor is in `[data-part=property][data-name=LengthKm]`.",
+                "In the Nested objects example, the Trailhead's properties show once its button is clicked: "
+                    + "`PropertyGrid(\"Trail details\").Button(\"Trailhead\").ClickAsync()`.",
+                "`PropertyGrid(label, path)` finds a nested field by its path, so a label that repeats in another "
+                    + "object is told apart: in the Nested objects example, `PropertyGrid(\"Trail details\", "
+                    + "\"Trailhead.City\").TextField(\"City\")`.",
+                "A property's editor is in `[data-part=property][data-name=LengthKm]`, and a nested one's in "
+                    + "`[data-name='Trailhead.City']`.",
             ],
             Telemetry =
             [

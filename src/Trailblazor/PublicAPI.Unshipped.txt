@@ -5289,6 +5289,8 @@ Trailblazor.PropertyGridField.Description.init -> void
 Trailblazor.PropertyGridField.EditorTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Trailblazor.PropertyEditorContext!>?
 Trailblazor.PropertyGridField.EditorTemplate.init -> void
 Trailblazor.PropertyGridField.Equals(Trailblazor.PropertyGridField? other) -> bool
+Trailblazor.PropertyGridField.Fields.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PropertyGridField!>?
+Trailblazor.PropertyGridField.Fields.init -> void
 Trailblazor.PropertyGridField.Get.get -> System.Func<object?>!
 Trailblazor.PropertyGridField.Get.init -> void
 Trailblazor.PropertyGridField.Group.get -> string?

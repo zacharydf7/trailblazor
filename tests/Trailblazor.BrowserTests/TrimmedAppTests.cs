@@ -41,4 +41,14 @@ public class TrimmedAppTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(icon.Locator("path")).ToHaveCountAsync(1);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PropertyGrid_ShouldShowANestedObjectsProperties_WhenTheAppIsFullyTrimmed(string browser)
+    {
+        var page = await OpenTrimmedAppAsync(browser);
+
+        await page.Tb().PropertyGrid("Hike").Button("Start").ClickAsync();
+
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Town" })).ToHaveValueAsync("Boulder");
+    }
 }

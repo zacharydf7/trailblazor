@@ -22,12 +22,51 @@
 </div>
 
 @code {
-    private RenderFragment Rows(IEnumerable<PropertyGridField> fields) => @<text>
+    private RenderFragment Rows(IEnumerable<PropertyGridField> fields, bool nested = false) => @<text>
         @foreach (var field in fields)
         {
-            <div @key="field.Name" class="tb-property-grid__property" data-part="property" data-name="@field.Name">
-                @((RenderFragment)(builder => AddEditor(builder, field)))
+            var isObject = IsObject(field);
+            <div @key="field.Name" data-part="property" data-name="@field.Name"
+                 class="@ClassNames.Join("tb-property-grid__property",
+                     isObject ? "tb-property-grid__property--object" : null)">
+                @if (isObject)
+                {
+                    @Object(field, nested)
+                }
+                else
+                {
+                    @((RenderFragment)(builder => AddEditor(builder, field, nested)))
+                }
             </div>
         }
     </text>;
+
+    // A nested object is a disclosure: its button shows and hides a group of its properties, named by the object.
+    private RenderFragment Object(PropertyGridField field, bool nested)
+    {
+        var id = ObjectId(field);
+        var label = field.LabelText(nested);
+        var open = _open.Contains(field.Name);
+        return @<text>
+            <TbButton Variant="Variant.Text" Tone="Tone.Neutral" StartIcon="Chevron"
+                      Class="tb-property-grid__object-toggle" data-part="object-toggle"
+                      aria-expanded="@(open ? "true" : "false")" aria-controls="@($"{id}-properties")"
+                      aria-describedby="@(field.Description is null ? null : $"{id}-description")"
+                      OnClick="() => Toggle(field)">
+                @label
+            </TbButton>
+            @if (field.Description is not null)
+            {
+                <div id="@($"{id}-description")" class="tb-property-grid__object-description"
+                     data-part="object-description">@field.Description</div>
+            }
+            <div id="@($"{id}-properties")" role="group" aria-label="@label" hidden="@(!open)"
+                 class="tb-property-grid__object-properties" data-part="object-properties">
+                @if (open)
+                {
+                    @Rows(field.Fields!, nested: true)
+                }
+            </div>
+        </text>;
+    }
 }

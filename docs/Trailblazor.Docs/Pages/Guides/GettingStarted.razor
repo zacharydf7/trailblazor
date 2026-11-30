@@ -321,6 +321,12 @@
                 so keep them, for example with <code>[DynamicDependency]</code> on the component that shows the form.
             </li>
             <li>
+                A property grid reads a nested object's properties by reflection too. Keep each nested class's
+                public properties, for example with
+                <code>[DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(Address))]</code> on
+                the model's constructor, or the object shows nothing under it.
+            </li>
+            <li>
                 A data grid column's annotations are kept with the property it shows, but an annotation that reads other
                 properties of the row, such as <code>[Compare]</code>, needs those kept too.
             </li>

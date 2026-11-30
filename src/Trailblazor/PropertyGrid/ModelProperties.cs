@@ -27,8 +27,17 @@ internal static class ModelProperties
     // An init accessor sets a property only as its object is made, so it doesn't make the property editable.
     internal static bool IsEditable(PropertyInfo property) => property.SetMethod is { IsPublic: true } setter
         && !setter.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(IsExternalInit))
-        && property.GetCustomAttribute<ReadOnlyAttribute>()?.IsReadOnly != true
-        && property.GetCustomAttribute<EditableAttribute>()?.AllowEdit != false;
+        && !IsMarkedReadOnly(property);
+
+    internal static bool IsMarkedReadOnly(PropertyInfo property) =>
+        property.GetCustomAttribute<ReadOnlyAttribute>()?.IsReadOnly == true
+        || property.GetCustomAttribute<EditableAttribute>()?.AllowEdit == false;
+
+    // WinForms' mark for an object that lists its properties; a struct is left out, since setting one changes a copy.
+    internal static bool IsExpandable(PropertyInfo property) => !property.PropertyType.IsValueType
+        && (property.GetCustomAttribute<TypeConverterAttribute>()
+            ?? property.PropertyType.GetCustomAttribute<TypeConverterAttribute>())?.ConverterTypeName
+            == typeof(ExpandableObjectConverter).AssemblyQualifiedName;
 
     internal static string? LabelOf(PropertyInfo property) =>
         property.GetCustomAttribute<DisplayAttribute>()?.GetName()
