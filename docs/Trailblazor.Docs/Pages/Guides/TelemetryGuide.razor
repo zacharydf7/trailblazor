@@ -149,7 +149,9 @@
                 records how long its <code>OnClick</code> took in <code>trailblazor.handler.duration</code>, with the
                 action <code>click</code>, in a toolbar and its overflow menu too. A handler that throws also counts
                 in <code>trailblazor.control.failed</code> with the action <code>click</code>, and both carry
-                <code>error.type</code>, the exception's type. The exception still reaches your app as before.
+                <code>error.type</code>, the exception's type. The exception still reaches your app as before. A
+                canceled handler, such as one whose HTTP call timed out, is timed with its <code>error.type</code> but
+                not counted as failed.
             </li>
             <li>
                 <strong>Toolbar buttons:</strong> shown as they render, and used each time they're chosen, in the
@@ -415,11 +417,11 @@
         <DocsHeading Id="find-the-slow-feature" Text="Find the slow feature in your traces" Class="docs-section" />
         <TbText>
             .NET 10's Blazor traces each event it hands to a component, and times it in
-            <code>aspnetcore.components.handle_event.duration</code>. On its own, that names the handler Blazor
-            called, which for a Trailblazor control is the library's own, such as <code>TbButton</code>'s, not the
-            feature. Listen to Blazor's sources and meters beside Trailblazor's, and a labeled control's use tags
-            Blazor's span with <code>trailblazor.telemetry_name</code>, so "which button is slow, or throws?" has an
-            answer.
+            <code>aspnetcore.components.handle_event.duration</code>. Both name the handler Blazor called, which for
+            a Trailblazor control is the library's own, such as <code>TbButton</code>'s, not the feature. Listen to
+            Blazor's sources beside Trailblazor's, and a labeled control tags Blazor's span for the event with
+            <code>trailblazor.telemetry_name</code>. On the metrics side, <code>trailblazor.handler.duration</code>
+            times your own handler under the same name. Together they answer "which button is slow, or throws?"
         </TbText>
         <CodeBlock Label="Program.cs" Code="@BlazorTracing" />
         <ul class="docs-notes">
@@ -438,8 +440,9 @@
             </li>
             <li>
                 Blazor creates its event spans where the components run, so on Interactive Server the server's setup
-                exports them. <code>trailblazor.handler.duration</code> and <code>trailblazor.control.failed</code>
-                need no traces at all, for an app that collects only metrics.
+                exports them. An app that collects only metrics still gets
+                <code>trailblazor.handler.duration</code> and <code>trailblazor.control.failed</code>, which need no
+                tracing.
             </li>
         </ul>
         <CodeBlock Label="The slowest features, in Application Insights (KQL)" Code="@SlowFeaturesKql"

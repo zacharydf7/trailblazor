@@ -33,7 +33,7 @@ internal sealed class TelemetryInstruments
             + "whether they loaded or failed.", tags: null,
             new InstrumentAdvice<double> { HistogramBucketBoundaries = LoadBuckets });
         HandlerDuration = meter.CreateHistogram<double>("trailblazor.handler.duration", "s",
-            "How long the app's handlers for clicks took in controls with a TelemetryName, with error.type when one "
+            "How long the app's click handlers took in controls with a TelemetryName, with error.type when one "
             + "threw.", tags: null, new InstrumentAdvice<double> { HistogramBucketBoundaries = LoadBuckets });
         DialogsClosed = meter.CreateCounter<long>("trailblazor.dialog.closed", "{dialog}",
             "Dialogs with a TelemetryName that closed, by how they closed.");

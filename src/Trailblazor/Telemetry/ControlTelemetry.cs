@@ -66,7 +66,7 @@ internal sealed class ControlTelemetry(IServiceProvider services, Type component
     }
 
     // The app's handler for a use, such as a button's OnClick, timed for a control with a TelemetryName. One that
-    // throws is counted as failed and still throws. Blazor ignores a canceled handler, so it isn't timed.
+    // throws still throws.
     public Task InvokeAsync<T>(string? telemetryName, string action, EventCallback<T> handler, T arg) =>
         telemetryName is null || !handler.HasDelegate || Service is not { } service
             ? handler.InvokeAsync(arg) : TimeAsync(service, telemetryName, action, () => handler.InvokeAsync(arg));
@@ -79,7 +79,7 @@ internal sealed class ControlTelemetry(IServiceProvider services, Type component
         {
             await handler();
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception exception)
         {
             service.HandlerFinished(telemetryName, component, action, time.GetElapsedTime(started), exception);
             throw;

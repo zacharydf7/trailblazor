@@ -16,10 +16,10 @@ Familiar apps: the buttons in any native dialog, Gmail's and GitHub's action but
 ## Pointer
 
 - [x] A click runs `OnClick`. `TbButtonTests.Click_ShouldInvokeOnClick_WhenEnabled`
-- [x] With a `TelemetryName`, a click it counts tags Blazor's span for the event with the name, the component and any action, and leaves a span from another source alone. `BlazorEventSpanTests.Button_ShouldTagBlazorsEventSpanWithItsNameAndComponent_WhenClicked`, `BlazorEventSpanTests.Button_ShouldLeaveTheSpanUntagged_WhenItComesFromAnotherSource`
-- [x] With a `TelemetryName`, how long `OnClick` took is recorded in `trailblazor.handler.duration`, busy or not. `HandlerDurationTests.Button_ShouldRecordHowLongItsHandlerTook_WhenClicked`
+- [x] With a `TelemetryName`, a counted click tags Blazor's span for the event with the name, the component and any action; a span from another source is left alone. `BlazorEventSpanTests.Button_ShouldTagBlazorsEventSpanWithItsNameAndComponent_WhenClicked`, `BlazorEventSpanTests.Button_ShouldLeaveTheSpanUntagged_WhenItComesFromAnotherSource`
+- [x] With a `TelemetryName`, how long `OnClick` took is recorded in `trailblazor.handler.duration`, with or without `BusyWhileRunning`. `HandlerDurationTests.Button_ShouldRecordHowLongItsHandlerTook_WhenClicked`
 - [x] With a `TelemetryName`, an `OnClick` that throws counts in `trailblazor.control.failed` with the action `click` and `error.type`, and the exception still reaches the app. `HandlerDurationTests.Button_ShouldCountTheFailureAndRethrow_WhenItsHandlerThrows`
-- [x] A canceled `OnClick` isn't timed or counted as failed, and a button without an `OnClick` records no handler time. `HandlerDurationTests.Button_ShouldRecordNothingForTheHandler_WhenItIsCanceled`, `HandlerDurationTests.Button_ShouldRecordNoHandlerTime_WhenItHasNoOnClick`
+- [x] A canceled `OnClick`, such as one whose HTTP call timed out, is timed with its `error.type` but not counted as failed, and a button without an `OnClick` records no handler time. `HandlerDurationTests.Button_ShouldTimeTheHandlerButNotCountAFailure_WhenItIsCanceled`, `HandlerDurationTests.Button_ShouldRecordNoHandlerTime_WhenItHasNoOnClick`
 - [x] A disabled button ignores clicks. `TbButtonTests.Click_ShouldNotInvokeOnClick_WhenDisabled`
 - [x] A focusable disabled button ignores clicks. `TbButtonTests.Click_ShouldIgnoreTheClickButStayFocusable_WhenDisabledButFocusable`
 - [x] A loading button ignores clicks and shows a spinner. `TbButtonTests.Click_ShouldNotInvokeOnClickButStayFocusable_WhenLoading`

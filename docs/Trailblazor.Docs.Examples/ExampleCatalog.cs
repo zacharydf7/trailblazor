@@ -4896,6 +4896,10 @@ public static class ExampleCatalog
                     + "`trailblazor.control.used` each time it is chosen. Whether a toggle turned on or off is "
                     + "never recorded. A press on a disabled one with a `DisabledReason` counts as "
                     + "`trailblazor.control.used` with the action `pressed_off`.",
+                "With a `TelemetryName`, how long a ribbon button's `OnClick` took is recorded in "
+                    + "`trailblazor.handler.duration` with the action `click`. One that throws also counts in "
+                    + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the "
+                    + "exception's type.",
             ],
         },
         new("toolbar", "Toolbar", ExampleCategory.Actions,

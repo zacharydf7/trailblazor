@@ -57,15 +57,18 @@ public sealed class HandlerDurationTests : BunitContext
     }
 
     [Fact]
-    public async Task Button_ShouldRecordNothingForTheHandler_WhenItIsCanceled()
+    public async Task Button_ShouldTimeTheHandlerButNotCountAFailure_WhenItIsCanceled()
     {
-        var cut = RenderButton(EventCallback.Factory.Create<MouseEventArgs>(this,
-            () => throw new OperationCanceledException()));
+        var cut = RenderButton(EventCallback.Factory.Create<MouseEventArgs>(this, () =>
+        {
+            _time.Advance(TimeSpan.FromSeconds(100));
+            throw new TaskCanceledException();
+        }));
 
         await Record.ExceptionAsync(() => cut.Find("button").ClickAsync(new()));
 
-        Assert.Single(_telemetry.Used("export-csv"));
-        Assert.Empty(_telemetry.Handlers("export-csv"));
+        var handler = Assert.Single(_telemetry.Handlers("export-csv"));
+        Assert.Equal((100.0, "System.Threading.Tasks.TaskCanceledException"), (handler.Value, handler.ErrorType));
         Assert.Empty(_telemetry.Failed("export-csv"));
     }
 

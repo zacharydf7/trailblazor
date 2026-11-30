@@ -49,15 +49,15 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     public void ControlFailed(string telemetryName, Type component, string action) =>
         Add(instruments.ControlsFailed, 1, telemetryName, NameOf(component), (ActionTag, action));
 
-    // A handler that threw is also a failure. Both carry the exception's type only, since its message may hold the
-    // app's data.
+    // A handler that threw is also a failure, unless it was canceled, which Blazor ignores; a timed-out HTTP call
+    // still shows in the time. Both carry the exception's type only, since its message may hold the app's data.
     public void HandlerFinished(string telemetryName, Type component, string action, TimeSpan took,
-        Exception? failure)
+        Exception? exception)
     {
-        var errorType = failure?.GetType().FullName;
+        var errorType = exception?.GetType().FullName;
         Add(instruments.HandlerDuration, took.TotalSeconds, telemetryName, NameOf(component), (ActionTag, action),
             (ErrorTypeTag, errorType));
-        if (failure is not null)
+        if (exception is not null and not OperationCanceledException)
         {
             Add(instruments.ControlsFailed, 1, telemetryName, NameOf(component), (ActionTag, action),
                 (ErrorTypeTag, errorType));
