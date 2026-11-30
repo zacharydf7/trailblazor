@@ -3252,6 +3252,7 @@ Trailblazor.ThemeSettings.Mode.get -> Trailblazor.ThemeMode
 Trailblazor.ThemeSettings.Mode.set -> void
 Trailblazor.ThemeSettings.Palette.get -> Trailblazor.Palette!
 Trailblazor.ThemeSettings.Palette.set -> void
+Trailblazor.ThemeSettings.Palettes.get -> System.Collections.Generic.IList<Trailblazor.Palette!>!
 Trailblazor.ThemeSettings.Remember.get -> bool
 Trailblazor.ThemeSettings.Remember.set -> void
 Trailblazor.ThemeSettings.ThemeSettings() -> void

@@ -1,0 +1,20 @@
+@page "/palette-region"
+@using Trailblazor.BrowserTests.Host
+
+@* A region in the host's listed seeded palette, whose CSS TbThemeHead writes, beside the page in its own. The swatches
+   show the listed palette's tokens as the browser draws them. *@
+<div data-testid="page">
+    <TbButton>Save</TbButton>
+</div>
+<div data-tb-palette="tenant" data-testid="tenant">
+    <TbButton>Save</TbButton>
+</div>
+@foreach (var token in Tenant.Tokens)
+{
+    <span data-testid="@($"{token.Name}-light")" style="color: @token.Light.ToCss()"></span>
+    <span data-testid="@($"{token.Name}-dark")" style="color: @token.Dark.ToCss()"></span>
+}
+
+@code {
+    private static readonly SeededPalette Tenant = SeededPalette.Build(TestAppOptions.Tenant);
+}

@@ -374,6 +374,16 @@
             under 3:1 against the background or the surface. To warn only in Development, set
             <code>WarnAboutContrast</code> to <code>builder.Environment.IsDevelopment()</code>.
         </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">More than one palette</TbText>
+        <TbText>
+            List the app's other palettes, such as one for each customer's brand, in <code>Theme.Palettes</code>.
+            <code>TbThemeHead</code> writes the CSS of each one with seeds and checks its contrast, once per app. A
+            region then takes one by its name in <code>data-tb-palette</code>, and
+            <code>IThemeService.SetPaletteAsync</code> switches the page to one. After a reload,
+            <code>IThemeService.Palette</code> is the listed palette, seeds included.
+        </TbText>
+        <CodeBlock Label="Program.cs and a page" Code="@MorePalettes" />
         <DocsCallout Tone="Tone.Info" Title="In a standalone WebAssembly app">
             A standalone app has no <code>TbThemeHead</code>, so write the palette's CSS yourself, as below.
         </DocsCallout>
@@ -701,6 +711,20 @@
             {
                 Seeds = new() { Primary = "#1F5FAD", Neutral = "#5B6472" },
             });
+        """;
+
+    private const string MorePalettes = """
+        // Program.cs
+        builder.Services.AddTrailblazor(options =>
+        {
+            options.Theme.Palette = new Palette("brand") { Seeds = new() { Primary = "#1F5FAD" } };
+            options.Theme.Palettes.Add(new Palette("acme") { Seeds = new() { Primary = "#0F766E" } });
+        });
+
+        @* A page *@
+        <section data-tb-palette="acme">
+            ...
+        </section>
         """;
 
     private const string ChartSeeds = """

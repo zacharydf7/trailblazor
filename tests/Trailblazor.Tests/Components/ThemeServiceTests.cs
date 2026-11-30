@@ -146,4 +146,16 @@ public class ThemeServiceTests : BunitContext
 
         Assert.Equal(brand, Theme.Palette);
     }
+
+    [Fact]
+    public async Task Load_ShouldKeepAListedPalettesSeeds_WhenThePageShowsItByName()
+    {
+        var acme = new Palette("acme") { Seeds = new() { Primary = "#0F766E" } };
+        this.AddTrailblazor(options => options.Theme.Palettes.Add(acme));
+        _module.Setup<string?[]?>("read").SetResult(["light", "acme", "comfortable"]);
+
+        await Theme.LoadAsync();
+
+        Assert.Same(acme, Theme.Palette);
+    }
 }

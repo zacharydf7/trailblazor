@@ -62,6 +62,42 @@ public class TbThemeHeadTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldWriteEachSeededPaletteOnce_WhenTheAppListsOthers()
+    {
+        var brand = new Palette("brand") { Seeds = new() { Primary = "#1F5FAD" } };
+        this.AddTrailblazor(options =>
+        {
+            options.Theme.Palette = brand;
+            options.Theme.Palettes.Add(brand);
+            options.Theme.Palettes.Add(new Palette("acme") { Seeds = new() { Primary = "#0F766E" } });
+            options.Theme.Palettes.Add(Palette.Moss);
+        });
+
+        var css = Render<TbThemeHead>().Find("style").TextContent;
+
+        Assert.Equal(1, Count(css, "[data-tb-palette=\"brand\"] {"));
+        Assert.Equal(1, Count(css, "[data-tb-palette=\"acme\"] {"));
+        Assert.DoesNotContain("moss", css);
+    }
+
+    [Fact]
+    public void Render_ShouldWarnAboutAListedPalette_WhenItsColorsAreHardToRead()
+    {
+        var logs = new FakeLogCollector();
+        Services.AddSingleton<ILogger<SeededPalettes>>(new FakeLogger<SeededPalettes>(logs));
+        this.AddTrailblazor(options => options.Theme.Palettes.Add(new Palette("lemon")
+        {
+            Seeds = new() { Primary = "#FFD84D" },
+        }));
+
+        Render<TbThemeHead>();
+
+        Assert.Contains(logs.GetSnapshot(), log => log.Message.StartsWith("Palette lemon in light mode: "));
+    }
+
+    private static int Count(string text, string part) => text.Split(part).Length - 1;
+
+    [Fact]
     public void Render_ShouldColorTheChartsSlotsWithTheSeeds_WhenThePaletteHasChartSeeds()
     {
         this.AddTrailblazor(options => options.Theme.Palette = new Palette("brand")
