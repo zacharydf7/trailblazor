@@ -12,6 +12,9 @@ public partial class TbTimestamp : IDisposable
     private static readonly TimeSpan LongestWait = TimeSpan.FromDays(40);
 
     private ITimer? _turn;
+
+    // Only an interactive timestamp holds the ticker; a prerendered request's services are gone by Dispose.
+    private TimestampTicker? _ticker;
     private bool _disposed;
 
     /// <summary>The moment to show. A null value shows a dash, which screen readers hear as "Not set".</summary>
@@ -93,8 +96,13 @@ public partial class TbTimestamp : IDisposable
     // A relative timestamp renders again when its words can next change, on the circuit's one ticker.
     private void WaitForTheWords()
     {
-        var ticker = Services.GetService<TimestampTicker>();
-        if (ticker is null || !RendererInfo.IsInteractive || _disposed)
+        if (!RendererInfo.IsInteractive || _disposed)
+        {
+            return;
+        }
+
+        _ticker ??= Services.GetService<TimestampTicker>();
+        if (_ticker is not { } ticker)
         {
             return;
         }
@@ -139,6 +147,6 @@ public partial class TbTimestamp : IDisposable
     {
         _disposed = true;
         _turn?.Dispose();
-        Services.GetService<TimestampTicker>()?.Stop(this);
+        _ticker?.Stop(this);
     }
 }

@@ -184,6 +184,19 @@ public class TbTimestampTests : BunitContext
     }
 
     [Fact]
+    public async Task Dispose_ShouldNotThrow_WhenThePrerenderedRequestsServicesAreGone()
+    {
+        this.AddTrailblazor();
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        var cut = Render<TbTimestamp>(parameters => parameters.Add(stamp => stamp.Value, Expiry)
+            .Add(stamp => stamp.Format, TimestampFormat.Relative));
+
+        await Services.DisposeAsync();
+
+        Assert.Null(Record.Exception(cut.Instance.Dispose));
+    }
+
+    [Fact]
     public void Render_ShouldShowADashReadAsNotSet_WhenTheValueIsNull()
     {
         var cut = RenderStamp(null);

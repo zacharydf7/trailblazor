@@ -52,4 +52,15 @@ public class TimestampTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(time).ToHaveAccessibleDescriptionAsync(exact);
         await Expect(page.GetByRole(AriaRole.Tooltip)).ToHaveTextAsync(exact);
     }
+
+    [Fact]
+    public async Task Prerender_ShouldLogNoTimestampException_WhenTheRequestEnds()
+    {
+        var from = Fixture.ServerLogs.GetSnapshot().Count;
+
+        await OpenAsync("chromium", "/timestamp-relative");
+
+        Assert.DoesNotContain(Fixture.ServerLogs.GetSnapshot().Skip(from),
+            record => record.Exception?.ToString().Contains(nameof(TbTimestamp)) == true);
+    }
 }
