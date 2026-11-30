@@ -9415,3 +9415,7 @@ Trailblazor.TbAppShell.DrawerBelow.get -> Trailblazor.Breakpoint
 Trailblazor.TbAppShell.DrawerBelow.set -> void
 Trailblazor.TbAppShell.BottomNavigation.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbAppShell.BottomNavigation.set -> void
+Trailblazor.PaletteSeeds.Chart.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Trailblazor.PaletteSeeds.Chart.init -> void
+Trailblazor.PaletteSeeds.ChartDark.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Trailblazor.PaletteSeeds.ChartDark.init -> void

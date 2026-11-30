@@ -18,6 +18,8 @@ public sealed record PaletteSeeds
     private readonly string? _dangerDark;
     private readonly string? _info;
     private readonly string? _infoDark;
+    private readonly IReadOnlyList<string>? _chart;
+    private readonly IReadOnlyList<string>? _chartDark;
 
     /// <summary>The primary color in light mode, for main actions, selection and focus. Required.</summary>
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
@@ -77,6 +79,36 @@ public sealed record PaletteSeeds
     /// <summary>The info color in dark mode. Defaults to a lighter form of <see cref="Info"/>.</summary>
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? InfoDark { get => _infoDark; init => _infoDark = Checked(value); }
+
+    /// <summary>The colors of a chart's first series in light mode, in order: up to eight, for
+    /// <c>--tb-chart-series-1</c> to <c>--tb-chart-series-8</c>. A series past the list keeps the stylesheet's color.
+    /// Give each 3:1 contrast against the surface. Defaults to the stylesheet's eight.</summary>
+    /// <exception cref="ArgumentException">There are more than eight, or one isn't a hex or <c>oklch()</c>
+    /// color.</exception>
+    public IReadOnlyList<string>? Chart { get => _chart; init => _chart = CheckedList(value); }
+
+    /// <summary>The chart's series colors in dark mode, in the order of <see cref="Chart"/> and no more of them. A
+    /// color left out is a lighter form of the light one.</summary>
+    /// <exception cref="ArgumentException">There are more than eight, or one isn't a hex or <c>oklch()</c>
+    /// color.</exception>
+    public IReadOnlyList<string>? ChartDark { get => _chartDark; init => _chartDark = CheckedList(value); }
+
+    private static IReadOnlyList<string>? CheckedList(IReadOnlyList<string>? values,
+        [System.Runtime.CompilerServices.CallerMemberName] string name = "")
+    {
+        if (values?.Count > 8)
+        {
+            throw new ArgumentException($"{name} takes up to eight colors, one for each series color, not "
+                + $"{values.Count}.", name);
+        }
+
+        foreach (var value in values ?? [])
+        {
+            Checked(value ?? "", name);
+        }
+
+        return values is null ? null : [.. values];
+    }
 
     private static string? Checked(string? value, [System.Runtime.CompilerServices.CallerMemberName] string name = "")
     {

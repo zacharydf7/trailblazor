@@ -18,7 +18,8 @@ public partial class TokensContractTests
     private static readonly string[] Listed = [.. TbTokens.Theme, .. TbTokens.Component, .. TbTokens.SetByComponents];
 
     // The starts of names built in code, such as --tb-color- with a tone after it, each a family of theme tokens.
-    private static readonly string[] BuiltInCode = ["--tb-color-", "--tb-space-", "--tb-breakpoint-"];
+    private static readonly string[] BuiltInCode =
+        ["--tb-color-", "--tb-space-", "--tb-breakpoint-", "--tb-chart-series-"];
 
     private static readonly string Stylesheet =
         File.ReadAllText(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot", "trailblazor.css"));

@@ -111,6 +111,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-29
 
+- `PaletteSeeds.Chart` and `ChartDark` give a seeded palette up to eight chart series colors, which `TbThemeHead` writes as `--tb-chart-series-1` and on in the palette's rule; a series past the list keeps the stylesheet's color. The contrast warning names a chart color under 3:1 against the background or the surface, and a palette with more dark chart colors than light ones throws.
 - A chart's series past the eighth, and a pie chart's slices past the eighth, take the class `tb-chart__series--repeat` beside the class of the color they repeat. A repeated line is dashed, and a repeated bar, slice or marker is a tint inside an outline of its color, in the plot and in the legend; in forced-colors mode the forced patterns apply as before.
 - The stylesheet has two ramps for charts, each from step 1, the least, to step 9, the most: `--tb-chart-sequential-1` to `-9` in one blue, and `--tb-chart-diverging-1` to `-9` from blue through a gray midpoint at step 5 to amber. More is further from the surface, so the steps run light to dark in light mode and dark to light in dark mode. `TbTokens.Theme` lists them, and a series takes one through its `Color`.
 - Each analyzer rule has a help link to its row in the analyzers guide (`https://trailblazor.dev/guides/analyzers#tb001`, and so on), so the editor opens it from the warning.

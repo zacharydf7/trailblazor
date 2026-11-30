@@ -25,6 +25,11 @@ public class SeededPaletteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(surface).ToHaveCSSAsync("color", await SwatchAsync(page, "--tb-color-text", mode));
         await Expect(brand.GetByRole(AriaRole.Button, new() { Name = "Cancel" }))
             .ToHaveCSSAsync("color", await SwatchAsync(page, "--tb-color-neutral-text", mode));
+        // The chart's first two series take the chart seeds.
+        await Expect(brand.Locator("g[data-series='Lake'] > rect").First)
+            .ToHaveCSSAsync("fill", await SwatchAsync(page, "--tb-chart-series-1", mode));
+        await Expect(brand.Locator("g[data-series='Ridge'] > rect").First)
+            .ToHaveCSSAsync("fill", await SwatchAsync(page, "--tb-chart-series-2", mode));
     }
 
     // The seeded token's color as this browser computes it.

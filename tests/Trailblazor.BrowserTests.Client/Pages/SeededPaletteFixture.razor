@@ -7,6 +7,10 @@
     <TbSurface data-testid="surface">Trail notes</TbSurface>
     <TbButton>Save</TbButton>
     <TbButton Variant="Variant.Outlined" Tone="Tone.Neutral">Cancel</TbButton>
+    <TbChart TItem="int" Items="Visits" X="visit => visit" Title="Visits" Height="8rem">
+        <TbBarSeries Name="Lake" Value="visit => visit" />
+        <TbBarSeries Name="Ridge" Value="visit => visit * 2" />
+    </TbChart>
 </div>
 @foreach (var token in Brand.Tokens)
 {
@@ -17,6 +21,8 @@
 @code {
     private static readonly SeededPalette Brand = SeededPalette.Build(new Palette("brand")
     {
-        Seeds = new() { Primary = "#1F5FAD", Neutral = "#7A5B3C" },
+        Seeds = new() { Primary = "#1F5FAD", Neutral = "#7A5B3C", Chart = ["#2E7D5B", "#B4531F"] },
     });
+
+    private static readonly int[] Visits = [1, 2, 3];
 }

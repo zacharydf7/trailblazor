@@ -7,6 +7,8 @@ namespace Trailblazor.Tests.Components;
 
 public class TbThemeHeadTests : BunitContext
 {
+    private static readonly Func<int, object?> Itself = value => value;
+
     [Fact]
     public void Render_ShouldGiveItsScriptTheAppsDefaults_WhenCalled()
     {
@@ -57,6 +59,37 @@ public class TbThemeHeadTests : BunitContext
         Assert.Contains("[data-tb-palette=\"brand\"] {", css);
         Assert.Contains("--tb-color-primary: light-dark(oklch(", css);
         Assert.Contains("--tb-color-neutral-subtle: light-dark(oklch(", css);
+    }
+
+    [Fact]
+    public void Render_ShouldColorTheChartsSlotsWithTheSeeds_WhenThePaletteHasChartSeeds()
+    {
+        this.AddTrailblazor(options => options.Theme.Palette = new Palette("brand")
+        {
+            Seeds = new() { Primary = "#1F5FAD", Chart = ["#1F5FAD", "oklch(0.6 0.15 60)"] },
+        });
+
+        var css = Render<TbThemeHead>().Find("style").TextContent;
+        var chart = Render<TbChart<int>>(parameters => parameters.Add(chart => chart.Items, [1, 2])
+            .Add(chart => chart.X, value => value).Add(chart => chart.Title, "Visits")
+            .Add(chart => chart.ChildContent, builder =>
+            {
+                foreach (var name in new[] { "Lake", "Ridge", "Valley" })
+                {
+                    builder.OpenComponent<TbBarSeries<int>>(0);
+                    builder.SetKey(name);
+                    builder.AddComponentParameter(1, nameof(TbBarSeries<int>.Name), name);
+                    builder.AddComponentParameter(2, nameof(TbBarSeries<int>.Value), Itself);
+                    builder.CloseComponent();
+                }
+            }));
+
+        // The first two slots take the seeds, and the third keeps the stylesheet's color.
+        Assert.Contains("--tb-chart-series-1: light-dark(oklch(", css);
+        Assert.Contains("--tb-chart-series-2: light-dark(oklch(0.6 0.15 60), oklch(", css);
+        Assert.DoesNotContain("--tb-chart-series-3", css);
+        Assert.Equal(["tb-chart__series--1", "tb-chart__series--2", "tb-chart__series--3"],
+            chart.FindAll("g[data-series]").Select(series => series.ClassName));
     }
 
     [Fact]

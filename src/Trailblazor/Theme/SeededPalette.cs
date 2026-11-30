@@ -76,6 +76,21 @@ internal sealed class SeededPalette
             tokens.AddRange(Accent(status, seeded ?? fallbackLight, darkColor));
         }
 
+        var chart = seeds.Chart ?? [];
+        var chartDark = seeds.ChartDark ?? [];
+        if (chartDark.Count > chart.Count)
+        {
+            throw new ArgumentException($"{nameof(PaletteSeeds.ChartDark)} has {chartDark.Count} colors and "
+                + $"{nameof(PaletteSeeds.Chart)} {chart.Count}: give each dark color its light one.", nameof(seeds));
+        }
+
+        for (var slot = 0; slot < chart.Count; slot++)
+        {
+            var light = Parse(chart[slot])!.Value;
+            tokens.Add(new($"--tb-chart-series-{slot + 1}", light,
+                slot < chartDark.Count ? Parse(chartDark[slot])!.Value : Lighter(light)));
+        }
+
         Tokens = tokens;
     }
 
@@ -103,7 +118,8 @@ internal sealed class SeededPalette
         return css.Append("    }\n}\n").ToString();
     }
 
-    // Each text pair under 4.5:1 and each non-text pair under 3:1, in either mode, with the states CSS derives.
+    // Each text pair under 4.5:1 and each non-text pair under 3:1, in either mode, with the states CSS derives. A
+    // chart's series colors are non-text, against the background and the surface.
     public IEnumerable<ContrastProblem> ContrastProblems()
     {
         foreach (var dark in new[] { false, true })
@@ -154,6 +170,13 @@ internal sealed class SeededPalette
 
             yield return (Color($"{tone}-text"), Color("background"), TextMinimum);
             yield return (Color($"{tone}-text"), Color($"{tone}-subtle"), TextMinimum);
+        }
+
+        foreach (var series in colors.Keys.Where(name =>
+            name.StartsWith("--tb-chart-series-", StringComparison.Ordinal)))
+        {
+            yield return (series, Color("background"), NonTextMinimum);
+            yield return (series, Color("surface"), NonTextMinimum);
         }
 
         yield return ("--tb-border-strong", Color("background"), NonTextMinimum);

@@ -357,7 +357,9 @@
             <code>Success</code>, <code>Warning</code>, <code>Danger</code> and <code>Info</code> and their dark forms;
             a status color left out keeps the stylesheet's. When a dark color is left out, Trailblazor uses a lighter
             form of the light one, except for a warning: choose a light warning that takes dark text, as amber does, and
-            it serves dark mode too. Each seed is a hex color or an <code>oklch()</code> color.
+            it serves dark mode too. <code>Chart</code> gives up to eight colors for a chart's series, in order, and
+            <code>ChartDark</code> their dark forms, as <a href="#chart-colors">Chart colors</a> explains. Each seed
+            is a hex color or an <code>oklch()</code> color.
             Under a Content Security Policy, the palette's <code>&lt;style&gt;</code> takes <code>TbThemeHead</code>'s
             <code>Nonce</code>, as the <a href="guides/security">Content Security Policy</a> guide shows.
         </TbText>
@@ -367,7 +369,8 @@
             color follow from the seeds as they do for a built-in palette. Text on a filled button is white or
             near-black, whichever reads better. Trailblazor checks the result once per app, in both modes, and logs a
             warning naming the tokens and the ratio for each text color under 4.5:1 against its background, and for the
-            strong border, the primary or the focus ring under 3:1 against the page background. To warn only in Development, set
+            strong border, the primary or the focus ring under 3:1 against the page background, and for a chart color
+            under 3:1 against the background or the surface. To warn only in Development, set
             <code>WarnAboutContrast</code> to <code>builder.Environment.IsDevelopment()</code>.
         </TbText>
         <DocsCallout Tone="Tone.Info" Title="In a standalone WebAssembly app">
@@ -431,6 +434,15 @@
             chart's <a href="components/chart#ramps">Colors for values in order</a> shows. Set a token on the root, or
             on an element, to change it there.
         </TbText>
+        <TbText>
+            A built-in palette leaves the chart colors as they are. To give a brand's charts its own series colors, give
+            its seeded palette <code>Chart</code>: the first color is the first series', and so on, up to eight. A
+            series past the list keeps the stylesheet's color, so give all eight for a chart of many series. Each
+            dark form is <code>ChartDark</code>'s color in the same place, or a lighter form of the light one. Choose
+            colors that neighbors can tell apart without telling red from green, and that each have 3:1 contrast
+            against the surface in both modes; Trailblazor warns of any that don't.
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@ChartSeeds" />
 
         <DocsHeading Id="reduced-motion" Text="Reduced motion" Class="docs-section" />
         <TbText>When the device asks for reduced motion:</TbText>
@@ -656,6 +668,18 @@
             options.Theme.Palette = new Palette("brand")
             {
                 Seeds = new() { Primary = "#1F5FAD", Neutral = "#5B6472" },
+            });
+        """;
+
+    private const string ChartSeeds = """
+        builder.Services.AddTrailblazor(options =>
+            options.Theme.Palette = new Palette("brand")
+            {
+                Seeds = new()
+                {
+                    Primary = "#1F5FAD",
+                    Chart = ["#1F5FAD", "#C2410C", "#0F766E", "#7C3AED", "#B45309", "#BE185D", "#4D7C0F", "#0369A1"],
+                },
             });
         """;
 

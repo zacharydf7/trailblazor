@@ -144,6 +144,76 @@ public partial class SeededPaletteTests
     }
 
     [Fact]
+    public void Tokens_ShouldSetTheChartSeriesInOrder_WhenChartSeedsAreGiven()
+    {
+        var palette = Seeded(new()
+        {
+            Primary = "#1F5FAD", Chart = ["oklch(0.5 0.15 260)", "oklch(0.55 0.15 150)"],
+            ChartDark = ["oklch(0.7 0.12 260)"],
+        });
+
+        var series = palette.Tokens.Where(token => token.Name.StartsWith("--tb-chart-")).ToList();
+        Assert.Equal(["--tb-chart-series-1", "--tb-chart-series-2"], series.Select(token => token.Name));
+        Assert.Equal((new OklchColor(0.5, 0.15, 260), new OklchColor(0.7, 0.12, 260)),
+            (series[0].Light, series[0].Dark));
+        // A dark color left out is a lighter form of the light one, as for the primary.
+        Assert.Equal(new OklchColor(0.74, 0.123, 150), series[1].Dark with { L = Math.Round(series[1].Dark.L, 3),
+            C = Math.Round(series[1].Dark.C, 3) });
+        Assert.Contains("--tb-chart-series-2: light-dark(oklch(0.55 0.15 150), oklch(", palette.ToCss());
+        Assert.Empty(palette.ContrastProblems());
+    }
+
+    [Fact]
+    public void ContrastProblems_ShouldNameAChartColor_WhenItIsTooLightOnTheSurface()
+    {
+        var palette = Seeded(new() { Primary = "#1F5FAD", Chart = ["#1F5FAD", "#FFD84D"] });
+
+        Assert.Contains(palette.ContrastProblems(), problem => problem is
+            { Mode: "light", Foreground: "--tb-chart-series-2", Background: "--tb-color-surface", Minimum: 3 });
+        Assert.DoesNotContain(palette.ContrastProblems(), problem => problem.Foreground == "--tb-chart-series-1");
+    }
+
+    [Fact]
+    public void ContrastProblems_ShouldBeNone_WhenSeededWithTheStylesheetsSeriesColors()
+    {
+        string Shade(int slot, bool dark)
+        {
+            var declared = Regex.Match(Css, $@"--tb-chart-series-{slot}: ([^;]+);").Groups[1].Value;
+            var pair = Regex.Match(declared, @"^light-dark\((.+), (.+)\)$");
+            return Resolve(pair.Success ? pair.Groups[dark ? 2 : 1].Value : declared);
+        }
+
+        var palette = Seeded(new()
+        {
+            Primary = "#1F5FAD", Chart = [.. Enumerable.Range(1, 8).Select(slot => Shade(slot, false))],
+            ChartDark = [.. Enumerable.Range(1, 8).Select(slot => Shade(slot, true))],
+        });
+
+        Assert.Empty(palette.ContrastProblems());
+    }
+
+    [Fact]
+    public void Seeds_ShouldRejectTheChartColors_WhenThereAreMoreThanEight()
+    {
+        var error = Assert.Throws<ArgumentException>(() => new PaletteSeeds
+        {
+            Primary = "#1F5FAD", ChartDark = [.. Enumerable.Repeat("#1F5FAD", 9)],
+        });
+
+        Assert.Equal("ChartDark", error.ParamName);
+    }
+
+    [Fact]
+    public void Build_ShouldThrow_WhenThereAreMoreDarkChartColorsThanLightOnes()
+    {
+        var palette = new Palette("brand") { Seeds = new() { Primary = "#1F5FAD", ChartDark = ["#5B8FD6"] } };
+
+        var error = Assert.Throws<ArgumentException>(() => SeededPalette.Build(palette));
+
+        Assert.Contains("ChartDark has 1 colors and Chart 0", error.Message);
+    }
+
+    [Fact]
     public void ToCss_ShouldKeepTheNameInsideItsString_WhenTheNameHasQuotesOrMarkup()
     {
         var css = SeededPalette.Build(new Palette("a\"b</style>") { Seeds = new() { Primary = "#1F5FAD" } }).ToCss();
@@ -158,8 +228,12 @@ public partial class SeededPaletteTests
     public void Seeds_ShouldRejectTheColor_WhenItIsNeitherHexNorOklch(string color)
     {
         var error = Assert.Throws<ArgumentException>(() => new PaletteSeeds { Primary = "#1F5FAD", Neutral = color });
+        var chart = Assert.Throws<ArgumentException>(() => new PaletteSeeds
+        {
+            Primary = "#1F5FAD", Chart = ["#1F5FAD", color],
+        });
 
-        Assert.Equal("Neutral", error.ParamName);
+        Assert.Equal(("Neutral", "Chart"), (error.ParamName, chart.ParamName));
     }
 
     private static SeededPalette Seeded(PaletteSeeds seeds) =>
