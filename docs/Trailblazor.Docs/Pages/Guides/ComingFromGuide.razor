@@ -350,14 +350,16 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <th scope="row"><code>Color</code> on a button, chip or alert</th>
-                        <td><code>Tone</code>, such as <code>Tone="Tone.Danger"</code></td>
+                        <th scope="row"><code>Color</code> on a button, chip, alert or text</th>
+                        <td>
+                            <code>Tone</code>, such as <code>Tone="Tone.Danger"</code>; <code>Muted</code> gives text
+                            the quieter color
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>Severity</code> on an alert or a snackbar message</th>
                         <td>
-                            <code>Tone</code> too, such as <code>Toasts.Show("Saved", Tone.Success)</code> on
-                            <code>IToastService</code>
+                            <code>Tone</code> too, such as <code>Tone.Success</code> on <code>IToastService.Show</code>
                         </td>
                     </tr>
                     <tr>
@@ -379,10 +381,13 @@
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><code>Spacing</code> and <code>AlignItems</code> on a stack</th>
+                        <th scope="row">
+                            <code>Spacing</code> and <code>AlignItems</code> on a stack, or <code>Spacing</code> on a
+                            grid
+                        </th>
                         <td>
                             <code>Gap</code> and <code>Align</code>; <code>Row</code> and <code>Justify</code> keep
-                            their names
+                            their names, and <code>TbGrid</code> takes <code>Gap</code> too
                         </td>
                     </tr>
                     <tr>
@@ -390,6 +395,50 @@
                         <td>
                             The <code>Start</code> and <code>End</code> slots, which take any content:
                             <code>&lt;Start&gt;&lt;TbIcon Icon="MaterialSymbols.Outlined.Search" /&gt;&lt;/Start&gt;</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An icon and an icon position, or a leading or trailing icon, on a button</th>
+                        <td>
+                            <code>StartIcon</code> or <code>EndIcon</code>, such as
+                            <code>StartIcon="MaterialSymbols.Outlined.Add"</code>; the <code>Start</code> and
+                            <code>End</code> slots take any content
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A button type setting, such as submit</th>
+                        <td><code>Type="ButtonType.Submit"</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Target="_blank"</code> on a link</th>
+                        <td><code>NewTab</code> on <code>TbLink</code> and <code>TbNavLink</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>For</code>, an expression for the bound property, on a field</th>
+                        <td>
+                            Nothing: <code>@@bind-Value</code> also sets <code>ValueExpression</code>, which ties the
+                            field to its validation messages
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <code>Checked</code>, with <code>@@bind-Checked</code>, on a checkbox or switch
+                        </th>
+                        <td><code>Value</code>, with <code>@@bind-Value</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A three-state setting on a checkbox</th>
+                        <td><code>TValue="bool?"</code>: a null value shows the checkbox as mixed</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A hint or description under a field</th>
+                        <td><code>HelperText</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Validation rules, or a validation function, on a field</th>
+                        <td>
+                            <code>Validation</code>, a function that returns the value's error messages, or
+                            <code>ValidationAsync</code> for a check that waits on the server
                         </td>
                     </tr>
                     <tr>
@@ -407,7 +456,13 @@
                         <td><code>MaxLength</code> with <code>ShowCount</code></td>
                     </tr>
                     <tr>
-                        <th scope="row"><code>Immediate</code>, to update the value as people type</th>
+                        <th scope="row">A row count on a multi-line text field</th>
+                        <td><code>Lines</code>, with <code>MaxLines</code> to grow with the text</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <code>Immediate</code>, to update the value as people type, or a debounce interval
+                        </th>
                         <td><code>UpdateOnInput</code>, with <code>UpdateDelay</code> to wait for a pause</td>
                     </tr>
                     <tr>
@@ -431,12 +486,150 @@
                         <td><code>Search</code> and <code>ItemText</code></td>
                     </tr>
                     <tr>
+                        <th scope="row">A debounce interval on an autocomplete's search</th>
+                        <td><code>DebounceDelay</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A to-string function on a select</th>
+                        <td><code>ItemText</code>, and <code>Filterable</code> to search its options</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A minimum and maximum date, and a date format, on a date picker</th>
+                        <td><code>Min</code>, <code>Max</code> and <code>Format</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Hidden spin buttons on a number field</th>
+                        <td><code>HideStepButtons</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Tick marks on a slider</th>
+                        <td><code>Marks</code>, a list of <code>SliderMark</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A maximum file count on an upload</th>
+                        <td><code>MaxFiles</code>, with <code>MaxFileSize</code> in bytes</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An orientation setting on a group, a stack or tabs</th>
+                        <td>
+                            <code>Row</code> where items run in a column unless told otherwise, as on a stack or a radio
+                            or checkbox group; <code>Vertical</code> where they run in a row, as on tabs, a toolbar or a
+                            toggle group
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>Visible</code>, <code>IsOpen</code> or <code>Show</code> on an overlay</th>
                         <td><code>Open</code>, with <code>@@bind-Open</code></td>
                     </tr>
                     <tr>
-                        <th scope="row">A panel or page index on tabs, a carousel or a ribbon</th>
-                        <td><code>ActiveIndex</code> by position; tabs and a ribbon also take <code>ActiveKey</code></td>
+                        <th scope="row">An anchor or position setting on a drawer</th>
+                        <td>
+                            <code>Side</code>, such as <code>Side="DrawerSide.Start"</code>;
+                            <code>DrawerSide.Bottom</code> for a sheet
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A drawer that stays beside the page, or narrows to icons</th>
+                        <td>
+                            <code>Modal="false"</code> on a <code>TbDrawer</code>, or <code>TbAppShell</code>'s
+                            <code>Navigation</code> with <code>@@bind-NavigationCollapsed</code> for a rail of icons
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Several expansion panels open at once</th>
+                        <td><code>Multiple</code> on <code>TbAccordion</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An expanded flag and header text on an expansion panel</th>
+                        <td><code>Expanded</code>, with <code>@@bind-Expanded</code>, and <code>Title</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            Anchor and transform origins on a menu or popover, or a position on a tooltip
+                        </th>
+                        <td>
+                            <code>Placement</code> and <code>Align</code>, such as
+                            <code>Placement="Placement.Bottom"</code> and <code>Align="PlacementAlign.End"</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A delay on a tooltip</th>
+                        <td>
+                            <code>ShowDelay</code> and <code>HideDelay</code>, or
+                            <code>TrailblazorOptions.Tooltips</code> for every tooltip
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An arrow on a tooltip</th>
+                        <td><code>ShowArrow</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A close or delete event on a chip</th>
+                        <td><code>OnRemove</code>, which gives the chip its remove button</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A close button setting on an alert</th>
+                        <td><code>OnClose</code>: the close button shows only when it's set</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A setting that hides an alert's icon</th>
+                        <td><code>ShowIcon="false"</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">The content of a badge</th>
+                        <td><code>Count</code>, left null for a dot, with <code>Label</code> for screen readers</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An image or initials on an avatar</th>
+                        <td>
+                            <code>Src</code> for a photo; <code>Name</code>, which screen readers hear and the initials
+                            come from, or <code>Initials</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An indeterminate setting on a progress bar</th>
+                        <td>Leave <code>Value</code> null</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A star count on a rating</th>
+                        <td><code>Max</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A page count and the selected page on pagination</th>
+                        <td><code>PageCount</code>, and <code>Page</code> with <code>@@bind-Page</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A duration on a snackbar message, or keeping it open</th>
+                        <td>
+                            <code>Duration</code> on <code>ToastOptions</code>, or <code>StayOpen</code> to keep it
+                            until it's dismissed
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A backdrop click or Escape setting on a dialog</th>
+                        <td>
+                            <code>DismissOnBackdrop</code> and <code>DismissOnEscape</code> on
+                            <code>DialogOptions</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Hiding a dialog's header</th>
+                        <td><code>ShowHeader = false</code> on <code>DialogOptions</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A dictionary of extra attributes</th>
+                        <td>
+                            Nothing: an attribute a component doesn't take, such as <code>id</code> or
+                            <code>aria-describedby</code>, goes on its root element through
+                            <code>AdditionalAttributes</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A panel, page or step index on tabs, a carousel, a ribbon or a stepper</th>
+                        <td>
+                            <code>ActiveIndex</code> by position; tabs and a ribbon also take <code>ActiveKey</code>,
+                            and a stepper takes only <code>ActiveKey</code>
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>MaxWidth</code> on a dialog</th>
@@ -458,6 +651,43 @@
                     <tr>
                         <th scope="row"><code>Property</code> on a grid column</th>
                         <td><code>Field</code>, an expression such as <code>Field="trail => trail.Name"</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A template on a grid column</th>
+                        <td><code>CellTemplate</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Multiple selection on a grid</th>
+                        <td>
+                            <code>SelectionMode="SelectionMode.Multiple"</code>, with <code>@@bind-SelectedItems</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A row click event on a grid</th>
+                        <td><code>OnRowClick</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">No-records content on a grid</th>
+                        <td><code>EmptyContent</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A bordered table</th>
+                        <td>
+                            <code>GridLines="GridLines.Both"</code> on <code>TbTable</code> or <code>TbDataGrid</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Breakpoint widths on a grid item, such as xs, sm and md</th>
+                        <td>
+                            <code>Span</code>, <code>SpanSm</code>, <code>SpanMd</code>, <code>SpanLg</code> and
+                            <code>SpanXl</code>, out of 12 columns
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A bottom margin or gutter on text</th>
+                        <td>
+                            A <a href="guides/spacing#classes">spacing class</a>, such as <code>class="tb-mb-4"</code>
+                        </td>
                     </tr>
                 </tbody>
             </table>
