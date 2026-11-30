@@ -1,0 +1,12 @@
+@page "/surfaces"
+
+@* A surface and a card at each elevation that lifts them off the page. *@
+@foreach (var elevation in Elevations)
+{
+    <TbSurface Elevation="elevation" data-testid="@($"surface-{elevation}")">A surface</TbSurface>
+    <TbCard Elevation="elevation" Title="A card" data-testid="@($"card-{elevation}")">Its body</TbCard>
+}
+
+@code {
+    private static readonly Elevation[] Elevations = [Elevation.Low, Elevation.Medium, Elevation.High];
+}

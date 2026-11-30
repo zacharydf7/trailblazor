@@ -67,6 +67,8 @@ An issue is done when all of these hold:
   table, accessibility notes and testing notes brought up to date, and the docs examples pass the axe checks. The
   page's Testing section shows a whole test of one of its examples, in bUnit and in Playwright: see
   [the test a page shows](#the-test-a-page-shows).
+- Beside the axe checks, `DarkSurfaceTests` checks in each palette that a surface and a card at the low, medium and high
+  elevations stand apart from a dark page by their color or their edge.
 - A docs review reads the component's page and API page against the [docs checklist](#docs-checklist), alongside the
   code and prose reviews, and every item is ticked or marked "n/a" with a reason.
 - The change follows the conventions: American English, comments only for real constraints, test names
