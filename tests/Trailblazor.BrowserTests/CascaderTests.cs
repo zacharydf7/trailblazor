@@ -10,7 +10,7 @@ public class CascaderTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     private static ILocator Active(IPage page) => page.Locator("[data-part=popup] [data-part=option][data-active]");
 
-    private async Task<IPage> OpenReadyAsync(string browser, string path = "/examples/cascader",
+    private async Task<IPage> OpenReadyAsync(string browser, string path = "/examples/cascader/basic",
         BrowserNewContextOptions? options = null)
     {
         var page = await OpenAsync(browser, path, options);

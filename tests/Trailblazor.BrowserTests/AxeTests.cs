@@ -287,7 +287,8 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
             .. new[] { ("Trip details", "Trip details"), ("Notifications", "Notifications"),
                 ("Packing list", "Packing list"), ("Share", "Share this trail"),
                 ("Keyboard shortcuts", "Keyboard shortcuts"), ("Opens beside", "Opens beside"),
-                ("Ada Lovelace", "Ada Lovelace"), ("Map layers on the trail", "Map layers on the trail") }
+                ("Ada Lovelace", "Ada Lovelace"), ("Map layers on the trail", "Map layers on the trail"),
+                ("Units: miles", "Distance units") }
                 .Select(popup => new Opening(new("dialog", popup.Item2),
                     page => Button(page, popup.Item1).ClickAsync())),
         ],

@@ -30,7 +30,7 @@ public class GridExportTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         var download = await ExportAsync(page, "CSV");
 
-        Assert.Equal(Named("Trail list.csv", browser), download.SuggestedFilename);
+        Assert.Equal(Named("trail-list.csv", browser), download.SuggestedFilename);
         var lines = System.Text.Encoding.UTF8.GetString(await ContentOf(download)).TrimStart('\uFEFF').Split("\r\n");
         Assert.Equal("Name,Region,Length in kilometers,Last hiked,Effort", lines[0]);
         Assert.Equal(["Cedar Flats", "Fern Gully"], lines[1..^1].Select(line => line.Split(',')[0]));
@@ -43,7 +43,7 @@ public class GridExportTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         var download = await ExportAsync(page, "Excel");
 
-        Assert.Equal(Named("Trail list.xlsx", browser), download.SuggestedFilename);
+        Assert.Equal(Named("trail-list.xlsx", browser), download.SuggestedFilename);
         Assert.Equal("PK"u8.ToArray(), (await ContentOf(download))[..2]);
     }
 
@@ -54,7 +54,7 @@ public class GridExportTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         var download = await ExportAsync(page, "PDF");
 
-        Assert.Equal(Named("Trail list.pdf", browser), download.SuggestedFilename);
+        Assert.Equal(Named("trail-list.pdf", browser), download.SuggestedFilename);
         Assert.Equal("%PDF-1.4"u8.ToArray(), (await ContentOf(download))[..8]);
     }
 

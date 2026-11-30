@@ -615,7 +615,7 @@ public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task TextField_ShouldKeepItsNameAndShowInfoBesideTheLabel_WhenGivenInfo(string browser)
     {
         var page = await OpenAsync(browser, "/examples/text-field");
-        var info = page.GetByRole(AriaRole.Button, new() { Name = "Information about Backcountry permit" });
+        var info = page.GetByRole(AriaRole.Button, new() { Name = "Where to find your Backcountry permit number" });
 
         var field = page.GetByRole(AriaRole.Textbox, new() { Name = "Backcountry permit", Exact = true });
 
