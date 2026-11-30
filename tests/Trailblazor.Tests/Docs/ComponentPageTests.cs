@@ -57,12 +57,12 @@ public class ComponentPageTests : DocsTest
         Assert.NotNull(cut.Find("[role=tree][aria-label='Trail atlas']"));
         Assert.True(cut.Find("#code-many-rows").HasAttribute("hidden"));
         toggle.Click();
-        Assert.False(cut.Find("#code-many-rows").HasAttribute("hidden"));
+        cut.WaitForAssertion(() => Assert.False(cut.Find("#code-many-rows").HasAttribute("hidden")));
         Assert.Contains("Virtualize", cut.Find("#code-many-rows").TextContent);
         Assert.Equal("Hide code", cut.Find("button[aria-controls='code-many-rows']").TextContent.Trim());
         cut.Find("button[aria-controls='code-many-rows']").Click();
 
-        Assert.True(cut.Find("#code-many-rows").HasAttribute("hidden"));
+        cut.WaitForAssertion(() => Assert.True(cut.Find("#code-many-rows").HasAttribute("hidden")));
     }
 
     [Theory]
@@ -78,10 +78,11 @@ public class ComponentPageTests : DocsTest
 
         frame.QuerySelectorAll("button").Single(button => button.TextContent.Trim() == "Copy code").Click();
 
-        Assert.Equal(canCopy ? [ExampleCatalog.Find("tree-view")!.Sections.Single(section => section.Id == "many-rows")
-            .Sources[0].Text] : [], Browser.Copied);
+        // An example's slow load can be rendering when the button is clicked, so the copy can finish after Click.
         announcer.WaitForAssertion(() => Assert.Equal([message],
             announcer.FindAll("[role=status] p").Select(p => p.TextContent)));
+        Assert.Equal(canCopy ? [ExampleCatalog.Find("tree-view")!.Sections.Single(section => section.Id == "many-rows")
+            .Sources[0].Text] : [], Browser.Copied);
     }
 
     [Fact]
