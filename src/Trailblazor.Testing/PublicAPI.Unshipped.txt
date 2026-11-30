@@ -573,6 +573,7 @@ Trailblazor.Testing.TrailblazorMarkup.Text(string! text) -> Trailblazor.Testing.
 Trailblazor.Testing.TbInPlaceEditorDriver
 Trailblazor.Testing.TbInPlaceEditorDriver.CancelAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbInPlaceEditorDriver.EditAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbInPlaceEditorDriver.Error.get -> string?
 Trailblazor.Testing.TbInPlaceEditorDriver.IsEditing.get -> bool
 Trailblazor.Testing.TbInPlaceEditorDriver.SaveAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbInPlaceEditorDriver.Text.get -> string!

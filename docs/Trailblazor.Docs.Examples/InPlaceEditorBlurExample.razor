@@ -1,0 +1,12 @@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbInPlaceEditor Label="Trailhead" @bind-Value="_trailhead" SaveOnBlur>
+        <Editor>
+            <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Trailhead" Required />
+        </Editor>
+    </TbInPlaceEditor>
+    <output>Saved: @_trailhead</output>
+</TbStack>
+
+@code {
+    private string? _trailhead = "Cedar Flats parking";
+}

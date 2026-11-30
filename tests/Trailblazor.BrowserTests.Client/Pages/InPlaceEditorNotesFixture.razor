@@ -1,0 +1,12 @@
+@page "/in-place-editor-notes"
+
+@* A multi-line field commits its text on change, which a press on Save must still send. *@
+<TbInPlaceEditor Label="Trail notes" @bind-Value="_notes" SaveOnBlur>
+    <Editor>
+        <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Trail notes" Lines="3" />
+    </Editor>
+</TbInPlaceEditor>
+
+@code {
+    private string? _notes = "Muddy after rain";
+}

@@ -518,8 +518,9 @@
                         <th scope="row"><code>InPlaceEditor(label).EditAsync()</code></th>
                         <td>
                             Starts editing. <code>SaveAsync()</code> and <code>CancelAsync()</code> press its buttons,
-                            and <code>Text</code> and <code>IsEditing</code> read it. Change the draft through the
-                            field's own helper, such as <code>TextField(label).EnterAsync(text)</code>.
+                            and <code>Text</code> and <code>IsEditing</code> read it. <code>Error</code> reads the
+                            message shown when <code>OnSave</code> fails. Change the draft through the field's own
+                            helper, such as <code>TextField(label).EnterAsync(text)</code>.
                         </td>
                     </tr>
                     <tr>
@@ -1542,7 +1543,8 @@
                         <td>
                             <code>data-commits</code> to change on the field's root, tab list, sortable list, data grid,
                             pagination, menu, tree, toaster, chip, list item, accordion item's header, nav group's
-                            button, stepper, carousel's picker or hotkey's marker; it counts the changes the app has
+                            button, stepper, carousel's picker, hotkey's marker or in-place editor; it counts the
+                            changes the app has
                             answered. An app that changes a component's <code>@@key</code> replaces it, and the new
                             component counts from 0 again, so the count can look unchanged after the app has answered.
                             Also end the wait when the old element leaves the page or a dialog opens; the helpers stop
@@ -1556,8 +1558,10 @@
                             <code>ExpandedChanged</code> has run, and a stepper counts each step click and each Back, Next
                             or Finish press it handles, refused ones too, once the form check, <code>CanChange</code>,
                             and <code>ActiveKeyChanged</code> or <code>OnFinish</code> have run. A carousel's picker counts the picks that move the
-                            slides once <code>ActiveIndexChanged</code> has run, and a hotkey's marker counts its
-                            presses once <code>OnPress</code> has run.
+                            slides once <code>ActiveIndexChanged</code> has run, a hotkey's marker counts its
+                            presses once <code>OnPress</code> has run, and an in-place editor counts each save and
+                            cancel it handles, refused and failed ones too, once <code>OnSave</code> and
+                            <code>ValueChanged</code> have run.
                         </td>
                     </tr>
                     <tr>
@@ -2434,8 +2438,9 @@
             + "the preview shows."),
         new("In-place editor", "Its Label", "`InPlaceEditor(label).EditAsync()` starts editing once the page is "
             + "interactive and waits until the editor has focus. `SaveAsync()` and `CancelAsync()` press its "
-            + "buttons and wait until the value shows again, and `TextAsync()` and `IsEditingAsync()` read it. "
-            + "Change the draft through the field's own helper."),
+            + "buttons and wait until the app's `OnSave` and `ValueChanged` have finished, whether the editor closed "
+            + "or stayed open, and `TextAsync()`, `IsEditingAsync()` and `ErrorAsync()` read it. Change the draft "
+            + "through the field's own helper."),
         new("Chat", "Its AriaLabel, or none for the only one", "`Chat(name).SendAsync(text)` writes and sends a "
             + "message and waits until `OnSend` has run. `AttachAsync(paths)` chooses files for the next "
             + "message, `MessagesAsync()` reads each message as \"Author: text\", `TypingAsync()` reads who "

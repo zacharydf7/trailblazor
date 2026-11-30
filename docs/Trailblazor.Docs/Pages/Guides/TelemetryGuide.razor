@@ -197,6 +197,14 @@
                 never recorded.
             </li>
             <li>
+                <strong>In-place editors:</strong> shown as they render, and used with the action <code>edit</code>,
+                <code>save</code> or <code>cancel</code>, or <code>refused</code> when a field rejects the draft. An
+                <code>OnSave</code> that returns false or throws counts in <code>trailblazor.control.failed</code> with
+                the action <code>save</code>, and only a throw is logged. Each <code>OnSave</code> records how long it
+                took in <code>trailblazor.load.duration</code>, with the action <code>save</code>. The value is never
+                recorded.
+            </li>
+            <li>
                 <strong>Forms:</strong> a labeled form counts each submit it validates in
                 <code>trailblazor.form.submitted</code>, with the outcome <code>valid</code> or <code>invalid</code>.
             </li>
@@ -372,7 +380,8 @@
             view's or tree select's <code>LoadChildren</code>, an autocomplete's or a mention input's
             <code>Search</code>, a rich text editor's <code>MentionSearch</code> and <code>UploadImage</code>, a file
             upload's <code>Upload</code>, an AI prompt's <code>Generate</code>, a smart paste's
-            <code>Extract</code>, and an async content region's <code>Load</code>. Each call is a span named for the
+            <code>Extract</code>, an in-place editor's <code>OnSave</code>, and an async content region's
+            <code>Load</code>. Each call is a span named for the
             component and what it does, such as <code>TbDataGrid load</code>, so your own database or HTTP spans nest
             under it and a slow grid leads to its query. Listen to the <code>Trailblazor</code> source beside the meter:
         </TbText>
@@ -596,17 +605,18 @@
             + "expands and moves to see how a tree is used."),
         new("Failing data", "Which lists and searches fail, and how often?",
             "Data grids, tree views, tree selects, async content, autocompletes, mention inputs, rich text editors, "
-            + "file uploads, AI prompts and smart paste.",
+            + "file uploads, AI prompts, smart paste and in-place editors.",
             "`trailblazor.control.failed` by name and `trailblazor.action` (`load`, `search`, `upload`, "
-            + "`generate`, `extract` or a grid's `export`). "
+            + "`generate`, `extract`, a grid's `export` or an in-place editor's `save`). "
             + "Each failure is "
-            + "also a warning in the app's log, with the exception."),
+            + "also a warning in the app's log, with the exception, except an in-place editor's `OnSave` that "
+            + "returns false, which has none."),
         new("Slow data", "Which sections keep people waiting?",
             "Async content regions, data grids, tree views, tree selects, autocompletes, mention inputs, rich text "
-            + "editors, file uploads, AI prompts and smart paste.",
-            "`trailblazor.load.duration` by name and `trailblazor.action` (`load`, `search`, `upload`, `generate` "
-            + "or `extract`): the loads to speed up or cache first, the searches that make a field feel slow, and "
-            + "how long people wait on a model."),
+            + "editors, file uploads, AI prompts, smart paste and in-place editors.",
+            "`trailblazor.load.duration` by name and `trailblazor.action` (`load`, `search`, `upload`, `generate`, "
+            + "`extract` or `save`): the loads to speed up or cache first, the searches that make a field feel "
+            + "slow, and how long people wait on a model."),
         new("Operations", "Which button is slow, or throws?",
             "The buttons and menu items that run real work, such as `export-csv`.",
             "`trailblazor.handler.duration` by name, `trailblazor.control.failed` with the action `click` by "

@@ -48,4 +48,95 @@ public class InPlaceEditorTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal("Ridge loop", await name.TextAsync());
         await Expect(page.GetByTestId("submits")).ToHaveTextAsync("0");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldKeepFocusInTheField_WhenEnterSavesADraftItRejects(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/in-place-editor");
+        var name = page.Tb().InPlaceEditor("Trail name");
+        var input = name.Element.GetByRole(AriaRole.Textbox, new() { Name = "Trail name" });
+
+        await name.EditAsync();
+        await page.Keyboard.PressAsync("Delete");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(input).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(input).ToBeFocusedAsync();
+        Assert.True(await name.IsEditingAsync());
+        await page.Keyboard.TypeAsync("Ridge loop");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(name.Element).Not.ToHaveAttributeAsync("data-editing", "");
+        Assert.Equal("Ridge loop", await name.TextAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldSaveAndLeaveFocusAlone_WhenFocusLeavesAnEditorThatSavesOnBlur(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/in-place-editor/blur");
+        var trailhead = page.Tb().InPlaceEditor("Trailhead");
+
+        await trailhead.EditAsync();
+        await page.Keyboard.TypeAsync("Eagle Ridge");
+        // Tabbing to the editor's own button and back stays inside the editor, so the field still takes typing.
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(trailhead.Element.Locator("[data-part=save]")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await page.Keyboard.PressAsync("End");
+        await page.Keyboard.TypeAsync(" lot");
+        await page.Locator("output").ClickAsync();
+
+        await Expect(trailhead.Element).Not.ToHaveAttributeAsync("data-editing", "");
+        Assert.Equal("Eagle Ridge lot", await trailhead.TextAsync());
+        await Expect(trailhead.Element.Locator("[data-part=display]")).Not.ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldKeepTheValue_WhenCancelIsPressedWhereButtonsTakeNoFocus(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/in-place-editor/blur");
+        var trailhead = page.Tb().InPlaceEditor("Trailhead");
+        // Safari and Firefox on macOS leave focus on the page when a button is pressed, unless the press is prevented.
+        await page.EvaluateAsync("""
+            () => document.addEventListener('mousedown', event => {
+                if (!event.defaultPrevented && event.target.closest('button')) {
+                    document.activeElement.blur();
+                }
+            })
+            """);
+
+        await trailhead.EditAsync();
+        await page.Keyboard.TypeAsync("Eagle Ridge lot");
+        await trailhead.CancelAsync();
+
+        Assert.Equal("Cedar Flats parking", await trailhead.TextAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldSaveTheTypedText_WhenSaveIsPressedInAMultiLineFieldThatSavesOnBlur(string browser)
+    {
+        var page = await OpenAsync(browser, "/in-place-editor-notes");
+        var notes = page.Tb().InPlaceEditor("Trail notes");
+
+        await notes.EditAsync();
+        await page.Keyboard.TypeAsync("Dry since Tuesday");
+        await notes.SaveAsync();
+
+        Assert.Equal("Dry since Tuesday", await notes.TextAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task InPlaceEditor_ShouldShowTheErrorAndKeepTheDraft_WhenOnSaveFails(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/in-place-editor/save");
+        var station = page.Tb().InPlaceEditor("Ranger station");
+
+        await station.EditAsync();
+        await page.Tb().TextField("Ranger station").EnterAsync("South Fork station");
+        await station.SaveAsync();
+
+        Assert.True(await station.IsEditingAsync());
+        Assert.Equal("Couldn't save. Try again.", await station.ErrorAsync());
+        await station.SaveAsync();
+        Assert.Equal("South Fork station", await station.TextAsync());
+    }
 }

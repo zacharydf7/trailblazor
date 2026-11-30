@@ -1828,6 +1828,10 @@ public static class TbStrings
     /// <summary>"Cancel": an in-place editor's button that throws the edit away.</summary>
     public const string InPlaceEditorCancel = "InPlaceEditor.Cancel";
 
+    /// <summary>"Couldn't save. Try again.": shown and read out when the app fails to save an in-place editor's draft.
+    /// </summary>
+    public const string InPlaceEditorSaveFailed = "InPlaceEditor.SaveFailed";
+
     /// <summary>"Preview": names a markdown editor's Preview button and the preview it shows.</summary>
     public const string MarkdownEditorPreview = "MarkdownEditor.Preview";
 
@@ -2957,6 +2961,7 @@ public static class TbStrings
         [InPlaceEditorEdit] = "Edit",
         [InPlaceEditorSave] = "Save",
         [InPlaceEditorCancel] = "Cancel",
+        [InPlaceEditorSaveFailed] = "Couldn't save. Try again.",
         [ThemePicker] = "Theme",
         [ThemeLight] = "Light",
         [ThemeDark] = "Dark",

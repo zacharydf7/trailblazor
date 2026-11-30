@@ -51,6 +51,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // Each message this field announced and the errors it named, so the message is withdrawn once any is fixed.
     private readonly List<(AnnouncementHandle Handle, List<string> Errors)> _announced = [];
     private TbForm? _form;
+    private InPlaceEditorFields? _editorFields;
     private bool _ownDisabled;
     private bool _ownReadOnly;
     private bool _disposed;
@@ -242,6 +243,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     [CascadingParameter]
     private TbForm? Form { get; set; }
+
+    [CascadingParameter]
+    private InPlaceEditorFields? EditorFields { get; set; }
 
     [CascadingParameter(Name = TbForm.HiddenMarkersCascade)]
     private bool MarkersHidden { get; set; }
@@ -630,6 +634,13 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
             _form = Form;
             _form?.Add(this);
         }
+
+        if (!ReferenceEquals(EditorFields, _editorFields))
+        {
+            _editorFields?.Remove(this);
+            _editorFields = EditorFields;
+            _editorFields?.Add(this);
+        }
     }
 
     /// <inheritdoc />
@@ -649,7 +660,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
         parameters.SetParameterProperties(this);
         Disabled = _ownDisabled || Form?.Disabled == true;
-        ReadOnly = _ownReadOnly || Form?.ReadOnly == true;
+        ReadOnly = _ownReadOnly || Form?.ReadOnly == true || EditorFields?.ReadOnly == true;
         return base.SetParametersAsync(ParameterView.Empty);
     }
 
@@ -1232,6 +1243,13 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         Store();
     }
 
+    void IFormField.ShowMessages()
+    {
+        OnValidationRequested(this, ValidationRequestedEventArgs.Empty);
+        _editContext?.NotifyValidationStateChanged();
+        StateHasChanged();
+    }
+
     // The field runs no check of its own and announces nothing: a reset field looks untouched, even if the value it goes
     // back to would fail.
     async Task IFormField.ResetAsync()
@@ -1277,6 +1295,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         OnDisposed();
         _checking?.Cancel();
         _form?.Remove(this);
+        _editorFields?.Remove(this);
         DetachEditContext();
         WithdrawFixedErrors([]);
     }

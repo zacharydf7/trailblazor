@@ -13040,19 +13040,36 @@ public static class ExampleCatalog
             Sections =
             [
                 new("basic", "In-place editor", "The value shows as text under its `Label`, or `Placeholder` while it "
-                    + "is empty. Pressing it shows the `Editor` template, whose field binds to `context.Draft`, with "
-                    + "save and cancel buttons. Saving sets the value through `@bind-Value`; canceling throws the "
-                    + "draft away. The draft starts as the value itself, so for an object, set `Draft` to a changed "
-                    + "copy, such as a record made `with` the change: canceling can't undo a change made to the "
-                    + "object. `Display` shows the value some other way, such as Length here with its unit.",
+                    + "is empty, as on Notes here. Pressing it shows the `Editor` template, whose field binds to "
+                    + "`context.Draft`, with save and cancel buttons. Saving sets the value through `@bind-Value`; "
+                    + "canceling throws the draft away. The draft starts as the value itself, so for an object, set "
+                    + "`Draft` to a changed copy, such as a record made `with` the change: canceling can't undo a "
+                    + "change made to the object. `Display` shows the value some other way, such as Length here with "
+                    + "its unit. A draft the field rejects isn't saved: clear Trail name, which is `Required`, or set "
+                    + "Length under 1, and saving keeps the editor open with focus on the field and its message.",
                     typeof(InPlaceEditorExample)),
+                new("save", "Saving to a server", "`OnSave` saves the draft where the app keeps it before the value "
+                    + "changes, and returns whether it did. While it runs, the save button shows busy, the field is "
+                    + "read only, and another save, Cancel or Escape is ignored. When it returns false or throws, "
+                    + "the editor stays open with the draft and shows \"Couldn't save. Try again.\", or "
+                    + "`Labels.SaveFailed`, so the page never shows a value that wasn't saved. Here every other save "
+                    + "fails, starting with the first.",
+                    typeof(InPlaceEditorSaveExample)),
+                new("blur", "Saving when focus leaves", "`SaveOnBlur` saves when focus leaves the editor, such as when "
+                    + "the user tabs or clicks away, with the same checks as the save button, and leaves focus where "
+                    + "the user moved it. Moving between the field and the editor's own buttons doesn't save.",
+                    typeof(InPlaceEditorBlurExample)),
             ],
             Api = [typeof(TbInPlaceEditor<>), typeof(InPlaceEditorContext<>), typeof(InPlaceEditorLabels)],
             Keyboard =
             [
                 new(["Enter", "Space"], "On the value: shows the editor and moves focus into it."),
-                new(["Enter"], "In the editor: saves, except in a text area, where it starts a new line."),
-                new(["Escape"], "In the editor: throws the draft away."),
+                new(["Enter"], "In the editor: saves, except in a text area, where it starts a new line. If a field "
+                    + "rejects the draft, the editor stays open with focus on that field. Ignored while `OnSave` "
+                    + "runs."),
+                new(["Escape"], "In the editor: throws the draft away. Ignored while `OnSave` runs."),
+                new(["Tab", "Shift+Tab"], "With `SaveOnBlur`, leaving the editor saves the draft, with the same "
+                    + "checks; moving between its field and buttons doesn't."),
             ],
             Labeling =
             [
@@ -13060,10 +13077,21 @@ public static class ExampleCatalog
                     + "Pine Hollow loop\", so speech control can say what is on screen. The editor is a group named by "
                     + "the `Label`, and its buttons are named \"Save\" and \"Cancel\", unless `Labels` names them.",
             ],
+            Announcements =
+            [
+                "A save a field refuses moves focus to the first field with an error, as a form's submit does, so its "
+                    + "message is read with it. A save on blur that a field refuses leaves focus where the user moved "
+                    + "it and announces nothing new: the field's message shows, and was read when the edit made it.",
+                "When `OnSave` fails a save, \"Couldn't save. Try again.\" (or `Labels.SaveFailed`) is announced "
+                    + "politely, and the message describes the editor's group while it shows. Focus stays where it "
+                    + "was.",
+            ],
             Accessibility =
             [
                 "Pressing the value moves focus to the editor's first control, and saving or canceling moves it back "
-                    + "to the value.",
+                    + "to the value. A save on blur leaves focus where the user moved it, and so does one a field "
+                    + "refuses; a failed save leaves focus where it was.",
+                "While `OnSave` runs, the save button is marked busy and stays focusable.",
                 "Enter and Escape are kept from the page while editing, so a form around the editor doesn't submit "
                     + "and a dialog around it doesn't close.",
                 "The value's hover fill fades in briefly; with reduced motion it changes at once.",
@@ -13090,6 +13118,8 @@ public static class ExampleCatalog
                 new("actions", "The save and cancel buttons."),
                 new("save", "The button that saves the draft."),
                 new("cancel", "The button that throws the draft away."),
+                new("error", "The message after the editor, a direct child of the root, once `OnSave` failed to "
+                    + "save the draft; a field inside the editor has its own `[data-part=error]`."),
             ],
             Scenario = new("basic", "it edits the trail name in place and saves it, then edits it again and cancels, "
                 + "and checks the value the app has after each."),
@@ -13098,14 +13128,26 @@ public static class ExampleCatalog
                 "`InPlaceEditor(label)` finds the editor in both packages, and the draft changes through the "
                     + "helper of the field the editor holds. `IsEditing` (`IsEditingAsync()` in Playwright) reads "
                     + "whether the editor is open.",
-                "In Playwright, `EditAsync()`, `SaveAsync()` and `CancelAsync()` each wait until the editor has "
-                    + "opened or closed.",
+                "In Playwright, `EditAsync()` waits until the editor has focus. `SaveAsync()` and `CancelAsync()` "
+                    + "wait until the save or cancel has finished, the app's `OnSave` and `ValueChanged` included, "
+                    + "whether the editor closed or stayed open, which the editor counts in `data-commits` on its "
+                    + "root.",
+                "A save that `OnSave` failed leaves the editor open: `Error` (`ErrorAsync()` in Playwright) reads its "
+                    + "message. A draft a field rejects shows the field's message, which the field's own helper reads.",
+                "Inside an editor with `SaveOnBlur`, a field helper's `LeaveAsync()` commits the text without leaving "
+                    + "the editor, so it doesn't save. In Playwright, move focus out yourself, with Tab or a click "
+                    + "outside, and wait until `IsEditingAsync()` is false.",
+                "In bUnit, which has no focus, save a `SaveOnBlur` editor on blur by triggering `ontbfocusleave` on its "
+                    + "`[data-part=editor]` element with `CrossesEdit = true`.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"trail-name\"`, it counts `trailblazor.control.shown` as it first "
-                    + "renders and `trailblazor.control.used` with the action `edit`, `save` or `cancel`. The value is "
-                    + "never recorded.",
+                    + "renders and `trailblazor.control.used` with the action `edit`, `save` or `cancel`, or `refused` "
+                    + "when a field rejects the draft. A save that `OnSave` fails counts in "
+                    + "`trailblazor.control.failed` with the action `save` instead, and one that throws is also "
+                    + "logged. Each `OnSave` is timed in `trailblazor.load.duration` and traced, with the action "
+                    + "`save`. The value is never recorded.",
             ],
         },
         new("tooltip", "Tooltip", ExampleCategory.Overlays,

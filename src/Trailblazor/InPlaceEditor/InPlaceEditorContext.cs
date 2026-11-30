@@ -15,9 +15,11 @@ public sealed class InPlaceEditorContext<TValue>
     /// object, set it to a changed copy: canceling can't undo a change made to the object.</summary>
     public TValue? Draft { get; set; }
 
-    /// <summary>Saves the draft, as the save button and Enter do.</summary>
+    /// <summary>Saves the draft as the save button and Enter do, with the same checks: a draft a field rejects, or
+    /// one <c>OnSave</c> doesn't save, keeps the editor open.</summary>
     public Task SaveAsync() => _save();
 
-    /// <summary>Throws the draft away, as the cancel button and Escape do.</summary>
+    /// <summary>Throws the draft away, as the cancel button and Escape do. Ignored while <c>OnSave</c> runs.
+    /// </summary>
     public Task CancelAsync() => _cancel();
 }

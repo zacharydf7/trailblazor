@@ -7,24 +7,34 @@
 @inject JsModuleLoader Modules
 @inject ITbLocalizer Localizer
 @inject IServiceProvider Services
+@inject IAnnouncer Announcer
 
 <div @ref="_root" @attributes="AdditionalAttributes" style="@Style" data-editing="@(_draft is null ? null : "")"
+     data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
      class="@ClassNames.Join("tb-in-place-editor", Class)">
     <span id="@LabelId" data-part="label" class="tb-in-place-editor__label">@Label</span>
     @if (_draft is not null)
     {
         @* Enter saves and Escape cancels, which the script hears, so a form around it doesn't submit. *@
-        <div role="group" aria-labelledby="@LabelId" data-part="editor" class="tb-in-place-editor__editor">
-            @Editor(_draft)
+        <div id="@EditorId" role="group" aria-labelledby="@LabelId" aria-describedby="@(_failed ? ErrorId : null)"
+             data-part="editor" class="tb-in-place-editor__editor" data-tb-focus-root="@(SaveOnBlur ? "edit" : null)"
+             @ontbfocusleave="LeaveHandler">
+            <CascadingValue Value="_fields" IsFixed="true">
+                @Editor(_draft)
+            </CascadingValue>
             <span data-part="actions" class="tb-in-place-editor__actions">
                 <TbIconButton Icon="BuiltInIcons.Check"
                               AriaLabel="@(Labels.Save ?? Localizer[TbStrings.InPlaceEditorSave])" Size="Size.Small"
-                              OnClick="SaveAsync" data-part="save" />
+                              Loading="_saving" OnClick="SaveAsync" data-part="save" />
                 <TbIconButton Icon="BuiltInIcons.Close"
                               AriaLabel="@(Labels.Cancel ?? Localizer[TbStrings.InPlaceEditorCancel])"
                               Size="Size.Small" Variant="Variant.Text" OnClick="CancelAsync" data-part="cancel" />
             </span>
         </div>
+        @if (_failed)
+        {
+            <div id="@ErrorId" data-part="error" class="tb-in-place-editor__error">@SaveFailedText</div>
+        }
     }
     else
     {
@@ -60,9 +70,16 @@
     private DotNetObjectReference<InPlaceEditorEvents>? _events;
     // The draft while editing, null while the value shows.
     private InPlaceEditorContext<TValue>? _draft;
-    // Where focus goes once the next render lands: into the editor, or back to the value.
+    private readonly InPlaceEditorFields _fields = new();
+    // Where focus goes once the next render lands: into the editor, back to the value, or to a field to fix.
     private bool _focusEditor;
     private bool _focusDisplay;
+    private bool _focusError;
+    private bool _saving;
+    // Whether OnSave failed, which shows its error until the next save or the editor closes.
+    private bool _failed;
+    // How many saves and cancels have finished, the app's handlers included; the Playwright helpers wait for it.
+    private int _commits;
     private bool _disposed;
 
     /// <summary>What the value is, shown above it and naming its button and editor, such as "Trail name".</summary>
@@ -76,6 +93,21 @@
     /// <summary>Raised with the draft when an edit is saved.</summary>
     [Parameter]
     public EventCallback<TValue?> ValueChanged { get; set; }
+
+    /// <summary>Saves the draft where the app keeps it, such as on the server, before <see cref="Value"/> changes, and
+    /// returns whether it did. While it runs, the save button shows busy, the editor's fields are read only, and
+    /// another save or a cancel is ignored.
+    /// When it returns false or throws, the editor stays open with the draft and shows
+    /// <see cref="InPlaceEditorLabels.SaveFailed"/>, and <see cref="ValueChanged"/> isn't raised; an exception is
+    /// logged.</summary>
+    [Parameter]
+    public Func<TValue?, Task<bool>>? OnSave { get; set; }
+
+    /// <summary>Saves the draft when focus leaves the editor, such as when the user tabs or clicks away, with the same
+    /// checks as the save button: a draft a field rejects, or one <see cref="OnSave"/> doesn't save, keeps the editor
+    /// open. Focus stays where the user moved it.</summary>
+    [Parameter]
+    public bool SaveOnBlur { get; set; }
 
     /// <summary>The field that edits the value, given the draft to bind to, such as
     /// <c>&lt;TbTextField @bind-Value="context.Draft" AriaLabel="Trail name" /&gt;</c>.</summary>
@@ -113,6 +145,16 @@
 
     private string EditId => $"{Id}-edit";
 
+    private string EditorId => $"{Id}-editor";
+
+    private string ErrorId => $"{Id}-error";
+
+    private string SaveFailedText => Labels.SaveFailed ?? Localizer[TbStrings.InPlaceEditorSaveFailed];
+
+    // Without SaveOnBlur no handler renders, so focus leaving the editor sends nothing to the server.
+    private EventCallback<FieldFocusEventArgs> LeaveHandler =>
+        SaveOnBlur ? EventCallback.Factory.Create<FieldFocusEventArgs>(this, LeaveAsync) : default;
+
     private bool IsEmpty => Value is null || Value is string { Length: 0 };
 
     private void Edit()
@@ -122,27 +164,108 @@
         Telemetry.Used(TelemetryName, "edit");
     }
 
-    private async Task SaveAsync()
+    private Task SaveAsync() => SaveAsync(refocus: true);
+
+    private Task LeaveAsync(FieldFocusEventArgs crossing) =>
+        crossing.CrossesEdit ? SaveAsync(refocus: false) : Task.CompletedTask;
+
+    // A draft a field rejects, or one OnSave doesn't save, keeps the editor open; a save on blur leaves focus alone.
+    private async Task SaveAsync(bool refocus)
     {
-        if (_draft is null)
+        if (_draft is not { } edit || _saving)
         {
             return;
         }
 
-        Value = _draft.Draft;
-        _draft = null;
-        _focusDisplay = true;
-        Telemetry.Used(TelemetryName, "save");
-        await ValueChanged.InvokeAsync(Value);
+        _saving = true;
+        _failed = false;
         StateHasChanged();
+        try
+        {
+            if (!await FieldsPassAsync())
+            {
+                _focusError = refocus;
+                Telemetry.Used(TelemetryName, "refused");
+                return;
+            }
+
+            var draft = edit.Draft;
+            if (OnSave is not null && !await SavedAsync(draft))
+            {
+                return;
+            }
+
+            Value = draft;
+            _draft = null;
+            _focusDisplay = refocus;
+            Telemetry.Used(TelemetryName, "save");
+            await ValueChanged.InvokeAsync(Value);
+        }
+        finally
+        {
+            _saving = false;
+            _commits++;
+            StateHasChanged();
+        }
+    }
+
+    // Each field shows what it found, as in a form, and a field's ValidationAsync still running is waited for.
+    private async Task<bool> FieldsPassAsync()
+    {
+        foreach (var field in _fields.All.ToList())
+        {
+            field.ShowMessages();
+        }
+
+        while (_fields.All.Select(field => field.CheckingAsync()).Where(check => !check.IsCompleted).ToList() is
+            { Count: > 0 } running)
+        {
+            await Task.WhenAll(running);
+        }
+
+        return !_fields.All.Any(field => field.HasProblems() || field.AwaitsCheck());
+    }
+
+    // An exception is kept here rather than rethrown, which would end a Blazor Server circuit. The fields are read only
+    // meanwhile, since text typed during the save wouldn't be saved.
+    private async Task<bool> SavedAsync(TValue? draft)
+    {
+        await _fields.SetReadOnlyAsync(true);
+        var call = Telemetry.StartCall(TelemetryName, "save");
+        try
+        {
+            if (await OnSave!(draft))
+            {
+                call?.Finish("succeeded");
+                return true;
+            }
+
+            call?.Finish("failed");
+            Telemetry.Failed(TelemetryName, "save");
+        }
+        catch (Exception exception)
+        {
+            call?.Finish("failed", failure: exception);
+            Telemetry.Failed(TelemetryName, Label, "save", exception);
+        }
+        finally
+        {
+            await _fields.SetReadOnlyAsync(false);
+        }
+
+        _failed = true;
+        Announcer.Polite(SaveFailedText);
+        return false;
     }
 
     private Task CancelAsync()
     {
-        if (_draft is not null)
+        if (_draft is not null && !_saving)
         {
             _draft = null;
+            _failed = false;
             _focusDisplay = true;
+            _commits++;
             Telemetry.Used(TelemetryName, "cancel");
             StateHasChanged();
         }
@@ -185,6 +308,12 @@
             {
                 _focusDisplay = false;
                 await _display.FocusAsync();
+            }
+            else if (_focusError && _draft is not null)
+            {
+                _focusError = false;
+                var form = await Modules.ImportAsync("./_content/Trailblazor/form.js");
+                await form.InvokeVoidAsync("focusFirstError", EditorId);
             }
         }
         catch (JSDisconnectedException)

@@ -15,4 +15,8 @@ public sealed record InPlaceEditorLabels
     /// <summary>The button that throws the edit away. Leave it null for the app's text for
     /// <see cref="TbStrings.InPlaceEditorCancel"/>.</summary>
     public string? Cancel { get; init; }
+
+    /// <summary>The error shown and announced when the app's <c>OnSave</c> doesn't save the draft. Leave it null for
+    /// the app's text for <see cref="TbStrings.InPlaceEditorSaveFailed"/>.</summary>
+    public string? SaveFailed { get; init; }
 }

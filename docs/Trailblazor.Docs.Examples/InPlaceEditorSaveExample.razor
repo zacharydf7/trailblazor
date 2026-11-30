@@ -1,0 +1,27 @@
+@* The trail service fails every other save: the first, and then the one after a save that went through. *@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbInPlaceEditor Label="Ranger station" @bind-Value="_station" OnSave="SendToTrailServiceAsync">
+        <Editor>
+            <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Ranger station" Required />
+        </Editor>
+    </TbInPlaceEditor>
+    <output>On the trail service: @_sent</output>
+</TbStack>
+
+@code {
+    private string? _station = "North Fork station";
+    private string? _sent = "North Fork station";
+    private int _tries;
+
+    private async Task<bool> SendToTrailServiceAsync(string? station)
+    {
+        await Task.Delay(600);
+        if (++_tries % 2 == 1)
+        {
+            return false;
+        }
+
+        _sent = station;
+        return true;
+    }
+}

@@ -2950,6 +2950,11 @@
         gap: var(--tb-space-1);
     }
 
+    .tb-in-place-editor__error {
+        color: var(--tb-color-danger-text);
+        font-size: var(--tb-font-size-sm);
+    }
+
     .tb-back-to-top > .tb-fab {
         transition: background-color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard),
             box-shadow var(--tb-motion-duration-fast) var(--tb-motion-easing-standard),

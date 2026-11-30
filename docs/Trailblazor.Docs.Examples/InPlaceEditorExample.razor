@@ -1,7 +1,7 @@
 <TbStack Gap="4" Style="max-inline-size: 24rem">
-    <TbInPlaceEditor Label="Trail name" @bind-Value="_name" Placeholder="Add a name">
+    <TbInPlaceEditor Label="Trail name" @bind-Value="_name">
         <Editor>
-            <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Trail name" />
+            <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Trail name" Required />
         </Editor>
     </TbInPlaceEditor>
     <TbInPlaceEditor Label="Length" @bind-Value="_miles">
@@ -10,10 +10,16 @@
             <TbNumberField TValue="int" @bind-Value="context.Draft" AriaLabel="Length in miles" Min="1" />
         </Editor>
     </TbInPlaceEditor>
+    <TbInPlaceEditor Label="Notes" @bind-Value="_notes" Placeholder="Add a note">
+        <Editor>
+            <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Notes" />
+        </Editor>
+    </TbInPlaceEditor>
     <output>@_name, @_miles miles</output>
 </TbStack>
 
 @code {
     private string? _name = "Pine Hollow loop";
     private int _miles = 4;
+    private string? _notes;
 }

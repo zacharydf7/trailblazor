@@ -41,6 +41,9 @@ internal interface IFormField
 
     void HideMessages();
 
+    // Checks the value and shows what it found, as a form's submit does, such as before an in-place editor saves.
+    void ShowMessages();
+
     // Edit-context messages the field rewords, such as a model's default [Required] message.
     IEnumerable<(string From, string To)> RenamedMessages();
 

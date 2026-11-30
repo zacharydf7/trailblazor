@@ -30,7 +30,23 @@ export function attachInPlaceEditor(root, events) {
             callDotNet(events, 'OnSave');
         }
     };
+    // Safari and Firefox on macOS don't focus a pressed button, so pressing Save or Cancel in an editor that saves on
+    // blur would leave it, and save, before the click. The press keeps focus in the field, which commits its text.
+    const onMouseDown = event => {
+        const editor = root.querySelector('[data-part="editor"][data-tb-focus-root="edit"]');
+        const active = root.ownerDocument.activeElement;
+        if (event.button !== 0 || !event.target.closest?.('[data-part="actions"] button')
+            || !editor?.contains(active)) {
+            return;
+        }
+
+        event.preventDefault();
+        if (active.matches('input, select, textarea')) {
+            active.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    };
     root.addEventListener('keydown', onKeyDown);
+    root.addEventListener('mousedown', onMouseDown);
     root.dataset.ready = '';
 
     return {
@@ -43,6 +59,7 @@ export function attachInPlaceEditor(root, events) {
         },
         dispose() {
             root.removeEventListener('keydown', onKeyDown);
+            root.removeEventListener('mousedown', onMouseDown);
         },
     };
 }

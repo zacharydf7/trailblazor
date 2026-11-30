@@ -43,6 +43,27 @@ public class TbInPlaceEditorTests : BunitContext
             configure?.Invoke(parameters);
         });
 
+    // A required text field that edits the draft, so an empty draft is one the field rejects.
+    private RenderFragment<InPlaceEditorContext<string>> RequiredField => context => builder =>
+    {
+        builder.OpenComponent<TbTextField<string>>(0);
+        builder.AddComponentParameter(1, nameof(TbTextField<string>.AriaLabel), "Trail name");
+        builder.AddComponentParameter(2, nameof(TbTextField<string>.Required), true);
+        builder.AddComponentParameter(3, nameof(TbTextField<string>.Value), context.Draft);
+        builder.AddComponentParameter(4, nameof(TbTextField<string>.ValueChanged),
+            EventCallback.Factory.Create<string?>(this, value => context.Draft = value));
+        builder.CloseComponent();
+    };
+
+    private FakeAnnouncer Announcer => Services.GetRequiredService<FakeAnnouncer>();
+
+    private InPlaceEditorEvents Events => ((DotNetObjectReference<InPlaceEditorEvents>)JSInterop
+        .Invocations["attachInPlaceEditor"].Single().Arguments[1]!).Value;
+
+    // Saves as the save button does, or as Enter does through the script.
+    private Task SaveAsync(IRenderedComponent<TbInPlaceEditor<string>> cut, bool byEnter) =>
+        byEnter ? cut.InvokeAsync(Events.OnSave) : cut.Tb().InPlaceEditor("Trail name").SaveAsync();
+
     // The accessible name built from the elements aria-labelledby points at, in order.
     private static string Name(IRenderedComponent<TbInPlaceEditor<string>> cut, AngleSharp.Dom.IElement element) =>
         string.Join(" ", element.GetAttribute("aria-labelledby")!.Split(' ')
@@ -159,5 +180,225 @@ public class TbInPlaceEditorTests : BunitContext
         await cut.Tb().InPlaceEditor("Trail name").EditAsync();
         Assert.Equal("Keep", cut.Find("[data-part=save]").GetAttribute("aria-label"));
         Assert.Equal("Undo", cut.Find("[data-part=cancel]").GetAttribute("aria-label"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SaveAsync_ShouldKeepTheEditorOpen_WhenARequiredFieldIsEmpty(bool byEnter)
+    {
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.Editor, RequiredField));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+
+        await cut.Tb().TextField("Trail name").EnterAsync("");
+        await SaveAsync(cut, byEnter);
+
+        Assert.Empty(_saved);
+        Assert.True(editor.IsEditing);
+        Assert.Equal("Pine Hollow", cut.Instance.Value);
+        Assert.NotNull(cut.Tb().TextField("Trail name").Error);
+        var editorId = cut.Find("[data-part=editor]").Id;
+        cut.WaitForAssertion(() => Assert.Contains(JSInterop.Invocations, call =>
+            call.Identifier == "focusFirstError" && Equals(call.Arguments.Single(), editorId)));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SaveAsync_ShouldKeepTheEditorOpen_WhenTheNumberFieldHoldsTextItCantRead(bool byEnter)
+    {
+        var saved = new List<int>();
+        var cut = Render<TbInPlaceEditor<int>>(parameters => parameters.Add(editor => editor.Label, "Length")
+            .Add(editor => editor.Value, 4).Add(editor => editor.ValueChanged, value => saved.Add(value))
+            .Add(editor => editor.Editor, context => builder =>
+            {
+                builder.OpenComponent<TbNumberField<int>>(0);
+                builder.AddComponentParameter(1, nameof(TbNumberField<int>.AriaLabel), "Length");
+                builder.AddComponentParameter(2, nameof(TbNumberField<int>.Value), context.Draft);
+                builder.AddComponentParameter(3, nameof(TbNumberField<int>.ValueChanged),
+                    EventCallback.Factory.Create<int>(this, value => context.Draft = value));
+                builder.CloseComponent();
+            }));
+        var editor = cut.Tb().InPlaceEditor("Length");
+        await editor.EditAsync();
+
+        await cut.Tb().NumberField("Length").EnterAsync("five");
+        await (byEnter ? cut.InvokeAsync(Events.OnSave) : editor.SaveAsync());
+
+        Assert.Empty(saved);
+        Assert.True(editor.IsEditing);
+        Assert.Equal(4, cut.Instance.Value);
+    }
+
+    [Fact]
+    public async Task OnSave_ShouldKeepTheDraftAndShowTheError_WhenItReturnsFalse()
+    {
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.OnSave,
+            _ => Task.FromResult(false)));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+
+        await cut.Find("input").ChangeAsync(new() { Value = "Ridge loop" });
+        await editor.SaveAsync();
+
+        Assert.Empty(_saved);
+        Assert.True(editor.IsEditing);
+        Assert.Equal("Ridge loop", cut.Find("input").GetAttribute("value"));
+        Assert.Equal("Couldn't save. Try again.", editor.Error);
+        Assert.Equal(cut.Find("[data-part=error]").Id, cut.Find("[data-part=editor]").GetAttribute("aria-describedby"));
+        Assert.Contains("Couldn't save. Try again.", Announcer.Polite);
+    }
+
+    [Fact]
+    public async Task OnSave_ShouldKeepTheDraftAndShowTheError_WhenItThrows()
+    {
+        var cut = RenderEditor(configure: parameters => parameters
+            .Add(editor => editor.OnSave, _ => throw new HttpRequestException("The trail service didn't answer."))
+            .Add(editor => editor.Labels, new InPlaceEditorLabels { SaveFailed = "The name wasn't saved." }));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+
+        await cut.Find("input").ChangeAsync(new() { Value = "Ridge loop" });
+        await editor.SaveAsync();
+
+        Assert.Empty(_saved);
+        Assert.Equal(("The name wasn't saved.", "Ridge loop"), (editor.Error, cut.Find("input").GetAttribute("value")));
+    }
+
+    [Fact]
+    public async Task OnSave_ShouldSaveOnce_WhenItPasses()
+    {
+        var sent = new List<string?>();
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.OnSave, draft =>
+        {
+            sent.Add(draft);
+            return Task.FromResult(true);
+        }));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+
+        await cut.Find("input").ChangeAsync(new() { Value = "Ridge loop" });
+        await editor.SaveAsync();
+
+        Assert.Equal(["Ridge loop"], sent);
+        Assert.Equal(["Ridge loop"], _saved);
+        Assert.Equal(("Ridge loop", false), (editor.Text, editor.IsEditing));
+    }
+
+    [Fact]
+    public async Task SaveAsync_ShouldIgnoreAnotherSaveOrCancel_WhenOnSaveIsStillRunning()
+    {
+        var answer = new TaskCompletionSource<bool>();
+        var calls = 0;
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.OnSave, _ =>
+        {
+            calls++;
+            return answer.Task;
+        }));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+        await cut.Find("input").ChangeAsync(new() { Value = "Ridge loop" });
+
+        var first = editor.SaveAsync();
+        Assert.Equal("true", cut.Find("[data-part=save]").GetAttribute("aria-busy"));
+        Task[] more = [cut.InvokeAsync(Events.OnSave), cut.InvokeAsync(Events.OnCancel),
+            cut.Find("[data-part=save]").ClickAsync(new() { Detail = 1 })];
+        Assert.True(editor.IsEditing);
+        await cut.InvokeAsync(() => answer.SetResult(true));
+        await Task.WhenAll([first, .. more]);
+
+        Assert.Equal(1, calls);
+        Assert.Equal(["Ridge loop"], _saved);
+        Assert.False(editor.IsEditing);
+    }
+
+    [Fact]
+    public async Task OnSave_ShouldMakeTheFieldsReadOnlyUntilItAnswers_WhenRunning()
+    {
+        var answer = new TaskCompletionSource<bool>();
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.Editor, RequiredField)
+            .Add(editor => editor.OnSave, _ => answer.Task));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+        await cut.Tb().TextField("Trail name").EnterAsync("Ridge loop");
+
+        var save = editor.SaveAsync();
+        Assert.True(cut.Tb().TextField("Trail name").IsReadOnly);
+        await cut.InvokeAsync(() => answer.SetResult(false));
+        await save;
+
+        Assert.False(cut.Tb().TextField("Trail name").IsReadOnly);
+    }
+
+    [Fact]
+    public async Task SaveOnBlur_ShouldSave_WhenFocusLeavesTheEditor()
+    {
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.SaveOnBlur, true));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+        await cut.Find("input").ChangeAsync(new() { Value = "Ridge loop" });
+
+        await cut.Find("[data-part=editor]").TriggerEventAsync("ontbfocusleave", new FieldFocusEventArgs());
+        Assert.True(editor.IsEditing);
+        await cut.Find("[data-part=editor]").TriggerEventAsync("ontbfocusleave",
+            new FieldFocusEventArgs { CrossesEdit = true });
+
+        Assert.Equal(["Ridge loop"], _saved);
+        Assert.False(editor.IsEditing);
+        Assert.DoesNotContain(JSInterop.Invocations, call => call.Identifier == "Blazor._internal.domWrapper.focus");
+    }
+
+    [Fact]
+    public async Task SaveOnBlur_ShouldKeepTheEditorOpenWithoutMovingFocus_WhenARequiredFieldIsEmpty()
+    {
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.SaveOnBlur, true)
+            .Add(editor => editor.Editor, RequiredField));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+        await cut.Tb().TextField("Trail name").EnterAsync("");
+
+        await cut.Find("[data-part=editor]").TriggerEventAsync("ontbfocusleave",
+            new FieldFocusEventArgs { CrossesEdit = true });
+
+        Assert.Empty(_saved);
+        Assert.True(editor.IsEditing);
+        Assert.NotNull(cut.Tb().TextField("Trail name").Error);
+        Assert.DoesNotContain(JSInterop.Invocations, call => call.Identifier == "focusFirstError");
+    }
+
+    [Fact]
+    public async Task Render_ShouldNotHearFocusLeaving_WhenSaveOnBlurIsOff()
+    {
+        var cut = RenderEditor();
+
+        await cut.Tb().InPlaceEditor("Trail name").EditAsync();
+
+        Assert.False(cut.Find("[data-part=editor]").HasAttribute("blazor:ontbfocusleave"));
+    }
+
+    [Fact]
+    public async Task TelemetryName_ShouldCountARefusedOrFailedSaveApartFromSave_WhenGiven()
+    {
+        var meters = Services.GetRequiredService<IMeterFactory>();
+        using var used = new MetricCollector<long>(meters, "Trailblazor", "trailblazor.control.used");
+        using var failed = new MetricCollector<long>(meters, "Trailblazor", "trailblazor.control.failed");
+        var passes = false;
+        var cut = RenderEditor(configure: parameters => parameters.Add(editor => editor.TelemetryName, "trail-name")
+            .Add(editor => editor.Editor, RequiredField).Add(editor => editor.OnSave, _ => Task.FromResult(passes)));
+        var editor = cut.Tb().InPlaceEditor("Trail name");
+        await editor.EditAsync();
+
+        await cut.Tb().TextField("Trail name").EnterAsync("");
+        await editor.SaveAsync();
+        await cut.Tb().TextField("Trail name").EnterAsync("Ridge loop");
+        await editor.SaveAsync();
+        passes = true;
+        await editor.SaveAsync();
+
+        Assert.Equal(["edit", "refused", "save"],
+            used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
+        Assert.Equal(["save"],
+            failed.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
     }
 }

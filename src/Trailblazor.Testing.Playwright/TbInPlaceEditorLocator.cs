@@ -18,6 +18,14 @@ public sealed class TbInPlaceEditorLocator(ILocator scope, string label)
     public async Task<string> TextAsync() =>
         (await Element.Locator("[data-part=value]").TextContentAsync())!.Trim();
 
+    /// <summary>The error the editor shows after its <c>OnSave</c> failed to save the draft, or null. A field's own
+    /// message is read through the field's helper.</summary>
+    public async Task<string?> ErrorAsync()
+    {
+        var error = Element.Locator(":scope > [data-part=error]");
+        return await error.CountAsync() == 0 ? null : (await error.TextContentAsync())!.Trim();
+    }
+
     /// <summary>Presses the value once the page is interactive, and waits until the editor shows with focus in it, so
     /// the test can type straight away.</summary>
     public async Task EditAsync()
@@ -27,15 +35,18 @@ public sealed class TbInPlaceEditorLocator(ILocator scope, string label)
         await Assertions.Expect(Element.Locator("[data-part=editor]:focus-within")).ToHaveCountAsync(1);
     }
 
-    /// <summary>Presses the save button, and waits until the value shows again.</summary>
+    /// <summary>Presses the save button and waits until the save has finished, the app's <c>OnSave</c> and
+    /// <c>ValueChanged</c> included. The value then shows again. If a field rejects the draft, the editor stays open
+    /// with the field's message; if <c>OnSave</c> fails, it stays open and <see cref="ErrorAsync"/> reads the message.
+    /// </summary>
     public Task SaveAsync() => PressAsync("save");
 
     /// <summary>Presses the cancel button, and waits until the value shows again.</summary>
     public Task CancelAsync() => PressAsync("cancel");
 
-    private async Task PressAsync(string part)
+    private Task PressAsync(string part) => Commit.WaitAsync(Element, async () =>
     {
         await Element.Locator($"[data-part={part}]").ClickAsync();
-        await Assertions.Expect(Element).Not.ToHaveAttributeAsync("data-editing", "");
-    }
+        return true;
+    });
 }
