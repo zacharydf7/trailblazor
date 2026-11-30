@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -311,6 +312,136 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
 
         Assert.True(blocked.Disabled);
         await Expect(page.GetByLabel("Weekend trails", new() { Exact = true })).ToHaveTextAsync("Cedar Flats");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiSelect_ShouldSearchOnceForTheTextTypedBeforeAPause_WhenGivenASearch(string browser)
+    {
+        var page = await OpenAsync(browser, "/multi-select-search");
+        var trails = Combobox(page, "Trails");
+        await Expect(trails).ToHaveAttributeAsync("data-ready", "");
+        await trails.FocusAsync();
+        await trails.PressAsync("ArrowDown");
+        await Expect(Option(page, "Pine Hollow")).ToBeVisibleAsync();
+
+        var filter = page.GetByRole(AriaRole.Combobox, new() { Name = "Filter" });
+
+        await filter.PressSequentiallyAsync("ridge");
+
+        await Expect(page.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Eagle Ridge", "Ridge Loop", "Add “ridge”"]);
+        await Expect(page.GetByTestId("searches")).ToHaveTextAsync("1");
+        await Expect(page.GetByTestId("inputs")).ToHaveTextAsync("1");
+        // No result is active until the arrows move to one.
+        await Expect(filter).Not.ToHaveAttributeAsync("aria-activedescendant", new Regex(".*"));
+        await Expect(page.GetByRole(AriaRole.Listbox, new() { Name = "Trails" }).Locator("[data-active]"))
+            .ToHaveCountAsync(0);
+        await filter.PressAsync("ArrowDown");
+        await Expect(filter).ToHaveAttributeAsync("aria-activedescendant",
+            (await Option(page, "Eagle Ridge").GetAttributeAsync("id"))!);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiSelect_ShouldSearchForTheFirstLetter_WhenItIsTypedOnTheClosedSelect(string browser)
+    {
+        var page = await OpenAsync(browser, "/multi-select-search");
+        var trails = Combobox(page, "Trails");
+        await Expect(trails).ToHaveAttributeAsync("data-ready", "");
+        await trails.FocusAsync();
+
+        await trails.PressAsync("e");
+
+        await Expect(page.GetByRole(AriaRole.Combobox, new() { Name = "Filter" })).ToHaveValueAsync("e");
+        await Expect(page.GetByRole(AriaRole.Listbox, new() { Name = "Trails" }))
+            .ToHaveAttributeAsync("data-results-for", "e");
+        await Expect(page.GetByRole(AriaRole.Option))
+            .ToHaveTextAsync(["Eagle Ridge", "Pine Hollow", "Ridge Loop", "Add “e”"]);
+        await Expect(page.GetByTestId("searches")).ToHaveTextAsync("1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiSelect_ShouldOfferToAddTheFirstLetter_WhenItIsTypedOnTheClosedSelectWithNewItem(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/multi-select-search");
+        var tags = Combobox(page, "Tags");
+        await Expect(tags).ToHaveAttributeAsync("data-ready", "");
+        await tags.FocusAsync();
+
+        await tags.PressAsync("k");
+
+        var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Tags" });
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Hiking", "Add “k”"]);
+        await list.GetByRole(AriaRole.Option, new() { Name = "Add “k”" }).ClickAsync();
+        await Expect(page.GetByTestId("tags")).ToHaveTextAsync("k");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiSelect_ShouldLeaveNoMatchesToTheServer_WhenTypedTextMatchesNothingWithNewItem(string browser)
+    {
+        var page = await OpenAsync(browser, "/multi-select-search");
+        var tags = Combobox(page, "Tags");
+        await Expect(tags).ToHaveAttributeAsync("data-ready", "");
+        await tags.FocusAsync();
+        await tags.PressAsync("ArrowDown");
+        var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Tags" });
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Hiking", "Camping"]);
+        // The browser's own no-results status would say "No matches" before the server's announcement with the offer.
+        var status = list.Locator("xpath=..").Locator("[data-part=no-results]");
+        await status.EvaluateAsync("""
+            status => {
+                window.statusTexts = [];
+                new MutationObserver(() => window.statusTexts.push(status.textContent))
+                    .observe(status, { childList: true, characterData: true, subtree: true });
+            }
+            """);
+
+        await page.GetByRole(AriaRole.Combobox, new() { Name = "Filter" }).PressSequentiallyAsync("zz");
+
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Add “zz”"]);
+        Assert.Empty(await page.EvaluateAsync<string[]>("() => window.statusTexts.filter(text => text !== '')"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiSelect_ShouldAddTheTypedText_WhenDownAndEnterArePressedOnTheAddOption(string browser)
+    {
+        var page = await OpenAsync(browser, "/multi-select-search");
+        var trails = Combobox(page, "Trails");
+        await Expect(trails).ToHaveAttributeAsync("data-ready", "");
+        await trails.FocusAsync();
+        await trails.PressAsync("ArrowDown");
+        var filter = page.GetByRole(AriaRole.Combobox, new() { Name = "Filter" });
+
+        await filter.PressSequentiallyAsync("ridge");
+        await Expect(page.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Eagle Ridge", "Ridge Loop", "Add “ridge”"]);
+        var add = (await Option(page, "Add “ridge”").GetAttributeAsync("id"))!;
+        // The add option comes after the results, and Down stops on it.
+        for (var presses = 0; presses < 4; presses++)
+        {
+            await filter.PressAsync("ArrowDown");
+        }
+
+        await Expect(filter).ToHaveAttributeAsync("aria-activedescendant", add);
+        await filter.PressAsync("Enter");
+
+        await Expect(page.GetByTestId("trails")).ToHaveTextAsync("ridge");
+        await Expect(page.GetByRole(AriaRole.Option, new() { Name = "Add “ridge”" })).ToHaveCountAsync(0);
+        await Expect(filter).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiSelect_ShouldChooseFoundAndAddedValues_WhenTheTestingHelperSearches(string browser)
+    {
+        var page = await OpenAsync(browser, "/multi-select-search");
+        var trails = page.Tb().Select("Trails");
+
+        await trails.SearchAsync("pine");
+        await trails.ChooseAsync("Pine Hollow");
+        await trails.AddAsync("Bear Creek");
+        await trails.SearchAsync("ridge");
+
+        await Expect(page.GetByTestId("trails")).ToHaveTextAsync("Pine Hollow, Bear Creek");
+        Assert.Equal("Pine Hollow, Bear Creek", await trails.TextAsync());
+        Assert.Equal(["Eagle Ridge", "Ridge Loop", "Add “ridge”"], await trails.OptionsAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

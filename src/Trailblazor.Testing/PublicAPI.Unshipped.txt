@@ -907,3 +907,5 @@ Trailblazor.Testing.TrailblazorMarkup.All<TDriver>() -> System.Collections.Gener
 Trailblazor.Testing.TbGridDriver.UndoAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.RedoAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.FillDownAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSelectDriver.AddAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSelectDriver.SearchAsync(string! text) -> System.Threading.Tasks.Task!

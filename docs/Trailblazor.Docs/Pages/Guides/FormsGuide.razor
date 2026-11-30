@@ -398,8 +398,9 @@
         <TbText>
             Five fields pick from a list of options. When the options all fit on the page, use a radio or checkbox
             group, since options in view are the easiest to compare and take one click to pick. When they don't, use a
-            select or a list box. Use an autocomplete when the options come from a search or someone may type a value
-            that isn't in the list.
+            select or a list box. When the options come from a search or someone may type a value that isn't in the
+            list, use an autocomplete for one value, or a multi-select with <code>Search</code> or <code>NewItem</code>
+            for several.
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Fields that pick from a list">
             <table>
@@ -422,7 +423,8 @@
                         <td>One or several</td>
                         <td>
                             The list is too long to show at once, or the page has little room. <code>Filterable</code>
-                            lets people search a long list.
+                            lets people search a long list. <code>Search</code> on a multi-select finds the options on
+                            a server, and <code>NewItem</code> adds ones the list lacks.
                         </td>
                     </tr>
                     <tr>

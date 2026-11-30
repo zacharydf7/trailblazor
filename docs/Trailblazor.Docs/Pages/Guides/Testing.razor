@@ -146,6 +146,15 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>Select(label).SearchAsync(text)</code></th>
+                        <td>
+                            Types in the box of a multi-select with <code>Search</code> or <code>NewItem</code> and
+                            waits for the results, which <code>ChooseAsync</code> then picks from. <code>AddAsync(text)</code>
+                            types the text and chooses the "Add" option. A select that only filters in the browser, with
+                            <code>Filterable</code>, throws, since bUnit runs no script.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>ListBox(label).ChooseAsync(options)</code></th>
                         <td>
                             Chooses options in a list box by their text, and <code>Selected</code> reads the selected
@@ -1819,6 +1828,22 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row">Multi-select with <code>Search</code></th>
+                        <td>
+                            The browser waits out its <code>DebounceDelay</code>, 200 milliseconds by default, like
+                            those in the Typing row below. A search still running after half a second is announced.
+                        </td>
+                        <td>
+                            Nothing to wait for: the search runs at once. Advance the clock half a second to hear
+                            "Searching…" from a search that's still running.
+                        </td>
+                        <td>
+                            <code>SearchAsync</code> waits for the list's <code>data-results-for</code> to hold the text
+                            and for <code>aria-busy</code> to clear. To type yourself, set <code>DebounceDelay</code> to
+                            zero, or with <code>page.Clock</code> paused, run it by the delay.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row">Buttons and async content</th>
                         <td>
                             A click or a load that runs longer than <code>Busy.ShowDelay</code>, 200 milliseconds by
@@ -1907,10 +1932,10 @@
                     <tr>
                         <th scope="row">Typing</th>
                         <td>
-                            A text field's or rich text editor's <code>UpdateDelay</code>, an autocomplete's
-                            <code>DebounceDelay</code> with <code>Search</code>, the data grid's filter and search
-                            fields (300 milliseconds) and the tree select's filter (200 milliseconds) wait in the
-                            browser.
+                            A text field's or rich text editor's <code>UpdateDelay</code>, an autocomplete's or
+                            multi-select's <code>DebounceDelay</code> with <code>Search</code>, the data grid's filter
+                            and search fields (300 milliseconds) and the tree select's filter (200 milliseconds) wait
+                            in the browser.
                         </td>
                         <td>Nothing to wait for: bUnit runs no script.</td>
                         <td>The real clock passes them. With <code>page.Clock</code> paused, run it by the delay.</td>
@@ -2247,7 +2272,9 @@
             + "it's open. `ChooseAsync` and `OptionAsync` throw for a name the select doesn't have, listing the "
             + "options it does have, and `ChooseAsync` throws for a disabled option. `ChooseAsync` first waits as long as a click would, so an app that loads its "
             + "options as the list opens has time to show them; in a long list that shows only the options in view, it "
-            + "times out on a missing name instead."),
+            + "times out on a missing name instead. `SearchAsync(text)` types in the box of a multi-select with "
+            + "`Search` or `NewItem`, or a `Filterable` one, and waits for the results, and `AddAsync(text)` types the "
+            + "text and chooses the \"Add\" option."),
         new("Text field or code field", "Its label", "`TextField(label).EnterAsync(text)` types the text and waits "
             + "until the app has it, `TextAsync()` reads what the field shows, and `ExpectTextAsync(text)` waits until "
             + "it shows that text."),

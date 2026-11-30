@@ -988,6 +988,13 @@ public static class TbStrings
     /// it leaves out.</summary>
     public const string MultiSelectMore = "MultiSelect.More";
 
+    /// <summary>"Add “{0}”": names a multi-select's option that adds the typed text as a new value; {0} is the text.
+    /// </summary>
+    public const string MultiSelectAdd = "MultiSelect.Add";
+
+    /// <summary>"{0} added": announced when a multi-select adds a new value; {0} is its text.</summary>
+    public const string MultiSelectAdded = "MultiSelect.Added";
+
     /// <summary>"Pagination": names the pagination's navigation landmark.</summary>
     public const string PaginationNavigation = "Pagination.Navigation";
 
@@ -2799,6 +2806,8 @@ public static class TbStrings
         [MultiSelectLimitReached] = "You can choose up to {0}.",
         [MultiSelectLimitReachedOne] = "You can choose only one.",
         [MultiSelectMore] = "{0} more",
+        [MultiSelectAdd] = "Add “{0}”",
+        [MultiSelectAdded] = "{0} added",
         [PaginationNavigation] = "Pagination",
         [PaginationPage] = "Page {0}",
         [PaginationPageBox] = "Page",

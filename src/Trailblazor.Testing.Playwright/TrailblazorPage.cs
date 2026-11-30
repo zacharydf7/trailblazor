@@ -949,6 +949,65 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
         return await Scope.IsOpenAsync(await ListboxAsync(Control));
     }
 
+    /// <summary>Types the text in the box above the list, opening the list first, and waits for the options: the
+    /// results of a <c>TbMultiSelect</c>'s <c>Search</c>, or with <c>NewItem</c> the option that adds the text. On a
+    /// <c>Filterable</c> select the box narrows the options in the browser. Choose one of them next with
+    /// <see cref="ChooseAsync"/>, which keeps the list as it is. A statically rendered select, and one with no box,
+    /// throw.</summary>
+    public async Task SearchAsync(string text)
+    {
+        await FoundAsync();
+        await NativeSelect.ThrowIfStaticAsync(Control, "type in its box");
+        await OpenAsync();
+        var control = Control;
+        var filter = Scope.Document(scope).Locator($"[id='{await control.GetAttributeAsync("aria-controls")}']")
+            .Locator("[data-part=filter]");
+        if (await filter.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("This select has no box to type in; give it Filterable, or a Search or "
+                + "NewItem on a multiple select.");
+        }
+
+        var listbox = await ListboxAsync(control);
+        await filter.FillAsync(text);
+        // A search's results, and the offer to add, come from the server, which marks the text they answer.
+        if (await listbox.GetAttributeAsync("data-search") is not null
+            || await listbox.GetAttributeAsync("data-results-for") is not null)
+        {
+            await Assertions.Expect(listbox).ToHaveAttributeAsync("data-results-for", text);
+            await Assertions.Expect(listbox).Not.ToHaveAttributeAsync("aria-busy", "true");
+        }
+    }
+
+    /// <summary>Types the text in the box above a <c>TbMultiSelect</c>'s list, as <see cref="SearchAsync"/> does,
+    /// chooses the option that adds it as a new value through the select's <c>NewItem</c>, waits until the app has
+    /// it, and closes the list. It throws when the list offers no such option, as when the select has no
+    /// <c>NewItem</c> or an option already has that text, and when the option is disabled, as at
+    /// <c>MaxSelected</c>.</summary>
+    public async Task AddAsync(string text)
+    {
+        await SearchAsync(text);
+        var control = Control;
+        var add = (await ListboxAsync(control)).Locator("[data-part=add]");
+        if (await add.CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"The list offers no option to add \"{text}\": give the select a "
+                + "NewItem, and check that no option has that text already.");
+        }
+
+        if (await add.GetAttributeAsync("aria-disabled") == "true")
+        {
+            throw new InvalidOperationException($"The option that adds \"{text}\" is disabled.");
+        }
+
+        await Commit.WaitAsync(control, async () =>
+        {
+            await add.ClickAsync();
+            return true;
+        });
+        await CloseAsync();
+    }
+
     /// <summary>Opens the select's list, as pressing Down on it does, and waits until it shows. A statically rendered,
     /// disabled or read-only select throws, since its list can't open.</summary>
     public async Task OpenAsync()
@@ -991,7 +1050,8 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     }
 
     /// <summary>The names of the selected options, in order. A list of more than 100 options shows only those in
-    /// view, so for one that long this throws; read <see cref="TextAsync"/> instead.</summary>
+    /// view, so for one that long this throws; read <see cref="TextAsync"/> instead. With a <c>Search</c>, it lists
+    /// only the chosen values in the current results.</summary>
     public async Task<IReadOnlyList<string>> SelectedAsync()
     {
         var list = await ListAsync();

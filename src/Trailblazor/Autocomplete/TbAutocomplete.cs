@@ -11,24 +11,15 @@ namespace Trailblazor;
 public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue>
     : IAsyncDisposable
 {
-    private static readonly TimeSpan SearchingAnnouncementDelay = TimeSpan.FromMilliseconds(500);
-
     private ElementReference _input;
     private ElementReference _listbox;
     private string _text = "";
     private TValue? _shownValue;
-    private List<TValue> _results = [];
-    private bool _searching;
-    private bool _searched;
-    // The text the shown results answer, so a test or script can tell they're for what was typed.
-    private string? _resultsFor;
-    private bool _failed;
-    private CancellationTokenSource? _search;
+    private SearchRunner<TValue>? _runner;
     private CancellationTokenSource? _typing;
     private bool _typedSinceReport;
     private int _reports;
     private int _handled;
-    private int? _announcedCount;
     private IJSObjectReference? _handle;
     private DotNetObjectReference<AutocompleteEvents>? _events;
     private bool _open;
@@ -193,16 +184,20 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
 
     private string SearchFailedLabel => Labels.SearchFailed ?? Localizer[TbStrings.AutocompleteSearchFailed];
 
+    private SearchRunner<TValue> Runner => _runner ??= new(Time, text => Announcer.Polite(text),
+        () => Labels.Searching ?? Localizer[TbStrings.AutocompleteSearching],
+        count => string.Format(CultureInfo.CurrentCulture, Labels.Results ?? Localizer[TbStrings.AutocompleteResults],
+            count), () => SearchFailedLabel);
+
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) => _input.FocusAsync(preventScroll);
 
     private protected override Task OnResetAsync()
     {
-        StopSearch();
+        Runner.Stop();
         _shownValue = Value;
         _text = Value is null ? "" : TextOf(Value);
-        _results = [];
-        _searched = false;
+        Runner.Clear();
         return Task.CompletedTask;
     }
 
@@ -390,14 +385,6 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         }
     }
 
-    // A search the user has moved on from, by choosing, leaving or clearing, is dropped with its results.
-    private void StopSearch()
-    {
-        _search?.Cancel();
-        _searching = _failed = false;
-        _resultsFor = null;
-    }
-
     // With a search, debounced-input.js holds keystrokes back in the browser until typing pauses for the delay, so the
     // server hears one input per pause and searches at once.
     private string? InputDelay => Search is not null && DebounceDelay > TimeSpan.Zero
@@ -405,91 +392,22 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
 
     private async Task SearchAsync()
     {
-        _search?.Cancel();
-        _search?.Dispose();
-        _search = new CancellationTokenSource();
-        var token = _search.Token;
-        _failed = false;
-        if (_text.Length < MinCharacters)
-        {
-            _results = [];
-            _searched = _searching = false;
-            _resultsFor = _text;
-            return;
-        }
-
-        _searching = true;
-        var call = Search is null ? null : Telemetry.StartCall(TelemetryName, "search");
-        if (Search is not null)
-        {
-            _ = AnnounceSearchingAsync(token);
-        }
-
-        try
-        {
-            IEnumerable<TValue> found;
-            if (Search is not null)
+        var text = _text;
+        await Runner.RunAsync(text, MinCharacters, async token => Search is not null ? await Search(text, token)
+                : Items?.Where(item => TextFold.Contains(TextOf(item), text)) ?? [], Keep, remote: Search is not null,
+            () => Search is null ? null : Telemetry.StartCall(TelemetryName, "search"), async exception =>
             {
-                found = await Search(_text, token);
-            }
-            else
-            {
-                found = Items?.Where(item => TextFold.Contains(TextOf(item), _text)) ?? [];
-            }
-
-            token.ThrowIfCancellationRequested();
-            var shown = MaxItems is int most ? found.Take(most) : found;
-            _results = ItemGroup is null ? [.. shown] : ItemGroups.Order(shown, ItemGroup);
-            call?.Finish("succeeded", _results.Count);
-            _choose.KeepOnly(_results);
-            _searching = false;
-            _searched = true;
-            _resultsFor = _text;
-            // Only a new count is spoken, so typing doesn't bring an announcement with every key.
-            if (_results.Count != _announcedCount)
-            {
-                _announcedCount = _results.Count;
-                Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
-                    Labels.Results ?? Localizer[TbStrings.AutocompleteResults], _results.Count));
-            }
-        }
-        // A search the user moved on from ends quietly, even when it reports the cancel its own way.
-        catch (Exception) when (token.IsCancellationRequested)
-        {
-            call?.Finish("canceled");
-        }
-        catch (Exception exception)
-        {
-            call?.Finish("failed", failure: exception);
-            _results = [];
-            _searching = _searched = false;
-            _failed = true;
-            _resultsFor = _text;
-            _announcedCount = null;
-            Announcer.Polite(SearchFailedLabel);
-            Telemetry.Failed(TelemetryName, Label ?? AriaLabel, "search", exception);
-            await OnSearchFailed.InvokeAsync(exception);
-        }
+                Telemetry.Failed(TelemetryName, Label ?? AriaLabel, "search", exception);
+                await OnSearchFailed.InvokeAsync(exception);
+            });
     }
 
-    // A fast search stays quiet; one still running after the delay announces itself, since aria-busy on the list isn't
-    // read out. Its count is then said even if unchanged, so the last thing heard isn't "Searching…".
-    private async Task AnnounceSearchingAsync(CancellationToken token)
+    private List<TValue> Keep(IEnumerable<TValue> found)
     {
-        try
-        {
-            await Task.Delay(SearchingAnnouncementDelay, Time, token);
-        }
-        catch (OperationCanceledException)
-        {
-            return;
-        }
-
-        if (_searching)
-        {
-            _announcedCount = null;
-            Announcer.Polite(Labels.Searching ?? Localizer[TbStrings.AutocompleteSearching]);
-        }
+        var shown = MaxItems is int most ? found.Take(most) : found;
+        List<TValue> results = ItemGroup is null ? [.. shown] : ItemGroups.Order(shown, ItemGroup);
+        _choose.KeepOnly(results);
+        return results;
     }
 
     private async Task ChooseAsync(TValue item)
@@ -500,7 +418,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
             return;
         }
 
-        StopSearch();
+        Runner.Stop();
         _text = TextOf(item);
         _shownValue = item;
         await SetValueAsync(item);
@@ -524,13 +442,12 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
 
     private async Task SettleTextAsync()
     {
-        StopSearch();
+        Runner.Stop();
         // Text typed before the field turned read-only or disabled isn't committed.
         if (ReadOnly || Disabled)
         {
             _text = Value is null ? "" : TextOf(Value);
-            _results = [];
-            _searched = false;
+            Runner.Clear();
             return;
         }
 
@@ -551,7 +468,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         // Text that equals a suggestion ignoring case takes it; failing that, a match that also ignores accents does,
         // if only one suggestion matches.
         var folded = TextFold.Fold(_text);
-        var choosable = _results.Where(item => !IsDisabled(item)).ToList();
+        var choosable = Runner.Results.Where(item => !IsDisabled(item)).ToList();
         var matches = choosable.Where(item => TextFold.Fold(TextOf(item)) == folded).Take(2).ToList();
         var exact = choosable.FindIndex(item =>
             string.Equals(TextOf(item), _text, StringComparison.CurrentCultureIgnoreCase));
@@ -568,8 +485,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         {
             // Text that isn't a suggestion gives way to the value's own; setting the value again answers the commit.
             _text = Value is null ? "" : TextOf(Value);
-            _results = [];
-            _searched = false;
+            Runner.Clear();
             await SetValueAsync(Value);
         }
     }
@@ -577,10 +493,9 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     // The clear button goes away with the text, so focus moves to the input instead of the page.
     private async Task ClearAsync()
     {
-        StopSearch();
+        Runner.Stop();
         _text = "";
-        _results = [];
-        _searched = false;
+        Runner.Clear();
         _shownValue = default;
         await SetValueAsync(default);
         await ReportTextAsync();
@@ -594,7 +509,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     {
         if (!open)
         {
-            _announcedCount = null;
+            Runner.ForgetCount();
         }
 
         if (open == _open)
@@ -610,7 +525,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     // browser calls this from outside an event, so the list is rendered as it starts searching and again at the end.
     private async Task BrowseAsync()
     {
-        if (_searched || _searching)
+        if (Runner.Searched || Runner.Searching)
         {
             return;
         }
@@ -627,8 +542,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         // Blazor calls only DisposeAsync when both exist, so the field's own cleanup has to run from here.
         Dispose();
         _disposed = true;
-        _search?.Cancel();
-        _search?.Dispose();
+        _runner?.Dispose();
         _typing?.Cancel();
         _typing?.Dispose();
         if (_handle is not null)

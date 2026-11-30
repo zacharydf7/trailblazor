@@ -39,9 +39,9 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     private bool _lastOpen;
     private bool _openFromParent;
     private bool _attaching;
-    // How the list was laid out when the script was attached: filtered, or in a popup of its own. A change to either
-    // replaces the elements the script holds.
-    private (bool Filterable, bool InPopup) _attachedTo;
+    // How the list was laid out when the script was attached: filtered, in a popup of its own, or searched, which
+    // leaves out the filter's statuses. A change to any replaces the elements the script holds.
+    private (bool ShowsFilter, bool InPopup, bool Searches) _attachedTo;
     private bool _disposed;
 
     protected TbSelectBase() => _chooseItem = new(id => args => ChooseItemAsync(id, args));
@@ -76,7 +76,10 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     public RenderFragment? Footer { get; set; }
 
     // The list sits in a popup of its own when something else shares it.
-    private bool InPopup => Filterable || Header is not null || Footer is not null;
+    private bool InPopup => ShowsFilter || Header is not null || Footer is not null;
+
+    // The box above the list filters the options, or hands the server what is typed.
+    private bool ShowsFilter => Filterable || TakesText;
 
     /// <summary>Extra CSS classes for the field's inner parts.</summary>
     [Parameter]
@@ -94,7 +97,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
     /// <summary>Puts a text box above the options that narrows them to those containing what is typed, for long
     /// lists. The options are all on the page; to search a server as the user types, use
-    /// <see cref="TbAutocomplete{TValue}"/>.</summary>
+    /// <see cref="TbAutocomplete{TValue}"/>, or <c>Search</c> on a <see cref="TbMultiSelect{TItem}"/>.</summary>
     [Parameter]
     public bool Filterable { get; set; }
 
@@ -162,7 +165,52 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     private protected abstract TValue? Cleared { get; }
 
     private protected IReadOnlyList<ISelectOption> SelectedOptions =>
-        _options.Where(option => IsChosen(option.Value)).ToList();
+        ChosenOptions(_options) ?? _options.Where(option => IsChosen(option.Value)).ToList();
+
+    // The options the field shows as chosen when it also names values no option has, or null for the chosen options.
+    private protected virtual IReadOnlyList<ISelectOption>? ChosenOptions(IReadOnlyList<ISelectOption> options) => null;
+
+    // Whether the server hears what is typed in the box above the list, to search with it or to offer to add it.
+    private protected virtual bool TakesText => false;
+
+    // Whether the options are the results of a search the server runs, which the browser leaves unfiltered.
+    private protected virtual bool Searches => false;
+
+    // How long, in milliseconds, the browser holds typed text back until typing pauses, or null to send each key.
+    private protected virtual string? TypingDelay => null;
+
+    // The text the list's options answer, so a test or script can tell they're for what was typed.
+    private protected virtual string? ResultsFor => null;
+
+    private protected virtual bool Busy => false;
+
+    // What the list says in place of options while a search runs, after one fails or finds nothing, or until enough is
+    // typed, or without a search when typed text matches nothing and can't be added.
+    private protected virtual string? SearchStatus => null;
+
+    // The typed text the list offers to add as a new value, or null.
+    private protected virtual string? AddText => null;
+
+    private string AddFormat => Labels.Add ?? Localizer[TbStrings.MultiSelectAdd];
+
+    // The add option's name, such as "Add “Bear Creek”", or null while there's none.
+    private protected string? AddOptionName =>
+        AddText is { } text ? string.Format(CultureInfo.CurrentCulture, AddFormat, text) : null;
+
+    private protected virtual Task OnTypedAsync(string text) => Task.CompletedTask;
+
+    // Makes a value from the typed text and chooses it.
+    private protected virtual Task AddAsync(string text, string input) => Task.CompletedTask;
+
+    private protected virtual Task OnListToggledAsync(bool open) => Task.CompletedTask;
+
+    // Whether an option's text contains this text, ignoring case and accents, as the browser's filter matches it.
+    private protected bool AnyOptionContains(string text) =>
+        _options.Any(option => TextFold.Contains(option.PlainText ?? option.Name ?? "", text));
+
+    // Whether an option, or a chosen value the field names, has this text, ignoring case.
+    private protected bool HasOptionNamed(string text) => _options.Concat(SelectedOptions).Any(option =>
+        string.Equals(option.PlainText ?? option.Name, text, StringComparison.CurrentCultureIgnoreCase));
 
     private string ListboxId => $"{FieldId}-listbox";
 
@@ -233,7 +281,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
                 _attaching = true;
                 await AttachAsync();
             }
-            else if (_handle is not null && _attachedTo != (Filterable, InPopup))
+            else if (_handle is not null && _attachedTo != (ShowsFilter, InPopup, Searches))
             {
                 // Taken out first, so a render during the awaits neither disposes it twice nor skips the new one.
                 var old = _handle;
@@ -255,8 +303,11 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
                 {
                     _open = opened;
                     await OpenChanged.InvokeAsync(opened);
-                    StateHasChanged();
                 }
+
+                // The script's own toggle event finds the list already in this state, so it's handled here.
+                await OnListToggledAsync(opened);
+                StateHasChanged();
             }
         }
         catch (JSDisconnectedException)
@@ -299,7 +350,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
         _toggle = DotNetObjectReference.Create(new SelectToggle(DispatchExceptionAsync, OnToggleAsync,
             OnRemoveChipAsync, OnFilterAsync, OnFindAsync, InputId));
-        _attachedTo = (Filterable, InPopup);
+        _attachedTo = (ShowsFilter, InPopup, Searches);
         var handle = await module.InvokeAsync<IJSObjectReference?>("createSelect", _combobox, _listbox, _toggle);
         if (handle is null)
         {
@@ -313,8 +364,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         }
 
         _handle = handle;
-        // A Filterable, Header or Footer that changed during the awaits takes effect on the next render.
-        if (_attachedTo != (Filterable, InPopup))
+        // A Filterable, Search, Header or Footer that changed during the awaits takes effect on the next render.
+        if (_attachedTo != (ShowsFilter, InPopup, Searches))
         {
             StateHasChanged();
         }
@@ -336,17 +387,20 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
         var grouped = (items ?? []).Select(item => (Item: item, Group: itemGroup?.Invoke(item)));
         _itemOptions = (itemGroup is null ? grouped : ItemGroups.Order(grouped, each => each.Group)).Select(
-            (each, index) =>
-            {
-                var text = itemText?.Invoke(each.Item) ?? FormatItem(each.Item) ?? "";
-                return new ItemOption($"{FieldId}-item-{index}", each.Item, text,
-                    itemDisabled?.Invoke(each.Item) ?? false,
-                    itemTemplate?.Invoke(each.Item) ?? (builder => builder.AddContent(0, text)),
-                    itemTemplate is null ? null : text, each.Group);
-            }).ToList();
+            (each, index) => MakeOption($"{FieldId}-item-{index}", each.Item, itemText, itemTemplate, itemDisabled,
+                each.Group)).ToList();
         _chooseItem.KeepOnly(_itemOptions.Select(option => option.Id));
         _options.AddRange(_itemOptions);
         Show();
+    }
+
+    private protected ItemOption MakeOption<TItem>(string id, TItem item, Func<TItem, string>? itemText,
+        RenderFragment<TItem>? itemTemplate, Func<TItem, bool>? itemDisabled, string? group)
+    {
+        var text = itemText?.Invoke(item) ?? FormatItem(item) ?? "";
+        return new ItemOption(id, item, text, itemDisabled?.Invoke(item) ?? false,
+            itemTemplate?.Invoke(item) ?? (builder => builder.AddContent(0, text)), itemTemplate is null ? null : text,
+            group);
     }
 
     // A long list is virtualized, so its filter runs here: most of its options aren't in the page for the script.
@@ -416,14 +470,37 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         Telemetry.Used(TelemetryName, input: input);
         await SetValueAsync(Choose(value));
         StateHasChanged();
+        SayIfAtLimit();
+        return true;
+    }
+
+    private void SayIfAtLimit()
+    {
         if (AtLimit && Limit is int most)
         {
             Announcer.Polite(string.Format(CultureInfo.CurrentCulture,
                 Labels.LimitReached ?? Localizer.Plural(TbStrings.MultiSelectLimitReached, most), most));
         }
-
-        return true;
     }
+
+    // At the limit the add option is disabled, as the options not chosen are.
+    private async Task OnAddClickedAsync(MouseEventArgs args)
+    {
+        if (Disabled || ReadOnly || AtLimit || AddText is not { } text)
+        {
+            return;
+        }
+
+        await AddAsync(text, args.Detail > 0 ? "pointer" : "keyboard");
+        StateHasChanged();
+        SayIfAtLimit();
+    }
+
+    // A method group keeps its handler id between renders.
+    private EventCallback<ChangeEventArgs> FilterTyped =>
+        TakesText ? EventCallback.Factory.Create<ChangeEventArgs>(this, OnFilterTypedAsync) : default;
+
+    private Task OnFilterTypedAsync(ChangeEventArgs args) => OnTypedAsync(args.Value as string ?? "");
 
     void ISelect.Add(ISelectOption option)
     {
@@ -454,7 +531,9 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
         _open = open;
         await OpenChanged.InvokeAsync(open);
-        // The script shows the list; the render marks the combobox data-open for tests that have no script.
+        await OnListToggledAsync(open);
+        // The script shows the list; the render marks the combobox data-open for tests that have no script, and drops
+        // what closing the list cleared.
         StateHasChanged();
     }
 
@@ -464,7 +543,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     // ignored rather than removing another.
     private async Task OnRemoveChipAsync(string optionId, string text)
     {
-        var option = _options.FirstOrDefault(each => each.Id == optionId);
+        // A chip can name a value no option has, so its option is looked up among those the field names.
+        var option = SelectedOptions.FirstOrDefault(each => each.Id == optionId);
         if (!ShowChips || Disabled || ReadOnly || option is null || option.Disabled || !IsChosen(option.Value))
         {
             return;

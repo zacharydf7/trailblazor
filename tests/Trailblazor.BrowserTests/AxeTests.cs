@@ -111,7 +111,7 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         {
             "Notify me about", "Trails to hike", "Route", "Time zone", "Guide", "Permit number", "Huts", "Campsite",
             "Saved trail", "Saved routes", "Start day", "Permit type", "Map style", "Season", "Shelter",
-            "Trail by region", "Trails by region",
+            "Trail by region", "Trails by region", "Rangers on patrol", "Trail tags",
         }
         from theme in new[] { "light", "dark" }
         select (name, theme));

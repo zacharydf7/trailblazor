@@ -1,0 +1,29 @@
+@page "/multi-select-search"
+
+@* The search's delay outlasts the gap between quick keystrokes, so typing a word sends the server one input and
+   searches once. *@
+<div @oninput="() => _inputs++">
+    <TbMultiSelect TItem="string" @bind-Value="_trails" Label="Trails" Search="SearchAsync" NewItem="text => text" Chips
+                   DebounceDelay="TimeSpan.FromSeconds(1)" />
+</div>
+<TbMultiSelect TItem="string" @bind-Value="_tags" Label="Tags" Items="Tags" NewItem="text => text" />
+<output data-testid="inputs">@_inputs</output>
+<output data-testid="searches">@_searches</output>
+<output data-testid="trails">@string.Join(", ", _trails)</output>
+<output data-testid="tags">@string.Join(", ", _tags)</output>
+
+@code {
+    private static readonly string[] Trails = ["Eagle Ridge", "Pine Hollow", "Ridge Loop"];
+    private static readonly string[] Tags = ["Hiking", "Camping"];
+    private IReadOnlyList<string> _trails = [];
+    private IReadOnlyList<string> _tags = [];
+    private int _searches;
+    private int _inputs;
+
+    // Opening the list searches for the empty text, which isn't counted.
+    private Task<IEnumerable<string>> SearchAsync(string text, CancellationToken _)
+    {
+        _searches += text == "" ? 0 : 1;
+        return Task.FromResult(Trails.Where(trail => trail.Contains(text, StringComparison.OrdinalIgnoreCase)));
+    }
+}

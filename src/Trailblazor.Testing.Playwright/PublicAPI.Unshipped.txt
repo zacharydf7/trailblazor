@@ -900,3 +900,5 @@ Trailblazor.Testing.Playwright.TrailblazorPage.SetTimeAsync(System.DateTimeOffse
 Trailblazor.Testing.Playwright.TbGridLocator.UndoAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.RedoAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.FillDownAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSelectLocator.AddAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbSelectLocator.SearchAsync(string! text) -> System.Threading.Tasks.Task!

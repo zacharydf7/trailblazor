@@ -10553,7 +10553,8 @@ public static class ExampleCatalog
                     + "that the limit is reached. It hides `SelectAll`. A value the app sets, or a static form posts, "
                     + "isn't held to it, so check the limit on the server too.", typeof(SelectLimitExample)),
                 new("shown", "Many choices", "`MaxShown` names the first that many chosen options, in the list's "
-                    + "order, in a `TbMultiSelect`'s field and counts the rest, as in \"Coast, Desert, 2 more\", which "
+                    + "order, or with `Search` in the order they were chosen, in a `TbMultiSelect`'s field and counts "
+                    + "the rest, as in \"Coast, Desert, 2 more\", which "
                     + "keeps the field and what screen readers hear short. It takes 1 or more. The list still marks "
                     + "every chosen option. With `Chips`, as in the second field, the count follows the chips shown, "
                     + "and Backspace removes the last of them.", typeof(SelectShownExample)),
@@ -10566,6 +10567,21 @@ public static class ExampleCatalog
                     + "an option with content needs one for that too.", typeof(SelectContentExample)),
                 new("filtering", "Filtering", "`Filterable` adds a box above the list. Matching ignores case and "
                     + "accents, and groups with no matches hide.", typeof(SelectFilterExample)),
+                new("search", "Searching a server", "`Search` on a `TbMultiSelect` finds the options for what is typed "
+                    + "in the box above the list, such as people from a directory. It runs as the list opens when "
+                    + "`MinCharacters` is 0, and once typing pauses for `DebounceDelay`, 200 milliseconds unless set. "
+                    + "Here `MinCharacters` is 1, so the list asks for a letter first. The list says when a search "
+                    + "runs with no earlier results to show, finds nothing or fails, which also raises "
+                    + "`OnSearchFailed`; check the box to see a failure. A chosen value stays in the field when a "
+                    + "later search leaves it out.", typeof(SelectSearchExample)),
+                new("add", "Adding a new value", "`NewItem` makes a value from text no option has, such as a new tag. "
+                    + "While the box above the list holds such text, the list ends with an \"Add “text”\" option, which "
+                    + "the arrows reach like any other; choosing it chooses the value `NewItem` returns, or nothing "
+                    + "when it returns `null`. The option doesn't show for text an option or a chosen value already "
+                    + "has, ignoring case. Without `Search`, the box also narrows the `Items` as `Filterable` does. "
+                    + "With `Search`, the option shows only once the search for the text has answered, and not after "
+                    + "a failed one. The new value shows in the field like any other; this example also adds it to "
+                    + "`Items`, so it stays in the list once taken out.", typeof(SelectAddExample)),
                 new("header-and-footer", "Header and footer", "`Header` and `Footer` put content above and below the "
                     + "options, such as a note on what the list holds or a button that adds what it lacks. They sit "
                     + "outside the list, so the place screen readers give each option counts only the options. With "
@@ -10586,8 +10602,9 @@ public static class ExampleCatalog
                     + "the options. Set `Labels.Empty` to say why.", typeof(SelectEmptyExample)),
                 new("many-options", "Many options", "A long list scrolls, and `Filterable` lets people search it. A "
                     + "long option widens the list, and once chosen it's cut off with an ellipsis. When the options "
-                    + "come from a search as someone types, use an "
-                    + "[autocomplete](components/autocomplete). Choosing draws again only the options whose state "
+                    + "come from a search as someone types, give a `TbMultiSelect` a "
+                    + "[Search](components/select#search), or use an [autocomplete](components/autocomplete) for one "
+                    + "value. Choosing draws again only the options whose state "
                     + "changed, but an option with `ChildContent` draws again whenever the select does, since its "
                     + "content can't be compared. "
                     + "`AttachOnFirstUse` waits to set up a select's script "
@@ -10625,8 +10642,9 @@ public static class ExampleCatalog
                     + "`Small`, `Medium` or `Large`.", typeof(SelectSizeExample)),
                 new("labels", "Built-in text", "`Labels` replaces the select's built-in text: the filter box's "
                     + "name, the match count, the no-results message, the empty-list message, the clear button, the chip "
-                    + "removal announcement, the limit announcement, the count of options `MaxShown` leaves out and "
-                    + "the \"Select all\" option.", typeof(SelectLabelsExample)),
+                    + "removal announcement, the limit announcement, the count of options `MaxShown` leaves out, "
+                    + "the \"Select all\" option, a search's messages, and the option that adds a value and what is "
+                    + "said when it does.", typeof(SelectLabelsExample)),
             ],
             Api = [typeof(TbSelect<>), typeof(TbMultiSelect<>), typeof(TbOption<>), typeof(TbOptionGroup),
                 typeof(SelectLabels), typeof(FieldClasses)],
@@ -10634,6 +10652,8 @@ public static class ExampleCatalog
             [
                 "To choose one option, or several, from a known list too long to show at once.",
                 "With `Filterable`, for a list long enough that the user would rather search it than scroll.",
+                "With `Search` on a `TbMultiSelect`, to choose several values from a server's results, such as people "
+                    + "from a directory, and with `NewItem`, to add values the list lacks, such as new tags.",
                 "[Choosing a list field](guides/forms#choosing-a-list-field) compares it with the other fields that "
                     + "pick from a list.",
             ],
@@ -10641,8 +10661,8 @@ public static class ExampleCatalog
             [
                 "For a few options that fit on the page, use a [radio group](components/radio-group) or a "
                     + "[checkbox group](components/checkbox-group), which show every choice at once.",
-                "When the user may type a value the list doesn't have, or the options come from a search as they "
-                    + "type, use an [autocomplete](components/autocomplete).",
+                "For one value that the user may type even when the list doesn't have it, or one that comes from a "
+                    + "search as they type, use an [autocomplete](components/autocomplete).",
                 "For a list that stays open on the page, use a [list box](components/listbox).",
             ],
             Related = ["autocomplete", "listbox", "radio-group", "checkbox-group", "text-field"],
@@ -10678,18 +10698,41 @@ public static class ExampleCatalog
                     When = "While open",
                 },
                 new(["Backspace"], "Removes the last chip shown.") { When = "With `Chips`" },
-                new(["A letter"], "While closed, opens the list and starts the filter.")
+                new(["A letter"], "While closed, opens the list and types in the box.")
                 {
-                    When = "With `Filterable`",
+                    When = "With `Filterable`, `Search` or `NewItem`",
+                },
+                new(["Home", "End"], "Moves within the box's text.")
+                {
+                    When = "With `Filterable`, `Search` or `NewItem`",
+                },
+                new(["Escape"], "Closes the list and returns focus to the select.")
+                {
+                    When = "With `Filterable`, `Search` or `NewItem`",
                 },
                 new(["A letter"], "While open, types in the filter and narrows the list.")
                 {
                     When = "With `Filterable`",
                 },
                 new(["Down", "Up"], "Moves through the matching options.") { When = "With `Filterable`" },
-                new(["Home", "End"], "Moves within the filter's text.") { When = "With `Filterable`" },
                 new(["Enter"], "Chooses the active option.") { When = "With `Filterable`" },
-                new(["Escape"], "Closes the list and returns focus to the select.") { When = "With `Filterable`" },
+                new(["A letter"], "While open, types in the box. The search runs once typing pauses, and no result is "
+                    + "active until Down or Up moves to one.")
+                {
+                    When = "With `Search`",
+                },
+                new(["Down", "Up"], "Moves through the results.") { When = "With `Search`" },
+                new(["Enter"], "Chooses the active result, and the list stays open.") { When = "With `Search`" },
+                new(["A letter"], "Types in the box; without `Search`, narrows the options as `Filterable` does, and "
+                    + "Enter chooses the first match.")
+                {
+                    When = "With `NewItem`",
+                },
+                new(["Down", "Up"], "Reaches the \"Add\" option after the other options.") { When = "With `NewItem`" },
+                new(["Enter"], "On the \"Add\" option, adds the typed text as a new value.")
+                {
+                    When = "With `NewItem`",
+                },
                 new(["Tab"], "Moves to the first control in the header or footer, leaving the list open and choosing "
                     + "nothing.")
                 {
@@ -10719,8 +10762,9 @@ public static class ExampleCatalog
                 "A `TbOptionGroup` is a `group` named by its `Label`, and so is each group `ItemGroup` makes, by its "
                     + "name.",
                 "The \"Select all\" option is named by `Labels.SelectAll`.",
-                "With `Filterable`, the popup is a `dialog` named by the `Label`, and the filter box by "
-                    + "`Labels.Filter`.",
+                "With `Filterable`, `Search` or `NewItem`, the popup is a `dialog` named by the `Label`, and the box "
+                    + "above the list by `Labels.Filter`.",
+                "The option that adds typed text is named \"Add “text”\" (`Labels.Add`).",
             ],
             Announcements =
             [
@@ -10737,7 +10781,20 @@ public static class ExampleCatalog
                 "With `Chips`, a removal is announced.",
                 "With `MaxSelected`, reaching the limit is announced, such as \"You can choose up to 2.\" "
                     + "(`Labels.LimitReached`).",
-                "With `Filterable`, the number of matches is announced as it changes, such as \"Results: 3\" "
+                "With `Search`, the list is `aria-busy` while a search runs, and a search still running after half a "
+                    + "second says \"Searching…\" (`Labels.Searching`). When it finishes, the number of results is "
+                    + "announced, such as \"Results: 3\", or \"No matches\" when it found none, but only if the "
+                    + "number changed or \"Searching…\" was said.",
+                "With `Search`, a failed search is announced as \"Couldn't load suggestions.\" "
+                    + "(`Labels.SearchFailed`).",
+                "With `NewItem`, when nothing matches the typed text, the offer to add it is announced with \"No "
+                    + "matches\", such as \"No matches. Add “Bear Creek”\". Without `Search`, that's said once, as "
+                    + "the typing first leaves no match, in place of the filter's own \"No matches\", and text that "
+                    + "only a chosen value has, which can't be added, shows and says \"No matches\" alone.",
+                "With `NewItem`, a value the \"Add\" option adds is announced, such as \"Bear Creek added\" "
+                    + "(`Labels.Added`), since the option leaves the list as the value joins the field.",
+                "With `Filterable`, or `NewItem` without `Search`, the number of matches is announced as it changes, "
+                    + "such as \"Results: 3\" "
                     + "(`Labels.Results`), except past 100 `Items`, where only the options in view are in the page, "
                     + "and `Labels.NoResults` when nothing matches.",
                 "A `ReadOnly` select is heard as read only.",
@@ -10754,12 +10811,18 @@ public static class ExampleCatalog
                 "At `MaxSelected`, the options not chosen are marked `aria-disabled`, so the arrows and typing skip "
                     + "them and screen readers hear them as unavailable.",
                 "With `Chips`, the remove buttons are for the pointer, and options can still be deselected in the list.",
+                "With `Search`, the results are the `listbox`'s options, and a chosen value they leave out stays in "
+                    + "the field; with `Chips`, Backspace or its chip's button removes it, and without them, search "
+                    + "for it again to take it out.",
+                "The \"Add\" option is an `option` at the end of the `listbox`, so the arrows reach it and screen "
+                    + "readers read it as they read the others; at `MaxSelected` it's `aria-disabled`.",
                 "`Header` and `Footer` sit in the popup outside the `listbox`, so the count and places screen readers "
                     + "give count only the options. Their controls are in the tab order while the list is open.",
                 "Past 100 `Items`, a group's heading can scroll out of the page, so each option sits in a `group` "
                     + "named by its group's name, and the headings are hidden from screen readers.",
-                "With `Filterable`, the select says it opens a dialog with `aria-haspopup=\"dialog\"`. Opening it "
-                    + "moves focus to a filter box above the list, a `combobox` with `aria-autocomplete=\"list\"`.",
+                "With `Filterable`, `Search` or `NewItem`, the select says it opens a dialog with "
+                    + "`aria-haspopup=\"dialog\"`. Opening it moves focus to a box above the list, a `combobox` with "
+                    + "`aria-autocomplete=\"list\"`.",
                 "The list fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
@@ -10768,6 +10831,8 @@ public static class ExampleCatalog
                     + "the value's name, so the chosen value doesn't show as a key such as a `Guid` before they arrive.",
                 "When a control in `Header` or `Footer` finishes a task, such as adding an option, close the list "
                     + "through `@bind-Open` if it should close; focus then goes back to the select.",
+                "With `Search`, give `ItemText` the words people search by, so the results read as they typed them.",
+                "With `NewItem`, check a new value on the server too, since its text is whatever the user typed.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -10783,6 +10848,8 @@ public static class ExampleCatalog
                 "`Header` and `Footer` don't show until the page is interactive, since the browser's own list can't "
                     + "hold them.",
                 "The groups `ItemGroup` makes are native option groups.",
+                "With `Search`, the native select lists only the chosen values, since nothing searches until the page "
+                    + "is interactive, and a value `NewItem` added is listed as a chosen option too.",
             ],
             Notes =
             [
@@ -10791,6 +10858,10 @@ public static class ExampleCatalog
                 new("A select bound to a value type, such as `Guid`, clears to its default, which shows the option "
                     + "with that value or else the placeholder, and `Required` never fires on it. Bind the nullable "
                     + "form, such as `Guid?`.") { Pitfall = true },
+                new("With `Search`, typing again cancels the search before it, through its token, and drops its "
+                    + "results. The results take the place of `Items` and `TbOption` children, and \"Select all\" "
+                    + "hides. The field names the chosen values in the order they were chosen. At `MaxSelected`, the "
+                    + "results not chosen are disabled, and `MaxShown` names the values chosen first."),
                 new("In a single select, choosing the option that's already chosen raises no `ValueChanged`, since "
                     + "the value doesn't change."),
                 new("`TbMultiSelect` binds an `IReadOnlyList<T>`. A model that holds a `List<T>` passes it as `Value` "
@@ -10816,7 +10887,7 @@ public static class ExampleCatalog
                     + "the list is the popup."),
                 new("header", "The app's `Header` content, above the list."),
                 new("footer", "The app's `Footer` content, below the list."),
-                new("filter", "The box that filters the options."),
+                new("filter", "The box that filters the options, or whose text `Search` and `NewItem` read."),
                 new("listbox", "The list of options."),
                 new("group", "A group of options. Past 100 `Items`, each option has one of its own."),
                 new("group-label", "A group's heading. Past 100 `Items`, a row of its own, hidden from screen "
@@ -10824,9 +10895,14 @@ public static class ExampleCatalog
                 new("option", "One option."),
                 new("check", "The check beside a chosen option."),
                 new("select-all", "The option that chooses every option."),
-                new("no-results", "The message shown when the filter matches nothing."),
-                new("result-count", "The hidden status that reads out how many options match the filter."),
-                new("status", "The message the list shows when it has no options."),
+                new("no-results", "The message shown when the filter matches nothing. Not with `Search`, which uses "
+                    + "`status`."),
+                new("result-count", "The hidden status that reads out how many options match the filter. Not with "
+                    + "`Search`, which uses `status`."),
+                new("status", "The message the list shows when it has no options. With `Search`, it shows in their "
+                    + "place while a search runs with no earlier results to show, after one fails or finds nothing, "
+                    + "or before enough is typed."),
+                new("add", "The option that adds the typed text as a new value, with `NewItem`."),
             ],
             Anatomy = """
                 <TbSelect Label="…" @bind-Value="_value">
@@ -10883,12 +10959,31 @@ public static class ExampleCatalog
                     + "shows, such as \"Coast, Desert, 2 more\"; in Playwright, `SelectedAsync()` and `TextAsync()`.",
                 "`ExpectSelectedAsync(\"Express (1 day)\")` waits until that's the selected option, in either kit, "
                     + "for a value the app sets once a load has finished.",
+                "With `Search` or `NewItem`, `SearchAsync(\"ridge\")` opens the list, types in its box and waits for "
+                    + "the results, which `ChooseAsync` then picks from; `AddAsync(\"Bear Creek\")` types the text and "
+                    + "chooses the \"Add\" option. Both kits have them.",
+                "With `Search`, `Selected` lists only the chosen results in the list, so read `Text` for every chosen "
+                    + "value; in Playwright, `SelectedAsync()` and `TextAsync()`.",
+                "bUnit doesn't run the browser's filter, so with `NewItem` and no `Search`, `Options` still lists "
+                    + "every item; and bUnit's `SearchAsync` throws on a select that only has `Filterable`, while "
+                    + "Playwright's types in its box.",
+                "In Playwright, `SearchAsync` waits until the list's `data-results-for` holds the typed text and the "
+                    + "list isn't `aria-busy`.",
+                "bUnit has no browser to wait out `DebounceDelay`, so `SearchAsync` searches at once. A search still "
+                    + "running after half a second on the app's `TimeProvider` adds \"Searching…\" to the polite "
+                    + "announcements, so a test that advances a `FakeTimeProvider` while one waits hears it.",
             ],
             Telemetry =
             [
                 "The select also counts `trailblazor.control.used` for each choice, with `trailblazor.input` `pointer` "
-                    + "or `keyboard`, or with `trailblazor.action` `remove` for a chip removed or `select_all` for "
-                    + "\"Select all\". Only that a choice was made is counted, never which.",
+                    + "or `keyboard`, or with `trailblazor.action` `remove` for a chip removed, `select_all` for "
+                    + "\"Select all\" or `add` for a value `NewItem` added. Only that a choice was made is counted, "
+                    + "never which.",
+                "A `Search` that fails is counted in `trailblazor.control.failed`, with the action `search`, when the "
+                    + "select has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, each "
+                    + "`Search` call, failed or not, runs in a span from the `Trailblazor` source (see "
+                    + "[tracing](guides/telemetry#tracing)), and how long it took is recorded in "
+                    + "`trailblazor.load.duration` with the action `search`.",
                 "An option with its own `TelemetryName`, such as `\"size-large\"`, counts "
                     + "`trailblazor.control.used` each time it is chosen, with `trailblazor.input` too. Its list "
                     + "renders hidden, so it counts uses only; its value is never recorded.",
@@ -11097,6 +11192,8 @@ public static class ExampleCatalog
                 "For a known list where someone must choose one of the options, use a [select](components/select).",
                 "For a list that stays open on the page, use a [list box](components/listbox).",
                 "For free text with no suggestions, use a [text field](components/text-field).",
+                "To choose several values from a search, or add new ones, use a "
+                    + "[multi-select with Search](components/select#search).",
             ],
             Related = ["select", "listbox", "text-field", "form"],
             Pattern = new("combobox", "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"),

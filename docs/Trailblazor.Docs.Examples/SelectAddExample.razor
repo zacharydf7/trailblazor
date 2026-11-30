@@ -1,0 +1,17 @@
+<TbStack Gap="2" Style="max-inline-size: 22rem">
+    <TbMultiSelect TItem="string" Label="Trail tags" @bind-Value="_tags" Items="_known" NewItem="MakeTag" Chips
+                   Placeholder="No tags yet" HelperText="Pick a tag, or type a new one." />
+    <output aria-label="Tags">@(_tags.Count == 0 ? "None yet." : string.Join(", ", _tags))</output>
+</TbStack>
+
+@code {
+    private readonly List<string> _known = ["Shady", "Steep", "Waterfall", "Wildflowers"];
+    private IReadOnlyList<string> _tags = [];
+
+    // A new tag joins the list, so it can be chosen again after it's taken out.
+    private string MakeTag(string text)
+    {
+        _known.Add(text);
+        return text;
+    }
+}

@@ -8,6 +8,7 @@ import { viewOf } from '../Trailblazor.Primitives/pages.js';
 import { pointerMoved } from '../Trailblazor.Primitives/resting-pointer.js';
 import { inAppControl } from './field-slots.js';
 import { firstTabbable } from '../Trailblazor.Primitives/focus-scope.js';
+import { discard } from './debounced-input.js';
 
 // Keys, typing and the open list stay in the browser; choosing clicks the option, which reaches the server.
 export function createSelect(combobox, listbox, toggle) {
@@ -40,6 +41,8 @@ export function createSelect(combobox, listbox, toggle) {
         target.closest(extras)?.contains(target.closest('input, textarea, select, [contenteditable]')) ?? false;
     // A long list from Items is virtualized: only the options in view are in the page, each with its place.
     const virtual = () => 'count' in listbox.dataset;
+    // A multi-select's Search finds the options on the server, so the browser leaves them as they come.
+    const searches = () => 'search' in listbox.dataset;
     const count = () => Number(listbox.dataset.count);
     const place = option => option?.dataset.index === undefined ? null : Number(option.dataset.index);
     const atPlace = index => listbox.querySelector(`[role="option"][data-index="${index}"]`);
@@ -121,10 +124,17 @@ export function createSelect(combobox, listbox, toggle) {
     };
     // Choosing every option means nothing while only some are shown, and an empty list's message always shows. The
     // server filters a virtualized list.
-    const ruleFor = option => option.dataset.part === 'status' || place(option) !== null ? false
+    // The option that adds the typed text shows whenever the server offers it.
+    const ruleFor = option => ['status', 'add'].includes(option.dataset.part) || place(option) !== null ? false
         : option.dataset.part === 'select-all' ? filter.value.trim() !== '' : null;
     const applyFilter = () => {
-        filterOptions(listbox, filter.value.trim(), status, ruleFor, () => virtual() && count() > 0);
+        if (searches()) {
+            return;
+        }
+
+        // With NewItem the server hears the text, and says "No matches" itself along with the offer to add it.
+        const hears = 'resultsFor' in listbox.dataset;
+        filterOptions(listbox, filter.value.trim(), hears ? null : status, ruleFor, () => virtual() && count() > 0);
         announceCount();
     };
     // Only a changed count is read out, so typing doesn't announce on every key, and nothing is read while
@@ -252,9 +262,12 @@ export function createSelect(combobox, listbox, toggle) {
         if (event.newState !== 'open') {
             // A search still waiting on the server ends with the list, however it closed.
             reaching++;
-            // Cleared here, since a quick close and reopen merges into one toggle event that only says open.
+            // Cleared here, since a quick close and reopen merges into one toggle event that only says open. Text
+            // still waiting to reach the server is dropped with it.
             if (filter) {
-                const filtered = filter.value !== '';
+                // A search's results aren't filtered in the browser; the server drops them as it hears the list close.
+                const filtered = filter.value !== '' && !searches();
+                discard(filter);
                 filter.value = '';
                 applyFilter();
                 // After a choice, a task later, so the click reaches Blazor first: in WebAssembly the reset redraws the
@@ -323,7 +336,8 @@ export function createSelect(combobox, listbox, toggle) {
                     open();
                     if (isOpen()) {
                         filter.value = key;
-                        onFilterInput();
+                        // Sent as a keystroke would be, so a search or the add option hears it on the server too.
+                        filter.dispatchEvent(new Event('input', { bubbles: true }));
                     }
                 } else {
                     event.preventDefault();
@@ -412,6 +426,12 @@ export function createSelect(combobox, listbox, toggle) {
         event.preventDefault();
     };
     const onFilterInput = () => {
+        // As in an autocomplete, typing leaves no option active until the user moves to one of the new results.
+        if (searches()) {
+            setActive(null);
+            return;
+        }
+
         applyFilter();
         if (virtual()) {
             const ticket = ++reaching;
@@ -437,6 +457,10 @@ export function createSelect(combobox, listbox, toggle) {
         if (again) {
             active = again;
             again.setAttribute('data-active', '');
+        } else if (active && !active.isConnected && 'resultsFor' in listbox.dataset) {
+            // An option the server took away, as a new search or text that drops the add option does, is no longer
+            // active.
+            setActive(null);
         }
     });
     redrawn.observe(listbox, { childList: true, subtree: true });

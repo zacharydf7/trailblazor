@@ -9635,3 +9635,25 @@ const Trailblazor.TbStrings.DataGridRedid = "DataGrid.Redid" -> string!
 Trailblazor.DataGridLabels.RedidCells.get -> string?
 Trailblazor.DataGridLabels.RedidCells.init -> void
 const Trailblazor.TbStrings.DataGridRedidCells = "DataGrid.RedidCells" -> string!
+const Trailblazor.TbStrings.MultiSelectAdd = "MultiSelect.Add" -> string!
+const Trailblazor.TbStrings.MultiSelectAdded = "MultiSelect.Added" -> string!
+Trailblazor.SelectLabels.Add.get -> string?
+Trailblazor.SelectLabels.Add.init -> void
+Trailblazor.SelectLabels.Added.get -> string?
+Trailblazor.SelectLabels.Added.init -> void
+Trailblazor.SelectLabels.SearchFailed.get -> string?
+Trailblazor.SelectLabels.SearchFailed.init -> void
+Trailblazor.SelectLabels.Searching.get -> string?
+Trailblazor.SelectLabels.Searching.init -> void
+Trailblazor.SelectLabels.TypeToSearch.get -> string?
+Trailblazor.SelectLabels.TypeToSearch.init -> void
+Trailblazor.TbMultiSelect<TItem>.DebounceDelay.get -> System.TimeSpan
+Trailblazor.TbMultiSelect<TItem>.DebounceDelay.set -> void
+Trailblazor.TbMultiSelect<TItem>.MinCharacters.get -> int
+Trailblazor.TbMultiSelect<TItem>.MinCharacters.set -> void
+Trailblazor.TbMultiSelect<TItem>.NewItem.get -> System.Func<string!, TItem?>?
+Trailblazor.TbMultiSelect<TItem>.NewItem.set -> void
+Trailblazor.TbMultiSelect<TItem>.OnSearchFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbMultiSelect<TItem>.OnSearchFailed.set -> void
+Trailblazor.TbMultiSelect<TItem>.Search.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<TItem>!>!>?
+Trailblazor.TbMultiSelect<TItem>.Search.set -> void

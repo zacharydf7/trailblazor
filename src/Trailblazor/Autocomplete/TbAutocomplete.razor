@@ -28,8 +28,8 @@
 @code {
     private RenderFragment Listbox(bool popup) =>
         @<div @ref="_listbox" id="@ListboxId" popover="@(popup ? "manual" : null)" role="listbox" data-part="listbox"
-              aria-labelledby="@(ShownLabel is null ? null : LabelId)" aria-busy="@(_searching ? "true" : null)"
-              data-results-for="@_resultsFor" data-handled="@_handled" data-columns="@(ShowsColumns ? "" : null)"
+              aria-labelledby="@(ShownLabel is null ? null : LabelId)" aria-busy="@(Runner.Searching ? "true" : null)"
+              data-results-for="@Runner.ResultsFor" data-handled="@_handled" data-columns="@(ShowsColumns ? "" : null)"
               class="tb-select__listbox tb-autocomplete__listbox">
             @if (ShowsColumns)
             {
@@ -42,18 +42,18 @@
                 </div>
             }
             @* A listbox must hold options, so a message that stands in for them is one that can't be chosen. *@
-            @if (_results.Count == 0)
+            @if (Runner.Results.Count == 0)
             {
                 <div role="option" aria-disabled="true" aria-selected="false" data-part="status"
                      class="tb-autocomplete__status">
-                    @(_searching ? Labels.Searching ?? Localizer[TbStrings.AutocompleteSearching]
-                        : _failed ? SearchFailedLabel
-                        : _searched ? Labels.NoResults ?? Localizer[TbStrings.AutocompleteNoResults]
+                    @(Runner.Searching ? Labels.Searching ?? Localizer[TbStrings.AutocompleteSearching]
+                        : Runner.Failed ? SearchFailedLabel
+                        : Runner.Searched ? Labels.NoResults ?? Localizer[TbStrings.AutocompleteNoResults]
                         : Labels.TypeToSearch ?? Localizer[TbStrings.AutocompleteTypeToSearch])
                 </div>
             }
             @{ var index = 0; }
-            @foreach (var run in _results.GroupBy(item => ItemGroup?.Invoke(item)))
+            @foreach (var run in Runner.Results.GroupBy(item => ItemGroup?.Invoke(item)))
             {
                 var labelId = $"{ListboxId}-group-{index}";
                 @if (run.Key is null)

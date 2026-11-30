@@ -1,0 +1,41 @@
+<TbStack Gap="2" Style="max-inline-size: 22rem">
+    <TbCheckbox Label="Make the next search fail" @bind-Value="_failNext" />
+    <TbMultiSelect TItem="Ranger" Label="Rangers on patrol" @bind-Value="_rangers" Search="FindRangersAsync"
+                   ItemText="ranger => ranger.Name" ItemGroup="ranger => ranger.Station"
+                   DebounceDelay="TimeSpan.FromMilliseconds(300)" MinCharacters="1" OnSearchFailed="() => _failures++"
+                   Labels="RangerLabels" Chips Placeholder="No rangers yet" HelperText="Type part of a name." />
+    <output aria-label="Patrol">@Patrol</output>
+    <output>Failed searches: @_failures</output>
+</TbStack>
+
+@code {
+    private static readonly Ranger[] Directory =
+    [
+        new(1, "Ada Brooks", "North station"), new(2, "Ben Okafor", "North station"),
+        new(3, "Carmen Diaz", "Lake station"), new(4, "Dev Patel", "Lake station"),
+        new(5, "Elena Rossi", "Summit station"), new(6, "Femi Adeyemi", "Summit station"),
+    ];
+
+    private static readonly SelectLabels RangerLabels = new() { Filter = "Search rangers" };
+
+    private IReadOnlyList<Ranger> _rangers = [];
+    private bool _failNext;
+    private int _failures;
+
+    private string Patrol => _rangers.Count == 0 ? "Nobody yet." : string.Join(", ", _rangers.Select(r => r.Name));
+
+    // A slow stand-in for a directory on a server, which throws when the box is checked.
+    private async Task<IEnumerable<Ranger>> FindRangersAsync(string text, CancellationToken token)
+    {
+        await Task.Delay(600, token);
+        if (_failNext)
+        {
+            _failNext = false;
+            throw new InvalidOperationException("The directory didn't answer.");
+        }
+
+        return Directory.Where(ranger => ranger.Name.Contains(text, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private sealed record Ranger(int Id, string Name, string Station);
+}

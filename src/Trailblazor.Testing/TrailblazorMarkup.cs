@@ -1244,7 +1244,8 @@ public sealed class TbSelectDriver : TbFieldDriver
     public async Task ChooseAsync(params string[] options) => await SetChosenAsync(options, choose: true);
 
     /// <summary>The names of the selected options, in order. A list of more than 100 options shows only those in
-    /// view, so for one that long this throws; read <see cref="Text"/> instead.</summary>
+    /// view, so for one that long this throws; read <see cref="Text"/> instead. With a <c>Search</c>, it lists
+    /// only the chosen values in the current results.</summary>
     public IReadOnlyList<string> Selected
     {
         get
@@ -1276,6 +1277,46 @@ public sealed class TbSelectDriver : TbFieldDriver
     /// <see cref="ChooseAsync"/> does. Otherwise it opens and closes the list around the options the same way.
     /// </summary>
     public async Task UnchooseAsync(params string[] options) => await SetChosenAsync(options, choose: false);
+
+    /// <summary>Types the text in the box above a <c>TbMultiSelect</c>'s list, as a user does, opening the list first,
+    /// and waits for the options: the results of its <c>Search</c>, or with <c>NewItem</c> the option that adds the
+    /// text. Choose one of them next with <see cref="ChooseAsync"/>, which keeps the list as it is. A select whose
+    /// box only filters in the browser, which bUnit doesn't run, throws, as one with no box does.</summary>
+    public async Task SearchAsync(string text)
+    {
+        await OpenAsync();
+        // The box sits in the popup the combobox controls, beside the listbox.
+        var popup = $"[id='{_find().GetAttribute("aria-controls")}']";
+        if (_findAll($"{popup} [role=listbox][data-results-for]").Count == 0)
+        {
+            throw new InvalidOperationException("This select doesn't hand what is typed to the app: give it a Search "
+                + "or a NewItem. A Filterable select filters in the browser, which bUnit doesn't run.");
+        }
+
+        await _findAll($"{popup} [data-part=filter]")[0].InputAsync(new ChangeEventArgs { Value = text });
+    }
+
+    /// <summary>Types the text in the box above a <c>TbMultiSelect</c>'s list, as <see cref="SearchAsync"/> does, and
+    /// chooses the option that adds it as a new value through the select's <c>NewItem</c>, then closes the list. It
+    /// throws when the list offers no such option, as when the select has no <c>NewItem</c> or an option already has
+    /// that text, and when the option is disabled, as at <c>MaxSelected</c>.</summary>
+    public async Task AddAsync(string text)
+    {
+        await SearchAsync(text);
+        var add = _findAll($"[id='{_find().GetAttribute("aria-controls")}'] [data-part=add]").SingleOrDefault()
+            ?? throw new InvalidOperationException($"The list offers no option to add \"{text}\": give the select a "
+                + "NewItem, and check that no option has that text already.");
+        if (Choices.IsDisabled(add))
+        {
+            throw new InvalidOperationException($"The option that adds \"{text}\" is disabled.");
+        }
+
+        await add.ClickAsync(new MouseEventArgs { Detail = 1 });
+        if (StillOpen())
+        {
+            await CloseAsync();
+        }
+    }
 
     /// <summary>Whether the select's list is open.</summary>
     public bool IsOpen => _find().HasAttribute("data-open");
