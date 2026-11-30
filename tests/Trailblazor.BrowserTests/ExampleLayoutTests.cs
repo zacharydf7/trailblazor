@@ -25,6 +25,10 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
     // Examples whose picture fails to load on purpose, to show its fallback, name it missing-*.
     private const string MissingPicture = "/missing-";
 
+    // TRAILBLAZOR_GALLERY names a folder that gets a screenshot of each page, by browser and view, for a person to
+    // look through. No test compares them.
+    private static readonly string? Gallery = Environment.GetEnvironmentVariable("TRAILBLAZOR_GALLERY");
+
     public static TheoryData<string, string, string> ExamplesInEachView => new(
         from browser in AllBrowsers.Names
         from example in ExampleCatalog.All
@@ -61,6 +65,13 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
         var problems = (await page.EvaluateAsync<Problem[]>(Problems))
             .Where(problem => !Allowed.Any(allowed => allowed.Example == example && allowed.Section == problem.Section))
             .Select(problem => $"{problem.Section}: {problem.Text}").ToList();
+        if (Gallery is not null)
+        {
+            await page.ScreenshotAsync(new()
+            {
+                Path = Path.Combine(Gallery, browser, view, $"{example}.png"), FullPage = true,
+            });
+        }
 
         lock (_errors)
         {

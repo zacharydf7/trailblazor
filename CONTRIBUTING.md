@@ -72,6 +72,8 @@ An issue is done when all of these hold:
   of the published docs site at 1440 pixels wide in the dark theme and at 390 in the light one, and fails when an
   example is wider than its frame, when an element that hides its overflow cuts off what it holds, or when the page
   logs an error. A section that overflows or clips on purpose goes in the class's `Allowed` list, with the reason.
+  `TRAILBLAZOR_GALLERY=<folder>` has it save a screenshot of each page there, by browser and view, for a person to look
+  through; no test compares them. A CI run started by hand publishes Chromium's as the `gallery` artifact.
 - A docs review reads the component's page and API page against the [docs checklist](#docs-checklist), alongside the
   code and prose reviews, and every item is ticked or marked "n/a" with a reason.
 - The change follows the conventions: American English, comments only for real constraints, test names

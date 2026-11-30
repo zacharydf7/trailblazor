@@ -92,6 +92,25 @@ jobs:
         env:
           TRAILBLAZOR_BROWSERS: chromium
           TRAILBLAZOR_CSP: strict
+      # On a run started by hand, the example layout checks run again in Chromium and save a screenshot of every
+      # component page, published for a person to look through. Each run's screenshots take a few hundred megabytes, so
+      # pushes leave them out.
+      - id: gallery
+        if: ${{ !cancelled() && steps.tests.conclusion != 'skipped' && github.event_name == 'workflow_dispatch' }}
+        timeout-minutes: 20
+        run: >-
+          dotnet tests/Trailblazor.BrowserTests/bin/Release/net10.0/Trailblazor.BrowserTests.dll
+          -class "*.ExampleLayoutTests"
+        env:
+          TRAILBLAZOR_BROWSERS: chromium
+          TRAILBLAZOR_GALLERY: TestResults/gallery
+      - if: ${{ !cancelled() && steps.gallery.conclusion != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallery
+          path: TestResults/gallery
+          retention-days: 7
+          if-no-files-found: warn
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
