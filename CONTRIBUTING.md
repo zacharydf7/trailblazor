@@ -265,6 +265,23 @@ component ships; remove the component's entry from `All` in the change that adds
 issues again on every publish; `docs/update-roadmap.sh` refreshes the committed copy,
 `docs/Trailblazor.Docs.Examples/roadmap.json`.
 
+## Breaking changes
+
+From 1.0, Trailblazor follows [Semantic Versioning](https://semver.org/): a patch release fixes bugs, a minor release
+adds to the API, and only a major release breaks it. Until 1.0, any release may break it, and the CHANGELOG lists each
+break. Fixes ship in a patch of the latest minor release; older ones aren't patched.
+
+- A public name renamed or removed in a minor release stays for at least one more minor release as an `[Obsolete]`
+  member whose message names its replacement, and a renamed one forwards to the new name. It goes only in the next
+  major release, which lists it under "Renamed and removed" in `CHANGELOG.md`, and a renamed parameter still goes in
+  the analyzer's rename map.
+- These count as API as much as the C# names do: each documented `data-part` name, id and state attribute; every custom
+  property `TbTokens` lists and the `tb.*` cascade layer names; the `Trailblazor` meter and activity source, each
+  instrument's name and unit, and its tags' names and values; and the analyzer's rule ids and what each reports.
+- Anything else can change in a minor release: the elements around a part, class names, custom properties starting
+  with `--_tb-`, the default look, and log and exception text. A change an app might notice still gets a line under
+  "Markup and behavior" in `CHANGELOG.md`.
+
 ## Releasing
 
 All five packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version

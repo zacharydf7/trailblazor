@@ -5,6 +5,7 @@
 
 <DocsArticle Class="docs-article--guide">
     <Contents>
+        <TbTableOfContentsItem TargetId="policy" Text="Breaking-change policy" />
         <TbTableOfContentsItem TargetId="renamed" Text="Renamed and removed" />
         <TbTableOfContentsItem TargetId="behavior" Text="Markup and behavior" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -18,6 +19,31 @@
         </TbText>
     </Header>
     <ChildContent>
+        <DocsHeading Id="policy" Text="Breaking-change policy" Class="docs-section" />
+        <TbText>
+            From 1.0, Trailblazor follows <a href="https://semver.org/">Semantic Versioning</a>: a patch release fixes
+            bugs, a minor release adds to the API, and only a major release breaks it. Until 1.0, any release may break
+            it, and the lists below give each break. Fixes ship in a patch of the latest minor release.
+        </TbText>
+        <ul>
+            <li>
+                A public name renamed or removed in a minor release stays for at least one more minor release, marked
+                <code>[Obsolete]</code> with a message that names its replacement, and a renamed one forwards to the new
+                name. It goes only in the next major release.
+            </li>
+            <li>
+                These count as API as much as the C# names do: each documented <code>data-part</code> name, id and
+                state attribute; every custom property <code>TbTokens</code> lists and the <code>tb.*</code> cascade
+                layer names; the <code>Trailblazor</code> meter and activity source, each instrument's name and unit,
+                and its tags' names and values; and the analyzer's rule ids and what each reports.
+            </li>
+            <li>
+                Anything else can change in a minor release: the elements around a part, class names, custom properties
+                starting with <code>--_tb-</code>, the default look, and log and exception text. A change your app
+                might notice is still listed under <a href="guides/upgrading#behavior">Markup and behavior</a>.
+            </li>
+        </ul>
+
         <DocsHeading Id="renamed" Text="Renamed and removed" Class="docs-section" />
         <DocsCallout Tone="Tone.Warning" Title="Search your markup for the old names">
             A renamed parameter still set as an attribute isn't always a build error: most components pass an attribute
