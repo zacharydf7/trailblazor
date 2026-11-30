@@ -76,7 +76,9 @@ An issue is done when all of these hold:
 - A custom property a component sets for itself starts with `--_tb-`; one an app may set or read goes in `TbTokens`,
   which a contract test checks against the sources.
 - A renamed or removed public name is listed under "Renamed and removed" in `CHANGELOG.md`, which the docs site's
-  Upgrading page is built from.
+  Upgrading page is built from. A renamed parameter also goes in the analyzer's rename map,
+  `src/Trailblazor.Analyzers/Renames.cs`, so TB017 names its new name; a test fails for one the changelog lists and
+  the map lacks.
 - A change to a documented part, id or attribute, a default look, a telemetry value, an interface member or other
   behavior an app can see gets a line under "Markup and behavior" in `CHANGELOG.md`, since tests, styles, dashboards
   and scripts depend on those as much as on API names.

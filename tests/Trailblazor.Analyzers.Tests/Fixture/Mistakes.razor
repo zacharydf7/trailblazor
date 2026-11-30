@@ -17,6 +17,7 @@
 <TbHotkey Keys="g" />
 <TbForm OnSubmit="Save" OnValidSubmit="Save" />
 <TbButton TelemetryName="@($"trail-{_trail}")">Go</TbButton>
+<TbOverlay Visible="true" />
 
 @code {
     private string? _trail;

@@ -1,3 +1,6 @@
+using System.Reflection;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Components;
 using Microsoft.CodeAnalysis;
 using static Trailblazor.Analyzers.Tests.Analysis;
 
@@ -1813,6 +1816,112 @@ public class ComponentAnalyzerTests
 
         Assert.Empty(missing);
     }
+
+    [Theory]
+    [InlineData("TbQrCode", "Size", "TbQrCode has no Size parameter, which was renamed. Write Width.")]
+    [InlineData("TbOverlay", "visible", "TbOverlay has no visible parameter, which was renamed. Write Open.")]
+    [InlineData("TbTreeView<string, string>", "IsSelectable",
+        "TbTreeView has no IsSelectable parameter, which was renamed. Write ItemSelectable.")]
+    [InlineData("TbAppShell", "MenuLabel",
+        "TbAppShell has no MenuLabel parameter, which was renamed. Write Labels.Menu.")]
+    public async Task ComponentAnalyzer_ShouldReportRenamedParameter_WhenAnAttributeHasAParametersOldName(
+        string component, string attribute, string expected)
+    {
+        var diagnostics = await RunAsync($$"""
+            __builder.OpenComponent<{{component}}>(0);
+            __builder.AddAttribute(1, "{{attribute}}", "true");
+            __builder.CloseComponent();
+            """);
+
+        var diagnostic = Assert.Single(diagnostics, diagnostic => diagnostic.Id == "TB017");
+        Assert.Equal(expected, diagnostic.GetMessage());
+    }
+
+    [Theory]
+    [InlineData("TbQrCode", "Width")]
+    [InlineData("TbOverlay", "open")]
+    [InlineData("TbTabs", "Active")]
+    public async Task ComponentAnalyzer_ShouldReportNothing_WhenAnAttributeIsntARenamedParameterOfItsComponent(
+        string component, string attribute)
+    {
+        var ids = await IdsAsync($$"""
+            __builder.OpenComponent<{{component}}>(0);
+            __builder.AddAttribute(1, "{{attribute}}", "true");
+            __builder.CloseComponent();
+            """);
+
+        Assert.DoesNotContain("TB017", ids);
+    }
+
+    [Fact]
+    public async Task ComponentAnalyzer_ShouldReportNothing_WhenTheAppsOwnComponentHasAParameterWithTheOldName()
+    {
+        var ids = await IdsAsync("""
+            __builder.OpenComponent<SizedQrCode>(0);
+            __builder.AddComponentParameter(1, nameof(SizedQrCode.Size), 200);
+            __builder.CloseComponent();
+            """, """
+            public class SizedQrCode : TbQrCode
+            {
+                [Parameter]
+                public int Size { get; set; }
+            }
+            """);
+
+        Assert.DoesNotContain("TB017", ids);
+    }
+
+    [Fact]
+    public void Renames_ShouldNameOnlyRemovedParametersAndTheirReplacements_WhenTheMapIsRead()
+    {
+        var library = typeof(TbButton).Assembly;
+
+        var problems = Renames.All.Select(entry => library.GetType(entry.Type) is not { } type ? entry.Type
+            : type.GetProperty(entry.Old, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
+                is not null ? $"{entry.Type}.{entry.Old} is still there"
+            : type.GetProperty(Regex.Match(entry.New, @"^\w+").Value) is null ? $"{entry.Type}.{entry.New} is missing"
+            : null).OfType<string>();
+
+        Assert.Empty(problems);
+    }
+
+    [Fact]
+    public void Renames_ShouldListEveryRenamedParameter_WhenTheChangelogIsRead()
+    {
+        var library = typeof(TbButton).Assembly;
+        var components = library.GetTypes().Where(type => typeof(IComponent).IsAssignableFrom(type)).ToList();
+        var changes = File.ReadLines(Path.Combine(Dotnet.RepositoryRoot, "CHANGELOG.md"))
+            .SkipWhile(line => line != "### Renamed and removed").Skip(1).TakeWhile(line => !line.StartsWith("### "))
+            .Select(line => Regex.Match(line, "^- (?<old>.+?) → (?<new>.+)$")).Where(change => change.Success);
+
+        // A replacement that starts with "The" or "Nothing" removes the parameter rather than renaming it.
+        var renamed = changes.Where(change => !Regex.IsMatch(change.Groups["new"].Value, "^(The |Nothing)"))
+            .SelectMany(change => NamedMembers(change.Groups["old"].Value))
+            .Where(member => components.Where(type => NameOf(type) == member.Type) is var types && types.Any()
+                && types.All(type => type.GetProperty(member.Name) is null));
+        var missing = renamed.Where(member => !Renames.All.Any(entry =>
+            NameOf(library.GetType(entry.Type)!) == member.Type && entry.Old == member.Name));
+
+        Assert.NotEmpty(renamed);
+        Assert.Empty(missing);
+    }
+
+    // Reads "TbTreeView.IsDisabled and TbTreeSelect.IsDisabled" or "TbStepper.Active and ActiveChanged".
+    private static IEnumerable<(string Type, string Name)> NamedMembers(string old)
+    {
+        string? type = null;
+        foreach (var piece in Regex.Split(old, ", | and "))
+        {
+            var member = Regex.Match(piece, @"^(?:(?<type>Tb\w+)\.)?(?<name>[A-Z]\w*)$");
+            type = !member.Success ? null : member.Groups["type"].Success ? member.Groups["type"].Value : type;
+            if (type is not null)
+            {
+                yield return (type, member.Groups["name"].Value);
+            }
+        }
+    }
+
+    private static string NameOf(Type type) => type.Name.Split('`')[0];
 
     [Fact]
     public void ComponentAnalyzer_ShouldLinkEachRuleToItsRowInTheGuide_WhenItsRulesAreRead()

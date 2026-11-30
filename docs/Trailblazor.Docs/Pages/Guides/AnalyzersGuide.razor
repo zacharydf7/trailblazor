@@ -18,8 +18,9 @@
             component written outside the one it belongs in, an option whose value isn't its list's type, a slider of
             something other than a number, a tree view or data grid whose parameters don't go together, code written
             as plain text without its <code>@@</code>, hotkey keys that can't be used as written, a form with
-            <code>OnSubmit</code> beside <code>OnValidSubmit</code> or <code>OnInvalidSubmit</code>, and a
-            <code>TelemetryName</code> built from data. It also suggests a
+            <code>OnSubmit</code> beside <code>OnValidSubmit</code> or <code>OnInvalidSubmit</code>, a
+            <code>TelemetryName</code> built from data, and a parameter set under the name it had before a rename. It
+            also suggests a
             filterable select where an autocomplete opens a known list, and a <code>KeySelector</code> for a tree whose
             items are their own keys and compare by reference.
         </TbText>
@@ -226,6 +227,18 @@
                         <td>
                             Give it a constant name, such as <code>TelemetryName="export-csv"</code>, or choose among
                             constants, such as <code>pdf ? "export-pdf" : "export-csv"</code>.
+                        </td>
+                    </tr>
+                    <tr id="tb017">
+                        <th scope="row">TB017</th>
+                        <td>
+                            A component is given an attribute under the name one of its parameters had before it was
+                            renamed, such as <code>Visible</code> on a <code>TbOverlay</code>, now <code>Open</code>.
+                            The component passes it on to its element, where it does nothing.
+                        </td>
+                        <td>
+                            Write the name the warning gives. Every rename is listed on the
+                            <a href="guides/upgrading">Upgrading</a> page.
                         </td>
                     </tr>
                 </tbody>

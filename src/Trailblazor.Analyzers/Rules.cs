@@ -118,4 +118,10 @@ internal static class Rules
         "the names can carry a record's id or what people type. A constant, a choice among constants, text whose " +
         "only values are enums or bools, and a parameter or another TelemetryName passed along aren't reported.",
         Guide + "tb016");
+
+    public static readonly DiagnosticDescriptor RenamedParameter = new("TB017", "A parameter was renamed",
+        "{0} has no {1} parameter, which was renamed. Write {2}.", Usage, DiagnosticSeverity.Warning,
+        isEnabledByDefault: true, "Most components pass an attribute they don't know on to their element, where it " +
+        "does nothing, so a parameter set under the name it had before a rename still builds but no longer sets " +
+        "anything.", Guide + "tb017");
 }

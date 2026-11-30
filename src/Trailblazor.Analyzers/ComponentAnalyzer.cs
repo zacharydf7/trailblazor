@@ -117,7 +117,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         Rules.NoAccessibleName, Rules.NoDialogTitle, Rules.ValueWithoutValueChanged, Rules.NoFieldLabel,
         Rules.TypeParameterAsAttribute, Rules.OutsideItsParent, Rules.ItemTypeMismatch, Rules.SliderNotANumber,
         Rules.TreeSetup, Rules.CodeAsText, Rules.KnownListAutocomplete, Rules.ReferenceKeys, Rules.GridSetup,
-        Rules.HotkeyKeys, Rules.SubmitHandlers, Rules.TelemetryNameFromData);
+        Rules.HotkeyKeys, Rules.SubmitHandlers, Rules.TelemetryNameFromData,
+        Rules.RenamedParameter);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -146,7 +147,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
                 [.. KeyedTrees.Select(compilation.GetTypeByMetadataName).OfType<INamedTypeSymbol>()],
                 compilation.GetTypeByMetadataName("Trailblazor.TbDataGrid`1"),
                 compilation.GetTypeByMetadataName("Trailblazor.TbHotkey"),
-                compilation.GetTypeByMetadataName("Trailblazor.TbForm"));
+                compilation.GetTypeByMetadataName("Trailblazor.TbForm"), Renamed(compilation));
             // Razor passes each .razor file to analyzers too, which is where a component's tag is found.
             var razorFiles = start.Options.AdditionalFiles
                 .Where(file => file.Path.EndsWith(".razor", StringComparison.OrdinalIgnoreCase))
@@ -214,6 +215,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         CheckHotkeyKeys(context, usage, types.Hotkey);
         CheckSubmitHandlers(context, usage, types.Form);
         CheckTelemetryName(context, usage);
+        CheckRenamed(context, usage, types.Renamed);
 
         if (component.ContainingNamespace.ToDisplayString() == "Trailblazor" && Property(component, "Value") is not null
             && Property(component, "ValueChanged") is not null && usage.Has("Value") && !usage.Has("ValueChanged")
@@ -532,11 +534,28 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         var other => !IsPassedAlong(other),
     };
 
+    // Razor maps no unmatched attribute's name back to the page, so this points at the component.
+    private static void CheckRenamed(OperationAnalysisContext context, ComponentUsage usage,
+        (INamedTypeSymbol Type, string Old, string New)[] renamed)
+    {
+        foreach (var name in usage.Parameters.Keys.Where(name => ParameterNamed(usage.Component, name) is null))
+        {
+            var rename = renamed.FirstOrDefault(entry => InheritsFrom(usage.Component, entry.Type)
+                && string.Equals(entry.Old, name, StringComparison.OrdinalIgnoreCase));
+            if (rename.Type is not null)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(Rules.RenamedParameter, usage.Location,
+                    usage.Component.Name, name, rename.New));
+            }
+        }
+    }
+
     private static bool IsDataInText(IOperation part) =>
         Unwrap(part)?.Type is { } type && NonNullable(type) is not { TypeKind: TypeKind.Enum }
             and not { SpecialType: SpecialType.System_Boolean } && IsBuiltFromData(part);
 
-    private static bool IsPassedAlong(IOperation? value) => value is IPropertyReferenceOperation { Property: var property }
+    private static bool IsPassedAlong(IOperation? value) =>
+        value is IPropertyReferenceOperation { Property: var property }
         && (IsParameter(property) || property.Name == "TelemetryName");
 
     // OpenOnFocus on a list the page already has is there so people can pick without typing, which is a select's
@@ -786,6 +805,25 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         return null;
     }
 
+    // Blazor matches an attribute to a parameter by name, ignoring case.
+    private static IPropertySymbol? ParameterNamed(INamedTypeSymbol type, string name)
+    {
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            if (current.GetMembers().OfType<IPropertySymbol>().FirstOrDefault(property => IsParameter(property)
+                && string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)) is { } parameter)
+            {
+                return parameter;
+            }
+        }
+
+        return null;
+    }
+
+    private static (INamedTypeSymbol, string, string)[] Renamed(Compilation compilation) =>
+        Renames.All.Select(entry => (Type: compilation.GetTypeByMetadataName(entry.Type), entry.Old, entry.New))
+            .Where(entry => entry.Type is not null).Select(entry => (entry.Type!, entry.Old, entry.New)).ToArray();
+
     private static bool IsEditorRequired(IPropertySymbol property) => property.GetAttributes().Any(attribute =>
         attribute.AttributeClass?.ToDisplayString() == "Microsoft.AspNetCore.Components.EditorRequiredAttribute");
 
@@ -795,7 +833,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol? dialogService, (INamedTypeSymbol Child, INamedTypeSymbol Host)[] hosted,
         (INamedTypeSymbol Item, INamedTypeSymbol List)[] listed, INamedTypeSymbol[] sliders,
         INamedTypeSymbol? treeView, INamedTypeSymbol[] labeled, INamedTypeSymbol? autocomplete,
-        INamedTypeSymbol[] keyedTrees, INamedTypeSymbol? dataGrid, INamedTypeSymbol? hotkey, INamedTypeSymbol? form)
+        INamedTypeSymbol[] keyedTrees, INamedTypeSymbol? dataGrid, INamedTypeSymbol? hotkey, INamedTypeSymbol? form,
+        (INamedTypeSymbol Type, string Old, string New)[] renamed)
     {
         public (INamedTypeSymbol Type, string[] Names)[] Named { get; } = named;
 
@@ -826,5 +865,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         public INamedTypeSymbol? Hotkey { get; } = hotkey;
 
         public INamedTypeSymbol? Form { get; } = form;
+
+        public (INamedTypeSymbol Type, string Old, string New)[] Renamed { get; } = renamed;
     }
 }

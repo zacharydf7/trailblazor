@@ -21,3 +21,4 @@ TB013 | Usage | Warning | A data grid's parameters don't go together
 TB014 | Usage | Warning | A hotkey's keys can't be used as written
 TB015 | Usage | Warning | A form has OnSubmit beside OnValidSubmit or OnInvalidSubmit
 TB016 | Usage | Warning | A TelemetryName is built from data
+TB017 | Usage | Warning | A parameter was renamed
