@@ -1,0 +1,121 @@
+using Trailblazor.Docs.Examples;
+
+namespace Trailblazor.BrowserTests;
+
+// Every docs example, on its component page, must fit its frame, show what it holds without cutting it off and log no
+// errors: at a desktop width in the dark theme and at a phone's in the light one, as the 2026-11-23 screenshot sweep
+// looked at them.
+public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
+{
+    private readonly List<string> _errors = [];
+
+    private static readonly Dictionary<string, (BrowserNewContextOptions Options, string Theme)> Views = new()
+    {
+        ["desktop"] = (new() { ViewportSize = new() { Width = 1440, Height = 900 } }, "dark"),
+        ["phone"] = (new() { ViewportSize = new() { Width = 390, Height = 844 }, HasTouch = true }, "light"),
+    };
+
+    // Sections that overflow their frame or cut off what they hold on purpose, or until a design choice settles them.
+    private static readonly (string Example, string Section, string Reason)[] Allowed =
+    [
+        ("field-row", "labels-beside", "A field row keeps its items on one line, so on a phone the two place names "
+            + "and the button leave each box narrower than its value."),
+    ];
+
+    // Examples whose picture fails to load on purpose, to show its fallback, name it missing-*.
+    private const string MissingPicture = "/missing-";
+
+    public static TheoryData<string, string, string> ExamplesInEachView => new(
+        from browser in AllBrowsers.Names
+        from example in ExampleCatalog.All
+        from view in Views.Keys
+        select (browser, example.Name, view));
+
+    protected override Task PreparePageAsync(IPage page)
+    {
+        page.Console += (_, message) =>
+        {
+            if (message.Type == "error" && !message.Location.Contains(MissingPicture, StringComparison.Ordinal))
+            {
+                AddError($"{message.Text} at {message.Location}");
+            }
+        };
+        page.PageError += (_, error) => AddError(error);
+        return Task.CompletedTask;
+    }
+
+    [Theory, MemberData(nameof(ExamplesInEachView))]
+    public async Task Example_ShouldFitItsFrameWithNothingCutOffOrLogged_WhenShownInEachView(string browser,
+        string example, string view)
+    {
+        var (options, theme) = Views[view];
+        var page = await OpenDocsAsync(browser, $"components/{example}", options);
+        // The search box's script attaches once the app is interactive, which the prerendered page isn't.
+        await page.Locator("#docs-search input[data-ready]")
+            .WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        await Expect(page.Locator(".tb-data-grid--loading")).ToHaveCountAsync(0);
+        await page.EvaluateAsync("() => document.fonts.ready");
+        await SetThemeAsync(page, theme);
+        await WaitForFadesAsync(page);
+
+        var problems = (await page.EvaluateAsync<Problem[]>(Problems))
+            .Where(problem => !Allowed.Any(allowed => allowed.Example == example && allowed.Section == problem.Section))
+            .Select(problem => $"{problem.Section}: {problem.Text}").ToList();
+
+        lock (_errors)
+        {
+            Assert.True(_errors.Count == 0, string.Join(Environment.NewLine, _errors));
+        }
+
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    private void AddError(string error)
+    {
+        lock (_errors)
+        {
+            _errors.Add(error);
+        }
+    }
+
+    private sealed class Problem
+    {
+        public string Section { get; set; } = "";
+
+        public string Text { get; set; } = "";
+    }
+
+    // A frame overflows when its content is wider than it, and an element cuts off what it holds when it hides its
+    // overflow and has more than fits. An element that ends its text with an ellipsis or clamps it to some lines means
+    // to, and a box a pixel or two across is a visually hidden label, which is meant to clip.
+    private const string Problems = """
+        () => {
+            const hides = value => value === 'hidden' || value === 'clip';
+            const shown = element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+            const name = element => element.localName + [...element.classList].map(each => `.${each}`).join('');
+            const problems = [];
+            for (const stage of document.querySelectorAll('.docs-example__stage')) {
+                const section = stage.parentElement.querySelector('.docs-example__code').id.slice('code-'.length);
+                if (stage.scrollWidth > stage.clientWidth + 1) {
+                    const by = stage.scrollWidth - stage.clientWidth;
+                    problems.push({ section, text: `overflows its frame by ${by}px` });
+                }
+
+                for (const element of stage.querySelectorAll('*')) {
+                    if (!shown(element) || element.clientWidth <= 2 || element.clientHeight <= 2) continue;
+                    const style = getComputedStyle(element);
+                    if (style.textOverflow === 'ellipsis' || (style.webkitLineClamp ?? 'none') !== 'none') continue;
+                    const wide = hides(style.overflowX) && element.scrollWidth > element.clientWidth + 1;
+                    const tall = hides(style.overflowY) && element.scrollHeight > element.clientHeight + 1;
+                    if (wide || tall) {
+                        const sizes = `${element.scrollWidth}x${element.scrollHeight} in `
+                            + `${element.clientWidth}x${element.clientHeight}`;
+                        problems.push({ section, text: `${name(element)} cuts off what it holds: ${sizes}` });
+                    }
+                }
+            }
+
+            return problems;
+        }
+        """;
+}

@@ -68,7 +68,10 @@ An issue is done when all of these hold:
   page's Testing section shows a whole test of one of its examples, in bUnit and in Playwright: see
   [the test a page shows](#the-test-a-page-shows).
 - Beside the axe checks, `DarkSurfaceTests` checks in each palette that a surface and a card at the low, medium and high
-  elevations stand apart from a dark page by their color or their edge.
+  elevations stand apart from a dark page by their color or their edge. `ExampleLayoutTests` opens every component page
+  of the published docs site at 1440 pixels wide in the dark theme and at 390 in the light one, and fails when an
+  example is wider than its frame, when an element that hides its overflow cuts off what it holds, or when the page
+  logs an error. A section that overflows or clips on purpose goes in the class's `Allowed` list, with the reason.
 - A docs review reads the component's page and API page against the [docs checklist](#docs-checklist), alongside the
   code and prose reviews, and every item is ticked or marked "n/a" with a reason.
 - The change follows the conventions: American English, comments only for real constraints, test names
