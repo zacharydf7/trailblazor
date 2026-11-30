@@ -229,10 +229,11 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     /// <summary>A label this field's use is counted under, such as <c>"email"</c>, so the app can see how people use
     /// it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders, and
     /// in <c>trailblazor.field.invalid</c> each time its <see cref="TbForm"/> is submitted while it has an error. A
-    /// checkbox, switch, select or list box also counts each change or choice, and an autocomplete's or a mention
-    /// input's search, or a rich text editor's mention search, that fails, in <c>trailblazor.control.failed</c>, and
-    /// runs each such search in a span from the <c>Trailblazor</c> source. Its value is never recorded. It names what
-    /// the field holds, never the user.</summary>
+    /// checkbox, switch, select or list box also counts each change or choice. A field that calls the app's code, such
+    /// as an autocomplete's search, a tree select's lazy load, a file upload or a rich text editor's image upload,
+    /// counts a call that fails in <c>trailblazor.control.failed</c>, runs each call in a span from the
+    /// <c>Trailblazor</c> source and times it in <c>trailblazor.load.duration</c>. Its value is never recorded. It
+    /// names what the field holds, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 

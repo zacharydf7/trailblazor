@@ -712,7 +712,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <c>collapse</c>, <c>edit</c>, <c>open_detail</c>, <c>close_detail</c>, <c>export_csv</c>,
     /// <c>export_excel</c> or <c>export_pdf</c> each time the user does one. A <see cref="DataProvider"/> that fails
     /// to load the rows is counted in <c>trailblazor.control.failed</c> as <c>load</c>, and a failed export as
-    /// <c>export</c>, and each call for the rows shown runs in a span from the <c>Trailblazor</c> source. Which column,
+    /// <c>export</c>, and each call for the rows shown runs in a span from the <c>Trailblazor</c> source and is timed in
+    /// <c>trailblazor.load.duration</c>. Which column,
     /// filter value, page, group, rows or value is never recorded. It names the grid, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }

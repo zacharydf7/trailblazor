@@ -203,7 +203,8 @@ public partial class TbSmartPaste
         var call = Telemetry.StartCall(TelemetryName, "extract");
         try
         {
-            var values = await Extract!(request, _gone.Token);
+            var values = await Extract!(request, _gone.Token)
+                ?? throw new InvalidOperationException($"{nameof(Extract)} returned null.");
             call?.Finish("succeeded");
             return values;
         }

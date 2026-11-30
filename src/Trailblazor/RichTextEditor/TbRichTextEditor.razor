@@ -356,7 +356,8 @@
     /// token to any other work too: it's canceled if the dialog closes first, as when the user cancels. With this and
     /// <see cref="RichTextBlocks.Images"/> in <see cref="Blocks"/>, the toolbar gets an Image button that opens a
     /// dialog to choose the file and give its alt text, or mark it decorative. The URL must be one
-    /// <see cref="ImageSchemes"/> allows.</summary>
+    /// <see cref="ImageSchemes"/> allows. A failure is logged as a warning, and counted in
+    /// <c>trailblazor.control.failed</c> when the editor has a <c>TelemetryName</c>.</summary>
     [Parameter]
     public Func<IBrowserFile, CancellationToken, Task<string>>? UploadImage { get; set; }
 

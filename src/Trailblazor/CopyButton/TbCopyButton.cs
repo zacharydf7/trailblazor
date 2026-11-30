@@ -45,8 +45,8 @@ public partial class TbCopyButton : IDisposable
     /// <summary>A label this button is counted under, such as <c>"install-command"</c>, through the
     /// <c>Trailblazor</c> meter: in <c>trailblazor.control.shown</c> when it first renders interactively, and in
     /// <c>trailblazor.control.used</c> with the action <c>copied</c> for each copy, and in
-    /// <c>trailblazor.control.failed</c> with the action <c>copy</c> when the browser refuses one. The text it copies is
-    /// never recorded.</summary>
+    /// <c>trailblazor.control.failed</c> with the action <c>copy</c> when the browser refuses one. The text it copies
+    /// is never recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 

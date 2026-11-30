@@ -8932,10 +8932,10 @@ public static class ExampleCatalog
                     + "`TelemetryName`, each `MentionSearch` call, failed or not, runs in a span from the "
                     + "`Trailblazor` source (see [tracing](guides/telemetry#tracing)), and how long it took is "
                     + "recorded in `trailblazor.load.duration` with the action `search`.",
-                "An `UploadImage` that fails is counted in `trailblazor.control.failed` with the action `upload`, and "
-                    + "logged as a warning whether or not the editor has a `TelemetryName`. With a `TelemetryName`, "
-                    + "each call runs in a `TbRichTextEditor upload` span, and how long it took is recorded in "
-                    + "`trailblazor.load.duration` with the action `upload`.",
+                "An `UploadImage` that fails is counted in `trailblazor.control.failed`, with the action `upload`, when "
+                    + "the editor has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, "
+                    + "each call runs in a `TbRichTextEditor upload` span from the `Trailblazor` source, and how long "
+                    + "it took is recorded in `trailblazor.load.duration` with the action `upload`.",
             ],
         },
         new("markdown-editor", "Markdown editor", ExampleCategory.Inputs,
@@ -10578,10 +10578,12 @@ public static class ExampleCatalog
             Target = new("combobox", "Trail Choose a trail"),
             Telemetry =
             [
-                "A `LoadChildren` that throws counts in `trailblazor.control.failed` with the action `load`, under the "
-                    + "field's `TelemetryName` and its own component name, and is traced as a span such as "
-                    + "`TbTreeSelect load`. How long each load took is recorded in `trailblazor.load.duration` with "
-                    + "the action `load`. The items it loads are never recorded.",
+                "With a `TelemetryName`, a `LoadChildren` that throws counts in `trailblazor.control.failed` with the "
+                    + "action `load`, under the field's name and `trailblazor.component` `TbTreeSelect` or "
+                    + "`TbMultiTreeSelect` rather than the tree inside it. Each load runs in a span such as "
+                    + "`TbTreeSelect load`, and how long it took is recorded in `trailblazor.load.duration` with the "
+                    + "action `load`. A failure is logged as a warning either way. The items it loads are never "
+                    + "recorded.",
             ],
             Blocks = ["tb-tree-select"],
             DataParts =

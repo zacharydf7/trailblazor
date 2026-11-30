@@ -877,6 +877,19 @@ public class TbSmartPasteTests : BunitContext
     }
 
     [Fact]
+    public async Task PasteAsync_ShouldShowItFailedAndCountTheFailure_WhenExtractReturnsNull()
+    {
+        using var telemetry = this.CollectTelemetry();
+        _model = (_, _) => Task.FromResult<IReadOnlyDictionary<string, string>>(null!);
+        var cut = RenderForm(paste: ("TelemetryName", "permit-paste"));
+
+        await cut.Tb().SmartPaste().PasteAsync(Signature);
+
+        Assert.Equal("Couldn't fill the form", cut.Tb().SmartPaste().Status);
+        Assert.Single(telemetry.Failed("permit-paste", "extract"));
+    }
+
+    [Fact]
     public async Task Telemetry_ShouldTimeTheExtractAndCountNoFailure_WhenTheModelAnswers()
     {
         using var telemetry = this.CollectTelemetry();

@@ -51,7 +51,7 @@ internal sealed class ControlTelemetry(IServiceProvider services, Type component
         }
     }
 
-    // A call to the app's data, traced and timed for a control with a TelemetryName; Finish ends it.
+    // A call to the app's code, traced and timed for a control with a TelemetryName; Finish ends it.
     public TelemetryCall? StartCall(string? telemetryName, string action)
     {
         if (telemetryName is null || Service is not { } service)
@@ -60,7 +60,8 @@ internal sealed class ControlTelemetry(IServiceProvider services, Type component
         }
 
         var time = services.GetService<TimeProvider>() ?? TimeProvider.System;
-        return new(service, telemetryName, component, action, time, service.StartSpan(telemetryName, component, action));
+        var span = service.StartSpan(telemetryName, component, action);
+        return new(service, telemetryName, component, action, time, span);
     }
 
     public void Invalid(string? telemetryName)

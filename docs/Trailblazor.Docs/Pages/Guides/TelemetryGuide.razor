@@ -173,11 +173,9 @@
                 error, so the fields people trip over stand out. A <code>Revealable</code> text field also counts as
                 used, with the action <code>reveal</code>, each time its password is shown. An autocomplete or a
                 mention input counts a <code>Search</code> that fails in <code>trailblazor.control.failed</code>, and
-                how long each search took in <code>trailblazor.load.duration</code> with the action
-                <code>search</code>, and
-                a file upload an <code>Upload</code> that fails, with the action <code>upload</code>, timing each
-                upload in <code>trailblazor.load.duration</code>. A rich text editor counts and times its
-                <code>UploadImage</code> the same way.
+                records how long each search took in <code>trailblazor.load.duration</code>, both with the action
+                <code>search</code>. A file upload does the same for its <code>Upload</code>, with the action
+                <code>upload</code>, and so does a rich text editor for its <code>UploadImage</code>.
                 No value is ever recorded.
             </li>
             <li>
@@ -264,8 +262,8 @@
                 <code>collapse</code>, <code>select</code>, <code>check</code>, <code>activate</code> or
                 <code>move</code>. A <code>LoadChildren</code> that fails counts in
                 <code>trailblazor.control.failed</code>, as does a tree select's, under the tree select's name, and
-                each load records how long it took in <code>trailblazor.load.duration</code>. For grids and trees alike, what code does, such as opening
-                rows or scrolling to one, isn't counted.
+                each load records how long it took in <code>trailblazor.load.duration</code>. For grids and trees
+                alike, what code does, such as opening rows or scrolling to one, isn't counted.
             </li>
         </ul>
 
@@ -363,9 +361,9 @@
             view's or tree select's <code>LoadChildren</code>, an autocomplete's or a mention input's
             <code>Search</code>, a rich text editor's <code>MentionSearch</code> and <code>UploadImage</code>, a file
             upload's <code>Upload</code>, an AI prompt's <code>Generate</code>, a smart paste's
-            <code>Extract</code>, and an async content region's <code>Load</code>. Each call is a span named for the component and what it does, such as
-            <code>TbDataGrid load</code>, so your own database or HTTP spans nest under it and a slow grid leads to its
-            query. Listen to the <code>Trailblazor</code> source beside the meter:
+            <code>Extract</code>, and an async content region's <code>Load</code>. Each call is a span named for the
+            component and what it does, such as <code>TbDataGrid load</code>, so your own database or HTTP spans nest
+            under it and a slow grid leads to its query. Listen to the <code>Trailblazor</code> source beside the meter:
         </TbText>
         <CodeBlock Label="Program.cs" Code="@Tracing" />
         <ul class="docs-notes">
@@ -390,6 +388,7 @@
                 Unlike the counts, spans don't wait for the page to be interactive. A grid, a tree view's open rows or
                 a static page's async content region that loads on the server is traced there, so a prerendered grid
                 or tree gives two spans, one for each load, unless a <code>PrerenderKey</code> keeps what it loaded.
+                Load times are recorded in the same places, so such a grid also records two.
             </li>
             <li>
                 A WebAssembly client exports its spans only if it sets up tracing as it does the meter below, with
@@ -544,14 +543,15 @@
             "`trailblazor.control.used` by `trailblazor.action`: sorts and page sizes to set better defaults, "
             + "expands and moves to see how a tree is used."),
         new("Failing data", "Which lists and searches fail, and how often?",
-            "Data grids, tree views, async content, autocompletes, mention inputs, file uploads, AI prompts and "
-            + "smart paste.",
+            "Data grids, tree views, tree selects, async content, autocompletes, mention inputs, rich text editors, "
+            + "file uploads, AI prompts and smart paste.",
             "`trailblazor.control.failed` by name and `trailblazor.action` (`load`, `search`, `upload`, "
             + "`generate`, `extract` or a grid's `export`). "
             + "Each failure is "
             + "also a warning in the app's log, with the exception."),
         new("Slow data", "Which sections keep people waiting?",
-            "Async content regions, data grids, tree views, autocompletes and mention inputs.",
+            "Async content regions, data grids, tree views, tree selects, autocompletes, mention inputs, rich text "
+            + "editors, file uploads, AI prompts and smart paste.",
             "`trailblazor.load.duration` by name and `trailblazor.action` (`load`, `search`, `upload`, `generate` "
             + "or `extract`): the loads to speed up or cache first, the searches that make a field feel slow, and "
             + "how long people wait on a model."),

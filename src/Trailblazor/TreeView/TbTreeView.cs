@@ -373,7 +373,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// <c>collapse</c>, <c>select</c>, <c>check</c>, <c>activate</c>, <c>move</c> or <c>rename</c> each time the user
     /// does one.
     /// A <see cref="LoadChildren"/> that fails is counted in <c>trailblazor.control.failed</c>, and each call runs in
-    /// a span from the <c>Trailblazor</c> source. Opening rows from
+    /// a span from the <c>Trailblazor</c> source and is timed in <c>trailblazor.load.duration</c>. Opening rows from
     /// code isn't counted, and which rows is never recorded. It names the tree, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
