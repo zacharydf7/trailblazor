@@ -176,12 +176,7 @@ public partial class SeededPaletteTests
     [Fact]
     public void ContrastProblems_ShouldBeNone_WhenSeededWithTheStylesheetsSeriesColors()
     {
-        string Shade(int slot, bool dark)
-        {
-            var declared = Regex.Match(Css, $@"--tb-chart-series-{slot}: ([^;]+);").Groups[1].Value;
-            var pair = Regex.Match(declared, @"^light-dark\((.+), (.+)\)$");
-            return Resolve(pair.Success ? pair.Groups[dark ? 2 : 1].Value : declared);
-        }
+        string Shade(int slot, bool dark) => ChartColorTests.Token($"--tb-chart-series-{slot}", dark).ToCss();
 
         var palette = Seeded(new()
         {
@@ -204,13 +199,25 @@ public partial class SeededPaletteTests
     }
 
     [Fact]
+    public void Seeds_ShouldBeEqual_WhenTheirChartColorsAreTheSameInTheSameOrder()
+    {
+        PaletteSeeds Seeds(params string[] chart) => new() { Primary = "#1F5FAD", Chart = [.. chart] };
+
+        Assert.Equal(Seeds("#1F5FAD", "#C2410C"), Seeds("#1F5FAD", "#C2410C"));
+        Assert.Equal(Seeds("#1F5FAD", "#C2410C").GetHashCode(), Seeds("#1F5FAD", "#C2410C").GetHashCode());
+        Assert.NotEqual(Seeds("#1F5FAD", "#C2410C"), Seeds("#C2410C", "#1F5FAD"));
+        Assert.NotEqual(Seeds("#1F5FAD"), new PaletteSeeds { Primary = "#1F5FAD" });
+        Assert.NotEqual(Seeds("#1F5FAD"), Seeds("#1F5FAD") with { Neutral = "#5B6472" });
+    }
+
+    [Fact]
     public void Build_ShouldThrow_WhenThereAreMoreDarkChartColorsThanLightOnes()
     {
         var palette = new Palette("brand") { Seeds = new() { Primary = "#1F5FAD", ChartDark = ["#5B8FD6"] } };
 
         var error = Assert.Throws<ArgumentException>(() => SeededPalette.Build(palette));
 
-        Assert.Contains("ChartDark has 1 colors and Chart 0", error.Message);
+        Assert.Contains("ChartDark has more colors (1) than Chart (0)", error.Message);
     }
 
     [Fact]

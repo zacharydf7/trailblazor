@@ -23,15 +23,16 @@ public class TbPieChartTests : BunitContext
     private sealed record Pass(string Kind, double? Sold);
 
     [Fact]
-    public void Render_ShouldMarkTheNinthAndTenthSlicesAndKeysAsRepeats_WhenGivenTenItems()
+    public void Render_ShouldMarkSlicesPastTheEighthAsRepeats_WhenTheyHaveNoToneOfTheirOwn()
     {
-        var cut = RenderPie(items: [.. Enumerable.Range(1, 10).Select(number => new Pass($"Hut {number}", number))]);
+        var cut = RenderPie(more => more.Add(chart => chart.ItemTone, pass => pass.Kind == "Hut 10" ? Tone.Info : null),
+            [.. Enumerable.Range(1, 10).Select(number => new Pass($"Hut {number}", number))]);
 
         Assert.Equal(["tb-pie__slice tb-chart__series--8", "tb-pie__slice tb-chart__series--1 tb-chart__series--repeat",
-            "tb-pie__slice tb-chart__series--2 tb-chart__series--repeat"],
+            "tb-pie__slice tb-chart__series--2 tb-chart__tone--info"],
             cut.FindAll("svg.tb-chart__marks path").Skip(7).Select(slice => slice.ClassName));
-        Assert.Equal("tb-chart__key tb-chart__series--2 tb-chart__series--repeat",
-            cut.FindAll("[data-part=legend] svg")[9].ClassName);
+        Assert.Equal("tb-chart__key tb-chart__series--1 tb-chart__series--repeat",
+            cut.FindAll("[data-part=legend] svg")[8].ClassName);
     }
 
     [Fact]

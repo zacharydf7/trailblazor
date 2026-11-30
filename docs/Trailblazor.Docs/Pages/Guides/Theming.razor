@@ -429,18 +429,19 @@
         <TbText>
             On both ramps, more is further from the surface: the steps run light to dark in light mode and dark to light
             in dark mode. Sequential steps 5 to 9 and diverging steps 1, 2, 8 and 9 have 3:1 contrast against the
-            surface. The other steps are pale, so use them for marks with their values written on them, or that the
-            reader doesn't need to pick out alone. A series takes a step through its <code>Color</code>, as the
-            chart's <a href="components/chart#ramps">Colors for values in order</a> shows. Set a token on the root, or
-            on an element, to change it there.
+            surface. The other steps are close to the surface's color, so use them for marks with their values
+            written on them, or for marks the reader doesn't need to pick out on their own. A series takes a step
+            through its <code>Color</code>, as the chart's <a href="components/chart#ramps">Colors for values in
+            order</a> shows. Set a token on the root, or on an element, to change it there.
         </TbText>
         <TbText>
-            A built-in palette leaves the chart colors as they are. To give a brand's charts its own series colors, give
-            its seeded palette <code>Chart</code>: the first color is the first series', and so on, up to eight. A
-            series past the list keeps the stylesheet's color, so give all eight for a chart of many series. Each
-            dark form is <code>ChartDark</code>'s color in the same place, or a lighter form of the light one. Choose
-            colors that neighbors can tell apart without telling red from green, and that each have 3:1 contrast
-            against the surface in both modes; Trailblazor warns of any that don't.
+            A built-in palette leaves the chart colors as they are. To give a brand's charts their own series colors,
+            set <code>Chart</code> on its seeded palette: the first color is the first series', and so on, up to
+            eight. A series past the list keeps the stylesheet's color, so give all eight for a chart of many series.
+            Each dark form is <code>ChartDark</code>'s color in the same place, or a lighter form of the light one.
+            Choose colors that stay easy to tell from their neighbors in the order for people with red-green color
+            blindness, and that each have 3:1 contrast against the background and the surface in both modes;
+            Trailblazor warns of any that don't.
         </TbText>
         <CodeBlock Label="Program.cs" Code="@ChartSeeds" />
 
@@ -678,7 +679,7 @@
                 Seeds = new()
                 {
                     Primary = "#1F5FAD",
-                    Chart = ["#1F5FAD", "#C2410C", "#0F766E", "#7C3AED", "#B45309", "#BE185D", "#4D7C0F", "#0369A1"],
+                    Chart = ["#1F5FAD", "#C2410C", "#0F766E", "#B45309", "#7C3AED", "#BE185D", "#0369A1", "#4D7C0F"],
                 },
             });
         """;

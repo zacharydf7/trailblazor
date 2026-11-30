@@ -26,7 +26,7 @@ Familiar apps: Excel and Google Sheets pie charts, Grafana pie panels
 - [x] On a narrow page the pie is as wide as its container, still square, and its legend is under it. `PieChartTests.Pie_ShouldStaySquareAboveItsLegend_WhenThePageIsNarrow`
 - [x] A donut shows the app's content in the middle of its hole. `PieChartTests.Donut_ShouldShowItsContentInTheHoleAndHaveNoSliceThere_WhenDrawn`
 - [x] A slice with a tone is drawn in the tone's color, as are its legend key and its tooltip's key. `PieChartTests.Tone_ShouldColorItsSliceItsLegendKeyAndItsTooltipKey_WhenAnItemHasOne`
-- [x] A slice past the eighth takes the color of the slice eight before it, as a tint inside an outline of that color, as does its legend key. `TbPieChartTests.Render_ShouldMarkTheNinthAndTenthSlicesAndKeysAsRepeats_WhenGivenTenItems`, `ChartColorTests.RepeatedSeries_ShouldBeDashedOrOutlined_WhenPastTheEighth`
+- [x] A slice past the eighth takes the color of the slice eight before it, as a tint inside an outline of that color, as does its legend key, unless it has a tone. `TbPieChartTests.Render_ShouldMarkSlicesPastTheEighthAsRepeats_WhenTheyHaveNoToneOfTheirOwn`, `ChartColorTests.RepeatedSeries_ShouldBeDashedOrOutlined_WhenPastTheEighth`
 - [x] An item whose value is missing, zero or below zero has no slice and no legend entry, and the others keep their colors. `TbPieChartTests.Render_ShouldLeaveAnItemOutOfThePieAndTheLegend_WhenItsValueIsMissingOrNotAboveZero`, `ChartArcTests.Slices_ShouldLeaveAValueOut_WhenItIsMissingOrNotAboveZero`
 
 ## Touch

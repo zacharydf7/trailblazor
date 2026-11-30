@@ -1106,16 +1106,18 @@ public static class ExampleCatalog
                     + "amber, for answers either side of a middle, and `--tb-chart-sequential-1` to `-9` run through "
                     + "one blue from the least to the most, for amounts such as a range of heights. Steps 1, 2, 8 and "
                     + "9 of the diverging ramp and steps 5 to 9 of the sequential one have 3:1 contrast against the "
-                    + "surface; the others are pale, so use them for marks with their values written on them. The "
-                    + "theming guide's [Chart colors](guides/theming#chart-colors) lists every step.",
+                    + "surface; the others are close to the surface's color, so use them for marks with their values "
+                    + "written on them, as `ShowValues` does. The theming guide's "
+                    + "[Chart colors](guides/theming#chart-colors) lists every step.",
                     typeof(ChartRampExample)),
                 new("many-series", "More than eight series", "The theme has eight series colors, so a ninth series "
                     + "takes the first one's color again, and a tenth the second one's. A series past the eighth is "
-                    + "drawn so it differs by more than its color: a line, or an area's line, is dashed, and a bar, a "
-                    + "slice or a marker is a pale fill inside an outline of its color, as Ivy and Juniper are here. "
-                    + "Its legend key is drawn the same way. A seventeenth series looks like the ninth, so fold small "
-                    + "series into one, such as \"Other\", or split them across charts: past about eight, series are "
-                    + "hard to tell apart however they're drawn.", typeof(ChartManySeriesExample)),
+                    + "drawn so it differs by more than its color: a line, or an area's line, is dashed, a bar or a "
+                    + "filled marker is a tint inside an outline of its color, as Ivy and Juniper are here, and a "
+                    + "ring marker is dashed. Its legend key is drawn the same way. A series with a `Tone` or a "
+                    + "`Color` of its own repeats no color and is drawn as usual. A seventeenth series looks like the "
+                    + "ninth, so fold small series into one, such as \"Other\", or split them across charts.",
+                    typeof(ChartManySeriesExample)),
                 new("references", "Reference lines and bands", "A `TbReferenceLine` draws a dashed line across the "
                     + "plot at a `Value` of the value axis, such as a target or a limit, and a `TbReferenceBand` "
                     + "tints the plot between its `From` and its `To`, such as a usual range. Each needs a `Name`, "
@@ -1403,9 +1405,9 @@ public static class ExampleCatalog
                     + "The plot has half that gap as room at each end while a bar series shows, unless the axis "
                     + "has a `Min` or a `Max` there.") { Pitfall = true },
                 new("Series take the theme's eight series colors in the order they first render, and a ninth starts "
-                    + "over at the first. A series inside an `@if` that shows later goes last, in the legend and the "
-                    + "table too. Past four or five series a chart is hard to read; show fewer, or several small "
-                    + "charts."),
+                    + "over at the first, dashed or outlined, as More than eight series shows. A series inside an "
+                    + "`@if` that shows later goes last, in the legend and the table too. Past four or five series a "
+                    + "chart is hard to read; show fewer, or several small charts."),
                 new("In the light theme some tones are close to a series color: info to the first series' blue, "
                     + "warning to the second's amber and success to the fourth's green, and primary may be too, "
                     + "depending on the app's primary color. Beside that series, or as an item's tone in it, such "
@@ -1655,9 +1657,7 @@ public static class ExampleCatalog
                 new("donut", "Donut", "`Donut` leaves a hole in the middle, and what is inside the component shows "
                     + "there, such as the total. Keep it to a few words: it has about half the pie's width.",
                     typeof(PieChartDonutExample)),
-                new("tones", "Tones", "Slices take the theme's eight series colors in the order of the items. A "
-                    + "ninth slice takes the first color again, as a pale fill inside an outline of it, but a pie of "
-                    + "more than about six slices is hard to read, so fold the smallest into one. "
+                new("tones", "Tones", "Slices take the theme's eight series colors in the order of the items. "
                     + "`ItemTone` gives single items a tone's color in place of that, such as danger for closed "
                     + "trails. The legend names the slice, so the tone is never the only thing that tells it apart.",
                     typeof(PieChartToneExample)),
@@ -1729,6 +1729,8 @@ public static class ExampleCatalog
                     + "keys reach every slice, and the legend and the data table give every share.",
                 "A line in the surface's color parts the slices, and the eight series colors each have 3:1 contrast "
                     + "against the surface in both themes.",
+                "A slice past the eighth has the color of the slice eight before it, as a tint inside an outline of "
+                    + "that color, and so does its legend key, so the two don't differ by color alone.",
                 "In forced-colors mode, such as Windows high contrast, slices are filled, hollow, dashed or dotted "
                     + "in the system's text color, with the legend's keys drawn the same way. There are only "
                     + "four styles, so a fifth slice looks like the first, and a slice with a tone looks like any "
@@ -1770,7 +1772,8 @@ public static class ExampleCatalog
                     + "up to exactly 100%. A share under 1% shows one decimal."),
                 new("Slices take the theme's eight series colors by their item's place in `Items`, so an item "
                     + "keeps its color when another's value drops to zero. A ninth item starts over at the first "
-                    + "color, which is one more reason to keep to a few.") { Pitfall = true },
+                    + "color, as a tint inside an outline of it, which is one more reason to keep to a few.")
+                    { Pitfall = true },
                 new("In the light theme some tones are close to a series color: info to the first slice's blue, "
                     + "warning to the second's amber and success to the fourth's green. A slice with such a tone "
                     + "is hard to tell from the slice that has that color, so pick another tone. Success and "

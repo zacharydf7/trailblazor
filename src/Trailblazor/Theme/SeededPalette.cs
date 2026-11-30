@@ -80,8 +80,8 @@ internal sealed class SeededPalette
         var chartDark = seeds.ChartDark ?? [];
         if (chartDark.Count > chart.Count)
         {
-            throw new ArgumentException($"{nameof(PaletteSeeds.ChartDark)} has {chartDark.Count} colors and "
-                + $"{nameof(PaletteSeeds.Chart)} {chart.Count}: give each dark color its light one.", nameof(seeds));
+            throw new ArgumentException($"{nameof(PaletteSeeds.ChartDark)} has more colors ({chartDark.Count}) than "
+                + $"{nameof(PaletteSeeds.Chart)} ({chart.Count}): give each dark color its light one.", nameof(seeds));
         }
 
         for (var slot = 0; slot < chart.Count; slot++)

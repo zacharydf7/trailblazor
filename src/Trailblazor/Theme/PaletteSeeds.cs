@@ -80,18 +80,34 @@ public sealed record PaletteSeeds
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? InfoDark { get => _infoDark; init => _infoDark = Checked(value); }
 
-    /// <summary>The colors of a chart's first series in light mode, in order: up to eight, for
+    /// <summary>The light-mode colors of a chart's series, in order: up to eight, for
     /// <c>--tb-chart-series-1</c> to <c>--tb-chart-series-8</c>. A series past the list keeps the stylesheet's color.
     /// Give each 3:1 contrast against the surface. Defaults to the stylesheet's eight.</summary>
     /// <exception cref="ArgumentException">There are more than eight, or one isn't a hex or <c>oklch()</c>
     /// color.</exception>
     public IReadOnlyList<string>? Chart { get => _chart; init => _chart = CheckedList(value); }
 
-    /// <summary>The chart's series colors in dark mode, in the order of <see cref="Chart"/> and no more of them. A
-    /// color left out is a lighter form of the light one.</summary>
+    /// <summary>The chart's series colors in dark mode, in the same order as <see cref="Chart"/>. A color left out is
+    /// a lighter form of the light one. Giving more than <see cref="Chart"/> has throws an
+    /// <see cref="ArgumentException"/> when <see cref="TbThemeHead"/> builds the palette.</summary>
     /// <exception cref="ArgumentException">There are more than eight, or one isn't a hex or <c>oklch()</c>
     /// color.</exception>
     public IReadOnlyList<string>? ChartDark { get => _chartDark; init => _chartDark = CheckedList(value); }
+
+    /// <summary>Whether the other seeds have the same colors, with the chart colors in the same order.</summary>
+    public bool Equals(PaletteSeeds? other) => other is not null && _primary == other._primary
+        && _primaryDark == other._primaryDark && _secondary == other._secondary
+        && _secondaryDark == other._secondaryDark && _neutral == other._neutral && _success == other._success
+        && _successDark == other._successDark && _warning == other._warning && _warningDark == other._warningDark
+        && _danger == other._danger && _dangerDark == other._dangerDark && _info == other._info
+        && _infoDark == other._infoDark && Same(_chart, other._chart) && Same(_chartDark, other._chartDark);
+
+    /// <summary>A hash code that equal seeds share.</summary>
+    public override int GetHashCode() => HashCode.Combine(_primary, _primaryDark, _secondary, _neutral, _success,
+        _danger, _info, HashCode.Combine(_warning, _chart?.Count, _chartDark?.Count));
+
+    private static bool Same(IReadOnlyList<string>? one, IReadOnlyList<string>? other) =>
+        one is null ? other is null : other is not null && one.SequenceEqual(other);
 
     private static IReadOnlyList<string>? CheckedList(IReadOnlyList<string>? values,
         [System.Runtime.CompilerServices.CallerMemberName] string name = "")

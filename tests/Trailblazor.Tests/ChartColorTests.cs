@@ -76,7 +76,7 @@ public class ChartColorTests
     }
 
     // A token's color in one mode, from the palette's block when it declares the token and from :root otherwise.
-    private static OklchColor Token(string name, bool dark, string? block = null)
+    internal static OklchColor Token(string name, bool dark, string? block = null)
     {
         var declared = Regex.Match(block ?? "", $@"{name}: ([^;]+);") is { Success: true } inPalette
             ? inPalette.Groups[1].Value : Regex.Match(Css, $@"{name}: ([^;]+);").Groups[1].Value;

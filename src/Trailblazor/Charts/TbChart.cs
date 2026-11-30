@@ -779,9 +779,10 @@ public partial class TbChart<TItem>
     }
 
     // A series' classes: the color its position gives it, marked as a repeat once the colors start over, and its
-    // tone's color in place of that when it has one.
+    // tone's color in place of that when it has one. A series with a tone or a color of its own repeats nothing.
     private string Slot(int index) => ClassNames.Join($"tb-chart__series--{index % Slots + 1}",
-        index >= Slots ? "tb-chart__series--repeat" : null, ToneClass(_parts[index].Tone));
+        index >= Slots && _parts[index] is { Tone: null, Color: null } ? "tb-chart__series--repeat" : null,
+        ToneClass(_parts[index].Tone));
 
     private static string? ToneClass(Tone? tone) =>
         tone is { } one ? ClassNames.Modifier("tb-chart__tone", one) : null;
