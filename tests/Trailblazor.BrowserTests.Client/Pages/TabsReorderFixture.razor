@@ -30,6 +30,8 @@
     </TbTabs>
 </div>
 <p data-testid="legs">@string.Join(", ", _legs)</p>
+@* Room to scroll the page, so a row can sit at the window's top. *@
+<div style="block-size: 150vh"></div>
 
 @code {
     private readonly List<string> _stops = ["Trailhead", "Falls", "Lookout", "Lake"];

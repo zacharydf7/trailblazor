@@ -69,6 +69,33 @@ public class TabsReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldLeaveThePageWhereItIs_WhenATabInARowIsDraggedNearTheTopOfTheWindow(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await List(page, "Day plan").EvaluateAsync("list => scrollBy(0, list.getBoundingClientRect().top - 4)");
+        var scrolled = await page.EvaluateAsync<double>("() => scrollY");
+        Assert.True(scrolled > 0, "The page didn't scroll the row to the window's top.");
+        var lookout = (await Tab(page, "Day plan", "Lookout").BoundingBoxAsync())!;
+
+        await DragAsync(page, Tab(page, "Day plan", "Trailhead"), lookout.X + lookout.Width * 0.75f,
+            lookout.Y + lookout.Height / 2, async () =>
+            {
+                await Expect(Tab(page, "Day plan", "Lookout")).ToHaveAttributeAsync("data-drop", "after");
+                // Some frames, in which a drag near the window's top would scroll a page up.
+                await page.EvaluateAsync("""
+                    () => new Promise(done => {
+                        let frames = 20;
+                        const next = () => --frames ? requestAnimationFrame(next) : done();
+                        next();
+                    })
+                    """);
+                Assert.Equal(scrolled, await page.EvaluateAsync<double>("() => scrollY"));
+            });
+
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Falls, Lookout, Trailhead, Lake");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Drag_ShouldNeitherMoveNorSelectTheTab_WhenLetGoWhereItStartedOrStartedOnItsCloseMark(
         string browser)
     {

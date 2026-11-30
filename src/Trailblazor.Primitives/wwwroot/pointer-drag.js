@@ -15,7 +15,7 @@ const scrollSpeed = 0.4;
 const longestStep = 50;
 
 export function createPointerDrag(container, { itemSelector, ignoreSelector = null, ownsPress = target => true,
-    scrolls = true, scrollsSideways = () => false, onStart, onMove, onDrop, onCancel }) {
+    scrolls = true, scrollsSideways = () => false, scrollsDown = () => true, onStart, onMove, onDrop, onCancel }) {
     let pending = null;
     let drag = null;
     // Set when a drag ends, so the click that may follow doesn't also act on the row. That click comes before a timer
@@ -47,13 +47,17 @@ export function createPointerDrag(container, { itemSelector, ignoreSelector = nu
 
     // A drag near an edge of what scrolls keeps it scrolling, and rows passing the pointer count as moves. Only items
     // laid out side by side scroll sideways: a grid row's handle can sit in a box's start edge without the user asking.
+    // A row of tabs turns off scrolling up and down, since it can sit near the window's top or bottom.
     const scrollNearEdge = now => {
         const { scroller, sideways, pointer } = drag;
         const [box, across] = [boxOf(scroller), boxOf(sideways)];
         const before = [scroller.scrollTop, sideways.scrollLeft];
         const step = scrollSpeed * Math.min(Math.max(now - drag.scrolledAt, 0), longestStep);
         // Instant, since a page's smooth scrolling wouldn't have moved by the check below.
-        scroller.scrollBy({ top: towardEdge(pointer.clientY, box.top, box.bottom) * step, behavior: 'instant' });
+        if (scrollsDown()) {
+            scroller.scrollBy({ top: towardEdge(pointer.clientY, box.top, box.bottom) * step, behavior: 'instant' });
+        }
+
         if (scrollsSideways()) {
             const direction = towardEdge(pointer.clientX, across.left, across.right);
             sideways.scrollBy({ left: direction * step, behavior: 'instant' });

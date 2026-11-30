@@ -24,9 +24,16 @@ export function attachTabs(list, order, followsSelection) {
         }
 
         moving = true;
-        moved = { tab, at: [...list.children].indexOf(tab) };
+        const at = [...list.children].indexOf(tab);
+        moved = { tab, at };
         callDotNet(order, method, ...args).finally(() => {
             moving = false;
+            // A move the app didn't make leaves the tab in place, and no order report will come to clear it.
+            const headers = headerIds();
+            if (moved?.tab === tab && headers.indexOf(tab.id) === at
+                && anchorIds(headers).join(' ') === headers.join(' ')) {
+                moved = null;
+            }
         });
     };
     // Whether the moved tab just took its place, in view under the pointer or with the focus Blazor keeps on it.
@@ -44,7 +51,14 @@ export function attachTabs(list, order, followsSelection) {
         const key = reorderable() && tab.parentElement === list ? moveKey(list, event) : null;
         if (key) {
             event.preventDefault();
-            move(tab, 'OnMove', tab.id, key, nameOf(tab));
+            const [at, last] = [[...list.children].indexOf(tab), list.children.length - 1];
+            // A key that can't move the tab, such as Home on the first one, asks the server nothing.
+            const stays = at === 0 && ['ArrowUp', 'Home'].includes(key)
+                || at === last && ['ArrowDown', 'End'].includes(key);
+            if (!stays) {
+                move(tab, 'OnMove', tab.id, key, nameOf(tab));
+            }
+
             return;
         }
 
@@ -260,14 +274,14 @@ export function attachTabs(list, order, followsSelection) {
     sizes.observe(list);
     watchTabs();
 
+    const headerIds = () => [...list.querySelectorAll(':scope > [role="tab"]')].map(tab => tab.id);
+    // The tabs in the order the app renders them. Tabs nested in a panel leave anchors here too, but have no header.
+    const anchorIds = headers => [...list.parentElement.querySelectorAll('[data-part="tab-anchor"]')]
+        .map(anchor => anchor.dataset.tab).filter(id => headers.includes(id));
     let reported = null;
     const reportOrder = () => {
-        const headers = [...list.querySelectorAll(':scope > [role="tab"]')].map(tab => tab.id);
-        const known = new Set(headers);
-        // Tabs nested in a panel leave anchors here too, but have no header in this list.
-        const anchors = [...list.parentElement.querySelectorAll('[data-part="tab-anchor"]')]
-            .map(anchor => anchor.dataset.tab)
-            .filter(id => known.has(id));
+        const headers = headerIds();
+        const anchors = anchorIds(headers);
         // A tab added in its place is reported too, so the server stops waiting for its order.
         const ids = anchors.join(' ');
         if (anchors.length === headers.length && ids !== reported) {
@@ -316,6 +330,7 @@ export function attachTabs(list, order, followsSelection) {
         ignoreSelector: '[data-part="close"]',
         ownsPress: target => reorderable() && target.closest('[role="tab"]')?.parentElement === list,
         scrollsSideways: () => !inColumn(),
+        scrollsDown: () => inColumn(),
         onStart: tab => {
             dragged = tab;
             tab.dataset.dragging = '';
