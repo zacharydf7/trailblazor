@@ -6556,8 +6556,8 @@ public static class ExampleCatalog
                     + "fit. A fit sets the zoom itself, again whenever the box or the content resizes, until the user "
                     + "zooms, which sets the fit back to `None`. `ShowControls=\"false\"` leaves the controls to the "
                     + "app, as here. `DragToPan=\"false\"` leaves the box to scroll as any other does, for content "
-                    + "whose text people select, as [Zoom limits and selectable text](components/viewport#zoom-limits) "
-                    + "shows.", typeof(ViewportZoomExample)),
+                    + "whose text people select; [Zoom limits and selectable text](components/viewport#zoom-limits) "
+                    + "shows it.", typeof(ViewportZoomExample)),
                 new("zoom-limits", "Zoom limits and selectable text", "`MinZoom` and `MaxZoom` set how far the content "
                     + "zooms out and in, here from 50% to 200%, and `ZoomStep` what each zoom in multiplies the zoom "
                     + "by and each zoom out divides it by, here 1.5. With `DragToPan=\"false\"`, a drag selects the "
@@ -10562,7 +10562,7 @@ public static class ExampleCatalog
                     + "later, but the heading isn't part of the value. The value lists keys in tree order, except "
                     + "that with `LoadChildren` the keys of loaded items come after the rest. The filter, "
                     + "`LoadChildren` and `UnmatchedText` work as they do for one item. `InitialExpandDepth` sets "
-                    + "how many levels start open, here the first.",
+                    + "how many levels start open, here one.",
                     typeof(MultiTreeSelectExample)),
                 new("limit", "A limit on choices", "`MaxSelected` caps how many items a `TbMultiTreeSelect` takes. "
                     + "Each item whose check would pass the limit is disabled until another is unchecked. With "
