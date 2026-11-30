@@ -22,8 +22,7 @@ public partial class ComingFromGuideTests : DocsTest
         var tokens = code.SelectMany(text => CustomProperties().Matches(text)).Select(match => match.Value)
             .Where(token => !token.Contains('*'));
         var names = code.Select(text => CustomProperties().Replace(text, ""))
-            .Select(text => Quoted().Replace(ElementText().Replace(text, "><"),
-                quoted => quoted.Value.StartsWith('=') ? $" {quoted.Value[2..^1]} " : " "))
+            .Select(text => AttributeValue().Replace(ElementText().Replace(text, "><"), " $1 "))
             .SelectMany(text => Name().Matches(text)).Select(match => match.Value);
 
         Assert.NotEmpty(code);
@@ -102,9 +101,9 @@ public partial class ComingFromGuideTests : DocsTest
     [GeneratedRegex(">[^<]*<")]
     private static partial Regex ElementText();
 
-    // An attribute's value, such as ="Tone.Danger", holds names; a C# string, such as "Saved" in Show("Saved"), doesn't.
-    [GeneratedRegex("=?\"[^\"]*\"")]
-    private static partial Regex Quoted();
+    // An attribute's value, such as Tone="Tone.Danger", is unquoted so that two attributes don't run together.
+    [GeneratedRegex("=\"([^\"]*)\"")]
+    private static partial Regex AttributeValue();
 
     [GeneratedRegex(@"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")]
     private static partial Regex Name();

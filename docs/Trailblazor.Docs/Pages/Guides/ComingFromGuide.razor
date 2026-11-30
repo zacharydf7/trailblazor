@@ -16,15 +16,16 @@
     <Header>
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Coming from another library</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
-            Moving pages over from another Blazor component library? Most parameters keep a familiar name. This guide
-            maps what doesn't, and lists the build warnings that catch habits carried over.
+            Moving pages over from another Blazor component library? Most names carry over. This guide maps the
+            components, services, parameters, values, theme settings and icon names that don't, and lists the build
+            warnings that catch habits carried over.
         </TbText>
     </Header>
     <ChildContent>
         <DocsHeading Id="setup" Text="One root instead of providers" Class="docs-section" />
         <TbText>
-            Other libraries often ask the layout for a host component per service: one for the theme, one for dialogs,
-            one for notifications and one for popovers. Trailblazor needs <code>AddTrailblazor()</code> in
+            Other libraries often need a host component in the layout for each service: one for the theme, one for
+            dialogs, one for notifications and one for popovers. Trailblazor needs <code>AddTrailblazor()</code> in
             <code>Program.cs</code>, <code>TbStyles</code> and <code>TbThemeHead</code> in <code>&lt;head&gt;</code>,
             and one <code>TbRoot</code> in the layout. <a href="guides/getting-started#set-up">Getting started</a>
             shows each step.
@@ -76,8 +77,11 @@
                     <tr>
                         <th scope="row">A dialog service's show method, given a component and its parameters</th>
                         <td>
-                            <code>IDialogService.ShowAsync&lt;TDialog&gt;</code>, which sets the dialog's parameters
-                            through a typed <code>DialogParameters&lt;TDialog&gt;</code>
+                            <a href="components/dialog#opening"><code>IDialogService.ShowAsync&lt;TDialog&gt;</code></a>,
+                            which sets the dialog's parameters through a typed
+                            <code>DialogParameters&lt;TDialog&gt;</code>. The component derives from
+                            <code>TbDialogContent</code>, or from <code>TbDialogContent&lt;TResult&gt;</code> to return
+                            a result.
                         </td>
                     </tr>
                     <tr>
@@ -341,7 +345,9 @@
         </div>
 
         <DocsHeading Id="names" Text="Names that differ" Class="docs-section" />
-        <div class="docs-api" tabindex="0" role="region" aria-label="Names that differ">
+        <TbText>Parameters that go by another name, grouped by the kind of component that takes them.</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Color, size, buttons and text</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Names that differ: color, size, buttons and text">
             <table>
                 <thead>
                     <tr>
@@ -382,23 +388,6 @@
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row">
-                            <code>Spacing</code> and <code>AlignItems</code> on a stack, or <code>Spacing</code> on a
-                            grid
-                        </th>
-                        <td>
-                            <code>Gap</code> and <code>Align</code>; <code>Row</code> and <code>Justify</code> keep
-                            their names, and <code>TbGrid</code> takes <code>Gap</code> too
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">An adornment position with an adornment icon or text</th>
-                        <td>
-                            The <code>Start</code> and <code>End</code> slots, which take any content:
-                            <code>&lt;Start&gt;&lt;TbIcon Icon="MaterialSymbols.Outlined.Search" /&gt;&lt;/Start&gt;</code>
-                        </td>
-                    </tr>
-                    <tr>
                         <th scope="row">An icon and an icon position, or a leading or trailing icon, on a button</th>
                         <td>
                             <code>StartIcon</code> or <code>EndIcon</code>, such as
@@ -413,6 +402,33 @@
                     <tr>
                         <th scope="row"><code>Target="_blank"</code> on a link</th>
                         <td><code>NewTab</code> on <code>TbLink</code> and <code>TbNavLink</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A bottom margin or gutter on text</th>
+                        <td>
+                            A <a href="guides/spacing#classes">spacing class</a>, such as <code>class="tb-mb-4"</code>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Fields</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Names that differ: fields">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Often written elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">An adornment position with an adornment icon or text</th>
+                        <td>
+                            The <code>Start</code> and <code>End</code> slots, which take any content:
+                            <code>&lt;Start&gt;&lt;TbIcon Icon="MaterialSymbols.Outlined.Search" /&gt;&lt;/Start&gt;</code>
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>For</code>, an expression for the bound property, on a field</th>
@@ -510,14 +526,20 @@
                         <th scope="row">A maximum file count on an upload</th>
                         <td><code>MaxFiles</code>, with <code>MaxFileSize</code> in bytes</td>
                     </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Overlays and feedback</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Names that differ: overlays and feedback">
+            <table>
+                <thead>
                     <tr>
-                        <th scope="row">An orientation setting on a group, a stack or tabs</th>
-                        <td>
-                            <code>Row</code> where items run in a column unless told otherwise, as on a stack or a radio
-                            or checkbox group; <code>Vertical</code> where they run in a row, as on tabs, a toolbar or a
-                            toggle group
-                        </td>
+                        <th scope="col">Often written elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
                     </tr>
+                </thead>
+                <tbody>
                     <tr>
                         <th scope="row"><code>Visible</code>, <code>IsOpen</code> or <code>Show</code> on an overlay</th>
                         <td><code>Open</code>, with <code>@@bind-Open</code></td>
@@ -535,14 +557,6 @@
                             <code>Modal="false"</code> on a <code>TbDrawer</code>, or <code>TbAppShell</code>'s
                             <code>Navigation</code> with <code>@@bind-NavigationCollapsed</code> for a rail of icons
                         </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Several expansion panels open at once</th>
-                        <td><code>Multiple</code> on <code>TbAccordion</code></td>
-                    </tr>
-                    <tr>
-                        <th scope="row">An expanded flag and header text on an expansion panel</th>
-                        <td><code>Expanded</code>, with <code>@@bind-Expanded</code>, and <code>Title</code></td>
                     </tr>
                     <tr>
                         <th scope="row">
@@ -596,10 +610,6 @@
                         <td><code>Max</code></td>
                     </tr>
                     <tr>
-                        <th scope="row">A page count and the selected page on pagination</th>
-                        <td><code>PageCount</code>, and <code>Page</code> with <code>@@bind-Page</code></td>
-                    </tr>
-                    <tr>
                         <th scope="row">A duration on a snackbar message, or keeping it open</th>
                         <td>
                             <code>Duration</code> on <code>ToastOptions</code>, or <code>StayOpen</code> to keep it
@@ -618,6 +628,57 @@
                         <td><code>ShowHeader = false</code> on <code>DialogOptions</code></td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>MaxWidth</code> on a dialog</th>
+                        <td>
+                            <code>Size</code>, such as <code>Size="DialogSize.Large"</code>, or <code>Width</code> for a
+                            CSS width
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Layout and navigation</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Names that differ: layout and navigation">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Often written elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">
+                            <code>Spacing</code> and <code>AlignItems</code> on a stack, or <code>Spacing</code> on a
+                            grid
+                        </th>
+                        <td>
+                            <code>Gap</code> and <code>Align</code>; <code>Row</code> and <code>Justify</code> keep
+                            their names, and <code>TbGrid</code> takes <code>Gap</code> too
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An orientation setting on a group, a stack or tabs</th>
+                        <td>
+                            <code>Row</code> where items run in a column unless told otherwise, as on a stack or a radio
+                            or checkbox group; <code>Vertical</code> where they run in a row, as on tabs, a toolbar or a
+                            toggle group
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Several expansion panels open at once</th>
+                        <td><code>Multiple</code> on <code>TbAccordion</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An expanded flag and header text on an expansion panel</th>
+                        <td><code>Expanded</code>, with <code>@@bind-Expanded</code>, and <code>Title</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A page count and the selected page on pagination</th>
+                        <td><code>PageCount</code>, and <code>Page</code> with <code>@@bind-Page</code></td>
+                    </tr>
+                    <tr>
                         <th scope="row">A dictionary of extra attributes</th>
                         <td>
                             Nothing: an attribute a component doesn't take, such as <code>id</code> or
@@ -633,12 +694,26 @@
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><code>MaxWidth</code> on a dialog</th>
+                        <th scope="row">Breakpoint widths on a grid item, such as xs, sm and md</th>
                         <td>
-                            <code>Size</code>, such as <code>Size="DialogSize.Large"</code>, or <code>Width</code> for a
-                            CSS width
+                            <code>Span</code>, <code>SpanSm</code>, <code>SpanMd</code>, <code>SpanLg</code> and
+                            <code>SpanXl</code>, out of 12 columns
                         </td>
                     </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Data grids and tables</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Names that differ: data grids and tables">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Often written elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
+                    </tr>
+                </thead>
+                <tbody>
                     <tr>
                         <th scope="row">A server data function, load data event or items provider on a grid</th>
                         <td>
@@ -675,19 +750,6 @@
                         <th scope="row">A bordered table</th>
                         <td>
                             <code>GridLines="GridLines.Both"</code> on <code>TbTable</code> or <code>TbDataGrid</code>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Breakpoint widths on a grid item, such as xs, sm and md</th>
-                        <td>
-                            <code>Span</code>, <code>SpanSm</code>, <code>SpanMd</code>, <code>SpanLg</code> and
-                            <code>SpanXl</code>, out of 12 columns
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">A bottom margin or gutter on text</th>
-                        <td>
-                            A <a href="guides/spacing#classes">spacing class</a>, such as <code>class="tb-mb-4"</code>
                         </td>
                     </tr>
                 </tbody>
@@ -760,7 +822,7 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Typography</TbText>
         <TbText>
             A typography setting becomes a <code>TextStyle</code> on <code>TbText</code>, chosen by the text's role
-            rather than its heading level, which <code>As</code> sets apart.
+            rather than its heading level; <code>As</code> sets the element, such as an h1, separately.
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Typography">
             <table>
@@ -838,6 +900,10 @@
                         <td><code>DialogSize.Full</code>, the whole window</td>
                     </tr>
                     <tr>
+                        <th scope="row">As wide as its content</th>
+                        <td><code>DialogSize.Fit</code>, up to the window</td>
+                    </tr>
+                    <tr>
                         <th scope="row">Any other width</th>
                         <td><code>Width</code>, a CSS width such as <code>Width="40rem"</code></td>
                     </tr>
@@ -858,7 +924,7 @@
                     <tr>
                         <th scope="row">A filled, outlined or text variant</th>
                         <td>
-                            <code>Variant.Filled</code>, a button's default, <code>Variant.Outlined</code> and
+                            <code>Variant.Filled</code> (a button's default), <code>Variant.Outlined</code> and
                             <code>Variant.Text</code>
                         </td>
                     </tr>
@@ -873,7 +939,7 @@
                     <tr>
                         <th scope="row">A higher elevation number</th>
                         <td>
-                            <code>Elevation.Low</code>, the default, <code>Elevation.Medium</code> or
+                            <code>Elevation.Low</code> (the default), <code>Elevation.Medium</code> or
                             <code>Elevation.High</code>, from a slight shadow to a deep one
                         </td>
                     </tr>
@@ -920,7 +986,9 @@
                         <td>
                             <code>Success</code>, <code>Warning</code>, <code>Danger</code> and <code>Info</code>, and
                             <code>SuccessDark</code>, <code>WarningDark</code>, <code>DangerDark</code> and
-                            <code>InfoDark</code>; left out, each keeps the stylesheet's
+                            <code>InfoDark</code>. A light color left out keeps the stylesheet's. A dark color left
+                            out is a lighter form of its light seed, or the light color itself for a warning, and keeps
+                            the stylesheet's when the light seed is left out too.
                         </td>
                     </tr>
                     <tr>

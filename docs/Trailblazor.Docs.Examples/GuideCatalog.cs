@@ -70,8 +70,8 @@ public static class GuideCatalog
         new("guides/wrapping", "Wrapping components",
             "Give a component your app's defaults in a wrapper of your own, and pass everything else through."),
         new("guides/coming-from-another-library", "Coming from another library",
-            "Move pages over from another Blazor component library: the parameter names that differ, and the build "
-                + "warnings that catch habits carried over."),
+            "Move pages over from another Blazor component library: the components, services, parameters, values, "
+                + "theme settings and icon names that differ, and the build warnings that catch habits carried over."),
         new("guides/troubleshooting", "Troubleshooting",
             "Find what's wrong from what you see: missing styles, dialogs that never show, build errors and values "
                 + "that snap back."),
