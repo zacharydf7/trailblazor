@@ -28,9 +28,9 @@ public class LocatedFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(await tb.Checkbox(page.Locator("#terms")).IsCheckedAsync());
         Assert.True(await tb.Switch(page.Locator("#alerts")).IsCheckedAsync());
         Assert.Equal(["Rope"], await tb.CheckboxGroup(page.Locator("#gear")).CheckedAsync());
-        Assert.Equal("Ridge", await tb.RadioGroup(page.Locator("#route")).ChosenAsync());
+        Assert.Equal("Ridge", await tb.RadioGroup(page.Locator("#route")).CheckedAsync());
         Assert.Equal(3, await tb.Rating(page.Locator("#effort")).ValueAsync());
-        Assert.Equal(["Map"], await tb.ToggleGroup(page.Locator("#view")).ChosenAsync());
+        Assert.Equal(["Map"], await tb.ToggleGroup(page.Locator("#view")).PressedAsync());
         Assert.Equal(["Shade"], await tb.TagInput(page.Locator("#tags")).TagsAsync());
         await Expect(tb.RichTextEditor(page.Locator("#notes")).Input).ToHaveTextAsync("Bring water");
     }
@@ -51,7 +51,7 @@ public class LocatedFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         await tb.DateRangePicker(page.Locator("#trip")).ChooseAsync(new DateOnly(2026, 5, 2), new DateOnly(2026, 5, 4));
         await tb.Calendar(page.Locator("#hike")).ChooseAsync(new DateOnly(2026, 6, 9));
 
-        Assert.Equal(["Lake"], await tb.ListBox(page.Locator("#stops")).ChosenAsync());
+        Assert.Equal(["Lake"], await tb.ListBox(page.Locator("#stops")).SelectedAsync());
         Assert.Equal(["Ben"], await tb.TransferList(page.Locator("#crew")).ChosenAsync());
         Assert.Equal(["ridge.gpx"], await tb.FileUpload(page.Locator("#maps")).FilesAsync());
         Assert.True(await tb.SignaturePad(page.Locator("#signed")).IsSignedAsync());

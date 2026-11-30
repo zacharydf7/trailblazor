@@ -1111,9 +1111,9 @@ public sealed class TbSelectDriver : TbFieldDriver
     /// <c>OpenChanged</c> runs.</summary>
     public async Task ChooseAsync(params string[] options) => await SetChosenAsync(options, choose: true);
 
-    /// <summary>The names of the chosen options, in order. A list of more than 100 options shows only those in view,
-    /// so for one that long this throws; read <see cref="Text"/> instead.</summary>
-    public IReadOnlyList<string> Chosen
+    /// <summary>The names of the selected options, in order. A list of more than 100 options shows only those in
+    /// view, so for one that long this throws; read <see cref="Text"/> instead.</summary>
+    public IReadOnlyList<string> Selected
     {
         get
         {
@@ -1132,11 +1132,11 @@ public sealed class TbSelectDriver : TbFieldDriver
         }
     }
 
-    /// <summary>Waits until the chosen options are these, in order, as <see cref="Chosen"/> reads them, such as when
-    /// the app chooses them once a load has finished. Throws once bUnit's wait times out, naming the options last read.
-    /// </summary>
-    public Task ExpectChosenAsync(params string[] options) => Retry.UntilAsync(_scripts, () => Chosen,
-        chosen => chosen.SequenceEqual(options), "the chosen options", Retry.Quoted(options), Retry.Quoted);
+    /// <summary>Waits until the selected options are these, in order, as <see cref="Selected"/> reads them, such as
+    /// when the app chooses them once a load has finished. Throws once bUnit's wait times out, naming the options last
+    /// read.</summary>
+    public Task ExpectSelectedAsync(params string[] options) => Retry.UntilAsync(_scripts, () => Selected,
+        selected => selected.SequenceEqual(options), "the selected options", Retry.Quoted(options), Retry.Quoted);
 
     /// <summary>Unchooses the options with these names in a multiple select, as clicking them again does, leaving the
     /// others chosen. A select that takes one option throws; clear it with <see cref="ClearAsync"/>. On a static page,
@@ -1329,8 +1329,8 @@ public sealed class TbListBoxDriver : TbFieldDriver
     /// option has this name.</summary>
     public OptionInfo Option(string name) => Choices.Describe(OptionElements(_find()), name);
 
-    /// <summary>The names of the chosen options, in order.</summary>
-    public IReadOnlyList<string> Chosen => _find()
+    /// <summary>The names of the selected options, in order.</summary>
+    public IReadOnlyList<string> Selected => _find()
         .QuerySelectorAll("[role=option][aria-selected=true], option[selected]")
         .Select(Choices.NameOf).ToList();
 
@@ -1349,9 +1349,9 @@ public sealed class TbListBoxDriver : TbFieldDriver
     /// <summary>Unchooses every chosen option in a multiple list box.</summary>
     public async Task ClearAsync()
     {
-        if (Chosen.Count > 0)
+        if (Selected.Count > 0)
         {
-            await UnchooseAsync([.. Chosen]);
+            await UnchooseAsync([.. Selected]);
         }
     }
 
@@ -3678,8 +3678,8 @@ public sealed class TbRadioGroupDriver : TbFieldDriver
 
     internal TbRadioGroupDriver(Func<IElement> find) : base(find) => _find = find;
 
-    /// <summary>The chosen option's name, or null when none is chosen.</summary>
-    public string? Chosen => Options().FirstOrDefault(option => option.Input.HasAttribute("checked")).Name;
+    /// <summary>The checked option's name, or null when none is checked.</summary>
+    public string? Checked => Options().FirstOrDefault(option => option.Input.HasAttribute("checked")).Name;
 
     /// <summary>Chooses the option with this name, as clicking it does. A read-only or disabled group or option
     /// throws, and so does a group on a static page.</summary>
@@ -3776,7 +3776,7 @@ public sealed class TbToggleGroupDriver
     public IElement Element => _find();
 
     /// <summary>The pressed items' names, in order.</summary>
-    public IReadOnlyList<string> Chosen => [.. Items().Where(item => item.GetAttribute("aria-pressed") == "true")
+    public IReadOnlyList<string> Pressed => [.. Items().Where(item => item.GetAttribute("aria-pressed") == "true")
         .Select(Choices.NameOf)];
 
     /// <summary>Presses the items with these names that aren't pressed yet, as clicking them does. Give a

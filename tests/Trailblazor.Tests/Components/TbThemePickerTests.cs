@@ -52,7 +52,7 @@ public class TbThemePickerTests : BunitContext
 
         await cut.Tb().ToggleGroup("Theme").ChooseAsync("Dark");
 
-        Assert.Equal(["Dark"], cut.Tb().ToggleGroup("Theme").Chosen);
+        Assert.Equal(["Dark"], cut.Tb().ToggleGroup("Theme").Pressed);
         Assert.Equal(["tbTheme", "dark", true], _module.VerifyInvoke("apply").Arguments);
     }
 

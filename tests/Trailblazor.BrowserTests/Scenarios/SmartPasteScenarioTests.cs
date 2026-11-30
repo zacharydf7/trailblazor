@@ -20,6 +20,6 @@ public class SmartPasteScenarioTests(BrowserFixture fixture) : BrowserTest(fixtu
         Assert.Equal("robin@ridge.example", await page.Tb().TextField("Email").TextAsync());
         Assert.Equal("555-0100", await page.Tb().TextField("Phone").TextAsync());
         Assert.Equal("4", await page.Tb().NumberField("Party size").TextAsync());
-        Assert.Equal("Steady", await page.Tb().RadioGroup("Pace").ChosenAsync());
+        Assert.Equal("Steady", await page.Tb().RadioGroup("Pace").CheckedAsync());
     }
 }

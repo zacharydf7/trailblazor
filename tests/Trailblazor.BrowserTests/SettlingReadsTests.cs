@@ -11,9 +11,9 @@ public class SettlingReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/settling-reads");
         await page.Tb().Button("Settle").ClickAsync();
-        var before = await page.Tb().Select("Size").ChosenAsync();
+        var before = await page.Tb().Select("Size").SelectedAsync();
 
-        await page.Tb().Select("Size").ExpectChosenAsync("Large");
+        await page.Tb().Select("Size").ExpectSelectedAsync("Large");
         await page.Tb().TextField("Name").ExpectTextAsync("Ada");
         await page.Tb().Grid("Gear").ExpectRowsAsync(["Tent"], ["Stove"]);
         await page.Tb().Grid("Gear").ExpectRowCountAsync(2);
@@ -22,15 +22,16 @@ public class SettlingReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task ExpectChosen_ShouldThrowWithTheLastChoice_WhenTheChoiceNeverMatches(string browser)
+    public async Task ExpectSelected_ShouldThrowWithTheLastChoice_WhenTheChoiceNeverMatches(string browser)
     {
         var page = await OpenAsync(browser, "/settling-reads");
         await page.Tb().Button("Settle").ClickAsync();
-        await page.Tb().Select("Size").ExpectChosenAsync("Large");
+        await page.Tb().Select("Size").ExpectSelectedAsync("Large");
 
-        var error = await Assert.ThrowsAsync<TimeoutException>(() => page.Tb().Select("Size").ExpectChosenAsync("Small"));
+        var error = await Assert.ThrowsAsync<TimeoutException>(
+            () => page.Tb().Select("Size").ExpectSelectedAsync("Small"));
 
-        Assert.Equal("The wait for the chosen options to be \"Small\" timed out after 5 seconds; the last read was "
+        Assert.Equal("The wait for the selected options to be \"Small\" timed out after 5 seconds; the last read was "
             + "\"Large\".", error.Message);
     }
 

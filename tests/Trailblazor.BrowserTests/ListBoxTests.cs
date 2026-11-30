@@ -208,7 +208,7 @@ public class ListBoxTests(BrowserFixture fixture) : BrowserTest(fixture)
         await gear.ChooseAsync("Tent", "Stove", "Headlamp");
 
         await gear.UnchooseAsync("Stove");
-        Assert.Equal(["Tent", "Headlamp"], await gear.ChosenAsync());
+        Assert.Equal(["Tent", "Headlamp"], await gear.SelectedAsync());
         await gear.ClearAsync();
 
         await Expect(page.GetByText("Packing: ")).ToHaveTextAsync("Packing: nothing");
@@ -247,6 +247,6 @@ public class ListBoxTests(BrowserFixture fixture) : BrowserTest(fixture)
         var refusal = await Assert.ThrowsAsync<InvalidOperationException>(() => trail.ChooseAsync("Lakeshore"));
 
         Assert.Equal("The option \"Lakeshore\" is disabled.", refusal.Message);
-        Assert.DoesNotContain("Lakeshore", await trail.ChosenAsync());
+        Assert.DoesNotContain("Lakeshore", await trail.SelectedAsync());
     }
 }

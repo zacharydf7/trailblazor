@@ -768,7 +768,7 @@ public class TrailblazorMarkupTests : BunitContext
         await toppings.UnchooseAsync("Olives");
 
         Assert.Equal([true, false, true, false], opens);
-        Assert.Equal(["Basil"], toppings.Chosen);
+        Assert.Equal(["Basil"], toppings.Selected);
     }
 
     [Fact]
@@ -829,10 +829,10 @@ public class TrailblazorMarkupTests : BunitContext
             .Add(select => select.ChildContent, Options("Olives", "Basil", "Garlic")));
         var select = cut.Tb().Select("Toppings");
         await select.ChooseAsync("Olives", "Basil", "Garlic");
-        Assert.Equal(["Olives", "Basil", "Garlic"], select.Chosen);
+        Assert.Equal(["Olives", "Basil", "Garlic"], select.Selected);
 
         await select.UnchooseAsync("Olives");
-        Assert.Equal(["Basil", "Garlic"], select.Chosen);
+        Assert.Equal(["Basil", "Garlic"], select.Selected);
         await select.ClearAsync();
 
         Assert.Empty(toppings);
@@ -844,24 +844,24 @@ public class TrailblazorMarkupTests : BunitContext
         var cut = Render<TbMultiSelect<string>>(parameters => parameters.Add(select => select.Label, "Trails")
             .Add(select => select.Items, Enumerable.Range(1, 101).Select(number => $"Trail {number}").ToList()));
 
-        Assert.Throws<InvalidOperationException>(() => cut.Tb().Select("Trails").Chosen);
+        Assert.Throws<InvalidOperationException>(() => cut.Tb().Select("Trails").Selected);
     }
 
     [Fact]
-    public async Task ExpectChosen_ShouldPassOnceTheAppChoosesAndNameTheLastChoice_WhenItNeverMatches()
+    public async Task ExpectSelected_ShouldPassOnceTheAppChoosesAndNameTheLastChoice_WhenItNeverMatches()
     {
         var cut = Render<TbSelect<string>>(parameters => parameters.Add(select => select.Label, "Size")
             .Add(select => select.ChildContent, Options("Small", "Large")));
         var select = cut.Tb().Select("Size");
-        var chosen = select.ExpectChosenAsync("Large");
+        var chosen = select.ExpectSelectedAsync("Large");
         var waited = chosen.IsCompleted;
 
         cut.Render(parameters => parameters.Add(select => select.Value, "Large"));
         await chosen;
 
         Assert.False(waited);
-        Assert.Equal("The wait for the chosen options to be \"Small\" timed out; the last read was \"Large\".",
-            (await Assert.ThrowsAsync<TimeoutException>(() => select.ExpectChosenAsync("Small"))).Message);
+        Assert.Equal("The wait for the selected options to be \"Small\" timed out; the last read was \"Large\".",
+            (await Assert.ThrowsAsync<TimeoutException>(() => select.ExpectSelectedAsync("Small"))).Message);
     }
 
     [Fact]
@@ -909,7 +909,7 @@ public class TrailblazorMarkupTests : BunitContext
         await list.ChooseAsync("Tent", "Stove", "Map");
 
         await list.UnchooseAsync("Stove");
-        Assert.Equal(["Tent", "Map"], list.Chosen);
+        Assert.Equal(["Tent", "Map"], list.Selected);
         await list.ClearAsync();
 
         Assert.Empty(gear);
@@ -1069,7 +1069,7 @@ public class TrailblazorMarkupTests : BunitContext
         await cut.Tb().ListBox("Camp").ChooseAsync("Meadow");
 
         Assert.Equal("Meadow", _camp);
-        Assert.Equal(["Meadow"], cut.Tb().ListBox("Camp").Chosen);
+        Assert.Equal(["Meadow"], cut.Tb().ListBox("Camp").Selected);
     }
 
     [Fact]
@@ -4087,7 +4087,7 @@ public class TrailblazorMarkupTests : BunitContext
         cut.Render(parameters => parameters.Add(group => group.Clearable, true));
         await cut.Tb().ToggleGroup("Map view").UnchooseAsync("Trails");
 
-        Assert.Empty(cut.Tb().ToggleGroup("Map view").Chosen);
+        Assert.Empty(cut.Tb().ToggleGroup("Map view").Pressed);
     }
 
     [Fact]
@@ -4120,7 +4120,7 @@ public class TrailblazorMarkupTests : BunitContext
         Assert.Equal("Letter", paper);
         cut.Render(parameters => parameters.Add(group => group.Value, paper));
 
-        Assert.Equal("Letter", cut.Tb().RadioGroup("Paper size").Chosen);
+        Assert.Equal("Letter", cut.Tb().RadioGroup("Paper size").Checked);
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => cut.Tb().RadioGroup("Paper size").ChooseAsync("Legal"));
     }
@@ -4181,7 +4181,7 @@ public class TrailblazorMarkupTests : BunitContext
                 .Add(layer => layer.Text, "Huts")));
 
         await cut.Tb().ToggleGroup("Layers").ChooseAsync("Trails", "Huts");
-        Assert.Equal(["Trails", "Huts"], cut.Tb().ToggleGroup("Layers").Chosen);
+        Assert.Equal(["Trails", "Huts"], cut.Tb().ToggleGroup("Layers").Pressed);
         await cut.Tb().ToggleGroup("Layers").UnchooseAsync("Trails");
 
         Assert.Equal(["Huts"], layers);

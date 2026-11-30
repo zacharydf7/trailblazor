@@ -240,7 +240,7 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
         var page = await OpenStaticAsync(browser, "/static-select");
         await page.Tb().Select("Toppings").ChooseAsync("Cheese", "Olives");
 
-        Assert.Equal(["Cheese", "Olives"], await page.Tb().Select("Toppings").ChosenAsync());
+        Assert.Equal(["Cheese", "Olives"], await page.Tb().Select("Toppings").SelectedAsync());
         Assert.Equal("Cheese, Olives", await page.Tb().Select("Toppings").TextAsync());
         await Assert.ThrowsAsync<InvalidOperationException>(() => page.Tb().Select("Toppings").UnchooseAsync("Ham"));
     }
@@ -292,7 +292,7 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
         var page = await OpenAsync(browser, "/examples/select");
 
         Assert.Equal("Boots, Map, 1 more", await page.Tb().Select("Gear to pack").TextAsync());
-        Assert.Equal(["Boots", "Map", "Tent"], await page.Tb().Select("Gear to pack").ChosenAsync());
+        Assert.Equal(["Boots", "Map", "Tent"], await page.Tb().Select("Gear to pack").SelectedAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

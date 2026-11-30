@@ -11,11 +11,11 @@ public class SegmentedControlScenarioTests(BrowserFixture fixture) : BrowserTest
         var page = await OpenAsync(browser, "/examples/segmented-control/segments");
         // A segmented control is a radio group drawn as segments, so the radio group's helper drives it.
         var difficulty = page.Tb().RadioGroup("Trail difficulty");
-        Assert.Equal("Moderate", await difficulty.ChosenAsync());
+        Assert.Equal("Moderate", await difficulty.CheckedAsync());
 
         await difficulty.ChooseAsync("Hard");
 
-        Assert.Equal("Hard", await difficulty.ChosenAsync());
+        Assert.Equal("Hard", await difficulty.CheckedAsync());
         await Expect(page.GetByText("Showing hard trails.")).ToBeVisibleAsync();
     }
 }

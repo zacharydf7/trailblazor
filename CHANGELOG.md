@@ -23,6 +23,10 @@ they run by version. The docs site's Upgrading page is built from both.
 - TbLightboxDriver.Index and TbLightboxLocator.IndexAsync() → ActiveIndex and ActiveIndexAsync()
 - TbTourDriver.Step and TbTourLocator.StepAsync() → ActiveIndex and ActiveIndexAsync(), since StepAsync is the number field's action
 - TbTooltipDriver.Open and TbTooltipLocator.OpenAsync() → IsOpen and IsOpenAsync(), still null while hover and focus decide, since OpenAsync opens a select, menu or popover
+- TbSelectDriver.Chosen and ExpectChosenAsync(options), and TbSelectLocator.ChosenAsync() and ExpectChosenAsync(options) → Selected and ExpectSelectedAsync(options), and SelectedAsync() and ExpectSelectedAsync(options), for aria-selected, since each read of chosen options is now named for the ARIA state it reads
+- TbListBoxDriver.Chosen and TbListBoxLocator.ChosenAsync() → Selected and SelectedAsync(), for aria-selected
+- TbRadioGroupDriver.Chosen and TbRadioGroupLocator.ChosenAsync() → Checked and CheckedAsync(), for the radio's checked state, as on the checkbox group
+- TbToggleGroupDriver.Chosen and TbToggleGroupLocator.ChosenAsync() → Pressed and PressedAsync(), for aria-pressed
 
 #### 2026-11-29
 

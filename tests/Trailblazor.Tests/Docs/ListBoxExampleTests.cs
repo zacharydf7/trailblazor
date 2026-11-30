@@ -58,7 +58,7 @@ public class ListBoxExampleTests : DocsTest
     {
         var cut = Render<ListBoxComparerExample>();
 
-        Assert.Equal(["Lake"], cut.Tb().ListBox("Saved route").Chosen);
+        Assert.Equal(["Lake"], cut.Tb().ListBox("Saved route").Selected);
     }
 
     [Fact]

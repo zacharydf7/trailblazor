@@ -14,11 +14,11 @@ public class ToggleGroupScenarioTests : BunitContext
     {
         var cut = Render<ToggleGroupMultipleExample>();
         var seasons = cut.Tb().ToggleGroup("Seasons open");
-        Assert.Equal(["Summer"], seasons.Chosen);
+        Assert.Equal(["Summer"], seasons.Pressed);
 
         // ChooseAsync presses the items that aren't pressed yet, and UnchooseAsync the ones that are.
         await seasons.ChooseAsync("Spring", "Fall");
-        Assert.Equal(["Spring", "Summer", "Fall"], seasons.Chosen);
+        Assert.Equal(["Spring", "Summer", "Fall"], seasons.Pressed);
 
         await seasons.UnchooseAsync("Summer");
         Assert.Contains(cut.FindAll("p"), text => text.TextContent == "Open in: Spring, Fall");

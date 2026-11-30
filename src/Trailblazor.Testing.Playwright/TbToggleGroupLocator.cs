@@ -16,7 +16,7 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
     public ILocator Element => Group;
 
     /// <summary>The pressed items' names, in order, once a theme picker has read the page's theme.</summary>
-    public async Task<IReadOnlyList<string>> ChosenAsync()
+    public async Task<IReadOnlyList<string>> PressedAsync()
     {
         await Assertions.Expect(Group).Not.ToHaveAttributeAsync("aria-busy", "true");
         return await Group.EvaluateAsync<string[]>(Choices.PressedNames);

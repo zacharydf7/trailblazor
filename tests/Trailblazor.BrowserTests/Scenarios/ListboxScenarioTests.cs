@@ -10,14 +10,14 @@ public class ListboxScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/listbox/multiple");
         var gear = page.Tb().ListBox("Gear to pack");
-        Assert.Equal(["Tent"], await gear.ChosenAsync());
+        Assert.Equal(["Tent"], await gear.SelectedAsync());
 
         await gear.ChooseAsync("Stove", "Headlamp");
-        Assert.Equal(["Tent", "Stove", "Headlamp"], await gear.ChosenAsync());
+        Assert.Equal(["Tent", "Stove", "Headlamp"], await gear.SelectedAsync());
         await Expect(page.GetByText("Packing: Tent, Stove, Headlamp")).ToBeVisibleAsync();
 
         await gear.UnchooseAsync("Tent");
-        Assert.Equal(["Stove", "Headlamp"], await gear.ChosenAsync());
+        Assert.Equal(["Stove", "Headlamp"], await gear.SelectedAsync());
         await Expect(page.GetByText("Packing: Stove, Headlamp")).ToBeVisibleAsync();
     }
 }

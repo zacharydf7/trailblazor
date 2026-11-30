@@ -10,7 +10,7 @@ public class RadioGroupScenarioTests(BrowserFixture fixture) : BrowserTest(fixtu
     {
         var page = await OpenAsync(browser, "/examples/radio-group/error");
         var day = page.Tb().RadioGroup("Arrival day");
-        Assert.Equal("Saturday", await day.ChosenAsync());
+        Assert.Equal("Saturday", await day.CheckedAsync());
 
         // The app's answer shows on the group until the day changes.
         await page.Tb().Button("Check the day").ClickAsync();
@@ -18,7 +18,7 @@ public class RadioGroupScenarioTests(BrowserFixture fixture) : BrowserTest(fixtu
 
         await day.ChooseAsync("Friday");
 
-        Assert.Equal("Friday", await day.ChosenAsync());
+        Assert.Equal("Friday", await day.CheckedAsync());
         Assert.Null(await day.ErrorAsync());
     }
 }

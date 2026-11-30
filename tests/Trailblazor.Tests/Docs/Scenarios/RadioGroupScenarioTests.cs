@@ -14,7 +14,7 @@ public class RadioGroupScenarioTests : BunitContext
     {
         var cut = Render<RadioGroupErrorExample>();
         var day = cut.Tb().RadioGroup("Arrival day");
-        Assert.Equal("Saturday", day.Chosen);
+        Assert.Equal("Saturday", day.Checked);
 
         // The app's answer shows on the group until the day changes.
         await cut.Tb().Button("Check the day").ClickAsync();
@@ -22,7 +22,7 @@ public class RadioGroupScenarioTests : BunitContext
 
         await day.ChooseAsync("Friday");
 
-        Assert.Equal("Friday", day.Chosen);
+        Assert.Equal("Friday", day.Checked);
         Assert.Null(day.Error);
     }
 }

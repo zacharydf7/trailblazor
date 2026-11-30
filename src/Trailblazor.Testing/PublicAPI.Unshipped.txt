@@ -100,7 +100,7 @@ Trailblazor.Testing.TbGridDriver.Total(string! column) -> string?
 Trailblazor.Testing.TbGridDriver.GroupTotals(string! column) -> System.Collections.Generic.IReadOnlyList<string?>!
 Trailblazor.Testing.TbListBoxDriver
 Trailblazor.Testing.TbListBoxDriver.ChooseAsync(params string![]! options) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbListBoxDriver.Chosen.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TbListBoxDriver.Selected.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbListBoxDriver.Options.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbMenuDriver
 Trailblazor.Testing.TbMenuDriver.ChooseAsync(params string![]! path) -> System.Threading.Tasks.Task!
@@ -223,7 +223,7 @@ Trailblazor.Testing.TbDateTimePickerDriver.ChooseAsync(System.DateTime? value) -
 Trailblazor.Testing.TbDateRangePickerDriver
 Trailblazor.Testing.TbDateRangePickerDriver.Range.get -> (System.DateOnly? Start, System.DateOnly? End)
 Trailblazor.Testing.TbDateRangePickerDriver.ChooseAsync(System.DateOnly? start, System.DateOnly? end) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbSelectDriver.Chosen.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TbSelectDriver.Selected.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbSelectDriver.UnchooseAsync(params string![]! options) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSelectDriver.ClearAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbListBoxDriver.UnchooseAsync(params string![]! options) -> System.Threading.Tasks.Task!
@@ -289,10 +289,10 @@ Trailblazor.Testing.TbListDriver.ClickAsync(string! item) -> System.Threading.Ta
 Trailblazor.Testing.TbListDriver.Items.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbRadioGroupDriver
 Trailblazor.Testing.TbRadioGroupDriver.ChooseAsync(string! option) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbRadioGroupDriver.Chosen.get -> string?
+Trailblazor.Testing.TbRadioGroupDriver.Checked.get -> string?
 Trailblazor.Testing.TbToggleGroupDriver
 Trailblazor.Testing.TbToggleGroupDriver.ChooseAsync(params string![]! items) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbToggleGroupDriver.Chosen.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TbToggleGroupDriver.Pressed.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbToggleGroupDriver.UnchooseAsync(params string![]! items) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TrailblazorMarkup.Checkbox(string! label) -> Trailblazor.Testing.TbCheckboxDriver!
 Trailblazor.Testing.TrailblazorMarkup.CheckboxGroup(string! label) -> Trailblazor.Testing.TbCheckboxGroupDriver!
@@ -779,7 +779,7 @@ Trailblazor.Testing.TbGridDriver.PinnedBottomRows.get -> System.Collections.Gene
 Trailblazor.Testing.TbGridDriver.PinnedTopRows.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.TbSpeechToTextDriver.RecordAsync(byte[]! audio) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChatDriver.LoadOlderAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbSelectDriver.ExpectChosenAsync(params string![]! options) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbSelectDriver.ExpectSelectedAsync(params string![]! options) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTextFieldDriver.ExpectTextAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.ExpectRowsAsync(params string![]![]! rows) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.ExpectRowCountAsync(int count) -> System.Threading.Tasks.Task!

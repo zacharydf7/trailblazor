@@ -869,9 +869,9 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
         await Assertions.Expect(listbox).ToBeHiddenAsync();
     }
 
-    /// <summary>The names of the chosen options, in order. A list of more than 100 options shows only those in view,
-    /// so for one that long this throws; read <see cref="TextAsync"/> instead.</summary>
-    public async Task<IReadOnlyList<string>> ChosenAsync()
+    /// <summary>The names of the selected options, in order. A list of more than 100 options shows only those in
+    /// view, so for one that long this throws; read <see cref="TextAsync"/> instead.</summary>
+    public async Task<IReadOnlyList<string>> SelectedAsync()
     {
         var list = await ListAsync();
         return await list.EvaluateAsync<bool>("list => list.localName === 'select'")
@@ -879,11 +879,11 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
             : await list.EvaluateAsync<string[]>(Choices.ChosenNames);
     }
 
-    /// <summary>Waits until the chosen options are these, in order, as <see cref="ChosenAsync"/> reads them, such as
-    /// when the app chooses them once a load has finished. Throws after five seconds, as Playwright's <c>Expect</c>
+    /// <summary>Waits until the selected options are these, in order, as <see cref="SelectedAsync"/> reads them, such
+    /// as when the app chooses them once a load has finished. Throws after five seconds, as Playwright's <c>Expect</c>
     /// does, naming the options last read.</summary>
-    public Task ExpectChosenAsync(params string[] options) => Retry.UntilAsync(Control, ChosenAsync,
-        chosen => chosen.SequenceEqual(options), "the chosen options", Retry.Quoted(options), Retry.Quoted);
+    public Task ExpectSelectedAsync(params string[] options) => Retry.UntilAsync(Control, SelectedAsync,
+        selected => selected.SequenceEqual(options), "the selected options", Retry.Quoted(options), Retry.Quoted);
 
     // The native select itself, or the listbox an interactive one shows.
     private async Task<ILocator> ListAsync()
@@ -1908,7 +1908,7 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
     /// <summary>Unchooses every chosen option in a multiple list box.</summary>
     public async Task ClearAsync()
     {
-        if (await ChosenAsync() is { Count: > 0 } chosen)
+        if (await SelectedAsync() is { Count: > 0 } chosen)
         {
             await UnchooseAsync([.. chosen]);
         }
@@ -1932,8 +1932,8 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
         return await Choices.DescribeAsync(Field, name);
     }
 
-    /// <summary>The names of the chosen options, in order.</summary>
-    public async Task<IReadOnlyList<string>> ChosenAsync()
+    /// <summary>The names of the selected options, in order.</summary>
+    public async Task<IReadOnlyList<string>> SelectedAsync()
     {
         // A prerendered list box is replaced by the interactive one.
         await Assertions.Expect(Field).Not.ToHaveAttributeAsync("data-prerender", "");

@@ -33,11 +33,11 @@ public class DriverChoicesTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Tb().Rating("Paper size").RateAsync(4);
 
         Assert.True(await page.Tb().Checkbox("Email me updates").IsCheckedAsync());
-        Assert.Equal("A4", await page.Tb().RadioGroup("Paper size").ChosenAsync());
+        Assert.Equal("A4", await page.Tb().RadioGroup("Paper size").CheckedAsync());
         Assert.Equal("Ada", await page.Tb().TextField("Name").TextAsync());
         Assert.Equal(4, await page.Tb().Rating("Paper size").ValueAsync());
         await Assert.ThrowsAsync<InvalidOperationException>(() => page.Tb().Rating("Paper size").ClearAsync());
-        Assert.Equal(["Trails"], await page.Tb().ToggleGroup("Map view").ChosenAsync());
+        Assert.Equal(["Trails"], await page.Tb().ToggleGroup("Map view").PressedAsync());
         await Assert.ThrowsAsync<InvalidOperationException>(() => page.Tb().Checkbox("Locked in").UncheckAsync());
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => page.Tb().ToggleGroup("Map view").ChooseAsync("Trails"));
@@ -50,7 +50,7 @@ public class DriverChoicesTests(BrowserFixture fixture) : BrowserTest(fixture)
         var radios = await OpenAsync(browser, "/examples/radio-group");
 
         Assert.Single(await page.Tb().CheckboxGroup("Gear to carry").CheckedAsync());
-        Assert.StartsWith("Season pass", await radios.Tb().RadioGroup("Membership").ChosenAsync());
+        Assert.StartsWith("Season pass", await radios.Tb().RadioGroup("Membership").CheckedAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -64,7 +64,7 @@ public class DriverChoicesTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Tb().ToggleGroup("Distance units").UnchooseAsync("Miles");
 
         // Summer starts pressed.
-        Assert.Equal(["Summer", "Fall"], await page.Tb().ToggleGroup("Seasons open").ChosenAsync());
+        Assert.Equal(["Summer", "Fall"], await page.Tb().ToggleGroup("Seasons open").PressedAsync());
         await Expect(page.GetByText("Units: none", new() { Exact = true })).ToBeVisibleAsync();
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => page.Tb().ToggleGroup("Map view").UnchooseAsync("Trails"));
@@ -106,7 +106,7 @@ public class DriverChoicesTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await paper.ChooseAsync("A4");
 
-        Assert.Equal("A4", await paper.ChosenAsync());
+        Assert.Equal("A4", await paper.CheckedAsync());
         Assert.Equal(1, await page.GetByText("Paper size value: A4", new() { Exact = true }).CountAsync());
         await Assert.ThrowsAsync<InvalidOperationException>(() => paper.ChooseAsync("Legal (out of stock)"));
     }
@@ -118,7 +118,7 @@ public class DriverChoicesTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Tb().ToggleGroup("Map view").ChooseAsync("Satellite");
 
-        Assert.Equal(["Satellite"], await page.Tb().ToggleGroup("Map view").ChosenAsync());
+        Assert.Equal(["Satellite"], await page.Tb().ToggleGroup("Map view").PressedAsync());
         await Expect(page.GetByText("View: Satellite", new() { Exact = true })).ToBeVisibleAsync();
     }
 

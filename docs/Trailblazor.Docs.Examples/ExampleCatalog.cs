@@ -4365,7 +4365,7 @@ public static class ExampleCatalog
                 "Focusing an icon-only item shows a `tooltip` role with its name.",
                 "In bUnit and Playwright, `Tb().ToggleGroup(\"Map view\").ChooseAsync(\"Satellite\")` presses items "
                     + "by name.",
-                "`UnchooseAsync` releases items in a multiple or `Clearable` group, and `Chosen` (`ChosenAsync()` in "
+                "`UnchooseAsync` releases items in a multiple or `Clearable` group, and `Pressed` (`PressedAsync()` in "
                     + "Playwright) reads the pressed ones.",
             ],
             Telemetry =
@@ -4472,7 +4472,7 @@ public static class ExampleCatalog
             [
                 "In bUnit and Playwright, `Tb().RadioGroup(\"Trail difficulty\").ChooseAsync(\"Hard\")` chooses a "
                     + "segment by its text, refusing a read-only or disabled one.",
-                "`Chosen` (`ChosenAsync()` in Playwright) reads the chosen segment.",
+                "`Checked` (`CheckedAsync()` in Playwright) reads the checked segment.",
                 "Each segment is a native radio, so Playwright's `CheckAsync()` works on `GetByRole(AriaRole.Radio, "
                     + "new() { Name = \"Hard\" })` inside the group, as on a radio group.",
                 "The radio covers its segment's text, so click the radio rather than the text.",
@@ -10046,7 +10046,7 @@ public static class ExampleCatalog
             [
                 "In bUnit and Playwright, `Tb().RadioGroup(\"Paper size\").ChooseAsync(\"A4\")` chooses an option by "
                     + "its text, refusing a read-only or disabled one.",
-                "`Chosen` (`ChosenAsync()` in Playwright) reads the chosen option.",
+                "`Checked` (`CheckedAsync()` in Playwright) reads the checked option.",
                 "Each option is a native radio, so Playwright's `CheckAsync()` works on `GetByRole(AriaRole.Radio, "
                     + "...)` inside the group.",
                 "In bUnit, `Change(true)` on an option's `input` chooses it.",
@@ -10571,8 +10571,8 @@ public static class ExampleCatalog
                     + "their options.",
                 "With `AttachOnFirstUse`, the combobox gets `data-ready` only when it's first focused or pointed at, "
                     + "so `ChooseAsync` focuses it first.",
-                "On a `TbMultiSelect`, `Chosen` lists the chosen options, `UnchooseAsync` takes options away and "
-                    + "`ClearAsync()` presses the clear button; in Playwright the read is `ChosenAsync()`.",
+                "On a `TbMultiSelect`, `Selected` lists the selected options, `UnchooseAsync` takes options away and "
+                    + "`ClearAsync()` presses the clear button; in Playwright the read is `SelectedAsync()`.",
                 "\"Select all\" is an option like the others, so `ChooseAsync(\"Select all\")` chooses it.",
                 "`OpenAsync()` and `CloseAsync()` open and close the list, so a Playwright test can open it once and "
                     + "look at several options, and a bUnit test can run the app's `OpenChanged`.",
@@ -10581,9 +10581,9 @@ public static class ExampleCatalog
                     + "`Chosen`, and `IsDisabled` reads the select; in Playwright they're `OptionAsync` and "
                     + "`IsDisabledAsync()`.",
                 "`ChooseAsync` throws for a disabled option, one `MaxSelected` blocks included, in either kit.",
-                "With `MaxShown`, `Chosen` still lists every chosen option, while `Text` reads what the field shows, "
-                    + "such as \"Coast, Desert, 2 more\"; in Playwright, `ChosenAsync()` and `TextAsync()`.",
-                "`ExpectChosenAsync(\"Express (1 day)\")` waits until that's the chosen option, in either kit, "
+                "With `MaxShown`, `Selected` still lists every selected option, while `Text` reads what the field "
+                    + "shows, such as \"Coast, Desert, 2 more\"; in Playwright, `SelectedAsync()` and `TextAsync()`.",
+                "`ExpectSelectedAsync(\"Express (1 day)\")` waits until that's the selected option, in either kit, "
                     + "for a value the app sets once a load has finished.",
             ],
             Telemetry =
@@ -12460,8 +12460,8 @@ public static class ExampleCatalog
                 "In bUnit, `await cut.Tb().ListBox(\"Gear to pack\").ChooseAsync(\"Stove\")` from "
                     + "`Trailblazor.Testing` does the same.",
                 "For object values loaded again, give the list box a `Comparer`.",
-                "In a multiple list box, `UnchooseAsync` takes options away and `Chosen` (`ChosenAsync()` in "
-                    + "Playwright) reads the chosen names.",
+                "In a multiple list box, `UnchooseAsync` takes options away and `Selected` (`SelectedAsync()` in "
+                    + "Playwright) reads the selected names.",
                 "`Option(\"Stove\")` reads whether one option is `Disabled` and `Chosen`, and `IsDisabled` reads "
                     + "the list box; in Playwright they're `OptionAsync` and `IsDisabledAsync()`.",
             ],

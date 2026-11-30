@@ -32,7 +32,7 @@ public class ThemeTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var (page, held) = await OpenHeldAsync(browser, "/theme");
 
-        var reading = page.Tb().ToggleGroup("Theme").ChosenAsync();
+        var reading = page.Tb().ToggleGroup("Theme").PressedAsync();
         await page.WaitForTimeoutAsync(300);
         held.SetResult();
 

@@ -9,8 +9,8 @@ public sealed class TbRadioGroupLocator(ILocator scope, ILocator group) : TbFiel
 
     private ILocator Group => @group.And(scope.Locator("fieldset.tb-radio-group"));
 
-    /// <summary>The chosen option's name, or null when none is chosen.</summary>
-    public async Task<string?> ChosenAsync() =>
+    /// <summary>The checked option's name, or null when none is checked.</summary>
+    public async Task<string?> CheckedAsync() =>
         (await Group.EvaluateAsync<string[]>(Choices.CheckedNames)).SingleOrDefault();
 
     /// <summary>Chooses the option with this name and waits until the app has it. A statically rendered group is

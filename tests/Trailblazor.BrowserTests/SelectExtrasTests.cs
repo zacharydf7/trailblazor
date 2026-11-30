@@ -356,10 +356,10 @@ public class SelectExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/examples/select");
         var topics = page.Tb().Select("Notify me about");
         await topics.ChooseAsync("Returns", "Offers");
-        Assert.Equal(["Orders", "Returns", "Offers"], await topics.ChosenAsync());
+        Assert.Equal(["Orders", "Returns", "Offers"], await topics.SelectedAsync());
 
         await topics.UnchooseAsync("Returns");
-        Assert.Equal(["Orders", "Offers"], await topics.ChosenAsync());
+        Assert.Equal(["Orders", "Offers"], await topics.SelectedAsync());
         Assert.Equal("Orders, Offers", await topics.TextAsync());
         await topics.ClearAsync();
         await page.Tb().Select("Campsite").ClearAsync();

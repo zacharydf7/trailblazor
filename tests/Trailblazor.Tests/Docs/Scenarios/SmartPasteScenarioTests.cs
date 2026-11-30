@@ -23,6 +23,6 @@ public class SmartPasteScenarioTests : BunitContext
         Assert.Equal("robin@ridge.example", cut.Tb().TextField("Email").Text);
         Assert.Equal("555-0100", cut.Tb().TextField("Phone").Text);
         Assert.Equal("4", cut.Tb().NumberField("Party size").Text);
-        Assert.Equal("Steady", cut.Tb().RadioGroup("Pace").Chosen);
+        Assert.Equal("Steady", cut.Tb().RadioGroup("Pace").Checked);
     }
 }

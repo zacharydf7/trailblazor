@@ -260,7 +260,12 @@ The same idea gets the same name on every component.
   such as `IsDisabled` and `IsOpenAsync()`, and `DriverParityTests` fails for one that doesn't. The current item's
   position is `ActiveIndex`, as on the carousel, lightbox and tour drivers. A field's typed value is `Value` and the
   text it shows is `Text`, as on the number field. A name that does something, such as the number field's
-  `StepAsync(count)`, is never also a read.
+  `StepAsync(count)`, is never also a read. A read of the chosen items is named for the ARIA state it reads, which
+  screen readers announce and role queries match: `Selected` for `aria-selected`, as on the select, list box, tabs and
+  grid; `Checked` for a checked radio or checkbox, as on the radio and checkbox groups; `Pressed` for `aria-pressed`,
+  as on the toggle group; and `Current` for `aria-current`, as on the stepper, breadcrumbs and nav menu. A read of a
+  named list keeps the list's name, as the transfer list's `Chosen` does, and `OptionInfo.Chosen` keeps its word
+  because it covers selected and checked options alike.
 - A component with two or more built-in strings takes them as a `Labels` record, such as `PaginationLabels`, whose
   members are null by default. The accessible name of its landmark or group is still set by `AriaLabel`, not by
   `Labels`. `LabelsRuleTests` reads the files of each component, its base classes and the internal parts it renders,

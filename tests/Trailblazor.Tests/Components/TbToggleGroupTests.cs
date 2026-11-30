@@ -60,7 +60,7 @@ public class TbToggleGroupTests : BunitContext
         Assert.Equal("Changes the base layer.", cut.Find($"[id='{group.GetAttribute("aria-describedby")}']")
             .TextContent.Trim());
         await cut.Tb().ToggleGroup("Map view").ChooseAsync("Satellite");
-        Assert.Equal(["Satellite"], cut.Tb().ToggleGroup("Map view").Chosen);
+        Assert.Equal(["Satellite"], cut.Tb().ToggleGroup("Map view").Pressed);
     }
 
     [Fact]

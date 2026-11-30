@@ -15,11 +15,11 @@ public class SegmentedControlScenarioTests : BunitContext
         var cut = Render<SegmentedControlExample>();
         // A segmented control is a radio group drawn as segments, so the radio group's helper drives it.
         var difficulty = cut.Tb().RadioGroup("Trail difficulty");
-        Assert.Equal("Moderate", difficulty.Chosen);
+        Assert.Equal("Moderate", difficulty.Checked);
 
         await difficulty.ChooseAsync("Hard");
 
-        Assert.Equal("Hard", difficulty.Chosen);
+        Assert.Equal("Hard", difficulty.Checked);
         Assert.Contains(cut.FindAll("p"), text => text.TextContent == "Showing hard trails.");
     }
 }

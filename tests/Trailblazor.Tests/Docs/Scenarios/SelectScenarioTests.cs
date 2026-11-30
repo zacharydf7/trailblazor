@@ -17,7 +17,7 @@ public class SelectScenarioTests : BunitContext
         var value = cut.Find("output");
 
         await topics.ChooseAsync("Returns", "Offers");
-        Assert.Equal(["Orders", "Returns", "Offers"], topics.Chosen);
+        Assert.Equal(["Orders", "Returns", "Offers"], topics.Selected);
         Assert.Equal("Notifications value: Orders, Returns, Offers", value.TextContent);
 
         await topics.UnchooseAsync("Orders");

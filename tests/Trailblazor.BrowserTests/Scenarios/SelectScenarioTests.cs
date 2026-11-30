@@ -13,7 +13,7 @@ public class SelectScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
         var value = page.Locator("output");
 
         await topics.ChooseAsync("Returns", "Offers");
-        Assert.Equal(["Orders", "Returns", "Offers"], await topics.ChosenAsync());
+        Assert.Equal(["Orders", "Returns", "Offers"], await topics.SelectedAsync());
         await Expect(value).ToHaveTextAsync("Notifications value: Orders, Returns, Offers");
 
         await topics.UnchooseAsync("Orders");

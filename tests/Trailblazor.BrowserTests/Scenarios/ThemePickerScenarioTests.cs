@@ -11,7 +11,7 @@ public class ThemePickerScenarioTests(BrowserFixture fixture) : BrowserTest(fixt
         var page = await OpenAsync(browser, "/examples/theme-picker/modes");
         // The picker is a toggle group named "Theme".
         var theme = page.Tb().ToggleGroup("Theme");
-        Assert.Equal(["Match the device"], await theme.ChosenAsync());
+        Assert.Equal(["Match the device"], await theme.PressedAsync());
 
         await theme.ChooseAsync("Dark");
 
