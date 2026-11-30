@@ -15,7 +15,7 @@ public class DriverChoicesTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.WaitForTimeoutAsync(300);
         held.SetResult();
         await checking;
-        Assert.True(await updates.CheckedAsync());
+        Assert.True(await updates.IsCheckedAsync());
         Assert.Equal(1, await page.GetByText("Updates value: True", new() { Exact = true }).CountAsync());
         await updates.UncheckAsync();
 
@@ -32,7 +32,7 @@ public class DriverChoicesTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Tb().TextField("Name").EnterAsync("Ada");
         await page.Tb().Rating("Paper size").RateAsync(4);
 
-        Assert.True(await page.Tb().Checkbox("Email me updates").CheckedAsync());
+        Assert.True(await page.Tb().Checkbox("Email me updates").IsCheckedAsync());
         Assert.Equal("A4", await page.Tb().RadioGroup("Paper size").ChosenAsync());
         Assert.Equal("Ada", await page.Tb().TextField("Name").TextAsync());
         Assert.Equal(4, await page.Tb().Rating("Paper size").ValueAsync());
@@ -79,7 +79,7 @@ public class DriverChoicesTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Tb().Switch("Auto-save").CheckAsync();
 
-        Assert.True(await page.Tb().Switch("Auto-save").CheckedAsync());
+        Assert.True(await page.Tb().Switch("Auto-save").IsCheckedAsync());
         Assert.Equal(1, await page.GetByText("Auto-save value: True", new() { Exact = true }).CountAsync());
     }
 

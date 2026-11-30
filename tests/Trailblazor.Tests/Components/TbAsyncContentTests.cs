@@ -54,14 +54,14 @@ public class TbAsyncContentTests : BunitContext
     {
         var load = NextLoad();
         var cut = RenderGroups();
-        Assert.Equal((AsyncContentState.Loading, true), (Region(cut).State, Region(cut).Busy));
+        Assert.Equal((AsyncContentState.Loading, true), (Region(cut).State, Region(cut).IsBusy));
 
         _time.Advance(TimeSpan.FromMilliseconds(199));
         load.SetResult(["Hikers", "Paddlers"]);
 
         cut.WaitForAssertion(() => Assert.Equal(AsyncContentState.Content, Region(cut).State));
         Assert.Equal(("", false, "Hikers, Paddlers"),
-            (Status(cut), Region(cut).Busy, cut.Find("p.groups").TextContent));
+            (Status(cut), Region(cut).IsBusy, cut.Find("p.groups").TextContent));
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class TbAsyncContentTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find("[data-part=progress]")));
         Assert.Equal((AsyncContentState.Content, true, "Hikers", ""),
-            (Region(cut).State, Region(cut).Busy, cut.Find("p.groups").TextContent, Status(cut)));
+            (Region(cut).State, Region(cut).IsBusy, cut.Find("p.groups").TextContent, Status(cut)));
         reload.SetResult(["Hikers", "Climbers"]);
         _time.Advance(TimeSpan.FromMilliseconds(400));
         await reloading;
@@ -127,7 +127,7 @@ public class TbAsyncContentTests : BunitContext
 
         await cut.InvokeAsync(() => first.SetException(new HttpRequestException("Offline")));
 
-        Assert.Equal((AsyncContentState.Content, false), (Region(cut).State, Region(cut).Busy));
+        Assert.Equal((AsyncContentState.Content, false), (Region(cut).State, Region(cut).IsBusy));
         Assert.Empty(Services.GetRequiredService<FakeAnnouncer>().Polite);
     }
 
@@ -183,7 +183,7 @@ public class TbAsyncContentTests : BunitContext
         Assert.Equal("Unable to load groups.", cut.Find("[data-part=failed] p").TextContent);
         Assert.Equal(["Unable to load groups."], Services.GetRequiredService<FakeAnnouncer>().Polite);
         Assert.Equal("Offline", Assert.Single(failures).Message);
-        Assert.False(cut.Tb().Button("Retry").Busy);
+        Assert.False(cut.Tb().Button("Retry").IsBusy);
     }
 
     [Fact]
@@ -196,12 +196,12 @@ public class TbAsyncContentTests : BunitContext
 
         // The failure and its Retry button stay while the retry runs, so the focused button isn't replaced.
         var retrying = Region(cut).RetryAsync();
-        Assert.Equal((AsyncContentState.Failed, true), (Region(cut).State, Region(cut).Busy));
+        Assert.Equal((AsyncContentState.Failed, true), (Region(cut).State, Region(cut).IsBusy));
         Assert.NotNull(cut.Find("[data-part=failed] [data-part=retry]"));
         retry.SetException(new HttpRequestException("Still offline"));
         await retrying;
 
-        Assert.Equal((AsyncContentState.Failed, false), (Region(cut).State, Region(cut).Busy));
+        Assert.Equal((AsyncContentState.Failed, false), (Region(cut).State, Region(cut).IsBusy));
         Assert.NotNull(cut.Find("[data-part=failed] [data-part=retry]"));
         Assert.Equal(2, Services.GetRequiredService<FakeAnnouncer>().Polite.Count);
     }

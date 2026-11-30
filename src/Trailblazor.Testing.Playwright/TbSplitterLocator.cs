@@ -45,7 +45,7 @@ public sealed class TbSplitterLocator(ILocator scope, string separator)
     /// before the separator, or the one after it when the one before can't collapse; but while the pane before is
     /// open, a collapsed last pane after it comes first, so the pane can change after a toggle. Throws when neither
     /// pane can collapse.</summary>
-    public async Task<bool> CollapsedAsync() => await (await ToggledPaneAsync()).GetAttributeAsync("data-collapsed")
+    public async Task<bool> IsCollapsedAsync() => await (await ToggledPaneAsync()).GetAttributeAsync("data-collapsed")
         is not null;
 
     /// <summary>Collapses the pane that Enter on the separator collapses, if it's open, by pressing Enter as a keyboard

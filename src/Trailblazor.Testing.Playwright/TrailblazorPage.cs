@@ -702,16 +702,16 @@ public abstract class TbFieldLocator
 
     /// <summary>Whether the field is turned off, by its own <c>Disabled</c> or its form's. A prerendered field is
     /// replaced once the page is interactive, so this waits for that.</summary>
-    public async Task<bool> DisabledAsync() => (await StatesAsync())[0];
+    public async Task<bool> IsDisabledAsync() => (await StatesAsync())[0];
 
     /// <summary>Whether the field is read-only, by its own <c>ReadOnly</c> or its form's. A prerendered field is
     /// replaced once the page is interactive, so this waits for that.</summary>
-    public async Task<bool> ReadOnlyAsync() => (await StatesAsync())[1];
+    public async Task<bool> IsReadOnlyAsync() => (await StatesAsync())[1];
 
     /// <summary>Whether the field is required, by its <c>Required</c> or a <c>[Required]</c> on its model property that
     /// rejects an empty value. A prerendered field is replaced once the page is interactive, so this waits for that.
     /// </summary>
-    public async Task<bool> RequiredAsync() => (await StatesAsync())[2];
+    public async Task<bool> IsRequiredAsync() => (await StatesAsync())[2];
 
     private async Task<bool[]> StatesAsync()
     {
@@ -731,7 +731,7 @@ public abstract class TbFieldLocator
 
     /// <summary>Whether the field's control, or a part of it such as a date range's end, is marked invalid through
     /// <c>aria-invalid</c>, which screen readers announce.</summary>
-    public Task<bool> InvalidAsync() => Control.EvaluateAsync<bool>(Marked);
+    public Task<bool> IsInvalidAsync() => Control.EvaluateAsync<bool>(Marked);
 
     /// <summary>Moves focus out of the field, as tabbing away does, which raises its <c>OnBlur</c>. Does nothing when
     /// focus isn't in the field, since a user who isn't in a field can't leave it. Wait for what the app does next with

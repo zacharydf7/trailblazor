@@ -13,11 +13,11 @@ public class CheckboxScenarioTests(BrowserFixture fixture) : BrowserTest(fixture
 
         // The example validates its form as it opens, so the unticked box shows its message.
         await Expect(page.GetByText("Read the safety notes first.")).ToBeVisibleAsync();
-        Assert.False(await read.CheckedAsync());
+        Assert.False(await read.IsCheckedAsync());
 
         await read.CheckAsync();
 
-        Assert.True(await read.CheckedAsync());
+        Assert.True(await read.IsCheckedAsync());
         Assert.Null(await read.ErrorAsync());
     }
 }

@@ -52,7 +52,7 @@ public class FieldDriverTests(BrowserFixture fixture) : BrowserTest(fixture)
             var locator = (TbFieldLocator)typeof(TrailblazorPage).GetMethod(helper, [typeof(string)])!
                 .Invoke(page.Tb(), [helper])!;
             var (error, errors, invalid) =
-                (await locator.ErrorAsync(), await locator.ErrorsAsync(), await locator.InvalidAsync());
+                (await locator.ErrorAsync(), await locator.ErrorsAsync(), await locator.IsInvalidAsync());
             if (error != "That name is taken." || !errors.SequenceEqual(["That name is taken."]) || !invalid)
             {
                 failures.Add($"{helper}: {error}, [{string.Join(", ", errors)}], {invalid}");
@@ -63,9 +63,9 @@ public class FieldDriverTests(BrowserFixture fixture) : BrowserTest(fixture)
         var marked = page.Tb().DateRangePicker("Marked");
         Assert.Empty(failures);
         Assert.Equal((null, 0, false), (await valid.ErrorAsync(), (await valid.ErrorsAsync()).Count,
-            await valid.InvalidAsync()));
+            await valid.IsInvalidAsync()));
         // The group itself carries no mark, only its boxes do.
         Assert.Equal((null, 0, true), (await marked.ErrorAsync(), (await marked.ErrorsAsync()).Count,
-            await marked.InvalidAsync()));
+            await marked.IsInvalidAsync()));
     }
 }

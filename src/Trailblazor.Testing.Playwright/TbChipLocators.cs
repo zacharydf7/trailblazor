@@ -21,7 +21,7 @@ public sealed class TbChipLocator
     });
 
     /// <summary>Whether a chip that toggles is selected.</summary>
-    public async Task<bool> SelectedAsync() =>
+    public async Task<bool> IsSelectedAsync() =>
         await Chip.Locator("[data-part=action]").GetAttributeAsync("aria-pressed") == "true";
 
     /// <summary>Clicks the chip, as a user does, once the page is interactive. A chip that toggles is selected or

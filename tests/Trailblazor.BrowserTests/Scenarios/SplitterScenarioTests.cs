@@ -18,7 +18,7 @@ public class SplitterScenarioTests(BrowserFixture fixture) : BrowserTest(fixture
         await Expect(page.GetByText("Trails 35%, details 25%")).ToBeVisibleAsync();
 
         await trails.CollapseAsync();
-        Assert.True(await trails.CollapsedAsync());
+        Assert.True(await trails.IsCollapsedAsync());
         await Expect(page.GetByText("Trails hidden, details 25%")).ToBeVisibleAsync();
 
         // The pane comes back at the size it had.

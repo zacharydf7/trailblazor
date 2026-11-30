@@ -594,12 +594,12 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/examples/menu");
         var view = page.Tb().Menu("View");
 
-        var before = (await view.CheckedAsync("Map"), await view.CheckedAsync("Elevation"),
-            await view.CheckedAsync("Miles"));
+        var before = (await view.IsCheckedAsync("Map"), await view.IsCheckedAsync("Elevation"),
+            await view.IsCheckedAsync("Miles"));
         await view.ChooseAsync("Elevation");
 
         Assert.Equal((true, false, true), before);
-        Assert.Equal((false, true), (await view.IsOpenAsync(), await view.CheckedAsync("Elevation")));
+        Assert.Equal((false, true), (await view.IsOpenAsync(), await view.IsCheckedAsync("Elevation")));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -608,9 +608,9 @@ public class MenuTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/menu");
         var layers = page.Tb().Menu("Layers");
 
-        var read = (await layers.CheckedAsync("Grid"), await layers.CheckedAsync("Overlays", "Trails"),
-            await layers.CheckedAsync("Overlays", "Grid"));
-        var offPath = await Assert.ThrowsAsync<InvalidOperationException>(() => layers.CheckedAsync("Trails"));
+        var read = (await layers.IsCheckedAsync("Grid"), await layers.IsCheckedAsync("Overlays", "Trails"),
+            await layers.IsCheckedAsync("Overlays", "Grid"));
+        var offPath = await Assert.ThrowsAsync<InvalidOperationException>(() => layers.IsCheckedAsync("Trails"));
 
         Assert.Equal((true, true, false), read);
         Assert.Equal("The menu has no checkbox or radio item named \"Trails\".", offPath.Message);

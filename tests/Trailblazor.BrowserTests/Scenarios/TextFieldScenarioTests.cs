@@ -14,11 +14,11 @@ public class TextFieldScenarioTests(BrowserFixture fixture) : BrowserTest(fixtur
 
         // The field's own check runs once the value is entered.
         await permit.EnterAsync("2048");
-        Assert.True(await permit.InvalidAsync());
+        Assert.True(await permit.IsInvalidAsync());
         Assert.Equal("Enter six digits.", await permit.ErrorAsync());
 
         await permit.EnterAsync("204815");
-        Assert.False(await permit.InvalidAsync());
+        Assert.False(await permit.IsInvalidAsync());
 
         // The server's answer shows on the field until the handle changes.
         await handle.EnterAsync("robin");

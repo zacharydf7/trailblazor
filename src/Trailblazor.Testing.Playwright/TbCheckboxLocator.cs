@@ -13,11 +13,11 @@ public sealed class TbCheckboxLocator : TbFieldLocator
         _box = box.And(scope.Locator(isSwitch ? ".tb-switch input[role=switch]" : ".tb-checkbox input[type=checkbox]"));
 
     /// <summary>Whether it's checked, or on for a switch.</summary>
-    public Task<bool> CheckedAsync() => _box.IsCheckedAsync();
+    public Task<bool> IsCheckedAsync() => _box.IsCheckedAsync();
 
     /// <summary>Whether a <c>bool?</c> checkbox is mixed, for a null value; on a static page the box itself doesn't
     /// show it.</summary>
-    public async Task<bool> IndeterminateAsync() =>
+    public async Task<bool> IsIndeterminateAsync() =>
         await _box.Locator("xpath=ancestor::*[@data-commits][1]").GetAttributeAsync("data-indeterminate") is not null;
 
     /// <summary>Checks it, as clicking it does, unless it's checked already, and waits until the app has it. A

@@ -1606,7 +1606,7 @@ public class TbRichTextEditorTests : BunitContext
         var menu = cut.Tb().Menu("Table options");
 
         await menu.OpenAsync();
-        cut.WaitForAssertion(() => Assert.True(menu.Checked("Header row")));
+        cut.WaitForAssertion(() => Assert.True(menu.IsChecked("Header row")));
 
         Assert.Equal("true", Disabled(cut, "Add row above"));
         Assert.Null(Disabled(cut, "Add row below"));

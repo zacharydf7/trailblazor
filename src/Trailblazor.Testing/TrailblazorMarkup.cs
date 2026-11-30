@@ -317,14 +317,14 @@ public abstract class TbFieldDriver
     private protected TbFieldDriver(Func<IElement> control) => _control = control;
 
     /// <summary>Whether the field is turned off, by its own <c>Disabled</c> or its form's.</summary>
-    public bool Disabled => Root.HasAttribute("data-disabled");
+    public bool IsDisabled => Root.HasAttribute("data-disabled");
 
     /// <summary>Whether the field is read-only, by its own <c>ReadOnly</c> or its form's.</summary>
-    public bool ReadOnly => Root.HasAttribute("data-readonly");
+    public bool IsReadOnly => Root.HasAttribute("data-readonly");
 
     /// <summary>Whether the field is required, by its <c>Required</c> or a <c>[Required]</c> on its model property that
     /// rejects an empty value.</summary>
-    public bool Required => Root.HasAttribute("data-required");
+    public bool IsRequired => Root.HasAttribute("data-required");
 
     // The field's root says its state, whatever parts the field has.
     private IElement Root => _control().Closest("[data-commits]")!;
@@ -354,7 +354,7 @@ public abstract class TbFieldDriver
 
     /// <summary>Whether the field's control, or a part of it such as a date range's end, is marked invalid through
     /// <c>aria-invalid</c>, which screen readers announce.</summary>
-    public bool Invalid => _control() is var control
+    public bool IsInvalid => _control() is var control
         && (control.GetAttribute("aria-invalid") == "true" || control.QuerySelector("[aria-invalid=true]") is not null);
 
     /// <summary>Moves focus out of the field, as tabbing away does, which raises its <c>OnBlur</c>. Does nothing when
@@ -2585,7 +2585,7 @@ public sealed class TbChipDriver
     internal TbChipDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
     /// <summary>Whether a chip that toggles is selected.</summary>
-    public bool Selected => _find().QuerySelector("[data-part=action]")!.GetAttribute("aria-pressed") == "true";
+    public bool IsSelected => _find().QuerySelector("[data-part=action]")!.GetAttribute("aria-pressed") == "true";
 
     /// <summary>Clicks the chip, as a user does: a chip that toggles is selected or cleared, one with an
     /// <c>OnClick</c> runs it, and one with an <c>Href</c> follows its link, taking the test's
@@ -2674,13 +2674,13 @@ public sealed class TbButtonDriver
 
     /// <summary>Whether the button is busy, as <c>Loading</c> or a click still running makes it; a busy button ignores
     /// clicks.</summary>
-    public bool Busy => _find().GetAttribute("aria-busy") == "true";
+    public bool IsBusy => _find().GetAttribute("aria-busy") == "true";
 
     /// <summary>Whether a toggle button is pressed.</summary>
-    public bool Pressed => _find().GetAttribute("aria-pressed") == "true";
+    public bool IsPressed => _find().GetAttribute("aria-pressed") == "true";
 
     /// <summary>Whether a toggle button shows its mixed state, on for only part of what it acts on.</summary>
-    public bool Mixed => _find().GetAttribute("aria-pressed") == "mixed";
+    public bool IsMixed => _find().GetAttribute("aria-pressed") == "mixed";
 
     /// <summary>Clicks the button, as a user does, which raises its <c>OnClick</c>; a link button that opens in the
     /// same tab also takes the test's <c>NavigationManager</c> to its address. Throws for a busy or disabled button, and
@@ -2780,7 +2780,7 @@ public sealed class TbNavMenuDriver
 
     /// <summary>Whether the group at the end of this path is open, as in <c>Expanded("Settings", "Advanced")</c>.
     /// The groups before it are left as they are.</summary>
-    public bool Expanded(params string[] path)
+    public bool IsExpanded(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         return Only(Within(path[..^1]), "[data-part=group-toggle]", path[^1], "groups")
@@ -3128,18 +3128,18 @@ public sealed class TbAsyncContentDriver
     internal TbAsyncContentDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
     /// <summary>What it shows: loading, failed, empty, no matches or the content. A reload keeps the state of what it
-    /// shows; <see cref="Busy"/> says it's loading.</summary>
+    /// shows; <see cref="IsBusy"/> says it's loading.</summary>
     public AsyncContentState State =>
         Enum.Parse<AsyncContentState>(_find().GetAttribute("data-state")!.Replace("-", ""), ignoreCase: true);
 
     /// <summary>Whether a load is running, a first load or a reload.</summary>
-    public bool Busy => State == AsyncContentState.Loading || _find().GetAttribute("aria-busy") == "true";
+    public bool IsBusy => State == AsyncContentState.Loading || _find().GetAttribute("aria-busy") == "true";
 
     /// <summary>Waits until no load is running and the first one has finished, loaded or failed.</summary>
     public async Task WaitUntilLoadedAsync()
     {
         _find();
-        await _scripts.WaitForAsync(() => !Busy && State != AsyncContentState.Loading);
+        await _scripts.WaitForAsync(() => !IsBusy && State != AsyncContentState.Loading);
     }
 
     /// <summary>Presses the Retry button a failed load shows, and returns once the load it starts has finished. Throws
@@ -3469,7 +3469,7 @@ public sealed class TbTextFieldDriver : TbFieldDriver
     }
 
     /// <summary>Whether a <c>Revealable</c> password field shows its password.</summary>
-    public bool PasswordShown => RevealButton()?.GetAttribute("aria-pressed") == "true";
+    public bool IsPasswordShown => RevealButton()?.GetAttribute("aria-pressed") == "true";
 
     /// <summary>Shows the password with the field's show-password button, as a user does, unless it shows already. A
     /// field that isn't <c>Revealable</c>, or is read-only or disabled, throws.</summary>
@@ -3490,7 +3490,7 @@ public sealed class TbTextFieldDriver : TbFieldDriver
             throw new InvalidOperationException("The field is read-only or disabled, so its password stays hidden.");
         }
 
-        if (PasswordShown != shown)
+        if (IsPasswordShown != shown)
         {
             await button.ClickAsync(new MouseEventArgs { Detail = 1 });
         }
@@ -3505,11 +3505,11 @@ public sealed class TbCheckboxDriver : TbFieldDriver
     internal TbCheckboxDriver(Func<IElement> find) : base(find) => _find = find;
 
     /// <summary>Whether it's checked, or on for a switch.</summary>
-    public bool Checked => _find().HasAttribute("checked");
+    public bool IsChecked => _find().HasAttribute("checked");
 
     /// <summary>Whether a <c>bool?</c> checkbox is mixed, for a null value; on a static page the box itself doesn't
     /// show it.</summary>
-    public bool Indeterminate => _find().Closest("[data-commits]")?.HasAttribute("data-indeterminate") == true;
+    public bool IsIndeterminate => _find().Closest("[data-commits]")?.HasAttribute("data-indeterminate") == true;
 
     /// <summary>Checks it, as clicking it does, unless it's checked already. A read-only or disabled one throws, and so
     /// does one on a static page, which posts with its form.</summary>
@@ -3523,7 +3523,7 @@ public sealed class TbCheckboxDriver : TbFieldDriver
     {
         var box = _find();
         Choices.ThrowIfLocked(box);
-        return Checked == on ? Task.CompletedTask : box.ChangeAsync(new ChangeEventArgs { Value = on });
+        return IsChecked == on ? Task.CompletedTask : box.ChangeAsync(new ChangeEventArgs { Value = on });
     }
 }
 
@@ -4280,7 +4280,7 @@ public sealed class TbSplitterDriver
     /// before the separator, or the one after it when the one before can't collapse; but while the pane before is
     /// open, a collapsed last pane after it comes first, so the pane can change after a toggle. Throws when neither
     /// pane can collapse.</summary>
-    public bool Collapsed => ToggledPane().HasAttribute("data-collapsed");
+    public bool IsCollapsed => ToggledPane().HasAttribute("data-collapsed");
 
     /// <summary>Collapses the pane that Enter on the separator collapses, if it's open, as pressing Enter does, which
     /// runs the app's <c>CollapsedChanged</c>. Throws when neither pane beside the separator can collapse.</summary>
@@ -4301,7 +4301,7 @@ public sealed class TbSplitterDriver
     // On Enter the script reports the pane before the separator, and the splitter picks which pane to toggle.
     private async Task SetCollapsedAsync(bool collapsed)
     {
-        if (Collapsed == collapsed)
+        if (IsCollapsed == collapsed)
         {
             return;
         }
@@ -4770,7 +4770,7 @@ public sealed class TbLightboxDriver
     internal TbLightboxDriver(TbDialogDriver dialog) => _dialog = dialog;
 
     /// <summary>The shown image's position, from 0.</summary>
-    public int Index => int.Parse(Part("frame").GetAttribute("data-index")!, CultureInfo.InvariantCulture);
+    public int ActiveIndex => int.Parse(Part("frame").GetAttribute("data-index")!, CultureInfo.InvariantCulture);
 
     /// <summary>The shown image's alt text.</summary>
     public string Alt => Part("image").GetAttribute("alt")!;
@@ -5224,7 +5224,7 @@ public sealed class TbTourDriver
     public bool IsOpen => _find().Count > 0;
 
     /// <summary>The shown step's position, from 0.</summary>
-    public int Step => int.Parse(Tour().GetAttribute("data-step")!, CultureInfo.InvariantCulture);
+    public int ActiveIndex => int.Parse(Tour().GetAttribute("data-step")!, CultureInfo.InvariantCulture);
 
     /// <summary>The shown step's title.</summary>
     public string Title => Tour().QuerySelector("[data-part=title]")!.TextContent.Trim();
@@ -7213,7 +7213,7 @@ public sealed class TbMenuDriver
     /// <summary>Whether the checkbox or radio item with this name, through the submenus named before it, is checked.
     /// The items are in the markup whether the menu is open or not, so this reads it either way. Throws for a name the
     /// menu doesn't have as a checkbox or radio item.</summary>
-    public bool Checked(params string[] path)
+    public bool IsChecked(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         return Find(ListAt(Trigger(), path[..^1]), path[^1], "[role=menuitemcheckbox], [role=menuitemradio]",

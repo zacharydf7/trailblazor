@@ -16,12 +16,12 @@ public class AppShellScenarioTests : BunitContext
     {
         var cut = Render<AppShellNavMenuExample>();
         var account = cut.Tb().NavMenu("Account");
-        Assert.False(account.Expanded("Settings"));
+        Assert.False(account.IsExpanded("Settings"));
 
         // FollowAsync opens each group on the way, then clicks the link; bUnit's NavigationManager goes to its address.
         await account.FollowAsync("Settings", "Profile");
 
-        Assert.True(account.Expanded("Settings"));
+        Assert.True(account.IsExpanded("Settings"));
         Assert.Equal("Profile", account.Current);
         Assert.Equal("http://localhost/components/text-field", Services.GetRequiredService<NavigationManager>().Uri);
     }

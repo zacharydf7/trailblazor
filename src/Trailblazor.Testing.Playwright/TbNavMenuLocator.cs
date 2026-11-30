@@ -44,9 +44,9 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
         await link.ClickAsync();
     }
 
-    /// <summary>Whether the group at the end of this path is open, as in <c>ExpandedAsync("Settings", "Advanced")
+    /// <summary>Whether the group at the end of this path is open, as in <c>IsExpandedAsync("Settings", "Advanced")
     /// </c>. The groups before it are left as they are.</summary>
-    public async Task<bool> ExpandedAsync(params string[] path)
+    public async Task<bool> IsExpandedAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         await Menu.WaitForAsync();

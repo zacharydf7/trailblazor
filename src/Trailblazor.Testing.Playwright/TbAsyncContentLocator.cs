@@ -11,7 +11,7 @@ public sealed class TbAsyncContentLocator(ILocator scope, string? label)
         : scope.Locator(".tb-async-content").And(scope.Locator($"[data-label='{label.Replace("'", "\\'")}']"));
 
     /// <summary>What it shows: loading, failed, empty, no matches or the content. A reload keeps the state of what it
-    /// shows; <see cref="BusyAsync"/> says it's loading.</summary>
+    /// shows; <see cref="IsBusyAsync"/> says it's loading.</summary>
     public async Task<AsyncContentState> StateAsync()
     {
         var state = (await Region.GetAttributeAsync("data-state"))!;
@@ -19,7 +19,7 @@ public sealed class TbAsyncContentLocator(ILocator scope, string? label)
     }
 
     /// <summary>Whether a load is running, a first load or a reload.</summary>
-    public async Task<bool> BusyAsync() =>
+    public async Task<bool> IsBusyAsync() =>
         await StateAsync() == AsyncContentState.Loading || await Region.GetAttributeAsync("aria-busy") == "true";
 
     /// <summary>Waits until no load is running and the first one has finished, loaded or failed.</summary>

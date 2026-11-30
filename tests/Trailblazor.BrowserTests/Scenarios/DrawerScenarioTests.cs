@@ -19,10 +19,10 @@ public class DrawerScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         // The app keeps the filters, so they're still ticked when the drawer opens again.
         await page.Tb().Button("Filters").ClickAsync();
-        Assert.True(await page.Tb().Checkbox("Dogs allowed").CheckedAsync());
+        Assert.True(await page.Tb().Checkbox("Dogs allowed").IsCheckedAsync());
 
         // ChooseAsync waits for the drawer to close. Reset leaves it open, so it's clicked as any button is.
         await page.Tb().Button("Reset").ClickAsync();
-        Assert.False(await page.Tb().Checkbox("Dogs allowed").CheckedAsync());
+        Assert.False(await page.Tb().Checkbox("Dogs allowed").IsCheckedAsync());
     }
 }

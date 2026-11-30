@@ -18,12 +18,12 @@ public class NumberFieldScenarioTests(BrowserFixture fixture) : BrowserTest(fixt
 
         // A number past the limit stays in the field with an error, and the app keeps the value it had.
         await quantity.EnterAsync("12");
-        Assert.True(await quantity.InvalidAsync());
+        Assert.True(await quantity.IsInvalidAsync());
         Assert.Equal("12", await quantity.TextAsync());
         await Expect(value).ToHaveTextAsync("Quantity value: 3");
 
         await quantity.EnterAsync("7");
-        Assert.False(await quantity.InvalidAsync());
+        Assert.False(await quantity.IsInvalidAsync());
         await Expect(value).ToHaveTextAsync("Quantity value: 7");
     }
 }

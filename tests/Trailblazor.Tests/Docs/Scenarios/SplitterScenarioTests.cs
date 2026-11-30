@@ -22,7 +22,7 @@ public class SplitterScenarioTests : BunitContext
         Assert.Contains(cut.FindAll("p"), text => text.TextContent == "Trails 35%, details 25%");
 
         await trails.CollapseAsync();
-        Assert.True(trails.Collapsed);
+        Assert.True(trails.IsCollapsed);
         Assert.Contains(cut.FindAll("p"), text => text.TextContent == "Trails hidden, details 25%");
 
         // The pane comes back at the size it had.

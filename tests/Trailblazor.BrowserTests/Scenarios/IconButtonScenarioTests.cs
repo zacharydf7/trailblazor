@@ -13,12 +13,12 @@ public class IconButtonScenarioTests(BrowserFixture fixture) : BrowserTest(fixtu
         var bold = page.Tb().Button("Bold");
 
         // Only one word is bold, so the button shows its mixed state.
-        Assert.True(await bold.MixedAsync());
+        Assert.True(await bold.IsMixedAsync());
 
         await bold.ClickAsync();
 
-        Assert.True(await bold.PressedAsync());
-        Assert.True(await page.Tb().Checkbox("Pack in bold").CheckedAsync());
-        Assert.True(await page.Tb().Checkbox("today in bold").CheckedAsync());
+        Assert.True(await bold.IsPressedAsync());
+        Assert.True(await page.Tb().Checkbox("Pack in bold").IsCheckedAsync());
+        Assert.True(await page.Tb().Checkbox("today in bold").IsCheckedAsync());
     }
 }

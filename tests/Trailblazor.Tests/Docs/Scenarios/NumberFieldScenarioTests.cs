@@ -22,12 +22,12 @@ public class NumberFieldScenarioTests : BunitContext
 
         // A number past the limit stays in the field with an error, and the app keeps the value it had.
         await quantity.EnterAsync("12");
-        Assert.True(quantity.Invalid);
+        Assert.True(quantity.IsInvalid);
         Assert.Equal("12", quantity.Text);
         Assert.Equal("Quantity value: 3", value.TextContent);
 
         await quantity.EnterAsync("7");
-        Assert.False(quantity.Invalid);
+        Assert.False(quantity.IsInvalid);
         Assert.Equal("Quantity value: 7", value.TextContent);
     }
 }

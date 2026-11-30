@@ -19,8 +19,8 @@ public class CardScenarioTests : BunitContext
         await cut.Tb().Button("Save Lake shore").ClickAsync();
         await cut.Tb().Button("Save Old mill").ClickAsync();
 
-        Assert.False(cut.Tb().Button("Save Old mill").Pressed);
-        Assert.True(cut.Tb().Button("Save Lake shore").Pressed);
+        Assert.False(cut.Tb().Button("Save Old mill").IsPressed);
+        Assert.True(cut.Tb().Button("Save Lake shore").IsPressed);
 
         // A card's title is its link; bUnit doesn't follow a plain link, so the test checks where it goes.
         var link = cut.FindAll("article [data-part=link]").Single(link => link.TextContent == "Pine hollow");

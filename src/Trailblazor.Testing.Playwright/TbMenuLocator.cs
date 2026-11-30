@@ -45,7 +45,7 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
 
     /// <summary>Whether the checkbox or radio item with this name, through the submenus named before it, is checked.
     /// The items are on the page whether the menu is open or not, so this reads it without opening the menu.</summary>
-    public async Task<bool> CheckedAsync(params string[] path)
+    public async Task<bool> IsCheckedAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         var list = await MenuAsync();

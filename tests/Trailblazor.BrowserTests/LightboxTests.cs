@@ -239,7 +239,7 @@ public class LightboxTests(BrowserFixture fixture) : BrowserTest(fixture)
         await lightbox.NextAsync();
         await lightbox.ZoomInAsync();
         await lightbox.RotateLeftAsync();
-        Assert.Equal((1, 1.5, 270), (await lightbox.IndexAsync(), await lightbox.ZoomAsync(),
+        Assert.Equal((1, 1.5, 270), (await lightbox.ActiveIndexAsync(), await lightbox.ZoomAsync(),
             await lightbox.RotationAsync()));
         await lightbox.FitAsync();
         await lightbox.CloseAsync();

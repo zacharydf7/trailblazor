@@ -15,7 +15,7 @@ public class SwitchScenarioTests : BunitContext
         var cut = Render<SwitchExample>();
         var autoSave = cut.Tb().Switch("Auto-save");
         var value = cut.Find("output");
-        Assert.True(autoSave.Checked);
+        Assert.True(autoSave.IsChecked);
 
         await autoSave.UncheckAsync();
         Assert.Equal("Auto-save value: False", value.TextContent);

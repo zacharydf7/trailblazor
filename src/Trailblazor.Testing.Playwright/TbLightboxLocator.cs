@@ -14,7 +14,7 @@ public sealed class TbLightboxLocator(ILocator scope, string? title)
         .And(scope.Locator("dialog.tb-lightbox:not([data-leaving])"));
 
     /// <summary>The shown image's position, from 0, read once the lightbox is open.</summary>
-    public async Task<int> IndexAsync() => int.Parse((await Part("frame").GetAttributeAsync("data-index"))!,
+    public async Task<int> ActiveIndexAsync() => int.Parse((await Part("frame").GetAttributeAsync("data-index"))!,
         CultureInfo.InvariantCulture);
 
     /// <summary>The shown image's alt text, read once the lightbox is open.</summary>

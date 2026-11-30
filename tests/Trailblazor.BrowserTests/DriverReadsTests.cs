@@ -12,14 +12,14 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/button");
         var pin = page.Tb().Button("Pin to top");
-        var before = await pin.PressedAsync();
+        var before = await pin.IsPressedAsync();
 
         await pin.ClickAsync();
 
-        Assert.Equal((false, true, false), (before, await pin.PressedAsync(), await pin.MixedAsync()));
+        Assert.Equal((false, true, false), (before, await pin.IsPressedAsync(), await pin.IsMixedAsync()));
         var icons = await OpenAsync(browser, "/examples/icon-button");
         var bold = icons.Tb().Button("Bold");
-        Assert.Equal((false, true), (await bold.PressedAsync(), await bold.MixedAsync()));
+        Assert.Equal((false, true), (await bold.IsPressedAsync(), await bold.IsMixedAsync()));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -27,11 +27,11 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/checkbox");
         var formats = page.Tb().Checkbox("All formats");
-        var mixed = await formats.IndeterminateAsync();
+        var mixed = await formats.IsIndeterminateAsync();
 
         await formats.CheckAsync();
 
-        Assert.Equal((true, false), (mixed, await formats.IndeterminateAsync()));
+        Assert.Equal((true, false), (mixed, await formats.IsIndeterminateAsync()));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -96,13 +96,13 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
         var listBoxes = await OpenAsync(browser, "/examples/listbox");
         var trees = await OpenAsync(browser, "/tree-select-states");
 
-        Assert.Equal((false, true), (await selects.Tb().Select("Region").DisabledAsync(),
-            await selects.Tb().Select("Country").DisabledAsync()));
-        Assert.Equal((false, true), (await listBoxes.Tb().ListBox("Trail").DisabledAsync(),
-            await listBoxes.Tb().ListBox("Truck").DisabledAsync()));
-        Assert.Equal((false, false, true), (await trees.Tb().TreeSelect("Plain trail").DisabledAsync(),
-            await trees.Tb().TreeSelect("Fixed trail").DisabledAsync(),
-            await trees.Tb().TreeSelect("Closed trail").DisabledAsync()));
+        Assert.Equal((false, true), (await selects.Tb().Select("Region").IsDisabledAsync(),
+            await selects.Tb().Select("Country").IsDisabledAsync()));
+        Assert.Equal((false, true), (await listBoxes.Tb().ListBox("Trail").IsDisabledAsync(),
+            await listBoxes.Tb().ListBox("Truck").IsDisabledAsync()));
+        Assert.Equal((false, false, true), (await trees.Tb().TreeSelect("Plain trail").IsDisabledAsync(),
+            await trees.Tb().TreeSelect("Fixed trail").IsDisabledAsync(),
+            await trees.Tb().TreeSelect("Closed trail").IsDisabledAsync()));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -113,10 +113,10 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
         var effort = page.Tb().Slider("Effort");
 
         Assert.Equal((false, true, false),
-            (await holder.DisabledAsync(), await holder.ReadOnlyAsync(), await holder.RequiredAsync()));
+            (await holder.IsDisabledAsync(), await holder.IsReadOnlyAsync(), await holder.IsRequiredAsync()));
         Assert.Equal((false, false, true),
-            (await effort.DisabledAsync(), await effort.ReadOnlyAsync(), await effort.RequiredAsync()));
-        Assert.True(await page.Tb().SignaturePad("Signature").DisabledAsync());
+            (await effort.IsDisabledAsync(), await effort.IsReadOnlyAsync(), await effort.IsRequiredAsync()));
+        Assert.True(await page.Tb().SignaturePad("Signature").IsDisabledAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -124,7 +124,7 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var (page, held) = await OpenHeldAsync(browser, "/examples/select");
 
-        var reading = page.Tb().Select("Country").DisabledAsync();
+        var reading = page.Tb().Select("Country").IsDisabledAsync();
         await page.WaitForTimeoutAsync(300);
         var waited = !reading.IsCompleted;
         held.SetResult();

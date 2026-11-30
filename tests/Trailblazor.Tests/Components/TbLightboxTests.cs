@@ -47,7 +47,7 @@ public class TbLightboxTests : BunitContext
         await lightbox.NextAsync();
         await lightbox.PreviousAsync();
 
-        Assert.Equal((2, "Mirror Lake from the north shore", null), (lightbox.Index, lightbox.Alt, lightbox.Caption));
+        Assert.Equal((2, "Mirror Lake from the north shore", null), (lightbox.ActiveIndex, lightbox.Alt, lightbox.Caption));
         Assert.Equal("Mirror Lake from the north shore, 3 of 3", cut.Find("[data-part=status]").TextContent);
         Assert.Equal([2, 0, 2], _indexes);
     }
@@ -60,7 +60,7 @@ public class TbLightboxTests : BunitContext
 
         cut.Render(parameters => parameters.Add(lightbox => lightbox.Index, 2));
 
-        Assert.Equal((2, 1d), (cut.Tb().Lightbox().Index, cut.Tb().Lightbox().Zoom));
+        Assert.Equal((2, 1d), (cut.Tb().Lightbox().ActiveIndex, cut.Tb().Lightbox().Zoom));
         Assert.Empty(_indexes);
     }
 

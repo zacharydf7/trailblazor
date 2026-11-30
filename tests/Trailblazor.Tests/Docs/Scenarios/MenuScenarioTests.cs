@@ -15,14 +15,14 @@ public class MenuScenarioTests : BunitContext
         var cut = Render<MenuCheckExample>();
         var view = cut.Tb().Menu("View");
         var state = cut.Find("output");
-        Assert.True(view.Checked("Map"));
+        Assert.True(view.IsChecked("Map"));
 
         // ChooseAsync clicks the item with this name, as a user does from the open menu.
         await view.ChooseAsync("Elevation");
         await view.ChooseAsync("Kilometers");
 
-        Assert.True(view.Checked("Elevation"));
-        Assert.True(view.Checked("Kilometers"));
+        Assert.True(view.IsChecked("Elevation"));
+        Assert.True(view.IsChecked("Kilometers"));
         Assert.Equal("Kilometers, map, elevation", state.TextContent);
     }
 }

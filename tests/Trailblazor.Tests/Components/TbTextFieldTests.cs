@@ -375,13 +375,13 @@ public class TbTextFieldTests : BunitContext
         Assert.Equal(("text", "false", "off", "off", "true"), (shown.GetAttribute("type"),
             shown.GetAttribute("spellcheck"), shown.GetAttribute("autocorrect"), shown.GetAttribute("autocapitalize"),
             cut.Find("[data-part=reveal]").GetAttribute("aria-pressed")));
-        Assert.True(field.PasswordShown);
+        Assert.True(field.IsPasswordShown);
 
         await field.HidePasswordAsync();
         var hidden = cut.Find("input");
         Assert.Equal(("password", null, null), (hidden.GetAttribute("type"), hidden.GetAttribute("spellcheck"),
             hidden.GetAttribute("autocorrect")));
-        Assert.False(field.PasswordShown);
+        Assert.False(field.IsPasswordShown);
     }
 
     [Theory]
@@ -411,7 +411,7 @@ public class TbTextFieldTests : BunitContext
 
         Assert.Equal("password", cut.Find("input").GetAttribute("type"));
         Assert.True(cut.Find("[data-part=reveal]").HasAttribute("disabled"));
-        Assert.False(field.PasswordShown);
+        Assert.False(field.IsPasswordShown);
         var refused = await Assert.ThrowsAsync<InvalidOperationException>(field.ShowPasswordAsync);
         Assert.Contains("read-only or disabled", refused.Message);
     }

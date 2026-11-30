@@ -12,13 +12,13 @@ public sealed class TbButtonLocator(ILocator scope, string name)
 
     /// <summary>Whether the button is busy, as <c>Loading</c> or a click still running makes it; a busy button ignores
     /// clicks.</summary>
-    public async Task<bool> BusyAsync() => await AttributeAsync("aria-busy") == "true";
+    public async Task<bool> IsBusyAsync() => await AttributeAsync("aria-busy") == "true";
 
     /// <summary>Whether a toggle button is pressed.</summary>
-    public async Task<bool> PressedAsync() => await AttributeAsync("aria-pressed") == "true";
+    public async Task<bool> IsPressedAsync() => await AttributeAsync("aria-pressed") == "true";
 
     /// <summary>Whether a toggle button shows its mixed state, on for only part of what it acts on.</summary>
-    public async Task<bool> MixedAsync() => await AttributeAsync("aria-pressed") == "mixed";
+    public async Task<bool> IsMixedAsync() => await AttributeAsync("aria-pressed") == "mixed";
 
     private async Task<string?> AttributeAsync(string attribute)
     {

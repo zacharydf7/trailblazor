@@ -66,7 +66,7 @@ public class TbButtonCooldownTests : BunitContext
         await cut.Tb().Button("Resend code").ClickAsync();
 
         // The description is hidden, so the name is still the text, and the app's own description stays first.
-        Assert.False(cut.Tb().Button("Resend code").Busy);
+        Assert.False(cut.Tb().Button("Resend code").IsBusy);
         Assert.Equal("true", cut.Find("button").GetAttribute("aria-disabled"));
         Assert.StartsWith("code-hint ", cut.Find("button").GetAttribute("aria-describedby"));
         _time.Advance(TimeSpan.FromSeconds(2));

@@ -22,6 +22,6 @@ public class PopoverScenarioTests : BunitContext
         Assert.Equal("Open items", cut.Find("output").TextContent);
 
         await cut.Tb().Button("Show filter options").ClickAsync();
-        Assert.True(cut.Tb().Checkbox("Only open items").Checked);
+        Assert.True(cut.Tb().Checkbox("Only open items").IsChecked);
     }
 }

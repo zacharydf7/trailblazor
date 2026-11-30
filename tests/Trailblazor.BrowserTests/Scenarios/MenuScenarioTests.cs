@@ -11,14 +11,14 @@ public class MenuScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/examples/menu/checks-and-radios");
         var view = page.Tb().Menu("View");
         var state = page.GetByLabel("View state");
-        Assert.True(await view.CheckedAsync("Map"));
+        Assert.True(await view.IsCheckedAsync("Map"));
 
         // ChooseAsync opens the menu and clicks the item with this name.
         await view.ChooseAsync("Elevation");
         await view.ChooseAsync("Kilometers");
 
-        Assert.True(await view.CheckedAsync("Elevation"));
-        Assert.True(await view.CheckedAsync("Kilometers"));
+        Assert.True(await view.IsCheckedAsync("Elevation"));
+        Assert.True(await view.IsCheckedAsync("Kilometers"));
         await Expect(state).ToHaveTextAsync("Kilometers, map, elevation");
     }
 }

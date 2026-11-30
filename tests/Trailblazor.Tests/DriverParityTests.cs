@@ -200,6 +200,19 @@ public class DriverParityTests
         Assert.True(differences.Count == 0, string.Join(Environment.NewLine, differences));
     }
 
+    [Fact]
+    public void Drivers_ShouldStartEachYesOrNoReadWithIs_WhenTheTestingPackagesAreScanned()
+    {
+        var misnamed = new[] { typeof(TrailblazorMarkup), typeof(TrailblazorPage) }
+            .SelectMany(package => package.Assembly.GetExportedTypes())
+            .Where(type => type.Name.EndsWith("Driver") || type.Name.EndsWith("Locator"))
+            .SelectMany(type => Members(type).Where(member => Unwrapped(member.Value) == typeof(bool))
+                .Select(member => $"{type.Name}.{member.Key}"))
+            .Where(read => !read.Split('.')[1].StartsWith("Is"));
+
+        Assert.Empty(misnamed);
+    }
+
     // Pairs each member by its name without Async and its parameters, a read having none, then compares the drivers
     // the paired members return.
     private static void Compare(Type markup, Type page, HashSet<(Type, Type)> compared, List<string> differences,

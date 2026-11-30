@@ -119,7 +119,7 @@ public class TourTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await tour.NextAsync();
         await tour.NextAsync();
-        Assert.Equal((2, "See the map"), (await tour.StepAsync(), await tour.TitleAsync()));
+        Assert.Equal((2, "See the map"), (await tour.ActiveIndexAsync(), await tour.TitleAsync()));
         await tour.BackAsync();
         await tour.NextAsync();
         await tour.NextAsync();

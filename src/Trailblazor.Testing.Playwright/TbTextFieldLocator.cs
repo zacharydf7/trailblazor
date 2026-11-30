@@ -54,7 +54,7 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
     }
 
     /// <summary>Whether a <c>Revealable</c> password field shows its password.</summary>
-    public async Task<bool> PasswordShownAsync() =>
+    public async Task<bool> IsPasswordShownAsync() =>
         await RevealButton.CountAsync() > 0 && await RevealButton.GetAttributeAsync("aria-pressed") == "true";
 
     /// <summary>Shows the password with the field's show-password button, as a user does, unless it shows already, and
@@ -79,7 +79,7 @@ public sealed class TbTextFieldLocator(ILocator scope, ILocator field) : TbField
             throw new InvalidOperationException("The field is read-only or disabled, so its password stays hidden.");
         }
 
-        if (await PasswordShownAsync() == shown)
+        if (await IsPasswordShownAsync() == shown)
         {
             return;
         }

@@ -18,7 +18,7 @@ public class LookupFailureTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.InRange(waited.Elapsed, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15));
         Assert.Equal("No button named \"Sav\" appeared within 5 seconds. The buttons are named: \"Save\", \"Publish\", "
             + "\"Refresh\", \"Delete\", \"Send code\".", error.Message);
-        Assert.False(await page.Tb().Button("Save").BusyAsync());
+        Assert.False(await page.Tb().Button("Save").IsBusyAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

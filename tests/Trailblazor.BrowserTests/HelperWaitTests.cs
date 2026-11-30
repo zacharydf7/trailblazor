@@ -92,7 +92,7 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Tb().ChipGroup("Filter by status").Chip("Queued").ClickAsync();
 
-        Assert.True(await page.Tb().ChipGroup("Filter by status").Chip("Queued").SelectedAsync());
+        Assert.True(await page.Tb().ChipGroup("Filter by status").Chip("Queued").IsSelectedAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -152,9 +152,9 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
         await times.Tb().DateTimePicker("Guided hike starts").EnterAsync("soon");
         await ranges.Tb().DateRangePicker("Trip dates").EnterAsync(null, "someday");
 
-        Assert.True(await dates.Tb().DatePicker("Start date").InvalidAsync());
-        Assert.True(await times.Tb().DateTimePicker("Guided hike starts").InvalidAsync());
-        Assert.True(await ranges.Tb().DateRangePicker("Trip dates").InvalidAsync());
+        Assert.True(await dates.Tb().DatePicker("Start date").IsInvalidAsync());
+        Assert.True(await times.Tb().DateTimePicker("Guided hike starts").IsInvalidAsync());
+        Assert.True(await ranges.Tb().DateRangePicker("Trip dates").IsInvalidAsync());
         await Expect(times.Tb().DateTimePicker("Guided hike starts").DateInput).ToHaveValueAsync("soon");
         await Expect(ranges.GetByRole(AriaRole.Textbox, new() { Name = "Trip dates End date" }))
             .ToHaveValueAsync("someday");
@@ -754,12 +754,12 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(settings).ToHaveTextAsync("settings True");
 
         await menu.CollapseAsync("Slow settings");
-        var collapsed = (await settings.TextContentAsync(), await menu.ExpandedAsync("Slow settings"));
+        var collapsed = (await settings.TextContentAsync(), await menu.IsExpandedAsync("Slow settings"));
         await menu.ExpandAsync("Slow settings");
 
         Assert.Equal(("settings False", false), collapsed);
         Assert.Equal(("settings True", true), (await settings.TextContentAsync(),
-            await menu.ExpandedAsync("Slow settings")));
+            await menu.IsExpandedAsync("Slow settings")));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -794,14 +794,14 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
         var slow = page.GetByTestId("slow");
 
         await outline.CollapseAsync();
-        var collapsed = (await slow.TextContentAsync(), await outline.CollapsedAsync());
+        var collapsed = (await slow.TextContentAsync(), await outline.IsCollapsedAsync());
         // Collapsing it again changes nothing, so the app has nothing to answer.
         await outline.CollapseAsync();
-        var again = await outline.CollapsedAsync();
+        var again = await outline.IsCollapsedAsync();
         await outline.RestoreAsync();
 
         Assert.Equal(("outline True", true, true), (collapsed.Item1, collapsed.Item2, again));
-        Assert.Equal(("outline False", false), (await slow.TextContentAsync(), await outline.CollapsedAsync()));
+        Assert.Equal(("outline False", false), (await slow.TextContentAsync(), await outline.IsCollapsedAsync()));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

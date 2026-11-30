@@ -8,6 +8,20 @@ they run by version. The docs site's Upgrading page is built from both.
 
 ### Renamed and removed
 
+#### 2026-11-30
+
+- TbFieldDriver.Disabled, ReadOnly, Required and Invalid, and TbFieldLocator.DisabledAsync(), ReadOnlyAsync(), RequiredAsync() and InvalidAsync(), on every field's driver → IsDisabled, IsReadOnly, IsRequired and IsInvalid, and IsDisabledAsync(), IsReadOnlyAsync(), IsRequiredAsync() and IsInvalidAsync()
+- TbCheckboxDriver.Checked and Indeterminate, and TbCheckboxLocator.CheckedAsync() and IndeterminateAsync() → IsChecked and IsIndeterminate, and IsCheckedAsync() and IsIndeterminateAsync()
+- TbTextFieldDriver.PasswordShown and TbTextFieldLocator.PasswordShownAsync() → IsPasswordShown and IsPasswordShownAsync()
+- TbChipDriver.Selected and TbChipLocator.SelectedAsync() → IsSelected and IsSelectedAsync()
+- TbButtonDriver.Busy, Pressed and Mixed, and TbButtonLocator.BusyAsync(), PressedAsync() and MixedAsync() → IsBusy, IsPressed and IsMixed, and IsBusyAsync(), IsPressedAsync() and IsMixedAsync()
+- TbAsyncContentDriver.Busy and TbAsyncContentLocator.BusyAsync() → IsBusy and IsBusyAsync()
+- TbMenuDriver.Checked(path) and TbMenuLocator.CheckedAsync(path) → IsChecked(path) and IsCheckedAsync(path)
+- TbNavMenuDriver.Expanded(path) and TbNavMenuLocator.ExpandedAsync(path) → IsExpanded(path) and IsExpandedAsync(path)
+- TbSplitterDriver.Collapsed and TbSplitterLocator.CollapsedAsync() → IsCollapsed and IsCollapsedAsync()
+- TbLightboxDriver.Index and TbLightboxLocator.IndexAsync() → ActiveIndex and ActiveIndexAsync()
+- TbTourDriver.Step and TbTourLocator.StepAsync() → ActiveIndex and ActiveIndexAsync(), since StepAsync is the number field's action
+
 #### 2026-11-29
 
 - ToastSettings.Duration as a TimeSpan → a TimeSpan?, where null keeps toasts until they're dismissed

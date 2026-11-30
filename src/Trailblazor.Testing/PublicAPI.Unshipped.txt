@@ -279,7 +279,6 @@ Trailblazor.Testing.TbSortableDriver.DragBeforeAsync(string! item, string! targe
 Trailblazor.Testing.TbSortableDriver.DragToListAsync(string! item, string! list, string? before = null) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCheckboxDriver
 Trailblazor.Testing.TbCheckboxDriver.CheckAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbCheckboxDriver.Checked.get -> bool
 Trailblazor.Testing.TbCheckboxDriver.UncheckAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCheckboxGroupDriver
 Trailblazor.Testing.TbCheckboxGroupDriver.CheckAsync(params string![]! options) -> System.Threading.Tasks.Task!
@@ -321,7 +320,6 @@ Trailblazor.Testing.TrailblazorMarkup.Slider(string! label) -> Trailblazor.Testi
 Trailblazor.Testing.TbFieldDriver
 Trailblazor.Testing.TbFieldDriver.Error.get -> string?
 Trailblazor.Testing.TbFieldDriver.Errors.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Trailblazor.Testing.TbFieldDriver.Invalid.get -> bool
 Trailblazor.Testing.TbFieldDriver.LeaveAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbNumberFieldDriver.StepAsync(int count) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbDatePickerDriver.EnterAsync(string! text) -> System.Threading.Tasks.Task!
@@ -367,7 +365,6 @@ Trailblazor.Testing.TbTreeDriver.CollapseAsync(params string![]! path) -> System
 Trailblazor.Testing.TbTreeDriver.Row(string! text) -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbTreeSelectDriver.OptionAsync(params string![]! path) -> System.Threading.Tasks.Task<Trailblazor.Testing.OptionInfo!>!
 Trailblazor.Testing.TbTextFieldDriver.HidePasswordAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbTextFieldDriver.PasswordShown.get -> bool
 Trailblazor.Testing.TbTextFieldDriver.ShowPasswordAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbRangeSliderDriver
 Trailblazor.Testing.TbRangeSliderDriver.Range.get -> (decimal Start, decimal End)
@@ -404,7 +401,6 @@ Trailblazor.Testing.TrailblazorMarkup.Alert(string! text) -> Trailblazor.Testing
 Trailblazor.Testing.TbChipDriver
 Trailblazor.Testing.TbChipDriver.ClickAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbChipDriver.RemoveAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbChipDriver.Selected.get -> bool
 Trailblazor.Testing.TbChipGroupDriver
 Trailblazor.Testing.TbChipGroupDriver.Chip(string! text) -> Trailblazor.Testing.TbChipDriver!
 Trailblazor.Testing.TbChipGroupDriver.Chips.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -442,7 +438,6 @@ Trailblazor.Testing.TbNavMenuDriver.Current.get -> string?
 Trailblazor.Testing.TbNavMenuDriver.FollowAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TrailblazorMarkup.NavMenu(string? name = null) -> Trailblazor.Testing.TbNavMenuDriver!
 Trailblazor.Testing.TbButtonDriver
-Trailblazor.Testing.TbButtonDriver.Busy.get -> bool
 Trailblazor.Testing.TbButtonDriver.ClickAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TrailblazorMarkup.Button(string! name) -> Trailblazor.Testing.TbButtonDriver!
 Trailblazor.Testing.TbVirtualListDriver
@@ -454,9 +449,6 @@ Trailblazor.Testing.TbAutocompleteDriver.EnterAsync(string! text) -> System.Thre
 Trailblazor.Testing.TbAutocompleteDriver.Suggestions.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbAutocompleteDriver.Text.get -> string?
 Trailblazor.Testing.TbAutocompleteDriver.TypeAsync(string! text) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbButtonDriver.Mixed.get -> bool
-Trailblazor.Testing.TbButtonDriver.Pressed.get -> bool
-Trailblazor.Testing.TbCheckboxDriver.Indeterminate.get -> bool
 static Trailblazor.Testing.TrailblazorBunitExtensions.RenderTreeItem<TItem, TKey>(this Bunit.BunitContext! context, Microsoft.AspNetCore.Components.RenderFragment! item, System.Action<Bunit.ComponentParameterCollectionBuilder<Trailblazor.TbTreeView<TItem, TKey>!>!>? tree = null) -> Bunit.IRenderedComponent<Trailblazor.TbTreeView<TItem, TKey>!>!
 Trailblazor.Testing.TbTabsDriver.PanelElement(string! tab) -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbColorPickerDriver.Value.get -> string?
@@ -480,16 +472,13 @@ Trailblazor.Testing.TbOverlayDriver.ClickAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbOverlayDriver.IsOpen.get -> bool
 Trailblazor.Testing.TbOverlayDriver.PressEscapeAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TrailblazorMarkup.Overlay(string? name = null) -> Trailblazor.Testing.TbOverlayDriver!
-Trailblazor.Testing.TbMenuDriver.Checked(params string![]! path) -> bool
 Trailblazor.Testing.TrailblazorMarkup.Banner(string? name = null) -> Trailblazor.Testing.TbBannerDriver!
 Trailblazor.Testing.TrailblazorMarkup.Carousel(string? name = null) -> Trailblazor.Testing.TbCarouselDriver!
 Trailblazor.Testing.TrailblazorMarkup.ChipGroup(string? name = null) -> Trailblazor.Testing.TbChipGroupDriver!
 Trailblazor.Testing.TrailblazorMarkup.Toolbar(string? name = null) -> Trailblazor.Testing.TbToolbarDriver!
 Trailblazor.Testing.TbViewportDriver.CurrentFit.get -> Trailblazor.ViewportFit
-Trailblazor.Testing.TbNavMenuDriver.Expanded(params string![]! path) -> bool
 Trailblazor.Testing.TbNavMenuDriver.ExpandAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbNavMenuDriver.CollapseAsync(params string![]! path) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbSplitterDriver.Collapsed.get -> bool
 Trailblazor.Testing.TbSplitterDriver.CollapseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSplitterDriver.RestoreAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSelectDriver.IsOpen.get -> bool
@@ -537,7 +526,6 @@ Trailblazor.Testing.TbLightboxDriver.Alt.get -> string!
 Trailblazor.Testing.TbLightboxDriver.Caption.get -> string?
 Trailblazor.Testing.TbLightboxDriver.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbLightboxDriver.FitAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbLightboxDriver.Index.get -> int
 Trailblazor.Testing.TbLightboxDriver.NextAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbLightboxDriver.PreviousAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbLightboxDriver.RotateLeftAsync() -> System.Threading.Tasks.Task!
@@ -565,7 +553,6 @@ Trailblazor.Testing.TbTourDriver.BackAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTourDriver.IsOpen.get -> bool
 Trailblazor.Testing.TbTourDriver.NextAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTourDriver.SkipAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.TbTourDriver.Step.get -> int
 Trailblazor.Testing.TbTourDriver.Title.get -> string!
 Trailblazor.Testing.TrailblazorMarkup.Tour() -> Trailblazor.Testing.TbTourDriver!
 Trailblazor.Testing.TbBackToTopDriver
@@ -638,7 +625,6 @@ Trailblazor.Testing.TbDockDriver.PopOutAsync(string! panel) -> System.Threading.
 Trailblazor.Testing.TbDockDriver.PoppedOut.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.Testing.TbDockDriver.ReturnAsync(string! panel) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbAsyncContentDriver
-Trailblazor.Testing.TbAsyncContentDriver.Busy.get -> bool
 Trailblazor.Testing.TbAsyncContentDriver.RetryAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbAsyncContentDriver.State.get -> Trailblazor.AsyncContentState
 Trailblazor.Testing.TbAsyncContentDriver.WaitUntilLoadedAsync() -> System.Threading.Tasks.Task!
@@ -725,9 +711,6 @@ Trailblazor.Testing.HotkeyInfo.Deconstruct(out string! Group, out string! Keys, 
 Trailblazor.Testing.HotkeyInfo.HotkeyInfo(string! Group, string! Keys, string! Description) -> void
 Trailblazor.Testing.HotkeyInfo.Keys.get -> string!
 Trailblazor.Testing.TbTooltipDriver.Open.get -> bool?
-Trailblazor.Testing.TbFieldDriver.Disabled.get -> bool
-Trailblazor.Testing.TbFieldDriver.ReadOnly.get -> bool
-Trailblazor.Testing.TbFieldDriver.Required.get -> bool
 Trailblazor.Testing.TbNumberFieldDriver.Value.get -> decimal?
 Trailblazor.Testing.FakeThemeService
 Trailblazor.Testing.FakeThemeService.Changed -> System.Action?
@@ -833,3 +816,20 @@ Trailblazor.Testing.TbTreeDriver.MoveDownAsync(params string![]! path) -> System
 Trailblazor.Testing.TbTreeDriver.MoveInAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.MoveOutAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.RenameAsync(string![]! row, string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbAsyncContentDriver.IsBusy.get -> bool
+Trailblazor.Testing.TbButtonDriver.IsBusy.get -> bool
+Trailblazor.Testing.TbButtonDriver.IsMixed.get -> bool
+Trailblazor.Testing.TbButtonDriver.IsPressed.get -> bool
+Trailblazor.Testing.TbCheckboxDriver.IsChecked.get -> bool
+Trailblazor.Testing.TbCheckboxDriver.IsIndeterminate.get -> bool
+Trailblazor.Testing.TbChipDriver.IsSelected.get -> bool
+Trailblazor.Testing.TbFieldDriver.IsDisabled.get -> bool
+Trailblazor.Testing.TbFieldDriver.IsInvalid.get -> bool
+Trailblazor.Testing.TbFieldDriver.IsReadOnly.get -> bool
+Trailblazor.Testing.TbFieldDriver.IsRequired.get -> bool
+Trailblazor.Testing.TbLightboxDriver.ActiveIndex.get -> int
+Trailblazor.Testing.TbMenuDriver.IsChecked(params string![]! path) -> bool
+Trailblazor.Testing.TbNavMenuDriver.IsExpanded(params string![]! path) -> bool
+Trailblazor.Testing.TbSplitterDriver.IsCollapsed.get -> bool
+Trailblazor.Testing.TbTextFieldDriver.IsPasswordShown.get -> bool
+Trailblazor.Testing.TbTourDriver.ActiveIndex.get -> int

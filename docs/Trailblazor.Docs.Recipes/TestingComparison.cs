@@ -233,7 +233,7 @@ public static class BunitHelpers
     public static async Task<(bool Invalid, string? Error)> ReadAnError(IRenderedComponent<TripPlanner> cut)
     {
         await cut.Tb().TextField("Trip name").EnterAsync("");
-        return (cut.Tb().TextField("Trip name").Invalid, cut.Tb().TextField("Trip name").Error);
+        return (cut.Tb().TextField("Trip name").IsInvalid, cut.Tb().TextField("Trip name").Error);
     }
 
     public static async Task ChooseAnOption(IRenderedComponent<TripPlanner> cut) =>
@@ -276,7 +276,7 @@ public static class PlaywrightHelpers
     {
         await page.Tb().TextField("Trip name").EnterAsync("");
         var field = page.Tb().TextField("Trip name");
-        return (await field.InvalidAsync(), await field.ErrorAsync());
+        return (await field.IsInvalidAsync(), await field.ErrorAsync());
     }
 
     public static async Task ChooseAnOption(IPage page) => await page.Tb().Select("Season").ChooseAsync("Summer");

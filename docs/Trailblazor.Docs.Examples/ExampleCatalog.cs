@@ -123,11 +123,11 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
     [
         "A field's error messages sit in `[data-part=error]`, each in its own `[data-part=message]`.",
         "Where the testing packages have a helper for the field, it reads the field's error messages: `Error` is the "
-            + "first one, `Errors` all of them in order, and `Invalid` whether the field is marked invalid. In "
-            + "Playwright they're `ErrorAsync()`, `ErrorsAsync()` and `InvalidAsync()`.",
+            + "first one, `Errors` all of them in order, and `IsInvalid` whether the field is marked invalid. In "
+            + "Playwright they're `ErrorAsync()`, `ErrorsAsync()` and `IsInvalidAsync()`.",
         "`LeaveAsync()` moves focus out of the field, which raises its `OnBlur`.",
-        "`Disabled`, `ReadOnly` and `Required` (`DisabledAsync()`, `ReadOnlyAsync()` and `RequiredAsync()` in "
-            + "Playwright) read whether the field is turned off, read-only or required.",
+        "`IsDisabled`, `IsReadOnly` and `IsRequired` (`IsDisabledAsync()`, `IsReadOnlyAsync()` and `IsRequiredAsync()` "
+            + "in Playwright) read whether the field is turned off, read-only or required.",
     ];
 
     private const string FieldAppDuty = "Give the field a `Label`, or an `AriaLabel` where its purpose is plain from "
@@ -3444,10 +3444,10 @@ public static class ExampleCatalog
                 "In Playwright, when no button has the name, the helper fails after five seconds, not the action's "
                     + "30, with a message that lists the buttons there; wait with `Expect` first for a button that "
                     + "takes longer to appear.",
-                "`BusyAsync()` reads whether the button is busy, and `PressedAsync()` and `MixedAsync()` whether a "
-                    + "toggle is pressed or mixed.",
+                "`IsBusyAsync()` reads whether the button is busy, and `IsPressedAsync()` and `IsMixedAsync()` whether "
+                    + "a toggle is pressed or mixed.",
                 "A button stays busy up to `options.Busy.Minimum` after its `OnClick` ends. The Playwright "
-                    + "`ClickAsync()` waits for it to end before it clicks; a `BusyAsync()` read straight after a "
+                    + "`ClickAsync()` waits for it to end before it clicks; an `IsBusyAsync()` read straight after a "
                     + "click can still be true.",
                 "In bUnit, register a `FakeTimeProvider` as `TimeProvider` to step through a running click's "
                     + "spinner delay and minimum. A second click in its first 200 milliseconds is ignored without "
@@ -3566,8 +3566,8 @@ public static class ExampleCatalog
             [
                 "`page.Tb().Button(\"Delete\")` from `Trailblazor.Testing.Playwright`, or `cut.Tb().Button(...)` in "
                     + "bUnit, finds an icon button by its name and drives it just like a button.",
-                "The button helpers include `PressedAsync()` and `MixedAsync()` (`Pressed` and `Mixed` in bUnit) for "
-                    + "a toggle icon button.",
+                "The button helpers include `IsPressedAsync()` and `IsMixedAsync()` (`IsPressed` and `IsMixed` in "
+                    + "bUnit) for a toggle icon button.",
                 "By hand, find an icon button with `GetByRole(AriaRole.Button, new() { Name = \"Delete\" })`.",
                 "With `ShowTooltip`, focusing the icon button shows a `tooltip` role with the same text. With a "
                     + "`DisabledReason` while it's off, the tooltip shows the name and the reason on two lines and is "
@@ -6922,7 +6922,7 @@ public static class ExampleCatalog
                 "Opening a group waits until the app's `ExpandedChanged` has run, which the group's button counts in "
                     + "`data-commits`.",
                 "`ExpandAsync(\"Settings\")` and `CollapseAsync(\"Settings\")` open and close a group the same way, "
-                    + "and `ExpandedAsync(\"Settings\")` (`Expanded` in bUnit) reads whether it's open.",
+                    + "and `IsExpandedAsync(\"Settings\")` (`IsExpanded` in bUnit) reads whether it's open.",
                 "`CurrentAsync()` (`Current` in bUnit) reads the current page's link.",
                 "`FollowAsync` throws for a disabled link, and `ExpandAsync` for a disabled group, as a click there "
                     + "does nothing.",
@@ -7237,7 +7237,7 @@ public static class ExampleCatalog
                     + "by its text.",
                 "`ClickAsync()` toggles the chip or runs its `OnClick`, and `RemoveAsync()` presses its remove "
                     + "button.",
-                "`SelectedAsync()` or `Selected` reads whether the chip is selected.",
+                "`IsSelectedAsync()` or `IsSelected` reads whether the chip is selected.",
                 "`ChipGroup(name)` finds a group by its `AriaLabel`.",
                 "A group's `ChipsAsync()`, or `Chips` in bUnit, reads the chips' texts in order, and its "
                     + "`Chip(text)` finds a chip inside it.",
@@ -8505,7 +8505,7 @@ public static class ExampleCatalog
                 "In bUnit, which runs no browser, a field with `UpdateDelay` takes its value on each input, so "
                     + "there's nothing to wait for.",
                 "`ShowPasswordAsync()` and `HidePasswordAsync()` press a `Revealable` field's button, and "
-                    + "`PasswordShown` (`PasswordShownAsync()` in Playwright) says whether the password shows.",
+                    + "`IsPasswordShown` (`IsPasswordShownAsync()` in Playwright) says whether the password shows.",
                 "Read the counter from its `[data-part=count-shown]` part.",
                 "In bUnit, the counter's `[data-part=count-shown]` holds the count the field was rendered with, "
                     + "since only the browser's script updates it as you type.",
@@ -9502,8 +9502,8 @@ public static class ExampleCatalog
                     + "after rendering.",
                 "In bUnit and Playwright, `Tb().Checkbox(\"Email me updates\").CheckAsync()` and `UncheckAsync()` "
                     + "refuse a read-only or disabled box and, in Playwright, wait until the app has the value.",
-                "`Checked` (`CheckedAsync()` in Playwright) reads the value, and `Indeterminate` "
-                    + "(`IndeterminateAsync()`) reads the mixed state.",
+                "`IsChecked` (`IsCheckedAsync()` in Playwright) reads the value, and `IsIndeterminate` "
+                    + "(`IsIndeterminateAsync()`) reads the mixed state.",
                 "The checkbox's root carries `data-indeterminate` while it's mixed, so bUnit can see it too.",
                 "In bUnit, `Change(true)` on the `input` checks the box.",
                 "A browser script is what stops a `ReadOnly` box from changing, so in bUnit a `Change` on one still "
@@ -10524,8 +10524,8 @@ public static class ExampleCatalog
                     + "look at several options, and a bUnit test can run the app's `OpenChanged`.",
                 "`IsOpenAsync()` (`IsOpen` in bUnit) reads whether the list is open.",
                 "`Option(\"Overnight\")` reads whether an option is `Disabled`, one `MaxSelected` blocks included, and "
-                    + "`Chosen`, and `Disabled` reads the select; in Playwright they're `OptionAsync` and "
-                    + "`DisabledAsync()`.",
+                    + "`Chosen`, and `IsDisabled` reads the select; in Playwright they're `OptionAsync` and "
+                    + "`IsDisabledAsync()`.",
                 "`ChooseAsync` throws for a disabled option, one `MaxSelected` blocks included, in either kit.",
                 "With `MaxShown`, `Chosen` still lists every chosen option, while `Text` reads what the field shows, "
                     + "such as \"Coast, Desert, 2 more\"; in Playwright, `ChosenAsync()` and `TextAsync()`.",
@@ -10717,7 +10717,7 @@ public static class ExampleCatalog
                     + "and `TextAsync()` reads what the field shows.",
                 "In bUnit, `await cut.Tb().TreeSelect(\"Trail\").ChooseAsync(\"River valley\", \"Cedar Flats\")` "
                     + "from `Trailblazor.Testing` does the same, and `Text` reads the field.",
-                "`Disabled` reads whether the field is disabled (`DisabledAsync()` in Playwright).",
+                "`IsDisabled` reads whether the field is disabled (`IsDisabledAsync()` in Playwright).",
                 "Playwright also has `OpenAsync()`, `CloseAsync()` and `IsOpenAsync()` for the tree.",
                 "In both packages, `OptionAsync(\"River valley\", \"Cedar Flats\")` opens the rows above the item "
                     + "and reads its text, and whether it's disabled and chosen, which in a `TbMultiTreeSelect` means "
@@ -12408,8 +12408,8 @@ public static class ExampleCatalog
                 "For object values loaded again, give the list box a `Comparer`.",
                 "In a multiple list box, `UnchooseAsync` takes options away and `Chosen` (`ChosenAsync()` in "
                     + "Playwright) reads the chosen names.",
-                "`Option(\"Stove\")` reads whether one option is `Disabled` and `Chosen`, and `Disabled` reads the "
-                    + "list box; in Playwright they're `OptionAsync` and `DisabledAsync()`.",
+                "`Option(\"Stove\")` reads whether one option is `Disabled` and `Chosen`, and `IsDisabled` reads "
+                    + "the list box; in Playwright they're `OptionAsync` and `IsDisabledAsync()`.",
             ],
             Telemetry =
             [
@@ -13400,7 +13400,7 @@ public static class ExampleCatalog
                     + "clicked, so `ChooseAsync` focuses it first.",
                 "In both packages, `OpenAsync()` and `CloseAsync()` open and close the menu, and `IsOpen` "
                     + "(`IsOpenAsync()` in Playwright) reads whether it's open.",
-                "`Checked(path)` (`CheckedAsync(path)` in Playwright) reads whether a checkbox or radio item is "
+                "`IsChecked(path)` (`IsCheckedAsync(path)` in Playwright) reads whether a checkbox or radio item is "
                     + "checked, through the submenus named before it, without opening the menu.",
                 "In bUnit, check `IsOpen` rather than the items, which are in the markup whether the menu is open or "
                     + "not.",
@@ -14503,10 +14503,11 @@ public static class ExampleCatalog
             [
                 "In Playwright, `page.Tb().Lightbox(\"Trail photos\")` from `Trailblazor.Testing.Playwright` finds the "
                     + "open lightbox by its title: `NextAsync()`, `ZoomInAsync()` and `RotateRightAsync()` press its "
-                    + "buttons and wait for the change; `IndexAsync()`, `AltAsync()`, `CaptionAsync()`, `ZoomAsync()` and "
-                    + "`RotationAsync()` read what it shows; and `CloseAsync()` closes it with Escape.",
+                    + "buttons and wait for the change; `ActiveIndexAsync()`, `AltAsync()`, `CaptionAsync()`, "
+                    + "`ZoomAsync()` and `RotationAsync()` read what it shows; and `CloseAsync()` closes it with "
+                    + "Escape.",
                 "In bUnit, `cut.Tb().Lightbox(\"Trail photos\")` from `Trailblazor.Testing` does the same, with "
-                    + "`Index`, `Alt`, `Caption`, `Zoom` and `Rotation` as properties.",
+                    + "`ActiveIndex`, `Alt`, `Caption`, `Zoom` and `Rotation` as properties.",
                 "The images are sized to fit in the browser, so test the fit and the gestures in Playwright.",
             ],
             Telemetry =
@@ -14956,7 +14957,7 @@ public static class ExampleCatalog
             TestingTips =
             [
                 "In bUnit, `cut.Tb().Tour()` finds the tour: `NextAsync()`, `BackAsync()` and `SkipAsync()` press its "
-                    + "buttons, and `Step`, `Title` and `IsOpen` read it.",
+                    + "buttons, and `ActiveIndex`, `Title` and `IsOpen` read it.",
                 "In Playwright, `page.Tb().Tour()` does the same, and waits for each step to show.",
                 "Test what your app does with `OnFinished`, such as not showing the tour again.",
             ],
@@ -17829,8 +17830,8 @@ public static class ExampleCatalog
             TestingTips =
             [
                 "`WaitUntilLoadedAsync()` waits until no load runs and the first has finished. `State` says what it "
-                    + "shows, from its `data-state`, and `Busy` whether it's loading; in Playwright they're "
-                    + "`StateAsync()` and `BusyAsync()`.",
+                    + "shows, from its `data-state`, and `IsBusy` whether it's loading; in Playwright they're "
+                    + "`StateAsync()` and `IsBusyAsync()`.",
                 "In bUnit, hold a load open with a `TaskCompletionSource`, and advance a `FakeTimeProvider`, "
                     + "registered as the `TimeProvider`, past the 200 millisecond delay to see the spinner.",
                 "`RetryAsync()` presses Retry and returns once the load it starts has finished. It throws when "

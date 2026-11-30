@@ -20,6 +20,6 @@ public class PopoverScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
         // The app opens the popover again from its own button, through @bind-Open.
         await page.Tb().Button("Show filter options").ClickAsync();
         await Expect(filters).ToBeVisibleAsync();
-        Assert.True(await page.Tb().Checkbox("Only open items").CheckedAsync());
+        Assert.True(await page.Tb().Checkbox("Only open items").IsCheckedAsync());
     }
 }

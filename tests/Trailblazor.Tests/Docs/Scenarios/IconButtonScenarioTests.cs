@@ -17,12 +17,12 @@ public class IconButtonScenarioTests : BunitContext
         var bold = cut.Tb().Button("Bold");
 
         // Only one word is bold, so the button shows its mixed state.
-        Assert.True(bold.Mixed);
+        Assert.True(bold.IsMixed);
 
         await bold.ClickAsync();
 
-        Assert.True(bold.Pressed);
-        Assert.True(cut.Tb().Checkbox("Pack in bold").Checked);
-        Assert.True(cut.Tb().Checkbox("today in bold").Checked);
+        Assert.True(bold.IsPressed);
+        Assert.True(cut.Tb().Checkbox("Pack in bold").IsChecked);
+        Assert.True(cut.Tb().Checkbox("today in bold").IsChecked);
     }
 }

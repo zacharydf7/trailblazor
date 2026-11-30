@@ -127,7 +127,7 @@
                             Reads what the select shows, and <code>Chosen</code> reads the chosen options.
                             <code>ExpectChosenAsync(options)</code> waits until the chosen options are those.
                             <code>Option(name)</code> reads whether an option is <code>Disabled</code> and
-                            <code>Chosen</code>, and <code>Disabled</code> reads the select.
+                            <code>Chosen</code>, and <code>IsDisabled</code> reads the select.
                         </td>
                     </tr>
                     <tr>
@@ -175,8 +175,8 @@
                     <tr>
                         <th scope="row"><code>Checkbox(label).CheckAsync()</code></th>
                         <td>
-                            Checks it, and <code>UncheckAsync</code> unchecks it; <code>Checked</code> reads it, and
-                            <code>Indeterminate</code> reads a <code>bool?</code> checkbox's mixed state.
+                            Checks it, and <code>UncheckAsync</code> unchecks it; <code>IsChecked</code> reads it, and
+                            <code>IsIndeterminate</code> reads a <code>bool?</code> checkbox's mixed state.
                             <code>Switch(label)</code> works the same way. Both refuse a read-only or disabled box.
                         </td>
                     </tr>
@@ -258,7 +258,7 @@
                             <code>NavigationManager</code> to its address, unless it opens in a new tab.
                             <code>OpenAsync()</code> and
                             <code>CloseAsync()</code> open and close the menu, <code>IsOpen</code> reads whether
-                            it's open, and <code>Checked(path)</code> reads whether a checkbox or radio item is
+                            it's open, and <code>IsChecked(path)</code> reads whether a checkbox or radio item is
                             checked.
                         </td>
                     </tr>
@@ -435,9 +435,10 @@
                         <th scope="row"><code>Chip(text).ClickAsync()</code></th>
                         <td>
                             Clicks the chip, which toggles it, runs its <code>OnClick</code> or follows its link.
-                            <code>RemoveAsync</code> presses its remove button, and <code>Selected</code> reads whether
-                            it's selected. <code>ChipGroup(name)</code> finds a group by its <code>AriaLabel</code>,
-                            or the only one when no name is given, and its <code>Chips</code> reads the chips' texts.
+                            <code>RemoveAsync</code> presses its remove button, and <code>IsSelected</code> reads
+                            whether it's selected. <code>ChipGroup(name)</code> finds a group by its
+                            <code>AriaLabel</code>, or the only one when no name is given, and its <code>Chips</code>
+                            reads the chips' texts.
                         </td>
                     </tr>
                     <tr>
@@ -447,9 +448,9 @@
                             <code>OnClick</code>; a link button also takes the
                             test's <code>NavigationManager</code> to its address, unless it opens in a new tab. Throws
                             while it's busy or disabled,
-                            and <code>Busy</code> reads whether <code>Loading</code>, its form's submit or a click
+                            and <code>IsBusy</code> reads whether <code>Loading</code>, its form's submit or a click
                             still running has made it busy.
-                            <code>Pressed</code> and <code>Mixed</code> read a toggle's state.
+                            <code>IsPressed</code> and <code>IsMixed</code> read a toggle's state.
                         </td>
                     </tr>
                     <tr>
@@ -476,7 +477,7 @@
                             <code>NavigationManager</code> to its address, unless it opens a new tab.
                             <code>Current</code> reads the current page's link. <code>ExpandAsync(path)</code> opens the
                             groups on a path, <code>CollapseAsync(path)</code> closes the last one, and
-                            <code>Expanded(path)</code> reads whether the last one is open.
+                            <code>IsExpanded(path)</code> reads whether the last one is open.
                         </td>
                     </tr>
                     <tr>
@@ -549,9 +550,10 @@
                         <th scope="row"><code>AsyncContent(label).WaitUntilLoadedAsync()</code></th>
                         <td>
                             Waits until no load is running and the first one has finished. <code>State</code> reads
-                            what it shows, <code>Busy</code> whether it's loading, and <code>RetryAsync()</code> presses
-                            Retry after a failure. Hold a load open with a <code>TaskCompletionSource</code>, and
-                            advance a <code>FakeTimeProvider</code> past the spinner's delay.
+                            what it shows, <code>IsBusy</code> whether it's loading, and <code>RetryAsync()</code>
+                            presses Retry after a failure. Hold a load open with a
+                            <code>TaskCompletionSource</code>, and advance a <code>FakeTimeProvider</code> past the
+                            spinner's delay.
                         </td>
                     </tr>
                     <tr>
@@ -615,7 +617,7 @@
                             Finds the open lightbox by its title, or the only open one. <code>NextAsync()</code>,
                             <code>PreviousAsync()</code>, <code>ZoomInAsync()</code>, <code>ZoomOutAsync()</code>,
                             <code>RotateLeftAsync()</code>, <code>RotateRightAsync()</code> and <code>FitAsync()</code>
-                            press its buttons. <code>Index</code>, <code>Alt</code>, <code>Caption</code>,
+                            press its buttons. <code>ActiveIndex</code>, <code>Alt</code>, <code>Caption</code>,
                             <code>Zoom</code> and <code>Rotation</code> read what it shows, and
                             <code>CloseAsync()</code> closes it.
                         </td>
@@ -644,8 +646,8 @@
                         <th scope="row"><code>Tour()</code></th>
                         <td>
                             Finds the tour. <code>NextAsync()</code>, <code>BackAsync()</code> and
-                            <code>SkipAsync()</code> press its buttons, and <code>Step</code>, <code>Title</code> and
-                            <code>IsOpen</code> read it.
+                            <code>SkipAsync()</code> press its buttons, and <code>ActiveIndex</code>, <code>Title</code>
+                            and <code>IsOpen</code> read it.
                         </td>
                     </tr>
                     <tr>
@@ -731,7 +733,7 @@
                             Resizes the pane as the separator's keys do, within both panes' limits, and
                             <code>Size</code> reads it. <code>CollapseAsync()</code> and <code>RestoreAsync()</code>
                             collapse and restore the pane that Enter on the separator toggles, and
-                            <code>Collapsed</code> reads whether it's collapsed.
+                            <code>IsCollapsed</code> reads whether it's collapsed.
                         </td>
                     </tr>
                     <tr>
@@ -898,10 +900,10 @@
         </ul>
         <TbText>
             Every field's helper reads the field's error messages: <code>Error</code> is the first one,
-            <code>Errors</code> all of them in order, and <code>Invalid</code> whether the field is marked invalid.
+            <code>Errors</code> all of them in order, and <code>IsInvalid</code> whether the field is marked invalid.
             In Playwright they're <code>ErrorAsync()</code>, <code>ErrorsAsync()</code> and
-            <code>InvalidAsync()</code>. <code>Disabled</code>, <code>ReadOnly</code> and <code>Required</code>
-            (<code>DisabledAsync()</code>, <code>ReadOnlyAsync()</code> and <code>RequiredAsync()</code> in
+            <code>IsInvalidAsync()</code>. <code>IsDisabled</code>, <code>IsReadOnly</code> and <code>IsRequired</code>
+            (<code>IsDisabledAsync()</code>, <code>IsReadOnlyAsync()</code> and <code>IsRequiredAsync()</code> in
             Playwright) read whether the field is turned off or read-only, by its own setting or its form's, and
             whether it's required, by its <code>Required</code> or a <code>[Required]</code> on its model property.
             Use them for checks such as "the field stays off until the terms are accepted".
@@ -2151,7 +2153,7 @@
             + "unchooses options in a multiple select, `ClearAsync()` clears a `Clearable` one, `TextAsync()` reads "
             + "what it shows, `ChosenAsync()` reads the chosen options, `ExpectChosenAsync(options)` waits until the "
             + "chosen options are those, and `OptionsAsync()` reads them all. "
-            + "`OptionAsync(name)` reads whether an option is disabled and chosen, and `DisabledAsync()` reads the "
+            + "`OptionAsync(name)` reads whether an option is disabled and chosen, and `IsDisabledAsync()` reads the "
             + "select. `OpenAsync()` and `CloseAsync()` open and close its list, and `IsOpenAsync()` reads whether "
             + "it's open. `ChooseAsync` and `OptionAsync` throw for a name the select doesn't have, listing the "
             + "options it does have, and `ChooseAsync` throws for a disabled option. `ChooseAsync` first waits as long as a click would, so an app that loads its "
@@ -2161,7 +2163,7 @@
             + "until the app has it, `TextAsync()` reads what the field shows, and `ExpectTextAsync(text)` waits until "
             + "it shows that text."),
         new("Checkbox and switch", "Its label", "`Checkbox(label).CheckAsync()` and `UncheckAsync()` wait until the "
-            + "app has the value, `CheckedAsync()` reads it, and `IndeterminateAsync()` reads a `bool?` checkbox's "
+            + "app has the value, `IsCheckedAsync()` reads it, and `IsIndeterminateAsync()` reads a `bool?` checkbox's "
             + "mixed state. `Switch(label)` works the same way."),
         new("Checkbox group", "Its label", "`CheckboxGroup(label).CheckAsync(options)` and `UncheckAsync(options)` "
             + "change options by name, and `CheckedAsync()` reads the checked ones."),
@@ -2185,7 +2187,7 @@
         new("List box", "Its label", "`ListBox(label).ChooseAsync(options)` chooses by option names, "
             + "`ChosenAsync()` reads the chosen ones, and `OptionsAsync()` reads them all. In a multiple list box, "
             + "`UnchooseAsync(options)` unchooses some and `ClearAsync()` unchooses all. `OptionAsync(name)` and "
-            + "`DisabledAsync()` read an option and the list box."),
+            + "`IsDisabledAsync()` read an option and the list box."),
         new("Color picker", "Its label", "`ColorPicker(label).ChooseAsync(color)` picks a color, and `ValueAsync()` "
             + "reads the color the field holds."),
         new("File upload", "Its label", "`FileUpload(label).ChooseAsync(paths)` chooses files by path, or "
@@ -2238,8 +2240,8 @@
             + "only; a tree inside a row is its own tree, so open it with its own helper."),
         new("Tree select", "Its label", "`TreeSelect(label)` chooses, checks and unchecks items by the texts along "
             + "their path and waits until the app has them; `FilterAsync(text)` types in its filter box, and "
-            + "`TextAsync()` reads what the field shows. `DisabledAsync()` reads whether it's disabled, `OpenAsync()` "
-            + "and `CloseAsync()` open and close its tree, and `IsOpenAsync()` reads whether it's open. "
+            + "`TextAsync()` reads what the field shows. `IsDisabledAsync()` reads whether it's disabled, "
+            + "`OpenAsync()` and `CloseAsync()` open and close its tree, and `IsOpenAsync()` reads whether it's open. "
             + "`OptionAsync(path)` reads an item's text, and whether it's disabled and chosen."),
         new("Data grid", "Its name", "`Grid(name)` finds rows and cells by their text, and sorts, filters, selects "
             + "and pages, and `ClickRowAsync(cell)` clicks a row. `MoveRowAsync(row, index)` moves a row through its "
@@ -2276,7 +2278,7 @@
             + "with the separator's keys and waits until the app has the size, and `SizeAsync()` reads it. "
             + "`CollapseAsync()` and `RestoreAsync()` press Enter on the separator, unless the pane it toggles is "
             + "already collapsed or open as asked, and wait until the app's `CollapsedChanged` has run; "
-            + "`CollapsedAsync()` reads whether that pane is collapsed."),
+            + "`IsCollapsedAsync()` reads whether that pane is collapsed."),
         new("Dock manager", "Its name, or none for the only one", "`Dock(name).SelectAsync(panel)` clicks a panel's "
             + "tab, by the panel's title, and `CloseAsync(panel)` its close mark; both wait until the app's "
             + "`LayoutChanged` has run. `PanelsAsync()` reads every tab's title and `ShowingAsync()` the panels that "
@@ -2336,7 +2338,7 @@
             + "`ShareAsync(slice)` read an item's value and its share as the chart's data table writes them."),
         new("Chip", "Its text", "`Chip(text).ClickAsync()` clicks it once the page is interactive and waits until "
             + "the app's handlers have run; `RemoveAsync()` presses its remove button and waits for `OnRemove`, and "
-            + "`SelectedAsync()` reads whether it's selected. `ChipGroup(name)` finds a group by its `AriaLabel`, "
+            + "`IsSelectedAsync()` reads whether it's selected. `ChipGroup(name)` finds a group by its `AriaLabel`, "
             + "or the only one when no name is given, and `ChipsAsync()` reads its chips' texts."),
         new("Popover", "Its trigger", "`Popover(trigger).OpenAsync()` opens it and hands back its panel, and "
             + "`Panel` reads the panel without opening the popover."),
@@ -2347,7 +2349,7 @@
             + "dialog, would keep the helper waiting, so click the confirm button instead."),
         new("Menu or speed dial", "Its trigger", "`Menu(trigger).ChooseAsync(path)` chooses an item through its "
             + "submenus and waits until the app has run the item's handler. `OpenAsync()` and `CloseAsync()` open and "
-            + "close the menu, `IsOpenAsync()` reads whether it's open, and `CheckedAsync(path)` reads whether a "
+            + "close the menu, `IsOpenAsync()` reads whether it's open, and `IsCheckedAsync(path)` reads whether a "
             + "checkbox or radio item is checked, without opening the menu."),
         new("Hotkey", "Its keys", "`Hotkey(keys).PressAsync()` presses its keys once the hotkey listens, with Mod as "
             + "`ControlOrMeta`, then waits until the app has run the `OnPress` of the hotkey that fired, or a dialog "
@@ -2387,7 +2389,7 @@
             "`Button(name).ClickAsync()` clicks it once the page is interactive and it's no longer busy, then waits "
             + "until the app has run its `OnClick`, or until a dialog opens, in case the handler awaits the dialog's "
             + "answer; for a `TbForm`'s submit button it then waits until the form has handled the submit. "
-            + "`BusyAsync()` reads whether it's busy, and `PressedAsync()` and `MixedAsync()` whether a toggle "
+            + "`IsBusyAsync()` reads whether it's busy, and `IsPressedAsync()` and `IsMixedAsync()` whether a toggle "
             + "is pressed or mixed. With no button of that name after five seconds, each throws, listing the buttons "
             + "there."),
         new("Link", "Its name", "`Link(name).ClickAsync()` clicks it once the page is interactive, then waits until "
@@ -2402,7 +2404,7 @@
             "`NavMenu(name).FollowAsync(path)` opens the closed groups named before a link once the page is "
             + "interactive, waiting for each group's `ExpandedChanged`, then follows the link; `CurrentAsync()` reads "
             + "the current page's link. `ExpandAsync(path)` opens the groups on a path and `CollapseAsync(path)` "
-            + "closes the last one, each waiting for `ExpandedChanged`; `ExpandedAsync(path)` reads whether the last "
+            + "closes the last one, each waiting for `ExpandedChanged`; `IsExpandedAsync(path)` reads whether the last "
             + "one is open."),
         new("Insert divider", "Its Label", "`InsertDivider(label).InsertAsync()` presses its insert button once the "
             + "page is interactive."),
@@ -2440,7 +2442,7 @@
             + "one. `TermsAsync()` lists the terms."),
         new("Async content", "Its Label, or none for the only one", "`AsyncContent(label).WaitUntilLoadedAsync()` "
             + "waits until no load is running and the first one has finished. `StateAsync()` reads what it shows, "
-            + "`BusyAsync()` whether it's loading, and `RetryAsync()` presses Retry after a failure and waits for "
+            + "`IsBusyAsync()` whether it's loading, and `RetryAsync()` presses Retry after a failure and waits for "
             + "the load."),
         new("Validation summary", "None; scope the page to tell several apart",
             "`ValidationSummary().MessagesAsync()` reads the messages it lists, and `FollowAsync(message)` presses a "
@@ -2474,7 +2476,7 @@
             + "page has scrolled past its threshold."),
         new("Lightbox", "Its title, or none for the only open one", "`Lightbox(title).NextAsync()`, "
             + "`PreviousAsync()`, `ZoomInAsync()`, `ZoomOutAsync()`, `RotateLeftAsync()`, `RotateRightAsync()` "
-            + "and `FitAsync()` press its buttons and wait for the change. `IndexAsync()`, `AltAsync()`, "
+            + "and `FitAsync()` press its buttons and wait for the change. `ActiveIndexAsync()`, `AltAsync()`, "
             + "`CaptionAsync()`, `ZoomAsync()` and `RotationAsync()` read what it shows, and `CloseAsync()` "
             + "closes it with Escape."),
         new("Kanban board", "Its AriaLabel, or none for the only one", "`Kanban(name).MoveToColumnAsync(card, "
@@ -2487,7 +2489,7 @@
             + "menu with this name, to open it or choose its items as `Menu(trigger)` does, such as "
             + "`Menu(\"Edit\").ChooseAsync(\"Undo\")`. `MenusAsync()` reads the menus' names."),
         new("Tour", "Nothing: a page shows one", "`Tour().NextAsync()`, `BackAsync()` and `SkipAsync()` press its "
-            + "buttons and wait for the step to change or the tour to close. `StepAsync()`, `TitleAsync()` and "
+            + "buttons and wait for the step to change or the tour to close. `ActiveIndexAsync()`, `TitleAsync()` and "
             + "`IsOpenAsync()` read it."),
         new("Toolbar", "Its AriaLabel, or none for the only one", "`Toolbar(name).ClickAsync(button)` clicks a "
             + "button by its name once the toolbar has fitted its buttons, after a resize too, choosing it from the "

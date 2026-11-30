@@ -80,9 +80,9 @@ public class TbMenuTests : BunitContext
                 .AddChildContent<TbMenuCheckboxItem>(item => item.AddChildContent("Huts"))));
         var view = cut.Tb().Menu("View");
 
-        Assert.Equal((false, true, true, false, true), (view.IsOpen, view.Checked("Map"),
-            view.Checked("Layers", "Trails"), view.Checked("Layers", "Huts"), view.Checked("Huts")));
-        Assert.Throws<InvalidOperationException>(() => view.Checked("Trails"));
+        Assert.Equal((false, true, true, false, true), (view.IsOpen, view.IsChecked("Map"),
+            view.IsChecked("Layers", "Trails"), view.IsChecked("Layers", "Huts"), view.IsChecked("Huts")));
+        Assert.Throws<InvalidOperationException>(() => view.IsChecked("Trails"));
     }
 
     [Theory]

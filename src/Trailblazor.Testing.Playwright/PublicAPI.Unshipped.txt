@@ -266,7 +266,6 @@ Trailblazor.Testing.Playwright.TbCheckboxGroupLocator.CheckedAsync() -> System.T
 Trailblazor.Testing.Playwright.TbCheckboxGroupLocator.UncheckAsync(params string![]! options) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbCheckboxLocator
 Trailblazor.Testing.Playwright.TbCheckboxLocator.CheckAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbCheckboxLocator.CheckedAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbCheckboxLocator.UncheckAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbListLocator
 Trailblazor.Testing.Playwright.TbListLocator.ClickAsync(string! item) -> System.Threading.Tasks.Task!
@@ -293,7 +292,6 @@ Trailblazor.Testing.Playwright.TrailblazorPage.ToggleGroup(string! label) -> Tra
 Trailblazor.Testing.Playwright.TbFieldLocator
 Trailblazor.Testing.Playwright.TbFieldLocator.ErrorAsync() -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbFieldLocator.ErrorsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
-Trailblazor.Testing.Playwright.TbFieldLocator.InvalidAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbFieldLocator.LeaveAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbNumberFieldLocator.StepAsync(int count) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDatePickerLocator.EnterAsync(string! text) -> System.Threading.Tasks.Task!
@@ -341,7 +339,6 @@ Trailblazor.Testing.Playwright.TbTreeLocator.CollapseAsync(params string![]! pat
 Trailblazor.Testing.Playwright.TbTreeLocator.RowAsync(string! text) -> System.Threading.Tasks.Task<Microsoft.Playwright.ILocator!>!
 Trailblazor.Testing.Playwright.TbTreeSelectLocator.OptionAsync(params string![]! path) -> System.Threading.Tasks.Task<Trailblazor.Testing.Playwright.OptionInfo!>!
 Trailblazor.Testing.Playwright.TbTextFieldLocator.HidePasswordAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbTextFieldLocator.PasswordShownAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTextFieldLocator.ShowPasswordAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbRatingLocator
 Trailblazor.Testing.Playwright.TbRatingLocator.ClearAsync() -> System.Threading.Tasks.Task!
@@ -372,7 +369,6 @@ Trailblazor.Testing.Playwright.TbChipLocator
 Trailblazor.Testing.Playwright.TbChipLocator.Chip.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbChipLocator.ClickAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbChipLocator.RemoveAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbChipLocator.SelectedAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TrailblazorPage.Chip(string! text) -> Trailblazor.Testing.Playwright.TbChipLocator!
 Trailblazor.Testing.Playwright.TbCarouselLocator
 Trailblazor.Testing.Playwright.TbCarouselLocator.ActiveIndexAsync() -> System.Threading.Tasks.Task<int>!
@@ -417,7 +413,6 @@ Trailblazor.Testing.Playwright.TbNavMenuLocator.Menu.get -> Microsoft.Playwright
 Trailblazor.Testing.Playwright.TbNavMenuLocator.TbNavMenuLocator(Microsoft.Playwright.ILocator! scope, string? name) -> void
 Trailblazor.Testing.Playwright.TrailblazorPage.NavMenu(string? name = null) -> Trailblazor.Testing.Playwright.TbNavMenuLocator!
 Trailblazor.Testing.Playwright.TbButtonLocator
-Trailblazor.Testing.Playwright.TbButtonLocator.BusyAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbButtonLocator.Button.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbButtonLocator.ClickAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbButtonLocator.TbButtonLocator(Microsoft.Playwright.ILocator! scope, string! name) -> void
@@ -433,9 +428,6 @@ Trailblazor.Testing.Playwright.TbAutocompleteLocator.EnterAsync(string! text) ->
 Trailblazor.Testing.Playwright.TbAutocompleteLocator.SuggestionsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbAutocompleteLocator.TextAsync() -> System.Threading.Tasks.Task<string!>!
 Trailblazor.Testing.Playwright.TbAutocompleteLocator.TypeAsync(string! text) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbButtonLocator.MixedAsync() -> System.Threading.Tasks.Task<bool>!
-Trailblazor.Testing.Playwright.TbButtonLocator.PressedAsync() -> System.Threading.Tasks.Task<bool>!
-Trailblazor.Testing.Playwright.TbCheckboxLocator.IndeterminateAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbDialogLocator.TbDialogLocator(Microsoft.Playwright.ILocator! scope, string? title) -> void
 Trailblazor.Testing.Playwright.TbDialogLocator.WaitForClosedAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDialogLocator.TitleAsync() -> System.Threading.Tasks.Task<string!>!
@@ -460,7 +452,6 @@ Trailblazor.Testing.Playwright.TbOverlayLocator.PressEscapeAsync() -> System.Thr
 Trailblazor.Testing.Playwright.TbOverlayLocator.TbOverlayLocator(Microsoft.Playwright.ILocator! scope, string? name) -> void
 Trailblazor.Testing.Playwright.TbTagInputLocator.TagsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TrailblazorPage.Overlay(string? name = null) -> Trailblazor.Testing.Playwright.TbOverlayLocator!
-Trailblazor.Testing.Playwright.TbMenuLocator.CheckedAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbBannerLocator.TbBannerLocator(Microsoft.Playwright.ILocator! scope, string? name) -> void
 Trailblazor.Testing.Playwright.TbCarouselLocator.TbCarouselLocator(Microsoft.Playwright.ILocator! scope, string? name) -> void
 Trailblazor.Testing.Playwright.TbChipGroupLocator.TbChipGroupLocator(Microsoft.Playwright.ILocator! scope, string? name) -> void
@@ -470,10 +461,8 @@ Trailblazor.Testing.Playwright.TrailblazorPage.Carousel(string? name = null) -> 
 Trailblazor.Testing.Playwright.TrailblazorPage.ChipGroup(string? name = null) -> Trailblazor.Testing.Playwright.TbChipGroupLocator!
 Trailblazor.Testing.Playwright.TrailblazorPage.Toolbar(string? name = null) -> Trailblazor.Testing.Playwright.TbToolbarLocator!
 Trailblazor.Testing.Playwright.TbViewportLocator.CurrentFitAsync() -> System.Threading.Tasks.Task<Trailblazor.ViewportFit>!
-Trailblazor.Testing.Playwright.TbNavMenuLocator.ExpandedAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbNavMenuLocator.ExpandAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbNavMenuLocator.CollapseAsync(params string![]! path) -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbSplitterLocator.CollapsedAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbSplitterLocator.CollapseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSplitterLocator.RestoreAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TrailblazorPage.Checkbox(Microsoft.Playwright.ILocator! box) -> Trailblazor.Testing.Playwright.TbCheckboxLocator!
@@ -578,7 +567,6 @@ Trailblazor.Testing.Playwright.TbLightboxLocator
 Trailblazor.Testing.Playwright.TbLightboxLocator.AltAsync() -> System.Threading.Tasks.Task<string!>!
 Trailblazor.Testing.Playwright.TbLightboxLocator.CloseAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbLightboxLocator.FitAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbLightboxLocator.IndexAsync() -> System.Threading.Tasks.Task<int>!
 Trailblazor.Testing.Playwright.TbLightboxLocator.Lightbox.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbLightboxLocator.NextAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbLightboxLocator.PreviousAsync() -> System.Threading.Tasks.Task!
@@ -617,7 +605,6 @@ Trailblazor.Testing.Playwright.TbTourLocator.BackAsync() -> System.Threading.Tas
 Trailblazor.Testing.Playwright.TbTourLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTourLocator.NextAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTourLocator.SkipAsync() -> System.Threading.Tasks.Task!
-Trailblazor.Testing.Playwright.TbTourLocator.StepAsync() -> System.Threading.Tasks.Task<int>!
 Trailblazor.Testing.Playwright.TbTourLocator.StepDialog.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbTourLocator.TbTourLocator(Microsoft.Playwright.ILocator! scope) -> void
 Trailblazor.Testing.Playwright.TbTourLocator.TitleAsync() -> System.Threading.Tasks.Task<string!>!
@@ -706,7 +693,6 @@ Trailblazor.Testing.Playwright.TbDockLocator.PopOutAsync(string! panel) -> Syste
 Trailblazor.Testing.Playwright.TbDockLocator.PoppedOutAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
 Trailblazor.Testing.Playwright.TbDockLocator.ReturnAsync(string! panel) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbAsyncContentLocator
-Trailblazor.Testing.Playwright.TbAsyncContentLocator.BusyAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbAsyncContentLocator.Region.get -> Microsoft.Playwright.ILocator!
 Trailblazor.Testing.Playwright.TbAsyncContentLocator.RetryAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbAsyncContentLocator.StateAsync() -> System.Threading.Tasks.Task<Trailblazor.AsyncContentState>!
@@ -800,9 +786,6 @@ Trailblazor.Testing.Playwright.HotkeyInfo.Deconstruct(out string! Group, out str
 Trailblazor.Testing.Playwright.HotkeyInfo.HotkeyInfo(string! Group, string! Keys, string! Description) -> void
 Trailblazor.Testing.Playwright.HotkeyInfo.Keys.get -> string!
 Trailblazor.Testing.Playwright.TbTooltipLocator.OpenAsync() -> System.Threading.Tasks.Task<bool?>!
-Trailblazor.Testing.Playwright.TbFieldLocator.DisabledAsync() -> System.Threading.Tasks.Task<bool>!
-Trailblazor.Testing.Playwright.TbFieldLocator.ReadOnlyAsync() -> System.Threading.Tasks.Task<bool>!
-Trailblazor.Testing.Playwright.TbFieldLocator.RequiredAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbNumberFieldLocator.ValueAsync() -> System.Threading.Tasks.Task<decimal?>!
 Trailblazor.Testing.Playwright.TbStepperLocator.BackAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbStepperLocator.FinishAsync() -> System.Threading.Tasks.Task!
@@ -857,3 +840,20 @@ Trailblazor.Testing.Playwright.TbTreeLocator.MoveDownAsync(params string![]! pat
 Trailblazor.Testing.Playwright.TbTreeLocator.MoveInAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTreeLocator.MoveOutAsync(params string![]! path) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTreeLocator.RenameAsync(string![]! row, string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbAsyncContentLocator.IsBusyAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbButtonLocator.IsBusyAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbButtonLocator.IsMixedAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbButtonLocator.IsPressedAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbCheckboxLocator.IsCheckedAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbCheckboxLocator.IsIndeterminateAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbChipLocator.IsSelectedAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbFieldLocator.IsDisabledAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbFieldLocator.IsInvalidAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbFieldLocator.IsReadOnlyAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbFieldLocator.IsRequiredAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbLightboxLocator.ActiveIndexAsync() -> System.Threading.Tasks.Task<int>!
+Trailblazor.Testing.Playwright.TbMenuLocator.IsCheckedAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbNavMenuLocator.IsExpandedAsync(params string![]! path) -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbSplitterLocator.IsCollapsedAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbTextFieldLocator.IsPasswordShownAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbTourLocator.ActiveIndexAsync() -> System.Threading.Tasks.Task<int>!

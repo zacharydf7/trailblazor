@@ -150,14 +150,14 @@ public class TrailblazorMarkupTests : BunitContext
             new("Trails", 25), new("Map", Collapsible: true, OnCollapsed: changes.Add))));
         var separator = cut.Tb().Splitter("Resize Trails");
 
-        var before = separator.Collapsed;
+        var before = separator.IsCollapsed;
         await separator.CollapseAsync();
-        var collapsed = separator.Collapsed;
+        var collapsed = separator.IsCollapsed;
         await separator.CollapseAsync();
         await separator.RestoreAsync();
 
         // The trails can't collapse, so Enter on their separator collapses the map, the last pane, after it.
-        Assert.Equal((false, true, false), (before, collapsed, separator.Collapsed));
+        Assert.Equal((false, true, false), (before, collapsed, separator.IsCollapsed));
         Assert.Equal([true, false], changes);
     }
 
@@ -2296,7 +2296,7 @@ public class TrailblazorMarkupTests : BunitContext
         await cut.Tb().DateRangePicker("Trip").EnterAsync("someday", null);
 
         Assert.All(new TbFieldDriver[] { cut.Tb().DatePicker("Start"), cut.Tb().DateTimePicker("Departs"),
-            cut.Tb().DateRangePicker("Trip") }, field => Assert.True(field.Invalid));
+            cut.Tb().DateRangePicker("Trip") }, field => Assert.True(field.IsInvalid));
         Assert.Equal("not a date", cut.Find("[data-part=input]").GetAttribute("value"));
         Assert.Equal("soon", cut.Find("[data-part=date-input]").GetAttribute("value"));
         Assert.Equal(time, cut.Find("[data-part=time-input]").GetAttribute("value"));
@@ -2762,7 +2762,7 @@ public class TrailblazorMarkupTests : BunitContext
         await filters.Chip("Archive").RemoveAsync();
 
         Assert.Equal((true, 1, 1), (selected, clicks, removed));
-        Assert.True(filters.Chip("Running").Selected);
+        Assert.True(filters.Chip("Running").IsSelected);
         Assert.Equal(["Running", "Archive"], filters.Chips);
     }
 
@@ -3220,14 +3220,14 @@ public class TrailblazorMarkupTests : BunitContext
         var menu = cut.Tb().NavMenu("Account");
 
         await menu.ExpandAsync("Settings", "Advanced");
-        var opened = (menu.Expanded("Settings"), menu.Expanded("Settings", "Advanced"));
+        var opened = (menu.IsExpanded("Settings"), menu.IsExpanded("Settings", "Advanced"));
         await menu.CollapseAsync("Settings");
-        var closed = (menu.Expanded("Settings"), menu.Expanded("Settings", "Advanced"));
+        var closed = (menu.IsExpanded("Settings"), menu.IsExpanded("Settings", "Advanced"));
         await menu.CollapseAsync("Settings", "Advanced");
 
         Assert.Equal((true, true), opened);
         Assert.Equal((false, true), closed);
-        Assert.Equal((true, false), (menu.Expanded("Settings"), menu.Expanded("Settings", "Advanced")));
+        Assert.Equal((true, false), (menu.IsExpanded("Settings"), menu.IsExpanded("Settings", "Advanced")));
     }
 
     [Fact]
@@ -3239,7 +3239,7 @@ public class TrailblazorMarkupTests : BunitContext
             () => cut.Tb().NavMenu("Account").ExpandAsync("Advanced"));
 
         Assert.Contains("closed group", closed.Message);
-        Assert.False(cut.Tb().NavMenu("Account").Expanded("Settings", "Advanced"));
+        Assert.False(cut.Tb().NavMenu("Account").IsExpanded("Settings", "Advanced"));
     }
 
     [Fact]
@@ -3253,7 +3253,7 @@ public class TrailblazorMarkupTests : BunitContext
             () => cut.Tb().NavMenu("Account").CollapseAsync("Settings"));
 
         Assert.Contains("doesn't close", still.Message);
-        Assert.True(cut.Tb().NavMenu("Account").Expanded("Settings"));
+        Assert.True(cut.Tb().NavMenu("Account").IsExpanded("Settings"));
     }
 
     [Fact]
@@ -3330,7 +3330,7 @@ public class TrailblazorMarkupTests : BunitContext
         var (bold, italic, save) = (cut.Tb().Button("Bold"), cut.Tb().Button("Italic"), cut.Tb().Button("Save"));
 
         Assert.Equal((true, false, false, true, false, false),
-            (bold.Pressed, bold.Mixed, italic.Pressed, italic.Mixed, save.Pressed, save.Mixed));
+            (bold.IsPressed, bold.IsMixed, italic.IsPressed, italic.IsMixed, save.IsPressed, save.IsMixed));
     }
 
     [Fact]
@@ -3343,11 +3343,11 @@ public class TrailblazorMarkupTests : BunitContext
             .AddChildContent<TbCheckbox<bool?>>(box => box.Add(each => each.Label, "Holidays")
                 .Add(each => each.Value, false)));
 
-        Assert.Equal((true, false, false, true), (cut.Tb().Checkbox("Every day").Indeterminate,
-            cut.Tb().Checkbox("Every day").Checked, cut.Tb().Checkbox("Weekends").Indeterminate,
-            cut.Tb().Checkbox("Weekends").Checked));
-        Assert.Equal((false, false), (cut.Tb().Checkbox("Holidays").Indeterminate,
-            cut.Tb().Checkbox("Holidays").Checked));
+        Assert.Equal((true, false, false, true), (cut.Tb().Checkbox("Every day").IsIndeterminate,
+            cut.Tb().Checkbox("Every day").IsChecked, cut.Tb().Checkbox("Weekends").IsIndeterminate,
+            cut.Tb().Checkbox("Weekends").IsChecked));
+        Assert.Equal((false, false), (cut.Tb().Checkbox("Holidays").IsIndeterminate,
+            cut.Tb().Checkbox("Holidays").IsChecked));
     }
 
     [Fact]
@@ -3366,7 +3366,7 @@ public class TrailblazorMarkupTests : BunitContext
             () => cut.Tb().Button("Delete").ClickAsync());
 
         Assert.Equal(1, saved);
-        Assert.Equal((false, true), (cut.Tb().Button("Save").Busy, cut.Tb().Button("Send").Busy));
+        Assert.Equal((false, true), (cut.Tb().Button("Save").IsBusy, cut.Tb().Button("Send").IsBusy));
         Assert.Contains("busy", busy.Message);
         Assert.Contains("disabled", disabled.Message);
     }
@@ -3467,9 +3467,9 @@ public class TrailblazorMarkupTests : BunitContext
         });
 
         // Each is found only by the name a browser gives it.
-        Assert.False(cut.Tb().Button("Map of Eagle Ridge").Busy);
-        Assert.False(cut.Tb().Button("Cedar Flats").Busy);
-        Assert.Throws<InvalidOperationException>(() => cut.Tb().Button("Pin Cedar Flats").Busy);
+        Assert.False(cut.Tb().Button("Map of Eagle Ridge").IsBusy);
+        Assert.False(cut.Tb().Button("Cedar Flats").IsBusy);
+        Assert.Throws<InvalidOperationException>(() => cut.Tb().Button("Pin Cedar Flats").IsBusy);
     }
 
     [Fact]
@@ -3879,7 +3879,7 @@ public class TrailblazorMarkupTests : BunitContext
 
         Assert.Equal(1, clicks);
         Assert.StartsWith("No button is named \"X\". The buttons are named: \"Delete Ridge loop\".",
-            Assert.Throws<InvalidOperationException>(() => cut.Tb().Button("X").Busy).Message);
+            Assert.Throws<InvalidOperationException>(() => cut.Tb().Button("X").IsBusy).Message);
     }
 
     [Fact]
@@ -3896,7 +3896,7 @@ public class TrailblazorMarkupTests : BunitContext
             }
         });
 
-        var error = Assert.Throws<InvalidOperationException>(() => cut.Tb().Button("Start").Busy);
+        var error = Assert.Throws<InvalidOperationException>(() => cut.Tb().Button("Start").IsBusy);
 
         Assert.Equal("No button is named \"Start\". The buttons are named: "
             + string.Join(", ", Enumerable.Range(1, 12).Select(number => $"\"Stop {number}\"")) + " and 2 more.",
@@ -3978,7 +3978,7 @@ public class TrailblazorMarkupTests : BunitContext
         await cut.Tb().Checkbox("Email me updates").CheckAsync();
         Assert.True(updates);
         cut.Render(parameters => parameters.Add(box => box.Value, updates));
-        Assert.True(cut.Tb().Checkbox("Email me updates").Checked);
+        Assert.True(cut.Tb().Checkbox("Email me updates").IsChecked);
         await cut.Tb().Checkbox("Email me updates").UncheckAsync();
 
         Assert.False(updates);
@@ -3993,7 +3993,7 @@ public class TrailblazorMarkupTests : BunitContext
 
         await cut.Tb().Switch("Auto-save").CheckAsync();
         Assert.True(on);
-        Assert.Throws<InvalidOperationException>(() => cut.Tb().Checkbox("Auto-save").Checked);
+        Assert.Throws<InvalidOperationException>(() => cut.Tb().Checkbox("Auto-save").IsChecked);
         cut.Render(parameters => parameters.Add(toggle => toggle.Disabled, true));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => cut.Tb().Switch("Auto-save").UncheckAsync());
@@ -4475,9 +4475,9 @@ public class TrailblazorMarkupTests : BunitContext
 
         bool Disabled(string label) => helper switch
         {
-            "Select" => cut.Tb().Select(label).Disabled,
-            "ListBox" => cut.Tb().ListBox(label).Disabled,
-            _ => cut.Tb().TreeSelect(label).Disabled,
+            "Select" => cut.Tb().Select(label).IsDisabled,
+            "ListBox" => cut.Tb().ListBox(label).IsDisabled,
+            _ => cut.Tb().TreeSelect(label).IsDisabled,
         };
 
         Assert.False(Disabled("Open camp"));

@@ -16,7 +16,7 @@ public sealed class TbTourLocator(ILocator scope)
     public async Task<bool> IsOpenAsync() => await Tour.CountAsync() > 0;
 
     /// <summary>The shown step's position, from 0, read once the tour shows.</summary>
-    public async Task<int> StepAsync() =>
+    public async Task<int> ActiveIndexAsync() =>
         int.Parse((await Tour.GetAttributeAsync("data-step"))!, CultureInfo.InvariantCulture);
 
     /// <summary>The shown step's title, read once the tour shows.</summary>
@@ -26,7 +26,7 @@ public sealed class TbTourLocator(ILocator scope)
     /// completed, as pressing Done does, and waits for it to close.</summary>
     public async Task NextAsync()
     {
-        var step = await StepAsync();
+        var step = await ActiveIndexAsync();
         var last = await Tour.Locator("[data-part=next]").GetAttributeAsync("data-last") is not null;
         await PressAsync("next");
         await (last ? Assertions.Expect(Tour).ToHaveCountAsync(0)
@@ -37,7 +37,7 @@ public sealed class TbTourLocator(ILocator scope)
     /// throws there.</summary>
     public async Task BackAsync()
     {
-        var step = await StepAsync();
+        var step = await ActiveIndexAsync();
         await PressAsync("back");
         await Assertions.Expect(Tour).ToHaveAttributeAsync("data-step",
             (step - 1).ToString(CultureInfo.InvariantCulture));

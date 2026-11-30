@@ -11,7 +11,7 @@ public class AppShellScenarioTests(BrowserFixture fixture) : BrowserTest(fixture
     {
         var page = await OpenAsync(browser, "/examples/app-shell/nav-menu");
         var account = page.Tb().NavMenu("Account");
-        Assert.False(await account.ExpandedAsync("Settings"));
+        Assert.False(await account.IsExpandedAsync("Settings"));
 
         // FollowAsync opens each group on the way, then clicks the link, and the browser goes to its address.
         await account.FollowAsync("Settings", "Profile");

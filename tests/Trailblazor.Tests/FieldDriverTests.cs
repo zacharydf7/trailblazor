@@ -22,7 +22,7 @@ public class FieldDriverTests : BunitContext
     {
         var driver = Drive(field, error: "That name is taken.");
 
-        Assert.Equal(("That name is taken.", true), (driver.Error, driver.Invalid));
+        Assert.Equal(("That name is taken.", true), (driver.Error, driver.IsInvalid));
         Assert.Equal(["That name is taken."], driver.Errors);
     }
 
@@ -31,7 +31,7 @@ public class FieldDriverTests : BunitContext
     {
         var driver = Drive(field, error: null);
 
-        Assert.Equal((null, false), (driver.Error, driver.Invalid));
+        Assert.Equal((null, false), (driver.Error, driver.IsInvalid));
         Assert.Empty(driver.Errors);
     }
 
@@ -40,7 +40,7 @@ public class FieldDriverTests : BunitContext
     {
         var driver = Drive(field, error: null, invalid: true);
 
-        Assert.Equal((null, true), (driver.Error, driver.Invalid));
+        Assert.Equal((null, true), (driver.Error, driver.IsInvalid));
     }
 
     [Theory, MemberData(nameof(FieldsWithDrivers))]
@@ -69,7 +69,7 @@ public class FieldDriverTests : BunitContext
     {
         var driver = Drive(field, error: null);
 
-        Assert.Equal((false, false, false), (driver.Disabled, driver.ReadOnly, driver.Required));
+        Assert.Equal((false, false, false), (driver.IsDisabled, driver.IsReadOnly, driver.IsRequired));
     }
 
     [Theory, MemberData(nameof(FieldsWithDrivers))]
@@ -79,9 +79,9 @@ public class FieldDriverTests : BunitContext
         var readOnly = Drive(field, error: null, state: nameof(TbTextField<string>.ReadOnly));
         var required = Drive(field, error: null, state: nameof(TbTextField<string>.Required));
 
-        Assert.Equal((true, false, false), (disabled.Disabled, disabled.ReadOnly, disabled.Required));
-        Assert.Equal((false, true, false), (readOnly.Disabled, readOnly.ReadOnly, readOnly.Required));
-        Assert.Equal((false, false, true), (required.Disabled, required.ReadOnly, required.Required));
+        Assert.Equal((true, false, false), (disabled.IsDisabled, disabled.IsReadOnly, disabled.IsRequired));
+        Assert.Equal((false, true, false), (readOnly.IsDisabled, readOnly.IsReadOnly, readOnly.IsRequired));
+        Assert.Equal((false, false, true), (required.IsDisabled, required.IsReadOnly, required.IsRequired));
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public class FieldDriverTests : BunitContext
 
         var holder = cut.Tb().TextField("Holder");
 
-        Assert.Equal((true, false, true), (holder.Disabled, holder.ReadOnly, holder.Required));
+        Assert.Equal((true, false, true), (holder.IsDisabled, holder.IsReadOnly, holder.IsRequired));
     }
 
     [Fact]
@@ -160,7 +160,7 @@ public class FieldDriverTests : BunitContext
 
         // Only the end box is marked, which the first box the error describes doesn't show.
         Assert.Null(cut.Find("[data-part=start-input]").GetAttribute("aria-invalid"));
-        Assert.Equal(("The end date is before the start date.", true), (driver.Error, driver.Invalid));
+        Assert.Equal(("The end date is before the start date.", true), (driver.Error, driver.IsInvalid));
     }
 
     [Fact]

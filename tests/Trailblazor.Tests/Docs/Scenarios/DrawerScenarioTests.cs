@@ -23,10 +23,10 @@ public class DrawerScenarioTests : BunitContext
 
         // The app keeps the filters, so they're still ticked when the drawer opens again.
         await cut.Tb().Button("Filters").ClickAsync();
-        Assert.True(cut.Tb().Checkbox("Dogs allowed").Checked);
+        Assert.True(cut.Tb().Checkbox("Dogs allowed").IsChecked);
 
         // Reset leaves the drawer open, so it's clicked as any button is.
         await cut.Tb().Button("Reset").ClickAsync();
-        Assert.False(cut.Tb().Checkbox("Dogs allowed").Checked);
+        Assert.False(cut.Tb().Checkbox("Dogs allowed").IsChecked);
     }
 }

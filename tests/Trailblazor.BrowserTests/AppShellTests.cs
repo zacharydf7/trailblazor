@@ -112,17 +112,17 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
         var menu = page.Tb().NavMenu("Account");
 
         await menu.ExpandAsync("Settings", "Advanced");
-        var opened = (await menu.ExpandedAsync("Settings"), await menu.ExpandedAsync("Settings", "Advanced"));
+        var opened = (await menu.IsExpandedAsync("Settings"), await menu.IsExpandedAsync("Settings", "Advanced"));
         await menu.CollapseAsync("Settings");
-        var closed = (await menu.ExpandedAsync("Settings"), await menu.ExpandedAsync("Settings", "Advanced"));
+        var closed = (await menu.IsExpandedAsync("Settings"), await menu.IsExpandedAsync("Settings", "Advanced"));
         var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => menu.CollapseAsync("Advanced"));
         await menu.CollapseAsync("Settings", "Advanced");
 
         Assert.Equal((true, true), opened);
         Assert.Equal((false, true), closed);
         Assert.Contains("closed group", refused.Message);
-        Assert.Equal((true, false), (await menu.ExpandedAsync("Settings"),
-            await menu.ExpandedAsync("Settings", "Advanced")));
+        Assert.Equal((true, false), (await menu.IsExpandedAsync("Settings"),
+            await menu.IsExpandedAsync("Settings", "Advanced")));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -11,7 +11,7 @@ public class SwitchScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/examples/switch/label-and-help");
         var autoSave = page.Tb().Switch("Auto-save");
         var value = page.Locator("output");
-        Assert.True(await autoSave.CheckedAsync());
+        Assert.True(await autoSave.IsCheckedAsync());
 
         await autoSave.UncheckAsync();
         await Expect(value).ToHaveTextAsync("Auto-save value: False");

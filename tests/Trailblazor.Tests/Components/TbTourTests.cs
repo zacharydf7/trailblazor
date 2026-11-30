@@ -56,7 +56,7 @@ public class TbTourTests : BunitContext
         await tour.NextAsync();
         await tour.BackAsync();
 
-        Assert.Equal((1, "Find trails"), (tour.Step, tour.Title));
+        Assert.Equal((1, "Find trails"), (tour.ActiveIndex, tour.Title));
         // A step with no body is described by its position alone.
         Assert.Equal(cut.Find("[data-part=position]").Id, cut.Find("[role=dialog]").GetAttribute("aria-describedby"));
         Assert.Equal([1, 2, 1], _steps);
@@ -147,7 +147,7 @@ public class TbTourTests : BunitContext
         await tour.NextAsync();
         cut.Render(parameters => parameters.Add(tour => tour.Steps, Steps).Add(tour => tour.Open, true));
 
-        Assert.Equal(1, tour.Step);
+        Assert.Equal(1, tour.ActiveIndex);
     }
 
     [Fact]

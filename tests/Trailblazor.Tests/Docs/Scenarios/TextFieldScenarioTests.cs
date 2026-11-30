@@ -18,11 +18,11 @@ public class TextFieldScenarioTests : BunitContext
 
         // The field's own check runs once the value is entered.
         await permit.EnterAsync("2048");
-        Assert.True(permit.Invalid);
+        Assert.True(permit.IsInvalid);
         Assert.Equal("Enter six digits.", permit.Error);
 
         await permit.EnterAsync("204815");
-        Assert.False(permit.Invalid);
+        Assert.False(permit.IsInvalid);
 
         // The server's answer shows on the field until the handle changes.
         await handle.EnterAsync("robin");

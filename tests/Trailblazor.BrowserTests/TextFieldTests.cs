@@ -173,11 +173,11 @@ public class TextFieldTests(BrowserFixture fixture) : BrowserTest(fixture)
         var code = page.Tb().TextField("Trail pass code");
 
         await code.ShowPasswordAsync();
-        var shown = await code.PasswordShownAsync();
+        var shown = await code.IsPasswordShownAsync();
         await code.HidePasswordAsync();
 
         Assert.True(shown);
-        Assert.False(await code.PasswordShownAsync());
+        Assert.False(await code.IsPasswordShownAsync());
         await Expect(page.GetByLabel("Trail pass code")).ToHaveAttributeAsync("type", "password");
         var refused = await Assert.ThrowsAsync<InvalidOperationException>(
             page.Tb().TextField("Password").ShowPasswordAsync);
