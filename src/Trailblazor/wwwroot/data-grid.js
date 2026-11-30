@@ -2,6 +2,9 @@ import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
 import { isComposing } from '../Trailblazor.Primitives/composing.js';
 import { frames, viewOf, watchSizes } from '../Trailblazor.Primitives/pages.js';
 import { markScrollEdges } from '../Trailblazor.Primitives/scroll-edges.js';
+import { matchesShortcut, parseShortcut } from './shortcuts.js';
+
+const resizeShortcut = parseShortcut('Alt+R');
 
 // Inputs that act on Enter themselves, as a button does, so the grid leaves their Enter alone.
 const actOnEnter = new Set(['button', 'color', 'file', 'image', 'reset', 'submit']);
@@ -369,6 +372,85 @@ export function createDataGrid(table, waitForReorder) {
     table.addEventListener('pointerup', endResize);
     table.addEventListener('pointercancel', endResize);
 
+    // Alt+R on a resizable header resizes its column with the arrows; the server holds the widths and reads them out.
+    let keyResized = null;
+    const sendKeyResize = (cell, action, detail = {}) => table.dispatchEvent(new CustomEvent('tb-column-key-resize',
+        { bubbles: true, detail: { column: cell.dataset.column, action, ...detail } }));
+    const inKeyResized = element => keyResized?.contains(element) && !element.closest('[popover]');
+    const startKeyResize = cell => {
+        // A stacked grid hides the edges, and its columns take no widths.
+        if (keyResized || !cell.querySelector(':scope > [data-part=resize]')?.checkVisibility()) {
+            return;
+        }
+
+        keyResized = cell;
+        const widths = Object.fromEntries(columnHeaders().map(other => [other.dataset.column,
+            other.getBoundingClientRect().width]));
+        sendKeyResize(cell, 'start', { widths, minWidth: minWidth(cell) });
+    };
+    const endKeyResize = action => {
+        const cell = keyResized;
+        keyResized = null;
+        sendKeyResize(cell, action);
+    };
+    // Caught in the capture phase, so neither the cell navigation nor the header's buttons see the keys of a resize.
+    const onResizeKey = event => {
+        if (isComposing(event)) {
+            return;
+        }
+
+        if (!keyResized) {
+            const cell = event.target.closest?.('th[data-column]');
+            if (matchesShortcut(event, resizeShortcut) && cell?.parentElement === headers
+                && !event.target.closest('[popover]')) {
+                event.preventDefault();
+                startKeyResize(cell);
+            }
+
+            return;
+        }
+
+        if (!inKeyResized(event.target)) {
+            return;
+        }
+
+        if (event.key === 'Tab') {
+            endKeyResize('keep');
+            return;
+        }
+
+        // Every other key stays with the resize, and only browser shortcuts, held with Ctrl, Cmd or Alt, still work.
+        event.stopPropagation();
+        if (event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+        }
+
+        event.preventDefault();
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            sendKeyResize(keyResized, event.key === 'ArrowLeft' ? 'left' : 'right',
+                { shiftKey: event.shiftKey, rightToLeft: getComputedStyle(table).direction === 'rtl' });
+        } else if (event.key === 'Enter') {
+            endKeyResize('keep');
+        } else if (event.key === 'Escape') {
+            endKeyResize('cancel');
+        }
+    };
+    // Focus that leaves the header, by a click elsewhere or into its menu, keeps the width as Tab does.
+    const leaveKeyResize = () => queueMicrotask(() => {
+        if (keyResized && !inKeyResized(table.ownerDocument.activeElement)) {
+            endKeyResize('keep');
+        }
+    });
+    // A drag of the edge takes over from the keys.
+    const keepBeforeDrag = event => {
+        if (keyResized && event.target.closest?.('[data-part=resize]')) {
+            endKeyResize('keep');
+        }
+    };
+    table.addEventListener('keydown', onResizeKey, { capture: true });
+    table.addEventListener('focusout', leaveKeyResize);
+    table.addEventListener('pointerdown', keepBeforeDrag, { capture: true });
+
     // A dragged header moves its column among those pinned to its side, and Escape puts it back.
     let carried = null;
     let carriedX = 0;
@@ -613,6 +695,20 @@ export function createDataGrid(table, waitForReorder) {
             columnHeaders().find(cell => cell.dataset.column === key)
                 ?.querySelector('[data-part=column-menu] button')?.focus();
         },
+        startKeyResize(key) {
+            const cell = columnHeaders().find(other => other.dataset.column === key);
+            if (!cell) {
+                return;
+            }
+
+            // Chosen from the column's menu, whose button in the header holds focus for the resize.
+            const focused = table.ownerDocument.activeElement;
+            if (!cell.contains(focused) || focused.closest('[popover]')) {
+                cell.querySelector('[data-part=column-menu] button')?.focus();
+            }
+
+            startKeyResize(cell);
+        },
         focusColumnChooser() {
             table.closest('[data-part=grid]')?.querySelector('[data-part=column-chooser] [data-part=trigger]')?.focus();
         },
@@ -641,6 +737,9 @@ export function createDataGrid(table, waitForReorder) {
             table.removeEventListener('pointermove', moveResize);
             table.removeEventListener('pointerup', endResize);
             table.removeEventListener('pointercancel', endResize);
+            table.removeEventListener('keydown', onResizeKey, { capture: true });
+            table.removeEventListener('focusout', leaveKeyResize);
+            table.removeEventListener('pointerdown', keepBeforeDrag, { capture: true });
             columnDrag.dispose();
             stopKeeping();
             observer.disconnect();

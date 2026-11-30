@@ -274,6 +274,29 @@ public sealed record DataGridLabels
     /// cref="TbStrings.DataGridLater"/>.</summary>
     public string? Later { get; init; }
 
+    /// <summary>A column menu item that starts resizing the column with Left and Right; <c>{0}</c> is the column:
+    /// "Resize {0}" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridResize"/>.</summary>
+    public string? Resize { get; init; }
+
+    /// <summary>Read out as a column starts resizing with the keys; <c>{0}</c> is the column and <c>{1}</c> its width in
+    /// pixels: "Resizing {0}, {1} pixels. Left and Right change the width, Enter keeps it, Escape cancels." in English.
+    /// Leave it null for the app's text for <see cref="TbStrings.DataGridResizing"/>.</summary>
+    public string? Resizing { get; init; }
+
+    /// <summary>Read out at each step of a resize with the keys; <c>{0}</c> is the column's width in pixels: "{0}
+    /// pixels" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridResizeWidth"/>.</summary>
+    public string? ResizeWidth { get; init; }
+
+    /// <summary>Read out when Enter or Tab keeps a width resized with the keys; <c>{0}</c> is the column and <c>{1}</c>
+    /// its width in pixels: "{0} is {1} pixels" in English. Leave it null for the app's text for <see
+    /// cref="TbStrings.DataGridResizeKept"/>.</summary>
+    public string? ResizeKept { get; init; }
+
+    /// <summary>Read out when Escape cancels a resize with the keys and gives the column back its width: "Resize
+    /// canceled" in English. Leave it null for the app's text for <see cref="TbStrings.DataGridResizeCanceled"/>.
+    /// </summary>
+    public string? ResizeCanceled { get; init; }
+
     /// <summary>A column menu item that widens the column; <c>{0}</c> is the column: "Make {0} wider" in English. Leave
     /// it null for the app's text for <see cref="TbStrings.DataGridWider"/>.</summary>
     public string? Wider { get; init; }

@@ -24,6 +24,10 @@ public class GridResizeTests(BrowserFixture fixture) : BrowserTest(fixture)
     internal static Task<double> WidthAsync(ILocator header) =>
         header.EvaluateAsync<double>("th => Math.round(th.getBoundingClientRect().width)");
 
+    // A width the grid keeps, within a pixel, since the browser and the grid may round a half pixel apart.
+    internal static Regex Near(double width, string before = "", string after = "") =>
+        new($"{before}({width - 1}|{width}|{width + 1}){after}");
+
     private static async Task ChooseAsync(IPage page, string column, string item)
     {
         await Grid(page).Tb().Menu($"Options for {column}").ChooseAsync(item);
@@ -255,6 +259,174 @@ public class GridResizeTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByLabel("Column widths")).ToContainTextAsync("Region");
         Assert.InRange(await WidthAsync(region), before + 30, before + 34);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Header_ShouldResizeWithTheArrowsAndKeepTheWidthOnEnter_WhenAltRIsPressed(string browser)
+    {
+        var page = await OpenResizeAsync(browser);
+        var region = Header(page, "Region");
+        var sort = region.GetByRole(AriaRole.Button, new() { Name = "Region", Exact = true });
+        var before = await WidthAsync(region);
+        await sort.FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+KeyR");
+        await Expect(region).ToHaveAttributeAsync("data-resizing", "");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("Shift+ArrowRight");
+        await page.Keyboard.PressAsync("ArrowUp");
+        await page.Keyboard.PressAsync("Space");
+        await Expect(region).ToHaveAttributeAsync("data-width", Near(before + 80, "^", "$"));
+        await Expect(page.GetByLabel("Column widths")).ToHaveTextAsync("Columns at their starting widths.");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByLabel("Column widths")).ToContainTextAsync(Near(before + 80, "Region ", "px"));
+        await Expect(region).Not.ToHaveAttributeAsync("data-resizing", "");
+        await Expect(sort).ToBeFocusedAsync();
+        Assert.InRange(await WidthAsync(region), before + 79, before + 81);
+        Assert.Null(await region.GetAttributeAsync("aria-sort"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Header_ShouldGiveTheWidthBack_WhenEscapeIsPressedWhileResizingWithTheKeys(string browser)
+    {
+        var page = await OpenResizeAsync(browser);
+        var name = Header(page, "Name");
+        var before = await WidthAsync(name);
+        var menu = name.GetByRole(AriaRole.Button, new() { Name = "Options for Name" });
+        await menu.FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+KeyR");
+        await page.Keyboard.PressAsync("Shift+ArrowRight");
+        // Down would open the menu whose button holds focus.
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(name).ToHaveAttributeAsync("data-width", Near(before + 64, "^", "$"));
+        await Expect(menu).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(name).Not.ToHaveAttributeAsync("data-resizing", "");
+        await Expect(Table(page)).Not.ToHaveClassAsync(new Regex("tb-data-grid__table--fixed"));
+        Assert.InRange(await WidthAsync(name), before - 1, before + 1);
+        await Expect(page.GetByLabel("Column widths")).ToHaveTextAsync("Columns at their starting widths.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Header_ShouldKeepTheWidth_WhenFocusLeavesTheGridWhileResizingWithTheKeys(string browser)
+    {
+        var page = await OpenResizeAsync(browser);
+        var region = Header(page, "Region");
+        var before = await WidthAsync(region);
+        await region.GetByRole(AriaRole.Button, new() { Name = "Region", Exact = true }).FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+KeyR");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(region).ToHaveAttributeAsync("data-width", Near(before + 16, "^", "$"));
+        await page.GetByLabel("Column widths").ClickAsync();
+
+        await Expect(page.GetByLabel("Column widths")).ToContainTextAsync(Near(before + 16, "Region ", "px"));
+        await Expect(region).Not.ToHaveAttributeAsync("data-resizing", "");
+    }
+
+    // A Russian layout types "к" on the key where others have R, and Alt+R still starts the resize.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Header_ShouldStartAResize_WhenAltIsPressedWithTheRKeyOfANonLatinLayout(string browser)
+    {
+        var page = await OpenResizeAsync(browser);
+        var region = Header(page, "Region");
+        var sort = region.GetByRole(AriaRole.Button, new() { Name = "Region", Exact = true });
+
+        await sort.DispatchEventAsync("keydown", new { key = "к", code = "KeyR", altKey = true, bubbles = true });
+
+        await Expect(region).ToHaveAttributeAsync("data-resizing", "");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Header_ShouldWidenTheColumnWithLeft_WhenThePageIsRightToLeft(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, "/examples/data-grid?dir=rtl"));
+        var region = Header(page, "Region");
+        var before = await WidthAsync(region);
+        await region.GetByRole(AriaRole.Button, new() { Name = "Region", Exact = true }).FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+KeyR");
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByLabel("Column widths")).ToContainTextAsync(Near(before + 16, "Region ", "px"));
+        Assert.InRange(await WidthAsync(region), before + 15, before + 17);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Header_ShouldKeepFocusOnTheCellWhileResizing_WhenTheGridHasCellNavigation(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, "/examples/data-grid"));
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Trail effort" });
+        var hours = grid.Locator("th[data-column=Hours]");
+        var before = await WidthAsync(hours);
+        await hours.FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+KeyR");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(hours).ToHaveAttributeAsync("data-width", Near(before + 16, "^", "$"));
+        await Expect(hours).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(hours).Not.ToHaveAttributeAsync("data-resizing", "");
+        await Expect(hours).Not.ToBeFocusedAsync();
+        Assert.InRange(await WidthAsync(hours), before + 15, before + 17);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Header_ShouldDrawItsEdgeInTheHighlightColor_WhenResizingWithTheKeysInForcedColors(string browser)
+    {
+        var page = await ReadyAsync(await OpenAsync(browser, "/examples/data-grid",
+            new() { ForcedColors = ForcedColors.Active }));
+        var highlight = await page.EvaluateAsync<string>(@"() => {
+            const probe = document.body.appendChild(document.createElement('div'));
+            probe.style.cssText = 'background: Highlight; forced-color-adjust: none';
+            return getComputedStyle(probe).backgroundColor; }");
+        var name = Header(page, "Name");
+        await name.GetByRole(AriaRole.Button, new() { Name = "Options for Name" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+KeyR");
+
+        await Expect(name).ToHaveAttributeAsync("data-resizing", "");
+        Assert.Contains(highlight, await name.Locator("[data-part=resize]")
+            .EvaluateAsync<string>("edge => getComputedStyle(edge).backgroundImage"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ColumnMenu_ShouldStartAResizeWithTheKeys_WhenResizeIsChosen(string browser)
+    {
+        var page = await OpenResizeAsync(browser);
+        var region = Header(page, "Region");
+        var before = await WidthAsync(region);
+
+        await ChooseAsync(page, "Region", "Resize Region");
+        await Expect(region).ToHaveAttributeAsync("data-resizing", "");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByLabel("Column widths")).ToContainTextAsync(Near(before + 16, "Region ", "px"));
+        await Expect(region.GetByRole(AriaRole.Button, new() { Name = "Options for Region" })).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ResizeColumnWithKeysAsync_ShouldStepTheWidthAndWaitForIt_WhenCalled(string browser)
+    {
+        var page = await OpenResizeAsync(browser);
+        var region = Header(page, "Region");
+        var before = await WidthAsync(region);
+
+        await page.Tb().Grid("Trail widths").ResizeColumnWithKeysAsync("Region", 3);
+        var widened = double.Parse((await region.GetAttributeAsync("data-width"))!);
+        await page.Tb().Grid("Trail widths").ResizeColumnWithKeysAsync("Region", -2);
+
+        Assert.InRange(widened, before + 47, before + 49);
+        Assert.InRange(double.Parse((await region.GetAttributeAsync("data-width"))!), before + 15, before + 17);
+    }
 }
 
 // Dragging uses pointer capture, which Firefox can leak into parallel pages, so it runs with the other drag tests.
@@ -280,6 +452,31 @@ public class GridResizeDragTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByLabel("Column widths")).ToContainTextAsync("Name");
         Assert.InRange(await GridResizeTests.WidthAsync(name), before + 58, before + 62);
         Assert.InRange(await GridResizeTests.WidthAsync(region), regionBefore - 1, regionBefore + 1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Grid_ShouldKeepTheKeysWidthAndLetTheDragTakeOver_WhenTheEdgeIsDraggedWhileResizingWithTheKeys(
+        string browser)
+    {
+        var page = await GridResizeTests.ReadyAsync(await OpenAsync(browser, "/examples/data-grid"));
+        var region = GridResizeTests.Header(page, "Region");
+        var before = await GridResizeTests.WidthAsync(region);
+        await region.GetByRole(AriaRole.Button, new() { Name = "Region", Exact = true }).FocusAsync();
+        await page.Keyboard.PressAsync("Alt+KeyR");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(region).ToHaveAttributeAsync("data-width", GridResizeTests.Near(before + 16, "^", "$"));
+        await region.ScrollIntoViewIfNeededAsync();
+        var edge = (await region.Locator("[data-part=resize]").BoundingBoxAsync())!;
+        var (x, y) = (edge.X + edge.Width / 2, edge.Y + edge.Height / 2);
+
+        await page.Mouse.MoveAsync(x, y);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(x + 40, y, new() { Steps = 5 });
+        await page.Mouse.UpAsync();
+
+        await Expect(region).Not.ToHaveAttributeAsync("data-resizing", "");
+        await Expect(page.GetByLabel("Column widths"))
+            .ToContainTextAsync(GridResizeTests.Near(before + 56, "Region ", "px"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

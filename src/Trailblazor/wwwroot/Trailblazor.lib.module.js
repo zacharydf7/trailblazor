@@ -259,6 +259,7 @@ function registerEvents(blazor) {
         browserEventName: 'tb-column-widths',
         createEventArgs: event => ({ widths: event.detail.widths }),
     });
+    register('tbcolumnkeyresize', { browserEventName: 'tb-column-key-resize', createEventArgs: event => event.detail });
     register('tbcolumnorder', {
         browserEventName: 'tb-column-order',
         createEventArgs: event => ({ order: event.detail.order }),

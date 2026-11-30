@@ -32,6 +32,11 @@ const Trailblazor.TbStrings.DataGridNarrower = "DataGrid.Narrower" -> string!
 const Trailblazor.TbStrings.DataGridResetWidths = "DataGrid.ResetWidths" -> string!
 const Trailblazor.TbStrings.DataGridSum = "DataGrid.Sum" -> string!
 const Trailblazor.TbStrings.DataGridWider = "DataGrid.Wider" -> string!
+const Trailblazor.TbStrings.DataGridResize = "DataGrid.Resize" -> string!
+const Trailblazor.TbStrings.DataGridResizing = "DataGrid.Resizing" -> string!
+const Trailblazor.TbStrings.DataGridResizeWidth = "DataGrid.ResizeWidth" -> string!
+const Trailblazor.TbStrings.DataGridResizeKept = "DataGrid.ResizeKept" -> string!
+const Trailblazor.TbStrings.DataGridResizeCanceled = "DataGrid.ResizeCanceled" -> string!
 const Trailblazor.TbStrings.DatePickerBadDate = "DatePicker.BadDate" -> string!
 const Trailblazor.TbStrings.DateHintDay = "Date.HintDay" -> string!
 const Trailblazor.TbStrings.DateHintMonth = "Date.HintMonth" -> string!
@@ -180,6 +185,20 @@ Trailblazor.Internal.Events.ColumnWidthsEventArgs
 Trailblazor.Internal.Events.ColumnWidthsEventArgs.ColumnWidthsEventArgs() -> void
 Trailblazor.Internal.Events.ColumnWidthsEventArgs.Widths.get -> System.Collections.Generic.Dictionary<string!, double>!
 Trailblazor.Internal.Events.ColumnWidthsEventArgs.Widths.set -> void
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.ColumnKeyResizeEventArgs() -> void
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.Action.get -> string!
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.Action.set -> void
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.Column.get -> string!
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.Column.set -> void
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.MinWidth.get -> double
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.MinWidth.set -> void
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.RightToLeft.get -> bool
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.RightToLeft.set -> void
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.ShiftKey.get -> bool
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.ShiftKey.set -> void
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.Widths.get -> System.Collections.Generic.Dictionary<string!, double>!
+Trailblazor.Internal.Events.ColumnKeyResizeEventArgs.Widths.set -> void
 Trailblazor.DatePickerLabels
 Trailblazor.DatePickerLabels.<Clone>$() -> Trailblazor.DatePickerLabels!
 Trailblazor.DatePickerLabels.BadDate.get -> string?
@@ -6028,6 +6047,16 @@ Trailblazor.DataGridLabels.Unsorted.get -> string?
 Trailblazor.DataGridLabels.Unsorted.init -> void
 Trailblazor.DataGridLabels.Wider.get -> string?
 Trailblazor.DataGridLabels.Wider.init -> void
+Trailblazor.DataGridLabels.Resize.get -> string?
+Trailblazor.DataGridLabels.Resize.init -> void
+Trailblazor.DataGridLabels.Resizing.get -> string?
+Trailblazor.DataGridLabels.Resizing.init -> void
+Trailblazor.DataGridLabels.ResizeWidth.get -> string?
+Trailblazor.DataGridLabels.ResizeWidth.init -> void
+Trailblazor.DataGridLabels.ResizeKept.get -> string?
+Trailblazor.DataGridLabels.ResizeKept.init -> void
+Trailblazor.DataGridLabels.ResizeCanceled.get -> string?
+Trailblazor.DataGridLabels.ResizeCanceled.init -> void
 Trailblazor.TbProgress.Buffer.get -> double?
 Trailblazor.TbProgress.Buffer.set -> void
 Trailblazor.TbProgress.Striped.get -> bool

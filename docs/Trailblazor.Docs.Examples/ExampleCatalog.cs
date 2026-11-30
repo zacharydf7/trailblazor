@@ -16125,7 +16125,8 @@ public static class ExampleCatalog
         new("data-grid", "Data grid", ExampleCategory.Content,
             "Shows items as rows of a table, with sortable and filterable columns, paging and row selection.")
         {
-            RightToLeftKeys = "Left moves to the next cell and Right to the previous one.",
+            RightToLeftKeys = "Left moves to the next cell and Right to the previous one. While a column is resized "
+                + "with the keys, Left widens it and Right narrows it.",
             FullWidth = true,
             WhenToUse =
             [
@@ -16307,6 +16308,11 @@ public static class ExampleCatalog
                     + "click reach. The menu's \"Fit Surface to its content\" item sizes the column to its heading, the "
                     + "rows drawn and its totals, each on one line, and reads the change out; with `Virtualize`, only "
                     + "the rows drawn near the view count, and block content in a `CellTemplate` keeps its own lines. "
+                    + "Alt+R on a resizable column's header, or the menu's Resize item, resizes it with the keys: "
+                    + "Left and Right change the width by 16 pixels, or 64 with Shift. Enter or Tab keeps it, Escape "
+                    + "gives the column back its width, and each step is read out. A drag of its edge keeps the width "
+                    + "and takes over. While the grid is stacked, column widths don't apply, so Alt+R and the Resize "
+                    + "item do nothing. "
                     + "The first resize fixes every column at its width, so the others hold still. A column's "
                     + "`MinWidth` is the narrowest it goes, and `Resizable=\"false\"` opts it out. With "
                     + "`ReorderableColumns`, dragging a header or choosing from its menu moves a column earlier or "
@@ -16641,6 +16647,17 @@ public static class ExampleCatalog
                 new(["Enter"], "In a value field, applies the filter.") { When = "In a filter menu" },
                 new(["Enter"], "Searches at once, without waiting for typing to pause.") { When = "In the search field" },
                 new(["Escape"], "Closes the menu.") { When = "In a filter menu" },
+                new(["Alt+R"], "Starts resizing the column with the keys, as its menu's Resize item does. Option+R "
+                    + "on a Mac.") { When = "On a resizable column's header, with `ResizableColumns`" },
+                new(["Left", "Right"], "Narrows or widens the column by 16 pixels, no narrower than its `MinWidth`.")
+                    { When = "Resizing a column with the keys" },
+                new(["Shift+Left", "Shift+Right"], "Narrows or widens the column by 64 pixels.")
+                    { When = "Resizing a column with the keys" },
+                new(["Enter", "Tab", "Shift+Tab"], "Keeps the width and stops resizing; Tab and Shift+Tab then move "
+                    + "focus on as usual.")
+                    { When = "Resizing a column with the keys" },
+                new(["Escape"], "Gives the column back the width it had before and stops resizing.")
+                    { When = "Resizing a column with the keys" },
                 new(["Up", "Down"], "Moves the row up or down, and focus stays on the handle.")
                     { When = "On a row's move handle" },
                 new(["Home", "End"], "Moves the row to the start or end.") { When = "On a row's move handle" },
@@ -16729,6 +16746,11 @@ public static class ExampleCatalog
                     + "stay as they were.",
                 "An edit's error shows under its field and is read out.",
                 "Each move of a row is read out with its new position, and so is the reason `CanMove` refuses one.",
+                "Resizing a column with the keys reads out the column, its width and the keys, such as \"Resizing "
+                    + "Name, 160 pixels. Left and Right change the width, Enter keeps it, Escape cancels.\" "
+                    + "(`Labels.Resizing`), then each new width, such as \"176 pixels\" (`Labels.ResizeWidth`), and "
+                    + "at the end the width kept, such as \"Name is 176 pixels\" (`Labels.ResizeKept`), or \"Resize "
+                    + "canceled\" (`Labels.ResizeCanceled`).",
             ],
             Accessibility =
             [
@@ -16807,6 +16829,12 @@ public static class ExampleCatalog
                     + "menu's button, and the change is read out, such as \"Region hidden\".",
                 "After a move or a pin from its menu, focus stays on the column's menu button in its new place, and "
                     + "the change is read out, such as \"Region moved to column 3 of 5\".",
+                "A resizable column's header says it resizes with Alt+R through `aria-keyshortcuts`, as the menu's "
+                    + "Resize item does. While it resizes with the keys, focus stays in the header and its edge shows "
+                    + "as it does during a drag, in the system's highlight color when forced colors are on.",
+                "While a column resizes with the keys, other keys do nothing, apart from browser shortcuts held "
+                    + "with Ctrl, Cmd or Alt, so the arrows don't move focus. Focus that leaves the header, by a click "
+                    + "elsewhere, keeps the width as Tab does.",
             ],
             AppDuties =
             [
@@ -17069,6 +17097,15 @@ public static class ExampleCatalog
                 "`ResizeColumnAsync(\"Region\", 200)` resizes the Region column to 200 pixels: in Playwright by "
                     + "dragging its edge and waiting until the grid keeps the width and `StateChanged` has run; in "
                     + "bUnit as the grid's script reports it.",
+                "`ResizeColumnWithKeysAsync(\"Region\", 3)` presses Alt+R on Region's header, then the key that "
+                    + "widens it three times (the other key for a negative count), then Enter. In Playwright it waits "
+                    + "until `StateChanged` has run.",
+                "bUnit has no layout, so there `ResizeColumnWithKeysAsync` steps from the width in the header's "
+                    + "`data-width`, or from 0, and the column's `MinWidth`, which the browser measures, doesn't "
+                    + "apply.",
+                "To check what a resize with the keys reads out or gives back on Escape, press the keys in "
+                    + "Playwright: `Alt+KeyR` on the header, then `ArrowRight` and `Escape`. While it lasts, the "
+                    + "header carries `data-resizing`.",
                 "A column's header carries the width the grid keeps in `data-width`.",
                 "A column moves from its menu: `page.Tb().Menu(\"Options for Region\").ChooseAsync(\"Move Region "
                     + "later\")`, and the same in bUnit with `cut.Tb()`.",
@@ -17154,7 +17191,8 @@ public static class ExampleCatalog
                     + "`copy`, `paste`, `delete`, `undo_delete`, `add`, `export_csv`, `export_excel` or `export_pdf` "
                     + "for each of those the user does; a `move` also says whether a `pointer` or the `keyboard` made "
                     + "it. An export of the selected rows counts the same, and turning \"Selected rows only\" on or "
-                    + "off isn't counted. "
+                    + "off isn't counted. A resize with the keys counts one `resize` when its width is kept, and none "
+                    + "when Escape cancels it. "
                     + "In a grid that edits in batches, `delete` and `undo_delete` count marking and restoring a row, "
                     + "which is deleted only once the changes are saved, `add` counts each press of Add row, and "
                     + "`delete` also counts removing an added row.",

@@ -94,6 +94,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private bool _focusColumnChooser;
     private string? _measureColumn;
     private bool _measuring;
+    private KeyResize? _keyResize;
     // A provider's first load waits for the columns, for their totals and for the types JSON filters need.
     private bool _showForColumns;
     private IReadOnlyCollection<TItem>? _selectedFromParent;
@@ -1583,6 +1584,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // How far a column menu's Make wider and Make narrower move the column's edge, in pixels.
     private const double WidthStep = 32;
 
+    // How far Left and Right move the edge of a column resized with the keys, and Shift with them, in pixels.
+    private const double KeyStep = 16;
+    private const double LargeKeyStep = 64;
+
+    // A resize with the keys under way: its column, the widths Escape goes back to and the column's narrowest width.
+    private sealed record KeyResize(string Column, Dictionary<string, double> Before, double Least);
+
     // Widths the user set hold; the browser's own layout would squeeze them when the rows are wider than the grid. A
     // fixed layout gives a column without a width nothing, so until every column has one, the widths only guide the
     // browser's layout.
@@ -1604,19 +1612,80 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private async Task TakeWidthsAsync(ColumnWidthsEventArgs e)
     {
-        // The script measures only the columns it draws, so a column it doesn't report, hidden or out of view, keeps
-        // the width it had.
-        var widths = _widths.Where(width => !e.Widths.ContainsKey(width.Key)
+        _widths = WithReported(e.Widths);
+        await StateChangedAsync();
+    }
+
+    // The script measures only the columns it draws, so a column it doesn't report, hidden or out of view, keeps the
+    // width it had.
+    private Dictionary<string, double> WithReported(Dictionary<string, double> reported)
+    {
+        var widths = _widths.Where(width => !reported.ContainsKey(width.Key)
                 && _arrangedColumns.Any(column => column.Key == width.Key))
             .ToDictionary(width => width.Key, width => width.Value);
-        foreach (var width in e.Widths.Where(width => _columns.Any(column => column.Key == width.Key)))
+        foreach (var width in reported.Where(width => _columns.Any(column => column.Key == width.Key)))
         {
             widths[width.Key] = Math.Round(width.Value);
         }
 
-        _widths = widths;
-        await StateChangedAsync();
+        return widths;
     }
+
+    private async Task StartKeyResizeAsync(TbColumn<TItem> column)
+    {
+        if (_handle is not null)
+        {
+            await _handle.InvokeVoidAsync("startKeyResize", column.Key);
+        }
+    }
+
+    // Starting fixes every column at its width, as a drag does, and only a kept width reaches the app.
+    private Task OnColumnKeyResizeAsync(ColumnKeyResizeEventArgs e)
+    {
+        if (_columns.FirstOrDefault(column => column.Key == e.Column) is not { } column || !CanResize(column))
+        {
+            return Task.CompletedTask;
+        }
+
+        if (e.Action == "start")
+        {
+            _keyResize = new(column.Key, _widths, Math.Ceiling(e.MinWidth));
+            _widths = WithReported(e.Widths);
+            Announcer.Polite(Format(Labels.Resizing, TbStrings.DataGridResizing, column.Heading, WidthIn(column)));
+            return Task.CompletedTask;
+        }
+
+        if (_keyResize is not { } resize || resize.Column != column.Key)
+        {
+            return Task.CompletedTask;
+        }
+
+        switch (e.Action)
+        {
+            case "left" or "right":
+                // The key toward the column's moving edge widens it: Right, or Left when the grid reads right to left.
+                var wider = e.Action == "right" != e.RightToLeft;
+                var step = (e.ShiftKey ? LargeKeyStep : KeyStep) * (wider ? 1 : -1);
+                _widths[column.Key] = Math.Max(resize.Least, WidthIn(column) + step);
+                Announcer.Polite(Format(Labels.ResizeWidth, TbStrings.DataGridResizeWidth, WidthIn(column)));
+                return Task.CompletedTask;
+            case "keep":
+                _keyResize = null;
+                Announcer.Polite(Format(Labels.ResizeKept, TbStrings.DataGridResizeKept, column.Heading,
+                    WidthIn(column)));
+                Telemetry.Used(TelemetryName, "resize");
+                return AnsweredAsync(StateChangedAsync);
+            case "cancel":
+                _keyResize = null;
+                _widths = resize.Before;
+                Announcer.Polite(Text(Labels.ResizeCanceled, TbStrings.DataGridResizeCanceled));
+                return Task.CompletedTask;
+            default:
+                return Task.CompletedTask;
+        }
+    }
+
+    private double WidthIn(TbColumn<TItem> column) => _widths.GetValueOrDefault(column.Key);
 
     private async Task StepWidthAsync(TbColumn<TItem> column, double delta)
     {

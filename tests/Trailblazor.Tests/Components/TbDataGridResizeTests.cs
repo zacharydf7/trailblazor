@@ -1,8 +1,11 @@
+using System.Diagnostics.Metrics;
 using System.Linq.Expressions;
 using System.Text.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -198,6 +201,175 @@ public class TbDataGridResizeTests : BunitContext
         Assert.Empty(States.Single().ColumnWidths);
         Assert.DoesNotContain("tb-data-grid__table--fixed", cut.Find("table").ClassList);
         Assert.Equal("width: 10rem; min-inline-size: 8rem", StyleOf(cut, "Region"));
+    }
+
+    // As the script reports Alt+R on a header: every drawn column's width, and the column's narrowest.
+    private static Task StartKeyResizeAsync(IRenderedComponent<TbDataGrid<Hike>> cut, string column) =>
+        cut.Find("table").TriggerEventAsync("ontbcolumnkeyresize", new ColumnKeyResizeEventArgs
+        {
+            Column = column, Action = "start", MinWidth = 128,
+            Widths = new() { ["Name"] = 150.4, ["Region"] = 160, ["Notes"] = 120 },
+        });
+
+    private static Task KeyResizeAsync(IRenderedComponent<TbDataGrid<Hike>> cut, string column, string action,
+        bool shift = false, bool rightToLeft = false) =>
+        cut.Find("table").TriggerEventAsync("ontbcolumnkeyresize", new ColumnKeyResizeEventArgs
+        {
+            Column = column, Action = action, ShiftKey = shift, RightToLeft = rightToLeft,
+        });
+
+    private static string[] Announced(IRenderedComponent<AnnouncerHost> host) =>
+        [.. host.FindAll("[role=status] p").Select(p => p.TextContent)];
+
+    [Fact]
+    public async Task ColumnMenu_ShouldAskTheScriptToStartAResizeWithTheKeys_WhenResizeIsChosen()
+    {
+        var script = JSInterop.SetupModule("./_content/Trailblazor/data-grid.js")
+            .SetupModule("createDataGrid", _ => true);
+        script.Mode = JSRuntimeMode.Loose;
+        var cut = RenderHikes();
+
+        await cut.Tb().Menu("Options for Region").ChooseAsync("Resize Region");
+
+        Assert.Equal(["Region"], script.Invocations["startKeyResize"].Single().Arguments);
+    }
+
+    [Fact]
+    public async Task KeyResize_ShouldMarkTheHeaderFixTheWidthsAndReadOutTheKeys_WhenStarted()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes();
+
+        await StartKeyResizeAsync(cut, "Name");
+
+        Assert.True(cut.Find("th[data-column=Name]").HasAttribute("data-resizing"));
+        Assert.False(cut.Find("th[data-column=Region]").HasAttribute("data-resizing"));
+        Assert.Equal("Alt+R", cut.Find("th[data-column=Name]").GetAttribute("aria-keyshortcuts"));
+        Assert.Null(cut.Find("th[data-column=Notes]").GetAttribute("aria-keyshortcuts"));
+        Assert.Contains("tb-data-grid__table--fixed", cut.Find("table").ClassList);
+        Assert.StartsWith("width: 150px", StyleOf(cut, "Name"));
+        Assert.Equal(["Resizing Name, 150 pixels. Left and Right change the width, Enter keeps it, Escape cancels."],
+            Announced(host));
+        Assert.Empty(States);
+    }
+
+    [Fact]
+    public async Task KeyResize_ShouldStepTheWidthAndReadItOut_WhenLeftOrRightIsPressed()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes();
+        await StartKeyResizeAsync(cut, "Name");
+
+        await KeyResizeAsync(cut, "Name", "right");
+        await KeyResizeAsync(cut, "Name", "right", shift: true);
+        await KeyResizeAsync(cut, "Name", "left");
+        await KeyResizeAsync(cut, "Name", "left", shift: true);
+
+        Assert.Equal(["166 pixels", "230 pixels", "214 pixels", "150 pixels"], Announced(host)[1..]);
+        Assert.StartsWith("width: 150px", StyleOf(cut, "Name"));
+        Assert.StartsWith("width: 160px", StyleOf(cut, "Region"));
+        Assert.Empty(States);
+    }
+
+    [Fact]
+    public async Task KeyResize_ShouldStopAtTheColumnsMinimum_WhenNarrowedPastIt()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes();
+        await StartKeyResizeAsync(cut, "Name");
+
+        await KeyResizeAsync(cut, "Name", "left", shift: true);
+        await KeyResizeAsync(cut, "Name", "left");
+
+        Assert.Equal(["128 pixels", "128 pixels"], Announced(host)[1..]);
+        Assert.StartsWith("width: 128px", StyleOf(cut, "Name"));
+    }
+
+    [Fact]
+    public async Task KeyResize_ShouldWidenWithLeftAndNarrowWithRight_WhenTheGridReadsRightToLeft()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes();
+        await StartKeyResizeAsync(cut, "Region");
+
+        await KeyResizeAsync(cut, "Region", "left", rightToLeft: true);
+        await KeyResizeAsync(cut, "Region", "left", rightToLeft: true);
+        await KeyResizeAsync(cut, "Region", "right", rightToLeft: true);
+
+        Assert.Equal(["176 pixels", "192 pixels", "176 pixels"], Announced(host)[1..]);
+    }
+
+    [Fact]
+    public async Task KeyResize_ShouldGiveTheWidthsBackWithoutTellingTheApp_WhenCanceled()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes();
+        await StartKeyResizeAsync(cut, "Region");
+        await KeyResizeAsync(cut, "Region", "right");
+
+        await KeyResizeAsync(cut, "Region", "cancel");
+        await KeyResizeAsync(cut, "Region", "right");
+
+        Assert.Equal("Resize canceled", Announced(host)[^1]);
+        Assert.Empty(cut.FindAll("th[data-resizing]"));
+        Assert.DoesNotContain("tb-data-grid__table--fixed", cut.Find("table").ClassList);
+        Assert.Equal("width: 10rem; min-inline-size: 8rem", StyleOf(cut, "Region"));
+        Assert.Empty(States);
+    }
+
+    [Fact]
+    public async Task KeyResize_ShouldKeepTheWidthTellTheAppOnceAndCountIt_WhenKept()
+    {
+        using var used = new MetricCollector<long>(Services.GetRequiredService<IMeterFactory>(), "Trailblazor",
+            "trailblazor.control.used");
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes();
+        cut.Render(parameters => parameters.Add(grid => grid.TelemetryName, "hikes"));
+        await StartKeyResizeAsync(cut, "Name");
+        await KeyResizeAsync(cut, "Name", "right");
+        await KeyResizeAsync(cut, "Name", "right");
+
+        await KeyResizeAsync(cut, "Name", "keep");
+        await KeyResizeAsync(cut, "Name", "keep");
+
+        Assert.Equal(new Dictionary<string, double> { ["Name"] = 182, ["Region"] = 160, ["Notes"] = 120 },
+            States.Single().ColumnWidths);
+        Assert.Equal("Name is 182 pixels", Announced(host)[^1]);
+        Assert.Empty(cut.FindAll("th[data-resizing]"));
+        Assert.Equal(["resize"],
+            used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
+    }
+
+    [Fact]
+    public async Task KeyResize_ShouldDoNothing_WhenTheColumnCantBeResized()
+    {
+        var host = Render<AnnouncerHost>();
+        var cut = RenderHikes();
+
+        await StartKeyResizeAsync(cut, "Notes");
+        await KeyResizeAsync(cut, "Notes", "right");
+
+        Assert.Empty(cut.FindAll("th[data-resizing]"));
+        Assert.DoesNotContain("tb-data-grid__table--fixed", cut.Find("table").ClassList);
+        Assert.Empty(Announced(host));
+    }
+
+    [Fact]
+    public async Task ResizeColumnWithKeysAsync_ShouldStepFromTheWidthTheGridKept_WhenCalled()
+    {
+        var cut = RenderHikes(state: new() { ColumnWidths = new Dictionary<string, double>
+        {
+            ["Name"] = 150, ["Region"] = 160, ["Notes"] = 120,
+        } });
+
+        await cut.Tb().Grid("Hikes").ResizeColumnWithKeysAsync("Region", 2);
+        await cut.Tb().Grid("Hikes").ResizeColumnWithKeysAsync("Region", -1);
+
+        Assert.Equal([192, 176], States.Select(state => state.ColumnWidths["Region"]));
+        Assert.Equal(new Dictionary<string, double> { ["Name"] = 150, ["Region"] = 176, ["Notes"] = 120 },
+            States[^1].ColumnWidths);
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => cut.Tb().Grid("Hikes").ResizeColumnWithKeysAsync("Notes", 1));
     }
 
     [Fact]

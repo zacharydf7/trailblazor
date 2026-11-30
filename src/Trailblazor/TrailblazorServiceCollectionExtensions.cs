@@ -27,6 +27,7 @@ public static class TrailblazorServiceCollectionExtensions
     [DynamicDependency(Kept, typeof(ColumnWindowEventArgs))]
     [DynamicDependency(Kept, typeof(GridEditKeyEventArgs))]
     [DynamicDependency(Kept, typeof(ColumnWidthsEventArgs))]
+    [DynamicDependency(Kept, typeof(ColumnKeyResizeEventArgs))]
     [DynamicDependency(Kept, typeof(ColumnOrderEventArgs))]
     [DynamicDependency(Kept, typeof(RichTextChangeEventArgs))]
     [DynamicDependency(Kept, typeof(RichTextLinkEventArgs))]

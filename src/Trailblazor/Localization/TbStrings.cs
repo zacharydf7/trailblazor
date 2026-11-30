@@ -2223,6 +2223,24 @@ public static class TbStrings
     /// <summary>"Max": names a column's total in a data grid's totals row when it is the largest value.</summary>
     public const string DataGridMax = "DataGrid.Max";
 
+    /// <summary>"Resize {0}": a column menu item that starts resizing the column with Left and Right; {0} is the
+    /// column.</summary>
+    public const string DataGridResize = "DataGrid.Resize";
+
+    /// <summary>"Resizing {0}, {1} pixels. Left and Right change the width, Enter keeps it, Escape cancels.": read out
+    /// as a column starts resizing with the keys; {0} is the column and {1} its width.</summary>
+    public const string DataGridResizing = "DataGrid.Resizing";
+
+    /// <summary>"{0} pixels": read out at each step of a resize with the keys; {0} is the column's width.</summary>
+    public const string DataGridResizeWidth = "DataGrid.ResizeWidth";
+
+    /// <summary>"{0} is {1} pixels": read out when a width resized with the keys is kept; {0} is the column and {1}
+    /// its width.</summary>
+    public const string DataGridResizeKept = "DataGrid.ResizeKept";
+
+    /// <summary>"Resize canceled": read out when Escape cancels a resize with the keys.</summary>
+    public const string DataGridResizeCanceled = "DataGrid.ResizeCanceled";
+
     /// <summary>"Make {0} wider": a column menu item that widens the column; {0} is the column.</summary>
     public const string DataGridWider = "DataGrid.Wider";
 
@@ -3053,6 +3071,12 @@ public static class TbStrings
         [DataGridCount] = "Count",
         [DataGridMin] = "Min",
         [DataGridMax] = "Max",
+        [DataGridResize] = "Resize {0}",
+        [DataGridResizing] = "Resizing {0}, {1} pixels. Left and Right change the width, Enter keeps it, Escape "
+            + "cancels.",
+        [DataGridResizeWidth] = "{0} pixels",
+        [DataGridResizeKept] = "{0} is {1} pixels",
+        [DataGridResizeCanceled] = "Resize canceled",
         [DataGridWider] = "Make {0} wider",
         [DataGridNarrower] = "Make {0} narrower",
         [DataGridResetWidths] = "Reset column widths",

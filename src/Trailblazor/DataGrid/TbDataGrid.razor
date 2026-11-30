@@ -156,6 +156,7 @@
                data-row-click-selects="@(SelectionMode == SelectionMode.Multiple && RowClickSelects ? "" : null)"
                @ontbselectall="SelectAllAsync" @ontbselectall:stopPropagation
                @ontbcolumnwidths="OnColumnWidthsAsync" @ontbcolumnwidths:stopPropagation
+               @ontbcolumnkeyresize="OnColumnKeyResizeAsync" @ontbcolumnkeyresize:stopPropagation
                @ontbcolumnorder="OnColumnOrderAsync" @ontbcolumnorder:stopPropagation
                data-reorder-columns="@(ReorderableColumns ? "" : null)"
                aria-busy="@(IsLoading ? "true" : null)"
@@ -260,6 +261,8 @@
                             aria-colindex="@ColumnIndexOf(column)"
                             data-filtered="@(IsFiltered(column) ? "" : null)" aria-sort="@AriaSort(at, sort)"
                             data-pinned="@PinSide(column)" data-width="@KeptWidth(column)"
+                            data-resizing="@(_keyResize?.Column == column.Key ? "" : null)"
+                            aria-keyshortcuts="@(CanResize(column) ? "Alt+R" : null)"
                             style="@HeaderStyle(column)"
                             class="@ClassNames.Join("tb-data-grid__header",
                                        ClassNames.Modifier("tb-data-grid__header", column.Alignment), Classes?.Header)">
@@ -1099,6 +1102,9 @@
                     </TbMenuItem>
                     <TbMenuItem OnClick="() => StepWidthAsync(column, -WidthStep)">
                         @Format(Labels.Narrower, TbStrings.DataGridNarrower, column.Heading)
+                    </TbMenuItem>
+                    <TbMenuItem Shortcut="Alt+R" OnClick="() => StartKeyResizeAsync(column)">
+                        @Format(Labels.Resize, TbStrings.DataGridResize, column.Heading)
                     </TbMenuItem>
                     <TbMenuItem OnClick="() => FitWidthAsync(column)">
                         @Format(Labels.FitToContent, TbStrings.DataGridFitToContent, column.Heading)

@@ -3064,19 +3064,12 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// </summary>
     public async Task ResizeColumnAsync(string column, double width)
     {
-        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
-        var header = Header(column);
+        var header = await ResizableHeaderAsync(column);
         var edge = header.Locator("[data-part=resize]");
-        if (await edge.CountAsync() == 0)
-        {
-            throw new InvalidOperationException($"The \"{column}\" column can't be resized; set the grid's "
-                + "ResizableColumns and leave the column's Resizable on.");
-        }
-
         await header.ScrollIntoViewIfNeededAsync();
         var box = (await edge.BoundingBoxAsync())!;
         var by = width - (await header.BoundingBoxAsync())!.Width;
-        var rtl = await header.EvaluateAsync<bool>("header => getComputedStyle(header).direction === 'rtl'");
+        var rtl = await RightToLeftAsync(header);
         var (x, y) = (box.X + box.Width / 2, box.Y + box.Height / 2);
         // The render that counts the change also carries the width the grid keeps.
         await AnsweredAsync(async () =>
@@ -3087,6 +3080,41 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
             await scope.Page.Mouse.UpAsync();
         });
     }
+
+    /// <summary>Resizes the column with this title with the keys: Alt+R on its header, then the key that widens it
+    /// (Right, or Left in a right-to-left grid) this many times, or the other key for a negative number, then Enter.
+    /// Each step is 16 pixels, and the column stops at its <c>MinWidth</c>. Waits until the grid keeps the width and
+    /// the app's <c>StateChanged</c> has run.</summary>
+    public async Task ResizeColumnWithKeysAsync(string column, int steps)
+    {
+        var header = await ResizableHeaderAsync(column);
+        var (wider, narrower) =
+            await RightToLeftAsync(header) ? ("ArrowLeft", "ArrowRight") : ("ArrowRight", "ArrowLeft");
+        await AnsweredAsync(async () =>
+        {
+            // The header's menu button is in every resizable header, with cell navigation or without.
+            await header.Locator("[data-part=column-menu] button").First.FocusAsync();
+            await scope.Page.Keyboard.PressAsync("Alt+KeyR");
+            for (var step = 0; step < Math.Abs(steps); step++)
+            {
+                await scope.Page.Keyboard.PressAsync(steps > 0 ? wider : narrower);
+            }
+
+            await scope.Page.Keyboard.PressAsync("Enter");
+        });
+    }
+
+    private async Task<ILocator> ResizableHeaderAsync(string column)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var header = Header(column);
+        return await header.Locator("[data-part=resize]").CountAsync() > 0 ? header
+            : throw new InvalidOperationException($"The \"{column}\" column can't be resized; set the grid's "
+                + "ResizableColumns and leave the column's Resizable on.");
+    }
+
+    private static Task<bool> RightToLeftAsync(ILocator header) =>
+        header.EvaluateAsync<bool>("header => getComputedStyle(header).direction === 'rtl'");
 
     private ILocator Header(string column) => Table.Locator($"thead th[data-title=\"{column}\"]");
 }

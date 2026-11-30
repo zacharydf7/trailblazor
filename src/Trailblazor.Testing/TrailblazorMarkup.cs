@@ -6543,19 +6543,44 @@ public sealed class TbGridDriver
     /// the column's <c>MinWidth</c>, which the browser measures, doesn't apply.</summary>
     public async Task ResizeColumnAsync(string column, double width)
     {
-        var header = Header(column);
-        if (header.QuerySelector("[data-part=resize]") is null)
-        {
-            throw new InvalidOperationException($"The \"{column}\" column can't be resized; set the grid's "
-                + "ResizableColumns and leave the column's Resizable on.");
-        }
-
-        var widths = _find().QuerySelectorAll("thead th[data-width]").ToDictionary(
-            other => other.GetAttribute("data-column")!,
-            other => double.Parse(other.GetAttribute("data-width")!, CultureInfo.InvariantCulture));
+        var header = ResizableHeader(column);
+        var widths = KeptWidths();
         widths[header.GetAttribute("data-column")!] = width;
         await _find().TriggerEventAsync("ontbcolumnwidths", new ColumnWidthsEventArgs { Widths = widths });
     }
+
+    /// <summary>Resizes the column with this title as the keys do: Alt+R on its header, Right this many times, or Left
+    /// as many for a negative number, then Enter. Each step is 16 pixels. bUnit has no layout, so the columns start
+    /// from the widths the grid already gave them, or 0, and the column's <c>MinWidth</c>, which the browser measures,
+    /// doesn't apply.</summary>
+    public async Task ResizeColumnWithKeysAsync(string column, int steps)
+    {
+        var key = ResizableHeader(column).GetAttribute("data-column")!;
+        var widths = KeptWidths();
+        widths.TryAdd(key, 0);
+        await _find().TriggerEventAsync("ontbcolumnkeyresize",
+            new ColumnKeyResizeEventArgs { Column = key, Action = "start", Widths = widths });
+        for (var step = 0; step < Math.Abs(steps); step++)
+        {
+            await _find().TriggerEventAsync("ontbcolumnkeyresize",
+                new ColumnKeyResizeEventArgs { Column = key, Action = steps > 0 ? "right" : "left" });
+        }
+
+        await _find().TriggerEventAsync("ontbcolumnkeyresize",
+            new ColumnKeyResizeEventArgs { Column = key, Action = "keep" });
+    }
+
+    private IElement ResizableHeader(string column)
+    {
+        var header = Header(column);
+        return header.QuerySelector("[data-part=resize]") is not null ? header
+            : throw new InvalidOperationException($"The \"{column}\" column can't be resized; set the grid's "
+                + "ResizableColumns and leave the column's Resizable on.");
+    }
+
+    private Dictionary<string, double> KeptWidths() => _find().QuerySelectorAll("thead th[data-width]").ToDictionary(
+        other => other.GetAttribute("data-column")!,
+        other => double.Parse(other.GetAttribute("data-width")!, CultureInfo.InvariantCulture));
 
     private IElement Header(string column) => _find().QuerySelectorAll("thead th")
         .FirstOrDefault(header => header.GetAttribute("data-title") == column)

@@ -24,7 +24,9 @@ public class TbDataGridLabelsTests : BunitContext
         SortedDescending = "{0} going down", Unsorted = "{0} in no order", SortPosition = "order {0}/{1} {2}",
         Ascending = "up", Descending = "down", ColumnMenu = "Menu for {0}", Earlier = "{0} left",
         Later = "{0} right", Wider = "{0} wider please", Narrower = "{0} narrower please",
-        FitToContent = "Fit {0} snugly", ResetWidths = "Even out",
+        FitToContent = "Fit {0} snugly", ResetWidths = "Even out", Resize = "Size {0} by keys",
+        Resizing = "Sizing {0} from {1}", ResizeWidth = "Now {0}", ResizeKept = "{0} stays {1}",
+        ResizeCanceled = "Size dropped",
         Hide = "Drop {0}", SortAscending = "{0} up please", SortDescending = "{0} down please",
         ColumnHidden = "{0} gone", ColumnMoved = "{0} now {1} of {2}", FittedToContent = "{0} snug", Filter = "Narrow {0}",
         FilterOn = "Narrow {0}, active", FilterCondition = "Rule", FilterValue = "Target", FilterAny = "Whatever",
@@ -108,14 +110,28 @@ public class TbDataGridLabelsTests : BunitContext
         var menu = cut.Tb().Menu("Menu for Name");
 
         await menu.OpenAsync();
-        Assert.Equal(["Name left", "Name right", "Name wider please", "Name narrower please", "Fit Name snugly",
-            "Even out", "Drop Name", "Name up please", "Name down please"],
-            cut.FindAll("[role=menuitem]").Take(9).Select(item => item.TextContent.Trim()));
+        Assert.Equal(["Name left", "Name right", "Name wider please", "Name narrower please", "Size Name by keys",
+            "Fit Name snugly", "Even out", "Drop Name", "Name up please", "Name down please"],
+            cut.FindAll("[role=menuitem] [data-part=label]").Take(10).Select(item => item.TextContent.Trim()));
         await menu.ChooseAsync("Name right");
         await cut.Tb().Menu("Menu for Name").ChooseAsync("Fit Name snugly");
+        host.WaitForAssertion(() => Assert.Equal(["Name now 2 of 3", "Name snug"], Spoken(host)));
+        await KeyResizeAsync(cut, "start");
+        await KeyResizeAsync(cut, "right");
+        await KeyResizeAsync(cut, "keep");
+        Assert.Equal(["Sizing Name from 150", "Now 166", "Name stays 166"], Spoken(host).TakeLast(3));
+        await KeyResizeAsync(cut, "start");
+        await KeyResizeAsync(cut, "cancel");
         await cut.Tb().Menu("Menu for Name").ChooseAsync("Drop Name");
 
-        host.WaitForAssertion(() => Assert.Equal(["Name now 2 of 3", "Name snug", "Name gone"], Spoken(host)));
+        host.WaitForAssertion(() =>
+            Assert.Equal(["Sizing Name from 150", "Size dropped", "Name gone"], Spoken(host).TakeLast(3)));
+
+        static Task KeyResizeAsync(IRenderedComponent<TbDataGrid<Hike>> cut, string action) =>
+            cut.Find("table").TriggerEventAsync("ontbcolumnkeyresize", new ColumnKeyResizeEventArgs
+            {
+                Column = "Name", Action = action, Widths = new() { ["Name"] = 150 },
+            });
     }
 
     [Fact]

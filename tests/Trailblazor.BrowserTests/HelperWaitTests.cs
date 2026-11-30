@@ -607,10 +607,12 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Tb().Pagination("Slow pages").GoToPageAsync(3);
         var turned = await slow.TextContentAsync();
         await page.Tb().Grid("Slow widths").ResizeColumnAsync("Name", 200);
+        var resized = await slow.TextContentAsync();
+        await page.Tb().Grid("Slow widths").ResizeColumnWithKeysAsync("Name", -1);
 
         Assert.Equal(("selected Ash", "selected Ash, Birch", "sorted name Descending", "grid page 2", "grid page 1",
-            "expanded Maps", "page 3", "width 200"), (selected, clicked, sorted, paged, filtered, expanded, turned,
-            await slow.TextContentAsync()));
+            "expanded Maps", "page 3", "width 200", "width 184"), (selected, clicked, sorted, paged, filtered,
+            expanded, turned, resized, await slow.TextContentAsync()));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
