@@ -292,6 +292,7 @@ function describe(tooltip) {
     const trigger = anchor.querySelector(focusableSelector) ?? anchor;
     const ids = describedBy(trigger);
     const repeatsName = trigger.getAttribute('aria-label')?.trim() === tooltip.textContent.trim()
+        || tooltip.dataset.describes === 'false'
         || (tooltip.getAttribute('aria-hidden') === 'true' && !hiddenWhileClosed(tooltip));
     if (!ids.includes(tooltip.id) && !repeatsName) {
         trigger.setAttribute('aria-describedby', [...ids, tooltip.id].join(' '));
@@ -383,6 +384,6 @@ onEachPage(page => {
     const observer = new MutationObserver(onChanges);
     observer.observe(page,
         { childList: true, subtree: true, attributes: true,
-            attributeFilter: ['aria-describedby', 'aria-hidden', 'data-open'] });
+            attributeFilter: ['aria-describedby', 'aria-hidden', 'data-describes', 'data-open'] });
     page.querySelectorAll(bubbleSelector).forEach(describe);
 });

@@ -13,9 +13,11 @@
     @if (Active)
     {
         @* The arrow sits in the gap, so the tooltip moves out to make room for it. *@
-        @* The script writes the side it used to data-side, so the requested side needs its own attribute. *@
+        @* The script writes the side it used to data-side, so the requested side needs its own attribute. The
+           script also hides a closed tooltip from screen readers while it fades, so data-describes says which
+           aria-hidden is the app's. *@
         <span id="@Id" popover="manual" role="tooltip" data-part="tooltip"
-              aria-hidden="@(Describes ? null : "true")"
+              aria-hidden="@(Describes ? null : "true")" data-describes="@(Describes ? null : "false")"
               data-placement="@Anchors.Side(Placement)" data-align="@Anchors.Align(Align)"
               data-offset="@(ShowArrow ? 9 : 6)" data-open="@(Open is { } open ? open ? "true" : "false" : null)"
               data-show-delay="@Milliseconds(ShowDelay ?? TrailblazorOptions.Value.Tooltips.ShowDelay)"

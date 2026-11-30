@@ -28,6 +28,30 @@ public class TooltipTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(copy).ToHaveAccessibleDescriptionAsync("Saves a copy to your trips");
     }
 
+    // The script hides a closing tooltip from screen readers too, which mustn't undo the app's own choice.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Tooltip_ShouldStayHiddenFromScreenReaders_WhenDescribesTurnsOffAfterItHasShown(string browser)
+    {
+        var page = await OpenAsync(browser, "/tooltip-describes");
+        var copy = page.GetByRole(AriaRole.Button, new() { Name = "Copy" });
+        var tooltip = page.Locator("[role=tooltip]");
+        await copy.HoverAsync();
+        await Expect(tooltip).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(tooltip).ToBeHiddenAsync();
+
+        // A click with no pointer or focus, so the tooltip stays closed while Describes turns off.
+        await copy.DispatchEventAsync("click");
+        await Expect(copy).ToHaveAccessibleDescriptionAsync("");
+        await page.Mouse.MoveAsync(0, 0);
+        await copy.HoverAsync();
+
+        await Expect(tooltip).ToBeVisibleAsync();
+        await Expect(tooltip).ToHaveAttributeAsync("aria-hidden", "true");
+        Assert.Equal(0, await page.GetByRole(AriaRole.Tooltip).CountAsync());
+        await Expect(copy).ToHaveAccessibleDescriptionAsync("");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tooltip_ShouldShowAndDescribeItsTrigger_WhenThePageIsStatic(string browser)
     {

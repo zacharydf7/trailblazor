@@ -5,23 +5,41 @@ import { onEachPage } from '../Trailblazor.Primitives/pages.js';
 // hidden.
 const popups = '.tb-menu__list, .tb-popover__panel, .tb-select__popup, .tb-select__listbox[popover], '
     + '.tb-date-range__panel, .tb-tooltip';
+const closing = new WeakSet();
 const hidden = new WeakSet();
 
 // Whether the popup is hidden from screen readers only because it has closed.
 export const hiddenWhileClosed = popup => hidden.has(popup);
 
+const hide = popup => {
+    if (closing.delete(popup)) {
+        hidden.add(popup);
+        popup.setAttribute('aria-hidden', 'true');
+    }
+};
+
 /** @param {ToggleEvent} event */
 const onBeforeToggle = event => {
-    const popup = /** @type {Element} */ (event.target);
+    const popup = /** @type {HTMLElement} */ (event.target);
     if (!popup.matches(popups)) {
         return;
     }
 
-    if (event.newState === 'closed' && !popup.hasAttribute('aria-hidden')) {
-        hidden.add(popup);
-        popup.setAttribute('aria-hidden', 'true');
-    } else if (event.newState === 'open' && hidden.delete(popup)) {
-        popup.removeAttribute('aria-hidden');
+    if (event.newState === 'open') {
+        closing.delete(popup);
+        // A tooltip the app turned Describes off for while it was closed keeps the aria-hidden it renders.
+        if (hidden.delete(popup) && popup.dataset.describes !== 'false') {
+            popup.removeAttribute('aria-hidden');
+        }
+    } else if (!popup.hasAttribute('aria-hidden')) {
+        closing.add(popup);
+        // The browser won't hide an element that holds focus, so one that does waits for focus to leave, as it does
+        // when a menu hands focus back to its trigger.
+        if (popup.contains(popup.ownerDocument.activeElement)) {
+            popup.addEventListener('focusout', () => hide(popup), { once: true });
+        } else {
+            hide(popup);
+        }
     }
 };
 
