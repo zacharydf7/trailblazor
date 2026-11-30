@@ -6,8 +6,7 @@ namespace Trailblazor.Testing.Playwright;
 /// <summary>A <c>TbHotkey</c>, found by its keys.</summary>
 public sealed class TbHotkeyLocator(ILocator scope, string keys)
 {
-    /// <summary>The hotkey's own element, a hidden marker that holds its keys, to assert on with <c>Expect</c>, take a
-    /// screenshot of or check with axe.</summary>
+    /// <summary>The hotkey's own element, a hidden marker that holds its keys.</summary>
     public ILocator Element
     {
         get

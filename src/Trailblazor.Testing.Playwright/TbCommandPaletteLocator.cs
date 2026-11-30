@@ -15,9 +15,8 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
     private ILocator Listbox => name is null ? Scope.Document(scope).Locator(".tb-command-palette__listbox")
         : Scope.Document(scope).GetByRole(AriaRole.Listbox, new() { Name = name, Exact = true });
 
-    /// <summary>The palette's own element, a hidden marker that stays on the page while the palette is closed, to
-    /// assert on with <c>Expect</c>, take a screenshot of or check with axe.</summary>
-    public ILocator Element => Marker;
+    /// <summary>The palette's dialog, while it's open.</summary>
+    public ILocator Element => Search.Locator("xpath=ancestor::dialog[1]");
 
     /// <summary>Whether the palette is open.</summary>
     public Task<bool> IsOpenAsync() => Search.IsVisibleAsync();

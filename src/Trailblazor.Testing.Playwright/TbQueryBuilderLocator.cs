@@ -9,7 +9,7 @@ public sealed class TbQueryBuilderLocator(ILocator scope, string? label)
 {
     private ILocator Root => Scope.ByRole(scope, AriaRole.Group, label).And(scope.Locator("[data-part=query-builder]"));
 
-    /// <summary>The query builder, to assert on with <c>Expect</c>, take a screenshot of or check with axe.</summary>
+    /// <summary>The query builder.</summary>
     public ILocator Element => Root;
 
     /// <summary>The fields of a group's condition with this number, found by their labels, Field, Comparison and

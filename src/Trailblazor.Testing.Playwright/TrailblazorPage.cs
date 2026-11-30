@@ -570,8 +570,7 @@ public sealed class TbPopoverLocator(ILocator scope, string trigger)
 {
     private ILocator Trigger => scope.GetByRole(AriaRole.Button, new() { Name = trigger, Exact = true });
 
-    /// <summary>The popover, around its trigger and panel, to assert on with <c>Expect</c>, take a screenshot of or
-    /// check with axe.</summary>
+    /// <summary>The popover, around its trigger and panel.</summary>
     public ILocator Element => Scope.Closest(Trigger, "tb-popover");
 
     /// <summary>Opens the popover, if it isn't open, and returns its panel. On a statically rendered page it opens
@@ -646,8 +645,7 @@ public sealed class TbPopconfirmLocator
 
     internal TbPopconfirmLocator(TbPopoverLocator popover) => _popover = popover;
 
-    /// <summary>The popconfirm, around its trigger and panel, to assert on with <c>Expect</c>, take a screenshot of or
-    /// check with axe.</summary>
+    /// <summary>The popconfirm, around its trigger and panel.</summary>
     public ILocator Element => _popover.Element;
 
     /// <summary>Opens the confirmation, presses its confirm button and waits until it has closed, which it does once
@@ -712,8 +710,7 @@ public abstract class TbFieldLocator
 
     private protected abstract ILocator Control { get; }
 
-    /// <summary>The field's root, around its label, control and messages, to assert on with <c>Expect</c>, take a
-    /// screenshot of or check with axe.</summary>
+    /// <summary>The field's root, around its label, control and messages.</summary>
     public ILocator Element => Control.Locator("xpath=ancestor-or-self::*[@data-commits][1]");
 
     /// <summary>Whether the field is turned off, by its own <c>Disabled</c> or its form's. A prerendered field is
@@ -1435,7 +1432,7 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
 
     private ILocator Tree => tree.And(scope.Locator(".tb-tree"));
 
-    /// <summary>The tree, to assert on with <c>Expect</c>, take a screenshot of or check with axe.</summary>
+    /// <summary>The tree.</summary>
     public ILocator Element => Tree;
 
     /// <summary>The texts of the rows that show, in order. In a branch, only the rows inside it count.</summary>
@@ -2037,8 +2034,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     private ILocator Root => Table.Locator("xpath=ancestor::*[@data-part='grid'][1]");
 
-    /// <summary>The grid, around its toolbar, table and pager, to assert on with <c>Expect</c>, take a screenshot of or
-    /// check with axe.</summary>
+    /// <summary>The grid, around its toolbar, table and pager.</summary>
     public ILocator Element => Root;
 
     // A grid nested in a detail row has rows of its own, which aren't this grid's, and the row being added isn't one
@@ -3092,7 +3088,7 @@ public sealed class TbPaginationLocator(ILocator scope, string? name)
 {
     private ILocator Navigation => Scope.ByRole(scope, AriaRole.Navigation, name).And(scope.Locator(".tb-pagination"));
 
-    /// <summary>The pagination, to assert on with <c>Expect</c>, take a screenshot of or check with axe.</summary>
+    /// <summary>The pagination.</summary>
     public ILocator Element => Navigation;
 
     /// <summary>The page shown.</summary>

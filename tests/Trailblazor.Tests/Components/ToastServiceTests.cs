@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.JSInterop;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -467,6 +468,24 @@ public class ToastServiceTests : BunitContext
         }
 
         page.WaitForAssertion(() => Assert.Single(page.FindAll("[data-part=toast]")));
+    }
+
+    [Fact]
+    public void ToastsElement_ShouldBeTheTopmostModalsToaster_WhenAModalIsOpen()
+    {
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent<ToastHost>(0);
+            builder.CloseComponent();
+            builder.OpenComponent<DialogHost>(1);
+            builder.CloseComponent();
+        });
+        Assert.Null(cut.Tb().Toasts.Element.Closest("dialog"));
+
+        _ = Services.GetRequiredService<IDialogService>().ShowAsync<EmptyDialog, bool>("Notes");
+
+        cut.WaitForAssertion(() => Assert.Equal("Notes",
+            cut.Tb().Toasts.Element.Closest("dialog")?.QuerySelector("h2")?.TextContent));
     }
 
     [Fact]

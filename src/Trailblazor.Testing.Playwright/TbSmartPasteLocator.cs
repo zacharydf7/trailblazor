@@ -5,8 +5,7 @@ namespace Trailblazor.Testing.Playwright;
 /// <summary>A <c>TbSmartPaste</c>, found by its button's <c>Label</c>, or the only one in the scope.</summary>
 public sealed class TbSmartPasteLocator(ILocator scope, string? label)
 {
-    /// <summary>The smart paste, around its button and status, to assert on with <c>Expect</c>, take a screenshot of or
-    /// check with axe.</summary>
+    /// <summary>The smart paste, around its button and status.</summary>
     public ILocator Element => label is null ? scope.Locator(".tb-smart-paste")
         : scope.Locator(".tb-smart-paste").Filter(new()
         {

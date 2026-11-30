@@ -11,8 +11,7 @@ public sealed class TbDockLocator(ILocator scope, string? name)
 {
     private ILocator Root => Scope.ByRole(scope, AriaRole.Group, name).And(scope.Locator(".tb-dock"));
 
-    /// <summary>The dock manager, around its dock and the strips at its edges, to assert on with <c>Expect</c>, take a
-    /// screenshot of or check with axe.</summary>
+    /// <summary>The dock manager, around its dock and the strips at its edges.</summary>
     public ILocator Element => Root.Locator("xpath=..");
 
     // The dock's own tabs, not those of tabs inside a panel.

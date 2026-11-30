@@ -7,8 +7,7 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
 {
     private ILocator Trigger => trigger.And(scope.Locator("[aria-haspopup=menu]"));
 
-    /// <summary>The menu, around its trigger and its list, to assert on with <c>Expect</c>, take a screenshot of or
-    /// check with axe.</summary>
+    /// <summary>The menu, around its trigger and its list.</summary>
     public ILocator Element => Scope.Closest(Trigger, "tb-menu");
 
     /// <summary>Opens the menu and clicks the item with this name, through the submenus named before it, as in

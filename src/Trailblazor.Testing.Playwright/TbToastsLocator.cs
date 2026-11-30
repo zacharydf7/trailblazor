@@ -6,9 +6,9 @@ namespace Trailblazor.Testing.Playwright;
 /// <summary>The toasts on a page, from <c>IToastService</c>.</summary>
 public sealed class TbToastsLocator(ILocator scope)
 {
-    /// <summary>The toaster, which holds the toasts, to assert on with <c>Expect</c>, take a screenshot of or check
-    /// with axe.</summary>
-    public ILocator Element => Scope.Document(scope).Locator(".tb-toaster");
+    /// <summary>The toaster that shows the toasts: the topmost modal dialog's while one is open, or else
+    /// <c>TbRoot</c>'s.</summary>
+    public ILocator Element => Scope.Document(scope).Locator(".tb-toaster[data-active]");
 
     /// <summary>Waits for a toast whose text contains this and returns it, to read it or click its action. When
     /// several match, as when the same action ran twice, this returns the newest.</summary>

@@ -10,8 +10,7 @@ public sealed class TbDialogLocator(ILocator scope, string? title)
     // A dialog that is closing stays on the page while it fades.
     private ILocator Dialog => Dialogs(includeHidden: false).And(scope.Locator(":not([data-leaving])"));
 
-    /// <summary>The dialog, while it's open, to assert on with <c>Expect</c>, take a screenshot of or check with
-    /// axe.</summary>
+    /// <summary>The dialog, while it's open.</summary>
     public ILocator Element => Dialog;
 
     /// <summary>Waits for the dialog to open and returns it, to find what it shows.</summary>

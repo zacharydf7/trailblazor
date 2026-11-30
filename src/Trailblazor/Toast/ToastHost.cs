@@ -69,17 +69,19 @@ internal sealed class ToastHost : ComponentBase, IAsyncDisposable
         builder.AddAttribute(6, "data-commits", RendererInfo.IsInteractive ? Toasts.ActionsRun : null);
         // F8 and the testing helpers look for the newest toast first rather than last.
         builder.AddAttribute(7, "data-newest-first", Toasts.Settings.NewestFirst ? "" : null);
-        builder.AddElementReferenceCapture(8, element => _element = element);
-        builder.OpenElement(9, "ol");
-        builder.AddAttribute(10, "class", "tb-toaster__list");
+        // Marks the one host that shows toasts, for the testing helpers.
+        builder.AddAttribute(8, "data-active", IsActive ? "" : null);
+        builder.AddElementReferenceCapture(9, element => _element = element);
+        builder.OpenElement(10, "ol");
+        builder.AddAttribute(11, "class", "tb-toaster__list");
         // Newest first in the markup too, so Tab and screen readers meet the toasts in the order they show.
         foreach (var toast in Toasts.Settings.NewestFirst ? Enumerable.Reverse(_shown) : _shown)
         {
-            builder.OpenComponent<ToastFrame>(11);
+            builder.OpenComponent<ToastFrame>(12);
             builder.SetKey(toast);
-            builder.AddComponentParameter(12, nameof(ToastFrame.Toast), toast);
-            builder.AddComponentParameter(13, nameof(ToastFrame.Leaving), _leaving.ContainsKey(toast));
-            builder.AddComponentParameter(14, nameof(ToastFrame.Paused), _paused);
+            builder.AddComponentParameter(13, nameof(ToastFrame.Toast), toast);
+            builder.AddComponentParameter(14, nameof(ToastFrame.Leaving), _leaving.ContainsKey(toast));
+            builder.AddComponentParameter(15, nameof(ToastFrame.Paused), _paused);
             builder.CloseComponent();
         }
 

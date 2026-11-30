@@ -11,8 +11,7 @@ public sealed class TbSplitterLocator(ILocator scope, string separator)
     public ILocator Separator => scope.GetByRole(AriaRole.Separator, new() { Name = separator, Exact = true })
         .And(scope.Locator(".tb-splitter__separator"));
 
-    /// <summary>The splitter around the separator, to assert on with <c>Expect</c>, take a screenshot of or check with
-    /// axe.</summary>
+    /// <summary>The splitter around the separator.</summary>
     public ILocator Element => Splitter;
 
     // The nearest splitter around the separator is its own, even when splitters are nested.

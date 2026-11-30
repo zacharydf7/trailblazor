@@ -5,8 +5,7 @@ namespace Trailblazor.Testing.Playwright;
 /// <summary>An open <c>TbHotkeysHelp</c>.</summary>
 public sealed class TbHotkeysHelpLocator(ILocator scope)
 {
-    /// <summary>The help's dialog, while it's open, to assert on with <c>Expect</c>, take a screenshot of or check with
-    /// axe.</summary>
+    /// <summary>The help's dialog, while it's open.</summary>
     public ILocator Element => scope.Locator("dialog.tb-hotkeys-help:not([data-leaving])");
 
     /// <summary>What the help lists once it is open, in its order: each row's group, its keys and their alternates,

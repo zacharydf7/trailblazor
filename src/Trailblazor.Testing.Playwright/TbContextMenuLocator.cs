@@ -13,8 +13,7 @@ public sealed class TbContextMenuLocator
     internal TbContextMenuLocator(ILocator scope, ILocator target, ILocator at, bool named) =>
         (_scope, _target, _at, _named) = (scope, target, at, named);
 
-    /// <summary>The area the menu opens on, to assert on with <c>Expect</c>, take a screenshot of or check with
-    /// axe.</summary>
+    /// <summary>The area the menu opens on.</summary>
     public ILocator Element => _target;
 
     internal static TbContextMenuLocator Named(ILocator scope, string? name)

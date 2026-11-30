@@ -9,8 +9,7 @@ public sealed class TbSpeechToTextLocator(ILocator scope, string label)
     public ILocator Button => scope.Locator(".tb-speech-to-text [data-part=button]")
         .And(scope.Page.GetByRole(AriaRole.Button, new() { Name = label, Exact = true }));
 
-    /// <summary>The speech to text, around its button, to assert on with <c>Expect</c>, take a screenshot of or check
-    /// with axe.</summary>
+    /// <summary>The speech to text, around its button.</summary>
     public ILocator Element => Scope.Closest(Button, "tb-speech-to-text");
 
     /// <summary>Whether the button shows, which it does where the browser recognizes speech or, with <c>Recognize</c>,

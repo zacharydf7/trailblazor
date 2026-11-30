@@ -326,9 +326,8 @@ public abstract class TbFieldDriver
     /// rejects an empty value.</summary>
     public bool IsRequired => Element.HasAttribute("data-required");
 
-    /// <summary>The field's root, around its label, control and messages, to assert on what the driver doesn't read.
-    /// Its <c>data-disabled</c>, <c>data-readonly</c> and <c>data-required</c> say its state, whatever parts it has.
-    /// </summary>
+    /// <summary>The field's root, around its label, control and messages. Its <c>data-disabled</c>,
+    /// <c>data-readonly</c> and <c>data-required</c> say its state, whatever parts it has. </summary>
     public IElement Element => _control().Closest("[data-commits]")!;
 
     /// <summary>The field's first error message, such as "Name is required.", or null when it shows none.</summary>
@@ -1799,7 +1798,7 @@ public sealed class TbBreadcrumbsDriver
 
     internal TbBreadcrumbsDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The breadcrumb trail, to assert on what the driver doesn't read.</summary>
+    /// <summary>The breadcrumb trail.</summary>
     public IElement Element => _find();
 
     /// <summary>The items' texts, from the top of the site down to the current page. Steps folded into the "…"
@@ -1846,7 +1845,7 @@ public sealed class TbStepperDriver
 
     internal TbStepperDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The stepper's list, to assert on what the driver doesn't read.</summary>
+    /// <summary>The stepper's list.</summary>
     public IElement Element => _find();
 
     /// <summary>The steps' titles, in order.</summary>
@@ -1935,7 +1934,7 @@ public sealed class TbFormDriver
 
     internal TbFormDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The form, to assert on what the driver doesn't read.</summary>
+    /// <summary>The form.</summary>
     public IElement Element => _find();
 
     /// <summary>The messages the form's fields show, in order.</summary>
@@ -1966,7 +1965,7 @@ public sealed class TbPaginationDriver
 
     internal TbPaginationDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The pagination, to assert on what the driver doesn't read.</summary>
+    /// <summary>The pagination.</summary>
     public IElement Element => _find();
 
     /// <summary>The page shown.</summary>
@@ -2027,7 +2026,7 @@ public sealed class TbAccordionItemDriver
     internal TbAccordionItemDriver(string header, Func<string, IReadOnlyList<IElement>> findAll) =>
         (_header, _findAll) = (header, findAll);
 
-    /// <summary>The item, around its header and panel, to assert on what the driver doesn't read.</summary>
+    /// <summary>The item, around its header and panel.</summary>
     public IElement Element => Trigger.Closest(".tb-accordion__item")!;
 
     /// <summary>The header's button, whose <c>aria-expanded</c> says whether the item is open.</summary>
@@ -2086,9 +2085,11 @@ public sealed class TbToastsDriver
     internal TbToastsDriver(Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
         (_findAll, _scripts) = (findAll, scripts);
 
-    /// <summary>The toaster, which holds the toasts, to assert on what the driver doesn't read.</summary>
-    public IElement Element => _findAll(".tb-toaster") is [var toaster] ? toaster
-        : throw new InvalidOperationException("No toaster is in the markup; render TbRoot.");
+    /// <summary>The toaster that shows the toasts: the topmost modal dialog's while one is open, or else
+    /// <c>TbRoot</c>'s.</summary>
+    public IElement Element => _findAll(".tb-toaster[data-active]") is var toasters && toasters.Count == 1 ? toasters[0]
+        : throw new InvalidOperationException($"Expected one toaster showing toasts, found {toasters.Count}; render "
+            + "TbRoot.");
 
     /// <summary>Waits for a toast whose text contains this and returns it, to read it or click its action. Like
     /// Playwright's text match, it ignores case and runs of whitespace. When several match, as when the same action
@@ -2145,7 +2146,7 @@ public sealed class TbPopoverDriver
     internal TbPopoverDriver(string trigger, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
         (_trigger, _findAll, _scripts) = (trigger, findAll, scripts);
 
-    /// <summary>The popover, around its trigger and panel, to assert on what the driver doesn't read.</summary>
+    /// <summary>The popover, around its trigger and panel.</summary>
     public IElement Element =>
         PopoverTriggers.Find(_findAll, _trigger, "popover", refuseDisabled: false).Closest(".tb-popover")!;
 
@@ -2216,7 +2217,7 @@ public sealed class TbAlertDriver
 
     internal TbAlertDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The alert, to assert on what the driver doesn't read.</summary>
+    /// <summary>The alert.</summary>
     public IElement Element => _find();
 
     /// <summary>The alert's message, without its title, with runs of whitespace collapsed.</summary>
@@ -2234,7 +2235,7 @@ public sealed class TbBannerDriver
 
     internal TbBannerDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The banner, to assert on what the driver doesn't read.</summary>
+    /// <summary>The banner.</summary>
     public IElement Element => _find();
 
     /// <summary>The banner's message, without its title, with runs of whitespace collapsed.</summary>
@@ -2279,7 +2280,7 @@ public sealed class TbVirtualListDriver
 
     internal TbVirtualListDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The virtual list, to assert on what the driver doesn't read.</summary>
+    /// <summary>The virtual list.</summary>
     public IElement Element => _find();
 
     /// <summary>How many items the list has, drawn or not; 0 while its <c>ItemsProvider</c> or <c>PageProvider</c>
@@ -2309,7 +2310,7 @@ public sealed class TbChatDriver
 
     internal TbChatDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The chat, to assert on what the driver doesn't read.</summary>
+    /// <summary>The chat.</summary>
     public IElement Element => _find();
 
     /// <summary>Each message, oldest first, as its author's name and its text, such as <c>"Robin: Meet at nine"</c>.
@@ -2465,7 +2466,7 @@ public sealed class TbAiPromptDriver
 
     internal TbAiPromptDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The AI prompt, to assert on what the driver doesn't read.</summary>
+    /// <summary>The AI prompt.</summary>
     public IElement Element => _find();
 
     /// <summary>Each response's text, newest first.</summary>
@@ -2566,7 +2567,7 @@ public sealed class TbCarouselDriver
 
     internal TbCarouselDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The carousel, to assert on what the driver doesn't read.</summary>
+    /// <summary>The carousel.</summary>
     public IElement Element => _find();
 
     /// <summary>How many slides there are.</summary>
@@ -2627,7 +2628,7 @@ public sealed class TbChipDriver
 
     internal TbChipDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The chip, to assert on what the driver doesn't read.</summary>
+    /// <summary>The chip.</summary>
     public IElement Element => _find();
 
     /// <summary>Whether a chip that toggles is selected.</summary>
@@ -2673,7 +2674,7 @@ public sealed class TbChipGroupDriver
 
     internal TbChipGroupDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The group's list, to assert on what the driver doesn't read.</summary>
+    /// <summary>The group's list.</summary>
     public IElement Element => _find();
 
     /// <summary>The chips' texts, in order.</summary>
@@ -2721,7 +2722,7 @@ public sealed class TbButtonDriver
 
     internal TbButtonDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The button, to assert on what the driver doesn't read.</summary>
+    /// <summary>The button.</summary>
     public IElement Element => _find();
 
     /// <summary>Whether the button is busy, as <c>Loading</c> or a click still running makes it; a busy button ignores
@@ -2770,7 +2771,7 @@ public sealed class TbLinkDriver
 
     internal TbLinkDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The link, to assert on what the driver doesn't read.</summary>
+    /// <summary>The link.</summary>
     public IElement Element => _find();
 
     /// <summary>Clicks the link, as a user does, which raises its <c>OnClick</c> and waits until it has run; a link
@@ -2803,7 +2804,7 @@ public sealed class TbNavMenuDriver
 
     internal TbNavMenuDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The menu's list, to assert on what the driver doesn't read.</summary>
+    /// <summary>The menu's list.</summary>
     public IElement Element => _find();
 
     /// <summary>The text of the link marked as the current page, or null when none is. A link stays current on the
@@ -2940,7 +2941,7 @@ public sealed class TbInsertDividerDriver
 
     internal TbInsertDividerDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The divider, to assert on what the driver doesn't read.</summary>
+    /// <summary>The divider.</summary>
     public IElement Element => _find();
 
     /// <summary>Presses the insert button, which raises <c>OnInsert</c>. Throws for a disabled divider, or on a static
@@ -2973,7 +2974,7 @@ public sealed class TbTextDriver
 
     internal TbTextDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The text, to assert on what the driver doesn't read.</summary>
+    /// <summary>The text.</summary>
     public IElement Element => _find();
 
     /// <summary>Whether the text is cut off. <c>MaxLength</c> cuts it as it renders. Only a browser can measure
@@ -3007,7 +3008,7 @@ public sealed class TbSpeechToTextDriver
 
     internal TbSpeechToTextDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The speech to text, around its button, to assert on what the driver doesn't read.</summary>
+    /// <summary>The speech to text, around its button.</summary>
     public IElement Element => _find().Closest(".tb-speech-to-text")!;
 
     /// <summary>Whether the button shows, which it does where the browser recognizes speech or, with <c>Recognize</c>,
@@ -3117,7 +3118,7 @@ public sealed class TbInPlaceEditorDriver
 
     internal TbInPlaceEditorDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The editor, to assert on what the driver doesn't read.</summary>
+    /// <summary>The editor.</summary>
     public IElement Element => _find();
 
     /// <summary>Whether the editor shows, rather than the value.</summary>
@@ -3161,7 +3162,7 @@ public sealed class TbDescriptionListDriver
 
     internal TbDescriptionListDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The description list, to assert on what the driver doesn't read.</summary>
+    /// <summary>The description list.</summary>
     public IElement Element => _find();
 
     /// <summary>The terms, in order.</summary>
@@ -3200,7 +3201,7 @@ public sealed class TbAsyncContentDriver
 
     internal TbAsyncContentDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The region, to assert on what the driver doesn't read.</summary>
+    /// <summary>The region.</summary>
     public IElement Element => _find();
 
     /// <summary>What it shows: loading, failed, empty, no matches or the content. A reload keeps the state of what it
@@ -3240,7 +3241,7 @@ public sealed class TbSmartPasteDriver
     internal TbSmartPasteDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll) =>
         (_find, _findAll) = (find, findAll);
 
-    /// <summary>The smart paste, around its button and status, to assert on what the driver doesn't read.</summary>
+    /// <summary>The smart paste, around its button and status.</summary>
     public IElement Element => _find();
 
     /// <summary>What it last showed beside the button, such as "Filled 3 fields", or an empty string before the first
@@ -3276,7 +3277,7 @@ public sealed class TbBackToTopDriver
 
     internal TbBackToTopDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The back to top, around its button, to assert on what the driver doesn't read.</summary>
+    /// <summary>The back to top, around its button.</summary>
     public IElement Element => _find();
 
     /// <summary>Presses the button, or the first button of the app's own <c>ChildContent</c>. In bUnit it is there
@@ -3292,7 +3293,7 @@ public sealed class TbToolbarDriver
 
     internal TbToolbarDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The toolbar, to assert on what the driver doesn't read.</summary>
+    /// <summary>The toolbar.</summary>
     public IElement Element => _find();
 
     /// <summary>Clicks the toolbar's button with this name, as a user does. bUnit lays nothing out, so no button moves
@@ -3335,7 +3336,7 @@ public sealed class TbRibbonDriver
         _tabs = new(() => find().QuerySelector(":scope > .tb-tabs > [role=tablist]")!, findAll, scripts);
     }
 
-    /// <summary>The ribbon, to assert on what the driver doesn't read.</summary>
+    /// <summary>The ribbon.</summary>
     public IElement Element => _find();
 
     /// <summary>The tabs' titles, in order.</summary>
@@ -3480,8 +3481,7 @@ public sealed class TbTooltipDriver
 
     internal TbTooltipDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The tooltip's anchor, around its trigger and bubble, to assert on what the driver doesn't
-    /// read.</summary>
+    /// <summary>The tooltip's anchor, around its trigger and bubble.</summary>
     public IElement Element => _find();
 
     /// <summary>The tooltip's text. bUnit's markup holds it from the start, so nothing has to show it first.</summary>
@@ -3508,7 +3508,7 @@ public sealed class TbPopconfirmDriver
     internal TbPopconfirmDriver(string trigger, Func<string, IReadOnlyList<IElement>> findAll) =>
         (_trigger, _findAll) = (trigger, findAll);
 
-    /// <summary>The popconfirm, around its trigger and panel, to assert on what the driver doesn't read.</summary>
+    /// <summary>The popconfirm, around its trigger and panel.</summary>
     public IElement Element =>
         PopoverTriggers.Find(_findAll, _trigger, "popconfirm", refuseDisabled: false).Closest(".tb-popover")!;
 
@@ -3765,7 +3765,7 @@ public sealed class TbToggleGroupDriver
 
     internal TbToggleGroupDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The group, to assert on what the driver doesn't read.</summary>
+    /// <summary>The group.</summary>
     public IElement Element => _find();
 
     /// <summary>The pressed items' names, in order.</summary>
@@ -3831,7 +3831,7 @@ public sealed class TbListDriver
 
     internal TbListDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The list, to assert on what the driver doesn't read.</summary>
+    /// <summary>The list.</summary>
     public IElement Element => _find();
 
     /// <summary>The items' names, in order.</summary>
@@ -3948,8 +3948,7 @@ public sealed class TbDockDriver
     internal TbDockDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
         (_find, _findAll, _scripts) = (find, findAll, scripts);
 
-    /// <summary>The dock manager, around its dock and the strips at its edges, to assert on what the driver doesn't
-    /// read.</summary>
+    /// <summary>The dock manager, around its dock and the strips at its edges.</summary>
     public IElement Element => _find().ParentElement!;
 
     /// <summary>The helpers inside the panel with this title, such as
@@ -4335,7 +4334,7 @@ public sealed class TbSplitterDriver
 
     internal TbSplitterDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The splitter around the separator, to assert on what the driver doesn't read.</summary>
+    /// <summary>The splitter around the separator.</summary>
     public IElement Element => _find().Closest(".tb-splitter")!;
 
     /// <summary>The pane's size in percent, as the separator shows it.</summary>
@@ -4878,7 +4877,7 @@ public sealed class TbLightboxDriver
 
     internal TbLightboxDriver(TbDialogDriver dialog) => _dialog = dialog;
 
-    /// <summary>The lightbox, while it's open, to assert on what the driver doesn't read.</summary>
+    /// <summary>The lightbox, while it's open.</summary>
     public IElement Element => Find();
 
     /// <summary>The shown image's position, from 0.</summary>
@@ -4953,7 +4952,7 @@ public sealed class TbDialogDriver
     internal TbDialogDriver(string? title, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
         (_title, _findAll, _scripts) = (title, findAll, scripts);
 
-    /// <summary>The dialog, while it's open, to assert on what the driver doesn't read.</summary>
+    /// <summary>The dialog, while it's open.</summary>
     public IElement Element => Find();
 
     /// <summary>Returns the open dialog, without waiting, to find what it shows. A dialog on a static page opens and
@@ -5335,7 +5334,7 @@ public sealed class TbTourDriver
 
     internal TbTourDriver(Func<IReadOnlyList<IElement>> find) => _find = find;
 
-    /// <summary>The tour, while it shows, to assert on what the driver doesn't read.</summary>
+    /// <summary>The tour, while it shows.</summary>
     public IElement Element => Tour();
 
     /// <summary>Whether the tour shows.</summary>
@@ -5424,7 +5423,7 @@ public sealed class TbTreeDriver
 
     internal TbTreeDriver(Func<IElement> find, ScriptCalls? scripts = null) : this(find, [], scripts) { }
 
-    /// <summary>The tree, to assert on what the driver doesn't read.</summary>
+    /// <summary>The tree.</summary>
     public IElement Element => _find();
 
     private TbTreeDriver(Func<IElement> find, string[] branch, ScriptCalls? scripts) =>
@@ -5749,7 +5748,7 @@ public sealed class TbGridDriver
     internal TbGridDriver(Func<string, IReadOnlyList<IElement>> findAll, Func<IElement> find, ScriptCalls scripts) =>
         (_findAll, _find, _scripts) = (findAll, find, scripts);
 
-    /// <summary>The grid, around its toolbar, table and pager, to assert on what the driver doesn't read.</summary>
+    /// <summary>The grid, around its toolbar, table and pager.</summary>
     public IElement Element => _find().Closest("[data-part=grid]")!;
 
     /// <summary>The rows the grid shows on its current page, each as its data cells' texts, in the order of
@@ -6578,7 +6577,7 @@ public sealed class TbGridRowEditDriver
     internal TbGridRowEditDriver(Func<IElement?> edit, Func<IElement?> save, Func<IElement?> cancel,
         ScriptCalls scripts) => (_edit, _save, _cancel, _scripts) = (edit, save, cancel, scripts);
 
-    /// <summary>The row being edited, or the grid's form, to assert on what the driver doesn't read.</summary>
+    /// <summary>The row being edited, or the grid's form.</summary>
     public IElement Element => _edit() ?? throw NotEditing();
 
     /// <summary>The helpers for the edit's fields, each named for its column, such as
@@ -6608,9 +6607,8 @@ public sealed class TbCommandPaletteDriver
     internal TbCommandPaletteDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll) =>
         (_find, _findAll) = (find, findAll);
 
-    /// <summary>The palette's own element, a hidden marker that stays in the markup while the palette is closed, to
-    /// assert on what the driver doesn't read.</summary>
-    public IElement Element => _find();
+    /// <summary>The palette's dialog, while it's open.</summary>
+    public IElement Element => Open().Closest("dialog")!;
 
     /// <summary>Whether the palette is open.</summary>
     public bool IsOpen => SearchBox() is not null;
@@ -6685,7 +6683,7 @@ public sealed class TbKanbanDriver
     internal TbKanbanDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts)
         => (_find, _findAll, _scripts) = (find, findAll, scripts);
 
-    /// <summary>The board, to assert on what the driver doesn't read.</summary>
+    /// <summary>The board.</summary>
     public IElement Element => _find();
 
     /// <summary>The columns' titles, left to right.</summary>
@@ -6816,7 +6814,7 @@ public sealed class TbSortableDriver
     internal TbSortableDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts)
         => (_find, _findAll, _scripts) = (find, findAll, scripts);
 
-    /// <summary>The sortable, around its list, to assert on what the driver doesn't read.</summary>
+    /// <summary>The sortable, around its list.</summary>
     public IElement Element => _find().Closest(".tb-sortable")!;
 
     /// <summary>The items' names, in the order they show.</summary>
@@ -7000,7 +6998,7 @@ public sealed class TbTabsDriver
     internal TbTabsDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
         (_find, _findAll, _scripts) = (find, findAll, scripts);
 
-    /// <summary>The tabs, around their list and panels, to assert on what the driver doesn't read.</summary>
+    /// <summary>The tabs, around their list and panels.</summary>
     public IElement Element => _find().Closest(".tb-tabs")!;
 
     /// <summary>The helpers inside the panel of the tab with this text, such as
@@ -7064,7 +7062,7 @@ public sealed class TbHotkeysHelpDriver
 
     internal TbHotkeysHelpDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The help's dialog, while it's open, to assert on what the driver doesn't read.</summary>
+    /// <summary>The help's dialog, while it's open.</summary>
     public IElement Element => _find();
 
     /// <summary>What the help lists, in its order: each row's group, its keys and their alternates, and what they do.
@@ -7084,8 +7082,7 @@ public sealed class TbHotkeyDriver
 
     internal TbHotkeyDriver(Func<IElement> find) => _find = find;
 
-    /// <summary>The hotkey's own element, a hidden marker that holds its keys, to assert on what the driver doesn't
-    /// read.</summary>
+    /// <summary>The hotkey's own element, a hidden marker that holds its keys.</summary>
     public IElement Element => _find();
 
     /// <summary>Fires the hotkey as its script does when its keys are pressed where it applies. Throws for a disabled
@@ -7112,7 +7109,7 @@ public sealed class TbContextMenuDriver
     internal TbContextMenuDriver(Func<IElement> find, ScriptCalls scripts, string key = "") =>
         (_find, _scripts, _key) = (find, scripts, key);
 
-    /// <summary>The area the menu opens on, to assert on what the driver doesn't read.</summary>
+    /// <summary>The area the menu opens on.</summary>
     public IElement Element => _find();
 
     /// <summary>The same context menu, opened on the element inside it with this <c>data-context-key</c>, such as a
@@ -7177,7 +7174,7 @@ public sealed class TbViewportDriver
     internal TbViewportDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll) =>
         (_find, _findAll) = (find, findAll);
 
-    /// <summary>The viewport, around its surface and controls, to assert on what the driver doesn't read.</summary>
+    /// <summary>The viewport, around its surface and controls.</summary>
     public IElement Element => _find();
 
     /// <summary>The zoom, where 1 shows the content at its own size.</summary>
@@ -7240,7 +7237,7 @@ public sealed class TbQueryBuilderDriver
     internal TbQueryBuilderDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll,
         ScriptCalls scripts) => (_find, _findAll, _scripts) = (find, findAll, scripts);
 
-    /// <summary>The query builder, to assert on what the driver doesn't read.</summary>
+    /// <summary>The query builder.</summary>
     public IElement Element => _find();
 
     /// <summary>The fields of a group's condition with this number, found by their labels, Field, Comparison and
@@ -7317,7 +7314,7 @@ public sealed class TbMenubarDriver
 
     internal TbMenubarDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The menubar, to assert on what the driver doesn't read.</summary>
+    /// <summary>The menubar.</summary>
     public IElement Element => _find();
 
     /// <summary>The names of the bar's menus, in order.</summary>
@@ -7344,7 +7341,7 @@ public sealed class TbMenuDriver
     internal TbMenuDriver(string trigger, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
         (_trigger, _findAll, _scripts) = (trigger, findAll, scripts);
 
-    /// <summary>The menu, around its trigger and its list, to assert on what the driver doesn't read.</summary>
+    /// <summary>The menu, around its trigger and its list.</summary>
     public IElement Element => Trigger().Closest(".tb-menu")!;
 
     /// <summary>Whether the menu is open. Its items are in the markup either way, so this reads the menu's own state.
@@ -7479,7 +7476,7 @@ public sealed class TbOverlayDriver
     internal TbOverlayDriver(Func<IReadOnlyList<IElement>> find, string? name, ScriptCalls scripts) =>
         (_find, _name, _scripts) = (find, name, scripts);
 
-    /// <summary>The overlay, while it's open, to assert on what the driver doesn't read.</summary>
+    /// <summary>The overlay, while it's open.</summary>
     public IElement Element => Find();
 
     /// <summary>Whether the overlay is open, which is when it renders.</summary>
@@ -7518,7 +7515,7 @@ public sealed class TbCopyButtonDriver
 
     internal TbCopyButtonDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The copy button, to assert on what the driver doesn't read.</summary>
+    /// <summary>The copy button.</summary>
     public IElement Element => _find();
 
     /// <summary>How its last copy went, while it still shows it: <c>copied</c> or <c>failed</c>; <c>idle</c> before
@@ -7538,7 +7535,7 @@ public sealed class TbValidationSummaryDriver
 
     internal TbValidationSummaryDriver(Func<IReadOnlyList<IElement>> find) => _find = find;
 
-    /// <summary>The summary, while it shows, to assert on what the driver doesn't read.</summary>
+    /// <summary>The summary, while it shows.</summary>
     public IElement Element => _find() is [var summary] ? summary
         : throw new InvalidOperationException("No validation summary shows.");
 
@@ -7567,7 +7564,7 @@ public sealed class TbChartDriver
 
     internal TbChartDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The chart, to assert on what the driver doesn't read.</summary>
+    /// <summary>The chart.</summary>
     public IElement Element => _find();
 
     /// <summary>The names of the chart's series, in the order its legend and data table list them.</summary>
@@ -7718,7 +7715,7 @@ public sealed class TbPieChartDriver
 
     internal TbPieChartDriver(Func<IElement> find, ScriptCalls scripts) => (_find, _scripts) = (find, scripts);
 
-    /// <summary>The chart, to assert on what the driver doesn't read.</summary>
+    /// <summary>The chart.</summary>
     public IElement Element => _find();
 
     /// <summary>The labels of the chart's items, in order, those that have no slice too.</summary>

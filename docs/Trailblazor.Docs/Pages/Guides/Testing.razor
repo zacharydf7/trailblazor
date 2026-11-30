@@ -104,9 +104,9 @@
             that's the only one of its kind can be found without its name, as in <code>Grid()</code>.
         </TbText>
         <TbText>
-            Every helper's <code>Element</code> is its component's root element, for what the helper doesn't read,
-            such as <code>cut.Tb().Select("Size").Element.QuerySelector("[data-part=helper]")</code>. A field's root
-            holds its label, control and messages.
+            Every helper's <code>Element</code> is its component's root element, for checking what the helper doesn't
+            read, as in <code>cut.Tb().Select("Size").Element.QuerySelector("[data-part=helper]")</code>. A field's
+            root holds its label, control and messages.
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="bUnit helpers">
             <table>
@@ -1404,10 +1404,10 @@
             ones can be found without a name.
         </TbText>
         <TbText>
-            Every helper's <code>Element</code> is a locator for its component's root, to assert on with
-            <code>Expect</code>, take a screenshot of or check with axe without writing its selector, as in
-            <code>await Expect(page.Tb().Select("Size").Element).ToBeVisibleAsync()</code>. Parts that have their own
-            use keep their names beside it, such as a field's <code>Input</code> and an accordion item's
+            Every helper's <code>Element</code> is a locator for its component's root, so you don't need its selector
+            to assert on it with <code>Expect</code>, take a screenshot of it or check it with axe, as in
+            <code>await Expect(page.Tb().Select("Size").Element).ToBeVisibleAsync()</code>. Parts you'd use on their
+            own have locators beside it, such as a date picker's <code>Input</code> and an accordion item's
             <code>Trigger</code>.
         </TbText>
         <TbText>
