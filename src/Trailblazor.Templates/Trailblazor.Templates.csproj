@@ -27,6 +27,8 @@
     <PropertyGroup>
       <_TemplateConfig>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/$(_TemplateConfigPath)'))</_TemplateConfig>
     </PropertyGroup>
+    <Error Condition="$(_TemplateConfig.Contains('\'))"
+           Text="template.json can't contain backslashes: WriteLinesToFile turns them into slashes on Linux." />
     <WriteLinesToFile File="$(IntermediateOutputPath)template.json" Overwrite="true" WriteOnlyWhenDifferent="true"
                       Lines="$([MSBuild]::Escape($(_TemplateConfig.Replace('PACKAGE_VERSION', '$(PackageVersion)'))))" />
     <ItemGroup>

@@ -60,11 +60,11 @@
     },
     "UseServer": {
       "type": "computed",
-      "value": "(InteractivityPlatform == \"Server\" || InteractivityPlatform == \"Auto\")"
+      "value": "(InteractivityPlatform == 'Server' || InteractivityPlatform == 'Auto')"
     },
     "UseWebAssembly": {
       "type": "computed",
-      "value": "(InteractivityPlatform == \"WebAssembly\" || InteractivityPlatform == \"Auto\")"
+      "value": "(InteractivityPlatform == 'WebAssembly' || InteractivityPlatform == 'Auto')"
     },
     "TrailblazorVersion": {
       "type": "generated",
