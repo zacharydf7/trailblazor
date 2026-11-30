@@ -109,6 +109,10 @@ they run by version. The docs site's Upgrading page is built from both.
 
 ### Markup and behavior
 
+#### 2026-11-30
+
+- `TbDateTimePicker`'s date box is never narrower than its longest date, and its time box is as wide as its longest time plus one character, in place of a fixed 7em, so neither cuts off its text in a wide font such as DejaVu Sans. In a data grid's date and time cell the date box still shrinks to its column
+
 #### 2026-11-29
 
 - A new histogram, `trailblazor.handler.duration` (seconds, with the same buckets as `trailblazor.load.duration`), records how long the app's `OnClick` took on a `TbButton`, `TbIconButton`, `TbFab` or `TbMenuItem` with a `TelemetryName`, in a toolbar, a ribbon and an overflow menu too, with the action `click`. An `OnClick` that throws also counts in `trailblazor.control.failed` with the action `click`, and both carry `error.type`, the exception's type; the exception still reaches the app. A canceled handler, such as one whose HTTP call timed out, is timed with its `error.type` but not counted as failed. In `Trailblazor.Testing`, `TelemetryRecorder.Handlers` reads the new histogram and `TelemetryMeasurement.ErrorType` reads `error.type`.

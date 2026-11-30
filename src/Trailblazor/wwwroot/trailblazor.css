@@ -10478,6 +10478,11 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         min-inline-size: 0;
     }
 
+    /* A date and time cell keeps its column's width too, so its date box may shrink below its text there. */
+    .tb-data-grid__editor .tb-date-time__date {
+        min-inline-size: 0;
+    }
+
     /* A row's Save and Cancel sit under its last cell. */
     .tb-data-grid__row-actions {
         display: flex;
@@ -11853,9 +11858,15 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         min-width: 0;
     }
 
+    /* Each box is as wide as its longest text in characters, so a wide font doesn't cut the text off. A digit is 1ch,
+       and the time box's extra 1ch covers wider letters such as AM and PM. */
+    .tb-date-time__date {
+        min-inline-size: calc(var(--_tb-date-time-date-chars) * 1ch);
+    }
+
     .tb-date-time__time {
         flex: 0 0 auto;
-        width: 7em;
+        width: calc((var(--_tb-date-time-time-chars) + 1) * 1ch);
     }
 
     .tb-date-range__dash {

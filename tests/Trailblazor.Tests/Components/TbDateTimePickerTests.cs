@@ -68,6 +68,24 @@ public class TbDateTimePickerTests : BunitContext
         Assert.Equal([new DateTime(2026, 6, 12, 14, 30, 0)], _changes);
     }
 
+    // Each box's width in the stylesheet is its longest text in characters: the longest month and weekday names, a
+    // two-digit day and hour, and the longer of AM and PM.
+    [Theory]
+    [InlineData("en-US", null, false, 10, 8)]
+    [InlineData("en-US", "dddd, MMMM d, yyyy", false, 29, 8)]
+    [InlineData("en-US", "M/d/y", true, 8, 11)]
+    [InlineData("de-DE", null, false, 10, 5)]
+    public void Render_ShouldGiveEachBoxItsLongestTextsLength_WhenGivenAFormatAndCulture(string culture, string? format,
+        bool seconds, int dateChars, int timeChars)
+    {
+        var cut = RenderPicker(null, parameters => parameters.Add(picker => picker.Format, format)
+            .Add(picker => picker.Step, seconds ? TimeSpan.FromSeconds(30) : null),
+            culture: CultureInfo.GetCultureInfo(culture));
+
+        Assert.Equal($"--_tb-date-time-date-chars: {dateChars}; --_tb-date-time-time-chars: {timeChars}",
+            cut.Find("[role=group]").GetAttribute("style"));
+    }
+
     [Fact]
     public async Task Change_ShouldReadTheDate_WhenItLeavesOutLeadingZeros()
     {

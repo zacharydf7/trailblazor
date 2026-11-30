@@ -13,7 +13,8 @@
            and data-value give them. *@
         <div role="group" aria-labelledby="@(ShownLabel is null ? null : LabelId)" data-format="@DateFormat"
              data-culture="@DateCulture.Name" data-value="@(Chosen is { } chosen ? Iso(chosen) : "")"
-             class="tb-date-time__boxes">
+             class="tb-date-time__boxes"
+             style="--_tb-date-time-date-chars: @DateChars; --_tb-date-time-time-chars: @TimeChars">
             @DateInput
             <TbPopover Disabled="@(Disabled || ReadOnly)" Open="_open" OpenChanged="OnOpenChangedAsync"
                        data-part="popover">
