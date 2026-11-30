@@ -46,7 +46,9 @@
         <TbText>
             A component that renders interactively can't read the response, so give <code>TbPaletteStyle</code> the
             nonce where it renders statically, as in <code>App.razor</code>, or list a palette the app knows at
-            startup in <code>Theme.Palettes</code>, whose CSS <code>TbThemeHead</code> writes.
+            startup in <code>Theme.Palettes</code>, whose CSS <code>TbThemeHead</code> writes. The style that
+            <code>IThemeService.SetPaletteAsync</code> adds for a seeded palette takes the nonce the page loaded with,
+            from <code>TbThemeHead</code>'s script, so the page's policy allows it.
         </TbText>
 
         <DocsHeading Id="what-each-part-allows" Text="What each part allows" Class="docs-section" />

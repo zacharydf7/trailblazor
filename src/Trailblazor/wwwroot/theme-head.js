@@ -20,4 +20,14 @@
         tbDensity: remembered('tbDensity') ?? density,
     };
     Object.assign(document.documentElement.dataset, globalThis.trailblazorTheme);
+
+    // A remembered seeded palette comes back with the CSS theme.js kept for it, in a style marked as theme.js marks it.
+    const css = remembered('tbPalette') === null ? null : remembered('tbPaletteStyle');
+    if (css) {
+        globalThis.trailblazorPaletteCss = css;
+        const style = Object.assign(document.createElement('style'), { nonce: globalThis.trailblazorNonce });
+        style.dataset.tbPaletteStyle = '';
+        style.textContent = css;
+        document.head.append(style);
+    }
 })();

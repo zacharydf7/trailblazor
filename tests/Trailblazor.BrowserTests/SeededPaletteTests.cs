@@ -62,6 +62,48 @@ public class SeededPaletteTests(BrowserFixture fixture) : BrowserTest(fixture)
             await BackgroundAsync(region));
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ThemeService_ShouldColorButtonsAndTheirHover_WhenASeededPaletteIsSetAtRuntime(string browser)
+    {
+        var page = await OpenAsync(browser, "/runtime-palette", new() { ReducedMotion = ReducedMotion.Reduce });
+        await SetThemeAsync(page, "light");
+        var save = page.GetByRole(AriaRole.Button, new() { Name = "Save" });
+        await save.HoverAsync();
+        var defaultHover = await BackgroundAsync(save);
+        var primary = await SwatchAsync(page, "--tb-color-primary", "light");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Use acme" }).ClickAsync();
+
+        await Expect(save).ToHaveCSSAsync("background-color", primary);
+        await save.HoverAsync();
+        var hover = await BackgroundAsync(save);
+        Assert.NotEqual(defaultHover, hover);
+        Assert.NotEqual(primary, hover);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ThemeHead_ShouldBringBackARuntimeSeededPalette_WhenThePageReloadsAndNavigates(string browser)
+    {
+        Assert.SkipWhen(Popped, LeavesThePage);
+        var page = await OpenAsync(browser, "/runtime-palette",
+            new() { ColorScheme = ColorScheme.Light, ReducedMotion = ReducedMotion.Reduce });
+        var primary = await SwatchAsync(page, "--tb-color-primary", "light");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Use acme" }).ClickAsync();
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-palette", "acme");
+
+        // A static page runs no app code, so only the head script can bring the palette's CSS back.
+        await page.GotoAsync(new Uri(new Uri(page.Url), "/static-palette").ToString());
+        var save = page.GetByRole(AriaRole.Button, new() { Name = "Save" });
+        await Expect(save).ToHaveCSSAsync("background-color", primary);
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await page.EvaluateAsync("() => window.stayedOnThePage = true");
+        await page.GetByRole(AriaRole.Link, new() { Name = "Again" }).ClickAsync();
+        await Expect(page.GetByText("Second visit")).ToBeVisibleAsync();
+
+        Assert.True(await page.EvaluateAsync<bool>("() => window.stayedOnThePage === true"));
+        await Expect(save).ToHaveCSSAsync("background-color", primary);
+    }
+
     private static Task<string> BackgroundAsync(ILocator element) =>
         element.EvaluateAsync<string>("element => getComputedStyle(element).backgroundColor");
 

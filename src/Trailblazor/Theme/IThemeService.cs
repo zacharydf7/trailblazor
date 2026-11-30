@@ -31,7 +31,8 @@ public interface IThemeService
     Task SetModeAsync(ThemeMode mode);
 
     /// <summary>Shows the page in a palette, built in or your own, and remembers it when
-    /// <see cref="ThemeSettings.Remember"/> is on.</summary>
+    /// <see cref="ThemeSettings.Remember"/> is on. A palette with <see cref="Palette.Seeds"/> adds its CSS to the
+    /// page, and a remembered one's CSS comes back with it before the next visit's page paints.</summary>
     Task SetPaletteAsync(Palette palette);
 
     /// <summary>Shows the page in a density, and remembers it when <see cref="ThemeSettings.Remember"/> is on.

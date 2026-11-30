@@ -12,6 +12,7 @@ public class ThemeServiceTests : BunitContext
     {
         _module = JSInterop.SetupModule("./_content/Trailblazor/theme.js");
         _module.SetupVoid("apply", _ => true).SetVoidResult();
+        _module.SetupVoid("applyPalette", _ => true).SetVoidResult();
     }
 
     private IThemeService Theme => Services.GetRequiredService<IThemeService>();
@@ -36,7 +37,7 @@ public class ThemeServiceTests : BunitContext
 
         await Theme.SetPaletteAsync(Palette.Moss);
 
-        Assert.Equal(["tbPalette", "moss", false], _module.VerifyInvoke("apply").Arguments);
+        Assert.Equal(["moss", null, false], _module.VerifyInvoke("applyPalette").Arguments);
         Assert.Equal(Palette.Moss, Theme.Palette);
     }
 
@@ -47,8 +48,23 @@ public class ThemeServiceTests : BunitContext
 
         await Theme.SetPaletteAsync(new Palette("Forest"));
 
-        Assert.Equal(["tbPalette", "Forest", true], _module.VerifyInvoke("apply").Arguments);
+        Assert.Equal(["Forest", null, true], _module.VerifyInvoke("applyPalette").Arguments);
         Assert.Equal("Forest", Theme.Palette.Name);
+    }
+
+    [Fact]
+    public async Task SetPalette_ShouldAddThePalettesCssAndRaiseChanged_WhenThePaletteHasSeeds()
+    {
+        var acme = new Palette("acme") { Seeds = new() { Primary = "#0F766E" } };
+        this.AddTrailblazor();
+        var changes = 0;
+        Theme.Changed += () => changes++;
+
+        await Theme.SetPaletteAsync(acme);
+
+        var style = Render<TbPaletteStyle>(parameters => parameters.Add(style => style.Palette, acme)).Find("style");
+        Assert.Equal(["acme", style.TextContent, true], _module.VerifyInvoke("applyPalette").Arguments);
+        Assert.Equal((acme, 1), (Theme.Palette, changes));
     }
 
     [Fact]

@@ -1,0 +1,13 @@
+@page "/static-palette"
+@attribute [ExcludeFromInteractiveRouting]
+
+@* A static page, where only the theme's head script can bring back a seeded palette the app chose at runtime, and a
+   link to it again, which takes Blazor's enhanced navigation. *@
+<p>@(Again ? "Second visit" : "First visit")</p>
+<TbButton>Save</TbButton>
+<a href="static-palette?again=true">Again</a>
+
+@code {
+    [SupplyParameterFromQuery]
+    public bool Again { get; set; }
+}

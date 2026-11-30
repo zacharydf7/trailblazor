@@ -17,6 +17,45 @@ export function watch(listener) {
     return { dispose: () => dark.removeEventListener('change', changed) };
 }
 
+// Switches to a palette, with the CSS of a seeded one, and remembers the CSS with it.
+export function applyPalette(name, css, remember) {
+    globalThis.trailblazorPaletteCss = css ?? undefined;
+    restorePaletteStyle();
+    if (remember) {
+        try {
+            if (css) {
+                localStorage.setItem('trailblazor.tbPaletteStyle', css);
+            } else {
+                localStorage.removeItem('trailblazor.tbPaletteStyle');
+            }
+        } catch {
+            // Storage can be off, as in a private window.
+        }
+    }
+
+    apply('tbPalette', name, remember);
+}
+
+// Puts the CSS of a seeded palette chosen at runtime in a style of its own, marked so it can be found again, since an
+// enhanced navigation drops the style or reuses it for one of the server's. The style takes the nonce the page loaded
+// with, since the page keeps that response's Content Security Policy.
+export function restorePaletteStyle() {
+    const css = globalThis.trailblazorPaletteCss;
+    let style = /** @type {HTMLStyleElement | null} */ (document.head.querySelector('style[data-tb-palette-style]'));
+    if (!css) {
+        style?.remove();
+        return;
+    }
+
+    if (!style) {
+        style = Object.assign(document.createElement('style'), { nonce: globalThis.trailblazorNonce ?? '' });
+        style.dataset.tbPaletteStyle = '';
+        document.head.append(style);
+    }
+
+    style.textContent = css;
+}
+
 export function apply(name, value, remember) {
     root.dataset[name] = value;
     (globalThis.trailblazorTheme ??= {})[name] = value;

@@ -395,6 +395,12 @@
             Policy, give it the response's <code>Nonce</code>, as you give <code>TbThemeHead</code>.
         </TbText>
         <CodeBlock Label="CustomerPage.razor" Code="@TenantPalette" />
+        <TbText>
+            To switch the whole page, pass a seeded palette to <code>IThemeService.SetPaletteAsync</code>. It adds the
+            palette's CSS to the page, with the nonce the page loaded with, and remembers the CSS with the choice, so
+            the next visit starts in the palette before the page paints.
+        </TbText>
+        <CodeBlock Label="AccentSetting.razor" Code="@AccentPalette" />
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">In a standalone WebAssembly app</TbText>
         <TbText>
@@ -402,7 +408,8 @@
             app's palette, and copy the theme script into <code>index.html</code> as
             <a href="#light-and-dark">Light and dark</a> shows. Until the app has loaded, the page shows the default
             palette's colors; to color it from the first paint, put the CSS in a stylesheet of your own instead, as
-            <a href="#custom-palette">Your own palette</a> shows.
+            <a href="#custom-palette">Your own palette</a> shows. A palette the user chose through
+            <code>SetPaletteAsync</code> comes back from the first paint, since the theme script keeps its CSS.
         </TbText>
         <CodeBlock Label="MainLayout.razor" Code="@StandalonePalette" />
 
@@ -775,6 +782,22 @@
             {
                 var customer = await Customers.FindAsync(CustomerId);
                 _brand = new Palette($"customer-{CustomerId}") { Seeds = new() { Primary = customer.BrandColor } };
+            }
+        }
+        """;
+
+    private const string AccentPalette = """
+        @inject IThemeService Theme
+
+        <TbColorPicker Label="Accent color" Value="_accent" ValueChanged="UseAccentAsync" />
+
+        @code {
+            private string? _accent = "#0F766E";
+
+            private async Task UseAccentAsync(string? color)
+            {
+                _accent = color ?? "#0F766E";
+                await Theme.SetPaletteAsync(new Palette("accent") { Seeds = new() { Primary = _accent } });
             }
         }
         """;

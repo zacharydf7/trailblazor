@@ -1,0 +1,17 @@
+@page "/runtime-palette"
+@inject IThemeService Theme
+
+@* A seeded palette the app chooses as it runs, which nothing the server sends writes. The swatches show its tokens as
+   the browser draws them. *@
+<TbButton>Save</TbButton>
+<button type="button" @onclick="() => Theme.SetPaletteAsync(Acme)">Use acme</button>
+@foreach (var token in Built.Tokens)
+{
+    <span data-testid="@($"{token.Name}-light")" style="color: @token.Light.ToCss()"></span>
+}
+
+@code {
+    private static readonly Palette Acme = new("acme") { Seeds = new() { Primary = "#B4531F", Neutral = "#7A5B3C" } };
+
+    private static readonly SeededPalette Built = SeededPalette.Build(Acme);
+}
