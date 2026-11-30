@@ -557,7 +557,7 @@ public class ComponentAnalyzerTests
     [InlineData("TbCheckbox<bool>", "Title")]
     [InlineData("TbCheckbox<bool>", "T-shirt")]
     [InlineData("TbButton", "T")]
-    public async Task ComponentAnalyzer_ShouldReportNothing_WhenAnAttributeIsNotAMistypedTypeParameter(
+    public async Task ComponentAnalyzer_ShouldNotAskForATypeParameter_WhenAnAttributeIsNotAMistypedOne(
         string component, string name)
     {
         var ids = await IdsAsync($$"""
@@ -567,7 +567,7 @@ public class ComponentAnalyzerTests
             __builder.CloseComponent();
             """);
 
-        Assert.Empty(ids);
+        Assert.DoesNotContain("TB005", ids);
     }
 
     [Theory]
@@ -899,7 +899,7 @@ public class ComponentAnalyzerTests
     {
         var ids = await IdsAsync($$"""
             __builder.OpenComponent<{{group}}>(0);
-            __builder.AddComponentParameter(1, "AriaLabel", "Pace");
+            __builder.AddAttribute(1, "aria-label", "Pace");
             __builder.AddAttribute(2, "ChildContent", (RenderFragment)((__builder2) => {
                 __builder2.OpenComponent<{{item}}>(3);
                 __builder2.AddComponentParameter(4, "Value", 1);
@@ -1869,6 +1869,95 @@ public class ComponentAnalyzerTests
             """);
 
         Assert.DoesNotContain("TB017", ids);
+    }
+
+    [Theory]
+    [InlineData("Lable")]
+    [InlineData("OnClik")]
+    [InlineData("hx-get")]
+    public async Task ComponentAnalyzer_ShouldReportUnknownAttribute_WhenAnAttributeIsntAParameterOrHtml(
+        string attribute)
+    {
+        var diagnostics = await RunAsync($$"""
+            __builder.OpenComponent<TbButton>(0);
+            __builder.AddAttribute(1, "{{attribute}}", "Save");
+            __builder.CloseComponent();
+            """);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("TB018", diagnostic.Id);
+        Assert.Equal($"TbButton has no {attribute} parameter, and {attribute} isn't an HTML attribute, so it does " +
+            "nothing.", diagnostic.GetMessage());
+    }
+
+    [Theory]
+    [InlineData("class", "")]
+    [InlineData("style", "")]
+    [InlineData("aria-label", "")]
+    [InlineData("data-testid", "")]
+    [InlineData("onclick", "")]
+    [InlineData("variant", "")]
+    [InlineData("hx-get", "hx-*, x-data")]
+    [InlineData("x-data", "hx-*, x-data")]
+    public async Task ComponentAnalyzer_ShouldReportNothing_WhenAnAttributeIsAParameterHtmlOrTheAppsOwn(
+        string attribute, string known)
+    {
+        var diagnostics = await RunAsync($$"""
+            __builder.OpenComponent<TbButton>(0);
+            __builder.AddAttribute(1, "{{attribute}}", "Save");
+            __builder.CloseComponent();
+            """, knownAttributes: known);
+
+        Assert.Empty(diagnostics);
+    }
+
+    [Fact]
+    public async Task ComponentAnalyzer_ShouldReportUnknownAttribute_WhenAComponentTakesNoOtherAttributes()
+    {
+        var diagnostics = await RunAsync("""
+            __builder.OpenComponent<TbXAxis>(0);
+            __builder.AddAttribute(1, "class", "axis");
+            __builder.CloseComponent();
+            """);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("TB018", diagnostic.Id);
+        Assert.Equal("TbXAxis has no class parameter and takes no other attributes, so it throws as it renders.",
+            diagnostic.GetMessage());
+    }
+
+    [Theory]
+    [InlineData("TbOverlay", "Visible", "TB017")]
+    [InlineData("TbCheckbox<bool>", "T", "TB005")]
+    public async Task ComponentAnalyzer_ShouldLeaveTheAttributeToItsOwnRule_WhenItIsRenamedOrATypeParameter(
+        string component, string attribute, string rule)
+    {
+        var ids = await IdsAsync($$"""
+            __builder.OpenComponent<{{component}}>(0);
+            __builder.AddAttribute(1, "{{attribute}}", "true");
+            __builder.CloseComponent();
+            """);
+
+        Assert.Contains(rule, ids);
+        Assert.DoesNotContain("TB018", ids);
+    }
+
+    [Fact]
+    public async Task ComponentAnalyzer_ShouldReportNothing_WhenAComponentOutsideTrailblazorGetsAnUnknownAttribute()
+    {
+        var ids = await IdsAsync("""
+            __builder.OpenComponent<Heading>(0);
+            __builder.AddAttribute(1, "Lable", "Trail");
+            __builder.CloseComponent();
+            """, """
+            public class Heading : ComponentBase
+            {
+                [Parameter(CaptureUnmatchedValues = true)]
+                public Dictionary<string, object>? Attributes { get; set; }
+            }
+            """);
+
+        Assert.Empty(ids);
     }
 
     [Fact]

@@ -22,3 +22,4 @@ TB014 | Usage | Warning | A hotkey's keys can't be used as written
 TB015 | Usage | Warning | A form has OnSubmit beside OnValidSubmit or OnInvalidSubmit
 TB016 | Usage | Warning | A TelemetryName is built from data
 TB017 | Usage | Warning | A parameter was renamed
+TB018 | Usage | Warning | An attribute isn't a parameter or an HTML attribute

@@ -12,8 +12,10 @@ namespace Trailblazor.Analyzers;
 /// Value without ValueChanged, attributes that look like a misnamed type parameter, components written outside the
 /// one they belong in, items whose value isn't their list's type, sliders of something other than a number, tree
 /// views and data grids whose parameters don't go together, string parameters given text that looks like code, hotkey
-/// keys that can't be used as written, and forms given OnSubmit beside OnValidSubmit or OnInvalidSubmit. It also
-/// suggests a filterable select for an autocomplete that opens a known list on focus.</summary>
+/// keys that can't be used as written, forms given OnSubmit beside OnValidSubmit or OnInvalidSubmit, a TelemetryName
+/// built from data, parameters set under their names from before a rename, and attributes that are neither a
+/// parameter nor HTML. It also suggests a filterable select for an autocomplete that opens a known list on focus.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ComponentAnalyzer : DiagnosticAnalyzer
 {
@@ -118,7 +120,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         Rules.TypeParameterAsAttribute, Rules.OutsideItsParent, Rules.ItemTypeMismatch, Rules.SliderNotANumber,
         Rules.TreeSetup, Rules.CodeAsText, Rules.KnownListAutocomplete, Rules.ReferenceKeys, Rules.GridSetup,
         Rules.HotkeyKeys, Rules.SubmitHandlers, Rules.TelemetryNameFromData,
-        Rules.RenamedParameter);
+        Rules.RenamedParameter, Rules.UnknownAttribute);
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -216,6 +218,7 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
         CheckSubmitHandlers(context, usage, types.Form);
         CheckTelemetryName(context, usage);
         CheckRenamed(context, usage, types.Renamed);
+        CheckUnknownAttributes(context, usage, types.Renamed, razorFiles);
 
         if (component.ContainingNamespace.ToDisplayString() == "Trailblazor" && Property(component, "Value") is not null
             && Property(component, "ValueChanged") is not null && usage.Has("Value") && !usage.Has("ValueChanged")
@@ -540,14 +543,80 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
     {
         foreach (var name in usage.Parameters.Keys.Where(name => ParameterNamed(usage.Component, name) is null))
         {
-            var rename = renamed.FirstOrDefault(entry => InheritsFrom(usage.Component, entry.Type)
-                && string.Equals(entry.Old, name, StringComparison.OrdinalIgnoreCase));
-            if (rename.Type is not null)
+            if (RenameOf(usage.Component, name, renamed) is { } rename)
             {
                 context.ReportDiagnostic(Diagnostic.Create(Rules.RenamedParameter, usage.Location,
-                    usage.Component.Name, name, rename.New));
+                    usage.Component.Name, name, rename));
             }
         }
+    }
+
+    private static string? RenameOf(INamedTypeSymbol component, string name,
+        (INamedTypeSymbol Type, string Old, string New)[] renamed) =>
+        renamed.FirstOrDefault(entry => InheritsFrom(component, entry.Type)
+            && string.Equals(entry.Old, name, StringComparison.OrdinalIgnoreCase)).New;
+
+    // An attribute on a Trailblazor component that names none of its parameters. A renamed parameter, and a name
+    // shaped like a type parameter on a generic component, have rules of their own.
+    private static void CheckUnknownAttributes(OperationAnalysisContext context, ComponentUsage usage,
+        (INamedTypeSymbol Type, string Old, string New)[] renamed, ImmutableDictionary<string, AdditionalText> razorFiles)
+    {
+        var component = usage.Component;
+        if (component.ContainingNamespace.ToDisplayString() != "Trailblazor")
+        {
+            return;
+        }
+
+        var takesOthers = TakesOtherAttributes(component);
+        string? patterns = null;
+        foreach (var name in usage.Parameters.Keys.Where(name => ParameterNamed(component, name) is null
+            && RenameOf(component, name, renamed) is null
+            && !(component.OriginalDefinition.TypeParameters.Length > 0 && IsTypeParameterName(name))))
+        {
+            if (takesOthers && HtmlAttributes.IsKnown(name, patterns ??= AppPatterns(context, razorFiles) ?? ""))
+            {
+                continue;
+            }
+
+            var problem = takesOthers ? $", and {name} isn't an HTML attribute, so it does nothing."
+                : " and takes no other attributes, so it throws as it renders.";
+            context.ReportDiagnostic(Diagnostic.Create(Rules.UnknownAttribute, usage.Location, component.Name, name,
+                problem));
+        }
+    }
+
+    // A component with a parameter that captures unmatched values passes other attributes on to its element.
+    private static bool TakesOtherAttributes(INamedTypeSymbol type)
+    {
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            if (current.GetMembers().OfType<IPropertySymbol>().Any(property => property.GetAttributes().Any(attribute =>
+                attribute.AttributeClass?.ToDisplayString() == "Microsoft.AspNetCore.Components.ParameterAttribute"
+                && attribute.NamedArguments.Any(argument =>
+                    argument is { Key: "CaptureUnmatchedValues", Value.Value: true }))))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The app's patterns, set for the .razor file in .editorconfig, else for the generated code or the project.
+    private static string? AppPatterns(OperationAnalysisContext context,
+        ImmutableDictionary<string, AdditionalText> razorFiles)
+    {
+        var options = context.Options.AnalyzerConfigOptionsProvider;
+        var tree = context.Operation.Syntax.SyntaxTree;
+        var key = HtmlAttributes.AppPatternsKey;
+        if (RazorTag.RazorPath(tree, context.CancellationToken) is { } path && razorFiles.TryGetValue(path, out var page)
+            && options.GetOptions(page).TryGetValue(key, out var patterns))
+        {
+            return patterns;
+        }
+
+        return options.GetOptions(tree).TryGetValue(key, out patterns)
+            || options.GlobalOptions.TryGetValue(key, out patterns) ? patterns : null;
     }
 
     private static bool IsDataInText(IOperation part) =>

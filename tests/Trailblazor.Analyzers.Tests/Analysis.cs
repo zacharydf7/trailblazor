@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -14,8 +15,9 @@ internal static class Analysis
             .Select(path => MetadataReference.CreateFromFile(path)),
     ];
 
+    // knownAttributes is the trailblazor_known_attributes setting an app gives in .editorconfig.
     public static async Task<ImmutableArray<Diagnostic>> RunAsync(string render, string members = "",
-        string attributes = "")
+        string attributes = "", string? knownAttributes = null)
     {
         var source = $$"""
             using System.Collections.Generic;
@@ -40,10 +42,32 @@ internal static class Analysis
         var tree = CSharpSyntaxTree.ParseText(source, path: "Page.razor.g.cs");
         var compilation = CSharpCompilation.Create("Page", [tree], References, options);
         Assert.Empty(compilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
-        return await compilation.WithAnalyzers([new ComponentAnalyzer()])
+        var settings = new AnalyzerOptions([], new Settings(knownAttributes));
+        return await compilation.WithAnalyzers([new ComponentAnalyzer()], settings)
             .GetAnalyzerDiagnosticsAsync(TestContext.Current.CancellationToken);
     }
 
     public static async Task<IEnumerable<string>> IdsAsync(string render, string members = "",
         string attributes = "") => (await RunAsync(render, members, attributes)).Select(diagnostic => diagnostic.Id);
+
+    // The page's code is set up the way an .editorconfig section for every file would set it.
+    private sealed class Settings(string? knownAttributes) : AnalyzerConfigOptionsProvider
+    {
+        private readonly Values _values = new(knownAttributes);
+
+        public override AnalyzerConfigOptions GlobalOptions { get; } = new Values(null);
+
+        public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => _values;
+
+        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => _values;
+    }
+
+    private sealed class Values(string? knownAttributes) : AnalyzerConfigOptions
+    {
+        public override bool TryGetValue(string key, [NotNullWhen(true)] out string? value)
+        {
+            value = key == "trailblazor_known_attributes" ? knownAttributes : null;
+            return value is not null;
+        }
+    }
 }

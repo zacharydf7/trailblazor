@@ -7,6 +7,7 @@
         <TbTableOfContentsItem TargetId="rules" Text="Rules" />
         <TbTableOfContentsItem TargetId="what-it-can-see" Text="What it can see" />
         <TbTableOfContentsItem TargetId="turning-a-rule-off" Text="Turning a rule off" />
+        <TbTableOfContentsItem TargetId="your-own-attributes" Text="Your own attributes" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
     <Header>
@@ -19,10 +20,10 @@
             something other than a number, a tree view or data grid whose parameters don't go together, code written
             as plain text without its <code>@@</code>, hotkey keys that can't be used as written, a form with
             <code>OnSubmit</code> beside <code>OnValidSubmit</code> or <code>OnInvalidSubmit</code>, a
-            <code>TelemetryName</code> built from data, and a parameter set under the name it had before a rename. It
-            also suggests a
-            filterable select where an autocomplete opens a known list, and a <code>KeySelector</code> for a tree whose
-            items are their own keys and compare by reference.
+            <code>TelemetryName</code> built from data, a parameter set under the name it had before a rename, and an
+            attribute that is neither a parameter nor HTML. It also suggests a filterable select where an autocomplete
+            opens a known list, and a <code>KeySelector</code> for a tree whose items are their own keys and compare by
+            reference.
         </TbText>
     </Header>
     <ChildContent>
@@ -241,6 +242,22 @@
                             <a href="guides/upgrading">Upgrading</a> page.
                         </td>
                     </tr>
+                    <tr id="tb018">
+                        <th scope="row">TB018</th>
+                        <td>
+                            A Trailblazor component is given an attribute that isn't one of its parameters and isn't an
+                            HTML attribute, an <code>aria-*</code> or <code>data-*</code> attribute, or an event such as
+                            <code>onclick</code>, such as a misspelled <code>Lable</code>. The component passes it on to
+                            its element, where it does nothing. A component that takes no attributes beyond its
+                            parameters, such as a chart's <code>TbXAxis</code>, throws as it renders for any attribute
+                            that isn't a parameter, HTML or not.
+                        </td>
+                        <td>
+                            Correct the parameter's name. For an attribute of your own, such as a script library's
+                            <code>hx-get</code>, list it in <code>.editorconfig</code>, as
+                            <a href="guides/analyzers#your-own-attributes">Your own attributes</a> shows.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -367,6 +384,14 @@
                 Only Trailblazor's components are checked, so a name given to a component of yours isn't followed to
                 the Trailblazor component inside.
             </li>
+            <li>
+                TB017 checks Trailblazor's components and yours that inherit one. TB018 checks only Trailblazor's own,
+                since a component of yours may read attributes of its own. A parameter's name matches in any case, as
+                Blazor matches it. An event attribute passes TB018 only in
+                lowercase, as <code>@@onclick</code> writes it, so a misspelled parameter such as
+                <code>OnClik</code> is still reported. A renamed parameter gets TB017 instead, and a name shaped like
+                a type parameter on a generic component gets TB005.
+            </li>
         </ul>
 
         <DocsHeading Id="turning-a-rule-off" Text="Turning a rule off" Class="docs-section" />
@@ -390,6 +415,17 @@
             <code>.editorconfig</code>.
         </TbText>
         <CodeBlock Label="MyApp.csproj" Code="@WarningsNotAsErrors" />
+
+        <DocsHeading Id="your-own-attributes" Text="Your own attributes" Class="docs-section" />
+        <TbText>
+            TB018 passes an attribute your app adds on purpose, such as one a script library reads, when it matches
+            <code>trailblazor_known_attributes</code> in an <code>.editorconfig</code> section for your
+            <code>.razor</code> files. List names or patterns separated by commas, with <code>*</code> for any text.
+            The SDK reads the <code>.editorconfig</code> files in the folders above the project's <code>.cs</code>
+            files, so a project of only <code>.razor</code> files lists its file as an <code>EditorConfigFiles</code>
+            item.
+        </TbText>
+        <CodeBlock Label=".editorconfig" Code="@KnownAttributes" />
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
@@ -435,6 +471,11 @@
             as it renders
         Search.razor(7,54): warning TB007: TbOption's value is int, but the TbSelect
             it's in holds string
+        """;
+
+    private const string KnownAttributes = """
+        [*.razor]
+        trailblazor_known_attributes = hx-*, x-data
         """;
 
     private const string NoWarn = """

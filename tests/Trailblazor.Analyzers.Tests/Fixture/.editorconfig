@@ -1,0 +1,2 @@
+[*.razor]
+trailblazor_known_attributes = hx-*

@@ -7,4 +7,9 @@
     <ProjectReference Include="..\..\..\src\Trailblazor\Trailblazor.csproj" />
   </ItemGroup>
 
+  <!-- The SDK looks for .editorconfig files above a project's .cs files, and this project has none. -->
+  <ItemGroup>
+    <EditorConfigFiles Include=".editorconfig" />
+  </ItemGroup>
+
 </Project>

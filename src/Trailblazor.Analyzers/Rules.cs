@@ -124,4 +124,12 @@ internal static class Rules
         isEnabledByDefault: true, "Most components pass an attribute they don't know on to their element, where it " +
         "does nothing, so a parameter set under the name it had before a rename still builds but no longer sets " +
         "anything.", Guide + "tb017");
+
+    public static readonly DiagnosticDescriptor UnknownAttribute = new("TB018",
+        "An attribute isn't a parameter or an HTML attribute", "{0} has no {1} parameter{2}", Usage,
+        DiagnosticSeverity.Warning, isEnabledByDefault: true, "A component passes an attribute that isn't one of " +
+        "its parameters on to its element, so a misspelled parameter builds but sets nothing. Only an HTML " +
+        "attribute, an aria-* or data-* attribute, an event such as onclick, or a name matching a pattern in the " +
+        "trailblazor_known_attributes setting of .editorconfig is passed on without a warning. A component that " +
+        "takes no attributes beyond its parameters throws as it renders for any other name.", Guide + "tb018");
 }

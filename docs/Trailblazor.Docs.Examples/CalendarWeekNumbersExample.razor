@@ -1,6 +1,6 @@
 @using System.Globalization
 
-<TbStack Direction="StackDirection.Row" Gap="4" Wrap>
+<TbStack Row Gap="4" Wrap>
     <TbCalendar TDate="DateOnly" Label="Shift week" @bind-Value="_shift" ShowWeekNumbers Culture="British" />
     <TbCalendar TDate="DateOnly" Label="Ride week" @bind-Value="_ride" ShowWeekNumbers Culture="American"
                 FirstDayOfWeek="DayOfWeek.Monday" />

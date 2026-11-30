@@ -60,7 +60,7 @@ internal static class RazorTag
 
     // The .razor file the page was generated from, named in the first checksum Razor writes; the generated #line
     // directives name _Imports.razor too, so they aren't used.
-    private static string? RazorPath(SyntaxTree tree, CancellationToken cancel) => tree.GetRoot(cancel)
+    internal static string? RazorPath(SyntaxTree tree, CancellationToken cancel) => tree.GetRoot(cancel)
         .DescendantTrivia().Select(trivia => trivia.GetStructure()).OfType<PragmaChecksumDirectiveTriviaSyntax>()
         .Select(checksum => checksum.File.ValueText).FirstOrDefault();
 }
