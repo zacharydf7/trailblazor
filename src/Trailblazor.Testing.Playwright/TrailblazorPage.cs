@@ -2095,8 +2095,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         """;
 
     // A virtualized grid draws only the rows in view, so the walk scrolls from the top a screenful at a time until a
-    // matching row is drawn, and leaves that row at the top of the box. It answers the keys of the matching rows drawn
-    // then, or null.
+    // matching row is drawn, and leaves that row at the top of the box, unless a row the grid was already scrolling to
+    // matches. It answers the keys of the matching rows drawn then, or null.
     private const string VirtualKey = $$"""
         async (table, match) => {
             const matching = {{MatchingKeys}};
@@ -2110,9 +2110,9 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
                 const rows = lines().filter(row => row.dataset.part === 'row');
                 return rows.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0) / rows.length || 44;
             };
-            const drawn = async index => {
-                for (const until = performance.now() + 5000; performance.now() < until;) {
-                    if (lineAt(index)) {
+            const until = async condition => {
+                for (const end = performance.now() + 5000; performance.now() < end;) {
+                    if (condition()) {
                         return true;
                     }
 
@@ -2121,11 +2121,31 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
                 return false;
             };
+            // The grid can scroll on its own while the walk runs, so a matching row drawn anywhere ends a step too.
+            const drawn = index => until(() => lineAt(index) || matching(table, match).length > 0);
+            // Where the rows show, under the header and the rows being added.
+            const top = () => scroll.getBoundingClientRect().top + table.tHead.getBoundingClientRect().height
+                + added.reduce((sum, rows) => sum + rows.getBoundingClientRect().height, 0);
             const above = Math.max(0, ...[...table.tHead.rows, ...added.flatMap(rows => [...rows.rows])]
                 .map(row => Number(row.getAttribute('aria-rowindex'))));
             const count = Number(table.getAttribute('aria-rowcount'));
             const below = [...(table.tFoot?.rows ?? [])].filter(row => row.hasAttribute('aria-rowindex')).length;
             const last = count < 0 ? Infinity : count - below;
+            // A key may have sent the grid to a row it hasn't drawn, so the walk waits until the rows drawn fill the box.
+            await until(() => {
+                const rows = lines().filter(row => row.hasAttribute('aria-rowindex'));
+                const index = row => Number(row.getAttribute('aria-rowindex'));
+                // A provider's rows still loading show as placeholders, which have no place among the rows.
+                return !lines().some(line => line.dataset.part === 'placeholder') && (rows.length === 0
+                    || (rows[0].getBoundingClientRect().top <= top() + 1 || index(rows[0]) === above + 1)
+                    && (rows.at(-1).getBoundingClientRect().bottom >= scroll.getBoundingClientRect().bottom - 1
+                        || index(rows.at(-1)) >= last));
+            });
+            const settled = matching(table, match);
+            if (settled.length > 0) {
+                return settled;
+            }
+
             // A taller box draws more rows at once, up to the hundred or so Virtualize draws at most, so the walk takes
             // fewer steps; the box gets its size back at the end.
             const { minBlockSize, maxBlockSize } = scroll.style;
@@ -2142,9 +2162,7 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
                     const found = matching(table, match);
                     if (found.length > 0) {
                         const row = lines().find(line => line.dataset.key === found[0]);
-                        scroll.scrollTop += row.getBoundingClientRect().top - scroll.getBoundingClientRect().top
-                            - table.tHead.getBoundingClientRect().height
-                            - added.reduce((sum, rows) => sum + rows.getBoundingClientRect().height, 0);
+                        scroll.scrollTop += row.getBoundingClientRect().top - top();
                         return found;
                     }
 
