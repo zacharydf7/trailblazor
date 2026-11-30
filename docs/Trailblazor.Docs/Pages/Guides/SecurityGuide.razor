@@ -44,7 +44,7 @@
         <CodeBlock Label="Program.cs" Code="@Middleware" />
         <CodeBlock Label="App.razor" Code="@AppHead" />
         <TbText>
-            A component that renders interactively can't read the response, so give <code>TbPaletteStyle</code> the
+            A component that renders interactively can't read the response's nonce, so give <code>TbPaletteStyle</code> the
             nonce where it renders statically, as in <code>App.razor</code>, or list a palette the app knows at
             startup in <code>Theme.Palettes</code>, whose CSS <code>TbThemeHead</code> writes. The style that
             <code>IThemeService.SetPaletteAsync</code> adds for a seeded palette takes the nonce the page loaded with,
@@ -79,8 +79,9 @@
             Put a palette's CSS in a stylesheet of your own instead, as the
             <a href="guides/theming#custom-palette">Theming</a> guide shows, and allow the inline scripts of your
             <code>index.html</code> by their hashes in <code>script-src</code>. The import map's hash changes whenever
-            the build fingerprints the assets again, so update it with each release. A <code>TbPaletteStyle</code>
-            there has no nonce to take, so the policy refuses its style.
+            the build fingerprints the assets again, so update it with each release. There's no nonce for
+            <code>TbPaletteStyle</code> or for the style <code>IThemeService.SetPaletteAsync</code> adds, so the policy
+            refuses both.
         </TbText>
 
         <DocsHeading Id="dock-panel-windows" Text="Dock panel windows" Class="docs-section" />

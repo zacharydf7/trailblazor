@@ -22,6 +22,7 @@ Familiar apps: the Light, Dark and System choice in GitHub's appearance settings
 - [x] `TbPaletteStyle` colors a region that names its palette, rendered on the server or in WebAssembly. `SeededPaletteTests.PaletteStyle_ShouldColorARegionThatNamesItsPalette_WhenItRendersInteractively`
 - [x] A seeded palette set through `IThemeService` colors the page's buttons and their hover at once. `SeededPaletteTests.ThemeService_ShouldColorButtonsAndTheirHover_WhenASeededPaletteIsSetAtRuntime`
 - [x] That palette comes back after a reload, before the page is interactive, and stays through an enhanced navigation. `SeededPaletteTests.ThemeHead_ShouldBringBackARuntimeSeededPalette_WhenThePageReloadsAndNavigates`
+- [x] The server's CSS for a palette in `ThemeSettings.Palettes` wins over older CSS the browser remembered for it. `SeededPaletteTests.ThemeHead_ShouldKeepTheServersColorsForAListedPalette_WhenRememberedCssIsOlder`
 - [x] A hovered choice looks different from the pressed one, and hover shows its name. `ToggleItemsTests.ThemePicker_ShouldShowAChoicesNameAndTellItFromThePressedOne_WhenHovered`
 
 ## Touch

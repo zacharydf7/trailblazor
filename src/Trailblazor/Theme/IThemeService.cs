@@ -32,7 +32,9 @@ public interface IThemeService
 
     /// <summary>Shows the page in a palette, built in or your own, and remembers it when
     /// <see cref="ThemeSettings.Remember"/> is on. A palette with <see cref="Palette.Seeds"/> adds its CSS to the
-    /// page, and a remembered one's CSS comes back with it before the next visit's page paints.</summary>
+    /// page, and a remembered one's CSS comes back with it before the next visit's page paints. After a reload,
+    /// <see cref="IThemeService.Palette"/> keeps the seeds only of a palette in <see cref="ThemeSettings.Palette"/> or
+    /// <see cref="ThemeSettings.Palettes"/>.</summary>
     Task SetPaletteAsync(Palette palette);
 
     /// <summary>Shows the page in a density, and remembers it when <see cref="ThemeSettings.Remember"/> is on.

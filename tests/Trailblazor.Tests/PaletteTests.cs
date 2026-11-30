@@ -11,4 +11,12 @@ public class PaletteTests
     [Fact]
     public void Palette_ShouldEqualTheBuiltInOfTheSameName_WhenNamedLikeOne() =>
         Assert.Equal(Palette.Cobalt, new Palette("cobalt"));
+
+    [Fact]
+    public void CheckContrast_ShouldFindNothing_WhenTheSeedsReadWellInBothModes() =>
+        Assert.Empty(new Palette("acme") { Seeds = new() { Primary = "#0F766E", Neutral = "#5B6472" } }.CheckContrast());
+
+    [Fact]
+    public void CheckContrast_ShouldThrow_WhenThePaletteHasNoSeeds() =>
+        Assert.Throws<InvalidOperationException>(() => Palette.Moss.CheckContrast());
 }

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components;
 namespace Trailblazor;
 
 /// <summary>Writes the CSS of a palette built from its <see cref="Palette.Seeds"/>, as <see cref="TbThemeHead"/> does
-/// for the palettes in <see cref="TrailblazorOptions.Theme"/>: for a palette the app learns as it runs, such as a
+/// for the palettes in <see cref="TrailblazorOptions.Theme"/>. Use it for a palette the app learns as it runs, such as a
 /// customer's brand, or in a standalone WebAssembly app, which has no <see cref="TbThemeHead"/>. The palette colors
 /// the page when it's the page's palette, and any element whose <c>data-tb-palette</c> names it. A palette without
 /// seeds writes nothing.</summary>

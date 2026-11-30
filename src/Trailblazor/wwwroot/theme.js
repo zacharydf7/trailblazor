@@ -38,7 +38,8 @@ export function applyPalette(name, css, remember) {
 
 // Puts the CSS of a seeded palette chosen at runtime in a style of its own, marked so it can be found again, since an
 // enhanced navigation drops the style or reuses it for one of the server's. The style takes the nonce the page loaded
-// with, since the page keeps that response's Content Security Policy.
+// with, since the page keeps that response's Content Security Policy, and goes first, so the server's newer CSS for a
+// palette of the same name wins over remembered CSS.
 export function restorePaletteStyle() {
     const css = globalThis.trailblazorPaletteCss;
     let style = /** @type {HTMLStyleElement | null} */ (document.head.querySelector('style[data-tb-palette-style]'));
@@ -50,7 +51,7 @@ export function restorePaletteStyle() {
     if (!style) {
         style = Object.assign(document.createElement('style'), { nonce: globalThis.trailblazorNonce ?? '' });
         style.dataset.tbPaletteStyle = '';
-        document.head.append(style);
+        document.head.prepend(style);
     }
 
     style.textContent = css;

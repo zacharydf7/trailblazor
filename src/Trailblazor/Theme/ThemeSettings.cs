@@ -11,7 +11,7 @@ public sealed class ThemeSettings
     public Palette Palette { get; set; } = Palette.Graphite;
 
     /// <summary>The app's other palettes, such as one for each customer's brand. <see cref="TbThemeHead"/> writes the
-    /// CSS of each one with <see cref="Trailblazor.Palette.Seeds"/>, so a region's <c>data-tb-palette</c> or
+    /// CSS of each one that has <see cref="Trailblazor.Palette.Seeds"/>, so a region's <c>data-tb-palette</c> or
     /// <see cref="IThemeService.SetPaletteAsync"/> can choose it by name, and a remembered one keeps its seeds.
     /// </summary>
     public IList<Palette> Palettes { get; } = [];

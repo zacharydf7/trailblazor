@@ -379,7 +379,7 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">More than one palette</TbText>
         <TbText>
             List the app's other palettes, such as one for each customer's brand, in <code>Theme.Palettes</code>.
-            <code>TbThemeHead</code> writes the CSS of each one with seeds and checks its contrast, once per app. A
+            <code>TbThemeHead</code> writes the CSS of each one that has seeds and checks its contrast, once per app. A
             region then takes one by its name in <code>data-tb-palette</code>, and
             <code>IThemeService.SetPaletteAsync</code> switches the page to one. After a reload,
             <code>IThemeService.Palette</code> is the listed palette, seeds included.
@@ -398,14 +398,16 @@
         <TbText>
             To switch the whole page, pass a seeded palette to <code>IThemeService.SetPaletteAsync</code>. It adds the
             palette's CSS to the page, with the nonce the page loaded with, and remembers the CSS with the choice, so
-            the next visit starts in the palette before the page paints.
+            the next visit starts in the palette before the page paints. After a reload,
+            <code>IThemeService.Palette</code> names the palette without its seeds, unless
+            <code>Theme.Palettes</code> lists it, so keep the color in the app's own settings, as below.
         </TbText>
         <CodeBlock Label="AccentSetting.razor" Code="@AccentPalette" />
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">In a standalone WebAssembly app</TbText>
         <TbText>
-            A standalone app has no <code>TbThemeHead</code>, so put <code>TbPaletteStyle</code> in its layout for the
-            app's palette, and copy the theme script into <code>index.html</code> as
+            A standalone app has no <code>TbThemeHead</code>, so put a <code>TbPaletteStyle</code> in its layout for
+            the app's palette and each one in <code>Theme.Palettes</code>, and copy the theme script into <code>index.html</code> as
             <a href="#light-and-dark">Light and dark</a> shows. Until the app has loaded, the page shows the default
             palette's colors; to color it from the first paint, put the CSS in a stylesheet of your own instead, as
             <a href="#custom-palette">Your own palette</a> shows. A palette the user chose through
@@ -788,16 +790,15 @@
 
     private const string AccentPalette = """
         @inject IThemeService Theme
+        @inject UserSettings Settings
 
-        <TbColorPicker Label="Accent color" Value="_accent" ValueChanged="UseAccentAsync" />
+        <TbColorPicker Label="Accent color" Value="Settings.Accent" ValueChanged="UseAccentAsync" />
 
         @code {
-            private string? _accent = "#0F766E";
-
             private async Task UseAccentAsync(string? color)
             {
-                _accent = color ?? "#0F766E";
-                await Theme.SetPaletteAsync(new Palette("accent") { Seeds = new() { Primary = _accent } });
+                Settings.Accent = color ?? "#0F766E";
+                await Theme.SetPaletteAsync(new Palette("accent") { Seeds = new() { Primary = Settings.Accent } });
             }
         }
         """;
@@ -806,7 +807,10 @@
         @inherits LayoutComponentBase
         @inject IOptions<TrailblazorOptions> Options
 
-        <TbPaletteStyle Palette="Options.Value.Theme.Palette" />
+        @foreach (var palette in Options.Value.Theme.Palettes.Prepend(Options.Value.Theme.Palette))
+        {
+            <TbPaletteStyle Palette="palette" />
+        }
         <TbRoot />
         @Body
         """;

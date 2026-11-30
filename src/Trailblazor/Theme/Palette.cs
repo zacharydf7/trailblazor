@@ -23,8 +23,8 @@ public sealed record Palette
 
     /// <summary>Each pair of the palette's colors that's hard to read, in light and dark mode: text under 4.5:1
     /// against its background, and the strong border, the primary, the focus ring or a chart color under 3:1. These are
-    /// the pairs <see cref="TbThemeHead"/> warns about, for a palette the app checks itself, such as one a customer
-    /// chose.</summary>
+    /// the pairs <see cref="TbThemeHead"/> warns about. Call it to check a palette the head doesn't write, such as one a
+    /// customer chose.</summary>
     /// <exception cref="InvalidOperationException">The palette has no <see cref="Seeds"/>.</exception>
     /// <exception cref="ArgumentException">The seeds give more <see cref="PaletteSeeds.ChartDark"/> colors than
     /// <see cref="PaletteSeeds.Chart"/> ones.</exception>

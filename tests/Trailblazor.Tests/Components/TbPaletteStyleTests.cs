@@ -1,8 +1,4 @@
-using System.Globalization;
 using Bunit;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -58,30 +54,4 @@ public class TbPaletteStyleTests : BunitContext
 
         Assert.Contains("--tb-color-primary: light-dark(oklch(0.5 0.2 30), ", cut.Find("style").TextContent);
     }
-
-    [Fact]
-    public void CheckContrast_ShouldGiveThePairsTheThemeHeadWarnsAbout_WhenTheColorsAreHardToRead()
-    {
-        var lemon = new Palette("lemon") { Seeds = new() { Primary = "#FFD84D", Chart = ["#F5F5A0"] } };
-        var logs = new FakeLogCollector();
-        Services.AddSingleton<ILogger<SeededPalettes>>(new FakeLogger<SeededPalettes>(logs));
-        this.AddTrailblazor(options => options.Theme.Palette = lemon);
-
-        Render<TbThemeHead>();
-
-        var problems = lemon.CheckContrast();
-        Assert.NotEmpty(problems);
-        Assert.Equal(logs.GetSnapshot().Select(log => log.Message), problems.Select(problem => string.Create(
-            CultureInfo.InvariantCulture, $"Palette {problem.Palette} in {problem.Mode.ToString().ToLowerInvariant()} "
-                + $"mode: {problem.Foreground} on {problem.Background} has a contrast of {problem.Ratio}:1, under the "
-                + $"{problem.Minimum}:1 minimum.")));
-    }
-
-    [Fact]
-    public void CheckContrast_ShouldFindNothing_WhenTheSeedsReadWellInBothModes() =>
-        Assert.Empty(Acme.CheckContrast());
-
-    [Fact]
-    public void CheckContrast_ShouldThrow_WhenThePaletteHasNoSeeds() =>
-        Assert.Throws<InvalidOperationException>(() => Palette.Moss.CheckContrast());
 }

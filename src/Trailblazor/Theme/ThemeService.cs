@@ -66,7 +66,7 @@ internal sealed class ThemeService(JsModuleLoader modules, IOptions<TrailblazorO
     public async Task SetPaletteAsync(Palette palette)
     {
         ArgumentNullException.ThrowIfNull(palette);
-        // A seeded palette brings its CSS, even one the head writes, so a standalone app's is remembered too.
+        // The CSS goes even for a palette TbThemeHead writes, so a standalone app, which has none, remembers it too.
         var css = palette.Seeds is null ? null : SeededPalette.Build(palette).ToCss();
         var module = await modules.ImportAsync(Module);
         await module.InvokeVoidAsync("applyPalette", palette.Name, css, _settings.Remember);

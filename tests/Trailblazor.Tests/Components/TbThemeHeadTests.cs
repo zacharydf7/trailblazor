@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -93,6 +94,24 @@ public class TbThemeHeadTests : BunitContext
         Render<TbThemeHead>();
 
         Assert.Contains(logs.GetSnapshot(), log => log.Message.StartsWith("Palette lemon in light mode: "));
+    }
+
+    [Fact]
+    public void Render_ShouldWarnAboutThePairsCheckContrastGives_WhenTheColorsAreHardToRead()
+    {
+        var lemon = new Palette("lemon") { Seeds = new() { Primary = "#FFD84D", Chart = ["#F5F5A0"] } };
+        var logs = new FakeLogCollector();
+        Services.AddSingleton<ILogger<SeededPalettes>>(new FakeLogger<SeededPalettes>(logs));
+        this.AddTrailblazor(options => options.Theme.Palette = lemon);
+
+        Render<TbThemeHead>();
+
+        var problems = lemon.CheckContrast();
+        Assert.NotEmpty(problems);
+        Assert.Equal(logs.GetSnapshot().Select(log => log.Message), problems.Select(problem => string.Create(
+            CultureInfo.InvariantCulture, $"Palette {problem.Palette} in {problem.Mode.ToString().ToLowerInvariant()} "
+                + $"mode: {problem.Foreground} on {problem.Background} has a contrast of {problem.Ratio}:1, under the "
+                + $"{problem.Minimum}:1 minimum.")));
     }
 
     private static int Count(string text, string part) => text.Split(part).Length - 1;

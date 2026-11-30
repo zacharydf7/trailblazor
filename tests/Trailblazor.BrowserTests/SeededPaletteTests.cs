@@ -104,6 +104,36 @@ public class SeededPaletteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(save).ToHaveCSSAsync("background-color", primary);
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ThemeHead_ShouldKeepTheServersColorsForAListedPalette_WhenRememberedCssIsOlder(string browser)
+    {
+        Assert.SkipWhen(Popped, LeavesThePage);
+        var page = await OpenStaticAsync(browser, "/static-palette",
+            new() { ColorScheme = ColorScheme.Light, ReducedMotion = ReducedMotion.Reduce });
+        // CSS remembered before the app changed the listed palette's seeds.
+        await page.EvaluateAsync("""
+            () => {
+                localStorage.setItem('trailblazor.tbPalette', 'tenant');
+                localStorage.setItem('trailblazor.tbPaletteStyle',
+                    '@layer tb.themes { [data-tb-palette="tenant"] { --tb-color-primary: rgb(255, 0, 0); } }');
+            }
+            """);
+        await page.ReloadAsync();
+        var save = page.GetByRole(AriaRole.Button, new() { Name = "Save" });
+        var primary = await page.GetByTestId("tenant-primary")
+            .EvaluateAsync<string>("swatch => getComputedStyle(swatch).color");
+        await Expect(save).ToHaveCSSAsync("background-color", primary);
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await page.EvaluateAsync(
+            "() => { window.navigated = new Promise(done => Blazor.addEventListener('enhancedload', done)); }");
+
+        await page.GetByRole(AriaRole.Link, new() { Name = "Again" }).ClickAsync();
+
+        await page.EvaluateAsync("() => window.navigated");
+        await Expect(page.GetByText("Second visit")).ToBeVisibleAsync();
+        await Expect(save).ToHaveCSSAsync("background-color", primary);
+    }
+
     private static Task<string> BackgroundAsync(ILocator element) =>
         element.EvaluateAsync<string>("element => getComputedStyle(element).backgroundColor");
 
