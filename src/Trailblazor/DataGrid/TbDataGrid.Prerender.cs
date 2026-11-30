@@ -24,10 +24,10 @@ public partial class TbDataGrid<TItem>
     [Parameter]
     public string? PrerenderKey { get; set; }
 
-    /// <summary>The JSON metadata for the row type that the app's <c>JsonSerializerContext</c> generates, such as
-    /// <c>AppJson.Default.Trail</c>, which <see cref="PrerenderKey"/> then writes and reads the rows with instead of
-    /// reflection, so a trimmed app keeps what the rows need. The rows go to JSON with the context's options, such
-    /// as its naming policy. It does nothing without a <see cref="PrerenderKey"/>.</summary>
+    /// <summary>The JSON metadata the app's <c>JsonSerializerContext</c> generates for the row type, such as
+    /// <c>AppJson.Default.Trail</c>. With it, the rows kept under <see cref="PrerenderKey"/> are written and read
+    /// without reflection, so trimming keeps what they need. They go to JSON with the context's options, such as its
+    /// naming policy. It does nothing without a <see cref="PrerenderKey"/>.</summary>
     [Parameter]
     public JsonTypeInfo<TItem>? PrerenderJson { get; set; }
 

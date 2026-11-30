@@ -8,7 +8,8 @@
 <TbNumberField @bind-Value="_length" Label="Length in miles" />
 <output data-testid="length">@_length</output>
 
-@* A grid that keeps its prerendered rows through the app's source-generated JSON, so trimming checks that path. *@
+@* A grid given source-generated JSON for its rows, so the trimmed build takes in that path. The app doesn't
+   prerender, so nothing is kept. *@
 <TbDataGrid TItem="Trail" DataProvider="LoadTrailsAsync" PrerenderKey="trails" PrerenderJson="TrailJson.Default.Trail"
             KeySelector="trail => trail.Id" AriaLabel="Trails">
     <TbColumn Field="trail => trail.Name" />

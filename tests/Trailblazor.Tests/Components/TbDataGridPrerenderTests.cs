@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Bunit;
 using Bunit.TestDoubles;
@@ -193,6 +194,15 @@ public class TbDataGridPrerenderTests : BunitContext
 
         Assert.Single(_requests);
         Assert.Equal(["Pine Hollow", "Eagle Ridge"], Names(cut));
+    }
+
+    [Fact]
+    public void PrerenderJson_ShouldWriteTheRowsWithTheAppsMetadata_WhenItIsSet()
+    {
+        Prerender(json: MarkedJson.Default.Hike);
+
+        Assert.True(State.TryTake<JsonElement>("hikes", out var kept));
+        Assert.Equal("~Pine Hollow", kept.GetProperty("items")[0].GetProperty("name").GetString());
     }
 
     private Task<GridResult<Hike>> UncountedAsync(GridRequest request)

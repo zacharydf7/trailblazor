@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Bunit;
 using Bunit.TestDoubles;
 using Microsoft.AspNetCore.Components;
@@ -147,6 +148,15 @@ public class TbTreeViewPrerenderTests : BunitContext
 
         Assert.Equal(["North"], _loaded);
         Assert.Equal(["North", "North loop", "South"], Texts(cut));
+    }
+
+    [Fact]
+    public void PrerenderJson_ShouldWriteTheChildrenWithTheAppsMetadata_WhenItIsSet()
+    {
+        Prerender(more: tree => tree.Add(tree => tree.PrerenderJson, MarkedJson.Default.Place));
+
+        Assert.True(State.TryTake<JsonElement>("places", out var kept));
+        Assert.Equal("~North loop", kept[0].GetProperty("children")[0].GetProperty("name").GetString());
     }
 
     // Renders the tree as a static pass, keeps what it persists, and leaves the renderer interactive for the next tree.

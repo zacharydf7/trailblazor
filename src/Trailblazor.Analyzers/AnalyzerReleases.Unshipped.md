@@ -23,4 +23,4 @@ TB015 | Usage | Warning | A form has OnSubmit beside OnValidSubmit or OnInvalidS
 TB016 | Usage | Warning | A TelemetryName is built from data
 TB017 | Usage | Warning | A parameter was renamed
 TB018 | Usage | Warning | An attribute isn't a parameter or an HTML attribute
-TB019 | Usage | Warning | A PrerenderKey goes to JSON by reflection in a trimmed app
+TB019 | Usage | Warning | A PrerenderKey has no PrerenderJson in a trimmed app

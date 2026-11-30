@@ -327,7 +327,7 @@
             <li>
                 A data grid or a tree view with a <code>PrerenderKey</code> writes its rows or items to JSON and reads
                 them back. Set its <code>PrerenderJson</code> to the metadata your <code>JsonSerializerContext</code>
-                generates for their type, so that takes no reflection: with <code>[JsonSerializable(typeof(Trail))]</code>
+                generates for their type, so the trip needs no reflection: with <code>[JsonSerializable(typeof(Trail))]</code>
                 on <code>partial class AppJson : JsonSerializerContext</code>, write
                 <code>PrerenderJson="AppJson.Default.Trail"</code>. Without it, the analyzer warns
                 (<a href="guides/analyzers#tb019">TB019</a>) where trim warnings show.

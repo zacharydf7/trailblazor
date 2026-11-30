@@ -134,11 +134,12 @@ internal static class Rules
         "takes no attributes beyond its parameters throws as it renders for any other name.", Guide + "tb018");
 
     public static readonly DiagnosticDescriptor PrerenderByReflection = new("TB019",
-        "A PrerenderKey goes to JSON by reflection in a trimmed app", "{0} keeps its prerendered items by " +
+        "A PrerenderKey has no PrerenderJson in a trimmed app", "{0} keeps its prerendered items by " +
         "reflection, which trimming can break. Set PrerenderJson to the metadata a JsonSerializerContext generates " +
         "for its item type.", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true, "A data grid or tree " +
         "view with a PrerenderKey writes the items it loaded while prerendering to JSON and reads them back in the " +
         "interactive page. Without PrerenderJson it does so by reflection, and trimming can remove the constructors " +
-        "and properties that needs, so the items are lost and loaded a second time. It's reported only in a " +
-        "project whose trim analysis is on, as it is in a WebAssembly app.", Guide + "tb019");
+        "and properties reflection needs, so the items are lost and loaded a second time. It's reported only in a " +
+        "project whose trim analysis is on, as in an app published with AOT or a WebAssembly app that sets " +
+        "SuppressTrimAnalysisWarnings to false.", Guide + "tb019");
 }

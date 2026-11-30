@@ -22,13 +22,13 @@ jobs:
         with:
           global-json-file: global.json
 
-      # Package validation compares each package with the last release of the same major version, so a break to
-      # shipped API fails the pack. MSBuild reads the variable as a property, and restore downloads that release.
+      # Package validation compares each package with the last stable release of the same major version, so a break
+      # to shipped API fails the pack. MSBuild reads the variable as a property, and restore downloads that release.
       # Before 1.0 and on a new major version, nothing is compared.
       - name: Find the package validation baseline
         run: |
-          previous=$(git -c versionsort.suffix=- tag --list 'v*' --merged HEAD --sort=-v:refname \
-            | awk -v tag="$GITHUB_REF_NAME" '$0 != tag && !found { print; found = 1 }')
+          previous=$(git tag --list 'v*' --merged HEAD --sort=-v:refname \
+            | awk -v tag="$GITHUB_REF_NAME" '$0 != tag && !/-/ && !found { print; found = 1 }')
           previous="${previous#v}"
           current="${GITHUB_REF_NAME#v}"
           if [ "$GITHUB_EVENT_NAME" != push ]; then current="$previous"; fi

@@ -271,10 +271,10 @@ From 1.0, Trailblazor follows [Semantic Versioning](https://semver.org/): a patc
 adds to the API, and only a major release breaks it. Until 1.0, any release may break it, and the CHANGELOG lists each
 break. Fixes ship in a patch of the latest minor release; older ones aren't patched.
 
-- A public name renamed or removed in a minor release stays for at least one more minor release as an `[Obsolete]`
-  member whose message names its replacement, and a renamed one forwards to the new name. It goes only in the next
-  major release, which lists it under "Renamed and removed" in `CHANGELOG.md`, and a renamed parameter still goes in
-  the analyzer's rename map.
+- A public name that a minor release renames or replaces stays, from that minor release until the next major one, as
+  an `[Obsolete]` member whose message names its replacement, and a renamed one forwards to the new name. It's removed
+  no earlier than the next major release, which lists it under "Renamed and removed" in `CHANGELOG.md`, and a renamed
+  parameter also goes in the analyzer's rename map.
 - These count as API as much as the C# names do: each documented `data-part` name, id and state attribute; every custom
   property `TbTokens` lists and the `tb.*` cascade layer names; the `Trailblazor` meter and activity source, each
   instrument's name and unit, and its tags' names and values; and the analyzer's rule ids and what each reports.
@@ -293,7 +293,9 @@ Release workflow: it packs each package with package validation, uploads the pac
 as an artifact of the run, and publishes them to nuget.org with the `NUGET_API_KEY` secret. Starting the workflow by
 hand packs them only, as a dry run.
 
-From 1.0, package validation also compares each package with the last release of the same major version, which the
-workflow finds from the `v*` tags and sets as `PackageValidationBaselineVersion`, so a break to shipped API fails the
-pack. Nothing needs setting by hand. Run the dry run before tagging a minor or patch release to catch a break early.
-A new major version, and any version before 1.0, is compared with nothing.
+From 1.0, package validation also compares each package with the last stable release of the same major version,
+which the workflow finds from the `v*` tags and sets as `PackageValidationBaselineVersion`, so a break to shipped API
+fails the pack. Run the dry run before tagging a minor or patch release to catch a break early. A new major version,
+and any version before 1.0, is compared with nothing. A package that has no release yet sets
+`DisablePackageBaselineValidation` to `true` in its project until its first release, since there is nothing to
+download.

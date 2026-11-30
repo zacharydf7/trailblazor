@@ -27,9 +27,9 @@
         </TbText>
         <ul>
             <li>
-                A public name renamed or removed in a minor release stays for at least one more minor release, marked
-                <code>[Obsolete]</code> with a message that names its replacement, and a renamed one forwards to the new
-                name. It goes only in the next major release.
+                A public name that a minor release renames or replaces stays, from that minor release until the next
+                major one, marked <code>[Obsolete]</code> with a message that names its replacement, and a renamed one
+                forwards to the new name. It's removed no earlier than the next major release.
             </li>
             <li>
                 These count as API as much as the C# names do: each documented <code>data-part</code> name, id and
