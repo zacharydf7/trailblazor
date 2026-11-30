@@ -7,6 +7,7 @@
         <TbTableOfContentsItem TargetId="setup" Text="One root instead of providers" />
         <TbTableOfContentsItem TargetId="components" Text="Components by another name" />
         <TbTableOfContentsItem TargetId="names" Text="Names that differ" />
+        <TbTableOfContentsItem TargetId="values" Text="Values that differ" />
         <TbTableOfContentsItem TargetId="habits" Text="Habits the analyzers catch" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
@@ -456,6 +457,197 @@
                     <tr>
                         <th scope="row"><code>Property</code> on a grid column</th>
                         <td><code>Field</code>, an expression such as <code>Field="trail => trail.Name"</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <DocsHeading Id="values" Text="Values that differ" Class="docs-section" />
+        <TbText>
+            Where a parameter's name maps over, its values may not. These tables match the usual values to
+            Trailblazor's.
+        </TbText>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Colors and severities</TbText>
+        <TbText>
+            A color, or an alert's or a message's severity, becomes a <code>Tone</code>, which names what the color
+            means. The palette decides how each tone looks, in light and dark.
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Colors and severities">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Often written elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Primary</th>
+                        <td><code>Tone.Primary</code>, a button's default</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Secondary</th>
+                        <td><code>Tone.Secondary</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Tertiary</th>
+                        <td>No third accent: use <code>Tone.Secondary</code>, or seed the palette's secondary color</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Info</th>
+                        <td><code>Tone.Info</code>, an alert's default</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Success</th>
+                        <td><code>Tone.Success</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Warning</th>
+                        <td><code>Tone.Warning</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Error, or a severity of error</th>
+                        <td><code>Tone.Danger</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Default, dark, light or surface, or a normal severity</th>
+                        <td><code>Tone.Neutral</code>, a chip's default</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Inherit</th>
+                        <td>
+                            Leave <code>Tone</code> unset where it can be null, as on <code>TbText</code> and
+                            <code>TbIcon</code>, so the color of the text around it carries through
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Typography</TbText>
+        <TbText>
+            A typography setting becomes a <code>TextStyle</code> on <code>TbText</code>, chosen by the text's role
+            rather than its heading level, which <code>As</code> sets apart.
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Typography">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Often written elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">The largest headings, such as h1, for a page's hero</th>
+                        <td><code>TextStyle.Display</code>, which grows with the window from 30px to 48px</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A page heading</th>
+                        <td><code>TextStyle.Headline</code>, 24px</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A section or card heading</th>
+                        <td><code>TextStyle.Title</code>, 20px</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">subtitle1 or subtitle2</th>
+                        <td><code>TextStyle.Subtitle</code>, 18px</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">body1</th>
+                        <td><code>TextStyle.Body</code>, 16px, the default</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">body2</th>
+                        <td><code>TextStyle.BodySmall</code>, 14px</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Button or label text</th>
+                        <td><code>TextStyle.Label</code>, 14px and medium weight</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A caption or overline</th>
+                        <td><code>TextStyle.Caption</code>, 12px</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Dialog widths</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Dialog widths">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Often written elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Extra small or small</th>
+                        <td><code>DialogSize.Small</code>, 24rem</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Medium</th>
+                        <td><code>DialogSize.Medium</code>, 32rem, the default</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Large</th>
+                        <td><code>DialogSize.Large</code>, 48rem</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Extra large</th>
+                        <td><code>DialogSize.ExtraLarge</code>, 64rem</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Full screen</th>
+                        <td><code>DialogSize.Full</code>, the whole window</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Any other width</th>
+                        <td><code>Width</code>, a CSS width such as <code>Width="40rem"</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Variants, elevation and sizes</TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Variants, elevation and sizes">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Often written elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">A filled, outlined or text variant</th>
+                        <td>
+                            <code>Variant.Filled</code>, a button's default, <code>Variant.Outlined</code> and
+                            <code>Variant.Text</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A tonal, light or subtle variant</th>
+                        <td><code>Variant.Soft</code>, a tinted fill</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An elevation of 0</th>
+                        <td><code>Elevation.None</code> on <code>TbSurface</code> or <code>TbCard</code></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A higher elevation number</th>
+                        <td>
+                            <code>Elevation.Low</code>, the default, <code>Elevation.Medium</code> or
+                            <code>Elevation.High</code>, from a slight shadow to a deep one
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">An extra small or extra large size</th>
+                        <td><code>Size.Small</code> or <code>Size.Large</code>; controls come in three sizes</td>
                     </tr>
                 </tbody>
             </table>
