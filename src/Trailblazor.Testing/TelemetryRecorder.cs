@@ -68,11 +68,12 @@ public sealed class TelemetryRecorder : IDisposable
     public IReadOnlyList<TelemetryMeasurement> Failed(string telemetryName, string? action = null) =>
         Read("trailblazor.control.failed", telemetryName, action);
 
-    /// <summary>Each load of an async content region with this name (<c>trailblazor.load.duration</c>): its
+    /// <summary>Each load or search of a control with this name (<c>trailblazor.load.duration</c>), or only those with
+    /// this <c>trailblazor.action</c>, such as <c>search</c>, when <paramref name="action"/> is given: its
     /// <see cref="TelemetryMeasurement.Outcome"/> is <c>loaded</c> or <c>failed</c>, and its
     /// <see cref="TelemetryMeasurement.Value"/> how long it took, in seconds.</summary>
-    public IReadOnlyList<TelemetryMeasurement> Loads(string telemetryName) =>
-        Read("trailblazor.load.duration", telemetryName);
+    public IReadOnlyList<TelemetryMeasurement> Loads(string telemetryName, string? action = null) =>
+        Read("trailblazor.load.duration", telemetryName, action);
 
     /// <summary>Each close of a dialog with this name (<c>trailblazor.dialog.closed</c>), whose
     /// <see cref="TelemetryMeasurement.Outcome"/> says how it closed, such as <c>confirmed</c> or

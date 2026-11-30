@@ -374,7 +374,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         }
 
         _searching = true;
-        var span = Search is null ? null : Telemetry.StartSpan(TelemetryName, "search");
+        var call = Search is null ? null : Telemetry.StartCall(TelemetryName, "search");
         if (Search is not null)
         {
             _ = AnnounceSearchingAsync(token);
@@ -394,7 +394,7 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
 
             token.ThrowIfCancellationRequested();
             _results = [.. MaxItems is int most ? found.Take(most) : found];
-            span.Finish("succeeded", _results.Count);
+            call?.Finish("succeeded", _results.Count);
             _choose.KeepOnly(_results);
             _searching = false;
             _searched = true;
@@ -410,11 +410,11 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         // A search the user moved on from ends quietly, even when it reports the cancel its own way.
         catch (Exception) when (token.IsCancellationRequested)
         {
-            span.Finish("canceled");
+            call?.Finish("canceled");
         }
         catch (Exception exception)
         {
-            span.Finish("failed", failure: exception);
+            call?.Finish("failed", failure: exception);
             _results = [];
             _searching = _searched = false;
             _failed = true;

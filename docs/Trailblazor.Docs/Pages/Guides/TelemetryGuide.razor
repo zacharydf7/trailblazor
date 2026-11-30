@@ -173,6 +173,8 @@
                 error, so the fields people trip over stand out. A <code>Revealable</code> text field also counts as
                 used, with the action <code>reveal</code>, each time its password is shown. An autocomplete or a
                 mention input counts a <code>Search</code> that fails in <code>trailblazor.control.failed</code>, and
+                how long each search took in <code>trailblazor.load.duration</code> with the action
+                <code>search</code>, and
                 a file upload an <code>Upload</code> that fails, with the action <code>upload</code>.
                 No value is ever recorded.
             </li>
@@ -192,7 +194,8 @@
             </li>
             <li>
                 <strong>Async content:</strong> shown as it renders, with how long each load took in
-                <code>trailblazor.load.duration</code> by the outcome <code>loaded</code> or <code>failed</code>. A
+                <code>trailblazor.load.duration</code>, with the action <code>load</code>, by the outcome
+                <code>loaded</code> or <code>failed</code>. A
                 failed load counts in <code>trailblazor.control.failed</code> with the action <code>load</code>, and a
                 Retry is used with the action <code>retried</code>. Nothing it loads is ever recorded.
             </li>
@@ -242,7 +245,8 @@
                 batches, <code>delete</code> and <code>undo_delete</code> count marking and restoring a row);
                 opening and closing a tree grid's row counts as <code>expand</code> and <code>collapse</code> too.
                 A <code>DataProvider</code> that fails to load the rows, or a <code>LoadChildren</code> that fails to
-                load a row's children, counts in <code>trailblazor.control.failed</code> as <code>load</code>. An
+                load a row's children, counts in <code>trailblazor.control.failed</code> as <code>load</code>, and
+                each of those loads records how long it took in <code>trailblazor.load.duration</code>. An
                 export that fails, whether in its provider or while the file is built, counts as <code>export</code>.
                 Which rows or columns were involved, or what value an edit saved, is never recorded.
             </li>
@@ -250,7 +254,8 @@
                 <strong>Tree views:</strong> shown as they render, and used with an action: <code>expand</code>,
                 <code>collapse</code>, <code>select</code>, <code>check</code>, <code>activate</code> or
                 <code>move</code>. A <code>LoadChildren</code> that fails counts in
-                <code>trailblazor.control.failed</code>, as does a tree select's, under the tree select's name. For grids and trees alike, what code does, such as opening
+                <code>trailblazor.control.failed</code>, as does a tree select's, under the tree select's name, and
+                each load records how long it took in <code>trailblazor.load.duration</code>. For grids and trees alike, what code does, such as opening
                 rows or scrolling to one, isn't counted.
             </li>
         </ul>
@@ -264,7 +269,8 @@
         </ul>
         <TbText>
             Uses also carry <code>trailblazor.action</code>, what the component did, for components that do more than
-            one thing. The table shows each instrument's tags.
+            one thing, and failures and load times carry it to say what failed or was timed. The table shows each
+            instrument's tags.
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="The Trailblazor meter's instruments">
             <table>
@@ -356,8 +362,10 @@
             <li>
                 Each span has the tags <code>trailblazor.telemetry_name</code>, <code>trailblazor.component</code> and
                 <code>trailblazor.action</code>, your own tags, and <code>trailblazor.outcome</code>:
-                <code>succeeded</code>, <code>failed</code> or <code>canceled</code>. An async content region's
-                <code>trailblazor.load.duration</code> calls the same success <code>loaded</code>.
+                <code>succeeded</code>, <code>failed</code> or <code>canceled</code>. Each traced call that isn't
+                canceled also records how long it took in <code>trailblazor.load.duration</code>, which calls the
+                same success <code>loaded</code>, so an app that collects metrics without traces still sees which
+                calls are slow.
             </li>
             <li>
                 A grid's, tree view's or search's call that returned has <code>trailblazor.items</code>: the rows or
@@ -531,8 +539,10 @@
             + "`export`). "
             + "Each failure is "
             + "also a warning in the app's log, with the exception."),
-        new("Slow data", "Which sections keep people waiting?", "Async content regions.",
-            "`trailblazor.load.duration` by name: the loads to speed up or cache first."),
+        new("Slow data", "Which sections keep people waiting?",
+            "Async content regions, data grids, tree views, autocompletes and mention inputs.",
+            "`trailblazor.load.duration` by name and `trailblazor.action` (`load` or `search`): the loads to speed "
+            + "up or cache first, and the searches that make a field feel slow."),
         new("Accessibility", "How many people choose by keyboard, and close dialogs with Escape?",
             "Selects, list boxes, their options, and dialogs.",
             "`trailblazor.control.used` by `trailblazor.input`, and dialogs closed with `escape`: real keyboard use "

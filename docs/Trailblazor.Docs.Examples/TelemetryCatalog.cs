@@ -46,11 +46,14 @@ public static class TelemetryCatalog
             + "canceled or replaced isn't counted. Each failure but a refused copy is also logged as a warning, "
             + "whether or not the control has a TelemetryName."),
         new("trailblazor.load.duration", "Histogram", "s",
-            "How long loads of controls with a TelemetryName took, by whether they loaded or failed.",
-            [.. CommonTags, OutcomeTag],
-            "A TbAsyncContent with a TelemetryName finishes a load, with the seconds it took and the outcome loaded "
-            + "or failed; the time a spinner is held to its minimum isn't counted. A load that was canceled or "
-            + "replaced isn't recorded.", [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]),
+            "How long loads and searches of controls with a TelemetryName took, by whether they loaded or failed.",
+            [.. CommonTags, ActionTag, OutcomeTag],
+            "A control with a TelemetryName finishes a call it traces, with the seconds it took, the outcome loaded "
+            + "or failed, and the action load for a data grid's DataProvider, a data grid's, tree view's or tree "
+            + "select's LoadChildren, or an async content region's Load, or search for an autocomplete's or a "
+            + "mention input's Search or a rich text editor's MentionSearch. An async content region's time "
+            + "leaves out how long a spinner is held to its minimum. A call that was canceled or replaced isn't "
+            + "recorded.", [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]),
         new("trailblazor.dialog.closed", "Counter", "{dialog}",
             "Dialogs with a TelemetryName that closed, by how they closed.", [.. CommonTags, OutcomeTag],
             "A dialog with a TelemetryName closes: confirmed, canceled, or dismissed by escape, backdrop or "

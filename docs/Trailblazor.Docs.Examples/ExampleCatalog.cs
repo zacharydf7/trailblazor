@@ -8921,7 +8921,8 @@ public static class ExampleCatalog
                 "A `MentionSearch` that fails is counted in `trailblazor.control.failed`, with the action `search`, "
                     + "when the editor has a `TelemetryName`, and logged as a warning either way. With a "
                     + "`TelemetryName`, each `MentionSearch` call, failed or not, runs in a span from the "
-                    + "`Trailblazor` source (see [tracing](guides/telemetry#tracing)).",
+                    + "`Trailblazor` source (see [tracing](guides/telemetry#tracing)), and how long it took is "
+                    + "recorded in `trailblazor.load.duration` with the action `search`.",
             ],
         },
         new("markdown-editor", "Markdown editor", ExampleCategory.Inputs,
@@ -9143,7 +9144,8 @@ public static class ExampleCatalog
                 "A `Search` that fails is counted in `trailblazor.control.failed`, with the action `search`, when the "
                     + "field has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, each "
                     + "`Search` call, failed or not, runs in a span from the `Trailblazor` source (see "
-                    + "[tracing](guides/telemetry#tracing)).",
+                    + "[tracing](guides/telemetry#tracing)), and how long it took is recorded in "
+                    + "`trailblazor.load.duration` with the action `search`.",
             ],
         },
         new("number-field", "Number field", ExampleCategory.Inputs,
@@ -10565,7 +10567,8 @@ public static class ExampleCatalog
             [
                 "A `LoadChildren` that throws counts in `trailblazor.control.failed` with the action `load`, under the "
                     + "field's `TelemetryName` and its own component name, and is traced as a span such as "
-                    + "`TbTreeSelect load`. The items it loads are never recorded.",
+                    + "`TbTreeSelect load`. How long each load took is recorded in `trailblazor.load.duration` with "
+                    + "the action `load`. The items it loads are never recorded.",
             ],
             Blocks = ["tb-tree-select"],
             DataParts =
@@ -10802,7 +10805,8 @@ public static class ExampleCatalog
                 "A `Search` that fails is counted in `trailblazor.control.failed`, with the action `search`, when the "
                     + "field has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, each "
                     + "`Search` call, failed or not, runs in a span from the `Trailblazor` source (see "
-                    + "[tracing](guides/telemetry#tracing)).",
+                    + "[tracing](guides/telemetry#tracing)), and how long it took is recorded in "
+                    + "`trailblazor.load.duration` with the action `search`.",
             ],
         },
         new("cascader", "Cascader", ExampleCategory.Inputs,
@@ -15666,7 +15670,8 @@ public static class ExampleCatalog
                     + "and logged as a warning whether or not the tree has a `TelemetryName`.",
                 "With a `TelemetryName`, each `LoadChildren` call runs in a `TbTreeView load` span from the "
                     + "`Trailblazor` source, with the number of children that came back (see "
-                    + "[tracing](guides/telemetry#tracing)).",
+                    + "[tracing](guides/telemetry#tracing)), and how long it took is recorded in "
+                    + "`trailblazor.load.duration` with the action `load` and the outcome `loaded` or `failed`.",
             ],
         },
         new("data-grid", "Data grid", ExampleCategory.Content,
@@ -16690,7 +16695,9 @@ public static class ExampleCatalog
                     + "action `export`. Each is logged as a warning whether or not the grid has a `TelemetryName`.",
                 "With a `TelemetryName`, each `DataProvider` call for the rows shown runs in a `TbDataGrid load` "
                     + "span from the `Trailblazor` source, with the number of rows that came back, or for a "
-                    + "provider's groups, the number of groups and rows (see [tracing](guides/telemetry#tracing)).",
+                    + "provider's groups, the number of groups and rows (see [tracing](guides/telemetry#tracing)). "
+                    + "How long each took is recorded in `trailblazor.load.duration` with the action `load` and the "
+                    + "outcome `loaded` or `failed`.",
             ],
         },
         new("tree-grid", "Tree grid", ExampleCategory.Content,
@@ -16828,7 +16835,8 @@ public static class ExampleCatalog
                     + "and logged as a warning whether or not the grid has a `TelemetryName`.",
                 "With a `TelemetryName`, each `LoadChildren` call runs in a `TbDataGrid load` span from the "
                     + "`Trailblazor` source, with the number of children that came back (see "
-                    + "[tracing](guides/telemetry#tracing)).",
+                    + "[tracing](guides/telemetry#tracing)), and how long it took is recorded in "
+                    + "`trailblazor.load.duration` with the action `load`.",
             ],
         },
         new("table", "Table", ExampleCategory.Content,
@@ -17605,8 +17613,8 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"trip-groups\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders interactively, and records how long each load took in `trailblazor.load.duration`, "
-                    + "with the outcome `loaded` or `failed`; the time a spinner is held to its minimum isn't "
-                    + "counted.",
+                    + "with the action `load` and the outcome `loaded` or `failed`; the time a spinner is held to its "
+                    + "minimum isn't counted.",
                 "A failed load counts `trailblazor.control.failed` with the action `load`, and a Retry counts "
                     + "`trailblazor.control.used` with the action `retried`. A failure is logged as a warning whether "
                     + "or not it has a `TelemetryName`. Nothing it loads is ever recorded.",

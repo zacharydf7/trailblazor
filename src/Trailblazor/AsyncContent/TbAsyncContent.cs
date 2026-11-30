@@ -177,7 +177,6 @@ public partial class TbAsyncContent : IDisposable
         _loading?.Dispose();
         _loading = CancellationTokenSource.CreateLinkedTokenSource(_gone.Token);
         var token = _loading.Token;
-        var started = Time.GetTimestamp();
         _running = true;
         if (!_busyShown && RendererInfo.IsInteractive)
         {
@@ -185,7 +184,7 @@ public partial class TbAsyncContent : IDisposable
         }
 
         Exception? failure = null;
-        var span = Telemetry.StartSpan(TelemetryName, "load");
+        var call = Telemetry.StartCall(TelemetryName, "load");
         try
         {
             await Load!(token);
@@ -197,16 +196,15 @@ public partial class TbAsyncContent : IDisposable
 
         if (token.IsCancellationRequested)
         {
-            span.Finish("canceled");
+            call?.Finish("canceled");
         }
         else
         {
-            span.Finish(failure is null ? "succeeded" : "failed", failure: failure);
+            call?.Finish(failure is null ? "succeeded" : "failed", failure: failure);
         }
 
         // A load that was replaced, or whose region went away, has its token canceled, so whatever it ended with is
         // ignored. Load is awaited directly, as an EventCallback would swallow a load's own cancellation.
-        var took = Time.GetElapsedTime(started);
         if (token.IsCancellationRequested || !await KeptBusyLongEnoughAsync(token))
         {
             return;
@@ -219,7 +217,6 @@ public partial class TbAsyncContent : IDisposable
         }
 
         _busyTimer?.Dispose();
-        Telemetry.Loaded(TelemetryName, failure is null ? "loaded" : "failed", took);
         if (failure is not null)
         {
             Telemetry.Failed(TelemetryName, Label, "load", failure);

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -52,16 +51,16 @@ internal sealed class ControlTelemetry(IServiceProvider services, Type component
         }
     }
 
-    // A span around a call to the app's data, for a control with a TelemetryName; Finish ends it.
-    public Activity? StartSpan(string? telemetryName, string action) =>
-        telemetryName is null ? null : Service?.StartSpan(telemetryName, component, action);
-
-    public void Loaded(string? telemetryName, string outcome, TimeSpan took)
+    // A call to the app's data, traced and timed for a control with a TelemetryName; Finish ends it.
+    public TelemetryCall? StartCall(string? telemetryName, string action)
     {
-        if (telemetryName is not null)
+        if (telemetryName is null || Service is not { } service)
         {
-            Service?.LoadFinished(telemetryName, component, outcome, took);
+            return null;
         }
+
+        var time = services.GetService<TimeProvider>() ?? TimeProvider.System;
+        return new(service, telemetryName, component, action, time, service.StartSpan(telemetryName, component, action));
     }
 
     public void Invalid(string? telemetryName)

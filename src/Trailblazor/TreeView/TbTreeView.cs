@@ -1904,21 +1904,21 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         Flatten();
         StateHasChanged();
         var reporter = LoadReporter;
-        var span = reporter.Telemetry.StartSpan(reporter.Name, "load");
+        var call = reporter.Telemetry.StartCall(reporter.Name, "load");
         try
         {
             _loaded[node.Key] = [.. await load(node.Item, cancel.Token)];
-            span.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded", _loaded[node.Key].Count);
+            call?.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded", _loaded[node.Key].Count);
         }
         catch (Exception) when (cancel.IsCancellationRequested)
         {
             // The row was closed while its children loaded, so they load again when it opens; a loader may report
             // the cancel with its own exception.
-            span.Finish("canceled");
+            call?.Finish("canceled");
         }
         catch (Exception exception)
         {
-            span.Finish("failed", failure: exception);
+            call?.Finish("failed", failure: exception);
             _failed.Add(node.Key);
             Announcer.Polite(LoadFailedLabel);
             reporter.Telemetry.Failed(reporter.Name, AriaLabel, "load", exception);

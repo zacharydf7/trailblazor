@@ -356,8 +356,9 @@ public class TbAsyncContentTests : BunitContext
 
         await Region(cut).RetryAsync();
 
-        Assert.Equal([("failed", 0.3), ("loaded", 0.0)], duration.GetMeasurementSnapshot()
-            .Select(measurement => ((string)measurement.Tags["trailblazor.outcome"]!, measurement.Value)));
+        Assert.Equal([("load", "failed", 0.3), ("load", "loaded", 0.0)], duration.GetMeasurementSnapshot()
+            .Select(measurement => ((string)measurement.Tags["trailblazor.action"]!,
+                (string)measurement.Tags["trailblazor.outcome"]!, measurement.Value)));
         Assert.Equal("load", Assert.Single(failed.GetMeasurementSnapshot()).Tags["trailblazor.action"]);
         Assert.Contains(used.GetMeasurementSnapshot(), use => (string?)use.Tags["trailblazor.action"] == "retried");
     }

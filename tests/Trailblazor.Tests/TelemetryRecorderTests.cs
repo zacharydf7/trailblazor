@@ -68,6 +68,8 @@ public class TelemetryRecorderTests : BunitContext
         var load = Assert.Single(telemetry.Loads("groups"));
         Assert.Equal(("failed", "TbAsyncContent"), (load.Outcome, load.Component));
         Assert.Equal(0.15, load.Value, precision: 6);
+        Assert.Single(telemetry.Loads("groups", "load"));
+        Assert.Empty(telemetry.Loads("groups", "search"));
         Assert.Single(telemetry.Failed("groups", "load"));
         Assert.Empty(telemetry.Failed("groups", "search"));
     }

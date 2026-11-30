@@ -101,20 +101,20 @@ public partial class TbDataGrid<TItem>
         _loading = true;
         _failed = false;
         GridResult<TItem>? result = null;
-        var span = Telemetry.StartSpan(TelemetryName, "load");
+        var call = Telemetry.StartCall(TelemetryName, "load");
         try
         {
             result = await DataProvider!(request, load.Token);
-            span.Finish(load.IsCancellationRequested ? "canceled" : "succeeded", result.Groups.Count);
+            call?.Finish(load.IsCancellationRequested ? "canceled" : "succeeded", result.Groups.Count);
         }
         catch (Exception) when (load.IsCancellationRequested)
         {
-            span.Finish("canceled");
+            call?.Finish("canceled");
             return;
         }
         catch (Exception exception)
         {
-            span.Finish("failed", failure: exception);
+            call?.Finish("failed", failure: exception);
             ForgetGroupContents();
             _topGroups = [];
             await ShowLoadFailedAsync(exception);
@@ -180,11 +180,11 @@ public partial class TbDataGrid<TItem>
         _groupLoads[key] = cancel;
         ShowProviderGroups();
         StateHasChanged();
-        var span = Telemetry.StartSpan(TelemetryName, "load");
+        var call = Telemetry.StartCall(TelemetryName, "load");
         try
         {
             var result = await DataProvider!(GroupRequest(key), cancel.Token);
-            span.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded",
+            call?.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded",
                 result.Groups.Count + result.Items.Count);
             if (!cancel.IsCancellationRequested)
             {
@@ -193,11 +193,11 @@ public partial class TbDataGrid<TItem>
         }
         catch (Exception) when (cancel.IsCancellationRequested)
         {
-            span.Finish("canceled");
+            call?.Finish("canceled");
         }
         catch (Exception exception)
         {
-            span.Finish("failed", failure: exception);
+            call?.Finish("failed", failure: exception);
             _openGroups.Remove(key);
             Announcer.Polite(LoadFailedLabel);
             Telemetry.Failed(TelemetryName, AriaLabel, "load", exception);

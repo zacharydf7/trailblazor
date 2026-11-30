@@ -1371,22 +1371,22 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         _loading = true;
         _failed = false;
         GridResult<TItem> result;
-        var span = Telemetry.StartSpan(TelemetryName, "load");
+        var call = Telemetry.StartCall(TelemetryName, "load");
         try
         {
             result = await DataProvider!(asked, request.CancellationToken);
-            span.Finish(request.CancellationToken.IsCancellationRequested ? "canceled" : "succeeded",
+            call?.Finish(request.CancellationToken.IsCancellationRequested ? "canceled" : "succeeded",
                 result.Items.Count);
         }
         // Virtualize drops a load it has moved past and expects that load to throw OperationCanceledException.
         catch (Exception) when (request.CancellationToken.IsCancellationRequested)
         {
-            span.Finish("canceled");
+            call?.Finish("canceled");
             throw new OperationCanceledException(request.CancellationToken);
         }
         catch (Exception exception)
         {
-            span.Finish("failed", failure: exception);
+            call?.Finish("failed", failure: exception);
             _loading = false;
             _total = 0;
             await ShowLoadFailedAsync(exception);
@@ -1984,21 +1984,21 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         _loading = true;
         _failed = false;
         GridResult<TItem>? result = null;
-        var span = Telemetry.StartSpan(TelemetryName, "load");
+        var call = Telemetry.StartCall(TelemetryName, "load");
         try
         {
             result = await DataProvider(request, load.Token);
-            span.Finish(load.IsCancellationRequested ? "canceled" : "succeeded", result.Items.Count);
+            call?.Finish(load.IsCancellationRequested ? "canceled" : "succeeded", result.Items.Count);
         }
         // A load a newer one replaced ends quietly, even when its provider reports the cancel its own way.
         catch (Exception) when (load.IsCancellationRequested)
         {
-            span.Finish("canceled");
+            call?.Finish("canceled");
             return;
         }
         catch (Exception exception)
         {
-            span.Finish("failed", failure: exception);
+            call?.Finish("failed", failure: exception);
             await ShowLoadFailedAsync(exception);
         }
         finally
@@ -2383,11 +2383,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         _childLoads[key] = (cancel, done);
         ArrangeTree();
         StateHasChanged();
-        var span = Telemetry.StartSpan(TelemetryName, "load");
+        var call = Telemetry.StartCall(TelemetryName, "load");
         try
         {
             List<TItem> children = [.. await load(item, cancel.Token)];
-            span.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded", children.Count);
+            call?.Finish(cancel.IsCancellationRequested ? "canceled" : "succeeded", children.Count);
             if (!cancel.IsCancellationRequested)
             {
                 _loadedChildren[key] = children;
@@ -2395,11 +2395,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
         catch (Exception) when (cancel.IsCancellationRequested)
         {
-            span.Finish("canceled");
+            call?.Finish("canceled");
         }
         catch (Exception exception)
         {
-            span.Finish("failed", failure: exception);
+            call?.Finish("failed", failure: exception);
             _openParents.Remove(key);
             Announcer.Polite(LoadFailedLabel);
             Telemetry.Failed(TelemetryName, AriaLabel, "load", exception);
