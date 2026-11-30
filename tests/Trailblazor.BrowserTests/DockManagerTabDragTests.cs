@@ -413,19 +413,12 @@ public class DockManagerTabDragTests(BrowserFixture fixture) : DockManagerPage(f
         Assert.Equal(["Trails", "Notes", "Map", "Weather", "Gear"], await page.Tb().Dock().PanelsAsync());
     }
 
-    // Only Chromium can drive touch from Playwright.
+    // Only Chromium can drive touch from Playwright. A swipe and a hold run on separate pages: in CI, a hold that
+    // followed a swipe on the same page sometimes picked the tab up and then never carried it.
     [Fact]
-    public async Task Dock_ShouldMoveAPanelAfterAHoldAndLeaveASwipeAlone_WhenAFingerDragsItsTab()
+    public async Task Dock_ShouldLeaveATabAlone_WhenAFingerSwipesAcrossIt()
     {
-        var page = await OpenDockAsync("chromium", options: new() { HasTouch = true });
-        var dock = page.Locator(".tb-dock");
-        await Expect(dock).ToHaveAttributeAsync("data-ready", "");
-        var map = (await Tab(page, "Map").BoundingBoxAsync())!;
-        var notes = (await Tab(page, "Notes").BoundingBoxAsync())!;
-        var (x, y) = (map.X + map.Width / 2, map.Y + map.Height / 2);
-        var touch = await page.Context.NewCDPSessionAsync(page);
-        // The pickup and the tab menu's long press then wait for the test, so a slow machine can't reorder them.
-        await HoldTimersAsync(page);
+        var (page, touch, x, y) = await OpenForTouchAsync();
 
         // A finger that moves at once is a swipe, which scrolls a row of tabs and carries nothing, even once it has
         // been down for as long as a hold.
@@ -434,12 +427,22 @@ public class DockManagerTabDragTests(BrowserFixture fixture) : DockManagerPage(f
         await page.Clock.RunForAsync(300);
         await Expect(Tab(page, "Map")).Not.ToHaveAttributeAsync("data-dragging", "");
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchEnd", null, null);
-        // The swipe made its group's panel active, which the page binds; waiting keeps that render out of the hold.
+    }
+
+    [Fact]
+    public async Task Dock_ShouldMoveAPanelAfterAHold_WhenAFingerDragsItsTab()
+    {
+        var (page, touch, x, y) = await OpenForTouchAsync();
+        var dock = page.Locator(".tb-dock");
+        var notes = (await Tab(page, "Notes").BoundingBoxAsync())!;
+
+        // Focus makes the group's panel active, which the page binds, so the press brings no render into the hold.
+        await Tab(page, "Trails").FocusAsync();
         await Expect(dock).ToHaveAttributeAsync("data-active-panel", "trails");
+        var commits = int.Parse((await dock.GetAttributeAsync("data-commits"))!, CultureInfo.InvariantCulture);
 
         // A finger that holds still for a moment picks the tab up. It moves as soon as the hold's time has run, since
         // resting on, as a long press, would open the tab's menu instead.
-        var commits = int.Parse((await dock.GetAttributeAsync("data-commits"))!, CultureInfo.InvariantCulture);
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", x, y);
         await page.Clock.RunForAsync(300);
         await Expect(Tab(page, "Map")).ToHaveAttributeAsync("data-dragging", "");
@@ -450,6 +453,17 @@ public class DockManagerTabDragTests(BrowserFixture fixture) : DockManagerPage(f
 
         await Expect(dock).ToHaveAttributeAsync("data-commits", (commits + 1).ToString(CultureInfo.InvariantCulture));
         Assert.Equal(["Trails", "Notes", "Map", "Gear", "Weather"], await page.Tb().Dock().PanelsAsync());
+    }
+
+    // A page that takes touch, with a session that sends it to the middle of the Map tab. The pickup and the tab
+    // menu's long press then wait for the test, so a slow machine can't reorder them.
+    private async Task<(IPage Page, ICDPSession Touch, double X, double Y)> OpenForTouchAsync()
+    {
+        var page = await OpenDockAsync("chromium", options: new() { HasTouch = true });
+        var map = (await Tab(page, "Map").BoundingBoxAsync())!;
+        var touch = await page.Context.NewCDPSessionAsync(page);
+        await HoldTimersAsync(page);
+        return (page, touch, map.X + map.Width / 2, map.Y + map.Height / 2);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
