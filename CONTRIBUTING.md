@@ -322,6 +322,18 @@ that isn't set), outside the repository so its build settings don't reach the ap
 at or run. The browser goes in an `ms-playwright` folder there too, since an install into the shared folder removes
 browsers that other projects' Playwright versions still use.
 
+## Download size budgets
+
+CI's `sizes` job runs `tests/Trailblazor.TrimmedApp/check-sizes.sh`. It publishes the trimmed test app in Release and
+measures what Trailblazor adds to its download: `Trailblazor.wasm` and `Trailblazor.Primitives.wasm` after trimming, and
+the gzipped stylesheets and scripts. The sizes go in the run's summary, and any over its budget fails the run. Run
+`bash tests/Trailblazor.TrimmedApp/check-sizes.sh` from the repository root to check locally.
+
+The budgets at the top of the script sit about 5% above the sizes when they were last set. A change that goes over a
+budget either gets smaller or raises the budget in the same commit, with the reason given in its review: new features
+earn their bytes, but a jump nobody can explain is a bug. When raising a budget, set it about 5% above the new size, so
+the next small addition still fits and a big one still fails.
+
 ## Releasing
 
 All seven packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version

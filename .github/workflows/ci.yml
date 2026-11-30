@@ -204,3 +204,18 @@ jobs:
           global-json-file: global.json
 
       - run: bash src/Trailblazor.Templates/check-templates.sh
+
+  # What Trailblazor adds to an app's download, measured on the trimmed test app, with budgets that fail the run.
+  sizes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - run: bash tests/Trailblazor.TrimmedApp/check-sizes.sh
