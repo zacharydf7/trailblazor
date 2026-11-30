@@ -57,7 +57,8 @@ An issue is done when all of these hold:
 - An interactive component has a driver in both `Trailblazor.Testing` (bUnit) and `Trailblazor.Testing.Playwright`,
   with the same names: a bUnit read such as `Text` is `TextAsync()` in Playwright. `DriverParityTests` fails when
   either package lacks one or their names differ; a component without a driver goes in its exemption list, with the
-  reason.
+  reason. Every driver has `Element`, its component's root, an `IElement` in bUnit and an `ILocator` in Playwright,
+  and the test fails for one that doesn't.
 - A component can be counted: it takes a `TelemetryName` (its own, from a base class, or through its items), and when
   given one it counts `trailblazor.control.shown` as it first renders and `trailblazor.control.used` for each thing a
   user does with it. Only layout pieces, such as a stack or a spacer, go without. Its docs page says what it counts.

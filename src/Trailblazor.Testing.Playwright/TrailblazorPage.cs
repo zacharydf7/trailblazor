@@ -31,6 +31,10 @@ internal static class Scope
     public static ILocator ByRole(ILocator scope, AriaRole role, string? name) =>
         name is null ? scope.GetByRole(role) : scope.GetByRole(role, new() { Name = name, Exact = true });
 
+    // The nearest element with this class around this one, or itself, as Element.closest finds it.
+    public static ILocator Closest(ILocator element, string className) => element.Locator(
+        $"xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' {className} ')][1]");
+
     // A closed popup stays on screen while it fades out, so it counts as open only while the browser has it open.
     public static async Task<bool> IsOpenAsync(ILocator popup) => await popup.IsVisibleAsync()
         && await popup.EvaluateAllAsync<bool>(
@@ -566,6 +570,10 @@ public sealed class TbPopoverLocator(ILocator scope, string trigger)
 {
     private ILocator Trigger => scope.GetByRole(AriaRole.Button, new() { Name = trigger, Exact = true });
 
+    /// <summary>The popover, around its trigger and panel, to assert on with <c>Expect</c>, take a screenshot of or
+    /// check with axe.</summary>
+    public ILocator Element => Scope.Closest(Trigger, "tb-popover");
+
     /// <summary>Opens the popover, if it isn't open, and returns its panel. On a statically rendered page it opens
     /// natively, without the script.</summary>
     public async Task<ILocator> OpenAsync()
@@ -638,6 +646,10 @@ public sealed class TbPopconfirmLocator
 
     internal TbPopconfirmLocator(TbPopoverLocator popover) => _popover = popover;
 
+    /// <summary>The popconfirm, around its trigger and panel, to assert on with <c>Expect</c>, take a screenshot of or
+    /// check with axe.</summary>
+    public ILocator Element => _popover.Element;
+
     /// <summary>Opens the confirmation, presses its confirm button and waits until it has closed, which it does once
     /// the app's <c>OnConfirm</c> has run.</summary>
     public Task ConfirmAsync() => PressAsync("confirm");
@@ -699,6 +711,10 @@ public abstract class TbFieldLocator
     }
 
     private protected abstract ILocator Control { get; }
+
+    /// <summary>The field's root, around its label, control and messages, to assert on with <c>Expect</c>, take a
+    /// screenshot of or check with axe.</summary>
+    public ILocator Element => Control.Locator("xpath=ancestor-or-self::*[@data-commits][1]");
 
     /// <summary>Whether the field is turned off, by its own <c>Disabled</c> or its form's. A prerendered field is
     /// replaced once the page is interactive, so this waits for that.</summary>
@@ -1419,6 +1435,9 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
 
     private ILocator Tree => tree.And(scope.Locator(".tb-tree"));
 
+    /// <summary>The tree, to assert on with <c>Expect</c>, take a screenshot of or check with axe.</summary>
+    public ILocator Element => Tree;
+
     /// <summary>The texts of the rows that show, in order. In a branch, only the rows inside it count.</summary>
     public async Task<IReadOnlyList<string>> TextsAsync()
     {
@@ -2017,6 +2036,10 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         + "' '), ' tb-data-grid__table ')][1]").And(scope.Locator(".tb-data-grid__table"));
 
     private ILocator Root => Table.Locator("xpath=ancestor::*[@data-part='grid'][1]");
+
+    /// <summary>The grid, around its toolbar, table and pager, to assert on with <c>Expect</c>, take a screenshot of or
+    /// check with axe.</summary>
+    public ILocator Element => Root;
 
     // A grid nested in a detail row has rows of its own, which aren't this grid's, and the row being added isn't one
     // of its items yet.
@@ -3068,6 +3091,9 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 public sealed class TbPaginationLocator(ILocator scope, string? name)
 {
     private ILocator Navigation => Scope.ByRole(scope, AriaRole.Navigation, name).And(scope.Locator(".tb-pagination"));
+
+    /// <summary>The pagination, to assert on with <c>Expect</c>, take a screenshot of or check with axe.</summary>
+    public ILocator Element => Navigation;
 
     /// <summary>The page shown.</summary>
     public async Task<int> PageAsync() =>

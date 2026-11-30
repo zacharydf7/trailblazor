@@ -128,6 +128,8 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
         "`LeaveAsync()` moves focus out of the field, which raises its `OnBlur`.",
         "`IsDisabled`, `IsReadOnly` and `IsRequired` (`IsDisabledAsync()`, `IsReadOnlyAsync()` and `IsRequiredAsync()` "
             + "in Playwright) read whether the field is turned off, read-only or required.",
+        "`Element` is the field's root, around its label, control and messages, for what the helper doesn't read: an "
+            + "`IElement` in bUnit, and in Playwright a locator to use with `Expect`, a screenshot or axe.",
     ];
 
     private const string FieldAppDuty = "Give the field a `Label`, or an `AriaLabel` where its purpose is plain from "

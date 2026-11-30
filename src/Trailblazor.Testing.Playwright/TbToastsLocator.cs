@@ -6,6 +6,10 @@ namespace Trailblazor.Testing.Playwright;
 /// <summary>The toasts on a page, from <c>IToastService</c>.</summary>
 public sealed class TbToastsLocator(ILocator scope)
 {
+    /// <summary>The toaster, which holds the toasts, to assert on with <c>Expect</c>, take a screenshot of or check
+    /// with axe.</summary>
+    public ILocator Element => Scope.Document(scope).Locator(".tb-toaster");
+
     /// <summary>Waits for a toast whose text contains this and returns it, to read it or click its action. When
     /// several match, as when the same action ran twice, this returns the newest.</summary>
     public async Task<ILocator> WaitForAsync(string text)

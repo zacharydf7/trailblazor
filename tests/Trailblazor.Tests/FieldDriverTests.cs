@@ -27,6 +27,15 @@ public class FieldDriverTests : BunitContext
     }
 
     [Theory, MemberData(nameof(FieldsWithDrivers))]
+    public void Element_ShouldHoldTheLabelAndTheMessage_WhenTheFieldShowsTheParentsError(Type field)
+    {
+        var element = Drive(field, error: "That name is taken.").Element;
+
+        Assert.Equal(["Trail", "That name is taken."], [element.QuerySelector("[data-part=label]")?.TextContent.Trim(),
+            element.QuerySelector("[data-part=message]")?.TextContent.Trim()]);
+    }
+
+    [Theory, MemberData(nameof(FieldsWithDrivers))]
     public void Driver_ShouldReadNoMessage_WhenTheFieldIsValid(Type field)
     {
         var driver = Drive(field, error: null);

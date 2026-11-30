@@ -9,6 +9,9 @@ public sealed class TbListLocator(ILocator scope, string? name)
 {
     private ILocator List => Scope.ByRole(scope, AriaRole.List, name).And(scope.Locator(".tb-list"));
 
+    /// <summary>The list, to assert on with <c>Expect</c>, take a screenshot of or check with axe.</summary>
+    public ILocator Element => List;
+
     private ILocator Items => List.Locator(":scope > li");
 
     /// <summary>The items' names, in order.</summary>

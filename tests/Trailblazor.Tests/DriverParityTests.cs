@@ -114,6 +114,13 @@ public class DriverParityTests
         ["TbReferenceLine"] = "part of TbChart", ["TbReferenceBand"] = "part of TbChart",
     };
 
+    // Locators for the whole page rather than one component, which have no Element, and why.
+    private static readonly Dictionary<string, string> Whole = new()
+    {
+        ["TbAnnouncementsLocator"] = "the page's two live regions, which it hands out as Polite and Assertive",
+        ["TbBrowserLocator"] = "the browser around the page, which has no element",
+    };
+
     // Members only one package has, by type and member signature, and why.
     private static readonly Dictionary<string, string> OneSided = new()
     {
@@ -212,6 +219,24 @@ public class DriverParityTests
             .Where(read => !read.Split('.')[1].StartsWith("Is"));
 
         Assert.Empty(misnamed);
+    }
+
+    [Fact]
+    public void Drivers_ShouldEachHaveTheirComponentsElement_WhenTheTestingPackagesAreScanned()
+    {
+        var drivers = new[] { typeof(TrailblazorMarkup), typeof(TrailblazorPage) }
+            .SelectMany(package => package.Assembly.GetExportedTypes())
+            .Where(type => !type.IsAbstract && (type.Name.EndsWith("Driver") || type.Name.EndsWith("Locator")))
+            .ToList();
+        var element = (Type driver) => driver.GetProperty("Element")?.PropertyType;
+        var expected = (Type driver) => driver.Name.EndsWith("Driver") ? typeof(AngleSharp.Dom.IElement) : typeof(ILocator);
+
+        var missing = drivers.Where(driver => !Whole.ContainsKey(driver.Name) && element(driver) != expected(driver));
+        // An excuse for a driver that now has its element is stale.
+        var stale = Whole.Keys.Where(name => drivers.Single(driver => driver.Name == name) is var driver
+            && element(driver) is not null);
+
+        Assert.Equal(([], []), (missing.Select(driver => driver.Name).Order().ToArray(), stale.ToArray()));
     }
 
     // Pairs each member by its name without Async and its parameters, a read having none, then compares the drivers

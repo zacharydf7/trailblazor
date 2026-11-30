@@ -10,6 +10,10 @@ public sealed class TbTooltipLocator(ILocator trigger)
     private ILocator Anchor => trigger.Locator(
         "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' tb-tooltip-anchor ')][1]");
 
+    /// <summary>The tooltip's anchor, around its trigger and bubble, to assert on with <c>Expect</c>, take a screenshot
+    /// of or check with axe.</summary>
+    public ILocator Element => Anchor;
+
     /// <summary>The tooltip's bubble.</summary>
     public ILocator Bubble => Anchor.Locator(":scope > [role=tooltip]");
 

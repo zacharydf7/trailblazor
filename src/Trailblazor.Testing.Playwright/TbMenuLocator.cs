@@ -7,6 +7,10 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
 {
     private ILocator Trigger => trigger.And(scope.Locator("[aria-haspopup=menu]"));
 
+    /// <summary>The menu, around its trigger and its list, to assert on with <c>Expect</c>, take a screenshot of or
+    /// check with axe.</summary>
+    public ILocator Element => Scope.Closest(Trigger, "tb-menu");
+
     /// <summary>Opens the menu and clicks the item with this name, through the submenus named before it, as in
     /// <c>ChooseAsync("Export", "PDF")</c>. Waits until the app has run the item's handler, or until a dialog opens,
     /// in case the handler awaits the dialog's answer. Throws for a disabled item. On a statically rendered page the

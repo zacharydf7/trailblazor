@@ -68,4 +68,18 @@ public class FieldDriverTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal((null, 0, true), (await marked.ErrorAsync(), (await marked.ErrorsAsync()).Count,
             await marked.IsInvalidAsync()));
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Element_ShouldHoldEachFieldsLabelAndMessage_WhenTheFieldsShowAnError(string browser)
+    {
+        var page = await OpenAsync(browser, "/field-errors");
+
+        foreach (var helper in Helpers)
+        {
+            var element = ((TbFieldLocator)typeof(TrailblazorPage).GetMethod(helper, [typeof(string)])!
+                .Invoke(page.Tb(), [helper])!).Element;
+            await Expect(element.Locator("[data-part=label]").First).ToContainTextAsync(helper);
+            await Expect(element.Locator("[data-part=message]")).ToHaveTextAsync("That name is taken.");
+        }
+    }
 }

@@ -12,6 +12,10 @@ public sealed class TbViewportLocator(ILocator scope, string? label)
 
     private ILocator Root => Surface.Locator("xpath=parent::*");
 
+    /// <summary>The viewport, around its surface and controls, to assert on with <c>Expect</c>, take a screenshot of or
+    /// check with axe.</summary>
+    public ILocator Element => Root;
+
     /// <summary>The zoom the app has, where 1 shows the content at its own size.</summary>
     public async Task<double> ZoomAsync() =>
         double.Parse((await Root.GetAttributeAsync("data-zoom"))!, CultureInfo.InvariantCulture);

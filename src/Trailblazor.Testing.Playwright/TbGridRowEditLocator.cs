@@ -14,6 +14,10 @@ public sealed class TbGridRowEditLocator
     internal TbGridRowEditLocator(ILocator edit, ILocator save, ILocator cancel, ILocator grid) =>
         (_edit, _save, _cancel, _grid) = (edit, save, cancel, grid);
 
+    /// <summary>The row being edited, or the grid's form, to assert on with <c>Expect</c>, take a screenshot of or
+    /// check with axe.</summary>
+    public ILocator Element => _edit;
+
     /// <summary>The helpers for the edit's fields, each named for its column, such as
     /// <c>edit.Tb().NumberField("Length (km)")</c>.</summary>
     public TrailblazorPage Tb() => _edit.Tb();

@@ -12,6 +12,10 @@ public sealed class TbAccordionItemLocator(ILocator scope, ILocator item)
     public ILocator Trigger => item.Locator("xpath=descendant-or-self::*[@data-part='trigger'][1]")
         .And(scope.Locator("[data-part=trigger]"));
 
+    /// <summary>The item, around its header and panel, to assert on with <c>Expect</c>, take a screenshot of or check
+    /// with axe.</summary>
+    public ILocator Element => Scope.Closest(Trigger, "tb-accordion__item");
+
     /// <summary>Opens the item, if it's closed, and waits until the app's <c>ExpandedChanged</c> has run and its panel
     /// has finished opening. Returns its panel. Throws for a disabled item that is closed.</summary>
     public async Task<ILocator> ExpandAsync()

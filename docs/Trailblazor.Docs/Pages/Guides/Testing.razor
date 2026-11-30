@@ -103,6 +103,11 @@
             pagination, breadcrumb trail, stepper, form, query builder, viewport, tabs, context menu or command palette
             that's the only one of its kind can be found without its name, as in <code>Grid()</code>.
         </TbText>
+        <TbText>
+            Every helper's <code>Element</code> is its component's root element, for what the helper doesn't read,
+            such as <code>cut.Tb().Select("Size").Element.QuerySelector("[data-part=helper]")</code>. A field's root
+            holds its label, control and messages.
+        </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="bUnit helpers">
             <table>
                 <thead>
@@ -1397,6 +1402,13 @@
             the minimum. Each helper waits for its component to be ready before it clicks or types. A helper the
             <a href="guides/testing#bunit-fields">bUnit helpers</a> also have goes by the same name there, and the same
             ones can be found without a name.
+        </TbText>
+        <TbText>
+            Every helper's <code>Element</code> is a locator for its component's root, to assert on with
+            <code>Expect</code>, take a screenshot of or check with axe without writing its selector, as in
+            <code>await Expect(page.Tb().Select("Size").Element).ToBeVisibleAsync()</code>. Parts that have their own
+            use keep their names beside it, such as a field's <code>Input</code> and an accordion item's
+            <code>Trigger</code>.
         </TbText>
         <TbText>
             When a label is used more than once, as in an open dialog over a form or in every row of a grid, call

@@ -9,6 +9,10 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
     private ILocator List => tabs.Locator("xpath=descendant-or-self::*[@role='tablist'][1]")
         .And(scope.Locator("[role=tablist]"));
 
+    /// <summary>The tabs, around their list and panels, to assert on with <c>Expect</c>, take a screenshot of or check
+    /// with axe.</summary>
+    public ILocator Element => Scope.Closest(List, "tb-tabs");
+
     /// <summary>The helpers inside the panel of the tab with this name, such as
     /// <c>page.Tb().Tabs().Panel("Route").TextField("Start")</c>, so a field that every panel has can be told apart.
     /// Only the selected tab's panel is visible, so select the tab before using its fields.</summary>

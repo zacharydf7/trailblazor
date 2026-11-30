@@ -5,18 +5,20 @@ namespace Trailblazor.Testing.Playwright;
 /// <summary>A <c>TbSmartPaste</c>, found by its button's <c>Label</c>, or the only one in the scope.</summary>
 public sealed class TbSmartPasteLocator(ILocator scope, string? label)
 {
-    private ILocator SmartPaste => label is null ? scope.Locator(".tb-smart-paste")
+    /// <summary>The smart paste, around its button and status, to assert on with <c>Expect</c>, take a screenshot of or
+    /// check with axe.</summary>
+    public ILocator Element => label is null ? scope.Locator(".tb-smart-paste")
         : scope.Locator(".tb-smart-paste").Filter(new()
         {
             Has = scope.Page.GetByRole(AriaRole.Button, new() { Name = label, Exact = true }),
         });
 
     /// <summary>The button that fills the form.</summary>
-    public ILocator Button => SmartPaste.Locator("[data-part=button]");
+    public ILocator Button => Element.Locator("[data-part=button]");
 
     /// <summary>What it last showed beside the button, such as "Filled 3 fields", or an empty string before the first
     /// paste.</summary>
-    public async Task<string> StatusAsync() => (await SmartPaste.Locator("[data-part=status]").TextContentAsync())!
+    public async Task<string> StatusAsync() => (await Element.Locator("[data-part=status]").TextContentAsync())!
         .Trim();
 
     /// <summary>Presses the button, enters this text in the box that opens, and fills the form from it, waiting until

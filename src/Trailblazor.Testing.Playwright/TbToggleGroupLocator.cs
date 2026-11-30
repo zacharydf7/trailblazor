@@ -12,6 +12,9 @@ public sealed class TbToggleGroupLocator(ILocator scope, ILocator group)
     private ILocator Group => @group.Locator("xpath=descendant-or-self::*[@role='group'][1]")
         .And(scope.Locator(".tb-toggle-group"));
 
+    /// <summary>The group, to assert on with <c>Expect</c>, take a screenshot of or check with axe.</summary>
+    public ILocator Element => Group;
+
     /// <summary>The pressed items' names, in order, once a theme picker has read the page's theme.</summary>
     public async Task<IReadOnlyList<string>> ChosenAsync()
     {

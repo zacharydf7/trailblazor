@@ -9,6 +9,9 @@ public sealed class TbQueryBuilderLocator(ILocator scope, string? label)
 {
     private ILocator Root => Scope.ByRole(scope, AriaRole.Group, label).And(scope.Locator("[data-part=query-builder]"));
 
+    /// <summary>The query builder, to assert on with <c>Expect</c>, take a screenshot of or check with axe.</summary>
+    public ILocator Element => Root;
+
     /// <summary>The fields of a group's condition with this number, found by their labels, Field, Comparison and
     /// Value: <c>Condition(1).Select("Field").ChooseAsync("Region")</c>.</summary>
     public TrailblazorPage Condition(int number, params int[] group) => new(ConditionOf(number, group));

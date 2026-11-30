@@ -9,6 +9,10 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
 {
     private ILocator List => Scope.ByRole(scope, AriaRole.List, name).And(scope.Locator("[data-sortable]"));
 
+    /// <summary>The sortable, around its list, to assert on with <c>Expect</c>, take a screenshot of or check with
+    /// axe.</summary>
+    public ILocator Element => Scope.Closest(List, "tb-sortable");
+
     private ILocator Items => List.Locator(":scope > [data-part=item]");
 
     /// <summary>The items' names, in the order they show.</summary>
