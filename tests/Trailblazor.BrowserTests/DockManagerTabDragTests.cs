@@ -424,30 +424,25 @@ public class DockManagerTabDragTests(BrowserFixture fixture) : DockManagerPage(f
         var notes = (await Tab(page, "Notes").BoundingBoxAsync())!;
         var (x, y) = (map.X + map.Width / 2, map.Y + map.Height / 2);
         var touch = await page.Context.NewCDPSessionAsync(page);
+        // The pickup and the tab menu's long press then wait for the test, so a slow machine can't reorder them.
+        await HoldTimersAsync(page);
 
-        // A finger that moves at once is a swipe, which scrolls a row of tabs and carries nothing.
+        // A finger that moves at once is a swipe, which scrolls a row of tabs and carries nothing, even once it has
+        // been down for as long as a hold.
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", x, y);
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchMove", x + 30, y);
+        await page.Clock.RunForAsync(300);
         await Expect(Tab(page, "Map")).Not.ToHaveAttributeAsync("data-dragging", "");
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchEnd", null, null);
         // The swipe made its group's panel active, which the page binds; waiting keeps that render out of the hold.
         await Expect(dock).ToHaveAttributeAsync("data-active-panel", "trails");
 
-        // A finger that holds still for a moment picks the tab up. The page reports the pickup itself: if the finger
-        // then rests for half a second, the tab is put down again, and on a slow machine polling for the attribute
-        // can take that long.
+        // A finger that holds still for a moment picks the tab up. It moves as soon as the hold's time has run, since
+        // resting on, as a long press, would open the tab's menu instead.
         var commits = int.Parse((await dock.GetAttributeAsync("data-commits"))!, CultureInfo.InvariantCulture);
-        await Tab(page, "Map").EvaluateAsync("""
-            tab => {
-                window.pickedUp = new Promise(resolve => new MutationObserver(() => {
-                    if (tab.hasAttribute('data-dragging')) {
-                        resolve();
-                    }
-                }).observe(tab, { attributes: true, attributeFilter: ['data-dragging'] }));
-            }
-            """);
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchStart", x, y);
-        await page.EvaluateAsync("() => window.pickedUp");
+        await page.Clock.RunForAsync(300);
+        await Expect(Tab(page, "Map")).ToHaveAttributeAsync("data-dragging", "");
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchMove", (x + notes.X) / 2, y);
         await DialogMoveAndResizeTests.TouchAsync(touch, "touchMove", notes.X + notes.Width * 0.75, y);
         await ExpectMarkAsync(page, notes.X + notes.Width - 1, notes.Y, 2, notes.Height);
