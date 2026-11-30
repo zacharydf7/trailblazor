@@ -2,8 +2,8 @@
 <TbKanban TItem="TrailTask" AriaLabel="Survey work" Columns="Columns" CardLabel="task => task.Title"
           KeySelector="task => task.Id" OnMove="Move" Virtualize Style="block-size: 28rem">
     <CardTemplate Context="task">
-        <TbText>@task.Title</TbText>
-        <TbText TextStyle="TextStyle.Caption" Muted>@task.Trail</TbText>
+        <TbText As="TextElement.Div">@task.Title</TbText>
+        <TbText As="TextElement.Div" TextStyle="TextStyle.Caption" Muted>@task.Trail</TbText>
     </CardTemplate>
 </TbKanban>
 

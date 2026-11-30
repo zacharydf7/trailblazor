@@ -105,7 +105,7 @@ public partial class TbKanban<TItem>
 
     /// <summary>The height of every card, in pixels, when <see cref="Virtualize"/> is on, its padding and border
     /// included. Defaults to 64, which fits a line of text and a line of caption below it at the default font size.
-    /// Being in pixels, it doesn't grow with the user's font size, so leave room.</summary>
+    /// Being in pixels, it doesn't grow with the user's font size or text spacing, so leave room.</summary>
     [Parameter]
     public float CardSize { get; set; } = 64;
 

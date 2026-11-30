@@ -7605,7 +7605,10 @@ public static class ExampleCatalog
                 new("A card's handle sits at the top of the card, as in a [sortable](components/sortable); set "
                     + "`--tb-sortable-handle-align` to `center` to center it instead."),
                 new("With `Virtualize`, a card's content taller than `CardSize` is cut off, so set it to fit your "
-                    + "tallest card. It's in pixels and doesn't grow with the user's font size, so leave room.")
+                    + "tallest card. It's in pixels and doesn't grow with the user's font size or text spacing, so "
+                    + "leave room. Write a card's lines as `div`s rather than paragraphs, such as with "
+                    + "`TbText As=\"TextElement.Div\"` as the long columns example does, so the space some people add "
+                    + "after each paragraph doesn't push them past it.")
                     { Pitfall = true },
                 new("With `Virtualize`, a screen reader's browse mode reads only the cards drawn near the view. Tab "
                     + "and the move keys reach the others, since focus scrolls the column and more are drawn."),
