@@ -842,8 +842,8 @@ public class TooltipTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await copy.ClickAsync();
         await Expect(copied).ToBeVisibleAsync();
-        Assert.True(await page.Tb().Tooltip("Copy link").OpenAsync());
-        Assert.False(await page.Tb().Tooltip("Held shut").OpenAsync());
+        Assert.True(await page.Tb().Tooltip("Copy link").IsOpenAsync());
+        Assert.False(await page.Tb().Tooltip("Held shut").IsOpenAsync());
         await page.GetByRole(AriaRole.Button, new() { Name = "Held shut" }).HoverAsync();
         // The held-shut tooltip has no show delay, so a hover it heeded would have shown it by now.
         await page.WaitForTimeoutAsync(300);
@@ -855,7 +855,7 @@ public class TooltipTests(BrowserFixture fixture) : BrowserTest(fixture)
         await copy.HoverAsync();
 
         await Expect(copied).ToBeVisibleAsync();
-        Assert.Null(await page.Tb().Tooltip("Copy link").OpenAsync());
+        Assert.Null(await page.Tb().Tooltip("Copy link").IsOpenAsync());
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

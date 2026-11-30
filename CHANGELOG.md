@@ -21,6 +21,7 @@ they run by version. The docs site's Upgrading page is built from both.
 - TbSplitterDriver.Collapsed and TbSplitterLocator.CollapsedAsync() → IsCollapsed and IsCollapsedAsync()
 - TbLightboxDriver.Index and TbLightboxLocator.IndexAsync() → ActiveIndex and ActiveIndexAsync()
 - TbTourDriver.Step and TbTourLocator.StepAsync() → ActiveIndex and ActiveIndexAsync(), since StepAsync is the number field's action
+- TbTooltipDriver.Open and TbTooltipLocator.OpenAsync() → IsOpen and IsOpenAsync(), still null while hover and focus decide, since OpenAsync opens a select, menu or popover
 
 #### 2026-11-29
 

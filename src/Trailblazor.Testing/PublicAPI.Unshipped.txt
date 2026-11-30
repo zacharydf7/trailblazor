@@ -710,7 +710,6 @@ static Trailblazor.Testing.HotkeyInfo.operator ==(Trailblazor.Testing.HotkeyInfo
 Trailblazor.Testing.HotkeyInfo.Deconstruct(out string! Group, out string! Keys, out string! Description) -> void
 Trailblazor.Testing.HotkeyInfo.HotkeyInfo(string! Group, string! Keys, string! Description) -> void
 Trailblazor.Testing.HotkeyInfo.Keys.get -> string!
-Trailblazor.Testing.TbTooltipDriver.Open.get -> bool?
 Trailblazor.Testing.TbNumberFieldDriver.Value.get -> decimal?
 Trailblazor.Testing.FakeThemeService
 Trailblazor.Testing.FakeThemeService.Changed -> System.Action?
@@ -833,3 +832,4 @@ Trailblazor.Testing.TbNavMenuDriver.IsExpanded(params string![]! path) -> bool
 Trailblazor.Testing.TbSplitterDriver.IsCollapsed.get -> bool
 Trailblazor.Testing.TbTextFieldDriver.IsPasswordShown.get -> bool
 Trailblazor.Testing.TbTourDriver.ActiveIndex.get -> int
+Trailblazor.Testing.TbTooltipDriver.IsOpen.get -> bool?

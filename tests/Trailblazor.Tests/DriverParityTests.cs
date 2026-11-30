@@ -206,7 +206,8 @@ public class DriverParityTests
         var misnamed = new[] { typeof(TrailblazorMarkup), typeof(TrailblazorPage) }
             .SelectMany(package => package.Assembly.GetExportedTypes())
             .Where(type => type.Name.EndsWith("Driver") || type.Name.EndsWith("Locator"))
-            .SelectMany(type => Members(type).Where(member => Unwrapped(member.Value) == typeof(bool))
+            .SelectMany(type => Members(type).Where(member => Unwrapped(member.Value) is var read
+                    && (Nullable.GetUnderlyingType(read) ?? read) == typeof(bool))
                 .Select(member => $"{type.Name}.{member.Key}"))
             .Where(read => !read.Split('.')[1].StartsWith("Is"));
 

@@ -256,9 +256,9 @@ The same idea gets the same name on every component.
   before a move and raise `OnMove` after it.
 - The testing drivers read and act with one vocabulary, the same in both packages. A yes-or-no read starts with `Is`,
   such as `IsDisabled` and `IsOpenAsync()`, and `DriverParityTests` fails for one that doesn't. The current item's
-  position is `ActiveIndex`, as on the carousel, lightbox and tour. A field's typed value is `Value` and the text it
-  shows is `Text`, as on the number field. A name that does something, such as the number field's `StepAsync(count)`,
-  is never also a read.
+  position is `ActiveIndex`, as on the carousel, lightbox and tour drivers. A field's typed value is `Value` and the
+  text it shows is `Text`, as on the number field. A name that does something, such as the number field's
+  `StepAsync(count)`, is never also a read.
 - A component with two or more built-in strings takes them as a `Labels` record, such as `PaginationLabels`, whose
   members are null by default. The accessible name of its landmark or group is still set by `AriaLabel`, not by
   `Labels`. `LabelsRuleTests` reads the files of each component, its base classes and the internal parts it renders,

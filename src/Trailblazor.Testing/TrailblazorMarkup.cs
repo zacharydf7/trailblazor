@@ -2778,7 +2778,7 @@ public sealed class TbNavMenuDriver
         _scripts.Follow(link);
     }
 
-    /// <summary>Whether the group at the end of this path is open, as in <c>Expanded("Settings", "Advanced")</c>.
+    /// <summary>Whether the group at the end of this path is open, as in <c>IsExpanded("Settings", "Advanced")</c>.
     /// The groups before it are left as they are.</summary>
     public bool IsExpanded(params string[] path)
     {
@@ -3399,7 +3399,7 @@ public sealed class TbTooltipDriver
 
     /// <summary>What the tooltip's <c>Open</c> holds it at: true or false, or null while hover and focus decide.
     /// </summary>
-    public bool? Open => _find().QuerySelector(":scope > [role=tooltip]")?.GetAttribute("data-open") switch
+    public bool? IsOpen => _find().QuerySelector(":scope > [role=tooltip]")?.GetAttribute("data-open") switch
     {
         "true" => true,
         "false" => false,

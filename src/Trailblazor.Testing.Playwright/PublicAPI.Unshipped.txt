@@ -785,7 +785,6 @@ static Trailblazor.Testing.Playwright.HotkeyInfo.operator ==(Trailblazor.Testing
 Trailblazor.Testing.Playwright.HotkeyInfo.Deconstruct(out string! Group, out string! Keys, out string! Description) -> void
 Trailblazor.Testing.Playwright.HotkeyInfo.HotkeyInfo(string! Group, string! Keys, string! Description) -> void
 Trailblazor.Testing.Playwright.HotkeyInfo.Keys.get -> string!
-Trailblazor.Testing.Playwright.TbTooltipLocator.OpenAsync() -> System.Threading.Tasks.Task<bool?>!
 Trailblazor.Testing.Playwright.TbNumberFieldLocator.ValueAsync() -> System.Threading.Tasks.Task<decimal?>!
 Trailblazor.Testing.Playwright.TbStepperLocator.BackAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbStepperLocator.FinishAsync() -> System.Threading.Tasks.Task!
@@ -857,3 +856,4 @@ Trailblazor.Testing.Playwright.TbNavMenuLocator.IsExpandedAsync(params string![]
 Trailblazor.Testing.Playwright.TbSplitterLocator.IsCollapsedAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTextFieldLocator.IsPasswordShownAsync() -> System.Threading.Tasks.Task<bool>!
 Trailblazor.Testing.Playwright.TbTourLocator.ActiveIndexAsync() -> System.Threading.Tasks.Task<int>!
+Trailblazor.Testing.Playwright.TbTooltipLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool?>!

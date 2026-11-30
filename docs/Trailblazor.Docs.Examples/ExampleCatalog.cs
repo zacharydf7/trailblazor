@@ -3453,7 +3453,7 @@ public static class ExampleCatalog
                     + "spinner delay and minimum. A second click in its first 200 milliseconds is ignored without "
                     + "throwing, since the button isn't marked busy yet.",
                 "In bUnit, `cut.Tb().Button(\"Save\").ClickAsync()` throws while the button is busy instead of "
-                    + "waiting, and `Busy`, `Pressed` and `Mixed` read the same states.",
+                    + "waiting, and `IsBusy`, `IsPressed` and `IsMixed` read the same states.",
                 "By hand, check a toggle with `ToHaveAttributeAsync(\"aria-pressed\", \"true\")` and a busy "
                     + "button with `ToHaveAttributeAsync(\"aria-busy\", \"true\")`.",
                 "By hand, check a disabled button with `ToBeDisabledAsync()`, which also passes for `aria-disabled`.",
@@ -13202,8 +13202,8 @@ public static class ExampleCatalog
                 "In bUnit, `cut.Tb().Tooltip(\"Add\").Text` reads the tooltip's text, which the markup holds from "
                     + "the start, with `role=\"tooltip\"`.",
                 "A tooltip held with `Open` shows without a hover, so check its `Bubble` with `ToBeVisibleAsync`; "
-                    + "`TextAsync` can't show one held shut. `OpenAsync()`, or `Open` in bUnit, reads what `Open` holds "
-                    + "it at. Escape's dismissal needs a browser.",
+                    + "`TextAsync` can't show one held shut. `IsOpenAsync()`, or `IsOpen` in bUnit, reads what `Open` "
+                    + "holds it at. Escape's dismissal needs a browser.",
             ],
         },
         new("menu", "Menu", ExampleCategory.Overlays,
@@ -16879,7 +16879,7 @@ public static class ExampleCatalog
                 "In Playwright, wrap the export choice in `page.RunAndWaitForDownloadAsync`.",
                 "`ExportCsvAsync` returns the text itself.",
                 "Once rows are selected, `Menu(\"Export\").ChooseAsync(\"Selected rows only\")` turns the box on or "
-                    + "off, and `Checked(\"Selected rows only\")`, or `CheckedAsync` in Playwright, reads it.",
+                    + "off, and `IsChecked(\"Selected rows only\")`, or `IsCheckedAsync` in Playwright, reads it.",
                 "The download's `SuggestedFilename` is the export's name (`ExportFileName`, or else the grid's "
                     + "label) with its extension, but in WebKit on Linux it has an underscore for each space.",
                 "Rows carry `data-key` and `data-selected`, a row being added or not yet saved carries `data-new`, a "

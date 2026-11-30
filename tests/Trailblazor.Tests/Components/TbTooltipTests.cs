@@ -138,15 +138,15 @@ public class TbTooltipTests : BunitContext
             .Add(tooltip => tooltip.Open, true).Add(tooltip => tooltip.OpenChanged, (bool? open) => changes.Add(open))
             .AddChildContent("<button>Copy link</button>"));
 
-        Assert.True(cut.Tb().Tooltip("Copy link").Open);
+        Assert.True(cut.Tb().Tooltip("Copy link").IsOpen);
         await cut.Find(".tb-tooltip-anchor").TriggerEventAsync("ontbtooltipdismiss", EventArgs.Empty);
         cut.Render(parameters => parameters.Add(tooltip => tooltip.Open, null));
 
         Assert.Equal([null], changes);
         Assert.False(cut.Find("[role=tooltip]").HasAttribute("data-open"));
-        Assert.Null(cut.Tb().Tooltip("Copy link").Open);
+        Assert.Null(cut.Tb().Tooltip("Copy link").IsOpen);
         cut.Render(parameters => parameters.Add(tooltip => tooltip.Open, false));
-        Assert.False(cut.Tb().Tooltip("Copy link").Open);
+        Assert.False(cut.Tb().Tooltip("Copy link").IsOpen);
     }
 
 }

@@ -15,7 +15,7 @@ public sealed class TbTooltipLocator(ILocator trigger)
 
     /// <summary>What the tooltip's <c>Open</c> holds it at: true or false, or null while hover and focus decide.
     /// </summary>
-    public async Task<bool?> OpenAsync() => await Bubble.GetAttributeAsync("data-open") switch
+    public async Task<bool?> IsOpenAsync() => await Bubble.GetAttributeAsync("data-open") switch
     {
         "true" => true,
         "false" => false,
