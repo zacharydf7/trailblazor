@@ -16,6 +16,7 @@
         <TbTableOfContentsItem TargetId="whats-never-recorded" Text="What's never recorded" />
         <TbTableOfContentsItem TargetId="your-own-tags" Text="Your own tags" />
         <TbTableOfContentsItem TargetId="tracing" Text="Tracing" />
+        <TbTableOfContentsItem TargetId="find-the-slow-feature" Text="Find the slow feature in your traces" />
         <TbTableOfContentsItem TargetId="render-modes" Text="Render modes" />
         <TbTableOfContentsItem TargetId="reading-the-counts" Text="Reading the counts" />
         <TbTableOfContentsItem TargetId="testing" Text="Testing" />
@@ -411,6 +412,40 @@
             </li>
         </ul>
 
+        <DocsHeading Id="find-the-slow-feature" Text="Find the slow feature in your traces" Class="docs-section" />
+        <TbText>
+            .NET 10's Blazor traces each event it hands to a component, and times it in
+            <code>aspnetcore.components.handle_event.duration</code>. On its own, that names the handler Blazor
+            called, which for a Trailblazor control is the library's own, such as <code>TbButton</code>'s, not the
+            feature. Listen to Blazor's sources and meters beside Trailblazor's, and a labeled control's use tags
+            Blazor's span with <code>trailblazor.telemetry_name</code>, so "which button is slow, or throws?" has an
+            answer.
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@BlazorTracing" />
+        <ul class="docs-notes">
+            <li>
+                <strong>Aspire:</strong> add the same <code>AddMeter</code> and <code>AddSource</code> calls to
+                <code>ConfigureOpenTelemetry</code> in the ServiceDefaults project. In the dashboard, open Traces and
+                filter on <code>trailblazor.telemetry_name</code> to see each use of a feature, how long it took and
+                whether it failed, or open Metrics, choose <code>trailblazor.handler.duration</code> and split it by
+                <code>trailblazor.telemetry_name</code>.
+            </li>
+            <li>
+                <strong>Application Insights:</strong> with the Azure Monitor OpenTelemetry distro, call
+                <code>UseAzureMonitor()</code> in place of the OTLP exporter and keep the same meters and sources.
+                Blazor's event spans arrive in the <code>dependencies</code> table, with the tags in
+                <code>customDimensions</code>.
+            </li>
+            <li>
+                Blazor creates its event spans where the components run, so on Interactive Server the server's setup
+                exports them. <code>trailblazor.handler.duration</code> and <code>trailblazor.control.failed</code>
+                need no traces at all, for an app that collects only metrics.
+            </li>
+        </ul>
+        <CodeBlock Label="The slowest features, in Application Insights (KQL)" Code="@SlowFeaturesKql"
+                   Language="CodeLanguage.Plain" />
+        <CodeBlock Label="The slowest click handlers, in PromQL" Code="@SlowHandlers" Language="CodeLanguage.Plain" />
+
         <DocsHeading Id="render-modes" Text="Render modes" Class="docs-section" />
         <ul class="docs-notes">
             <li>
@@ -569,6 +604,10 @@
             "`trailblazor.load.duration` by name and `trailblazor.action` (`load`, `search`, `upload`, `generate` "
             + "or `extract`): the loads to speed up or cache first, the searches that make a field feel slow, and "
             + "how long people wait on a model."),
+        new("Operations", "Which button is slow, or throws?",
+            "The buttons and menu items that run real work, such as `export-csv`.",
+            "`trailblazor.handler.duration` by name, `trailblazor.control.failed` with the action `click` by "
+            + "`error.type`, and in traces, Blazor's event spans by `trailblazor.telemetry_name`."),
         new("Accessibility", "How many people choose by keyboard, and close dialogs with Escape?",
             "Selects, list boxes, their options, and dialogs.",
             "`trailblazor.control.used` by `trailblazor.input`, and dialogs closed with `escape`: real keyboard use "
@@ -587,6 +626,34 @@
         builder.Services.AddOpenTelemetry()
             .WithMetrics(metrics => metrics.AddMeter("Trailblazor").AddOtlpExporter())
             .WithTracing(tracing => tracing.AddSource("Trailblazor").AddOtlpExporter());
+        """;
+
+    private const string BlazorTracing = """
+        builder.Services.AddOpenTelemetry()
+            .WithMetrics(metrics => metrics
+                .AddMeter("Trailblazor")
+                .AddMeter("Microsoft.AspNetCore.Components")
+                .AddOtlpExporter())
+            .WithTracing(tracing => tracing
+                .AddSource("Trailblazor")
+                .AddSource("Microsoft.AspNetCore.Components")
+                .AddSource("Microsoft.AspNetCore.Components.Server.Circuits")
+                .AddOtlpExporter());
+        """;
+
+    private const string SlowFeaturesKql = """
+        dependencies
+        | where name startswith "Event "
+        | extend feature = tostring(customDimensions["trailblazor.telemetry_name"])
+        | where isnotempty(feature)
+        | summarize uses = count(), p95 = percentile(duration, 95) by feature
+        | order by p95 desc
+        """;
+
+    private const string SlowHandlers = """
+        histogram_quantile(0.95,
+          sum by (le, trailblazor_telemetry_name)
+            (rate(trailblazor_handler_duration_seconds_bucket[1h])))
         """;
 
     private const string Labels = """
