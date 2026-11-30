@@ -218,6 +218,23 @@ public class TbSortableGroupTests : BunitContext
         Assert.DoesNotContain("Arrows move it.", cut.Markup);
     }
 
+    [Theory]
+    [InlineData(false, "Up and Down move it, and Home and End move it to the start or end. Left and Right move it to "
+        + "the previous or next list. Enter opens a menu of moves.")]
+    [InlineData(true, "Left and Right move it, and Home and End move it to the start or end. Up and Down move it to "
+        + "the previous or next list. Enter opens a menu of moves.")]
+    public void Render_ShouldDescribeTheKeysToTheOtherLists_WhenGivenTheListsLayout(bool row, string hint)
+    {
+        var cut = Render<TbSortable<string>>(parameters =>
+        {
+            Column(parameters, "todo", "To do", _todo);
+            parameters.Add(list => list.Row, row);
+        });
+
+        var trigger = cut.Find("[data-part=handle] > [data-part=trigger]");
+        Assert.Equal(hint, cut.Find($"#{trigger.GetAttribute("aria-describedby")}").TextContent.Trim());
+    }
+
     private IRenderedComponent<IComponent> RenderBoard() => Render(builder =>
     {
         Column(builder, 0, "todo", "To do", _todo, _canMoveInTodo, false);

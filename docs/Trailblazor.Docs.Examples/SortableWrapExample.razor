@@ -1,0 +1,22 @@
+<TbSortable TItem="Trail" Items="_trails" Label="Favorite trails" Row Wrap ItemLabel="trail => trail.Name"
+            KeySelector="trail => trail.Id" OnMove="move => move.ApplyTo(_trails)">
+    <ItemTemplate>
+        <TbStack Gap="1" Style="inline-size: 8rem">
+            <strong>@context.Name</strong>
+            <TbText Muted>@context.Length</TbText>
+        </TbStack>
+    </ItemTemplate>
+</TbSortable>
+
+@code {
+    private readonly List<Trail> _trails =
+    [
+        new(1, "Ridge loop", "12 km"),
+        new(2, "Lake path", "4 km"),
+        new(3, "Old mill trail", "7 km"),
+        new(4, "Pine trail", "9 km"),
+        new(5, "Falls walk", "3 km"),
+    ];
+
+    private sealed record Trail(int Id, string Name, string Length);
+}

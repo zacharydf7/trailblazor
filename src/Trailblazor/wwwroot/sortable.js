@@ -1,8 +1,12 @@
 import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { frames, rowsNearView, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { frames, rowsNearView, viewOf, watchSizes } from '../Trailblazor.Primitives/pages.js';
 
 const moveKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
+const rightToLeft = element => viewOf(element).getComputedStyle(element).direction === 'rtl';
+// A list with Row lays its items out in a row. With Row or Wrap, a drag looks for the nearest item on both axes.
+const inRow = list => 'row' in list.dataset;
+const onBothAxes = list => inRow(list) || 'wrap' in list.dataset;
 
 // Moves the items of a list, or the rows of a grid's body, by dragging a handle or with the arrow keys on it. The
 // server makes each move, so this only names the item, by its key, and where it went: before or after another item.
@@ -50,14 +54,47 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         over = null;
     };
 
+    // In a list on both axes, the reason shows under the refused item rather than at the list's start.
     const showRefusal = (element, text, of = root) => {
         element.dataset.dropRefused = '';
         const box = reason(of);
         if (box && text) {
+            const [place, around] = [element.getBoundingClientRect(), of.getBoundingClientRect()];
             box.textContent = text;
-            box.style.insetBlockStart = `${element.getBoundingClientRect().bottom - of.getBoundingClientRect().top}px`;
+            box.style.insetBlockStart = `${place.bottom - around.top}px`;
+            box.style.insetInlineStart = element.matches(itemSelector) && onBothAxes(element.parentElement)
+                ? `${rightToLeft(of) ? around.right - place.right : place.left - around.left}px` : '';
             box.hidden = false;
         }
+    };
+
+    // The item of the list nearest the pointer, for a list on both axes, where the pointer can be between items on
+    // either axis.
+    const nearest = (of, event) => {
+        let found = null;
+        let shortest = Infinity;
+        for (const each of items(of)) {
+            const box = each.getBoundingClientRect();
+            const distance = Math.hypot(Math.max(box.left - event.clientX, 0, event.clientX - box.right),
+                Math.max(box.top - event.clientY, 0, event.clientY - box.bottom));
+            if (distance < shortest) {
+                [found, shortest] = [each, distance];
+            }
+        }
+
+        return found;
+    };
+
+    // Whether the pointer is over the half of the item that comes first: its top half, or in a row the half that
+    // comes first in reading order.
+    const beforeMiddle = (of, item, event) => {
+        const box = item.getBoundingClientRect();
+        if (!inRow(of)) {
+            return event.clientY < box.top + box.height / 2;
+        }
+
+        const middle = box.left + box.width / 2;
+        return rightToLeft(of) ? event.clientX > middle : event.clientX < middle;
     };
 
     // Over another list of the group, the item goes before or after the item under the pointer, by the nearest gap
@@ -68,14 +105,10 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
             item = item.parentElement;
         }
 
-        const middle = element => {
-            const box = element.getBoundingClientRect();
-            return box.top + box.height / 2;
-        };
         const all = items(other);
-        const target = (item?.matches(itemSelector) ? item : null)
-            ?? all.find(each => event.clientY < middle(each)) ?? all.at(-1) ?? null;
-        const before = !!target && event.clientY < middle(target);
+        const target = (item?.matches(itemSelector) ? item : null) ?? (onBothAxes(other) ? nearest(other, event)
+            : all.find(each => beforeMiddle(other, each, event)) ?? all.at(-1)) ?? null;
+        const before = !!target && beforeMiddle(other, target, event);
         if (over?.list === other && over.item === target && over.before === before) {
             return;
         }
@@ -92,36 +125,55 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         });
     };
 
+    // The move key the server hears for a key pressed on a handle, or null for another key. In a row, Left and Right
+    // step back or on in reading order, which the server hears as Up and Down.
+    const moveKey = key => {
+        if (!inRow(list)) {
+            return moveKeys.includes(key) ? key : null;
+        }
+
+        if (key === 'ArrowLeft' || key === 'ArrowRight') {
+            return (key === 'ArrowRight') !== rightToLeft(list) ? 'ArrowDown' : 'ArrowUp';
+        }
+
+        return key === 'Home' || key === 'End' ? key : null;
+    };
+
     // Heard before the menu's own keys, which would open it on the up and down arrows.
     const onKeyDown = event => {
         draggedHandle = null;
         const item = ownItem(event.target.closest?.('[data-part="handle"] [data-part="trigger"]'));
-        if (!item || !moveKeys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey
-            || event.shiftKey) {
+        const key = moveKey(event.key);
+        if (!item || !key || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
             return;
         }
 
         event.preventDefault();
         event.stopPropagation();
-        callDotNet(events, 'OnKey', item.dataset.key, event.key);
+        callDotNet(events, 'OnKey', item.dataset.key, key);
     };
     // Left and Right move the item to the list before or after this one in its group, the other way around in
-    // right-to-left text. They're heard before the menu's own keys too.
+    // right-to-left text, and in a row Up and Down do. They're heard before the menu's own keys too.
     const onSideKeyDown = event => {
         const item = ownItem(event.target.closest?.('[data-part="handle"] [data-part="trigger"]'));
-        if (!item || !group || !['ArrowLeft', 'ArrowRight'].includes(event.key) || event.altKey || event.ctrlKey
-            || event.metaKey || event.shiftKey) {
+        const keys = inRow(list) ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+        if (!item || !group || !keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey
+            || event.shiftKey) {
             return;
         }
 
         // In a board with lanes, Left and Right move a card only to the lists in its own lane.
         const laneOf = element => element.closest('[data-lane]')?.dataset.lane;
         const lists = groupLists().filter(other => laneOf(other) === laneOf(list));
-        const forward = (event.key === 'ArrowRight') !== (getComputedStyle(list).direction === 'rtl');
+        const forward = inRow(list) ? event.key === 'ArrowDown' : (event.key === 'ArrowRight') !== rightToLeft(list);
         const target = lists[lists.indexOf(list) + (forward ? 1 : -1)];
-        if (target) {
+        // At the first or last list, Up and Down in a row would otherwise open the menu.
+        if (target || inRow(list)) {
             event.preventDefault();
             event.stopPropagation();
+        }
+
+        if (target) {
             callDotNet(events, 'OnListKey', item.dataset.key, target.dataset.listId);
         }
     };
@@ -146,7 +198,8 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
                 hold(source);
             }
         },
-        // The item goes before the one under the pointer when it is over that item's first half, else after it.
+        // The item goes before the one under the pointer when it is over that item's first half, else after it. In a
+        // list on both axes, anywhere over the list points to its nearest item.
         onMove: event => {
             // Anywhere over one of this list's items counts, a list inside the item included.
             const element = list.ownerDocument.elementFromPoint(event.clientX, event.clientY);
@@ -161,13 +214,16 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
                 item = item.parentElement;
             }
 
+            if (!item?.matches(itemSelector) && onBothAxes(list) && list.contains(element)) {
+                item = nearest(list, event);
+            }
+
             if (!source || !item?.matches(itemSelector) || item === source) {
                 clearDrop();
                 return;
             }
 
-            const box = item.getBoundingClientRect();
-            const before = event.clientY < box.top + box.height / 2;
+            const before = beforeMiddle(list, item, event);
             const all = items();
             const from = all.indexOf(source);
             const slot = all.indexOf(item) + (before ? 0 : 1);

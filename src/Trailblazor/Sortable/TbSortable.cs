@@ -80,6 +80,18 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
     [Parameter]
     public string? ListId { get; set; }
 
+    /// <summary>Lays the items out in a row instead of a column, such as tags or thumbnails. A drag points to the
+    /// nearest item, Left and Right move an item one place in reading order, and in a <see cref="Group"/> Up and Down
+    /// move it to the previous or next list.</summary>
+    [Parameter]
+    public bool Row { get; set; }
+
+    /// <summary>Lets the items wrap onto more lines when they don't fit. With <see cref="Row"/>, they wrap into a grid
+    /// of cards; without it, a column wraps into more columns when its root has a fixed height (a block-size, not only
+    /// a maximum). A drag points to the nearest item, on another line too.</summary>
+    [Parameter]
+    public bool Wrap { get; set; }
+
     /// <summary>Turns off the handles, so the order can't change.</summary>
     [Parameter]
     public bool Disabled { get; set; }
@@ -312,8 +324,10 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         args => UserTransferAsync(IndexOf(IdOf(item)), peer, peer.Items.Count,
             args.Detail > 0 ? "pointer" : "keyboard", follow: true)) { List = peer.Label })];
 
-    private string? GroupHint =>
-        Group is null ? null : Labels.GroupHint ?? Labels.Hint ?? Localizer[TbStrings.SortableGroupHint];
+    // A plain column's handle takes the hint MoveHandle gives every handle.
+    private string? HandleHint => Group is not null ? Labels.GroupHint ?? Labels.Hint
+            ?? Localizer[Row ? TbStrings.SortableRowGroupHint : TbStrings.SortableGroupHint]
+        : Row ? Labels.Hint ?? Localizer[TbStrings.SortableRowHint] : null;
 
     private string HandleLabel(TItem item) =>
         string.Format(CultureInfo.CurrentCulture, Labels.Handle ?? Localizer[TbStrings.SortableHandle], TextOf(item));
@@ -339,7 +353,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         Peer(listId) is { } peer && peer.SlotOf(targetId, before) is { } to
             ? UserTransferAsync(IndexOf(id), peer, to, "pointer", follow: false) : Task.CompletedTask;
 
-    // Left and Right keep the item at its place in the previous or next list, or put it at the end of a shorter one.
+    // Left and Right, or Up and Down in a row, keep the item at its place in the previous or next list, or put it at
+    // the end of a shorter one.
     private Task OnListKeyAsync(string id, string listId) =>
         IndexOf(id) is >= 0 and var index && Peer(listId) is { } peer
             ? UserTransferAsync(index, peer, Math.Min(index, peer.Items.Count), "keyboard", follow: true)

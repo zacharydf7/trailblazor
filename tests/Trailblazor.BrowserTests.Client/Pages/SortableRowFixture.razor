@@ -1,0 +1,55 @@
+@page "/sortable-row"
+
+@* Items of one width, so the cards wrap three to a line and the second line ends short of the list's end, and the
+   signs, a column two items tall, wrap into a second column. *@
+<div style="display: flex; flex-direction: column; gap: 2rem; padding: 1rem">
+    <TbSortable TItem="string" Items="_photos" Label="Photos" Row OnMove="move => move.ApplyTo(_photos)"
+                CanMove="CheckAsync" Style="inline-size: max-content">
+        <ItemTemplate><span style="display: inline-block; inline-size: 4rem">@context</span></ItemTemplate>
+    </TbSortable>
+    <output data-testid="photos">@string.Join(", ", _photos)</output>
+
+    <TbSortable TItem="string" Items="_cards" Label="Cards" Row Wrap OnMove="move => move.ApplyTo(_cards)"
+                Style="inline-size: 30rem">
+        <ItemTemplate><span style="display: inline-block; inline-size: 6rem; block-size: 3rem">@context</span>
+        </ItemTemplate>
+    </TbSortable>
+    <output data-testid="cards">@string.Join(", ", _cards)</output>
+
+    <TbSortable TItem="string" Items="_signs" Label="Signs" Wrap OnMove="move => move.ApplyTo(_signs)"
+                Style="block-size: 6rem">
+        <ItemTemplate><span style="display: inline-block; inline-size: 6rem">@context</span></ItemTemplate>
+    </TbSortable>
+    <output data-testid="signs">@string.Join(", ", _signs)</output>
+
+    @foreach (var shelf in _shelves)
+    {
+        <TbSortable TItem="string" Items="shelf.Books" Label="@shelf.Name" Row Group="shelves" ListId="@shelf.Id"
+                    OnMove="Move" Style="inline-size: max-content">
+            <ItemTemplate>@context</ItemTemplate>
+        </TbSortable>
+        <output data-testid="@shelf.Id">@string.Join(", ", shelf.Books)</output>
+    }
+</div>
+
+@code {
+    private readonly List<string> _photos = ["Pine", "Lake", "Ridge", "Falls"];
+    private readonly List<string> _cards = ["North", "East", "South", "West", "Summit"];
+    private readonly List<string> _signs = ["Trailhead", "Ford", "Camp", "Saddle"];
+
+    private readonly Shelf[] _shelves =
+    [
+        new("top", "Top shelf", ["Maps", "Guides"]),
+        new("bottom", "Bottom shelf", ["Logs"]),
+    ];
+
+    private static Task<MoveCheck> CheckAsync(SortableMove<string> move) =>
+        Task.FromResult(move.Item == "Ridge" && move.To == 0 ? MoveCheck.Refuse("The cover photo stays first.")
+            : MoveCheck.Allow);
+
+    private void Move(SortableMove<string> move) => move.ApplyBetween(Books(move.FromList), Books(move.ToList));
+
+    private List<string> Books(string? id) => _shelves.Single(shelf => shelf.Id == id).Books;
+
+    private sealed record Shelf(string Id, string Name, List<string> Books);
+}

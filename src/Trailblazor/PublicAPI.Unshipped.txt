@@ -9574,3 +9574,9 @@ Trailblazor.TimelinePosition
 Trailblazor.TimelinePosition.Alternate = 2 -> Trailblazor.TimelinePosition
 Trailblazor.TimelinePosition.End = 0 -> Trailblazor.TimelinePosition
 Trailblazor.TimelinePosition.Start = 1 -> Trailblazor.TimelinePosition
+const Trailblazor.TbStrings.SortableRowGroupHint = "Sortable.RowGroupHint" -> string!
+Trailblazor.TbSortable<TItem>.Row.get -> bool
+Trailblazor.TbSortable<TItem>.Row.set -> void
+Trailblazor.TbSortable<TItem>.Wrap.get -> bool
+Trailblazor.TbSortable<TItem>.Wrap.set -> void
+const Trailblazor.TbStrings.SortableRowHint = "Sortable.RowHint" -> string!

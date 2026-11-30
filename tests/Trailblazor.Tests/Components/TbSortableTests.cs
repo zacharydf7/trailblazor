@@ -51,6 +51,34 @@ public class TbSortableTests : BunitContext
         Assert.Contains("Arrow keys", hint.TextContent);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    public void Render_ShouldMarkTheRootAndListWithTheLayout_WhenGivenRowOrWrap(bool row, bool wrap)
+    {
+        var cut = RenderRules(parameters => parameters.Add(list => list.Row, row).Add(list => list.Wrap, wrap));
+
+        var (root, list) = (cut.Find(".tb-sortable"), cut.Find("ul"));
+        Assert.Equal(row, root.ClassList.Contains("tb-sortable--row"));
+        Assert.Equal(wrap, root.ClassList.Contains("tb-sortable--wrap"));
+        Assert.Equal(row, list.HasAttribute("data-row"));
+        Assert.Equal(wrap, list.HasAttribute("data-wrap"));
+    }
+
+    [Theory]
+    [InlineData(null, "Left and Right move it, and Home and End move it to the start or end. Enter opens a menu of "
+        + "moves.")]
+    [InlineData("Arrows move it.", "Arrows move it.")]
+    public void Render_ShouldDescribeLeftAndRightAsTheMoveKeys_WhenTheListIsARow(string? labelsHint, string hint)
+    {
+        var cut = RenderRules(parameters => parameters.Add(list => list.Row, true)
+            .Add(list => list.Labels, new SortableLabels { Hint = labelsHint }));
+
+        Assert.Equal(hint, cut.Find($"#{Handles(cut)[0].GetAttribute("aria-describedby")}").TextContent.Trim());
+    }
+
     [Fact]
     public async Task Keys_ShouldMoveTheItemAndSaySo_WhenPressedOnItsHandle()
     {

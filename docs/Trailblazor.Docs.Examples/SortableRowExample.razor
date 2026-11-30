@@ -1,0 +1,26 @@
+<TbStack Gap="3">
+    @foreach (var day in _days)
+    {
+        <TbStack Gap="1">
+            <TbText TextStyle="TextStyle.Label">@day.Name</TbText>
+            <TbSortable TItem="string" Items="day.Stops" Label="@($"{day.Name} stops")" Row Group="weekend"
+                        ListId="@day.Id" OnMove="Move">
+                <ItemTemplate>@context</ItemTemplate>
+            </TbSortable>
+        </TbStack>
+    }
+</TbStack>
+
+@code {
+    private readonly Day[] _days =
+    [
+        new("saturday", "Saturday", ["Ford", "Lake", "Peak"]),
+        new("sunday", "Sunday", ["Mill", "Falls"]),
+    ];
+
+    private void Move(SortableMove<string> move) => move.ApplyBetween(Stops(move.FromList), Stops(move.ToList));
+
+    private List<string> Stops(string? id) => _days.Single(day => day.Id == id).Stops;
+
+    private sealed record Day(string Id, string Name, List<string> Stops);
+}

@@ -2370,6 +2370,15 @@ public static class TbStrings
     /// group.</summary>
     public const string SortableGroupHint = "Sortable.GroupHint";
 
+    /// <summary>"Left and Right move it, and Home and End move it to the start or end. Up and Down move it to the
+    /// previous or next list. Enter opens a menu of moves.": describes the move handle of a sortable list laid out in a
+    /// row that shares a group.</summary>
+    public const string SortableRowGroupHint = "Sortable.RowGroupHint";
+
+    /// <summary>"Left and Right move it, and Home and End move it to the start or end. Enter opens a menu of moves.":
+    /// describes the move handle of a sortable list laid out in a row.</summary>
+    public const string SortableRowHint = "Sortable.RowHint";
+
     /// <summary>"Move to {0}": a move handle's menu item that moves its item to the end of another list in its group,
     /// with that list's name.</summary>
     public const string SortableMoveToList = "Sortable.MoveToList";
@@ -3193,6 +3202,10 @@ public static class TbStrings
         [SortableMoved] = "{0} moved to position {1} of {2}.",
         [SortableGroupHint] = "Up and Down move it, and Home and End move it to the start or end. Left and Right move "
             + "it to the previous or next list. Enter opens a menu of moves.",
+        [SortableRowGroupHint] = "Left and Right move it, and Home and End move it to the start or end. Up and Down "
+            + "move it to the previous or next list. Enter opens a menu of moves.",
+        [SortableRowHint] =
+            "Left and Right move it, and Home and End move it to the start or end. Enter opens a menu of moves.",
         [SortableMoveToList] = "Move to {0}",
         [SortableMovedToList] = "{0} moved to {3}, position {1} of {2}.",
     }.ToFrozenDictionary();

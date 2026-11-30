@@ -7477,7 +7477,8 @@ public static class ExampleCatalog
             FullWidth = true,
             WhenToUse =
             [
-                "Use it when the order of a short list is what people are deciding.",
+                "Use it when the order of a short list is what people are deciding, in a column, a row such as tags "
+                    + "or photos, or a wrapping grid of cards.",
             ],
             WhenNotToUse =
             [
@@ -7485,7 +7486,8 @@ public static class ExampleCatalog
                 "To reorder nested items, use a [tree view](components/tree-view) with `OnMove`.",
             ],
             Related = ["data-grid", "tree-view", "list"],
-            RightToLeftKeys = "Left moves an item to the next list of its group, and Right to the one before.",
+            RightToLeftKeys = "In a column, Left moves an item to the next list of its group, and Right to the one "
+                + "before. In a row, Left moves it one place on and Right one place back; Up and Down don't swap.",
             Sections =
             [
                 new("order", "Put items in order", "`OnMove` gets each move and the app applies it. `CanMove` can "
@@ -7501,6 +7503,16 @@ public static class ExampleCatalog
                     + "`CanMove` of the list the item goes to; here, Hiked refuses a trail that hasn't been planned. "
                     + "An empty list that shares a group keeps room for one item and has a dashed outline, so it "
                     + "shows where an item can be dropped.", typeof(SortableGroupExample)),
+                new("row", "In a row", "`Row` lays the items out side by side, such as each day's stops here or a "
+                    + "strip of photos. Left and Right move an item one place in reading order, mirrored in "
+                    + "right-to-left text, and in a `Group` Up and Down move it to the previous or next list. A drag "
+                    + "points to the nearest item, and a line at its start or end edge marks where the item will land. "
+                    + "In a `Row`, the menu's Move up and Move down move the item one place back or on in reading "
+                    + "order; `Labels` can reword them.", typeof(SortableRowExample)),
+                new("wrap", "Wrapping cards", "`Wrap` lets the items wrap onto more lines when they don't fit. With "
+                    + "`Row`, they wrap into a grid of cards, as here; without it, a column wraps into more columns "
+                    + "when its root has a fixed height, a `block-size` rather than only a maximum. A drag points to the nearest item, on another line too, so a drop in a gap "
+                    + "or past the end of a short line still lands.", typeof(SortableWrapExample)),
                 new("content", "Your own content", "`ItemTemplate` draws each item, and long text wraps inside it. "
                     + "`ItemLabel` names the handle when items aren't strings, and `KeySelector` tells items apart as "
                     + "they move.", typeof(SortableContentExample)),
@@ -7512,19 +7524,27 @@ public static class ExampleCatalog
             Api = [typeof(TbSortable<>), typeof(SortableMove<>), typeof(MoveCheck), typeof(SortableLabels)],
             Keyboard =
             [
-                new(["Up", "Down"], "Moves the item one place, and focus stays on the handle.") { When = "On a handle" },
                 new(["Home", "End"], "Moves the item to the start or end.") { When = "On a handle" },
-                new(["Left", "Right"], "Moves the item to the same place in the list before or after it in its "
-                    + "`Group`, or to the end of a shorter one, and focus follows it.") { When = "On a handle" },
                 new(["Enter", "Space"], "Opens its menu: Move up, Move down, Move to the start and Move to the end, "
                     + "then Move to each other list of its `Group`.") { When = "On a handle" },
+                new(["Up", "Down"], "Moves the item one place, and focus stays on the handle.")
+                    { When = "On a handle in a column" },
+                new(["Left", "Right"], "Moves the item to the same place in the previous or next list of its "
+                    + "`Group`, or to the end of a shorter one, and focus follows it.")
+                    { When = "On a handle in a column" },
+                new(["Left", "Right"], "Moves the item one place back or on in reading order, and focus stays on the "
+                    + "handle.") { When = "On a handle in a `Row`" },
+                new(["Up", "Down"], "Moves the item to the same place in the previous or next list of its `Group`, "
+                    + "or to the end of a shorter one, and focus follows it. Without a `Group`, they open the menu.")
+                    { When = "On a handle in a `Row`" },
                 new(["Escape"], "Cancels a drag.") { When = "While dragging" },
             ],
             Labeling =
             [
                 "A `list` named by its `Label`.",
                 "Each item's handle is a menu `button` named \"Move\" followed by the item's text, and described by how "
-                    + "its keys work.",
+                    + "its keys work. In a `Row`, the description says Left and Right move the item, and with a "
+                    + "`Group` that Up and Down move it to the other lists.",
                 "`Labels` replaces the handle's name (with `{0}` for the item's text), its description, its menu's "
                     + "items and the announcement after a move (with `{0}` for the item's text, `{1}` for its new "
                     + "position and `{2}` for the number of items). `MoveToList` words the menu item for each other "
@@ -7550,8 +7570,10 @@ public static class ExampleCatalog
                     + "without having moved the item opens the handle's menu. A swipe on an item's content still "
                     + "scrolls the page.",
                 "A drop lands before or after the item under the pointer, shown by a line. Where it can't go, the line "
-                    + "is dashed, so it doesn't rely on color.",
-                "A drag held near the top or bottom of what scrolls keeps it scrolling, so a drop can reach any item.",
+                    + "is dashed, so it doesn't rely on color. In a `Row` or with `Wrap`, the pointer anywhere over "
+                    + "the list points to the nearest item, so a drop needn't hit an item exactly.",
+                "In a column, a drag held near the top or bottom of what scrolls keeps it scrolling, so a drop can "
+                    + "reach any item.",
             ],
             AppDuties =
             [
@@ -7562,6 +7584,9 @@ public static class ExampleCatalog
             [
                 new("A handle sits at the top of its item, so it stays there in a tall item; set "
                     + "`--tb-sortable-handle-align` to `center` to center it instead."),
+                new("A drag held near the side of a `Row` that scrolls sideways doesn't scroll it; only a drag near "
+                    + "the top or bottom of what scrolls does. Give a long row `Wrap` instead, so every item stays in "
+                    + "reach.") { Pitfall = true },
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -7589,7 +7614,8 @@ public static class ExampleCatalog
                     + "`page.Tb().Sortable(\"Trail alerts, first match wins\").MoveAsync(\"Storm warning\", 0)`, or "
                     + "`cut.Tb().Sortable()` in bUnit.",
                 "`DragBeforeAsync` and `DragAfterAsync` drag an item onto another item, and in Playwright each waits "
-                    + "for the app's answer.",
+                    + "for the app's answer. In a `Row`, they drop on the half of the item that comes first or last in "
+                    + "reading order, so they work in right-to-left pages too.",
                 "Between lists, `MoveToListAsync(\"Ridge loop\", \"Planned\")` moves an item through its handle's "
                     + "menu, and `DragToListAsync` drags it there.",
                 "The helpers name an item by `ItemLabel`, or by its text when the list has none, so give a list "
@@ -7599,7 +7625,8 @@ public static class ExampleCatalog
                 "Without the helpers, press keys on a handle, found as `GetByRole(AriaRole.Button, new() { Name = "
                     + "\"Move Storm warning\" })`, and check the order the app shows.",
                 "To drag without the helpers, move the mouse from the handle to the lower half of the item it should "
-                    + "follow.",
+                    + "follow, or in a `Row` to the half that comes last in reading order: the right half, or the left "
+                    + "in right-to-left text.",
                 "A handle gets `data-ready`, and its keys start working, once it's focused, pointed at or clicked: "
                     + "wait for `[data-ready], [data-attach-on-use]`, focus it, then wait for `data-ready`.",
                 "In bUnit, the sortable's own `MoveAsync(from, to)` moves an item as an app's button would: it asks "

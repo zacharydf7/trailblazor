@@ -6,10 +6,12 @@
 @* The script sets data-ready here once the drags and keys are heard, which tests wait for. *@
 <div @attributes="AdditionalAttributes" style="@Styles.Join(ItemSizeStyle, Style)"
      class="@ClassNames.Join("tb-sortable", Disabled ? "tb-sortable--disabled" : null,
-         ItemSize is null ? null : "tb-sortable--virtual", Class)">
+         ItemSize is null ? null : "tb-sortable--virtual", Row ? "tb-sortable--row" : null,
+         Wrap ? "tb-sortable--wrap" : null, Class)">
     @* Safari drops a list's semantics when its markers are hidden, so the role is set as well. *@
     <ul @ref="_list" role="list" aria-label="@Label" data-part="list" data-sortable
         data-commits="@_answered" data-group="@Group" data-list-id="@ListId" data-item-size="@ItemSizeText"
+        data-row="@Row" data-wrap="@Wrap"
         class="@ClassNames.Join("tb-sortable__list", Items.Count == 0 ? "tb-sortable__list--empty" : null)">
         @{ var next = 0; }
         @* Every spacer comes from the one <li> below: a keyed spacer that moves between two places in this markup
@@ -36,7 +38,7 @@
                 @((RenderFragment)(handle => MoveHandle.Add(handle, 0, HandleLabel(item), at, Items.Count, Disabled,
                     Labels, Localizer,
                     (to, args) => UserMoveAsync(item, to, args.Detail > 0 ? "pointer" : "keyboard"),
-                    Group is null ? null : () => MoveTargets(item), GroupHint)))
+                    Group is null ? null : () => MoveTargets(item), HandleHint)))
                 <div class="tb-sortable__content">@ItemTemplate(item)</div>
             </li>
         }

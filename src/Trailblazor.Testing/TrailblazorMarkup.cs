@@ -7107,18 +7107,18 @@ public sealed class TbSortableDriver
     }
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle onto the top half of the item
-    /// <paramref name="target"/>, to move it just before that item, reporting the drag and the drop as the list's
-    /// script would.</summary>
+    /// <paramref name="target"/>, or in a list with <c>Row</c> the half that comes first in reading order, to move it
+    /// just before that item, reporting the drag and the drop as the list's script would.</summary>
     public async Task DragBeforeAsync(string item, string target) => await DragAsync(item, target, before: true);
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle onto the bottom half of the item
-    /// <paramref name="target"/>, to move it just after that item, reporting the drag and the drop as the list's
-    /// script would.</summary>
+    /// <paramref name="target"/>, or in a list with <c>Row</c> the half that comes last in reading order, to move it
+    /// just after that item, reporting the drag and the drop as the list's script would.</summary>
     public async Task DragAfterAsync(string item, string target) => await DragAsync(item, target, before: false);
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle into the list labeled
-    /// <paramref name="list"/> in its group, onto the top half of the item <paramref name="before"/> to land just
-    /// before it, or below that list's last item (onto the list itself when it's empty) when
+    /// <paramref name="list"/> in its group, onto the first half of the item <paramref name="before"/> to land just
+    /// before it, or onto the last half of that list's last item (onto the list itself when it's empty) when
     /// <paramref name="before"/> is null, reporting the drag and the drop as the lists' script would. Throws when
     /// either list is disabled, when no other list in its group has that label, or when the item
     /// <paramref name="before"/> isn't there.</summary>

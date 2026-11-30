@@ -13177,6 +13177,28 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         list-style: none;
     }
 
+    /* A row's drop line stands at an item's start or end edge, and the start is the right edge in right-to-left
+       text. */
+    .tb-sortable--row > .tb-sortable__list {
+        --_tb-sortable-edge: 2px;
+        flex-direction: row;
+    }
+
+    .tb-sortable--row > .tb-sortable__list:dir(rtl) {
+        --_tb-sortable-edge: -2px;
+    }
+
+    /* A column wraps only within a height, which the app sets on the root. */
+    .tb-sortable--wrap > .tb-sortable__list {
+        flex-wrap: wrap;
+        block-size: 100%;
+    }
+
+    /* Items side by side don't line up as a column's do, so each shows its edge. */
+    :where(.tb-sortable--row, .tb-sortable--wrap) > .tb-sortable__list > .tb-sortable__item {
+        border: 1px solid var(--tb-border-subtle);
+    }
+
     .tb-sortable__item {
         display: flex;
         align-items: center;
@@ -13260,6 +13282,14 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         outline-offset: -2px;
     }
 
+    .tb-sortable--row > .tb-sortable__list > .tb-sortable__item[data-drop="before"]:not([data-drop-refused]) {
+        box-shadow: inset var(--_tb-sortable-edge) 0 0 var(--_tb-sortable-drop);
+    }
+
+    .tb-sortable--row > .tb-sortable__list > .tb-sortable__item[data-drop="after"]:not([data-drop-refused]) {
+        box-shadow: inset calc(-1 * var(--_tb-sortable-edge)) 0 0 var(--_tb-sortable-drop);
+    }
+
     /* A list that shares a group keeps room for one item when empty, so an item can be dragged into it, and an item
        dragged into an empty list outlines the list. */
     .tb-sortable__list[data-group] {
@@ -13317,6 +13347,20 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         }
 
         .tb-sortable__item[data-drop-refused] {
+            border-style: dashed;
+        }
+
+        .tb-sortable--row > .tb-sortable__list > .tb-sortable__item[data-drop="before"] {
+            border-block-start: 1px solid var(--tb-border-subtle);
+            border-inline-start: 2px solid Highlight;
+        }
+
+        .tb-sortable--row > .tb-sortable__list > .tb-sortable__item[data-drop="after"] {
+            border-block-end: 1px solid var(--tb-border-subtle);
+            border-inline-end: 2px solid Highlight;
+        }
+
+        .tb-sortable--row > .tb-sortable__list > .tb-sortable__item[data-drop-refused] {
             border-style: dashed;
         }
 

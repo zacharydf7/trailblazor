@@ -39,11 +39,13 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
         + " : items.length; }");
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle onto the top half of the item
-    /// <paramref name="target"/>, to move it just before that item, and waits for the app's answer.</summary>
+    /// <paramref name="target"/>, or in a list with <c>Row</c> the half that comes first in reading order, to move it
+    /// just before that item, and waits for the app's answer.</summary>
     public Task DragBeforeAsync(string item, string target) => DragAsync(item, target, before: true);
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle onto the bottom half of the item
-    /// <paramref name="target"/>, to move it just after that item, and waits for the app's answer.</summary>
+    /// <paramref name="target"/>, or in a list with <c>Row</c> the half that comes last in reading order, to move it
+    /// just after that item, and waits for the app's answer.</summary>
     public Task DragAfterAsync(string item, string target) => DragAsync(item, target, before: false);
 
     /// <summary>Moves the item named <paramref name="item"/> to the end of the list labeled <paramref name="list"/> in
@@ -65,8 +67,8 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
         });
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle into the list labeled
-    /// <paramref name="list"/> in its group, onto the top half of the item <paramref name="before"/> to land just
-    /// before it, or below that list's last item (onto the list itself when it's empty) when
+    /// <paramref name="list"/> in its group, onto the first half of the item <paramref name="before"/> to land just
+    /// before it, or onto the last half of that list's last item (onto the list itself when it's empty) when
     /// <paramref name="before"/> is null, and waits for the app's answer. Throws when either list is disabled, when
     /// no other list in its group has that label, or when the item <paramref name="before"/> isn't there.</summary>
     public async Task DragToListAsync(string item, string list, string? before = null)
@@ -184,7 +186,8 @@ internal static class HandleMoves
     }
 
     // Drags the handle onto the target, at the fraction at of the target's height, in the handle's column when
-    // alongSource or else the target's, and waits for the app's answer when answered.
+    // alongSource or else the target's, and waits for the app's answer when answered. In a sortable list with Row, at
+    // runs along the target's width in reading order instead, and with Wrap the drop is in the target's column.
     public static async Task DragOntoAsync(ILocator ready, ILocator answers, ILocator trigger, ILocator target,
         float at, bool alongSource, bool answered, string name)
     {
@@ -201,23 +204,35 @@ internal static class HandleMoves
             var start = (await trigger.BoundingBoxAsync())!;
             const string middle =
                 "element => element.getBoundingClientRect().left + element.getBoundingClientRect().width / 2";
+            // A fraction that runs along a row in reading order is measured from the right in right-to-left text.
+            var layout = await target.EvaluateAsync<string>("""
+                target => {
+                    const list = target.matches('[data-sortable]') ? target : target.parentElement;
+                    return list?.hasAttribute('data-row') ? (getComputedStyle(list).direction === 'rtl' ? 'rtl' : 'row')
+                        : list?.hasAttribute('data-wrap') ? 'wrap' : 'column';
+                }
+                """);
+            var sideways = layout is "row" or "rtl";
+            var along = layout == "rtl" ? 1 - at : at;
+            alongSource &= layout == "column";
             var x = await trigger.EvaluateAsync<double>(middle);
             var dropX = alongSource ? x : await target.EvaluateAsync<double>(middle);
             const string underPointer = """
-                (element, [x, at]) => {
+                (element, [x, at, sideways]) => {
                     const box = element.getBoundingClientRect();
-                    return element.contains(document.elementFromPoint(x, box.top + box.height * at));
+                    return element.contains(sideways ? document.elementFromPoint(box.left + box.width * at,
+                        box.top + box.height / 2) : document.elementFromPoint(x, box.top + box.height * at));
                 }
                 """;
-            if (!await trigger.EvaluateAsync<bool>(underPointer, new[] { x, 0.5 })
-                || !await target.EvaluateAsync<bool>(underPointer, new[] { dropX, (double)at }))
+            if (!await trigger.EvaluateAsync<bool>(underPointer, new object[] { x, 0.5, false }) || !await target
+                .EvaluateAsync<bool>(underPointer, new object[] { dropX, (double)along, sideways }))
             {
                 throw new InvalidOperationException($"\"{name}\" can't be dragged there: its handle or its target is "
                     + "out of view or covered. Move it with MoveAsync, or MoveRowAsync for a grid's row.");
             }
 
-            await PointerDrag.DragAsync(trigger.Page, start, async () => (await target.BoundingBoxAsync())!, at,
-                alongSource);
+            await PointerDrag.DragAsync(trigger.Page, start, async () => (await target.BoundingBoxAsync())!, along,
+                alongSource, sideways: sideways);
             return answered;
         });
     }
