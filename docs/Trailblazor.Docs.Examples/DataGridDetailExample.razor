@@ -1,5 +1,6 @@
+<TbSwitch Label="One trail's stages at a time" @bind-Value="_single" />
 <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trails and their stages" KeySelector="trail => trail.Id"
-            RowLabel="trail => trail.Name" CellNavigation @bind-ExpandedItems="_open" SingleDetail>
+            RowLabel="trail => trail.Name" CellNavigation @bind-ExpandedItems="_open" SingleDetail="_single">
     <ChildContent>
         <TbColumn Field="trail => trail.Name" />
         <TbColumn Field="trail => trail.Region" />
@@ -27,6 +28,7 @@
     ];
 
     private IReadOnlyCollection<Trail> _open = [];
+    private bool _single;
 
     private sealed record Stage(string Name, double LengthKm);
 

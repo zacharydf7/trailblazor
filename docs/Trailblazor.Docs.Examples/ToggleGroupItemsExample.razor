@@ -1,9 +1,9 @@
 <TbStack Gap="2">
     <TbMultiToggleGroup @bind-Value="_layers" AriaLabel="Show on map">
-        <TbToggleItem Value="@("Camps")" Text="Camps" Icon="ExampleIcons.Check" />
-        <TbToggleItem Value="@("Water")">
-            Water <TbBadge Count="4" Label="4 sources" Tone="Tone.Neutral" />
+        <TbToggleItem Value="@("Camps")" Icon="ExampleIcons.Check">
+            Camps <TbBadge Count="12" Label="12 sites" Tone="Tone.Neutral" />
         </TbToggleItem>
+        <TbToggleItem Value="@("Water")" Text="Water" />
         <TbToggleItem Value="@("Rangers")" Text="Rangers" Disabled />
         <TbToggleItem Value="@("Alerts")" Icon="ExampleIcons.Bell" AriaLabel="Alerts" />
     </TbMultiToggleGroup>

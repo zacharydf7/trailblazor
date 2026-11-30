@@ -2,7 +2,7 @@
     <TbMultiTreeSelect TItem="Area" TKey="string" Label="Day trips" Items="Areas" KeySelector="area => area.Id"
                        ItemText="area => area.Name" ChildrenSelector="area => area.Children" MaxSelected="3"
                        HelperText="Pick up to three. A region you check counts too, along with each trip in it."
-                       Placeholder="No trips yet"
+                       Placeholder="No trips yet" InitialExpandDepth="1"
                        @bind-Value="_trips" />
     <output aria-label="Chosen trips">
         @(_trips.Count == 0 ? "None yet." : $"Chosen: {string.Join(", ", _trips)}.")

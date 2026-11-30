@@ -4253,7 +4253,7 @@ public static class ExampleCatalog
                     + "the place of `AriaLabel`. `HelperText` shows under them, and screen readers read it with the "
                     + "group.", typeof(ToggleGroupLabelExample)),
                 new("items", "Items", "In either group, an item shows its `Text`, or `ChildContent` for richer "
-                    + "content, such as Water's count here. It can have an `Icon` or be `Disabled`, and one with only "
+                    + "content, such as Camps' count here. It can have an `Icon` or be `Disabled`, and one with only "
                     + "an icon needs an `AriaLabel`.",
                     typeof(ToggleGroupItemsExample)),
                 new("clearable", "Clearable", "`Clearable` lets people clear a `TbToggleGroup` by pressing its pressed "
@@ -10582,8 +10582,7 @@ public static class ExampleCatalog
                     + "while checks cascade; the checkbox checks the items inside it, including those that load "
                     + "later, but the heading isn't part of the value. The value lists keys in tree order, except "
                     + "that with `LoadChildren` the keys of loaded items come after the rest. The filter, "
-                    + "`LoadChildren` and `UnmatchedText` work as they do for one item. `InitialExpandDepth` sets "
-                    + "how many levels start open, here one.",
+                    + "`LoadChildren` and `UnmatchedText` work as they do for one item.",
                     typeof(MultiTreeSelectExample)),
                 new("limit", "A limit on choices", "`MaxSelected` caps how many items a `TbMultiTreeSelect` takes. "
                     + "Each item whose check would pass the limit is disabled until another is unchecked. With "
@@ -10594,7 +10593,8 @@ public static class ExampleCatalog
                     + "items can be checked one at a time. With `LoadChildren`, a heading checked before its items "
                     + "load is unchecked again if they don't all fit. Screen readers hear when the limit is reached. A "
                     + "`TbSmartPaste` skips any item that would pass the limit. A value the app sets isn't held to "
-                    + "it, so check the limit on the server too.",
+                    + "it, so check the limit on the server too. `InitialExpandDepth` sets how many levels start open, "
+                    + "here one.",
                     typeof(MultiTreeSelectLimitExample)),
                 new("required", "Required", "`Required` shows a marker, and screen readers hear the field as "
                     + "required. Once the field is changed or its form validates, a message shows while nothing is "
@@ -14678,9 +14678,10 @@ public static class ExampleCatalog
                     + "default.", typeof(PopoverSizeExample)),
                 new("custom-trigger", "A custom trigger", "Put `@attributes=\"context.Attributes\"` on your own "
                     + "button inside `Trigger`. It takes the place of the popover's button and gets the built-in "
-                    + "trigger's behavior and attributes. Without a `Title`, the trigger names the panel; "
-                    + "`PanelLabelledBy` takes the id of an element that names it better, here \"Your account\" in "
-                    + "place of the person's name.", typeof(PopoverTriggerExample)),
+                    + "trigger's behavior and attributes.", typeof(PopoverTriggerExample)),
+                new("panel-name", "Naming the panel", "Without a `Title`, the trigger names the panel. When the "
+                    + "trigger's text would make a poor name, such as a current setting, `PanelLabelledBy` takes the "
+                    + "id of an element that names it better, here Distance units.", typeof(PopoverPanelNameExample)),
                 new("disabled", "Disabled", "`Disabled` turns off a popover's trigger, built in or custom, so neither "
                     + "a click, the keyboard nor the pointer resting on it opens the panel.",
                     typeof(PopoverDisabledExample)),
@@ -15970,8 +15971,9 @@ public static class ExampleCatalog
                     + "arrow keys reach them like any other row.", typeof(DataGridPinnedRowsExample)),
                 new("detail-rows", "Detail rows", "`DetailTemplate` starts each row with a button that opens a row of "
                     + "details under it, here another grid of the trail's stages. `@bind-ExpandedItems` "
-                    + "tells you which rows are open and opens them from code, and `SingleDetail` keeps one open at "
-                    + "a time. With cell navigation, the arrow keys reach the details as one wide cell: Enter goes "
+                    + "tells you which rows are open and opens them from code, and `SingleDetail`, which the switch "
+                    + "here turns on, keeps one open at a time. With cell navigation, the arrow keys reach the "
+                    + "details as one wide cell: Enter goes "
                     + "into them and Escape comes back out. They keep their own Tab stops, so a grid inside them "
                     + "works as it would anywhere. A grid that virtualizes its rows can't show details.",
                     typeof(DataGridDetailExample)),
