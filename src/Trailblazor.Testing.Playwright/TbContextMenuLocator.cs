@@ -65,7 +65,7 @@ public sealed class TbContextMenuLocator
 
         var menu = _target.Locator(":scope > [role=menu]");
         // A data-open left from the last opening would pass the wait below before this opening's items are drawn.
-        if (await menu.IsVisibleAsync())
+        if (await Scope.IsOpenAsync(menu))
         {
             await menu.PressAsync("Escape");
             await Assertions.Expect(menu).ToBeHiddenAsync();

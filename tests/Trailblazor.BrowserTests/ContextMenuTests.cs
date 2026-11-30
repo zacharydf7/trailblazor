@@ -17,6 +17,8 @@ public class ContextMenuTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         var menu = Menu(page, "Trail actions");
         await Expect(menu).ToBeVisibleAsync();
+        // The menu moves a few pixels as it fades in, so it is measured once it has stopped.
+        await WaitForFadesAsync(page);
         var placed = (await menu.BoundingBoxAsync())!;
         Assert.Equal(x, placed.X, tolerance: 1);
         Assert.Equal(y, placed.Y, tolerance: 1);
@@ -111,6 +113,7 @@ public class ContextMenuTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         var menu = Menu(page, "Trail actions");
         await Expect(menu.GetByRole(AriaRole.Menuitem, new() { Name = "Rename Ridge loop" })).ToBeFocusedAsync();
+        await WaitForFadesAsync(page);
         var (button, placed) = ((await ridge.BoundingBoxAsync())!, (await menu.BoundingBoxAsync())!);
         Assert.Equal(button.X, placed.X, tolerance: 1);
         Assert.Equal(button.Y + button.Height, placed.Y, tolerance: 1);
@@ -250,6 +253,8 @@ public class ContextMenuTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Mouse.ClickAsync(x, y, new() { Button = MouseButton.Right });
 
+        await Expect(Menu(page, "Trail actions")).ToBeVisibleAsync();
+        await WaitForFadesAsync(page);
         var placed = (await Menu(page, "Trail actions").BoundingBoxAsync())!;
         Assert.Equal(x, placed.X + placed.Width, tolerance: 1);
         Assert.Equal(y, placed.Y + placed.Height, tolerance: 1);
@@ -319,6 +324,8 @@ public class ContextMenuTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.Mouse.ClickAsync(x, y, new() { Button = MouseButton.Right });
 
+        await Expect(Menu(page, "Right to left")).ToBeVisibleAsync();
+        await WaitForFadesAsync(page);
         var placed = (await Menu(page, "Right to left").BoundingBoxAsync())!;
         Assert.Equal(x, placed.X + placed.Width, tolerance: 1);
         Assert.Equal(y, placed.Y, tolerance: 1);

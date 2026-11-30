@@ -135,6 +135,8 @@ public class SelectTests(BrowserFixture fixture) : SelectKeysTests(fixture)
 
         await Combobox(page).ClickAsync();
         await Expect(listbox).ToHaveAttributeAsync("data-side", "bottom");
+        // The list moves a few pixels as it fades in, so it is measured once it has stopped.
+        await WaitForFadesAsync(page);
 
         var control = page.Locator("[data-part=control]").Filter(new() { Has = Combobox(page) });
         var controlBox = await control.BoundingBoxAsync();

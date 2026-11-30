@@ -53,6 +53,7 @@ Familiar apps: the folder picker in Google Drive's move dialog, the category pic
 - [x] Clicking the label opens the tree, as a click on the field's button does. `TbTreeSelectTests.Render_ShouldNameTheButtonByItsLabelAndChoice_WhenShown`
 - [x] A read-only field stays focusable and shows its choice, but opens nothing; a disabled one can't be focused. `TbTreeSelectTests.Render_ShouldShowAFocusableButtonThatOpensNothing_WhenReadOnly`, `TbTreeSelectTests.Render_ShouldDisableTheButton_WhenDisabled`
 - [x] `Start` and `End` content sit in the box before and after the trigger, on a static page too. `FieldAdornmentTests.Render_ShouldPutTheAppsStartAndEndFirstInTheBoxsSlots_WhenGivenStartAndEnd`
+- [x] The panel fades in, starting a few pixels nearer what opened it, and in Chrome and Edge fades out once closed, inert; with reduced motion it opens and closes at once. `trailblazor.css`
 
 ## Screen readers
 

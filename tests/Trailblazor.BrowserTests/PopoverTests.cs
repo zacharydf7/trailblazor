@@ -19,6 +19,8 @@ public class PopoverTests(BrowserFixture fixture) : BrowserTest(fixture)
         await trigger.ClickAsync();
         // The panel is placed in the frame after it opens, and gets data-side once it is.
         await Expect(panel).ToHaveAttributeAsync("data-side", "bottom");
+        // The panel moves a few pixels as it fades in, so it is measured once it has stopped.
+        await WaitForFadesAsync(page);
 
         var (button, box) = ((await trigger.BoundingBoxAsync())!, (await panel.BoundingBoxAsync())!);
         Assert.Equal(button.Width, box.Width, tolerance: 1);
@@ -156,6 +158,7 @@ public class PopoverTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(panel.GetByLabel("Only open items")).ToBeFocusedAsync();
         // The panel is placed in the frame after it opens, and gets data-side once it is.
         await Expect(panel).ToHaveAttributeAsync("data-side", "bottom");
+        await WaitForFadesAsync(page);
         var (button, box) = ((await trigger.BoundingBoxAsync())!, (await panel.BoundingBoxAsync())!);
         Assert.True(box.Y >= button.Y + button.Height, "The panel should open below its trigger.");
 

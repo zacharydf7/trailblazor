@@ -966,6 +966,54 @@
             color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard);
     }
 
+    /* A popup fades in and moves a few pixels away from its anchor; a tooltip only fades. */
+    :where(.tb-menu__list, .tb-popover__panel, .tb-select__popup, .tb-select__listbox[popover], .tb-date-range__panel,
+        .tb-tooltip) {
+        transition: opacity var(--tb-motion-duration-fast) var(--tb-motion-easing-emphasized),
+            translate var(--tb-motion-duration-fast) var(--tb-motion-easing-emphasized);
+    }
+
+    @starting-style {
+        :where(.tb-menu__list, .tb-popover__panel, .tb-select__popup, .tb-select__listbox[popover],
+            .tb-date-range__panel, .tb-tooltip):popover-open {
+            opacity: 0;
+        }
+
+        /* A popup placed below its anchor, or at a point, as a context menu is. */
+        :where(.tb-menu__list, .tb-popover__panel, .tb-select__popup, .tb-select__listbox[popover],
+            .tb-date-range__panel):popover-open {
+            translate: 0 calc(-1 * var(--tb-space-1));
+        }
+
+        :where(.tb-menu__list, .tb-popover__panel, .tb-select__popup, .tb-select__listbox[popover],
+            .tb-date-range__panel)[data-side="top"]:popover-open {
+            translate: 0 var(--tb-space-1);
+        }
+
+        :where(.tb-menu__list, .tb-popover__panel, .tb-select__popup, .tb-select__listbox[popover],
+            .tb-date-range__panel):is([data-side="start"]:dir(ltr), [data-side="end"]:dir(rtl)):popover-open {
+            translate: var(--tb-space-1) 0;
+        }
+
+        :where(.tb-menu__list, .tb-popover__panel, .tb-select__popup, .tb-select__listbox[popover],
+            .tb-date-range__panel):is([data-side="end"]:dir(ltr), [data-side="start"]:dir(rtl)):popover-open {
+            translate: calc(-1 * var(--tb-space-1)) 0;
+        }
+    }
+
+    /* A closing popup fades out before it leaves the top layer, inert so focus, presses and screen readers pass it
+       by. A browser that can't keep it in the top layer, or make it inert, closes it at once. */
+    @supports (overlay: auto) and (interactivity: inert) {
+        :where(.tb-menu__list, .tb-popover__panel, .tb-select__popup, .tb-select__listbox[popover],
+            .tb-date-range__panel, .tb-tooltip):not(:popover-open) {
+            opacity: 0;
+            interactivity: inert;
+            transition: opacity var(--tb-motion-duration-fast) var(--tb-motion-easing-standard),
+                display var(--tb-motion-duration-fast) allow-discrete,
+                overlay var(--tb-motion-duration-fast) allow-discrete;
+        }
+    }
+
     .tb-text {
         margin: 0;
         font-family: inherit;

@@ -31,6 +31,11 @@ internal static class Scope
     public static ILocator ByRole(ILocator scope, AriaRole role, string? name) =>
         name is null ? scope.GetByRole(role) : scope.GetByRole(role, new() { Name = name, Exact = true });
 
+    // A closed popup stays on screen while it fades out, so it counts as open only while the browser has it open.
+    public static async Task<bool> IsOpenAsync(ILocator popup) => await popup.IsVisibleAsync()
+        && await popup.EvaluateAllAsync<bool>(
+            "found => found.some(popup => !popup.closest('[popover]:not(:popover-open)'))");
+
     // A component's name for a message, or nothing for one found without a name.
     public static string Called(string? name) => name is null ? "" : $" \"{name}\"";
 
@@ -566,7 +571,7 @@ public sealed class TbPopoverLocator(ILocator scope, string trigger)
     public async Task<ILocator> OpenAsync()
     {
         var panel = await ReadyPanelAsync();
-        if (!await panel.IsVisibleAsync())
+        if (!await Scope.IsOpenAsync(panel))
         {
             await Trigger.ClickAsync();
         }
@@ -580,7 +585,7 @@ public sealed class TbPopoverLocator(ILocator scope, string trigger)
     public async Task CloseAsync()
     {
         var panel = await ReadyPanelAsync();
-        if (await panel.IsVisibleAsync())
+        if (await Scope.IsOpenAsync(panel))
         {
             await scope.Page.Keyboard.PressAsync("Escape");
             await Assertions.Expect(panel).ToBeHiddenAsync();
@@ -809,8 +814,8 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     /// </summary>
     public async Task<OptionInfo> OptionAsync(string name) => await Choices.DescribeAsync(await ListAsync(), name);
 
-    /// <summary>Whether the select's list is showing.</summary>
-    public async Task<bool> IsOpenAsync() => await (await ListboxAsync(Control)).IsVisibleAsync();
+    /// <summary>Whether the select's list is open. One still fading out after it closed isn't.</summary>
+    public async Task<bool> IsOpenAsync() => await Scope.IsOpenAsync(await ListboxAsync(Control));
 
     /// <summary>Opens the select's list, as pressing Down on it does, and waits until it shows. A statically rendered,
     /// disabled or read-only select throws, since its list can't open.</summary>
@@ -828,7 +833,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
 
         var listbox = await ListboxAsync(control);
         // The keyboard opens the list, since a click could land on a chip's remove button.
-        if (!await listbox.IsVisibleAsync())
+        if (!await Scope.IsOpenAsync(listbox))
         {
             await control.FocusAsync();
             await control.PressAsync("ArrowDown");
@@ -842,7 +847,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     public async Task CloseAsync()
     {
         var listbox = await ListboxAsync(Control);
-        if (await listbox.IsVisibleAsync())
+        if (await Scope.IsOpenAsync(listbox))
         {
             // Focus may be in a filterable select's filter box, which closes the list on Escape too.
             await scope.Page.Keyboard.PressAsync("Escape");
@@ -954,7 +959,7 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
         }
 
         // A multiple select stays open for more choices.
-        if (await (await ListboxAsync(control)).IsVisibleAsync())
+        if (await Scope.IsOpenAsync(await ListboxAsync(control)))
         {
             await control.PressAsync("Escape");
         }

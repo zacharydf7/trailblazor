@@ -324,7 +324,9 @@ public class TooltipTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.GetByRole(AriaRole.Button, new() { Name = "Forward" }).HoverAsync();
 
         await Expect(goesOn).ToBeVisibleAsync();
-        Assert.False(await lingers.IsVisibleAsync());
+        // It may still be fading out, but it has closed.
+        Assert.False(await lingers.EvaluateAllAsync<bool>(
+            "found => found.some(tooltip => tooltip.matches(':popover-open'))"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

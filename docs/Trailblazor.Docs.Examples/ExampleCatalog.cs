@@ -9212,6 +9212,7 @@ public static class ExampleCatalog
                     + "text area can't be a combobox, so it stays a text box, and screen readers hear the count of "
                     + "suggestions instead.",
                 "A mention goes in through the browser's own editing, so undo takes it out again, as for typing.",
+                "The list fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
@@ -10428,6 +10429,7 @@ public static class ExampleCatalog
                 "With `Chips`, the remove buttons are for the pointer, and options can still be deselected in the list.",
                 "With `Filterable`, the select says it opens a dialog with `aria-haspopup=\"dialog\"`. Opening it "
                     + "moves focus to a filter box above the list, a `combobox` with `aria-autocomplete=\"list\"`.",
+                "The list fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
@@ -10668,6 +10670,7 @@ public static class ExampleCatalog
                     + "does.",
                 "Its combobox opens a dialog holding a tree, one of the popups the combobox pattern allows, and "
                     + "focus moves into the dialog instead of staying on the field with an active descendant.",
+                "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
@@ -10872,6 +10875,7 @@ public static class ExampleCatalog
                 "The input has `aria-autocomplete=\"list\"` and controls a `listbox` of `option`s. Up and Down move "
                     + "through the list, not the caret.",
                 "A suggestion `ItemDisabled` marks has `aria-disabled`, so screen readers say it's unavailable.",
+                "The list fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -10989,6 +10993,7 @@ public static class ExampleCatalog
                 "Focus stays in the input, and `aria-activedescendant` names the active choice in whichever list "
                     + "it's in.",
                 "In a right-to-left page, Left opens the next list and Right goes back, following the layout.",
+                "The popup fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -11240,6 +11245,7 @@ public static class ExampleCatalog
                 "The saturation and brightness pad is for the pointer; the Hue, Saturation, Brightness and Opacity "
                     + "sliders and the Red, Green and Blue boxes give keyboard and screen reader users the same "
                     + "control.",
+                "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -11711,6 +11717,7 @@ public static class ExampleCatalog
                 "The popover holds a [calendar](components/calendar) and opens on the side with more room, so the "
                     + "keys, views, day names and forced-colors look are the calendar's; `Labels.Calendar.Selected` "
                     + "words the \"selected\" its chosen day adds.",
+                "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
@@ -11826,6 +11833,7 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "The box and its list follow the WAI-ARIA combobox pattern, with a listbox popup.",
+                "The list fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
@@ -11968,6 +11976,7 @@ public static class ExampleCatalog
                     + "follow the WAI-ARIA combobox pattern, as a [time picker](components/time-picker) does. The "
                     + "calendar's chosen day adds \"selected\" to its name, which `Labels.Calendar.Selected` words.",
                 "A message from typing marks only the box it is about as invalid.",
+                "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
@@ -12152,6 +12161,7 @@ public static class ExampleCatalog
                 "In forced-colors mode, such as Windows high contrast, the range's days take the system's highlight, "
                     + "its first and last days add an outline, and the range previewed up to the pointer or focus has "
                     + "only a dashed outline, so it can't be taken for a chosen range. Today is underlined.",
+                "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
@@ -13153,6 +13163,7 @@ public static class ExampleCatalog
                     + "shown for keyboard focus or held open with `Open`.",
                 "In forced-colors mode, such as Windows high contrast, the tooltip loses its dark fill, so it takes a "
                     + "border.",
+                "A tooltip fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
@@ -13322,6 +13333,8 @@ public static class ExampleCatalog
                 "Choosing an item gives focus back to the trigger. If the item's handler removes the trigger, such as "
                     + "a Delete item that removes the trigger's row, focus moves to the first control in what took its "
                     + "place, such as the next row, instead of falling to the page.",
+                "The menu fades in, and in Chrome and Edge fades out too, and its items' fills fade as they are "
+                    + "pointed at; reduced motion makes all of it immediate.",
             ],
             AppDuties =
             [
@@ -13452,6 +13465,7 @@ public static class ExampleCatalog
             [
                 "In right-to-left text, Left moves to the next menu.",
                 "With one menu open, pointing at another opens it instead, as desktop menubars do.",
+                "Each menu fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
@@ -13570,6 +13584,7 @@ public static class ExampleCatalog
                 "Choosing an item gives focus back to what the menu was opened on. If the item's handler removes it, "
                     + "focus moves to the control that took its place, or the one before it, instead of falling to the "
                     + "page.",
+                "The menu fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             Modes = new(ModeSupport.None, ModeSupport.None),
             BeforeInteractive =
@@ -14715,6 +14730,7 @@ public static class ExampleCatalog
             [
                 "A click elsewhere closes the panel. Escape works on a panel opened by `OpenOnHover` too, as WCAG "
                     + "1.4.13 asks.",
+                "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [
@@ -14817,6 +14833,7 @@ public static class ExampleCatalog
             [
                 "Focus lands on Cancel as it opens, so a stray Enter doesn't confirm. The confirm button stays "
                     + "focusable while it's busy, so focus isn't lost.",
+                "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
             ],
             AppDuties =
             [

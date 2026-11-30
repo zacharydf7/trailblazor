@@ -1,3 +1,6 @@
+using System.Globalization;
+using Trailblazor.Testing.Playwright;
+
 namespace Trailblazor.BrowserTests;
 
 // Motion is read from the transitions the browser runs, not from pixels.
@@ -54,6 +57,113 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.True(await RanAsync(hard, "background-color"));
         Assert.True(await RanAsync(hard, "color"));
+    }
+
+    public static TheoryData<string, string> PopupsInEveryBrowser => new(
+        from browser in AllBrowsers.Names from popup in new[] { "menu", "select" } select (browser, popup));
+
+    [Theory, MemberData(nameof(PopupsInEveryBrowser))]
+    public async Task Popup_ShouldStartFadedAndMovedTowardItsTrigger_WhenItOpens(string browser, string kind)
+    {
+        var page = await OpenAsync(browser, $"/examples/{kind}");
+        await WatchPopupAsync(page, kind);
+
+        await OpenPopupAsync(page, kind);
+
+        var (display, opacity, translate, _) = await FrameAfterAsync(page, "open");
+        Assert.NotEqual("none", display);
+        Assert.True(double.Parse(opacity, CultureInfo.InvariantCulture) < 1, $"The popup showed at {opacity}.");
+        // Both open below their trigger, so each starts a little higher.
+        Assert.Matches(@"^0px -[\d.]+px$", translate);
+    }
+
+    [Theory, MemberData(nameof(PopupsInEveryBrowser))]
+    public async Task Popup_ShouldStayShownInertAndCountAsClosedWhileItFadesOut_WhenEscapeIsPressed(string browser,
+        string kind)
+    {
+        var page = await OpenAsync(browser, $"/examples/{kind}");
+        Assert.SkipUnless(await HoldsAFadingPopupAsync(page), "This browser takes a closed popup away at once.");
+        var popup = await WatchPopupAsync(page, kind);
+        await OpenPopupAsync(page, kind);
+        await WaitForFadesAsync(page);
+        // A long fade, so the checks below run while it lasts.
+        await page.EvaluateAsync("() => document.documentElement.style.setProperty('--tb-motion-duration-fast', '3s')");
+
+        await page.Keyboard.PressAsync("Escape");
+
+        var (display, _, _, interactivity) = await FrameAfterAsync(page, "closed");
+        Assert.NotEqual("none", display);
+        Assert.Equal("inert", interactivity);
+        Assert.False(await IsOpenAsync(page, kind));
+        await Expect(Trigger(page, kind)).ToBeFocusedAsync();
+        Assert.True(await popup.IsVisibleAsync());
+        await Expect(popup).ToBeHiddenAsync();
+    }
+
+    [Theory, MemberData(nameof(PopupsInEveryBrowser))]
+    public async Task Popup_ShouldCloseAtOnce_WhenTheBrowserCantHoldItWhileItFades(string browser, string kind)
+    {
+        var page = await OpenAsync(browser, $"/examples/{kind}");
+        Assert.SkipWhen(await HoldsAFadingPopupAsync(page), "This browser holds a closed popup while it fades out.");
+        await WatchPopupAsync(page, kind);
+        await OpenPopupAsync(page, kind);
+
+        await page.Keyboard.PressAsync("Escape");
+
+        Assert.Equal("none", (await FrameAfterAsync(page, "closed")).Display);
+    }
+
+    [Theory, MemberData(nameof(PopupsInEveryBrowser))]
+    public async Task Popup_ShouldOpenAndCloseAtOnce_WhenMotionIsReduced(string browser, string kind)
+    {
+        var page = await OpenAsync(browser, $"/examples/{kind}", new() { ReducedMotion = ReducedMotion.Reduce });
+        await WatchPopupAsync(page, kind);
+
+        await OpenPopupAsync(page, kind);
+        var opened = await FrameAfterAsync(page, "open");
+        await page.Keyboard.PressAsync("Escape");
+
+        Assert.Equal(("1", "none"), (opened.Opacity, opened.Translate));
+        Assert.Equal("none", (await FrameAfterAsync(page, "closed")).Display);
+    }
+
+    private static ILocator Trigger(IPage page, string kind) => kind == "menu"
+        ? page.GetByRole(AriaRole.Button, new() { Name = "Actions", Exact = true })
+        : page.GetByRole(AriaRole.Combobox, new() { Name = "Shipping" });
+
+    private static Task OpenPopupAsync(IPage page, string kind) =>
+        kind == "menu" ? page.Tb().Menu("Actions").OpenAsync() : page.Tb().Select("Shipping").OpenAsync();
+
+    private static Task<bool> IsOpenAsync(IPage page, string kind) =>
+        kind == "menu" ? page.Tb().Menu("Actions").IsOpenAsync() : page.Tb().Select("Shipping").IsOpenAsync();
+
+    private static Task<bool> HoldsAFadingPopupAsync(IPage page) =>
+        page.EvaluateAsync<bool>("() => CSS.supports('overlay', 'auto') && CSS.supports('interactivity', 'inert')");
+
+    // Records the popup's style in the frame after each time it opens or closes, as the user first sees it.
+    private static async Task<ILocator> WatchPopupAsync(IPage page, string kind)
+    {
+        var popup = page.Locator($"[id='{await Trigger(page, kind).GetAttributeAsync("aria-controls")}']");
+        await popup.EvaluateAsync("""
+            popup => {
+                window.tbToggles = [];
+                popup.addEventListener('beforetoggle', event => requestAnimationFrame(() => {
+                    const style = getComputedStyle(popup);
+                    window.tbToggles.push([event.newState, style.display, style.opacity, style.translate,
+                        style.interactivity ?? '']);
+                }));
+            }
+            """);
+        return popup;
+    }
+
+    private static async Task<(string Display, string Opacity, string Translate, string Interactivity)>
+        FrameAfterAsync(IPage page, string state)
+    {
+        await page.WaitForFunctionAsync("state => window.tbToggles.some(([toggled]) => toggled === state)", state);
+        var frame = await page.EvaluateAsync<string[]>(
+            "state => window.tbToggles.find(([toggled]) => toggled === state)", state);
+        return (frame[1], frame[2], frame[3], frame[4]);
     }
 
     // Records each transition that starts on the page, with its element and property.

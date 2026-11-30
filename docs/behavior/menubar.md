@@ -28,6 +28,7 @@ Familiar apps: the File, Edit and View menus of desktop apps, Google Docs' menus
 - [x] Only one trigger is in the tab order, and a menu that goes away passes the tab stop on. `MenubarTests.Menubar_ShouldKeepOneTabStop_WhenTheMenuHoldingItGoesAway`
 - [x] Before the page is interactive, every trigger is in the tab order. `TbMenubarTests.Render_ShouldLeaveEveryTriggerInTheTabOrder_WhenTheScriptHasNotRun`
 - [x] In forced colors, an open menu has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
+- [x] The open menu fades in, starting a few pixels nearer what opened it, and in Chrome and Edge fades out once closed, inert; with reduced motion it opens and closes at once. `trailblazor.css`
 
 ## Not applicable
 

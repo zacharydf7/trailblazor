@@ -447,12 +447,18 @@
         <CodeBlock Label="Program.cs" Code="@ChartSeeds" />
 
         <DocsHeading Id="motion" Text="Motion" Class="docs-section" />
-        <TbText>Three duration tokens time every move, and an easing token shapes it:</TbText>
+        <TbText>Three duration tokens time every move, and two easing tokens shape it:</TbText>
         <ul>
             <li>
                 <code>--tb-motion-duration-fast</code> (100ms): the fills of buttons, switches and items, such as menu
                 items, options, nav links, tabs, tree rows, stepper and accordion headers, chips, segments and calendar
                 days, as they are hovered, pressed or chosen; and the chevrons of trees and nav menus as they turn.
+            </li>
+            <li>
+                <code>--tb-motion-duration-fast</code> also times popups: menus, popovers, tooltips, and the lists and
+                panels of selects, autocompletes, cascaders and pickers. Each fades in, and all but a tooltip move a
+                few pixels away from their trigger as they come. A closed popup fades out in Chrome and Edge; other
+                browsers can't keep it above the page while it fades, so they take it away at once.
             </li>
             <li>
                 <code>--tb-motion-duration-normal</code> (200ms): dialogs, drawers, toasts and overlays coming and
@@ -463,13 +469,17 @@
                 <code>--tb-motion-duration-slow</code> (300ms): a carousel's turn, unless its
                 <code>--tb-carousel-duration</code> says otherwise.
             </li>
-            <li><code>--tb-motion-easing-standard</code>: the curve of all of these.</li>
+            <li>
+                <code>--tb-motion-easing-emphasized</code>: the curve of a popup coming in, which runs a little past
+                its place and settles back.
+            </li>
+            <li><code>--tb-motion-easing-standard</code>: the curve of everything else.</li>
         </ul>
 
         <DocsHeading Id="reduced-motion" Text="Reduced motion" Class="docs-section" />
         <TbText>When the device asks for reduced motion:</TbText>
         <ul>
-            <li>Transitions finish at once.</li>
+            <li>Transitions finish at once, so popups open and close without fading or moving.</li>
             <li>A busy button's spinner stops, and so does a tree row's spinner while its children load.</li>
             <li>A skeleton stops its pulse or wave and shows as a still placeholder.</li>
             <li>An indeterminate progress bar or circle fills and gently pulses in place instead of moving.</li>

@@ -86,8 +86,8 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
         };
     }
 
-    /// <summary>Whether the menu is showing.</summary>
-    public async Task<bool> IsOpenAsync() => await (await MenuAsync()).IsVisibleAsync();
+    /// <summary>Whether the menu is open. One still fading out after it closed isn't.</summary>
+    public async Task<bool> IsOpenAsync() => await Scope.IsOpenAsync(await MenuAsync());
 
     private async Task<ILocator> MenuAsync() =>
         Scope.Document(scope).Locator($"[id='{await Trigger.GetAttributeAsync("aria-controls")}']");
@@ -102,7 +102,7 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
         }
 
         var menu = await MenuAsync();
-        if (!await menu.IsVisibleAsync())
+        if (!await Scope.IsOpenAsync(menu))
         {
             // A data-open left from the last open would pass the wait below before this open's items are drawn.
             if (scripted)

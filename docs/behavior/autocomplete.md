@@ -67,6 +67,7 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 - [x] In forced colors, the open list has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] In forced colors, the active option keeps its outline. `AutocompleteTests.ActiveOption_ShouldKeepItsOutline_WhenColorsAreForced`
 - [x] A search still running after half a second says "Searching…" once, politely; a faster one stays quiet. `TbAutocompleteTests.Search_ShouldSaySearchingOnce_WhenItTakesLongerThanHalfASecond`, `TbAutocompleteTests.Search_ShouldStayQuietAboutSearching_WhenItFinishesWithinHalfASecond`
+- [x] The list fades in, starting a few pixels nearer what opened it, and in Chrome and Edge fades out once closed, inert; with reduced motion it opens and closes at once. `trailblazor.css`
 
 ## Not applicable
 
