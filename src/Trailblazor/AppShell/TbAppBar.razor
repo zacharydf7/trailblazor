@@ -11,16 +11,26 @@
                       aria-expanded="@(shell.IsOpen ? "true" : "false")" aria-haspopup="dialog"
                       data-part="menu-button" Class="tb-app-bar__menu tb-app-bar__menu--drawer"
                       OnClick="shell.OpenNavigationAsync" />
-        <TbIconButton Icon="BuiltInIcons.Menu" AriaLabel="@shell.MenuName" Variant="Variant.Text"
-                      aria-expanded="@(shell.IsCollapsed ? "false" : "true")" aria-controls="@shell.NavigationId"
-                      data-part="collapse-button" Class="tb-app-bar__menu tb-app-bar__menu--rail"
-                      OnClick="shell.ToggleCollapsedAsync" />
+        @if (!shell.NavigationOnTop)
+        {
+            <TbIconButton Icon="BuiltInIcons.Menu" AriaLabel="@shell.MenuName" Variant="Variant.Text"
+                          aria-expanded="@(shell.IsCollapsed ? "false" : "true")" aria-controls="@shell.NavigationId"
+                          data-part="collapse-button" Class="tb-app-bar__menu tb-app-bar__menu--rail"
+                          OnClick="shell.ToggleCollapsedAsync" />
+        }
     }
     @if (Start is not null)
     {
         <div data-part="start" class="tb-app-bar__start">@Start</div>
     }
     <div data-part="title" class="tb-app-bar__title">@ChildContent</div>
+    @* The stylesheet hides it below the shell's DrawerBelow, where the drawer holds the navigation instead. *@
+    @if (Shell is { NavigationOnTop: true } top)
+    {
+        <nav aria-label="@top.NavigationName" data-part="navigation" class="tb-app-bar__navigation">
+            <CascadingValue Value="this" IsFixed="true">@top.Navigation</CascadingValue>
+        </nav>
+    }
     @if (End is not null)
     {
         <div data-part="end" class="tb-app-bar__end">@End</div>
@@ -40,8 +50,8 @@
     [Parameter]
     public RenderFragment? End { get; set; }
 
-    /// <summary>Shows the menu button that opens or collapses the <see cref="TbAppShell"/>'s navigation. Defaults to
-    /// true; it shows only when the shell has navigation.</summary>
+    /// <summary>Shows the menu button that opens the <see cref="TbAppShell"/>'s navigation's drawer, or narrows it to
+    /// a rail beside the page. Defaults to true; it shows only when the shell has navigation.</summary>
     [Parameter]
     public bool MenuButton { get; set; } = true;
 

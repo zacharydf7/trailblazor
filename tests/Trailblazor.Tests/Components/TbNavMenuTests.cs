@@ -2,6 +2,8 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
+using Trailblazor.Primitives;
 
 namespace Trailblazor.Tests.Components;
 
@@ -289,5 +291,162 @@ public class TbNavMenuTests : BunitContext
             .Add(link => link.Href, "trails")));
 
         Assert.Contains(nameof(TbNavMenu), thrown.Message);
+    }
+
+    private IRenderedComponent<TbNavMenu> RenderRow(List<bool>? trailsChanges = null) => Render<TbNavMenu>(parameters =>
+        parameters.Add(menu => menu.Row, true)
+            .AddChildContent<TbNavLink>(link => link.Add(l => l.Href, "").Add(l => l.Match, NavLinkMatch.All)
+                .AddChildContent("Home"))
+            .AddChildContent<TbNavGroup>(group => group.Add(g => g.Text, "Trails")
+                .Add(g => g.ExpandedChanged, (bool expanded) => trailsChanges?.Add(expanded))
+                .AddChildContent<TbNavLink>(link => link.Add(l => l.Href, "trails/ridge").AddChildContent("Ridge loop"))
+                .AddChildContent<TbNavGroup>(inner => inner.Add(g => g.Text, "Archive")
+                    .AddChildContent<TbNavLink>(link => link.Add(l => l.Href, "trails/archive/old")
+                        .AddChildContent("Old trail"))))
+            .AddChildContent<TbNavGroup>(group => group.Add(g => g.Text, "Settings")
+                .AddChildContent<TbNavLink>(link => link.Add(l => l.Href, "settings/profile")
+                    .AddChildContent("Profile"))));
+
+    private static AngleSharp.Dom.IElement Toggle(IRenderedComponent<TbNavMenu> cut, string text) =>
+        cut.FindAll("[data-part=group-toggle]").Single(toggle => toggle.TextContent.Trim() == text);
+
+    private PopoverEvents ReportsFor(AngleSharp.Dom.IElement toggle) => JSInterop.Invocations["createPopover"]
+        .Select(call => call.Arguments[4]).OfType<DotNetObjectReference<PopoverEvents>>()
+        .Single(events => events.Value.PanelId == toggle.GetAttribute("aria-controls")).Value;
+
+    [Fact]
+    public void Row_ShouldLayTheMenuInARowAndOpenItsGroupsInPopups_WhenSet()
+    {
+        var cut = RenderRow();
+
+        var trails = Toggle(cut, "Trails");
+        var items = cut.Find($"[id='{trails.GetAttribute("aria-controls")}']");
+        var inner = Toggle(cut, "Archive");
+        var archive = cut.Find($"[id='{inner.GetAttribute("aria-controls")}']");
+
+        Assert.Contains("tb-nav-menu--row", cut.Find("[data-part=nav-menu]").ClassList);
+        Assert.Equal(("auto", items.Id), (items.GetAttribute("popover"), trails.GetAttribute("popovertarget")));
+        Assert.Contains("tb-nav-menu__popup", items.ClassList);
+        Assert.Equal((null, null), (archive.GetAttribute("popover"), inner.GetAttribute("popovertarget")));
+        var call = JSInterop.Invocations["createPopover"].First();
+        Assert.Equal((AnchorSide.Bottom, AnchorAlign.Start, false), (((AnchoredPositionOptions)call.Arguments[2]!).Side,
+            ((AnchoredPositionOptions)call.Arguments[2]!).Align, call.Arguments[5]));
+    }
+
+    [Fact]
+    public async Task Row_ShouldMarkTheGroupsButtonRatherThanOpenIt_WhenTheGroupHoldsTheCurrentPage()
+    {
+        Navigation.NavigateTo("trails/archive/old");
+
+        var cut = RenderRow();
+
+        Assert.Equal(("false", ""), (Toggle(cut, "Trails").GetAttribute("aria-expanded"),
+            Toggle(cut, "Trails").GetAttribute("data-current")));
+        Assert.Equal("true", Toggle(cut, "Archive").GetAttribute("aria-expanded"));
+        Assert.Null(Toggle(cut, "Settings").GetAttribute("data-current"));
+        Assert.Equal("Old trail", CurrentLink(cut));
+        await cut.Tb().NavMenu().ExpandAsync("Trails");
+        Assert.Null(Toggle(cut, "Trails").GetAttribute("data-current"));
+    }
+
+    [Fact]
+    public void Group_ShouldMarkItsButton_WhenClosedWhileItHoldsTheCurrentPage()
+    {
+        Navigation.NavigateTo("settings/profile");
+        var cut = RenderMenu();
+        Assert.Null(cut.Find("[data-part=group-toggle]").GetAttribute("data-current"));
+
+        cut.Find("[data-part=group-toggle]").Click();
+        var closed = cut.Find("[data-part=group-toggle]").GetAttribute("data-current");
+        Navigation.NavigateTo("trails");
+
+        Assert.Equal("", closed);
+        cut.WaitForAssertion(() => Assert.Null(cut.Find("[data-part=group-toggle]").GetAttribute("data-current")));
+    }
+
+    [Fact]
+    public async Task Row_ShouldCloseTheOpenGroup_WhenAnotherGroupOpens()
+    {
+        var changes = new List<bool>();
+        var cut = RenderRow(changes);
+
+        await cut.Tb().NavMenu().ExpandAsync("Trails");
+        await cut.Tb().NavMenu().ExpandAsync("Settings");
+
+        Assert.Equal(("false", "true"), (Toggle(cut, "Trails").GetAttribute("aria-expanded"),
+            Toggle(cut, "Settings").GetAttribute("aria-expanded")));
+        Assert.Equal([true, false], changes);
+    }
+
+    [Fact]
+    public async Task Row_ShouldCloseTheGroup_WhenOneOfItsLinksIsFollowed()
+    {
+        var changes = new List<bool>();
+        var cut = RenderRow(changes);
+
+        await cut.Tb().NavMenu().FollowAsync("Trails", "Archive", "Old trail");
+
+        Assert.Equal("http://localhost/trails/archive/old", Navigation.Uri);
+        Assert.Equal(("false", ""), (Toggle(cut, "Trails").GetAttribute("aria-expanded"),
+            Toggle(cut, "Trails").GetAttribute("data-current")));
+        Assert.Equal([true, false], changes);
+    }
+
+    [Fact]
+    public async Task Row_ShouldFollowTheBrowser_WhenItReportsThePopupOpeningOrClosing()
+    {
+        var changes = new List<bool>();
+        var cut = RenderRow(changes);
+        var trails = Toggle(cut, "Trails");
+
+        await cut.InvokeAsync(() => ReportsFor(trails).OnToggle(true));
+        var opened = Toggle(cut, "Trails").GetAttribute("aria-expanded");
+        await cut.InvokeAsync(() => ReportsFor(trails).OnToggle(false));
+
+        Assert.Equal(("true", "false"), (opened, Toggle(cut, "Trails").GetAttribute("aria-expanded")));
+        Assert.Equal([true, false], changes);
+        Assert.Equal("2", Toggle(cut, "Trails").GetAttribute("data-commits"));
+    }
+
+    // The button's popovertarget opens the popup in the browser, which reports it.
+    [Fact]
+    public void Row_ShouldLeaveTheGroupToTheBrowser_WhenItsButtonIsClicked()
+    {
+        var popups = SetUpPopups();
+        var changes = new List<bool>();
+        var cut = RenderRow(changes);
+
+        Toggle(cut, "Trails").Click();
+
+        Assert.Empty(changes);
+        Assert.Equal(("false", "0"), (Toggle(cut, "Trails").GetAttribute("aria-expanded"),
+            Toggle(cut, "Trails").GetAttribute("data-commits")));
+        Assert.Empty(popups.Invocations["setOpen"]);
+    }
+
+    [Fact]
+    public void Row_ShouldOpenAndCloseThePopup_WhenTheAppSetsExpanded()
+    {
+        var popups = SetUpPopups();
+        var cut = Render<TbNavMenu>(parameters => parameters.Add(menu => menu.Row, true).AddChildContent(Trails(true)));
+
+        cut.Render(parameters => parameters.Add(menu => menu.Row, true).AddChildContent(Trails(false)));
+
+        Assert.Equal([true, false], popups.Invocations["setOpen"].Select(call => (bool)call.Arguments[0]!));
+
+        static RenderFragment Trails(bool expanded) => builder =>
+        {
+            builder.OpenComponent<TbNavGroup>(0);
+            builder.AddAttribute(1, nameof(TbNavGroup.Text), "Trails");
+            builder.AddAttribute(2, nameof(TbNavGroup.Expanded), expanded);
+            builder.CloseComponent();
+        };
+    }
+
+    private BunitJSModuleInterop SetUpPopups()
+    {
+        var handle = JSInterop.SetupModule("./_content/Trailblazor/popover.js").SetupModule("createPopover", _ => true);
+        handle.SetupVoid("setOpen", _ => true).SetVoidResult();
+        return handle;
     }
 }

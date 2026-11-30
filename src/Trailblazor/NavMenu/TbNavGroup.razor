@@ -1,11 +1,17 @@
 @namespace Trailblazor
 @inherits TbComponentBase
+@implements IAsyncDisposable
+@using Microsoft.JSInterop
+@using Trailblazor.Primitives
+@inject JsModuleLoader Modules
 
-<li @attributes="AdditionalAttributes" data-part="nav-group" style="@Style"
+<li @ref="_root" @attributes="AdditionalAttributes" data-part="nav-group" style="@Style"
     class="@ClassNames.Join("tb-nav-menu__item", Class)">
     @* A disabled group stays closed but focusable, so it can be found and read as unavailable. *@
     <button type="button" aria-expanded="@(Open ? "true" : "false")" aria-controls="@ItemsId"
             aria-disabled="@(Disabled ? "true" : null)" data-part="group-toggle"
+            data-current="@(_currentLinks.Count > 0 && !Open ? "" : null)"
+            popovertarget="@(IsPopup && !Disabled && RendererInfo.IsInteractive ? ItemsId : null)"
             class="tb-nav-menu__link tb-nav-menu__toggle" @onclick="ToggleAsync"
             data-commits="@(RendererInfo.IsInteractive ? _commits : null)">
         @if (Icon is { } icon)
@@ -16,7 +22,8 @@
         <TbIcon Icon="BuiltInIcons.ChevronDown" Size="Size.Small" class="tb-nav-menu__chevron" />
     </button>
     @* The links stay rendered while the group is closed, so a link to the current page can open it. *@
-    <ul role="list" id="@ItemsId" hidden="@(!Open)" data-part="group-items" class="tb-nav-menu__items">
+    <ul @ref="_items" role="list" id="@ItemsId" hidden="@(!Open)" popover="@(IsPopup ? "auto" : null)"
+        data-part="group-items" class="@ClassNames.Join("tb-nav-menu__items", IsPopup ? "tb-nav-menu__popup" : null)">
         <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
     </ul>
 </li>
@@ -32,6 +39,16 @@
     private bool _lastExpanded;
     // A disabled group holding the current page opens once it's enabled again.
     private bool _revealWhenEnabled;
+    // The current page's links in this group and the groups inside it.
+    private readonly HashSet<TbNavLink> _currentLinks = [];
+    private ElementReference _root;
+    private ElementReference _items;
+    private IJSObjectReference? _handle;
+    private DotNetObjectReference<PopoverEvents>? _events;
+    // Whether the browser shows the popup, as it last reported or was told.
+    private bool _shown;
+    private bool _attaching;
+    private bool _disposed;
 
     /// <summary>The group's name, on the button that opens and closes it.</summary>
     [Parameter, EditorRequired]
@@ -42,7 +59,9 @@
     public Icon? Icon { get; set; }
 
     /// <summary>Whether the group is open. Bind it with <c>@bind-Expanded</c>. A group holding the link to the page
-    /// people are on opens by itself.</summary>
+    /// people are on opens by itself, except a top-level group in a menu laid out in a row
+    /// (<see cref="TbNavMenu.Row"/>, or the app bar's navigation), whose button marks the current page instead.
+    /// </summary>
     [Parameter]
     public bool Expanded { get; set; }
 
@@ -69,6 +88,9 @@
 
     private bool Open => _expanded && !Disabled;
 
+    // In a row, a group's links open in a popup below it; a group inside one opens in place, as in a column.
+    private bool IsPopup => Menu!.IsRow && Parent is null;
+
     /// <inheritdoc />
     protected override void OnInitialized()
     {
@@ -94,8 +116,73 @@
         }
     }
 
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!IsPopup)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_handle is null && !_attaching)
+            {
+                _attaching = true;
+                await AttachAsync();
+            }
+            else if (_handle is not null && Open != _shown)
+            {
+                _shown = Open;
+                await _handle.InvokeVoidAsync("setOpen", Open);
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, and the group went with it.
+        }
+    }
+
+    private async Task AttachAsync()
+    {
+        var module = await Modules.ImportAsync("./_content/Trailblazor/popover.js");
+        if (_disposed)
+        {
+            return;
+        }
+
+        _events ??= DotNetObjectReference.Create(new PopoverEvents(DispatchExceptionAsync, OnToggleAsync, ItemsId));
+        var options = new AnchoredPositionOptions { Side = AnchorSide.Bottom, Align = AnchorAlign.Start, Offset = 4 };
+        // Focus stays on the button as the popup opens, as the disclosure pattern has it; Tab goes on to the links.
+        var handle = await module.InvokeAsync<IJSObjectReference?>("createPopover", _root, _items, options, false,
+            _events, false);
+        if (handle is null)
+        {
+            return;
+        }
+
+        if (_disposed)
+        {
+            await handle.DisposeHandleAsync();
+            return;
+        }
+
+        _handle = handle;
+        if (Open != _shown)
+        {
+            _shown = Open;
+            await _handle.InvokeVoidAsync("setOpen", Open);
+        }
+    }
+
     internal void Reveal()
     {
+        // A popup would cover the page, so a row's group marks its button instead.
+        if (IsPopup)
+        {
+            return;
+        }
+
         if (Disabled)
         {
             _revealWhenEnabled = true;
@@ -109,6 +196,48 @@
             StateHasChanged();
             _ = InvokeAsync(ReportRevealedAsync);
         }
+    }
+
+    internal void SetCurrent(TbNavLink link, bool current)
+    {
+        var held = _currentLinks.Count > 0;
+        if (current)
+        {
+            _currentLinks.Add(link);
+        }
+        else
+        {
+            _currentLinks.Remove(link);
+        }
+
+        Parent?.SetCurrent(link, current);
+        if (held != _currentLinks.Count > 0)
+        {
+            StateHasChanged();
+        }
+    }
+
+    // Following a link closes the popup it's in, since the page it opened is what people want to see.
+    internal Task FollowedAsync()
+    {
+        if (Parent is not null)
+        {
+            return Parent.FollowedAsync();
+        }
+
+        return IsPopup ? CloseAsync() : Task.CompletedTask;
+    }
+
+    private async Task CloseAsync()
+    {
+        if (!_expanded)
+        {
+            return;
+        }
+
+        _expanded = false;
+        StateHasChanged();
+        await ExpandedChanged.InvokeAsync(false);
     }
 
     // Runs outside the render that found the current page, so a failing ExpandedChanged goes to the renderer.
@@ -126,6 +255,12 @@
 
     private async Task ToggleAsync()
     {
+        // In a row, the button's popovertarget opens and closes the popup, which the popover script reports.
+        if (IsPopup)
+        {
+            return;
+        }
+
         try
         {
             if (Disabled)
@@ -141,5 +276,41 @@
         {
             _commits++;
         }
+    }
+
+    // The popover script reports the popup opening from its button, and closing on Escape, a click elsewhere or focus
+    // leaving the group.
+    private async Task OnToggleAsync(bool open)
+    {
+        _shown = open;
+        try
+        {
+            if (open == _expanded)
+            {
+                return;
+            }
+
+            _expanded = open;
+            Menu!.Toggled(open);
+            StateHasChanged();
+            await ExpandedChanged.InvokeAsync(open);
+        }
+        finally
+        {
+            _commits++;
+            StateHasChanged();
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_handle is not null)
+        {
+            await _handle.DisposeHandleAsync();
+        }
+
+        _events?.Dispose();
     }
 }

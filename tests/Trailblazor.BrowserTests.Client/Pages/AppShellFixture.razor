@@ -5,6 +5,7 @@
 @* Its links go to pages of its own, so following one keeps the shell on screen. *@
 <TbAppShell @bind-AsideOpen="_asideOpen" Labels="_labels"
             DrawerBelow="@(Below is null ? Breakpoint.Md : Enum.Parse<Breakpoint>(Below))"
+            NavigationPosition="@(Top ? NavigationPosition.Top : NavigationPosition.Side)"
             BottomNavigation="@(Bottom ? BottomLinks : null)">
     <Header>
         <TbAppBar>
@@ -42,6 +43,10 @@
     // The shell's DrawerBelow, by name, such as ?below=Lg.
     [SupplyParameterFromQuery]
     public string? Below { get; set; }
+
+    // Shows the navigation in the app bar, with ?top=true.
+    [SupplyParameterFromQuery]
+    public bool Top { get; set; }
 
     // Shows the bar of links along the bottom, with ?bottom=true, which its links keep.
     [SupplyParameterFromQuery]

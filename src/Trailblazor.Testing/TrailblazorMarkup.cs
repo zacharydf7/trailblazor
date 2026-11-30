@@ -3042,8 +3042,32 @@ public sealed class TbNavMenuDriver
                 + $"{(expanded ? "open" : "close")}; render the page interactively to use it.");
         }
 
+        // In a row, the browser opens and closes a group's popup and the popover script reports it; bUnit has neither,
+        // so this reports it the same way.
+        if (toggle.HasAttribute("popovertarget"))
+        {
+            var events = RowGroup(toggle);
+            if (expanded)
+            {
+                // Opening one popup closes the one open before, as the browser does.
+                foreach (var open in _find().QuerySelectorAll("[popovertarget][aria-expanded=true]"))
+                {
+                    var before = RowGroup(open);
+                    await _scripts.InvokeAsync(() => before.OnToggle(false));
+                }
+            }
+
+            await _scripts.InvokeAsync(() => events.OnToggle(expanded));
+            return;
+        }
+
         await toggle.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
+
+    // The events the popover script calls back as a row's group opens and closes.
+    private PopoverEvents RowGroup(IElement toggle) => _scripts.Popover(toggle.GetAttribute("aria-controls")!)
+        ?? throw new InvalidOperationException("The nav menu's popup script hasn't attached, as it does once the "
+            + "menu renders interactively.");
 
     // The menu, or the links of the group the path ends at. Found again for each step, since opening a group renders
     // new markup.

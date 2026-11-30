@@ -101,6 +101,35 @@ public class TelemetryNameTests : BunitContext
     }
 
     [Fact]
+    public async Task NavMenu_ShouldCountARowsGroupClosing_WhenTheBrowserClosesItsPopup()
+    {
+        var cut = Render<TbNavMenu>(parameters => parameters.Add(menu => menu.TelemetryName, "main-menu")
+            .Add(menu => menu.Row, true).AddChildContent<TbNavGroup>(group => group.Add(g => g.Text, "Settings")
+                .AddChildContent<TbNavLink>(link => link.Add(l => l.Href, "settings").AddChildContent("Profile"))));
+        var events = JSInterop.Invocations["createPopover"].Select(call => call.Arguments[4])
+            .OfType<DotNetObjectReference<PopoverEvents>>().Single().Value;
+        await cut.InvokeAsync(() => events.OnToggle(true));
+
+        await cut.InvokeAsync(() => events.OnToggle(false));
+
+        Assert.Equal([("main-menu", "TbNavMenu", "expand"), ("main-menu", "TbNavMenu", "collapse")], Uses());
+    }
+
+    [Fact]
+    public async Task NavMenu_ShouldCountOnlyTheFollow_WhenALinkInAnOpenRowGroupIsFollowed()
+    {
+        var cut = Render<TbNavMenu>(parameters => parameters.Add(menu => menu.TelemetryName, "main-menu")
+            .Add(menu => menu.Row, true).AddChildContent<TbNavGroup>(group => group.Add(g => g.Text, "Settings")
+                .AddChildContent<TbNavLink>(link => link.Add(l => l.Href, "settings").AddChildContent("Profile"))));
+        await cut.Tb().NavMenu().ExpandAsync("Settings");
+
+        await cut.Find("a").ClickAsync(new());
+
+        Assert.Equal("false", cut.Find("[data-part=group-toggle]").GetAttribute("aria-expanded"));
+        Assert.Equal([("main-menu", "TbNavMenu", "expand"), ("main-menu", "TbNavMenu", null)], Uses());
+    }
+
+    [Fact]
     public void Card_ShouldCountItsLinkFollowed_WhenItHasATelemetryName()
     {
         var cut = Render<TbCard>(parameters => parameters.Add(card => card.TelemetryName, "trail-card")

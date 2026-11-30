@@ -120,6 +120,11 @@
     {
         var wasCurrent = _current;
         _current = !Disabled && IsCurrent(Navigation.Uri, Navigation.ToAbsoluteUri(Href).AbsoluteUri, Match);
+        if (_current != wasCurrent)
+        {
+            Group?.SetCurrent(this, _current);
+        }
+
         if (_current && !wasCurrent)
         {
             Group?.Reveal();
@@ -134,6 +139,11 @@
         }
 
         Menu!.Followed();
+        if (Group is not null)
+        {
+            await Group.FollowedAsync();
+        }
+
         await OnClick.InvokeAsync(args);
     }
 
@@ -145,5 +155,12 @@
         : AdditionalAttributes?.GetValueOrDefault("rel");
 
     /// <inheritdoc />
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        if (_current)
+        {
+            Group?.SetCurrent(this, false);
+        }
+    }
 }

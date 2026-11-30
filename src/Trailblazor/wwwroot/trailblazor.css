@@ -6881,7 +6881,8 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         --_tb-app-shell-start: var(--tb-app-shell-rail-width, 5.5rem);
     }
 
-    .tb-app-shell--no-navigation {
+    .tb-app-shell--no-navigation,
+    .tb-app-shell--navigation-top {
         --_tb-app-shell-start: 0px;
     }
 
@@ -7030,6 +7031,21 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         white-space: nowrap;
     }
 
+    /* The navigation follows the title, and the end content keeps to the end. A row too narrow for its links
+       scrolls sideways. */
+    .tb-app-bar:has(> .tb-app-bar__navigation) > .tb-app-bar__title {
+        flex: 0 1 auto;
+    }
+
+    .tb-app-bar__navigation {
+        min-width: 0;
+        overflow-x: auto;
+    }
+
+    .tb-app-bar__end {
+        margin-inline-start: auto;
+    }
+
     .tb-app-bar__menu--drawer {
         display: none;
     }
@@ -7043,7 +7059,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         }
 
         .tb-app-shell--drawer-below-sm > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
-        .tb-app-shell--drawer-below-sm > .tb-app-shell__header .tb-app-bar__menu--rail {
+        .tb-app-shell--drawer-below-sm > .tb-app-shell__header :is(.tb-app-bar__menu--rail, .tb-app-bar__navigation) {
             display: none;
         }
 
@@ -7067,7 +7083,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         }
 
         .tb-app-shell--drawer-below-md > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
-        .tb-app-shell--drawer-below-md > .tb-app-shell__header .tb-app-bar__menu--rail {
+        .tb-app-shell--drawer-below-md > .tb-app-shell__header :is(.tb-app-bar__menu--rail, .tb-app-bar__navigation) {
             display: none;
         }
 
@@ -7091,7 +7107,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         }
 
         .tb-app-shell--drawer-below-lg > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
-        .tb-app-shell--drawer-below-lg > .tb-app-shell__header .tb-app-bar__menu--rail {
+        .tb-app-shell--drawer-below-lg > .tb-app-shell__header :is(.tb-app-bar__menu--rail, .tb-app-bar__navigation) {
             display: none;
         }
 
@@ -7115,7 +7131,7 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         }
 
         .tb-app-shell--drawer-below-xl > :is(.tb-app-shell__navigation, .tb-app-shell__aside),
-        .tb-app-shell--drawer-below-xl > .tb-app-shell__header .tb-app-bar__menu--rail {
+        .tb-app-shell--drawer-below-xl > .tb-app-shell__header :is(.tb-app-bar__menu--rail, .tb-app-bar__navigation) {
             display: none;
         }
 
@@ -7151,6 +7167,40 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         display: none;
     }
 
+    .tb-nav-menu--row {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .tb-nav-menu--row > .tb-nav-menu__item > .tb-nav-menu__link {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    /* In a row, a group's links open in a popup below its button, which the popover script places. */
+    .tb-nav-menu__popup {
+        box-sizing: border-box;
+        min-width: 12rem;
+        max-block-size: var(--_tb-available-block-size, none);
+        overflow-y: auto;
+        margin: 0;
+        padding: var(--tb-space-1);
+        border: 1px solid var(--tb-border-subtle);
+        border-radius: var(--tb-radius-md);
+        background: var(--tb-color-surface-raised);
+        color: var(--tb-color-text);
+        box-shadow: var(--tb-shadow-md);
+    }
+
+    /* The base rule's display would otherwise draw a closed popup, which the browser's own rule hides. */
+    .tb-nav-menu__popup:not(:popover-open) {
+        display: none;
+    }
+
+    .tb-nav-menu__popup:popover-open {
+        display: flex;
+    }
+
     .tb-nav-menu__link {
         display: flex;
         align-items: center;
@@ -7182,8 +7232,10 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         outline-offset: calc(-1 * var(--tb-focus-ring-width));
     }
 
+    /* A closed group holding the current page looks like the current page's link. */
     .tb-nav-menu__link--current,
-    .tb-nav-menu__link--current:hover {
+    .tb-nav-menu__link--current:hover,
+    .tb-nav-menu__toggle[data-current] {
         background: var(--tb-color-primary-subtle);
         color: var(--tb-color-primary-text);
         font-weight: var(--tb-font-weight-semibold);
@@ -7237,7 +7289,8 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     }
 
     @media (forced-colors: active) {
-        .tb-nav-menu__link--current {
+        .tb-nav-menu__link--current,
+        .tb-nav-menu__toggle[data-current] {
             background: Highlight;
             color: HighlightText;
             forced-color-adjust: none;

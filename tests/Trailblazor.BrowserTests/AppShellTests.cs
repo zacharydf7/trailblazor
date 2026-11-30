@@ -518,4 +518,44 @@ public class AppShellTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal("Home", current);
         await Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("trips");
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TopNavigation_ShouldSitInARowInTheAppBar_WhenTheWindowIsWide(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell?top=true");
+        var bar = page.Locator("header[data-part=app-bar]");
+        var navigation = bar.GetByRole(AriaRole.Navigation, new() { Name = "Main" });
+        var home = navigation.GetByRole(AriaRole.Link, new() { Name = "Home" });
+        var trips = navigation.GetByRole(AriaRole.Link, new() { Name = "Trips" });
+
+        await Expect(home).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(page.Locator("nav.tb-app-shell__navigation")).ToHaveCountAsync(0);
+        await Expect(page.Locator("[data-part=collapse-button]")).ToHaveCountAsync(0);
+        await Expect(page.Locator("[data-part=menu-button]")).ToBeHiddenAsync();
+        var (homeBox, tripsBox) = ((await home.BoundingBoxAsync())!, (await trips.BoundingBoxAsync())!);
+        Assert.Equal(homeBox.Y, tripsBox.Y);
+        Assert.True(tripsBox.X > homeBox.X, $"Trips starts at {tripsBox.X}, before Home at {homeBox.X}.");
+        var mainBox = (await page.Locator("main[data-part=main]").BoundingBoxAsync())!;
+        var barBox = (await bar.BoundingBoxAsync())!;
+        Assert.Equal(barBox.X, mainBox.X);
+        await Expect(navigation.GetByRole(AriaRole.Button, new() { Name = "Settings" }))
+            .ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TopNavigation_ShouldOpenInTheDrawerAsAColumn_WhenTheWindowIsNarrow(string browser)
+    {
+        var page = await OpenAsync(browser, "/app-shell/settings/profile?top=true&bottom=true", Narrow);
+        await Expect(page.Locator("header [data-part=navigation]")).ToBeHiddenAsync();
+        await Expect(page.Locator("[data-part=bottom-navigation]")).ToBeVisibleAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Navigation" }).ClickAsync();
+
+        var drawer = page.GetByRole(AriaRole.Dialog, new() { Name = "Navigation" });
+        var settings = drawer.GetByRole(AriaRole.Button, new() { Name = "Settings" });
+        await Expect(settings).ToHaveAttributeAsync("aria-expanded", "true");
+        await Expect(drawer.GetByRole(AriaRole.Link, new() { Name = "Profile" })).ToBeVisibleAsync();
+        await Expect(drawer.Locator("ul.tb-nav-menu")).ToHaveCSSAsync("flex-direction", "column");
+        await Expect(drawer.Locator("[data-part=group-items]")).Not.ToHaveAttributeAsync("popover", "auto");
+    }
 }

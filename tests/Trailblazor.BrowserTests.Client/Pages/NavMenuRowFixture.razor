@@ -1,0 +1,23 @@
+@page "/nav-menu-row"
+@page "/nav-menu-row/{*Rest}"
+@using Microsoft.AspNetCore.Components.Routing
+
+<nav aria-label="Site">
+    <TbNavMenu Row>
+        <TbNavLink Href="nav-menu-row" Match="NavLinkMatch.All">Home</TbNavLink>
+        <TbNavGroup Text="Trails">
+            <TbNavLink Href="nav-menu-row/trails/ridge">Ridge loop</TbNavLink>
+            <TbNavLink Href="nav-menu-row/trails/lake">Lake walk</TbNavLink>
+        </TbNavGroup>
+        <TbNavGroup Text="Settings">
+            <TbNavLink Href="nav-menu-row/settings/profile">Profile</TbNavLink>
+        </TbNavGroup>
+    </TbNavMenu>
+</nav>
+<h1>@(Rest ?? "home")</h1>
+<button type="button">After the menu</button>
+
+@code {
+    [Parameter]
+    public string? Rest { get; set; }
+}

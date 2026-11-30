@@ -396,4 +396,35 @@ public class TbAppShellTests : BunitContext
         Assert.Equal(["logo", "Trail log", "account"], new[] { "start", "title", "end" }
             .Select(part => cut.Find($"[data-part={part}]").TextContent));
     }
+
+    [Fact]
+    public void NavigationPosition_ShouldPutTheNavigationInARowInTheAppBar_WhenTop()
+    {
+        var cut = RenderShell(parameters => parameters.Add(shell => shell.NavigationPosition, NavigationPosition.Top)
+            .Add(shell => shell.NavigationCollapsed, true));
+
+        var navigation = cut.Find("header[data-part=app-bar] nav[data-part=navigation]");
+
+        Assert.Equal("Main", navigation.GetAttribute("aria-label"));
+        Assert.Equal("navigation", cut.Find("[data-part=title]").NextElementSibling!.GetAttribute("data-part"));
+        Assert.Contains("tb-nav-menu--row", navigation.QuerySelector("ul")!.ClassList);
+        Assert.Empty(cut.FindAll(".tb-app-shell__navigation, [data-part=collapse-button]"));
+        Assert.Single(cut.FindAll("[data-part=menu-button]"));
+        Assert.Contains("tb-app-shell--navigation-top", cut.Find("[data-part=app-shell]").ClassList);
+        Assert.DoesNotContain("tb-app-shell--collapsed", cut.Find("[data-part=app-shell]").ClassList);
+    }
+
+    [Fact]
+    public void NavigationPosition_ShouldOpenTheDrawerWithTheMenuInAColumn_WhenTop()
+    {
+        var cut = RenderShell(parameters => parameters.Add(shell => shell.NavigationPosition, NavigationPosition.Top));
+        var bar = cut.Tb().NavMenu("Main").Element;
+
+        cut.Find("[data-part=menu-button]").Click();
+
+        var drawn = cut.Tb().NavMenu("Main").Element;
+        Assert.NotNull(bar.Closest("header"));
+        Assert.NotNull(drawn.Closest("dialog"));
+        Assert.DoesNotContain("tb-nav-menu--row", drawn.ClassList);
+    }
 }

@@ -15,7 +15,8 @@
      class="@ClassNames.Join("tb-app-shell", ClassNames.Modifier("tb-app-shell", "drawer-below", DrawerBelow),
                 Header is null ? "tb-app-shell--no-header" : null,
                 Navigation is null ? "tb-app-shell--no-navigation" : null,
-                _collapsed && Navigation is not null ? "tb-app-shell--collapsed" : null,
+                NavigationOnTop ? "tb-app-shell--navigation-top" : null,
+                _collapsed && NavigationBeside ? "tb-app-shell--collapsed" : null,
                 AsideBeside ? "tb-app-shell--aside" : null,
                 BottomNavigation is null ? null : "tb-app-shell--bottom-navigation", Class)">
     @* An ordinary link before the page is interactive; once it is, it moves focus to the content itself. *@
@@ -26,7 +27,8 @@
         {
             <div class="tb-app-shell__header">@Header</div>
         }
-        @if (Navigation is not null)
+        @* With NavigationPosition.Top, the app bar shows the navigation instead. *@
+        @if (NavigationBeside)
         {
             <nav id="@NavigationId" aria-label="@NavigationName" data-part="navigation"
                  class="tb-app-shell__navigation">@Navigation</nav>
@@ -106,10 +108,19 @@
     [Parameter]
     public RenderFragment? Header { get; set; }
 
-    /// <summary>The app's navigation, usually a <see cref="TbNavMenu"/>. It sits beside the page on a wide window
-    /// and opens in a drawer from the app bar's menu button on a narrow one.</summary>
+    /// <summary>The app's navigation, usually a <see cref="TbNavMenu"/>. It sits beside the page on a wide window, or
+    /// in the app bar with <see cref="NavigationPosition"/>, and opens in a drawer from the app bar's menu button on a
+    /// narrow one.</summary>
     [Parameter]
     public RenderFragment? Navigation { get; set; }
+
+    /// <summary>Where the <see cref="Navigation"/> shows on a window at least as wide as <see cref="DrawerBelow"/>:
+    /// beside the page by default, or, with <see cref="NavigationPosition.Top"/>, in a row inside the
+    /// <see cref="TbAppBar"/> in <see cref="Header"/>, after its title. There a <see cref="TbNavMenu"/> lays its links
+    /// in a row by itself, and each <see cref="TbNavGroup"/> opens its links in a popup below its button. On a narrower
+    /// window the navigation opens in a drawer from the app bar's menu button either way.</summary>
+    [Parameter]
+    public NavigationPosition NavigationPosition { get; set; }
 
     /// <summary>Three to five of the app's main destinations, usually a <see cref="TbNavMenu"/> of
     /// <see cref="TbNavLink"/> items with icons, in a bar along the bottom of a window narrower than
@@ -161,7 +172,8 @@
     public EventCallback<bool> NavigationOpenChanged { get; set; }
 
     /// <summary>Whether the navigation beside the page is narrowed to a rail of icons on a wide window. Bind it with
-    /// <c>@bind-NavigationCollapsed</c>: the app bar's menu button toggles it.</summary>
+    /// <c>@bind-NavigationCollapsed</c>: the app bar's menu button toggles it. It has no effect with
+    /// <see cref="NavigationPosition.Top"/>.</summary>
     [Parameter]
     public bool NavigationCollapsed { get; set; }
 
@@ -177,6 +189,10 @@
 
     internal bool HasNavigation => Navigation is not null;
 
+    internal bool NavigationOnTop => Navigation is not null && NavigationPosition == NavigationPosition.Top;
+
+    private bool NavigationBeside => Navigation is not null && NavigationPosition == NavigationPosition.Side;
+
     internal bool IsOpen => _open;
 
     internal bool IsCollapsed => _collapsed;
@@ -185,7 +201,7 @@
 
     internal string MenuName => Labels.Menu ?? Localizer[TbStrings.AppShellMenu];
 
-    private string NavigationName => Labels.Navigation ?? Localizer[TbStrings.AppShellNavigation];
+    internal string NavigationName => Labels.Navigation ?? Localizer[TbStrings.AppShellNavigation];
 
     private string AsideName => Labels.Aside ?? Localizer[TbStrings.AppShellAside];
 

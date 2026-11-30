@@ -4280,6 +4280,9 @@ Trailblazor.DrawerSide.Bottom = 3 -> Trailblazor.DrawerSide
 Trailblazor.DrawerSide.End = 1 -> Trailblazor.DrawerSide
 Trailblazor.DrawerSide.Start = 0 -> Trailblazor.DrawerSide
 Trailblazor.DrawerSide.Top = 2 -> Trailblazor.DrawerSide
+Trailblazor.NavigationPosition
+Trailblazor.NavigationPosition.Side = 0 -> Trailblazor.NavigationPosition
+Trailblazor.NavigationPosition.Top = 1 -> Trailblazor.NavigationPosition
 Trailblazor.TbDrawer
 Trailblazor.TbDrawer.CanDismiss.get -> System.Func<Trailblazor.DialogDismissReason, System.Threading.Tasks.Task<bool>!>?
 Trailblazor.TbDrawer.CanDismiss.set -> void
@@ -4329,6 +4332,8 @@ Trailblazor.TbAppShell.NavigationCollapsedChanged.get -> Microsoft.AspNetCore.Co
 Trailblazor.TbAppShell.NavigationCollapsedChanged.set -> void
 Trailblazor.TbAppShell.NavigationOpen.get -> bool
 Trailblazor.TbAppShell.NavigationOpen.set -> void
+Trailblazor.TbAppShell.NavigationPosition.get -> Trailblazor.NavigationPosition
+Trailblazor.TbAppShell.NavigationPosition.set -> void
 Trailblazor.TbAppShell.NavigationOpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
 Trailblazor.TbAppShell.NavigationOpenChanged.set -> void
 Trailblazor.TbAppShell.TbAppShell() -> void
@@ -4344,6 +4349,7 @@ Trailblazor.TbNavGroup.Icon.set -> void
 Trailblazor.TbNavGroup.TbNavGroup() -> void
 Trailblazor.TbNavGroup.Text.get -> string!
 Trailblazor.TbNavGroup.Text.set -> void
+Trailblazor.TbNavGroup.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Trailblazor.TbNavLink
 Trailblazor.TbNavLink.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbNavLink.ChildContent.set -> void
@@ -4363,12 +4369,15 @@ Trailblazor.TbNavMenu.ChildContent.set -> void
 Trailblazor.TbNavMenu.TbNavMenu() -> void
 Trailblazor.TbNavMenu.TelemetryName.get -> string?
 Trailblazor.TbNavMenu.TelemetryName.set -> void
+Trailblazor.TbNavMenu.Row.get -> bool
+Trailblazor.TbNavMenu.Row.set -> void
 const Trailblazor.TbStrings.AppShellMenu = "AppShell.Menu" -> string!
 const Trailblazor.TbStrings.AppShellNavigation = "AppShell.Navigation" -> string!
 const Trailblazor.TbStrings.AppShellSkipToContent = "AppShell.SkipToContent" -> string!
 override Trailblazor.TbAppShell.OnInitialized() -> void
 override Trailblazor.TbAppShell.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Trailblazor.TbNavGroup.OnInitialized() -> void
+override Trailblazor.TbNavGroup.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbNavGroup.OnParametersSet() -> void
 override Trailblazor.TbNavLink.OnInitialized() -> void
 override Trailblazor.TbNavLink.OnParametersSet() -> void

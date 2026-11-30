@@ -7,8 +7,9 @@ const showDelay = 300;
 // The pointer crosses the gap between the trigger and the panel; this keeps the panel open on the way (WCAG 1.4.13).
 const hideDelay = 300;
 
-// Opening, closing and focus stay in the browser; only a bound Open or a TelemetryName reaches the server.
-export function createPopover(root, panel, options, hover, dotNetReference) {
+// Opening, closing and focus stay in the browser; only a bound Open or a TelemetryName reaches the server. A panel that
+// doesn't take focus as it opens, such as a nav menu group's links, leaves it on the trigger.
+export function createPopover(root, panel, options, hover, dotNetReference, takesFocus = true) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!root || !panel) {
         return null;
@@ -79,7 +80,7 @@ export function createPopover(root, panel, options, hover, dotNetReference) {
         shown = open;
         trigger.setAttribute('aria-expanded', String(open));
         if (open) {
-            if (!openedByHover) {
+            if (!openedByHover && takesFocus) {
                 takeFocus();
             }
         } else {

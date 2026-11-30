@@ -6730,8 +6730,8 @@ public static class ExampleCatalog
             Blocks = ["tb-container"],
         },
         new("app-shell", "App shell", ExampleCategory.Layout,
-            "An app's frame: an app bar, navigation beside the page that narrows to a rail or opens in a drawer on a "
-                + "narrow window, an optional panel at the end, and the page itself.")
+            "An app's frame: an app bar, navigation that sits beside the page or in the app bar and opens in a "
+                + "drawer on a narrow window, an optional panel at the end, and the page itself.")
         {
             FullWidth = true,
             WhenToUse =
@@ -6743,8 +6743,9 @@ public static class ExampleCatalog
                 "For a panel that opens over the page from one place in the app, use a [drawer](components/drawer).",
                 "For the sections of one page, use [tabs](components/tabs) or a "
                     + "[table of contents](components/table-of-contents).",
+                "For a row of menus of commands, such as File and Edit, use a [menubar](components/menubar).",
             ],
-            Related = ["drawer", "breadcrumbs", "container"],
+            Related = ["drawer", "breadcrumbs", "container", "menubar"],
             Pattern = new("disclosure navigation menu",
                 "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/"),
             Sections =
@@ -6781,11 +6782,24 @@ public static class ExampleCatalog
                     + "it's open. `Labels.Navigation` names the bar as it names the navigation, here \"Pages\". Narrow "
                     + "the window below 768px to see it here.",
                     typeof(AppShellBottomNavigationExample)),
+                new("top-navigation", "Top navigation", "`NavigationPosition=\"NavigationPosition.Top\"` moves the "
+                    + "same `Navigation` into the `TbAppBar`, after its title, where the `TbNavMenu` lays its links in "
+                    + "a row. Each `TbNavGroup` opens its links in a popup below its button, and only one is open at a "
+                    + "time; Escape, a click elsewhere, focus leaving the group or following a link closes it. A group "
+                    + "holding the current page stays closed, and its button is marked instead, as Trips is here. On a "
+                    + "window narrower than `DrawerBelow`, the navigation opens in a drawer from the menu button as a "
+                    + "column, as it does from beside the page, and `BottomNavigation` still shows there.",
+                    typeof(AppShellTopNavigationExample)),
                 new("nav-menu", "Nav menu", "Each `TbNavLink` is marked as the current page when the address matches "
                     + "it, the same way Blazor's `NavLink` matches: under its address by default, or exactly with "
                     + "`Match=\"NavLinkMatch.All\"`, as the home page needs. `End` holds a badge or a count. A "
-                    + "`TbNavGroup` opens and closes its links, and opens by itself when it holds the current page. "
-                    + "On its own, put the menu in a `nav` with an `aria-label`.", typeof(AppShellNavMenuExample)),
+                    + "`TbNavGroup` opens and closes its links, and opens by itself when it holds the current page, "
+                    + "except at the top of a row. On its own, put the menu in a `nav` with an `aria-label`.",
+                    typeof(AppShellNavMenuExample)),
+                new("nav-row", "Nav menu in a row", "`Row` lays a `TbNavMenu` in a row, such as across the top of a "
+                    + "page, and opens each group's links in a popup below its button, as the app bar's navigation "
+                    + "does. A group holding the current page marks its button instead of opening.",
+                    typeof(AppShellNavRowExample)),
                 new("link-options", "Other kinds of link", "`NewTab`, for help or a report outside the app, opens "
                     + "the link in a new tab and tells screen reader users so. `ForceLoad` loads a whole new page, for "
                     + "signing out or a download the server sends; here it reloads this page. `OnClick` runs as the "
@@ -6798,8 +6812,8 @@ public static class ExampleCatalog
             ],
             Api =
             [
-                typeof(TbAppShell), typeof(AppShellLabels), typeof(TbAppBar), typeof(TbNavMenu), typeof(TbNavLink),
-                typeof(TbNavGroup),
+                typeof(TbAppShell), typeof(AppShellLabels), typeof(NavigationPosition), typeof(TbAppBar),
+                typeof(TbNavMenu), typeof(TbNavLink), typeof(TbNavGroup),
             ],
             Anatomy = """
                 <TbAppShell @bind-NavigationCollapsed="_collapsed">
@@ -6834,6 +6848,9 @@ public static class ExampleCatalog
                 new(["Tab"], "Moves between the links and group buttons, each its own tab stop."),
                 new(["Enter"], "Follows the focused link."),
                 new(["Enter", "Space"], "Opens or closes the focused group."),
+                new(["Tab"], "From an open group's button, moves into its links; Tab past the last one, or Shift+Tab "
+                    + "from the button, closes the group.") { When = "In a row" },
+                new(["Escape"], "Closes the open group and moves focus to its button.") { When = "In a row" },
                 new(["Escape"], "Closes the navigation drawer or the aside's drawer.") { When = "On a narrow window" },
             ],
             Labeling =
@@ -6843,8 +6860,8 @@ public static class ExampleCatalog
                     + "`main` landmark.",
                 "The menu button is named by `Labels.Menu` (\"Navigation\" by default), which also titles the "
                     + "drawer.",
-                "The bar along the bottom is a `navigation` landmark with the same name as the navigation beside "
-                    + "the page, which is hidden whenever the bar shows.",
+                "The bar along the bottom is a `navigation` landmark with the same name as the main navigation, "
+                    + "which is hidden whenever the bar shows.",
                 "The aside is a `complementary` landmark named by `Labels.Aside` (\"Side panel\" by default), which "
                     + "also titles its drawer.",
                 "The skip link reads \"Skip to content\", or `Labels.SkipLink`.",
@@ -6855,6 +6872,8 @@ public static class ExampleCatalog
             [
                 "The link to the current page has `aria-current=\"page\"`. Group buttons and the menu button say "
                     + "whether they're open with `aria-expanded`.",
+                "A group's button doesn't say that it holds the current page; screen readers hear that on the link, "
+                    + "once the group is open.",
             ],
             Accessibility =
             [
@@ -6867,7 +6886,12 @@ public static class ExampleCatalog
                 "Below the breakpoint, a control focused under the bar along the bottom, such as by Tab, scrolls out "
                     + "from under it: the shell sets the page's `scroll-padding-block-end` to the bar's height, "
                     + "`--tb-app-shell-bottom-height` (4rem).",
-                "In forced-colors mode, such as Windows high contrast, the current link takes the system's highlight.",
+                "In forced-colors mode, such as Windows high contrast, the current link takes the system's highlight, "
+                    + "and so does the button of a closed group holding it.",
+                "In a row, a group's button controls its popup with `aria-expanded` and `aria-controls`, as the "
+                    + "disclosure navigation pattern has it, not with a menu's roles, so its links stay links. Opening "
+                    + "it leaves focus on the button, Tab moves on into its links, and the popup opens and closes "
+                    + "without an animation.",
                 "A disabled link or group has `aria-disabled=\"true\"` and stays a tab stop, so people can find it "
                     + "and hear that it's unavailable; a disabled link has no `href`, and takes the role `link` so it's "
                     + "still read as one. In forced-colors mode it takes the system's gray.",
@@ -6881,13 +6905,16 @@ public static class ExampleCatalog
                     + "name it with `Labels.Aside` for what it holds.",
                 "If the app bar isn't the default 3.5rem tall, set `--tb-app-bar-height` to its height on the "
                     + "root, so a control reached with Shift+Tab scrolls into view below the bar instead of under it.",
+                "With `NavigationPosition.Top`, put a `TbAppBar` in `Header`, since the navigation shows inside it, "
+                    + "and keep the row to a few short links and groups that fit beside the title.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
                 "The links already work, and the skip link goes to the content. The menu button, the groups and the "
                     + "drawer start working once the page is interactive; a group holding the current page is already "
-                    + "open, unless it's disabled. A link's `OnClick` runs only once the page is interactive.",
+                    + "open, unless it's disabled; at the top of a row, its button is already marked instead. A link's "
+                    + "`OnClick` runs only once the page is interactive.",
                 "An open aside already sits beside the page on a wide window. On a narrow one it stays hidden, and "
                     + "once the page is interactive it closes, since its drawer opens only from the app's button.",
             ],
@@ -6896,6 +6923,10 @@ public static class ExampleCatalog
                 new("The aside's content renders in one place at a time, beside the page or in its drawer, so its "
                     + "components start over when the window crosses the breakpoint. Keep what they hold, such as the "
                     + "filters chosen, in the page or a service."),
+                new("A row doesn't wrap or gather its links into a \"More\" menu: when they don't fit, the app "
+                    + "bar's row scrolls sideways. Keep it short, raise `DrawerBelow` so the drawer takes over sooner, "
+                    + "or keep the navigation beside the page.") { Pitfall = true },
+                new("In a row, a group inside a group opens in place, inside its popup."),
                 new("Put only links in `BottomNavigation`, three to five of them, each with an icon and a short "
                     + "label. A `TbNavGroup` doesn't fit the bar, and a long label is cut short there, though screen "
                     + "readers still hear all of it.") { Pitfall = true },
@@ -6905,21 +6936,23 @@ public static class ExampleCatalog
                     + "an event when it changes, which the layout handles with `StateHasChanged`."),
             ],
             Target = new("navigation", "Main"),
-            Ready = new("[data-part=app-shell]", "a shell with an `Aside`, once it knows the window's width"),
+            Ready = new("[data-part=app-shell]", "a shell with an `Aside`, once it knows the window's width, "
+                + "and in a row each group's button, once its popup's script has attached"),
             Blocks = ["tb-app-shell", "tb-app-bar", "tb-nav-menu"],
             DataParts =
             [
                 new("app-shell", "The shell around the whole app, with `tb-app-shell--drawer-below-md`, or `-sm`, "
                     + "`-lg`, `-xl` or `-xs` in place of `-md` for another `DrawerBelow`."),
                 new("skip-link", "The link that skips to the page's content."),
-                new("navigation", "The navigation beside the page."),
+                new("navigation", "The navigation beside the page, or in the app bar with `NavigationPosition.Top`."),
                 new("main", "The page's content."),
                 new("aside", "The aside beside the page."),
                 new("bottom-navigation", "The bar of links along the bottom of a narrow window."),
                 new("footer", "The content after the page."),
                 new("app-bar", "The bar across the top."),
                 new("menu-button", "The button that opens the navigation drawer on a narrow window."),
-                new("collapse-button", "The button that narrows the navigation to a rail on a wide window."),
+                new("collapse-button", "The button that narrows the navigation to a rail on a wide window. Left out "
+                    + "with `NavigationPosition.Top`."),
                 new("start", "The content at the start of the app bar."),
                 new("title", "The app bar's title."),
                 new("end", "The content at the end of the app bar, or after a link's text."),
@@ -6929,8 +6962,9 @@ public static class ExampleCatalog
                 new("icon", "A link's or group's icon."),
                 new("label", "A link's or group's text."),
                 new("nav-group", "A group of links."),
-                new("group-toggle", "The button that opens and closes a group."),
-                new("group-items", "A group's links."),
+                new("group-toggle", "The button that opens and closes a group, with `data-current` while it's closed "
+                    + "and holds the current page."),
+                new("group-items", "A group's links, in a popup below its button in a row."),
             ],
             Scenario = new("nav-menu", "it follows the Profile link inside the closed Settings group and checks where "
                 + "the user is taken."),
@@ -6945,6 +6979,11 @@ public static class ExampleCatalog
                 "`ExpandAsync(\"Settings\")` and `CollapseAsync(\"Settings\")` open and close a group the same way, "
                     + "and `IsExpandedAsync(\"Settings\")` (`IsExpanded` in bUnit) reads whether it's open.",
                 "`CurrentAsync()` (`Current` in bUnit) reads the current page's link.",
+                "In a row, the same helpers open a group's popup, and following a link closes it. In Playwright, "
+                    + "wait for the group's button to have `data-ready` before pressing Escape or Tab, since the "
+                    + "popup's script handles those keys.",
+                "In bUnit, open a row's group with `ExpandAsync`, not a click on its button: the browser opens the "
+                    + "popup, and the driver stands in for it.",
                 "`FollowAsync` throws for a disabled link, and `ExpandAsync` for a disabled group, as a click there "
                     + "does nothing.",
                 "By hand, find the navigation with `GetByRole(AriaRole.Navigation, new() { Name = \"Main\" })`, and "
@@ -6957,7 +6996,7 @@ public static class ExampleCatalog
                     + "`GetByRole(AriaRole.Complementary, new() { Name = \"Side panel\" })`, and its drawer on a "
                     + "narrow window with `GetByRole(AriaRole.Dialog, ...)` by the same name.",
                 "With `BottomNavigation`, `NavMenu(\"Main\")` finds the drawer's menu while it's open, and "
-                    + "otherwise the one shown in Playwright, or the one beside the page in bUnit.",
+                    + "otherwise the one shown in Playwright, or the main navigation in bUnit.",
                 "In bUnit, read the bar along the bottom with `cut.Find(\"[data-part=bottom-navigation]\")`.",
                 "In bUnit, the fake browser's window is 1280px wide, so the aside sits beside the page. To test its "
                     + "drawer, call `ResizeAsync(600, 800)` on `Services.GetRequiredService<FakeBrowserService>()`, "
@@ -6971,11 +7010,13 @@ public static class ExampleCatalog
                     + "`trailblazor.control.shown` as it first renders and `trailblazor.control.used` for each link "
                     + "followed. Which link was followed is never recorded.",
                 "A `TbNavGroup` counts `trailblazor.control.used` under its menu's name, with the action `expand` or "
-                    + "`collapse`, each time a person opens or closes it.",
-                "In the shell, the menu beside the page counts as shown once, even on a narrow window that hides it, "
-                    + "and the drawer's copy counts again each time the drawer opens. A menu in `BottomNavigation` "
-                    + "counts as shown once too, even on a wide window that hides it, so give it a `TelemetryName` "
-                    + "of its own.",
+                    + "`collapse`, each time a person opens or closes it. In a row, every close the browser makes "
+                    + "counts too (Escape, a click elsewhere, focus leaving or opening another group); following a "
+                    + "link counts only as the link.",
+                "In the shell, the menu beside the page or in the app bar counts as shown once, even on a narrow "
+                    + "window that hides it, and the drawer's copy counts again each time the drawer opens. A menu in "
+                    + "`BottomNavigation` counts as shown once too, even on a wide window that hides it, so give it a "
+                    + "`TelemetryName` of its own.",
                 "With a `TelemetryName` on the `TbAppShell` itself, such as `\"main-shell\"`, it counts "
                     + "`trailblazor.control.shown` as it first renders and `trailblazor.control.used` with the "
                     + "action `open` or `close` as its navigation drawer opens or closes, and `collapse` or `expand` "
