@@ -15,7 +15,7 @@ const scrollSpeed = 0.4;
 const longestStep = 50;
 
 export function createPointerDrag(container, { itemSelector, ignoreSelector = null, ownsPress = target => true,
-    scrolls = true, onStart, onMove, onDrop, onCancel }) {
+    scrolls = true, scrollsSideways = () => false, onStart, onMove, onDrop, onCancel }) {
     let pending = null;
     let drag = null;
     // Set when a drag ends, so the click that may follow doesn't also act on the row. That click comes before a timer
@@ -26,10 +26,14 @@ export function createPointerDrag(container, { itemSelector, ignoreSelector = nu
     // Asked for each time: the container can move to another window, with its own size, scrolling and frames.
     const view = () => viewOf(container);
 
-    const scrollParent = () => {
+    // The nearest ancestor that scrolls along the axis, or the page.
+    const scrollParent = sideways => {
         for (let element = container; element; element = element.parentElement) {
-            const { overflowY } = getComputedStyle(element);
-            if ((overflowY === 'auto' || overflowY === 'scroll') && element.scrollHeight > element.clientHeight) {
+            const { overflowX, overflowY } = getComputedStyle(element);
+            const overflow = sideways ? overflowX : overflowY;
+            const more = sideways
+                ? element.scrollWidth > element.clientWidth : element.scrollHeight > element.clientHeight;
+            if ((overflow === 'auto' || overflow === 'scroll') && more) {
                 return element;
             }
         }
@@ -37,18 +41,26 @@ export function createPointerDrag(container, { itemSelector, ignoreSelector = nu
         return container.ownerDocument.scrollingElement;
     };
 
-    // A drag near the top or bottom of what scrolls keeps it scrolling, and rows passing the pointer count as moves.
+    const boxOf = scroller => scroller === container.ownerDocument.scrollingElement
+        ? { top: 0, bottom: view().innerHeight, left: 0, right: view().innerWidth } : scroller.getBoundingClientRect();
+    const towardEdge = (at, start, end) => at < start + edge ? -1 : at > end - edge ? 1 : 0;
+
+    // A drag near an edge of what scrolls keeps it scrolling, and rows passing the pointer count as moves. Only items
+    // laid out side by side scroll sideways: a grid row's handle can sit in a box's start edge without the user asking.
     const scrollNearEdge = now => {
-        const { scroller, pointer } = drag;
-        const box = scroller === container.ownerDocument.scrollingElement
-            ? { top: 0, bottom: view().innerHeight } : scroller.getBoundingClientRect();
-        const direction = pointer.clientY < box.top + edge ? -1 : pointer.clientY > box.bottom - edge ? 1 : 0;
-        const before = scroller.scrollTop;
-        const elapsed = Math.min(Math.max(now - drag.scrolledAt, 0), longestStep);
+        const { scroller, sideways, pointer } = drag;
+        const [box, across] = [boxOf(scroller), boxOf(sideways)];
+        const before = [scroller.scrollTop, sideways.scrollLeft];
+        const step = scrollSpeed * Math.min(Math.max(now - drag.scrolledAt, 0), longestStep);
         // Instant, since a page's smooth scrolling wouldn't have moved by the check below.
-        scroller.scrollBy({ top: direction * scrollSpeed * elapsed, behavior: 'instant' });
+        scroller.scrollBy({ top: towardEdge(pointer.clientY, box.top, box.bottom) * step, behavior: 'instant' });
+        if (scrollsSideways()) {
+            const direction = towardEdge(pointer.clientX, across.left, across.right);
+            sideways.scrollBy({ left: direction * step, behavior: 'instant' });
+        }
+
         drag.scrolledAt = now;
-        if (scroller.scrollTop !== before) {
+        if (scroller.scrollTop !== before[0] || sideways.scrollLeft !== before[1]) {
             drag.moved = true;
             onMove(pointer);
         }
@@ -61,7 +73,8 @@ export function createPointerDrag(container, { itemSelector, ignoreSelector = nu
         pending = null;
         clearTimeout(drag.timer);
         drag.pointer = { clientX: drag.x, clientY: drag.y };
-        drag.scroller = scrollParent();
+        drag.scroller = scrollParent(false);
+        drag.sideways = scrollParent(true);
         drag.scrolledAt = performance.now();
         // Items laid out in a row, such as headers, can sit at the top of what scrolls, where scrolling near the edge
         // would start without the user asking.
@@ -120,7 +133,8 @@ export function createPointerDrag(container, { itemSelector, ignoreSelector = nu
             drag.moved ||= Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= threshold;
             drag.pointer = event;
             // What scrolls can change as rows arrive during the drag.
-            drag.scroller = scrollParent();
+            drag.scroller = scrollParent(false);
+            drag.sideways = scrollParent(true);
             if (drag.moved) {
                 onMove(event);
             }

@@ -190,6 +190,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
 
     const pointerDrag = createPointerDrag(list, {
         itemSelector: '[data-part="handle"] [data-part="trigger"]:not(:disabled)',
+        scrollsSideways: () => onBothAxes(list),
         onStart: trigger => {
             source = ownItem(trigger);
             if (source) {

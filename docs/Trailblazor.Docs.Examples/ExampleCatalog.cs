@@ -7574,8 +7574,9 @@ public static class ExampleCatalog
                 "A drop lands before or after the item under the pointer, shown by a line. Where it can't go, the line "
                     + "is dashed, so it doesn't rely on color. In a `Row` or with `Wrap`, the pointer anywhere over "
                     + "the list points to the nearest item, so a drop needn't hit an item exactly.",
-                "In a column, a drag held near the top or bottom of what scrolls keeps it scrolling, so a drop can "
-                    + "reach any item.",
+                "A drag held near the top or bottom of what scrolls keeps it scrolling, and so does one held near "
+                    + "the start or end of a `Row`, or a `Wrap` list, that scrolls sideways, so a drop can reach any "
+                    + "item.",
             ],
             AppDuties =
             [
@@ -7586,9 +7587,6 @@ public static class ExampleCatalog
             [
                 new("A handle sits at the top of its item, so it stays there in a tall item; set "
                     + "`--tb-sortable-handle-align` to `center` to center it instead."),
-                new("A drag held near the side of a `Row` that scrolls sideways doesn't scroll it; only a drag near "
-                    + "the top or bottom of what scrolls does. Give a long row `Wrap` instead, so every item stays in "
-                    + "reach.") { Pitfall = true },
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
