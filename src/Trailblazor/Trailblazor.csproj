@@ -8,6 +8,7 @@
          files can't fix. -->
     <NoWarn>$(NoWarn);CS1591;RS0041</NoWarn>
     <Description>Accessible Blazor UI components built on design tokens, cascade layers and native browser overlays.</Description>
+    <PackageTags>blazor;components;ui;accessibility;design-tokens;opentelemetry</PackageTags>
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>

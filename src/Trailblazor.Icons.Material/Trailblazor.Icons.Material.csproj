@@ -7,6 +7,7 @@
     <!-- The icon paths come from Google's Material Symbols, under Apache 2.0; the code around them is MIT. -->
     <PackageLicenseExpression>MIT AND Apache-2.0</PackageLicenseExpression>
     <Description>Material Symbols for Trailblazor's TbIcon: Outlined, Rounded and Sharp, plain and filled.</Description>
+    <PackageTags>blazor;icons;material-symbols;svg</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

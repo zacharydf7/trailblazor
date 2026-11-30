@@ -3,6 +3,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <Description>bUnit setup for testing apps built with Trailblazor. Playwright helpers are in Trailblazor.Testing.Playwright.</Description>
+    <PackageTags>blazor;testing;bunit</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
