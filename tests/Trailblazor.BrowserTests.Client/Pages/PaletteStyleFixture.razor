@@ -1,0 +1,27 @@
+@page "/palette-style"
+
+@* A palette the page learns as it runs, which TbPaletteStyle writes only once the page is interactive, as it would in
+   a standalone WebAssembly app: nothing the server sends has its CSS. The swatches show its tokens as the browser
+   draws them. *@
+@if (RendererInfo.IsInteractive)
+{
+    <TbPaletteStyle Palette="Acme" />
+}
+<p data-testid="renderer">@RendererInfo.Name</p>
+<div data-testid="page">
+    <TbButton>Save</TbButton>
+</div>
+<div data-tb-palette="acme" data-testid="acme">
+    <TbButton>Save</TbButton>
+</div>
+@foreach (var token in Built.Tokens)
+{
+    <span data-testid="@($"{token.Name}-light")" style="color: @token.Light.ToCss()"></span>
+    <span data-testid="@($"{token.Name}-dark")" style="color: @token.Dark.ToCss()"></span>
+}
+
+@code {
+    private static readonly Palette Acme = new("acme") { Seeds = new() { Primary = "#B4531F", Neutral = "#7A5B3C" } };
+
+    private static readonly SeededPalette Built = SeededPalette.Build(Acme);
+}

@@ -61,7 +61,7 @@ public partial class SeededPaletteTests
         var palette = Seeded(new() { Primary = "#FFD84D" });
 
         var problem = Assert.Single(palette.ContrastProblems(), problem => problem is
-            { Mode: "light", Foreground: "--tb-color-primary", Background: "--tb-color-background" });
+            { Mode: ThemeMode.Light, Foreground: "--tb-color-primary", Background: "--tb-color-background" });
         Assert.Equal(("brand", 3), (problem.Palette, problem.Minimum));
         Assert.InRange(problem.Ratio, 1, 2);
     }
@@ -116,7 +116,7 @@ public partial class SeededPaletteTests
         var palette = Seeded(new() { Primary = "#1F5FAD", Warning = "oklch(0.55 0.15 70)" });
 
         Assert.Contains(palette.ContrastProblems(), problem => problem is
-            { Mode: "light", Foreground: "--tb-color-on-warning", Background: "--tb-color-warning-active" });
+            { Mode: ThemeMode.Light, Foreground: "--tb-color-on-warning", Background: "--tb-color-warning-active" });
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public partial class SeededPaletteTests
         var palette = Seeded(new() { Primary = "#1F5FAD", Chart = ["#1F5FAD", "#FFD84D"] });
 
         Assert.Contains(palette.ContrastProblems(), problem => problem is
-            { Mode: "light", Foreground: "--tb-chart-series-2", Background: "--tb-color-surface", Minimum: 3 });
+            { Mode: ThemeMode.Light, Foreground: "--tb-chart-series-2", Background: "--tb-color-surface", Minimum: 3 });
         Assert.DoesNotContain(palette.ContrastProblems(), problem => problem.Foreground == "--tb-chart-series-1");
     }
 

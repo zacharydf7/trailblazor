@@ -127,6 +127,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-30
 
+- The new `TbPaletteStyle` writes a seeded palette's CSS wherever it renders, as `TbThemeHead` does in the head, for a palette the app learns as it runs, a region, or a standalone WebAssembly app. `Palette.CheckContrast()` gives the pairs of colors `TbThemeHead` warns about as `ContrastProblem` records
 - `TbThemeHead` also writes the CSS of each seeded palette in the new `ThemeSettings.Palettes`, and warns about its contrast, so a region's `data-tb-palette` or `IThemeService.SetPaletteAsync` can choose it by name. `IThemeService.LoadAsync` gives back a listed palette with its seeds
 - The toaster that shows the toasts, the topmost modal dialog's while one is open or else `TbRoot`'s, has `data-active`; the testing helpers' `Toasts.Element` finds it by that
 - `TbDateTimePicker`'s date box is never narrower than its longest date, and its time box is as wide as its longest time plus one character, in place of a fixed 7em, so neither cuts off its text in a wide font such as DejaVu Sans. In a data grid's date and time cell the date box still shrinks to its column

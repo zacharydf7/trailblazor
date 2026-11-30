@@ -24,7 +24,10 @@ public static class GuideCatalog
             "Check what people enter, show server errors, list errors in a summary, and word every message well."),
         new("guides/accessibility", "Accessibility",
             "What components do for assistive technology, what your app must do, and what has and hasn't been tested."),
-        new("guides/theming", "Theming", "Light and dark, palettes, density, and changing any design token."),
+        new("guides/theming", "Theming", "Light and dark, palettes, density, and changing any design token.")
+        {
+            Api = [typeof(TbPaletteStyle), typeof(ContrastProblem)],
+        },
         new("guides/palettes", "Palettes", "Every built-in palette on real components, in light and dark."),
         new("guides/spacing", "Spacing",
             "Pad, space and push apart your own markup with tb-* classes on the components' spacing scale, and hold "

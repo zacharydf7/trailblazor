@@ -60,6 +60,7 @@ public class TelemetryContractTests : BunitContext
 
         ["TbFocusScope"] = Plumbing, ["TbInteractiveMark"] = Plumbing, ["TbModelField"] = Plumbing,
         ["TbRoot"] = Plumbing, ["TbStyles"] = Plumbing, ["TbThemeHead"] = Plumbing,
+        ["TbPaletteStyle"] = Plumbing,
     };
 
     // Components rendered alone that take a TelemetryName but don't count shown as they render, with the reason.

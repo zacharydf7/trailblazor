@@ -18,8 +18,19 @@ public sealed record Palette
 
     /// <summary>The colors to build the palette from. When they're set on a palette in
     /// <see cref="TrailblazorOptions.Theme"/>, <see cref="TbThemeHead"/> writes the palette's CSS, so the app needs
-    /// none of its own.</summary>
+    /// none of its own; <see cref="TbPaletteStyle"/> writes it for any other palette.</summary>
     public PaletteSeeds? Seeds { get; init; }
+
+    /// <summary>Each pair of the palette's colors that's hard to read, in light and dark mode: text under 4.5:1
+    /// against its background, and the strong border, the primary, the focus ring or a chart color under 3:1. These are
+    /// the pairs <see cref="TbThemeHead"/> warns about, for a palette the app checks itself, such as one a customer
+    /// chose.</summary>
+    /// <exception cref="InvalidOperationException">The palette has no <see cref="Seeds"/>.</exception>
+    /// <exception cref="ArgumentException">The seeds give more <see cref="PaletteSeeds.ChartDark"/> colors than
+    /// <see cref="PaletteSeeds.Chart"/> ones.</exception>
+    public IReadOnlyList<ContrastProblem> CheckContrast() => Seeds is null
+        ? throw new InvalidOperationException($"Palette {Name} has no seeds to check.")
+        : [.. SeededPalette.Build(this).ContrastProblems()];
 
     /// <summary>Near-monochrome grays with ink-colored primary actions and a blue secondary. The default.</summary>
     public static Palette Graphite { get; } = new("graphite");

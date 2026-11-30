@@ -19,8 +19,8 @@
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             Trailblazor works under a strict Content Security Policy. It runs no inline scripts and needs no
             <code>'unsafe-eval'</code>, and
-            the one <code>&lt;style&gt;</code> element it adds takes a nonce. Only style attributes have to be allowed
-            inline.
+            the <code>&lt;style&gt;</code> elements it adds for seeded palettes take a nonce. Only style attributes have
+            to be allowed inline.
         </TbText>
     </Header>
     <ChildContent>
@@ -34,14 +34,20 @@
 
         <DocsHeading Id="the-nonce" Text="The nonce" Class="docs-section" />
         <TbText>
-            <code>TbThemeHead</code> adds a <code>&lt;style&gt;</code> for a seeded palette, and Blazor's
-            <code>ImportMap</code> is an inline script, so both take the response's nonce. <code>TbThemeHead</code>
-            also puts it on its script. The policy here allows that script through <code>'self'</code>, but a policy
-            that uses <code>'strict-dynamic'</code> ignores <code>'self'</code> and needs the nonce. Make the nonce in
-            a middleware and pass it to both in <code>App.razor</code>.
+            <code>TbThemeHead</code> and <code>TbPaletteStyle</code> add a <code>&lt;style&gt;</code> for a seeded
+            palette, and Blazor's <code>ImportMap</code> is an inline script, so each takes the response's nonce.
+            <code>TbThemeHead</code> also puts it on its script. The policy here allows that script through
+            <code>'self'</code>, but a policy that uses <code>'strict-dynamic'</code> ignores <code>'self'</code> and
+            needs the nonce. Make the nonce in a middleware and pass it to <code>TbThemeHead</code> and the import map
+            in <code>App.razor</code>.
         </TbText>
         <CodeBlock Label="Program.cs" Code="@Middleware" />
         <CodeBlock Label="App.razor" Code="@AppHead" />
+        <TbText>
+            A component that renders interactively can't read the response, so give <code>TbPaletteStyle</code> the
+            nonce where it renders statically, as in <code>App.razor</code>, or list a palette the app knows at
+            startup in <code>Theme.Palettes</code>, whose CSS <code>TbThemeHead</code> writes.
+        </TbText>
 
         <DocsHeading Id="what-each-part-allows" Text="What each part allows" Class="docs-section" />
         <ul>
@@ -71,7 +77,8 @@
             Put a palette's CSS in a stylesheet of your own instead, as the
             <a href="guides/theming#custom-palette">Theming</a> guide shows, and allow the inline scripts of your
             <code>index.html</code> by their hashes in <code>script-src</code>. The import map's hash changes whenever
-            the build fingerprints the assets again, so update it with each release.
+            the build fingerprints the assets again, so update it with each release. A <code>TbPaletteStyle</code>
+            there has no nonce to take, so the policy refuses its style.
         </TbText>
 
         <DocsHeading Id="dock-panel-windows" Text="Dock panel windows" Class="docs-section" />

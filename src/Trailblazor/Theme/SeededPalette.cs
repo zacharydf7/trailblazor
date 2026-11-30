@@ -144,7 +144,7 @@ internal sealed class SeededPalette
                 if (ratio < minimum)
                 {
                     // Cut, not rounded, so a ratio just under the minimum never reads as the minimum itself.
-                    yield return new(Name, dark ? "dark" : "light", foreground, background,
+                    yield return new(Name, dark ? ThemeMode.Dark : ThemeMode.Light, foreground, background,
                         Math.Floor(ratio * 100) / 100, minimum);
                 }
             }
@@ -241,7 +241,4 @@ internal sealed class SeededPalette
         value.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("<", "\\3C ").Replace("\n", "\\A ");
 
     internal sealed record Token(string Name, OklchColor Light, OklchColor Dark);
-
-    internal sealed record ContrastProblem(string Palette, string Mode, string Foreground, string Background,
-        double Ratio, double Minimum);
 }

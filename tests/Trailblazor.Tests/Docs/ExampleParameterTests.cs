@@ -143,6 +143,8 @@ public partial class ExampleParameterTests
         ["TbStep.Key"] = "Defaults to the step's title, which the stepper examples key their steps by.",
         ["TbTab.HeaderAttributes"] = "Adds attributes for a tour or a script to find a tab by, which has no visible "
             + "effect.",
+        ["TbPaletteStyle.Nonce"] = "Takes the response's nonce, as `TbThemeHead.Nonce` does in the Content Security "
+            + "Policy guide, and has no visible effect.",
     };
 
     // Parameters still waiting for an example.

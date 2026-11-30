@@ -101,7 +101,7 @@ public class DriverParityTests
         ["TbMasonry"] = NotInteractive,
         ["TbInteractiveMark"] = NotInteractive, ["TbKbd"] = NotInteractive, ["TbHotkeyEntry"] = NotInteractive,
         ["TbLabel"] = NotInteractive, ["TbLinearGauge"] = NotInteractive,
-        ["TbProgress"] = NotInteractive, ["TbQrCode"] = NotInteractive, ["TbRoot"] = NotInteractive,
+        ["TbPaletteStyle"] = NotInteractive, ["TbProgress"] = NotInteractive, ["TbQrCode"] = NotInteractive, ["TbRoot"] = NotInteractive,
         ["TbSkeleton"] = NotInteractive,
         ["TbSpacer"] = NotInteractive, ["TbSparkline"] = NotInteractive, ["TbStack"] = NotInteractive,
         ["TbStyles"] = NotInteractive, ["TbSurface"] = NotInteractive,

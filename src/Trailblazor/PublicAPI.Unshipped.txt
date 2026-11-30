@@ -1488,6 +1488,7 @@ Trailblazor.PaginationLabels.Previous.init -> void
 Trailblazor.Palette
 Trailblazor.Palette.<Clone>$() -> Trailblazor.Palette!
 Trailblazor.Palette.Equals(Trailblazor.Palette? other) -> bool
+Trailblazor.Palette.CheckContrast() -> System.Collections.Generic.IReadOnlyList<Trailblazor.ContrastProblem!>!
 Trailblazor.Palette.Name.get -> string!
 Trailblazor.Palette.Palette(string! name) -> void
 override Trailblazor.Palette.Equals(object? obj) -> bool
@@ -9424,3 +9425,33 @@ Trailblazor.TbDataGrid<TItem>.PrerenderJson.get -> System.Text.Json.Serializatio
 Trailblazor.TbDataGrid<TItem>.PrerenderJson.set -> void
 Trailblazor.TbTreeView<TItem, TKey>.PrerenderJson.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<TItem>?
 Trailblazor.TbTreeView<TItem, TKey>.PrerenderJson.set -> void
+Trailblazor.ContrastProblem
+Trailblazor.ContrastProblem.<Clone>$() -> Trailblazor.ContrastProblem!
+Trailblazor.ContrastProblem.Background.get -> string!
+Trailblazor.ContrastProblem.Background.init -> void
+Trailblazor.ContrastProblem.ContrastProblem(string! Palette, Trailblazor.ThemeMode Mode, string! Foreground, string! Background, double Ratio, double Minimum) -> void
+Trailblazor.ContrastProblem.Deconstruct(out string! Palette, out Trailblazor.ThemeMode Mode, out string! Foreground, out string! Background, out double Ratio, out double Minimum) -> void
+Trailblazor.ContrastProblem.Equals(Trailblazor.ContrastProblem? other) -> bool
+Trailblazor.ContrastProblem.Foreground.get -> string!
+Trailblazor.ContrastProblem.Foreground.init -> void
+Trailblazor.ContrastProblem.Minimum.get -> double
+Trailblazor.ContrastProblem.Minimum.init -> void
+Trailblazor.ContrastProblem.Mode.get -> Trailblazor.ThemeMode
+Trailblazor.ContrastProblem.Mode.init -> void
+Trailblazor.ContrastProblem.Palette.get -> string!
+Trailblazor.ContrastProblem.Palette.init -> void
+Trailblazor.ContrastProblem.Ratio.get -> double
+Trailblazor.ContrastProblem.Ratio.init -> void
+Trailblazor.TbPaletteStyle
+Trailblazor.TbPaletteStyle.Nonce.get -> string?
+Trailblazor.TbPaletteStyle.Nonce.set -> void
+Trailblazor.TbPaletteStyle.Palette.get -> Trailblazor.Palette!
+Trailblazor.TbPaletteStyle.Palette.set -> void
+Trailblazor.TbPaletteStyle.TbPaletteStyle() -> void
+override Trailblazor.ContrastProblem.Equals(object? obj) -> bool
+override Trailblazor.ContrastProblem.GetHashCode() -> int
+override Trailblazor.ContrastProblem.ToString() -> string!
+override Trailblazor.TbPaletteStyle.OnParametersSet() -> void
+static Trailblazor.ContrastProblem.operator !=(Trailblazor.ContrastProblem? left, Trailblazor.ContrastProblem? right) -> bool
+static Trailblazor.ContrastProblem.operator ==(Trailblazor.ContrastProblem? left, Trailblazor.ContrastProblem? right) -> bool
+~override Trailblazor.TbPaletteStyle.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

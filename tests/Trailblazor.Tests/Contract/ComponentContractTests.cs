@@ -11,8 +11,9 @@ namespace Trailblazor.Tests.Contract;
 public class ComponentContractTests : BunitContext
 {
     // TbRoot, TbDialogTitle, TbDialogHeader, TbDialogHeaderActions and TbModelField render no element of their own,
-    // TbStyles only a <link>, TbThemeHead only a <script> and TbInteractiveMark only a hidden mark, which take no class
-    // or style; TbRadio, TbCheckboxItem, TbTab, TbOption, TbToggleItem, TbSplitterPane, TbTreeItem, TbMenuRadioItem,
+    // TbStyles only a <link>, TbThemeHead only a <script>, TbPaletteStyle only a <style> with a nonce and
+    // TbInteractiveMark only a hidden mark, which take no class or style; TbRadio, TbCheckboxItem, TbTab, TbOption,
+    // TbToggleItem, TbSplitterPane, TbTreeItem, TbMenuRadioItem,
     // TbDialogDescription, TbColumn, TbColumnGroup, TbTableOfContentsItem, TbBreadcrumb, TbNavLink, TbNavGroup, TbStep,
     // TbCarouselSlide, TbDockPanel and TbRibbonTab only render inside their parent (see their parents' tests),
     // TbTreeItemEnd only in a tree row's template, TbSmartPaste and TbValidationSummary only inside a TbForm,
@@ -22,7 +23,8 @@ public class ComponentContractTests : BunitContext
     // TbHotkeyEntry renders nothing at all, and TbLeaveGuard only Blazor's NavigationLock.
     internal static readonly Type[] NotRenderedAlone =
     [
-        typeof(TbRoot), typeof(TbStyles), typeof(TbThemeHead), typeof(TbInteractiveMark), typeof(TbRadio<>),
+        typeof(TbRoot), typeof(TbStyles), typeof(TbThemeHead), typeof(TbPaletteStyle), typeof(TbInteractiveMark),
+        typeof(TbRadio<>),
         typeof(TbCheckboxItem<>), typeof(TbTab), typeof(TbOption<>), typeof(TbToggleItem<>), typeof(TbSplitterPane),
         typeof(TbRibbonTab),
         typeof(TbTreeItem<>), typeof(TbMenuRadioItem<>), typeof(TbDialogDescription), typeof(TbColumn<>),
@@ -185,7 +187,8 @@ public class ComponentContractTests : BunitContext
         new(from row in Components from interactive in new[] { false, true } select (row.Data, interactive));
 
     // A strict Content Security Policy refuses <style> elements, inline scripts and inline handlers without a nonce, so
-    // no component renders any; TbThemeHead's style takes a nonce, and the default palette has no style to write.
+    // no component renders any; TbThemeHead's and TbPaletteStyle's styles take a nonce, and the default palette has no
+    // style to write.
     [Theory, MemberData(nameof(ComponentsStaticAndInteractive))]
     public void Render_ShouldNeedNoInlineStyleElementOrHandler_WhenRendered(Type component, bool interactive)
     {
@@ -362,6 +365,7 @@ public class ComponentContractTests : BunitContext
                 var type when type == typeof(int) => 3,
                 var type when type == typeof(TimeSpan) => TimeSpan.FromMinutes(1),
                 var type when type == typeof(Icon) => new Icon("<path d=\"M4 4h16v16H4z\" />"),
+                var type when type == typeof(Palette) => new Palette("brand") { Seeds = new() { Primary = "#1F5FAD" } },
                 var type when type == typeof(IEnumerable<string>) => Array.Empty<string>(),
                 var type when type == typeof(IReadOnlyList<string>) => Array.Empty<string>(),
                 var type when type == typeof(IReadOnlyList<CascaderItem<string>>) =>

@@ -19,6 +19,7 @@
         <TbTableOfContentsItem TargetId="motion" Text="Motion" />
         <TbTableOfContentsItem TargetId="reduced-motion" Text="Reduced motion" />
         <TbTableOfContentsItem TargetId="token-reference" Text="Token reference" />
+        <TbTableOfContentsItem TargetId="api" Text="API" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
     <Header>
@@ -384,9 +385,34 @@
             <code>IThemeService.Palette</code> is the listed palette, seeds included.
         </TbText>
         <CodeBlock Label="Program.cs and a page" Code="@MorePalettes" />
-        <DocsCallout Tone="Tone.Info" Title="In a standalone WebAssembly app">
-            A standalone app has no <code>TbThemeHead</code>, so write the palette's CSS yourself, as below.
-        </DocsCallout>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">A palette the app learns as it runs</TbText>
+        <TbText>
+            For a palette the app doesn't know when it starts, such as the brand color a customer saves in their
+            settings, render <code>TbPaletteStyle</code>, which writes the same CSS <code>TbThemeHead</code> would. Put
+            it anywhere on the page. It colors every element whose <code>data-tb-palette</code> names the palette, so
+            one customer's records can show in their brand beside the app's own colors. Under a Content Security
+            Policy, give it the response's <code>Nonce</code>, as you give <code>TbThemeHead</code>.
+        </TbText>
+        <CodeBlock Label="CustomerPage.razor" Code="@TenantPalette" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">In a standalone WebAssembly app</TbText>
+        <TbText>
+            A standalone app has no <code>TbThemeHead</code>, so put <code>TbPaletteStyle</code> in its layout for the
+            app's palette, and copy the theme script into <code>index.html</code> as
+            <a href="#light-and-dark">Light and dark</a> shows. Until the app has loaded, the page shows the default
+            palette's colors; to color it from the first paint, put the CSS in a stylesheet of your own instead, as
+            <a href="#custom-palette">Your own palette</a> shows.
+        </TbText>
+        <CodeBlock Label="MainLayout.razor" Code="@StandalonePalette" />
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Check a palette's contrast</TbText>
+        <TbText>
+            <code>Palette.CheckContrast()</code> gives the pairs <code>TbThemeHead</code> warns about, each a
+            <code>ContrastProblem</code> with the mode, the two tokens, their ratio and the minimum. Check a palette a
+            customer chooses before saving it, and tell them which colors are hard to read.
+        </TbText>
+        <CodeBlock Label="BrandSettings.razor" Code="@CheckContrast" />
 
         <DocsHeading Id="custom-palette" Text="Your own palette" Class="docs-section" />
         <TbText>
@@ -527,6 +553,10 @@
                 </tbody>
             </table>
         </div>
+
+        <DocsHeading Id="api" Text="API" Class="docs-section" />
+        <ApiTable Type="typeof(TbPaletteStyle)" />
+        <ApiTable Type="typeof(ContrastProblem)" />
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
@@ -725,6 +755,44 @@
         <section data-tb-palette="acme">
             ...
         </section>
+        """;
+
+    private const string TenantPalette = """
+        @inject CustomerStore Customers
+
+        <TbPaletteStyle Palette="_brand" />
+        <section data-tb-palette="@_brand.Name">
+            ...
+        </section>
+
+        @code {
+            [Parameter]
+            public int CustomerId { get; set; }
+
+            private Palette _brand = Palette.Graphite;
+
+            protected override async Task OnParametersSetAsync()
+            {
+                var customer = await Customers.FindAsync(CustomerId);
+                _brand = new Palette($"customer-{CustomerId}") { Seeds = new() { Primary = customer.BrandColor } };
+            }
+        }
+        """;
+
+    private const string StandalonePalette = """
+        @inherits LayoutComponentBase
+        @inject IOptions<TrailblazorOptions> Options
+
+        <TbPaletteStyle Palette="Options.Value.Theme.Palette" />
+        <TbRoot />
+        @Body
+        """;
+
+    private const string CheckContrast = """
+        var problems = new Palette("customer") { Seeds = new() { Primary = _color } }.CheckContrast();
+        _message = problems.Count == 0 ? null
+            : $"{problems[0].Foreground} on {problems[0].Background} reads at {problems[0].Ratio}:1 "
+                + $"in {problems[0].Mode} mode, under the {problems[0].Minimum}:1 it needs.";
         """;
 
     private const string ChartSeeds = """

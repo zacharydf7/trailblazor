@@ -44,6 +44,24 @@ public class SeededPaletteTests(BrowserFixture fixture) : BrowserTest(fixture)
             await BackgroundAsync(region));
     }
 
+    public static TheoryData<string, string> BrowsersAndRenderers => new(
+        from browser in AllBrowsers.Names from renderer in new[] { "Server", "WebAssembly" } select (browser, renderer));
+
+    [Theory, MemberData(nameof(BrowsersAndRenderers))]
+    public async Task PaletteStyle_ShouldColorARegionThatNamesItsPalette_WhenItRendersInteractively(string browser,
+        string renderer)
+    {
+        Assert.SkipWhen(StrictPolicy, UsesInlineContent);
+        var page = await OpenAsync(browser, $"/palette-style?mode={renderer.ToLowerInvariant()}");
+        await Expect(page.GetByTestId("renderer")).ToHaveTextAsync(renderer);
+        await SetThemeAsync(page, "dark");
+        var region = page.GetByTestId("acme").GetByRole(AriaRole.Button, new() { Name = "Save" });
+
+        await Expect(region).ToHaveCSSAsync("background-color", await SwatchAsync(page, "--tb-color-primary", "dark"));
+        Assert.NotEqual(await BackgroundAsync(page.GetByTestId("page").GetByRole(AriaRole.Button)),
+            await BackgroundAsync(region));
+    }
+
     private static Task<string> BackgroundAsync(ILocator element) =>
         element.EvaluateAsync<string>("element => getComputedStyle(element).backgroundColor");
 

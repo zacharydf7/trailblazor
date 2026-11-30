@@ -19,6 +19,7 @@ Familiar apps: the Light, Dark and System choice in GitHub's appearance settings
 - [x] The picker follows a mode set elsewhere through `IThemeService`. `TbThemePicker.razor`
 - [x] `IThemeService.IsDark` follows the mode, and in System mode the device, raising `Changed` when the device switches while `TbRoot` is on the page. `ThemeTests.IsDark_ShouldFollowTheDevice_WhenItSwitchesInSystemMode`, `ThemeServiceTests.IsDark_ShouldFollowTheModeAndInSystemModeTheDevice_WhenLoaded`, `ThemeServiceTests.SwitchDevice_ShouldChangeIsDarkAndRaiseChanged_WhenTheModeIsSystem`
 - [x] A seeded palette listed in `ThemeSettings.Palettes` colors a region that names it in `data-tb-palette`. `SeededPaletteTests.Region_ShouldTakeAListedPalettesColors_WhenItChoosesThePaletteByName`
+- [x] `TbPaletteStyle` colors a region that names its palette, rendered on the server or in WebAssembly. `SeededPaletteTests.PaletteStyle_ShouldColorARegionThatNamesItsPalette_WhenItRendersInteractively`
 - [x] A hovered choice looks different from the pressed one, and hover shows its name. `ToggleItemsTests.ThemePicker_ShouldShowAChoicesNameAndTellItFromThePressedOne_WhenHovered`
 
 ## Touch
