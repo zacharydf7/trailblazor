@@ -1,0 +1,16 @@
+@page "/blazor-event-span"
+@using System.Diagnostics
+
+@* A labeled button whose handler shows the span it runs in: the span's source and name, and the Trailblazor tags on
+   it. Blazor starts the span only while something listens to its source, as the test does. *@
+<TbButton TelemetryName="export-csv" OnClick="Export">Export</TbButton>
+<output aria-label="Span">@_span</output>
+
+@code {
+    private string? _span;
+
+    private void Export() => _span = Activity.Current is { } span
+        ? $"{span.Source.Name} {span.OperationName} {span.GetTagItem("trailblazor.telemetry_name")} "
+            + span.GetTagItem("trailblazor.component")
+        : "none";
+}
