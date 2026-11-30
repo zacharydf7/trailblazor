@@ -292,3 +292,8 @@ commit on main whose CI run passed, since the Release workflow runs no tests. Pu
 Release workflow: it packs each package with package validation, uploads the packages and their symbol packages
 as an artifact of the run, and publishes them to nuget.org with the `NUGET_API_KEY` secret. Starting the workflow by
 hand packs them only, as a dry run.
+
+From 1.0, package validation also compares each package with the last release of the same major version, which the
+workflow finds from the `v*` tags and sets as `PackageValidationBaselineVersion`, so a break to shipped API fails the
+pack. Nothing needs setting by hand. Run the dry run before tagging a minor or patch release to catch a break early.
+A new major version, and any version before 1.0, is compared with nothing.
