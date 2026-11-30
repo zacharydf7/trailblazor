@@ -35,7 +35,8 @@ public partial class ComingFromGuideTests : DocsTest
     {
         var links = PageAt(GuidePath).FindAll(".docs-article__body a[href]").Select(link => link.GetAttribute("href")!)
             .Where(href => href.StartsWith("components/", StringComparison.Ordinal)
-                || href.StartsWith("guides/", StringComparison.Ordinal) && !href.EndsWith(".md", StringComparison.Ordinal))
+                || href.StartsWith("guides/", StringComparison.Ordinal)
+                && !href.EndsWith(".md", StringComparison.Ordinal))
             .Distinct().ToList();
 
         Assert.NotEmpty(links);
@@ -101,7 +102,7 @@ public partial class ComingFromGuideTests : DocsTest
     [GeneratedRegex(">[^<]*<")]
     private static partial Regex ElementText();
 
-    // An attribute's value, such as Tone="Tone.Danger", is unquoted so that two attributes don't run together.
+    // An attribute's value, such as Tone="Tone.Danger", is pulled out between spaces so it doesn't run into its name.
     [GeneratedRegex("=\"([^\"]*)\"")]
     private static partial Regex AttributeValue();
 

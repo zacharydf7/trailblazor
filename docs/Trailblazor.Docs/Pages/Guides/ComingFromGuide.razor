@@ -81,7 +81,7 @@
                             which sets the dialog's parameters through a typed
                             <code>DialogParameters&lt;TDialog&gt;</code>. The component derives from
                             <code>TbDialogContent</code>, or from <code>TbDialogContent&lt;TResult&gt;</code> to return
-                            a result.
+                            a result, opened with <code>ShowAsync&lt;TDialog, TResult&gt;</code>.
                         </td>
                     </tr>
                     <tr>
@@ -409,6 +409,14 @@
                             A <a href="guides/spacing#classes">spacing class</a>, such as <code>class="tb-mb-4"</code>
                         </td>
                     </tr>
+                    <tr>
+                        <th scope="row">A dictionary of extra attributes</th>
+                        <td>
+                            Nothing: an attribute a component doesn't take, such as <code>id</code> or
+                            <code>aria-describedby</code>, goes on its root element through
+                            <code>AdditionalAttributes</code>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -526,6 +534,10 @@
                         <th scope="row">A maximum file count on an upload</th>
                         <td><code>MaxFiles</code>, with <code>MaxFileSize</code> in bytes</td>
                     </tr>
+                    <tr>
+                        <th scope="row">A star count on a rating</th>
+                        <td><code>Max</code></td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -606,10 +618,6 @@
                         <td>Leave <code>Value</code> null</td>
                     </tr>
                     <tr>
-                        <th scope="row">A star count on a rating</th>
-                        <td><code>Max</code></td>
-                    </tr>
-                    <tr>
                         <th scope="row">A duration on a snackbar message, or keeping it open</th>
                         <td>
                             <code>Duration</code> on <code>ToastOptions</code>, or <code>StayOpen</code> to keep it
@@ -677,14 +685,6 @@
                     <tr>
                         <th scope="row">A page count and the selected page on pagination</th>
                         <td><code>PageCount</code>, and <code>Page</code> with <code>@@bind-Page</code></td>
-                    </tr>
-                    <tr>
-                        <th scope="row">A dictionary of extra attributes</th>
-                        <td>
-                            Nothing: an attribute a component doesn't take, such as <code>id</code> or
-                            <code>aria-describedby</code>, goes on its root element through
-                            <code>AdditionalAttributes</code>
-                        </td>
                     </tr>
                     <tr>
                         <th scope="row">A panel, page or step index on tabs, a carousel, a ribbon or a stepper</th>
@@ -987,8 +987,8 @@
                             <code>Success</code>, <code>Warning</code>, <code>Danger</code> and <code>Info</code>, and
                             <code>SuccessDark</code>, <code>WarningDark</code>, <code>DangerDark</code> and
                             <code>InfoDark</code>. A light color left out keeps the stylesheet's. A dark color left
-                            out is a lighter form of its light seed, or the light color itself for a warning, and keeps
-                            the stylesheet's when the light seed is left out too.
+                            out is a lighter form of its light color, or the light color itself for a warning; if the
+                            light color is left out too, it keeps the stylesheet's.
                         </td>
                     </tr>
                     <tr>
