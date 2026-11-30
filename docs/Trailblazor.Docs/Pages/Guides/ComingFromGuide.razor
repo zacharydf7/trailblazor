@@ -4,6 +4,7 @@
 
 <DocsArticle Class="docs-article--guide">
     <Contents>
+        <TbTableOfContentsItem TargetId="setup" Text="One root instead of providers" />
         <TbTableOfContentsItem TargetId="names" Text="Names that differ" />
         <TbTableOfContentsItem TargetId="habits" Text="Habits the analyzers catch" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -12,10 +13,93 @@
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Coming from another library</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             Moving pages over from another Blazor component library? Most parameters keep a familiar name. This guide
-            lists the ones that don't, and the build warnings that catch habits carried over.
+            maps what doesn't, and lists the build warnings that catch habits carried over.
         </TbText>
     </Header>
     <ChildContent>
+        <DocsHeading Id="setup" Text="One root instead of providers" Class="docs-section" />
+        <TbText>
+            Other libraries often ask the layout for a host component per service: one for the theme, one for dialogs,
+            one for notifications and one for popovers. Trailblazor needs <code>AddTrailblazor()</code> in
+            <code>Program.cs</code>, <code>TbStyles</code> and <code>TbThemeHead</code> in <code>&lt;head&gt;</code>,
+            and one <code>TbRoot</code> in the layout. <a href="guides/getting-started#set-up">Getting started</a>
+            shows each step.
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Hosts and services">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Often set up elsewhere</th>
+                        <th scope="col">In Trailblazor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">A theme provider, given a theme object</th>
+                        <td>
+                            <code>TbThemeHead</code>, which starts the page in the mode, palette and density of
+                            <code>TrailblazorOptions.Theme</code> before it paints; see
+                            <a href="guides/coming-from-another-library#theme">Theme settings</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A dialog provider</th>
+                        <td><code>TbRoot</code>, which hosts the dialogs that <code>IDialogService</code> opens</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A snackbar or notification provider, with its position and duration</th>
+                        <td>
+                            <code>TbRoot</code> hosts the toasts from <code>IToastService</code> too;
+                            <code>TrailblazorOptions.Toasts</code> sets their <code>Position</code>,
+                            <code>Duration</code> and <code>MaxVisible</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A popover provider</th>
+                        <td>
+                            Nothing. Menus, selects, date pickers, popovers and tooltips open in the browser's top
+                            layer, above the rest of the page, so they need no host and no z-index.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A message box service</th>
+                        <td>
+                            <code>IDialogService.ConfirmAsync</code>, which returns true when confirmed, and
+                            <code>AlertAsync</code>; <code>AskAsync</code> gives three answers and
+                            <code>PromptAsync</code> asks for text
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A dialog service's show method, given a component and its parameters</th>
+                        <td>
+                            <code>IDialogService.ShowAsync&lt;TDialog&gt;</code>, which sets the dialog's parameters
+                            through a typed <code>DialogParameters&lt;TDialog&gt;</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A snackbar service</th>
+                        <td>
+                            <code>IToastService.Show</code>, with a <code>Tone</code> and <code>ToastOptions</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A service that switches to dark mode</th>
+                        <td>
+                            <code>IThemeService.SetModeAsync</code>, or a <code>TbThemePicker</code> for people to
+                            choose
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A screen reader announcement service</th>
+                        <td>
+                            <code>IAnnouncer</code>'s <code>Polite</code> and <code>Assertive</code>, which
+                            <code>TbRoot</code> hosts as well
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
         <DocsHeading Id="names" Text="Names that differ" Class="docs-section" />
         <div class="docs-api" tabindex="0" role="region" aria-label="Names that differ">
             <table>
@@ -120,13 +204,6 @@
                         <td>
                             <code>Size</code>, such as <code>Size="DialogSize.Large"</code>, or <code>Width</code> for a
                             CSS width
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">A message box service, or a snackbar service</th>
-                        <td>
-                            <code>IDialogService</code>'s <code>ConfirmAsync</code> and <code>AlertAsync</code>, and
-                            <code>IToastService</code>
                         </td>
                     </tr>
                     <tr>
