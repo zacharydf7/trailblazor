@@ -1553,6 +1553,25 @@ public class TbRichTextEditorTests : BunitContext
         Assert.Empty(_handle.Invocations["insertImage"]);
     }
 
+    [Fact]
+    public async Task Telemetry_ShouldCountTraceAndTimeTheFailure_WhenTheImageUploadThrows()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var host = Render<DialogHost>();
+        var cut = RenderWithImages((_, _) => throw new IOException("The disk is full."),
+            parameters => parameters.Add(editor => editor.TelemetryName, "trail-report"));
+
+        _ = cut.Find("button[data-part=image]").ClickAsync(new() { Detail = 1 });
+        host.WaitForElement("dialog");
+        host.FindComponent<InputFile>().UploadFiles(Photo);
+        await host.Tb().TextField("Alt text").EnterAsync("Pine trail");
+        await host.Find("form").SubmitAsync();
+
+        Assert.Equal("TbRichTextEditor", Assert.Single(telemetry.Failed("trail-report", "upload")).Component);
+        Assert.Equal("failed", Assert.Single(telemetry.Loads("trail-report", "upload")).Outcome);
+        Assert.Equal("TbRichTextEditor upload", Assert.Single(telemetry.Spans("trail-report")).OperationName);
+    }
+
     private IRenderedComponent<TbRichTextEditor> RenderWithTables(RichTextTableState state)
     {
         _handle.Setup<RichTextTableState>("tableState", _ => true).SetResult(state);

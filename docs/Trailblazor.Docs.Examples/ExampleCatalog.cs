@@ -2796,6 +2796,11 @@ public static class ExampleCatalog
                     + "`generate` sends a prompt, `suggestion` picks a suggestion, `retry` asks again for a response, "
                     + "`stop` stops one being generated, `copy` copies a response and `insert` inserts one. The "
                     + "prompts and responses are never recorded.",
+                "With a `TelemetryName`, each `Generate` call runs in a `TbAiPrompt generate` span from the "
+                    + "`Trailblazor` source, and how long it took to finish streaming is recorded in "
+                    + "`trailblazor.load.duration` with the action `generate`; a response the user stops isn't "
+                    + "timed. One that fails is counted in `trailblazor.control.failed` with the action `generate`, "
+                    + "and logged as a warning whether or not the prompt has a `TelemetryName`.",
             ],
         },
         new("image", "Image", ExampleCategory.Content,
@@ -4158,6 +4163,10 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"contact-paste\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders and `trailblazor.control.used` with the action `paste` each time it's pressed. "
                     + "Nothing pasted or filled is recorded.",
+                "With a `TelemetryName`, each `Extract` call runs in a `TbSmartPaste extract` span from the "
+                    + "`Trailblazor` source, and how long it took is recorded in `trailblazor.load.duration` with the "
+                    + "action `extract`. One that fails is counted in `trailblazor.control.failed` with the action "
+                    + "`extract`, and logged as a warning whether or not the button has a `TelemetryName`.",
             ],
         },
         new("toggle-group", "Toggle group", ExampleCategory.Actions,
@@ -8923,6 +8932,10 @@ public static class ExampleCatalog
                     + "`TelemetryName`, each `MentionSearch` call, failed or not, runs in a span from the "
                     + "`Trailblazor` source (see [tracing](guides/telemetry#tracing)), and how long it took is "
                     + "recorded in `trailblazor.load.duration` with the action `search`.",
+                "An `UploadImage` that fails is counted in `trailblazor.control.failed` with the action `upload`, and "
+                    + "logged as a warning whether or not the editor has a `TelemetryName`. With a `TelemetryName`, "
+                    + "each call runs in a `TbRichTextEditor upload` span, and how long it took is recorded in "
+                    + "`trailblazor.load.duration` with the action `upload`.",
             ],
         },
         new("markdown-editor", "Markdown editor", ExampleCategory.Inputs,
@@ -11294,6 +11307,10 @@ public static class ExampleCatalog
             [
                 "A failed `Upload` is counted in `trailblazor.control.failed`, with the action `upload`, and logged as "
                     + "a warning whether or not the field has a `TelemetryName`.",
+                "With a `TelemetryName`, each file's `Upload` call runs in a `TbFileUpload upload` span from the "
+                    + "`Trailblazor` source, and how long it took is recorded in `trailblazor.load.duration` with the "
+                    + "action `upload`; an upload the user cancels isn't timed. File names and contents are never "
+                    + "recorded.",
             ],
             Ready = new("[data-part=input]", "the file input"),
             Target = new("button", "Trail maps"),

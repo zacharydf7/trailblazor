@@ -196,7 +196,7 @@ public partial class TbFileUpload
     /// sent so far to the <see cref="IProgress{T}"/>, and stop when the token is canceled. With it, the field shows
     /// each file's progress, a button that cancels it while it runs, and a retry after it fails or is canceled; a
     /// failure is logged as a warning, and counted in <c>trailblazor.control.failed</c> when the field has a
-    /// <c>TelemetryName</c>. Without it, the field only chooses files, and the app sends them.</summary>
+    /// <c>TelemetryName</c>, which also traces and times each call. Without it, the field only chooses files, and the app sends them.</summary>
     [Parameter]
     public Func<IBrowserFile, IProgress<long>, CancellationToken, Task>? Upload { get; set; }
 
@@ -278,17 +278,21 @@ public partial class TbFileUpload
         var stop = item.Stop!;
         StateHasChanged();
         var sent = false;
+        var call = Telemetry.StartCall(TelemetryName, "upload");
         try
         {
             await Upload!(item.File, new Reporter(this, item), stop.Token);
+            call?.Finish("succeeded");
             sent = true;
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested)
         {
+            call?.Finish("canceled");
             item.Status = FileUploadStatus.Canceled;
         }
         catch (Exception exception)
         {
+            call?.Finish("failed", failure: exception);
             item.Status = FileUploadStatus.Failed;
             Announcer.Polite(Named(Labels.FileFailed, TbStrings.FileUploadFileFailed, item.File.Name));
             Telemetry.Failed(TelemetryName, Label ?? AriaLabel, "upload", exception);

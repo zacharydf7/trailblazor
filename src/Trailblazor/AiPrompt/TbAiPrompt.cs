@@ -1,7 +1,5 @@
 using System.Text;
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
 
@@ -65,8 +63,9 @@ public partial class TbAiPrompt
 
     /// <summary>A label this prompt's use is counted under, such as <c>"trail-help"</c>, so the app can see how people
     /// use it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders,
-    /// and in <c>trailblazor.control.used</c> for each generate, retry, stop, copy, insert and suggestion. Nothing the
-    /// user writes or the model returns is recorded.</summary>
+    /// and in <c>trailblazor.control.used</c> for each generate, retry, stop, copy, insert and suggestion. A failed
+    /// <see cref="Generate"/> counts in <c>trailblazor.control.failed</c>, and each call is traced and timed with the
+    /// action <c>generate</c>. Nothing the user writes or the model returns is recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -211,6 +210,7 @@ public partial class TbAiPrompt
         var (key, output) = _outputs[index];
         var text = new StringBuilder();
         Announcer.Polite(Text(Labels.Generating, TbStrings.AiPromptGenerating));
+        var call = Telemetry.StartCall(TelemetryName, "generate");
         try
         {
             await foreach (var chunk in Generate!(output.Prompt, generating.Token).WithCancellation(generating.Token))
@@ -222,6 +222,7 @@ public partial class TbAiPrompt
                 StateHasChanged();
             }
 
+            call?.Finish("succeeded");
             _outputs[index] = (key, output with { Text = text.ToString(), Status = AiPromptStatus.Done });
             Announcer.Polite(Text(Labels.Done, TbStrings.AiPromptDone));
         }
@@ -229,6 +230,7 @@ public partial class TbAiPrompt
         // way; one cut short by the prompt going away isn't read out at all.
         catch (Exception) when (generating.IsCancellationRequested)
         {
+            call?.Finish("canceled");
             if (_disposed)
             {
                 return;
@@ -240,8 +242,8 @@ public partial class TbAiPrompt
         catch (Exception exception)
         {
             // Kept on the response rather than rethrown, which would end a Blazor Server circuit.
-            Services.GetService<ILogger<TbAiPrompt>>()?.LogWarning(exception,
-                "The AI prompt {Name} couldn't generate a response.", TelemetryName ?? Label);
+            call?.Finish("failed", failure: exception);
+            Telemetry.Failed(TelemetryName, Label, "generate", exception);
             _outputs[index] = (key, output with
             {
                 Text = text.ToString(), Status = AiPromptStatus.Failed, Error = exception,

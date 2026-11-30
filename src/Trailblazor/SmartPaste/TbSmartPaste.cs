@@ -46,8 +46,9 @@ public partial class TbSmartPaste
 
     /// <summary>A label this button's use is counted under, such as <c>"contact-paste"</c>, so the app can see how
     /// often people use it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it
-    /// first renders, and in <c>trailblazor.control.used</c> each time it's pressed. Nothing pasted or filled is
-    /// recorded.</summary>
+    /// first renders, and in <c>trailblazor.control.used</c> each time it's pressed. A failed <see cref="Extract"/>
+    /// counts in <c>trailblazor.control.failed</c>, and each call is traced and timed with the action
+    /// <c>extract</c>. Nothing pasted or filled is recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -160,7 +161,11 @@ public partial class TbSmartPaste
         Report(Labels.Filling, TbStrings.SmartPasteFilling);
         try
         {
-            var values = await Extract!(new(text, [.. fields.Values.Select(named => named.Field)]), _gone.Token);
+            if (await ExtractAsync(new(text, [.. fields.Values.Select(named => named.Field)])) is not { } values)
+            {
+                return;
+            }
+
             var filled = 0;
             foreach (var (name, value) in values)
             {
@@ -189,6 +194,30 @@ public partial class TbSmartPaste
         finally
         {
             _busy = false;
+        }
+    }
+
+    // Only the app's Extract is traced and timed, not the filling after it; a failure is reported here and gives null.
+    private async Task<IReadOnlyDictionary<string, string>?> ExtractAsync(SmartPasteRequest request)
+    {
+        var call = Telemetry.StartCall(TelemetryName, "extract");
+        try
+        {
+            var values = await Extract!(request, _gone.Token);
+            call?.Finish("succeeded");
+            return values;
+        }
+        catch (Exception) when (_gone.IsCancellationRequested)
+        {
+            call?.Finish("canceled");
+            return null;
+        }
+        catch (Exception exception)
+        {
+            call?.Finish("failed", failure: exception);
+            Telemetry.Failed(TelemetryName, null, "extract", exception);
+            Report(Labels.Failed, TbStrings.SmartPasteFailed);
+            return null;
         }
     }
 

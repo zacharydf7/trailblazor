@@ -858,4 +858,34 @@ public class TbSmartPasteTests : BunitContext
             .Where(measurement => Equals(measurement.Tags["trailblazor.telemetry_name"], "permit-paste"))
             .Select(measurement => measurement.Tags["trailblazor.action"]));
     }
+
+    [Fact]
+    public async Task Telemetry_ShouldCountTraceAndTimeTheFailure_WhenExtractThrows()
+    {
+        using var telemetry = this.CollectTelemetry();
+        _model = (_, _) => Task.FromException<IReadOnlyDictionary<string, string>>(new IOException("Down"));
+        var cut = RenderForm(paste: ("TelemetryName", "permit-paste"));
+
+        await cut.Tb().SmartPaste().PasteAsync(Signature);
+
+        Assert.Equal("Couldn't fill the form", cut.Tb().SmartPaste().Status);
+        Assert.Equal("TbSmartPaste", Assert.Single(telemetry.Failed("permit-paste", "extract")).Component);
+        Assert.Equal("failed", Assert.Single(telemetry.Loads("permit-paste", "extract")).Outcome);
+        var span = Assert.Single(telemetry.Spans("permit-paste"));
+        Assert.Equal(("TbSmartPaste extract", "failed"),
+            (span.OperationName, (string?)span.GetTagItem("trailblazor.outcome")));
+    }
+
+    [Fact]
+    public async Task Telemetry_ShouldTimeTheExtractAndCountNoFailure_WhenTheModelAnswers()
+    {
+        using var telemetry = this.CollectTelemetry();
+        Finds(new() { ["Name"] = "Robin Vale" });
+        var cut = RenderForm(paste: ("TelemetryName", "permit-paste"));
+
+        await cut.Tb().SmartPaste().PasteAsync(Signature);
+
+        Assert.Equal("loaded", Assert.Single(telemetry.Loads("permit-paste", "extract")).Outcome);
+        Assert.Empty(telemetry.Failed("permit-paste"));
+    }
 }

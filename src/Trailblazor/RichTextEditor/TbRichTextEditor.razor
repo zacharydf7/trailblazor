@@ -1002,7 +1002,7 @@
     {
         var result = await Dialogs.ShowAsync<RichTextImageDialog, RichTextImage>(
             Labels.InsertImage ?? Localizer[TbStrings.RichTextEditorInsertImage], parameters => parameters
-                .Set(dialog => dialog.Upload, UploadImage!).Set(dialog => dialog.MaxFileSize, MaxImageSize)
+                .Set(dialog => dialog.Upload, UploadAsync).Set(dialog => dialog.MaxFileSize, MaxImageSize)
                 .Set(dialog => dialog.Schema, Schema).Set(dialog => dialog.Labels, Labels),
             new DialogOptions { Size = DialogSize.Small });
         if (_disposed || result is not { Confirmed: true, Value: { } image } || _handle is null)
@@ -1017,6 +1017,29 @@
         catch (JSDisconnectedException)
         {
             // The circuit is gone, and the editor went with it.
+        }
+    }
+
+    // The dialog shows a failed upload; the editor traces, times and counts it, under its own name.
+    private async Task<string> UploadAsync(IBrowserFile file, CancellationToken cancel)
+    {
+        var call = Telemetry.StartCall(TelemetryName, "upload");
+        try
+        {
+            var url = await UploadImage!(file, cancel);
+            call?.Finish("succeeded");
+            return url;
+        }
+        catch (Exception) when (cancel.IsCancellationRequested)
+        {
+            call?.Finish("canceled");
+            throw;
+        }
+        catch (Exception exception)
+        {
+            call?.Finish("failed", failure: exception);
+            Telemetry.Failed(TelemetryName, Label ?? AriaLabel, "upload", exception);
+            throw;
         }
     }
 

@@ -34,24 +34,30 @@ public static class TelemetryCatalog
             + "on an alert, and a choice in a select or list box, or of an option, whether a pointer or the keyboard "
             + "made it, as trailblazor.input."),
         new("trailblazor.control.failed", "Counter", "{failure}",
-            "Loads, searches, exports, uploads and copies that failed in controls with a TelemetryName.",
+            "Loads, searches, exports, uploads, generated responses, extractions and copies that failed in "
+            + "controls with a TelemetryName.",
             [.. CommonTags, ActionTag],
             "A data grid's DataProvider throws for its rows, or a tree view's or tree select's LoadChildren throws, "
             + "with the action "
             + "load. A data grid's export fails, in its DataProvider or while the file is built, such as when a "
             + "column's field throws, with the action export. An autocomplete's or a mention input's Search, or "
             + "a rich text editor's MentionSearch, throws, with the action search. An async content region's Load "
-            + "throws, with the action load. A file upload's Upload throws, with the action upload. A copy "
+            + "throws, with the action load. A file upload's Upload or a rich text editor's UploadImage throws, with "
+            + "the action upload. An AI prompt's Generate throws, with the action generate, or a smart paste's "
+            + "Extract, with the action extract. A copy "
             + "button's copy is refused by the browser, with the action copy. A load or a search that was "
             + "canceled or replaced isn't counted. Each failure but a refused copy is also logged as a warning, "
             + "whether or not the control has a TelemetryName."),
         new("trailblazor.load.duration", "Histogram", "s",
-            "How long loads and searches of controls with a TelemetryName took, by whether they loaded or failed.",
+            "How long loads, searches and other calls to the app's code took in controls with a TelemetryName, by "
+            + "whether they loaded or failed.",
             [.. CommonTags, ActionTag, OutcomeTag],
             "A control with a TelemetryName finishes a call it traces, with the seconds it took, the outcome loaded "
             + "or failed, and the action load for a data grid's DataProvider, a data grid's, tree view's or tree "
             + "select's LoadChildren, or an async content region's Load, or search for an autocomplete's or a "
-            + "mention input's Search or a rich text editor's MentionSearch. An async content region's time "
+            + "mention input's Search or a rich text editor's MentionSearch, upload for a file upload's Upload or "
+            + "a rich text editor's UploadImage, generate for an AI prompt's Generate, until its response has "
+            + "streamed, and extract for a smart paste's Extract. An async content region's time "
             + "leaves out how long a spinner is held to its minimum. A call that was canceled or replaced isn't "
             + "recorded.", [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]),
         new("trailblazor.dialog.closed", "Counter", "{dialog}",

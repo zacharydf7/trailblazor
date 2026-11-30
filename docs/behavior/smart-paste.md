@@ -26,6 +26,7 @@ Familiar apps: paste-to-fill buttons on contact and address forms that read a si
 - [x] An option removed from a radio group or a checkbox group is no longer offered. `TbSmartPasteTests.Extract_ShouldGetTheOptionsThereNow_WhenAGroupsOptionWasRemoved`
 - [x] While the browser asks about the clipboard and while the model reads, the button is busy and takes no second press. `TbSmartPasteTests.Click_ShouldShowItsFillingAndIgnoreAnotherPress_WhenPressedWhileTheModelReads`, `TbSmartPasteTests.Click_ShouldIgnoreAnotherPress_WhenPressedWhileTheClipboardIsRead`
 - [x] A failing model shows "Couldn't fill the form" and leaves the fields as they were. `TbSmartPasteTests.PasteAsync_ShouldShowItFailed_WhenTheModelThrows`
+- [x] With a `TelemetryName`, a failing `Extract` is counted in `trailblazor.control.failed` with the action `extract`, traced and timed, and one that answers is timed. `TbSmartPasteTests.Telemetry_ShouldCountTraceAndTimeTheFailure_WhenExtractThrows`, `TbSmartPasteTests.Telemetry_ShouldTimeTheExtractAndCountNoFailure_WhenTheModelAnswers`
 - [x] Removing the button while the model reads cancels it. `TbSmartPasteTests.Dispose_ShouldCancelTheModel_WhenTheButtonGoesAwayWhileItReads`
 
 ## Touch

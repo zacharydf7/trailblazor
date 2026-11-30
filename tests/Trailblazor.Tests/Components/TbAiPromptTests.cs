@@ -300,6 +300,52 @@ public class TbAiPromptTests : BunitContext
         }
     }
 
+    [Fact]
+    public async Task Telemetry_ShouldCountTraceAndTimeTheFailure_WhenGenerateThrows()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderPrompt((prompt, token) => Broken(),
+            parameters => parameters.Add(prompt => prompt.TelemetryName, "trail-helper"));
+
+        await cut.Tb().AiPrompt().PromptAsync("Which trail?");
+
+        Assert.Equal("TbAiPrompt", Assert.Single(telemetry.Failed("trail-helper", "generate")).Component);
+        Assert.Equal("failed", Assert.Single(telemetry.Loads("trail-helper", "generate")).Outcome);
+        var span = Assert.Single(telemetry.Spans("trail-helper"));
+        Assert.Equal(("TbAiPrompt generate", "failed"),
+            (span.OperationName, (string?)span.GetTagItem("trailblazor.outcome")));
+    }
+
+    [Fact]
+    public async Task Telemetry_ShouldTimeTheResponseAndCountNoFailure_WhenItIsReady()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderPrompt(Answer("The ", "ridge."),
+            parameters => parameters.Add(prompt => prompt.TelemetryName, "trail-helper"));
+
+        await cut.Tb().AiPrompt().PromptAsync("Which trail?");
+
+        Assert.Equal("loaded", Assert.Single(telemetry.Loads("trail-helper", "generate")).Outcome);
+        Assert.Empty(telemetry.Failed("trail-helper"));
+    }
+
+    [Fact]
+    public async Task Telemetry_ShouldNotTimeTheResponse_WhenTheUserStopsIt()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var gate = new TaskCompletionSource();
+        var cut = RenderPrompt((prompt, token) => Held(gate, token),
+            parameters => parameters.Add(prompt => prompt.TelemetryName, "trail-helper"));
+
+        var generating = cut.Tb().AiPrompt().PromptAsync("Which trail?");
+        await cut.Tb().AiPrompt().StopAsync();
+        await generating;
+
+        Assert.Empty(telemetry.Loads("trail-helper"));
+        Assert.Empty(telemetry.Failed("trail-helper"));
+        Assert.Equal("canceled", (string?)Assert.Single(telemetry.Spans("trail-helper")).GetTagItem("trailblazor.outcome"));
+    }
+
     private static async IAsyncEnumerable<string> Broken()
     {
         await Task.Yield();

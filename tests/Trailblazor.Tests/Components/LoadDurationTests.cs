@@ -124,6 +124,26 @@ public class LoadDurationTests : BunitContext
             (search.Action, search.Outcome, search.Component, search.Value));
     }
 
+    [Fact]
+    public async Task FileUpload_ShouldTraceAndTimeEachUpload_WhenNamed()
+    {
+        var cut = Render<TbFileUpload>(parameters => parameters.Add(field => field.Label, "Photos")
+            .Add(field => field.TelemetryName, "trail-photos").Add(field => field.Upload, (_, _, _) =>
+            {
+                _time.Advance(TimeSpan.FromMilliseconds(600));
+                return Task.CompletedTask;
+            }));
+        var photos = cut.Tb().FileUpload("Photos");
+
+        await photos.ChooseAsync(InputFileContent.CreateFromText("x", "ridge.pdf", contentType: "application/pdf"));
+        await photos.WaitForUploadsAsync();
+
+        var upload = Assert.Single(_telemetry.Loads("trail-photos", "upload"));
+        Assert.Equal(("loaded", "TbFileUpload", 0.6), (upload.Outcome, upload.Component, upload.Value));
+        Assert.Equal("TbFileUpload upload", Assert.Single(_telemetry.Spans("trail-photos")).OperationName);
+        Assert.Empty(_telemetry.Failed("trail-photos"));
+    }
+
     private static RenderFragment NameColumn() => builder =>
     {
         builder.OpenComponent<TbColumn<string>>(0);

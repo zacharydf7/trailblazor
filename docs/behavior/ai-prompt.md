@@ -31,6 +31,7 @@ Familiar apps: the "Ask AI" box in Notion and Google Docs, GitHub Copilot's chat
 - [x] A failed response says so and offers Retry, and the app's template gets the error. `TbAiPromptTests.Prompt_ShouldMarkTheResponseFailedAndKeepTheError_WhenGenerateThrows`
 - [x] In forced colors, the prompt box and each response keep their borders. `ForcedColorsTests.Example_ShouldKeepEachPartsBorders_WhenColorsAreForced`, `AiPromptTests.Response_ShouldKeepItsBorder_WhenColorsAreForced`
 - [x] Its page says what it counts with a `TelemetryName`: shown, and each `generate`, `suggestion`, `retry`, `stop`, `copy` and `insert`. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
+- [x] With a `TelemetryName`, a `Generate` that throws is counted in `trailblazor.control.failed` with the action `generate`, traced and timed; one that finishes is timed, and one the user stops isn't. `TbAiPromptTests.Telemetry_ShouldCountTraceAndTimeTheFailure_WhenGenerateThrows`, `TbAiPromptTests.Telemetry_ShouldTimeTheResponseAndCountNoFailure_WhenItIsReady`, `TbAiPromptTests.Telemetry_ShouldNotTimeTheResponse_WhenTheUserStopsIt`
 
 ## Not applicable
 

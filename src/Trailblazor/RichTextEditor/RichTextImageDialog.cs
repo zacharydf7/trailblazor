@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Rendering;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace Trailblazor;
 
@@ -19,9 +17,6 @@ internal sealed class RichTextImageDialog : TbDialogContent<RichTextImage>, IDis
 
     [Inject]
     private ITbLocalizer Localizer { get; set; } = default!;
-
-    [Inject]
-    private IServiceProvider Services { get; set; } = default!;
 
     [Parameter]
     public Func<IBrowserFile, CancellationToken, Task<string>> Upload { get; set; } = default!;
@@ -124,10 +119,9 @@ internal sealed class RichTextImageDialog : TbDialogContent<RichTextImage>, IDis
         catch (Exception) when (_closed.IsCancellationRequested)
         {
         }
-        catch (Exception exception)
+        catch (Exception)
         {
-            // Shown in the dialog rather than rethrown, which would end a Blazor Server circuit.
-            Services.GetService<ILogger<TbRichTextEditor>>()?.LogWarning(exception, "The image couldn't be stored.");
+            // Shown in the dialog rather than rethrown, which would end a Blazor Server circuit; the editor logs it.
             _error = Labels.ImageFailed ?? Localizer[TbStrings.RichTextEditorImageFailed];
         }
         finally

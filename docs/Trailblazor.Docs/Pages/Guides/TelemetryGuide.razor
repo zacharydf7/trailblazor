@@ -175,8 +175,17 @@
                 mention input counts a <code>Search</code> that fails in <code>trailblazor.control.failed</code>, and
                 how long each search took in <code>trailblazor.load.duration</code> with the action
                 <code>search</code>, and
-                a file upload an <code>Upload</code> that fails, with the action <code>upload</code>.
+                a file upload an <code>Upload</code> that fails, with the action <code>upload</code>, timing each
+                upload in <code>trailblazor.load.duration</code>. A rich text editor counts and times its
+                <code>UploadImage</code> the same way.
                 No value is ever recorded.
+            </li>
+            <li>
+                <strong>AI prompts and smart paste:</strong> an AI prompt's <code>Generate</code> and a smart paste's
+                <code>Extract</code> are timed in <code>trailblazor.load.duration</code>, with the action
+                <code>generate</code> or <code>extract</code>, and one that fails counts in
+                <code>trailblazor.control.failed</code> with the same action. The prompts, text and responses are
+                never recorded.
             </li>
             <li>
                 <strong>Forms:</strong> a labeled form counts each submit it validates in
@@ -352,8 +361,9 @@
             A control with a <code>TelemetryName</code> also traces its calls to your data: a data grid's
             <code>DataProvider</code> for the rows it shows (an export's isn't traced), a data grid's, tree
             view's or tree select's <code>LoadChildren</code>, an autocomplete's or a mention input's
-            <code>Search</code>, a rich text editor's <code>MentionSearch</code>, and an async content region's
-            <code>Load</code>. Each call is a span named for the component and what it does, such as
+            <code>Search</code>, a rich text editor's <code>MentionSearch</code> and <code>UploadImage</code>, a file
+            upload's <code>Upload</code>, an AI prompt's <code>Generate</code>, a smart paste's
+            <code>Extract</code>, and an async content region's <code>Load</code>. Each call is a span named for the component and what it does, such as
             <code>TbDataGrid load</code>, so your own database or HTTP spans nest under it and a slow grid leads to its
             query. Listen to the <code>Trailblazor</code> source beside the meter:
         </TbText>
@@ -534,15 +544,17 @@
             "`trailblazor.control.used` by `trailblazor.action`: sorts and page sizes to set better defaults, "
             + "expands and moves to see how a tree is used."),
         new("Failing data", "Which lists and searches fail, and how often?",
-            "Data grids, tree views, async content, autocompletes, mention inputs and file uploads.",
-            "`trailblazor.control.failed` by name and `trailblazor.action` (`load`, `search`, `upload` or a grid's "
-            + "`export`). "
+            "Data grids, tree views, async content, autocompletes, mention inputs, file uploads, AI prompts and "
+            + "smart paste.",
+            "`trailblazor.control.failed` by name and `trailblazor.action` (`load`, `search`, `upload`, "
+            + "`generate`, `extract` or a grid's `export`). "
             + "Each failure is "
             + "also a warning in the app's log, with the exception."),
         new("Slow data", "Which sections keep people waiting?",
             "Async content regions, data grids, tree views, autocompletes and mention inputs.",
-            "`trailblazor.load.duration` by name and `trailblazor.action` (`load` or `search`): the loads to speed "
-            + "up or cache first, and the searches that make a field feel slow."),
+            "`trailblazor.load.duration` by name and `trailblazor.action` (`load`, `search`, `upload`, `generate` "
+            + "or `extract`): the loads to speed up or cache first, the searches that make a field feel slow, and "
+            + "how long people wait on a model."),
         new("Accessibility", "How many people choose by keyboard, and close dialogs with Escape?",
             "Selects, list boxes, their options, and dialogs.",
             "`trailblazor.control.used` by `trailblazor.input`, and dialogs closed with `escape`: real keyboard use "
