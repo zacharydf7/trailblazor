@@ -6559,9 +6559,10 @@ public static class ExampleCatalog
                     + "whose text people select, as [Zoom limits and selectable text](components/viewport#zoom-limits) "
                     + "shows.", typeof(ViewportZoomExample)),
                 new("zoom-limits", "Zoom limits and selectable text", "`MinZoom` and `MaxZoom` set how far the content "
-                    + "zooms out and in, here from 50% to 200%, and `ZoomStep` the factor each step multiplies the "
-                    + "zoom by, here 1.5. With `DragToPan=\"false\"`, a drag selects the notice's text instead of "
-                    + "panning, and the box scrolls as any other does.", typeof(ViewportLimitsExample)),
+                    + "zooms out and in, here from 50% to 200%, and `ZoomStep` what each zoom in multiplies the zoom "
+                    + "by and each zoom out divides it by, here 1.5. With `DragToPan=\"false\"`, a drag selects the "
+                    + "notice's text instead of panning, and the box scrolls as any other does.",
+                    typeof(ViewportLimitsExample)),
             ],
             Api = [typeof(TbViewport), typeof(ViewportFit), typeof(ViewportLabels)],
             Keyboard =
@@ -14285,10 +14286,9 @@ public static class ExampleCatalog
                     + "open, with no backdrop, so people can pick another item and see it in the same drawer.",
                     typeof(DrawerNonModalExample)),
                 new("can-dismiss", "Keeping unsaved changes", "`CanDismiss` is asked when people press Escape, click "
-                    + "the backdrop or press the close button; return false to keep the drawer open. Here a note with "
-                    + "unsaved changes asks first whether to discard them. Setting `Open` to false doesn't ask. "
-                    + "`Width` sets the "
-                    + "drawer's width, here 28rem.", typeof(DrawerCanDismissExample)),
+                    + "the backdrop or press the close button; return false to keep the drawer open. Here, closing "
+                    + "with unsaved changes asks first whether to discard them. Setting `Open` to false doesn't ask. "
+                    + "`Width` sets the drawer's width, here 28rem.", typeof(DrawerCanDismissExample)),
             ],
             Api =
             [
