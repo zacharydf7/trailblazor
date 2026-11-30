@@ -1,0 +1,27 @@
+@* The app's own class icon. An icon font's stylesheet, such as Font Awesome's, does the same job. *@
+<style>
+    .trail-icon {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        background-color: currentColor;
+        mask: center / contain no-repeat;
+    }
+
+    .trail-icon-compass {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath \
+fill-rule='evenodd' d='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm4 4-2.5 5.5L8 16l2.5-5.5z'/%3E\
+%3C/svg%3E");
+    }
+</style>
+
+<TbStack Row Wrap Gap="4" Align="Align.Center">
+    <TbIcon Icon="Compass" Label="Compass" Tone="Tone.Primary" Size="Size.Large" />
+    <TbIconButton Icon="Compass" AriaLabel="Show my location" />
+    <TbButton StartIcon="Compass" Variant="Variant.Outlined">Find the trailhead</TbButton>
+</TbStack>
+
+@code {
+    // With Font Awesome's CSS loaded, Icon.FromClass("fa-solid fa-compass") works the same way.
+    private static readonly Icon Compass = Icon.FromClass("trail-icon trail-icon-compass");
+}

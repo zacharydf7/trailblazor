@@ -632,6 +632,22 @@ public class TbTabsTests : BunitContext
         Assert.Equal("Comments 3", tab.TextContent.Trim());
     }
 
+    [Fact]
+    public void Render_ShouldShowTheFontIconInTheTab_WhenGivenALigatureIcon()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ChildContent, (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<TbTab>(0);
+            builder.AddAttribute(1, nameof(TbTab.Icon), Icon.FromLigature("forum", "material-symbols-outlined"));
+            builder.AddAttribute(2, nameof(TbTab.Text), "Comments");
+            builder.CloseComponent();
+        })));
+
+        var glyph = cut.Find("[role=tab] [data-part=icon] > .tb-icon__glyph");
+        Assert.Equal("forum", glyph.TextContent);
+        Assert.Contains("material-symbols-outlined", glyph.ClassList);
+    }
+
     [Theory]
     [InlineData(false, "horizontal")]
     [InlineData(true, "vertical")]

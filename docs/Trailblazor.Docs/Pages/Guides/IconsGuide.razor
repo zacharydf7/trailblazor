@@ -11,14 +11,15 @@
         <TbTableOfContentsItem TargetId="find-an-icon" Text="Find an icon" />
         <TbTableOfContentsItem TargetId="use-one" Text="Use one" />
         <TbTableOfContentsItem TargetId="your-own-icons" Text="Your own icons" />
+        <TbTableOfContentsItem TargetId="font-icons" Text="Font and class icons" />
         <TbTableOfContentsItem TargetId="size-and-license" Text="Size and license" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
     <Header>
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Icons</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
-            <code>TbIcon</code> draws any SVG icon. The <code>Trailblazor.Icons.Material</code> package adds Google's
-            Material Symbols, more than 3,900 of them in six styles, as values you pass to it.
+            <code>TbIcon</code> draws any SVG icon, or an icon font's. The <code>Trailblazor.Icons.Material</code>
+            package adds Google's Material Symbols, more than 3,900 of them in six styles, as values you pass to it.
         </TbText>
     </Header>
     <ChildContent>
@@ -91,6 +92,30 @@
             The markup is rendered as is, so build it in code.
         </DocsCallout>
 
+        <DocsHeading Id="font-icons" Text="Font and class icons" Class="docs-section" />
+        <TbText>
+            An icon font, such as a Font Awesome kit, Bootstrap Icons' font or a company's own, works in every
+            component that takes an <code>Icon</code>. <code>Icon.FromClass</code> takes the classes that draw the
+            icon, and <code>Icon.FromLigature</code> takes the word a ligature font turns into its symbol, with the
+            font's class. Load the font's CSS in the app, as its own instructions say.
+        </TbText>
+        <CodeBlock Label="Icons.cs" Code="@Fonts" />
+        <ul>
+            <li>
+                <code>TbIcon</code> draws a font or class icon as a <code>&lt;span&gt;</code> that holds an element
+                with the classes, and the ligature's word if there is one.
+            </li>
+            <li>
+                <code>Size</code>, <code>Tone</code>, <code>Label</code> and <code>MirrorsInRightToLeft</code> work as
+                they do for an SVG icon. The icon fills its box whatever size the font's CSS sets, so a size class such
+                as <code>fa-2x</code> has no effect.
+            </li>
+            <li>
+                The classes can't hold markup or quotes: <code>FromClass</code> throws for
+                <code>&lt;i class="fa-solid fa-user"&gt;</code>, so pass only <code>fa-solid fa-user</code>.
+            </li>
+        </ul>
+
         <DocsHeading Id="size-and-license" Text="Size and license" Class="docs-section" />
         <ul>
             <li>
@@ -145,6 +170,18 @@
         <TbIcon Icon="MaterialSymbols.Outlined.Hiking" />
         <TbIconButton Icon="MaterialSymbols.RoundedFilled.Star"
                       AriaLabel="Add to favorites" />
+        """;
+
+    private const string Fonts = """
+        public static class AppIcons
+        {
+            // Font Awesome, with its CSS loaded by the app.
+            public static Icon User { get; } = Icon.FromClass("fa-solid fa-user");
+
+            // A ligature font, such as Material Symbols' own font.
+            public static Icon Home { get; } =
+                Icon.FromLigature("home", "material-symbols-outlined");
+        }
         """;
 
     private const string Custom = """

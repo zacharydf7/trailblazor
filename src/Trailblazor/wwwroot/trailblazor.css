@@ -2516,6 +2516,18 @@
         transform: scaleX(-1);
     }
 
+    .tb-icon--font {
+        display: inline-grid;
+        place-items: center;
+        container-type: size;
+    }
+
+    /* !important because an icon font's own unlayered CSS sets the glyph's size, and the icon's box decides it here. */
+    .tb-icon__glyph {
+        font-size: 100cqmin !important;
+        line-height: 1 !important;
+    }
+
     .tb-icon--primary {
         color: var(--tb-color-primary-text);
     }

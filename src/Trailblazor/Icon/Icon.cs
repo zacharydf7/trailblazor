@@ -4,13 +4,22 @@ using System.Xml.Linq;
 
 namespace Trailblazor;
 
-/// <summary>An SVG icon: the markup inside the <c>&lt;svg&gt;</c> element and its view box. Icon packs expose these
-/// as static values; an app can also make its own from raw SVG.</summary>
+/// <summary>An icon: SVG markup and its view box, or an icon font's class. Icon packs expose these as static values;
+/// an app can also make its own from raw SVG, with <see cref="FromClass"/> or with <see cref="FromLigature"/>.
+/// </summary>
 /// <param name="Svg">The SVG content, such as one or more <c>&lt;path&gt;</c> elements. It is rendered as markup, so
-/// it must come from the app's code, never from user input.</param>
+/// it must come from the app's code, never from user input. It's empty for a font or class icon.</param>
 /// <param name="ViewBox">The SVG view box. Defaults to the 24 by 24 grid most icon sets use.</param>
 public readonly record struct Icon(string Svg, string ViewBox = "0 0 24 24")
 {
+    /// <summary>The classes that draw a font or class icon, such as <c>fa-solid fa-user</c>, or null for an SVG
+    /// icon.</summary>
+    public string? ClassName { get; private init; }
+
+    /// <summary>The text an icon font turns into its symbol, such as <c>home</c>, or null when the class alone draws
+    /// the icon.</summary>
+    public string? Ligature { get; private init; }
+
     /// <summary>Whether the icon turns around on a right-to-left page. Set it for an icon that points along the text,
     /// such as a forward arrow, a send icon or an indent icon. Most icons, such as a check mark, a clock or a play
     /// button, keep their direction, so this is off by default. Set it with <c>with</c>, as in
@@ -74,6 +83,38 @@ public readonly record struct Icon(string Svg, string ViewBox = "0 0 24 24")
         }
 
         return new Icon(content, root.Attribute("viewBox")?.Value ?? SizeBox(root));
+    }
+
+    /// <summary>Makes an icon that an icon font or a CSS class draws, such as Font Awesome's
+    /// <c>fa-solid fa-user</c> or Bootstrap Icons' <c>bi bi-alarm</c>. The app loads the font's CSS; size, tone and
+    /// mirroring work as they do for an SVG icon.</summary>
+    /// <param name="className">One or more classes, separated by spaces.</param>
+    /// <exception cref="ArgumentException"><paramref name="className"/> is empty or holds markup rather than
+    /// classes.</exception>
+    public static Icon FromClass(string className) => new("") { ClassName = Classes(className) };
+
+    /// <summary>Makes an icon from a font that turns a word into its symbol, such as Material Symbols:
+    /// <c>Icon.FromLigature("home", "material-symbols-outlined")</c>. The app loads the font's CSS.</summary>
+    /// <param name="ligature">The word the font draws as the icon.</param>
+    /// <param name="className">The font's class, or several separated by spaces.</param>
+    /// <exception cref="ArgumentException"><paramref name="ligature"/> is empty, or <paramref name="className"/> is
+    /// empty or holds markup rather than classes.</exception>
+    public static Icon FromLigature(string ligature, string className)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(ligature);
+        return new("") { ClassName = Classes(className), Ligature = ligature.Trim() };
+    }
+
+    private static string Classes(string className)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(className);
+        if (className.AsSpan().IndexOfAny("<>\"'") >= 0)
+        {
+            throw new ArgumentException($"\"{className}\" holds markup; pass only the classes, such as "
+                + "\"fa-solid fa-user\".", nameof(className));
+        }
+
+        return className.Trim();
     }
 
     private static bool IsSvg(XNamespace space) => space == XNamespace.None || space == SvgNamespace;

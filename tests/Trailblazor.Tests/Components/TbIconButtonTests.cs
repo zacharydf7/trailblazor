@@ -21,6 +21,18 @@ public class TbIconButtonTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldShowTheFontIconInTheButton_WhenGivenAClassIcon()
+    {
+        var cut = Render<TbIconButton>(parameters => parameters
+            .Add(button => button.Icon, Icon.FromClass("fa-solid fa-trash"))
+            .Add(button => button.AriaLabel, "Delete"));
+
+        var icon = cut.Find("button > [data-part=icon]");
+        Assert.Equal("true", icon.GetAttribute("aria-hidden"));
+        Assert.Contains("fa-trash", icon.QuerySelector(".tb-icon__glyph")!.ClassList);
+    }
+
+    [Fact]
     public void Render_ShouldDefaultToANeutralTextButton_WhenNoVariantOrToneIsSet()
     {
         var cut = Render<TbIconButton>(parameters => parameters

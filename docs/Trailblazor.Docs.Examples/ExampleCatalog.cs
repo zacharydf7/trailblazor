@@ -3198,7 +3198,8 @@ public static class ExampleCatalog
             ],
         },
         new("icon", "Icon", ExampleCategory.Content,
-            "An SVG icon from any icon set, in one of three sizes and hidden from screen readers unless named.")
+            "An icon from any SVG set or icon font, in one of three sizes and hidden from screen readers unless "
+                + "named.")
         {
             FullWidth = true,
             WhenToUse =
@@ -3221,6 +3222,11 @@ public static class ExampleCatalog
                 new("icon-sets", "Icon sets", "`Icon` takes an icon from any set, such as "
                     + "`Trailblazor.Icons.Material`. The [icons guide](guides/icons) covers them.",
                     typeof(IconSetExample)),
+                new("font-icons", "Font and class icons", "`Icon.FromClass` takes an icon font's classes, such as "
+                    + "Font Awesome's `fa-solid fa-user`, and `Icon.FromLigature` a font's word and class, such as "
+                    + "`home` and `material-symbols-outlined`. The app loads the font's CSS, and the icon works in "
+                    + "every slot that takes one, sized by `Size`.",
+                    typeof(IconFontExample)),
                 new("direction", "Right to left", "An icon keeps its direction on a right-to-left page, as a check "
                     + "mark or a clock should. One that points along the text, such as a forward arrow, a send icon or "
                     + "an indent icon, turns around when its `MirrorsInRightToLeft` is set, wherever it's used.",
@@ -3231,6 +3237,8 @@ public static class ExampleCatalog
             [
                 "Without a `Label` the icon is decorative and hidden from screen readers with `aria-hidden`.",
                 "With a `Label` it's an `img` named by the label.",
+                "A font or class icon is named the same way, and a ligature's word, such as `home`, is never read "
+                    + "out in place of the `Label`.",
             ],
             Accessibility =
             [
@@ -3249,6 +3257,8 @@ public static class ExampleCatalog
             [
                 new("`Size` goes up to `Large`; an empty state's `Icon` already shows larger. For another big icon, "
                     + "set its width and height through `Style`: `Style=\"width: 3rem; height: 3rem\"`."),
+                new("A font or class icon fills its box, whatever size the font's own CSS gives it, so a size class "
+                    + "such as `fa-2x` has no effect; use `Size` or `Style` instead."),
             ],
             Target = new("img", "Failed"),
             Blocks = ["tb-icon"],

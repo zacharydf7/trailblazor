@@ -1368,10 +1368,12 @@ Trailblazor.IBrowserService.PickColorAsync() -> System.Threading.Tasks.Task<stri
 Trailblazor.IBrowserService.SaveAsync(System.IO.Stream! content, string! fileName, string? contentType = null) -> System.Threading.Tasks.Task<bool>!
 Trailblazor.IBrowserService.ScrollIntoViewAsync(Microsoft.AspNetCore.Components.ElementReference element, Trailblazor.ScrollAlignment alignment = Trailblazor.ScrollAlignment.Nearest, bool smooth = false) -> System.Threading.Tasks.Task!
 Trailblazor.Icon
+Trailblazor.Icon.ClassName.get -> string?
 Trailblazor.Icon.Deconstruct(out string! Svg, out string! ViewBox) -> void
 Trailblazor.Icon.Equals(Trailblazor.Icon other) -> bool
 Trailblazor.Icon.Icon() -> void
 Trailblazor.Icon.Icon(string! Svg, string! ViewBox = "0 0 24 24") -> void
+Trailblazor.Icon.Ligature.get -> string?
 Trailblazor.Icon.MirrorsInRightToLeft.get -> bool
 Trailblazor.Icon.MirrorsInRightToLeft.init -> void
 Trailblazor.Icon.Svg.get -> string!
@@ -9455,3 +9457,5 @@ override Trailblazor.TbPaletteStyle.OnParametersSet() -> void
 static Trailblazor.ContrastProblem.operator !=(Trailblazor.ContrastProblem? left, Trailblazor.ContrastProblem? right) -> bool
 static Trailblazor.ContrastProblem.operator ==(Trailblazor.ContrastProblem? left, Trailblazor.ContrastProblem? right) -> bool
 ~override Trailblazor.TbPaletteStyle.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+static Trailblazor.Icon.FromClass(string! className) -> Trailblazor.Icon
+static Trailblazor.Icon.FromLigature(string! ligature, string! className) -> Trailblazor.Icon

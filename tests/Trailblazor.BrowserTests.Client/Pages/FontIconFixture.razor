@@ -1,0 +1,33 @@
+@page "/font-icons"
+
+@* Unlayered, as an icon font's stylesheet is, and setting its own size, as Material Symbols' and Font Awesome's do. *@
+<style>
+    .fixture-glyph {
+        font-size: 7px;
+        line-height: 3;
+    }
+
+    .fixture-box {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        background-color: currentColor;
+    }
+</style>
+
+<div id="sizes">
+    <TbIcon Icon="Box" Size="Size.Small" />
+    <TbIcon Icon="Box" />
+    <TbIcon Icon="Box" Size="Size.Large" />
+    <TbIcon Icon="Box" Style="width: 3rem; height: 3rem" />
+</div>
+<div id="ligature">
+    <TbIcon Icon="@Icon.FromLigature("home", "fixture-glyph")" Label="Home" />
+</div>
+<div dir="rtl">
+    <TbIcon Icon="@(Box with { MirrorsInRightToLeft = true })" Label="Forward" />
+</div>
+
+@code {
+    private static readonly Icon Box = Icon.FromClass("fixture-glyph fixture-box");
+}

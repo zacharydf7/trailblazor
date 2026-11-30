@@ -81,6 +81,88 @@ public class TbIconTests : BunitContext
     }
 
     [Fact]
+    public void FromClass_ShouldKeepTheClassesTrimmed_WhenGivenAnIconFontsClasses()
+    {
+        var icon = Icon.FromClass("  fa-solid fa-user ");
+
+        Assert.Equal(("fa-solid fa-user", null, ""), (icon.ClassName, icon.Ligature, icon.Svg));
+    }
+
+    [Fact]
+    public void FromLigature_ShouldKeepTheWordAndClass_WhenGivenBoth()
+    {
+        var icon = Icon.FromLigature("home", "material-symbols-outlined");
+
+        Assert.Equal(("material-symbols-outlined", "home"), (icon.ClassName, icon.Ligature));
+    }
+
+    [Theory]
+    [InlineData("<i class=\"fa-solid fa-user\"></i>")]
+    [InlineData("fa-solid\" onclick=\"alert(1)")]
+    [InlineData("fa-user'")]
+    public void FromClass_ShouldThrow_WhenGivenMarkupInPlaceOfClasses(string className)
+    {
+        var error = Assert.Throws<ArgumentException>(() => Icon.FromClass(className));
+
+        Assert.Equal("className", error.ParamName);
+        Assert.Throws<ArgumentException>(() => Icon.FromLigature("home", className));
+    }
+
+    [Theory]
+    [InlineData("", "material-symbols-outlined", "ligature")]
+    [InlineData("home", " ", "className")]
+    public void FromLigature_ShouldThrow_WhenGivenAnEmptyWordOrClass(string ligature, string className, string name) =>
+        Assert.Equal(name, Assert.ThrowsAny<ArgumentException>(() => Icon.FromLigature(ligature, className)).ParamName);
+
+    [Fact]
+    public void Render_ShouldDrawAHiddenSpanWithTheClassAndSize_WhenGivenAClassIcon()
+    {
+        var cut = Render<TbIcon>(parameters => parameters.Add(icon => icon.Icon, Icon.FromClass("fa-solid fa-user"))
+            .Add(icon => icon.Size, Size.Small));
+
+        var icon = cut.Find("span.tb-icon");
+        Assert.Equal(["tb-icon", "tb-icon--font", "tb-icon--small"], icon.ClassList);
+        Assert.Equal(("true", null), (icon.GetAttribute("aria-hidden"), icon.GetAttribute("role")));
+        Assert.Equal(["tb-icon__glyph", "fa-solid", "fa-user"], icon.QuerySelector("span")!.ClassList);
+        Assert.Empty(icon.TextContent.Trim());
+        Assert.Empty(cut.FindAll("svg"));
+    }
+
+    [Fact]
+    public void Render_ShouldPutTheWordInTheGlyph_WhenGivenALigatureIcon()
+    {
+        var cut = Render<TbIcon>(parameters => parameters
+            .Add(icon => icon.Icon, Icon.FromLigature("home", "material-symbols-outlined")));
+
+        var glyph = cut.Find(".tb-icon > .tb-icon__glyph");
+        Assert.Equal("home", glyph.TextContent);
+        Assert.Contains("material-symbols-outlined", glyph.ClassList);
+    }
+
+    [Fact]
+    public void Render_ShouldExposeTheClassIconAsAnImage_WhenItHasALabel()
+    {
+        var cut = Render<TbIcon>(parameters => parameters.Add(icon => icon.Icon, Icon.FromClass("bi bi-alarm"))
+            .Add(icon => icon.Label, "Alarm set").Add(icon => icon.Tone, Tone.Warning));
+
+        var icon = cut.Find(".tb-icon");
+        Assert.Equal(("img", "Alarm set"), (icon.GetAttribute("role"), icon.GetAttribute("aria-label")));
+        Assert.False(icon.HasAttribute("aria-hidden"));
+        Assert.Contains("tb-icon--warning", icon.ClassList);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Render_ShouldMarkTheClassIconToTurnAroundRightToLeft_WhenTheIconSaysSo(bool mirrors)
+    {
+        var cut = Render<TbIcon>(parameters => parameters
+            .Add(icon => icon.Icon, Icon.FromClass("fa-solid fa-arrow-right") with { MirrorsInRightToLeft = mirrors }));
+
+        Assert.Equal(mirrors, cut.Find(".tb-icon").ClassList.Contains("tb-icon--mirrored"));
+    }
+
+    [Fact]
     public void Render_ShouldHideTheIconFromAssistiveTechnology_WhenItHasNoLabel()
     {
         var cut = Render<TbIcon>(parameters => parameters.Add(icon => icon.Icon, Square));

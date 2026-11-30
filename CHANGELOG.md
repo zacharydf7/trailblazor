@@ -127,6 +127,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-11-30
 
+- The new `Icon.FromClass` and `Icon.FromLigature` make an icon from an icon font's classes, and from a ligature font's word. `TbIcon` draws one as a `<span class="tb-icon tb-icon--font">`, which takes the size, tone and mirroring classes and the `Label` or `aria-hidden`, around a `<span class="tb-icon__glyph">` with the classes and the word. The glyph's font size is the icon's box, whatever the font's own CSS sets
 - When Enter or Escape ends a data grid cell's edit, the cell takes focus back as soon as its field is gone, rather than once the server answers, so an arrow pressed meanwhile moves on from it. Focus the user moves before that answer, with a key, Tab or a click, stays where they put it.
 - `IThemeService.SetPaletteAsync` with a seeded palette adds the palette's CSS to the head in a `<style data-tb-palette-style>` that takes the nonce `TbThemeHead`'s script carried. With `Remember` on, it keeps the CSS under the `trailblazor.tbPaletteStyle` key in local storage, and `theme-head.js` puts it back before the next visit's page paints. A palette without seeds removes that style and key. In bUnit, it calls `theme.js`'s `applyPalette` in place of `apply`
 - The new `TbPaletteStyle` writes a seeded palette's CSS wherever it renders, as `TbThemeHead` does in the head, for a palette the app learns as it runs, a region, or a standalone WebAssembly app. `Palette.CheckContrast()` gives the pairs of colors `TbThemeHead` warns about as `ContrastProblem` records

@@ -34,6 +34,49 @@ public class IconTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FontIcon_ShouldFillItsBoxAtEachSize_WhenItsFontSetsASizeOfItsOwn(string browser)
+    {
+        var page = await OpenAsync(browser, "/font-icons");
+
+        var boxes = await page.EvaluateAsync<double[][]>("""
+            () => [...document.querySelectorAll('#sizes .tb-icon')].map(icon => {
+                const box = icon.getBoundingClientRect();
+                const glyph = icon.firstElementChild.getBoundingClientRect();
+                return [box.width, box.height, glyph.width, glyph.height, glyph.left - box.left, glyph.top - box.top];
+            })
+            """);
+
+        Assert.Equal([16d, 20, 24, 48], boxes.Select(box => box[0]));
+        Assert.All(boxes, box => Assert.Equal([box[0], box[0], box[0], 0, 0], box[1..].Select(length => Math.Round(length))));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FontIcon_ShouldSizeTheLigatureToItsBox_WhenItsFontSetsASizeOfItsOwn(string browser)
+    {
+        var page = await OpenAsync(browser, "/font-icons");
+
+        var sizes = await page.EvaluateAsync<string[]>("""
+            () => {
+                const glyph = document.querySelector('#ligature .tb-icon__glyph');
+                return [getComputedStyle(glyph).fontSize, getComputedStyle(glyph).lineHeight];
+            }
+            """);
+
+        Assert.Equal(["20px", "20px"], sizes);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task FontIcon_ShouldTurnAround_WhenItMirrorsOnARightToLeftPage(string browser)
+    {
+        var page = await OpenAsync(browser, "/font-icons");
+
+        var transform = await page.GetByRole(AriaRole.Img, new() { Name = "Forward" })
+            .EvaluateAsync<string>("icon => getComputedStyle(icon).transform");
+
+        Assert.Equal("matrix(-1, 0, 0, 1, 0, 0)", transform);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task MaterialSymbol_ShouldDrawItsShape_WhenGivenToTbIcon(string browser)
     {
         var page = await OpenAsync(browser, "/examples/icon");

@@ -161,6 +161,18 @@ public class TbMenuTests : BunitContext
     }
 
     [Fact]
+    public void Render_ShouldShowTheFontIconInTheItem_WhenGivenAClassIcon()
+    {
+        var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")
+            .AddChildContent<TbMenuItem>(item => item.Add(i => i.Icon, Icon.FromClass("bi bi-pencil"))
+                .AddChildContent("Rename")));
+
+        var icon = cut.Find("[role=menuitem] [data-part=icon]");
+        Assert.Contains("tb-icon--small", icon.ClassList);
+        Assert.Contains("bi-pencil", icon.QuerySelector(".tb-icon__glyph")!.ClassList);
+    }
+
+    [Fact]
     public void Render_ShouldShowTheIconBeforeTheLabel_WhenGivenBoth()
     {
         var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Export")
