@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/dotnetcli.host",
+  "symbolInfo": {
+    "InteractivityPlatform": {
+      "longName": "interactivity",
+      "shortName": "int"
+    },
+    "tests": {
+      "longName": "tests",
+      "shortName": ""
+    },
+    "telemetry": {
+      "longName": "telemetry",
+      "shortName": ""
+    },
+    "skipRestore": {
+      "longName": "no-restore",
+      "shortName": ""
+    }
+  },
+  "usageExamples": [
+    "--interactivity Auto --tests --telemetry"
+  ]
+}

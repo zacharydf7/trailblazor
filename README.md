@@ -19,8 +19,9 @@ beside what opens them.
   used stand out. Nothing is recorded until the app listens, and nothing about the user is recorded at all.
 
 Trailblazor is in development, and there are no packages yet. Try the components on the documentation site:
-https://trailblazor.dev/. For a coding assistant, every page
-is also published as Markdown, listed in https://trailblazor.dev/llms.txt (or all in one file,
+https://trailblazor.dev/. Once the packages are out, `dotnet new install Trailblazor.Templates` and
+`dotnet new trailblazor-app` start an app set up with Trailblazor; Getting Started lists the options. For a coding
+assistant, every page is also published as Markdown, listed in https://trailblazor.dev/llms.txt (or all in one file,
 llms-full.txt).
 
 Trailblazor works in static server rendering and in the Server, WebAssembly and Auto render modes. Blazor Hybrid,
@@ -39,6 +40,7 @@ src/
   Trailblazor.Testing/       bUnit setup for consumers: this.AddTrailblazor()
   Trailblazor.Testing.Playwright/  Playwright helpers for consumers: page.Tb().Select("Size").ChooseAsync("Medium")
   Trailblazor.Testing.Server/  a test clock an app maps, so Playwright tests can move its server's timers
+  Trailblazor.Templates/     dotnet new trailblazor-app, a Blazor Web App set up with Trailblazor
 docs/Trailblazor.Docs/       WebAssembly docs site
 tools/Trailblazor.Icons.Generator/  writes an icon class from a folder of SVG files, and the Material pack's classes
 tests/

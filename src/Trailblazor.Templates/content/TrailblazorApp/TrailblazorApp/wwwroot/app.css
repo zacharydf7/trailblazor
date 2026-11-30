@@ -1,0 +1,22 @@
+/* Hidden until Blazor shows it after an unhandled error. */
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 1000;
+    padding: 0.6rem 1.25rem 0.7rem;
+    background: var(--tb-color-surface-raised);
+    color: var(--tb-color-text);
+    box-shadow: var(--tb-shadow-md);
+}
+
+#blazor-error-ui .dismiss {
+    background: none;
+    border: none;
+    font: inherit;
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    inset-block-start: 0.5rem;
+    cursor: pointer;
+}

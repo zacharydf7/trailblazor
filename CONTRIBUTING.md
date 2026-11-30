@@ -302,9 +302,28 @@ break. Fixes ship in a patch of the latest minor release; older ones aren't patc
   with `--_tb-`, the default look, and log and exception text. A change an app might notice still gets a line under
   "Markup and behavior" in `CHANGELOG.md`.
 
+## The app template
+
+`src/Trailblazor.Templates` packs the `trailblazor-app` template for `dotnet new`. The template's files are under its
+`content` folder and aren't compiled with the solution. Its `--interactivity`, `--tests` and `--telemetry` options set
+an app up as Getting Started, the Testing guide and the Telemetry guide show, so when the setup in one of those guides
+changes, change the template to match, and keep Getting Started's "Start from the template" in step with what the
+template gives. A generated app references the Trailblazor packages at the template package's own version, which the
+pack writes into the packed `template.json` in place of `PACKAGE_VERSION`.
+
+CI's `templates` job runs `src/Trailblazor.Templates/check-templates.sh`. It packs every package, installs the
+templates in a hive of their own, creates an app with `--tests`, one with `--interactivity WebAssembly --tests` and
+one with `--interactivity Auto --tests --telemetry`, builds each with warnings as errors against the packed packages,
+installs Chromium, and runs the generated bUnit and Playwright tests. To run the check locally, run
+`bash src/Trailblazor.Templates/check-templates.sh` from the repository root, in Git Bash on Windows, where Windows
+PowerShell installs the browser if `pwsh` isn't installed. It works in `$TMPDIR/trailblazor-templates` (`/tmp` when
+that isn't set), outside the repository so its build settings don't reach the apps, and keeps the apps there to look
+at or run. The browser goes in an `ms-playwright` folder there too, since an install into the shared folder removes
+browsers that other projects' Playwright versions still use.
+
 ## Releasing
 
-All six packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
+All seven packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
 of the others it uses, since some read each other's internals. Before tagging, move the entries in each
 `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt` and the analyzer's `AnalyzerReleases.Unshipped.md` entries into
 `AnalyzerReleases.Shipped.md` under the new version, and put the CHANGELOG's Unreleased lists under it too. Tag a

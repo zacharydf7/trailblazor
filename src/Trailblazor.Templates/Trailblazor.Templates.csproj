@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageType>Template</PackageType>
+    <Description>dotnet new templates for apps built with Trailblazor: trailblazor-app, a Blazor Web App to start from.</Description>
+    <PackageTags>blazor;templates;dotnet-new</PackageTags>
+    <!-- The package holds only the templates' files, which aren't compiled here. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeSymbols>false</IncludeSymbols>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <_TemplateConfigPath>content/TrailblazorApp/.template.config/template.json</_TemplateConfigPath>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);PackTemplateConfig</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Remove="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+    <None Include="content/**" Exclude="content/**/bin/**;content/**/obj/**;$(_TemplateConfigPath)"
+          Pack="true" PackagePath="content/" />
+  </ItemGroup>
+
+  <!-- A generated app references the Trailblazor packages at this package's own version, which the packed
+       template.json carries in place of PACKAGE_VERSION. -->
+  <Target Name="PackTemplateConfig" DependsOnTargets="$(GetPackageVersionDependsOn)">
+    <PropertyGroup>
+      <_TemplateConfig>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/$(_TemplateConfigPath)'))</_TemplateConfig>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)template.json" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="$([MSBuild]::Escape($(_TemplateConfig.Replace('PACKAGE_VERSION', '$(PackageVersion)'))))" />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(IntermediateOutputPath)template.json" PackagePath="$(_TemplateConfigPath)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

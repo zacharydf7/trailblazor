@@ -1,0 +1,23 @@
+@page "/Error"
+@using System.Diagnostics
+@attribute [ExcludeFromInteractiveRouting]
+
+<PageTitle>Error</PageTitle>
+
+<TbStack Gap="3">
+    <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Error</TbText>
+    <TbText>An error occurred while processing your request.</TbText>
+    @if (RequestId is not null)
+    {
+        <TbText>Request ID: <code>@RequestId</code></TbText>
+    }
+</TbStack>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+
+    protected override void OnInitialized() => RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

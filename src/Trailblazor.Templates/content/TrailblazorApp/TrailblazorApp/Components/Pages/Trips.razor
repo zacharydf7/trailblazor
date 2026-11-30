@@ -1,0 +1,60 @@
+@page "/trips"
+@inject IToastService Toasts
+
+<PageTitle>Trips</PageTitle>
+
+<TbStack Gap="4">
+    <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Trips</TbText>
+    <TbForm OnValidSubmit="AddTrip" aria-label="Plan a trip">
+        <TbTextField Label="Trail" @bind-Value="_trail" Required RequiredMessage="Enter a trail." />
+        <TbSelect Label="Difficulty" @bind-Value="_difficulty" Placeholder="Choose a difficulty" Required
+                  RequiredMessage="Choose a difficulty.">
+            <TbOption Value="Difficulty.Easy">Easy</TbOption>
+            <TbOption Value="Difficulty.Moderate">Moderate</TbOption>
+            <TbOption Value="Difficulty.Hard">Hard</TbOption>
+        </TbSelect>
+        <TbStack Row Gap="2">
+            @*#if (telemetry)
+            <TbButton Type="ButtonType.Submit" TelemetryName="add-trip">Add trip</TbButton>
+            ##else
+            <TbButton Type="ButtonType.Submit">Add trip</TbButton>
+            ##endif*@
+        </TbStack>
+    </TbForm>
+    @if (_trips.Count == 0)
+    {
+        <TbText Muted>No trips planned yet.</TbText>
+    }
+    else
+    {
+        <ul aria-label="Planned trips">
+            @foreach (var trip in _trips)
+            {
+                <li>@trip.Trail (@trip.Difficulty)</li>
+            }
+        </ul>
+    }
+</TbStack>
+
+@code {
+    private readonly List<Trip> _trips = [];
+    private string? _trail;
+    private Difficulty? _difficulty;
+
+    private void AddTrip()
+    {
+        _trips.Add(new(_trail!, _difficulty!.Value));
+        Toasts.Show($"{_trail} added.", Tone.Success);
+        _trail = null;
+        _difficulty = null;
+    }
+
+    private sealed record Trip(string Trail, Difficulty Difficulty);
+
+    private enum Difficulty
+    {
+        Easy,
+        Moderate,
+        Hard,
+    }
+}

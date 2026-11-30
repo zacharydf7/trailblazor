@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "Zachary Fry",
+  "classifications": ["Web", "Blazor", "Trailblazor"],
+  "identity": "Trailblazor.App",
+  "name": "Trailblazor App",
+  "shortName": "trailblazor-app",
+  "description": "A Blazor Web App built with Trailblazor: an app shell with navigation and two sample pages, with optional bUnit and Playwright tests and OpenTelemetry.",
+  "defaultName": "TrailblazorApp",
+  "sourceName": "TrailblazorApp",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "InteractivityPlatform": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "Server",
+      "displayName": "Interactive render mode",
+      "description": "The render mode every page runs in.",
+      "choices": [
+        {
+          "choice": "Server",
+          "displayName": "Server",
+          "description": "Runs on the server"
+        },
+        {
+          "choice": "WebAssembly",
+          "displayName": "WebAssembly",
+          "description": "Runs in the browser using WebAssembly"
+        },
+        {
+          "choice": "Auto",
+          "displayName": "Auto (Server and WebAssembly)",
+          "description": "Uses Server while downloading WebAssembly assets, then uses WebAssembly"
+        }
+      ]
+    },
+    "tests": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Add a tests project",
+      "description": "Adds a tests project with a bUnit test and a Playwright test of the Trips page."
+    },
+    "telemetry": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Export telemetry with OpenTelemetry",
+      "description": "Exports what the components count and trace through OpenTelemetry's OTLP exporter."
+    },
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Skips the restore of the projects on create."
+    },
+    "UseServer": {
+      "type": "computed",
+      "value": "(InteractivityPlatform == \"Server\" || InteractivityPlatform == \"Auto\")"
+    },
+    "UseWebAssembly": {
+      "type": "computed",
+      "value": "(InteractivityPlatform == \"WebAssembly\" || InteractivityPlatform == \"Auto\")"
+    },
+    "TrailblazorVersion": {
+      "type": "generated",
+      "generator": "constant",
+      "parameters": {
+        "value": "PACKAGE_VERSION"
+      },
+      "replaces": "TRAILBLAZOR_VERSION"
+    },
+    "HttpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 5000,
+        "high": 5300
+      },
+      "replaces": "5500"
+    },
+    "HttpsPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 7000,
+        "high": 7300
+      },
+      "replaces": "5501"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(UseWebAssembly)",
+          "rename": {
+            "TrailblazorApp/Components/Layout/": "TrailblazorApp.Client/Layout/",
+            "TrailblazorApp/Components/Pages/Home.razor": "TrailblazorApp.Client/Pages/Home.razor",
+            "TrailblazorApp/Components/Pages/NotFound.razor": "TrailblazorApp.Client/Pages/NotFound.razor",
+            "TrailblazorApp/Components/Pages/Trips.razor": "TrailblazorApp.Client/Pages/Trips.razor",
+            "TrailblazorApp/Components/Routes.razor": "TrailblazorApp.Client/Routes.razor"
+          }
+        },
+        {
+          "condition": "(!UseWebAssembly)",
+          "exclude": ["TrailblazorApp.Client/**"]
+        },
+        {
+          "condition": "(!tests)",
+          "exclude": ["TrailblazorApp.Tests/**", "global.json"]
+        }
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "path": "TrailblazorApp.slnx"
+    }
+  ],
+  "postActions": [
+    {
+      "id": "restore",
+      "condition": "(!skipRestore)",
+      "description": "Restore NuGet packages required by this app.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true
+    }
+  ]
+}

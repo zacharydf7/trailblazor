@@ -1,0 +1,34 @@
+@page "/"
+@inject IDialogService Dialogs
+@inject IToastService Toasts
+
+<PageTitle>Home</PageTitle>
+
+<TbStack Gap="3">
+    <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Hello, Trailblazor</TbText>
+    <TbText>
+        This app is set up with Trailblazor. The button opens a dialog and then a toast, which shows that
+        <code>TbRoot</code> is hosting them.
+    </TbText>
+    <div>
+        @*#if (telemetry)
+        <TbButton TelemetryName="check-setup" OnClick="CheckAsync">Check the setup</TbButton>
+        ##else
+        <TbButton OnClick="CheckAsync">Check the setup</TbButton>
+        ##endif*@
+    </div>
+    <TbText>
+        Next, plan a trip on the <TbLink Href="trips">Trips</TbLink> page, or read the guides at
+        <TbLink Href="https://trailblazor.dev/">trailblazor.dev</TbLink>.
+    </TbText>
+</TbStack>
+
+@code {
+    private async Task CheckAsync()
+    {
+        if (await Dialogs.ConfirmAsync("Is this dialog showing?", "Then TbRoot is hosting it.", "Yes", "No"))
+        {
+            Toasts.Show("Trailblazor is set up.", Tone.Success);
+        }
+    }
+}

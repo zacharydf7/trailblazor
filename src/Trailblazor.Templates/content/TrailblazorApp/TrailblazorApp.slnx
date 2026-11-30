@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="TrailblazorApp/TrailblazorApp.csproj" />
+  <!--#if (UseWebAssembly) -->
+  <Project Path="TrailblazorApp.Client/TrailblazorApp.Client.csproj" />
+  <!--#endif -->
+  <!--#if (tests) -->
+  <Project Path="TrailblazorApp.Tests/TrailblazorApp.Tests.csproj" />
+  <!--#endif -->
+</Solution>

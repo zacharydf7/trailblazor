@@ -188,3 +188,19 @@ jobs:
       # The browser tests need newer Playwright APIs, so a smoke project runs the helpers on the minimum version.
       - run: pwsh tests/Trailblazor.PlaywrightFloorTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
       - run: dotnet test --configuration Release --no-build --project tests/Trailblazor.PlaywrightFloorTests
+
+  # The dotnet new template, packed with the packages, creates apps that build and pass their bUnit and Playwright
+  # tests. The script installs Chromium for the generated tests, with its system libraries, once an app is built.
+  templates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - run: bash src/Trailblazor.Templates/check-templates.sh

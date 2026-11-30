@@ -1,0 +1,26 @@
+@inherits LayoutComponentBase
+
+<TbRoot />
+
+<TbAppShell>
+    <Header>
+        <TbAppBar>TrailblazorApp</TbAppBar>
+    </Header>
+    <Navigation>
+        <TbNavMenu>
+            <TbNavLink Href="" Match="NavLinkMatch.All">Home</TbNavLink>
+            <TbNavLink Href="trips">Trips</TbNavLink>
+        </TbNavMenu>
+    </Navigation>
+    <ChildContent>
+        <div class="tb-p-4">
+            @Body
+        </div>
+    </ChildContent>
+</TbAppShell>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <button type="button" class="dismiss" aria-label="Dismiss">🗙</button>
+</div>

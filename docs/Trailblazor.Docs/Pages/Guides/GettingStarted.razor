@@ -6,6 +6,7 @@
 
 <DocsArticle Class="docs-article--guide">
     <Contents>
+        <TbTableOfContentsItem TargetId="template" Text="Start from the template" />
         <TbTableOfContentsItem TargetId="set-up" Text="Set up an app" />
         <TbTableOfContentsItem TargetId="other-setups" Text="Other setups" />
         <TbTableOfContentsItem TargetId="host" Text="Host dialogs and toasts" />
@@ -18,17 +19,88 @@
     <Header>
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Getting started</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
-            Add Trailblazor to a Blazor app for .NET 10, check that it works, and choose a render mode.
+            Start an app from the template, or add Trailblazor to a Blazor app for .NET 10, check that it works, and
+            choose a render mode.
         </TbText>
     </Header>
     <ChildContent>
+        <DocsHeading Id="template" Text="Start from the template" Class="docs-section" />
+        <TbText>
+            The <code>Trailblazor.Templates</code> package, once it's available to install, adds a
+            <code>dotnet new</code> template that creates a Blazor Web App already set up as the steps under
+            <a href="guides/getting-started#set-up">Set up an app</a> describe. Install it once, then create an app and
+            run it:
+        </TbText>
+        <CodeBlock Label="Create an app" Code="@Template" Language="CodeLanguage.Shell" />
+        <TbText>Or create one with every option, which the list below explains:</TbText>
+        <CodeBlock Label="With every option" Code="@TemplateOptions" Language="CodeLanguage.Shell" />
+        <TbText>Its options:</TbText>
+        <ul>
+            <li>
+                <code>--interactivity Server|WebAssembly|Auto</code>: the render mode every page runs in, named as in
+                <code>dotnet new blazor</code>. <code>Server</code> is the default. <code>WebAssembly</code> and
+                <code>Auto</code> add a <code>.Client</code> project that holds the layout and the interactive pages,
+                as <a href="guides/getting-started#other-setups">Other setups</a> shows.
+            </li>
+            <li>
+                <code>--tests</code>: adds an xUnit v3 tests project, run by Microsoft.Testing.Platform through a
+                <code>global.json</code> beside the solution, with a bUnit test and a Playwright test of the Trips
+                page, set up as the <a href="guides/testing">Testing</a> guide shows. <code>dotnet test</code> in the
+                app's folder runs them. After the first <code>dotnet build</code>, install the browser with
+                <code>pwsh bin/Debug/net10.0/playwright.ps1 install chromium</code> (add <code>--with-deps</code> on
+                Linux) in the tests project's folder.
+            </li>
+            <li>
+                <code>--telemetry</code>: gives the sample buttons a <code>TelemetryName</code> and exports what the
+                components count and trace through OpenTelemetry, as the <a href="guides/telemetry">Telemetry</a> guide
+                shows.
+                <ul>
+                    <li>
+                        The server sends its metrics and traces to the collector that
+                        <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> names, <code>http://localhost:4317</code> over gRPC
+                        unless it's set.
+                    </li>
+                    <li>
+                        With <code>WebAssembly</code> or <code>Auto</code>, the browser sends only its counts, and its
+                        spans aren't exported. A relay on the server, which runs only in Development, passes the
+                        counts on over OTLP/HTTP to <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>,
+                        <code>http://localhost:4318</code> unless it's set. Set <code>OTEL_EXPORTER_OTLP_PROTOCOL</code>
+                        to <code>http/protobuf</code> so the server's own export goes there too.
+                    </li>
+                    <li>
+                        In production, the browser's counts need an endpoint of your own that checks who is sending,
+                        and sending them can need the user's consent, as
+                        <a href="guides/telemetry#whats-never-recorded">What's never recorded</a> explains.
+                    </li>
+                </ul>
+            </li>
+        </ul>
+        <TbText>What you get:</TbText>
+        <ul>
+            <li>
+                <code>AddTrailblazor()</code> in <code>Program.cs</code> (in both projects with <code>WebAssembly</code>
+                or <code>Auto</code>), and <code>TbStyles</code> and <code>TbThemeHead</code> in
+                <code>App.razor</code>. <code>App.razor</code> also sets the render mode on <code>Routes</code> and
+                <code>HeadOutlet</code>, so every page but Error is interactive.
+            </li>
+            <li>
+                A layout with one <code>TbRoot</code> and a <a href="components/app-shell">TbAppShell</a> whose app
+                bar names the app and whose navigation links to the pages.
+            </li>
+            <li>
+                A Home page with the setup check from <a href="guides/getting-started#set-up">step 6</a>, a Trips page
+                with a form that adds a trip to a list and shows a toast, and Not found and Error pages.
+            </li>
+            <li>The Trailblazor packages at the template's own version, so the app restores the same release.</li>
+        </ul>
+
         <DocsHeading Id="set-up" Text="Set up an app" Class="docs-section" />
         <TbText>
             Trailblazor is in development and isn't available to install yet, so these steps show the setup you'll
-            follow once it is. Start from a Blazor app with interactive server rendering, as <code>dotnet new blazor
-            --interactivity Server</code> creates. Six steps add Trailblazor to it and check that it works. If your
-            app's pages run in WebAssembly or Auto, or it's a standalone WebAssembly app, steps 2, 4 and 5 differ;
-            <a href="guides/getting-started#other-setups">Other setups</a> shows how.
+            follow once it is. To add it to an app of your own, start from a Blazor app with interactive server
+            rendering, as <code>dotnet new blazor --interactivity Server</code> creates. Six steps add Trailblazor to it
+            and check that it works. If your app's pages run in WebAssembly or Auto, or it's a standalone WebAssembly
+            app, steps 2, 4 and 5 differ; <a href="guides/getting-started#other-setups">Other setups</a> shows how.
         </TbText>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">1. Add the library</TbText>
@@ -384,6 +456,17 @@
             Toasts.Show("Trailblazor is set up.", Tone.Success);
         }
     }
+
+    private const string Template = """
+        dotnet new install Trailblazor.Templates
+        dotnet new trailblazor-app --name TrailLog
+        cd TrailLog
+        dotnet run --project TrailLog
+        """;
+
+    private const string TemplateOptions = """
+        dotnet new trailblazor-app --name TrailLog --interactivity Auto --tests --telemetry
+        """;
 
     private const string Services = """
         builder.Services.AddTrailblazor();
