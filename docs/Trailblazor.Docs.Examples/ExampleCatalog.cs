@@ -1405,9 +1405,10 @@ public static class ExampleCatalog
                     + "The plot has half that gap as room at each end while a bar series shows, unless the axis "
                     + "has a `Min` or a `Max` there.") { Pitfall = true },
                 new("Series take the theme's eight series colors in the order they first render, and a ninth starts "
-                    + "over at the first, dashed or outlined, as More than eight series shows. A series inside an "
-                    + "`@if` that shows later goes last, in the legend and the table too. Past four or five series a "
-                    + "chart is hard to read; show fewer, or several small charts."),
+                    + "over at the first, dashed or outlined, as "
+                    + "[More than eight series](components/chart#many-series) shows. A series inside an `@if` that "
+                    + "shows later goes last, in the legend and the table too. Past four or five series a chart is "
+                    + "hard to read; show fewer, or several small charts."),
                 new("In the light theme some tones are close to a series color: info to the first series' blue, "
                     + "warning to the second's amber and success to the fourth's green, and primary may be too, "
                     + "depending on the app's primary color. Beside that series, or as an item's tone in it, such "
@@ -1729,8 +1730,8 @@ public static class ExampleCatalog
                     + "keys reach every slice, and the legend and the data table give every share.",
                 "A line in the surface's color parts the slices, and the eight series colors each have 3:1 contrast "
                     + "against the surface in both themes.",
-                "A slice past the eighth has the color of the slice eight before it, as a tint inside an outline of "
-                    + "that color, and so does its legend key, so the two don't differ by color alone.",
+                "A slice past the eighth is a tint inside an outline of the color of the slice eight before it, and "
+                    + "its legend key is drawn the same way, so the two slices differ by more than color.",
                 "In forced-colors mode, such as Windows high contrast, slices are filled, hollow, dashed or dotted "
                     + "in the system's text color, with the legend's keys drawn the same way. There are only "
                     + "four styles, so a fifth slice looks like the first, and a slice with a tone looks like any "

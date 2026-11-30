@@ -6,7 +6,7 @@ namespace Trailblazor.Tests;
 // The built-in palettes, as the stylesheet declares them, differ in more than their primary color.
 public class PaletteCssTests
 {
-    private static readonly Dictionary<string, string> Blocks = Regex.Matches(
+    internal static readonly Dictionary<string, string> Blocks = Regex.Matches(
             File.ReadAllText(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot", "trailblazor.css")),
             @"\[data-tb-palette=""([a-z]+)""\] \{(.*?)\}", RegexOptions.Singleline)
         .ToDictionary(match => match.Groups[1].Value, match => match.Groups[2].Value);

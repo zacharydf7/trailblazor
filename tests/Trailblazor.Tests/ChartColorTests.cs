@@ -9,9 +9,7 @@ public class ChartColorTests
     private static readonly string Css =
         File.ReadAllText(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot", "trailblazor.css"));
 
-    private static readonly Dictionary<string, string> Palettes = Regex.Matches(Css,
-            @"\[data-tb-palette=""([a-z]+)""\] \{(.*?)\}", RegexOptions.Singleline)
-        .ToDictionary(match => match.Groups[1].Value, match => match.Groups[2].Value);
+    private static readonly Dictionary<string, string> Palettes = PaletteCssTests.Blocks;
 
     private static readonly string[] Surfaces = ["--tb-color-background", "--tb-color-surface"];
 

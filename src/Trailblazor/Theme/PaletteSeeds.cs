@@ -82,13 +82,13 @@ public sealed record PaletteSeeds
 
     /// <summary>The light-mode colors of a chart's series, in order: up to eight, for
     /// <c>--tb-chart-series-1</c> to <c>--tb-chart-series-8</c>. A series past the list keeps the stylesheet's color.
-    /// Give each 3:1 contrast against the surface. Defaults to the stylesheet's eight.</summary>
+    /// Give each 3:1 contrast against the background and the surface. Defaults to the stylesheet's eight.</summary>
     /// <exception cref="ArgumentException">There are more than eight, or one isn't a hex or <c>oklch()</c>
     /// color.</exception>
     public IReadOnlyList<string>? Chart { get => _chart; init => _chart = CheckedList(value); }
 
     /// <summary>The chart's series colors in dark mode, in the same order as <see cref="Chart"/>. A color left out is
-    /// a lighter form of the light one. Giving more than <see cref="Chart"/> has throws an
+    /// a lighter form of the light one. Giving more colors than <see cref="Chart"/> throws an
     /// <see cref="ArgumentException"/> when <see cref="TbThemeHead"/> builds the palette.</summary>
     /// <exception cref="ArgumentException">There are more than eight, or one isn't a hex or <c>oklch()</c>
     /// color.</exception>
