@@ -23,6 +23,16 @@
 <output aria-label="Camp chosen">@_camp</output>
 <button type="button">After the fields</button>
 
+@* A text box in a footer takes focus when clicked, and the autocomplete keeps its typed text meanwhile. *@
+<TbSelect TValue="string" Label="Permit" Items="Shelters" @bind-Value="_permit">
+    <Footer><input aria-label="Permit note" @bind="_permitNote" @bind:event="oninput" /></Footer>
+</TbSelect>
+<output aria-label="Permit note shown">@_permitNote</output>
+<TbAutocomplete TValue="string" Label="Ranger" Items="Camps" @bind-Value="_ranger">
+    <Footer><input aria-label="Ranger note" @bind="_rangerNote" @bind:event="oninput" /></Footer>
+</TbAutocomplete>
+<output aria-label="Ranger note shown">@_rangerNote</output>
+
 @code {
     private static readonly string[] LongTrails = Enumerable.Range(1, 1000).Select(id => $"Trail {id}").ToArray();
     private static readonly string[] Shelters = ["Bear hut", "Fern lodge", "Lake cabin"];
@@ -35,6 +45,10 @@
     private string? _camp;
     private string _typed = "";
     private string? _newCamp;
+    private string? _permit;
+    private string _permitNote = "";
+    private string? _ranger;
+    private string _rangerNote = "";
 
     private static string? TenOf(string trail)
     {

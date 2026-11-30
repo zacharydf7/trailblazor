@@ -364,9 +364,9 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
                 || TextFold.Fold(option.Text).Contains(query, StringComparison.Ordinal))
             .Select((option, index) => new ShownOption(index, option)).ToList();
         // A heading is a row of its own, so the virtualizer counts it as it places the rows.
-        _rows = [.. ItemGroups.Runs(_shown, shown => shown.Option.Group).SelectMany(run => run.Group is null
-            ? run.Items.Select(shown => new ShownRow(null, shown))
-            : [new ShownRow(run.Group, default), .. run.Items.Select(shown => new ShownRow(null, shown))])];
+        _rows = [.. _shown.GroupBy(shown => shown.Option.Group).SelectMany(run => run.Key is null
+            ? run.Select(shown => new ShownRow(null, shown))
+            : [new ShownRow(run.Key, default), .. run.Select(shown => new ShownRow(null, shown))])];
     }
 
     // Where the list opens: the chosen option's place, which may not be in the page.

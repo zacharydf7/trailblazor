@@ -1084,8 +1084,8 @@ public sealed class TbSelectDriver : TbFieldDriver
     /// named by its <c>Text</c>.</summary>
     public IReadOnlyList<string> Options => OptionElements().Select(Choices.NameOf).ToList();
 
-    /// <summary>The option with this name, and whether it's disabled and chosen. Throws if no option or more than one
-    /// option has this name.</summary>
+    /// <summary>The option with this name, whether it's disabled and chosen, and the group it's in. Throws if no option
+    /// or more than one option has this name.</summary>
     public OptionInfo Option(string name) => Choices.Describe(OptionElements(), name);
 
     /// <summary>The name of the select's value, as a screen reader hears it, or null while it shows its placeholder. A
@@ -1325,8 +1325,8 @@ public sealed class TbListBoxDriver : TbFieldDriver
     /// its own is named by its <c>Text</c>.</summary>
     public IReadOnlyList<string> Options => OptionElements(_find()).Select(Choices.NameOf).ToList();
 
-    /// <summary>The option with this name, and whether it's disabled and chosen. Throws if no option or more than one
-    /// option has this name.</summary>
+    /// <summary>The option with this name, whether it's disabled and chosen, and the group it's in. Throws if no option
+    /// or more than one option has this name.</summary>
     public OptionInfo Option(string name) => Choices.Describe(OptionElements(_find()), name);
 
     /// <summary>The names of the selected options, in order.</summary>
@@ -4588,8 +4588,8 @@ public sealed class TbAutocompleteDriver : TbFieldDriver
     /// choice closes the list.</summary>
     public IReadOnlyList<string> Suggestions => [.. Options().Select(Choices.NameOf)];
 
-    /// <summary>The suggestion with this name, and whether it's disabled and chosen. Throws if no suggestion or more
-    /// than one has this name.</summary>
+    /// <summary>The suggestion with this name, whether it's disabled and chosen, and the group it's in. Throws if no
+    /// suggestion or more than one has this name.</summary>
     public OptionInfo Suggestion(string name) => Choices.Describe(Options(), name);
 
     /// <summary>Types the text, as a user does, and waits for the suggestions, without choosing one. It doesn't wait

@@ -73,15 +73,15 @@
                 }
             }
             <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
-            @foreach (var run in ItemGroups.Runs(_itemOptions, option => option.Group))
+            @foreach (var run in _itemOptions.GroupBy(option => option.Group))
             {
-                @if (run.Group is null)
+                @if (run.Key is null)
                 {
-                    @NativeOptions(run.Items)
+                    @NativeOptions(run)
                 }
                 else
                 {
-                    <optgroup label="@run.Group">@NativeOptions(run.Items)</optgroup>
+                    <optgroup label="@run.Key">@NativeOptions(run)</optgroup>
                 }
             }
             @if (_options.Count == 0)
@@ -135,12 +135,12 @@
             else
             {
                 var place = 0;
-                @foreach (var run in ItemGroups.Runs(_itemOptions, option => option.Group))
+                @foreach (var run in _itemOptions.GroupBy(option => option.Group))
                 {
                     var labelId = $"{ListboxId}-group-{place++}";
-                    @if (run.Group is null)
+                    @if (run.Key is null)
                     {
-                        @foreach (var option in run.Items)
+                        @foreach (var option in run)
                         {
                             @ItemOptionView(option, null)
                         }
@@ -150,8 +150,8 @@
                         @* Marked up as a TbOptionGroup is. *@
                         <div role="group" aria-labelledby="@labelId" data-part="group" class="tb-select__group">
                             <div id="@labelId" role="presentation" data-part="group-label"
-                                 class="tb-select__group-label">@run.Group</div>
-                            @foreach (var option in run.Items)
+                                 class="tb-select__group-label">@run.Key</div>
+                            @foreach (var option in run)
                             {
                                 @ItemOptionView(option, null)
                             }

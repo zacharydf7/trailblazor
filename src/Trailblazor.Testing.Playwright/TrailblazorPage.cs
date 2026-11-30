@@ -822,9 +822,9 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     public async Task<IReadOnlyList<string>> OptionsAsync() =>
         await (await ListAsync()).EvaluateAsync<string[]>(Choices.OptionNames);
 
-    /// <summary>The option with this name, and whether it's disabled and chosen. Throws if no option or more than one
-    /// option has this name, or if the list has more than 100 options, since it then shows only those in view.
-    /// </summary>
+    /// <summary>The option with this name, whether it's disabled and chosen, and the group it's in. Throws if no option
+    /// or more than one option has this name, or if the list has more than 100 options, since it then shows only those
+    /// in view.</summary>
     public async Task<OptionInfo> OptionAsync(string name) => await Choices.DescribeAsync(await ListAsync(), name);
 
     /// <summary>Whether the select's list is open. One still fading out after it closed isn't.</summary>
@@ -992,8 +992,8 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
     public async Task<IReadOnlyList<string>> SuggestionsAsync() =>
         await (await ListboxAsync()).EvaluateAsync<string[]>(Choices.OptionNames);
 
-    /// <summary>The suggestion with this name, and whether it's disabled and chosen. Throws if no suggestion or more
-    /// than one has this name.</summary>
+    /// <summary>The suggestion with this name, whether it's disabled and chosen, and the group it's in. Throws if no
+    /// suggestion or more than one has this name.</summary>
     public async Task<OptionInfo> SuggestionAsync(string name) => await Choices.DescribeAsync(await ListboxAsync(), name);
 
     /// <summary>Types the text and waits for the suggestions and the app's <c>OnTextChanged</c>, without choosing one.
@@ -1923,8 +1923,8 @@ public sealed class TbListBoxLocator(ILocator scope, ILocator list) : TbFieldLoc
         return await Field.EvaluateAsync<string[]>(Choices.OptionNames);
     }
 
-    /// <summary>The option with this name, and whether it's disabled and chosen. Throws if no option or more than one
-    /// option has this name.</summary>
+    /// <summary>The option with this name, whether it's disabled and chosen, and the group it's in. Throws if no option
+    /// or more than one option has this name.</summary>
     public async Task<OptionInfo> OptionAsync(string name)
     {
         // A prerendered list box is replaced by the interactive one.

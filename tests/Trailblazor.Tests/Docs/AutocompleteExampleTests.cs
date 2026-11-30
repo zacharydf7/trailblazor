@@ -1,5 +1,7 @@
 using Bunit;
+using Microsoft.JSInterop;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Docs;
 
@@ -123,8 +125,29 @@ public class AutocompleteExampleTests : DocsTest
     {
         var cut = ComponentPage("autocomplete");
 
-        Assert.Equal(["Down", "Alt", "Down", "Up", "Enter", "Down", "Up", "Enter", "Escape", "Tab", "Shift", "Tab"],
+        Assert.Equal(["Down", "Alt", "Down", "Up", "Enter", "Down", "Up", "Enter", "Escape", "Tab", "Shift", "Tab",
+                "Tab"],
             cut.FindAll("kbd").Select(key => key.TextContent));
         Assert.DoesNotContain("ReadOnly", cut.Find("ul[aria-label=Accessibility]").TextContent);
+    }
+
+    [Fact]
+    public async Task HeaderFooterExample_ShouldAddWhatWasTypedChooseItAndClose_WhenTheFootersButtonIsClicked()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/autocomplete.js");
+        var handle = module.SetupModule("createAutocomplete", _ => true);
+        handle.Mode = JSRuntimeMode.Loose;
+        var cut = Render<AutocompleteHeaderFooterExample>();
+        var events = (DotNetObjectReference<AutocompleteEvents>)module.Invocations["createAutocomplete"].Single()
+            .Arguments[2]!;
+        await cut.InvokeAsync(() => events.Value.OnToggle(true));
+        await cut.Tb().Autocomplete("Base camp").TypeAsync("Elk meadow");
+        Time.Advance(TimeSpan.FromMilliseconds(200));
+
+        await cut.WaitForElement("[data-part=footer] button").ClickAsync(new());
+
+        Assert.Contains("Meeting at Elk meadow.", cut.Markup);
+        Assert.Equal("Elk meadow", cut.Tb().Autocomplete("Base camp").Text);
+        Assert.False((bool)handle.Invocations["setOpen"].Last().Arguments[0]!);
     }
 }

@@ -31,6 +31,8 @@ export function createAutocomplete(input, listbox, events) {
     const extras = '[data-part="header"], [data-part="footer"]';
     // The first control in the header or footer, which Tab moves to from the input.
     const extraStop = () => [...popup.querySelectorAll(extras)].map(firstTabbable).find(Boolean);
+    const inExtraTextBox = target =>
+        target.closest(extras)?.contains(target.closest('input, textarea, select, [contenteditable]')) ?? false;
     const choosable = '[role="option"]:not([aria-disabled="true"])';
     const options = () => [...listbox.querySelectorAll(choosable)];
 
@@ -127,7 +129,8 @@ export function createAutocomplete(input, listbox, events) {
                 break;
             case 'Enter':
                 // With no option active, Enter closes the list, and the browser's change event settles what was typed.
-                // Text left from a visit to the header or footer, which no change follows, is settled a task later.
+                // Text whose change was held back during a visit to the header or footer gets no change from the
+                // browser, so it's settled a task later.
                 if (!active) {
                     close();
                     setTimeout(settle);
@@ -244,8 +247,18 @@ export function createAutocomplete(input, listbox, events) {
         }
     };
     // Pressing an option, the header or the footer would take focus from the input, which closes the list before the
-    // click arrives.
-    const onPopupPointerDown = event => event.preventDefault();
+    // click arrives. A text box in the header or footer takes focus, and the change that brings is held back as on Tab.
+    const onPopupPointerDown = event => {
+        if (!inExtraTextBox(event.target)) {
+            event.preventDefault();
+            return;
+        }
+
+        entering = true;
+        setTimeout(() => {
+            entering = false;
+        });
+    };
     // A choice replaces the typed text, so text still waiting is dropped rather than searched and reported first.
     const onListboxClick = event => {
         if (event.target.closest(choosable)) {

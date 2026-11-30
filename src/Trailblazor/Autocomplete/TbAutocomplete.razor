@@ -53,12 +53,12 @@
                 </div>
             }
             @{ var index = 0; }
-            @foreach (var run in ItemGroups.Runs(_results, item => ItemGroup?.Invoke(item)))
+            @foreach (var run in _results.GroupBy(item => ItemGroup?.Invoke(item)))
             {
                 var labelId = $"{ListboxId}-group-{index}";
-                @if (run.Group is null)
+                @if (run.Key is null)
                 {
-                    @foreach (var item in run.Items)
+                    @foreach (var item in run)
                     {
                         @Suggestion(item, index++)
                     }
@@ -68,8 +68,8 @@
                     @* Marked up as a select's option group is. *@
                     <div role="group" aria-labelledby="@labelId" data-part="group" class="tb-select__group">
                         <div id="@labelId" role="presentation" data-part="group-label"
-                             class="tb-select__group-label">@run.Group</div>
-                        @foreach (var item in run.Items)
+                             class="tb-select__group-label">@run.Key</div>
+                        @foreach (var item in run)
                         {
                             @Suggestion(item, index++)
                         }

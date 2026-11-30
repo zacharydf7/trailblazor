@@ -36,6 +36,8 @@ export function createSelect(combobox, listbox, toggle) {
     const extras = '[data-part="header"], [data-part="footer"]';
     // The first control in the header or footer, which Tab moves to from the list.
     const extraStop = () => [...popup.querySelectorAll(extras)].map(firstTabbable).find(Boolean);
+    const inExtraTextBox = target =>
+        target.closest(extras)?.contains(target.closest('input, textarea, select, [contenteditable]')) ?? false;
     // A long list from Items is virtualized: only the options in view are in the page, each with its place.
     const virtual = () => 'count' in listbox.dataset;
     const count = () => Number(listbox.dataset.count);
@@ -463,9 +465,10 @@ export function createSelect(combobox, listbox, toggle) {
 
         wasOpen = false;
     };
-    // A press on a disabled option or a group heading would otherwise drop focus to the page, and the keys with it.
+    // A press on a disabled option or a group heading would otherwise drop focus to the page, and the keys with it. A
+    // text box in the header or footer takes focus as usual.
     const onPopupPointerDown = event => {
-        if (event.target !== filter) {
+        if (event.target !== filter && !inExtraTextBox(event.target)) {
             event.preventDefault();
         }
     };

@@ -147,4 +147,38 @@ public class ListExtrasTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(camp).ToHaveValueAsync("");
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = "After the fields" })).ToBeFocusedAsync();
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Select_ShouldLetATextBoxInItsFooterTakeFocus_WhenItIsClicked(string browser)
+    {
+        var page = await OpenExtrasAsync(browser);
+        var permit = Combobox(page, "Permit");
+        var note = page.GetByRole(AriaRole.Textbox, new() { Name = "Permit note" });
+        await Expect(permit).ToHaveAttributeAsync("data-ready", "");
+
+        await permit.ClickAsync();
+        await note.ClickAsync();
+        await page.Keyboard.TypeAsync("Late");
+
+        await Expect(note).ToBeFocusedAsync();
+        await Expect(Readout(page, "Permit note shown")).ToHaveTextAsync("Late");
+        await Expect(permit).ToHaveAttributeAsync("aria-expanded", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Autocomplete_ShouldKeepTheTypedText_WhenATextBoxInItsFooterIsClicked(string browser)
+    {
+        var page = await OpenExtrasAsync(browser);
+        var ranger = Combobox(page, "Ranger");
+        var note = page.GetByRole(AriaRole.Textbox, new() { Name = "Ranger note" });
+
+        await page.Tb().Autocomplete("Ranger").TypeAsync("Zed");
+        await note.ClickAsync();
+        await page.Keyboard.TypeAsync("New");
+
+        await Expect(note).ToBeFocusedAsync();
+        await Expect(Readout(page, "Ranger note shown")).ToHaveTextAsync("New");
+        await Expect(ranger).ToHaveValueAsync("Zed");
+        await Expect(ranger).ToHaveAttributeAsync("aria-expanded", "true");
+    }
 }

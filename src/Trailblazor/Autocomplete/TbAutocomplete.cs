@@ -34,7 +34,8 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     private bool _open;
     private bool _lastOpen;
     private bool _openFromParent;
-    // Whether a popup held the list when the script was attached. A change to that replaces the elements it holds.
+    // Whether a popup held the list when the script was attached. A change to that replaces the elements the script
+    // holds.
     private bool _attachedInPopup;
     private bool _disposed;
     private readonly ItemHandlers<TValue, Func<Task>> _choose;
@@ -75,7 +76,8 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
 
     /// <summary>The name of the group a suggestion is listed under, or null for none. Each group's suggestions are
     /// shown together under its name as a heading, in the order the groups first appear, and screen readers hear the
-    /// group's name.</summary>
+    /// group's name. Suggestions with no group are listed together, without a heading, where the first of them appears.
+    /// </summary>
     [Parameter]
     public Func<TValue, string?>? ItemGroup { get; set; }
 

@@ -228,7 +228,7 @@ public class ComponentPageTests : DocsTest
         Assert.Equal(ExampleCatalog.Find("select")!.Keyboard.Count,
             keys.QuerySelectorAll("tbody th[scope=row]").Length);
         Assert.Equal(["While closed", "While open", "With Chips", "With Filterable",
-                "With a control in Header or Footer"],
+                "While open, with a control in Header or Footer"],
             Texts(keys.QuerySelectorAll("tbody th[scope=rowgroup]")));
         Assert.Equal(["Down", "Up", "Enter", "Space"],
             Texts(keys.QuerySelector("tbody th[scope=row]")!.QuerySelectorAll("kbd")));

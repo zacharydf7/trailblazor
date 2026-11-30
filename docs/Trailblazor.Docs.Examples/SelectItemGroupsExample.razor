@@ -8,6 +8,9 @@
     </output>
     <TbMultiSelect TItem="Trail" Label="Trails by region" Items="Trails" ItemText="trail => trail.Name"
                    ItemGroup="trail => trail.Region" Filterable Placeholder="Choose trails" @bind-Value="_trails" />
+    <output aria-label="Chosen trails">
+        @(_trails.Count == 0 ? "No trails chosen." : string.Join(", ", _trails.Select(trail => trail.Name)))
+    </output>
 </TbStack>
 
 @code {

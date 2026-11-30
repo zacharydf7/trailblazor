@@ -131,8 +131,8 @@
                         <td>
                             Reads what the select shows, and <code>Selected</code> reads the selected options.
                             <code>ExpectSelectedAsync(options)</code> waits until the selected options are those.
-                            <code>Option(name)</code> reads whether an option is <code>Disabled</code> and
-                            <code>Chosen</code>, and its <code>Group</code>, and <code>IsDisabled</code> reads the
+                            <code>Option(name)</code> reads an option's <code>Group</code> and whether it is
+                            <code>Disabled</code> and <code>Chosen</code>, and <code>IsDisabled</code> reads the
                             select.
                         </td>
                     </tr>
@@ -782,8 +782,8 @@
                             choosing. <code>EnterAsync</code> types and leaves the field, which commits the text, and
                             <code>ClearAsync</code> uses the clear button. <code>Text</code> reads the field's text and
                             <code>Suggestions</code> the suggestions in its list, and <code>Suggestion(name)</code>
-                            reads whether a suggestion is <code>Disabled</code> and <code>Chosen</code>, and its
-                            <code>Group</code>.
+                            reads a suggestion's <code>Group</code> and whether it is <code>Disabled</code> and
+                            <code>Chosen</code>.
                         </td>
                     </tr>
                     <tr>
@@ -2171,7 +2171,7 @@
             + "unchooses options in a multiple select, `ClearAsync()` clears a `Clearable` one, `TextAsync()` reads "
             + "what it shows, `SelectedAsync()` reads the selected options, `ExpectSelectedAsync(options)` waits until "
             + "the selected options are those, and `OptionsAsync()` reads them all. "
-            + "`OptionAsync(name)` reads whether an option is disabled and chosen, and its group, and "
+            + "`OptionAsync(name)` reads an option's group and whether it is disabled and chosen, and "
             + "`IsDisabledAsync()` reads the select. `OpenAsync()` and `CloseAsync()` open and close its list, and "
             + "`IsOpenAsync()` reads whether "
             + "it's open. `ChooseAsync` and `OptionAsync` throw for a name the select doesn't have, listing the "
@@ -2201,8 +2201,8 @@
             + "and `TypeAsync(text)` types without choosing. `EnterAsync(text)` types and leaves the field, which "
             + "commits the text, and `ClearAsync()` uses the clear button. Each waits until the app's handlers, "
             + "`OnTextChanged` included, have run. `TextAsync()` reads the field's text and `SuggestionsAsync()` the "
-            + "suggestions in its list. `SuggestionAsync(name)` reads whether a suggestion is disabled and chosen, and "
-            + "its group, and throws for a name the list doesn't have, or has more than once."),
+            + "suggestions in its list. `SuggestionAsync(name)` reads a suggestion's group and whether it is "
+            + "disabled and chosen, and throws for a name the list doesn't have, or has more than once."),
         new("List box", "Its label", "`ListBox(label).ChooseAsync(options)` chooses by option names, "
             + "`SelectedAsync()` reads the selected ones, and `OptionsAsync()` reads them all. In a multiple list box, "
             + "`UnchooseAsync(options)` unchooses some and `ClearAsync()` unchooses all. `OptionAsync(name)` and "

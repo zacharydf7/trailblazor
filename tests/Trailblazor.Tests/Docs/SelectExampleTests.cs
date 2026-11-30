@@ -190,4 +190,18 @@ public class SelectExampleTests : DocsTest
         Assert.DoesNotContain("ReadOnly", accessibility);
         Assert.DoesNotContain("TbOptionGroup", accessibility);
     }
+
+    [Fact]
+    public async Task HeaderFooterExample_ShouldAddAShelterChooseItAndClose_WhenTheFootersButtonIsClicked()
+    {
+        var cut = Render<SelectHeaderFooterExample>();
+        var shelter = cut.Tb().Select("Shelter");
+        await shelter.OpenAsync();
+
+        await cut.Find("[data-part=footer] button").ClickAsync(new());
+
+        Assert.Contains("Staying at Shelter 4.", cut.Markup);
+        Assert.Equal("Shelter 4", shelter.Text);
+        Assert.False(shelter.IsOpen);
+    }
 }

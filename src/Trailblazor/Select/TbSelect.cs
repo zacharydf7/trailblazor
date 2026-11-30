@@ -40,7 +40,7 @@ public class TbSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes
 
     /// <summary>The name of the group an item is listed under, or null for none. Each group's items are shown together
     /// under its name as a heading, in the order the groups first appear, and screen readers hear the group's name.
-    /// </summary>
+    /// Items with no group are listed together, without a heading, where the first of them appears.</summary>
     [Parameter]
     public Func<TValue, string?>? ItemGroup { get; set; }
 
