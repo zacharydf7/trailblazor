@@ -95,7 +95,8 @@ internal static class Rules
         "given OnMove. A " +
         "virtualized grid needs a Height or Fill, and can't have a PageSize or a DetailTemplate. A grid that " +
         "virtualizes its rows or columns can't stack its rows with StackBelow. Each of these " +
-        "setups throws as it renders.", Guide + "tb013");
+        "setups throws as it renders. For a virtualized grid, open each row's details in a TbDrawer instead, as the " +
+        "data grid page's \"Details of virtual rows\" example does.", Guide + "tb013");
 
     public static readonly DiagnosticDescriptor HotkeyKeys = new("TB014", "A hotkey's keys can't be used as written",
         "TbHotkey's keys \"{0}\" {1}", Usage, DiagnosticSeverity.Warning, isEnabledByDefault: true, "A hotkey's " +

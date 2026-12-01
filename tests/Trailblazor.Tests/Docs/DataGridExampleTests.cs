@@ -181,6 +181,23 @@ public class DataGridExampleTests : DocsTest
     }
 
     [Fact]
+    public void VirtualDetailExample_ShouldOpenTheHikesDetailsInADrawerNamedForIt_WhenItsButtonIsClicked()
+    {
+        var cut = Render<DataGridVirtualDetailExample>();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("button[aria-label='Details for hike 2']")),
+            TimeSpan.FromSeconds(5));
+        var button = cut.Find("button[aria-label='Details for hike 2']");
+        Assert.Empty(cut.FindAll("dialog"));
+
+        button.Click();
+
+        var drawer = cut.Find("dialog");
+        Assert.Equal("dialog", button.GetAttribute("aria-haspopup"));
+        Assert.Equal("Hike 2", drawer.QuerySelector("h2")!.TextContent.Trim());
+        Assert.Contains("Cedar Flats", drawer.TextContent);
+    }
+
+    [Fact]
     public void ColumnsExample_ShouldOrderGradesByRank_WhenSortedFromTheStart()
     {
         var cut = Render<DataGridColumnsExample>();

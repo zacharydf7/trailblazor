@@ -1568,7 +1568,8 @@ public class ComponentAnalyzerTests
     [InlineData(GridItems + GridChildren + GridLoadChildren, "takes a ChildrenSelector or LoadChildren, not both")]
     [InlineData(GridItems + GridVirtualize + GridHeight + """
         __builder.AddComponentParameter(7, "DetailTemplate", (RenderFragment<string>)(trail => __builder2 => { }));
-        """, "that virtualizes its rows can't have a DetailTemplate")]
+        """, "that virtualizes its rows can't have a DetailTemplate; open each row's details in a TbDrawer, as the " +
+        "data grid page's \"Details of virtual rows\" example does")]
     [InlineData(GridItems + GridVirtualize, "that virtualizes its rows needs a Height or Fill, and no PageSize")]
     [InlineData(GridItems + GridVirtualize + GridHeight, "")]
     [InlineData(GridItems + GridVirtualize + """__builder.AddComponentParameter(7, "Fill", true);""", "")]

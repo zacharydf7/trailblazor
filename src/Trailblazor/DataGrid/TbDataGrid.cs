@@ -402,7 +402,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Content shown in a row of its own under a row whose details are open, such as a grid of that row's
     /// orders. Each row then starts with a button that opens and closes its details. A grid that virtualizes its rows
-    /// can't show details.</summary>
+    /// can't show details; open each row's details in a <see cref="TbDrawer"/> instead, as the data grid page's
+    /// "Details of virtual rows" example does.</summary>
     [Parameter]
     public RenderFragment<TItem>? DetailTemplate { get; set; }
 
@@ -977,11 +978,12 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 + $"{nameof(StackBelow)}.");
         }
 
-        // A virtualized grid numbers its rows for screen readers, and a detail row has no number of its own.
+        // Virtualize sizes every row alike and the grid numbers its rows, which a tall, unnumbered detail row breaks.
         if (Virtualize && DetailTemplate is not null)
         {
             throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} that virtualizes its rows can't " +
-                $"have a {nameof(DetailTemplate)}.");
+                $"have a {nameof(DetailTemplate)}; open each row's details in a {nameof(TbDrawer)} instead, as " +
+                "https://trailblazor.dev/components/data-grid#virtual-details shows.");
         }
 
         // Without a height the rows' box grows with them, so every row would count as in view.

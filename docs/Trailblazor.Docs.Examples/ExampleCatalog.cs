@@ -17238,7 +17238,8 @@ public static class ExampleCatalog
                     + "here turns on, keeps one open at a time. With cell navigation, the arrow keys reach the "
                     + "details as one wide cell: Enter goes "
                     + "into them and Escape comes back out. They keep their own Tab stops, so a grid inside them "
-                    + "works as it would anywhere. A grid that virtualizes its rows can't show details.",
+                    + "works as it would anywhere. A grid that virtualizes its rows can't show details; open them in a "
+                    + "drawer, as in [Details of virtual rows](components/data-grid#virtual-details).",
                     typeof(DataGridDetailExample)),
                 new("export", "Export", "`Exportable` adds an Export menu that downloads the rows as a CSV file, an "
                     + "Excel workbook or a PDF: the rows the filters leave, from every page and in the order they "
@@ -17339,6 +17340,14 @@ public static class ExampleCatalog
                     + "the new row is saved, the grid scrolls to it and puts focus on its first editable cell; with a "
                     + "`DataProvider`, it can do that only when the saved row is among the rows loaded.",
                     typeof(DataGridVirtualAddExample)),
+                new("virtual-details", "Details of virtual rows", "A grid with `Virtualize` can't have a "
+                    + "`DetailTemplate`, since it sizes and numbers rows it hasn't drawn from those it has. Open each "
+                    + "row's details in a [drawer](components/drawer) instead, from a button in a column of its own, "
+                    + "as here. With cell navigation, the arrow keys reach the button and Enter opens the drawer, "
+                    + "which, holding no field, starts at its title, so screen readers read it first. Escape closes it "
+                    + "and puts focus back on the button. Click a cell, then press Control+End and Enter to see the "
+                    + "last hike's details.",
+                    typeof(DataGridVirtualDetailExample)),
                 new("virtual-columns", "Virtual columns", "With `VirtualizeColumns`, the grid draws only the "
                     + "columns in view and two either side, so it can hold hundreds of columns, such as one for each "
                     + "day of a year. "
@@ -17904,6 +17913,9 @@ public static class ExampleCatalog
                 "With `AllMatching`, say how many rows are selected, as the `output` in "
                     + "[Select every matching row](components/data-grid#select-matching) does, since the header's box "
                     + "doesn't say.",
+                "In a virtualized grid, open a row's details from a button named for the row with "
+                    + "`aria-haspopup=\"dialog\"`, and title the drawer for the row, as "
+                    + "[Details of virtual rows](components/data-grid#virtual-details) does.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -17941,7 +17953,9 @@ public static class ExampleCatalog
                     + "`PageSize`; a `DataProvider` and "
                     + "`LoadChildren` with `Virtualize`; `Virtualize` with a `DetailTemplate`, with a "
                     + "`PageSize`, or with no `Height` or `Fill`; and `Virtualize` or `VirtualizeColumns` with a "
-                    + "`StackBelow` above `Xs`. Build warning [TB013](guides/analyzers#rules) reports them in markup.")
+                    + "`StackBelow` above `Xs`. Build warning [TB013](guides/analyzers#rules) reports them in markup. "
+                    + "For a virtualized grid's details, see "
+                    + "[Details of virtual rows](components/data-grid#virtual-details).")
                     { Pitfall = true },
                 new("Rows that don't come back from JSON as they went in aren't kept under a `PrerenderKey`: "
                     + "the grid logs a warning as it prerenders and asks the provider again, as it does without "
@@ -18164,6 +18178,12 @@ public static class ExampleCatalog
                     + "`[data-part=group]` row whose `[data-part=group-toggle]` button opens or closes it.",
                 "A row's details button is named for the row: `GetByRole(AriaRole.Button, new() { Name = \"Details "
                     + "for Cedar Flats\" })`. Its `aria-controls` names the `[data-part=detail]` row it opens.",
+                "With details in a drawer, find the row's button and then the drawer by name: "
+                    + "`GetByRole(AriaRole.Button, new() { Name = \"Details for hike 5000\" })`, then "
+                    + "`GetByRole(AriaRole.Dialog, new() { Name = \"Hike 5000\" })`.",
+                "In a virtualized grid, `page.Tb().Grid(\"Hikes with details\").ClickRowAsync(GridRowMatch.Key("
+                    + "\"5000\"))` scrolls to a row not drawn yet and clicks its first cell; from the keyboard, "
+                    + "Control+End reaches the last row.",
                 "With `OnMove`, `page.Tb().Grid(\"Route stops\").MoveRowAsync(\"Trailhead\", 2)` moves a row "
                     + "through its handle's menu, straight to either end or a place at a time.",
                 "With `OnMove`, `DragRowBeforeAsync` and `DragRowAfterAsync` drag a row onto another row.",

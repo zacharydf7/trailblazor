@@ -93,4 +93,28 @@ public class GridDetailTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByRole(AriaRole.Grid, new() { Name = "Stages of Eagle Ridge traverse" })
             .GetByRole(AriaRole.Row)).ToHaveCountAsync(4);
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DetailsDrawer_ShouldTakeFocusAndGiveItBack_WhenOpenedFromAVirtualizedGridsLastRow(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/data-grid");
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Hikes with details" });
+        await Expect(page.Locator("[data-part=grid]").Filter(new() { Has = grid }))
+            .ToHaveAttributeAsync("data-ready", "");
+        await grid.Locator("tbody td[data-column=Id]").First.ClickAsync();
+
+        await page.Keyboard.PressAsync("Control+End");
+        var button = grid.GetByRole(AriaRole.Button, new() { Name = "Details for hike 5000" });
+        await Expect(button).ToBeFocusedAsync();
+        await Expect(grid.Locator("tr:has(:focus)")).ToHaveAttributeAsync("aria-rowindex", "5001");
+        await page.Keyboard.PressAsync("Enter");
+
+        var drawer = page.GetByRole(AriaRole.Dialog, new() { Name = "Hike 5000" });
+        await Expect(drawer).ToBeFocusedAsync();
+        await Expect(drawer).ToContainTextAsync("Cedar Flats");
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(drawer).ToBeHiddenAsync();
+        await Expect(button).ToBeFocusedAsync();
+    }
 }

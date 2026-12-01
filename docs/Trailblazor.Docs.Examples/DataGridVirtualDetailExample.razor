@@ -1,0 +1,48 @@
+@* Five thousand hikes from a provider, each opening its details in a drawer, since virtual rows have no detail rows. *@
+<TbDataGrid TItem="Hike" DataProvider="LoadHikesAsync" AriaLabel="Hikes with details" KeySelector="hike => hike.Id"
+            Virtualize Height="20rem" CellNavigation>
+    <TbColumn Field="hike => hike.Id" Title="Hike" />
+    <TbColumn Field="hike => hike.Trail" Sortable />
+    <TbColumn Field="hike => hike.Date" Format="d" Sortable />
+    <TbColumn Title="Details" Id="details">
+        <CellTemplate>
+            <TbButton Variant="Variant.Text" Size="Size.Small" aria-haspopup="dialog"
+                      aria-label="@($"Details for hike {context.Id}")" OnClick="() => Show(context)">
+                Details
+            </TbButton>
+        </CellTemplate>
+    </TbColumn>
+</TbDataGrid>
+<TbDrawer @bind-Open="_open" Title="@($"Hike {_hike?.Id}")">
+    @if (_hike is { } hike)
+    {
+        <TbDescriptionList>
+            <TbDescriptionItem Term="Trail" Value="@hike.Trail" />
+            <TbDescriptionItem Term="Date" Value="@hike.Date.ToString("D")" />
+            <TbDescriptionItem Term="Hours" Value="@hike.Hours.ToString("N1")" />
+            <TbDescriptionItem Term="Weather" Value="@hike.Weather" />
+        </TbDescriptionList>
+    }
+</TbDrawer>
+
+@code {
+    private static readonly string[] Trails =
+        ["Pine Hollow loop", "Eagle Ridge traverse", "Cedar Flats", "Fern Gully", "Summit Gate", "Lake camp"];
+
+    private static readonly string[] Weathers = ["Clear", "Light rain", "Overcast", "Windy on the ridge"];
+
+    private static readonly Hike[] Hikes = [.. Enumerable.Range(1, 5000).Select(id => new Hike(id, Trails[id % 6],
+        new DateOnly(2020, 1, 1).AddDays(id / 3), 1 + id % 7 * 0.75, Weathers[id % 4]))];
+
+    private Hike? _hike;
+    private bool _open;
+
+    // Over EF Core, pass rows => rows.CountAsync(cancel) and rows => rows.ToListAsync(cancel) instead.
+    private static Task<GridResult<Hike>> LoadHikesAsync(GridRequest request, CancellationToken cancel) =>
+        request.ToResultAsync(Hikes.AsQueryable(), hike => hike.Id, rows => Task.FromResult(rows.Count()),
+            rows => Task.FromResult(rows.ToList()));
+
+    private void Show(Hike hike) => (_hike, _open) = (hike, true);
+
+    private sealed record Hike(int Id, string Trail, DateOnly Date, double Hours, string Weather);
+}

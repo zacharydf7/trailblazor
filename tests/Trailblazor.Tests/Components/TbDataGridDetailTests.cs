@@ -214,9 +214,12 @@ public class TbDataGridDetailTests : BunitContext
     }
 
     [Fact]
-    public void Render_ShouldThrow_WhenTheGridVirtualizesItsRows()
+    public void Render_ShouldThrowPointingToDetailsInADrawer_WhenTheGridVirtualizesItsRows()
     {
-        Assert.Throws<InvalidOperationException>(() => RenderHikes(parameters => parameters
+        var thrown = Assert.Throws<InvalidOperationException>(() => RenderHikes(parameters => parameters
             .Add(grid => grid.Virtualize, true).Add(grid => grid.Height, "10rem")));
+
+        Assert.Contains("open each row's details in a TbDrawer instead", thrown.Message);
+        Assert.Contains("https://trailblazor.dev/components/data-grid#virtual-details", thrown.Message);
     }
 }

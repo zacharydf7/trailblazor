@@ -24,9 +24,9 @@ const cancelAndCommit = (event, input) => {
 const focusable = 'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]';
 
 // Controls that Enter or Space operates without the arrow keys; a cell holding just one hands focus to it. A menu's
-// button and a row's move handle use the arrow keys, so their cells keep focus.
-const takesCellFocus = element => !element.hasAttribute('aria-haspopup') && !element.closest('[data-part=handle]')
-    && (['button', 'a'].includes(element.localName)
+// button and a row's move handle use the arrow keys, so their cells keep focus, but a button opening a dialog doesn't.
+const takesCellFocus = element => [null, 'false', 'dialog'].includes(element.getAttribute('aria-haspopup'))
+    && !element.closest('[data-part=handle]') && (['button', 'a'].includes(element.localName)
         || element.localName === 'input' && ['checkbox', 'radio', 'button'].includes(element.type));
 
 // The row height to assume when no rows are drawn to measure.

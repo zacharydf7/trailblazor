@@ -470,7 +470,8 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
                 && Unwrap(usage.Parameters["StackBelow"].Value)?.ConstantValue is not { HasValue: true, Value: 0 }
                 ? ("StackBelow", "that virtualizes its rows or columns can't stack its rows")
             : virtualizes && Set("DetailTemplate")
-                ? ("DetailTemplate", "that virtualizes its rows can't have a DetailTemplate")
+                ? ("DetailTemplate", "that virtualizes its rows can't have a DetailTemplate; open each row's " +
+                    "details in a TbDrawer, as the data grid page's \"Details of virtual rows\" example does")
             : virtualizes && (Set("PageSize") || !usage.Has("Height") && !IsOn(usage, "Fill")
                 && !usage.HasSplattedAttributes)
                 ? ("Virtualize", "that virtualizes its rows needs a Height or Fill, and no PageSize")
