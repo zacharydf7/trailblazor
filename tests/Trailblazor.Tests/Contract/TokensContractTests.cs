@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Trailblazor.Docs.Examples;
 using Trailblazor.Tests.Docs;
 
 namespace Trailblazor.Tests.Contract;
@@ -21,8 +22,7 @@ public partial class TokensContractTests
     private static readonly string[] BuiltInCode =
         ["--tb-color-", "--tb-space-", "--tb-breakpoint-", "--tb-chart-series-"];
 
-    private static readonly string Stylesheet =
-        File.ReadAllText(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot", "trailblazor.css"));
+    private static readonly string Stylesheet = DesignTokens.Stylesheets();
 
     [Fact]
     public void Sources_ShouldUseOnlyListedPublicTokens_WhenTheyNameATbCustomProperty()

@@ -329,6 +329,27 @@ measures what Trailblazor adds to its download: `Trailblazor.wasm` and `Trailbla
 the gzipped stylesheets and scripts. The sizes go in the run's summary, and any over its budget fails the run. Run
 `bash tests/Trailblazor.TrimmedApp/check-sizes.sh` from the repository root to check locally.
 
+The stylesheet budget is for `trailblazor.css`, which every page loads. The data grid, charts, dock manager, rich text
+editor and tabs keep their styles in stylesheets of their own, such as `data-grid.css`, which each links through
+`StylesheetLink` as it renders, so only the pages that show one load it. The check lists each of those files and budgets
+them together. `trailblazor.bundle.css`, which the build writes from `trailblazor.css` and those files for apps that set
+`BundleStyles`, repeats them and isn't counted. When the stylesheet was split (#799), `trailblazor.css` came to about
+67,900 bytes gzipped and the five together to about 22,800, where the one stylesheet had been about 85,600. A component
+whose styles grow past a few kilobytes gzipped and that most pages don't show can move to a stylesheet of its own the
+same way:
+
+- Put its rules in the `tb.components` layer of the new file, after the same `@layer` order line the others start with,
+  starting with a rule that sets the component's root to `opacity: 1`, which undoes `trailblazor.css`'s.
+- Render `@StylesheetLink.For("<name>")` ahead of the component's content.
+- List the file in `BundledStylesheet` in `Trailblazor.csproj`, in alphabetical order after `trailblazor.css`, since the
+  bundle's test expects that order, and in `components` in `check-sizes.sh`.
+- Add the component's root class to the opacity rule at the top of `trailblazor.css`'s components layer, which hides it
+  until its stylesheet applies.
+- Add a row for it to the bUnit `Component_ShouldLinkItsOwnStylesheetBeforeItsContent_WhenRendered`, add the file to
+  `OwnStylesheet()` in `StylesheetLinkBrowserTests`, give the component's behavior checklist a `## Styles` line, and
+  update the docs that name or count these components: Getting Started's stylesheet paragraphs, the Troubleshooting
+  heading on components that stay invisible, and the `BundleStyles` XML doc.
+
 The budgets at the top of the script sit about 5% above the sizes when they were last set. A change that goes over a
 budget either gets smaller or raises the budget in the same commit, with the reason given in its review: new features
 earn their bytes, but a jump nobody can explain is a bug. When raising a budget, set it about 5% above the new size, so

@@ -12,6 +12,7 @@ public partial class ScriptWindowsTests
     {
         ["pages.js"] = "It is what finds an element's window.",
         ["pop-out.js"] = "It copies the page's styles to the other window.",
+        ["component-stylesheets.js"] = "It keeps the page's own copy of the stylesheets components link.",
         ["page-scroll.js"] = "It measures the page's own scrollbar.",
         ["theme.js"] = "It sets the theme on the page's root.",
         ["theme-head.js"] = "It sets the theme on the page's root.",

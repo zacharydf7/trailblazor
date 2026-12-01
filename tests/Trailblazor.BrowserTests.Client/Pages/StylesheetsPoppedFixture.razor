@@ -1,0 +1,33 @@
+@page "/stylesheets-popped"
+
+@* Tabs on the page, tabs in a dock panel that can open in a window of its own, and tabs shown last, so that removing
+   the first hands their stylesheet's link to the ones in the panel. *@
+@if (_first)
+{
+    <TbTabs AriaLabel="First">
+        <TbTab Text="Gear">Tent and stove.</TbTab>
+    </TbTabs>
+}
+<TbButton OnClick="() => _first = false">Remove the first tabs</TbButton>
+<TbButton OnClick="() => _last = true">Show the last tabs</TbButton>
+<div style="inline-size: 40rem; block-size: 12rem">
+    <TbDockManager AriaLabel="Workbench" AllowPopOut>
+        <TbDockPanel Id="notes" Title="Notes">
+            <TbTabs AriaLabel="Second">
+                <TbTab Text="Route">Up the north ridge.</TbTab>
+            </TbTabs>
+        </TbDockPanel>
+        <TbDockPanel Id="log" Title="Log">Log lines</TbDockPanel>
+    </TbDockManager>
+</div>
+@if (_last)
+{
+    <TbTabs AriaLabel="Last">
+        <TbTab Text="Camp">By the lake.</TbTab>
+    </TbTabs>
+}
+
+@code {
+    private bool _first = true;
+    private bool _last;
+}

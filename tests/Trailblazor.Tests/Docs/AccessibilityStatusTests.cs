@@ -17,7 +17,7 @@ public class AccessibilityStatusTests : DocsTest
     [Fact]
     public void AccessibilityStatus_ShouldNotCallMotionNotApplicable_WhenTheStylesheetAnimatesTheComponent()
     {
-        var css = File.ReadAllText(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot", "trailblazor.css"));
+        var css = DesignTokens.Stylesheets();
         var moving = Regex.Matches(css, @"([^{}]+)\{[^{}]*\b(?:transition|animation)(?:-[a-z]+)?:[^{}]*\}")
             .Select(rule => rule.Groups[1].Value).ToList();
 
@@ -35,8 +35,7 @@ public class AccessibilityStatusTests : DocsTest
     [Fact]
     public void Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced()
     {
-        var css = Regex.Replace(File.ReadAllText(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot",
-            "trailblazor.css")), @"/\*.*?\*/", "", RegexOptions.Singleline);
+        var css = Regex.Replace(DesignTokens.Stylesheets(), @"/\*.*?\*/", "", RegexOptions.Singleline);
         var reduced = Regex.Matches(css,
             @"@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}");
         var overridden = reduced

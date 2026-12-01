@@ -55,6 +55,16 @@
             <a href="guides/getting-started#other-setups">Other setups</a>.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            A data grid, chart, dock manager, rich text editor or set of tabs stays invisible
+        </TbText>
+        <TbText>
+            <code>BundleStyles</code> is set, so these components link no stylesheet of their own, but the page links
+            <code>trailblazor.css</code>, which doesn't hold their styles. In a standalone WebAssembly app, link
+            <code>trailblazor.bundle.css</code> in index.html instead. In an app with a <code>.Client</code> project,
+            set <code>BundleStyles</code> in both projects. See step 4 of
+            <a href="guides/getting-started#set-up">Getting started</a>.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             Buttons turn square, dialogs sit in a corner or fields lose their spacing after another library's CSS is
             added
         </TbText>

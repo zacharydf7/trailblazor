@@ -45,6 +45,10 @@ Familiar apps: Excel and Google Sheets pie charts, Grafana pie panels
 - [ ] A screen reader speaks a slice's name as focus moves between slices. UNCONFIRMED #332
 - [ ] A screen reader's own command for activating a slice reaches it. UNCONFIRMED #332
 
+## Styles
+
+- [x] Its styles are in `chart.css`, which it links as it renders. On a static or prerendered page, the link is in the HTML the server sends, so it loads before the page is interactive. On an interactive page only one of the charts and pie charts links it, however many the page shows. Until the file applies, the pie chart is invisible, though it keeps its space, so it never shows unstyled. `StylesheetLinkTests.Component_ShouldLinkItsOwnStylesheetBeforeItsContent_WhenRendered`, `StylesheetLinkTests.StylesheetLink_ShouldLinkEachStylesheetOnce_WhenSeveralComponentsShareIt`, `trailblazor.css`, `chart.css`
+
 ## Not applicable
 
 - Hiding a slice from the legend: the legend is text. An app that lets people leave a part out takes it out of `Items`, and the other shares follow.

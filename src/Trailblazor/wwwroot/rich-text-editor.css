@@ -1,0 +1,160 @@
+/* Declares the layer order too, so it holds even when this file loads before trailblazor.css. */
+@layer tb.reset, tb.tokens, tb.themes, tb.components, tb.utilities;
+
+@layer tb.components {
+    /* trailblazor.css hides this component until this file applies. */
+    .tb-rich-text-editor {
+        opacity: 1;
+    }
+
+    /* A rich text editor's end sits beside its toolbar. */
+    .tb-field__control:has(> .tb-rich-text-editor) > .tb-field__end {
+        align-items: flex-start;
+        padding: var(--tb-space-1);
+    }
+
+    /* The mention caret, which the suggestions open under, is placed relative to this box. */
+    .tb-rich-text-editor {
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    /* The buttons wrap onto another row in a narrow box, so none hides. */
+    .tb-rich-text-editor__toolbar {
+        flex-wrap: wrap;
+        border-block-end: 1px solid var(--tb-border-subtle);
+    }
+
+    /* The toolbar over a selection is a popover, so nothing clips it, and the script places it in the window. */
+    .tb-rich-text-editor__floating {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        padding: var(--tb-space-1);
+        border: 1px solid var(--tb-border-subtle);
+        border-radius: var(--tb-radius-md);
+        background: var(--tb-color-surface-raised);
+        color: var(--tb-color-text);
+        box-shadow: var(--tb-shadow-md);
+    }
+
+    .tb-rich-text-editor__floating:popover-open {
+        display: flex;
+        gap: var(--tb-space-1);
+    }
+
+    /* The find bar: a row to find with and a row to replace with, each wrapping in a narrow box. */
+    .tb-rich-text-editor__find {
+        display: flex;
+        flex-direction: column;
+        gap: var(--tb-space-1);
+        padding: var(--tb-space-2) var(--tb-control-padding-inline);
+        border-block-end: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-rich-text-editor__find[hidden] {
+        display: none;
+    }
+
+    .tb-rich-text-editor__find-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--tb-space-1);
+    }
+
+    .tb-rich-text-editor__find-input {
+        flex: 1 1 8rem;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        min-block-size: var(--tb-control-height-sm);
+        padding-inline: var(--tb-space-2);
+        border: 1px solid var(--tb-border-strong);
+        border-radius: var(--tb-radius-md);
+        background: var(--tb-color-surface);
+        color: inherit;
+        font: inherit;
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-rich-text-editor__find-input:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
+    .tb-rich-text-editor__find-input:disabled {
+        color: var(--tb-color-text-disabled);
+        cursor: not-allowed;
+    }
+
+    /* Wide enough for "12 of 345", so the buttons after it don't shift as the count changes. */
+    .tb-rich-text-editor__find-count {
+        min-inline-size: 5.5rem;
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-sm);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* The matches the find bar marks, which are highlights and not elements, so the value never holds them. */
+    ::highlight(tb-find) {
+        background-color: var(--tb-color-warning-subtle);
+        color: var(--tb-color-text);
+    }
+
+    ::highlight(tb-find-current) {
+        background-color: var(--tb-color-warning-hover);
+        color: var(--tb-color-on-warning);
+    }
+
+    @media (forced-colors: active) {
+        ::highlight(tb-find) {
+            background-color: Mark;
+            color: MarkText;
+        }
+
+        ::highlight(tb-find-current) {
+            background-color: Highlight;
+            color: HighlightText;
+        }
+    }
+
+    .tb-rich-text-editor__content {
+        position: relative;
+        box-sizing: border-box;
+        min-block-size: calc(var(--_tb-rich-text-editor-lines) * 1lh + 2 * var(--_tb-field-padding-block));
+        padding-inline: var(--tb-control-padding-inline);
+        line-height: var(--tb-line-height-normal);
+        /* Spaces stay as typed, so the browser never swaps them for no-break spaces. */
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        cursor: text;
+    }
+
+    /* The HTML source fills the field's width; its rows match the editing area's starting lines. */
+    .tb-rich-text-editor__source {
+        box-sizing: border-box;
+        inline-size: 100%;
+        padding-inline: var(--tb-control-padding-inline);
+        font-family: var(--tb-font-family-mono);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-rich-text-editor__content--limited {
+        max-block-size: calc(var(--_tb-rich-text-editor-max-lines) * 1lh + 2 * var(--_tb-field-padding-block));
+        overflow-y: auto;
+    }
+
+    .tb-rich-text-editor__content[data-empty]::before {
+        content: attr(data-placeholder);
+        position: absolute;
+        color: var(--tb-color-text-muted);
+        pointer-events: none;
+    }
+
+    .tb-field--disabled .tb-rich-text-editor__content {
+        cursor: default;
+    }
+}

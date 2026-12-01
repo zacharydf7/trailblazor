@@ -1,0 +1,14 @@
+@* Tabs on a static page's interactive island, which a button there removes. *@
+<div data-testid="island" data-ready="@(RendererInfo.IsInteractive ? "" : null)">
+    @if (_shown)
+    {
+        <TbTabs AriaLabel="Island">
+            <TbTab Text="Gear">Tent and stove.</TbTab>
+        </TbTabs>
+    }
+    <TbButton OnClick="() => _shown = false">Remove the island's tabs</TbButton>
+</div>
+
+@code {
+    private bool _shown = true;
+}

@@ -18,6 +18,8 @@
     {
         <figcaption data-part="title" class="@ClassNames.Join("tb-chart__title", Classes?.Title)">@Title</figcaption>
     }
+    @* After the caption, which must be the figure's first child. *@
+    @StylesheetLink.For("chart")
     <div class="tb-pie__body">
         @* The plot is one element whether it has anything to draw or not, so the script stays on it. The script reads
            each slice's name from it, and the values and the slices' middles from the slices' group. *@

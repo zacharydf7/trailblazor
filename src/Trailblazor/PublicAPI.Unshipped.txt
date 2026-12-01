@@ -3401,6 +3401,8 @@ Trailblazor.BusySettings.ShowDelay.set -> void
 Trailblazor.ButtonSettings.BusyWhileRunning.get -> bool
 Trailblazor.ButtonSettings.BusyWhileRunning.set -> void
 Trailblazor.TrailblazorOptions.TrailblazorOptions() -> void
+Trailblazor.TrailblazorOptions.BundleStyles.get -> bool
+Trailblazor.TrailblazorOptions.BundleStyles.set -> void
 Trailblazor.TrailblazorOptions.WarnAboutUnlayeredStyles.get -> bool
 Trailblazor.TrailblazorOptions.WarnAboutUnlayeredStyles.set -> void
 Trailblazor.TransferListLabels

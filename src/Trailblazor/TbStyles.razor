@@ -1,1 +1,5 @@
-<link rel="stylesheet" href="@Assets["_content/Trailblazor/trailblazor.css"]" />
+@using Microsoft.Extensions.Options
+@inject IOptions<TrailblazorOptions> Options
+
+<link rel="stylesheet" href="@Assets[Options.Value.BundleStyles ? "_content/Trailblazor/trailblazor.bundle.css"
+                                         : "_content/Trailblazor/trailblazor.css"]" />

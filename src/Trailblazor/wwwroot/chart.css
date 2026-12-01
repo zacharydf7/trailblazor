@@ -1,0 +1,828 @@
+/* Declares the layer order too, so it holds even when this file loads before trailblazor.css. */
+@layer tb.reset, tb.tokens, tb.themes, tb.components, tb.utilities;
+
+@layer tb.components {
+    /* trailblazor.css hides this component until this file applies. */
+    .tb-chart,
+    .tb-pie {
+        opacity: 1;
+    }
+
+    /* A chart's markup holds every position as a share of the plot, so these rules size it and nothing is measured. */
+    .tb-chart,
+    .tb-pie {
+        display: grid;
+        gap: var(--tb-space-2);
+        margin: 0;
+        color: var(--tb-color-text);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-chart__title {
+        font-size: var(--tb-font-size-md);
+        font-weight: var(--tb-font-weight-semibold);
+    }
+
+    /* Each series takes the next of the theme's eight colors in the order the series first render; a ninth starts
+       over, and is marked as a repeat. */
+    .tb-chart__series--1 { --_tb-chart-series: var(--tb-chart-series-1); }
+    .tb-chart__series--2 { --_tb-chart-series: var(--tb-chart-series-2); }
+    .tb-chart__series--3 { --_tb-chart-series: var(--tb-chart-series-3); }
+    .tb-chart__series--4 { --_tb-chart-series: var(--tb-chart-series-4); }
+    .tb-chart__series--5 { --_tb-chart-series: var(--tb-chart-series-5); }
+    .tb-chart__series--6 { --_tb-chart-series: var(--tb-chart-series-6); }
+    .tb-chart__series--7 { --_tb-chart-series: var(--tb-chart-series-7); }
+    .tb-chart__series--8 { --_tb-chart-series: var(--tb-chart-series-8); }
+
+    /* A series past the eighth has the color of the one eight before it, so it differs by more than its color: a line
+       is dashed, and a bar, a slice or a marker is a tint inside an outline of its color. A ring is dashed instead.
+       Forced colors have their own patterns. */
+    @media (forced-colors: none) {
+        .tb-chart__series--repeat.tb-chart__line {
+            stroke-dasharray: 6 4;
+        }
+
+        .tb-chart__series--repeat > :is(.tb-chart__bar, .tb-chart__marker:not(.tb-chart__marker--ring)),
+        .tb-chart__series--repeat.tb-pie__slice {
+            fill: color-mix(in srgb, var(--_tb-chart-series) 30%, var(--tb-color-surface));
+            stroke: var(--_tb-chart-series);
+        }
+
+        .tb-chart__series--repeat > .tb-chart__bar {
+            stroke-width: 4;
+        }
+
+        .tb-chart__series--repeat > .tb-chart__marker--ring {
+            stroke-dasharray: 2 2;
+        }
+
+        /* A bar's outline is cut to its inner half, so the bar keeps its size; a rounded end, below, clips it too. */
+        :where(.tb-chart__series--repeat) > .tb-chart__bar {
+            clip-path: inset(0);
+        }
+    }
+
+    /* A tone's color takes the place of the one a series' position gives it, for the whole series or for one of
+       its marks. They are the colors a progress bar's tones have. */
+    .tb-chart__tone--primary { --_tb-chart-series: var(--tb-color-primary-text); }
+    .tb-chart__tone--secondary { --_tb-chart-series: var(--tb-color-secondary-text); }
+    .tb-chart__tone--neutral { --_tb-chart-series: var(--tb-color-neutral-text); }
+    .tb-chart__tone--success { --_tb-chart-series: var(--tb-color-success-text); }
+    .tb-chart__tone--warning { --_tb-chart-series: var(--tb-color-warning-text); }
+    .tb-chart__tone--danger { --_tb-chart-series: var(--tb-color-danger-text); }
+    .tb-chart__tone--info { --_tb-chart-series: var(--tb-color-info-text); }
+
+    .tb-chart__legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--tb-space-1) var(--tb-space-4);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .tb-chart__legend > li {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tb-space-2);
+    }
+
+    /* A legend entry that hides and shows its series is a button that looks as the plain entry does. */
+    .tb-chart__legend-button {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tb-space-2);
+        min-block-size: 1.5rem;
+        /* Room for the focus ring around the entry, taken back so the entry lines up with the plain ones. */
+        margin-inline: calc(-1 * var(--tb-space-1));
+        padding: 0 var(--tb-space-1);
+        border: 0;
+        border-radius: var(--tb-radius-sm);
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .tb-chart__legend-button:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: 2px;
+    }
+
+    /* A hidden series' entry is struck through as well as dimmed, so it doesn't differ by color alone. A button is
+       struck through itself, since a line through the entry around it stops at the button. */
+    .tb-chart__legend > [data-hidden],
+    .tb-chart__legend > [data-hidden] > .tb-chart__legend-button {
+        color: var(--tb-color-text-muted);
+        text-decoration: line-through;
+    }
+
+    .tb-chart__legend > [data-hidden] .tb-chart__key {
+        opacity: 0.4;
+    }
+
+    /* A key is a small drawing of its series' own mark, a bar or a stroke, sized in the pixels it is drawn in. */
+    .tb-chart__key {
+        flex: none;
+        inline-size: 12px;
+        block-size: 12px;
+    }
+
+    .tb-chart__key--line {
+        inline-size: 24px;
+    }
+
+    .tb-chart__y-title,
+    .tb-chart__x-title,
+    .tb-chart__y,
+    .tb-chart__x {
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-xs);
+    }
+
+    .tb-chart__x-title {
+        text-align: center;
+    }
+
+    /* The value labels' column is as wide as its widest label, and the plot takes the rest. */
+    .tb-chart__body {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: var(--tb-chart-height, 20rem) auto;
+        gap: var(--tb-space-1) var(--tb-space-2);
+    }
+
+    .tb-chart__y {
+        position: relative;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tb-chart__y > span {
+        position: absolute;
+        inset-inline-end: 0;
+        line-height: 1;
+        translate: 0 -50%;
+    }
+
+    .tb-chart__y > .tb-chart__y-sizer {
+        position: static;
+        visibility: hidden;
+    }
+
+    /* A horizontal chart has its places' names down its side. Their column is as wide as the longest name, up to
+       two fifths of the chart, and a name too long for that is cut short. */
+    .tb-chart--horizontal > .tb-chart__body {
+        grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    }
+
+    /* A zoomable chart's buttons sit in a row above the plot, with what it shows after them. */
+    .tb-chart__zoom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--tb-space-1);
+    }
+
+    .tb-chart__view {
+        margin-inline-start: var(--tb-space-2);
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    /* A zoomable plot is dragged along with the pointer, and a finger's drag along it moves it rather than the
+       page, while a pinch still zooms the page. A zoomed chart's marks are cut off at the plot's sides, which bars at
+       the view's ends would otherwise run past. */
+    .tb-chart__plot[data-zoomable] {
+        cursor: grab;
+        touch-action: pan-y pinch-zoom;
+    }
+
+    .tb-chart__plot[data-zoomable][data-horizontal] {
+        touch-action: pan-x pinch-zoom;
+    }
+
+    .tb-chart__plot[data-zoomed] .tb-chart__marks {
+        clip-path: inset(-100vh 0);
+    }
+
+    /* A chart that writes values on its marks keeps room for a line of text above the plot, and below it when a
+       bar hangs down, for the labels of the marks that reach the plot's ends. In a horizontal chart the room is
+       along the plot, as wide as the longest label. */
+    .tb-chart__body--values {
+        padding-block-start: 1.5rem;
+    }
+
+    .tb-chart__body--values-low {
+        row-gap: 1.5rem;
+    }
+
+    .tb-chart--horizontal > .tb-chart__body--values {
+        padding-block-start: 0;
+        padding-inline-end: calc(var(--_tb-chart-value-chars) * 1ch + var(--tb-space-1));
+    }
+
+    .tb-chart--horizontal > .tb-chart__body--values-low {
+        row-gap: var(--tb-space-1);
+        column-gap: calc(var(--_tb-chart-value-chars) * 1ch + var(--tb-space-2));
+    }
+
+    .tb-chart--horizontal .tb-chart__y {
+        min-inline-size: 0;
+        font-variant-numeric: normal;
+    }
+
+    /* Every name is in the column once with no height, which makes the column as wide as the widest of them. */
+    .tb-chart--horizontal .tb-chart__y > .tb-chart__y-sizer {
+        display: block;
+        block-size: 0;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    /* A name shows while the names of its stride have a line of room each. That follows from the plot's height,
+       which is a length the stylesheet has, so nothing is measured. */
+    .tb-chart--horizontal .tb-chart__y > span:not(.tb-chart__y-sizer) {
+        display: block;
+        max-inline-size: 100%;
+        max-block-size: clamp(0px, calc((var(--tb-chart-height, 20rem) * var(--_tb-chart-stride)
+            / var(--_tb-chart-count) - 1.25em) * 9999), 1.5em);
+        overflow: hidden;
+        line-height: 1.25;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .tb-chart__plot {
+        position: relative;
+        grid-column: 2;
+    }
+
+    .tb-chart__plot--empty {
+        display: grid;
+        grid-column: 1 / -1;
+        place-items: center;
+        border: 1px dashed var(--tb-border-subtle);
+        border-radius: var(--tb-radius-md);
+        color: var(--tb-color-text-muted);
+    }
+
+    .tb-chart__marks {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+    }
+
+    /* Right to left, the labels run the other way by themselves; the marks are mirrored to match. */
+    .tb-chart__plot:dir(rtl) .tb-chart__marks {
+        transform: scaleX(-1);
+    }
+
+    .tb-chart__grid {
+        stroke: var(--tb-border-subtle);
+        stroke-width: 1;
+    }
+
+    .tb-chart__grid--zero {
+        stroke: var(--tb-border-strong);
+    }
+
+    .tb-chart__lines {
+        overflow: visible;
+    }
+
+    /* The lines' drawing is stretched to the plot, and the stroke isn't stretched with it. Browsers disagree on
+       where such a stroke is for the pointer, so a line takes no press, and the script goes by the nearest point. */
+    .tb-chart__line {
+        fill: none;
+        stroke: var(--_tb-chart-series);
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+        pointer-events: none;
+    }
+
+    /* An area's fill is a tint of its series' color, so grid lines and the areas behind it show through. The
+       pointer passes through it to whatever is under it. */
+    .tb-chart__area {
+        fill: var(--_tb-chart-series);
+        fill-opacity: 0.2;
+        stroke: none;
+        pointer-events: none;
+    }
+
+    /* A fill in a stack takes a click for its series, whether or not it is painted. */
+    .tb-chart__area[data-number] {
+        pointer-events: fill;
+    }
+
+    /* A ring in the surface's color keeps a marker clear of the lines it sits on. */
+    .tb-chart__marker {
+        fill: var(--_tb-chart-series);
+        stroke: var(--tb-color-surface);
+        stroke-width: 2;
+    }
+
+    /* A scatter series' square mark is given by its corner, and is moved to sit on its point as a circle does. A
+       diamond is the square turned. */
+    .tb-chart__marker--square,
+    .tb-chart__marker--diamond {
+        transform-box: fill-box;
+        transform-origin: center;
+        translate: -50% -50%;
+    }
+
+    .tb-chart__marker--diamond {
+        rotate: 45deg;
+    }
+
+    /* A ring is a circle in the surface's color with its series' color around it. */
+    .tb-chart__marker--ring {
+        fill: var(--tb-color-surface);
+        stroke: var(--_tb-chart-series);
+    }
+
+    .tb-chart__bar {
+        fill: var(--_tb-chart-series);
+    }
+
+    /* Only the end that shows the value is rounded; the end at zero, or against another bar, stays square. */
+    .tb-chart__bar--top {
+        clip-path: inset(0 round 4px 4px 0 0);
+    }
+
+    .tb-chart__bar--bottom {
+        clip-path: inset(0 round 0 0 4px 4px);
+    }
+
+    /* A bar that runs across has its value at its end, toward the higher values, or at its start for a value below
+       zero. The marks are mirrored right to left, so the end is on the right here either way. */
+    .tb-chart__bar--end {
+        clip-path: inset(0 round 0 4px 4px 0);
+    }
+
+    .tb-chart__bar--start {
+        clip-path: inset(0 round 4px 0 0 4px);
+    }
+
+    .tb-chart__gap {
+        stroke: var(--tb-color-surface);
+        stroke-width: 2;
+    }
+
+    /* Values written on marks are laid over the plot, which they measure as a container. Each label shrinks to
+       nothing when its mark is narrower than its series' longest label, or, in a stack, narrower than the label
+       itself or less than a line of text high, so a series' labels never run into each other. A patch of the
+       surface's color keeps each readable over the marks. */
+    .tb-chart__values {
+        position: absolute;
+        inset: 0;
+        container-type: size;
+        pointer-events: none;
+    }
+
+    .tb-chart__values > span {
+        position: absolute;
+        max-inline-size: clamp(0px, calc((100cqi * var(--_tb-chart-wide) - var(--_tb-chart-chars) * 1ch - 0.25rem)
+            * 9999), 100cqi);
+        max-block-size: clamp(0px, calc((100cqb * var(--_tb-chart-high) - 1.4em) * 9999), 1.4em);
+        overflow: hidden;
+        background: color-mix(in srgb, var(--tb-color-surface) 85%, transparent);
+        color: var(--tb-color-text);
+        font-size: var(--tb-font-size-xs);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    .tb-chart__values > [data-side="above"] {
+        transform: translate(-50%, -100%);
+    }
+
+    .tb-chart__values > [data-side="below"] {
+        transform: translateX(-50%);
+    }
+
+    .tb-chart__values > [data-side="point"] {
+        margin-block-start: -0.3125rem;
+        transform: translate(-50%, -100%);
+    }
+
+    /* A point on the plot's start or end has its label start or end there, as the axis's labels do. */
+    .tb-chart__values > [data-edge="start"] {
+        transform: translateY(-100%);
+    }
+
+    .tb-chart__values > [data-edge="end"] {
+        transform: translate(-100%, -100%);
+    }
+
+    .tb-chart__values > [data-side="middle"] {
+        transform: translate(-50%, -50%);
+    }
+
+    .tb-chart__values > [data-side="end"] {
+        margin-inline-start: 0.125rem;
+        transform: translateY(-50%);
+    }
+
+    .tb-chart__values > [data-side="start"] {
+        margin-inline-start: -0.125rem;
+        transform: translate(-100%, -50%);
+    }
+
+    /* Right to left, a label's start is on its right, so the shifts that center it, or put it before its mark,
+       go the other way. */
+    .tb-chart__values:dir(rtl) > [data-side="above"],
+    .tb-chart__values:dir(rtl) > [data-side="point"] {
+        transform: translate(50%, -100%);
+    }
+
+    .tb-chart__values:dir(rtl) > [data-side="below"] {
+        transform: translateX(50%);
+    }
+
+    .tb-chart__values:dir(rtl) > [data-side="middle"] {
+        transform: translate(50%, -50%);
+    }
+
+    .tb-chart__values:dir(rtl) > [data-side="start"] {
+        transform: translate(100%, -50%);
+    }
+
+    .tb-chart__values:dir(rtl) > [data-edge="start"] {
+        transform: translateY(-100%);
+    }
+
+    .tb-chart__values:dir(rtl) > [data-edge="end"] {
+        transform: translate(100%, -100%);
+    }
+
+    /* A reference line is dashed, so it reads as neither a grid line nor a series' line, and a reference band is
+       a tint under the marks. Neither takes the pointer from the marks. */
+    .tb-chart__reference {
+        stroke: var(--_tb-chart-series, var(--tb-color-text-muted));
+        stroke-width: 1.5;
+        stroke-dasharray: 5 3;
+        pointer-events: none;
+    }
+
+    .tb-chart__band {
+        fill: var(--_tb-chart-series, var(--tb-color-text-muted));
+        fill-opacity: 0.14;
+        pointer-events: none;
+    }
+
+    /* A reference's text sits on its line at the plot's end, under the line when it is near the plot's top, or in
+       a band's top corner, on a patch of the surface's color so it reads over the marks. A text longer than the
+       plot is cut short. */
+    .tb-chart__reference-name {
+        position: absolute;
+        inset-inline-end: 0;
+        max-inline-size: 100%;
+        padding-inline: var(--tb-space-1);
+        overflow: hidden;
+        transform: translateY(-100%);
+        background: color-mix(in srgb, var(--tb-color-surface) 85%, transparent);
+        color: var(--tb-color-text);
+        font-size: var(--tb-font-size-xs);
+        line-height: 1.4;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    .tb-chart__reference-name--under {
+        transform: none;
+    }
+
+    /* A reference that runs up the plot, as one on the value axis does in a horizontal chart and one along the
+       items in an upright chart, has its text beside it: a line's at the plot's bottom and a band's at its top,
+       so a line inside a band doesn't write over the band's text. */
+    .tb-chart__reference-name--up {
+        inset-block-end: 0;
+        inset-inline-end: auto;
+        transform: none;
+    }
+
+    .tb-chart__reference-name--up.tb-chart__reference-name--band {
+        inset-block: 0 auto;
+    }
+
+    .tb-chart__references {
+        margin-block: var(--tb-space-2) 0;
+        padding-inline-start: var(--tb-space-4);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    /* With a handler for its points, the plot is something to press. */
+    .tb-chart__plot[data-activates] {
+        cursor: pointer;
+    }
+
+    /* The line at the place the pointer or the keys are on, and the values there. The script shows and moves them,
+       and neither takes the pointer, so it stays on the plot under them. */
+    .tb-chart__crosshair {
+        position: absolute;
+        inset-block: 0;
+        inline-size: 1px;
+        background: var(--tb-border-strong);
+        pointer-events: none;
+    }
+
+    /* On a horizontal chart the line runs across the plot at the place, and the tooltip hangs from the plot's far
+       side, under or over the line. */
+    .tb-chart__plot[data-horizontal] > .tb-chart__crosshair {
+        inset-block: auto;
+        inset-inline: 0;
+        inline-size: auto;
+        block-size: 1px;
+    }
+
+    .tb-chart__plot[data-horizontal] > .tb-chart__tooltip {
+        inset-block-start: auto;
+        inset-inline-end: var(--tb-space-2);
+    }
+
+    .tb-chart__tooltip {
+        position: absolute;
+        inset-block-start: var(--tb-space-2);
+        display: grid;
+        gap: var(--tb-space-1);
+        padding: var(--tb-space-2) var(--tb-space-3);
+        border: 1px solid var(--tb-border-subtle);
+        border-radius: var(--tb-radius-md);
+        background: var(--tb-color-surface-raised);
+        box-shadow: var(--tb-shadow-md);
+        color: var(--tb-color-text);
+        pointer-events: none;
+    }
+
+    .tb-chart__tooltip[hidden] {
+        display: none;
+    }
+
+    .tb-chart__tooltip-place {
+        color: var(--tb-color-text-muted);
+    }
+
+    /* The tooltip is at most as wide as the room beside its line, and a name too long for that wraps. */
+    .tb-chart__tooltip-row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--tb-space-2);
+    }
+
+    .tb-chart__tooltip-name {
+        overflow-wrap: anywhere;
+    }
+
+    .tb-chart__tooltip-key {
+        inline-size: 0.75rem;
+        block-size: 2px;
+        background: var(--_tb-chart-series);
+    }
+
+    .tb-chart__tooltip-row[data-active] > .tb-chart__tooltip-name {
+        font-weight: var(--tb-font-weight-semibold);
+    }
+
+    .tb-chart__tooltip-value {
+        font-variant-numeric: tabular-nums;
+        text-align: end;
+        white-space: nowrap;
+    }
+
+    /* The element that has focus sits on its point, so the focus ring is drawn around the point. */
+    .tb-chart__focus {
+        position: absolute;
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        border-radius: var(--tb-radius-full);
+        translate: -50% -50%;
+        pointer-events: none;
+    }
+
+    .tb-chart__focus:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+    }
+
+    .tb-chart__x-row {
+        grid-column: 2;
+        min-inline-size: 0;
+    }
+
+    .tb-chart__x {
+        position: relative;
+        block-size: 1.5em;
+        container-type: inline-size;
+    }
+
+    /* A label shows only while the labels of its stride have room: its width is all or nothing, with no script. */
+    .tb-chart__x > span {
+        position: absolute;
+        max-inline-size: clamp(0px, calc((100cqi * var(--_tb-chart-stride) / var(--_tb-chart-count)
+            - var(--_tb-chart-chars) * 1ch - var(--tb-space-2)) * 9999), 100cqi);
+        overflow: hidden;
+        white-space: nowrap;
+        transform: translateX(-50%);
+    }
+
+    .tb-chart__x:dir(rtl) > span {
+        transform: translateX(50%);
+    }
+
+    /* A label on the plot's edge starts or ends there instead of centering on its mark, in either writing
+       direction. */
+    .tb-chart__x > span[data-edge] {
+        transform: none;
+    }
+
+    /* A pie is a square beside its legend, which drops under it where there is no room. */
+    .tb-pie__body {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--tb-space-4);
+    }
+
+    .tb-pie__plot {
+        flex: none;
+        inline-size: min(100%, var(--tb-pie-diameter, 16rem));
+        aspect-ratio: 1;
+    }
+
+    /* A line in the surface's color parts the slices. Browsers disagree on where such a line is for the pointer, so
+       only a slice's fill responds to the pointer. */
+    .tb-pie__slice {
+        fill: var(--_tb-chart-series);
+        stroke: var(--tb-color-surface);
+        stroke-width: 2;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+        pointer-events: fill;
+    }
+
+    /* What an app puts in a donut's hole is centered in it, and the pointer passes through to the plot. */
+    .tb-pie__center {
+        position: absolute;
+        inset: 22%;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        pointer-events: none;
+    }
+
+    /* The legend takes the room beside the pie, where a long label wraps, and goes under it with less than 12rem. */
+    .tb-pie__legend {
+        flex: 1 1 12rem;
+        flex-direction: column;
+        gap: var(--tb-space-1);
+        min-inline-size: 0;
+    }
+
+    .tb-pie__share {
+        margin-inline-start: var(--tb-space-1);
+        color: var(--tb-color-text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* A pie shows no line at the place, and its tooltip is level with the middle of the slice it is for. */
+    .tb-pie__plot > .tb-chart__crosshair {
+        display: none;
+    }
+
+    .tb-pie__plot > .tb-chart__tooltip {
+        translate: 0 -50%;
+    }
+
+    .tb-chart__table > summary {
+        inline-size: fit-content;
+        color: var(--tb-color-text-muted);
+        cursor: pointer;
+    }
+
+    .tb-chart__table > summary:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
+    .tb-chart__table[open] > summary {
+        margin-block-end: var(--tb-space-2);
+    }
+
+    /* Forced colors draw every series in the text color, so lines differ by their dashes and bars by their fill.
+       There are four of each, so a fifth series looks like the first; the legend's keys are drawn the same way. */
+    @media (forced-colors: active) {
+        .tb-chart__line {
+            stroke: CanvasText;
+        }
+
+        /* An area keeps its line, which differs from the others by its dashes, and loses its fill. */
+        .tb-chart__area {
+            fill: none;
+        }
+
+        .tb-chart__series--2.tb-chart__line,
+        .tb-chart__series--6.tb-chart__line {
+            stroke-dasharray: 8 4;
+        }
+
+        .tb-chart__series--3.tb-chart__line,
+        .tb-chart__series--7.tb-chart__line {
+            stroke-dasharray: 2 4;
+        }
+
+        .tb-chart__series--4.tb-chart__line,
+        .tb-chart__series--8.tb-chart__line {
+            stroke-dasharray: 8 4 2 4;
+        }
+
+        .tb-chart__marker {
+            fill: CanvasText;
+            stroke: Canvas;
+        }
+
+        .tb-chart__marker--ring {
+            fill: Canvas;
+            stroke: CanvasText;
+        }
+
+        .tb-chart__bar {
+            fill: CanvasText;
+            stroke: CanvasText;
+            stroke-width: 2;
+        }
+
+        .tb-chart__series--2 > .tb-chart__bar,
+        .tb-chart__series--6 > .tb-chart__bar {
+            fill: Canvas;
+        }
+
+        .tb-chart__series--3 > .tb-chart__bar,
+        .tb-chart__series--7 > .tb-chart__bar {
+            fill: Canvas;
+            stroke-dasharray: 4 3;
+        }
+
+        .tb-chart__series--4 > .tb-chart__bar,
+        .tb-chart__series--8 > .tb-chart__bar {
+            fill: Canvas;
+            stroke-dasharray: 1 3;
+        }
+
+        /* A pie's slices differ as bars do: filled, hollow, dashed or dotted, each outlined in the text color. */
+        .tb-pie__slice {
+            fill: CanvasText;
+            stroke: Canvas;
+        }
+
+        .tb-chart__series--2.tb-pie__slice,
+        .tb-chart__series--6.tb-pie__slice {
+            fill: Canvas;
+            stroke: CanvasText;
+        }
+
+        .tb-chart__series--3.tb-pie__slice,
+        .tb-chart__series--7.tb-pie__slice {
+            fill: Canvas;
+            stroke: CanvasText;
+            stroke-dasharray: 4 3;
+        }
+
+        .tb-chart__series--4.tb-pie__slice,
+        .tb-chart__series--8.tb-pie__slice {
+            fill: Canvas;
+            stroke: CanvasText;
+            stroke-dasharray: 1 3;
+        }
+
+        .tb-chart__grid {
+            stroke: GrayText;
+        }
+
+        /* A reference line takes the text color, and a band has a dotted outline in place of its tint. */
+        .tb-chart__reference {
+            stroke: CanvasText;
+        }
+
+        .tb-chart__band {
+            fill: none;
+            stroke: CanvasText;
+            stroke-dasharray: 1 3;
+        }
+
+        .tb-chart__gap {
+            stroke: Canvas;
+        }
+
+        .tb-chart__crosshair,
+        .tb-chart__tooltip-key {
+            forced-color-adjust: none;
+            background: CanvasText;
+        }
+    }
+}

@@ -35,6 +35,28 @@
     <None Include="THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <!-- trailblazor.bundle.css is trailblazor.css followed by each component's own stylesheet, in this order, for an app
+       that links one file. It's written before the static web assets are resolved, so it ships with them. -->
+  <ItemGroup>
+    <BundledStylesheet Include="wwwroot\trailblazor.css;wwwroot\chart.css;wwwroot\data-grid.css" />
+    <BundledStylesheet Include="wwwroot\dock-manager.css;wwwroot\rich-text-editor.css;wwwroot\tabs.css" />
+  </ItemGroup>
+
+  <Target Name="BundleStylesheets" BeforeTargets="ResolveProjectStaticWebAssets" Inputs="@(BundledStylesheet)"
+          Outputs="wwwroot\trailblazor.bundle.css">
+    <!-- One item per file, escaped so the CSS's semicolons don't split it into several items. -->
+    <ItemGroup>
+      <_BundleLine Include="$([MSBuild]::Escape($([System.IO.File]::ReadAllText(%(BundledStylesheet.FullPath)).TrimEnd())))" />
+    </ItemGroup>
+    <WriteLinesToFile File="wwwroot\trailblazor.bundle.css" Lines="@(_BundleLine)" Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Content Remove="wwwroot\trailblazor.bundle.css" />
+      <Content Include="wwwroot\trailblazor.bundle.css" ExcludeFromSingleFile="true"
+               CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Trailblazor.Tests" />
     <!-- So a test's dialog can find its own content among others of its type. -->

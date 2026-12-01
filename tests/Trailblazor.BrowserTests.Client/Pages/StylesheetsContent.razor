@@ -1,0 +1,15 @@
+@* Components whose styles are in stylesheets of their own: two grids that share one, and tabs with another. *@
+<TbDataGrid TItem="string" Items="Trails" AriaLabel="Trails" KeySelector="trail => trail">
+    <TbColumn TItem="string" Field="trail => trail" Title="Name" />
+</TbDataGrid>
+<TbDataGrid TItem="string" Items="Trails" AriaLabel="Saved trails" KeySelector="trail => trail">
+    <TbColumn TItem="string" Field="trail => trail" Title="Name" />
+</TbDataGrid>
+<TbTabs AriaLabel="Trip">
+    <TbTab Text="Gear">Tent and stove.</TbTab>
+    <TbTab Text="Route">Up the north ridge.</TbTab>
+</TbTabs>
+
+@code {
+    private static readonly string[] Trails = ["Ridge loop", "Creek path"];
+}

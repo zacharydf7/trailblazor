@@ -28,6 +28,7 @@ import './text-copy.js';
 import './message-hold.js';
 import { measurePageScrollbar } from './page-scroll.js';
 import { restorePaletteStyle } from './theme.js';
+import { keepStylesheets } from './component-stylesheets.js';
 import { isApple } from '../Trailblazor.Primitives/platform.js';
 // Every module that another one imports loads here too, so a component's module finds its imports already loaded.
 import '../Trailblazor.Primitives/anchored-position.js';
@@ -94,6 +95,7 @@ export function afterWebStarted(blazor) {
         }
 
         restorePaletteStyle();
+        keepStylesheets();
 
         // The navigation removed the root's inline style and marks too, and the root may not have resized.
         measurePageScrollbar();

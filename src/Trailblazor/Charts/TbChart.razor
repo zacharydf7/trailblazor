@@ -43,6 +43,8 @@
     {
         <figcaption data-part="title" class="@ClassNames.Join("tb-chart__title", Classes?.Title)">@Title</figcaption>
     }
+    @* After the caption, which must be the figure's first child. *@
+    @StylesheetLink.For("chart")
     @if (series.Count > 1)
     {
         <ul data-part="legend" class="@ClassNames.Join("tb-chart__legend", Classes?.Legend)">

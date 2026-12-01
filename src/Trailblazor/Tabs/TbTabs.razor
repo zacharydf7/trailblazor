@@ -15,6 +15,7 @@
                 Fill ? "tb-tabs--fill" : null,
                 Start is not null ? "tb-tabs--start" : null, HasActions ? "tb-tabs--actions" : null,
                 ShowsScrollButtons ? "tb-tabs--scrolls" : null, Class)">
+    @StylesheetLink.For("tabs")
     @* A tab list holds only tabs, so the Start content comes before it. *@
     @if (Start is not null)
     {

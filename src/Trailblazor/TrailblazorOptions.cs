@@ -34,6 +34,14 @@ public sealed class TrailblazorOptions
     /// <summary>Whether the components report what people see and use through the <c>Trailblazor</c> meter.</summary>
     public TelemetrySettings Telemetry { get; } = new();
 
+    /// <summary>Whether <see cref="TbStyles"/> links <c>trailblazor.bundle.css</c>, one stylesheet with every
+    /// component's styles, in place of <c>trailblazor.css</c>. Defaults to false: the data grid, charts, dock manager,
+    /// rich text editor and tabs then link stylesheets of their own, so a page loads their styles only when it shows
+    /// one. When true, they link none. In an app with a <c>.Client</c> project, set it in both projects. In a
+    /// standalone WebAssembly app, also link <c>trailblazor.bundle.css</c> in place of <c>trailblazor.css</c> in
+    /// index.html.</summary>
+    public bool BundleStyles { get; set; }
+
     /// <summary>Whether a page, once interactive, warns in the browser's console about another stylesheet from the
     /// same origin, such as a CSS reset, whose rules outside a cascade layer override Trailblazor's on every element or
     /// on buttons, labels, legends or headings. Defaults to true; turn it off once the warning is dealt with, or when a

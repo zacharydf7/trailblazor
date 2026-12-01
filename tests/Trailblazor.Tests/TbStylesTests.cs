@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Trailblazor.Docs.Examples;
 using Trailblazor.Tests.Docs;
 
 namespace Trailblazor.Tests;
@@ -15,11 +17,36 @@ public class TbStylesTests : BunitContext
         Assert.Equal("_content/Trailblazor/trailblazor.css", link.GetAttribute("href"));
     }
 
+    [Fact]
+    public void Render_ShouldLinkTheBundle_WhenTheAppAsksForOneStylesheet()
+    {
+        Services.AddTrailblazor(options => options.BundleStyles = true);
+
+        var cut = Render<TbStyles>();
+
+        var link = cut.Find("link[rel=stylesheet]");
+        Assert.Equal("_content/Trailblazor/trailblazor.bundle.css", link.GetAttribute("href"));
+    }
+
+    // The build writes the bundle, so an app that links it gets the same rules, in the same order, as one that links
+    // trailblazor.css and lets the components link their own.
+    [Fact]
+    public void Bundle_ShouldHoldTheStylesheetAndEveryComponentsOwnInOrder_WhenBuilt()
+    {
+        var folder = Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot");
+        var own = Directory.GetFiles(folder, "*.css").Select(Path.GetFileName)
+            .Where(name => name is not ("trailblazor.css" or "trailblazor.bundle.css")).Order(StringComparer.Ordinal);
+
+        var expected = string.Concat(new[] { "trailblazor.css" }.Concat(own)
+            .Select(name => File.ReadAllText(Path.Combine(folder, name!)).TrimEnd() + Environment.NewLine));
+        Assert.Equal(expected, File.ReadAllText(Path.Combine(folder, "trailblazor.bundle.css")));
+    }
+
     // Safari is known to honor only -webkit-user-select.
     [Fact]
     public void Stylesheet_ShouldGiveEachUserSelectItsPrefixedForm_WhenRead()
     {
-        var css = File.ReadAllText(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot", "trailblazor.css"));
+        var css = DesignTokens.Stylesheets();
         var rules = Regex.Matches(css, @"\{([^{}]*)\}").Select(rule => rule.Groups[1].Value).ToList();
 
         var unprefixed = rules

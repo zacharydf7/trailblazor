@@ -1,0 +1,688 @@
+/* Declares the layer order too, so it holds even when this file loads before trailblazor.css. */
+@layer tb.reset, tb.tokens, tb.themes, tb.components, tb.utilities;
+
+@layer tb.components {
+    /* trailblazor.css hides this component until this file applies. */
+    .tb-dock-frame {
+        opacity: 1;
+    }
+
+    /* The frame lays the strips of auto-hidden panels along the edges that have some, around the dock's area. */
+    .tb-dock-frame {
+        display: grid;
+        grid-template:
+            "away away away" auto
+            "top top top" auto
+            "start area end" minmax(0, 1fr)
+            "bottom bottom bottom" auto / auto minmax(0, 1fr) auto;
+        box-sizing: border-box;
+        block-size: 100%;
+        min-block-size: 12rem;
+    }
+
+    .tb-dock-frame > .tb-dock {
+        grid-area: area;
+    }
+
+    /* The buttons for the panels that show in browser windows of their own, above everything the dock draws. */
+    .tb-dock__away {
+        grid-area: away;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--tb-space-1);
+        border: 1px solid var(--tb-border-subtle);
+        border-block-end: none;
+        background: var(--tb-color-surface-sunken);
+    }
+
+    .tb-dock__strip {
+        display: flex;
+        gap: var(--tb-space-1);
+        overflow: auto;
+        scrollbar-width: none;
+        border: 1px solid var(--tb-border-subtle);
+        background: var(--tb-color-surface-sunken);
+    }
+
+    .tb-dock__strip--top {
+        grid-area: top;
+        border-block-end: none;
+    }
+
+    .tb-dock__strip--bottom {
+        grid-area: bottom;
+        border-block-start: none;
+    }
+
+    .tb-dock__strip--start {
+        grid-area: start;
+        flex-direction: column;
+        border-inline-end: none;
+    }
+
+    .tb-dock__strip--end {
+        grid-area: end;
+        flex-direction: column;
+        border-inline-start: none;
+    }
+
+    .tb-dock__strip-button {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tb-space-2);
+        flex: none;
+        min-block-size: var(--tb-control-height-sm);
+        max-inline-size: 16rem;
+        padding-block: 0;
+        padding-inline: var(--tb-space-3);
+        border: none;
+        background: transparent;
+        color: var(--tb-color-text-muted);
+        font: inherit;
+        font-size: var(--tb-font-size-sm);
+        line-height: var(--tb-line-height-tight);
+        cursor: pointer;
+    }
+
+    /* Along a side of the dock, a title reads from top to bottom, and the button's sizes turn with it. */
+    :is(.tb-dock__strip--start, .tb-dock__strip--end) > .tb-dock__strip-button {
+        writing-mode: vertical-rl;
+    }
+
+    .tb-dock__strip-button:hover,
+    .tb-dock__strip-button[aria-expanded="true"] {
+        background: var(--tb-color-surface);
+        color: var(--tb-color-text);
+    }
+
+    .tb-dock__strip-button:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: calc(-1 * var(--tb-focus-ring-width));
+    }
+
+    /* A dock's groups, panels and separators are siblings, each placed by its box in percent of the dock. A box
+       that a separator has moved comes from the script's own properties until the app renders it. */
+    .tb-dock {
+        --_tb-dock-tabs-size: var(--tb-control-height-sm);
+        position: relative;
+        /* Its windows and marks stack among themselves, under whatever the page layers above the dock. */
+        isolation: isolate;
+        box-sizing: border-box;
+        block-size: 100%;
+        overflow: hidden;
+        border: 1px solid var(--tb-border-subtle);
+        background: var(--tb-color-surface);
+    }
+
+    .tb-dock__group,
+    .tb-dock__panel,
+    .tb-dock__separator {
+        position: absolute;
+        box-sizing: border-box;
+        inset-inline-start: calc(var(--_tb-dock-live-x, var(--_tb-dock-x)) * 1%);
+        inset-block-start: calc(var(--_tb-dock-live-y, var(--_tb-dock-y)) * 1%);
+        inline-size: calc(var(--_tb-dock-live-w, var(--_tb-dock-w)) * 1%);
+        block-size: calc(var(--_tb-dock-live-h, var(--_tb-dock-h)) * 1%);
+    }
+
+    /* A group's element is the row of tabs along the top of its box, and its panels fill the rest. */
+    .tb-dock__group {
+        display: flex;
+        block-size: var(--_tb-dock-tabs-size);
+        border-block-end: 1px solid var(--tb-border-subtle);
+        background: var(--tb-color-surface-sunken);
+    }
+
+    .tb-dock__group--covered {
+        display: none;
+    }
+
+    /* A window floats above the docked parts, as high among the windows as its layer says. Its row and its panel
+       each cast the window's shadow on their own three sides, so neither shades the other. */
+    .tb-dock__group--floating,
+    .tb-dock__panel--floating {
+        z-index: calc(10 + var(--tb-dock-z) * 2);
+        border: 1px solid var(--tb-border-strong);
+        box-shadow: var(--tb-shadow-lg);
+    }
+
+    .tb-dock__group--floating {
+        border-block-end-color: var(--tb-border-subtle);
+        clip-path: inset(-3rem -3rem 0 -3rem);
+    }
+
+    .tb-dock__panel--floating {
+        border-block-start: none;
+        background: var(--tb-color-surface);
+        clip-path: inset(0 -3rem -3rem -3rem);
+    }
+
+    /* A window moves by the button that starts its row, and by the row's empty part. */
+    .tb-menu.tb-dock__window-move {
+        flex: none;
+        align-self: center;
+    }
+
+    .tb-dock__window-move > [data-part="trigger"],
+    .tb-dock__group--floating .tb-dock__tabs {
+        cursor: move;
+    }
+
+    /* A slid-out panel is drawn as a window, but stays against its edge. */
+    .tb-dock__group--revealed .tb-dock__tabs {
+        cursor: auto;
+    }
+
+    .tb-dock__window-move > [data-part="trigger"],
+    .tb-dock__window-grip > [data-part="trigger"] {
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    /* The grip sits in the corner where a window's box ends, above its own panel and under the next window. */
+    .tb-menu.tb-dock__window-grip {
+        position: absolute;
+        z-index: calc(11 + var(--tb-dock-z) * 2);
+        inset-inline-start: calc(
+            (var(--_tb-dock-live-x, var(--_tb-dock-x)) + var(--_tb-dock-live-w, var(--_tb-dock-w))) * 1% - 24px);
+        inset-block-start: calc(
+            (var(--_tb-dock-live-y, var(--_tb-dock-y)) + var(--_tb-dock-live-h, var(--_tb-dock-h))) * 1% - 24px);
+    }
+
+    .tb-dock__window-grip > [data-part="trigger"] {
+        min-inline-size: 24px;
+        inline-size: 24px;
+        min-block-size: 24px;
+        block-size: 24px;
+        border-color: transparent;
+        background: transparent;
+        color: var(--tb-color-text-muted);
+        cursor: nwse-resize;
+    }
+
+    .tb-dock__window-grip:dir(rtl) > [data-part="trigger"] {
+        cursor: nesw-resize;
+    }
+
+    .tb-dock__window-grip:dir(rtl) svg {
+        scale: -1 1;
+    }
+
+    .tb-dock__panel {
+        inset-block-start: calc(var(--_tb-dock-live-y, var(--_tb-dock-y)) * 1% + var(--_tb-dock-tabs-size));
+        block-size: calc(var(--_tb-dock-live-h, var(--_tb-dock-h)) * 1% - var(--_tb-dock-tabs-size));
+        overflow: auto;
+    }
+
+    /* A compact dock can be as narrow as a phone, where a window's share of the dock is too small to use. In a
+       compact dock a window is at least 18rem by 14rem, but no larger than the dock, and moves back inside it. */
+    .tb-dock[data-compact] > :is(.tb-dock__group--floating:not(.tb-dock__group--revealed),
+        .tb-dock__panel--floating:not(.tb-dock__panel--revealed), .tb-dock__window-grip) {
+        --_tb-dock-fit-w: max(var(--_tb-dock-live-w, var(--_tb-dock-w)) * 1%, min(100%, 18rem));
+        --_tb-dock-fit-h: max(var(--_tb-dock-live-h, var(--_tb-dock-h)) * 1%, min(100%, 14rem));
+        --_tb-dock-fit-x: min(var(--_tb-dock-live-x, var(--_tb-dock-x)) * 1%, 100% - var(--_tb-dock-fit-w));
+        --_tb-dock-fit-y: min(var(--_tb-dock-live-y, var(--_tb-dock-y)) * 1%, 100% - var(--_tb-dock-fit-h));
+    }
+
+    .tb-dock[data-compact] > :is(.tb-dock__group--floating:not(.tb-dock__group--revealed),
+        .tb-dock__panel--floating:not(.tb-dock__panel--revealed)) {
+        inset-inline-start: var(--_tb-dock-fit-x);
+        inset-block-start: var(--_tb-dock-fit-y);
+        inline-size: var(--_tb-dock-fit-w);
+    }
+
+    .tb-dock[data-compact] > .tb-dock__panel--floating:not(.tb-dock__panel--revealed) {
+        inset-block-start: calc(var(--_tb-dock-fit-y) + var(--_tb-dock-tabs-size));
+        block-size: calc(var(--_tb-dock-fit-h) - var(--_tb-dock-tabs-size));
+    }
+
+    .tb-dock[data-compact] > .tb-menu.tb-dock__window-grip {
+        inset-inline-start: calc(var(--_tb-dock-fit-x) + var(--_tb-dock-fit-w) - 24px);
+        inset-block-start: calc(var(--_tb-dock-fit-y) + var(--_tb-dock-fit-h) - 24px);
+    }
+
+    /* A hidden panel keeps its content and its scroll position, out of sight, out of the tab order and out of
+       layout. */
+    .tb-dock__panel--hidden {
+        visibility: hidden;
+        content-visibility: hidden;
+    }
+
+    /* A panel in a browser window of its own fills that window below the bar that brings it back, so content as tall
+       as the panel fits the window. On its way there and back it is in the dock for a moment, where it doesn't
+       show. */
+    .tb-dock > .tb-dock__panel--popped {
+        display: none;
+    }
+
+    .tb-dock-window > .tb-dock__panel--popped {
+        --_tb-dock-return-bar-size: calc(var(--tb-control-height-sm) + 1px);
+        position: fixed;
+        inset: 0;
+        inset-block-start: var(--_tb-dock-return-bar-size);
+        inline-size: auto;
+        block-size: auto;
+        background: var(--tb-color-surface);
+    }
+
+    /* The bar is fixed across the window's top, outside the panel's scrolling box, and exactly as tall as the room
+       the panel leaves above itself. */
+    .tb-dock__return-bar {
+        position: fixed;
+        inset-block-start: 0;
+        inset-inline: 0;
+        z-index: 1;
+        box-sizing: border-box;
+        block-size: var(--_tb-dock-return-bar-size);
+        display: flex;
+        justify-content: flex-end;
+        border-block-end: 1px solid var(--tb-border-subtle);
+        background: var(--tb-color-surface-sunken);
+    }
+
+    /* Covers a panel's own browser window while the page has lost its connection. */
+    .tb-dock__connection-lost {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        inline-size: auto;
+        block-size: auto;
+        margin: 0;
+        border: 0;
+        padding: var(--tb-space-4);
+        background: var(--tb-color-scrim);
+    }
+
+    .tb-dock__connection-lost > p {
+        max-inline-size: 28rem;
+        margin: 0;
+        border: 1px solid var(--tb-border-subtle);
+        border-radius: var(--tb-radius-md);
+        padding: var(--tb-space-4);
+        background: var(--tb-color-surface);
+        color: var(--tb-color-text);
+    }
+
+    /* What a panel's own browser window says while it stays open without its panel. */
+    .tb-dock__empty-window {
+        margin: 0;
+        padding: var(--tb-space-4);
+        color: var(--tb-color-text-muted);
+    }
+
+    /* The dock takes the focus when its last panel closes. */
+    .tb-dock:focus-visible,
+    .tb-dock__panel:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: calc(-1 * var(--tb-focus-ring-width));
+    }
+
+    /* A panel's iframe would take the pointer from a drag that crosses it. */
+    .tb-dock:is([data-resizing], [data-moving]) > .tb-dock__panel {
+        pointer-events: none;
+    }
+
+    /* While a tab is dragged, the mark covers where its panel would land: a line beside a tab, half of a group, a
+       whole group, or a band along the dock's edge. */
+    .tb-dock__drop {
+        position: absolute;
+        /* Above every window. */
+        z-index: 1000;
+        display: none;
+        box-sizing: border-box;
+        border: 2px solid var(--tb-color-primary);
+        border-radius: var(--tb-radius-sm);
+        background: color-mix(in srgb, var(--tb-color-primary) 16%, transparent);
+        pointer-events: none;
+    }
+
+    .tb-dock__drop[data-show] {
+        display: block;
+    }
+
+    .tb-dock__drop[data-show="line"] {
+        border: none;
+        border-radius: 0;
+        background: var(--tb-color-primary);
+    }
+
+    :is(.tb-dock__tab, .tb-dock__strip-button)[data-dragging] {
+        opacity: 0.5;
+    }
+
+    /* The strip a dragged tab or button would go to is outlined, since the mark is drawn inside the dock's area. */
+    .tb-dock__strip[data-drop] {
+        outline: 2px solid var(--tb-color-primary);
+        outline-offset: -2px;
+    }
+
+    .tb-dock[data-moving],
+    .tb-dock[data-moving] *,
+    .tb-dock-frame:has(> .tb-dock[data-moving]) > .tb-dock__strip,
+    .tb-dock-frame:has(> .tb-dock[data-moving]) > .tb-dock__strip > * {
+        cursor: grabbing;
+    }
+
+    /* The area that opens a tab's menu holds the row of tabs and takes the room the group's menu button leaves. */
+    .tb-dock__tab-area,
+    .tb-dock__tabs {
+        display: flex;
+        flex: 1;
+        min-inline-size: 0;
+    }
+
+    /* A row with more tabs than fit scrolls, and fades at each side that has tabs past it. A tab brought into view
+       rests clear of the fade. */
+    .tb-dock__tabs {
+        overflow-x: auto;
+        scrollbar-width: none;
+        scroll-padding-inline: var(--tb-space-8);
+    }
+
+    .tb-dock__tab {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tb-space-2);
+        flex: none;
+        max-inline-size: 16rem;
+        padding: 0 var(--tb-space-3);
+        border: none;
+        border-inline-end: 1px solid var(--tb-border-subtle);
+        background: transparent;
+        color: var(--tb-color-text-muted);
+        font: inherit;
+        font-size: var(--tb-font-size-sm);
+        line-height: var(--tb-line-height-tight);
+        cursor: pointer;
+        /* The selected tab's line sits along the top of the row. */
+        box-shadow: inset 0 2px 0 transparent;
+    }
+
+    .tb-dock__tab:hover {
+        color: var(--tb-color-text);
+    }
+
+    .tb-dock__tab[aria-selected="true"] {
+        background: var(--tb-color-surface);
+        color: var(--tb-color-text);
+        box-shadow: inset 0 2px 0 var(--tb-color-primary);
+    }
+
+    .tb-dock__tab:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: calc(-1 * var(--tb-focus-ring-width));
+    }
+
+    .tb-dock__title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* A count or a dot after the title keeps its size, so a long title is the part that's cut short. */
+    .tb-dock__tab-end {
+        display: inline-flex;
+        align-items: center;
+        flex: none;
+    }
+
+    /* A modified panel's dot takes the room of a close mark, so a tab keeps its width as the two trade places. */
+    .tb-dock__close,
+    .tb-dock__modified {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        inline-size: 24px;
+        block-size: 24px;
+    }
+
+    .tb-dock__close,
+    .tb-dock__tab > .tb-dock__modified {
+        margin-inline-end: calc(-1 * var(--tb-space-2));
+    }
+
+    .tb-dock__close {
+        border-radius: var(--tb-radius-sm);
+    }
+
+    .tb-dock__close:hover {
+        background: var(--tb-color-hover);
+    }
+
+    /* The dot is a border, which forced colors keep. */
+    .tb-dock__modified::before {
+        content: "";
+        border: 4px solid currentColor;
+        border-radius: 50%;
+    }
+
+    /* Where a pointer can hover, a modified tab that can close shows its dot, and the close mark instead while the
+       pointer or keyboard focus is on it. Elsewhere it shows both. */
+    @media (hover: hover) {
+        .tb-dock__tab[data-modified]:not(:hover, :focus-visible) > .tb-dock__close,
+        .tb-dock__tab:is(:hover, :focus-visible) > .tb-dock__modified:has(+ .tb-dock__close) {
+            display: none;
+        }
+    }
+
+    .tb-menu.tb-dock__menu,
+    .tb-dock__restore {
+        flex: none;
+        align-self: center;
+    }
+
+    /* The grip sits on the middle of its separator's line, and a drag from it resizes as the line does. It shows
+       while the pointer is on the line or the grip, while its menu is open, and always where the pointer is a finger. */
+    .tb-menu.tb-dock__grip {
+        position: absolute;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        inset-inline-start: calc(var(--_tb-dock-live-x, var(--_tb-dock-x)) * 1%);
+        inset-block-start: calc(var(--_tb-dock-live-y, var(--_tb-dock-y)) * 1%);
+        inline-size: 0;
+        block-size: calc(var(--_tb-dock-live-h, var(--_tb-dock-h)) * 1%);
+        pointer-events: none;
+    }
+
+    /* The line between a group and the one below it runs along that group's row of tabs, so the grip sits just
+       above the line, clear of the tabs and their close marks. */
+    .tb-menu.tb-dock__grip--vertical {
+        align-items: flex-end;
+        inline-size: calc(var(--_tb-dock-live-w, var(--_tb-dock-w)) * 1%);
+        block-size: 0;
+    }
+
+    /* The grip's box lets the pointer through to the line under it, but its button and its menu take the pointer. */
+    :is(.tb-dock__grip, .tb-dock__slide-grip) > * {
+        pointer-events: auto;
+    }
+
+    :is(.tb-dock__grip, .tb-dock__slide-grip) > [data-part="trigger"] {
+        flex: none;
+        min-inline-size: 24px;
+        inline-size: 24px;
+        border: 1px solid var(--tb-border-subtle);
+        background: var(--tb-color-surface);
+        color: var(--tb-color-text-muted);
+        cursor: col-resize;
+        opacity: 0;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    :is(.tb-dock__grip--vertical, .tb-dock__slide-grip--top, .tb-dock__slide-grip--bottom) > [data-part="trigger"] {
+        inline-size: auto;
+        min-inline-size: max(24px, calc(var(--tb-control-height) - 8px));
+        block-size: 24px;
+        cursor: row-resize;
+    }
+
+    :is(.tb-dock__grip--vertical, .tb-dock__slide-grip--top, .tb-dock__slide-grip--bottom) svg {
+        rotate: 90deg;
+    }
+
+    .tb-dock__separator:hover + .tb-dock__grip > [data-part="trigger"],
+    .tb-dock__slide-separator:hover + .tb-dock__slide-grip > [data-part="trigger"],
+    :is(.tb-dock__grip, .tb-dock__slide-grip)
+        > [data-part="trigger"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+        opacity: 1;
+    }
+
+    /* A slid-out panel's inner edge is a separator like the ones between groups, drawn over the panel where its box
+       ends, away from its strip: along the box's end side for a strip at the start, its bottom for the top, its
+       start side for the end and its top for the bottom. */
+    .tb-dock__slide-separator,
+    .tb-menu.tb-dock__slide-grip {
+        position: absolute;
+        z-index: calc(11 + var(--tb-dock-z) * 2);
+        box-sizing: border-box;
+        inset-inline-start: calc(
+            (var(--_tb-dock-live-x, var(--_tb-dock-x)) + var(--_tb-dock-live-w, var(--_tb-dock-w))) * 1%);
+        inset-block-start: calc(var(--_tb-dock-live-y, var(--_tb-dock-y)) * 1%);
+        inline-size: 0;
+        block-size: calc(var(--_tb-dock-live-h, var(--_tb-dock-h)) * 1%);
+    }
+
+    /* Each selector is written out, since :is() would give the separator the grip's higher specificity. */
+    .tb-dock__slide-separator:is([data-edge="end"], [data-edge="top"], [data-edge="bottom"]),
+    .tb-menu.tb-dock__slide-grip:is([data-edge="end"], [data-edge="top"], [data-edge="bottom"]) {
+        inset-inline-start: calc(var(--_tb-dock-live-x, var(--_tb-dock-x)) * 1%);
+    }
+
+    .tb-dock__slide-separator:is([data-edge="top"], [data-edge="bottom"]),
+    .tb-menu.tb-dock__slide-grip:is([data-edge="top"], [data-edge="bottom"]) {
+        inset-block-start: calc(
+            (var(--_tb-dock-live-y, var(--_tb-dock-y)) + var(--_tb-dock-live-h, var(--_tb-dock-h))) * 1%);
+        inline-size: calc(var(--_tb-dock-live-w, var(--_tb-dock-w)) * 1%);
+        block-size: 0;
+    }
+
+    .tb-dock__slide-separator[data-edge="bottom"],
+    .tb-menu.tb-dock__slide-grip[data-edge="bottom"] {
+        inset-block-start: calc(var(--_tb-dock-live-y, var(--_tb-dock-y)) * 1%);
+    }
+
+    .tb-dock__slide-separator {
+        inline-size: 9px;
+        margin-inline-start: -4px;
+        cursor: col-resize;
+        touch-action: none;
+    }
+
+    .tb-dock__slide-separator:is([data-edge="top"], [data-edge="bottom"]) {
+        block-size: 9px;
+        margin-inline-start: 0;
+        margin-block-start: -4px;
+        cursor: row-resize;
+    }
+
+    .tb-menu.tb-dock__slide-grip {
+        z-index: calc(12 + var(--tb-dock-z) * 2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+    }
+
+    @media (pointer: coarse) {
+        :is(.tb-dock__grip, .tb-dock__slide-grip) > [data-part="trigger"] {
+            opacity: 1;
+        }
+    }
+
+    /* The pointer strip is wider than the 1px line but overlaps each group by less than a scrollbar's width. */
+    .tb-dock__separator {
+        z-index: 1;
+        inline-size: 9px;
+        margin-inline-start: -4px;
+        cursor: col-resize;
+        touch-action: none;
+    }
+
+    .tb-dock__separator--vertical {
+        inline-size: calc(var(--_tb-dock-live-w, var(--_tb-dock-w)) * 1%);
+        block-size: 9px;
+        margin-inline-start: 0;
+        margin-block-start: -4px;
+        cursor: row-resize;
+    }
+
+    :is(.tb-dock__separator, .tb-dock__slide-separator)::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 4px;
+        inline-size: 1px;
+        background: var(--tb-border-subtle);
+        transition: background-color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard);
+    }
+
+    :is(.tb-dock__separator--vertical, .tb-dock__slide-separator--top, .tb-dock__slide-separator--bottom)::before {
+        inset-inline: 0;
+        inset-block-start: 4px;
+        inline-size: auto;
+        block-size: 1px;
+    }
+
+    :is(.tb-dock__separator, .tb-dock__slide-separator):hover::before,
+    :is(.tb-dock__separator, .tb-dock__slide-separator):focus-visible:not([data-pointer-focus])::before {
+        background: var(--tb-color-primary);
+        box-shadow: 0 0 0 1px var(--tb-color-primary);
+    }
+
+    :is(.tb-dock__separator, .tb-dock__slide-separator):focus-visible {
+        outline: none;
+    }
+
+    .tb-dock__empty {
+        display: grid;
+        place-items: center;
+        block-size: 100%;
+        color: var(--tb-color-text-muted);
+    }
+
+    @media (forced-colors: active) {
+        /* Forced colors drop shadows, so the showing tab's line is a border. */
+        .tb-dock__tab[aria-selected="true"] {
+            border-block-start: 2px solid Highlight;
+        }
+
+        /* Forced colors drop the tint of the button whose panel is out, so it takes the highlight colors. */
+        .tb-dock__strip-button[aria-expanded="true"] {
+            background: Highlight;
+            color: HighlightText;
+            forced-color-adjust: none;
+        }
+
+        :is(.tb-dock__separator, .tb-dock__slide-separator)::before {
+            background: CanvasText;
+        }
+
+        /* Forced colors drop shadows, so an outline thickens the line. */
+        :is(.tb-dock__separator, .tb-dock__slide-separator):hover::before,
+        :is(.tb-dock__separator, .tb-dock__slide-separator):focus-visible:not([data-pointer-focus])::before {
+            background: Highlight;
+            outline: 1px solid Highlight;
+        }
+
+        .tb-dock__drop {
+            border-color: Highlight;
+            background: none;
+        }
+
+        .tb-dock__strip[data-drop] {
+            outline-color: Highlight;
+        }
+
+        .tb-dock__drop[data-show="line"] {
+            background: Highlight;
+        }
+    }
+}

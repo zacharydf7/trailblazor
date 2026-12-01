@@ -140,13 +140,28 @@ public static partial class DesignTokens
             .GroupBy(match => match.Groups[2].Value, match => match.Groups[1].Value)
             .Select(ramp => (ramp.Key, (IReadOnlyList<string>)[.. ramp]))];
 
+    // trailblazor.css and the stylesheets that heavy components, such as the data grid, link for themselves.
+    public static string Stylesheets()
+    {
+        var assembly = typeof(DesignTokens).Assembly;
+        var names = assembly.GetManifestResourceNames().Where(name => name.StartsWith("Css/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal).ToList();
+        if (!names.Contains("Css/trailblazor.css"))
+        {
+            throw new InvalidOperationException("The library's stylesheet isn't embedded.");
+        }
+
+        return string.Join('\n', names.Select(name =>
+        {
+            using var reader = new StreamReader(assembly.GetManifestResourceStream(name)!);
+            return reader.ReadToEnd();
+        }));
+    }
+
     // Each innermost block is one rule; a block that holds others, such as a layer or media query, has no tokens.
     private static IReadOnlyList<(string, string)> LoadRules()
     {
-        using var stream = typeof(DesignTokens).Assembly.GetManifestResourceStream("Css/trailblazor.css")
-            ?? throw new InvalidOperationException("The library's stylesheet isn't embedded.");
-        using var reader = new StreamReader(stream);
-        var css = Comment().Replace(reader.ReadToEnd(), "");
+        var css = Comment().Replace(Stylesheets(), "");
         return [.. Rule().Matches(css).Select(match => (match.Groups[1].Value, match.Groups[2].Value))];
     }
 

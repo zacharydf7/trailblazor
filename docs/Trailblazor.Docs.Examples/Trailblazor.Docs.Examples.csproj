@@ -26,7 +26,9 @@
                       LogicalName="Scenarios/Playwright/%(Filename)%(Extension)" />
     <EmbeddedResource Include="roadmap.json" LogicalName="Roadmap/roadmap.json" />
     <EmbeddedResource Include="..\Trailblazor.Docs\Pages\Guides\*.razor" LogicalName="Guides/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="..\..\src\Trailblazor\wwwroot\trailblazor.css" LogicalName="Css/trailblazor.css" />
+    <EmbeddedResource Include="..\..\src\Trailblazor\wwwroot\*.css"
+                      Exclude="..\..\src\Trailblazor\wwwroot\trailblazor.bundle.css"
+                      LogicalName="Css/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="Changelog/CHANGELOG.md" />
     <EmbeddedResource Include="..\..\src\Trailblazor.Icons.Material\MaterialIconsNames.txt"
                       LogicalName="Icons/MaterialIconsNames.txt" />

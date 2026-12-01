@@ -30,6 +30,8 @@ Familiar apps: File Explorer, VS Code's file tree
 
 ## Focus
 
+## Styles
+
 ## Not applicable
 
 - Context menus: the tree has no menu of its own, and an app can attach one through a row's template or attributes.
@@ -43,3 +45,5 @@ Familiar apps: File Explorer, VS Code's file tree
 - `Not applicable` records what the pattern or familiar apps do that this component deliberately doesn't, and why.
 - With no matching pattern or familiar app, write `none;` and a few words on why.
 - What screen readers hear goes under Focus.
+- `Styles` holds how the component's styles reach the page, for a component that links a stylesheet of its own, and
+  what shows before they apply.

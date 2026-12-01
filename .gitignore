@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 CLAUDE.md
 CLAUDE.local.md
 .claude/
+
+# Built from trailblazor.css and the components' own stylesheets.
+src/Trailblazor/wwwroot/trailblazor.bundle.css

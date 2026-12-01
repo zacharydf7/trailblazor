@@ -64,6 +64,7 @@ public static class TrailblazorServiceCollectionExtensions
         services.TryAddScoped<TimestampTicker>();
         services.TryAddScoped<ThemeService>();
         services.TryAddScoped<IThemeService>(provider => provider.GetRequiredService<ThemeService>());
+        services.TryAddScoped<StylesheetLinks>();
         services.AddMetrics();
         services.TryAddSingleton<TelemetryInstruments>();
         services.TryAddSingleton<SeededPalettes>();

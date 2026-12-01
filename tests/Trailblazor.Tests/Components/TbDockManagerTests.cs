@@ -2354,7 +2354,7 @@ public class TbDockManagerTests : BunitContext
             (strip.GetAttribute("role"), strip.GetAttribute("data-edge"), strip.GetAttribute("aria-label"),
                 strip.ClassName));
         // The strip comes before the dock's area in the page, as it does on the screen.
-        Assert.Equal("strip", cut.Find("[data-part=frame]").FirstElementChild!.GetAttribute("data-part"));
+        Assert.Equal("strip", cut.Find("[data-part=frame] > [data-part]").GetAttribute("data-part"));
         var made = cut.Find("[data-part=strip-button]");
         Assert.Equal(("Trails", "false"), (made.TextContent.Trim(), made.GetAttribute("aria-expanded")));
         // The panel keeps its content where it is, hidden and out of reach, and has no tab.
@@ -2772,7 +2772,7 @@ public class TbDockManagerTests : BunitContext
 
         // The strips before the area in the page are the top and the start ones, and the others come after it.
         Assert.Equal(["strip", "dock", "strip"],
-            cut.Find("[data-part=frame]").Children.Select(child => child.GetAttribute("data-part")));
+            cut.FindAll("[data-part=frame] > [data-part]").Select(child => child.GetAttribute("data-part")));
         Assert.Equal([("start", "Notes Weather"), ("bottom", "Map")], cut.FindAll("[data-part=strip]").Select(strip =>
             (strip.GetAttribute("data-edge"), string.Join(' ', strip.Children.Select(Text)))));
         Assert.Equal("bottom", cut.Find("[data-part=panel][data-panel=map]").GetAttribute("data-edge"));

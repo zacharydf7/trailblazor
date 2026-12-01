@@ -147,6 +147,23 @@
             aren't designed for dark, set the mode to light instead.
         </TbText>
         <CodeBlock Label="Program.cs, light only" Code="@LightOnly" />
+        <TbText>
+            <code>trailblazor.css</code> holds the styles of every component but five. The data grid, charts, dock
+            manager, rich text editor and tabs, whose styles are the largest, each link a stylesheet of their own as
+            they render, so a page that shows none of them never loads those styles. On a static or prerendered page,
+            the link is in the HTML the server sends, so it loads before the page is interactive, and the browser
+            fetches each of these stylesheets once, however many of the components a page shows. Until its stylesheet
+            applies, such a component is invisible, though it keeps its space, so it never shows unstyled. In Chrome
+            and Safari, the content after it waits for the stylesheet too.
+        </TbText>
+        <TbText>
+            To load every component's styles in one file instead, set <code>BundleStyles</code>. <code>TbStyles</code>
+            then links <code>trailblazor.bundle.css</code>, which is <code>trailblazor.css</code> followed by those
+            five stylesheets, and the components link none. In an app with a <code>.Client</code> project, set it in
+            both projects. In a standalone WebAssembly app, also link <code>trailblazor.bundle.css</code> in place of
+            <code>trailblazor.css</code> in index.html.
+        </TbText>
+        <CodeBlock Label="Program.cs, one stylesheet" Code="@OneStylesheet" />
         <DocsCallout Tone="Tone.Warning" Title="Another library's CSS">
             Rules outside a cascade layer, such as a reset in another library's stylesheet, win over Trailblazor's and
             can strip the components' spacing or square their buttons. Once the page is interactive, Trailblazor names
@@ -583,6 +600,10 @@
 
     private const string LightOnly = """
         builder.Services.AddTrailblazor(options => options.Theme.Mode = ThemeMode.Light);
+        """;
+
+    private const string OneStylesheet = """
+        builder.Services.AddTrailblazor(options => options.BundleStyles = true);
         """;
 
     private const string Layout = """

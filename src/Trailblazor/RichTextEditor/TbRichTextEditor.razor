@@ -11,6 +11,7 @@
 
 @Layout(Classes, @<text>
     <div data-part="editor" class="tb-rich-text-editor">
+        @StylesheetLink.For("rich-text-editor")
         @if (ShowToolbar && (Tools.Count > 0 || ShowsImageButton || ShowSource || ShowFind))
         {
             <TbToolbar AriaLabel="@(Labels.Toolbar ?? Localizer[TbStrings.RichTextEditorToolbar])" data-part="toolbar"

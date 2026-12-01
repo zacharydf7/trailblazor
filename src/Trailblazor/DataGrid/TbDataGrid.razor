@@ -15,6 +15,7 @@
                 Virtualize ? "tb-data-grid--virtual" : null,
                 GridLines == GridLines.Horizontal ? null : ClassNames.Modifier("tb-data-grid", "lines", GridLines),
                 Stacks ? ClassNames.Modifier("tb-data-grid", "stack-below", StackBelow!.Value) : null, Class)">
+    @StylesheetLink.For("data-grid")
     <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
     @{ CheckColumnKeys(); ArrangeColumns(); ArrangeDrawnColumns(); ArrangeForColumns(); UpdateRange(); DrawRowsForReorder();
        ArrangeSpans(); }

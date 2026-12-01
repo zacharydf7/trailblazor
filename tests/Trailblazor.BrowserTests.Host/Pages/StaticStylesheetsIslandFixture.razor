@@ -1,0 +1,6 @@
+@page "/static-stylesheets-island"
+@attribute [ExcludeFromInteractiveRouting]
+
+@* A static page whose interactive island shows tabs before the page's own static ones. *@
+<RemovableTabs @rendermode="InteractiveServer" />
+<NotesTabs />

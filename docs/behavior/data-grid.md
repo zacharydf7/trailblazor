@@ -162,9 +162,9 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 
 - [x] A tap on a row selects it: the grid listens for the click a tap sends. `Trailblazor.lib.module.js`
 - [x] A grid with little room scrolls sideways before its text wraps a word to a line: a column of text with no `Width` keeps at least 8rem, and a column's `MinWidth` sets a different minimum, whether or not the grid's columns can be resized. In a grid with `VirtualizeColumns`, only a column the user can resize has a minimum. `DataGridTests.Grid_ShouldScrollSidewaysBeforeItsTextWrapsAWordToALine_WhenItHasLittleRoom`, `TbDataGridResizeTests.Render_ShouldKeepRoomForAFewWordsInColumnsOfText_WhenColumnsArentResizable`, `TbDataGridResizeTests.Render_ShouldGiveAColumnNoMinimum_WhenColumnsAreDrawnOnlyInViewAndItCantBeResized`
-- [x] On a narrow batch bar, the save and discard buttons wrap to the next line together. `trailblazor.css`
+- [x] On a narrow batch bar, the save and discard buttons wrap to the next line together. `data-grid.css`
 - [x] In single selection, a row's radio looks like a radio group's, chosen or not. `StatesTests.GridRadio_ShouldLookLikeARadioGroupsRadio_WhenTheGridSelectsOneRow`
-- [x] A date or a time stays on one line where the browser sizes the columns, however narrow the grid; with set column widths it wraps, as an editor's message in its cell always does. `TbDataGridTests.Render_ShouldKeepADateOnOneLine_WhenAColumnHoldsDates`, `trailblazor.css`
+- [x] A date or a time stays on one line where the browser sizes the columns, however narrow the grid; with set column widths it wraps, as an editor's message in its cell always does. `TbDataGridTests.Render_ShouldKeepADateOnOneLine_WhenAColumnHoldsDates`, `data-grid.css`
 - [x] A grid wider than its container, with no scrollbar of its own to show that it scrolls, fades at each side that has more columns past it, except a side its pinned columns cover, and not while its scroll box shows a focus ring. `DataGridTests.ScrollBox_ShouldFadeTheSideWithMoreColumns_WhenItScrollsWithNoScrollbarOfItsOwn`
 - [x] A scrollbar that takes room already shows that the grid scrolls, so a grid with one has no fade. `scroll-edges.js`
 - [x] A finger held on a handle for 300 ms starts a drag, through pointer events, and a swipe elsewhere scrolls. `pointer-drag.js`
@@ -174,7 +174,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] With `StackBelow`, while the grid is narrower than the breakpoint, each row is a card whose cells wrap onto its lines, each with its column's heading above its value, and the headers wrap in a row above the cards, where they still sort and open their column menus and the selection boxes still select. A narrow grid in a wide window stacks too, and a grid at or past the breakpoint shows the table. `Breakpoint.Xs`, or none, never stacks. `GridStackTests.Grid_ShouldStackItsRowsAndKeepTheirRoles_WhenNarrowerThanStackBelow`, `GridStackTests.Grid_ShouldSortSelectMoveByKeysEditAndOpenMenus_WhenItsRowsAreStacked`, `TbDataGridStackTests.Render_ShouldSetTheStackClass_WhenGivenStackBelow`, `TbDataGridStackTests.Render_ShouldLeaveTheCellsUnlabeledAndTheGridUnstacked_WhenGivenNoStackBelowOrXs`
 - [x] In stacked rows, each column's cells show its heading, in the rows, the filter row, pinned rows and totals, and the handle, details, Delete and selection cells show none. `TbDataGridStackTests.Render_ShouldLabelEachColumnsCellsWithItsHeading_WhenGivenStackBelow`
 - [x] In stacked rows, a pinned column doesn't stick: its cell takes its place in the card, and its column menu still pins and unpins it. A dragged row's drop line runs along the card, and with `GridLines.Vertical` or `Both` the cards draw no lines between their cells. `GridStackTests.Grid_ShouldStackItsRowsAndKeepTheirRoles_WhenNarrowerThanStackBelow`, `GridStackTests.Grid_ShouldSortSelectMoveByKeysEditAndOpenMenus_WhenItsRowsAreStacked`
-- [x] While stacked, column widths stop applying, the resize edges and column groups' headings hide, and the header, pinned rows and totals scroll with the cards, until the grid is wide again. `trailblazor.css`
+- [x] While stacked, column widths stop applying, the resize edges and column groups' headings hide, and the header, pinned rows and totals scroll with the cards, until the grid is wide again. `trailblazor.css`, `data-grid.css`
 - [ ] A double tap opens a cell's edit, which touch has no other way to do. UNCONFIRMED
 - [ ] A finger drags a column's edge too, since the edge takes pointer events and turns off touch scrolling. #332
 
@@ -215,7 +215,7 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] In forced-colors mode, focus doubles the outline of a cell in the selected range and of a pressed Delete button, since the ring would otherwise sit on that outline or barely move. `GridCellsTests.RangeCell_ShouldDoubleItsOutline_WhenFocusedWithColorsForced`, `GridBatchDeleteTests.DeleteButton_ShouldDoubleItsOutline_WhenPressedAndFocusedWithColorsForced`
 - [x] Stacked rows are still a grid to screen readers, in Chromium's own accessibility tree too: rows, cells and column headers keep their roles, each cell is read with its column's header, the heading shown above it is left out, and axe finds nothing. `GridStackTests.Grid_ShouldStackItsRowsAndKeepTheirRoles_WhenNarrowerThanStackBelow`
 - [x] In forced colors, a selected row is outlined in the system's highlight color. `GridSelectTests.SelectedRow_ShouldBeOutlinedInTheHighlight_WhenColorsAreForced`
-- [x] In forced colors, a changed cell in a batch grid has a dashed outline, which sets it apart from the focus ring's solid one; the marks where a dragged row or column would drop take the system's highlight, and the reason a drop is refused has a border. `GridBatchTests.ChangedCell_ShouldHaveADashedOutline_WhenColorsAreForced`, `trailblazor.css`
+- [x] In forced colors, a changed cell in a batch grid has a dashed outline, which sets it apart from the focus ring's solid one; the marks where a dragged row or column would drop take the system's highlight, and the reason a drop is refused has a border. `GridBatchTests.ChangedCell_ShouldHaveADashedOutline_WhenColorsAreForced`, `data-grid.css`
 - [x] In forced colors, a filtered column's filter button has a border in the system's highlight, since the color that marks it is repainted there. `DataGridKeysTests.FilteredColumn_ShouldOutlineItsFilterButtonInTheHighlight_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 
@@ -261,6 +261,10 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 ## Telemetry
 
 - [x] With a `TelemetryName`, a row move that `CanMove` refuses counts `refuse`, not a failure. `TbDataGridTests.RowMove_ShouldCountARefusalButNoFailure_WhenCanMoveRefusesInAGridWithATelemetryName`
+
+## Styles
+
+- [x] Its styles are in `data-grid.css`, which it links as it renders. On a static or prerendered page, the link is in the HTML the server sends, so it loads before the page is interactive. On an interactive page only one of the data grids links it, however many the page shows. Until the file applies, the data grid is invisible, though it keeps its space, so it never shows unstyled. `StylesheetLinkBrowserTests.StylesheetLink_ShouldStyleEachComponentBeforeItShows_WhenAStaticPageLoads`, `StylesheetLinkBrowserTests.StylesheetLink_ShouldKeepEachComponentStyled_WhenThePageBecomesInteractive`, `trailblazor.css`, `data-grid.css`
 
 ## Not applicable
 

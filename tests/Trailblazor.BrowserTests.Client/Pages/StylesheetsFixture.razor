@@ -1,0 +1,16 @@
+@page "/stylesheets"
+
+@* Two grids that share a stylesheet of their own, tabs with another, and a chart that shows only once asked for. *@
+<StylesheetsContent />
+@if (_chart)
+{
+    <Trailblazor.Docs.Examples.ChartExample />
+}
+else
+{
+    <TbButton OnClick="() => _chart = true">Show the chart</TbButton>
+}
+
+@code {
+    private bool _chart;
+}

@@ -167,9 +167,7 @@ public partial class ExampleCatalogTests
     {
         var blocks = ExampleCatalog.Find(name)!.Blocks;
 
-        using var stream = typeof(DesignTokens).Assembly.GetManifestResourceStream("Css/trailblazor.css")!;
-        using var reader = new StreamReader(stream);
-        var css = reader.ReadToEnd();
+        var css = DesignTokens.Stylesheets();
 
         Assert.NotEmpty(blocks);
         Assert.All(blocks, block => Assert.Matches($@"\.{block}(?:--|__|[^\w-])", css));

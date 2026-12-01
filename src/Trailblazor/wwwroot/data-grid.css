@@ -1,0 +1,943 @@
+/* Declares the layer order too, so it holds even when this file loads before trailblazor.css. */
+@layer tb.reset, tb.tokens, tb.themes, tb.components, tb.utilities;
+
+@layer tb.components {
+    /* trailblazor.css hides this component until this file applies. */
+    .tb-data-grid {
+        opacity: 1;
+    }
+
+    /* A grid shares the table's cell rules, so its own row-height and stripe hooks feed the table's. */
+    .tb-data-grid {
+        --tb-table-row-height: var(--tb-data-grid-row-height, var(--tb-row-height));
+        --tb-table-stripe-color: var(--tb-data-grid-stripe-color,
+            color-mix(in srgb, var(--tb-color-text) 4%, transparent));
+    }
+
+    .tb-data-grid__row:hover {
+        --_tb-data-grid-row-shade: var(--tb-color-hover);
+        background: var(--tb-color-hover);
+    }
+
+    .tb-data-grid__row:active:not(.tb-data-grid__row--selected) {
+        --_tb-data-grid-row-shade: var(--tb-color-pressed);
+        background: var(--tb-color-pressed);
+    }
+
+    .tb-data-grid__row--selected,
+    .tb-data-grid__row--selected:hover {
+        --_tb-data-grid-row-shade: var(--tb-color-primary-subtle);
+        background: var(--tb-color-primary-subtle);
+    }
+
+    /* Positioned, so the hidden labels of filters scrolled out of view stay inside the box instead of widening the
+       page. */
+    .tb-data-grid__scroll {
+        position: relative;
+        overflow: auto;
+    }
+
+    /* A filling grid is as tall as its container, and its rows' box takes the room the toolbar and pager leave. */
+    .tb-data-grid--fill {
+        display: flex;
+        flex-direction: column;
+        block-size: 100%;
+        min-block-size: 0;
+    }
+
+    .tb-data-grid--fill > .tb-data-grid__scroll {
+        flex: 1;
+    }
+
+    .tb-data-grid__scroll:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
+    /* Rows that scroll in a set height keep the header and its filters in view, above the rows and their pinned
+       cells. */
+    .tb-data-grid--scrolls thead {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+    }
+
+    /* A virtualized grid keeps the rows being added in view under the header, above the rows passing under them. */
+    .tb-data-grid--scrolls .tb-data-grid__new-rows {
+        position: sticky;
+        inset-block-start: var(--_tb-data-grid-header-size, 0);
+        z-index: 2;
+    }
+
+    .tb-data-grid__new-rows > tr {
+        background: var(--tb-color-surface);
+    }
+
+    /* A pinned cell stays in view while the rows scroll sideways, so it hides the cells passing under it. */
+    .tb-data-grid__table [data-pinned] {
+        position: sticky;
+        z-index: 1;
+    }
+
+    /* A row's shade may be see-through, so a pinned cell lays it over the surface. */
+    .tb-data-grid__row > [data-pinned] {
+        background: linear-gradient(var(--_tb-data-grid-row-shade, transparent),
+            var(--_tb-data-grid-row-shade, transparent)), var(--tb-color-surface);
+    }
+
+    /* The last cell pinned at the start and the first pinned at the end draw a line where the others pass under. */
+    .tb-data-grid__table [data-pinned="start"]:not(:has(+ [data-pinned="start"])) {
+        border-inline-end: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-data-grid__table :not([data-pinned="end"]) + [data-pinned="end"] {
+        border-inline-start: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-data-grid__filters td,
+    .tb-data-grid__bands td {
+        background: var(--tb-color-surface);
+    }
+
+    /* Rows that scroll in a set height keep the totals in view below them, as the header stays above. */
+    .tb-data-grid--scrolls tfoot {
+        position: sticky;
+        inset-block-end: 0;
+        z-index: 2;
+    }
+
+    .tb-data-grid__totals td,
+    .tb-data-grid__group-totals td {
+        border-block-start: 1px solid var(--tb-border-subtle);
+        background: var(--tb-color-surface);
+        font-weight: var(--tb-font-weight-semibold);
+    }
+
+    /* Pinned rows stay in view over the rows scrolling under them, so they lay their shade over the surface, and a
+       firmer line sets them apart from the rows. */
+    .tb-data-grid__pinned-row td {
+        background: linear-gradient(var(--_tb-data-grid-row-shade, transparent),
+            var(--_tb-data-grid-row-shade, transparent)), var(--tb-color-surface);
+    }
+
+    thead > .tb-data-grid__pinned-row:last-child td {
+        border-block-end: 1px solid var(--tb-border-strong);
+    }
+
+    tfoot > .tb-data-grid__pinned-row:first-child td {
+        border-block-start: 1px solid var(--tb-border-strong);
+    }
+
+    .tb-data-grid__total-label {
+        color: var(--tb-color-text-muted);
+        font-weight: normal;
+    }
+
+    /* A cell's field fills the width its column already has, so the column doesn't widen as an edit opens. */
+    .tb-data-grid__editor {
+        contain: inline-size;
+    }
+
+    .tb-data-grid__editor > .tb-field {
+        inline-size: 100%;
+        min-inline-size: 0;
+    }
+
+    /* A date and time cell keeps its column's width too, so its date box may shrink below its text there. */
+    .tb-data-grid__editor .tb-date-time__date {
+        min-inline-size: 0;
+    }
+
+    /* A row's Save and Cancel sit under its last cell. */
+    .tb-data-grid__row-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--tb-space-1);
+        margin-block-start: var(--tb-space-1);
+    }
+
+    .tb-data-grid__row-error {
+        margin-inline-end: auto;
+        color: var(--tb-color-danger-text);
+    }
+
+    .tb-data-grid__form {
+        display: grid;
+        gap: var(--tb-space-3);
+    }
+
+    .tb-data-grid__form-group {
+        display: grid;
+        gap: var(--tb-space-1);
+    }
+
+    .tb-data-grid__form-label {
+        font-size: var(--tb-font-size-sm);
+        font-weight: var(--tb-font-weight-medium);
+    }
+
+    .tb-data-grid__form-error {
+        margin: 0;
+        color: var(--tb-color-danger-text);
+    }
+
+    .tb-data-grid__filter > .tb-field {
+        inline-size: 100%;
+        min-inline-size: 8rem;
+    }
+
+    /* The menu sits in a header, so it starts its text afresh rather than taking the column's alignment. */
+    .tb-data-grid__filter-menu {
+        display: inline-flex;
+        margin-inline-start: var(--tb-space-1);
+        text-align: start;
+        vertical-align: middle;
+    }
+
+    .tb-data-grid__header[data-filtered] .tb-data-grid__filter-menu .tb-icon-button {
+        color: var(--tb-color-primary-text);
+    }
+
+    .tb-data-grid__column-menu {
+        margin-inline-start: var(--tb-space-1);
+    }
+
+    /* A resizable column's title shrinks before its buttons do, so its menu stays in reach at any width. */
+    .tb-data-grid__header-content {
+        display: flex;
+        align-items: center;
+    }
+
+    .tb-data-grid__header--center .tb-data-grid__header-content {
+        justify-content: center;
+    }
+
+    .tb-data-grid__header--end .tb-data-grid__header-content {
+        justify-content: flex-end;
+    }
+
+    .tb-data-grid__header-content > :is(.tb-data-grid__sort, .tb-data-grid__title) {
+        min-inline-size: 0;
+    }
+
+    .tb-data-grid__header-content :is(.tb-data-grid__sort > span:first-child, .tb-data-grid__title) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Room inside the clip for the focus ring of a control in a custom header. */
+    .tb-data-grid__header-content .tb-data-grid__title {
+        padding: calc(var(--tb-focus-ring-width) + var(--tb-focus-ring-offset));
+        margin: calc(-1 * (var(--tb-focus-ring-width) + var(--tb-focus-ring-offset)));
+    }
+
+    .tb-data-grid__header-content > :is(.tb-data-grid__filter-menu, .tb-data-grid__column-menu) {
+        flex: none;
+    }
+
+    /* Widths the user set hold, rather than the browser squeezing them to fit the rows. */
+    .tb-data-grid__table--fixed {
+        table-layout: fixed;
+        /* A fixed table is never narrower than its columns, so it takes exactly their widths. */
+        width: 0;
+    }
+
+    /* A cell narrower than what it holds clips it, rather than spilling over the next column. */
+    .tb-data-grid__table--fixed > * > tr > :is(th, td) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Zero specificity, so a pinned header keeps position: sticky, which places the edge against the header just as
+       relative does. */
+    :where(.tb-data-grid__table th:has(> .tb-data-grid__resize)) {
+        position: relative;
+    }
+
+    .tb-data-grid__resize {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        inline-size: var(--tb-space-2);
+        cursor: col-resize;
+        touch-action: none;
+    }
+
+    /* While a column is dragged, a line marks where it would land. */
+    :where(.tb-data-grid__table th[data-drop]) {
+        position: relative;
+    }
+
+    .tb-data-grid__table th[data-drop]::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inline-size: 2px;
+        background: var(--tb-color-primary);
+    }
+
+    .tb-data-grid__table th[data-drop=before]::before {
+        inset-inline-start: 0;
+    }
+
+    .tb-data-grid__table th[data-drop=after]::before {
+        inset-inline-end: 0;
+    }
+
+    .tb-data-grid__table th[data-moving] {
+        opacity: 0.6;
+    }
+
+    /* A header that drags its column gets a grab cursor, and dragging it doesn't select its title or open a touch
+       callout. */
+    .tb-data-grid__table[data-reorder-columns] th[data-column] {
+        cursor: grab;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    .tb-data-grid__resize:hover,
+    .tb-data-grid__resize[data-dragging],
+    .tb-data-grid__table th[data-resizing] > .tb-data-grid__resize {
+        background: linear-gradient(to right, transparent calc(50% - 1px), var(--tb-color-primary) calc(50% - 1px),
+            var(--tb-color-primary) calc(50% + 1px), transparent calc(50% + 1px));
+    }
+
+    @media (forced-colors: active) {
+        .tb-data-grid__table th[data-resizing] > .tb-data-grid__resize {
+            forced-color-adjust: none;
+            background: linear-gradient(to right, transparent calc(50% - 1px), Highlight calc(50% - 1px),
+                Highlight calc(50% + 1px), transparent calc(50% + 1px));
+        }
+    }
+
+    .tb-data-grid__filter-form {
+        display: grid;
+        gap: var(--tb-space-3);
+        min-inline-size: 15rem;
+        font-weight: var(--tb-font-weight-regular);
+        white-space: normal;
+    }
+
+    .tb-data-grid__filter-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--tb-space-2);
+    }
+
+    /* A range shows two dates side by side. Each box would ask for a text box's default width, far more than a date
+       needs, so the boxes share the field's width, and the field's minimum fits two dates. The browser's own date
+       boxes, which stand in until the page is interactive, keep the width they need. */
+    .tb-data-grid__filter--date > .tb-field {
+        min-inline-size: 17rem;
+    }
+
+    .tb-data-grid__filter--date .tb-date-range__input[type="text"] {
+        inline-size: 0;
+    }
+
+    .tb-data-grid__header--center,
+    .tb-data-grid__cell--center {
+        text-align: center;
+    }
+
+    .tb-data-grid__header--end,
+    .tb-data-grid__cell--end {
+        text-align: end;
+    }
+
+    /* A date or a time has spaces in it, and stays on one line where a narrow grid would wrap it. A table with set
+       column widths would cut it short instead, so there it still wraps, and so does an editor's message. */
+    .tb-data-grid__table:not(.tb-data-grid__table--fixed) .tb-data-grid__cell--nowrap {
+        white-space: nowrap;
+    }
+
+    .tb-data-grid__cell--nowrap > :is(.tb-data-grid__editor, .tb-data-grid__row-actions) {
+        white-space: normal;
+    }
+
+    .tb-data-grid__header[aria-sort],
+    .tb-data-grid__header:has(.tb-data-grid__sort-icon) {
+        color: var(--tb-color-text);
+    }
+
+    /* At least the 24px target WCAG 2.5.8 asks for, even in a small, compact grid. */
+    .tb-data-grid__sort {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 24px;
+        gap: var(--tb-space-1);
+        padding: 0;
+        border: none;
+        border-radius: var(--tb-radius-sm);
+        background: none;
+        color: inherit;
+        font: inherit;
+        line-height: var(--tb-line-height-tight);
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .tb-data-grid__sort:hover {
+        color: var(--tb-color-text);
+        text-decoration: underline;
+    }
+
+    /* A grid's cells take focus themselves, and the ring sits inside them so neighbors don't cover it. */
+    .tb-data-grid__table[role="grid"] :is(td, th):focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: calc(-1 * var(--tb-focus-ring-width));
+    }
+
+    .tb-data-grid__sort:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
+    .tb-data-grid__sort-order {
+        font-size: var(--tb-font-size-xs);
+    }
+
+    .tb-data-grid__select {
+        width: 2.75rem;
+        text-align: center;
+    }
+
+    .tb-data-grid__handle {
+        width: 2.75rem;
+        padding-block: 0;
+        text-align: center;
+    }
+
+    /* A group's heading spans its columns, centered over them. */
+    .tb-data-grid__band {
+        text-align: center;
+        border-inline: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-data-grid__bands td[data-band-edge~="start"] {
+        border-inline-start: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-data-grid__bands td[data-band-edge~="end"] {
+        border-inline-end: 1px solid var(--tb-border-subtle);
+    }
+
+    .tb-data-grid__detail-toggle,
+    .tb-data-grid__delete {
+        width: 2.75rem;
+        padding-block: 0;
+        text-align: center;
+    }
+
+    /* A batch grid's deleted row stays until the changes are saved, struck through. */
+    .tb-data-grid__row--deleted > td[data-column] {
+        color: var(--tb-color-text-muted);
+        text-decoration: line-through;
+    }
+
+    .tb-data-grid__delete-button[aria-pressed="true"] {
+        background: var(--tb-color-warning-subtle);
+        color: var(--tb-color-warning-text);
+    }
+
+    /* Why the app kept a row it was asked to delete, above the rows. */
+    .tb-data-grid__delete-error {
+        margin: 0 0 var(--tb-space-2);
+        color: var(--tb-color-danger-text);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-data-grid__detail-button,
+    .tb-data-grid__delete-button,
+    .tb-data-grid__tree-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 24px;
+        min-block-size: 24px;
+        padding: 0;
+        border: none;
+        border-radius: var(--tb-radius-sm);
+        background: none;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    /* A tree row's first cell sets its toggle in by the row's depth; a row without children keeps the toggle's space. */
+    .tb-data-grid__tree {
+        display: inline-flex;
+        align-items: center;
+        min-inline-size: 24px;
+        margin-inline-start: calc(var(--_tb-data-grid-tree-level, 0) * var(--tb-space-5));
+        margin-inline-end: var(--tb-space-1);
+        vertical-align: middle;
+    }
+
+    /* A merged cell spans several rows, so it takes no one row's stripe, hover or selection. */
+    .tb-data-grid__cell--merged {
+        --_tb-data-grid-row-shade: transparent;
+        background: var(--tb-color-surface);
+    }
+
+    /* A cell in the selected range has an outline as well as a tint, so the range doesn't rest on color alone. */
+    .tb-data-grid__cell--in-range {
+        background: var(--tb-color-primary-subtle);
+        outline: 1px solid var(--tb-color-primary);
+        outline-offset: -1px;
+    }
+
+    /* A changed cell shows a bar at its start as well as a tint, so the mark doesn't rest on color alone. */
+    .tb-data-grid__cell--changed {
+        background: var(--tb-color-warning-subtle);
+        box-shadow: inset 3px 0 0 var(--tb-color-warning);
+    }
+
+    .tb-data-grid__batch-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--tb-space-2);
+        padding-block-end: var(--tb-space-2);
+    }
+
+    .tb-data-grid__change-count {
+        margin-inline-end: auto;
+    }
+
+    /* The buttons wrap as a pair, so a narrow bar never leaves one alone on a line. */
+    .tb-data-grid__batch-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--tb-space-2);
+    }
+
+    .tb-data-grid__batch-error {
+        color: var(--tb-color-danger-text);
+    }
+
+    .tb-data-grid__detail-cell {
+        padding: var(--tb-space-3) var(--tb-space-4);
+        background: var(--tb-color-surface-sunken);
+    }
+
+    .tb-data-grid__row[data-dragging] {
+        opacity: 0.5;
+    }
+
+    .tb-data-grid__row[data-drop] {
+        --_tb-sortable-drop: var(--tb-color-primary);
+    }
+
+    .tb-data-grid__row[data-drop-refused] {
+        --_tb-sortable-drop: var(--tb-color-danger-text);
+        cursor: not-allowed;
+    }
+
+    /* A table row draws no shadow of its own, so its cells draw the line. */
+    .tb-data-grid__row[data-drop="before"] > td {
+        box-shadow: inset 0 2px 0 var(--_tb-sortable-drop);
+    }
+
+    .tb-data-grid__row[data-drop="after"] > td {
+        box-shadow: inset 0 -2px 0 var(--_tb-sortable-drop);
+    }
+
+    .tb-data-grid__row[data-drop][data-drop-refused] > td {
+        box-shadow: none;
+        border-block: 2px dashed var(--_tb-sortable-drop);
+    }
+
+    .tb-data-grid__check.tb-checkbox__input,
+    .tb-data-grid__check.tb-radio__input {
+        margin-inline: auto;
+    }
+
+    .tb-data-grid__check:disabled {
+        opacity: var(--tb-disabled-opacity);
+        cursor: default;
+    }
+
+    .tb-data-grid__toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--tb-space-2);
+        padding-block-end: var(--tb-space-2);
+    }
+
+    /* The group-by list and the column chooser share the toolbar's row. */
+    .tb-data-grid__group-by-bar {
+        display: contents;
+    }
+
+    .tb-data-grid__toolbar-content {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--tb-space-2);
+    }
+
+    /* The menus sit at the bar's end, after the group-by list. */
+    .tb-data-grid__column-chooser,
+    .tb-data-grid__export:not(.tb-data-grid__column-chooser + .tb-data-grid__export) {
+        margin-inline-start: auto;
+    }
+
+    .tb-data-grid__group-by.tb-field {
+        min-inline-size: 14rem;
+    }
+
+    .tb-data-grid__search .tb-field {
+        min-inline-size: 14rem;
+    }
+
+    /* A group's heading is a band across the rows, set further in for each group it sits in. */
+    .tb-data-grid__group-cell {
+        padding-inline-start: calc(var(--tb-space-2) + var(--_tb-data-grid-group-level, 0) * var(--tb-space-5));
+        background: var(--tb-color-surface-sunken);
+        font-weight: var(--tb-font-weight-semibold);
+    }
+
+    /* The heading's button stays in view at the start while the rows scroll sideways. */
+    .tb-data-grid__group-toggle {
+        position: sticky;
+        inset-inline-start: var(--tb-space-2);
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tb-space-2);
+        min-block-size: 24px;
+        padding: 0 var(--tb-space-1);
+        border: none;
+        border-radius: var(--tb-radius-sm);
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .tb-data-grid__group-toggle:hover,
+    .tb-data-grid__detail-button:hover,
+    .tb-data-grid__delete-button:hover,
+    .tb-data-grid__tree-toggle:hover {
+        background: var(--tb-color-hover);
+    }
+
+    .tb-data-grid__group-toggle:focus-visible,
+    .tb-data-grid__detail-button:focus-visible,
+    .tb-data-grid__delete-button:focus-visible,
+    .tb-data-grid__tree-toggle:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
+    .tb-data-grid__group-chevron,
+    .tb-data-grid__detail-chevron,
+    .tb-data-grid__tree-chevron {
+        transition: transform var(--tb-motion-duration-fast) var(--tb-motion-easing-standard);
+    }
+
+    /* A closed group's or row's chevron points toward the reading direction's end; an open one points down either
+       way. */
+    .tb-data-grid__group-chevron:dir(rtl),
+    .tb-data-grid__detail-chevron:dir(rtl),
+    .tb-data-grid__tree-chevron:dir(rtl) {
+        transform: scaleX(-1);
+    }
+
+    .tb-data-grid__group-toggle[aria-expanded="true"] > .tb-data-grid__group-chevron,
+    .tb-data-grid__detail-button[aria-expanded="true"] > .tb-data-grid__detail-chevron,
+    .tb-data-grid__tree-toggle[aria-expanded="true"] > .tb-data-grid__tree-chevron {
+        transform: rotate(90deg);
+    }
+
+    .tb-data-grid__group-count {
+        color: var(--tb-color-text-muted);
+        font-weight: var(--tb-font-weight-regular);
+    }
+
+    .tb-data-grid__status td {
+        padding-block: var(--tb-space-6);
+        color: var(--tb-color-text-muted);
+        text-align: center;
+    }
+
+    .tb-data-grid--loading .tb-data-grid__row {
+        opacity: 0.55;
+    }
+
+    /* Sticky at the header height the script measures, and its negative margin keeps the table from moving. */
+    .tb-data-grid--reloading > .tb-data-grid__scroll::before {
+        content: "";
+        position: sticky;
+        inset-block-start: calc(var(--_tb-data-grid-header-size, 0px) - 0.125rem);
+        inset-inline-start: 0;
+        z-index: 3;
+        display: block;
+        block-size: 0.125rem;
+        margin-block-end: -0.125rem;
+        background: linear-gradient(var(--tb-color-primary-text), var(--tb-color-primary-text)) no-repeat;
+        background-size: 40% 100%;
+        animation: tb-data-grid-reload 1.4s var(--tb-motion-easing-standard) infinite;
+    }
+
+    .tb-data-grid--reloading > .tb-data-grid__scroll:dir(rtl)::before {
+        animation-direction: reverse;
+    }
+
+    /* The segment is 40% of the bar's width, and these positions start and end it just outside the bar. */
+    @keyframes tb-data-grid-reload {
+        from {
+            background-position: -67% 0;
+        }
+
+        to {
+            background-position: 167% 0;
+        }
+    }
+
+    /* A still segment would read as a real value, so reduced motion fills the bar and pulses, as a progress bar does. */
+    @media (prefers-reduced-motion: reduce) {
+        .tb-data-grid--reloading > .tb-data-grid__scroll::before,
+        .tb-data-grid--reloading > .tb-data-grid__scroll:dir(rtl)::before {
+            background-size: 100% 100%;
+            animation: tb-progress-pulse 2s ease-in-out infinite alternate;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .tb-data-grid--reloading > .tb-data-grid__scroll::before {
+            forced-color-adjust: none;
+            background-image: linear-gradient(Highlight, Highlight);
+        }
+    }
+
+    .tb-data-grid__pager {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--tb-space-2) var(--tb-space-4);
+        padding-block: var(--tb-space-2);
+    }
+
+    .tb-data-grid__summary {
+        margin-inline-end: auto;
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-data-grid__page-size.tb-field {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--tb-space-2);
+    }
+
+    @media (forced-colors: active) {
+        .tb-data-grid__row--selected {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+
+        .tb-data-grid__row[data-drop="before"] > td {
+            border-block-start: 2px solid Highlight;
+        }
+
+        .tb-data-grid__row[data-drop="after"] > td {
+            border-block-end: 2px solid Highlight;
+        }
+
+        .tb-data-grid__row[data-drop-refused] > td {
+            border-style: dashed;
+        }
+
+        .tb-data-grid__cell--in-range {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+
+        /* Focus doubles the range's outline, since the focus ring would sit on top of it. */
+        .tb-data-grid__table[role="grid"] .tb-data-grid__cell--in-range:focus-visible {
+            outline: 6px double Highlight;
+            outline-offset: -6px;
+        }
+
+        .tb-data-grid__cell--changed {
+            outline: 2px dashed Highlight;
+            outline-offset: -2px;
+        }
+
+        .tb-data-grid__delete-button[aria-pressed="true"] {
+            outline: 2px solid Highlight;
+        }
+
+        .tb-data-grid__delete-button[aria-pressed="true"]:focus-visible {
+            outline: 6px double Highlight;
+        }
+
+        /* Forced colors repaint the line where a dragged column would land, and the color that marks a filtered
+           column's filter button, so both take the system's highlight. */
+        .tb-data-grid__table th[data-drop]::before {
+            forced-color-adjust: none;
+            background: Highlight;
+        }
+
+        .tb-data-grid__header[data-filtered] .tb-data-grid__filter-menu .tb-icon-button {
+            border-color: Highlight;
+        }
+    }
+
+    /* A grid's headers wrap in a row, each as wide as its content whatever width its column has, and a row's handle,
+       details, Delete and selection cells take only the room they need. */
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > thead > tr > th {
+        flex: 0 1 max-content;
+    }
+
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table
+        > * > tr > :is(.tb-data-grid__handle, .tb-data-grid__detail-toggle, .tb-data-grid__delete,
+        .tb-data-grid__select) {
+        flex: none;
+    }
+
+    /* A stacked row's cells draw no lines of their own, so the row draws where a dragged row would land. */
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+        > .tb-data-grid__row[data-drop="before"] {
+        box-shadow: inset 0 2px 0 var(--_tb-sortable-drop);
+    }
+
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+        > .tb-data-grid__row[data-drop="after"] {
+        box-shadow: inset 0 -2px 0 var(--_tb-sortable-drop);
+    }
+
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+        > .tb-data-grid__row[data-drop][data-drop-refused] {
+        box-shadow: none;
+        border-block: 2px dashed var(--_tb-sortable-drop);
+    }
+
+    /* Forced colors mode removes box shadows, so there a stacked row draws its drop line as a border. An unstacked
+       row draws no border of its own, since the table's borders are separate. */
+    @media (forced-colors: active) {
+        :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+            .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop="before"] {
+            border-block-start: 2px solid Highlight;
+        }
+
+        :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+            .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop="after"] {
+            border-block-end: 2px solid Highlight;
+        }
+    }
+
+    @container tb-row-stack (width < 640px) {
+
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tfoot) {
+            position: static;
+        }
+
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > thead .tb-data-grid__resize {
+            display: none;
+        }
+
+        .tb-data-grid--stack-below-sm > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop] > td {
+            box-shadow: none;
+        }
+    }
+
+    @container tb-row-stack (width < 768px) {
+
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tfoot) {
+            position: static;
+        }
+
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > thead .tb-data-grid__resize {
+            display: none;
+        }
+
+        .tb-data-grid--stack-below-md > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop] > td {
+            box-shadow: none;
+        }
+    }
+
+    @container tb-row-stack (width < 1024px) {
+
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tfoot) {
+            position: static;
+        }
+
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > thead .tb-data-grid__resize {
+            display: none;
+        }
+
+        .tb-data-grid--stack-below-lg > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop] > td {
+            box-shadow: none;
+        }
+    }
+
+    @container tb-row-stack (width < 1280px) {
+
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > :is(thead, tfoot) {
+            position: static;
+        }
+
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > thead .tb-data-grid__resize {
+            display: none;
+        }
+
+        .tb-data-grid--stack-below-xl > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop] > td {
+            box-shadow: none;
+        }
+    }
+
+    /* A printed grid is its rows: the controls go, the box no longer fades, nothing sticks, so the headings repeat on
+       each sheet, and the box grows to hold every row drawn. A virtualized grid keeps its box, since the space for its
+       rows not drawn would print as blank sheets. The important rules beat the Height the grid sets on the box and the
+       fade's more specific rules. */
+    @media print {
+        .tb-data-grid__toolbar,
+        .tb-data-grid__batch-bar,
+        .tb-data-grid__filters,
+        .tb-data-grid__pager,
+        .tb-data-grid__resize,
+        .tb-data-grid__column-menu,
+        .tb-data-grid [data-part="filter-menu"] {
+            display: none;
+        }
+
+        .tb-data-grid__scroll {
+            mask-image: none !important;
+        }
+
+        .tb-data-grid:not(.tb-data-grid--virtual) > .tb-data-grid__scroll:not(:has(> [data-virtual-columns])) {
+            overflow: visible;
+            max-block-size: none !important;
+        }
+
+        .tb-data-grid--fill:not(.tb-data-grid--virtual) {
+            block-size: auto;
+        }
+
+        .tb-data-grid thead,
+        .tb-data-grid tfoot,
+        .tb-data-grid__table [data-pinned] {
+            position: static;
+        }
+
+        .tb-data-grid tbody tr {
+            break-inside: avoid;
+        }
+    }
+}

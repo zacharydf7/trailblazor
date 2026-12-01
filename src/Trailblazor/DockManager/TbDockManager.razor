@@ -19,6 +19,7 @@
    strip comes before or after the area in the page as it does on the screen. *@
 <div @attributes="AdditionalAttributes" data-part="frame" style="@Style"
      class="@ClassNames.Join("tb-dock-frame", Class)">
+@StylesheetLink.For("dock-manager")
 @* A panel in a browser window of its own has no tab here, so each one keeps a button here that brings its window to
    the front or the panel back. That window can be behind this one, or on another screen. *@
 @if (PoppedOut is { Count: > 0 } away && RendererInfo.IsInteractive)
