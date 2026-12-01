@@ -72,6 +72,22 @@ public class TbButtonBusyTests : BunitContext
     }
 
     [Fact]
+    public async Task BusyTimer_ShouldNotRenderTheButtonAgain_WhenItsCallbackRunsAfterTheHandlerFinished()
+    {
+        var time = new KeptTimers();
+        Services.AddSingleton<TimeProvider>(time);
+        var cut = RenderSave();
+        _work.SetResult();
+        await ClickAsync(cut);
+        var renders = cut.RenderCount;
+
+        // Runs the callback late, as one the timer had already queued when the click disposed it would run.
+        time.RunCallbacks();
+
+        Assert.Equal(renders, cut.RenderCount);
+    }
+
+    [Fact]
     public async Task Click_ShouldKeepTheSpinnerForItsMinimum_WhenTheHandlerFinishesJustAfterTheShowDelay()
     {
         var cut = RenderSave();
@@ -179,5 +195,25 @@ public class TbButtonBusyTests : BunitContext
         var actions = used.GetMeasurementSnapshot().Select(measurement => measurement.Tags.GetValueOrDefault(
             "trailblazor.action")).ToList();
         Assert.Equal([null, "ignore_busy"], actions);
+    }
+
+    // Keeps each timer's callback, so a test can run one after its timer was disposed.
+    private sealed class KeptTimers : FakeTimeProvider
+    {
+        private readonly List<(TimerCallback Callback, object? State)> _callbacks = [];
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            _callbacks.Add((callback, state));
+            return base.CreateTimer(callback, state, dueTime, period);
+        }
+
+        public void RunCallbacks()
+        {
+            foreach (var (callback, state) in _callbacks)
+            {
+                callback(state);
+            }
+        }
     }
 }

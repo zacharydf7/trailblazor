@@ -89,7 +89,8 @@ public class TbFormSubmittingTests : BunitContext
         Assert.Equal(0, cut.Instance.Clicks);
         cut.Instance.Hold.SetResult();
         await submit;
-        cut.Find("button[type=submit]").Click();
+        // The renderer can still be ending the submit on another thread, which would queue a click that isn't awaited.
+        await cut.Find("button[type=submit]").ClickAsync(new());
         Assert.Equal(1, cut.Instance.Clicks);
     }
 

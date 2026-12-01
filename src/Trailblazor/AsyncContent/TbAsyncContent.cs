@@ -217,6 +217,7 @@ public partial class TbAsyncContent : IDisposable
         }
 
         _busyTimer?.Dispose();
+        _busyTimer = null;
         if (failure is not null)
         {
             Telemetry.Failed(TelemetryName, Label, "load", failure);
@@ -249,14 +250,25 @@ public partial class TbAsyncContent : IDisposable
     private void SetBusyTimer()
     {
         _busyTimer?.Dispose();
-        _busyTimer = Time.CreateTimer(_ => _ = InvokeAsync(() =>
+        ITimer? timer = null;
+        // A callback that runs after its timer was disposed or replaced does nothing, so it queues no late work.
+        timer = Time.CreateTimer(_ =>
         {
-            if (_running)
+            if (_busyTimer == timer)
             {
-                (_busyShown, _busyShownAt) = (true, Time.GetUtcNow());
-                StateHasChanged();
+                _ = InvokeAsync(() =>
+                {
+                    if (_busyTimer == timer)
+                    {
+                        (_busyShown, _busyShownAt) = (true, Time.GetUtcNow());
+                        StateHasChanged();
+                    }
+                });
             }
-        }), null, Busy.ShowDelay, Timeout.InfiniteTimeSpan);
+        }, null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        // Started only once it's the current timer, so a callback that fires at once still runs.
+        _busyTimer = timer;
+        timer.Change(Busy.ShowDelay, Timeout.InfiniteTimeSpan);
     }
 
     // The failure view stays while a retry runs, so its Retry button keeps focus and shows that it's busy. Once the
@@ -278,5 +290,6 @@ public partial class TbAsyncContent : IDisposable
         _gone.Dispose();
         _loading?.Dispose();
         _busyTimer?.Dispose();
+        _busyTimer = null;
     }
 }

@@ -92,14 +92,15 @@ public class TbAppShellTests : BunitContext
     }
 
     [Fact]
-    public void TelemetryName_ShouldCountOpeningClosingAndCollapsingTheNavigation_WhenGiven()
+    public async Task TelemetryName_ShouldCountOpeningClosingAndCollapsingTheNavigation_WhenGiven()
     {
         using var used = new MetricCollector<long>(Services.GetRequiredService<IMeterFactory>(), "Trailblazor",
             "trailblazor.control.used");
         var cut = RenderShell(parameters => parameters.Add(shell => shell.TelemetryName, "main-shell"));
 
         cut.Find("[data-part=menu-button]").Click();
-        cut.Find("[data-part=collapse-button]").Click();
+        // A slow first click lets its busy timer post to the renderer, which would queue a click that isn't awaited.
+        await cut.Find("[data-part=collapse-button]").ClickAsync(new());
 
         Assert.Equal(["open", "collapse"],
             used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));

@@ -207,6 +207,8 @@ public class TbDataGridBatchTests : BunitContext
         _server = new TaskCompletionSource();
 
         var save = cut.InvokeAsync(() => cut.Tb().Grid("Hikes").SaveChangesAsync());
+        // The save can wait in the renderer's queue, so the rows load again only once it is on its way.
+        cut.WaitForState(() => Saved.Count > 0);
         cut.Render(parameters => parameters.Add(grid => grid.Items,
             new List<Hike> { new(1, "Pine loop", 6), new(2, "Eagle Ridge", 14) }));
         _server.SetResult();
@@ -255,6 +257,8 @@ public class TbDataGridBatchTests : BunitContext
         List<Hike> reloaded = [new(1, "Pine Hollow", 6), new(2, "Eagle Ridge", 14)];
 
         var save = cut.InvokeAsync(() => cut.Tb().Grid("Hikes").SaveChangesAsync());
+        // The save can wait in the renderer's queue, so the rows load again only once it is on its way.
+        cut.WaitForState(() => Saved.Count > 0);
         cut.Render(parameters => parameters.Add(grid => grid.Items, reloaded));
         _server.SetResult();
         await save;

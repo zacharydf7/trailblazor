@@ -268,6 +268,7 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     public void Dispose()
     {
         _busyTimer?.Dispose();
+        _busyTimer = null;
         _cooldownTimer?.Dispose();
         _cooledTimer?.Dispose();
         if (_hearsForms)
@@ -352,6 +353,7 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
             else
             {
                 _busyTimer?.Dispose();
+                _busyTimer = null;
                 _busyShown = false;
             }
         }
@@ -372,11 +374,25 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
     private void SetBusyTimer(Action then, TimeSpan after)
     {
         _busyTimer?.Dispose();
-        _busyTimer = Time.CreateTimer(_ => _ = InvokeAsync(() =>
+        ITimer? timer = null;
+        // A callback that runs after its timer was disposed or replaced does nothing, so it queues no late work.
+        timer = Time.CreateTimer(_ =>
         {
-            then();
-            StateHasChanged();
-        }), null, after, Timeout.InfiniteTimeSpan);
+            if (_busyTimer == timer)
+            {
+                _ = InvokeAsync(() =>
+                {
+                    if (_busyTimer == timer)
+                    {
+                        then();
+                        StateHasChanged();
+                    }
+                });
+            }
+        }, null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        // Started only once it's the current timer, so a callback that fires at once still runs.
+        _busyTimer = timer;
+        timer.Change(after, Timeout.InfiniteTimeSpan);
     }
 
     private void ShowBusy()
