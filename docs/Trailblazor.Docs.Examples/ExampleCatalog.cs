@@ -18515,8 +18515,11 @@ public static class ExampleCatalog
                     + "their siblings. Totals and, without `Virtualize`, the row count are the provider's, for its top "
                     + "rows, and "
                     + "`ScrollToAsync` reaches only loaded rows on the page, opening the rows they're nested under. An "
-                    + "export lists every top row with the children loaded under it. To scroll through many top rows "
-                    + "instead, see [Virtual rows from a provider](components/tree-grid#virtual-provider-rows).",
+                    + "export lists every top row with the children loaded under it. A `PrerenderKey` keeps only the "
+                    + "top rows (see [Rows from a prerendered page](components/data-grid#prerendered-rows)), so rows "
+                    + "that start open load their children again as the page turns interactive. To scroll through "
+                    + "many top rows instead, see "
+                    + "[Virtual rows from a provider](components/tree-grid#virtual-provider-rows).",
                     typeof(TreeGridProviderExample)),
                 new("virtual-provider-rows", "Virtual rows from a provider", "With `Virtualize` too, the grid asks "
                     + "the provider for every top row in one request, with a null `Count`, and draws only the rows in "

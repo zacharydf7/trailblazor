@@ -432,4 +432,23 @@ public class TbDataGridProviderTreeTests : BunitContext
         Assert.Equal("5", RowCount(cut));
         Assert.Single(_requests);
     }
+
+    [Fact]
+    public void PrerenderKey_ShouldShowTheKeptTopRowsWithTheChildrenUnderThem_WhenAPagedProvidersTreeTurnsInteractive()
+    {
+        void Configure(ComponentParameterCollectionBuilder<TbDataGrid<Folder>> parameters) => parameters
+            .Add(grid => grid.PageSize, 2).Add(grid => grid.PrerenderKey, "folders")
+            .Add(grid => grid.ExpandedParents, [Top[0]]);
+        var state = AddBunitPersistentComponentState();
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+        RenderFolders(Configure);
+        state.TriggerOnPersisting();
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+
+        var cut = RenderFolders(Configure);
+
+        cut.WaitForAssertion(() => Assert.Equal(["1 Docs", "2 Notes", "2 Plans", "1 Photos"], Lines(cut)));
+        Assert.Single(_requests);
+        Assert.Equal(["Docs", "Docs"], _asked);
+    }
 }

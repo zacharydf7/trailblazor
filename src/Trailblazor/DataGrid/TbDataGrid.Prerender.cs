@@ -50,7 +50,8 @@ public partial class TbDataGrid<TItem>
             return Task.CompletedTask;
         }
 
-        if (PrerenderedState.TryWrite(_rows, PrerenderJson, out var rows, out var failure))
+        // A tree keeps only its top rows: the interactive grid shows kept rows as top rows and loads children again.
+        if (PrerenderedState.TryWrite(IsTree ? _providerRows : _rows, PrerenderJson, out var rows, out var failure))
         {
             // Totals are untyped objects that come back from JSON as JsonElement, so a load with totals is kept
             // without its request and the interactive grid asks again.
