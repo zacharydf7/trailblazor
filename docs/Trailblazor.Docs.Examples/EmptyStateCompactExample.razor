@@ -4,7 +4,7 @@
     <TbText As="TextElement.H3" TextStyle="TextStyle.Title">Trail search</TbText>
     <TbTextField TValue="string" @ref="_field" Label="Find a trail" Value="_search" ValueChanged="Search"
                  UpdateOnInput Clearable />
-    <TbSurface Outlined>
+    <TbSurface Outlined class="tb-p-3">
         @if (Matches.Count == 0)
         {
             <TbEmptyState Compact Icon="ExampleIcons.Search" HeadingLevel="4" Title="No trails match"

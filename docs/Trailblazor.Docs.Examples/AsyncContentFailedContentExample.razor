@@ -1,6 +1,6 @@
 @* The first load fails; Try again loads the conditions. *@
 <TbStack Gap="3" Style="max-inline-size: 26rem">
-    <TbSurface Outlined>
+    <TbSurface Outlined class="tb-p-3">
         <TbAsyncContent Label="trail conditions" Load="LoadAsync" OnLoadFailed="exception => _failures++"
                         Labels="@(new() { LoadFailed = Failed })">
             <ChildContent>

@@ -6,7 +6,7 @@
         <TbButton Variant="Variant.Outlined" OnClick="() => _region!.ReloadAsync()">Reload</TbButton>
     </TbStack>
     <TbSwitch Label="Load no groups" @bind-Value="_none" />
-    <TbSurface Outlined>
+    <TbSurface Outlined class="tb-p-3">
         <TbAsyncContent @ref="_region" Label="groups" Load="LoadAsync" IsEmpty="() => _groups.Count == 0"
                         HasNoMatches="() => Matches.Count == 0">
             <EmptyContent>
