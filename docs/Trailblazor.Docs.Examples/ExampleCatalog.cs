@@ -17325,7 +17325,9 @@ public static class ExampleCatalog
                 new("virtual-rows", "Virtual rows", "With `Virtualize` and a `Height` or `Fill`, only the rows in "
                     + "view are drawn, so the grid can hold thousands of rows without pages. `ScrollToAsync` scrolls "
                     + "to any row held in memory. With a `DataProvider`, rows load as they scroll into view, and "
-                    + "`ScrollToAsync` finds only a loaded row.",
+                    + "`ScrollToAsync` finds only a loaded row. `ScrollToAsync`, and with `CellNavigation` Ctrl+Home, "
+                    + "Ctrl+End, Page Up and Page Down, reach a row even when rows are taller than the grid's `Size` "
+                    + "sets, such as with `--tb-data-grid-row-height` or text that wraps.",
                     typeof(DataGridVirtualExample)),
                 new("many-rows", "A hundred thousand rows", "Pressing Show 100,000 entries fills this grid with "
                     + "100,000 trail log entries. With `Virtualize`, it draws only the rows in view and a few around "

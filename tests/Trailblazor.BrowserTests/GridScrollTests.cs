@@ -46,4 +46,93 @@ public class GridScrollTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.WaitForTimeoutAsync(1500);
         await Expect(row).Not.ToBeInViewportAsync();
     }
+
+    // A provider's grid keeps Virtualize's guess at its rows' height until it scrolls, and the tall grid's rows are
+    // taller than the guess.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CellNavigation_ShouldReachTheLastRowAndComeBack_WhenControlEndAndHomeArePressedRightAfterLoad(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-sizes");
+        foreach (var name in new[] { "Small numbers", "Medium numbers", "Large numbers", "Tall numbers" })
+        {
+            var grid = page.GetByRole(AriaRole.Grid, new() { Name = name });
+            await grid.Locator("tr[aria-rowindex='2'] td[data-column=Number]").ClickAsync();
+
+            await page.Keyboard.PressAsync("Control+End");
+            var last = grid.Locator("tr[aria-rowindex='5001'] td[data-column=double]");
+            await Expect(last).ToBeFocusedAsync();
+            // Virtualize can redraw the rows once it measures them, and the grid holds the row until they have been
+            // still for a second, so the check waits past that.
+            await page.WaitForTimeoutAsync(1500);
+            await Expect(last).ToBeFocusedAsync();
+            await page.Keyboard.PressAsync("Control+Home");
+            await Expect(grid.Locator("thead th").First).ToBeFocusedAsync();
+            await page.Keyboard.PressAsync("ArrowDown");
+            await Expect(grid.Locator("tr[aria-rowindex='2'] td[data-column=Number]")).ToBeFocusedAsync();
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task VirtualRows_ShouldScrollToARowClearOfTheHeader_WhenTheRowsAreTallerThanTheGridsSize(string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-sizes");
+        var table = page.GetByRole(AriaRole.Table, new() { Name = "Tall list" });
+        await Expect(table.Locator("tbody tr[data-part=row]").First).ToBeVisibleAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Go to number 4999" }).ClickAsync();
+
+        var row = table.Locator("tr[aria-rowindex='5000']");
+        await Expect(row).ToBeInViewportAsync();
+        // The grid holds a scrolled-to row until its rows have been still for a second, so the check waits past that.
+        await page.WaitForTimeoutAsync(1500);
+        Assert.True(await row.EvaluateAsync<bool>("""
+            row => {
+                const box = row.getBoundingClientRect();
+                return row.contains(document.elementFromPoint(box.left + 4, box.top + 4));
+            }
+            """));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CellNavigation_ShouldLeaveTheScrollToThePerson_WhenTheyScrollAwayBeforeControlEndArrives(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-sizes");
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Tall numbers" });
+        await grid.Locator("tr[aria-rowindex='2'] td[data-column=Number]").ClickAsync();
+
+        await page.Keyboard.PressAsync("Control+End");
+        await page.Mouse.WheelAsync(0, -60000);
+
+        // The grid gives up on a row that hasn't come after five seconds, so the check waits past that.
+        await page.WaitForTimeoutAsync(6500);
+        // Focus stays where the wheel left it: on the page, or on the first row's cell if it's still drawn.
+        Assert.True(await grid.EvaluateAsync<bool>("""
+            grid => {
+                const box = grid.closest('[data-part=scroll]').getBoundingClientRect();
+                const last = grid.querySelector("tr[aria-rowindex='5001']")?.getBoundingClientRect();
+                const focused = document.activeElement;
+                return (!last || last.top >= box.bottom || last.bottom <= box.top)
+                    && (!grid.contains(focused) || focused.closest('tr')?.ariaRowIndex === '2');
+            }
+            """));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task CellNavigation_ShouldLeaveFocusOutsideTheGrid_WhenThePageIsClickedBeforeControlEndArrives(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/virtual-sizes");
+        var grid = page.GetByRole(AriaRole.Grid, new() { Name = "Tall numbers" });
+        await grid.Locator("tr[aria-rowindex='2'] td[data-column=Number]").ClickAsync();
+        var text = (await page.GetByText("Taller rows").BoundingBoxAsync())!;
+
+        await page.Keyboard.PressAsync("Control+End");
+        await page.Mouse.ClickAsync(text.X + 4, text.Y + text.Height / 2);
+
+        // The grid gives up on a row that hasn't come after five seconds, so the check waits past that.
+        await page.WaitForTimeoutAsync(6500);
+        Assert.False(await grid.EvaluateAsync<bool>("grid => grid.contains(document.activeElement)"));
+    }
 }

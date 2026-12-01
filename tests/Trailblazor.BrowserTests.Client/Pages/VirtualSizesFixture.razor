@@ -1,0 +1,37 @@
+@page "/virtual-sizes"
+
+@* A virtualized grid with cell navigation at each size, whose provider holds far more rows than it draws, plus one whose
+   rows are taller than its size sets; and a grid of tall rows held in memory, for ScrollToAsync to a row far down. *@
+@foreach (var size in Enum.GetValues<Size>())
+{
+    <TbDataGrid TItem="int" DataProvider="LoadAsync" AriaLabel="@($"{size} numbers")" Size="size" CellNavigation
+                Virtualize Height="12rem">
+        <TbColumn Field="row => row" Title="Number" />
+        <TbColumn Field="row => row * 2" Title="Double" Id="double" />
+    </TbDataGrid>
+}
+<section style="--tb-data-grid-row-height: 4rem">
+    <p>Taller rows</p>
+    <TbDataGrid TItem="int" DataProvider="LoadAsync" AriaLabel="Tall numbers" Size="Size.Small" CellNavigation
+                Virtualize Height="12rem">
+        <TbColumn Field="row => row" Title="Number" />
+        <TbColumn Field="row => row * 2" Title="Double" Id="double" />
+    </TbDataGrid>
+    <TbDataGrid @ref="_list" TItem="int" Items="Rows" AriaLabel="Tall list" Size="Size.Small" Virtualize Height="12rem">
+        <TbColumn Field="row => row" Title="Number" />
+    </TbDataGrid>
+</section>
+<button type="button" @onclick="() => _list.ScrollToAsync(4999)">Go to number 4999</button>
+
+@code {
+    private static readonly int[] Rows = [.. Enumerable.Range(1, 5000)];
+
+    private TbDataGrid<int> _list = default!;
+
+    private static async Task<GridResult<int>> LoadAsync(GridRequest request, CancellationToken cancel)
+    {
+        await Task.Delay(20, cancel);
+        var count = Math.Min(request.Count ?? 5000, 5000 - request.StartIndex);
+        return new([.. Enumerable.Range(request.StartIndex + 1, count)], 5000);
+    }
+}

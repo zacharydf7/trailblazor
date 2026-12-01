@@ -281,10 +281,11 @@ export function createDataGrid(table, waitForReorder) {
         return rows.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0) / rows.length || 0;
     };
 
-    // Drawing a row can take a trip to the server, so this waits up to five seconds for it to appear. Meanwhile the
-    // table carries data-scrolling, so a test's helpers leave the grid to draw the rows it asked for.
+    // Drawing a row can take a trip to the server, so this waits up to five seconds for it to appear, calling missed
+    // each time the rows change without it. Meanwhile the table carries data-scrolling, so a test's helpers leave the
+    // grid to draw the rows it asked for.
     let waits = 0;
-    const waitFor = find => find() ?? new Promise(resolve => {
+    const waitFor = (find, missed) => find() ?? new Promise(resolve => {
         waits++;
         table.dataset.scrolling = '';
         const done = () => {
@@ -296,12 +297,94 @@ export function createDataGrid(table, waitForReorder) {
 
             resolve(find());
         };
-        const watch = new MutationObserver(() => find() && done());
+        const watch = new MutationObserver(() => find() ? done() : missed?.());
         const timer = setTimeout(done, 5000);
         watch.observe(rowsBodyOf(table), { childList: true, subtree: true, attributeFilter: ['data-key'] });
     });
 
-    const navigation = createCellNavigation(table, scroll, rowHeight, waitFor, () => reportAfterReveal());
+    // Scrolls a virtualized grid's row, counted from 0 below the header, to the top of the box, working out the distance
+    // from the first row drawn.
+    const aimAt = index => {
+        const anchor = [...rowsBodyOf(table).rows].find(other => other.hasAttribute('aria-rowindex'));
+        if (!anchor) {
+            return;
+        }
+
+        const away = rowsAboveOf(table) + index + 1 - Number(anchor.getAttribute('aria-rowindex'));
+        scroll.scrollTop += anchor.getBoundingClientRect().top - scroll.getBoundingClientRect().top
+            - heightAboveOf(table) + away * rowHeight();
+    };
+
+    // Until Virtualize measures its rows it spaces those it hasn't drawn by its own guess at their height, so a jump can
+    // land short of the row. Each time rows are drawn without it, the grid aims again, up to ten times, while the caller
+    // still wants the row. A later jump, or the person scrolling the box or clicking anywhere, stops it and is reported
+    // as left.
+    let jumps = 0;
+    const reach = async (find, index, wanted) => {
+        const jump = ++jumps;
+        let tries = 0;
+        let touched = false;
+        const touch = () => touched = true;
+        const inputs = ['wheel', 'touchstart'];
+        inputs.forEach(name => scroll.addEventListener(name, touch, { passive: true }));
+        table.ownerDocument.addEventListener('pointerdown', touch, { capture: true, passive: true });
+        aimAt(index);
+        const row = await waitFor(find, () => {
+            if (!touched && jump === jumps && wanted() && tries++ < 10) {
+                aimAt(index);
+            }
+        });
+        inputs.forEach(name => scroll.removeEventListener(name, touch));
+        table.ownerDocument.removeEventListener('pointerdown', touch, { capture: true });
+        return { row, left: touched || jump !== jumps };
+    };
+
+    // Virtualize can measure rows after a jump and redraw them elsewhere, so a row scrolled to is kept in view until
+    // the rows settle, the person scrolls, clicks or presses a key, or another row is asked for, at most five seconds.
+    // Each time the row is drawn again, redrawn gets it.
+    let stopKeeping = () => {};
+    let scrolls = 0;
+    const keepInView = (find, index, redrawn) => {
+        stopKeeping();
+        const place = () => {
+            const row = find();
+            if (row) {
+                row.scrollIntoView({ block: 'nearest' });
+                redrawn?.(row);
+            } else {
+                aimAt(index);
+            }
+        };
+        const inputs = ['wheel', 'touchstart', 'keydown'];
+        let quiet;
+        const stop = () => {
+            watch.disconnect();
+            clearTimeout(quiet);
+            clearTimeout(limit);
+            inputs.forEach(name => scroll.removeEventListener(name, stop));
+            table.ownerDocument.removeEventListener('pointerdown', stop, { capture: true });
+            if (stopKeeping === stop) {
+                stopKeeping = () => {};
+            }
+        };
+        const limit = setTimeout(stop, 5000);
+        const settle = () => {
+            clearTimeout(quiet);
+            quiet = setTimeout(stop, 1000);
+        };
+        const watch = new MutationObserver(() => {
+            place();
+            settle();
+        });
+        watch.observe(rowsBodyOf(table), { childList: true, subtree: true, attributeFilter: ['data-key', 'style'] });
+        inputs.forEach(name => scroll.addEventListener(name, stop, { passive: true }));
+        table.ownerDocument.addEventListener('pointerdown', stop, { capture: true, passive: true });
+        stopKeeping = stop;
+        settle();
+    };
+
+    const navigation = createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInView,
+        () => reportAfterReveal());
 
     // The server draws only the unpinned columns the box shows, so tell it which those are whenever they differ from
     // the ones it last drew.
@@ -554,51 +637,6 @@ export function createDataGrid(table, waitForReorder) {
         },
     });
 
-    // Virtualize can measure rows after a jump and redraw them elsewhere, so a row scrolled to is kept in view until
-    // the rows settle, the person scrolls, clicks or presses a key, or another row is asked for, at most five seconds.
-    let stopKeeping = () => {};
-    let scrolls = 0;
-    const keepInView = (find, index) => {
-        const place = () => {
-            const row = find();
-            if (row) {
-                row.scrollIntoView({ block: 'nearest' });
-                return;
-            }
-
-            const anchor = [...rowsBodyOf(table).rows].find(other => other.hasAttribute('aria-rowindex'));
-            if (anchor) {
-                const away = rowsAboveOf(table) + index + 1 - Number(anchor.getAttribute('aria-rowindex'));
-                scroll.scrollTop += anchor.getBoundingClientRect().top - scroll.getBoundingClientRect().top
-                    - heightAboveOf(table) + away * rowHeight();
-            }
-        };
-        const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
-        let quiet;
-        const stop = () => {
-            watch.disconnect();
-            clearTimeout(quiet);
-            clearTimeout(limit);
-            inputs.forEach(name => scroll.removeEventListener(name, stop));
-            if (stopKeeping === stop) {
-                stopKeeping = () => {};
-            }
-        };
-        const limit = setTimeout(stop, 5000);
-        const settle = () => {
-            clearTimeout(quiet);
-            quiet = setTimeout(stop, 1000);
-        };
-        const watch = new MutationObserver(() => {
-            place();
-            settle();
-        });
-        watch.observe(rowsBodyOf(table), { childList: true, subtree: true, attributeFilter: ['data-key', 'style'] });
-        inputs.forEach(name => scroll.addEventListener(name, stop, { passive: true }));
-        stopKeeping = stop;
-        settle();
-    };
-
     // Enter in a filter's input mustn't also submit a page's form around the grid. An Enter a widget already canceled,
     // such as an autocomplete choosing an option, is left to the widget.
     const keepPageFormUnsubmitted = event => {
@@ -721,12 +759,9 @@ export function createDataGrid(table, waitForReorder) {
             const scrolling = ++scrolls;
             stopKeeping();
             const find = () => [...rowsBodyOf(table).rows].find(row => row.dataset.key === id);
-            if (!find()) {
-                scroll.scrollTop = index * rowHeight();
-            }
-
-            const row = await waitFor(find);
-            if (scrolling !== scrolls) {
+            const { row, left } = find() ? { row: find(), left: false }
+                : await reach(find, index, () => scrolling === scrolls);
+            if (scrolling !== scrolls || left) {
                 return;
             }
 
@@ -810,7 +845,7 @@ export function createDataGrid(table, waitForReorder) {
 
 // With cell navigation the grid is one stop for Tab; fields in popups, such as a filter menu, keep their usual keys and
 // Tab order.
-function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
+function createCellNavigation(table, scroll, rowHeight, waitFor, reach, keepInView, revealed) {
     const isGrid = () => isGridRole(table);
     // A paged grid numbers its rows too, but draws every row of its page.
     const isVirtual = () => table.hasAttribute('data-virtual-rows');
@@ -841,6 +876,8 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
     let steering = false;
     let moves = 0;
     let holdsFocus = false;
+    // How often the person has moved focus out of the grid.
+    let departures = 0;
     // The control focused in one of this grid's edits, and the stop that took focus back when that control went. Until
     // the server says where focus goes after the edit, focus the user moves from that stop stays where they put it.
     let editFocus = null;
@@ -1211,26 +1248,43 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
         return cell;
     };
 
+    const focusIn = row => {
+        const cell = landingCell(row);
+        if (cell) {
+            focusCell(cell, row);
+        }
+    };
+
     // A virtualized grid scrolls to a row it hasn't drawn and waits for it; a later key, or focus moving elsewhere,
     // wins over a row that was slow to come. Focus that fell back to the page because its row scrolled out of view
-    // doesn't count as moving elsewhere.
+    // doesn't count as moving elsewhere. If the row never comes, focus goes to the drawn row nearest it. Once the person
+    // scrolls, clicks or moves focus out of the grid, the move gives up.
     const moveToRow = async (index, rows) => {
         const move = ++moves;
+        const stayed = departures;
         index = Math.min(Math.max(index, 1), rowCount(rows));
         let row = rowAt(index, rows);
         if (!row && isVirtual()) {
-            scroll.scrollTop = (index - rowsAboveOf(table) - 1) * rowHeight();
-            row = await waitFor(() => rowAt(index, linesOf(table)));
+            const find = () => rowAt(index, linesOf(table));
+            const at = index - rowsAboveOf(table) - 1;
+            const reached = await reach(find, at, () => move === moves);
             const page = table.ownerDocument;
             const focused = page.activeElement;
-            if (move !== moves || focused && focused !== page.body && !table.contains(focused)) {
+            if (move !== moves || reached.left || departures !== stayed
+                || focused && focused !== page.body && !table.contains(focused)) {
                 return;
             }
+
+            row = reached.row;
+            // A row redrawn after it was focused takes focus back from the page, unless the person moved focus there.
+            keepInView(find, at, drawn => departures === stayed && page.activeElement === page.body && focusIn(drawn));
+            const distance = line => Math.abs(indexOf(line) - index);
+            row ??= linesOf(table).filter(line => line.hasAttribute('aria-rowindex'))
+                .reduce((near, line) => !near || distance(line) < distance(near) ? line : near, null);
         }
 
-        const cell = row && landingCell(row);
-        if (cell) {
-            focusCell(cell, row);
+        if (row) {
+            focusIn(row);
         }
 
         return row;
@@ -1641,6 +1695,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
     const onFocusOut = event => queueMicrotask(() => {
         if (event.target.isConnected && !table.contains(table.ownerDocument.activeElement)) {
             holdsFocus = false;
+            departures++;
         }
     });
 

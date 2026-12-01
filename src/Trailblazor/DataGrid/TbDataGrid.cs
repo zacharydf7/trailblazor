@@ -1387,10 +1387,10 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private ItemsProviderDelegate<GridLine>? VirtualRowsProvider =>
         DataProvider is null ? null : LoadVirtualRowsAsync;
 
-    // A guess at a row's height, which Virtualize corrects from the rows it draws.
+    // A guess at a row's height, matching the stylesheet's comfortable density; Virtualize corrects it once it scrolls.
     private float RowSize => Size switch
     {
-        Size.Small => 28,
+        Size.Small => 32,
         Size.Large => 52,
         _ => 44,
     };
