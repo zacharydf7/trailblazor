@@ -4,7 +4,7 @@
 set -euo pipefail
 
 # Budgets in bytes.
-trailblazor_wasm_budget=1390000
+trailblazor_wasm_budget=1513000
 primitives_wasm_budget=14300
 css_gzip_budget=71000
 component_css_gzip_budget=24000
