@@ -389,8 +389,9 @@
                 }
                 @if (Virtualize)
                 {
-                    <Virtualize @ref="_virtualize" TItem="GridLine" ItemSize="RowSize" SpacerElement="tr"
-                                Items="@(DataProvider is null ? _lines : null)"
+                    @* A Virtualize switched to an ItemsProvider waits for a refresh, so a change in grouping draws a new one. *@
+                    <Virtualize @ref="_virtualize" @key="VirtualizesGroups" TItem="GridLine" ItemSize="RowSize"
+                                SpacerElement="tr" Items="@(DataProvider is null || VirtualizesGroups ? _lines : null)"
                                 ItemsProvider="VirtualRowsProvider" ItemContent="LineContent"
                                 Placeholder="VirtualPlaceholder" />
                 }

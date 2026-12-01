@@ -384,8 +384,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// it with <c>@bind-Groups</c> to group from code or to save it. Groups sort by their values, in the column's own
     /// direction when it is sorted, and each starts with a heading that shows its row count and opens or closes the
     /// group. With a <see cref="DataProvider"/>, the provider groups the rows, as <see cref="GridRequest.Groups"/>
-    /// says, and its groups start closed and load as they open; a grid that virtualizes its rows groups only rows held
-    /// in <see cref="Items"/>. With a <see cref="PageSize"/> the headings count among a page's rows.</summary>
+    /// says, and its groups start closed and load as they open. With <see cref="Virtualize"/>, the grid draws the
+    /// headings and the open groups' rows as they scroll into view, and with a <see cref="PageSize"/> the headings
+    /// count among a page's rows.</summary>
     [Parameter]
     public IReadOnlyList<string>? Groups { get; set; }
 
@@ -569,9 +570,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>Draws only the rows scrolled into view, and a few around them, instead of pages, so the grid can hold
     /// thousands of rows. It needs a <see cref="Height"/> or <see cref="Fill"/> for the rows to scroll in, and can't
-    /// have a <see cref="PageSize"/>. With a <see cref="DataProvider"/>, rows load as they scroll into view, and the
-    /// header has no box that selects every row, since most of them aren't loaded; bind <see cref="AllMatching"/> to
-    /// get one that selects every matching row.</summary>
+    /// have a <see cref="PageSize"/>. With a <see cref="DataProvider"/>, rows load as they scroll into view, or, with
+    /// <see cref="Groups"/>, as their group opens, and the header has no box that selects every row, since most of
+    /// them aren't loaded; bind <see cref="AllMatching"/> to get one that selects every matching row.</summary>
     [Parameter]
     public bool Virtualize { get; set; }
 
@@ -952,7 +953,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         where column.Key == key && column.CanGroup
         select column;
 
-    private bool HasGroupBy => (Items is not null || DataProvider is not null && !Virtualize) && !IsTree
+    private bool HasGroupBy => (Items is not null || DataProvider is not null) && !IsTree
         && _columns.Any(column => column.CanGroup);
 
     // A filter on a column that isn't there, or can't filter, is kept but hides no rows.
@@ -978,12 +979,6 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         {
             throw new InvalidOperationException(
                 $"{nameof(TbDataGrid<TItem>)} takes {nameof(Items)} or a {nameof(DataProvider)}, not both.");
-        }
-
-        if (DataProvider is not null && Virtualize && Groups is { Count: > 0 })
-        {
-            throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} that virtualizes its rows groups only "
-                + $"rows held in {nameof(Items)}, not rows from a {nameof(DataProvider)}.");
         }
 
         if (ChildrenSelector is not null && LoadChildren is not null)
@@ -1258,7 +1253,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 await NextRenderAsync();
             }
 
-            var at = DataProvider is null ? PlaceOf(_lines, key)
+            var at = DataProvider is null || ProvidesGroups ? PlaceOf(_lines, key)
                 : _rows.FindIndex(row => Equals(KeyOf(row), key)) is var loaded and >= 0 ? _rowsStart + loaded : -1;
             if (_handle is not null && at >= 0)
             {
@@ -1412,7 +1407,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     }
 
     private ItemsProviderDelegate<GridLine>? VirtualRowsProvider =>
-        DataProvider is null ? null : LoadVirtualRowsAsync;
+        DataProvider is null || VirtualizesGroups ? null : LoadVirtualRowsAsync;
 
     // A guess at a row's height, matching the stylesheet's comfortable density; Virtualize corrects it once it scrolls.
     private float RowSize => Size switch
@@ -2081,7 +2076,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         await ClearAllMatchingForNewFiltersAsync();
         if (DataProvider is not null && Virtualize)
         {
-            await ReloadVirtualRowsAsync(force);
+            await (VirtualizesGroups ? ShowVirtualGroupsAsync(force) : ReloadVirtualRowsAsync(force));
             return;
         }
 
@@ -2229,6 +2224,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             return;
         }
 
+        // A groups load from before the grid stopped grouping mustn't show its groups over these rows.
+        _load?.Cancel();
+        _load = null;
         _loaded = asked;
         _loading = true;
         if (_virtualize is not null)

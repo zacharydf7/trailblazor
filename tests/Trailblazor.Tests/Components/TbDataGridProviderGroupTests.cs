@@ -44,12 +44,15 @@ public class TbDataGridProviderGroupTests : BunitContext
 
     private readonly List<TaskCompletionSource> _gates = [];
 
+    // When set, each request for the top-level groups waits for its own gate, ignoring cancellation.
+    private bool _holdTopGroups;
+
     // Groups as a server would: the requested group's rows, or the groups one level in, each with its count and, when
     // asked, its total length.
     private async Task<GridResult<Hike>> ProvideAsync(GridRequest request, CancellationToken token)
     {
         _requests.Add(request);
-        if (request.Group.Count > 0 && _holdGroups)
+        if (request.Group.Count > 0 ? _holdGroups : request.Groups.Count > 0 && _holdTopGroups)
         {
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _gates.Add(gate);
@@ -349,6 +352,234 @@ public class TbDataGridProviderGroupTests : BunitContext
 
         Assert.NotNull(cut.Find("[data-part=group-by]"));
     }
+
+    [Fact]
+    public void Virtualize_ShouldNumberEachHeadingAmongTheLines_WhenTheProviderGroupsTheRows()
+    {
+        var cut = RenderVirtualHikes(["Difficulty"]);
+
+        cut.WaitForAssertion(() => Assert.Equal(["Difficulty: Easy Rows: 2", "Difficulty: Moderate Rows: 1",
+            "Difficulty: Hard Rows: 1"], Lines(cut)));
+        // The header, three headings and the totals row.
+        Assert.Equal("5", cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Equal(["2", "3", "4"], RowIndexes(cut));
+        var request = Assert.Single(_requests);
+        Assert.Equal(["Difficulty"], request.Groups);
+        Assert.Empty(request.Group);
+    }
+
+    [Fact]
+    public void Virtualize_ShouldAskOnlyForTheGroups_WhenNoColumnAsksForTotals()
+    {
+        var cut = Render<TbDataGrid<Hike>>(parameters => parameters.Add(grid => grid.DataProvider, ProvideAsync)
+            .Add(grid => grid.AriaLabel, "Hikes").Add(grid => grid.KeySelector, hike => hike.Id)
+            .Add(grid => grid.Groups, ["Difficulty"]).Add(grid => grid.Virtualize, true)
+            .Add(grid => grid.Height, "20rem").Add(grid => grid.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<TbColumn<Hike>>(0);
+                builder.AddAttribute(1, nameof(TbColumn<Hike>.Field), Field(hike => hike.Name));
+                builder.CloseComponent();
+                builder.OpenComponent<TbColumn<Hike>>(2);
+                builder.AddAttribute(3, nameof(TbColumn<Hike>.Field), Field(hike => hike.Difficulty));
+                builder.AddAttribute(4, nameof(TbColumn<Hike>.Groupable), true);
+                builder.CloseComponent();
+            })));
+
+        cut.WaitForAssertion(() => Assert.Equal(["Difficulty: Easy Rows: 2", "Difficulty: Moderate Rows: 1",
+            "Difficulty: Hard Rows: 1"], Lines(cut)));
+        Assert.Equal(["Difficulty"], Assert.Single(_requests).Groups);
+    }
+
+    [Fact]
+    public async Task GroupToggle_ShouldLoadTheGroupsRowsUnderItsHeading_WhenAVirtualizedGroupOpens()
+    {
+        var cut = RenderVirtualHikes(["Difficulty"]);
+        cut.WaitForAssertion(() => Assert.Equal(3, Lines(cut).Count));
+
+        await ToggleAsync(cut, "Difficulty: Easy");
+
+        Assert.Equal(["Difficulty: Easy Rows: 2", "Cedar Flats", "Pine Hollow", "Difficulty: Moderate Rows: 1",
+            "Difficulty: Hard Rows: 1"], Lines(cut));
+        Assert.Equal("7", cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Equal(["2", "3", "4", "5", "6"], RowIndexes(cut));
+        var request = Assert.Single(_requests, request => request.Group.Count > 0);
+        Assert.Equal([Difficulty.Easy], request.Group);
+        Assert.Equal((0, null), (request.StartIndex, request.Count));
+    }
+
+    [Fact]
+    public async Task ExpandGroupAsync_ShouldAskOnceForEachLevel_WhenAVirtualizedGridsOuterThenInnerGroupOpens()
+    {
+        var cut = RenderVirtualHikes(["Loop", "Difficulty"]);
+        var grid = cut.Tb().Grid("Hikes");
+        cut.WaitForAssertion(() => Assert.Equal(2, Lines(cut).Count));
+
+        await grid.ExpandGroupAsync("Loop: No");
+        await grid.ExpandGroupAsync("Difficulty: Hard");
+
+        Assert.Equal(["Loop: No Rows: 2", "Difficulty: Easy Rows: 1", "Difficulty: Hard Rows: 1", "Eagle Ridge",
+            "Loop: Yes Rows: 2"], Lines(cut));
+        Assert.Equal(["2", "3", "4", "5", "6"], RowIndexes(cut));
+        Assert.Equal([[], [false], [false, Difficulty.Hard]], _requests.Select(request => request.Group.ToList()));
+    }
+
+    [Fact]
+    public async Task Sorts_ShouldLoadTheOpenGroupsAgain_WhenAVirtualizedGridsRowsSortAnotherWay()
+    {
+        var cut = RenderVirtualHikes(["Difficulty"]);
+        cut.WaitForAssertion(() => Assert.Equal(3, Lines(cut).Count));
+        await ToggleAsync(cut, "Difficulty: Easy");
+
+        cut.Render(parameters => parameters.Add(grid => grid.Sorts,
+            [new GridSort("Name", SortDirection.Descending)]));
+
+        cut.WaitForAssertion(() => Assert.Equal(["Difficulty: Easy Rows: 2", "Pine Hollow", "Cedar Flats",
+            "Difficulty: Moderate Rows: 1", "Difficulty: Hard Rows: 1"], Lines(cut)));
+        Assert.Equal(2, _requests.Count(request => request.Group.Count > 0));
+    }
+
+    [Fact]
+    public async Task GroupToggle_ShouldCloseTheGroupAndReportIt_WhenAVirtualizedGroupsRowsFailToLoad()
+    {
+        Exception? failed = null;
+        _failGroups = true;
+        var cut = RenderVirtualHikes(["Difficulty"], parameters => parameters.Add(grid => grid.OnLoadFailed,
+            (Exception exception) => failed = exception));
+        cut.WaitForAssertion(() => Assert.Equal(3, Lines(cut).Count));
+
+        await ToggleAsync(cut, "Difficulty: Easy");
+
+        Assert.Equal("The server is down.", failed?.Message);
+        Assert.Equal("false", Toggle(cut, "Difficulty: Easy").GetAttribute("aria-expanded"));
+        Assert.Equal(3, Lines(cut).Count);
+    }
+
+    [Fact]
+    public async Task GroupToggle_ShouldMarkTheHeadingBusy_WhileAVirtualizedGroupsRowsLoad()
+    {
+        _holdGroups = true;
+        var cut = RenderVirtualHikes(["Difficulty"]);
+        cut.WaitForAssertion(() => Assert.Equal(3, Lines(cut).Count));
+
+        var opening = ToggleAsync(cut, "Difficulty: Easy");
+
+        Assert.Equal("true", cut.Find("tbody tr[data-part=group]").GetAttribute("aria-busy"));
+        _gates.Single().SetResult();
+        await opening;
+        Assert.Null(cut.Find("tbody tr[data-part=group]").GetAttribute("aria-busy"));
+    }
+
+    [Fact]
+    public async Task GroupTotals_ShouldShowEachGroupsTotalsFromTheProvider_WhenAVirtualizedGroupIsOpen()
+    {
+        var cut = RenderVirtualHikes(["Difficulty"], parameters => parameters.Add(grid => grid.GroupTotals, true));
+        cut.WaitForAssertion(() => Assert.Equal(3, Lines(cut).Count));
+
+        await ToggleAsync(cut, "Difficulty: Easy");
+
+        Assert.Equal(["Sum 10"], cut.Tb().Grid("Hikes").GroupTotals("Length km"));
+    }
+
+    [Fact]
+    public async Task CollapseGroupAsync_ShouldDropTheRowsAndNumberTheHeadingsAgain_WhenAVirtualizedGroupCloses()
+    {
+        var cut = RenderVirtualHikes(["Difficulty"]);
+        var grid = cut.Tb().Grid("Hikes");
+        cut.WaitForAssertion(() => Assert.Equal(3, Lines(cut).Count));
+        await grid.ExpandGroupAsync("Difficulty: Moderate");
+
+        await grid.CollapseGroupAsync("Difficulty: Moderate");
+        await grid.ExpandGroupAsync("Difficulty: Hard");
+
+        Assert.Equal(["Difficulty: Easy Rows: 2", "Difficulty: Moderate Rows: 1", "Difficulty: Hard Rows: 1",
+            "Eagle Ridge"], Lines(cut));
+        Assert.Equal(["2", "3", "4", "5"], RowIndexes(cut));
+        Assert.Equal([[Difficulty.Moderate], [Difficulty.Hard]],
+            _requests.Where(request => request.Group.Count > 0).Select(request => request.Group.ToList()));
+    }
+
+    [Fact]
+    public async Task GroupToggle_ShouldCountEachOpenAndCloseAndTimeEachLoad_WhenAVirtualizedGridHasATelemetryName()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderVirtualHikes(["Difficulty"], parameters => parameters.Add(grid => grid.TelemetryName, "hikes"));
+        cut.WaitForAssertion(() => Assert.Equal(3, Lines(cut).Count));
+
+        await ToggleAsync(cut, "Difficulty: Easy");
+        await ToggleAsync(cut, "Difficulty: Easy");
+
+        Assert.Equal(["expand", "collapse"], telemetry.Used("hikes").Select(use => use.Action));
+        Assert.Equal([("load", "succeeded"), ("load", "succeeded")],
+            telemetry.Loads("hikes").Select(load => (load.Action, load.Outcome)));
+    }
+
+    [Fact]
+    public async Task GroupBy_ShouldLoadTheRowsAsTheyScrollAgain_WhenAVirtualizedGridStopsGrouping()
+    {
+        var cut = RenderVirtualHikes(["Difficulty"]);
+        cut.WaitForAssertion(() => Assert.Equal(3, Lines(cut).Count));
+        await ToggleAsync(cut, "Difficulty: Easy");
+
+        cut.Render(parameters => parameters.Add(grid => grid.Groups, []));
+
+        cut.WaitForAssertion(() => Assert.Equal(["Cedar Flats", "Eagle Ridge", "Pine Hollow", "Ridge Loop"],
+            Lines(cut).Order()));
+        Assert.Equal("6", cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Empty(_requests[^1].Groups);
+        Assert.NotNull(_requests[^1].Count);
+    }
+
+    [Fact]
+    public async Task GroupBy_ShouldKeepTheRows_WhenTheGroupsLoadEndsAfterAVirtualizedGridStopsGrouping()
+    {
+        var host = Render<AnnouncerHost>();
+        _holdTopGroups = true;
+        var cut = RenderVirtualHikes(["Difficulty"]);
+        cut.WaitForAssertion(() => Assert.Single(_gates));
+
+        cut.Render(parameters => parameters.Add(grid => grid.Groups, []));
+        cut.WaitForAssertion(() => Assert.Equal(4, Lines(cut).Count));
+        await cut.InvokeAsync(() => _gates[0].SetResult());
+
+        Assert.Equal(["Cedar Flats", "Eagle Ridge", "Pine Hollow", "Ridge Loop"], Lines(cut).Order());
+        Assert.Equal("6", cut.Find("table").GetAttribute("aria-rowcount"));
+        Assert.Empty(cut.FindAll("tbody tr[data-part=empty], tbody tr[data-part=loading]"));
+        Assert.DoesNotContain("Nothing to show.", host.Markup);
+    }
+
+    [Fact]
+    public void GroupBy_ShouldBeOffered_WhenAVirtualizedGridsRowsComeFromAProvider()
+    {
+        var cut = RenderVirtualHikes([]);
+
+        Assert.NotNull(cut.Find("[data-part=group-by]"));
+    }
+
+    [Fact]
+    public async Task ScrollToAsync_ShouldScrollToTheRowsPlaceAmongTheLines_WhenItsVirtualizedGroupIsOpen()
+    {
+        var script = JSInterop.SetupModule("./_content/Trailblazor/data-grid.js")
+            .SetupModule("createDataGrid", _ => true);
+        script.Mode = JSRuntimeMode.Loose;
+        var cut = RenderVirtualHikes(["Difficulty"]);
+        cut.WaitForAssertion(() => Assert.Equal(3, Lines(cut).Count));
+        await ToggleAsync(cut, "Difficulty: Hard");
+
+        await cut.InvokeAsync(() => cut.Instance.ScrollToAsync(_hikes[1]));
+
+        Assert.Equal(["2", 3], script.Invocations["scrollToRow"].Single().Arguments);
+    }
+
+    private IRenderedComponent<TbDataGrid<Hike>> RenderVirtualHikes(IReadOnlyList<string> groups,
+        Action<ComponentParameterCollectionBuilder<TbDataGrid<Hike>>>? configure = null) =>
+        RenderHikes(groups, parameters =>
+        {
+            parameters.Add(grid => grid.Virtualize, true).Add(grid => grid.Height, "20rem");
+            configure?.Invoke(parameters);
+        });
+
+    private static List<string?> RowIndexes(IRenderedComponent<TbDataGrid<Hike>> cut) =>
+        [.. cut.FindAll("tbody tr[aria-rowindex]").Select(line => line.GetAttribute("aria-rowindex"))];
 
     private static Expression<Func<Hike, object?>> Field(Expression<Func<Hike, object?>> field) => field;
 

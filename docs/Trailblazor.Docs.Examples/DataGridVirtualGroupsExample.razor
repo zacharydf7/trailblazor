@@ -1,0 +1,26 @@
+@* Ten thousand hikes from a provider that groups them by trail and year, each group loading as it opens. *@
+<TbDataGrid TItem="Hike" DataProvider="LoadHikesAsync" AriaLabel="Hikes by trail" KeySelector="hike => hike.Id"
+            @bind-Groups="_groups" Virtualize Height="20rem" CellNavigation>
+    <TbColumn Field="hike => hike.Id" Title="Hike" />
+    <TbColumn Field="hike => hike.Trail" Groupable />
+    <TbColumn Field="hike => hike.Year" Groupable />
+    <TbColumn Field="hike => hike.Hours" Format="N1" Sortable />
+</TbDataGrid>
+
+@code {
+    private static readonly string[] Trails =
+        ["Pine Hollow loop", "Eagle Ridge traverse", "Cedar Flats", "Fern Gully", "Summit Gate", "Lake camp"];
+
+    private static readonly Hike[] Hikes = [.. Enumerable.Range(1, 10_000).Select(id => new Hike(id, Trails[id % 6],
+        2015 + (id - 1) / 1000, 1 + id % 7 * 0.75))];
+
+    private IReadOnlyList<string> _groups = ["Trail", "Year"];
+
+    // Over EF Core, pass rows => rows.CountAsync(cancel), rows => rows.ToListAsync(cancel) and
+    // groups => groups.ToListAsync(cancel) instead.
+    private static Task<GridResult<Hike>> LoadHikesAsync(GridRequest request, CancellationToken cancel) =>
+        request.ToResultAsync(Hikes.AsQueryable(), hike => hike.Id, rows => Task.FromResult(rows.Count()),
+            rows => Task.FromResult(rows.ToList()), groups => Task.FromResult(groups.ToList()));
+
+    private sealed record Hike(int Id, string Trail, int Year, double Hours);
+}

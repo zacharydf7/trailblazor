@@ -14,6 +14,23 @@ public partial class TbDataGrid<TItem>
 
     private bool ProvidesGroups => DataProvider is not null && AppliedGroups.Any();
 
+    // A virtualized grid's groups load as a paged grid's do, and Virtualize draws the headings and open groups' rows
+    // from memory. Until the columns arrive, the grid can't tell whether its Groups apply, so it waits as if they do.
+    private bool VirtualizesGroups => Virtualize && DataProvider is not null
+        && (ProvidesGroups || _groups.Count > 0 && _columns.Count == 0);
+
+    private async Task ShowVirtualGroupsAsync(bool force)
+    {
+        if (ProvidesGroups)
+        {
+            await LoadGroupsAsync(force);
+            return;
+        }
+
+        _loading = true;
+        _showForColumns = RendererInfo.IsInteractive;
+    }
+
     private GridRequest GroupRequest(GroupKey? key) => new(0, null, [.. _sorts])
     {
         Filters = [.. _filters],

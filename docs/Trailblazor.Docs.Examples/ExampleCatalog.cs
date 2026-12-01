@@ -17427,8 +17427,9 @@ public static class ExampleCatalog
                     typeof(DataGridFillExample)),
                 new("virtual-rows", "Virtual rows", "With `Virtualize` and a `Height` or `Fill`, only the rows in "
                     + "view are drawn, so the grid can hold thousands of rows without pages. `ScrollToAsync` scrolls "
-                    + "to any row held in memory. With a `DataProvider`, rows load as they scroll into view, and "
-                    + "`ScrollToAsync` finds only a loaded row. `ScrollToAsync`, and with `CellNavigation` Ctrl+Home, "
+                    + "to any row held in memory. With a `DataProvider`, rows load as they scroll into view, or, "
+                    + "with `Groups`, as their group opens (see [Virtual groups from a server]"
+                    + "(components/data-grid#virtual-groups)), and `ScrollToAsync` finds only a loaded row. `ScrollToAsync`, and with `CellNavigation` Ctrl+Home, "
                     + "Ctrl+End, Page Up and Page Down, reach a row even when rows are taller than the grid's `Size` "
                     + "sets, such as with `--tb-data-grid-row-height` or text that wraps.",
                     typeof(DataGridVirtualExample)),
@@ -17639,10 +17640,22 @@ public static class ExampleCatalog
                     + "again and raises `OnLoadFailed`, and opening it tries again. A new sort or filter loads the "
                     + "groups again, and the open ones with them. With `GroupTotals`, each group's totals row shows "
                     + "its `GridGroup.Totals`, worked out for the request's `Aggregates`, and the top-level request's "
-                    + "`Totals` fill the totals row. A virtualized grid groups only rows held in `Items`. "
+                    + "`Totals` fill the totals row. "
                     + "`GridRequest.ToResultAsync` answers these requests too, given a way to list the groups, such as "
-                    + "`groups => groups.ToListAsync(cancel)`, though it leaves the totals to the app.",
+                    + "`groups => groups.ToListAsync(cancel)`, though it leaves the totals to the app. To scroll "
+                    + "through many groups and rows, see "
+                    + "[Virtual groups from a server](components/data-grid#virtual-groups).",
                     typeof(DataGridProviderGroupExample)),
+                new("virtual-groups", "Virtual groups from a server", "With `Virtualize`, a `DataProvider` groups "
+                    + "the rows as in [Groups from a server](components/data-grid#server-groups), and the grid draws "
+                    + "only the headings and rows in view. Each heading is a row of the same height as the others. "
+                    + "Opening a group asks for its inner groups or its rows, all at once, and they show under its "
+                    + "heading without moving it or the rows above, so the scroll stays where it was. "
+                    + "`aria-rowcount` counts the headings and the open groups' rows, and the arrow keys move "
+                    + "between headings and rows as in any grouped grid. Here 10,000 hikes are grouped by trail and "
+                    + "year: open a trail and a year in it, and its rows load in place under the heading; scroll "
+                    + "through them and open another year.",
+                    typeof(DataGridVirtualGroupsExample)),
                 new("uncounted-rows", "Rows without a count", "When counting the rows would be slow, a provider can "
                     + "leave `TotalCount` null and set `HasMore` while more rows follow the page, such as by taking "
                     + "one row more than asked. The pager then offers the pages up to the furthest reached and the "
@@ -17969,6 +17982,9 @@ public static class ExampleCatalog
                     + "child rows, leaves both out.",
                 "While rows load the table is `aria-busy`, and while a group from a `DataProvider` loads its rows, "
                     + "its heading row is.",
+                "In a virtualized grid whose `DataProvider` groups the rows, each heading counts as a row: "
+                    + "`aria-rowcount` counts the headings and the open groups' rows, and each drawn heading and row "
+                    + "has its place among them as its `aria-rowindex`, so opening a group renumbers the rows below.",
                 "When a group from a `DataProvider` fails to load its rows, the grid reads out that the rows "
                     + "failed to load.",
                 "With `CellNavigation`, `CellSelection`, an `Editable` column or `CanAdd`, the table takes the ARIA "
@@ -18057,9 +18073,10 @@ public static class ExampleCatalog
                     + "read at once. Sorting, filtering, searching, paging, selecting, editing, deleting and adding "
                     + "start working once the page is interactive. With a `StateHref`, sorting and paging work before that, as links; the page size "
                     + "picker still waits.",
-                "While prerendering, or on a static page, a grid whose `DataProvider` groups the rows doesn't know "
-                    + "its columns yet, so it asks for its rows without `Groups` and shows them ungrouped; the "
-                    + "provider has to answer that request too. Its groups show once the page is interactive.",
+                "While prerendering, or on a static page, a grid with no `Virtualize` whose `DataProvider` groups "
+                    + "the rows doesn't know its columns yet, so it asks for its rows without `Groups` and shows them "
+                    + "ungrouped; the provider has to answer that request too. Its groups show once the page is "
+                    + "interactive. With `Virtualize`, it shows its loading row until the page is interactive.",
                 "With a `DataProvider` and no `Virtualize`, it asks for its first page while prerendering and shows "
                     + "those rows, without totals. It asks again once the page is interactive, and shows the loading "
                     + "row meanwhile, unless a `PrerenderKey` [keeps the prerendered rows]"
@@ -18072,9 +18089,8 @@ public static class ExampleCatalog
                     + "one on a long grid. With WebAssembly or Auto that text is in the page for anyone to "
                     + "read. Give the grid rows of a type made for showing, with nothing a user shouldn't see.")
                     { Pitfall = true },
-                new("Some setups throw as the grid renders: `Items` with a `DataProvider`; `Groups` with a "
-                    + "`DataProvider` and `Virtualize`; a `ChildrenSelector` with a `LoadChildren` or a "
-                    + "`DataProvider`; a "
+                new("Some setups throw as the grid renders: `Items` with a `DataProvider`; a `ChildrenSelector` "
+                    + "with a `LoadChildren` or a `DataProvider`; a "
                     + "`ChildrenSelector` or `LoadChildren` with `Groups` or `OnMove`, or with `Items` and a "
                     + "`PageSize`; a `DataProvider` and "
                     + "`LoadChildren` with `Virtualize`; `Virtualize` with a `DetailTemplate`, with a "
@@ -18257,6 +18273,9 @@ public static class ExampleCatalog
                 "`ExpandGroupAsync(\"Region: North ridge\")` opens a group by its heading and `CollapseGroupAsync` "
                     + "closes it, in bUnit and in Playwright; both wait for a `DataProvider`'s rows. Name the outer "
                     + "groups first for an inner group whose heading shows under more than one.",
+                "In a virtualized grid, `ExpandGroupAsync` and `CollapseGroupAsync` find a heading, and the outer "
+                    + "headings named before it, only among the rows drawn, in bUnit and in Playwright, so scroll "
+                    + "the grid near it first, as a person would.",
                 "With `NewItem` and `OnRowAdd`, or `NewItem` and `OnBatchSave` in a grid that edits in batches, "
                     + "`AddRowAsync()` presses Add row, in bUnit and in Playwright.",
                 "`NewRow` is the new row, `tr[data-new]`, or in a grid that edits in batches the newest one added; "

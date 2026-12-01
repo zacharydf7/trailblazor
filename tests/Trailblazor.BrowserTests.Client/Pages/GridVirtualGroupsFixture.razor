@@ -1,0 +1,31 @@
+@page "/grid-virtual-groups"
+
+@* A virtualized grid of 10,000 log entries whose provider groups them by day, 50 to a day, answering after a pause as a
+   server would. *@
+<TbDataGrid TItem="Entry" DataProvider="ProvideAsync" AriaLabel="Camp log" KeySelector="entry => entry.Id"
+            Groups="@(["Day"])" Virtualize Height="20rem" CellNavigation>
+    <TbColumn Field="entry => entry.Id" Title="Entry" />
+    <TbColumn Field="entry => entry.Day" Groupable />
+    <TbColumn Field="entry => entry.Note" />
+</TbDataGrid>
+
+@code {
+    private static readonly List<Entry> Entries =
+        [.. Enumerable.Range(1, 10_000).Select(id => new Entry(id, (id - 1) / 50 + 1, $"Note {id}"))];
+
+    public sealed record Entry(int Id, int Day, string Note);
+
+    private static async Task<GridResult<Entry>> ProvideAsync(GridRequest request, CancellationToken token)
+    {
+        await Task.Delay(300, token);
+        if (request.Group.Count == 0)
+        {
+            return new([], null)
+            {
+                Groups = [.. Entries.GroupBy(entry => entry.Day).Select(day => new GridGroup(day.Key, day.Count()))],
+            };
+        }
+
+        return new([.. Entries.Where(entry => Equals(entry.Day, request.Group[0]))], null);
+    }
+}

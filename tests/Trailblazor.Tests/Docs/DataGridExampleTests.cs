@@ -198,6 +198,24 @@ public class DataGridExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task VirtualGroupsExample_ShouldShowAYearsHikesUnderItsHeading_WhenATrailAndAYearInItOpen()
+    {
+        var cut = Render<DataGridVirtualGroupsExample>();
+        var grid = cut.Tb().Grid("Hikes by trail");
+        cut.WaitForAssertion(() => Assert.Equal(6, cut.FindAll("tr[data-part=group]").Count));
+
+        await grid.ExpandGroupAsync("Trail: Cedar Flats");
+        await grid.ExpandGroupAsync("Year: 2016");
+
+        var heading = cut.FindAll("tr[data-part=group]")
+            .Single(line => line.TextContent.Contains("Year: 2016", StringComparison.Ordinal));
+        var first = heading.NextElementSibling!;
+        Assert.Equal("1004", first.QuerySelector("td[data-column=Id]")!.TextContent.Trim());
+        Assert.Equal(int.Parse(heading.GetAttribute("aria-rowindex")!) + 1,
+            int.Parse(first.GetAttribute("aria-rowindex")!));
+    }
+
+    [Fact]
     public void ColumnsExample_ShouldOrderGradesByRank_WhenSortedFromTheStart()
     {
         var cut = Render<DataGridColumnsExample>();

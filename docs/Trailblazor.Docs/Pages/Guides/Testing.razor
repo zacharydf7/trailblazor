@@ -914,7 +914,8 @@
                             <code>GridRowMatch.Key(key)</code> by its <code>data-key</code>, and <code>Row(column,
                             text)</code> and <code>RowByKey(key)</code> find a row the same ways. In a virtualized grid
                             the row helpers scroll from the top until the row is drawn, but <code>Row</code>,
-                            <code>RowByKey</code> and <code>Cell</code> look only among the rows already drawn.
+                            <code>RowByKey</code>, <code>Cell</code>, <code>ExpandGroupAsync</code> and
+                            <code>CollapseGroupAsync</code> look only among the rows already drawn.
                             Finds a cell with <code>Cell</code>, and reads the column headers with <code>Columns</code>,
                             a column's total with <code>Total</code> and each group's totals with
                             <code>GroupTotals</code>. In a grid with <code>VirtualizeColumns</code>, these helpers see
