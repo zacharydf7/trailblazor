@@ -37,6 +37,7 @@ src/
   Trailblazor.Primitives/    headless behaviors (focus scope, dismissable layer, anchored positioning)
   Trailblazor.Analyzers/     build warnings for accessibility and usage mistakes
   Trailblazor.Icons.Material/  Google's Material Symbols as icons for TbIcon (paths under Apache 2.0)
+  Trailblazor.Localization/  translations of the built-in strings and CLDR plural rules: AddTrailblazorLocalization()
   Trailblazor.Testing/       bUnit setup for consumers: this.AddTrailblazor()
   Trailblazor.Testing.Playwright/  Playwright helpers for consumers: page.Tb().Select("Size").ChooseAsync("Medium")
   Trailblazor.Testing.Server/  a test clock an app maps, so Playwright tests can move its server's timers

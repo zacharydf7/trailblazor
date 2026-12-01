@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Translations of Trailblazor's built-in strings, a localizer that reads them in the current culture, and CLDR plural rules.</Description>
+    <PackageTags>blazor;localization;translations;i18n;plurals</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Trailblazor\Trailblazor.csproj" />
+  </ItemGroup>
+
+</Project>

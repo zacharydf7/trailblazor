@@ -56,7 +56,9 @@ public static class GuideCatalog
         new("guides/localization", "Localization",
             "Change the words components say and show, or translate them all for each user's culture.")
         {
-            Api = [typeof(ITbLocalizer)],
+            Api = [typeof(ITbLocalizer),
+                typeof(Microsoft.Extensions.DependencyInjection.TrailblazorLocalizationServiceCollectionExtensions),
+                typeof(TbResourceLocalizer), typeof(TbPluralRules)],
         },
         new("guides/right-to-left", "Right-to-left and culture",
             "Mirror layouts and arrow keys for right-to-left languages, and show numbers and dates in each culture."),

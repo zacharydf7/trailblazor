@@ -46,8 +46,9 @@ public sealed class TrailblazorOptions
     public bool WarnAboutContrast { get; set; } = true;
 
     /// <summary>Text for built-in strings in place of the English, by the keys in <see cref="TbStrings"/>, for the
-    /// default <see cref="TbLocalizer"/>. An app that registers its own <see cref="ITbLocalizer"/> applies them itself.
-    /// </summary>
+    /// default <see cref="TbLocalizer"/> and for Trailblazor.Localization's <c>TbResourceLocalizer</c>, which also
+    /// reads a counted key's forms here, such as <c>FileUpload.Chosen#one</c>. An app that registers its own
+    /// <see cref="ITbLocalizer"/> applies them itself.</summary>
     public IDictionary<string, string> Strings { get; } = new Dictionary<string, string>();
 
     /// <summary>Takes out the waits that slow a test down or make it depend on timing: tooltips show and hide at once,

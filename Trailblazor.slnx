@@ -7,6 +7,7 @@
   <Folder Name="/src/">
     <Project Path="src/Trailblazor.Analyzers/Trailblazor.Analyzers.csproj" />
     <Project Path="src/Trailblazor.Icons.Material/Trailblazor.Icons.Material.csproj" />
+    <Project Path="src/Trailblazor.Localization/Trailblazor.Localization.csproj" />
     <Project Path="src/Trailblazor.Primitives/Trailblazor.Primitives.csproj" />
     <Project Path="src/Trailblazor.Templates/Trailblazor.Templates.csproj" />
     <Project Path="src/Trailblazor.Testing.Playwright/Trailblazor.Testing.Playwright.csproj" />

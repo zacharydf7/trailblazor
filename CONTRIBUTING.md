@@ -346,9 +346,39 @@ change that takes the scroll past the limit is treated like a size over budget: 
 the same commit with the reason. Each run writes its time to the test output, so a margin that's shrinking shows
 before it fails.
 
+## Translations
+
+`src/Trailblazor.Localization/Translations` holds a `Strings.<language>.resx` for each language the
+`Trailblazor.Localization` package ships, keyed by the `TbStrings` constants. `TranslationFilesTests` checks that each
+file has every key and no key `TbStrings` lacks, that each text keeps its English text's placeholders, and that its
+plural forms are ones its language uses. The translations are machine-assisted, and each file's header says so until a
+native speaker has reviewed it.
+
+- **A new key** ships in English. Add it to `TbStrings`, then add it to every file: translated if you can, or else
+  with the English text and `<comment>Untranslated</comment>`, so the language reads English for that key and
+  `grep -l Untranslated` lists what a translator still has to do. A test fails when an entry marked untranslated no
+  longer holds the English text, so changing the English text means updating those copies too. When you change the
+  English text of a translated key, change each translation too, or mark it untranslated with the new text.
+- **Plural forms.** A key asked for through `ITbLocalizer.Plural` with a one-form (`TbStrings.OneFormOf`) reads it
+  for 1; a key without one, such as `TransferList.Moved`, reads its `#one` form, as for any other count. Otherwise the
+  localizer reads the form named for the count's CLDR category, such as `FileUpload.Chosen#few`, and the key's own text
+  when the file has no such form or the category is `Other`. Add a form only for a category the
+  language's rule in `TbPluralRules` gives, such as `#one` in French, which uses it for 0.
+- **A correction** is an edit to the value. When a native speaker has reviewed a whole file, take "Machine-assisted"
+  out of its header and out of the localization guide.
+- **A new language:**
+  1. If `TbPluralRules.CategoryOf` doesn't have the language's rule, add it from the CLDR plural rules for whole
+     numbers, with cases in `TbPluralRulesTests`, and name the language in `TbPluralRules`'s summary and the
+     localization guide's Plurals section. Any language without a rule takes English's.
+  2. Add `Strings.<language>.resx`, named for the language's neutral culture, such as `pt` or `zh-Hans`, with every
+     key translated and its placeholders kept, plus the forms its rule needs for each key whose `TbStrings` summary
+     says it's asked for through `Plural`. Mark it machine-assisted in its header until it's reviewed.
+  3. Add the language to `TbResourceLocalizer.Languages`, the localization guide's list, `src/package-readme.md` and
+     the CHANGELOG.
+
 ## Releasing
 
-All seven packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
+All eight packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
 of the others it uses, since some read each other's internals. Before tagging, move the entries in each
 `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt` and the analyzer's `AnalyzerReleases.Unshipped.md` entries into
 `AnalyzerReleases.Shipped.md` under the new version, and put the CHANGELOG's Unreleased lists under it too. Tag a

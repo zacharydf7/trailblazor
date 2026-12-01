@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Trailblazor\Trailblazor.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.Icons.Material\Trailblazor.Icons.Material.csproj" />
+    <ProjectReference Include="..\..\src\Trailblazor.Localization\Trailblazor.Localization.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,11 +32,12 @@
                       LogicalName="Icons/MaterialIconsNames.txt" />
   </ItemGroup>
 
-  <!-- The library's XML documentation comes with its reference, and the API tables read it at run time. -->
+  <!-- The libraries' XML documentation comes with their references, and the API tables read it at run time. -->
   <Target Name="EmbedApiDocumentation" AfterTargets="ResolveAssemblyReferences">
     <ItemGroup>
-      <EmbeddedResource Include="@(ReferenceCopyLocalPaths)" LogicalName="Api/Trailblazor.xml"
-                        Condition="'%(Filename)%(Extension)' == 'Trailblazor.xml'" />
+      <EmbeddedResource Include="@(ReferenceCopyLocalPaths)" LogicalName="Api/%(Filename)%(Extension)"
+                        Condition="'%(Filename)%(Extension)' == 'Trailblazor.xml'
+                            Or '%(Filename)%(Extension)' == 'Trailblazor.Localization.xml'" />
     </ItemGroup>
   </Target>
 

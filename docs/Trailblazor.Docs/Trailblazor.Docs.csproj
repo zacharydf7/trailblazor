@@ -22,6 +22,7 @@
   <ItemGroup>
     <TrimmerRootAssembly Include="Trailblazor" />
     <TrimmerRootAssembly Include="Trailblazor.Primitives" />
+    <TrimmerRootAssembly Include="Trailblazor.Localization" />
   </ItemGroup>
 
   <!-- The icon pack is large, so it loads with the pages that draw its icons (App.razor). -->

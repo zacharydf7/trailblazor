@@ -1,13 +1,15 @@
 @page "/guides/localization"
 @using System.Reflection
+@using Microsoft.Extensions.DependencyInjection
 
 <PageTitle>Localization · Trailblazor</PageTitle>
 
 <DocsArticle Class="docs-article--guide">
     <Contents>
         <TbTableOfContentsItem TargetId="try-it" Text="Try it" />
+        <TbTableOfContentsItem TargetId="shipped-translations" Text="Shipped translations" />
         <TbTableOfContentsItem TargetId="change-a-few-words" Text="Change a few words" />
-        <TbTableOfContentsItem TargetId="translate-the-whole-library" Text="Translate the whole library" />
+        <TbTableOfContentsItem TargetId="other-languages" Text="Other languages" />
         <TbTableOfContentsItem TargetId="plurals" Text="Plurals" />
         <TbTableOfContentsItem TargetId="words-for-one-component" Text="Words for one component" />
         <TbTableOfContentsItem TargetId="testing" Text="Testing" />
@@ -20,7 +22,8 @@
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             Every word Trailblazor's components say or show on their own, such as "Close", "Next page" or "Quantity
             must be a number.", comes from <code>ITbLocalizer</code>. It answers in English unless you change it, one
-            key at a time or a whole language at once. Numbers and dates follow the current culture already; the
+            key at a time, or a whole language at once with the translations in
+            <code>Trailblazor.Localization</code>. Numbers and dates follow the current culture already; the
             <a href="guides/right-to-left">right-to-left and culture guide</a> covers them and the page's direction.
         </TbText>
     </Header>
@@ -40,6 +43,41 @@
             <code>AriaLabel</code> and <code>Labels</code>. Both move together, since they're bound to the same page number.
         </TbText>
 
+        <DocsHeading Id="shipped-translations" Text="Shipped translations" Class="docs-section" />
+        <TbText>
+            The <code>Trailblazor.Localization</code> package translates every built-in string. Add it once it's
+            available to install, and call <code>AddTrailblazorLocalization()</code>, before or after
+            <code>AddTrailblazor()</code>. In an app with a <code>.Client</code> project, reference the package and
+            call it in both projects.
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@Setup" />
+        <TbText>It ships these languages:</TbText>
+        <ul>
+            <li>German (<code>de</code>)</li>
+            <li>French (<code>fr</code>)</li>
+            <li>Spanish (<code>es</code>)</li>
+        </ul>
+        <DocsCallout Title="Machine-assisted">
+            The translations were machine-assisted, and no native speaker has reviewed them. Set a key in
+            <code>options.Strings</code> to change a word you'd say differently; the override applies in every language.
+        </DocsCallout>
+        <ul>
+            <li>
+                The localizer answers in the language of <code>CultureInfo.CurrentUICulture</code>, so a regional
+                culture such as <code>de-AT</code> or <code>es-MX</code> reads its language's translation.
+            </li>
+            <li>Any other language, and any key a translation lacks, reads in English.</li>
+            <li>
+                On the server, set each user's culture with ASP.NET Core's request localization. In WebAssembly, the
+                app downloads the translations for its culture and UI culture when <code>RunAsync()</code> starts it,
+                so set <code>CultureInfo.DefaultThreadCurrentUICulture</code> in <code>Program.cs</code> before that,
+                and reload the page to switch. A culture that differs from the browser's also needs
+                <code>&lt;BlazorWebAssemblyLoadAllGlobalizationData&gt;true&lt;/BlazorWebAssemblyLoadAllGlobalizationData&gt;</code>
+                in the project file, or Blazor stops the app at startup.
+            </li>
+            <li><code>TbResourceLocalizer.Languages</code> lists the languages, for a language picker.</li>
+        </ul>
+
         <DocsHeading Id="change-a-few-words" Text="Change a few words" Class="docs-section" />
         <TbText>
             The default localizer reads <code>options.Strings</code> first, so give it the keys you want to say
@@ -48,20 +86,17 @@
         </TbText>
         <CodeBlock Label="Program.cs" Code="@Overrides" />
 
-        <DocsHeading Id="translate-the-whole-library" Text="Translate the whole library" Class="docs-section" />
-        <TbText>For an app in several languages:</TbText>
+        <DocsHeading Id="other-languages" Text="Other languages" Class="docs-section" />
+        <TbText>For a language the package doesn't ship:</TbText>
         <ol>
-            <li>
-                Write an <code>ITbLocalizer</code>, for example one that reads resource files through
-                <code>IStringLocalizer</code>.
-            </li>
+            <li>Write an <code>ITbLocalizer</code> that gives your text for the keys you translate.</li>
             <li>Fall back on <code>TbStrings.English</code> for the keys you haven't translated.</li>
             <li>
                 Register it with <code>AddScoped</code> before <code>AddTrailblazor()</code>, which then uses it
                 instead of the default. A scoped localizer can answer in each user's culture.
             </li>
         </ol>
-        <CodeBlock Label="A localizer over resource files" Code="@Resources" />
+        <CodeBlock Label="A localizer of your own" Code="@OwnLocalizer" />
         <DocsCallout Title="Keep the placeholders">
             Keep placeholders such as <code>{0}</code> in your translations; the component fills them in. Each
             <code>TbStrings</code> constant's documentation says what its placeholders hold.
@@ -71,12 +106,31 @@
         <TbText>
             A few messages change their words with a number, such as "1 file chosen." and "3 files chosen." Trailblazor
             asks for those through <code>Plural(key, count)</code>, and each such key's documentation in
-            <code>TbStrings</code> says so. By default, a count of 1 gives the text of the key's one-form if it has one,
-            such as <code>TbStrings.FileUploadChosenOne</code>, and any other count gives the key's own text. Implement
-            <code>Plural</code> to apply your language's own rules, such as Russian's three forms, and fall back on
-            <code>TbStrings.OneFormOf</code> for keys you haven't translated.
+            <code>TbStrings</code> says so. A count of 1 gives the text of the key's one-form if it has one, such as
+            <code>TbStrings.FileUploadChosenOne</code>, and by default any other count gives the key's own text.
         </TbText>
-        <CodeBlock Label="Russian plurals from resource files" Code="@Plurals" />
+        <TbText>
+            Languages differ in which numbers share a form. The shipped localizer follows the CLDR plural rules:
+            <code>TbPluralRules.CategoryOf(count, culture)</code> gives a count's category, <code>Zero</code>,
+            <code>One</code>, <code>Two</code>, <code>Few</code>, <code>Many</code> or <code>Other</code>, and the
+            localizer reads the form named for it, such as <code>FileUpload.Chosen#one</code>, which French uses for 0.
+            When the key has no form for the category, or the category is <code>Other</code>, the localizer reads the
+            key's own text. A key with a one-form (<code>TbStrings.OneFormOf</code>) reads it for 1; a key without
+            one, such as <code>TbStrings.TransferListMoved</code>, reads its <code>#one</code> form, as for any other
+            count. The rules cover English, German, French, Spanish, Russian, Polish and Arabic.
+        </TbText>
+        <TbText>
+            The shipped localizer reads forms from <code>options.Strings</code> too, which the default
+            <code>TbLocalizer</code> doesn't. Once <code>options.Strings</code> overrides a key, the translation's
+            forms of that key are left out, so an app that runs in French alone and words a counted message its own
+            way sets the key, its one-form and its <code>#one</code> form together:
+        </TbText>
+        <CodeBlock Label="A counted message of your own, in French" Code="@PluralOverride" />
+        <TbText>
+            A localizer of your own can use the same rules in its <code>Plural</code>, and fall back on
+            <code>TbStrings.OneFormOf</code> for keys it hasn't translated.
+        </TbText>
+        <CodeBlock Label="Russian plurals in a localizer of your own" Code="@Plurals" />
 
         <DocsHeading Id="words-for-one-component" Text="Words for one component" Class="docs-section" />
         <ul>
@@ -97,6 +151,10 @@
             translated name the way a screen reader user would hear it.
         </TbText>
         <CodeBlock Label="A bUnit test" Code="@Test" />
+        <TbText>
+            To check the shipped translations, call <code>Services.AddTrailblazorLocalization()</code> in the test and
+            set <code>CultureInfo.CurrentUICulture</code> to a culture such as <code>de-DE</code> before rendering.
+        </TbText>
 
         <DocsHeading Id="keys" Text="Keys" Class="docs-section" />
         <div class="docs-api" tabindex="0" role="region" aria-label="Keys and their English text">
@@ -115,6 +173,14 @@
 
         <DocsHeading Id="api" Text="API" Class="docs-section" />
         <ApiTable Type="typeof(ITbLocalizer)" />
+        <TbText>
+            <code>Trailblazor.Localization</code> adds these. <code>CategoryOf</code> returns a
+            <code>PluralCategory</code>: <code>Zero</code>, <code>One</code>, <code>Two</code>, <code>Few</code>,
+            <code>Many</code> or <code>Other</code>.
+        </TbText>
+        <ApiTable Type="typeof(TrailblazorLocalizationServiceCollectionExtensions)" />
+        <ApiTable Type="typeof(TbResourceLocalizer)" />
+        <ApiTable Type="typeof(TbPluralRules)" />
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
@@ -150,36 +216,49 @@
         });
         """;
 
-    private const string Resources = """
-        public sealed class ResourceLocalizer(IStringLocalizer<TrailblazorText> text)
-            : ITbLocalizer
+    private const string Setup = """
+        builder.Services.AddTrailblazor();
+        builder.Services.AddTrailblazorLocalization();
+        """;
+
+    private const string OwnLocalizer = """
+        public sealed class PortugueseLocalizer : ITbLocalizer
         {
+            private static readonly Dictionary<string, string> Text = new()
+            {
+                [TbStrings.AlertClose] = "Fechar",
+                [TbStrings.PaginationNext] = "Próxima página",
+            };
+
             public string this[string key] =>
-                text[key] is { ResourceNotFound: false } found
-                    ? found.Value
-                    : TbStrings.English(key);
+                Text.GetValueOrDefault(key) ?? TbStrings.English(key);
         }
 
         // Program.cs
-        builder.Services.AddLocalization();
-        builder.Services.AddScoped<ITbLocalizer, ResourceLocalizer>();
+        builder.Services.AddScoped<ITbLocalizer, PortugueseLocalizer>();
         builder.Services.AddTrailblazor();
         """;
 
-    private const string Plurals = """
-        // In the ResourceLocalizer above, with each counted key's forms
-        // in the resources as Key.One, Key.Few and Key.Many.
-        public string Plural(string key, int count) =>
-            text[$"{key}.{FormOf(count)}"] is { ResourceNotFound: false } found
-                ? found.Value
-                : this[count == 1 ? TbStrings.OneFormOf(key) : key];
-
-        private static string FormOf(int count) => (count % 10, count % 100) switch
+    private const string PluralOverride = """
+        builder.Services.AddTrailblazor(options =>
         {
-            (1, not 11) => "One",
-            (>= 2 and <= 4, < 12 or > 14) => "Few",
-            _ => "Many",
-        };
+            options.Strings[TbStrings.FileUploadChosen] = "{0} documents choisis.";
+            options.Strings[TbStrings.FileUploadChosenOne] = "1 document choisi.";
+            options.Strings[$"{TbStrings.FileUploadChosen}#one"] = "{0} document choisi.";
+        });
+        builder.Services.AddTrailblazorLocalization();
+        """;
+
+    private const string Plurals = """
+        // In your own localizer, with each counted key's forms
+        // in Text as Key#one, Key#few and Key#many.
+        public string Plural(string key, int count)
+        {
+            var category = TbPluralRules.CategoryOf(count, CultureInfo.CurrentUICulture);
+            var form = $"{key}#{category.ToString().ToLowerInvariant()}";
+            return Text.GetValueOrDefault(form)
+                ?? this[count == 1 ? TbStrings.OneFormOf(key) : key];
+        }
         """;
 
     private const string OneComponent = """

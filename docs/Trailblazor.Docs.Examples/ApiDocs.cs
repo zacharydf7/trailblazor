@@ -373,9 +373,14 @@ public static partial class ApiDocs
 
     private static IReadOnlyDictionary<string, XElement> LoadSummaries()
     {
-        using var stream = typeof(ApiDocs).Assembly.GetManifestResourceStream("Api/Trailblazor.xml")
-            ?? throw new InvalidOperationException("The library's XML documentation isn't embedded.");
-        return XDocument.Load(stream).Descendants("member")
+        var assembly = typeof(ApiDocs).Assembly;
+        return new[] { "Api/Trailblazor.xml", "Api/Trailblazor.Localization.xml" }
+            .SelectMany(name =>
+            {
+                using var stream = assembly.GetManifestResourceStream(name)
+                    ?? throw new InvalidOperationException($"The library's XML documentation, {name}, isn't embedded.");
+                return XDocument.Load(stream).Descendants("member").ToList();
+            })
             .Where(member => member.Element("summary") is not null)
             .ToDictionary(member => (string)member.Attribute("name")!, member => member.Element("summary")!);
     }

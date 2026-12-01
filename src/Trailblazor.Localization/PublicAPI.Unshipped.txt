@@ -1,0 +1,17 @@
+#nullable enable
+Microsoft.Extensions.DependencyInjection.TrailblazorLocalizationServiceCollectionExtensions
+static Microsoft.Extensions.DependencyInjection.TrailblazorLocalizationServiceCollectionExtensions.AddTrailblazorLocalization(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+Trailblazor.PluralCategory
+Trailblazor.PluralCategory.Few = 3 -> Trailblazor.PluralCategory
+Trailblazor.PluralCategory.Many = 4 -> Trailblazor.PluralCategory
+Trailblazor.PluralCategory.One = 1 -> Trailblazor.PluralCategory
+Trailblazor.PluralCategory.Other = 5 -> Trailblazor.PluralCategory
+Trailblazor.PluralCategory.Two = 2 -> Trailblazor.PluralCategory
+Trailblazor.PluralCategory.Zero = 0 -> Trailblazor.PluralCategory
+Trailblazor.TbPluralRules
+static Trailblazor.TbPluralRules.CategoryOf(int count, System.Globalization.CultureInfo! culture) -> Trailblazor.PluralCategory
+Trailblazor.TbResourceLocalizer
+Trailblazor.TbResourceLocalizer.Plural(string! key, int count) -> string!
+Trailblazor.TbResourceLocalizer.TbResourceLocalizer(Microsoft.Extensions.Options.IOptions<Trailblazor.TrailblazorOptions!>! options) -> void
+Trailblazor.TbResourceLocalizer.this[string! key].get -> string!
+static Trailblazor.TbResourceLocalizer.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!
