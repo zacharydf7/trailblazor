@@ -14,18 +14,33 @@ public class TbPluralRulesTests
         AssertCategories(culture, (PluralCategory.One, ones), (PluralCategory.Other, others));
     }
 
-    [Fact]
-    public void CategoryOf_ShouldGiveOneForZeroAndOneAndManyForMillions_WhenGivenFrench()
+    [Theory]
+    [InlineData("fr-FR")]
+    [InlineData("pt-BR")]
+    public void CategoryOf_ShouldGiveOneForZeroAndOneAndManyForMillions_WhenGivenFrenchOrPortuguese(string culture)
     {
-        AssertCategories("fr-FR", (PluralCategory.One, [0, 1]), (PluralCategory.Many, [1_000_000, 3_000_000]),
+        AssertCategories(culture, (PluralCategory.One, [0, 1]), (PluralCategory.Many, [1_000_000, 3_000_000]),
             (PluralCategory.Other, [2, 21, 100, 1_000_001, 999_999]));
     }
 
-    [Fact]
-    public void CategoryOf_ShouldGiveOneOnlyForOneAndManyForMillions_WhenGivenSpanish()
+    [Theory]
+    [InlineData("es-ES")]
+    [InlineData("it-IT")]
+    [InlineData("pt-PT")]
+    public void CategoryOf_ShouldGiveOneOnlyForOneAndManyForMillions_WhenGivenSpanishItalianOrEuropeanPortuguese(
+        string culture)
     {
-        AssertCategories("es-ES", (PluralCategory.One, [1]), (PluralCategory.Many, [1_000_000]),
-            (PluralCategory.Other, [0, 2, 21]));
+        AssertCategories(culture, (PluralCategory.One, [1]), (PluralCategory.Many, [1_000_000, 3_000_000]),
+            (PluralCategory.Other, [0, 2, 21, 1_000_001]));
+    }
+
+    [Theory]
+    [InlineData("ja-JP")]
+    [InlineData("zh-Hans")]
+    [InlineData("zh-TW")]
+    public void CategoryOf_ShouldGiveOtherForEveryCount_WhenGivenJapaneseOrChinese(string culture)
+    {
+        AssertCategories(culture, (PluralCategory.Other, [0, 1, 2, 21, 1_000_000, 1_000_001]));
     }
 
     [Fact]

@@ -22,6 +22,12 @@ public class TbResourceLocalizerTests : BunitContext
     [InlineData("es-MX", "Página siguiente")]
     [InlineData("nl-BE", "Volgende pagina")]
     [InlineData("pl-PL", "Następna strona")]
+    [InlineData("it-IT", "Pagina successiva")]
+    [InlineData("pt-BR", "Próxima página")]
+    [InlineData("pt-PT", "Próxima página")]
+    [InlineData("ja-JP", "次のページ")]
+    [InlineData("zh-CN", "下一页")]
+    [InlineData("zh-SG", "下一页")]
     public void Indexer_ShouldGiveTheLanguagesText_WhenTheUICultureHasATranslation(string culture, string text)
     {
         UseCulture(culture);
@@ -31,7 +37,8 @@ public class TbResourceLocalizerTests : BunitContext
 
     [Theory]
     [InlineData("en-US")]
-    [InlineData("ja-JP")]
+    [InlineData("ko-KR")]
+    [InlineData("zh-TW")]
     [InlineData("")]
     public void Indexer_ShouldGiveEnglish_WhenTheUICultureHasNoTranslation(string culture)
     {
@@ -77,6 +84,45 @@ public class TbResourceLocalizerTests : BunitContext
             "Wybrano {0} plików."], chosen);
         Assert.Equal(["{0} element", "{0} elementy", "{0} elementów"],
             new[] { 1, 3, 12 }.Select(count => Localizer.Plural(TbStrings.TreeViewItemCount, count)));
+    }
+
+    [Fact]
+    public void Plural_ShouldTakeItaliansManyAndOneForms_WhenTheUICultureIsItalian()
+    {
+        UseCulture("it-IT");
+
+        Assert.Equal(["{0} file selezionati.", "1 file selezionato.", "{0} file selezionati.",
+            "{0} di file selezionati."],
+            new[] { 0, 1, 2, 1_000_000 }.Select(count => Localizer.Plural(TbStrings.FileUploadChosen, count)));
+        Assert.Equal(["{0} elemento", "{0} elementi"],
+            new[] { 1, 2 }.Select(count => Localizer.Plural(TbStrings.TreeViewItemCount, count)));
+    }
+
+    [Fact]
+    public void Plural_ShouldTakePortuguesesOneFormForZeroAndManyForm_WhenTheUICultureIsPortuguese()
+    {
+        UseCulture("pt-BR");
+
+        Assert.Equal(["{0} arquivo escolhido.", "1 arquivo escolhido.", "{0} arquivos escolhidos.",
+            "{0} de arquivos escolhidos."],
+            new[] { 0, 1, 2, 1_000_000 }.Select(count => Localizer.Plural(TbStrings.FileUploadChosen, count)));
+        Assert.Equal(["{0} item", "{0} item", "{0} itens"],
+            new[] { 0, 1, 2 }.Select(count => Localizer.Plural(TbStrings.TreeViewItemCount, count)));
+    }
+
+    // Japanese and Chinese have no #one forms, so a key without a one-form reads its own text for 1 too.
+    [Theory]
+    [InlineData("ja-JP", "1個のファイルを選択しました。", "{0}個のファイルを選択しました。", "{0}件の項目")]
+    [InlineData("zh-CN", "已选择 1 个文件。", "已选择 {0} 个文件。", "{0} 项")]
+    public void Plural_ShouldGiveTheOneFormForOneAndTheKeysTextOtherwise_WhenTheLanguageHasOneForm(string culture,
+        string one, string chosen, string items)
+    {
+        UseCulture(culture);
+
+        Assert.Equal([chosen, one, chosen, chosen],
+            new[] { 0, 1, 2, 1_000_000 }.Select(count => Localizer.Plural(TbStrings.FileUploadChosen, count)));
+        Assert.Equal([items, items],
+            new[] { 1, 2 }.Select(count => Localizer.Plural(TbStrings.TreeViewItemCount, count)));
     }
 
     [Fact]

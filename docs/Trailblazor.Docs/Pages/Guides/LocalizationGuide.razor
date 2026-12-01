@@ -58,6 +58,15 @@
             <li>Spanish (<code>es</code>)</li>
             <li>Dutch (<code>nl</code>)</li>
             <li>Polish (<code>pl</code>)</li>
+            <li>Italian (<code>it</code>)</li>
+            <li>
+                Portuguese (<code>pt</code>), as spoken in Brazil. <code>pt-PT</code> reads the same text, with
+                Portugal's plural rule.
+            </li>
+            <li>Japanese (<code>ja</code>)</li>
+            <li>
+                Simplified Chinese (<code>zh-Hans</code>), which <code>zh-CN</code> and <code>zh-SG</code> read
+            </li>
         </ul>
         <DocsCallout Title="Machine-assisted">
             The translations were machine-assisted, and no native speaker has reviewed them. Set a key in
@@ -119,7 +128,9 @@
             When the key has no form for the category, or the category is <code>Other</code>, the localizer reads the
             key's own text. A key with a one-form (<code>TbStrings.OneFormOf</code>) reads it for 1; a key without
             one, such as <code>TbStrings.TransferListMoved</code>, reads its <code>#one</code> form, as for any other
-            count. The rules cover English, German, Dutch, French, Spanish, Russian, Polish and Arabic.
+            count. Japanese and Chinese use one form for every count, so their category is always <code>Other</code>,
+            but a key's one-form still answers for 1. The rules cover English, German, Dutch, French, Spanish,
+            Italian, Portuguese, Russian, Polish, Arabic, Japanese and Chinese.
         </TbText>
         <TbText>
             The shipped localizer reads forms from <code>options.Strings</code> too, which the default

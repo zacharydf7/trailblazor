@@ -26,8 +26,9 @@ public enum PluralCategory
 }
 
 /// <summary>The CLDR plural rules for whole numbers, which <see cref="TbResourceLocalizer"/> uses to choose a counted
-/// message's form. They cover English, German, Dutch, French, Spanish, Russian, Polish and Arabic; any other language
-/// takes English's rule, one for 1 and other for the rest.</summary>
+/// message's form. They cover English, German, Dutch, French, Spanish, Italian, Portuguese (with Portugal's own rule
+/// for <c>pt-PT</c>), Russian, Polish, Arabic, Japanese and Chinese; any other language takes English's rule, one for 1
+/// and other for the rest.</summary>
 public static class TbPluralRules
 {
     /// <summary>The category <paramref name="count"/> takes in <paramref name="culture"/>'s language, such as
@@ -37,10 +38,14 @@ public static class TbPluralRules
     {
         ArgumentNullException.ThrowIfNull(culture);
         var n = Math.Abs((long)count);
-        return culture.TwoLetterISOLanguageName switch
+        // CLDR gives pt-PT Spanish's rule; other regions, such as pt-AO, take pt's, as .NET's Parent sends them to pt.
+        var language = culture.Name == "pt-PT" ? culture.Name : culture.TwoLetterISOLanguageName;
+        return language switch
         {
-            "fr" => n is 0 or 1 ? PluralCategory.One : IsMillions(n) ? PluralCategory.Many : PluralCategory.Other,
-            "es" => n == 1 ? PluralCategory.One : IsMillions(n) ? PluralCategory.Many : PluralCategory.Other,
+            "fr" or "pt" => n is 0 or 1 ? PluralCategory.One
+                : IsMillions(n) ? PluralCategory.Many : PluralCategory.Other,
+            "es" or "it" or "pt-PT" => n == 1 ? PluralCategory.One
+                : IsMillions(n) ? PluralCategory.Many : PluralCategory.Other,
             "ru" => (n % 10, n % 100) switch
             {
                 (1, not 11) => PluralCategory.One,
@@ -64,10 +69,12 @@ public static class TbPluralRules
                     _ => PluralCategory.Other,
                 },
             },
+            "ja" or "zh" => PluralCategory.Other,
             _ => n == 1 ? PluralCategory.One : PluralCategory.Other,
         };
     }
 
-    // French's and Spanish's "many" is for whole millions, which take "de": "1 000 000 de fichiers".
+    // The "many" of French, Spanish, Italian and Portuguese is for whole millions, which take "de" or "di":
+    // "1 000 000 de fichiers".
     private static bool IsMillions(long n) => n != 0 && n % 1_000_000 == 0;
 }

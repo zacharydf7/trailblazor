@@ -1,0 +1,2270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese (ja) text for Trailblazor's built-in strings, keyed by TbStrings. Machine-assisted: no native
+     speaker has reviewed it yet. CONTRIBUTING.md says how to correct it and how to add a new key. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Alert.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Banner.Label" xml:space="preserve">
+    <value>お知らせ</value>
+  </data>
+  <data name="Banner.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Carousel.Previous" xml:space="preserve">
+    <value>前のスライド</value>
+  </data>
+  <data name="Carousel.Next" xml:space="preserve">
+    <value>次のスライド</value>
+  </data>
+  <data name="Carousel.Slide" xml:space="preserve">
+    <value>スライド{0}</value>
+  </data>
+  <data name="Carousel.SlideOf" xml:space="preserve">
+    <value>{1}枚中{0}枚目</value>
+  </data>
+  <data name="Carousel.Stop" xml:space="preserve">
+    <value>スライドの自動切り替えを停止</value>
+  </data>
+  <data name="Carousel.Start" xml:space="preserve">
+    <value>スライドの自動切り替えを開始</value>
+  </data>
+  <data name="Carousel.Picker" xml:space="preserve">
+    <value>表示するスライドを選択</value>
+  </data>
+  <data name="Chart.Table" xml:space="preserve">
+    <value>データテーブル</value>
+  </data>
+  <data name="Chart.Empty" xml:space="preserve">
+    <value>データがありません</value>
+  </data>
+  <data name="Chart.AllHidden" xml:space="preserve">
+    <value>すべての系列が非表示です</value>
+  </data>
+  <data name="Chart.Hidden" xml:space="preserve">
+    <value>（非表示）</value>
+  </data>
+  <data name="Chart.Summary" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Chart.Point" xml:space="preserve">
+    <value>{0}、{1}: {2}、{4}個中{3}個目</value>
+  </data>
+  <data name="Chart.NoValue" xml:space="preserve">
+    <value>値なし</value>
+  </data>
+  <data name="Chart.Bars" xml:space="preserve">
+    <value>棒グラフ</value>
+  </data>
+  <data name="Chart.Lines" xml:space="preserve">
+    <value>折れ線グラフ</value>
+  </data>
+  <data name="Chart.Areas" xml:space="preserve">
+    <value>面グラフ</value>
+  </data>
+  <data name="Chart.Scatter" xml:space="preserve">
+    <value>散布図</value>
+  </data>
+  <data name="Chart.ReferenceLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Chart.ReferenceBand" xml:space="preserve">
+    <value>{0}: {1}～{2}</value>
+  </data>
+  <data name="Chart.ZoomIn" xml:space="preserve">
+    <value>ズームイン</value>
+  </data>
+  <data name="Chart.ZoomOut" xml:space="preserve">
+    <value>ズームアウト</value>
+  </data>
+  <data name="Chart.MoveBack" xml:space="preserve">
+    <value>前へ移動</value>
+  </data>
+  <data name="Chart.MoveForward" xml:space="preserve">
+    <value>次へ移動</value>
+  </data>
+  <data name="Chart.ShowAll" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
+  <data name="Chart.View" xml:space="preserve">
+    <value>{0}～{1}を表示中</value>
+  </data>
+  <data name="Chart.BarsAndLines" xml:space="preserve">
+    <value>棒グラフと折れ線グラフ</value>
+  </data>
+  <data name="Chart.Pie" xml:space="preserve">
+    <value>円グラフ</value>
+  </data>
+  <data name="Chart.Donut" xml:space="preserve">
+    <value>ドーナツグラフ</value>
+  </data>
+  <data name="Chart.Slice" xml:space="preserve">
+    <value>{0}: {1}、{3}個中{2}個目</value>
+  </data>
+  <data name="Chart.ValueAndShare" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="Chart.Value" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="Chart.Share" xml:space="preserve">
+    <value>割合</value>
+  </data>
+  <data name="Gauge.NoValue" xml:space="preserve">
+    <value>値なし</value>
+  </data>
+  <data name="Gauge.ValueInRange" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="Gauge.ValueWithTarget" xml:space="preserve">
+    <value>{0}、目標{1}</value>
+  </data>
+  <data name="Chat.Message" xml:space="preserve">
+    <value>メッセージ</value>
+  </data>
+  <data name="Chat.Send" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="Chat.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Chat.Sending" xml:space="preserve">
+    <value>送信中…</value>
+  </data>
+  <data name="Chat.Sent" xml:space="preserve">
+    <value>送信済み</value>
+  </data>
+  <data name="Chat.NotSent" xml:space="preserve">
+    <value>未送信</value>
+  </data>
+  <data name="Chat.Retry" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="Chat.SendFailed" xml:space="preserve">
+    <value>メッセージを送信できませんでした。</value>
+  </data>
+  <data name="Chat.Attach" xml:space="preserve">
+    <value>ファイルを添付</value>
+  </data>
+  <data name="Chat.Attachments" xml:space="preserve">
+    <value>添付ファイル</value>
+  </data>
+  <data name="Chat.Suggestions" xml:space="preserve">
+    <value>提案</value>
+  </data>
+  <data name="Chat.Typing" xml:space="preserve">
+    <value>{0}が入力しています…</value>
+  </data>
+  <data name="Chat.TypingMany" xml:space="preserve">
+    <value>{0}と{1}が入力しています…</value>
+  </data>
+  <data name="Chat.Newest" xml:space="preserve">
+    <value>最新のメッセージ</value>
+  </data>
+  <data name="Chat.Messages" xml:space="preserve">
+    <value>メッセージ</value>
+  </data>
+  <data name="AiPrompt.Generate" xml:space="preserve">
+    <value>生成</value>
+  </data>
+  <data name="AiPrompt.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="AiPrompt.Suggestions" xml:space="preserve">
+    <value>提案</value>
+  </data>
+  <data name="AiPrompt.Responses" xml:space="preserve">
+    <value>応答</value>
+  </data>
+  <data name="AiPrompt.Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="AiPrompt.Retry" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="AiPrompt.Insert" xml:space="preserve">
+    <value>挿入</value>
+  </data>
+  <data name="AiPrompt.Generating" xml:space="preserve">
+    <value>応答を生成しています</value>
+  </data>
+  <data name="AiPrompt.Done" xml:space="preserve">
+    <value>応答の準備ができました</value>
+  </data>
+  <data name="AiPrompt.Stopped" xml:space="preserve">
+    <value>応答を停止しました</value>
+  </data>
+  <data name="AiPrompt.Failed" xml:space="preserve">
+    <value>応答を生成できませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="AiPrompt.Copied" xml:space="preserve">
+    <value>コピーしました</value>
+  </data>
+  <data name="AiPrompt.Accept" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="AiPrompt.Reject" xml:space="preserve">
+    <value>破棄</value>
+  </data>
+  <data name="AiPrompt.Original" xml:space="preserve">
+    <value>元のテキスト</value>
+  </data>
+  <data name="AiPrompt.Suggested" xml:space="preserve">
+    <value>提案</value>
+  </data>
+  <data name="Kanban.Count" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="Kanban.Full" xml:space="preserve">
+    <value>{0}は上限の{1}に達しています。</value>
+  </data>
+  <data name="Kanban.AtMinimum" xml:space="preserve">
+    <value>{0}は最小数の{1}を下回ることはできません。</value>
+  </data>
+  <data name="Kanban.Under" xml:space="preserve">
+    <value>最小数の{0}を下回っています</value>
+  </data>
+  <data name="Kanban.OverLimit" xml:space="preserve">
+    <value>{0}は上限の{1}を超えています。</value>
+  </data>
+  <data name="Kanban.UnderMinimum" xml:space="preserve">
+    <value>{0}は最小数の{1}を下回っています。</value>
+  </data>
+  <data name="Kanban.Select" xml:space="preserve">
+    <value>{0}を選択</value>
+  </data>
+  <data name="Kanban.Selected" xml:space="preserve">
+    <value>{0}を選択しました。</value>
+  </data>
+  <data name="Kanban.Deselected" xml:space="preserve">
+    <value>{0}の選択を解除しました。</value>
+  </data>
+  <data name="Kanban.Cards" xml:space="preserve">
+    <value>{0}のカード</value>
+  </data>
+  <data name="Cascader.More" xml:space="preserve">
+    <value>{0}、さらに選択肢があります</value>
+  </data>
+  <data name="Cascader.Results" xml:space="preserve">
+    <value>結果: {0}件</value>
+  </data>
+  <data name="Cascader.NoResults" xml:space="preserve">
+    <value>一致する項目はありません</value>
+  </data>
+  <data name="Cascader.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="MentionInput.Suggestions" xml:space="preserve">
+    <value>候補: {0}件</value>
+  </data>
+  <data name="MentionInput.SearchFailed" xml:space="preserve">
+    <value>候補を読み込めませんでした。</value>
+  </data>
+  <data name="Lightbox.Previous" xml:space="preserve">
+    <value>前の画像</value>
+  </data>
+  <data name="Lightbox.Next" xml:space="preserve">
+    <value>次の画像</value>
+  </data>
+  <data name="Lightbox.ZoomIn" xml:space="preserve">
+    <value>ズームイン</value>
+  </data>
+  <data name="Lightbox.ZoomOut" xml:space="preserve">
+    <value>ズームアウト</value>
+  </data>
+  <data name="Lightbox.Fit" xml:space="preserve">
+    <value>ウィンドウに合わせる</value>
+  </data>
+  <data name="Lightbox.RotateLeft" xml:space="preserve">
+    <value>左に回転</value>
+  </data>
+  <data name="Lightbox.RotateRight" xml:space="preserve">
+    <value>右に回転</value>
+  </data>
+  <data name="Lightbox.Position" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="Lightbox.Shown" xml:space="preserve">
+    <value>{0}、{2}枚中{1}枚目</value>
+  </data>
+  <data name="Lightbox.Zoom" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="AppShell.Menu" xml:space="preserve">
+    <value>ナビゲーション</value>
+  </data>
+  <data name="AppShell.Navigation" xml:space="preserve">
+    <value>メイン</value>
+  </data>
+  <data name="AppShell.Aside" xml:space="preserve">
+    <value>サイドパネル</value>
+  </data>
+  <data name="AppShell.SkipToContent" xml:space="preserve">
+    <value>コンテンツにスキップ</value>
+  </data>
+  <data name="Autocomplete.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="Autocomplete.Searching" xml:space="preserve">
+    <value>検索中…</value>
+  </data>
+  <data name="Autocomplete.NoResults" xml:space="preserve">
+    <value>一致する項目はありません</value>
+  </data>
+  <data name="Autocomplete.SearchFailed" xml:space="preserve">
+    <value>候補を読み込めませんでした。</value>
+  </data>
+  <data name="Autocomplete.TypeToSearch" xml:space="preserve">
+    <value>入力して検索</value>
+  </data>
+  <data name="Autocomplete.Results" xml:space="preserve">
+    <value>候補: {0}件</value>
+  </data>
+  <data name="AvatarGroup.More" xml:space="preserve">
+    <value>ほか{0}人</value>
+  </data>
+  <data name="Breadcrumbs.Navigation" xml:space="preserve">
+    <value>パンくずリスト</value>
+  </data>
+  <data name="Breadcrumbs.More" xml:space="preserve">
+    <value>ほかの階層</value>
+  </data>
+  <data name="Chip.Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Chip.RemoveNamed" xml:space="preserve">
+    <value>{0}を削除</value>
+  </data>
+  <data name="CommandPalette.Label" xml:space="preserve">
+    <value>コマンドパレット</value>
+  </data>
+  <data name="CommandPalette.Placeholder" xml:space="preserve">
+    <value>コマンドを入力するか検索</value>
+  </data>
+  <data name="CommandPalette.NoResults" xml:space="preserve">
+    <value>一致するコマンドはありません</value>
+  </data>
+  <data name="CommandPalette.Results" xml:space="preserve">
+    <value>結果: {0}件</value>
+  </data>
+  <data name="CommandPalette.Shortcut" xml:space="preserve">
+    <value>コマンドを検索</value>
+  </data>
+  <data name="HotkeysHelp.Title" xml:space="preserve">
+    <value>キーボードショートカット</value>
+  </data>
+  <data name="HotkeysHelp.Show" xml:space="preserve">
+    <value>キーボードショートカットを表示</value>
+  </data>
+  <data name="HotkeysHelp.General" xml:space="preserve">
+    <value>全般</value>
+  </data>
+  <data name="HotkeysHelp.Keys" xml:space="preserve">
+    <value>キー</value>
+  </data>
+  <data name="HotkeysHelp.Action" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="HotkeysHelp.Or" xml:space="preserve">
+    <value>または</value>
+  </data>
+  <data name="LeaveGuard.Title" xml:space="preserve">
+    <value>このページを離れますか？</value>
+  </data>
+  <data name="LeaveGuard.Message" xml:space="preserve">
+    <value>変更内容は保存されません。</value>
+  </data>
+  <data name="LeaveGuard.Leave" xml:space="preserve">
+    <value>離れる</value>
+  </data>
+  <data name="LeaveGuard.Stay" xml:space="preserve">
+    <value>とどまる</value>
+  </data>
+  <data name="ColorPicker.Open" xml:space="preserve">
+    <value>色を選択</value>
+  </data>
+  <data name="ColorPicker.Eyedropper" xml:space="preserve">
+    <value>画面から色を選択</value>
+  </data>
+  <data name="ColorPicker.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="ColorPicker.Swatches" xml:space="preserve">
+    <value>スウォッチ</value>
+  </data>
+  <data name="ColorPicker.Hue" xml:space="preserve">
+    <value>色相</value>
+  </data>
+  <data name="ColorPicker.Saturation" xml:space="preserve">
+    <value>彩度</value>
+  </data>
+  <data name="ColorPicker.Brightness" xml:space="preserve">
+    <value>明度</value>
+  </data>
+  <data name="ColorPicker.Alpha" xml:space="preserve">
+    <value>不透明度</value>
+  </data>
+  <data name="ColorPicker.Red" xml:space="preserve">
+    <value>赤</value>
+  </data>
+  <data name="ColorPicker.Green" xml:space="preserve">
+    <value>緑</value>
+  </data>
+  <data name="ColorPicker.Blue" xml:space="preserve">
+    <value>青</value>
+  </data>
+  <data name="ColorPicker.BadColor" xml:space="preserve">
+    <value>色は#RRGGBBの形式で入力してください。</value>
+  </data>
+  <data name="ColorPicker.NotInPalette" xml:space="preserve">
+    <value>パレットの色から選択してください。</value>
+  </data>
+  <data name="Calendar.PreviousMonth" xml:space="preserve">
+    <value>前の月</value>
+  </data>
+  <data name="Calendar.NextMonth" xml:space="preserve">
+    <value>次の月</value>
+  </data>
+  <data name="Calendar.PreviousYear" xml:space="preserve">
+    <value>前の年</value>
+  </data>
+  <data name="Calendar.NextYear" xml:space="preserve">
+    <value>次の年</value>
+  </data>
+  <data name="Calendar.PreviousDecade" xml:space="preserve">
+    <value>前の10年</value>
+  </data>
+  <data name="Calendar.NextDecade" xml:space="preserve">
+    <value>次の10年</value>
+  </data>
+  <data name="Calendar.ChooseMonth" xml:space="preserve">
+    <value>{0}、月を選択</value>
+  </data>
+  <data name="Calendar.ChooseYear" xml:space="preserve">
+    <value>{0}、年を選択</value>
+  </data>
+  <data name="Calendar.WeekShort" xml:space="preserve">
+    <value>週</value>
+  </data>
+  <data name="Calendar.Week" xml:space="preserve">
+    <value>週</value>
+  </data>
+  <data name="Calendar.WeekNumber" xml:space="preserve">
+    <value>第{0}週</value>
+  </data>
+  <data name="Calendar.Selected" xml:space="preserve">
+    <value>選択済み</value>
+  </data>
+  <data name="DatePicker.Open" xml:space="preserve">
+    <value>日付を選択</value>
+  </data>
+  <data name="DatePicker.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="DatePicker.BadDate" xml:space="preserve">
+    <value>日付は{0}の形式で入力してください。</value>
+  </data>
+  <data name="Date.HintDay" xml:space="preserve">
+    <value>D</value>
+  </data>
+  <data name="Date.HintMonth" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="Date.HintYear" xml:space="preserve">
+    <value>Y</value>
+  </data>
+  <data name="Value.Empty" xml:space="preserve">
+    <value>未設定</value>
+  </data>
+  <data name="Timestamp.Zone" xml:space="preserve">
+    <value>UTC{0}</value>
+  </data>
+  <data name="Timestamp.JustNow" xml:space="preserve">
+    <value>たった今</value>
+  </data>
+  <data name="Timestamp.MinutesAgo" xml:space="preserve">
+    <value>{0}分前</value>
+  </data>
+  <data name="Timestamp.MinutesAgoOne" xml:space="preserve">
+    <value>1分前</value>
+  </data>
+  <data name="Timestamp.InMinutes" xml:space="preserve">
+    <value>{0}分後</value>
+  </data>
+  <data name="Timestamp.InMinutesOne" xml:space="preserve">
+    <value>1分後</value>
+  </data>
+  <data name="Timestamp.HoursAgo" xml:space="preserve">
+    <value>{0}時間前</value>
+  </data>
+  <data name="Timestamp.HoursAgoOne" xml:space="preserve">
+    <value>1時間前</value>
+  </data>
+  <data name="Timestamp.InHours" xml:space="preserve">
+    <value>{0}時間後</value>
+  </data>
+  <data name="Timestamp.InHoursOne" xml:space="preserve">
+    <value>1時間後</value>
+  </data>
+  <data name="Timestamp.DaysAgo" xml:space="preserve">
+    <value>{0}日前</value>
+  </data>
+  <data name="Timestamp.DaysAgoOne" xml:space="preserve">
+    <value>1日前</value>
+  </data>
+  <data name="Timestamp.InDays" xml:space="preserve">
+    <value>{0}日後</value>
+  </data>
+  <data name="Timestamp.InDaysOne" xml:space="preserve">
+    <value>1日後</value>
+  </data>
+  <data name="Timestamp.MonthsAgo" xml:space="preserve">
+    <value>{0}か月前</value>
+  </data>
+  <data name="Timestamp.MonthsAgoOne" xml:space="preserve">
+    <value>1か月前</value>
+  </data>
+  <data name="Timestamp.InMonths" xml:space="preserve">
+    <value>{0}か月後</value>
+  </data>
+  <data name="Timestamp.InMonthsOne" xml:space="preserve">
+    <value>1か月後</value>
+  </data>
+  <data name="Timestamp.YearsAgo" xml:space="preserve">
+    <value>{0}年前</value>
+  </data>
+  <data name="Timestamp.YearsAgoOne" xml:space="preserve">
+    <value>1年前</value>
+  </data>
+  <data name="Timestamp.InYears" xml:space="preserve">
+    <value>{0}年後</value>
+  </data>
+  <data name="Timestamp.InYearsOne" xml:space="preserve">
+    <value>1年後</value>
+  </data>
+  <data name="Countdown.GoNow" xml:space="preserve">
+    <value>今すぐ移動</value>
+  </data>
+  <data name="Countdown.Stay" xml:space="preserve">
+    <value>このページにとどまる</value>
+  </data>
+  <data name="Countdown.Stayed" xml:space="preserve">
+    <value>このページにとどまりました</value>
+  </data>
+  <data name="Countdown.Seconds" xml:space="preserve">
+    <value>{0}秒</value>
+  </data>
+  <data name="Countdown.SecondsOne" xml:space="preserve">
+    <value>1秒</value>
+  </data>
+  <data name="Countdown.Minutes" xml:space="preserve">
+    <value>{0}分</value>
+  </data>
+  <data name="Countdown.MinutesOne" xml:space="preserve">
+    <value>1分</value>
+  </data>
+  <data name="ValidationSummary.Title" xml:space="preserve">
+    <value>続行するには、次の項目を修正してください</value>
+  </data>
+  <data name="CopyButton.Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="CopyButton.Copied" xml:space="preserve">
+    <value>コピーしました</value>
+  </data>
+  <data name="CopyButton.Failed" xml:space="preserve">
+    <value>コピーできませんでした</value>
+  </data>
+  <data name="DatePicker.Unavailable" xml:space="preserve">
+    <value>{0}は選択できません。</value>
+  </data>
+  <data name="TimePicker.OutOfRange" xml:space="preserve">
+    <value>{0}～{1}の時刻を選択してください。</value>
+  </data>
+  <data name="TimePicker.AtLeast" xml:space="preserve">
+    <value>{0}以降を選択してください。</value>
+  </data>
+  <data name="TimePicker.AtMost" xml:space="preserve">
+    <value>{0}以前を選択してください。</value>
+  </data>
+  <data name="TimePicker.Open" xml:space="preserve">
+    <value>時刻を選択</value>
+  </data>
+  <data name="DateTimePicker.Date" xml:space="preserve">
+    <value>日付</value>
+  </data>
+  <data name="DateTimePicker.Time" xml:space="preserve">
+    <value>時刻</value>
+  </data>
+  <data name="DateTimePicker.OutOfRange" xml:space="preserve">
+    <value>{0}～{1}の日時を選択してください。</value>
+  </data>
+  <data name="DateRangePicker.Start" xml:space="preserve">
+    <value>開始日</value>
+  </data>
+  <data name="DateRangePicker.End" xml:space="preserve">
+    <value>終了日</value>
+  </data>
+  <data name="DateRangePicker.InRange" xml:space="preserve">
+    <value>範囲内</value>
+  </data>
+  <data name="DateRangePicker.Open" xml:space="preserve">
+    <value>期間を選択</value>
+  </data>
+  <data name="DateRangePicker.PreviousMonth" xml:space="preserve">
+    <value>前の月</value>
+  </data>
+  <data name="DateRangePicker.NextMonth" xml:space="preserve">
+    <value>次の月</value>
+  </data>
+  <data name="DateRangePicker.Presets" xml:space="preserve">
+    <value>プリセット</value>
+  </data>
+  <data name="DateRangePicker.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="DateRangePicker.ChooseEnd" xml:space="preserve">
+    <value>続けて終了日を選択してください。</value>
+  </data>
+  <data name="DateRangePicker.Chosen" xml:space="preserve">
+    <value>{0}～{1}</value>
+  </data>
+  <data name="DateRangePicker.BadStart" xml:space="preserve">
+    <value>開始日は{0}の形式で入力してください。</value>
+  </data>
+  <data name="DateRangePicker.BadEnd" xml:space="preserve">
+    <value>終了日は{0}の形式で入力してください。</value>
+  </data>
+  <data name="DateRangePicker.Unavailable" xml:space="preserve">
+    <value>{0}は選択できません。</value>
+  </data>
+  <data name="DateRangePicker.EndBeforeStart" xml:space="preserve">
+    <value>終了日が開始日より前になっています。</value>
+  </data>
+  <data name="DateRangePicker.TooShort" xml:space="preserve">
+    <value>期間は{0}日以上にしてください。</value>
+  </data>
+  <data name="DateRangePicker.TooShortOne" xml:space="preserve">
+    <value>期間は1日以上にしてください。</value>
+  </data>
+  <data name="DateRangePicker.TooLong" xml:space="preserve">
+    <value>期間は{0}日以内にしてください。</value>
+  </data>
+  <data name="DateRangePicker.TooLongOne" xml:space="preserve">
+    <value>期間は1日以内にしてください。</value>
+  </data>
+  <data name="Dialog.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Dialog.Minimize" xml:space="preserve">
+    <value>最小化</value>
+  </data>
+  <data name="Dialog.Maximize" xml:space="preserve">
+    <value>最大化</value>
+  </data>
+  <data name="Dialog.Restore" xml:space="preserve">
+    <value>元のサイズに戻す</value>
+  </data>
+  <data name="Dialog.Move" xml:space="preserve">
+    <value>移動</value>
+  </data>
+  <data name="Dialog.MoveHint" xml:space="preserve">
+    <value>方向キーでダイアログを移動します。</value>
+  </data>
+  <data name="Dialog.Resize" xml:space="preserve">
+    <value>サイズ変更</value>
+  </data>
+  <data name="Dialog.ResizeHint" xml:space="preserve">
+    <value>方向キーでダイアログのサイズを変更します。</value>
+  </data>
+  <data name="Dialog.Position.Center" xml:space="preserve">
+    <value>中央</value>
+  </data>
+  <data name="Dialog.Position.Top" xml:space="preserve">
+    <value>上部</value>
+  </data>
+  <data name="Dialog.Position.Bottom" xml:space="preserve">
+    <value>下部</value>
+  </data>
+  <data name="Dialog.Position.Start" xml:space="preserve">
+    <value>開始側</value>
+  </data>
+  <data name="Dialog.Position.End" xml:space="preserve">
+    <value>終了側</value>
+  </data>
+  <data name="Dialog.Position.TopStart" xml:space="preserve">
+    <value>上部の開始側</value>
+  </data>
+  <data name="Dialog.Position.TopEnd" xml:space="preserve">
+    <value>上部の終了側</value>
+  </data>
+  <data name="Dialog.Position.BottomStart" xml:space="preserve">
+    <value>下部の開始側</value>
+  </data>
+  <data name="Dialog.Position.BottomEnd" xml:space="preserve">
+    <value>下部の終了側</value>
+  </data>
+  <data name="Dialog.Size.Small" xml:space="preserve">
+    <value>小</value>
+  </data>
+  <data name="Dialog.Size.Medium" xml:space="preserve">
+    <value>中</value>
+  </data>
+  <data name="Dialog.Size.Large" xml:space="preserve">
+    <value>大</value>
+  </data>
+  <data name="Dialog.Size.ExtraLarge" xml:space="preserve">
+    <value>特大</value>
+  </data>
+  <data name="Dialog.Confirm" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Field.Invalid" xml:space="preserve">
+    <value>{0}が無効です。</value>
+  </data>
+  <data name="Field.Required" xml:space="preserve">
+    <value>{0}は必須です。</value>
+  </data>
+  <data name="Field.Unnamed" xml:space="preserve">
+    <value>このフィールド</value>
+  </data>
+  <data name="Field.RequiredMark" xml:space="preserve">
+    <value>必須</value>
+  </data>
+  <data name="Field.Checking" xml:space="preserve">
+    <value>確認中…</value>
+  </data>
+  <data name="FileUpload.Zone" xml:space="preserve">
+    <value>ファイルをここにドロップするか、クリックして選択してください。</value>
+  </data>
+  <data name="FileUpload.Choose" xml:space="preserve">
+    <value>ファイルを選択</value>
+  </data>
+  <data name="FileUpload.ZoneFolder" xml:space="preserve">
+    <value>フォルダーをここにドロップするか、クリックして選択してください。</value>
+  </data>
+  <data name="FileUpload.ChooseFolder" xml:space="preserve">
+    <value>フォルダーを選択</value>
+  </data>
+  <data name="FileUpload.Remove" xml:space="preserve">
+    <value>{0}を削除</value>
+  </data>
+  <data name="FileUpload.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="FileUpload.Chosen" xml:space="preserve">
+    <value>{0}個のファイルを選択しました。</value>
+  </data>
+  <data name="FileUpload.ChosenOne" xml:space="preserve">
+    <value>1個のファイルを選択しました。</value>
+  </data>
+  <data name="FileUpload.WrongType" xml:space="preserve">
+    <value>{0}は許可されたファイルの種類（{1}）ではありません。</value>
+  </data>
+  <data name="FileUpload.TooLarge" xml:space="preserve">
+    <value>{0}は{1}を超えています。</value>
+  </data>
+  <data name="FileUpload.AlreadyListed" xml:space="preserve">
+    <value>{0}は既に一覧にあります。</value>
+  </data>
+  <data name="FileUpload.Bytes" xml:space="preserve">
+    <value>{0} B</value>
+  </data>
+  <data name="FileUpload.Kilobytes" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="FileUpload.Megabytes" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="FileUpload.Gigabytes" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="FileUpload.TooMany" xml:space="preserve">
+    <value>選択できるファイルは{0}個までです。</value>
+  </data>
+  <data name="FileUpload.TooManyOne" xml:space="preserve">
+    <value>ファイルは1個だけ選択してください。</value>
+  </data>
+  <data name="FileUpload.Upload" xml:space="preserve">
+    <value>アップロード</value>
+  </data>
+  <data name="FileUpload.Uploading" xml:space="preserve">
+    <value>{0}をアップロード中</value>
+  </data>
+  <data name="FileUpload.Cancel" xml:space="preserve">
+    <value>{0}のアップロードをキャンセル</value>
+  </data>
+  <data name="FileUpload.Retry" xml:space="preserve">
+    <value>{0}を再試行</value>
+  </data>
+  <data name="FileUpload.Uploaded" xml:space="preserve">
+    <value>アップロード済み</value>
+  </data>
+  <data name="FileUpload.Failed" xml:space="preserve">
+    <value>アップロードできませんでした</value>
+  </data>
+  <data name="FileUpload.Canceled" xml:space="preserve">
+    <value>キャンセル済み</value>
+  </data>
+  <data name="FileUpload.FileUploaded" xml:space="preserve">
+    <value>{0}をアップロードしました。</value>
+  </data>
+  <data name="FileUpload.FileFailed" xml:space="preserve">
+    <value>{0}をアップロードできませんでした。</value>
+  </data>
+  <data name="Label.Info" xml:space="preserve">
+    <value>{0}に関する情報</value>
+  </data>
+  <data name="ListBox.Empty" xml:space="preserve">
+    <value>選択できる項目はありません</value>
+  </data>
+  <data name="ListBox.SelectedCount" xml:space="preserve">
+    <value>{0}件選択済み</value>
+  </data>
+  <data name="TransferList.Available" xml:space="preserve">
+    <value>選択可能</value>
+  </data>
+  <data name="TransferList.Chosen" xml:space="preserve">
+    <value>選択済み</value>
+  </data>
+  <data name="TransferList.Move" xml:space="preserve">
+    <value>{0}に移動</value>
+  </data>
+  <data name="TransferList.MoveAll" xml:space="preserve">
+    <value>すべて{0}に移動</value>
+  </data>
+  <data name="TransferList.Moved" xml:space="preserve">
+    <value>{0}件の項目を{1}に移動しました</value>
+  </data>
+  <data name="CodeField.Incomplete" xml:space="preserve">
+    <value>{0}には{1}文字すべてを入力してください。</value>
+  </data>
+  <data name="CodeField.IncompleteOne" xml:space="preserve">
+    <value>{0}には1文字を入力してください。</value>
+  </data>
+  <data name="CodeField.Digits" xml:space="preserve">
+    <value>{0}桁</value>
+  </data>
+  <data name="CodeField.DigitsOne" xml:space="preserve">
+    <value>1桁</value>
+  </data>
+  <data name="CodeField.Characters" xml:space="preserve">
+    <value>{0}文字</value>
+  </data>
+  <data name="CodeField.CharactersOne" xml:space="preserve">
+    <value>1文字</value>
+  </data>
+  <data name="TransferList.Filter" xml:space="preserve">
+    <value>{0}をフィルター</value>
+  </data>
+  <data name="PropertyGrid.Search" xml:space="preserve">
+    <value>プロパティを検索</value>
+  </data>
+  <data name="NewTabHint" xml:space="preserve">
+    <value>新しいタブで開きます</value>
+  </data>
+  <data name="NumberField.Decrease" xml:space="preserve">
+    <value>減らす</value>
+  </data>
+  <data name="NumberField.Increase" xml:space="preserve">
+    <value>増やす</value>
+  </data>
+  <data name="NumberField.NotANumber" xml:space="preserve">
+    <value>{0}には数値を入力してください。</value>
+  </data>
+  <data name="NumberField.Range" xml:space="preserve">
+    <value>{0}には{1}～{2}の値を入力してください。</value>
+  </data>
+  <data name="NumberField.AtLeast" xml:space="preserve">
+    <value>{0}には{1}以上の値を入力してください。</value>
+  </data>
+  <data name="NumberField.AtMost" xml:space="preserve">
+    <value>{0}には{1}以下の値を入力してください。</value>
+  </data>
+  <data name="MultiSelect.Removed" xml:space="preserve">
+    <value>{0}を削除しました</value>
+  </data>
+  <data name="MultiSelect.SelectAll" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="MultiSelect.LimitReached" xml:space="preserve">
+    <value>選択できるのは{0}個までです。</value>
+  </data>
+  <data name="MultiSelect.LimitReachedOne" xml:space="preserve">
+    <value>選択できるのは1個だけです。</value>
+  </data>
+  <data name="MultiSelect.More" xml:space="preserve">
+    <value>ほか{0}件</value>
+  </data>
+  <data name="MultiSelect.Add" xml:space="preserve">
+    <value>「{0}」を追加</value>
+  </data>
+  <data name="MultiSelect.Added" xml:space="preserve">
+    <value>{0}を追加しました</value>
+  </data>
+  <data name="Pagination.Navigation" xml:space="preserve">
+    <value>ページネーション</value>
+  </data>
+  <data name="Pagination.Page" xml:space="preserve">
+    <value>{0}ページ</value>
+  </data>
+  <data name="Pagination.PageBox" xml:space="preserve">
+    <value>ページ</value>
+  </data>
+  <data name="Pagination.Of" xml:space="preserve">
+    <value>/{0}</value>
+  </data>
+  <data name="Pagination.Previous" xml:space="preserve">
+    <value>前のページ</value>
+  </data>
+  <data name="Pagination.Next" xml:space="preserve">
+    <value>次のページ</value>
+  </data>
+  <data name="Pagination.First" xml:space="preserve">
+    <value>最初のページ</value>
+  </data>
+  <data name="Pagination.Last" xml:space="preserve">
+    <value>最後のページ</value>
+  </data>
+  <data name="QueryBuilder.Match" xml:space="preserve">
+    <value>一致条件</value>
+  </data>
+  <data name="QueryBuilder.All" xml:space="preserve">
+    <value>すべての条件に一致</value>
+  </data>
+  <data name="QueryBuilder.Any" xml:space="preserve">
+    <value>いずれかの条件に一致</value>
+  </data>
+  <data name="QueryBuilder.Not" xml:space="preserve">
+    <value>否定</value>
+  </data>
+  <data name="QueryBuilder.Field" xml:space="preserve">
+    <value>フィールド</value>
+  </data>
+  <data name="QueryBuilder.Comparison" xml:space="preserve">
+    <value>比較</value>
+  </data>
+  <data name="QueryBuilder.Condition" xml:space="preserve">
+    <value>条件{0}</value>
+  </data>
+  <data name="QueryBuilder.Group" xml:space="preserve">
+    <value>グループ{0}</value>
+  </data>
+  <data name="QueryBuilder.AddCondition" xml:space="preserve">
+    <value>条件を追加</value>
+  </data>
+  <data name="QueryBuilder.AddGroup" xml:space="preserve">
+    <value>グループを追加</value>
+  </data>
+  <data name="QueryBuilder.RemoveCondition" xml:space="preserve">
+    <value>条件{0}を削除</value>
+  </data>
+  <data name="QueryBuilder.RemoveGroup" xml:space="preserve">
+    <value>グループ{0}を削除</value>
+  </data>
+  <data name="QueryBuilder.IsAnyOf" xml:space="preserve">
+    <value>次のいずれか</value>
+  </data>
+  <data name="QueryBuilder.IsNoneOf" xml:space="preserve">
+    <value>次のいずれでもない</value>
+  </data>
+  <data name="QueryBuilder.Before" xml:space="preserve">
+    <value>次の日付より前</value>
+  </data>
+  <data name="QueryBuilder.OnOrBefore" xml:space="preserve">
+    <value>次の日付以前</value>
+  </data>
+  <data name="QueryBuilder.After" xml:space="preserve">
+    <value>次の日付より後</value>
+  </data>
+  <data name="QueryBuilder.OnOrAfter" xml:space="preserve">
+    <value>次の日付以降</value>
+  </data>
+  <data name="RangeSlider.Start" xml:space="preserve">
+    <value>最小値</value>
+  </data>
+  <data name="RangeSlider.End" xml:space="preserve">
+    <value>最大値</value>
+  </data>
+  <data name="Rating.Star" xml:space="preserve">
+    <value>星1個</value>
+  </data>
+  <data name="Rating.Stars" xml:space="preserve">
+    <value>星{0}個</value>
+  </data>
+  <data name="SignaturePad.Undo" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="SignaturePad.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="SignaturePad.TypeName" xml:space="preserve">
+    <value>名前を入力</value>
+  </data>
+  <data name="SignaturePad.TypedName" xml:space="preserve">
+    <value>氏名</value>
+  </data>
+  <data name="SignaturePad.FullScreen" xml:space="preserve">
+    <value>全画面表示</value>
+  </data>
+  <data name="SignaturePad.Done" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="SignaturePad.Blank" xml:space="preserve">
+    <value>{0}、未記入</value>
+  </data>
+  <data name="SignaturePad.Drawn" xml:space="preserve">
+    <value>{0}、署名済み</value>
+  </data>
+  <data name="Select.Filter" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="Select.NoResults" xml:space="preserve">
+    <value>一致する項目はありません</value>
+  </data>
+  <data name="Select.Results" xml:space="preserve">
+    <value>結果: {0}件</value>
+  </data>
+  <data name="Select.Empty" xml:space="preserve">
+    <value>選択できる項目はありません</value>
+  </data>
+  <data name="Select.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="Dock.Group" xml:space="preserve">
+    <value>パネルグループ{0}</value>
+  </data>
+  <data name="Dock.Resize" xml:space="preserve">
+    <value>{0}のサイズを変更</value>
+  </data>
+  <data name="Dock.CloseHint" xml:space="preserve">
+    <value>Deleteキーを押すと閉じます</value>
+  </data>
+  <data name="Dock.Modified" xml:space="preserve">
+    <value>未保存の変更があります</value>
+  </data>
+  <data name="Dock.Menu" xml:space="preserve">
+    <value>{0}のオプション</value>
+  </data>
+  <data name="Dock.TabMenu" xml:space="preserve">
+    <value>タブのオプション</value>
+  </data>
+  <data name="Dock.MoveTabBack" xml:space="preserve">
+    <value>タブを前に移動</value>
+  </data>
+  <data name="Dock.MoveTabForward" xml:space="preserve">
+    <value>タブを後ろに移動</value>
+  </data>
+  <data name="Dock.MoveToGroup" xml:space="preserve">
+    <value>グループに移動</value>
+  </data>
+  <data name="Dock.GroupItem" xml:space="preserve">
+    <value>グループ{0}: {1}</value>
+  </data>
+  <data name="Dock.NewGroup" xml:space="preserve">
+    <value>このグループの横に新しいグループ</value>
+  </data>
+  <data name="Dock.NewGroupAtEdge" xml:space="preserve">
+    <value>ドックの端に新しいグループ</value>
+  </data>
+  <data name="Dock.AtStart" xml:space="preserve">
+    <value>開始側</value>
+  </data>
+  <data name="Dock.AtEnd" xml:space="preserve">
+    <value>終了側</value>
+  </data>
+  <data name="Dock.Above" xml:space="preserve">
+    <value>上</value>
+  </data>
+  <data name="Dock.Below" xml:space="preserve">
+    <value>下</value>
+  </data>
+  <data name="Dock.AtTop" xml:space="preserve">
+    <value>上端</value>
+  </data>
+  <data name="Dock.AtBottom" xml:space="preserve">
+    <value>下端</value>
+  </data>
+  <data name="Dock.Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Dock.Moved" xml:space="preserve">
+    <value>{0}をパネルグループ{1}に移動しました。</value>
+  </data>
+  <data name="Dock.SizeMenu" xml:space="preserve">
+    <value>{0}のサイズ</value>
+  </data>
+  <data name="Dock.Larger" xml:space="preserve">
+    <value>{0}を大きくする</value>
+  </data>
+  <data name="Dock.Smaller" xml:space="preserve">
+    <value>{0}を小さくする</value>
+  </data>
+  <data name="Dock.Maximize" xml:space="preserve">
+    <value>最大化</value>
+  </data>
+  <data name="Dock.Restore" xml:space="preserve">
+    <value>元のサイズに戻す</value>
+  </data>
+  <data name="Dock.Maximized" xml:space="preserve">
+    <value>パネルグループ{0}をドック全体に表示しています。</value>
+  </data>
+  <data name="Dock.Restored" xml:space="preserve">
+    <value>すべてのパネルグループを再表示しました。</value>
+  </data>
+  <data name="Dock.FloatingGroup" xml:space="preserve">
+    <value>フローティングパネルグループ{0}</value>
+  </data>
+  <data name="Dock.Float" xml:space="preserve">
+    <value>フローティング</value>
+  </data>
+  <data name="Dock.Dock" xml:space="preserve">
+    <value>ドッキング</value>
+  </data>
+  <data name="Dock.Floated" xml:space="preserve">
+    <value>{0}をフローティングウィンドウに表示しています。</value>
+  </data>
+  <data name="Dock.PopOut" xml:space="preserve">
+    <value>新しいウィンドウで開く</value>
+  </data>
+  <data name="Dock.GoToTab" xml:space="preserve">
+    <value>タブに移動</value>
+  </data>
+  <data name="Dock.Return" xml:space="preserve">
+    <value>ドックに戻す</value>
+  </data>
+  <data name="Dock.PoppedOut" xml:space="preserve">
+    <value>{0}を新しいウィンドウで開きました。</value>
+  </data>
+  <data name="Dock.Returned" xml:space="preserve">
+    <value>{0}がドックに戻りました。</value>
+  </data>
+  <data name="Dock.PopOutBlocked" xml:space="preserve">
+    <value>{0}の新しいウィンドウがブラウザーによってブロックされました。</value>
+  </data>
+  <data name="Dock.PopOutLapsed" xml:space="preserve">
+    <value>パネルの準備ができる前に、{0}の新しいウィンドウが閉じられました。もう一度お試しください。</value>
+  </data>
+  <data name="Dock.ConnectionLost" xml:space="preserve">
+    <value>ページとサーバーの接続が切断されました。ページが再接続されると、このパネルは再び使用できるようになります。</value>
+  </data>
+  <data name="Dock.EmptyWindow" xml:space="preserve">
+    <value>{0}は現在開かれていません。再び開かれると、このウィンドウに表示されます。</value>
+  </data>
+  <data name="Dock.Away" xml:space="preserve">
+    <value>別ウィンドウのパネル</value>
+  </data>
+  <data name="Dock.AwayHint" xml:space="preserve">
+    <value>別のブラウザーウィンドウで表示中</value>
+  </data>
+  <data name="Dock.ShowWindow" xml:space="preserve">
+    <value>ウィンドウを表示</value>
+  </data>
+  <data name="Dock.AutoHide" xml:space="preserve">
+    <value>自動的に隠す</value>
+  </data>
+  <data name="Dock.Strip" xml:space="preserve">
+    <value>自動的に隠されたパネル（{0}）</value>
+  </data>
+  <data name="Dock.RevealedGroup" xml:space="preserve">
+    <value>自動的に隠されたパネル</value>
+  </data>
+  <data name="Dock.AutoHidden" xml:space="preserve">
+    <value>{0}を自動的に隠しました。</value>
+  </data>
+  <data name="Dock.MoveWindow" xml:space="preserve">
+    <value>{0}ウィンドウを移動</value>
+  </data>
+  <data name="Dock.MoveWindowHint" xml:space="preserve">
+    <value>方向キーでウィンドウを移動します。</value>
+  </data>
+  <data name="Dock.ResizeWindow" xml:space="preserve">
+    <value>{0}ウィンドウのサイズを変更</value>
+  </data>
+  <data name="Dock.ResizeWindowHint" xml:space="preserve">
+    <value>方向キーでウィンドウのサイズを変更します。</value>
+  </data>
+  <data name="Dock.MovedWindow" xml:space="preserve">
+    <value>ウィンドウの位置は左から{0}%、上から{1}%です。</value>
+  </data>
+  <data name="Dock.ResizedWindow" xml:space="preserve">
+    <value>ウィンドウのサイズは幅{0}%、高さ{1}%です。</value>
+  </data>
+  <data name="Dock.Left" xml:space="preserve">
+    <value>左へ</value>
+  </data>
+  <data name="Dock.Right" xml:space="preserve">
+    <value>右へ</value>
+  </data>
+  <data name="Dock.Up" xml:space="preserve">
+    <value>上へ</value>
+  </data>
+  <data name="Dock.Down" xml:space="preserve">
+    <value>下へ</value>
+  </data>
+  <data name="Dock.Wider" xml:space="preserve">
+    <value>幅を広げる</value>
+  </data>
+  <data name="Dock.Narrower" xml:space="preserve">
+    <value>幅を狭める</value>
+  </data>
+  <data name="Dock.Taller" xml:space="preserve">
+    <value>高さを広げる</value>
+  </data>
+  <data name="Dock.Shorter" xml:space="preserve">
+    <value>高さを狭める</value>
+  </data>
+  <data name="Splitter.Resize" xml:space="preserve">
+    <value>{0}のサイズを変更</value>
+  </data>
+  <data name="Splitter.Pane" xml:space="preserve">
+    <value>ペイン{0}</value>
+  </data>
+  <data name="Splitter.Menu" xml:space="preserve">
+    <value>{0}のサイズ</value>
+  </data>
+  <data name="Splitter.Larger" xml:space="preserve">
+    <value>{0}を大きくする</value>
+  </data>
+  <data name="Splitter.Smaller" xml:space="preserve">
+    <value>{0}を小さくする</value>
+  </data>
+  <data name="Splitter.Collapse" xml:space="preserve">
+    <value>{0}を折りたたむ</value>
+  </data>
+  <data name="Splitter.Restore" xml:space="preserve">
+    <value>{0}を元のサイズに戻す</value>
+  </data>
+  <data name="EmptyState.Error" xml:space="preserve">
+    <value>問題が発生しました</value>
+  </data>
+  <data name="EmptyState.Forbidden" xml:space="preserve">
+    <value>このページへのアクセス権がありません</value>
+  </data>
+  <data name="EmptyState.NotFound" xml:space="preserve">
+    <value>ページが見つかりません</value>
+  </data>
+  <data name="EmptyState.Success" xml:space="preserve">
+    <value>完了しました</value>
+  </data>
+  <data name="Stepper.Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Stepper.Completed" xml:space="preserve">
+    <value>完了済み</value>
+  </data>
+  <data name="Stepper.Current" xml:space="preserve">
+    <value>現在のステップ: {0}</value>
+  </data>
+  <data name="Stepper.Finish" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Stepper.Label" xml:space="preserve">
+    <value>進行状況</value>
+  </data>
+  <data name="Stepper.Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="Stepper.Optional" xml:space="preserve">
+    <value>省略可能</value>
+  </data>
+  <data name="Popconfirm.Confirm" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Popconfirm.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Ribbon.Collapse" xml:space="preserve">
+    <value>リボンのコマンド</value>
+  </data>
+  <data name="Ribbon.ContextTab" xml:space="preserve">
+    <value>{0}: {1}タブを使用できます</value>
+  </data>
+  <data name="Ribbon.ContextTabs" xml:space="preserve">
+    <value>{0}: {1}タブを使用できます</value>
+  </data>
+  <data name="Ribbon.KeyTip" xml:space="preserve">
+    <value>キーヒント: {0}</value>
+  </data>
+  <data name="TableOfContents.Navigation" xml:space="preserve">
+    <value>このページの内容</value>
+  </data>
+  <data name="Tabs.Add" xml:space="preserve">
+    <value>タブを追加</value>
+  </data>
+  <data name="Tabs.CloseHint" xml:space="preserve">
+    <value>Deleteキーを押すと閉じます</value>
+  </data>
+  <data name="Tabs.MoveHint" xml:space="preserve">
+    <value>Alt+Shiftキーと方向キーでこのタブを移動します。</value>
+  </data>
+  <data name="Tabs.ScrollStart" xml:space="preserve">
+    <value>前のタブへスクロール</value>
+  </data>
+  <data name="Tabs.ScrollEnd" xml:space="preserve">
+    <value>後ろのタブへスクロール</value>
+  </data>
+  <data name="TagInput.Hint" xml:space="preserve">
+    <value>Enterキーでタグを追加します。左方向キーでタグに移動します。</value>
+  </data>
+  <data name="TagInput.Remove" xml:space="preserve">
+    <value>{0}を削除</value>
+  </data>
+  <data name="TagInput.Added" xml:space="preserve">
+    <value>{0}を追加しました</value>
+  </data>
+  <data name="TagInput.Removed" xml:space="preserve">
+    <value>{0}を削除しました</value>
+  </data>
+  <data name="TagInput.Duplicate" xml:space="preserve">
+    <value>{0}は既に追加されています。</value>
+  </data>
+  <data name="TagInput.TooMany" xml:space="preserve">
+    <value>追加できるタグは{0}個までです。</value>
+  </data>
+  <data name="TagInput.TooManyOne" xml:space="preserve">
+    <value>追加できるタグは1個だけです。</value>
+  </data>
+  <data name="TextField.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="TextField.TooLong" xml:space="preserve">
+    <value>{0}は{1}文字以内で入力してください。</value>
+  </data>
+  <data name="TextField.TooLongOne" xml:space="preserve">
+    <value>{0}は{1}文字以内で入力してください。</value>
+  </data>
+  <data name="TextField.Count" xml:space="preserve">
+    <value>{0}文字</value>
+  </data>
+  <data name="TextField.CountOne" xml:space="preserve">
+    <value>{0}文字</value>
+  </data>
+  <data name="TextField.CountOfLimit" xml:space="preserve">
+    <value>{1}文字中{0}文字</value>
+  </data>
+  <data name="TextField.CountOfLimitOne" xml:space="preserve">
+    <value>{1}文字中{0}文字</value>
+  </data>
+  <data name="TextField.CharactersLeft" xml:space="preserve">
+    <value>残り{0}文字です。</value>
+  </data>
+  <data name="TextField.CharactersLeftOne" xml:space="preserve">
+    <value>残り{0}文字です。</value>
+  </data>
+  <data name="TextField.ShowPassword" xml:space="preserve">
+    <value>パスワードを表示</value>
+  </data>
+  <data name="TextField.MaskIncomplete" xml:space="preserve">
+    <value>{0}の入力が完了していません。{1}の形式で入力してください。</value>
+  </data>
+  <data name="TextField.MaskFormat" xml:space="preserve">
+    <value>{0}の形式で入力してください。</value>
+  </data>
+  <data name="TextField.MaskOr" xml:space="preserve">
+    <value>{0}または{1}</value>
+  </data>
+  <data name="RichTextEditor.Toolbar" xml:space="preserve">
+    <value>書式</value>
+  </data>
+  <data name="RichTextEditor.Bold" xml:space="preserve">
+    <value>太字</value>
+  </data>
+  <data name="RichTextEditor.Italic" xml:space="preserve">
+    <value>斜体</value>
+  </data>
+  <data name="RichTextEditor.Underline" xml:space="preserve">
+    <value>下線</value>
+  </data>
+  <data name="RichTextEditor.Strikethrough" xml:space="preserve">
+    <value>取り消し線</value>
+  </data>
+  <data name="RichTextEditor.Subscript" xml:space="preserve">
+    <value>下付き</value>
+  </data>
+  <data name="RichTextEditor.Superscript" xml:space="preserve">
+    <value>上付き</value>
+  </data>
+  <data name="RichTextEditor.Code" xml:space="preserve">
+    <value>コード</value>
+  </data>
+  <data name="RichTextEditor.TextColor" xml:space="preserve">
+    <value>文字の色</value>
+  </data>
+  <data name="RichTextEditor.DefaultColor" xml:space="preserve">
+    <value>既定</value>
+  </data>
+  <data name="RichTextEditor.ColorPrimary" xml:space="preserve">
+    <value>プライマリ</value>
+  </data>
+  <data name="RichTextEditor.ColorSecondary" xml:space="preserve">
+    <value>セカンダリ</value>
+  </data>
+  <data name="RichTextEditor.ColorNeutral" xml:space="preserve">
+    <value>グレー</value>
+  </data>
+  <data name="RichTextEditor.ColorSuccess" xml:space="preserve">
+    <value>緑</value>
+  </data>
+  <data name="RichTextEditor.ColorWarning" xml:space="preserve">
+    <value>アンバー</value>
+  </data>
+  <data name="RichTextEditor.ColorDanger" xml:space="preserve">
+    <value>赤</value>
+  </data>
+  <data name="RichTextEditor.ColorInfo" xml:space="preserve">
+    <value>青</value>
+  </data>
+  <data name="RichTextEditor.Highlight" xml:space="preserve">
+    <value>ハイライト</value>
+  </data>
+  <data name="RichTextEditor.Paragraph" xml:space="preserve">
+    <value>段落</value>
+  </data>
+  <data name="RichTextEditor.Heading1" xml:space="preserve">
+    <value>見出し1</value>
+  </data>
+  <data name="RichTextEditor.Heading2" xml:space="preserve">
+    <value>見出し2</value>
+  </data>
+  <data name="RichTextEditor.Heading3" xml:space="preserve">
+    <value>見出し3</value>
+  </data>
+  <data name="RichTextEditor.Quote" xml:space="preserve">
+    <value>引用</value>
+  </data>
+  <data name="RichTextEditor.BulletedList" xml:space="preserve">
+    <value>箇条書き</value>
+  </data>
+  <data name="RichTextEditor.NumberedList" xml:space="preserve">
+    <value>番号付きリスト</value>
+  </data>
+  <data name="RichTextEditor.Outdent" xml:space="preserve">
+    <value>インデントを減らす</value>
+  </data>
+  <data name="RichTextEditor.Indent" xml:space="preserve">
+    <value>インデントを増やす</value>
+  </data>
+  <data name="RichTextEditor.HorizontalRule" xml:space="preserve">
+    <value>水平線</value>
+  </data>
+  <data name="RichTextEditor.ClearFormatting" xml:space="preserve">
+    <value>書式のクリア</value>
+  </data>
+  <data name="RichTextEditor.Source" xml:space="preserve">
+    <value>HTMLソース</value>
+  </data>
+  <data name="RichTextEditor.FindAndReplace" xml:space="preserve">
+    <value>検索と置換</value>
+  </data>
+  <data name="RichTextEditor.Find" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="RichTextEditor.FindCount" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="RichTextEditor.FindNoResults" xml:space="preserve">
+    <value>見つかりません</value>
+  </data>
+  <data name="RichTextEditor.Leave" xml:space="preserve">
+    <value>リストや表の中では、Escキーを押してからTabキーを押すと、エディターから移動できます。</value>
+  </data>
+  <data name="RichTextEditor.FindPrevious" xml:space="preserve">
+    <value>前を検索</value>
+  </data>
+  <data name="RichTextEditor.FindNext" xml:space="preserve">
+    <value>次を検索</value>
+  </data>
+  <data name="RichTextEditor.MatchCase" xml:space="preserve">
+    <value>大文字と小文字を区別</value>
+  </data>
+  <data name="RichTextEditor.WholeWord" xml:space="preserve">
+    <value>単語単位</value>
+  </data>
+  <data name="RichTextEditor.CloseFind" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="RichTextEditor.ReplaceWith" xml:space="preserve">
+    <value>置換後の文字列</value>
+  </data>
+  <data name="RichTextEditor.Replace" xml:space="preserve">
+    <value>置換</value>
+  </data>
+  <data name="RichTextEditor.ReplaceAll" xml:space="preserve">
+    <value>すべて置換</value>
+  </data>
+  <data name="RichTextEditor.Replaced" xml:space="preserve">
+    <value>{0}件を置換しました</value>
+  </data>
+  <data name="RichTextEditor.FloatingToolbar" xml:space="preserve">
+    <value>選択範囲の書式</value>
+  </data>
+  <data name="RichTextEditor.Link" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="RichTextEditor.AddLink" xml:space="preserve">
+    <value>リンクの追加</value>
+  </data>
+  <data name="RichTextEditor.EditLink" xml:space="preserve">
+    <value>リンクの編集</value>
+  </data>
+  <data name="RichTextEditor.LinkText" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="RichTextEditor.LinkAddress" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="RichTextEditor.LinkNotAllowed" xml:space="preserve">
+    <value>この種類のリンクはここでは使用できません。使用できるもの: {0}</value>
+  </data>
+  <data name="RichTextEditor.RelativeLinkOnly" xml:space="preserve">
+    <value>このサイト内のリンクを使用してください。</value>
+  </data>
+  <data name="RichTextEditor.ApplyLink" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="RichTextEditor.RemoveLink" xml:space="preserve">
+    <value>リンクの削除</value>
+  </data>
+  <data name="RichTextEditor.OpenLink" xml:space="preserve">
+    <value>リンクを開く</value>
+  </data>
+  <data name="RichTextEditor.Image" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="RichTextEditor.InsertImage" xml:space="preserve">
+    <value>画像の挿入</value>
+  </data>
+  <data name="RichTextEditor.ImageFile" xml:space="preserve">
+    <value>画像ファイル</value>
+  </data>
+  <data name="RichTextEditor.ImageAlt" xml:space="preserve">
+    <value>代替テキスト</value>
+  </data>
+  <data name="RichTextEditor.ImageAltHelp" xml:space="preserve">
+    <value>画像を見ることができない人のために、画像の内容を説明します。</value>
+  </data>
+  <data name="RichTextEditor.ImageDecorative" xml:space="preserve">
+    <value>装飾用</value>
+  </data>
+  <data name="RichTextEditor.ImageDecorativeHelp" xml:space="preserve">
+    <value>本文にない情報を含まないため、スクリーンリーダーでは読み上げられません。</value>
+  </data>
+  <data name="RichTextEditor.ApplyImage" xml:space="preserve">
+    <value>挿入</value>
+  </data>
+  <data name="RichTextEditor.ImageFailed" xml:space="preserve">
+    <value>画像を保存できませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="RichTextEditor.ImageNotAllowed" xml:space="preserve">
+    <value>この画像のアドレスは、このエディターでは許可されていません。</value>
+  </data>
+  <data name="RichTextEditor.Table" xml:space="preserve">
+    <value>表</value>
+  </data>
+  <data name="RichTextEditor.TableMenu" xml:space="preserve">
+    <value>表のオプション</value>
+  </data>
+  <data name="RichTextEditor.AddRowAbove" xml:space="preserve">
+    <value>上に行を追加</value>
+  </data>
+  <data name="RichTextEditor.AddRowBelow" xml:space="preserve">
+    <value>下に行を追加</value>
+  </data>
+  <data name="RichTextEditor.AddColumnLeft" xml:space="preserve">
+    <value>左に列を追加</value>
+  </data>
+  <data name="RichTextEditor.AddColumnRight" xml:space="preserve">
+    <value>右に列を追加</value>
+  </data>
+  <data name="RichTextEditor.DeleteRow" xml:space="preserve">
+    <value>行を削除</value>
+  </data>
+  <data name="RichTextEditor.DeleteColumn" xml:space="preserve">
+    <value>列を削除</value>
+  </data>
+  <data name="RichTextEditor.DeleteTable" xml:space="preserve">
+    <value>表を削除</value>
+  </data>
+  <data name="RichTextEditor.HeaderRow" xml:space="preserve">
+    <value>見出し行</value>
+  </data>
+  <data name="Tour.Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="Tour.Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Tour.Done" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="Tour.Skip" xml:space="preserve">
+    <value>ツアーをスキップ</value>
+  </data>
+  <data name="Tour.Position" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="Button.CooldownLeft" xml:space="preserve">
+    <value>（{0}）</value>
+  </data>
+  <data name="Button.Cooldown" xml:space="preserve">
+    <value>{0}秒後に再び使用できます</value>
+  </data>
+  <data name="Button.CooldownOne" xml:space="preserve">
+    <value>1秒後に再び使用できます</value>
+  </data>
+  <data name="SpeechToText.Label" xml:space="preserve">
+    <value>音声入力</value>
+  </data>
+  <data name="SpeechToText.Listening" xml:space="preserve">
+    <value>聞き取り中</value>
+  </data>
+  <data name="SpeechToText.Stopped" xml:space="preserve">
+    <value>聞き取りを停止しました</value>
+  </data>
+  <data name="SpeechToText.Recognizing" xml:space="preserve">
+    <value>音声を認識しています</value>
+  </data>
+  <data name="SpeechToText.NotAllowed" xml:space="preserve">
+    <value>マイクの使用が許可されていません。</value>
+  </data>
+  <data name="SpeechToText.NoSpeech" xml:space="preserve">
+    <value>音声が聞き取れませんでした。</value>
+  </data>
+  <data name="SpeechToText.NoMicrophone" xml:space="preserve">
+    <value>マイクが見つかりませんでした。</value>
+  </data>
+  <data name="SpeechToText.Network" xml:space="preserve">
+    <value>音声認識サービスに接続できませんでした。</value>
+  </data>
+  <data name="SpeechToText.Other" xml:space="preserve">
+    <value>音声認識に失敗しました。</value>
+  </data>
+  <data name="SmartPaste.Label" xml:space="preserve">
+    <value>スマート貼り付け</value>
+  </data>
+  <data name="SmartPaste.Title" xml:space="preserve">
+    <value>テキストを貼り付けてフォームに入力</value>
+  </data>
+  <data name="SmartPaste.Text" xml:space="preserve">
+    <value>入力に使うテキスト</value>
+  </data>
+  <data name="SmartPaste.Fill" xml:space="preserve">
+    <value>入力</value>
+  </data>
+  <data name="SmartPaste.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="SmartPaste.Filling" xml:space="preserve">
+    <value>フォームに入力しています</value>
+  </data>
+  <data name="SmartPaste.Filled" xml:space="preserve">
+    <value>{0}個のフィールドに入力しました</value>
+  </data>
+  <data name="SmartPaste.FilledOne" xml:space="preserve">
+    <value>1個のフィールドに入力しました</value>
+  </data>
+  <data name="SmartPaste.Nothing" xml:space="preserve">
+    <value>入力できる内容が見つかりませんでした</value>
+  </data>
+  <data name="SmartPaste.Failed" xml:space="preserve">
+    <value>フォームに入力できませんでした</value>
+  </data>
+  <data name="AsyncContent.Loading" xml:space="preserve">
+    <value>{0}を読み込んでいます</value>
+  </data>
+  <data name="AsyncContent.LoadFailed" xml:space="preserve">
+    <value>{0}を読み込めませんでした。</value>
+  </data>
+  <data name="AsyncContent.Retry" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="BackToTop.Label" xml:space="preserve">
+    <value>ページの先頭へ戻る</value>
+  </data>
+  <data name="InPlaceEditor.Edit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="InPlaceEditor.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="InPlaceEditor.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="InPlaceEditor.SaveFailed" xml:space="preserve">
+    <value>保存できませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="MarkdownEditor.Preview" xml:space="preserve">
+    <value>プレビュー</value>
+  </data>
+  <data name="Theme.Picker" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="Theme.ColorMode" xml:space="preserve">
+    <value>カラーモード</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>デバイスの設定に合わせる</value>
+  </data>
+  <data name="Theme.Palette" xml:space="preserve">
+    <value>パレット</value>
+  </data>
+  <data name="Theme.Density" xml:space="preserve">
+    <value>表示密度</value>
+  </data>
+  <data name="Theme.Comfortable" xml:space="preserve">
+    <value>ゆったり</value>
+  </data>
+  <data name="Theme.Compact" xml:space="preserve">
+    <value>コンパクト</value>
+  </data>
+  <data name="Toast.ActionAvailable" xml:space="preserve">
+    <value>{0}を使用できます。F8キーを押してください。</value>
+  </data>
+  <data name="Toast.Dismiss" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Toast.Region" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Toolbar.More" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="DataGrid.Loading" xml:space="preserve">
+    <value>読み込み中…</value>
+  </data>
+  <data name="DataGrid.LoadFailed" xml:space="preserve">
+    <value>行を読み込めませんでした。</value>
+  </data>
+  <data name="DataGrid.ExportFailed" xml:space="preserve">
+    <value>行をエクスポートできませんでした。</value>
+  </data>
+  <data name="DataGrid.Retry" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="DataGrid.Empty" xml:space="preserve">
+    <value>表示する項目はありません。</value>
+  </data>
+  <data name="DataGrid.SelectAll" xml:space="preserve">
+    <value>すべての行を選択</value>
+  </data>
+  <data name="DataGrid.Select" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="DataGrid.SelectRow" xml:space="preserve">
+    <value>{0}を選択</value>
+  </data>
+  <data name="DataGrid.Details" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="DataGrid.DetailsFor" xml:space="preserve">
+    <value>{0}の詳細</value>
+  </data>
+  <data name="DataGrid.Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="DataGrid.DeleteRow" xml:space="preserve">
+    <value>{0}を削除</value>
+  </data>
+  <data name="DataGrid.RowDeleted" xml:space="preserve">
+    <value>{0}を削除しました。</value>
+  </data>
+  <data name="DataGrid.RowMarkedDeleted" xml:space="preserve">
+    <value>{0}を削除対象としてマークしました。</value>
+  </data>
+  <data name="DataGrid.RowRestored" xml:space="preserve">
+    <value>{0}を復元しました。</value>
+  </data>
+  <data name="DataGrid.MarkedDeleted" xml:space="preserve">
+    <value>削除対象</value>
+  </data>
+  <data name="DataGrid.AddRow" xml:space="preserve">
+    <value>行を追加</value>
+  </data>
+  <data name="DataGrid.EditRow" xml:space="preserve">
+    <value>{0}を編集</value>
+  </data>
+  <data name="DataGrid.NewRow" xml:space="preserve">
+    <value>新しい行</value>
+  </data>
+  <data name="DataGrid.RowAdded" xml:space="preserve">
+    <value>行を追加しました。</value>
+  </data>
+  <data name="DataGrid.NewRowRemoved" xml:space="preserve">
+    <value>新しい行を削除しました。</value>
+  </data>
+  <data name="DataGrid.Changed" xml:space="preserve">
+    <value>変更あり</value>
+  </data>
+  <data name="DataGrid.UnsavedChanges" xml:space="preserve">
+    <value>未保存の変更: {0}件</value>
+  </data>
+  <data name="DataGrid.SaveChanges" xml:space="preserve">
+    <value>変更を保存</value>
+  </data>
+  <data name="DataGrid.DiscardChanges" xml:space="preserve">
+    <value>変更を破棄</value>
+  </data>
+  <data name="DataGrid.ChangesSaved" xml:space="preserve">
+    <value>変更を保存しました</value>
+  </data>
+  <data name="DataGrid.RowsUnder" xml:space="preserve">
+    <value>{0}の子行</value>
+  </data>
+  <data name="DataGrid.Export" xml:space="preserve">
+    <value>エクスポート</value>
+  </data>
+  <data name="DataGrid.ExportCsv" xml:space="preserve">
+    <value>CSV</value>
+  </data>
+  <data name="DataGrid.ExportExcel" xml:space="preserve">
+    <value>Excel</value>
+  </data>
+  <data name="DataGrid.ExportPdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="DataGrid.ExportSelected" xml:space="preserve">
+    <value>選択した行のみ</value>
+  </data>
+  <data name="DataGrid.Order" xml:space="preserve">
+    <value>順序</value>
+  </data>
+  <data name="DataGrid.Range" xml:space="preserve">
+    <value>{0}～{1}/{2}件</value>
+  </data>
+  <data name="DataGrid.RangeOfMany" xml:space="preserve">
+    <value>{0}～{1}/多数</value>
+  </data>
+  <data name="DataGrid.Pages" xml:space="preserve">
+    <value>{0}のページ</value>
+  </data>
+  <data name="DataGrid.PageSize" xml:space="preserve">
+    <value>1ページあたりの行数</value>
+  </data>
+  <data name="DataGrid.Filter" xml:space="preserve">
+    <value>{0}をフィルター</value>
+  </data>
+  <data name="DataGrid.FilterOn" xml:space="preserve">
+    <value>{0}をフィルター、適用中</value>
+  </data>
+  <data name="DataGrid.FilterAny" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="DataGrid.FilterYes" xml:space="preserve">
+    <value>はい</value>
+  </data>
+  <data name="DataGrid.FilterNo" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
+  <data name="DataGrid.FilterApply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="DataGrid.FilterClear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="DataGrid.FilterCondition" xml:space="preserve">
+    <value>条件</value>
+  </data>
+  <data name="DataGrid.FilterValue" xml:space="preserve">
+    <value>値</value>
+  </data>
+  <data name="DataGrid.FilterMatch" xml:space="preserve">
+    <value>一致条件</value>
+  </data>
+  <data name="DataGrid.FilterAnd" xml:space="preserve">
+    <value>かつ</value>
+  </data>
+  <data name="DataGrid.FilterOr" xml:space="preserve">
+    <value>または</value>
+  </data>
+  <data name="DataGrid.FilterSecondCondition" xml:space="preserve">
+    <value>2つ目の条件</value>
+  </data>
+  <data name="DataGrid.FilterSecondValue" xml:space="preserve">
+    <value>2つ目の値</value>
+  </data>
+  <data name="DataGrid.FilterAddCondition" xml:space="preserve">
+    <value>条件を追加</value>
+  </data>
+  <data name="DataGrid.FilterRemoveCondition" xml:space="preserve">
+    <value>2つ目の条件を削除</value>
+  </data>
+  <data name="DataGrid.FilterContains" xml:space="preserve">
+    <value>次の値を含む</value>
+  </data>
+  <data name="DataGrid.FilterDoesNotContain" xml:space="preserve">
+    <value>次の値を含まない</value>
+  </data>
+  <data name="DataGrid.FilterStartsWith" xml:space="preserve">
+    <value>次の値で始まる</value>
+  </data>
+  <data name="DataGrid.FilterEndsWith" xml:space="preserve">
+    <value>次の値で終わる</value>
+  </data>
+  <data name="DataGrid.FilterEqualTo" xml:space="preserve">
+    <value>次の値に等しい</value>
+  </data>
+  <data name="DataGrid.FilterNotEqualTo" xml:space="preserve">
+    <value>次の値に等しくない</value>
+  </data>
+  <data name="DataGrid.FilterLessThan" xml:space="preserve">
+    <value>次の値より小さい</value>
+  </data>
+  <data name="DataGrid.FilterAtMost" xml:space="preserve">
+    <value>次の値以下</value>
+  </data>
+  <data name="DataGrid.FilterGreaterThan" xml:space="preserve">
+    <value>次の値より大きい</value>
+  </data>
+  <data name="DataGrid.FilterAtLeast" xml:space="preserve">
+    <value>次の値以上</value>
+  </data>
+  <data name="DataGrid.FilterBetween" xml:space="preserve">
+    <value>次の範囲内</value>
+  </data>
+  <data name="DataGrid.FilterTo" xml:space="preserve">
+    <value>終了値</value>
+  </data>
+  <data name="DataGrid.FilterSecondTo" xml:space="preserve">
+    <value>2つ目の終了値</value>
+  </data>
+  <data name="DataGrid.FilterIsEmpty" xml:space="preserve">
+    <value>空である</value>
+  </data>
+  <data name="DataGrid.FilterIsNotEmpty" xml:space="preserve">
+    <value>空でない</value>
+  </data>
+  <data name="DataGrid.RowsShown" xml:space="preserve">
+    <value>表示中の行: {0}件。</value>
+  </data>
+  <data name="DataGrid.RowsShownAtLeast" xml:space="preserve">
+    <value>表示中の行: {0}件以上。</value>
+  </data>
+  <data name="DataGrid.EditInvalid" xml:space="preserve">
+    <value>{0}にはその値を入力できません。</value>
+  </data>
+  <data name="DataGrid.Pasted" xml:space="preserve">
+    <value>貼り付けたセル: {0}個</value>
+  </data>
+  <data name="DataGrid.PasteRejected" xml:space="preserve">
+    <value>貼り付けられませんでした: {0}</value>
+  </data>
+  <data name="DataGrid.PasteOneCell" xml:space="preserve">
+    <value>セルは1つずつ貼り付けてください。</value>
+  </data>
+  <data name="DataGrid.Filled" xml:space="preserve">
+    <value>入力したセル: {0}個</value>
+  </data>
+  <data name="DataGrid.FillRejected" xml:space="preserve">
+    <value>入力されませんでした: {0}</value>
+  </data>
+  <data name="DataGrid.Undid" xml:space="preserve">
+    <value>{1}の{0}の変更を元に戻しました</value>
+  </data>
+  <data name="DataGrid.UndidCells" xml:space="preserve">
+    <value>{0}個のセルの変更を元に戻しました</value>
+  </data>
+  <data name="DataGrid.Redid" xml:space="preserve">
+    <value>{1}の{0}の変更をやり直しました</value>
+  </data>
+  <data name="DataGrid.RedidCells" xml:space="preserve">
+    <value>{0}個のセルの変更をやり直しました</value>
+  </data>
+  <data name="DataGrid.Copied" xml:space="preserve">
+    <value>{0}行×{1}列をコピーしました</value>
+  </data>
+  <data name="DataGrid.SelectedCount" xml:space="preserve">
+    <value>{0}件選択済み</value>
+  </data>
+  <data name="DataGrid.AllMatchingSelected" xml:space="preserve">
+    <value>一致するすべての行を選択しました</value>
+  </data>
+  <data name="DataGrid.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="DataGrid.SaveRow" xml:space="preserve">
+    <value>{0}を保存</value>
+  </data>
+  <data name="DataGrid.Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="DataGrid.CancelRow" xml:space="preserve">
+    <value>{0}の編集をキャンセル</value>
+  </data>
+  <data name="DataGrid.GroupBy" xml:space="preserve">
+    <value>グループ化</value>
+  </data>
+  <data name="DataGrid.Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="DataGrid.ColumnMenu" xml:space="preserve">
+    <value>{0}のオプション</value>
+  </data>
+  <data name="DataGrid.Earlier" xml:space="preserve">
+    <value>{0}を前に移動</value>
+  </data>
+  <data name="DataGrid.Later" xml:space="preserve">
+    <value>{0}を後ろに移動</value>
+  </data>
+  <data name="DataGrid.ColumnMoved" xml:space="preserve">
+    <value>{0}を{2}列中{1}列目に移動しました</value>
+  </data>
+  <data name="DataGrid.Columns" xml:space="preserve">
+    <value>列</value>
+  </data>
+  <data name="DataGrid.Hide" xml:space="preserve">
+    <value>{0}を非表示</value>
+  </data>
+  <data name="DataGrid.SortAscending" xml:space="preserve">
+    <value>{0}で昇順に並べ替え</value>
+  </data>
+  <data name="DataGrid.SortDescending" xml:space="preserve">
+    <value>{0}で降順に並べ替え</value>
+  </data>
+  <data name="DataGrid.ClearSort" xml:space="preserve">
+    <value>{0}の並べ替えを解除</value>
+  </data>
+  <data name="DataGrid.GroupByColumn" xml:space="preserve">
+    <value>{0}でグループ化</value>
+  </data>
+  <data name="DataGrid.StopGrouping" xml:space="preserve">
+    <value>{0}のグループ化を解除</value>
+  </data>
+  <data name="DataGrid.GroupedBy" xml:space="preserve">
+    <value>{0}でグループ化しました</value>
+  </data>
+  <data name="DataGrid.UngroupedBy" xml:space="preserve">
+    <value>{0}のグループ化を解除しました</value>
+  </data>
+  <data name="DataGrid.PinStart" xml:space="preserve">
+    <value>{0}を先頭に固定</value>
+  </data>
+  <data name="DataGrid.PinEnd" xml:space="preserve">
+    <value>{0}を末尾に固定</value>
+  </data>
+  <data name="DataGrid.Unpin" xml:space="preserve">
+    <value>{0}の固定を解除</value>
+  </data>
+  <data name="DataGrid.PinnedStart" xml:space="preserve">
+    <value>{0}を先頭に固定しました</value>
+  </data>
+  <data name="DataGrid.PinnedEnd" xml:space="preserve">
+    <value>{0}を末尾に固定しました</value>
+  </data>
+  <data name="DataGrid.Unpinned" xml:space="preserve">
+    <value>{0}の固定を解除しました</value>
+  </data>
+  <data name="DataGrid.ColumnHidden" xml:space="preserve">
+    <value>{0}を非表示にしました</value>
+  </data>
+  <data name="DataGrid.Totals" xml:space="preserve">
+    <value>合計</value>
+  </data>
+  <data name="DataGrid.GroupTotals" xml:space="preserve">
+    <value>{0}の合計</value>
+  </data>
+  <data name="DataGrid.Sum" xml:space="preserve">
+    <value>合計</value>
+  </data>
+  <data name="DataGrid.Average" xml:space="preserve">
+    <value>平均</value>
+  </data>
+  <data name="DataGrid.Count" xml:space="preserve">
+    <value>個数</value>
+  </data>
+  <data name="DataGrid.Min" xml:space="preserve">
+    <value>最小</value>
+  </data>
+  <data name="DataGrid.Max" xml:space="preserve">
+    <value>最大</value>
+  </data>
+  <data name="DataGrid.Resize" xml:space="preserve">
+    <value>{0}のサイズを変更</value>
+  </data>
+  <data name="DataGrid.Resizing" xml:space="preserve">
+    <value>{0}のサイズを変更しています、{1}ピクセル。左右方向キーで幅を変更、Enterキーで確定、Escキーでキャンセルします。</value>
+  </data>
+  <data name="DataGrid.ResizeWidth" xml:space="preserve">
+    <value>{0}ピクセル</value>
+  </data>
+  <data name="DataGrid.ResizeKept" xml:space="preserve">
+    <value>{0}は{1}ピクセルです</value>
+  </data>
+  <data name="DataGrid.ResizeCanceled" xml:space="preserve">
+    <value>サイズ変更をキャンセルしました</value>
+  </data>
+  <data name="DataGrid.Wider" xml:space="preserve">
+    <value>{0}の幅を広げる</value>
+  </data>
+  <data name="DataGrid.Narrower" xml:space="preserve">
+    <value>{0}の幅を狭める</value>
+  </data>
+  <data name="DataGrid.ResetWidths" xml:space="preserve">
+    <value>列の幅をリセット</value>
+  </data>
+  <data name="DataGrid.FitToContent" xml:space="preserve">
+    <value>{0}の幅を内容に合わせる</value>
+  </data>
+  <data name="DataGrid.FittedToContent" xml:space="preserve">
+    <value>{0}の幅を内容に合わせました</value>
+  </data>
+  <data name="DataGrid.GroupHeading" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="DataGrid.GroupCount" xml:space="preserve">
+    <value>行数: {0}</value>
+  </data>
+  <data name="DataGrid.GroupNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="DataGrid.SortedAscending" xml:space="preserve">
+    <value>{0}で昇順に並べ替えました。</value>
+  </data>
+  <data name="DataGrid.SortedDescending" xml:space="preserve">
+    <value>{0}で降順に並べ替えました。</value>
+  </data>
+  <data name="DataGrid.Unsorted" xml:space="preserve">
+    <value>{0}による並べ替えを解除しました。</value>
+  </data>
+  <data name="DataGrid.SortPosition" xml:space="preserve">
+    <value>{1}個中{0}番目の並べ替え、{2}</value>
+  </data>
+  <data name="DataGrid.Ascending" xml:space="preserve">
+    <value>昇順</value>
+  </data>
+  <data name="DataGrid.Descending" xml:space="preserve">
+    <value>降順</value>
+  </data>
+  <data name="TreeView.Loading" xml:space="preserve">
+    <value>読み込み中…</value>
+  </data>
+  <data name="TreeView.LoadFailed" xml:space="preserve">
+    <value>これらの項目を読み込めませんでした。</value>
+  </data>
+  <data name="TreeView.SelectedCount" xml:space="preserve">
+    <value>{0}件選択済み</value>
+  </data>
+  <data name="TreeView.Retry" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="TreeView.Empty" xml:space="preserve">
+    <value>表示する項目はありません。</value>
+  </data>
+  <data name="TreeView.MoveHint" xml:space="preserve">
+    <value>Alt+Shiftキーと方向キーでこの項目を移動します。</value>
+  </data>
+  <data name="TreeView.MovedBefore" xml:space="preserve">
+    <value>{0}を{1}の前に移動しました。</value>
+  </data>
+  <data name="TreeView.MovedAfter" xml:space="preserve">
+    <value>{0}を{1}の後に移動しました。</value>
+  </data>
+  <data name="TreeView.MovedInside" xml:space="preserve">
+    <value>{0}を{1}の中に移動しました。</value>
+  </data>
+  <data name="TreeView.ItemCount" xml:space="preserve">
+    <value>{0}件の項目</value>
+  </data>
+  <data name="Sortable.Handle" xml:space="preserve">
+    <value>{0}を移動</value>
+  </data>
+  <data name="Sortable.Hint" xml:space="preserve">
+    <value>方向キーで移動し、HomeキーとEndキーで先頭または末尾に移動します。Enterキーで移動メニューを開きます。</value>
+  </data>
+  <data name="Sortable.MoveUp" xml:space="preserve">
+    <value>上へ移動</value>
+  </data>
+  <data name="Sortable.MoveDown" xml:space="preserve">
+    <value>下へ移動</value>
+  </data>
+  <data name="Sortable.MoveToStart" xml:space="preserve">
+    <value>先頭に移動</value>
+  </data>
+  <data name="Sortable.MoveToEnd" xml:space="preserve">
+    <value>末尾に移動</value>
+  </data>
+  <data name="Sortable.Moved" xml:space="preserve">
+    <value>{0}を{2}個中{1}番目に移動しました。</value>
+  </data>
+  <data name="Sortable.GroupHint" xml:space="preserve">
+    <value>上下方向キーで移動し、HomeキーとEndキーで先頭または末尾に移動します。左右方向キーで前または次のリストに移動します。Enterキーで移動メニューを開きます。</value>
+  </data>
+  <data name="Sortable.RowGroupHint" xml:space="preserve">
+    <value>左右方向キーで移動し、HomeキーとEndキーで先頭または末尾に移動します。上下方向キーで前または次のリストに移動します。Enterキーで移動メニューを開きます。</value>
+  </data>
+  <data name="Sortable.RowHint" xml:space="preserve">
+    <value>左右方向キーで移動し、HomeキーとEndキーで先頭または末尾に移動します。Enterキーで移動メニューを開きます。</value>
+  </data>
+  <data name="Sortable.MoveToList" xml:space="preserve">
+    <value>{0}に移動</value>
+  </data>
+  <data name="Sortable.MovedToList" xml:space="preserve">
+    <value>{0}を{3}の{2}個中{1}番目に移動しました。</value>
+  </data>
+  <data name="TreeView.CantMoveIntoItself" xml:space="preserve">
+    <value>項目をそれ自体の中に移動することはできません。</value>
+  </data>
+  <data name="TreeView.MoveIn" xml:space="preserve">
+    <value>上の項目の中に移動</value>
+  </data>
+  <data name="TreeView.MoveOut" xml:space="preserve">
+    <value>1つ上の階層に移動</value>
+  </data>
+  <data name="TreeView.Rename" xml:space="preserve">
+    <value>{0}の名前を変更</value>
+  </data>
+  <data name="TreeView.Renamed" xml:space="preserve">
+    <value>{0}の名前を{1}に変更しました。</value>
+  </data>
+  <data name="TreeView.RenameHint" xml:space="preserve">
+    <value>F2キーでこの項目の名前を変更します。</value>
+  </data>
+  <data name="TreeSelect.Filter" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="TreeSelect.Clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="TreeSelect.More" xml:space="preserve">
+    <value>ほか{0}件</value>
+  </data>
+  <data name="Viewport.ZoomIn" xml:space="preserve">
+    <value>ズームイン</value>
+  </data>
+  <data name="Viewport.ZoomOut" xml:space="preserve">
+    <value>ズームアウト</value>
+  </data>
+  <data name="Viewport.Zoom" xml:space="preserve">
+    <value>ズーム{0}</value>
+  </data>
+  <data name="Viewport.FitWidth" xml:space="preserve">
+    <value>幅に合わせる</value>
+  </data>
+  <data name="Viewport.FitPage" xml:space="preserve">
+    <value>ページに合わせる</value>
+  </data>
+  <data name="Viewport.ActualSize" xml:space="preserve">
+    <value>実際のサイズ</value>
+  </data>
+</root>

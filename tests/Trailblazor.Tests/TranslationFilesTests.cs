@@ -66,9 +66,10 @@ public partial class TranslationFilesTests
         var entries = Entries(language);
         var unnamed = entries[TbStrings.FieldUnnamed].Text;
 
-        // "Das Feld" or "Le champ" only starts a message, and "este campo" only goes inside one.
+        // "Das Feld" only starts a message, "este campo" only goes inside one, and caseless "このフィールド" fits either.
         var misplaced = entries.Where(entry => FieldMessages.Contains(entry.Key.Split('#')[0])
-            && entry.Value.Text.StartsWith("{0}", StringComparison.Ordinal) != char.IsUpper(unnamed[0]));
+            && (entry.Value.Text.StartsWith("{0}", StringComparison.Ordinal)
+                ? char.IsLower(unnamed[0]) : char.IsUpper(unnamed[0])));
         Assert.Empty(misplaced.Select(entry => $"{entry.Key}: {entry.Value.Text}").ToArray());
     }
 

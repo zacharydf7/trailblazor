@@ -10,8 +10,9 @@ namespace Trailblazor;
 public sealed class TbResourceLocalizer(IOptions<TrailblazorOptions> options) : ITbLocalizer
 {
     /// <summary>The languages this package translates Trailblazor into, as neutral culture names such as <c>de</c>.
-    /// A regional culture such as <c>de-AT</c> reads its language's translation.</summary>
-    public static IReadOnlyList<string> Languages { get; } = ["de", "es", "fr", "nl", "pl"];
+    /// A regional culture such as <c>de-AT</c> reads its language's translation. Traditional Chinese cultures such as
+    /// <c>zh-TW</c> read English, since only Simplified Chinese ships.</summary>
+    public static IReadOnlyList<string> Languages { get; } = ["de", "es", "fr", "it", "ja", "nl", "pl", "pt", "zh-Hans"];
 
     /// <summary>The text for <paramref name="key"/> in the current UI culture's language: the app's override, the
     /// translation, or English.</summary>

@@ -1,0 +1,2450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese (pt) text for Trailblazor's built-in strings, keyed by TbStrings. Machine-assisted:
+     no native speaker has reviewed it yet. CONTRIBUTING.md says how to correct it and how to add a new key. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Alert.Close" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="Banner.Label" xml:space="preserve">
+    <value>Aviso</value>
+  </data>
+  <data name="Banner.Close" xml:space="preserve">
+    <value>Dispensar</value>
+  </data>
+  <data name="Carousel.Previous" xml:space="preserve">
+    <value>Slide anterior</value>
+  </data>
+  <data name="Carousel.Next" xml:space="preserve">
+    <value>Próximo slide</value>
+  </data>
+  <data name="Carousel.Slide" xml:space="preserve">
+    <value>Slide {0}</value>
+  </data>
+  <data name="Carousel.SlideOf" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Carousel.Stop" xml:space="preserve">
+    <value>Parar a rotação dos slides</value>
+  </data>
+  <data name="Carousel.Start" xml:space="preserve">
+    <value>Iniciar a rotação dos slides</value>
+  </data>
+  <data name="Carousel.Picker" xml:space="preserve">
+    <value>Escolher o slide a exibir</value>
+  </data>
+  <data name="Chart.Table" xml:space="preserve">
+    <value>Tabela de dados</value>
+  </data>
+  <data name="Chart.Empty" xml:space="preserve">
+    <value>Sem dados</value>
+  </data>
+  <data name="Chart.AllHidden" xml:space="preserve">
+    <value>Todas as séries estão ocultas</value>
+  </data>
+  <data name="Chart.Hidden" xml:space="preserve">
+    <value>(oculta)</value>
+  </data>
+  <data name="Chart.Summary" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Chart.Point" xml:space="preserve">
+    <value>{0}, {1}: {2}, {3} de {4}</value>
+  </data>
+  <data name="Chart.NoValue" xml:space="preserve">
+    <value>Sem valor</value>
+  </data>
+  <data name="Chart.Bars" xml:space="preserve">
+    <value>Gráfico de barras</value>
+  </data>
+  <data name="Chart.Lines" xml:space="preserve">
+    <value>Gráfico de linhas</value>
+  </data>
+  <data name="Chart.Areas" xml:space="preserve">
+    <value>Gráfico de áreas</value>
+  </data>
+  <data name="Chart.Scatter" xml:space="preserve">
+    <value>Gráfico de dispersão</value>
+  </data>
+  <data name="Chart.ReferenceLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Chart.ReferenceBand" xml:space="preserve">
+    <value>{0}: de {1} a {2}</value>
+  </data>
+  <data name="Chart.ZoomIn" xml:space="preserve">
+    <value>Ampliar</value>
+  </data>
+  <data name="Chart.ZoomOut" xml:space="preserve">
+    <value>Reduzir</value>
+  </data>
+  <data name="Chart.MoveBack" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="Chart.MoveForward" xml:space="preserve">
+    <value>Avançar</value>
+  </data>
+  <data name="Chart.ShowAll" xml:space="preserve">
+    <value>Mostrar tudo</value>
+  </data>
+  <data name="Chart.View" xml:space="preserve">
+    <value>Mostrando de {0} a {1}</value>
+  </data>
+  <data name="Chart.BarsAndLines" xml:space="preserve">
+    <value>Gráfico de barras e linhas</value>
+  </data>
+  <data name="Chart.Pie" xml:space="preserve">
+    <value>Gráfico de pizza</value>
+  </data>
+  <data name="Chart.Donut" xml:space="preserve">
+    <value>Gráfico de rosca</value>
+  </data>
+  <data name="Chart.Slice" xml:space="preserve">
+    <value>{0}: {1}, {2} de {3}</value>
+  </data>
+  <data name="Chart.ValueAndShare" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Chart.Value" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="Chart.Share" xml:space="preserve">
+    <value>Percentual</value>
+  </data>
+  <data name="Gauge.NoValue" xml:space="preserve">
+    <value>Sem valor</value>
+  </data>
+  <data name="Gauge.ValueInRange" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Gauge.ValueWithTarget" xml:space="preserve">
+    <value>{0}, meta {1}</value>
+  </data>
+  <data name="Chat.Message" xml:space="preserve">
+    <value>Mensagem</value>
+  </data>
+  <data name="Chat.Send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="Chat.Stop" xml:space="preserve">
+    <value>Parar</value>
+  </data>
+  <data name="Chat.Sending" xml:space="preserve">
+    <value>Enviando…</value>
+  </data>
+  <data name="Chat.Sent" xml:space="preserve">
+    <value>Enviada</value>
+  </data>
+  <data name="Chat.NotSent" xml:space="preserve">
+    <value>Não enviada</value>
+  </data>
+  <data name="Chat.Retry" xml:space="preserve">
+    <value>Tentar novamente</value>
+  </data>
+  <data name="Chat.SendFailed" xml:space="preserve">
+    <value>Não foi possível enviar uma mensagem.</value>
+  </data>
+  <data name="Chat.Attach" xml:space="preserve">
+    <value>Anexar arquivos</value>
+  </data>
+  <data name="Chat.Attachments" xml:space="preserve">
+    <value>Anexos</value>
+  </data>
+  <data name="Chat.Suggestions" xml:space="preserve">
+    <value>Sugestões</value>
+  </data>
+  <data name="Chat.Typing" xml:space="preserve">
+    <value>{0} está digitando…</value>
+  </data>
+  <data name="Chat.TypingMany" xml:space="preserve">
+    <value>{0} e {1} estão digitando…</value>
+  </data>
+  <data name="Chat.Newest" xml:space="preserve">
+    <value>Mensagens mais recentes</value>
+  </data>
+  <data name="Chat.Messages" xml:space="preserve">
+    <value>Mensagens</value>
+  </data>
+  <data name="AiPrompt.Generate" xml:space="preserve">
+    <value>Gerar</value>
+  </data>
+  <data name="AiPrompt.Stop" xml:space="preserve">
+    <value>Parar</value>
+  </data>
+  <data name="AiPrompt.Suggestions" xml:space="preserve">
+    <value>Sugestões</value>
+  </data>
+  <data name="AiPrompt.Responses" xml:space="preserve">
+    <value>Respostas</value>
+  </data>
+  <data name="AiPrompt.Copy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="AiPrompt.Retry" xml:space="preserve">
+    <value>Tentar novamente</value>
+  </data>
+  <data name="AiPrompt.Insert" xml:space="preserve">
+    <value>Inserir</value>
+  </data>
+  <data name="AiPrompt.Generating" xml:space="preserve">
+    <value>Gerando uma resposta</value>
+  </data>
+  <data name="AiPrompt.Done" xml:space="preserve">
+    <value>Resposta pronta</value>
+  </data>
+  <data name="AiPrompt.Stopped" xml:space="preserve">
+    <value>Resposta interrompida</value>
+  </data>
+  <data name="AiPrompt.Failed" xml:space="preserve">
+    <value>Não foi possível gerar uma resposta. Tente novamente.</value>
+  </data>
+  <data name="AiPrompt.Copied" xml:space="preserve">
+    <value>Copiado</value>
+  </data>
+  <data name="AiPrompt.Accept" xml:space="preserve">
+    <value>Aceitar</value>
+  </data>
+  <data name="AiPrompt.Reject" xml:space="preserve">
+    <value>Rejeitar</value>
+  </data>
+  <data name="AiPrompt.Original" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="AiPrompt.Suggested" xml:space="preserve">
+    <value>Sugestão</value>
+  </data>
+  <data name="Kanban.Count" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Kanban.Full" xml:space="preserve">
+    <value>{0} está no limite: o máximo é {1}.</value>
+  </data>
+  <data name="Kanban.AtMinimum" xml:space="preserve">
+    <value>{0} não pode ficar abaixo do mínimo de {1}.</value>
+  </data>
+  <data name="Kanban.Under" xml:space="preserve">
+    <value>Abaixo do mínimo de {0}</value>
+  </data>
+  <data name="Kanban.OverLimit" xml:space="preserve">
+    <value>{0} passou do limite de {1}.</value>
+  </data>
+  <data name="Kanban.UnderMinimum" xml:space="preserve">
+    <value>{0} está abaixo do mínimo de {1}.</value>
+  </data>
+  <data name="Kanban.Select" xml:space="preserve">
+    <value>Selecionar {0}</value>
+  </data>
+  <data name="Kanban.Selected" xml:space="preserve">
+    <value>Cartão selecionado: {0}.</value>
+  </data>
+  <data name="Kanban.Deselected" xml:space="preserve">
+    <value>Cartão desmarcado: {0}.</value>
+  </data>
+  <data name="Kanban.Cards" xml:space="preserve">
+    <value>Cartões em {0}</value>
+  </data>
+  <data name="Cascader.More" xml:space="preserve">
+    <value>{0}, mais opções</value>
+  </data>
+  <data name="Cascader.Results" xml:space="preserve">
+    <value>Resultados: {0}</value>
+  </data>
+  <data name="Cascader.NoResults" xml:space="preserve">
+    <value>Nenhuma correspondência</value>
+  </data>
+  <data name="Cascader.Clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="MentionInput.Suggestions" xml:space="preserve">
+    <value>Sugestões: {0}</value>
+  </data>
+  <data name="MentionInput.SearchFailed" xml:space="preserve">
+    <value>Não foi possível carregar as sugestões.</value>
+  </data>
+  <data name="Lightbox.Previous" xml:space="preserve">
+    <value>Imagem anterior</value>
+  </data>
+  <data name="Lightbox.Next" xml:space="preserve">
+    <value>Próxima imagem</value>
+  </data>
+  <data name="Lightbox.ZoomIn" xml:space="preserve">
+    <value>Ampliar</value>
+  </data>
+  <data name="Lightbox.ZoomOut" xml:space="preserve">
+    <value>Reduzir</value>
+  </data>
+  <data name="Lightbox.Fit" xml:space="preserve">
+    <value>Ajustar à janela</value>
+  </data>
+  <data name="Lightbox.RotateLeft" xml:space="preserve">
+    <value>Girar para a esquerda</value>
+  </data>
+  <data name="Lightbox.RotateRight" xml:space="preserve">
+    <value>Girar para a direita</value>
+  </data>
+  <data name="Lightbox.Position" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Lightbox.Shown" xml:space="preserve">
+    <value>{0}, {1} de {2}</value>
+  </data>
+  <data name="Lightbox.Zoom" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="AppShell.Menu" xml:space="preserve">
+    <value>Navegação</value>
+  </data>
+  <data name="AppShell.Navigation" xml:space="preserve">
+    <value>Principal</value>
+  </data>
+  <data name="AppShell.Aside" xml:space="preserve">
+    <value>Painel lateral</value>
+  </data>
+  <data name="AppShell.SkipToContent" xml:space="preserve">
+    <value>Pular para o conteúdo</value>
+  </data>
+  <data name="Autocomplete.Clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="Autocomplete.Searching" xml:space="preserve">
+    <value>Pesquisando…</value>
+  </data>
+  <data name="Autocomplete.NoResults" xml:space="preserve">
+    <value>Nenhuma correspondência</value>
+  </data>
+  <data name="Autocomplete.SearchFailed" xml:space="preserve">
+    <value>Não foi possível carregar as sugestões.</value>
+  </data>
+  <data name="Autocomplete.TypeToSearch" xml:space="preserve">
+    <value>Digite para pesquisar</value>
+  </data>
+  <data name="Autocomplete.Results" xml:space="preserve">
+    <value>Sugestões: {0}</value>
+  </data>
+  <data name="AvatarGroup.More" xml:space="preserve">
+    <value>Mais {0}</value>
+  </data>
+  <data name="Breadcrumbs.Navigation" xml:space="preserve">
+    <value>Trilha de navegação</value>
+  </data>
+  <data name="Breadcrumbs.More" xml:space="preserve">
+    <value>Mais etapas</value>
+  </data>
+  <data name="Chip.Remove" xml:space="preserve">
+    <value>Remover</value>
+  </data>
+  <data name="Chip.RemoveNamed" xml:space="preserve">
+    <value>Remover {0}</value>
+  </data>
+  <data name="CommandPalette.Label" xml:space="preserve">
+    <value>Paleta de comandos</value>
+  </data>
+  <data name="CommandPalette.Placeholder" xml:space="preserve">
+    <value>Digite um comando ou pesquise</value>
+  </data>
+  <data name="CommandPalette.NoResults" xml:space="preserve">
+    <value>Nenhum comando correspondente</value>
+  </data>
+  <data name="CommandPalette.Results" xml:space="preserve">
+    <value>Resultados: {0}</value>
+  </data>
+  <data name="CommandPalette.Shortcut" xml:space="preserve">
+    <value>Pesquisar comandos</value>
+  </data>
+  <data name="HotkeysHelp.Title" xml:space="preserve">
+    <value>Atalhos de teclado</value>
+  </data>
+  <data name="HotkeysHelp.Show" xml:space="preserve">
+    <value>Mostrar atalhos de teclado</value>
+  </data>
+  <data name="HotkeysHelp.General" xml:space="preserve">
+    <value>Geral</value>
+  </data>
+  <data name="HotkeysHelp.Keys" xml:space="preserve">
+    <value>Teclas</value>
+  </data>
+  <data name="HotkeysHelp.Action" xml:space="preserve">
+    <value>Ação</value>
+  </data>
+  <data name="HotkeysHelp.Or" xml:space="preserve">
+    <value>ou</value>
+  </data>
+  <data name="LeaveGuard.Title" xml:space="preserve">
+    <value>Sair desta página?</value>
+  </data>
+  <data name="LeaveGuard.Message" xml:space="preserve">
+    <value>As alterações que você fez não serão salvas.</value>
+  </data>
+  <data name="LeaveGuard.Leave" xml:space="preserve">
+    <value>Sair</value>
+  </data>
+  <data name="LeaveGuard.Stay" xml:space="preserve">
+    <value>Ficar</value>
+  </data>
+  <data name="ColorPicker.Open" xml:space="preserve">
+    <value>Escolher uma cor</value>
+  </data>
+  <data name="ColorPicker.Eyedropper" xml:space="preserve">
+    <value>Selecionar uma cor da tela</value>
+  </data>
+  <data name="ColorPicker.Clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="ColorPicker.Swatches" xml:space="preserve">
+    <value>Amostras</value>
+  </data>
+  <data name="ColorPicker.Hue" xml:space="preserve">
+    <value>Matiz</value>
+  </data>
+  <data name="ColorPicker.Saturation" xml:space="preserve">
+    <value>Saturação</value>
+  </data>
+  <data name="ColorPicker.Brightness" xml:space="preserve">
+    <value>Brilho</value>
+  </data>
+  <data name="ColorPicker.Alpha" xml:space="preserve">
+    <value>Opacidade</value>
+  </data>
+  <data name="ColorPicker.Red" xml:space="preserve">
+    <value>Vermelho</value>
+  </data>
+  <data name="ColorPicker.Green" xml:space="preserve">
+    <value>Verde</value>
+  </data>
+  <data name="ColorPicker.Blue" xml:space="preserve">
+    <value>Azul</value>
+  </data>
+  <data name="ColorPicker.BadColor" xml:space="preserve">
+    <value>Digite uma cor no formato #RRGGBB.</value>
+  </data>
+  <data name="ColorPicker.NotInPalette" xml:space="preserve">
+    <value>Escolha uma das cores da paleta.</value>
+  </data>
+  <data name="Calendar.PreviousMonth" xml:space="preserve">
+    <value>Mês anterior</value>
+  </data>
+  <data name="Calendar.NextMonth" xml:space="preserve">
+    <value>Próximo mês</value>
+  </data>
+  <data name="Calendar.PreviousYear" xml:space="preserve">
+    <value>Ano anterior</value>
+  </data>
+  <data name="Calendar.NextYear" xml:space="preserve">
+    <value>Próximo ano</value>
+  </data>
+  <data name="Calendar.PreviousDecade" xml:space="preserve">
+    <value>Década anterior</value>
+  </data>
+  <data name="Calendar.NextDecade" xml:space="preserve">
+    <value>Próxima década</value>
+  </data>
+  <data name="Calendar.ChooseMonth" xml:space="preserve">
+    <value>{0}, escolher um mês</value>
+  </data>
+  <data name="Calendar.ChooseYear" xml:space="preserve">
+    <value>{0}, escolher um ano</value>
+  </data>
+  <data name="Calendar.WeekShort" xml:space="preserve">
+    <value>Sem.</value>
+  </data>
+  <data name="Calendar.Week" xml:space="preserve">
+    <value>Semana</value>
+  </data>
+  <data name="Calendar.WeekNumber" xml:space="preserve">
+    <value>Semana {0}</value>
+  </data>
+  <data name="Calendar.Selected" xml:space="preserve">
+    <value>selecionado</value>
+  </data>
+  <data name="DatePicker.Open" xml:space="preserve">
+    <value>Escolher uma data</value>
+  </data>
+  <data name="DatePicker.Clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="DatePicker.BadDate" xml:space="preserve">
+    <value>Digite a data no formato {0}.</value>
+  </data>
+  <data name="Date.HintDay" xml:space="preserve">
+    <value>D</value>
+  </data>
+  <data name="Date.HintMonth" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="Date.HintYear" xml:space="preserve">
+    <value>A</value>
+  </data>
+  <data name="Value.Empty" xml:space="preserve">
+    <value>Não definido</value>
+  </data>
+  <data name="Timestamp.Zone" xml:space="preserve">
+    <value>UTC{0}</value>
+  </data>
+  <data name="Timestamp.JustNow" xml:space="preserve">
+    <value>agora mesmo</value>
+  </data>
+  <data name="Timestamp.MinutesAgo" xml:space="preserve">
+    <value>há {0} minutos</value>
+  </data>
+  <data name="Timestamp.MinutesAgo#one" xml:space="preserve">
+    <value>há {0} minuto</value>
+  </data>
+  <data name="Timestamp.MinutesAgo#many" xml:space="preserve">
+    <value>há {0} de minutos</value>
+  </data>
+  <data name="Timestamp.MinutesAgoOne" xml:space="preserve">
+    <value>há 1 minuto</value>
+  </data>
+  <data name="Timestamp.InMinutes" xml:space="preserve">
+    <value>em {0} minutos</value>
+  </data>
+  <data name="Timestamp.InMinutes#one" xml:space="preserve">
+    <value>em {0} minuto</value>
+  </data>
+  <data name="Timestamp.InMinutes#many" xml:space="preserve">
+    <value>em {0} de minutos</value>
+  </data>
+  <data name="Timestamp.InMinutesOne" xml:space="preserve">
+    <value>em 1 minuto</value>
+  </data>
+  <data name="Timestamp.HoursAgo" xml:space="preserve">
+    <value>há {0} horas</value>
+  </data>
+  <data name="Timestamp.HoursAgo#one" xml:space="preserve">
+    <value>há {0} hora</value>
+  </data>
+  <data name="Timestamp.HoursAgo#many" xml:space="preserve">
+    <value>há {0} de horas</value>
+  </data>
+  <data name="Timestamp.HoursAgoOne" xml:space="preserve">
+    <value>há 1 hora</value>
+  </data>
+  <data name="Timestamp.InHours" xml:space="preserve">
+    <value>em {0} horas</value>
+  </data>
+  <data name="Timestamp.InHours#one" xml:space="preserve">
+    <value>em {0} hora</value>
+  </data>
+  <data name="Timestamp.InHours#many" xml:space="preserve">
+    <value>em {0} de horas</value>
+  </data>
+  <data name="Timestamp.InHoursOne" xml:space="preserve">
+    <value>em 1 hora</value>
+  </data>
+  <data name="Timestamp.DaysAgo" xml:space="preserve">
+    <value>há {0} dias</value>
+  </data>
+  <data name="Timestamp.DaysAgo#one" xml:space="preserve">
+    <value>há {0} dia</value>
+  </data>
+  <data name="Timestamp.DaysAgo#many" xml:space="preserve">
+    <value>há {0} de dias</value>
+  </data>
+  <data name="Timestamp.DaysAgoOne" xml:space="preserve">
+    <value>há 1 dia</value>
+  </data>
+  <data name="Timestamp.InDays" xml:space="preserve">
+    <value>em {0} dias</value>
+  </data>
+  <data name="Timestamp.InDays#one" xml:space="preserve">
+    <value>em {0} dia</value>
+  </data>
+  <data name="Timestamp.InDays#many" xml:space="preserve">
+    <value>em {0} de dias</value>
+  </data>
+  <data name="Timestamp.InDaysOne" xml:space="preserve">
+    <value>em 1 dia</value>
+  </data>
+  <data name="Timestamp.MonthsAgo" xml:space="preserve">
+    <value>há {0} meses</value>
+  </data>
+  <data name="Timestamp.MonthsAgo#one" xml:space="preserve">
+    <value>há {0} mês</value>
+  </data>
+  <data name="Timestamp.MonthsAgo#many" xml:space="preserve">
+    <value>há {0} de meses</value>
+  </data>
+  <data name="Timestamp.MonthsAgoOne" xml:space="preserve">
+    <value>há 1 mês</value>
+  </data>
+  <data name="Timestamp.InMonths" xml:space="preserve">
+    <value>em {0} meses</value>
+  </data>
+  <data name="Timestamp.InMonths#one" xml:space="preserve">
+    <value>em {0} mês</value>
+  </data>
+  <data name="Timestamp.InMonths#many" xml:space="preserve">
+    <value>em {0} de meses</value>
+  </data>
+  <data name="Timestamp.InMonthsOne" xml:space="preserve">
+    <value>em 1 mês</value>
+  </data>
+  <data name="Timestamp.YearsAgo" xml:space="preserve">
+    <value>há {0} anos</value>
+  </data>
+  <data name="Timestamp.YearsAgo#one" xml:space="preserve">
+    <value>há {0} ano</value>
+  </data>
+  <data name="Timestamp.YearsAgo#many" xml:space="preserve">
+    <value>há {0} de anos</value>
+  </data>
+  <data name="Timestamp.YearsAgoOne" xml:space="preserve">
+    <value>há 1 ano</value>
+  </data>
+  <data name="Timestamp.InYears" xml:space="preserve">
+    <value>em {0} anos</value>
+  </data>
+  <data name="Timestamp.InYears#one" xml:space="preserve">
+    <value>em {0} ano</value>
+  </data>
+  <data name="Timestamp.InYears#many" xml:space="preserve">
+    <value>em {0} de anos</value>
+  </data>
+  <data name="Timestamp.InYearsOne" xml:space="preserve">
+    <value>em 1 ano</value>
+  </data>
+  <data name="Countdown.GoNow" xml:space="preserve">
+    <value>Ir agora</value>
+  </data>
+  <data name="Countdown.Stay" xml:space="preserve">
+    <value>Ficar nesta página</value>
+  </data>
+  <data name="Countdown.Stayed" xml:space="preserve">
+    <value>Você ficou nesta página</value>
+  </data>
+  <data name="Countdown.Seconds" xml:space="preserve">
+    <value>{0} segundos</value>
+  </data>
+  <data name="Countdown.Seconds#one" xml:space="preserve">
+    <value>{0} segundo</value>
+  </data>
+  <data name="Countdown.Seconds#many" xml:space="preserve">
+    <value>{0} de segundos</value>
+  </data>
+  <data name="Countdown.SecondsOne" xml:space="preserve">
+    <value>1 segundo</value>
+  </data>
+  <data name="Countdown.Minutes" xml:space="preserve">
+    <value>{0} minutos</value>
+  </data>
+  <data name="Countdown.Minutes#one" xml:space="preserve">
+    <value>{0} minuto</value>
+  </data>
+  <data name="Countdown.Minutes#many" xml:space="preserve">
+    <value>{0} de minutos</value>
+  </data>
+  <data name="Countdown.MinutesOne" xml:space="preserve">
+    <value>1 minuto</value>
+  </data>
+  <data name="ValidationSummary.Title" xml:space="preserve">
+    <value>Corrija estes itens para continuar</value>
+  </data>
+  <data name="CopyButton.Copy" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="CopyButton.Copied" xml:space="preserve">
+    <value>Copiado</value>
+  </data>
+  <data name="CopyButton.Failed" xml:space="preserve">
+    <value>Não foi possível copiar</value>
+  </data>
+  <data name="DatePicker.Unavailable" xml:space="preserve">
+    <value>Não é possível escolher {0}.</value>
+  </data>
+  <data name="TimePicker.OutOfRange" xml:space="preserve">
+    <value>Escolha um horário entre {0} e {1}.</value>
+  </data>
+  <data name="TimePicker.AtLeast" xml:space="preserve">
+    <value>Escolha {0} ou mais tarde.</value>
+  </data>
+  <data name="TimePicker.AtMost" xml:space="preserve">
+    <value>Escolha {0} ou mais cedo.</value>
+  </data>
+  <data name="TimePicker.Open" xml:space="preserve">
+    <value>Escolher um horário</value>
+  </data>
+  <data name="DateTimePicker.Date" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="DateTimePicker.Time" xml:space="preserve">
+    <value>Hora</value>
+  </data>
+  <data name="DateTimePicker.OutOfRange" xml:space="preserve">
+    <value>Escolha uma data e hora entre {0} e {1}.</value>
+  </data>
+  <data name="DateRangePicker.Start" xml:space="preserve">
+    <value>Data de início</value>
+  </data>
+  <data name="DateRangePicker.End" xml:space="preserve">
+    <value>Data de término</value>
+  </data>
+  <data name="DateRangePicker.InRange" xml:space="preserve">
+    <value>no intervalo</value>
+  </data>
+  <data name="DateRangePicker.Open" xml:space="preserve">
+    <value>Escolher datas</value>
+  </data>
+  <data name="DateRangePicker.PreviousMonth" xml:space="preserve">
+    <value>Mês anterior</value>
+  </data>
+  <data name="DateRangePicker.NextMonth" xml:space="preserve">
+    <value>Próximo mês</value>
+  </data>
+  <data name="DateRangePicker.Presets" xml:space="preserve">
+    <value>Predefinições</value>
+  </data>
+  <data name="DateRangePicker.Clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="DateRangePicker.ChooseEnd" xml:space="preserve">
+    <value>Agora escolha a data de término.</value>
+  </data>
+  <data name="DateRangePicker.Chosen" xml:space="preserve">
+    <value>{0} a {1}</value>
+  </data>
+  <data name="DateRangePicker.BadStart" xml:space="preserve">
+    <value>Digite a data de início no formato {0}.</value>
+  </data>
+  <data name="DateRangePicker.BadEnd" xml:space="preserve">
+    <value>Digite a data de término no formato {0}.</value>
+  </data>
+  <data name="DateRangePicker.Unavailable" xml:space="preserve">
+    <value>Não é possível escolher {0}.</value>
+  </data>
+  <data name="DateRangePicker.EndBeforeStart" xml:space="preserve">
+    <value>A data de término é anterior à data de início.</value>
+  </data>
+  <data name="DateRangePicker.TooShort" xml:space="preserve">
+    <value>O intervalo deve ter pelo menos {0} dias.</value>
+  </data>
+  <data name="DateRangePicker.TooShort#one" xml:space="preserve">
+    <value>O intervalo deve ter pelo menos {0} dia.</value>
+  </data>
+  <data name="DateRangePicker.TooShort#many" xml:space="preserve">
+    <value>O intervalo deve ter pelo menos {0} de dias.</value>
+  </data>
+  <data name="DateRangePicker.TooShortOne" xml:space="preserve">
+    <value>O intervalo deve ter pelo menos 1 dia.</value>
+  </data>
+  <data name="DateRangePicker.TooLong" xml:space="preserve">
+    <value>O intervalo deve ter no máximo {0} dias.</value>
+  </data>
+  <data name="DateRangePicker.TooLong#one" xml:space="preserve">
+    <value>O intervalo deve ter no máximo {0} dia.</value>
+  </data>
+  <data name="DateRangePicker.TooLong#many" xml:space="preserve">
+    <value>O intervalo deve ter no máximo {0} de dias.</value>
+  </data>
+  <data name="DateRangePicker.TooLongOne" xml:space="preserve">
+    <value>O intervalo deve ter no máximo 1 dia.</value>
+  </data>
+  <data name="Dialog.Close" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="Dialog.Minimize" xml:space="preserve">
+    <value>Minimizar</value>
+  </data>
+  <data name="Dialog.Maximize" xml:space="preserve">
+    <value>Maximizar</value>
+  </data>
+  <data name="Dialog.Restore" xml:space="preserve">
+    <value>Restaurar</value>
+  </data>
+  <data name="Dialog.Move" xml:space="preserve">
+    <value>Mover</value>
+  </data>
+  <data name="Dialog.MoveHint" xml:space="preserve">
+    <value>As teclas de seta movem a caixa de diálogo.</value>
+  </data>
+  <data name="Dialog.Resize" xml:space="preserve">
+    <value>Redimensionar</value>
+  </data>
+  <data name="Dialog.ResizeHint" xml:space="preserve">
+    <value>As teclas de seta redimensionam a caixa de diálogo.</value>
+  </data>
+  <data name="Dialog.Position.Center" xml:space="preserve">
+    <value>Centro</value>
+  </data>
+  <data name="Dialog.Position.Top" xml:space="preserve">
+    <value>Em cima</value>
+  </data>
+  <data name="Dialog.Position.Bottom" xml:space="preserve">
+    <value>Embaixo</value>
+  </data>
+  <data name="Dialog.Position.Start" xml:space="preserve">
+    <value>Início</value>
+  </data>
+  <data name="Dialog.Position.End" xml:space="preserve">
+    <value>Fim</value>
+  </data>
+  <data name="Dialog.Position.TopStart" xml:space="preserve">
+    <value>Em cima, no início</value>
+  </data>
+  <data name="Dialog.Position.TopEnd" xml:space="preserve">
+    <value>Em cima, no fim</value>
+  </data>
+  <data name="Dialog.Position.BottomStart" xml:space="preserve">
+    <value>Embaixo, no início</value>
+  </data>
+  <data name="Dialog.Position.BottomEnd" xml:space="preserve">
+    <value>Embaixo, no fim</value>
+  </data>
+  <data name="Dialog.Size.Small" xml:space="preserve">
+    <value>Pequeno</value>
+  </data>
+  <data name="Dialog.Size.Medium" xml:space="preserve">
+    <value>Médio</value>
+  </data>
+  <data name="Dialog.Size.Large" xml:space="preserve">
+    <value>Grande</value>
+  </data>
+  <data name="Dialog.Size.ExtraLarge" xml:space="preserve">
+    <value>Extragrande</value>
+  </data>
+  <data name="Dialog.Confirm" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog.Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Field.Invalid" xml:space="preserve">
+    <value>Informe um valor válido para {0}.</value>
+  </data>
+  <data name="Field.Required" xml:space="preserve">
+    <value>Informe um valor para {0}.</value>
+  </data>
+  <data name="Field.Unnamed" xml:space="preserve">
+    <value>este campo</value>
+  </data>
+  <data name="Field.RequiredMark" xml:space="preserve">
+    <value>obrigatório</value>
+  </data>
+  <data name="Field.Checking" xml:space="preserve">
+    <value>Verificando…</value>
+  </data>
+  <data name="FileUpload.Zone" xml:space="preserve">
+    <value>Solte os arquivos aqui ou clique para escolhê-los.</value>
+  </data>
+  <data name="FileUpload.Choose" xml:space="preserve">
+    <value>Escolher arquivos</value>
+  </data>
+  <data name="FileUpload.ZoneFolder" xml:space="preserve">
+    <value>Solte uma pasta aqui ou clique para escolher uma.</value>
+  </data>
+  <data name="FileUpload.ChooseFolder" xml:space="preserve">
+    <value>Escolher uma pasta</value>
+  </data>
+  <data name="FileUpload.Remove" xml:space="preserve">
+    <value>Remover {0}</value>
+  </data>
+  <data name="FileUpload.Clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="FileUpload.Chosen" xml:space="preserve">
+    <value>{0} arquivos escolhidos.</value>
+  </data>
+  <data name="FileUpload.Chosen#one" xml:space="preserve">
+    <value>{0} arquivo escolhido.</value>
+  </data>
+  <data name="FileUpload.Chosen#many" xml:space="preserve">
+    <value>{0} de arquivos escolhidos.</value>
+  </data>
+  <data name="FileUpload.ChosenOne" xml:space="preserve">
+    <value>1 arquivo escolhido.</value>
+  </data>
+  <data name="FileUpload.WrongType" xml:space="preserve">
+    <value>{0} não é de um dos tipos permitidos: {1}.</value>
+  </data>
+  <data name="FileUpload.TooLarge" xml:space="preserve">
+    <value>{0} é maior que {1}.</value>
+  </data>
+  <data name="FileUpload.AlreadyListed" xml:space="preserve">
+    <value>{0} já está na lista.</value>
+  </data>
+  <data name="FileUpload.Bytes" xml:space="preserve">
+    <value>{0} B</value>
+  </data>
+  <data name="FileUpload.Kilobytes" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="FileUpload.Megabytes" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="FileUpload.Gigabytes" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="FileUpload.TooMany" xml:space="preserve">
+    <value>Escolha no máximo {0} arquivos.</value>
+  </data>
+  <data name="FileUpload.TooMany#one" xml:space="preserve">
+    <value>Escolha no máximo {0} arquivo.</value>
+  </data>
+  <data name="FileUpload.TooMany#many" xml:space="preserve">
+    <value>Escolha no máximo {0} de arquivos.</value>
+  </data>
+  <data name="FileUpload.TooManyOne" xml:space="preserve">
+    <value>Escolha apenas um arquivo.</value>
+  </data>
+  <data name="FileUpload.Upload" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="FileUpload.Uploading" xml:space="preserve">
+    <value>Enviando {0}</value>
+  </data>
+  <data name="FileUpload.Cancel" xml:space="preserve">
+    <value>Cancelar o envio de {0}</value>
+  </data>
+  <data name="FileUpload.Retry" xml:space="preserve">
+    <value>Enviar {0} novamente</value>
+  </data>
+  <data name="FileUpload.Uploaded" xml:space="preserve">
+    <value>Enviado</value>
+  </data>
+  <data name="FileUpload.Failed" xml:space="preserve">
+    <value>Não foi possível enviar</value>
+  </data>
+  <data name="FileUpload.Canceled" xml:space="preserve">
+    <value>Cancelado</value>
+  </data>
+  <data name="FileUpload.FileUploaded" xml:space="preserve">
+    <value>Arquivo enviado: {0}.</value>
+  </data>
+  <data name="FileUpload.FileFailed" xml:space="preserve">
+    <value>Não foi possível enviar {0}.</value>
+  </data>
+  <data name="Label.Info" xml:space="preserve">
+    <value>Informações sobre {0}</value>
+  </data>
+  <data name="ListBox.Empty" xml:space="preserve">
+    <value>Nada para escolher</value>
+  </data>
+  <data name="ListBox.SelectedCount" xml:space="preserve">
+    <value>Selecionados: {0}</value>
+  </data>
+  <data name="TransferList.Available" xml:space="preserve">
+    <value>Disponíveis</value>
+  </data>
+  <data name="TransferList.Chosen" xml:space="preserve">
+    <value>Escolhidos</value>
+  </data>
+  <data name="TransferList.Move" xml:space="preserve">
+    <value>Mover para {0}</value>
+  </data>
+  <data name="TransferList.MoveAll" xml:space="preserve">
+    <value>Mover tudo para {0}</value>
+  </data>
+  <data name="TransferList.Moved" xml:space="preserve">
+    <value>{0} itens movidos para {1}</value>
+  </data>
+  <data name="TransferList.Moved#one" xml:space="preserve">
+    <value>{0} item movido para {1}</value>
+  </data>
+  <data name="TransferList.Moved#many" xml:space="preserve">
+    <value>{0} de itens movidos para {1}</value>
+  </data>
+  <data name="CodeField.Incomplete" xml:space="preserve">
+    <value>Digite todos os {1} caracteres para {0}.</value>
+  </data>
+  <data name="CodeField.Incomplete#one" xml:space="preserve">
+    <value>Digite {1} caractere para {0}.</value>
+  </data>
+  <data name="CodeField.Incomplete#many" xml:space="preserve">
+    <value>Digite todos os {1} de caracteres para {0}.</value>
+  </data>
+  <data name="CodeField.IncompleteOne" xml:space="preserve">
+    <value>Digite o único caractere para {0}.</value>
+  </data>
+  <data name="CodeField.Digits" xml:space="preserve">
+    <value>{0} dígitos</value>
+  </data>
+  <data name="CodeField.Digits#one" xml:space="preserve">
+    <value>{0} dígito</value>
+  </data>
+  <data name="CodeField.Digits#many" xml:space="preserve">
+    <value>{0} de dígitos</value>
+  </data>
+  <data name="CodeField.DigitsOne" xml:space="preserve">
+    <value>1 dígito</value>
+  </data>
+  <data name="CodeField.Characters" xml:space="preserve">
+    <value>{0} caracteres</value>
+  </data>
+  <data name="CodeField.Characters#one" xml:space="preserve">
+    <value>{0} caractere</value>
+  </data>
+  <data name="CodeField.Characters#many" xml:space="preserve">
+    <value>{0} de caracteres</value>
+  </data>
+  <data name="CodeField.CharactersOne" xml:space="preserve">
+    <value>1 caractere</value>
+  </data>
+  <data name="TransferList.Filter" xml:space="preserve">
+    <value>Filtrar {0}</value>
+  </data>
+  <data name="PropertyGrid.Search" xml:space="preserve">
+    <value>Pesquisar propriedades</value>
+  </data>
+  <data name="NewTabHint" xml:space="preserve">
+    <value>abre em uma nova guia</value>
+  </data>
+  <data name="NumberField.Decrease" xml:space="preserve">
+    <value>Diminuir</value>
+  </data>
+  <data name="NumberField.Increase" xml:space="preserve">
+    <value>Aumentar</value>
+  </data>
+  <data name="NumberField.NotANumber" xml:space="preserve">
+    <value>Informe um número para {0}.</value>
+  </data>
+  <data name="NumberField.Range" xml:space="preserve">
+    <value>Informe um valor entre {1} e {2} para {0}.</value>
+  </data>
+  <data name="NumberField.AtLeast" xml:space="preserve">
+    <value>Informe um valor de no mínimo {1} para {0}.</value>
+  </data>
+  <data name="NumberField.AtMost" xml:space="preserve">
+    <value>Informe um valor de no máximo {1} para {0}.</value>
+  </data>
+  <data name="MultiSelect.Removed" xml:space="preserve">
+    <value>Opção removida: {0}</value>
+  </data>
+  <data name="MultiSelect.SelectAll" xml:space="preserve">
+    <value>Selecionar tudo</value>
+  </data>
+  <data name="MultiSelect.LimitReached" xml:space="preserve">
+    <value>Você pode escolher até {0}.</value>
+  </data>
+  <data name="MultiSelect.LimitReached#one" xml:space="preserve">
+    <value>Você pode escolher até {0}.</value>
+  </data>
+  <data name="MultiSelect.LimitReached#many" xml:space="preserve">
+    <value>Você pode escolher até {0}.</value>
+  </data>
+  <data name="MultiSelect.LimitReachedOne" xml:space="preserve">
+    <value>Você pode escolher apenas uma opção.</value>
+  </data>
+  <data name="MultiSelect.More" xml:space="preserve">
+    <value>mais {0}</value>
+  </data>
+  <data name="MultiSelect.Add" xml:space="preserve">
+    <value>Adicionar “{0}”</value>
+  </data>
+  <data name="MultiSelect.Added" xml:space="preserve">
+    <value>Valor adicionado: {0}</value>
+  </data>
+  <data name="Pagination.Navigation" xml:space="preserve">
+    <value>Paginação</value>
+  </data>
+  <data name="Pagination.Page" xml:space="preserve">
+    <value>Página {0}</value>
+  </data>
+  <data name="Pagination.PageBox" xml:space="preserve">
+    <value>Página</value>
+  </data>
+  <data name="Pagination.Of" xml:space="preserve">
+    <value>de {0}</value>
+  </data>
+  <data name="Pagination.Previous" xml:space="preserve">
+    <value>Página anterior</value>
+  </data>
+  <data name="Pagination.Next" xml:space="preserve">
+    <value>Próxima página</value>
+  </data>
+  <data name="Pagination.First" xml:space="preserve">
+    <value>Primeira página</value>
+  </data>
+  <data name="Pagination.Last" xml:space="preserve">
+    <value>Última página</value>
+  </data>
+  <data name="QueryBuilder.Match" xml:space="preserve">
+    <value>Corresponder a</value>
+  </data>
+  <data name="QueryBuilder.All" xml:space="preserve">
+    <value>Todas estas</value>
+  </data>
+  <data name="QueryBuilder.Any" xml:space="preserve">
+    <value>Qualquer uma destas</value>
+  </data>
+  <data name="QueryBuilder.Not" xml:space="preserve">
+    <value>Não</value>
+  </data>
+  <data name="QueryBuilder.Field" xml:space="preserve">
+    <value>Campo</value>
+  </data>
+  <data name="QueryBuilder.Comparison" xml:space="preserve">
+    <value>Comparação</value>
+  </data>
+  <data name="QueryBuilder.Condition" xml:space="preserve">
+    <value>Condição {0}</value>
+  </data>
+  <data name="QueryBuilder.Group" xml:space="preserve">
+    <value>Grupo {0}</value>
+  </data>
+  <data name="QueryBuilder.AddCondition" xml:space="preserve">
+    <value>Adicionar condição</value>
+  </data>
+  <data name="QueryBuilder.AddGroup" xml:space="preserve">
+    <value>Adicionar grupo</value>
+  </data>
+  <data name="QueryBuilder.RemoveCondition" xml:space="preserve">
+    <value>Remover condição {0}</value>
+  </data>
+  <data name="QueryBuilder.RemoveGroup" xml:space="preserve">
+    <value>Remover grupo {0}</value>
+  </data>
+  <data name="QueryBuilder.IsAnyOf" xml:space="preserve">
+    <value>É qualquer um de</value>
+  </data>
+  <data name="QueryBuilder.IsNoneOf" xml:space="preserve">
+    <value>Não é nenhum de</value>
+  </data>
+  <data name="QueryBuilder.Before" xml:space="preserve">
+    <value>Antes de</value>
+  </data>
+  <data name="QueryBuilder.OnOrBefore" xml:space="preserve">
+    <value>Em ou antes de</value>
+  </data>
+  <data name="QueryBuilder.After" xml:space="preserve">
+    <value>Depois de</value>
+  </data>
+  <data name="QueryBuilder.OnOrAfter" xml:space="preserve">
+    <value>Em ou depois de</value>
+  </data>
+  <data name="RangeSlider.Start" xml:space="preserve">
+    <value>Mínimo</value>
+  </data>
+  <data name="RangeSlider.End" xml:space="preserve">
+    <value>Máximo</value>
+  </data>
+  <data name="Rating.Star" xml:space="preserve">
+    <value>1 estrela</value>
+  </data>
+  <data name="Rating.Stars" xml:space="preserve">
+    <value>{0} estrelas</value>
+  </data>
+  <data name="Rating.Stars#one" xml:space="preserve">
+    <value>{0} estrela</value>
+  </data>
+  <data name="Rating.Stars#many" xml:space="preserve">
+    <value>{0} de estrelas</value>
+  </data>
+  <data name="SignaturePad.Undo" xml:space="preserve">
+    <value>Desfazer</value>
+  </data>
+  <data name="SignaturePad.Clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="SignaturePad.TypeName" xml:space="preserve">
+    <value>Digitar o nome</value>
+  </data>
+  <data name="SignaturePad.TypedName" xml:space="preserve">
+    <value>Seu nome completo</value>
+  </data>
+  <data name="SignaturePad.FullScreen" xml:space="preserve">
+    <value>Tela inteira</value>
+  </data>
+  <data name="SignaturePad.Done" xml:space="preserve">
+    <value>Concluído</value>
+  </data>
+  <data name="SignaturePad.Blank" xml:space="preserve">
+    <value>{0}, em branco</value>
+  </data>
+  <data name="SignaturePad.Drawn" xml:space="preserve">
+    <value>{0}, com assinatura</value>
+  </data>
+  <data name="Select.Filter" xml:space="preserve">
+    <value>Filtrar</value>
+  </data>
+  <data name="Select.NoResults" xml:space="preserve">
+    <value>Nenhuma correspondência</value>
+  </data>
+  <data name="Select.Results" xml:space="preserve">
+    <value>Resultados: {0}</value>
+  </data>
+  <data name="Select.Empty" xml:space="preserve">
+    <value>Nada para escolher</value>
+  </data>
+  <data name="Select.Clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="Dock.Group" xml:space="preserve">
+    <value>Grupo de painéis {0}</value>
+  </data>
+  <data name="Dock.Resize" xml:space="preserve">
+    <value>Redimensionar {0}</value>
+  </data>
+  <data name="Dock.CloseHint" xml:space="preserve">
+    <value>Pressione Delete para fechar</value>
+  </data>
+  <data name="Dock.Modified" xml:space="preserve">
+    <value>Alterações não salvas</value>
+  </data>
+  <data name="Dock.Menu" xml:space="preserve">
+    <value>Opções de {0}</value>
+  </data>
+  <data name="Dock.TabMenu" xml:space="preserve">
+    <value>Opções da guia</value>
+  </data>
+  <data name="Dock.MoveTabBack" xml:space="preserve">
+    <value>Mover a guia para trás</value>
+  </data>
+  <data name="Dock.MoveTabForward" xml:space="preserve">
+    <value>Mover a guia para a frente</value>
+  </data>
+  <data name="Dock.MoveToGroup" xml:space="preserve">
+    <value>Mover para o grupo</value>
+  </data>
+  <data name="Dock.GroupItem" xml:space="preserve">
+    <value>Grupo {0}: {1}</value>
+  </data>
+  <data name="Dock.NewGroup" xml:space="preserve">
+    <value>Novo grupo ao lado deste</value>
+  </data>
+  <data name="Dock.NewGroupAtEdge" xml:space="preserve">
+    <value>Novo grupo na borda da área de encaixe</value>
+  </data>
+  <data name="Dock.AtStart" xml:space="preserve">
+    <value>No início</value>
+  </data>
+  <data name="Dock.AtEnd" xml:space="preserve">
+    <value>No fim</value>
+  </data>
+  <data name="Dock.Above" xml:space="preserve">
+    <value>Acima</value>
+  </data>
+  <data name="Dock.Below" xml:space="preserve">
+    <value>Abaixo</value>
+  </data>
+  <data name="Dock.AtTop" xml:space="preserve">
+    <value>Em cima</value>
+  </data>
+  <data name="Dock.AtBottom" xml:space="preserve">
+    <value>Embaixo</value>
+  </data>
+  <data name="Dock.Close" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="Dock.Moved" xml:space="preserve">
+    <value>O painel {0} foi movido para o grupo de painéis {1}.</value>
+  </data>
+  <data name="Dock.SizeMenu" xml:space="preserve">
+    <value>Tamanho de {0}</value>
+  </data>
+  <data name="Dock.Larger" xml:space="preserve">
+    <value>Aumentar {0}</value>
+  </data>
+  <data name="Dock.Smaller" xml:space="preserve">
+    <value>Diminuir {0}</value>
+  </data>
+  <data name="Dock.Maximize" xml:space="preserve">
+    <value>Maximizar</value>
+  </data>
+  <data name="Dock.Restore" xml:space="preserve">
+    <value>Restaurar</value>
+  </data>
+  <data name="Dock.Maximized" xml:space="preserve">
+    <value>O grupo de painéis {0} ocupa toda a área de encaixe.</value>
+  </data>
+  <data name="Dock.Restored" xml:space="preserve">
+    <value>Todos os grupos de painéis estão visíveis de novo.</value>
+  </data>
+  <data name="Dock.FloatingGroup" xml:space="preserve">
+    <value>Grupo de painéis flutuante {0}</value>
+  </data>
+  <data name="Dock.Float" xml:space="preserve">
+    <value>Flutuar</value>
+  </data>
+  <data name="Dock.Dock" xml:space="preserve">
+    <value>Encaixar</value>
+  </data>
+  <data name="Dock.Floated" xml:space="preserve">
+    <value>O painel {0} está em uma janela flutuante.</value>
+  </data>
+  <data name="Dock.PopOut" xml:space="preserve">
+    <value>Abrir em nova janela</value>
+  </data>
+  <data name="Dock.GoToTab" xml:space="preserve">
+    <value>Ir para a guia</value>
+  </data>
+  <data name="Dock.Return" xml:space="preserve">
+    <value>Voltar para a área de encaixe</value>
+  </data>
+  <data name="Dock.PoppedOut" xml:space="preserve">
+    <value>O painel {0} foi aberto em uma nova janela.</value>
+  </data>
+  <data name="Dock.Returned" xml:space="preserve">
+    <value>O painel {0} voltou para a área de encaixe.</value>
+  </data>
+  <data name="Dock.PopOutBlocked" xml:space="preserve">
+    <value>O navegador bloqueou a nova janela de {0}.</value>
+  </data>
+  <data name="Dock.PopOutLapsed" xml:space="preserve">
+    <value>A nova janela de {0} foi fechada antes de o painel ficar pronto. Tente novamente.</value>
+  </data>
+  <data name="Dock.ConnectionLost" xml:space="preserve">
+    <value>A página perdeu a conexão com o servidor. Este painel volta a funcionar quando a página se reconectar.</value>
+  </data>
+  <data name="Dock.EmptyWindow" xml:space="preserve">
+    <value>O painel {0} não está aberto agora. Esta janela volta a mostrá-lo quando ele estiver.</value>
+  </data>
+  <data name="Dock.Away" xml:space="preserve">
+    <value>Painéis em janelas próprias</value>
+  </data>
+  <data name="Dock.AwayHint" xml:space="preserve">
+    <value>Em uma janela própria do navegador</value>
+  </data>
+  <data name="Dock.ShowWindow" xml:space="preserve">
+    <value>Mostrar a janela</value>
+  </data>
+  <data name="Dock.AutoHide" xml:space="preserve">
+    <value>Ocultar automaticamente</value>
+  </data>
+  <data name="Dock.Strip" xml:space="preserve">
+    <value>Painéis ocultos automaticamente ({0})</value>
+  </data>
+  <data name="Dock.RevealedGroup" xml:space="preserve">
+    <value>Painel oculto automaticamente</value>
+  </data>
+  <data name="Dock.AutoHidden" xml:space="preserve">
+    <value>O painel {0} foi ocultado automaticamente.</value>
+  </data>
+  <data name="Dock.MoveWindow" xml:space="preserve">
+    <value>Mover a janela de {0}</value>
+  </data>
+  <data name="Dock.MoveWindowHint" xml:space="preserve">
+    <value>As teclas de seta movem a janela.</value>
+  </data>
+  <data name="Dock.ResizeWindow" xml:space="preserve">
+    <value>Redimensionar a janela de {0}</value>
+  </data>
+  <data name="Dock.ResizeWindowHint" xml:space="preserve">
+    <value>As teclas de seta redimensionam a janela.</value>
+  </data>
+  <data name="Dock.MovedWindow" xml:space="preserve">
+    <value>A janela começa a {0}% na horizontal e a {1}% na vertical.</value>
+  </data>
+  <data name="Dock.ResizedWindow" xml:space="preserve">
+    <value>A janela tem {0}% de largura e {1}% de altura.</value>
+  </data>
+  <data name="Dock.Left" xml:space="preserve">
+    <value>Para a esquerda</value>
+  </data>
+  <data name="Dock.Right" xml:space="preserve">
+    <value>Para a direita</value>
+  </data>
+  <data name="Dock.Up" xml:space="preserve">
+    <value>Para cima</value>
+  </data>
+  <data name="Dock.Down" xml:space="preserve">
+    <value>Para baixo</value>
+  </data>
+  <data name="Dock.Wider" xml:space="preserve">
+    <value>Mais larga</value>
+  </data>
+  <data name="Dock.Narrower" xml:space="preserve">
+    <value>Mais estreita</value>
+  </data>
+  <data name="Dock.Taller" xml:space="preserve">
+    <value>Mais alta</value>
+  </data>
+  <data name="Dock.Shorter" xml:space="preserve">
+    <value>Mais baixa</value>
+  </data>
+  <data name="Splitter.Resize" xml:space="preserve">
+    <value>Redimensionar {0}</value>
+  </data>
+  <data name="Splitter.Pane" xml:space="preserve">
+    <value>painel {0}</value>
+  </data>
+  <data name="Splitter.Menu" xml:space="preserve">
+    <value>Tamanho de {0}</value>
+  </data>
+  <data name="Splitter.Larger" xml:space="preserve">
+    <value>Aumentar {0}</value>
+  </data>
+  <data name="Splitter.Smaller" xml:space="preserve">
+    <value>Diminuir {0}</value>
+  </data>
+  <data name="Splitter.Collapse" xml:space="preserve">
+    <value>Recolher {0}</value>
+  </data>
+  <data name="Splitter.Restore" xml:space="preserve">
+    <value>Restaurar {0}</value>
+  </data>
+  <data name="EmptyState.Error" xml:space="preserve">
+    <value>Algo deu errado</value>
+  </data>
+  <data name="EmptyState.Forbidden" xml:space="preserve">
+    <value>Você não tem acesso a esta página</value>
+  </data>
+  <data name="EmptyState.NotFound" xml:space="preserve">
+    <value>Página não encontrada</value>
+  </data>
+  <data name="EmptyState.Success" xml:space="preserve">
+    <value>Concluído</value>
+  </data>
+  <data name="Stepper.Back" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="Stepper.Completed" xml:space="preserve">
+    <value>Concluída</value>
+  </data>
+  <data name="Stepper.Current" xml:space="preserve">
+    <value>Etapa atual: {0}</value>
+  </data>
+  <data name="Stepper.Finish" xml:space="preserve">
+    <value>Concluir</value>
+  </data>
+  <data name="Stepper.Label" xml:space="preserve">
+    <value>Progresso</value>
+  </data>
+  <data name="Stepper.Next" xml:space="preserve">
+    <value>Avançar</value>
+  </data>
+  <data name="Stepper.Optional" xml:space="preserve">
+    <value>Opcional</value>
+  </data>
+  <data name="Popconfirm.Confirm" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Popconfirm.Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Ribbon.Collapse" xml:space="preserve">
+    <value>Comandos da faixa de opções</value>
+  </data>
+  <data name="Ribbon.ContextTab" xml:space="preserve">
+    <value>{0}: guia {1} disponível</value>
+  </data>
+  <data name="Ribbon.ContextTabs" xml:space="preserve">
+    <value>{0}: guias {1} disponíveis</value>
+  </data>
+  <data name="Ribbon.KeyTip" xml:space="preserve">
+    <value>Dica de tecla: {0}</value>
+  </data>
+  <data name="TableOfContents.Navigation" xml:space="preserve">
+    <value>Nesta página</value>
+  </data>
+  <data name="Tabs.Add" xml:space="preserve">
+    <value>Adicionar guia</value>
+  </data>
+  <data name="Tabs.CloseHint" xml:space="preserve">
+    <value>Pressione Delete para fechar</value>
+  </data>
+  <data name="Tabs.MoveHint" xml:space="preserve">
+    <value>Alt+Shift e as teclas de seta movem esta guia.</value>
+  </data>
+  <data name="Tabs.ScrollStart" xml:space="preserve">
+    <value>Rolar para as guias anteriores</value>
+  </data>
+  <data name="Tabs.ScrollEnd" xml:space="preserve">
+    <value>Rolar para as guias seguintes</value>
+  </data>
+  <data name="TagInput.Hint" xml:space="preserve">
+    <value>Enter adiciona uma tag. A seta para a esquerda vai para as tags.</value>
+  </data>
+  <data name="TagInput.Remove" xml:space="preserve">
+    <value>Remover {0}</value>
+  </data>
+  <data name="TagInput.Added" xml:space="preserve">
+    <value>Tag adicionada: {0}</value>
+  </data>
+  <data name="TagInput.Removed" xml:space="preserve">
+    <value>Tag removida: {0}</value>
+  </data>
+  <data name="TagInput.Duplicate" xml:space="preserve">
+    <value>A tag {0} já foi adicionada.</value>
+  </data>
+  <data name="TagInput.TooMany" xml:space="preserve">
+    <value>Você pode adicionar até {0} tags.</value>
+  </data>
+  <data name="TagInput.TooMany#one" xml:space="preserve">
+    <value>Você pode adicionar até {0} tag.</value>
+  </data>
+  <data name="TagInput.TooMany#many" xml:space="preserve">
+    <value>Você pode adicionar até {0} de tags.</value>
+  </data>
+  <data name="TagInput.TooManyOne" xml:space="preserve">
+    <value>Você pode adicionar apenas uma tag.</value>
+  </data>
+  <data name="TextField.Clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="TextField.TooLong" xml:space="preserve">
+    <value>Informe no máximo {1} caracteres para {0}.</value>
+  </data>
+  <data name="TextField.TooLong#one" xml:space="preserve">
+    <value>Informe no máximo {1} caractere para {0}.</value>
+  </data>
+  <data name="TextField.TooLong#many" xml:space="preserve">
+    <value>Informe no máximo {1} de caracteres para {0}.</value>
+  </data>
+  <data name="TextField.TooLongOne" xml:space="preserve">
+    <value>Informe no máximo {1} caractere para {0}.</value>
+  </data>
+  <data name="TextField.Count" xml:space="preserve">
+    <value>{0} caracteres</value>
+  </data>
+  <data name="TextField.Count#one" xml:space="preserve">
+    <value>{0} caractere</value>
+  </data>
+  <data name="TextField.Count#many" xml:space="preserve">
+    <value>{0} de caracteres</value>
+  </data>
+  <data name="TextField.CountOne" xml:space="preserve">
+    <value>{0} caractere</value>
+  </data>
+  <data name="TextField.CountOfLimit" xml:space="preserve">
+    <value>{0} de {1} caracteres</value>
+  </data>
+  <data name="TextField.CountOfLimit#one" xml:space="preserve">
+    <value>{0} de {1} caractere</value>
+  </data>
+  <data name="TextField.CountOfLimit#many" xml:space="preserve">
+    <value>{0} de {1} de caracteres</value>
+  </data>
+  <data name="TextField.CountOfLimitOne" xml:space="preserve">
+    <value>{0} de {1} caractere</value>
+  </data>
+  <data name="TextField.CharactersLeft" xml:space="preserve">
+    <value>Restam {0} caracteres.</value>
+  </data>
+  <data name="TextField.CharactersLeft#one" xml:space="preserve">
+    <value>Resta {0} caractere.</value>
+  </data>
+  <data name="TextField.CharactersLeft#many" xml:space="preserve">
+    <value>Restam {0} de caracteres.</value>
+  </data>
+  <data name="TextField.CharactersLeftOne" xml:space="preserve">
+    <value>Resta {0} caractere.</value>
+  </data>
+  <data name="TextField.ShowPassword" xml:space="preserve">
+    <value>Mostrar senha</value>
+  </data>
+  <data name="TextField.MaskIncomplete" xml:space="preserve">
+    <value>O valor informado para {0} está incompleto. Digite no formato {1}.</value>
+  </data>
+  <data name="TextField.MaskFormat" xml:space="preserve">
+    <value>Digite no formato {0}.</value>
+  </data>
+  <data name="TextField.MaskOr" xml:space="preserve">
+    <value>{0} ou {1}</value>
+  </data>
+  <data name="RichTextEditor.Toolbar" xml:space="preserve">
+    <value>Formatação</value>
+  </data>
+  <data name="RichTextEditor.Bold" xml:space="preserve">
+    <value>Negrito</value>
+  </data>
+  <data name="RichTextEditor.Italic" xml:space="preserve">
+    <value>Itálico</value>
+  </data>
+  <data name="RichTextEditor.Underline" xml:space="preserve">
+    <value>Sublinhado</value>
+  </data>
+  <data name="RichTextEditor.Strikethrough" xml:space="preserve">
+    <value>Tachado</value>
+  </data>
+  <data name="RichTextEditor.Subscript" xml:space="preserve">
+    <value>Subscrito</value>
+  </data>
+  <data name="RichTextEditor.Superscript" xml:space="preserve">
+    <value>Sobrescrito</value>
+  </data>
+  <data name="RichTextEditor.Code" xml:space="preserve">
+    <value>Código</value>
+  </data>
+  <data name="RichTextEditor.TextColor" xml:space="preserve">
+    <value>Cor do texto</value>
+  </data>
+  <data name="RichTextEditor.DefaultColor" xml:space="preserve">
+    <value>Padrão</value>
+  </data>
+  <data name="RichTextEditor.ColorPrimary" xml:space="preserve">
+    <value>Primária</value>
+  </data>
+  <data name="RichTextEditor.ColorSecondary" xml:space="preserve">
+    <value>Secundária</value>
+  </data>
+  <data name="RichTextEditor.ColorNeutral" xml:space="preserve">
+    <value>Cinza</value>
+  </data>
+  <data name="RichTextEditor.ColorSuccess" xml:space="preserve">
+    <value>Verde</value>
+  </data>
+  <data name="RichTextEditor.ColorWarning" xml:space="preserve">
+    <value>Âmbar</value>
+  </data>
+  <data name="RichTextEditor.ColorDanger" xml:space="preserve">
+    <value>Vermelho</value>
+  </data>
+  <data name="RichTextEditor.ColorInfo" xml:space="preserve">
+    <value>Azul</value>
+  </data>
+  <data name="RichTextEditor.Highlight" xml:space="preserve">
+    <value>Realçar</value>
+  </data>
+  <data name="RichTextEditor.Paragraph" xml:space="preserve">
+    <value>Parágrafo</value>
+  </data>
+  <data name="RichTextEditor.Heading1" xml:space="preserve">
+    <value>Título 1</value>
+  </data>
+  <data name="RichTextEditor.Heading2" xml:space="preserve">
+    <value>Título 2</value>
+  </data>
+  <data name="RichTextEditor.Heading3" xml:space="preserve">
+    <value>Título 3</value>
+  </data>
+  <data name="RichTextEditor.Quote" xml:space="preserve">
+    <value>Citação</value>
+  </data>
+  <data name="RichTextEditor.BulletedList" xml:space="preserve">
+    <value>Lista com marcadores</value>
+  </data>
+  <data name="RichTextEditor.NumberedList" xml:space="preserve">
+    <value>Lista numerada</value>
+  </data>
+  <data name="RichTextEditor.Outdent" xml:space="preserve">
+    <value>Diminuir recuo</value>
+  </data>
+  <data name="RichTextEditor.Indent" xml:space="preserve">
+    <value>Aumentar recuo</value>
+  </data>
+  <data name="RichTextEditor.HorizontalRule" xml:space="preserve">
+    <value>Linha horizontal</value>
+  </data>
+  <data name="RichTextEditor.ClearFormatting" xml:space="preserve">
+    <value>Limpar formatação</value>
+  </data>
+  <data name="RichTextEditor.Source" xml:space="preserve">
+    <value>Código-fonte HTML</value>
+  </data>
+  <data name="RichTextEditor.FindAndReplace" xml:space="preserve">
+    <value>Localizar e substituir</value>
+  </data>
+  <data name="RichTextEditor.Find" xml:space="preserve">
+    <value>Localizar</value>
+  </data>
+  <data name="RichTextEditor.FindCount" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="RichTextEditor.FindNoResults" xml:space="preserve">
+    <value>Nenhum resultado</value>
+  </data>
+  <data name="RichTextEditor.Leave" xml:space="preserve">
+    <value>Em uma lista ou tabela, pressione Esc e depois Tab para sair do editor.</value>
+  </data>
+  <data name="RichTextEditor.FindPrevious" xml:space="preserve">
+    <value>Correspondência anterior</value>
+  </data>
+  <data name="RichTextEditor.FindNext" xml:space="preserve">
+    <value>Próxima correspondência</value>
+  </data>
+  <data name="RichTextEditor.MatchCase" xml:space="preserve">
+    <value>Diferenciar maiúsculas e minúsculas</value>
+  </data>
+  <data name="RichTextEditor.WholeWord" xml:space="preserve">
+    <value>Palavra inteira</value>
+  </data>
+  <data name="RichTextEditor.CloseFind" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="RichTextEditor.ReplaceWith" xml:space="preserve">
+    <value>Substituir por</value>
+  </data>
+  <data name="RichTextEditor.Replace" xml:space="preserve">
+    <value>Substituir</value>
+  </data>
+  <data name="RichTextEditor.ReplaceAll" xml:space="preserve">
+    <value>Substituir tudo</value>
+  </data>
+  <data name="RichTextEditor.Replaced" xml:space="preserve">
+    <value>Substituições: {0}</value>
+  </data>
+  <data name="RichTextEditor.FloatingToolbar" xml:space="preserve">
+    <value>Formatação da seleção</value>
+  </data>
+  <data name="RichTextEditor.Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="RichTextEditor.AddLink" xml:space="preserve">
+    <value>Adicionar link</value>
+  </data>
+  <data name="RichTextEditor.EditLink" xml:space="preserve">
+    <value>Editar link</value>
+  </data>
+  <data name="RichTextEditor.LinkText" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="RichTextEditor.LinkAddress" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="RichTextEditor.LinkNotAllowed" xml:space="preserve">
+    <value>Este tipo de link não é permitido aqui. Permitidos: {0}</value>
+  </data>
+  <data name="RichTextEditor.RelativeLinkOnly" xml:space="preserve">
+    <value>Use um link deste site.</value>
+  </data>
+  <data name="RichTextEditor.ApplyLink" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="RichTextEditor.RemoveLink" xml:space="preserve">
+    <value>Remover link</value>
+  </data>
+  <data name="RichTextEditor.OpenLink" xml:space="preserve">
+    <value>Abrir link</value>
+  </data>
+  <data name="RichTextEditor.Image" xml:space="preserve">
+    <value>Imagem</value>
+  </data>
+  <data name="RichTextEditor.InsertImage" xml:space="preserve">
+    <value>Inserir imagem</value>
+  </data>
+  <data name="RichTextEditor.ImageFile" xml:space="preserve">
+    <value>Arquivo de imagem</value>
+  </data>
+  <data name="RichTextEditor.ImageAlt" xml:space="preserve">
+    <value>Texto alternativo</value>
+  </data>
+  <data name="RichTextEditor.ImageAltHelp" xml:space="preserve">
+    <value>Descreve a imagem para quem não pode vê-la.</value>
+  </data>
+  <data name="RichTextEditor.ImageDecorative" xml:space="preserve">
+    <value>Decorativa</value>
+  </data>
+  <data name="RichTextEditor.ImageDecorativeHelp" xml:space="preserve">
+    <value>Ela não acrescenta nada que o texto já não diga, então os leitores de tela a ignoram.</value>
+  </data>
+  <data name="RichTextEditor.ApplyImage" xml:space="preserve">
+    <value>Inserir</value>
+  </data>
+  <data name="RichTextEditor.ImageFailed" xml:space="preserve">
+    <value>Não foi possível armazenar a imagem. Tente novamente.</value>
+  </data>
+  <data name="RichTextEditor.ImageNotAllowed" xml:space="preserve">
+    <value>Este editor não permite o endereço da imagem.</value>
+  </data>
+  <data name="RichTextEditor.Table" xml:space="preserve">
+    <value>Tabela</value>
+  </data>
+  <data name="RichTextEditor.TableMenu" xml:space="preserve">
+    <value>Opções da tabela</value>
+  </data>
+  <data name="RichTextEditor.AddRowAbove" xml:space="preserve">
+    <value>Adicionar linha acima</value>
+  </data>
+  <data name="RichTextEditor.AddRowBelow" xml:space="preserve">
+    <value>Adicionar linha abaixo</value>
+  </data>
+  <data name="RichTextEditor.AddColumnLeft" xml:space="preserve">
+    <value>Adicionar coluna à esquerda</value>
+  </data>
+  <data name="RichTextEditor.AddColumnRight" xml:space="preserve">
+    <value>Adicionar coluna à direita</value>
+  </data>
+  <data name="RichTextEditor.DeleteRow" xml:space="preserve">
+    <value>Excluir linha</value>
+  </data>
+  <data name="RichTextEditor.DeleteColumn" xml:space="preserve">
+    <value>Excluir coluna</value>
+  </data>
+  <data name="RichTextEditor.DeleteTable" xml:space="preserve">
+    <value>Excluir tabela</value>
+  </data>
+  <data name="RichTextEditor.HeaderRow" xml:space="preserve">
+    <value>Linha de cabeçalho</value>
+  </data>
+  <data name="Tour.Next" xml:space="preserve">
+    <value>Avançar</value>
+  </data>
+  <data name="Tour.Back" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="Tour.Done" xml:space="preserve">
+    <value>Concluir</value>
+  </data>
+  <data name="Tour.Skip" xml:space="preserve">
+    <value>Pular tour</value>
+  </data>
+  <data name="Tour.Position" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Button.CooldownLeft" xml:space="preserve">
+    <value>({0})</value>
+  </data>
+  <data name="Button.Cooldown" xml:space="preserve">
+    <value>Disponível novamente em {0} segundos</value>
+  </data>
+  <data name="Button.Cooldown#one" xml:space="preserve">
+    <value>Disponível novamente em {0} segundo</value>
+  </data>
+  <data name="Button.Cooldown#many" xml:space="preserve">
+    <value>Disponível novamente em {0} de segundos</value>
+  </data>
+  <data name="Button.CooldownOne" xml:space="preserve">
+    <value>Disponível novamente em 1 segundo</value>
+  </data>
+  <data name="SpeechToText.Label" xml:space="preserve">
+    <value>Ditar</value>
+  </data>
+  <data name="SpeechToText.Listening" xml:space="preserve">
+    <value>Ouvindo</value>
+  </data>
+  <data name="SpeechToText.Stopped" xml:space="preserve">
+    <value>Parou de ouvir</value>
+  </data>
+  <data name="SpeechToText.Recognizing" xml:space="preserve">
+    <value>Reconhecendo a fala</value>
+  </data>
+  <data name="SpeechToText.NotAllowed" xml:space="preserve">
+    <value>O uso do microfone não é permitido.</value>
+  </data>
+  <data name="SpeechToText.NoSpeech" xml:space="preserve">
+    <value>Nenhuma fala foi detectada.</value>
+  </data>
+  <data name="SpeechToText.NoMicrophone" xml:space="preserve">
+    <value>Nenhum microfone foi encontrado.</value>
+  </data>
+  <data name="SpeechToText.Network" xml:space="preserve">
+    <value>Não foi possível acessar o reconhecimento de fala.</value>
+  </data>
+  <data name="SpeechToText.Other" xml:space="preserve">
+    <value>O reconhecimento de fala falhou.</value>
+  </data>
+  <data name="SmartPaste.Label" xml:space="preserve">
+    <value>Colagem inteligente</value>
+  </data>
+  <data name="SmartPaste.Title" xml:space="preserve">
+    <value>Cole o texto para preencher o formulário</value>
+  </data>
+  <data name="SmartPaste.Text" xml:space="preserve">
+    <value>Texto de origem</value>
+  </data>
+  <data name="SmartPaste.Fill" xml:space="preserve">
+    <value>Preencher</value>
+  </data>
+  <data name="SmartPaste.Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="SmartPaste.Filling" xml:space="preserve">
+    <value>Preenchendo o formulário</value>
+  </data>
+  <data name="SmartPaste.Filled" xml:space="preserve">
+    <value>{0} campos preenchidos</value>
+  </data>
+  <data name="SmartPaste.Filled#one" xml:space="preserve">
+    <value>{0} campo preenchido</value>
+  </data>
+  <data name="SmartPaste.Filled#many" xml:space="preserve">
+    <value>{0} de campos preenchidos</value>
+  </data>
+  <data name="SmartPaste.FilledOne" xml:space="preserve">
+    <value>1 campo preenchido</value>
+  </data>
+  <data name="SmartPaste.Nothing" xml:space="preserve">
+    <value>Nada encontrado para preencher</value>
+  </data>
+  <data name="SmartPaste.Failed" xml:space="preserve">
+    <value>Não foi possível preencher o formulário</value>
+  </data>
+  <data name="AsyncContent.Loading" xml:space="preserve">
+    <value>Carregando {0}</value>
+  </data>
+  <data name="AsyncContent.LoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar {0}.</value>
+  </data>
+  <data name="AsyncContent.Retry" xml:space="preserve">
+    <value>Tentar novamente</value>
+  </data>
+  <data name="BackToTop.Label" xml:space="preserve">
+    <value>Voltar ao topo</value>
+  </data>
+  <data name="InPlaceEditor.Edit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="InPlaceEditor.Save" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="InPlaceEditor.Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="InPlaceEditor.SaveFailed" xml:space="preserve">
+    <value>Não foi possível salvar. Tente novamente.</value>
+  </data>
+  <data name="MarkdownEditor.Preview" xml:space="preserve">
+    <value>Visualização</value>
+  </data>
+  <data name="Theme.Picker" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Theme.ColorMode" xml:space="preserve">
+    <value>Modo de cor</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Escuro</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>Igual ao dispositivo</value>
+  </data>
+  <data name="Theme.Palette" xml:space="preserve">
+    <value>Paleta</value>
+  </data>
+  <data name="Theme.Density" xml:space="preserve">
+    <value>Densidade</value>
+  </data>
+  <data name="Theme.Comfortable" xml:space="preserve">
+    <value>Confortável</value>
+  </data>
+  <data name="Theme.Compact" xml:space="preserve">
+    <value>Compacta</value>
+  </data>
+  <data name="Toast.ActionAvailable" xml:space="preserve">
+    <value>{0} disponível, pressione F8.</value>
+  </data>
+  <data name="Toast.Dismiss" xml:space="preserve">
+    <value>Dispensar</value>
+  </data>
+  <data name="Toast.Region" xml:space="preserve">
+    <value>Notificações</value>
+  </data>
+  <data name="Toolbar.More" xml:space="preserve">
+    <value>Mais</value>
+  </data>
+  <data name="DataGrid.Loading" xml:space="preserve">
+    <value>Carregando…</value>
+  </data>
+  <data name="DataGrid.LoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar as linhas.</value>
+  </data>
+  <data name="DataGrid.ExportFailed" xml:space="preserve">
+    <value>Não foi possível exportar as linhas.</value>
+  </data>
+  <data name="DataGrid.Retry" xml:space="preserve">
+    <value>Tentar novamente</value>
+  </data>
+  <data name="DataGrid.Empty" xml:space="preserve">
+    <value>Nada para mostrar.</value>
+  </data>
+  <data name="DataGrid.SelectAll" xml:space="preserve">
+    <value>Selecionar todas as linhas</value>
+  </data>
+  <data name="DataGrid.Select" xml:space="preserve">
+    <value>Selecionar</value>
+  </data>
+  <data name="DataGrid.SelectRow" xml:space="preserve">
+    <value>Selecionar {0}</value>
+  </data>
+  <data name="DataGrid.Details" xml:space="preserve">
+    <value>Detalhes</value>
+  </data>
+  <data name="DataGrid.DetailsFor" xml:space="preserve">
+    <value>Detalhes de {0}</value>
+  </data>
+  <data name="DataGrid.Delete" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="DataGrid.DeleteRow" xml:space="preserve">
+    <value>Excluir {0}</value>
+  </data>
+  <data name="DataGrid.RowDeleted" xml:space="preserve">
+    <value>Linha excluída: {0}.</value>
+  </data>
+  <data name="DataGrid.RowMarkedDeleted" xml:space="preserve">
+    <value>Linha marcada para exclusão: {0}.</value>
+  </data>
+  <data name="DataGrid.RowRestored" xml:space="preserve">
+    <value>Linha restaurada: {0}.</value>
+  </data>
+  <data name="DataGrid.MarkedDeleted" xml:space="preserve">
+    <value>Linha marcada para exclusão</value>
+  </data>
+  <data name="DataGrid.AddRow" xml:space="preserve">
+    <value>Adicionar linha</value>
+  </data>
+  <data name="DataGrid.EditRow" xml:space="preserve">
+    <value>Editar {0}</value>
+  </data>
+  <data name="DataGrid.NewRow" xml:space="preserve">
+    <value>nova linha</value>
+  </data>
+  <data name="DataGrid.RowAdded" xml:space="preserve">
+    <value>Linha adicionada.</value>
+  </data>
+  <data name="DataGrid.NewRowRemoved" xml:space="preserve">
+    <value>Nova linha removida.</value>
+  </data>
+  <data name="DataGrid.Changed" xml:space="preserve">
+    <value>Com alteração</value>
+  </data>
+  <data name="DataGrid.UnsavedChanges" xml:space="preserve">
+    <value>Alterações não salvas: {0}</value>
+  </data>
+  <data name="DataGrid.SaveChanges" xml:space="preserve">
+    <value>Salvar alterações</value>
+  </data>
+  <data name="DataGrid.DiscardChanges" xml:space="preserve">
+    <value>Descartar alterações</value>
+  </data>
+  <data name="DataGrid.ChangesSaved" xml:space="preserve">
+    <value>Alterações salvas</value>
+  </data>
+  <data name="DataGrid.RowsUnder" xml:space="preserve">
+    <value>Linhas sob {0}</value>
+  </data>
+  <data name="DataGrid.Export" xml:space="preserve">
+    <value>Exportar</value>
+  </data>
+  <data name="DataGrid.ExportCsv" xml:space="preserve">
+    <value>CSV</value>
+  </data>
+  <data name="DataGrid.ExportExcel" xml:space="preserve">
+    <value>Excel</value>
+  </data>
+  <data name="DataGrid.ExportPdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="DataGrid.ExportSelected" xml:space="preserve">
+    <value>Somente as linhas selecionadas</value>
+  </data>
+  <data name="DataGrid.Order" xml:space="preserve">
+    <value>Ordem</value>
+  </data>
+  <data name="DataGrid.Range" xml:space="preserve">
+    <value>{0}–{1} de {2}</value>
+  </data>
+  <data name="DataGrid.RangeOfMany" xml:space="preserve">
+    <value>{0}–{1} de muitas</value>
+  </data>
+  <data name="DataGrid.Pages" xml:space="preserve">
+    <value>Páginas de {0}</value>
+  </data>
+  <data name="DataGrid.PageSize" xml:space="preserve">
+    <value>Linhas por página</value>
+  </data>
+  <data name="DataGrid.Filter" xml:space="preserve">
+    <value>Filtrar {0}</value>
+  </data>
+  <data name="DataGrid.FilterOn" xml:space="preserve">
+    <value>Filtrar {0}, ativado</value>
+  </data>
+  <data name="DataGrid.FilterAny" xml:space="preserve">
+    <value>Qualquer</value>
+  </data>
+  <data name="DataGrid.FilterYes" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="DataGrid.FilterNo" xml:space="preserve">
+    <value>Não</value>
+  </data>
+  <data name="DataGrid.FilterApply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="DataGrid.FilterClear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="DataGrid.FilterCondition" xml:space="preserve">
+    <value>Condição</value>
+  </data>
+  <data name="DataGrid.FilterValue" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="DataGrid.FilterMatch" xml:space="preserve">
+    <value>Corresponder a</value>
+  </data>
+  <data name="DataGrid.FilterAnd" xml:space="preserve">
+    <value>E</value>
+  </data>
+  <data name="DataGrid.FilterOr" xml:space="preserve">
+    <value>Ou</value>
+  </data>
+  <data name="DataGrid.FilterSecondCondition" xml:space="preserve">
+    <value>Segunda condição</value>
+  </data>
+  <data name="DataGrid.FilterSecondValue" xml:space="preserve">
+    <value>Segundo valor</value>
+  </data>
+  <data name="DataGrid.FilterAddCondition" xml:space="preserve">
+    <value>Adicionar uma condição</value>
+  </data>
+  <data name="DataGrid.FilterRemoveCondition" xml:space="preserve">
+    <value>Remover a segunda condição</value>
+  </data>
+  <data name="DataGrid.FilterContains" xml:space="preserve">
+    <value>Contém</value>
+  </data>
+  <data name="DataGrid.FilterDoesNotContain" xml:space="preserve">
+    <value>Não contém</value>
+  </data>
+  <data name="DataGrid.FilterStartsWith" xml:space="preserve">
+    <value>Começa com</value>
+  </data>
+  <data name="DataGrid.FilterEndsWith" xml:space="preserve">
+    <value>Termina com</value>
+  </data>
+  <data name="DataGrid.FilterEqualTo" xml:space="preserve">
+    <value>É</value>
+  </data>
+  <data name="DataGrid.FilterNotEqualTo" xml:space="preserve">
+    <value>Não é</value>
+  </data>
+  <data name="DataGrid.FilterLessThan" xml:space="preserve">
+    <value>Menor que</value>
+  </data>
+  <data name="DataGrid.FilterAtMost" xml:space="preserve">
+    <value>No máximo</value>
+  </data>
+  <data name="DataGrid.FilterGreaterThan" xml:space="preserve">
+    <value>Maior que</value>
+  </data>
+  <data name="DataGrid.FilterAtLeast" xml:space="preserve">
+    <value>No mínimo</value>
+  </data>
+  <data name="DataGrid.FilterBetween" xml:space="preserve">
+    <value>Entre</value>
+  </data>
+  <data name="DataGrid.FilterTo" xml:space="preserve">
+    <value>Até</value>
+  </data>
+  <data name="DataGrid.FilterSecondTo" xml:space="preserve">
+    <value>Até (segunda condição)</value>
+  </data>
+  <data name="DataGrid.FilterIsEmpty" xml:space="preserve">
+    <value>Está vazio</value>
+  </data>
+  <data name="DataGrid.FilterIsNotEmpty" xml:space="preserve">
+    <value>Não está vazio</value>
+  </data>
+  <data name="DataGrid.RowsShown" xml:space="preserve">
+    <value>Linhas exibidas: {0}.</value>
+  </data>
+  <data name="DataGrid.RowsShownAtLeast" xml:space="preserve">
+    <value>Linhas exibidas: pelo menos {0}.</value>
+  </data>
+  <data name="DataGrid.EditInvalid" xml:space="preserve">
+    <value>{0} não aceita esse valor.</value>
+  </data>
+  <data name="DataGrid.Pasted" xml:space="preserve">
+    <value>Células coladas: {0}</value>
+  </data>
+  <data name="DataGrid.PasteRejected" xml:space="preserve">
+    <value>Nada foi colado: {0}</value>
+  </data>
+  <data name="DataGrid.PasteOneCell" xml:space="preserve">
+    <value>Cole uma célula por vez.</value>
+  </data>
+  <data name="DataGrid.Filled" xml:space="preserve">
+    <value>Células preenchidas: {0}</value>
+  </data>
+  <data name="DataGrid.FillRejected" xml:space="preserve">
+    <value>Nada foi preenchido: {0}</value>
+  </data>
+  <data name="DataGrid.Undid" xml:space="preserve">
+    <value>Alteração de {0} em {1} desfeita</value>
+  </data>
+  <data name="DataGrid.UndidCells" xml:space="preserve">
+    <value>Alteração em {0} células desfeita</value>
+  </data>
+  <data name="DataGrid.Redid" xml:space="preserve">
+    <value>Alteração de {0} em {1} refeita</value>
+  </data>
+  <data name="DataGrid.RedidCells" xml:space="preserve">
+    <value>Alteração em {0} células refeita</value>
+  </data>
+  <data name="DataGrid.Copied" xml:space="preserve">
+    <value>Intervalo de {0} por {1} copiado</value>
+  </data>
+  <data name="DataGrid.SelectedCount" xml:space="preserve">
+    <value>Selecionadas: {0}</value>
+  </data>
+  <data name="DataGrid.AllMatchingSelected" xml:space="preserve">
+    <value>Todas as linhas correspondentes selecionadas</value>
+  </data>
+  <data name="DataGrid.Save" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="DataGrid.SaveRow" xml:space="preserve">
+    <value>Salvar {0}</value>
+  </data>
+  <data name="DataGrid.Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="DataGrid.CancelRow" xml:space="preserve">
+    <value>Cancelar a edição de {0}</value>
+  </data>
+  <data name="DataGrid.GroupBy" xml:space="preserve">
+    <value>Agrupar por</value>
+  </data>
+  <data name="DataGrid.Search" xml:space="preserve">
+    <value>Pesquisar</value>
+  </data>
+  <data name="DataGrid.ColumnMenu" xml:space="preserve">
+    <value>Opções de {0}</value>
+  </data>
+  <data name="DataGrid.Earlier" xml:space="preserve">
+    <value>Mover {0} para antes</value>
+  </data>
+  <data name="DataGrid.Later" xml:space="preserve">
+    <value>Mover {0} para depois</value>
+  </data>
+  <data name="DataGrid.ColumnMoved" xml:space="preserve">
+    <value>{0} agora é a coluna {1} de {2}</value>
+  </data>
+  <data name="DataGrid.Columns" xml:space="preserve">
+    <value>Colunas</value>
+  </data>
+  <data name="DataGrid.Hide" xml:space="preserve">
+    <value>Ocultar {0}</value>
+  </data>
+  <data name="DataGrid.SortAscending" xml:space="preserve">
+    <value>Classificar {0} em ordem crescente</value>
+  </data>
+  <data name="DataGrid.SortDescending" xml:space="preserve">
+    <value>Classificar {0} em ordem decrescente</value>
+  </data>
+  <data name="DataGrid.ClearSort" xml:space="preserve">
+    <value>Remover a classificação por {0}</value>
+  </data>
+  <data name="DataGrid.GroupByColumn" xml:space="preserve">
+    <value>Agrupar por {0}</value>
+  </data>
+  <data name="DataGrid.StopGrouping" xml:space="preserve">
+    <value>Parar de agrupar por {0}</value>
+  </data>
+  <data name="DataGrid.GroupedBy" xml:space="preserve">
+    <value>Agrupado por {0}</value>
+  </data>
+  <data name="DataGrid.UngroupedBy" xml:space="preserve">
+    <value>O agrupamento por {0} foi removido</value>
+  </data>
+  <data name="DataGrid.PinStart" xml:space="preserve">
+    <value>Fixar {0} no início</value>
+  </data>
+  <data name="DataGrid.PinEnd" xml:space="preserve">
+    <value>Fixar {0} no fim</value>
+  </data>
+  <data name="DataGrid.Unpin" xml:space="preserve">
+    <value>Desafixar {0}</value>
+  </data>
+  <data name="DataGrid.PinnedStart" xml:space="preserve">
+    <value>Coluna {0} fixada no início</value>
+  </data>
+  <data name="DataGrid.PinnedEnd" xml:space="preserve">
+    <value>Coluna {0} fixada no fim</value>
+  </data>
+  <data name="DataGrid.Unpinned" xml:space="preserve">
+    <value>Coluna {0} desafixada</value>
+  </data>
+  <data name="DataGrid.ColumnHidden" xml:space="preserve">
+    <value>Coluna {0} oculta</value>
+  </data>
+  <data name="DataGrid.Totals" xml:space="preserve">
+    <value>Totais</value>
+  </data>
+  <data name="DataGrid.GroupTotals" xml:space="preserve">
+    <value>Totais de {0}</value>
+  </data>
+  <data name="DataGrid.Sum" xml:space="preserve">
+    <value>Soma</value>
+  </data>
+  <data name="DataGrid.Average" xml:space="preserve">
+    <value>Média</value>
+  </data>
+  <data name="DataGrid.Count" xml:space="preserve">
+    <value>Contagem</value>
+  </data>
+  <data name="DataGrid.Min" xml:space="preserve">
+    <value>Mín.</value>
+  </data>
+  <data name="DataGrid.Max" xml:space="preserve">
+    <value>Máx.</value>
+  </data>
+  <data name="DataGrid.Resize" xml:space="preserve">
+    <value>Redimensionar {0}</value>
+  </data>
+  <data name="DataGrid.Resizing" xml:space="preserve">
+    <value>Redimensionando {0}, {1} pixels. As setas para a esquerda e para a direita mudam a largura, Enter a mantém e Esc cancela.</value>
+  </data>
+  <data name="DataGrid.ResizeWidth" xml:space="preserve">
+    <value>{0} pixels</value>
+  </data>
+  <data name="DataGrid.ResizeKept" xml:space="preserve">
+    <value>A coluna {0} tem {1} pixels</value>
+  </data>
+  <data name="DataGrid.ResizeCanceled" xml:space="preserve">
+    <value>Redimensionamento cancelado</value>
+  </data>
+  <data name="DataGrid.Wider" xml:space="preserve">
+    <value>Alargar {0}</value>
+  </data>
+  <data name="DataGrid.Narrower" xml:space="preserve">
+    <value>Estreitar {0}</value>
+  </data>
+  <data name="DataGrid.ResetWidths" xml:space="preserve">
+    <value>Redefinir a largura das colunas</value>
+  </data>
+  <data name="DataGrid.FitToContent" xml:space="preserve">
+    <value>Ajustar {0} ao conteúdo</value>
+  </data>
+  <data name="DataGrid.FittedToContent" xml:space="preserve">
+    <value>Coluna {0} ajustada ao conteúdo</value>
+  </data>
+  <data name="DataGrid.GroupHeading" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="DataGrid.GroupCount" xml:space="preserve">
+    <value>Linhas: {0}</value>
+  </data>
+  <data name="DataGrid.GroupNone" xml:space="preserve">
+    <value>Nenhum</value>
+  </data>
+  <data name="DataGrid.SortedAscending" xml:space="preserve">
+    <value>Classificado por {0}, em ordem crescente.</value>
+  </data>
+  <data name="DataGrid.SortedDescending" xml:space="preserve">
+    <value>Classificado por {0}, em ordem decrescente.</value>
+  </data>
+  <data name="DataGrid.Unsorted" xml:space="preserve">
+    <value>A classificação por {0} foi removida.</value>
+  </data>
+  <data name="DataGrid.SortPosition" xml:space="preserve">
+    <value>classificação {0} de {1}, {2}</value>
+  </data>
+  <data name="DataGrid.Ascending" xml:space="preserve">
+    <value>crescente</value>
+  </data>
+  <data name="DataGrid.Descending" xml:space="preserve">
+    <value>decrescente</value>
+  </data>
+  <data name="TreeView.Loading" xml:space="preserve">
+    <value>Carregando…</value>
+  </data>
+  <data name="TreeView.LoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar estes itens.</value>
+  </data>
+  <data name="TreeView.SelectedCount" xml:space="preserve">
+    <value>Selecionados: {0}</value>
+  </data>
+  <data name="TreeView.Retry" xml:space="preserve">
+    <value>Tentar novamente</value>
+  </data>
+  <data name="TreeView.Empty" xml:space="preserve">
+    <value>Nada para mostrar.</value>
+  </data>
+  <data name="TreeView.MoveHint" xml:space="preserve">
+    <value>Alt+Shift e as teclas de seta movem este item.</value>
+  </data>
+  <data name="TreeView.MovedBefore" xml:space="preserve">
+    <value>Movido para antes de {1}: {0}.</value>
+  </data>
+  <data name="TreeView.MovedAfter" xml:space="preserve">
+    <value>Movido para depois de {1}: {0}.</value>
+  </data>
+  <data name="TreeView.MovedInside" xml:space="preserve">
+    <value>Movido para dentro de {1}: {0}.</value>
+  </data>
+  <data name="TreeView.ItemCount" xml:space="preserve">
+    <value>{0} itens</value>
+  </data>
+  <data name="TreeView.ItemCount#one" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="TreeView.ItemCount#many" xml:space="preserve">
+    <value>{0} de itens</value>
+  </data>
+  <data name="Sortable.Handle" xml:space="preserve">
+    <value>Mover {0}</value>
+  </data>
+  <data name="Sortable.Hint" xml:space="preserve">
+    <value>Use as teclas de seta para mover, e Home e End para levar ao início ou ao fim. Enter abre um menu de movimentos.</value>
+  </data>
+  <data name="Sortable.MoveUp" xml:space="preserve">
+    <value>Mover para cima</value>
+  </data>
+  <data name="Sortable.MoveDown" xml:space="preserve">
+    <value>Mover para baixo</value>
+  </data>
+  <data name="Sortable.MoveToStart" xml:space="preserve">
+    <value>Mover para o início</value>
+  </data>
+  <data name="Sortable.MoveToEnd" xml:space="preserve">
+    <value>Mover para o fim</value>
+  </data>
+  <data name="Sortable.Moved" xml:space="preserve">
+    <value>{0} agora está na posição {1} de {2}.</value>
+  </data>
+  <data name="Sortable.GroupHint" xml:space="preserve">
+    <value>Use as setas para cima e para baixo para mover, e Home e End para levar ao início ou ao fim. As setas para a esquerda e para a direita levam à lista anterior ou à seguinte. Enter abre um menu de movimentos.</value>
+  </data>
+  <data name="Sortable.RowGroupHint" xml:space="preserve">
+    <value>Use as setas para a esquerda e para a direita para mover, e Home e End para levar ao início ou ao fim. As setas para cima e para baixo levam à lista anterior ou à seguinte. Enter abre um menu de movimentos.</value>
+  </data>
+  <data name="Sortable.RowHint" xml:space="preserve">
+    <value>Use as setas para a esquerda e para a direita para mover, e Home e End para levar ao início ou ao fim. Enter abre um menu de movimentos.</value>
+  </data>
+  <data name="Sortable.MoveToList" xml:space="preserve">
+    <value>Mover para {0}</value>
+  </data>
+  <data name="Sortable.MovedToList" xml:space="preserve">
+    <value>{0} agora está em {3}, na posição {1} de {2}.</value>
+  </data>
+  <data name="TreeView.CantMoveIntoItself" xml:space="preserve">
+    <value>Um item não pode ser movido para dentro de si mesmo.</value>
+  </data>
+  <data name="TreeView.MoveIn" xml:space="preserve">
+    <value>Mover para dentro do item acima</value>
+  </data>
+  <data name="TreeView.MoveOut" xml:space="preserve">
+    <value>Mover um nível para fora</value>
+  </data>
+  <data name="TreeView.Rename" xml:space="preserve">
+    <value>Renomear {0}</value>
+  </data>
+  <data name="TreeView.Renamed" xml:space="preserve">
+    <value>{0} agora se chama {1}.</value>
+  </data>
+  <data name="TreeView.RenameHint" xml:space="preserve">
+    <value>F2 renomeia este item.</value>
+  </data>
+  <data name="TreeSelect.Filter" xml:space="preserve">
+    <value>Filtrar</value>
+  </data>
+  <data name="TreeSelect.Clear" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="TreeSelect.More" xml:space="preserve">
+    <value>mais {0}</value>
+  </data>
+  <data name="Viewport.ZoomIn" xml:space="preserve">
+    <value>Ampliar</value>
+  </data>
+  <data name="Viewport.ZoomOut" xml:space="preserve">
+    <value>Reduzir</value>
+  </data>
+  <data name="Viewport.Zoom" xml:space="preserve">
+    <value>Zoom {0}</value>
+  </data>
+  <data name="Viewport.FitWidth" xml:space="preserve">
+    <value>Ajustar à largura</value>
+  </data>
+  <data name="Viewport.FitPage" xml:space="preserve">
+    <value>Ajustar à página</value>
+  </data>
+  <data name="Viewport.ActualSize" xml:space="preserve">
+    <value>Tamanho real</value>
+  </data>
+</root>
