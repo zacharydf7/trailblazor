@@ -243,7 +243,7 @@ public class TbCopyButtonTests : BunitContext
         await cut.Tb().CopyButton().CopyAsync();
 
         var use = Assert.Single(used.GetMeasurementSnapshot());
-        Assert.Equal(("copied", "install-command"),
+        Assert.Equal(("copy", "install-command"),
             ((string?)use.Tags["trailblazor.action"], (string?)use.Tags["trailblazor.telemetry_name"]));
     }
 

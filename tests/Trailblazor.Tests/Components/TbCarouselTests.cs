@@ -118,7 +118,7 @@ public class TbCarouselTests : BunitContext
         await carousel.PreviousAsync();
         await carousel.GoToAsync(2);
 
-        Assert.Equal(["next", "previous", "pick"],
+        Assert.Equal(["show_next", "show_previous", "pick"],
             used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
     }
 

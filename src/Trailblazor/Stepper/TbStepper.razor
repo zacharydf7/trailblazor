@@ -213,7 +213,7 @@ else if (!Vertical)
     {
         if (await AllowsAsync(step))
         {
-            await ShowAsync(step, "step");
+            await ShowAsync(step, "go_to_step");
         }
     });
 
@@ -222,7 +222,7 @@ else if (!Vertical)
         if (CurrentStep is { } current && StepBefore(current) is { } step && await AllowsAsync(step))
         {
             _focusCurrent = true;
-            await ShowAsync(step, "back");
+            await ShowAsync(step, "go_back");
         }
     });
 
@@ -243,7 +243,7 @@ else if (!Vertical)
         if (step is not null)
         {
             _focusCurrent = true;
-            await ShowAsync(step, "next");
+            await ShowAsync(step, "go_forward");
             return;
         }
 
@@ -287,7 +287,7 @@ else if (!Vertical)
             to is null ? _steps.Count : _steps.IndexOf(to), from?.StepKey, to?.StepKey));
         if (!allowed)
         {
-            Telemetry.Used(TelemetryName, "refused");
+            Telemetry.Used(TelemetryName, "refuse");
         }
 
         // The app may have removed the step while it was asked.

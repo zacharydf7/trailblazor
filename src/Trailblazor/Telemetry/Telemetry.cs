@@ -6,7 +6,7 @@ namespace Trailblazor;
 
 // What components call to report, with the app's own tags added. Scoped, so tags can depend on the user.
 internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<TrailblazorOptions> options,
-    IEnumerable<ITelemetryTags> appTags)
+    IEnumerable<ITelemetryTags> appTags, IEnumerable<ITelemetryFilter> filters)
 {
     public const string NameTag = "trailblazor.telemetry_name";
 
@@ -23,7 +23,7 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     public const string ErrorTypeTag = "error.type";
 
     // One source for the whole process, as ActivitySource is meant to be used; an app listens with AddSource.
-    internal static readonly ActivitySource Spans = new(TelemetryInstruments.MeterName);
+    internal static readonly ActivitySource Spans = new(TelemetryInstruments.MeterName, TelemetryInstruments.Version);
 
     // Toasts come from a service, not a component, so they share one component name.
     private const string ToastComponent = "Toast";
@@ -45,9 +45,10 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
         TagBlazorSpan(telemetryName, component, action);
     }
 
-    // The action says what failed, such as a load or a search.
-    public void ControlFailed(string telemetryName, Type component, string action) =>
-        Add(instruments.ControlsFailed, 1, telemetryName, NameOf(component), (ActionTag, action));
+    // The action says what failed, such as a load or a search, and error.type the exception's type when one was thrown.
+    public void ControlFailed(string telemetryName, Type component, string action, Exception? exception = null) =>
+        Add(instruments.ControlsFailed, 1, telemetryName, NameOf(component), (ActionTag, action),
+            (ErrorTypeTag, exception?.GetType().FullName));
 
     // A handler that threw is also a failure, unless it was canceled, which Blazor ignores; a timed-out HTTP call
     // still shows in the time. Both carry the exception's type only, since its message may hold the app's data.
@@ -64,9 +65,10 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
         }
     }
 
-    public void LoadFinished(string telemetryName, Type component, string action, string outcome, TimeSpan took) =>
+    public void LoadFinished(string telemetryName, Type component, string action, string outcome, TimeSpan took,
+        Exception? failure) =>
         Add(instruments.LoadDuration, took.TotalSeconds, telemetryName, NameOf(component), (ActionTag, action),
-            (OutcomeTag, outcome));
+            (OutcomeTag, outcome), (ErrorTypeTag, failure?.GetType().FullName));
 
     public void DialogClosed(string telemetryName, Type component, string outcome, TimeSpan open)
     {
@@ -88,7 +90,7 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     // nest under it. Nothing is started when no one listens.
     public Activity? StartSpan(string telemetryName, Type component, string action)
     {
-        if (!Spans.HasListeners() || !options.Value.Telemetry.Enabled
+        if (!Spans.HasListeners() || !options.Value.Telemetry.Enabled || !Records(telemetryName, action)
             || Spans.StartActivity($"{NameOf(component)} {action}") is not { } span)
         {
             return null;
@@ -110,7 +112,8 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     // TbButton.OnClickAsync; the tags name the feature instead.
     private void TagBlazorSpan(string telemetryName, Type component, string? action)
     {
-        if (options.Value.Telemetry.Enabled && Activity.Current is { Source.Name: BlazorSource } span)
+        if (options.Value.Telemetry.Enabled && Activity.Current is { Source.Name: BlazorSource } span
+            && Records(telemetryName, action))
         {
             span.SetTag(NameTag, telemetryName).SetTag(ComponentTag, NameOf(component)).SetTag(ActionTag, action);
         }
@@ -120,7 +123,7 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     private void Add<T>(Instrument<T> instrument, T value, string telemetryName, string component,
         params ReadOnlySpan<(string Key, string? Value)> extra) where T : struct
     {
-        if (!instrument.Enabled || !options.Value.Telemetry.Enabled)
+        if (!instrument.Enabled || !options.Value.Telemetry.Enabled || !Records(telemetryName, ActionOf(extra)))
         {
             return;
         }
@@ -151,6 +154,33 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
                 histogram.Record(value, tags);
                 break;
         }
+    }
+
+    // Every filter the app registers has to agree, and with none registered everything is recorded.
+    public bool Records(string telemetryName, string? action)
+    {
+        foreach (var filter in filters)
+        {
+            if (!filter.ShouldRecord(telemetryName, action))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static string? ActionOf(ReadOnlySpan<(string Key, string? Value)> tags)
+    {
+        foreach (var (key, value) in tags)
+        {
+            if (key == ActionTag)
+            {
+                return value;
+            }
+        }
+
+        return null;
     }
 
     // A generic component's type name ends in its arity, as TbSelect`1 does.

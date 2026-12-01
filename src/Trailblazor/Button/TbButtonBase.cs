@@ -300,7 +300,7 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
             if (ShowsReason)
             {
                 // How often people press a button that's off is worth knowing.
-                Telemetry.Used(TelemetryName, "pressed_off");
+                Telemetry.Used(TelemetryName, "press_off");
             }
 
             return;
@@ -309,7 +309,7 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
         if (Ignores)
         {
             // Many of these point to a slow handler.
-            Telemetry.Used(TelemetryName, "ignored_busy");
+            Telemetry.Used(TelemetryName, "ignore_busy");
             return;
         }
 

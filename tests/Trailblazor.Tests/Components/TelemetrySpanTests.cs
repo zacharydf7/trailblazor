@@ -34,6 +34,11 @@ public sealed class TelemetrySpanTests : BunitContext
         public IEnumerable<KeyValuePair<string, object?>> Tags => [new("customer", "acme")];
     }
 
+    private sealed class OptedOut : ITelemetryFilter
+    {
+        public bool ShouldRecord(string telemetryName, string? action) => false;
+    }
+
     [Fact]
     public void Grid_ShouldTraceItsLoadWithTheRowsItGot_WhenSomeoneListens()
     {
@@ -54,6 +59,7 @@ public sealed class TelemetrySpanTests : BunitContext
             (string?)span.GetTagItem("trailblazor.outcome"), span.GetTagItem("trailblazor.items"),
             (string?)span.GetTagItem("customer")));
         Assert.Equal(ActivityStatusCode.Unset, span.Status);
+        Assert.Equal(TelemetryInstruments.Version, span.Source.Version);
     }
 
     [Fact]
@@ -185,6 +191,18 @@ public sealed class TelemetrySpanTests : BunitContext
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll("tbody tr")));
 
         Assert.Empty(Spans("quiet-grid"));
+    }
+
+    [Fact]
+    public void Grid_ShouldStartNoSpan_WhenTheAppsFilterSaysNo()
+    {
+        this.AddTrailblazor();
+        Services.AddScoped<ITelemetryFilter, OptedOut>();
+        var cut = RenderGrid("opted-out-grid", (_, _) => Task.FromResult(new GridResult<string>(["Ridge"], 1)));
+
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("tbody tr")));
+
+        Assert.Empty(Spans("opted-out-grid"));
     }
 
     [Fact]

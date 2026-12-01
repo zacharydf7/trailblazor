@@ -325,7 +325,7 @@ public class TbAiPromptTests : BunitContext
 
         await cut.Tb().AiPrompt().PromptAsync("Which trail?");
 
-        Assert.Equal("loaded", Assert.Single(telemetry.Loads("trail-helper", "generate")).Outcome);
+        Assert.Equal("succeeded", Assert.Single(telemetry.Loads("trail-helper", "generate")).Outcome);
         Assert.Empty(telemetry.Failed("trail-helper"));
     }
 

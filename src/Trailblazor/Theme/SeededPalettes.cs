@@ -23,10 +23,8 @@ internal sealed class SeededPalettes(IOptions<TrailblazorOptions> options, ILogg
         foreach (var problem in options.WarnAboutContrast ? seeded.SelectMany(palette => palette.ContrastProblems())
             : [])
         {
-            logger?.LogWarning("Palette {Palette} in {Mode} mode: {Foreground} on {Background} has a contrast of "
-                + "{Ratio}:1, under the {Minimum}:1 minimum.", problem.Palette,
-                problem.Mode.ToString().ToLowerInvariant(), problem.Foreground, problem.Background, problem.Ratio,
-                problem.Minimum);
+            logger?.PaletteLowContrast(problem.Palette, problem.Mode.ToString().ToLowerInvariant(), problem.Foreground,
+                problem.Background, problem.Ratio, problem.Minimum);
         }
 
         return string.Concat(seeded.Select(palette => palette.ToCss()));

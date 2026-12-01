@@ -284,11 +284,13 @@ public class LoadFailureTests : BunitContext
     private void AssertFailed(string category, string message, string telemetryName, string action)
     {
         var log = Assert.Single(Warnings());
-        Assert.Equal((category, LogLevel.Warning, message, "Down"),
-            (log.Category, log.Level, log.Message, log.Exception?.Message));
+        Assert.Equal((category, LogLevel.Warning, message, "Down", new EventId(47000, "CallFailed")),
+            (log.Category, log.Level, log.Message, log.Exception?.Message, log.Id));
         var counted = Assert.Single(_failed.GetMeasurementSnapshot());
-        Assert.Equal((1L, telemetryName, action), (counted.Value, counted.Tags["trailblazor.telemetry_name"],
-            counted.Tags["trailblazor.action"]));
+        // The exception's type, never its message, which may hold the app's data.
+        Assert.Equal((1L, telemetryName, action, log.Exception!.GetType().FullName),
+            (counted.Value, counted.Tags["trailblazor.telemetry_name"], counted.Tags["trailblazor.action"],
+                counted.Tags["error.type"]));
     }
 
     private static RenderFragment NameColumn() => builder =>

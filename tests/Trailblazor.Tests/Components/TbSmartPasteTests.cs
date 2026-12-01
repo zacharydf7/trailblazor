@@ -898,7 +898,7 @@ public class TbSmartPasteTests : BunitContext
 
         await cut.Tb().SmartPaste().PasteAsync(Signature);
 
-        Assert.Equal("loaded", Assert.Single(telemetry.Loads("permit-paste", "extract")).Outcome);
+        Assert.Equal("succeeded", Assert.Single(telemetry.Loads("permit-paste", "extract")).Outcome);
         Assert.Empty(telemetry.Failed("permit-paste"));
     }
 }

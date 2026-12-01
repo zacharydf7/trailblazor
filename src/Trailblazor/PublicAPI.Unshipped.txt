@@ -9703,3 +9703,5 @@ Trailblazor.TbPropertyGrid<TModel>.Labels.get -> Trailblazor.PropertyGridLabels!
 Trailblazor.TbPropertyGrid<TModel>.Labels.set -> void
 Trailblazor.TbPropertyGrid<TModel>.Searchable.get -> bool
 Trailblazor.TbPropertyGrid<TModel>.Searchable.set -> void
+Trailblazor.ITelemetryFilter
+Trailblazor.ITelemetryFilter.ShouldRecord(string! telemetryName, string? action) -> bool

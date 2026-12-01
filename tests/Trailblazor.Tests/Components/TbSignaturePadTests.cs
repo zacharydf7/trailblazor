@@ -456,7 +456,7 @@ public class TbSignaturePadTests : BunitContext
         Assert.Equal("0 0 600 300", cut.Find("dialog [data-part=surface] > svg").GetAttribute("viewBox"));
         Assert.Equal(new SignaturePoint(10, 250), Signed!.Strokes.Single().Points[0]);
         Assert.Equal(2, cut.FindAll("[data-part=surface] > svg:not([data-part=draft]) > path").Count);
-        Assert.Contains("full_screen",
+        Assert.Contains("enter_full_screen",
             used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
         await cut.Find("dialog [data-part=done]").ClickAsync(new());
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("dialog")));

@@ -470,7 +470,7 @@ public partial class TbChat
             return;
         }
 
-        Telemetry.Used(TelemetryName, "suggestion");
+        Telemetry.Used(TelemetryName, "choose_suggestion");
         try
         {
             await OnSuggestion.InvokeAsync(suggestion);
@@ -503,7 +503,7 @@ public partial class TbChat
             }
             else
             {
-                Telemetry.Used(TelemetryName, "suggestion");
+                Telemetry.Used(TelemetryName, "choose_suggestion");
             }
 
             Telemetry.Used(TelemetryName, "send");

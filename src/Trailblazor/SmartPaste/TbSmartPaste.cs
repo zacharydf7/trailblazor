@@ -125,8 +125,7 @@ public partial class TbSmartPaste
         catch (JSException exception)
         {
             // The script itself failed, such as when it wasn't served; the box still works.
-            Services.GetService<ILogger<TbSmartPaste>>()?.LogWarning(exception,
-                "Smart paste {Name} couldn't read the clipboard.", TelemetryName);
+            Services.GetService<ILogger<TbSmartPaste>>()?.SmartPasteClipboardUnreadable(exception, TelemetryName);
             return null;
         }
         catch (Exception exception) when (exception is JSDisconnectedException or OperationCanceledException)
@@ -187,8 +186,7 @@ public partial class TbSmartPaste
         catch (Exception exception)
         {
             // Shown beside the button rather than rethrown, which would end a Blazor Server circuit.
-            Services.GetService<ILogger<TbSmartPaste>>()?.LogWarning(exception,
-                "Smart paste {Name} couldn't fill the form.", TelemetryName);
+            Services.GetService<ILogger<TbSmartPaste>>()?.SmartPasteFillFailed(exception, TelemetryName);
             Report(Labels.Failed, TbStrings.SmartPasteFailed);
         }
         finally

@@ -159,7 +159,7 @@ public partial class TbAiPrompt
     private void Suggest(string suggestion)
     {
         _draft = suggestion;
-        Telemetry.Used(TelemetryName, "suggestion");
+        Telemetry.Used(TelemetryName, "choose_suggestion");
     }
 
     // Counts every submit, refused or not, once it's done, so a test can wait for the response.

@@ -178,6 +178,6 @@ public class TbButtonBusyTests : BunitContext
 
         var actions = used.GetMeasurementSnapshot().Select(measurement => measurement.Tags.GetValueOrDefault(
             "trailblazor.action")).ToList();
-        Assert.Equal([null, "ignored_busy"], actions);
+        Assert.Equal([null, "ignore_busy"], actions);
     }
 }

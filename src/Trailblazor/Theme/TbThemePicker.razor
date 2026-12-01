@@ -67,7 +67,12 @@
             return Task.CompletedTask;
         }
 
-        Telemetry.Used(TelemetryName, chosen.ToString().ToLowerInvariant());
+        Telemetry.Used(TelemetryName, chosen switch
+        {
+            ThemeMode.Light => "choose_light",
+            ThemeMode.Dark => "choose_dark",
+            _ => "choose_system",
+        });
         return Theme.SetModeAsync(chosen);
     }
 

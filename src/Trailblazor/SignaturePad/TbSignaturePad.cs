@@ -215,7 +215,7 @@ public partial class TbSignaturePad
         if (open && !_fullScreen)
         {
             _openings++;
-            Telemetry.Used(TelemetryName, "full_screen");
+            Telemetry.Used(TelemetryName, "enter_full_screen");
         }
 
         _fullScreen = open;

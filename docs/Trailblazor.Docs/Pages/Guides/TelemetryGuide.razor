@@ -13,14 +13,17 @@
         <TbTableOfContentsItem TargetId="choosing-names" Text="Choosing names" />
         <TbTableOfContentsItem TargetId="what-each-control-counts" Text="What each control counts" />
         <TbTableOfContentsItem TargetId="whats-recorded" Text="What's recorded" />
+        <TbTableOfContentsItem TargetId="actions-and-outcomes" Text="Actions, inputs and outcomes" />
         <TbTableOfContentsItem TargetId="whats-never-recorded" Text="What's never recorded" />
         <TbTableOfContentsItem TargetId="your-own-tags" Text="Your own tags" />
+        <TbTableOfContentsItem TargetId="leaving-a-user-out" Text="Leaving a user out" />
         <TbTableOfContentsItem TargetId="tracing" Text="Tracing" />
         <TbTableOfContentsItem TargetId="find-the-slow-feature" Text="Find the slow feature in your traces" />
         <TbTableOfContentsItem TargetId="render-modes" Text="Render modes" />
         <TbTableOfContentsItem TargetId="reading-the-counts" Text="Reading the counts" />
         <TbTableOfContentsItem TargetId="testing" Text="Testing" />
         <TbTableOfContentsItem TargetId="cost-and-turning-it-off" Text="Cost and turning it off" />
+        <TbTableOfContentsItem TargetId="log-events" Text="Log events" />
         <TbTableOfContentsItem TargetId="api" Text="API" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
@@ -140,8 +143,8 @@
                 <strong>Buttons, icon buttons, links, list items, toggle items, checkboxes and switches:</strong> shown
                 as they first render, and used each time they are clicked, pressed or changed. A switch counts that it
                 changed, never to what. A click a busy button ignores counts as used with the action
-                <code>ignored_busy</code>. A copy button counts each copy as used with the action
-                <code>copied</code>, and a copy the browser refuses in <code>trailblazor.control.failed</code> with the
+                <code>ignore_busy</code>. A copy button counts each copy as used with the action
+                <code>copy</code>, and a copy the browser refuses in <code>trailblazor.control.failed</code> with the
                 action <code>copy</code>.
             </li>
             <li>
@@ -149,9 +152,9 @@
                 records how long its <code>OnClick</code> took in <code>trailblazor.handler.duration</code>, with the
                 action <code>click</code>, in a toolbar, a ribbon or an overflow menu too. A handler that throws also counts
                 in <code>trailblazor.control.failed</code> with the action <code>click</code>, and both carry
-                <code>error.type</code>, the exception's type. The exception still reaches your app as before. A
-                canceled handler, such as one whose HTTP call timed out, is timed with its <code>error.type</code> but
-                not counted as failed.
+                <code>error.type</code>, the exception's full type name. The exception still reaches your app as
+                before. A canceled handler, such as one whose HTTP call timed out, is timed with its
+                <code>error.type</code> but not counted as failed.
             </li>
             <li>
                 <strong>Toolbar buttons:</strong> shown as they render, and used each time they're chosen, in the
@@ -160,7 +163,7 @@
             </li>
             <li>
                 <strong>Tabs:</strong> a tab's header is shown as it renders, and the tab is used each time the user
-                selects it, with the action <code>close</code> when the user closes it, <code>refused</code> when the
+                selects it, with the action <code>close</code> when the user closes it, <code>refuse</code> when the
                 tabs' <code>CanChange</code> refuses it, or <code>move</code> when the user moves it, with the input
                 <code>pointer</code> for a drag or <code>keyboard</code> for its keys.
             </li>
@@ -200,7 +203,7 @@
             </li>
             <li>
                 <strong>In-place editors:</strong> shown as they render, and used with the action <code>edit</code>,
-                <code>save</code> or <code>cancel</code>, or <code>refused</code> when a field rejects the draft. An
+                <code>save</code> or <code>cancel</code>, or <code>refuse</code> when a field rejects the draft. An
                 <code>OnSave</code> that returns false or throws counts in <code>trailblazor.control.failed</code> with
                 the action <code>save</code>, and only a throw is logged. Each <code>OnSave</code> records how long it
                 took in <code>trailblazor.load.duration</code>, with the action <code>save</code>. The value is never
@@ -208,14 +211,16 @@
             </li>
             <li>
                 <strong>Forms:</strong> a labeled form counts each submit it validates in
-                <code>trailblazor.form.submitted</code>, with the outcome <code>valid</code> or <code>invalid</code>.
+                <code>trailblazor.form.submitted</code>, with the outcome <code>valid</code> or <code>invalid</code>,
+                a static page's posts included.
             </li>
             <li>
                 <strong>Dialogs:</strong> give <code>DialogOptions.TelemetryName</code>, or <code>ConfirmAsync</code>,
                 <code>AlertAsync</code> and <code>PromptAsync</code> a <code>telemetryName</code>, and each open counts as shown, then
                 <code>trailblazor.dialog.closed</code> and <code>trailblazor.dialog.duration</code> say how it closed:
-                <code>confirmed</code>, <code>canceled</code>, <code>escape</code>, <code>backdrop</code> or
-                <code>close_button</code>, and how long it was open. Its title and result are never recorded.
+                <code>confirmed</code>, <code>denied</code> (the deny button of <code>AskAsync</code>),
+                <code>canceled</code>, <code>closed_by_escape</code>, <code>closed_by_backdrop</code> or
+                <code>closed_by_button</code>, and how long it was open. Its title and result are never recorded.
             </li>
             <li>
                 <strong>Hotkeys:</strong> shown as they render, and used each time their keys fire them.
@@ -223,9 +228,9 @@
             <li>
                 <strong>Async content:</strong> shown as it renders, with how long each load took in
                 <code>trailblazor.load.duration</code>, with the action <code>load</code>, by the outcome
-                <code>loaded</code> or <code>failed</code>. A
-                failed load counts in <code>trailblazor.control.failed</code> with the action <code>load</code>, and a
-                Retry is used with the action <code>retried</code>. Nothing it loads is ever recorded.
+                <code>succeeded</code> or <code>failed</code>. A failed load counts in
+                <code>trailblazor.control.failed</code> with the action <code>load</code>, and a Retry is used with the
+                action <code>retry</code>. Nothing it loads is ever recorded.
             </li>
             <li>
                 <strong>Viewports:</strong> shown as they render, and used with the action <code>zoom</code> and the
@@ -256,8 +261,9 @@
             </li>
             <li>
                 <strong>Toasts:</strong> with <code>ToastOptions.TelemetryName</code>, each toast counts as shown, then
-                <code>trailblazor.toast.closed</code> says whether its action was taken, it was dismissed, it timed out
-                or the app closed it. Its message is never recorded.
+                <code>trailblazor.toast.closed</code> says how it closed: <code>action_taken</code>,
+                <code>closed_by_button</code>, <code>timed_out</code> or <code>closed_by_app</code>. Its message is
+                never recorded.
             </li>
             <li>
                 <strong>Chips:</strong> shown as they render, used for each click or toggle, and used with the action
@@ -265,9 +271,9 @@
             </li>
             <li>
                 <strong>Data grids:</strong> shown as they render, and used with an action for each thing the user does:
-                <code>sort</code>, <code>filter</code>, <code>page</code>, <code>page_size</code>, <code>select</code>,
-                <code>move</code>, <code>group</code>, <code>expand</code>, <code>collapse</code>, <code>edit</code>,
-                <code>resize</code>, <code>reorder</code>, <code>hide</code>, <code>show</code>,
+                <code>sort</code>, <code>filter</code>, <code>page</code>, <code>set_page_size</code>,
+                <code>select</code>, <code>move</code>, <code>group</code>, <code>expand</code>, <code>collapse</code>,
+                <code>edit</code>, <code>resize</code>, <code>reorder</code>, <code>hide</code>, <code>show</code>,
                 <code>pin</code> (unpinning too), <code>save_changes</code>, <code>discard_changes</code>,
                 <code>copy</code>, <code>paste</code>,
                 <code>delete</code>, <code>undo_delete</code> and <code>add</code> (in a grid that edits in
@@ -298,8 +304,10 @@
         </ul>
         <TbText>
             Uses also carry <code>trailblazor.action</code>, what the component did, for components that do more than
-            one thing, and failures, load times and handler times carry it to say what failed or was timed. A click
-            handler that threw adds <code>error.type</code>. The table shows each instrument's tags.
+            one thing, and failures, load times and handler times carry it to say what failed or was timed. A failure,
+            a load time or a handler time whose call threw adds <code>error.type</code>, the exception's full type
+            name, such as <code>System.TimeoutException</code>, as OpenTelemetry's own duration metrics do, so a
+            dashboard can tell timeouts from authorization errors. The table shows each instrument's tags.
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="The Trailblazor meter's instruments">
             <table>
@@ -341,16 +349,63 @@
             The duration histograms advise their bucket boundaries, which the app's OpenTelemetry SDK uses unless
             the app sets its own with a view (<code>AddView</code>). Each component's page lists what that component
             reports, under Telemetry. Counts start with the first interactive render, so a statically rendered page
-            reports nothing, and a prerendered one counts once, not twice.
+            counts only its forms' posts, and a prerendered one counts once, not twice.
         </TbText>
+        <TbText>
+            The meter and the source carry the package's version, such as <code>1.2.0</code>, which OpenTelemetry
+            sends as the instrumentation scope's version, so a dashboard can tell the counts of one release from the
+            next.
+        </TbText>
+
+        <DocsHeading Id="actions-and-outcomes" Text="Actions, inputs and outcomes" Class="docs-section" />
+        <TbText>
+            Dashboards group by these values, so they follow one rule and don't change between releases.
+        </TbText>
+        <ul class="docs-notes">
+            <li>
+                <code>trailblazor.action</code> says what the user did, in the present tense: a verb such as
+                <code>retry</code> or <code>copy</code>, or a verb and its object, such as <code>save_changes</code>.
+            </li>
+            <li>
+                <code>trailblazor.outcome</code> says how something ended, in the past tense, as spans do:
+                <code>succeeded</code>, <code>failed</code> or <code>canceled</code>, or how a dialog or toast closed,
+                such as <code>closed_by_escape</code>. A form submit's <code>valid</code> and <code>invalid</code> are
+                the one exception, named after <code>OnValidSubmit</code> and <code>OnInvalidSubmit</code>.
+            </li>
+            <li><code>trailblazor.input</code> says whether a pointer or the keyboard made a choice.</li>
+            <li>Each value is lowercase, with underscores between words.</li>
+        </ul>
+        @foreach (var (title, values) in Vocabulary)
+        {
+            <div class="docs-api" tabindex="0" role="region" aria-label="@title">
+                <table>
+                    <caption>@title</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Value</th>
+                            <th scope="col">Means</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var value in values)
+                        {
+                            <tr>
+                                <th scope="row"><code>@value.Value</code></th>
+                                <td>@value.Meaning</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
 
         <DocsHeading Id="whats-never-recorded" Text="What's never recorded" Class="docs-section" />
         <ul class="docs-notes">
             <li>
                 Values, text people type, dialog and page titles, labels' text and anything about the user. Only the
-                names you give and the components' types are recorded, and on a span the number of items and a failed
-                call's exception type; that's by design and can't be configured. This is about the meter and the
-                spans. The warning a failed load, search, export or upload writes to the app's log is
+                names you give, the components' types, the number of items on a span and a failed call's exception
+                type (never its message) are recorded; that's by design and can't be configured. This is about the
+                meter and the spans. The warning a failed load, search, export or upload writes to the app's log is
                 separate:
                 it carries the app's own exception, and names a control that has no <code>TelemetryName</code> by
                 its label.
@@ -376,6 +431,36 @@
         </TbText>
         <CodeBlock Label="Tags for the user's customer" Code="@Tags" />
 
+        <DocsHeading Id="leaving-a-user-out" Text="Leaving a user out" Class="docs-section" />
+        <TbText>
+            <code>TelemetrySettings.Enabled</code> turns telemetry off for the whole app. To stop recording for one
+            user or customer, such as one who turned analytics off, register an <code>ITelemetryFilter</code>, scoped
+            so it can read who is signed in. On Interactive Server, each user's circuit has its own.
+        </TbText>
+        <CodeBlock Label="Leaving out users who opted out" Code="@Filter" />
+        <ul class="docs-notes">
+            <li>
+                It is asked each time a control reports, with the control's <code>TelemetryName</code> and the
+                report's <code>trailblazor.action</code>, which is null for a report without one, such as a control
+                shown. A false drops that report's counts, its time and its span.
+            </li>
+            <li>
+                It never touches the app's log: a failed load or search is still logged, with its event ID, so opting
+                out of analytics never hides a failure you have to fix.
+            </li>
+            <li>
+                With none registered, everything is recorded. With several, nothing is recorded when any one says no.
+            </li>
+            <li>
+                <code>trailblazor.control.catalog</code> isn't filtered, since it lists the app's controls rather than
+                anyone's use.
+            </li>
+            <li>
+                It's asked only while something listens to the meter or the source, and then on every report, so keep
+                it to a quick check.
+            </li>
+        </ul>
+
         <DocsHeading Id="tracing" Text="Tracing" Class="docs-section" />
         <TbText>
             A control with a <code>TelemetryName</code> also traces its calls to your data: a data grid's
@@ -394,17 +479,17 @@
                 Each span has the tags <code>trailblazor.telemetry_name</code>, <code>trailblazor.component</code> and
                 <code>trailblazor.action</code>, your own tags, and <code>trailblazor.outcome</code>:
                 <code>succeeded</code>, <code>failed</code> or <code>canceled</code>. Each traced call that isn't
-                canceled also records how long it took in <code>trailblazor.load.duration</code>, which calls the
-                same success <code>loaded</code>, so an app that collects metrics without traces still sees which
-                calls are slow.
+                canceled also records how long it took in <code>trailblazor.load.duration</code>, with the same
+                outcome, so an app that collects metrics without traces still sees which calls are slow.
             </li>
             <li>
                 A grid's, tree view's or search's call that returned has <code>trailblazor.items</code>: the rows or
                 children that came back, or the results kept, at most the field's limit.
             </li>
             <li>
-                A call that failed has the error status and <code>error.type</code>, the exception's type. Its message
-                is left out, since it can hold your data.
+                A call that failed has the error status and <code>error.type</code>, the exception's full type name,
+                as its time and its count in <code>trailblazor.control.failed</code> do. Its message is left out,
+                since it can hold your data.
             </li>
             <li>A control without a <code>TelemetryName</code> starts no span, as it counts nothing.</li>
             <li>
@@ -475,7 +560,13 @@
                 <strong>Auto:</strong> set up both: the server's export for its renders, and the client's for after the
                 WebAssembly runtime takes over.
             </li>
-            <li><strong>Static rendering:</strong> nothing is counted, since nothing runs after the page is sent.</li>
+            <li>
+                <strong>Static rendering:</strong> nothing runs after the page is sent, so no control counts as shown
+                or used. A labeled <code>TbForm</code>'s posts are counted, since the server handles each one:
+                <code>trailblazor.form.submitted</code> with <code>valid</code> or <code>invalid</code>, and on an
+                invalid one, <code>trailblazor.field.invalid</code> for each labeled field with an error. Static
+                sign-in and sign-up forms are often where those counts matter most.
+            </li>
         </ul>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Export from WebAssembly</TbText>
@@ -563,9 +654,44 @@
         </TbText>
         <CodeBlock Label="Turning the counts off" Code="@Off" />
 
+        <DocsHeading Id="log-events" Text="Log events" Class="docs-section" />
+        <TbText>
+            Each message Trailblazor writes to the app's log has an event ID and name, so an app can filter on it or
+            alert on it, as it can on ASP.NET Core's own. The IDs run from @TelemetryCatalog.FirstLogEventId to
+            @TelemetryCatalog.LastLogEventId, which ASP.NET Core and Entity Framework Core don't use, in blocks of a
+            hundred, one to each area, such as 47100 to 47199 for the data grid. Each ID is unique, never changes once
+            released, and isn't used again once retired. The text of a message can change in a minor release, so match
+            on the ID rather than the words. Each log's category is the class that writes it, such as
+            <code>Trailblazor.TbDataGrid</code>.
+        </TbText>
+        <div class="docs-api" tabindex="0" role="region" aria-label="Log events">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Level</th>
+                        <th scope="col">Written when</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in TelemetryCatalog.LogEvents)
+                    {
+                        <tr>
+                            <th scope="row"><code>@entry.Id</code></th>
+                            <td><code>@entry.Name</code></td>
+                            <td>@entry.Level</td>
+                            <td>@entry.When</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
         <DocsHeading Id="api" Text="API" Class="docs-section" />
         <ApiTable Type="typeof(TelemetrySettings)" />
         <ApiTable Type="typeof(ITelemetryTags)" />
+        <ApiTable Type="typeof(ITelemetryFilter)" />
         <ApiTable Type="typeof(TelemetryCatalogEntryAttribute)" />
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
@@ -582,6 +708,12 @@
         string.Join(", ", buckets.Select(bucket => bucket.ToString(CultureInfo.InvariantCulture)));
 
     private sealed record UseCase(string For, string Question, string Label, string Read);
+
+    private static readonly (string Title, IReadOnlyList<TelemetryValue> Values)[] Vocabulary =
+    [
+        ("Actions", TelemetryCatalog.Actions), ("Inputs", TelemetryCatalog.Inputs),
+        ("Outcomes", TelemetryCatalog.Outcomes),
+    ];
 
     private static readonly UseCase[] UseCases =
     [
@@ -603,7 +735,7 @@
             "`trailblazor.dialog.closed` by outcome: many cancels can mean the action is too easy to hit, or its "
             + "words unclear."),
         new("Notifications", "Does anyone use Undo?", "The toast, with `ToastOptions.TelemetryName`.",
-            "`trailblazor.toast.closed` with the outcome `action` against `timed_out`."),
+            "`trailblazor.toast.closed` with the outcome `action_taken` against `timed_out`."),
         new("Long tasks", "Which tasks take people longest, and which do they give up on?",
             "The dialogs that hold them, such as `edit-trail`.",
             "`trailblazor.dialog.duration` by outcome: a long time before a cancel suggests confusion."),
@@ -614,10 +746,9 @@
             "Data grids, tree views, tree selects, async content, autocompletes, multi-selects, mention inputs, rich "
             + "text editors, file uploads, AI prompts, smart paste and in-place editors.",
             "`trailblazor.control.failed` by name and `trailblazor.action` (`load`, `search`, `upload`, "
-            + "`generate`, `extract`, a grid's `export` or an in-place editor's `save`). "
-            + "Each failure is "
-            + "also a warning in the app's log, with the exception, except an in-place editor's `OnSave` that "
-            + "returns false, which has none."),
+            + "`generate`, `extract`, a grid's `export` or an in-place editor's `save`), split by `error.type` to "
+            + "tell timeouts from other errors. Each failure is also a warning in the app's log, with the exception, "
+            + "except an in-place editor's `OnSave` that returns false, which has none."),
         new("Slow data", "Which sections keep people waiting?",
             "Async content regions, data grids, tree views, tree selects, autocompletes, multi-selects, mention "
             + "inputs, rich text editors, file uploads, AI prompts, smart paste and in-place editors.",
@@ -630,7 +761,7 @@
             + "`error.type`, and in traces, Blazor's event spans by `trailblazor.telemetry_name`."),
         new("Accessibility", "How many people choose by keyboard, and close dialogs with Escape?",
             "Selects, list boxes, their options, and dialogs.",
-            "`trailblazor.control.used` by `trailblazor.input`, and dialogs closed with `escape`: real keyboard use "
+            "`trailblazor.control.used` by `trailblazor.input`, and dialogs `closed_by_escape`: real keyboard use "
             + "to test against."),
     ];
 
@@ -693,6 +824,16 @@
         }
 
         builder.Services.AddScoped<ITelemetryTags, CustomerTags>();
+        """;
+
+    private const string Filter = """
+        public sealed class AnalyticsConsent(CurrentUser user) : ITelemetryFilter
+        {
+            public bool ShouldRecord(string telemetryName, string? action) =>
+                user.AllowsAnalytics;
+        }
+
+        builder.Services.AddScoped<ITelemetryFilter, AnalyticsConsent>();
         """;
 
     private const string WebAssembly = """

@@ -58,7 +58,7 @@ public class TelemetryNameTests : BunitContext
         await cut.Tb().Chat().StopAsync();
         await cut.Tb().Chat().ChooseSuggestionAsync("Thanks");
 
-        Assert.Equal(["retry", "stop", "suggestion"], Uses().Select(use => use.Action));
+        Assert.Equal(["retry", "stop", "choose_suggestion"], Uses().Select(use => use.Action));
     }
 
     [Fact]
@@ -502,7 +502,7 @@ public class TelemetryNameTests : BunitContext
 
         cut.FindAll("[role=tab]")[1].Click();
 
-        Assert.Equal([("billing-tab", "TbTab", "refused")], Uses());
+        Assert.Equal([("billing-tab", "TbTab", "refuse")], Uses());
     }
 
     [Fact]
@@ -683,7 +683,7 @@ public class TelemetryNameTests : BunitContext
 
         Assert.Equal(["trails"], Names(_shown));
         Assert.Equal(
-            ["sort", "page", "page_size", "select", "filter", "edit", "group", "collapse", "expand", "resize",
+            ["sort", "page", "set_page_size", "select", "filter", "edit", "group", "collapse", "expand", "resize",
                 "reorder", "hide", "show", "pin"],
             Uses().Where(use => Equals(use.Name, "trails")).Select(use => use.Action));
     }
@@ -858,7 +858,7 @@ public class TelemetryNameTests : BunitContext
         await cut.Tb().Stepper("Trip booking").GoToAsync("Trip");
 
         Assert.Equal(["checkout-steps"], Names(_shown));
-        Assert.Equal([("checkout-steps", "TbStepper", "step")], Uses());
+        Assert.Equal([("checkout-steps", "TbStepper", "go_to_step")], Uses());
     }
 
     [Fact]
@@ -881,8 +881,8 @@ public class TelemetryNameTests : BunitContext
         refuse = false;
         await stepper.FinishAsync();
 
-        Assert.Equal([("sign-up-steps", "TbStepper", "next"), ("sign-up-steps", "TbStepper", "back"),
-            ("sign-up-steps", "TbStepper", "next"), ("sign-up-steps", "TbStepper", "refused"),
+        Assert.Equal([("sign-up-steps", "TbStepper", "go_forward"), ("sign-up-steps", "TbStepper", "go_back"),
+            ("sign-up-steps", "TbStepper", "go_forward"), ("sign-up-steps", "TbStepper", "refuse"),
             ("sign-up-steps", "TbStepper", "finish")], Uses());
     }
 

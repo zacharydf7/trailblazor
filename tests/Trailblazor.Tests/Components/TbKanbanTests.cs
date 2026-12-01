@@ -178,7 +178,7 @@ public class TbKanbanTests : BunitContext
         await cut.Tb().Kanban().MoveToColumnAsync("Fix the footbridge", "Done");
 
         Assert.Empty(_moves);
-        Assert.Equal(["refused", "refused"], used.GetMeasurementSnapshot().Select(measurement =>
+        Assert.Equal(["refuse", "refuse"], used.GetMeasurementSnapshot().Select(measurement =>
             measurement.Tags["trailblazor.action"]));
     }
 

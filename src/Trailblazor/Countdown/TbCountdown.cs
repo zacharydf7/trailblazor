@@ -64,7 +64,7 @@ public partial class TbCountdown : IDisposable
 
     /// <summary>A label this countdown is counted under, such as <c>"reset-redirect"</c>, through the
     /// <c>Trailblazor</c> meter: in <c>trailblazor.control.shown</c> when it first renders, and in
-    /// <c>trailblazor.control.used</c> with the action <c>go_now</c>, <c>stay</c>, <c>extend</c> or <c>elapsed</c>.
+    /// <c>trailblazor.control.used</c> with the action <c>go_now</c>, <c>stay</c>, <c>extend</c> or <c>expire</c>.
     /// A high share of <c>stay</c> says people don't want to be taken away.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
@@ -208,7 +208,7 @@ public partial class TbCountdown : IDisposable
             // Runs outside any event handler, so it hands a failing OnElapsed to the renderer.
             try
             {
-                await ActAsync("elapsed", CountdownEnd.TimeRanOut);
+                await ActAsync("expire", CountdownEnd.TimeRanOut);
             }
             catch (Exception exception)
             {

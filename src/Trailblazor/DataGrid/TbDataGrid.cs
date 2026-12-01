@@ -709,7 +709,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     /// <summary>A label the grid's use is counted under, such as <c>"jobs"</c>, so the app can see how people use it
     /// through the <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>sort</c>,
-    /// <c>filter</c>, <c>page</c>, <c>page_size</c>, <c>select</c>, <c>move</c>, <c>group</c>, <c>expand</c>,
+    /// <c>filter</c>, <c>page</c>, <c>set_page_size</c>, <c>select</c>, <c>move</c>, <c>group</c>, <c>expand</c>,
     /// <c>collapse</c>, <c>edit</c>, <c>open_detail</c>, <c>close_detail</c>, <c>export_csv</c>,
     /// <c>export_excel</c> or <c>export_pdf</c> each time the user does one. A <see cref="DataProvider"/> that fails
     /// to load the rows is counted in <c>trailblazor.control.failed</c> as <c>load</c>, and a failed export as
@@ -2204,10 +2204,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             && count != _itemsCountSeen)
         {
             _warnedInPlace = true;
-            Services.GetService<ILogger<TbDataGrid<TItem>>>()?.LogWarning("The grid {Grid} got the same Items "
-                + "collection back with {Count} items instead of {Before}, so it was changed in place, and the grid "
-                + "still shows the rows it had. Pass a new collection, call RefreshAsync after each change, or give "
-                + "the grid a RowVersion.",
+            Services.GetService<ILogger<TbDataGrid<TItem>>>()?.GridItemsChangedInPlace(
                 AriaLabel ?? nameof(TbDataGrid<TItem>), count, _itemsCountSeen);
         }
 
@@ -2848,7 +2845,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private async Task SetPageSizeAsync(int size)
     {
-        Telemetry.Used(TelemetryName, "page_size");
+        Telemetry.Used(TelemetryName, "set_page_size");
         _pageSize = size;
         _page = 1;
         var show = ShowAsync(force: false);

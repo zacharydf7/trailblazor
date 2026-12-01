@@ -46,7 +46,7 @@ public sealed record ToastOptions
 
     /// <summary>A label the toast's use is counted under, such as <c>"trail-saved"</c>, through the
     /// <c>Trailblazor</c> meter: shown each time it appears, and counted in <c>trailblazor.toast.closed</c> with how it
-    /// closed: <c>action</c>, <c>dismissed</c>, <c>timed_out</c> or <c>closed</c> by the app. Its message is never
-    /// recorded. It names the toast, never the user.</summary>
+    /// closed: <c>action_taken</c>, <c>closed_by_button</c>, <c>timed_out</c> or <c>closed_by_app</c>. Its message is
+    /// never recorded. It names the toast, never the user.</summary>
     public string? TelemetryName { get; init; }
 }

@@ -232,10 +232,10 @@
     /// <summary>A label this form's use is counted under, such as <c>"new-trail"</c>, so the app can see how often
     /// people submit it, and how often it fails, through the <c>Trailblazor</c> meter: counted in
     /// <c>trailblazor.control.shown</c> when it first renders, and in <c>trailblazor.form.submitted</c> with
-    /// <c>trailblazor.outcome</c> <c>valid</c> or <c>invalid</c> on each submit it validates. On an invalid submit,
-    /// each field with a <c>TelemetryName</c> and an error counts in <c>trailblazor.field.invalid</c>. With
-    /// <see cref="ConfirmLeave"/>, each leave prompt counts under it too, as a dialog does. No value is ever recorded.
-    /// It names the form, never the user.</summary>
+    /// <c>trailblazor.outcome</c> <c>valid</c> or <c>invalid</c> on each submit it validates, a static page's posts
+    /// included. On an invalid submit, each field with a <c>TelemetryName</c> and an error counts in
+    /// <c>trailblazor.field.invalid</c>. With <see cref="ConfirmLeave"/>, each leave prompt counts under it too, as a
+    /// dialog does. No value is ever recorded. It names the form, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 

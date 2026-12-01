@@ -66,7 +66,7 @@ public class TbThemePickerTests : BunitContext
         cut.WaitForAssertion(() => Assert.Equal("true", Item(cut, "Light").GetAttribute("aria-pressed")));
         Item(cut, "Dark").Click();
 
-        Assert.Equal(["dark"],
+        Assert.Equal(["choose_dark"],
             used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
     }
 

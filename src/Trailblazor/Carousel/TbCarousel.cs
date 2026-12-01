@@ -312,7 +312,7 @@ public partial class TbCarousel
     {
         if (Positions > 1)
         {
-            Telemetry.Used(TelemetryName, by < 0 ? "previous" : "next");
+            Telemetry.Used(TelemetryName, by < 0 ? "show_previous" : "show_next");
         }
 
         return GoToAsync(Current + by);

@@ -396,7 +396,7 @@ public class TbInPlaceEditorTests : BunitContext
         passes = true;
         await editor.SaveAsync();
 
-        Assert.Equal(["edit", "refused", "save"],
+        Assert.Equal(["edit", "refuse", "save"],
             used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
         Assert.Equal(["save"],
             failed.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));

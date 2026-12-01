@@ -24,12 +24,12 @@ public sealed class TelemetryMeasurement
     /// none.</summary>
     public string? Input => Tag(Telemetry.InputTag);
 
-    /// <summary>The <c>trailblazor.outcome</c> tag, such as <c>loaded</c>, <c>canceled</c> or <c>valid</c>, or null
+    /// <summary>The <c>trailblazor.outcome</c> tag, such as <c>succeeded</c>, <c>canceled</c> or <c>valid</c>, or null
     /// when the component gave none.</summary>
     public string? Outcome => Tag(Telemetry.OutcomeTag);
 
-    /// <summary>The <c>error.type</c> tag: the type of the exception a failed click handler threw, such as
-    /// <c>System.TimeoutException</c>, or null when it didn't throw.</summary>
+    /// <summary>The <c>error.type</c> tag: the full type name of the exception a failed call or click handler threw,
+    /// such as <c>System.TimeoutException</c>, or null when nothing was thrown.</summary>
     public string? ErrorType => Tag(Telemetry.ErrorTypeTag);
 
     private string? Tag(string name) => Tags.GetValueOrDefault(name) as string;

@@ -32,9 +32,7 @@ public sealed class TbDialogTitle : ComponentBase, IDisposable
         if (!Reference.ShowHeader && !_warned)
         {
             _warned = true;
-            Services.GetService<ILogger<TbDialogTitle>>()?.LogWarning("The dialog {Title} has a TbDialogTitle, but "
-                + "ShowHeader is off, so the title content doesn't show. Show the header, or put the content in the "
-                + "dialog's body.", Reference.Title);
+            Services.GetService<ILogger<TbDialogTitle>>()?.DialogTitleHidden(Reference.Title);
         }
     }
 

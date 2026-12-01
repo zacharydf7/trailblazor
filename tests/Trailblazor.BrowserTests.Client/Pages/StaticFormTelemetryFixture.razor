@@ -1,0 +1,28 @@
+@page "/static-form-telemetry"
+@attribute [ExcludeFromInteractiveRouting]
+
+@* A labeled form with labeled fields on a static page, whose posts the server counts as it counts an interactive
+   form's submits. *@
+<TbForm aria-label="Sign up" Model="Model" FormName="static-sign-up" TelemetryName="static-sign-up"
+        OnValidSubmit="() => _saved = true">
+    <TbTextField Label="Email" @bind-Value="Model!.Email" Required TelemetryName="static-sign-up-email" />
+    <TbTextField Label="Ranger" @bind-Value="Model!.Ranger" Required TelemetryName="static-sign-up-ranger" />
+    <TbButton Type="ButtonType.Submit">Sign up</TbButton>
+</TbForm>
+<output data-testid="saved">@(_saved ? "saved" : "")</output>
+
+@code {
+    private bool _saved;
+
+    [SupplyParameterFromForm(FormName = "static-sign-up")]
+    private SignUp? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private sealed class SignUp
+    {
+        public string? Email { get; set; }
+
+        public string? Ranger { get; set; }
+    }
+}

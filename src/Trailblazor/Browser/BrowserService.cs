@@ -76,7 +76,7 @@ internal sealed class BrowserService(JsModuleLoader modules, ILogger<BrowserServ
     // The app's callback belongs to no component, so its failure has no renderer to go to and is logged instead.
     private Task LogFailure(Exception exception)
     {
-        logger?.LogError(exception, "A callback that observes the viewport, its breakpoint or a media query failed.");
+        logger?.BrowserCallbackFailed(exception);
         return Task.CompletedTask;
     }
 

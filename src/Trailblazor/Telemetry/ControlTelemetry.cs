@@ -31,15 +31,15 @@ internal sealed class ControlTelemetry(IServiceProvider services, Type component
     }
 
     // A failed load or search is logged for every control, since an app that binds no failure callback would never
-    // hear of it otherwise, and counted for a control with a TelemetryName. The label names an unnamed control.
+    // hear of it otherwise, and counted for a control with a TelemetryName. The label names an unnamed control. The
+    // app's filter applies only to the count: a user who opted out of analytics still has their failures logged.
     public void Failed(string? telemetryName, string? label, string action, Exception exception)
     {
-        services.GetService<ILoggerFactory>()?.CreateLogger(component).LogWarning(exception,
-            "{Component} {Name} failed to {Action}.", Telemetry.NameOf(component),
-            telemetryName ?? label ?? "(unnamed)", action);
+        services.GetService<ILoggerFactory>()?.CreateLogger(component).CallFailed(exception,
+            Telemetry.NameOf(component), telemetryName ?? label ?? "(unnamed)", action);
         if (telemetryName is not null)
         {
-            Service?.ControlFailed(telemetryName, component, action);
+            Service?.ControlFailed(telemetryName, component, action, exception);
         }
     }
 

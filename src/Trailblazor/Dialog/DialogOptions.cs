@@ -96,7 +96,7 @@ public sealed record DialogOptions
     /// <summary>A label the dialog's use is counted under, such as <c>"delete-trail"</c>, through the
     /// <c>Trailblazor</c> meter: shown each time it opens, and counted in <c>trailblazor.dialog.closed</c> and
     /// <c>trailblazor.dialog.duration</c> with how it closed: <c>confirmed</c>, <c>denied</c> (the deny button of
-    /// <see cref="IDialogService.AskAsync"/>), <c>canceled</c>, <c>escape</c>, <c>backdrop</c> or <c>close_button</c>.
-    /// Its title and result are never recorded. It names the dialog, never the user.</summary>
+    /// <see cref="IDialogService.AskAsync"/>), <c>canceled</c>, <c>closed_by_escape</c>, <c>closed_by_backdrop</c> or
+    /// <c>closed_by_button</c>. Its title and result are never recorded. It names the dialog, never the user.</summary>
     public string? TelemetryName { get; init; }
 }

@@ -36,7 +36,8 @@ public class LoadDurationTests : BunitContext
         cut.WaitForAssertion(() => Assert.Single(_telemetry.Loads("trail-grid")));
 
         var load = Assert.Single(_telemetry.Loads("trail-grid"));
-        Assert.Equal(("load", "loaded", "TbDataGrid", 0.4), (load.Action, load.Outcome, load.Component, load.Value));
+        Assert.Equal(("load", "succeeded", "TbDataGrid", 0.4), (load.Action, load.Outcome, load.Component, load.Value));
+        Assert.Null(load.ErrorType);
     }
 
     [Fact]
@@ -49,7 +50,7 @@ public class LoadDurationTests : BunitContext
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find("[data-part=failed]")));
 
         var load = Assert.Single(_telemetry.Loads("trail-grid"));
-        Assert.Equal(("load", "failed"), (load.Action, load.Outcome));
+        Assert.Equal(("load", "failed", "System.IO.IOException"), (load.Action, load.Outcome, load.ErrorType));
     }
 
     [Fact]
@@ -67,7 +68,8 @@ public class LoadDurationTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Single(_telemetry.Loads("place-tree")));
         var load = Assert.Single(_telemetry.Loads("place-tree"));
-        Assert.Equal(("load", "loaded", "TbTreeView", 0.25), (load.Action, load.Outcome, load.Component, load.Value));
+        Assert.Equal(("load", "succeeded", "TbTreeView", 0.25),
+            (load.Action, load.Outcome, load.Component, load.Value));
     }
 
     [Fact]
@@ -85,7 +87,7 @@ public class LoadDurationTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Single(_telemetry.Loads("trail-search")));
         var search = Assert.Single(_telemetry.Loads("trail-search", "search"));
-        Assert.Equal(("loaded", "TbAutocomplete", 0.12), (search.Outcome, search.Component, search.Value));
+        Assert.Equal(("succeeded", "TbAutocomplete", 0.12), (search.Outcome, search.Component, search.Value));
     }
 
     [Fact]
@@ -102,7 +104,7 @@ public class LoadDurationTests : BunitContext
         await cut.InvokeAsync(() => cut.Find("input").Input("pi"));
 
         cut.WaitForAssertion(() => Assert.Single(_telemetry.Loads("trail-search")));
-        Assert.Equal("loaded", Assert.Single(_telemetry.Loads("trail-search")).Outcome);
+        Assert.Equal("succeeded", Assert.Single(_telemetry.Loads("trail-search")).Outcome);
     }
 
     [Fact]
@@ -120,7 +122,7 @@ public class LoadDurationTests : BunitContext
         await cut.Tb().MentionInput("Comment").TypeAsync("@a");
 
         var search = Assert.Single(_telemetry.Loads("comment-box"));
-        Assert.Equal(("search", "loaded", "TbMentionInput", 0.08),
+        Assert.Equal(("search", "succeeded", "TbMentionInput", 0.08),
             (search.Action, search.Outcome, search.Component, search.Value));
     }
 
@@ -139,7 +141,7 @@ public class LoadDurationTests : BunitContext
         await photos.WaitForUploadsAsync();
 
         var upload = Assert.Single(_telemetry.Loads("trail-photos", "upload"));
-        Assert.Equal(("loaded", "TbFileUpload", 0.6), (upload.Outcome, upload.Component, upload.Value));
+        Assert.Equal(("succeeded", "TbFileUpload", 0.6), (upload.Outcome, upload.Component, upload.Value));
         Assert.Equal("TbFileUpload upload", Assert.Single(_telemetry.Spans("trail-photos")).OperationName);
         Assert.Empty(_telemetry.Failed("trail-photos"));
     }

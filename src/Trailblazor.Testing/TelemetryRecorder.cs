@@ -64,15 +64,17 @@ public sealed class TelemetryRecorder : IDisposable
 
     /// <summary>Each failure of a control with this name, such as a failed load, search, upload or copy
     /// (<c>trailblazor.control.failed</c>), or only those with this <c>trailblazor.action</c>, such as <c>load</c>,
-    /// when <paramref name="action"/> is given.</summary>
+    /// when <paramref name="action"/> is given, and its <see cref="TelemetryMeasurement.ErrorType"/> the exception's
+    /// full type name when it threw.</summary>
     public IReadOnlyList<TelemetryMeasurement> Failed(string telemetryName, string? action = null) =>
         Read("trailblazor.control.failed", telemetryName, action);
 
     /// <summary>Each timed call of a control with this name, such as a load, search or upload
     /// (<c>trailblazor.load.duration</c>), or only those with this <c>trailblazor.action</c>, such as <c>search</c>,
     /// when <paramref name="action"/> is given: its
-    /// <see cref="TelemetryMeasurement.Outcome"/> is <c>loaded</c> or <c>failed</c>, and its
-    /// <see cref="TelemetryMeasurement.Value"/> how long it took, in seconds.</summary>
+    /// <see cref="TelemetryMeasurement.Outcome"/> is <c>succeeded</c> or <c>failed</c>, its
+    /// <see cref="TelemetryMeasurement.Value"/> how long it took, in seconds, and its
+    /// <see cref="TelemetryMeasurement.ErrorType"/> the exception's full type name when it threw.</summary>
     public IReadOnlyList<TelemetryMeasurement> Loads(string telemetryName, string? action = null) =>
         Read("trailblazor.load.duration", telemetryName, action);
 
@@ -85,7 +87,7 @@ public sealed class TelemetryRecorder : IDisposable
 
     /// <summary>Each close of a dialog with this name (<c>trailblazor.dialog.closed</c>), whose
     /// <see cref="TelemetryMeasurement.Outcome"/> says how it closed, such as <c>confirmed</c> or
-    /// <c>escape</c>.</summary>
+    /// <c>closed_by_escape</c>.</summary>
     public IReadOnlyList<TelemetryMeasurement> DialogClosed(string telemetryName) =>
         Read("trailblazor.dialog.closed", telemetryName);
 

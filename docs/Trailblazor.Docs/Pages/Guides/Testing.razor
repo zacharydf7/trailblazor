@@ -1071,9 +1071,9 @@
             A test can check what a page's controls count and trace, as the <a href="guides/telemetry">telemetry
             guide</a> describes: that Export counted as used, that a grid counted a sort, or that a load failed. In
             bUnit, call <code>this.CollectTelemetry()</code> after <code>AddTrailblazor()</code> and after registering
-            your test's own services, such as an <code>ITelemetryTags</code>, but before rendering. Each read of the recorder it returns
-            takes a <code>TelemetryName</code> and lists what that name reported since the recorder started, oldest
-            first:
+            your test's own services, such as an <code>ITelemetryTags</code> or <code>ITelemetryFilter</code>, but
+            before rendering. Each read of the recorder it returns takes a <code>TelemetryName</code> and lists what
+            that name reported since the recorder started, oldest first:
         </TbText>
         <ul>
             <li><code>Shown(name)</code>: each time a control counted as shown.</li>
@@ -1083,12 +1083,12 @@
             </li>
             <li>
                 <code>Failed(name, action)</code>: each failure, such as a failed load, search, upload or copy, or only
-                those with that action.
+                those with that action, and its <code>ErrorType</code> the exception's full type name when it threw.
             </li>
             <li>
                 <code>Loads(name, action)</code>: each timed call, such as a grid's provider call, an autocomplete's
                 search or a file upload, with its outcome and how long it took, in seconds, or only those with that
-                action.
+                action, and its <code>ErrorType</code> the exception's full type name when it threw.
             </li>
             <li>
                 <code>Handlers(name, action)</code>: each run of the app's handler for a click, such as a button's

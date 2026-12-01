@@ -149,7 +149,7 @@ public partial class TbKanban<TItem>
 
     /// <summary>A label this board's use is counted under, such as <c>"trail-work"</c>, so the app can see how people
     /// use it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders,
-    /// and in <c>trailblazor.control.used</c> with an action: <c>move</c> each time a card moves, <c>refused</c> each
+    /// and in <c>trailblazor.control.used</c> with an action: <c>move</c> each time a card moves, <c>refuse</c> each
     /// time a move is refused, <c>activate</c> each time a card is opened, <c>select</c> each time one is selected or
     /// deselected, and <c>collapse</c> or <c>expand</c> each time a column collapses or opens. Which card or column is
     /// never recorded.</summary>
@@ -261,7 +261,7 @@ public partial class TbKanban<TItem>
         Groups.Order(Group, ShownLanes is not { } lanes ? Columns.Select(column => column.Id)
             : lanes.SelectMany(lane => Columns.Select(column => lane.CellId(column.Id))));
         Groups.SizeItems(Group, Virtualize ? CardSize : null);
-        Groups.HearRefusals(Group, () => Telemetry.Used(TelemetryName, "refused"));
+        Groups.HearRefusals(Group, () => Telemetry.Used(TelemetryName, "refuse"));
     }
 
     /// <inheritdoc />

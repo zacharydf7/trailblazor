@@ -60,9 +60,7 @@ public partial class TbDataGrid<TItem>
         else
         {
             // Rows that lost a property would show blank cells, or share one key, with nothing to say why.
-            Logger?.LogWarning(failure, "The grid {Grid} didn't keep its rows under PrerenderKey {Key}, so it asks "
-                + "its DataProvider again once the page is interactive: rows of type {RowType} {Why}", Name,
-                PrerenderKey, typeof(TItem), PrerenderedState.Why(failure));
+            Logger?.GridRowsNotKept(failure, Name, PrerenderKey, typeof(TItem), PrerenderedState.Why(failure));
         }
 
         return Task.CompletedTask;
@@ -91,18 +89,14 @@ public partial class TbDataGrid<TItem>
         }
         catch (Exception exception) when (exception is JsonException or NotSupportedException)
         {
-            Logger?.LogWarning(exception, "The grid {Grid} couldn't read "
-                + "the rows kept under PrerenderKey {Key}, so it asks its DataProvider again. The row type must "
-                + "serialize to JSON and back.", Name, PrerenderKey);
+            Logger?.GridKeptRowsUnreadable(exception, Name, PrerenderKey);
             return false;
         }
 
         // Rows that came back sharing a key, as when the key's property was lost on the way, can't be shown.
         if (rows.Select(KeyOf).Distinct().Count() != rows.Count)
         {
-            Logger?.LogWarning("The grid {Grid} couldn't show the rows kept under PrerenderKey {Key}, so it asks its "
-                + "DataProvider again: two of them have the same key. The row type must come back from JSON with "
-                + "what its KeySelector reads.", Name, PrerenderKey);
+            Logger?.GridKeptRowsShareAKey(Name, PrerenderKey);
             return false;
         }
 

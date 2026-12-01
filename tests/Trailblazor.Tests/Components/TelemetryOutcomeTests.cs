@@ -50,7 +50,7 @@ public class TelemetryOutcomeTests : BunitContext
         dialogs.Show<EditTrail, bool>("Unlabeled");
 
         Assert.Equal(3, shown.GetMeasurementSnapshot().Count);
-        Assert.Equal(["confirmed", "escape", "canceled"], Outcomes(closed));
+        Assert.Equal(["confirmed", "closed_by_escape", "canceled"], Outcomes(closed));
         Assert.All(closed.GetMeasurementSnapshot(), measurement =>
             Assert.Equal(nameof(EditTrail), measurement.Tags["trailblazor.component"]));
         Assert.Equal(3, duration.GetMeasurementSnapshot()[0].Value);
@@ -150,7 +150,7 @@ public class TelemetryOutcomeTests : BunitContext
         toasts.Show("Unlabeled.").Dismiss();
 
         Assert.Equal(4, shown.GetMeasurementSnapshot().Count);
-        Assert.Equal(["dismissed", "action", "timed_out", "closed"], Outcomes(closed));
+        Assert.Equal(["closed_by_button", "action_taken", "timed_out", "closed_by_app"], Outcomes(closed));
     }
 
     [Fact]

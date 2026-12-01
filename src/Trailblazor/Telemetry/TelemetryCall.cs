@@ -15,8 +15,7 @@ internal sealed class TelemetryCall(Telemetry service, string telemetryName, Typ
         span.Finish(outcome, items, failure);
         if (outcome != "canceled")
         {
-            service.LoadFinished(telemetryName, component, action, outcome == "failed" ? "failed" : "loaded",
-                time.GetElapsedTime(_started));
+            service.LoadFinished(telemetryName, component, action, outcome, time.GetElapsedTime(_started), failure);
         }
     }
 }

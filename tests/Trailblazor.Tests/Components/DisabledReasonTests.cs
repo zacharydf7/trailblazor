@@ -61,7 +61,7 @@ public class DisabledReasonTests : BunitContext
         var button = cut.Find("button");
         Assert.Equal((false, "true", 0),
             (button.HasAttribute("disabled"), button.GetAttribute("aria-disabled"), _clicks));
-        Assert.Equal("pressed_off", Assert.Single(used.GetMeasurementSnapshot()).Tags["trailblazor.action"]);
+        Assert.Equal("press_off", Assert.Single(used.GetMeasurementSnapshot()).Tags["trailblazor.action"]);
     }
 
     [Fact]

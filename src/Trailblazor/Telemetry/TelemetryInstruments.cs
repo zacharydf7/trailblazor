@@ -11,6 +11,10 @@ internal sealed class TelemetryInstruments
 {
     public const string MeterName = "Trailblazor";
 
+    // The package's version, as OpenTelemetry's own instrumentation gives it: without the commit after the plus.
+    public static readonly string? Version = typeof(TelemetryInstruments).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0];
+
     // Seconds-sized buckets, since the OpenTelemetry SDK's defaults are sized for milliseconds. Same as ASP.NET Core's.
     public static readonly IReadOnlyList<double> LoadBuckets = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5,
         5, 7.5, 10];
@@ -20,7 +24,7 @@ internal sealed class TelemetryInstruments
 
     public TelemetryInstruments(IMeterFactory meters, IOptions<TrailblazorOptions> options)
     {
-        var meter = meters.Create(MeterName);
+        var meter = meters.Create(new MeterOptions(MeterName) { Version = Version });
         ControlsShown = meter.CreateCounter<long>("trailblazor.control.shown", "{control}",
             "Controls with a TelemetryName that rendered, counted once each.");
         ControlsUsed = meter.CreateCounter<long>("trailblazor.control.used", "{use}",
@@ -30,7 +34,7 @@ internal sealed class TelemetryInstruments
             + "failed in controls with a TelemetryName.");
         LoadDuration = meter.CreateHistogram<double>("trailblazor.load.duration", "s",
             "How long loads, searches and other calls to the app's code took in controls with a TelemetryName, by "
-            + "whether they loaded or failed.", tags: null,
+            + "whether they succeeded or failed.", tags: null,
             new InstrumentAdvice<double> { HistogramBucketBoundaries = LoadBuckets });
         HandlerDuration = meter.CreateHistogram<double>("trailblazor.handler.duration", "s",
             "How long the app's click handlers took in controls with a TelemetryName, with error.type when one "

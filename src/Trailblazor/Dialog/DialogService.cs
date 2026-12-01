@@ -318,9 +318,9 @@ internal sealed class DialogService(IOptions<TrailblazorOptions> trailblazorOpti
         var denied = value is false && dialog.Parameters.ContainsKey(nameof(ConfirmDialog.DenyText));
         var outcome = denied ? "denied" : confirmed ? "confirmed" : dialog.DismissedBy switch
         {
-            DialogDismissReason.Escape => "escape",
-            DialogDismissReason.Backdrop => "backdrop",
-            DialogDismissReason.CloseButton => "close_button",
+            DialogDismissReason.Escape => "closed_by_escape",
+            DialogDismissReason.Backdrop => "closed_by_backdrop",
+            DialogDismissReason.CloseButton => "closed_by_button",
             _ => "canceled",
         };
         telemetry.DialogClosed(name, ComponentOf(dialog), outcome, time.GetElapsedTime(dialog.OpenedAt));

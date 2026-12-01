@@ -11,7 +11,7 @@ internal sealed class HostCheck(string shown, TimeProvider time, ILogger? logger
 {
     private static readonly TimeSpan Grace = TimeSpan.FromSeconds(1);
 
-    private const string Missing = "but no TbRoot is rendering in this session to show it. Render a TbRoot in the "
+    internal const string Missing = "but no TbRoot is rendering in this session to show it. Render a TbRoot in the "
         + "layout, and when interactivity is set page by page, give it the HostRenderMode the pages use.";
 
     private readonly Lock _lock = new();
@@ -75,7 +75,7 @@ internal sealed class HostCheck(string shown, TimeProvider time, ILogger? logger
 
             if (warn)
             {
-                logger?.LogWarning("{Shown} was shown, " + Missing, shown);
+                logger?.NoHostToShow(shown);
                 _ = WarnInBrowserAsync();
             }
         }, null, Grace, Timeout.InfiniteTimeSpan);

@@ -349,8 +349,7 @@
         {
             // A failure, as when the app's service is down, is said rather than rethrown, which would end a Blazor
             // Server circuit.
-            Services.GetService<ILogger<TbSpeechToText>>()?.LogWarning(exception,
-                "Speech to text {Name} couldn't recognize a recording.", TelemetryName);
+            Services.GetService<ILogger<TbSpeechToText>>()?.SpeechNotRecognized(exception, TelemetryName);
             await FailedAsync(SpeechToTextError.Other);
             return;
         }

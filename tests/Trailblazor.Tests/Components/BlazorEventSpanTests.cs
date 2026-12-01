@@ -46,7 +46,7 @@ public sealed class BlazorEventSpanTests : BunitContext
 
         cut.Find("button").Click();
 
-        Assert.Equal(("export-csv", "pressed_off"), (span.GetTagItem("trailblazor.telemetry_name"),
+        Assert.Equal(("export-csv", "press_off"), (span.GetTagItem("trailblazor.telemetry_name"),
             span.GetTagItem("trailblazor.action")));
     }
 

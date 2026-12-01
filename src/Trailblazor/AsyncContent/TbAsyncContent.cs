@@ -263,7 +263,7 @@ public partial class TbAsyncContent : IDisposable
     // content loads, focus goes to the region, since the button it was on is gone.
     private async Task RetryAsync()
     {
-        Telemetry.Used(TelemetryName, "retried");
+        Telemetry.Used(TelemetryName, "retry");
         await LoadAsync();
         if (_failure is null && _loaded)
         {

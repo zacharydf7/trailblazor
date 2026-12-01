@@ -131,9 +131,9 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
             telemetry.ToastClosed(name, reason switch
             {
                 ToastCloseReason.TimedOut => "timed_out",
-                ToastCloseReason.CloseButton => "dismissed",
-                ToastCloseReason.Action => "action",
-                _ => "closed",
+                ToastCloseReason.CloseButton => "closed_by_button",
+                ToastCloseReason.Action => "action_taken",
+                _ => "closed_by_app",
             });
         }
     }

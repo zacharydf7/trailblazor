@@ -71,9 +71,7 @@ public partial class TbTreeView<TItem, TKey>
             // show the last one's children.
             if (kept.Select(loaded => KeyOf(loaded.Parent)).Distinct().Count() != kept.Count)
             {
-                Logger?.LogWarning("The tree {Tree} couldn't take the children kept under PrerenderKey {Key}, so "
-                    + "it loads them again: two of their parents have the same key. The item type must come back "
-                    + "from JSON with what its KeySelector reads.", Name, PrerenderKey);
+                Logger?.TreeKeptChildrenShareAKey(Name, PrerenderKey);
                 return;
             }
 
@@ -86,9 +84,7 @@ public partial class TbTreeView<TItem, TKey>
         }
         catch (Exception exception) when (exception is JsonException or NotSupportedException)
         {
-            Logger?.LogWarning(exception, "The tree {Tree} couldn't "
-                + "read the children kept under PrerenderKey {Key}, so it loads them again. The item type must "
-                + "serialize to JSON and back.", Name, PrerenderKey);
+            Logger?.TreeKeptChildrenUnreadable(exception, Name, PrerenderKey);
         }
     }
 
@@ -135,9 +131,7 @@ public partial class TbTreeView<TItem, TKey>
                 || !PrerenderedState.TryWrite(children, PrerenderJson, out var written, out failure))
             {
                 // Items that lost a property would show blank rows, or file children under the wrong parent.
-                Logger?.LogWarning(failure, "The tree {Tree} didn't keep its loaded children under PrerenderKey "
-                    + "{Key}, so it loads them again once the page is interactive: items of type {ItemType} {Why}",
-                    Name, PrerenderKey, typeof(TItem), PrerenderedState.Why(failure));
+                Logger?.TreeChildrenNotKept(failure, Name, PrerenderKey, typeof(TItem), PrerenderedState.Why(failure));
                 return Task.CompletedTask;
             }
 

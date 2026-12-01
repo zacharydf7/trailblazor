@@ -1540,8 +1540,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             return handle(node);
         }
 
-        Services.GetService<ILoggerFactory>()?.CreateLogger(GetType()).LogDebug(
-            "The tree {Tree} dropped an event for the key {Key}, which no row has anymore.",
+        Services.GetService<ILoggerFactory>()?.CreateLogger(GetType()).TreeEventDropped(
             TelemetryName ?? AriaLabel ?? "(unnamed)",
             // Without a KeySelector the key is the item itself, which may hold personal data, so a key that isn't text
             // or IFormattable is written as its type.

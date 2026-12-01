@@ -1,8 +1,11 @@
 using System.Diagnostics.Metrics;
+using System.Reflection;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using Trailblazor.Docs.Examples;
 using Trailblazor.Testing;
 
@@ -22,6 +25,22 @@ public class TelemetryTests : BunitContext
     private sealed class CustomerTags : ITelemetryTags
     {
         public IEnumerable<KeyValuePair<string, object?>> Tags => [new("customer", "acme")];
+    }
+
+    // A user who turned analytics off.
+    private sealed class OptedOut : ITelemetryFilter
+    {
+        public bool ShouldRecord(string telemetryName, string? action) => false;
+    }
+
+    private sealed class Everything : ITelemetryFilter
+    {
+        public bool ShouldRecord(string telemetryName, string? action) => true;
+    }
+
+    private sealed class NoSorts : ITelemetryFilter
+    {
+        public bool ShouldRecord(string telemetryName, string? action) => action != "sort";
     }
 
     [Fact]
@@ -162,6 +181,68 @@ public class TelemetryTests : BunitContext
         cut.Find("button").Click();
 
         Assert.Equal("acme", Assert.Single(used.GetMeasurementSnapshot()).Tags["customer"]);
+    }
+
+    [Fact]
+    public void TelemetryFilter_ShouldStopEveryCount_WhenAnyFilterSaysNo()
+    {
+        Services.AddScoped<ITelemetryFilter, Everything>();
+        Services.AddScoped<ITelemetryFilter, OptedOut>();
+        Start();
+        using var shown = Collect("trailblazor.control.shown");
+        using var used = Collect("trailblazor.control.used");
+        var cut = RenderButton("export-csv");
+
+        cut.Find("button").Click();
+
+        Assert.Empty(shown.GetMeasurementSnapshot());
+        Assert.Empty(used.GetMeasurementSnapshot());
+    }
+
+    [Fact]
+    public void TelemetryFilter_ShouldDropOnlyWhatItRefuses_WhenItReadsTheAction()
+    {
+        Services.AddScoped<ITelemetryFilter, NoSorts>();
+        Start();
+        using var used = Collect("trailblazor.control.used");
+        var telemetry = Services.GetRequiredService<Telemetry>();
+
+        telemetry.ControlUsed("trail-grid", typeof(TbDataGrid<string>), "sort");
+        telemetry.ControlUsed("trail-grid", typeof(TbDataGrid<string>), "page");
+
+        Assert.Equal(["page"],
+            used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
+    }
+
+    [Fact]
+    public void TelemetryFilter_ShouldStopTheFailureCountButKeepTheLog_WhenItSaysNo()
+    {
+        var logs = new FakeLogCollector();
+        Services.AddLogging(logging => logging.AddProvider(new FakeLoggerProvider(logs)));
+        Services.AddScoped<ITelemetryFilter, OptedOut>();
+        Start();
+        using var failed = Collect("trailblazor.control.failed");
+        var telemetry = new ControlTelemetry(Services, typeof(TbDataGrid<string>));
+
+        telemetry.Failed("trail-grid", "Trails", "load", new IOException("Down"));
+
+        // Opting out of analytics never hides a failure the app has to fix.
+        Assert.Equal(["TbDataGrid trail-grid failed to load."], logs.GetSnapshot().Select(log => log.Message));
+        Assert.Empty(failed.GetMeasurementSnapshot());
+    }
+
+    [Fact]
+    public void Meter_ShouldCarryThePackagesVersion_WhenCreated()
+    {
+        var version = typeof(TbButton).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
+            .InformationalVersion;
+
+        var meters = PublishInstruments().Select(instrument => instrument.Meter.Version).Distinct();
+
+        // The version without the commit after the plus, as OpenTelemetry's own instrumentation gives it.
+        Assert.Equal([version.Split('+')[0]], meters);
+        Assert.Equal(version.Split('+')[0], Telemetry.Spans.Version);
+        Assert.NotEmpty(version.Split('+')[0]);
     }
 
     [Fact]
