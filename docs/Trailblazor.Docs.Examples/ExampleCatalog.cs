@@ -16868,8 +16868,11 @@ public static class ExampleCatalog
                     + "sort, show on every page, and don't filter, group or count with the rows, or add to the "
                     + "totals. They show their columns' text and templates. `RowClass` applies, but `RowAttributes` "
                     + "and `Classes` don't. They can't be selected, edited, deleted, moved or clicked. A range of cells "
-                    + "and a paste leave them out, and exports don't include them. With cell navigation, as here, the "
-                    + "arrow keys reach them like any other row.", typeof(DataGridPinnedRowsExample)),
+                    + "and a paste leave them out, and so do exports unless `ExportPinnedRows` is set, as here. Then "
+                    + "a file starts with the pinned top rows and ends with the pinned bottom rows, before any totals. "
+                    + "They stay outside any group and don't add to the totals, and an export of the selected rows "
+                    + "still leaves them out, since they can't be selected. With cell navigation, as here, the arrow "
+                    + "keys reach them like any other row.", typeof(DataGridPinnedRowsExample)),
                 new("detail-rows", "Detail rows", "`DetailTemplate` starts each row with a button that opens a row of "
                     + "details under it, here another grid of the trail's stages. `@bind-ExpandedItems` "
                     + "tells you which rows are open and opens them from code, and `SingleDetail`, which the switch "
@@ -16899,7 +16902,8 @@ public static class ExampleCatalog
                     + "another heading in the files, such as Length in kilometers here. A printed grid shows its rows "
                     + "without the toolbar, filters, pager or menus, at full height, with the headings repeated on each "
                     + "sheet. It prints the rows drawn, and a virtualized grid only its box, so print every row from "
-                    + "the PDF.",
+                    + "the PDF. Rows pinned with `PinnedTopItems` and `PinnedBottomItems` are left out of the files "
+                    + "unless `ExportPinnedRows` is set; see [Pinned rows](components/data-grid#pinned-rows).",
                     typeof(DataGridExportExample)),
                 new("toolbar", "Toolbar", "`ToolbarContent` puts your own content, here the grid's title and a button, "
                     + "at the start of the bar above the rows, before built-in controls such as the Export menu.",
@@ -17852,7 +17856,7 @@ public static class ExampleCatalog
                     + "`FakeBrowserService.Downloads`, where `Text` reads a CSV back, starting with its byte order "
                     + "mark.",
                 "In Playwright, wrap the export choice in `page.RunAndWaitForDownloadAsync`.",
-                "`ExportCsvAsync` returns the text itself.",
+                "`ExportCsvAsync` returns the text itself, with any pinned rows `ExportPinnedRows` adds.",
                 "Once rows are selected, `Menu(\"Export\").ChooseAsync(\"Selected rows only\")` turns the box on or "
                     + "off, and `IsChecked(\"Selected rows only\")`, or `IsCheckedAsync` in Playwright, reads it.",
                 "The download's `SuggestedFilename` is the export's name (`ExportFileName`, or else the grid's "

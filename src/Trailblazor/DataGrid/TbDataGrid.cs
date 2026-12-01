@@ -283,8 +283,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// in this order, and don't sort, filter, group, page or count with the rows, or add to the totals. Each cell shows
     /// its column's text or <see cref="TbColumn{TItem}.CellTemplate"/>. <see cref="RowClass"/> applies, but
     /// <see cref="RowAttributes"/> and <see cref="Classes"/> don't. They can't be selected, edited, deleted, moved,
-    /// clicked or pasted into. A range of cells leaves them out, and exports don't include them. With cell navigation,
-    /// the arrow keys reach them like any other row.</summary>
+    /// clicked or pasted into. A range of cells leaves them out, and so do exports unless <see cref="ExportPinnedRows"/>
+    /// is set. With cell navigation, the arrow keys reach them like any other row.</summary>
     [Parameter]
     public IReadOnlyList<TItem>? PinnedTopItems { get; set; }
 

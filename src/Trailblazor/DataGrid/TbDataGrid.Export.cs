@@ -30,6 +30,13 @@ public partial class TbDataGrid<TItem>
     [Parameter]
     public string? ExportFileName { get; set; }
 
+    /// <summary>Whether exports include the rows <see cref="PinnedTopItems"/> pins, before the other rows, and those
+    /// <see cref="PinnedBottomItems"/> pins, after them and before any totals. Off by default. They still don't join a
+    /// group or add to the totals, and an export of <see cref="GridExportRows.Selected"/> rows leaves them out, since
+    /// they can't be selected.</summary>
+    [Parameter]
+    public bool ExportPinnedRows { get; set; }
+
     /// <summary>The rows as CSV text, one line for the headings and one for each row, with each cell's text as the
     /// grid shows it. Only columns with a <see cref="TbColumn{TItem}.Field"/> or an
     /// <see cref="TbColumn{TItem}.ExportBy"/> are exported, and text a spreadsheet would run as a formula, such as
@@ -40,7 +47,7 @@ public partial class TbDataGrid<TItem>
     public async Task<string> ExportCsvAsync(GridExportRows rows = GridExportRows.Shown)
     {
         var (columns, items) = await ExportedAsync(rows);
-        return CsvOf(columns, items);
+        return CsvOf(columns, items, rows);
     }
 
     /// <summary>The rows as an Excel workbook (.xlsx) of one sheet, with a bold header row that stays in view. Numbers,
@@ -56,7 +63,7 @@ public partial class TbDataGrid<TItem>
     public async Task<byte[]> ExportExcelAsync(GridExportRows rows = GridExportRows.Shown)
     {
         var (columns, items) = await ExportedAsync(rows);
-        return ExcelOf(columns, items);
+        return ExcelOf(columns, items, rows);
     }
 
     /// <summary>The rows as a PDF of landscape A4 pages that repeat the export's name (<see cref="ExportFileName"/>, or
@@ -75,13 +82,19 @@ public partial class TbDataGrid<TItem>
         return PdfOf(columns, items, rows);
     }
 
-    private string CsvOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items) =>
-        CsvExport.Write(columns.Select(column => column.ExportHeading), CellsOf(columns, items));
+    private string CsvOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items, GridExportRows rows) =>
+        CsvExport.Write(columns.Select(column => column.ExportHeading), CellsOf(columns, WithPinned(items, rows)));
 
-    private byte[] ExcelOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items) =>
+    private byte[] ExcelOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items, GridExportRows rows) =>
         XlsxExport.Write(ExportName, [.. columns.Select(column => column.ExportHeading)],
             [.. columns.Select(column => new XlsxColumn(ExcelFormatOf(column.Format), KnownPixelsOf(column)))],
-            CellsOf(columns, items), columns.Any(column => column.HasTotal) ? ExcelTotalsOf(columns, items) : null);
+            CellsOf(columns, WithPinned(items, rows)),
+            columns.Any(column => column.HasTotal) ? ExcelTotalsOf(columns, items) : null);
+
+    private bool ExportsPinned(GridExportRows rows) => ExportPinnedRows && rows != GridExportRows.Selected;
+
+    private IReadOnlyList<TItem> WithPinned(IReadOnlyList<TItem> items, GridExportRows rows) =>
+        ExportsPinned(rows) ? [.. PinnedTopItems ?? [], .. items, .. PinnedBottomItems ?? []] : items;
 
     private static string? ExcelFormatOf(string? format) => XlsxExport.NumberFormatOf(format, CultureInfo.CurrentCulture);
 
@@ -101,17 +114,20 @@ public partial class TbDataGrid<TItem>
 
     private byte[] PdfOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items, GridExportRows rows) =>
         PdfExport.Write(ExportFileName ?? AriaLabel ?? "Export", [.. columns.Select(column => column.ExportHeading)],
-            [.. PdfLinesOf(columns, items, rows == GridExportRows.Shown)]);
+            [.. PdfLinesOf(columns, items, rows == GridExportRows.Shown, ExportsPinned(rows))]);
 
     // Shown rows come under their groups' headings, as the grid shows them, and every export ends with its totals.
-    private IEnumerable<PdfLine> PdfLinesOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items, bool shown)
+    private IEnumerable<PdfLine> PdfLinesOf(List<TbColumn<TItem>> columns, IReadOnlyList<TItem> items, bool shown,
+        bool pinned)
     {
         List<TbColumn<TItem>> groups = shown && !IsTree ? [.. AppliedGroups] : [];
+        IEnumerable<PdfLine> RowsOf(IEnumerable<TItem> rows) =>
+            rows.Select(item => new PdfRow([.. CellsOf(columns, [item]).Single()]));
         IEnumerable<PdfLine> Lines(IEnumerable<TItem> rows, int level)
         {
             if (level == groups.Count)
             {
-                return rows.Select(item => new PdfRow([.. CellsOf(columns, [item]).Single()]));
+                return RowsOf(rows);
             }
 
             var column = groups[level];
@@ -129,6 +145,11 @@ public partial class TbDataGrid<TItem>
         }
 
         var lines = Lines(items, 0);
+        if (pinned)
+        {
+            lines = RowsOf(PinnedTopItems ?? []).Concat(lines).Concat(RowsOf(PinnedBottomItems ?? []));
+        }
+
         return columns.Any(column => column.HasTotal)
             ? lines.Append(PdfTotalsOf(columns, items, Text(Labels.Totals, TbStrings.DataGridTotals))) : lines;
     }
@@ -246,9 +267,9 @@ public partial class TbDataGrid<TItem>
         {
             content = format switch
             {
-                ExportFormat.Excel => ExcelOf(columns, items),
+                ExportFormat.Excel => ExcelOf(columns, items, rows),
                 ExportFormat.Pdf => PdfOf(columns, items, rows),
-                _ => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(CsvOf(columns, items))],
+                _ => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(CsvOf(columns, items, rows))],
             };
         }
         catch (Exception exception)

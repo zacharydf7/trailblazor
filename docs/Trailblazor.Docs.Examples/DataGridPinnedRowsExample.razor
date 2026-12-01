@@ -1,6 +1,6 @@
 @* The target stays above the weeks and last season's best below them while the weeks scroll and sort. *@
 <TbDataGrid TItem="Week" Items="Weeks" AriaLabel="Weekly hiking" KeySelector="week => week.Id" Height="16rem"
-            CellNavigation PinnedTopItems="Target" PinnedBottomItems="Best">
+            CellNavigation PinnedTopItems="Target" PinnedBottomItems="Best" Exportable ExportPinnedRows>
     <TbColumn Field="week => week.Name" Title="Week" />
     <TbColumn Field="week => week.LengthKm" Title="Length (km)" Format="N1" Sortable
               Aggregate="ColumnAggregate.Average" />

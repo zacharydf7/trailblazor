@@ -1,5 +1,8 @@
+using System.IO.Compression;
+using System.Xml.Linq;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -42,6 +45,14 @@ public class TbDataGridPinnedRowsTests : BunitContext
                 });
             configure?.Invoke(parameters);
         });
+
+    private static List<List<string>> SheetRows(byte[] workbook)
+    {
+        XNamespace sheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+        using var zip = new ZipArchive(new MemoryStream(workbook));
+        return [.. XDocument.Load(zip.GetEntry("xl/worksheets/sheet1.xml")!.Open()).Descendants(sheet + "row")
+            .Select(row => row.Elements(sheet + "c").Select(cell => cell.Value).ToList())];
+    }
 
     [Fact]
     public void PinnedRows_ShouldShowAboveAndBelowTheRowsWithBlankLeadCells_WhenGiven()
@@ -205,15 +216,94 @@ public class TbDataGridPinnedRowsTests : BunitContext
     }
 
     [Fact]
-    public async Task ExportCsvAsync_ShouldLeaveOutThePinnedRows_WhenCalled()
+    public async Task Export_ShouldLeaveOutThePinnedRows_WhenExportPinnedRowsIsOff()
     {
         var cut = RenderHikes();
 
         var csv = await cut.InvokeAsync(() => cut.Instance.ExportCsvAsync());
+        var sheet = SheetRows(await cut.InvokeAsync(() => cut.Instance.ExportExcelAsync()));
+        var pdf = PdfText.TextOf(await cut.InvokeAsync(() => cut.Instance.ExportPdfAsync())).Single();
 
-        Assert.DoesNotContain("Target", csv);
-        Assert.DoesNotContain("Budget", csv);
-        Assert.Contains("Pine Hollow", csv);
+        Assert.Equal(["Name,Length", "Pine Hollow,6", "Eagle Ridge,14", "Cedar Flats,3", "Summit Gate,12", ""],
+            csv.Split("\r\n"));
+        Assert.Equal(["Name", "Pine Hollow", "Eagle Ridge", "Cedar Flats", "Summit Gate"], sheet.Select(row => row[0]));
+        Assert.DoesNotContain("Target", pdf);
+        Assert.DoesNotContain("Budget", pdf);
+    }
+
+    [Fact]
+    public async Task ExportCsvAsync_ShouldWriteThePinnedTopRowsFirstAndTheBottomRowsLast_WhenExportPinnedRowsIsOn()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.ExportPinnedRows, true)
+            .Add(grid => grid.State, new GridState
+            {
+                Sorts = [new GridSort("Name", SortDirection.Ascending)],
+                Filters = [new GridFilter("Name", FilterOperator.Contains, "a")],
+            }));
+
+        var shown = await cut.InvokeAsync(() => cut.Instance.ExportCsvAsync());
+        var all = await cut.InvokeAsync(() => cut.Instance.ExportCsvAsync(GridExportRows.All));
+
+        Assert.Equal(["Name,Length", "Target,10", "Cedar Flats,3", "Eagle Ridge,14", "Summit Gate,12", "Budget,40", ""],
+            shown.Split("\r\n"));
+        Assert.Equal(["Name,Length", "Target,10", "Cedar Flats,3", "Eagle Ridge,14", "Pine Hollow,6", "Summit Gate,12",
+            "Budget,40", ""], all.Split("\r\n"));
+    }
+
+    [Fact]
+    public async Task ExportExcelAsync_ShouldWritePinnedRowsAroundTheRowsAndOutOfTheTotals_WhenExportPinnedRowsIsOn()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.ExportPinnedRows, true),
+            length => length.Add(km => km.Aggregate, ColumnAggregate.Sum));
+
+        var sheet = SheetRows(await cut.InvokeAsync(() => cut.Instance.ExportExcelAsync()));
+
+        Assert.Equal([["Name", "Length"], ["Target", "10"], ["Pine Hollow", "6"], ["Eagle Ridge", "14"],
+            ["Cedar Flats", "3"], ["Summit Gate", "12"], ["Budget", "40"], ["Totals", "35"]], sheet);
+    }
+
+    [Fact]
+    public async Task ExportPdfAsync_ShouldWritePinnedRowsOutsideTheGroupsAndBeforeTheTotals_WhenExportPinnedRowsIsOn()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.ExportPinnedRows, true)
+                .Add(grid => grid.Groups, ["LengthKm"]),
+            length => length.Add(km => km.Groupable, true).Add(km => km.Aggregate, ColumnAggregate.Sum),
+            items: [Hikes[0], Hikes[2]]);
+
+        var pdf = await cut.InvokeAsync(() => cut.Instance.ExportPdfAsync());
+
+        Assert.Equal(["Hikes", "Name", "Length", "Target", "10", "Length: 3 · Rows: 1", "Cedar Flats", "3",
+            "Length: 6 · Rows: 1", "Pine Hollow", "6", "Budget", "40", "Totals", "Sum 9", "1 / 1"],
+            PdfText.TextOf(pdf).Single());
+    }
+
+    [Fact]
+    public async Task ExportCsvAsync_ShouldLeaveOutThePinnedRows_WhenAskedForTheSelectedRows()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.ExportPinnedRows, true)
+            .Add(grid => grid.SelectionMode, SelectionMode.Multiple)
+            .Add(grid => grid.SelectedItems, new HashSet<Hike> { Hikes[1] }));
+
+        var csv = await cut.InvokeAsync(() => cut.Instance.ExportCsvAsync(GridExportRows.Selected));
+
+        Assert.Equal(["Name,Length", "Eagle Ridge,14", ""], csv.Split("\r\n"));
+    }
+
+    [Fact]
+    public async Task ExportMenu_ShouldDownloadThePinnedRowsUnlessOnlySelectedRows_WhenExportPinnedRowsIsOn()
+    {
+        var cut = RenderHikes(parameters => parameters.Add(grid => grid.Exportable, true)
+            .Add(grid => grid.ExportPinnedRows, true).Add(grid => grid.SelectionMode, SelectionMode.Multiple));
+        var downloads = Services.GetRequiredService<FakeBrowserService>().Downloads;
+
+        cut.FindAll("tbody tr input[type=checkbox]")[1].Change(true);
+        await cut.Tb().Menu("Export").ChooseAsync("CSV");
+        await cut.Tb().Menu("Export").ChooseAsync("Selected rows only");
+        await cut.Tb().Menu("Export").ChooseAsync("CSV");
+
+        Assert.Equal(["﻿Name,Length", "Target,10", "Pine Hollow,6", "Eagle Ridge,14", "Cedar Flats,3",
+            "Summit Gate,12", "Budget,40", ""], downloads[0].Text.Split("\r\n"));
+        Assert.Equal(["﻿Name,Length", "Eagle Ridge,14", ""], downloads[1].Text.Split("\r\n"));
     }
 
     [Fact]
