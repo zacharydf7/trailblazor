@@ -385,13 +385,14 @@ public class DriverReadsTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task AlertsAsync_ShouldReadEveryAlertsMessageInOrder_WhenThePageShowsSeveral(string browser)
     {
-        // The page shows every alert example, the tones first.
+        // The page shows every alert example: the Try it alert first, then the tones.
         var page = await OpenAsync(browser, "/examples/alert");
-        var tones = Enum.GetValues<Tone>().Select(tone => $"{tone} alert.").ToList();
+        var expected = Enum.GetValues<Tone>().Select(tone => $"{tone} alert.")
+            .Prepend("Try this alert: the ridge trail closes at dusk.").ToList();
 
         var alerts = await page.Tb().AlertsAsync();
 
-        Assert.Equal(tones, alerts.Take(tones.Count));
+        Assert.Equal(expected, alerts.Take(expected.Count));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
