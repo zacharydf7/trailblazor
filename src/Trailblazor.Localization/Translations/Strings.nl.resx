@@ -1,0 +1,2276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dutch (nl) text for Trailblazor's built-in strings, keyed by TbStrings. Machine-assisted: no native
+     speaker has reviewed it yet. CONTRIBUTING.md says how to correct it and how to add a new key. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Alert.Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Banner.Label" xml:space="preserve">
+    <value>Melding</value>
+  </data>
+  <data name="Banner.Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Carousel.Previous" xml:space="preserve">
+    <value>Vorige dia</value>
+  </data>
+  <data name="Carousel.Next" xml:space="preserve">
+    <value>Volgende dia</value>
+  </data>
+  <data name="Carousel.Slide" xml:space="preserve">
+    <value>Dia {0}</value>
+  </data>
+  <data name="Carousel.SlideOf" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
+  <data name="Carousel.Stop" xml:space="preserve">
+    <value>Automatisch wisselen van dia's stoppen</value>
+  </data>
+  <data name="Carousel.Start" xml:space="preserve">
+    <value>Automatisch wisselen van dia's starten</value>
+  </data>
+  <data name="Carousel.Picker" xml:space="preserve">
+    <value>Kies een dia om weer te geven</value>
+  </data>
+  <data name="Chart.Table" xml:space="preserve">
+    <value>Gegevenstabel</value>
+  </data>
+  <data name="Chart.Empty" xml:space="preserve">
+    <value>Geen gegevens</value>
+  </data>
+  <data name="Chart.AllHidden" xml:space="preserve">
+    <value>Alle reeksen zijn verborgen</value>
+  </data>
+  <data name="Chart.Hidden" xml:space="preserve">
+    <value>(verborgen)</value>
+  </data>
+  <data name="Chart.Summary" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Chart.Point" xml:space="preserve">
+    <value>{0}, {1}: {2}, {3} van {4}</value>
+  </data>
+  <data name="Chart.NoValue" xml:space="preserve">
+    <value>Geen waarde</value>
+  </data>
+  <data name="Chart.Bars" xml:space="preserve">
+    <value>Staafdiagram</value>
+  </data>
+  <data name="Chart.Lines" xml:space="preserve">
+    <value>Lijndiagram</value>
+  </data>
+  <data name="Chart.Areas" xml:space="preserve">
+    <value>Vlakdiagram</value>
+  </data>
+  <data name="Chart.Scatter" xml:space="preserve">
+    <value>Spreidingsdiagram</value>
+  </data>
+  <data name="Chart.ReferenceLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Chart.ReferenceBand" xml:space="preserve">
+    <value>{0}: {1} tot {2}</value>
+  </data>
+  <data name="Chart.ZoomIn" xml:space="preserve">
+    <value>Inzoomen</value>
+  </data>
+  <data name="Chart.ZoomOut" xml:space="preserve">
+    <value>Uitzoomen</value>
+  </data>
+  <data name="Chart.MoveBack" xml:space="preserve">
+    <value>Terug schuiven</value>
+  </data>
+  <data name="Chart.MoveForward" xml:space="preserve">
+    <value>Vooruit schuiven</value>
+  </data>
+  <data name="Chart.ShowAll" xml:space="preserve">
+    <value>Alles weergeven</value>
+  </data>
+  <data name="Chart.View" xml:space="preserve">
+    <value>{0} tot {1} weergegeven</value>
+  </data>
+  <data name="Chart.BarsAndLines" xml:space="preserve">
+    <value>Staaf- en lijndiagram</value>
+  </data>
+  <data name="Chart.Pie" xml:space="preserve">
+    <value>Cirkeldiagram</value>
+  </data>
+  <data name="Chart.Donut" xml:space="preserve">
+    <value>Ringdiagram</value>
+  </data>
+  <data name="Chart.Slice" xml:space="preserve">
+    <value>{0}: {1}, {2} van {3}</value>
+  </data>
+  <data name="Chart.ValueAndShare" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="Chart.Value" xml:space="preserve">
+    <value>Waarde</value>
+  </data>
+  <data name="Chart.Share" xml:space="preserve">
+    <value>Aandeel</value>
+  </data>
+  <data name="Gauge.NoValue" xml:space="preserve">
+    <value>Geen waarde</value>
+  </data>
+  <data name="Gauge.ValueInRange" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Gauge.ValueWithTarget" xml:space="preserve">
+    <value>{0}, doel {1}</value>
+  </data>
+  <data name="Chat.Message" xml:space="preserve">
+    <value>Bericht</value>
+  </data>
+  <data name="Chat.Send" xml:space="preserve">
+    <value>Verzenden</value>
+  </data>
+  <data name="Chat.Stop" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="Chat.Sending" xml:space="preserve">
+    <value>Verzenden…</value>
+  </data>
+  <data name="Chat.Sent" xml:space="preserve">
+    <value>Verzonden</value>
+  </data>
+  <data name="Chat.NotSent" xml:space="preserve">
+    <value>Niet verzonden</value>
+  </data>
+  <data name="Chat.Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="Chat.SendFailed" xml:space="preserve">
+    <value>Een bericht is niet verzonden.</value>
+  </data>
+  <data name="Chat.Attach" xml:space="preserve">
+    <value>Bestanden bijvoegen</value>
+  </data>
+  <data name="Chat.Attachments" xml:space="preserve">
+    <value>Bijlagen</value>
+  </data>
+  <data name="Chat.Suggestions" xml:space="preserve">
+    <value>Suggesties</value>
+  </data>
+  <data name="Chat.Typing" xml:space="preserve">
+    <value>{0} is aan het typen…</value>
+  </data>
+  <data name="Chat.TypingMany" xml:space="preserve">
+    <value>{0} en {1} zijn aan het typen…</value>
+  </data>
+  <data name="Chat.Newest" xml:space="preserve">
+    <value>Nieuwste berichten</value>
+  </data>
+  <data name="Chat.Messages" xml:space="preserve">
+    <value>Berichten</value>
+  </data>
+  <data name="AiPrompt.Generate" xml:space="preserve">
+    <value>Genereren</value>
+  </data>
+  <data name="AiPrompt.Stop" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
+  <data name="AiPrompt.Suggestions" xml:space="preserve">
+    <value>Suggesties</value>
+  </data>
+  <data name="AiPrompt.Responses" xml:space="preserve">
+    <value>Antwoorden</value>
+  </data>
+  <data name="AiPrompt.Copy" xml:space="preserve">
+    <value>Kopiëren</value>
+  </data>
+  <data name="AiPrompt.Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="AiPrompt.Insert" xml:space="preserve">
+    <value>Invoegen</value>
+  </data>
+  <data name="AiPrompt.Generating" xml:space="preserve">
+    <value>Antwoord wordt gegenereerd</value>
+  </data>
+  <data name="AiPrompt.Done" xml:space="preserve">
+    <value>Antwoord gereed</value>
+  </data>
+  <data name="AiPrompt.Stopped" xml:space="preserve">
+    <value>Antwoord gestopt</value>
+  </data>
+  <data name="AiPrompt.Failed" xml:space="preserve">
+    <value>Kan geen antwoord genereren. Probeer het opnieuw.</value>
+  </data>
+  <data name="AiPrompt.Copied" xml:space="preserve">
+    <value>Gekopieerd</value>
+  </data>
+  <data name="AiPrompt.Accept" xml:space="preserve">
+    <value>Accepteren</value>
+  </data>
+  <data name="AiPrompt.Reject" xml:space="preserve">
+    <value>Weigeren</value>
+  </data>
+  <data name="AiPrompt.Original" xml:space="preserve">
+    <value>Origineel</value>
+  </data>
+  <data name="AiPrompt.Suggested" xml:space="preserve">
+    <value>Voorgesteld</value>
+  </data>
+  <data name="Kanban.Count" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
+  <data name="Kanban.Full" xml:space="preserve">
+    <value>{0} is vol: de limiet is {1}.</value>
+  </data>
+  <data name="Kanban.AtMinimum" xml:space="preserve">
+    <value>{0} kan niet onder het minimum van {1} komen.</value>
+  </data>
+  <data name="Kanban.Under" xml:space="preserve">
+    <value>Onder het minimum van {0}</value>
+  </data>
+  <data name="Kanban.OverLimit" xml:space="preserve">
+    <value>{0} is over de limiet van {1}.</value>
+  </data>
+  <data name="Kanban.UnderMinimum" xml:space="preserve">
+    <value>{0} is onder het minimum van {1}.</value>
+  </data>
+  <data name="Kanban.Select" xml:space="preserve">
+    <value>{0} selecteren</value>
+  </data>
+  <data name="Kanban.Selected" xml:space="preserve">
+    <value>{0} geselecteerd.</value>
+  </data>
+  <data name="Kanban.Deselected" xml:space="preserve">
+    <value>Selectie van {0} opgeheven.</value>
+  </data>
+  <data name="Kanban.Cards" xml:space="preserve">
+    <value>Kaarten in {0}</value>
+  </data>
+  <data name="Cascader.More" xml:space="preserve">
+    <value>{0}, meer keuzes</value>
+  </data>
+  <data name="Cascader.Results" xml:space="preserve">
+    <value>Resultaten: {0}</value>
+  </data>
+  <data name="Cascader.NoResults" xml:space="preserve">
+    <value>Geen overeenkomsten</value>
+  </data>
+  <data name="Cascader.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="MentionInput.Suggestions" xml:space="preserve">
+    <value>Suggesties: {0}</value>
+  </data>
+  <data name="MentionInput.SearchFailed" xml:space="preserve">
+    <value>Kan suggesties niet laden.</value>
+  </data>
+  <data name="Lightbox.Previous" xml:space="preserve">
+    <value>Vorige afbeelding</value>
+  </data>
+  <data name="Lightbox.Next" xml:space="preserve">
+    <value>Volgende afbeelding</value>
+  </data>
+  <data name="Lightbox.ZoomIn" xml:space="preserve">
+    <value>Inzoomen</value>
+  </data>
+  <data name="Lightbox.ZoomOut" xml:space="preserve">
+    <value>Uitzoomen</value>
+  </data>
+  <data name="Lightbox.Fit" xml:space="preserve">
+    <value>Aanpassen aan venster</value>
+  </data>
+  <data name="Lightbox.RotateLeft" xml:space="preserve">
+    <value>Linksom draaien</value>
+  </data>
+  <data name="Lightbox.RotateRight" xml:space="preserve">
+    <value>Rechtsom draaien</value>
+  </data>
+  <data name="Lightbox.Position" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
+  <data name="Lightbox.Shown" xml:space="preserve">
+    <value>{0}, {1} van {2}</value>
+  </data>
+  <data name="Lightbox.Zoom" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="AppShell.Menu" xml:space="preserve">
+    <value>Navigatie</value>
+  </data>
+  <data name="AppShell.Navigation" xml:space="preserve">
+    <value>Hoofd</value>
+  </data>
+  <data name="AppShell.Aside" xml:space="preserve">
+    <value>Zijpaneel</value>
+  </data>
+  <data name="AppShell.SkipToContent" xml:space="preserve">
+    <value>Naar inhoud gaan</value>
+  </data>
+  <data name="Autocomplete.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="Autocomplete.Searching" xml:space="preserve">
+    <value>Zoeken…</value>
+  </data>
+  <data name="Autocomplete.NoResults" xml:space="preserve">
+    <value>Geen overeenkomsten</value>
+  </data>
+  <data name="Autocomplete.SearchFailed" xml:space="preserve">
+    <value>Kan suggesties niet laden.</value>
+  </data>
+  <data name="Autocomplete.TypeToSearch" xml:space="preserve">
+    <value>Typ om te zoeken</value>
+  </data>
+  <data name="Autocomplete.Results" xml:space="preserve">
+    <value>Suggesties: {0}</value>
+  </data>
+  <data name="AvatarGroup.More" xml:space="preserve">
+    <value>Nog {0}</value>
+  </data>
+  <data name="Breadcrumbs.Navigation" xml:space="preserve">
+    <value>Kruimelpad</value>
+  </data>
+  <data name="Breadcrumbs.More" xml:space="preserve">
+    <value>Meer stappen</value>
+  </data>
+  <data name="Chip.Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Chip.RemoveNamed" xml:space="preserve">
+    <value>{0} verwijderen</value>
+  </data>
+  <data name="CommandPalette.Label" xml:space="preserve">
+    <value>Opdrachtenpalet</value>
+  </data>
+  <data name="CommandPalette.Placeholder" xml:space="preserve">
+    <value>Typ een opdracht of zoek</value>
+  </data>
+  <data name="CommandPalette.NoResults" xml:space="preserve">
+    <value>Geen overeenkomende opdrachten</value>
+  </data>
+  <data name="CommandPalette.Results" xml:space="preserve">
+    <value>Resultaten: {0}</value>
+  </data>
+  <data name="CommandPalette.Shortcut" xml:space="preserve">
+    <value>Opdrachten zoeken</value>
+  </data>
+  <data name="HotkeysHelp.Title" xml:space="preserve">
+    <value>Sneltoetsen</value>
+  </data>
+  <data name="HotkeysHelp.Show" xml:space="preserve">
+    <value>Sneltoetsen weergeven</value>
+  </data>
+  <data name="HotkeysHelp.General" xml:space="preserve">
+    <value>Algemeen</value>
+  </data>
+  <data name="HotkeysHelp.Keys" xml:space="preserve">
+    <value>Toetsen</value>
+  </data>
+  <data name="HotkeysHelp.Action" xml:space="preserve">
+    <value>Actie</value>
+  </data>
+  <data name="HotkeysHelp.Or" xml:space="preserve">
+    <value>of</value>
+  </data>
+  <data name="LeaveGuard.Title" xml:space="preserve">
+    <value>Deze pagina verlaten?</value>
+  </data>
+  <data name="LeaveGuard.Message" xml:space="preserve">
+    <value>Wijzigingen die je hebt aangebracht, worden niet opgeslagen.</value>
+  </data>
+  <data name="LeaveGuard.Leave" xml:space="preserve">
+    <value>Verlaten</value>
+  </data>
+  <data name="LeaveGuard.Stay" xml:space="preserve">
+    <value>Blijven</value>
+  </data>
+  <data name="ColorPicker.Open" xml:space="preserve">
+    <value>Kies een kleur</value>
+  </data>
+  <data name="ColorPicker.Eyedropper" xml:space="preserve">
+    <value>Kleur van het scherm kiezen</value>
+  </data>
+  <data name="ColorPicker.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="ColorPicker.Swatches" xml:space="preserve">
+    <value>Stalen</value>
+  </data>
+  <data name="ColorPicker.Hue" xml:space="preserve">
+    <value>Tint</value>
+  </data>
+  <data name="ColorPicker.Saturation" xml:space="preserve">
+    <value>Verzadiging</value>
+  </data>
+  <data name="ColorPicker.Brightness" xml:space="preserve">
+    <value>Helderheid</value>
+  </data>
+  <data name="ColorPicker.Alpha" xml:space="preserve">
+    <value>Dekking</value>
+  </data>
+  <data name="ColorPicker.Red" xml:space="preserve">
+    <value>Rood</value>
+  </data>
+  <data name="ColorPicker.Green" xml:space="preserve">
+    <value>Groen</value>
+  </data>
+  <data name="ColorPicker.Blue" xml:space="preserve">
+    <value>Blauw</value>
+  </data>
+  <data name="ColorPicker.BadColor" xml:space="preserve">
+    <value>Voer een kleur in als #RRGGBB.</value>
+  </data>
+  <data name="ColorPicker.NotInPalette" xml:space="preserve">
+    <value>Kies een van de kleuren uit het palet.</value>
+  </data>
+  <data name="Calendar.PreviousMonth" xml:space="preserve">
+    <value>Vorige maand</value>
+  </data>
+  <data name="Calendar.NextMonth" xml:space="preserve">
+    <value>Volgende maand</value>
+  </data>
+  <data name="Calendar.PreviousYear" xml:space="preserve">
+    <value>Vorig jaar</value>
+  </data>
+  <data name="Calendar.NextYear" xml:space="preserve">
+    <value>Volgend jaar</value>
+  </data>
+  <data name="Calendar.PreviousDecade" xml:space="preserve">
+    <value>Vorig decennium</value>
+  </data>
+  <data name="Calendar.NextDecade" xml:space="preserve">
+    <value>Volgend decennium</value>
+  </data>
+  <data name="Calendar.ChooseMonth" xml:space="preserve">
+    <value>{0}, kies een maand</value>
+  </data>
+  <data name="Calendar.ChooseYear" xml:space="preserve">
+    <value>{0}, kies een jaar</value>
+  </data>
+  <data name="Calendar.WeekShort" xml:space="preserve">
+    <value>Wk</value>
+  </data>
+  <data name="Calendar.Week" xml:space="preserve">
+    <value>Week</value>
+  </data>
+  <data name="Calendar.WeekNumber" xml:space="preserve">
+    <value>Week {0}</value>
+  </data>
+  <data name="Calendar.Selected" xml:space="preserve">
+    <value>geselecteerd</value>
+  </data>
+  <data name="DatePicker.Open" xml:space="preserve">
+    <value>Kies een datum</value>
+  </data>
+  <data name="DatePicker.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="DatePicker.BadDate" xml:space="preserve">
+    <value>Voer de datum in als {0}.</value>
+  </data>
+  <data name="Date.HintDay" xml:space="preserve">
+    <value>D</value>
+  </data>
+  <data name="Date.HintMonth" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="Date.HintYear" xml:space="preserve">
+    <value>J</value>
+  </data>
+  <data name="Value.Empty" xml:space="preserve">
+    <value>Niet ingesteld</value>
+  </data>
+  <data name="Timestamp.Zone" xml:space="preserve">
+    <value>UTC{0}</value>
+  </data>
+  <data name="Timestamp.JustNow" xml:space="preserve">
+    <value>zojuist</value>
+  </data>
+  <data name="Timestamp.MinutesAgo" xml:space="preserve">
+    <value>{0} minuten geleden</value>
+  </data>
+  <data name="Timestamp.MinutesAgoOne" xml:space="preserve">
+    <value>1 minuut geleden</value>
+  </data>
+  <data name="Timestamp.InMinutes" xml:space="preserve">
+    <value>over {0} minuten</value>
+  </data>
+  <data name="Timestamp.InMinutesOne" xml:space="preserve">
+    <value>over 1 minuut</value>
+  </data>
+  <data name="Timestamp.HoursAgo" xml:space="preserve">
+    <value>{0} uur geleden</value>
+  </data>
+  <data name="Timestamp.HoursAgoOne" xml:space="preserve">
+    <value>1 uur geleden</value>
+  </data>
+  <data name="Timestamp.InHours" xml:space="preserve">
+    <value>over {0} uur</value>
+  </data>
+  <data name="Timestamp.InHoursOne" xml:space="preserve">
+    <value>over 1 uur</value>
+  </data>
+  <data name="Timestamp.DaysAgo" xml:space="preserve">
+    <value>{0} dagen geleden</value>
+  </data>
+  <data name="Timestamp.DaysAgoOne" xml:space="preserve">
+    <value>1 dag geleden</value>
+  </data>
+  <data name="Timestamp.InDays" xml:space="preserve">
+    <value>over {0} dagen</value>
+  </data>
+  <data name="Timestamp.InDaysOne" xml:space="preserve">
+    <value>over 1 dag</value>
+  </data>
+  <data name="Timestamp.MonthsAgo" xml:space="preserve">
+    <value>{0} maanden geleden</value>
+  </data>
+  <data name="Timestamp.MonthsAgoOne" xml:space="preserve">
+    <value>1 maand geleden</value>
+  </data>
+  <data name="Timestamp.InMonths" xml:space="preserve">
+    <value>over {0} maanden</value>
+  </data>
+  <data name="Timestamp.InMonthsOne" xml:space="preserve">
+    <value>over 1 maand</value>
+  </data>
+  <data name="Timestamp.YearsAgo" xml:space="preserve">
+    <value>{0} jaar geleden</value>
+  </data>
+  <data name="Timestamp.YearsAgoOne" xml:space="preserve">
+    <value>1 jaar geleden</value>
+  </data>
+  <data name="Timestamp.InYears" xml:space="preserve">
+    <value>over {0} jaar</value>
+  </data>
+  <data name="Timestamp.InYearsOne" xml:space="preserve">
+    <value>over 1 jaar</value>
+  </data>
+  <data name="Countdown.GoNow" xml:space="preserve">
+    <value>Nu doorgaan</value>
+  </data>
+  <data name="Countdown.Stay" xml:space="preserve">
+    <value>Op deze pagina blijven</value>
+  </data>
+  <data name="Countdown.Stayed" xml:space="preserve">
+    <value>Op deze pagina gebleven</value>
+  </data>
+  <data name="Countdown.Seconds" xml:space="preserve">
+    <value>{0} seconden</value>
+  </data>
+  <data name="Countdown.SecondsOne" xml:space="preserve">
+    <value>1 seconde</value>
+  </data>
+  <data name="Countdown.Minutes" xml:space="preserve">
+    <value>{0} minuten</value>
+  </data>
+  <data name="Countdown.MinutesOne" xml:space="preserve">
+    <value>1 minuut</value>
+  </data>
+  <data name="ValidationSummary.Title" xml:space="preserve">
+    <value>Los deze problemen op om door te gaan</value>
+  </data>
+  <data name="CopyButton.Copy" xml:space="preserve">
+    <value>Kopiëren</value>
+  </data>
+  <data name="CopyButton.Copied" xml:space="preserve">
+    <value>Gekopieerd</value>
+  </data>
+  <data name="CopyButton.Failed" xml:space="preserve">
+    <value>Kan niet kopiëren</value>
+  </data>
+  <data name="DatePicker.Unavailable" xml:space="preserve">
+    <value>{0} kan niet worden gekozen.</value>
+  </data>
+  <data name="TimePicker.OutOfRange" xml:space="preserve">
+    <value>Kies een tijd van {0} tot {1}.</value>
+  </data>
+  <data name="TimePicker.AtLeast" xml:space="preserve">
+    <value>Kies {0} of later.</value>
+  </data>
+  <data name="TimePicker.AtMost" xml:space="preserve">
+    <value>Kies {0} of eerder.</value>
+  </data>
+  <data name="TimePicker.Open" xml:space="preserve">
+    <value>Kies een tijd</value>
+  </data>
+  <data name="DateTimePicker.Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="DateTimePicker.Time" xml:space="preserve">
+    <value>Tijd</value>
+  </data>
+  <data name="DateTimePicker.OutOfRange" xml:space="preserve">
+    <value>Kies een datum en tijd van {0} tot {1}.</value>
+  </data>
+  <data name="DateRangePicker.Start" xml:space="preserve">
+    <value>Begindatum</value>
+  </data>
+  <data name="DateRangePicker.End" xml:space="preserve">
+    <value>Einddatum</value>
+  </data>
+  <data name="DateRangePicker.InRange" xml:space="preserve">
+    <value>binnen bereik</value>
+  </data>
+  <data name="DateRangePicker.Open" xml:space="preserve">
+    <value>Kies datums</value>
+  </data>
+  <data name="DateRangePicker.PreviousMonth" xml:space="preserve">
+    <value>Vorige maand</value>
+  </data>
+  <data name="DateRangePicker.NextMonth" xml:space="preserve">
+    <value>Volgende maand</value>
+  </data>
+  <data name="DateRangePicker.Presets" xml:space="preserve">
+    <value>Voorinstellingen</value>
+  </data>
+  <data name="DateRangePicker.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="DateRangePicker.ChooseEnd" xml:space="preserve">
+    <value>Kies nu de einddatum.</value>
+  </data>
+  <data name="DateRangePicker.Chosen" xml:space="preserve">
+    <value>{0} tot {1}</value>
+  </data>
+  <data name="DateRangePicker.BadStart" xml:space="preserve">
+    <value>Voer de begindatum in als {0}.</value>
+  </data>
+  <data name="DateRangePicker.BadEnd" xml:space="preserve">
+    <value>Voer de einddatum in als {0}.</value>
+  </data>
+  <data name="DateRangePicker.Unavailable" xml:space="preserve">
+    <value>{0} kan niet worden gekozen.</value>
+  </data>
+  <data name="DateRangePicker.EndBeforeStart" xml:space="preserve">
+    <value>De einddatum ligt vóór de begindatum.</value>
+  </data>
+  <data name="DateRangePicker.TooShort" xml:space="preserve">
+    <value>Het bereik moet minstens {0} dagen lang zijn.</value>
+  </data>
+  <data name="DateRangePicker.TooShortOne" xml:space="preserve">
+    <value>Het bereik moet minstens 1 dag lang zijn.</value>
+  </data>
+  <data name="DateRangePicker.TooLong" xml:space="preserve">
+    <value>Het bereik mag hoogstens {0} dagen lang zijn.</value>
+  </data>
+  <data name="DateRangePicker.TooLongOne" xml:space="preserve">
+    <value>Het bereik mag hoogstens 1 dag lang zijn.</value>
+  </data>
+  <data name="Dialog.Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Dialog.Minimize" xml:space="preserve">
+    <value>Minimaliseren</value>
+  </data>
+  <data name="Dialog.Maximize" xml:space="preserve">
+    <value>Maximaliseren</value>
+  </data>
+  <data name="Dialog.Restore" xml:space="preserve">
+    <value>Herstellen</value>
+  </data>
+  <data name="Dialog.Move" xml:space="preserve">
+    <value>Verplaatsen</value>
+  </data>
+  <data name="Dialog.MoveHint" xml:space="preserve">
+    <value>Met de pijltoetsen verplaats je het dialoogvenster.</value>
+  </data>
+  <data name="Dialog.Resize" xml:space="preserve">
+    <value>Formaat wijzigen</value>
+  </data>
+  <data name="Dialog.ResizeHint" xml:space="preserve">
+    <value>Met de pijltoetsen wijzig je het formaat van het dialoogvenster.</value>
+  </data>
+  <data name="Dialog.Position.Center" xml:space="preserve">
+    <value>Midden</value>
+  </data>
+  <data name="Dialog.Position.Top" xml:space="preserve">
+    <value>Boven</value>
+  </data>
+  <data name="Dialog.Position.Bottom" xml:space="preserve">
+    <value>Onder</value>
+  </data>
+  <data name="Dialog.Position.Start" xml:space="preserve">
+    <value>Begin</value>
+  </data>
+  <data name="Dialog.Position.End" xml:space="preserve">
+    <value>Einde</value>
+  </data>
+  <data name="Dialog.Position.TopStart" xml:space="preserve">
+    <value>Boven begin</value>
+  </data>
+  <data name="Dialog.Position.TopEnd" xml:space="preserve">
+    <value>Boven einde</value>
+  </data>
+  <data name="Dialog.Position.BottomStart" xml:space="preserve">
+    <value>Onder begin</value>
+  </data>
+  <data name="Dialog.Position.BottomEnd" xml:space="preserve">
+    <value>Onder einde</value>
+  </data>
+  <data name="Dialog.Size.Small" xml:space="preserve">
+    <value>Klein</value>
+  </data>
+  <data name="Dialog.Size.Medium" xml:space="preserve">
+    <value>Middel</value>
+  </data>
+  <data name="Dialog.Size.Large" xml:space="preserve">
+    <value>Groot</value>
+  </data>
+  <data name="Dialog.Size.ExtraLarge" xml:space="preserve">
+    <value>Extra groot</value>
+  </data>
+  <data name="Dialog.Confirm" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Dialog.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Field.Invalid" xml:space="preserve">
+    <value>{0} is ongeldig.</value>
+  </data>
+  <data name="Field.Required" xml:space="preserve">
+    <value>{0} is verplicht.</value>
+  </data>
+  <data name="Field.Unnamed" xml:space="preserve">
+    <value>Het veld</value>
+  </data>
+  <data name="Field.RequiredMark" xml:space="preserve">
+    <value>verplicht</value>
+  </data>
+  <data name="Field.Checking" xml:space="preserve">
+    <value>Controleren…</value>
+  </data>
+  <data name="FileUpload.Zone" xml:space="preserve">
+    <value>Zet bestanden hier neer of klik om ze te kiezen.</value>
+  </data>
+  <data name="FileUpload.Choose" xml:space="preserve">
+    <value>Bestanden kiezen</value>
+  </data>
+  <data name="FileUpload.ZoneFolder" xml:space="preserve">
+    <value>Zet hier een map neer of klik om er een te kiezen.</value>
+  </data>
+  <data name="FileUpload.ChooseFolder" xml:space="preserve">
+    <value>Een map kiezen</value>
+  </data>
+  <data name="FileUpload.Remove" xml:space="preserve">
+    <value>{0} verwijderen</value>
+  </data>
+  <data name="FileUpload.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="FileUpload.Chosen" xml:space="preserve">
+    <value>{0} bestanden gekozen.</value>
+  </data>
+  <data name="FileUpload.ChosenOne" xml:space="preserve">
+    <value>1 bestand gekozen.</value>
+  </data>
+  <data name="FileUpload.WrongType" xml:space="preserve">
+    <value>{0} is niet een van {1}.</value>
+  </data>
+  <data name="FileUpload.TooLarge" xml:space="preserve">
+    <value>{0} is groter dan {1}.</value>
+  </data>
+  <data name="FileUpload.AlreadyListed" xml:space="preserve">
+    <value>{0} staat al in de lijst.</value>
+  </data>
+  <data name="FileUpload.Bytes" xml:space="preserve">
+    <value>{0} B</value>
+  </data>
+  <data name="FileUpload.Kilobytes" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="FileUpload.Megabytes" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="FileUpload.Gigabytes" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="FileUpload.TooMany" xml:space="preserve">
+    <value>Kies maximaal {0} bestanden.</value>
+  </data>
+  <data name="FileUpload.TooManyOne" xml:space="preserve">
+    <value>Kies slechts één bestand.</value>
+  </data>
+  <data name="FileUpload.Upload" xml:space="preserve">
+    <value>Uploaden</value>
+  </data>
+  <data name="FileUpload.Uploading" xml:space="preserve">
+    <value>{0} wordt geüpload</value>
+  </data>
+  <data name="FileUpload.Cancel" xml:space="preserve">
+    <value>Uploaden van {0} annuleren</value>
+  </data>
+  <data name="FileUpload.Retry" xml:space="preserve">
+    <value>{0} opnieuw proberen</value>
+  </data>
+  <data name="FileUpload.Uploaded" xml:space="preserve">
+    <value>Geüpload</value>
+  </data>
+  <data name="FileUpload.Failed" xml:space="preserve">
+    <value>Kan niet uploaden</value>
+  </data>
+  <data name="FileUpload.Canceled" xml:space="preserve">
+    <value>Geannuleerd</value>
+  </data>
+  <data name="FileUpload.FileUploaded" xml:space="preserve">
+    <value>{0} is geüpload.</value>
+  </data>
+  <data name="FileUpload.FileFailed" xml:space="preserve">
+    <value>{0} is niet geüpload.</value>
+  </data>
+  <data name="Label.Info" xml:space="preserve">
+    <value>Informatie over {0}</value>
+  </data>
+  <data name="ListBox.Empty" xml:space="preserve">
+    <value>Niets om uit te kiezen</value>
+  </data>
+  <data name="ListBox.SelectedCount" xml:space="preserve">
+    <value>{0} geselecteerd</value>
+  </data>
+  <data name="TransferList.Available" xml:space="preserve">
+    <value>Beschikbaar</value>
+  </data>
+  <data name="TransferList.Chosen" xml:space="preserve">
+    <value>Gekozen</value>
+  </data>
+  <data name="TransferList.Move" xml:space="preserve">
+    <value>Verplaatsen naar {0}</value>
+  </data>
+  <data name="TransferList.MoveAll" xml:space="preserve">
+    <value>Alles verplaatsen naar {0}</value>
+  </data>
+  <data name="TransferList.Moved" xml:space="preserve">
+    <value>{0} items verplaatst naar {1}</value>
+  </data>
+  <data name="TransferList.Moved#one" xml:space="preserve">
+    <value>{0} item verplaatst naar {1}</value>
+  </data>
+  <data name="CodeField.Incomplete" xml:space="preserve">
+    <value>{0} heeft alle {1} tekens nodig.</value>
+  </data>
+  <data name="CodeField.IncompleteOne" xml:space="preserve">
+    <value>{0} heeft 1 teken nodig.</value>
+  </data>
+  <data name="CodeField.Digits" xml:space="preserve">
+    <value>{0} cijfers</value>
+  </data>
+  <data name="CodeField.DigitsOne" xml:space="preserve">
+    <value>1 cijfer</value>
+  </data>
+  <data name="CodeField.Characters" xml:space="preserve">
+    <value>{0} tekens</value>
+  </data>
+  <data name="CodeField.CharactersOne" xml:space="preserve">
+    <value>1 teken</value>
+  </data>
+  <data name="TransferList.Filter" xml:space="preserve">
+    <value>{0} filteren</value>
+  </data>
+  <data name="PropertyGrid.Search" xml:space="preserve">
+    <value>Eigenschappen zoeken</value>
+  </data>
+  <data name="NewTabHint" xml:space="preserve">
+    <value>wordt geopend in een nieuw tabblad</value>
+  </data>
+  <data name="NumberField.Decrease" xml:space="preserve">
+    <value>Verlagen</value>
+  </data>
+  <data name="NumberField.Increase" xml:space="preserve">
+    <value>Verhogen</value>
+  </data>
+  <data name="NumberField.NotANumber" xml:space="preserve">
+    <value>{0} moet een getal zijn.</value>
+  </data>
+  <data name="NumberField.Range" xml:space="preserve">
+    <value>{0} moet tussen {1} en {2} liggen.</value>
+  </data>
+  <data name="NumberField.AtLeast" xml:space="preserve">
+    <value>{0} moet minstens {1} zijn.</value>
+  </data>
+  <data name="NumberField.AtMost" xml:space="preserve">
+    <value>{0} mag hoogstens {1} zijn.</value>
+  </data>
+  <data name="MultiSelect.Removed" xml:space="preserve">
+    <value>{0} verwijderd</value>
+  </data>
+  <data name="MultiSelect.SelectAll" xml:space="preserve">
+    <value>Alles selecteren</value>
+  </data>
+  <data name="MultiSelect.LimitReached" xml:space="preserve">
+    <value>Je kunt er maximaal {0} kiezen.</value>
+  </data>
+  <data name="MultiSelect.LimitReachedOne" xml:space="preserve">
+    <value>Je kunt er maar één kiezen.</value>
+  </data>
+  <data name="MultiSelect.More" xml:space="preserve">
+    <value>Nog {0}</value>
+  </data>
+  <data name="MultiSelect.Add" xml:space="preserve">
+    <value>“{0}” toevoegen</value>
+  </data>
+  <data name="MultiSelect.Added" xml:space="preserve">
+    <value>{0} toegevoegd</value>
+  </data>
+  <data name="Pagination.Navigation" xml:space="preserve">
+    <value>Paginering</value>
+  </data>
+  <data name="Pagination.Page" xml:space="preserve">
+    <value>Pagina {0}</value>
+  </data>
+  <data name="Pagination.PageBox" xml:space="preserve">
+    <value>Pagina</value>
+  </data>
+  <data name="Pagination.Of" xml:space="preserve">
+    <value>van {0}</value>
+  </data>
+  <data name="Pagination.Previous" xml:space="preserve">
+    <value>Vorige pagina</value>
+  </data>
+  <data name="Pagination.Next" xml:space="preserve">
+    <value>Volgende pagina</value>
+  </data>
+  <data name="Pagination.First" xml:space="preserve">
+    <value>Eerste pagina</value>
+  </data>
+  <data name="Pagination.Last" xml:space="preserve">
+    <value>Laatste pagina</value>
+  </data>
+  <data name="QueryBuilder.Match" xml:space="preserve">
+    <value>Overeenkomst</value>
+  </data>
+  <data name="QueryBuilder.All" xml:space="preserve">
+    <value>Al deze voorwaarden</value>
+  </data>
+  <data name="QueryBuilder.Any" xml:space="preserve">
+    <value>Een van deze voorwaarden</value>
+  </data>
+  <data name="QueryBuilder.Not" xml:space="preserve">
+    <value>Niet</value>
+  </data>
+  <data name="QueryBuilder.Field" xml:space="preserve">
+    <value>Veld</value>
+  </data>
+  <data name="QueryBuilder.Comparison" xml:space="preserve">
+    <value>Vergelijking</value>
+  </data>
+  <data name="QueryBuilder.Condition" xml:space="preserve">
+    <value>Voorwaarde {0}</value>
+  </data>
+  <data name="QueryBuilder.Group" xml:space="preserve">
+    <value>Groep {0}</value>
+  </data>
+  <data name="QueryBuilder.AddCondition" xml:space="preserve">
+    <value>Voorwaarde toevoegen</value>
+  </data>
+  <data name="QueryBuilder.AddGroup" xml:space="preserve">
+    <value>Groep toevoegen</value>
+  </data>
+  <data name="QueryBuilder.RemoveCondition" xml:space="preserve">
+    <value>Voorwaarde {0} verwijderen</value>
+  </data>
+  <data name="QueryBuilder.RemoveGroup" xml:space="preserve">
+    <value>Groep {0} verwijderen</value>
+  </data>
+  <data name="QueryBuilder.IsAnyOf" xml:space="preserve">
+    <value>Is een van</value>
+  </data>
+  <data name="QueryBuilder.IsNoneOf" xml:space="preserve">
+    <value>Is geen van</value>
+  </data>
+  <data name="QueryBuilder.Before" xml:space="preserve">
+    <value>Vóór</value>
+  </data>
+  <data name="QueryBuilder.OnOrBefore" xml:space="preserve">
+    <value>Op of vóór</value>
+  </data>
+  <data name="QueryBuilder.After" xml:space="preserve">
+    <value>Na</value>
+  </data>
+  <data name="QueryBuilder.OnOrAfter" xml:space="preserve">
+    <value>Op of na</value>
+  </data>
+  <data name="RangeSlider.Start" xml:space="preserve">
+    <value>Minimum</value>
+  </data>
+  <data name="RangeSlider.End" xml:space="preserve">
+    <value>Maximum</value>
+  </data>
+  <data name="Rating.Star" xml:space="preserve">
+    <value>1 ster</value>
+  </data>
+  <data name="Rating.Stars" xml:space="preserve">
+    <value>{0} sterren</value>
+  </data>
+  <data name="SignaturePad.Undo" xml:space="preserve">
+    <value>Ongedaan maken</value>
+  </data>
+  <data name="SignaturePad.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="SignaturePad.TypeName" xml:space="preserve">
+    <value>Je naam typen</value>
+  </data>
+  <data name="SignaturePad.TypedName" xml:space="preserve">
+    <value>Je volledige naam</value>
+  </data>
+  <data name="SignaturePad.FullScreen" xml:space="preserve">
+    <value>Volledig scherm</value>
+  </data>
+  <data name="SignaturePad.Done" xml:space="preserve">
+    <value>Gereed</value>
+  </data>
+  <data name="SignaturePad.Blank" xml:space="preserve">
+    <value>{0}, niets getekend</value>
+  </data>
+  <data name="SignaturePad.Drawn" xml:space="preserve">
+    <value>{0}, ondertekend</value>
+  </data>
+  <data name="Select.Filter" xml:space="preserve">
+    <value>Filteren</value>
+  </data>
+  <data name="Select.NoResults" xml:space="preserve">
+    <value>Geen overeenkomsten</value>
+  </data>
+  <data name="Select.Results" xml:space="preserve">
+    <value>Resultaten: {0}</value>
+  </data>
+  <data name="Select.Empty" xml:space="preserve">
+    <value>Niets om uit te kiezen</value>
+  </data>
+  <data name="Select.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="Dock.Group" xml:space="preserve">
+    <value>Paneelgroep {0}</value>
+  </data>
+  <data name="Dock.Resize" xml:space="preserve">
+    <value>Formaat van {0} wijzigen</value>
+  </data>
+  <data name="Dock.CloseHint" xml:space="preserve">
+    <value>Druk op Delete om te sluiten</value>
+  </data>
+  <data name="Dock.Modified" xml:space="preserve">
+    <value>Niet-opgeslagen wijzigingen</value>
+  </data>
+  <data name="Dock.Menu" xml:space="preserve">
+    <value>Opties voor {0}</value>
+  </data>
+  <data name="Dock.TabMenu" xml:space="preserve">
+    <value>Tabbladopties</value>
+  </data>
+  <data name="Dock.MoveTabBack" xml:space="preserve">
+    <value>Tabblad naar voren verplaatsen</value>
+  </data>
+  <data name="Dock.MoveTabForward" xml:space="preserve">
+    <value>Tabblad naar achteren verplaatsen</value>
+  </data>
+  <data name="Dock.MoveToGroup" xml:space="preserve">
+    <value>Naar groep verplaatsen</value>
+  </data>
+  <data name="Dock.GroupItem" xml:space="preserve">
+    <value>Groep {0}: {1}</value>
+  </data>
+  <data name="Dock.NewGroup" xml:space="preserve">
+    <value>Nieuwe groep naast deze</value>
+  </data>
+  <data name="Dock.NewGroupAtEdge" xml:space="preserve">
+    <value>Nieuwe groep aan de rand van het dock</value>
+  </data>
+  <data name="Dock.AtStart" xml:space="preserve">
+    <value>Aan het begin</value>
+  </data>
+  <data name="Dock.AtEnd" xml:space="preserve">
+    <value>Aan het einde</value>
+  </data>
+  <data name="Dock.Above" xml:space="preserve">
+    <value>Erboven</value>
+  </data>
+  <data name="Dock.Below" xml:space="preserve">
+    <value>Eronder</value>
+  </data>
+  <data name="Dock.AtTop" xml:space="preserve">
+    <value>Bovenaan</value>
+  </data>
+  <data name="Dock.AtBottom" xml:space="preserve">
+    <value>Onderaan</value>
+  </data>
+  <data name="Dock.Close" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Dock.Moved" xml:space="preserve">
+    <value>{0} is verplaatst naar paneelgroep {1}.</value>
+  </data>
+  <data name="Dock.SizeMenu" xml:space="preserve">
+    <value>Formaat van {0}</value>
+  </data>
+  <data name="Dock.Larger" xml:space="preserve">
+    <value>{0} groter maken</value>
+  </data>
+  <data name="Dock.Smaller" xml:space="preserve">
+    <value>{0} kleiner maken</value>
+  </data>
+  <data name="Dock.Maximize" xml:space="preserve">
+    <value>Maximaliseren</value>
+  </data>
+  <data name="Dock.Restore" xml:space="preserve">
+    <value>Herstellen</value>
+  </data>
+  <data name="Dock.Maximized" xml:space="preserve">
+    <value>Paneelgroep {0} vult het dock.</value>
+  </data>
+  <data name="Dock.Restored" xml:space="preserve">
+    <value>Alle paneelgroepen worden weer weergegeven.</value>
+  </data>
+  <data name="Dock.FloatingGroup" xml:space="preserve">
+    <value>Zwevende paneelgroep {0}</value>
+  </data>
+  <data name="Dock.Float" xml:space="preserve">
+    <value>Zwevend maken</value>
+  </data>
+  <data name="Dock.Dock" xml:space="preserve">
+    <value>Vastzetten</value>
+  </data>
+  <data name="Dock.Floated" xml:space="preserve">
+    <value>{0} zweeft in een venster.</value>
+  </data>
+  <data name="Dock.PopOut" xml:space="preserve">
+    <value>Openen in nieuw venster</value>
+  </data>
+  <data name="Dock.GoToTab" xml:space="preserve">
+    <value>Naar tabblad gaan</value>
+  </data>
+  <data name="Dock.Return" xml:space="preserve">
+    <value>Terug naar het dock</value>
+  </data>
+  <data name="Dock.PoppedOut" xml:space="preserve">
+    <value>{0} is geopend in een nieuw venster.</value>
+  </data>
+  <data name="Dock.Returned" xml:space="preserve">
+    <value>{0} is terug in het dock.</value>
+  </data>
+  <data name="Dock.PopOutBlocked" xml:space="preserve">
+    <value>De browser heeft het nieuwe venster voor {0} geblokkeerd.</value>
+  </data>
+  <data name="Dock.PopOutLapsed" xml:space="preserve">
+    <value>Het nieuwe venster voor {0} is gesloten voordat het paneel gereed was. Probeer het opnieuw.</value>
+  </data>
+  <data name="Dock.ConnectionLost" xml:space="preserve">
+    <value>De pagina heeft de verbinding met de server verloren. Dit paneel werkt weer zodra de pagina opnieuw verbinding maakt.</value>
+  </data>
+  <data name="Dock.EmptyWindow" xml:space="preserve">
+    <value>{0} is nu niet geopend. Dit venster toont het opnieuw zodra het weer geopend is.</value>
+  </data>
+  <data name="Dock.Away" xml:space="preserve">
+    <value>Panelen in eigen vensters</value>
+  </data>
+  <data name="Dock.AwayHint" xml:space="preserve">
+    <value>In een eigen browservenster</value>
+  </data>
+  <data name="Dock.ShowWindow" xml:space="preserve">
+    <value>Venster weergeven</value>
+  </data>
+  <data name="Dock.AutoHide" xml:space="preserve">
+    <value>Automatisch verbergen</value>
+  </data>
+  <data name="Dock.Strip" xml:space="preserve">
+    <value>Automatisch verborgen panelen ({0})</value>
+  </data>
+  <data name="Dock.RevealedGroup" xml:space="preserve">
+    <value>Automatisch verborgen paneel</value>
+  </data>
+  <data name="Dock.AutoHidden" xml:space="preserve">
+    <value>{0} wordt automatisch verborgen.</value>
+  </data>
+  <data name="Dock.MoveWindow" xml:space="preserve">
+    <value>Venster {0} verplaatsen</value>
+  </data>
+  <data name="Dock.MoveWindowHint" xml:space="preserve">
+    <value>Met de pijltoetsen verplaats je het venster.</value>
+  </data>
+  <data name="Dock.ResizeWindow" xml:space="preserve">
+    <value>Formaat van venster {0} wijzigen</value>
+  </data>
+  <data name="Dock.ResizeWindowHint" xml:space="preserve">
+    <value>Met de pijltoetsen wijzig je het formaat van het venster.</value>
+  </data>
+  <data name="Dock.MovedWindow" xml:space="preserve">
+    <value>Het venster begint op {0}% van links en {1}% van boven.</value>
+  </data>
+  <data name="Dock.ResizedWindow" xml:space="preserve">
+    <value>Het venster is {0}% breed en {1}% hoog.</value>
+  </data>
+  <data name="Dock.Left" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="Dock.Right" xml:space="preserve">
+    <value>Rechts</value>
+  </data>
+  <data name="Dock.Up" xml:space="preserve">
+    <value>Omhoog</value>
+  </data>
+  <data name="Dock.Down" xml:space="preserve">
+    <value>Omlaag</value>
+  </data>
+  <data name="Dock.Wider" xml:space="preserve">
+    <value>Breder</value>
+  </data>
+  <data name="Dock.Narrower" xml:space="preserve">
+    <value>Smaller</value>
+  </data>
+  <data name="Dock.Taller" xml:space="preserve">
+    <value>Hoger</value>
+  </data>
+  <data name="Dock.Shorter" xml:space="preserve">
+    <value>Lager</value>
+  </data>
+  <data name="Splitter.Resize" xml:space="preserve">
+    <value>Formaat van {0} wijzigen</value>
+  </data>
+  <data name="Splitter.Pane" xml:space="preserve">
+    <value>deelvenster {0}</value>
+  </data>
+  <data name="Splitter.Menu" xml:space="preserve">
+    <value>Formaat van {0}</value>
+  </data>
+  <data name="Splitter.Larger" xml:space="preserve">
+    <value>{0} groter maken</value>
+  </data>
+  <data name="Splitter.Smaller" xml:space="preserve">
+    <value>{0} kleiner maken</value>
+  </data>
+  <data name="Splitter.Collapse" xml:space="preserve">
+    <value>{0} samenvouwen</value>
+  </data>
+  <data name="Splitter.Restore" xml:space="preserve">
+    <value>{0} herstellen</value>
+  </data>
+  <data name="EmptyState.Error" xml:space="preserve">
+    <value>Er is iets misgegaan</value>
+  </data>
+  <data name="EmptyState.Forbidden" xml:space="preserve">
+    <value>Je hebt geen toegang tot deze pagina</value>
+  </data>
+  <data name="EmptyState.NotFound" xml:space="preserve">
+    <value>Pagina niet gevonden</value>
+  </data>
+  <data name="EmptyState.Success" xml:space="preserve">
+    <value>Gereed</value>
+  </data>
+  <data name="Stepper.Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="Stepper.Completed" xml:space="preserve">
+    <value>Voltooid</value>
+  </data>
+  <data name="Stepper.Current" xml:space="preserve">
+    <value>Huidige stap: {0}</value>
+  </data>
+  <data name="Stepper.Finish" xml:space="preserve">
+    <value>Voltooien</value>
+  </data>
+  <data name="Stepper.Label" xml:space="preserve">
+    <value>Voortgang</value>
+  </data>
+  <data name="Stepper.Next" xml:space="preserve">
+    <value>Volgende</value>
+  </data>
+  <data name="Stepper.Optional" xml:space="preserve">
+    <value>Optioneel</value>
+  </data>
+  <data name="Popconfirm.Confirm" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Popconfirm.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Ribbon.Collapse" xml:space="preserve">
+    <value>Lintopdrachten</value>
+  </data>
+  <data name="Ribbon.ContextTab" xml:space="preserve">
+    <value>{0}: tabblad {1} beschikbaar</value>
+  </data>
+  <data name="Ribbon.ContextTabs" xml:space="preserve">
+    <value>{0}: tabbladen {1} beschikbaar</value>
+  </data>
+  <data name="Ribbon.KeyTip" xml:space="preserve">
+    <value>Toetstip: {0}</value>
+  </data>
+  <data name="TableOfContents.Navigation" xml:space="preserve">
+    <value>Op deze pagina</value>
+  </data>
+  <data name="Tabs.Add" xml:space="preserve">
+    <value>Tabblad toevoegen</value>
+  </data>
+  <data name="Tabs.CloseHint" xml:space="preserve">
+    <value>Druk op Delete om te sluiten</value>
+  </data>
+  <data name="Tabs.MoveHint" xml:space="preserve">
+    <value>Met Alt+Shift en de pijltoetsen verplaats je dit tabblad.</value>
+  </data>
+  <data name="Tabs.ScrollStart" xml:space="preserve">
+    <value>Naar eerdere tabbladen schuiven</value>
+  </data>
+  <data name="Tabs.ScrollEnd" xml:space="preserve">
+    <value>Naar latere tabbladen schuiven</value>
+  </data>
+  <data name="TagInput.Hint" xml:space="preserve">
+    <value>Met Enter voeg je een tag toe. Met Pijl-links ga je naar de tags.</value>
+  </data>
+  <data name="TagInput.Remove" xml:space="preserve">
+    <value>{0} verwijderen</value>
+  </data>
+  <data name="TagInput.Added" xml:space="preserve">
+    <value>{0} toegevoegd</value>
+  </data>
+  <data name="TagInput.Removed" xml:space="preserve">
+    <value>{0} verwijderd</value>
+  </data>
+  <data name="TagInput.Duplicate" xml:space="preserve">
+    <value>{0} is al toegevoegd.</value>
+  </data>
+  <data name="TagInput.TooMany" xml:space="preserve">
+    <value>Je kunt maximaal {0} tags toevoegen.</value>
+  </data>
+  <data name="TagInput.TooManyOne" xml:space="preserve">
+    <value>Je kunt maar één tag toevoegen.</value>
+  </data>
+  <data name="TextField.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="TextField.TooLong" xml:space="preserve">
+    <value>{0} mag hoogstens {1} tekens bevatten.</value>
+  </data>
+  <data name="TextField.TooLongOne" xml:space="preserve">
+    <value>{0} mag hoogstens {1} teken bevatten.</value>
+  </data>
+  <data name="TextField.Count" xml:space="preserve">
+    <value>{0} tekens</value>
+  </data>
+  <data name="TextField.CountOne" xml:space="preserve">
+    <value>{0} teken</value>
+  </data>
+  <data name="TextField.CountOfLimit" xml:space="preserve">
+    <value>{0} van {1} tekens</value>
+  </data>
+  <data name="TextField.CountOfLimitOne" xml:space="preserve">
+    <value>{0} van {1} teken</value>
+  </data>
+  <data name="TextField.CharactersLeft" xml:space="preserve">
+    <value>Nog {0} tekens over.</value>
+  </data>
+  <data name="TextField.CharactersLeftOne" xml:space="preserve">
+    <value>Nog {0} teken over.</value>
+  </data>
+  <data name="TextField.ShowPassword" xml:space="preserve">
+    <value>Wachtwoord weergeven</value>
+  </data>
+  <data name="TextField.MaskIncomplete" xml:space="preserve">
+    <value>{0} is onvolledig. Voer het in als {1}.</value>
+  </data>
+  <data name="TextField.MaskFormat" xml:space="preserve">
+    <value>Voer het in als {0}.</value>
+  </data>
+  <data name="TextField.MaskOr" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="RichTextEditor.Toolbar" xml:space="preserve">
+    <value>Opmaak</value>
+  </data>
+  <data name="RichTextEditor.Bold" xml:space="preserve">
+    <value>Vet</value>
+  </data>
+  <data name="RichTextEditor.Italic" xml:space="preserve">
+    <value>Cursief</value>
+  </data>
+  <data name="RichTextEditor.Underline" xml:space="preserve">
+    <value>Onderstrepen</value>
+  </data>
+  <data name="RichTextEditor.Strikethrough" xml:space="preserve">
+    <value>Doorhalen</value>
+  </data>
+  <data name="RichTextEditor.Subscript" xml:space="preserve">
+    <value>Subscript</value>
+  </data>
+  <data name="RichTextEditor.Superscript" xml:space="preserve">
+    <value>Superscript</value>
+  </data>
+  <data name="RichTextEditor.Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="RichTextEditor.TextColor" xml:space="preserve">
+    <value>Tekstkleur</value>
+  </data>
+  <data name="RichTextEditor.DefaultColor" xml:space="preserve">
+    <value>Standaard</value>
+  </data>
+  <data name="RichTextEditor.ColorPrimary" xml:space="preserve">
+    <value>Primair</value>
+  </data>
+  <data name="RichTextEditor.ColorSecondary" xml:space="preserve">
+    <value>Secundair</value>
+  </data>
+  <data name="RichTextEditor.ColorNeutral" xml:space="preserve">
+    <value>Grijs</value>
+  </data>
+  <data name="RichTextEditor.ColorSuccess" xml:space="preserve">
+    <value>Groen</value>
+  </data>
+  <data name="RichTextEditor.ColorWarning" xml:space="preserve">
+    <value>Amber</value>
+  </data>
+  <data name="RichTextEditor.ColorDanger" xml:space="preserve">
+    <value>Rood</value>
+  </data>
+  <data name="RichTextEditor.ColorInfo" xml:space="preserve">
+    <value>Blauw</value>
+  </data>
+  <data name="RichTextEditor.Highlight" xml:space="preserve">
+    <value>Markeren</value>
+  </data>
+  <data name="RichTextEditor.Paragraph" xml:space="preserve">
+    <value>Alinea</value>
+  </data>
+  <data name="RichTextEditor.Heading1" xml:space="preserve">
+    <value>Kop 1</value>
+  </data>
+  <data name="RichTextEditor.Heading2" xml:space="preserve">
+    <value>Kop 2</value>
+  </data>
+  <data name="RichTextEditor.Heading3" xml:space="preserve">
+    <value>Kop 3</value>
+  </data>
+  <data name="RichTextEditor.Quote" xml:space="preserve">
+    <value>Citaat</value>
+  </data>
+  <data name="RichTextEditor.BulletedList" xml:space="preserve">
+    <value>Lijst met opsommingstekens</value>
+  </data>
+  <data name="RichTextEditor.NumberedList" xml:space="preserve">
+    <value>Genummerde lijst</value>
+  </data>
+  <data name="RichTextEditor.Outdent" xml:space="preserve">
+    <value>Inspringing verkleinen</value>
+  </data>
+  <data name="RichTextEditor.Indent" xml:space="preserve">
+    <value>Inspringing vergroten</value>
+  </data>
+  <data name="RichTextEditor.HorizontalRule" xml:space="preserve">
+    <value>Horizontale lijn</value>
+  </data>
+  <data name="RichTextEditor.ClearFormatting" xml:space="preserve">
+    <value>Opmaak wissen</value>
+  </data>
+  <data name="RichTextEditor.Source" xml:space="preserve">
+    <value>HTML-bron</value>
+  </data>
+  <data name="RichTextEditor.FindAndReplace" xml:space="preserve">
+    <value>Zoeken en vervangen</value>
+  </data>
+  <data name="RichTextEditor.Find" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="RichTextEditor.FindCount" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
+  <data name="RichTextEditor.FindNoResults" xml:space="preserve">
+    <value>Geen resultaten</value>
+  </data>
+  <data name="RichTextEditor.Leave" xml:space="preserve">
+    <value>Druk in een lijst of tabel op Escape en daarna op Tab om de editor te verlaten.</value>
+  </data>
+  <data name="RichTextEditor.FindPrevious" xml:space="preserve">
+    <value>Vorige overeenkomst</value>
+  </data>
+  <data name="RichTextEditor.FindNext" xml:space="preserve">
+    <value>Volgende overeenkomst</value>
+  </data>
+  <data name="RichTextEditor.MatchCase" xml:space="preserve">
+    <value>Hoofdlettergevoelig</value>
+  </data>
+  <data name="RichTextEditor.WholeWord" xml:space="preserve">
+    <value>Heel woord</value>
+  </data>
+  <data name="RichTextEditor.CloseFind" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="RichTextEditor.ReplaceWith" xml:space="preserve">
+    <value>Vervangen door</value>
+  </data>
+  <data name="RichTextEditor.Replace" xml:space="preserve">
+    <value>Vervangen</value>
+  </data>
+  <data name="RichTextEditor.ReplaceAll" xml:space="preserve">
+    <value>Alles vervangen</value>
+  </data>
+  <data name="RichTextEditor.Replaced" xml:space="preserve">
+    <value>Vervangen: {0}</value>
+  </data>
+  <data name="RichTextEditor.FloatingToolbar" xml:space="preserve">
+    <value>Opmaak van selectie</value>
+  </data>
+  <data name="RichTextEditor.Link" xml:space="preserve">
+    <value>Koppeling</value>
+  </data>
+  <data name="RichTextEditor.AddLink" xml:space="preserve">
+    <value>Koppeling toevoegen</value>
+  </data>
+  <data name="RichTextEditor.EditLink" xml:space="preserve">
+    <value>Koppeling bewerken</value>
+  </data>
+  <data name="RichTextEditor.LinkText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="RichTextEditor.LinkAddress" xml:space="preserve">
+    <value>Koppeling</value>
+  </data>
+  <data name="RichTextEditor.LinkNotAllowed" xml:space="preserve">
+    <value>Dit soort koppeling is hier niet toegestaan. Toegestaan: {0}</value>
+  </data>
+  <data name="RichTextEditor.RelativeLinkOnly" xml:space="preserve">
+    <value>Gebruik een koppeling binnen deze site.</value>
+  </data>
+  <data name="RichTextEditor.ApplyLink" xml:space="preserve">
+    <value>Toepassen</value>
+  </data>
+  <data name="RichTextEditor.RemoveLink" xml:space="preserve">
+    <value>Koppeling verwijderen</value>
+  </data>
+  <data name="RichTextEditor.OpenLink" xml:space="preserve">
+    <value>Koppeling openen</value>
+  </data>
+  <data name="RichTextEditor.Image" xml:space="preserve">
+    <value>Afbeelding</value>
+  </data>
+  <data name="RichTextEditor.InsertImage" xml:space="preserve">
+    <value>Afbeelding invoegen</value>
+  </data>
+  <data name="RichTextEditor.ImageFile" xml:space="preserve">
+    <value>Afbeeldingsbestand</value>
+  </data>
+  <data name="RichTextEditor.ImageAlt" xml:space="preserve">
+    <value>Alternatieve tekst</value>
+  </data>
+  <data name="RichTextEditor.ImageAltHelp" xml:space="preserve">
+    <value>Beschrijft de afbeelding voor mensen die deze niet kunnen zien.</value>
+  </data>
+  <data name="RichTextEditor.ImageDecorative" xml:space="preserve">
+    <value>Decoratief</value>
+  </data>
+  <data name="RichTextEditor.ImageDecorativeHelp" xml:space="preserve">
+    <value>De afbeelding voegt niets toe aan de tekst, dus schermlezers slaan deze over.</value>
+  </data>
+  <data name="RichTextEditor.ApplyImage" xml:space="preserve">
+    <value>Invoegen</value>
+  </data>
+  <data name="RichTextEditor.ImageFailed" xml:space="preserve">
+    <value>De afbeelding kan niet worden opgeslagen. Probeer het opnieuw.</value>
+  </data>
+  <data name="RichTextEditor.ImageNotAllowed" xml:space="preserve">
+    <value>Het adres van de afbeelding is niet toegestaan in deze editor.</value>
+  </data>
+  <data name="RichTextEditor.Table" xml:space="preserve">
+    <value>Tabel</value>
+  </data>
+  <data name="RichTextEditor.TableMenu" xml:space="preserve">
+    <value>Tabelopties</value>
+  </data>
+  <data name="RichTextEditor.AddRowAbove" xml:space="preserve">
+    <value>Rij boven invoegen</value>
+  </data>
+  <data name="RichTextEditor.AddRowBelow" xml:space="preserve">
+    <value>Rij onder invoegen</value>
+  </data>
+  <data name="RichTextEditor.AddColumnLeft" xml:space="preserve">
+    <value>Kolom links invoegen</value>
+  </data>
+  <data name="RichTextEditor.AddColumnRight" xml:space="preserve">
+    <value>Kolom rechts invoegen</value>
+  </data>
+  <data name="RichTextEditor.DeleteRow" xml:space="preserve">
+    <value>Rij verwijderen</value>
+  </data>
+  <data name="RichTextEditor.DeleteColumn" xml:space="preserve">
+    <value>Kolom verwijderen</value>
+  </data>
+  <data name="RichTextEditor.DeleteTable" xml:space="preserve">
+    <value>Tabel verwijderen</value>
+  </data>
+  <data name="RichTextEditor.HeaderRow" xml:space="preserve">
+    <value>Koprij</value>
+  </data>
+  <data name="Tour.Next" xml:space="preserve">
+    <value>Volgende</value>
+  </data>
+  <data name="Tour.Back" xml:space="preserve">
+    <value>Terug</value>
+  </data>
+  <data name="Tour.Done" xml:space="preserve">
+    <value>Gereed</value>
+  </data>
+  <data name="Tour.Skip" xml:space="preserve">
+    <value>Rondleiding overslaan</value>
+  </data>
+  <data name="Tour.Position" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
+  <data name="Button.CooldownLeft" xml:space="preserve">
+    <value>({0})</value>
+  </data>
+  <data name="Button.Cooldown" xml:space="preserve">
+    <value>Weer beschikbaar over {0} seconden</value>
+  </data>
+  <data name="Button.CooldownOne" xml:space="preserve">
+    <value>Weer beschikbaar over 1 seconde</value>
+  </data>
+  <data name="SpeechToText.Label" xml:space="preserve">
+    <value>Dicteren</value>
+  </data>
+  <data name="SpeechToText.Listening" xml:space="preserve">
+    <value>Luisteren</value>
+  </data>
+  <data name="SpeechToText.Stopped" xml:space="preserve">
+    <value>Luisteren gestopt</value>
+  </data>
+  <data name="SpeechToText.Recognizing" xml:space="preserve">
+    <value>Spraak wordt herkend</value>
+  </data>
+  <data name="SpeechToText.NotAllowed" xml:space="preserve">
+    <value>De microfoon is niet toegestaan.</value>
+  </data>
+  <data name="SpeechToText.NoSpeech" xml:space="preserve">
+    <value>Er is niets gehoord.</value>
+  </data>
+  <data name="SpeechToText.NoMicrophone" xml:space="preserve">
+    <value>Er is geen microfoon gevonden.</value>
+  </data>
+  <data name="SpeechToText.Network" xml:space="preserve">
+    <value>Spraakherkenning is niet bereikbaar.</value>
+  </data>
+  <data name="SpeechToText.Other" xml:space="preserve">
+    <value>Spraakherkenning is mislukt.</value>
+  </data>
+  <data name="SmartPaste.Label" xml:space="preserve">
+    <value>Slim plakken</value>
+  </data>
+  <data name="SmartPaste.Title" xml:space="preserve">
+    <value>Plak tekst om het formulier in te vullen</value>
+  </data>
+  <data name="SmartPaste.Text" xml:space="preserve">
+    <value>Tekst om uit in te vullen</value>
+  </data>
+  <data name="SmartPaste.Fill" xml:space="preserve">
+    <value>Invullen</value>
+  </data>
+  <data name="SmartPaste.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="SmartPaste.Filling" xml:space="preserve">
+    <value>Formulier wordt ingevuld</value>
+  </data>
+  <data name="SmartPaste.Filled" xml:space="preserve">
+    <value>{0} velden ingevuld</value>
+  </data>
+  <data name="SmartPaste.FilledOne" xml:space="preserve">
+    <value>1 veld ingevuld</value>
+  </data>
+  <data name="SmartPaste.Nothing" xml:space="preserve">
+    <value>Niets gevonden om in te vullen</value>
+  </data>
+  <data name="SmartPaste.Failed" xml:space="preserve">
+    <value>Kan het formulier niet invullen</value>
+  </data>
+  <data name="AsyncContent.Loading" xml:space="preserve">
+    <value>{0} laden</value>
+  </data>
+  <data name="AsyncContent.LoadFailed" xml:space="preserve">
+    <value>Kan {0} niet laden.</value>
+  </data>
+  <data name="AsyncContent.Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="BackToTop.Label" xml:space="preserve">
+    <value>Terug naar boven</value>
+  </data>
+  <data name="InPlaceEditor.Edit" xml:space="preserve">
+    <value>Bewerken</value>
+  </data>
+  <data name="InPlaceEditor.Save" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="InPlaceEditor.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="InPlaceEditor.SaveFailed" xml:space="preserve">
+    <value>Kan niet opslaan. Probeer het opnieuw.</value>
+  </data>
+  <data name="MarkdownEditor.Preview" xml:space="preserve">
+    <value>Voorbeeld</value>
+  </data>
+  <data name="Theme.Picker" xml:space="preserve">
+    <value>Thema</value>
+  </data>
+  <data name="Theme.ColorMode" xml:space="preserve">
+    <value>Kleurmodus</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Licht</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Donker</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>Apparaat volgen</value>
+  </data>
+  <data name="Theme.Palette" xml:space="preserve">
+    <value>Palet</value>
+  </data>
+  <data name="Theme.Density" xml:space="preserve">
+    <value>Dichtheid</value>
+  </data>
+  <data name="Theme.Comfortable" xml:space="preserve">
+    <value>Ruim</value>
+  </data>
+  <data name="Theme.Compact" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="Toast.ActionAvailable" xml:space="preserve">
+    <value>{0} beschikbaar, druk op F8.</value>
+  </data>
+  <data name="Toast.Dismiss" xml:space="preserve">
+    <value>Sluiten</value>
+  </data>
+  <data name="Toast.Region" xml:space="preserve">
+    <value>Meldingen</value>
+  </data>
+  <data name="Toolbar.More" xml:space="preserve">
+    <value>Meer</value>
+  </data>
+  <data name="DataGrid.Loading" xml:space="preserve">
+    <value>Laden…</value>
+  </data>
+  <data name="DataGrid.LoadFailed" xml:space="preserve">
+    <value>Kan de rijen niet laden.</value>
+  </data>
+  <data name="DataGrid.ExportFailed" xml:space="preserve">
+    <value>Kan de rijen niet exporteren.</value>
+  </data>
+  <data name="DataGrid.Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="DataGrid.Empty" xml:space="preserve">
+    <value>Niets om weer te geven.</value>
+  </data>
+  <data name="DataGrid.SelectAll" xml:space="preserve">
+    <value>Alle rijen selecteren</value>
+  </data>
+  <data name="DataGrid.Select" xml:space="preserve">
+    <value>Selecteren</value>
+  </data>
+  <data name="DataGrid.SelectRow" xml:space="preserve">
+    <value>{0} selecteren</value>
+  </data>
+  <data name="DataGrid.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="DataGrid.DetailsFor" xml:space="preserve">
+    <value>Details voor {0}</value>
+  </data>
+  <data name="DataGrid.Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="DataGrid.DeleteRow" xml:space="preserve">
+    <value>{0} verwijderen</value>
+  </data>
+  <data name="DataGrid.RowDeleted" xml:space="preserve">
+    <value>{0} verwijderd.</value>
+  </data>
+  <data name="DataGrid.RowMarkedDeleted" xml:space="preserve">
+    <value>{0} gemarkeerd voor verwijdering.</value>
+  </data>
+  <data name="DataGrid.RowRestored" xml:space="preserve">
+    <value>{0} hersteld.</value>
+  </data>
+  <data name="DataGrid.MarkedDeleted" xml:space="preserve">
+    <value>Gemarkeerd voor verwijdering</value>
+  </data>
+  <data name="DataGrid.AddRow" xml:space="preserve">
+    <value>Rij toevoegen</value>
+  </data>
+  <data name="DataGrid.EditRow" xml:space="preserve">
+    <value>{0} bewerken</value>
+  </data>
+  <data name="DataGrid.NewRow" xml:space="preserve">
+    <value>nieuwe rij</value>
+  </data>
+  <data name="DataGrid.RowAdded" xml:space="preserve">
+    <value>Rij toegevoegd.</value>
+  </data>
+  <data name="DataGrid.NewRowRemoved" xml:space="preserve">
+    <value>Nieuwe rij verwijderd.</value>
+  </data>
+  <data name="DataGrid.Changed" xml:space="preserve">
+    <value>Gewijzigd</value>
+  </data>
+  <data name="DataGrid.UnsavedChanges" xml:space="preserve">
+    <value>Niet-opgeslagen wijzigingen: {0}</value>
+  </data>
+  <data name="DataGrid.SaveChanges" xml:space="preserve">
+    <value>Wijzigingen opslaan</value>
+  </data>
+  <data name="DataGrid.DiscardChanges" xml:space="preserve">
+    <value>Wijzigingen negeren</value>
+  </data>
+  <data name="DataGrid.ChangesSaved" xml:space="preserve">
+    <value>Wijzigingen opgeslagen</value>
+  </data>
+  <data name="DataGrid.RowsUnder" xml:space="preserve">
+    <value>Rijen onder {0}</value>
+  </data>
+  <data name="DataGrid.Export" xml:space="preserve">
+    <value>Exporteren</value>
+  </data>
+  <data name="DataGrid.ExportCsv" xml:space="preserve">
+    <value>CSV</value>
+  </data>
+  <data name="DataGrid.ExportExcel" xml:space="preserve">
+    <value>Excel</value>
+  </data>
+  <data name="DataGrid.ExportPdf" xml:space="preserve">
+    <value>PDF</value>
+  </data>
+  <data name="DataGrid.ExportSelected" xml:space="preserve">
+    <value>Alleen geselecteerde rijen</value>
+  </data>
+  <data name="DataGrid.Order" xml:space="preserve">
+    <value>Volgorde</value>
+  </data>
+  <data name="DataGrid.Range" xml:space="preserve">
+    <value>{0}–{1} van {2}</value>
+  </data>
+  <data name="DataGrid.RangeOfMany" xml:space="preserve">
+    <value>{0}–{1} van vele</value>
+  </data>
+  <data name="DataGrid.Pages" xml:space="preserve">
+    <value>Pagina's van {0}</value>
+  </data>
+  <data name="DataGrid.PageSize" xml:space="preserve">
+    <value>Rijen per pagina</value>
+  </data>
+  <data name="DataGrid.Filter" xml:space="preserve">
+    <value>{0} filteren</value>
+  </data>
+  <data name="DataGrid.FilterOn" xml:space="preserve">
+    <value>{0} filteren, aan</value>
+  </data>
+  <data name="DataGrid.FilterAny" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="DataGrid.FilterYes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="DataGrid.FilterNo" xml:space="preserve">
+    <value>Nee</value>
+  </data>
+  <data name="DataGrid.FilterApply" xml:space="preserve">
+    <value>Toepassen</value>
+  </data>
+  <data name="DataGrid.FilterClear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="DataGrid.FilterCondition" xml:space="preserve">
+    <value>Voorwaarde</value>
+  </data>
+  <data name="DataGrid.FilterValue" xml:space="preserve">
+    <value>Waarde</value>
+  </data>
+  <data name="DataGrid.FilterMatch" xml:space="preserve">
+    <value>Overeenkomst</value>
+  </data>
+  <data name="DataGrid.FilterAnd" xml:space="preserve">
+    <value>En</value>
+  </data>
+  <data name="DataGrid.FilterOr" xml:space="preserve">
+    <value>Of</value>
+  </data>
+  <data name="DataGrid.FilterSecondCondition" xml:space="preserve">
+    <value>Tweede voorwaarde</value>
+  </data>
+  <data name="DataGrid.FilterSecondValue" xml:space="preserve">
+    <value>Tweede waarde</value>
+  </data>
+  <data name="DataGrid.FilterAddCondition" xml:space="preserve">
+    <value>Een voorwaarde toevoegen</value>
+  </data>
+  <data name="DataGrid.FilterRemoveCondition" xml:space="preserve">
+    <value>De tweede voorwaarde verwijderen</value>
+  </data>
+  <data name="DataGrid.FilterContains" xml:space="preserve">
+    <value>Bevat</value>
+  </data>
+  <data name="DataGrid.FilterDoesNotContain" xml:space="preserve">
+    <value>Bevat niet</value>
+  </data>
+  <data name="DataGrid.FilterStartsWith" xml:space="preserve">
+    <value>Begint met</value>
+  </data>
+  <data name="DataGrid.FilterEndsWith" xml:space="preserve">
+    <value>Eindigt op</value>
+  </data>
+  <data name="DataGrid.FilterEqualTo" xml:space="preserve">
+    <value>Is</value>
+  </data>
+  <data name="DataGrid.FilterNotEqualTo" xml:space="preserve">
+    <value>Is niet</value>
+  </data>
+  <data name="DataGrid.FilterLessThan" xml:space="preserve">
+    <value>Kleiner dan</value>
+  </data>
+  <data name="DataGrid.FilterAtMost" xml:space="preserve">
+    <value>Hoogstens</value>
+  </data>
+  <data name="DataGrid.FilterGreaterThan" xml:space="preserve">
+    <value>Groter dan</value>
+  </data>
+  <data name="DataGrid.FilterAtLeast" xml:space="preserve">
+    <value>Minstens</value>
+  </data>
+  <data name="DataGrid.FilterBetween" xml:space="preserve">
+    <value>Tussen</value>
+  </data>
+  <data name="DataGrid.FilterTo" xml:space="preserve">
+    <value>Tot</value>
+  </data>
+  <data name="DataGrid.FilterSecondTo" xml:space="preserve">
+    <value>Tweede tot</value>
+  </data>
+  <data name="DataGrid.FilterIsEmpty" xml:space="preserve">
+    <value>Is leeg</value>
+  </data>
+  <data name="DataGrid.FilterIsNotEmpty" xml:space="preserve">
+    <value>Is niet leeg</value>
+  </data>
+  <data name="DataGrid.RowsShown" xml:space="preserve">
+    <value>Weergegeven rijen: {0}.</value>
+  </data>
+  <data name="DataGrid.RowsShownAtLeast" xml:space="preserve">
+    <value>Weergegeven rijen: minstens {0}.</value>
+  </data>
+  <data name="DataGrid.EditInvalid" xml:space="preserve">
+    <value>{0} kan die waarde niet bevatten.</value>
+  </data>
+  <data name="DataGrid.Pasted" xml:space="preserve">
+    <value>Geplakte cellen: {0}</value>
+  </data>
+  <data name="DataGrid.PasteRejected" xml:space="preserve">
+    <value>Er is niets geplakt: {0}</value>
+  </data>
+  <data name="DataGrid.PasteOneCell" xml:space="preserve">
+    <value>Plak één cel tegelijk.</value>
+  </data>
+  <data name="DataGrid.Filled" xml:space="preserve">
+    <value>Gevulde cellen: {0}</value>
+  </data>
+  <data name="DataGrid.FillRejected" xml:space="preserve">
+    <value>Er is niets gevuld: {0}</value>
+  </data>
+  <data name="DataGrid.Undid" xml:space="preserve">
+    <value>Wijziging in {0} van {1} ongedaan gemaakt</value>
+  </data>
+  <data name="DataGrid.UndidCells" xml:space="preserve">
+    <value>Wijziging in {0} cellen ongedaan gemaakt</value>
+  </data>
+  <data name="DataGrid.Redid" xml:space="preserve">
+    <value>Wijziging in {0} van {1} opnieuw uitgevoerd</value>
+  </data>
+  <data name="DataGrid.RedidCells" xml:space="preserve">
+    <value>Wijziging in {0} cellen opnieuw uitgevoerd</value>
+  </data>
+  <data name="DataGrid.Copied" xml:space="preserve">
+    <value>{0} bij {1} gekopieerd</value>
+  </data>
+  <data name="DataGrid.SelectedCount" xml:space="preserve">
+    <value>{0} geselecteerd</value>
+  </data>
+  <data name="DataGrid.AllMatchingSelected" xml:space="preserve">
+    <value>Alle overeenkomende rijen geselecteerd</value>
+  </data>
+  <data name="DataGrid.Save" xml:space="preserve">
+    <value>Opslaan</value>
+  </data>
+  <data name="DataGrid.SaveRow" xml:space="preserve">
+    <value>{0} opslaan</value>
+  </data>
+  <data name="DataGrid.Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="DataGrid.CancelRow" xml:space="preserve">
+    <value>Bewerken van {0} annuleren</value>
+  </data>
+  <data name="DataGrid.GroupBy" xml:space="preserve">
+    <value>Groeperen op</value>
+  </data>
+  <data name="DataGrid.Search" xml:space="preserve">
+    <value>Zoeken</value>
+  </data>
+  <data name="DataGrid.ColumnMenu" xml:space="preserve">
+    <value>Opties voor {0}</value>
+  </data>
+  <data name="DataGrid.Earlier" xml:space="preserve">
+    <value>{0} naar voren verplaatsen</value>
+  </data>
+  <data name="DataGrid.Later" xml:space="preserve">
+    <value>{0} naar achteren verplaatsen</value>
+  </data>
+  <data name="DataGrid.ColumnMoved" xml:space="preserve">
+    <value>{0} verplaatst naar kolom {1} van {2}</value>
+  </data>
+  <data name="DataGrid.Columns" xml:space="preserve">
+    <value>Kolommen</value>
+  </data>
+  <data name="DataGrid.Hide" xml:space="preserve">
+    <value>{0} verbergen</value>
+  </data>
+  <data name="DataGrid.SortAscending" xml:space="preserve">
+    <value>{0} oplopend sorteren</value>
+  </data>
+  <data name="DataGrid.SortDescending" xml:space="preserve">
+    <value>{0} aflopend sorteren</value>
+  </data>
+  <data name="DataGrid.ClearSort" xml:space="preserve">
+    <value>Sortering op {0} wissen</value>
+  </data>
+  <data name="DataGrid.GroupByColumn" xml:space="preserve">
+    <value>Groeperen op {0}</value>
+  </data>
+  <data name="DataGrid.StopGrouping" xml:space="preserve">
+    <value>Niet meer groeperen op {0}</value>
+  </data>
+  <data name="DataGrid.GroupedBy" xml:space="preserve">
+    <value>Gegroepeerd op {0}</value>
+  </data>
+  <data name="DataGrid.UngroupedBy" xml:space="preserve">
+    <value>Niet meer gegroepeerd op {0}</value>
+  </data>
+  <data name="DataGrid.PinStart" xml:space="preserve">
+    <value>{0} aan het begin vastmaken</value>
+  </data>
+  <data name="DataGrid.PinEnd" xml:space="preserve">
+    <value>{0} aan het einde vastmaken</value>
+  </data>
+  <data name="DataGrid.Unpin" xml:space="preserve">
+    <value>{0} losmaken</value>
+  </data>
+  <data name="DataGrid.PinnedStart" xml:space="preserve">
+    <value>{0} vastgemaakt aan het begin</value>
+  </data>
+  <data name="DataGrid.PinnedEnd" xml:space="preserve">
+    <value>{0} vastgemaakt aan het einde</value>
+  </data>
+  <data name="DataGrid.Unpinned" xml:space="preserve">
+    <value>{0} losgemaakt</value>
+  </data>
+  <data name="DataGrid.ColumnHidden" xml:space="preserve">
+    <value>{0} verborgen</value>
+  </data>
+  <data name="DataGrid.Totals" xml:space="preserve">
+    <value>Totalen</value>
+  </data>
+  <data name="DataGrid.GroupTotals" xml:space="preserve">
+    <value>Totalen voor {0}</value>
+  </data>
+  <data name="DataGrid.Sum" xml:space="preserve">
+    <value>Som</value>
+  </data>
+  <data name="DataGrid.Average" xml:space="preserve">
+    <value>Gemiddelde</value>
+  </data>
+  <data name="DataGrid.Count" xml:space="preserve">
+    <value>Aantal</value>
+  </data>
+  <data name="DataGrid.Min" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="DataGrid.Max" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="DataGrid.Resize" xml:space="preserve">
+    <value>Formaat van {0} wijzigen</value>
+  </data>
+  <data name="DataGrid.Resizing" xml:space="preserve">
+    <value>Formaat van {0} wijzigen, {1} pixels. Met Links en Rechts wijzig je de breedte, met Enter behoud je deze en met Escape annuleer je.</value>
+  </data>
+  <data name="DataGrid.ResizeWidth" xml:space="preserve">
+    <value>{0} pixels</value>
+  </data>
+  <data name="DataGrid.ResizeKept" xml:space="preserve">
+    <value>{0} is {1} pixels</value>
+  </data>
+  <data name="DataGrid.ResizeCanceled" xml:space="preserve">
+    <value>Formaat wijzigen geannuleerd</value>
+  </data>
+  <data name="DataGrid.Wider" xml:space="preserve">
+    <value>{0} breder maken</value>
+  </data>
+  <data name="DataGrid.Narrower" xml:space="preserve">
+    <value>{0} smaller maken</value>
+  </data>
+  <data name="DataGrid.ResetWidths" xml:space="preserve">
+    <value>Kolombreedten herstellen</value>
+  </data>
+  <data name="DataGrid.FitToContent" xml:space="preserve">
+    <value>{0} aan de inhoud aanpassen</value>
+  </data>
+  <data name="DataGrid.FittedToContent" xml:space="preserve">
+    <value>{0} aangepast aan de inhoud</value>
+  </data>
+  <data name="DataGrid.GroupHeading" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="DataGrid.GroupCount" xml:space="preserve">
+    <value>Rijen: {0}</value>
+  </data>
+  <data name="DataGrid.GroupNone" xml:space="preserve">
+    <value>Geen</value>
+  </data>
+  <data name="DataGrid.SortedAscending" xml:space="preserve">
+    <value>Oplopend gesorteerd op {0}.</value>
+  </data>
+  <data name="DataGrid.SortedDescending" xml:space="preserve">
+    <value>Aflopend gesorteerd op {0}.</value>
+  </data>
+  <data name="DataGrid.Unsorted" xml:space="preserve">
+    <value>Niet meer gesorteerd op {0}.</value>
+  </data>
+  <data name="DataGrid.SortPosition" xml:space="preserve">
+    <value>sortering {0} van {1}, {2}</value>
+  </data>
+  <data name="DataGrid.Ascending" xml:space="preserve">
+    <value>oplopend</value>
+  </data>
+  <data name="DataGrid.Descending" xml:space="preserve">
+    <value>aflopend</value>
+  </data>
+  <data name="TreeView.Loading" xml:space="preserve">
+    <value>Laden…</value>
+  </data>
+  <data name="TreeView.LoadFailed" xml:space="preserve">
+    <value>Kan deze items niet laden.</value>
+  </data>
+  <data name="TreeView.SelectedCount" xml:space="preserve">
+    <value>{0} geselecteerd</value>
+  </data>
+  <data name="TreeView.Retry" xml:space="preserve">
+    <value>Opnieuw proberen</value>
+  </data>
+  <data name="TreeView.Empty" xml:space="preserve">
+    <value>Niets om weer te geven.</value>
+  </data>
+  <data name="TreeView.MoveHint" xml:space="preserve">
+    <value>Met Alt+Shift en de pijltoetsen verplaats je dit item.</value>
+  </data>
+  <data name="TreeView.MovedBefore" xml:space="preserve">
+    <value>{0} verplaatst vóór {1}.</value>
+  </data>
+  <data name="TreeView.MovedAfter" xml:space="preserve">
+    <value>{0} verplaatst na {1}.</value>
+  </data>
+  <data name="TreeView.MovedInside" xml:space="preserve">
+    <value>{0} verplaatst naar {1}.</value>
+  </data>
+  <data name="TreeView.ItemCount" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="TreeView.ItemCount#one" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="Sortable.Handle" xml:space="preserve">
+    <value>{0} verplaatsen</value>
+  </data>
+  <data name="Sortable.Hint" xml:space="preserve">
+    <value>Met de pijltoetsen verplaats je het item en met Home en End verplaats je het naar het begin of einde. Met Enter open je een menu met verplaatsingen.</value>
+  </data>
+  <data name="Sortable.MoveUp" xml:space="preserve">
+    <value>Omhoog verplaatsen</value>
+  </data>
+  <data name="Sortable.MoveDown" xml:space="preserve">
+    <value>Omlaag verplaatsen</value>
+  </data>
+  <data name="Sortable.MoveToStart" xml:space="preserve">
+    <value>Naar het begin verplaatsen</value>
+  </data>
+  <data name="Sortable.MoveToEnd" xml:space="preserve">
+    <value>Naar het einde verplaatsen</value>
+  </data>
+  <data name="Sortable.Moved" xml:space="preserve">
+    <value>{0} verplaatst naar positie {1} van {2}.</value>
+  </data>
+  <data name="Sortable.GroupHint" xml:space="preserve">
+    <value>Met Omhoog en Omlaag verplaats je het item en met Home en End verplaats je het naar het begin of einde. Met Links en Rechts verplaats je het naar de vorige of volgende lijst. Met Enter open je een menu met verplaatsingen.</value>
+  </data>
+  <data name="Sortable.RowGroupHint" xml:space="preserve">
+    <value>Met Links en Rechts verplaats je het item en met Home en End verplaats je het naar het begin of einde. Met Omhoog en Omlaag verplaats je het naar de vorige of volgende lijst. Met Enter open je een menu met verplaatsingen.</value>
+  </data>
+  <data name="Sortable.RowHint" xml:space="preserve">
+    <value>Met Links en Rechts verplaats je het item en met Home en End verplaats je het naar het begin of einde. Met Enter open je een menu met verplaatsingen.</value>
+  </data>
+  <data name="Sortable.MoveToList" xml:space="preserve">
+    <value>Verplaatsen naar {0}</value>
+  </data>
+  <data name="Sortable.MovedToList" xml:space="preserve">
+    <value>{0} verplaatst naar {3}, positie {1} van {2}.</value>
+  </data>
+  <data name="TreeView.CantMoveIntoItself" xml:space="preserve">
+    <value>Een item kan niet naar zichzelf worden verplaatst.</value>
+  </data>
+  <data name="TreeView.MoveIn" xml:space="preserve">
+    <value>Naar het item erboven verplaatsen</value>
+  </data>
+  <data name="TreeView.MoveOut" xml:space="preserve">
+    <value>Eén niveau omhoog verplaatsen</value>
+  </data>
+  <data name="TreeView.Rename" xml:space="preserve">
+    <value>{0} een andere naam geven</value>
+  </data>
+  <data name="TreeView.Renamed" xml:space="preserve">
+    <value>Naam van {0} gewijzigd in {1}.</value>
+  </data>
+  <data name="TreeView.RenameHint" xml:space="preserve">
+    <value>Met F2 geef je dit item een andere naam.</value>
+  </data>
+  <data name="TreeSelect.Filter" xml:space="preserve">
+    <value>Filteren</value>
+  </data>
+  <data name="TreeSelect.Clear" xml:space="preserve">
+    <value>Wissen</value>
+  </data>
+  <data name="TreeSelect.More" xml:space="preserve">
+    <value>Nog {0}</value>
+  </data>
+  <data name="Viewport.ZoomIn" xml:space="preserve">
+    <value>Inzoomen</value>
+  </data>
+  <data name="Viewport.ZoomOut" xml:space="preserve">
+    <value>Uitzoomen</value>
+  </data>
+  <data name="Viewport.Zoom" xml:space="preserve">
+    <value>Zoom {0}</value>
+  </data>
+  <data name="Viewport.FitWidth" xml:space="preserve">
+    <value>Aanpassen aan breedte</value>
+  </data>
+  <data name="Viewport.FitPage" xml:space="preserve">
+    <value>Aanpassen aan pagina</value>
+  </data>
+  <data name="Viewport.ActualSize" xml:space="preserve">
+    <value>Werkelijke grootte</value>
+  </data>
+</root>

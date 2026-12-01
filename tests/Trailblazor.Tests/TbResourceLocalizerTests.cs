@@ -20,6 +20,8 @@ public class TbResourceLocalizerTests : BunitContext
     [InlineData("de-AT", "Nächste Seite")]
     [InlineData("fr-CA", "Page suivante")]
     [InlineData("es-MX", "Página siguiente")]
+    [InlineData("nl-BE", "Volgende pagina")]
+    [InlineData("pl-PL", "Następna strona")]
     public void Indexer_ShouldGiveTheLanguagesText_WhenTheUICultureHasATranslation(string culture, string text)
     {
         UseCulture(culture);
@@ -63,6 +65,18 @@ public class TbResourceLocalizerTests : BunitContext
 
         Assert.Equal(["{0} Dateien ausgewählt.", "1 Datei ausgewählt.", "{0} Dateien ausgewählt."],
             new[] { 0, 1, 1_000_000 }.Select(count => Localizer.Plural(TbStrings.FileUploadChosen, count)));
+    }
+
+    [Fact]
+    public void Plural_ShouldTakePolishsFewAndManyForms_WhenTheUICultureIsPolish()
+    {
+        UseCulture("pl-PL");
+
+        var chosen = new[] { 1, 2, 5, 22, 25 }.Select(count => Localizer.Plural(TbStrings.FileUploadChosen, count));
+        Assert.Equal(["Wybrano 1 plik.", "Wybrano {0} pliki.", "Wybrano {0} plików.", "Wybrano {0} pliki.",
+            "Wybrano {0} plików."], chosen);
+        Assert.Equal(["{0} element", "{0} elementy", "{0} elementów"],
+            new[] { 1, 3, 12 }.Select(count => Localizer.Plural(TbStrings.TreeViewItemCount, count)));
     }
 
     [Fact]

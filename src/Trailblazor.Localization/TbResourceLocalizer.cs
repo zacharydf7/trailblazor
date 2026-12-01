@@ -11,7 +11,7 @@ public sealed class TbResourceLocalizer(IOptions<TrailblazorOptions> options) : 
 {
     /// <summary>The languages this package translates Trailblazor into, as neutral culture names such as <c>de</c>.
     /// A regional culture such as <c>de-AT</c> reads its language's translation.</summary>
-    public static IReadOnlyList<string> Languages { get; } = ["de", "es", "fr"];
+    public static IReadOnlyList<string> Languages { get; } = ["de", "es", "fr", "nl", "pl"];
 
     /// <summary>The text for <paramref name="key"/> in the current UI culture's language: the app's override, the
     /// translation, or English.</summary>

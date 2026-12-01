@@ -12,8 +12,8 @@ The packages ship together, at one version:
 - **Trailblazor.Testing.Server**: a test clock for the app's server, so Playwright tests of an app running in its own
   process can move its timers.
 - **Trailblazor.Icons.Material**: Material Symbols for `TbIcon`.
-- **Trailblazor.Localization**: German, French and Spanish text for the components' built-in strings, with plural
-  rules, set up with `AddTrailblazorLocalization()`.
+- **Trailblazor.Localization**: German, French, Spanish, Dutch and Polish text for the components' built-in strings,
+  with plural rules, set up with `AddTrailblazorLocalization()`.
 - **Trailblazor.Templates**: `dotnet new trailblazor-app`, a Blazor Web App set up with Trailblazor, with optional tests
   and telemetry. Install it with `dotnet new install Trailblazor.Templates`.
 

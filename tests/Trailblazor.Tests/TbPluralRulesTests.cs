@@ -7,6 +7,7 @@ public class TbPluralRulesTests
     [Theory]
     [InlineData("en-US", new[] { 1 }, new[] { 0, 2, 11, 21, 101, 1_000_000 })]
     [InlineData("de-DE", new[] { 1 }, new[] { 0, 2, 21, 1_000_000 })]
+    [InlineData("nl-NL", new[] { 1 }, new[] { 0, 2, 21, 1_000_000 })]
     public void CategoryOf_ShouldGiveOneOrOther_WhenGivenALanguageWithTwoForms(string culture, int[] ones,
         int[] others)
     {

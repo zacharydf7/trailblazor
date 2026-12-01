@@ -26,8 +26,8 @@ public enum PluralCategory
 }
 
 /// <summary>The CLDR plural rules for whole numbers, which <see cref="TbResourceLocalizer"/> uses to choose a counted
-/// message's form. They cover English, German, French, Spanish, Russian, Polish and Arabic; any other language takes
-/// English's rule, one for 1 and other for the rest.</summary>
+/// message's form. They cover English, German, Dutch, French, Spanish, Russian, Polish and Arabic; any other language
+/// takes English's rule, one for 1 and other for the rest.</summary>
 public static class TbPluralRules
 {
     /// <summary>The category <paramref name="count"/> takes in <paramref name="culture"/>'s language, such as
