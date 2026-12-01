@@ -18,6 +18,7 @@
         <TbTableOfContentsItem TargetId="chart-colors" Text="Chart colors" />
         <TbTableOfContentsItem TargetId="motion" Text="Motion" />
         <TbTableOfContentsItem TargetId="reduced-motion" Text="Reduced motion" />
+        <TbTableOfContentsItem TargetId="design-tools" Text="Tokens for design tools" />
         <TbTableOfContentsItem TargetId="token-reference" Text="Token reference" />
         <TbTableOfContentsItem TargetId="api" Text="API" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
@@ -548,6 +549,93 @@
             <li>An indeterminate progress bar or circle fills and gently pulses in place instead of moving.</li>
         </ul>
 
+        <DocsHeading Id="design-tools" Text="Tokens for design tools" Class="docs-section" />
+        <TbText>
+            The theme tokens also come as JSON in the Design Tokens Community Group format (DTCG 2025.10), for a tool
+            that reads that version, such as Style Dictionary 5.7 or later. Before using them in a design tool such as
+            Tokens Studio, check that its version reads DTCG 2025.10. Each build writes the files from
+            <code>trailblazor.css</code>, so they match the stylesheet of the same version.
+        </TbText>
+        <TbText>
+            An app serves them from <code>_content/Trailblazor/tokens/</code>, and the package holds them in
+            <code>staticwebassets/tokens/</code>. An app doesn't load them at run time, and they come to about 340 KB
+            across 27 files. A PWA whose service worker precaches <code>.json</code> files, as the Blazor PWA template's
+            does, can add a pattern for <code>_content/Trailblazor/tokens/</code> to <code>offlineAssetsExclude</code>
+            in <code>service-worker.published.js</code>.
+        </TbText>
+        <ul>
+            <li>
+                <a href="@TokenFile("tokens.json")" download>tokens.json</a>: every theme token in light
+                mode, with the graphite palette and the comfortable density.
+            </li>
+            <li>
+                <a href="@TokenFile("tokens.dark.json")" download>tokens.dark.json</a>: what dark mode
+                changes.
+            </li>
+            <li>
+                Each palette's colors in light mode, and what dark mode changes in them:
+                <ul>
+                    @foreach (var palette in Trailblazor.Palette.BuiltIn)
+                    {
+                        var file = $"tokens.{palette.Name}";
+                        <li>
+                            <a href="@TokenFile($"{file}.json")" download>@(file).json</a> and
+                            <a href="@TokenFile($"{file}.dark.json")" download>@(file).dark.json</a>
+                        </li>
+                    }
+                </ul>
+            </li>
+            <li>
+                <a href="@TokenFile("tokens.compact.json")" download>tokens.compact.json</a>: what the
+                compact density changes.
+            </li>
+        </ul>
+        <TbText>
+            Load the files in this order, and let a later file's token replace an earlier one's:
+            <code>tokens.json</code>, then <code>tokens.dark.json</code> for dark mode, then a palette's file and, for
+            dark mode, its dark file, then <code>tokens.compact.json</code>. A palette's light file holds all of that
+            palette's colors in light mode, so it replaces the palette colors <code>tokens.dark.json</code> set, and
+            its dark file gives them the palette's dark values. The other files after <code>tokens.json</code> hold
+            only what they change. In Tokens Studio, add each file as a token set, order the sets in the list as above
+            (a set lower in the list wins), and make a theme for each mode and palette that turns on its sets.
+        </TbText>
+        <TbText>
+            A token's path is its custom property's name without <code>--tb-</code>, split before the last word:
+            <code>--tb-font-size-sm</code> is <code>font-size.sm</code>. So Style Dictionary's kebab-case names, with
+            the prefix <code>tb</code>, match the stylesheet's custom properties.
+        </TbText>
+        <TbText>
+            This Style Dictionary config, for Style Dictionary 5.7 or later, builds dark mode with the cobalt palette
+            from the files saved in a <code>tokens</code> folder beside it.
+        </TbText>
+        <CodeBlock Label="Style Dictionary config for dark mode with the cobalt palette" Code="@StyleDictionary"
+                   Language="CodeLanguage.Json" />
+        <TbText>Limits:</TbText>
+        <ul>
+            <li>
+                Colors are written in oklch, white in srgb, with no hex fallback. A tool that needs hex has to convert
+                them. A tool built for an older draft of the format, which wrote colors, sizes and durations as
+                strings, needs a version that reads DTCG 2025.10, such as Style Dictionary 5.7 or later.
+            </li>
+            <li>
+                The hover, pressed, subtle and text colors of the primary, the secondary and each status color, the
+                focus ring, and the hover and pressed layers are worked out in CSS from the tone. A pressed color's
+                path ends in <code>.active</code>. The files give the color each palette and mode works out to, not
+                the formula, so changing a tone in a design tool doesn't change them.
+            </li>
+            <li>
+                <code>--tb-letter-spacing-tight</code> is in em, and <code>--tb-control-height-sm</code> and
+                <code>--tb-control-height-lg</code> are worked out from <code>--tb-control-height</code> with calc()
+                and max(). DTCG can express neither, so <code>tokens.json</code> keeps them as CSS in its
+                <code>$extensions</code>, under <code>dev.trailblazor.css</code>, and Style Dictionary leaves them out
+                of what it writes.
+            </li>
+            <li>
+                What the stylesheet changes for reduced motion and forced colors is left out, and so are the tokens
+                that restyle one component.
+            </li>
+        </ul>
+
         <DocsHeading Id="token-reference" Text="Token reference" Class="docs-section" />
         <TbText>
             Every theme token, with the value the default palette and density give it, read from
@@ -753,6 +841,27 @@
     private const string HeadingFont = """
         :root {
             --tb-font-family-heading: "Fraunces", Georgia, serif;
+        }
+        """;
+
+    private static string TokenFile(string name) => $"_content/Trailblazor/tokens/{name}";
+
+    private const string StyleDictionary = """
+        {
+          "source": [
+            "tokens/tokens.json",
+            "tokens/tokens.dark.json",
+            "tokens/tokens.cobalt.json",
+            "tokens/tokens.cobalt.dark.json"
+          ],
+          "platforms": {
+            "css": {
+              "transformGroup": "css",
+              "prefix": "tb",
+              "buildPath": "build/",
+              "files": [{ "destination": "cobalt-dark.css", "format": "css/variables" }]
+            }
+          }
         }
         """;
 

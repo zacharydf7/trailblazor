@@ -151,6 +151,24 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ThemingGuide_ShouldServeEachTokenFileItLinks_WhenOpened(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "guides/theming");
+        var links = page.Locator("a[download][href^='_content/Trailblazor/tokens/']");
+        await Expect(links.First).ToBeVisibleAsync();
+
+        var addresses = await links.EvaluateAllAsync<string[]>("links => links.map(link => link.href)");
+
+        Assert.Equal(3 + 2 * Palette.BuiltIn.Count, addresses.Distinct().Count());
+        foreach (var address in addresses)
+        {
+            var response = await page.APIRequest.GetAsync(address);
+            Assert.True(response.Ok, $"{address} didn't load.");
+            Assert.NotNull((await response.JsonAsync())?.GetProperty("$description"));
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task LookSwitcher_ShouldApplyAndRememberTheThemePaletteAndDensity_WhenChosen(string browser)
     {
         var page = await OpenDocsAsync(browser, "components/button");

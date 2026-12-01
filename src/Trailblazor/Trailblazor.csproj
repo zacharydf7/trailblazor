@@ -57,6 +57,32 @@
     </ItemGroup>
   </Target>
 
+  <!-- The tool that writes the design tokens as DTCG JSON is built first, and isn't a dependency of the package. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\Trailblazor.Tokens\Trailblazor.Tokens.csproj" ReferenceOutputAssembly="false"
+                      OutputItemType="DesignTokensTool" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Written from the stylesheet at each build and served, like it, as static web assets: _content/Trailblazor/tokens/
+       in an app and on the docs site, and staticwebassets/tokens/ in the package. -->
+  <Target Name="WriteDesignTokens" DependsOnTargets="ResolveProjectReferences"
+          Inputs="wwwroot\trailblazor.css;@(DesignTokensTool)" Outputs="$(IntermediateOutputPath)tokens\tokens.json"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <!-- Forward slashes, since Linux reads a backslash as part of the folder's name. -->
+      <_DesignTokensFolder>$(IntermediateOutputPath.Replace('\', '/'))tokens</_DesignTokensFolder>
+    </PropertyGroup>
+    <Exec Command="dotnet &quot;@(DesignTokensTool)&quot; wwwroot/trailblazor.css &quot;$(_DesignTokensFolder)&quot;" />
+  </Target>
+
+  <Target Name="AddDesignTokens" BeforeTargets="ResolveProjectStaticWebAssets" DependsOnTargets="WriteDesignTokens">
+    <ItemGroup>
+      <_DesignTokens Include="$(IntermediateOutputPath)tokens\*.json" />
+      <Content Include="@(_DesignTokens)" Link="wwwroot\tokens\%(_DesignTokens.Filename)%(_DesignTokens.Extension)" />
+      <FileWrites Include="@(_DesignTokens)" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Trailblazor.Tests" />
     <!-- So a test's dialog can find its own content among others of its type. -->
