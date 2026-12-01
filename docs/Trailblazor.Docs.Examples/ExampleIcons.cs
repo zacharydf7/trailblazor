@@ -43,4 +43,6 @@ public static class ExampleIcons
     public static Icon ArrowDown { get; } = new("<path d=\"M11 4v12.2l-5.6-5.6L4 12l8 8 8-8-1.4-1.4-5.6 5.6V4z\" />");
 
     public static Icon ChevronDown { get; } = new("<path d=\"M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z\" />");
+
+    public static Icon ChevronUp { get; } = new("<path d=\"M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z\" />");
 }

@@ -1,0 +1,9 @@
+@namespace Trailblazor
+@inherits TbComponentBase
+
+@* data-state shows opening or closing while it moves, and accordion.js marks it open or closed once it stops. A render
+   that changes nothing keeps the value, so it doesn't undo the script's. *@
+<div @attributes="AdditionalAttributes" data-part="collapse" data-state="@_state" inert="@(!Expanded)" style="@Style"
+     class="@ClassNames.Join("tb-collapse", Expanded ? "tb-collapse--expanded" : null, Class)">
+    <div data-part="content" class="tb-collapse__clip">@ChildContent</div>
+</div>

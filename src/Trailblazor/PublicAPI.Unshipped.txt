@@ -9880,3 +9880,11 @@ Trailblazor.TreeViewLabels.MovedToListInside.init -> void
 const Trailblazor.TbStrings.TreeViewMovedToListAfter = "TreeView.MovedToListAfter" -> string!
 const Trailblazor.TbStrings.TreeViewMovedToListBefore = "TreeView.MovedToListBefore" -> string!
 const Trailblazor.TbStrings.TreeViewMovedToListInside = "TreeView.MovedToListInside" -> string!
+Trailblazor.TbCollapse
+Trailblazor.TbCollapse.TbCollapse() -> void
+Trailblazor.TbCollapse.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbCollapse.ChildContent.set -> void
+Trailblazor.TbCollapse.Expanded.get -> bool
+Trailblazor.TbCollapse.Expanded.set -> void
+override Trailblazor.TbCollapse.OnParametersSet() -> void
+~override Trailblazor.TbCollapse.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

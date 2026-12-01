@@ -1,0 +1,53 @@
+<TbStack Gap="3">
+    <TbStack Row Wrap Gap="2" Align="Align.End">
+        <TbTextField Label="Find a trail" Type="TextFieldType.Search" @bind-Value="_search" UpdateOnInput Clearable />
+        <TbButton Variant="Variant.Outlined" StartIcon="ExampleIcons.Filter"
+                  aria-expanded="@(_filtersOpen ? "true" : "false")" aria-controls="trail-filters"
+                  OnClick="() => _filtersOpen = !_filtersOpen">
+            Advanced filters
+        </TbButton>
+    </TbStack>
+    <TbCollapse id="trail-filters" Expanded="_filtersOpen">
+        <TbSurface Outlined>
+            <TbStack Gap="3">
+                <TbStack Row Wrap Gap="3">
+                    <TbSelect Label="Difficulty" @bind-Value="_difficulty" Placeholder="Any" Clearable>
+                        <TbOption Value="@("Easy")">Easy</TbOption>
+                        <TbOption Value="@("Hard")">Hard</TbOption>
+                    </TbSelect>
+                    <TbNumberField Label="Longest, in kilometers" @bind-Value="_longest" Min="1" />
+                </TbStack>
+                <TbStack Row Gap="2">
+                    @* Closing the panel from inside it moves focus back to the Advanced filters button. *@
+                    <TbButton OnClick="() => _filtersOpen = false">Done</TbButton>
+                    <TbButton Variant="Variant.Text" OnClick="Clear">Clear filters</TbButton>
+                </TbStack>
+            </TbStack>
+        </TbSurface>
+    </TbCollapse>
+    <TbText>@Matches.Count() of @Hikes.Length trails match: @string.Join(", ", Matches.Select(hike => hike.Trail))
+    </TbText>
+</TbStack>
+
+@code {
+    private static readonly Hike[] Hikes =
+    [
+        new("Pine Hollow loop", "Easy", 6), new("Eagle Ridge traverse", "Hard", 18), new("Cedar Flats", "Easy", 4),
+        new("Waterfall spur", "Hard", 11), new("Lake camp", "Easy", 9),
+    ];
+
+    private bool _filtersOpen;
+    private string? _search;
+    private string? _difficulty;
+    private int? _longest;
+
+    private IEnumerable<Hike> Matches => Hikes
+        .Where(hike => string.IsNullOrWhiteSpace(_search)
+            || hike.Trail.Contains(_search, StringComparison.OrdinalIgnoreCase))
+        .Where(hike => _difficulty is null || hike.Difficulty == _difficulty)
+        .Where(hike => _longest is null || hike.Kilometers <= _longest);
+
+    private void Clear() => (_difficulty, _longest) = (null, null);
+
+    private sealed record Hike(string Trail, string Difficulty, int Kilometers);
+}

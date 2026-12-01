@@ -1,6 +1,7 @@
 @page "/hidden-content"
 
-@* Loading content and a collapsed pane, each holding an open accordion and a control whose own style makes it visible. *@
+@* Loading content and a collapsed pane, each holding an open accordion, an open collapse and a control whose own
+   style makes it visible. *@
 <TbButton>Before</TbButton>
 <TbSkeleton>
     <TbAccordion>
@@ -8,6 +9,7 @@
             <TbButton>Inside loading</TbButton>
         </TbAccordionItem>
     </TbAccordion>
+    <TbCollapse Expanded><TbButton>Collapse inside loading</TbButton></TbCollapse>
     <button type="button" style="visibility: visible" onclick="this.dataset.clicked = ''">Shown while loading</button>
 </TbSkeleton>
 <div style="block-size: 10rem">
@@ -18,6 +20,7 @@
                     <TbButton>Inside the side</TbButton>
                 </TbAccordionItem>
             </TbAccordion>
+            <TbCollapse Expanded><TbButton>Collapse inside the side</TbButton></TbCollapse>
             <button type="button" style="visibility: visible">Shown while collapsed</button>
         </TbSplitterPane>
         <TbSplitterPane Label="Main">

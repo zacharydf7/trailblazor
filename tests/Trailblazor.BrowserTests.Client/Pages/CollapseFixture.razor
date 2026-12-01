@@ -1,0 +1,18 @@
+@page "/collapse"
+
+<TbButton aria-expanded="@(_open ? "true" : "false")" aria-controls="details" OnClick="() => _open = !_open">
+    Details
+</TbButton>
+@* The field sits at the collapse's edge, where clipping would cut off its focus ring. *@
+<TbCollapse id="details" Expanded="_open">
+    <TbTextField Label="Note" @bind-Value="_note" />
+    <TbButton OnClick="() => _open = false">Done</TbButton>
+</TbCollapse>
+<TbButton>After</TbButton>
+@* Closes the collapse from outside it, so focus has no reason to move. *@
+<TbButton OnClick="() => _open = false">Close details</TbButton>
+
+@code {
+    private bool _open;
+    private string? _note;
+}

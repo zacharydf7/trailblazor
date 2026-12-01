@@ -16595,8 +16595,10 @@ public static class ExampleCatalog
             [
                 "For switching between views of one thing, use [tabs](components/tabs).",
                 "For a section nearly everyone needs, leave it on the page.",
+                "To show and hide a region from a button elsewhere, such as a filter panel opened from a toolbar, use "
+                    + "a [collapse](components/collapse).",
             ],
-            Related = ["tabs", "surface", "divider"],
+            Related = ["tabs", "collapse", "surface", "divider"],
             Pattern = new("accordion", "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/"),
             Sections =
             [
@@ -16632,7 +16634,10 @@ public static class ExampleCatalog
                     + "`HeadingLevel` overrides the accordion's, so a nested one can sit below the item around it in "
                     + "the page's outline.", typeof(AccordionNestedExample)),
                 new("on-its-own", "An item on its own", "A `TbAccordionItem` works outside an accordion, as a single "
-                    + "section that opens and closes by itself.", typeof(AccordionItemExample)),
+                    + "section that opens and closes by itself under its own heading button, such as care "
+                    + "instructions under a product. Its heading is an `h3` unless `HeadingLevel` says otherwise, and "
+                    + "`@bind-Expanded`, `Disabled`, `HeaderActions` and `TitleContent` work as in an accordion.",
+                    typeof(AccordionItemExample)),
             ],
             Api = [typeof(TbAccordion), typeof(TbAccordionItem)],
             Keyboard =
@@ -16718,6 +16723,99 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"shipping-details\"`, an item counts `trailblazor.control.shown` "
                     + "as it first renders and `trailblazor.control.used` with the action `expand` or `collapse` "
                     + "each time its header toggles it.",
+            ],
+        },
+        new("collapse", "Collapse", ExampleCategory.Navigation,
+            "A region that slides open and closed when a button elsewhere on the page asks it to.")
+        {
+            FullWidth = true,
+            WhenToUse =
+            [
+                "Use it for content a control elsewhere shows and hides, such as an \"Advanced filters\" panel opened "
+                    + "from a search toolbar or more options under a form.",
+            ],
+            WhenNotToUse =
+            [
+                "For a section with a heading button of its own, use an [accordion item](components/accordion) on "
+                    + "its own, as the accordion's [An item on its own](components/accordion#on-its-own) section "
+                    + "shows.",
+                "For content that floats over the page, use a [popover](components/popover) or a "
+                    + "[drawer](components/drawer).",
+            ],
+            Related = ["accordion", "button", "popover"],
+            Pattern = new("disclosure (show/hide)", "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/"),
+            Sections =
+            [
+                new("button", "Opened by a button", "`Expanded` opens and closes a `TbCollapse`. The button that "
+                    + "toggles it carries `aria-expanded`, and an `aria-controls` that names the collapse's `id`, so "
+                    + "screen readers hear it as expanded or collapsed and can tell what it controls.",
+                    typeof(CollapseExample)),
+                new("filter-panel", "A filter panel", "An Advanced filters button beside a search field opens more "
+                    + "filters. The fields keep their values while the panel is closed, and Done closes it from "
+                    + "inside, which moves focus back to the button.", typeof(CollapseFilterExample)),
+            ],
+            Api = [typeof(TbCollapse)],
+            Labeling =
+            [
+                "The collapse has no role or name of its own. The button that opens it is named by its text, which "
+                    + "should stay the same whether it's open or closed, since `aria-expanded` says which.",
+            ],
+            Announcements =
+            [
+                "Screen readers announce the button's `aria-expanded` as expanded or collapsed. Nothing is announced "
+                    + "as the collapse moves.",
+            ],
+            Accessibility =
+            [
+                "Closed, its content is `inert` at once and hidden once it has closed, so it is out of the tab order "
+                    + "and the accessibility tree. Opening and closing slide, except with reduced motion.",
+                "When it closes while focus is inside it, focus moves to the control whose `aria-controls` names "
+                    + "its `id`, so it isn't lost.",
+            ],
+            AppDuties =
+            [
+                "Give the collapse an `id`, and give the button that toggles it `aria-expanded` and `aria-controls` "
+                    + "naming that `id`. Without them, focus inside it falls to the page when it closes.",
+            ],
+            Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
+            BeforeInteractive =
+            [
+                "It renders open or closed as `Expanded` sets it, and the app's button opens and closes it once the "
+                    + "page is interactive. In a static form, fields inside it post their values whether it is open or "
+                    + "closed.",
+            ],
+            Notes =
+            [
+                new("Padding or a border given to the collapse itself stays while it's closed, so put them on its "
+                    + "content, as the filter panel's surface does.") { Pitfall = true },
+                new("A closed collapse is still an item of the layout around it, so a stack's gap stays on both sides "
+                    + "of it."),
+                new("It slides vertically and closes fully; to act once it stops moving, read `data-state`."),
+            ],
+            Target = null,
+            Blocks = ["tb-collapse"],
+            DataParts =
+            [
+                new("collapse", "The region, with `data-state` set to `opening`, `open`, `closing` or `closed`."),
+                new("content", "The box around the content, which clips it while the region moves."),
+            ],
+            Scenario = new("filter-panel", "it opens the advanced filters, chooses a difficulty, and closes the "
+                + "panel again."),
+            TestingTips =
+            [
+                "Find the content by its role and name, as anywhere: closed content is hidden, so Playwright's "
+                    + "`GetByRole` skips it and `ToBeHiddenAsync()` passes.",
+                "Its `data-state` reads `opening` or `closing` while it moves, then `open` or `closed`; wait for "
+                    + "that before a screenshot.",
+                "bUnit runs no script, so a collapse whose `Expanded` changes there stays `opening` or `closing`, "
+                    + "and its content is `inert` while closed.",
+                "Read the button's `aria-expanded` to check whether the app opened it.",
+            ],
+            Telemetry =
+            [
+                "It counts nothing itself. Give the button that opens it a `TelemetryName` to count how often people "
+                    + "open and close it: the button counts each toggle as one `trailblazor.control.used`, so opening "
+                    + "and closing count alike.",
             ],
         },
         new("tree-view", "Tree view", ExampleCategory.Navigation,

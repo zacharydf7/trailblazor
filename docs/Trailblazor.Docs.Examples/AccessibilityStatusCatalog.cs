@@ -130,6 +130,7 @@ public static class AccessibilityStatusCatalog
         new("overlay", Tested, Tested, Tested),
         new("tabs", Tested, Tested, Tested),
         new("accordion", Tested, Tested, Tested),
+        new("collapse", None, None, Tested),
         new("tree-view", Tested, Tested, Tested),
         new("data-grid", Tested, Tested, Tested),
         new("tree-grid", Tested, Tested, Tested),

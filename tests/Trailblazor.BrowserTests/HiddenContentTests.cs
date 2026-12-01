@@ -22,6 +22,15 @@ public class HiddenContentTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task HiddenContent_ShouldHideAnOpenCollapse_WhenLoadingOrInACollapsedPane(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await Expect(Button(page, "Collapse inside loading")).ToBeHiddenAsync();
+        await Expect(Button(page, "Collapse inside the side")).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task HiddenContent_ShouldTakeNoClicks_WhenItIsLoading(string browser)
     {
         var page = await OpenReadyAsync(browser);

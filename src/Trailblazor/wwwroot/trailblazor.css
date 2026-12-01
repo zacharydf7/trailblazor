@@ -9163,7 +9163,8 @@
     }
 
     /* A closed panel's row shrinks to nothing, so opening and closing can animate; it hides once it has closed. */
-    .tb-accordion__panel {
+    .tb-accordion__panel,
+    .tb-collapse {
         display: grid;
         grid-template-rows: 0fr;
         visibility: hidden;
@@ -9172,7 +9173,8 @@
     }
 
     /* An open panel takes its parent's visibility, so one inside hidden content stays hidden with it. */
-    .tb-accordion__item--expanded > .tb-accordion__panel {
+    .tb-accordion__item--expanded > .tb-accordion__panel,
+    .tb-collapse--expanded {
         grid-template-rows: 1fr;
         visibility: inherit;
         transition-delay: 0s;
@@ -9184,9 +9186,15 @@
         visibility: inherit;
     }
 
-    .tb-accordion__clip {
+    .tb-accordion__clip,
+    .tb-collapse__clip {
         min-block-size: 0;
         overflow: hidden;
+    }
+
+    /* Once open and still, a collapse, which has no padding, lets focus rings at its edges show whole. */
+    .tb-collapse[data-state="open"] > .tb-collapse__clip {
+        overflow: visible;
     }
 
     .tb-accordion__body {

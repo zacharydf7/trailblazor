@@ -1,14 +1,15 @@
 import { onEachPage } from '../Trailblazor.Primitives/pages.js';
 
-// Focus inside a panel that turns inert would fall to the page, so it moves to the panel's header instead. An item
-// marked opening or closing is marked open or closed once its panel stops moving. The JS initializer imports this at
-// startup, since an item on its own has no accordion to load it.
+// Focus inside a panel that turns inert would fall to the page, so it moves to the panel's header instead, and from a
+// TbCollapse to the control whose aria-controls names it. An item or a collapse marked opening or closing is marked
+// open or closed once it stops moving. The JS initializer imports this at startup, since an item on its own, or a
+// collapse, has no accordion to load it.
 const onChanges = records => {
     for (const { target, attributeName } of records) {
-        if (attributeName === 'inert' && target.inert && target.matches('.tb-accordion__panel')
+        if (attributeName === 'inert' && target.inert && target.matches('.tb-accordion__panel, .tb-collapse')
             && target.contains(target.ownerDocument.activeElement)) {
-            target.ownerDocument.getElementById(target.getAttribute('aria-labelledby')).focus();
-        } else if (attributeName === 'data-state' && target.matches('.tb-accordion__item')) {
+            controlOf(target)?.focus();
+        } else if (attributeName === 'data-state' && target.matches('.tb-accordion__item, .tb-collapse')) {
             settleLater(target);
         }
     }
@@ -16,10 +17,14 @@ const onChanges = records => {
 onEachPage(page => new MutationObserver(onChanges)
     .observe(page.documentElement, { attributeFilter: ['inert', 'data-state'], subtree: true }));
 
+const controlOf = region => region.matches('.tb-accordion__panel')
+    ? region.ownerDocument.getElementById(region.getAttribute('aria-labelledby'))
+    : region.id ? region.ownerDocument.querySelector(`[aria-controls~="${CSS.escape(region.id)}"]`) : null;
+
 const moving = item => item.dataset.state === 'opening' || item.dataset.state === 'closing';
 const settle = item => {
     if (moving(item)) {
-        item.dataset.state = item.classList.contains('tb-accordion__item--expanded') ? 'open' : 'closed';
+        item.dataset.state = item.matches('.tb-accordion__item--expanded, .tb-collapse--expanded') ? 'open' : 'closed';
     }
 };
 // The panel's transitions end the move. With none, as under reduced motion, it's over at once; a hidden tab may hold
@@ -28,7 +33,8 @@ const latestMoves = new WeakMap();
 const settleLater = item => {
     const move = {};
     latestMoves.set(item, move);
-    const transitions = item.querySelector(':scope > .tb-accordion__panel').getAnimations();
+    const region = item.matches('.tb-collapse') ? item : item.querySelector(':scope > .tb-accordion__panel');
+    const transitions = region.getAnimations();
     if (!moving(item) || transitions.length === 0) {
         settle(item);
         return;

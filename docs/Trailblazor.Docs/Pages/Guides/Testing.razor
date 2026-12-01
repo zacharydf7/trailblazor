@@ -1303,6 +1303,20 @@
                         <td><code>ExpandAsync()</code> and <code>CollapseAsync()</code>, which wait for it.</td>
                     </tr>
                     <tr>
+                        <th scope="row">Collapse</th>
+                        <td>
+                            Its <code>data-state</code>, which the server leaves at <code>"opening"</code> or
+                            <code>"closing"</code> and the script settles to <code>"open"</code> or
+                            <code>"closed"</code>. On closing, it moves focus inside it to the control whose
+                            <code>aria-controls</code> names it.
+                        </td>
+                        <td>
+                            <code>inert</code> and <code>tb-collapse--expanded</code> are right; <code>data-state</code>
+                            stays <code>"opening"</code> or <code>"closing"</code>.
+                        </td>
+                        <td><code>ToHaveAttributeAsync("data-state", "open")</code>.</td>
+                    </tr>
+                    <tr>
                         <th scope="row">Toolbar, toggle group, menubar, ribbon, virtual list, chat</th>
                         <td>
                             Which item is the one tab stop, as <code>tabindex</code> <code>0</code> and <code>-1</code>,
@@ -1425,7 +1439,8 @@
             Focus that a script moves can't be seen in bUnit at all: in a tag input after a tag is removed, a chip group
             after a chip is removed, an in-place editor's first control, a form's first invalid field, a field with
             <code>AutoFocus</code>, the toasts that F8 reaches, a sortable list's handle after a move, a blocking overlay's
-            content, and the control a dialog or menu moves focus to when its opener goes. bUnit's
+            content, the control a collapse's <code>aria-controls</code> names when the collapse closes with focus
+            inside it, and the control a dialog or menu moves focus to when its opener goes. bUnit's
             <code>JSInterop.VerifyFocusAsyncInvoke()</code> only sees focus a component moves from .NET. In
             Playwright, assert it with <code>ToBeFocusedAsync()</code>.
         </TbText>
@@ -1650,6 +1665,15 @@
                             <code>closing</code> while the panel grows or shrinks, so waiting for
                             <code>aria-expanded</code> ends too soon. <code>ExpandAsync</code> and
                             <code>CollapseAsync</code> wait for <code>data-state</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A collapse opening or closing</th>
+                        <td>
+                            Its <code>data-state</code> to read <code>open</code> or <code>closed</code>, as an
+                            accordion item's does, before a screenshot. Its content counts as visible as soon as it
+                            starts opening and as hidden only once it has closed, so <code>Expect</code> on the
+                            content needs no other wait.
                         </td>
                     </tr>
                     <tr>

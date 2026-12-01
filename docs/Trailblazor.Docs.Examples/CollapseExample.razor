@@ -1,0 +1,16 @@
+<TbStack Gap="2">
+    <div>
+        <TbButton Variant="Variant.Outlined" EndIcon="@(_open ? ExampleIcons.ChevronUp : ExampleIcons.ChevronDown)"
+                  aria-expanded="@(_open ? "true" : "false")" aria-controls="trail-notes" OnClick="() => _open = !_open">
+            Trail notes
+        </TbButton>
+    </div>
+    <TbCollapse id="trail-notes" Expanded="_open">
+        <TbText>The trail climbs 600 meters in its first two kilometers, then follows the ridge to the lookout. Bring
+            water: the spring at the halfway mark runs dry by August.</TbText>
+    </TbCollapse>
+</TbStack>
+
+@code {
+    private bool _open;
+}

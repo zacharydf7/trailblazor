@@ -28,6 +28,7 @@ public class TelemetryContractTests : BunitContext
         ["TbKbd"] = "it is a key name inside text",
         ["TbHotkeyEntry"] = "it never fires, and the help that lists it counts itself",
         ["TbLabel"] = "it names another control, which counts itself",
+        ["TbCollapse"] = "the app's button opens and closes it, and the button counts itself",
         ["TbSkeleton"] = "it stands in for content until it loads, and the content counts itself",
         ["TbText"] = "it is text inside other components",
         ["TbTimestamp"] = "it only shows a date",

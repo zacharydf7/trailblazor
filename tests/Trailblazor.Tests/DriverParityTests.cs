@@ -86,6 +86,8 @@ public class DriverParityTests
         ["TbToggleItem"] = "part of TbToggleGroup", ["TbToolbarButton"] = "part of TbToolbar",
         ["TbToolbarSeparator"] = "part of TbToolbar",
         ["TbTreeItem"] = "part of TbTreeView", ["TbTreeItemEnd"] = "part of TbTreeView",
+        ["TbCollapse"] = "the app's button, found by its role and name, opens and closes it, and the button's "
+            + "aria-expanded says whether it's open",
 
         ["TbAppShell"] = "its menu button is a plain button found by its role, and whether the navigation is open "
             + "or collapsed shows on the page",
