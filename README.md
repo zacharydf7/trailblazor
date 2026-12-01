@@ -49,6 +49,7 @@ tests/
   Trailblazor.Testing.Server.Tests/  unit tests of the test clock, in their own project since they need ASP.NET Core
   Trailblazor.Analyzers.Tests/  analyzer tests, on generated code and on a real Razor build
   Trailblazor.BrowserTests/  Playwright browser tests
+  Trailblazor.Benchmarks/    BenchmarkDotNet timings, run by hand (see CONTRIBUTING)
 ```
 
 ## Building

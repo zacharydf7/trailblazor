@@ -371,6 +371,38 @@ change that takes the scroll past the limit is treated like a size over budget: 
 the same commit with the reason. Each run writes its time to the test output, so a margin that's shrinking shows
 before it fails.
 
+## Benchmarks
+
+`tests/Trailblazor.Benchmarks` uses BenchmarkDotNet to time the library's work that needs no browser and to report the
+memory each operation allocates. It isn't a test project, so `dotnet test` skips it, and CI builds it but never runs it:
+no result is checked. Run it by hand in Release before and after a change that may cost time, on the same machine, and
+compare the two:
+
+```shell
+dotnet run -c Release --project tests/Trailblazor.Benchmarks -- --filter "*"
+```
+
+A pattern such as `--filter "*GridItems*"` runs one class, and `--job Short` gives rougher numbers sooner. The results
+go to `BenchmarkDotNet.Artifacts`, which git ignores. The data is generated from a fixed seed, so every run measures
+the same rows.
+
+- `GridItemsBenchmarks`: a data grid given 100,000 rows as `Items` renders a page of 50 with no sort, filter or search
+  (`FirstPage`, the baseline), `Sorted` by text, `Filtered` by a Contains filter, `Searched` for text and `Grouped` by a
+  column. The grid does that work over every row in .NET on each change, so each case's difference from the baseline is
+  its cost.
+- `GridRequestBenchmarks`: `GridRequest.ToResultAsync` sorting, filtering and paging 100,000 rows held in memory, as
+  a `DataProvider` over such rows runs it.
+- `RenderBenchmarks`: a data grid of 1,000 and of 10,000 rows rendered whole, without paging or virtualization, and a
+  tree view of as many items, arranged from a flat list by `ParentKeySelector` and rendered with every item open.
+- `SelectFilterBenchmarks`: one keystroke in the filter of a select with 100,000 options, for a query most options
+  match and for one few match. A select with more than 100 options filters them in .NET and renders the rows in view.
+- `TelemetryBenchmarks`: one count of a control's use, with nothing listening and with a listener that takes every
+  measurement.
+
+The grid and tree render statically with Blazor's `HtmlRenderer`, as a prerendered page does, so their times include
+writing the HTML but none of the browser's work, which `GridManyRowsTests` covers. The select renders in bUnit, as on an
+interactive page.
+
 ## Translations
 
 `src/Trailblazor.Localization/Translations` holds a `Strings.<language>.resx` for each language the

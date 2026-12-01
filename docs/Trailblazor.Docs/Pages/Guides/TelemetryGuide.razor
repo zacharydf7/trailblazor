@@ -832,8 +832,10 @@
 
         <DocsHeading Id="cost-and-turning-it-off" Text="Cost and turning it off" Class="docs-section" />
         <ul>
-            <li>When nothing listens, a count is one check, well under a nanosecond.</li>
-            <li>When something listens, a count costs tens of nanoseconds, far less than a render.</li>
+            <li>On a typical desktop machine, a count costs about 16 nanoseconds and allocates 32 bytes when nothing
+                listens, far less than a render.</li>
+            <li>When something listens, it costs about 34 nanoseconds and the same 32 bytes, plus the listener's own
+                work.</li>
             <li>
                 When nothing listens to the <code>Trailblazor</code> source, or the components are turned off as below,
                 a call to your data starts no span.

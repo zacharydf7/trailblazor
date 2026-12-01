@@ -92,6 +92,8 @@
     <InternalsVisibleTo Include="Trailblazor.Testing" />
     <!-- So a browser test can show a seeded palette's CSS without changing the host app's own palette. -->
     <InternalsVisibleTo Include="Trailblazor.BrowserTests.Client" />
+    <!-- So the benchmarks can time a telemetry count and a select's filter, which have no public entry point. -->
+    <InternalsVisibleTo Include="Trailblazor.Benchmarks" />
   </ItemGroup>
 
 </Project>
