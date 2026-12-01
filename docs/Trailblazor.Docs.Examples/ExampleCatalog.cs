@@ -4604,8 +4604,10 @@ public static class ExampleCatalog
             ],
             Labeling =
             [
-                "A `group` named by `AriaLabel`, or \"Theme\" without one, holding toggle buttons for Light, Dark and "
-                    + "Match the device. `Labels` renames the buttons.",
+                "A `group` named by `AriaLabel` holding toggle buttons for Light, Dark and Match the device. Without "
+                    + "`AriaLabel`, it's named \"Theme\" when it's the picker's only group, and \"Color mode\", or "
+                    + "`Labels.ColorMode`, when `Palettes` or `ShowDensity` adds groups beside it. `Labels` renames "
+                    + "the buttons.",
                 "`Palettes` adds a `group` named \"Palette\", whose buttons are named by their text, and `ShowDensity` "
                     + "one named \"Density\", with Comfortable and Compact. `Labels.Palette` and `Labels.Density` "
                     + "rename the groups, and `Labels.Comfortable` and `Labels.Compact` the density buttons. The "
@@ -4668,7 +4670,8 @@ public static class ExampleCatalog
                 "The palette and density groups are toggle groups too, in both packages: "
                     + "`ToggleGroup(\"Palette\").ChooseAsync(\"Cobalt\")` and "
                     + "`ToggleGroup(\"Density\").ChooseAsync(\"Compact\")` choose, and `Pressed`, or `PressedAsync()` "
-                    + "in Playwright, reads the choice.",
+                    + "in Playwright, reads the choice. With them, the modes' group is "
+                    + "`ToggleGroup(\"Color mode\")`.",
             ],
             Telemetry =
             [

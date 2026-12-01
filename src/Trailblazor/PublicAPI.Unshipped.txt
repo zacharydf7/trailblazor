@@ -660,6 +660,7 @@ const Trailblazor.TbStrings.TextFieldMaskIncomplete = "TextField.MaskIncomplete"
 const Trailblazor.TbStrings.ThemeDark = "Theme.Dark" -> string!
 const Trailblazor.TbStrings.ThemeLight = "Theme.Light" -> string!
 const Trailblazor.TbStrings.ThemePicker = "Theme.Picker" -> string!
+const Trailblazor.TbStrings.ThemeColorMode = "Theme.ColorMode" -> string!
 const Trailblazor.TbStrings.ThemeSystem = "Theme.System" -> string!
 const Trailblazor.TbStrings.ThemePalette = "Theme.Palette" -> string!
 const Trailblazor.TbStrings.ThemeDensity = "Theme.Density" -> string!
@@ -5106,6 +5107,8 @@ Trailblazor.ThemePickerLabels.Comfortable.get -> string?
 Trailblazor.ThemePickerLabels.Comfortable.init -> void
 Trailblazor.ThemePickerLabels.Compact.get -> string?
 Trailblazor.ThemePickerLabels.Compact.init -> void
+Trailblazor.ThemePickerLabels.ColorMode.get -> string?
+Trailblazor.ThemePickerLabels.ColorMode.init -> void
 Trailblazor.TbRangeSlider<TValue>.Labels.get -> Trailblazor.RangeSliderLabels!
 Trailblazor.TbRangeSlider<TValue>.Labels.set -> void
 Trailblazor.TbThemePicker.Labels.get -> Trailblazor.ThemePickerLabels!

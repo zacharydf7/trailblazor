@@ -1876,6 +1876,10 @@ public static class TbStrings
     /// <summary>"Theme": names a theme picker.</summary>
     public const string ThemePicker = "Theme.Picker";
 
+    /// <summary>"Color mode": names the theme picker's group of modes when its palettes or densities sit beside it.
+    /// </summary>
+    public const string ThemeColorMode = "Theme.ColorMode";
+
     /// <summary>"Light": names the theme picker's light choice.</summary>
     public const string ThemeLight = "Theme.Light";
 
@@ -3077,6 +3081,7 @@ public static class TbStrings
         [InPlaceEditorCancel] = "Cancel",
         [InPlaceEditorSaveFailed] = "Couldn't save. Try again.",
         [ThemePicker] = "Theme",
+        [ThemeColorMode] = "Color mode",
         [ThemeLight] = "Light",
         [ThemeDark] = "Dark",
         [ThemeSystem] = "Match the device",

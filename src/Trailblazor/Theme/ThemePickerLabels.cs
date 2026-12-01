@@ -1,9 +1,15 @@
 namespace Trailblazor;
 
 /// <summary>The words a <see cref="TbThemePicker"/> shows and says to screen readers. The picker's own
-/// <c>AriaLabel</c> names its group of modes.</summary>
+/// <c>AriaLabel</c> names its group of modes when it's given; otherwise <see cref="ColorMode"/> does when palettes
+/// or density sit beside the modes.</summary>
 public sealed record ThemePickerLabels
 {
+    /// <summary>Names the group of modes when <c>Palettes</c> or <c>ShowDensity</c> adds groups beside it. Leave it
+    /// null for the app's text for <see cref="TbStrings.ThemeColorMode"/>. The picker's <c>AriaLabel</c> wins over it.
+    /// </summary>
+    public string? ColorMode { get; init; }
+
     /// <summary>Names the light mode's button. Leave it null for the app's text for
     /// <see cref="TbStrings.ThemeLight"/>.</summary>
     public string? Light { get; init; }

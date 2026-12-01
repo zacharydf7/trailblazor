@@ -4,7 +4,7 @@
 @inject IThemeService Theme
 @inject ITbLocalizer Localizer
 
-@if (Palettes is not { Count: > 0 } && !ShowDensity)
+@if (!HasOtherGroups)
 {
     @Modes(AdditionalAttributes, Class, Style)
 }
@@ -46,8 +46,8 @@ else
 @code {
     private bool _loaded;
 
-    /// <summary>The name of the picker's group of modes for screen readers. Defaults to the localizer's "Theme".
-    /// </summary>
+    /// <summary>The name of the picker's group of modes for screen readers. Defaults to the localizer's "Theme", or
+    /// "Color mode" when <see cref="Palettes"/> or <see cref="ShowDensity"/> adds groups beside it.</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
 
@@ -89,6 +89,12 @@ else
 
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
 
+    private bool HasOtherGroups => Palettes is { Count: > 0 } || ShowDensity;
+
+    private string ModesName => HasOtherGroups
+        ? AriaLabel ?? Labels.ColorMode ?? Localizer[TbStrings.ThemeColorMode]
+        : AriaLabel ?? Localizer[TbStrings.ThemePicker];
+
     private string? Busy => !_loaded && (RendererInfo.IsInteractive || AssignedRenderMode is not null) ? "true" : null;
 
     /// <inheritdoc />
@@ -109,7 +115,7 @@ else
     // Nothing is pressed until the picker has read the page, which the head script may have put in a remembered mode.
     private RenderFragment Modes(IReadOnlyDictionary<string, object>? attributes, string? className, string? style) =>
         @<TbToggleGroup TValue="ThemeMode?" @attributes="attributes" aria-busy="@Busy"
-                        AriaLabel="@(AriaLabel ?? Localizer[TbStrings.ThemePicker])"
+                        AriaLabel="@ModesName"
                         Value="@(_loaded ? Theme.Mode : null)" ValueChanged="(ThemeMode? mode) => ChooseAsync(mode)"
                         Size="Size" Class="@className" Style="@style">
             <TbToggleItem TValue="ThemeMode?" Value="ThemeMode.Light" Icon="BuiltInIcons.Sun"
