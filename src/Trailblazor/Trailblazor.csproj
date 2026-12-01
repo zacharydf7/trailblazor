@@ -44,6 +44,8 @@
 
   <Target Name="BundleStylesheets" BeforeTargets="ResolveProjectStaticWebAssets" Inputs="@(BundledStylesheet)"
           Outputs="wwwroot\trailblazor.bundle.css">
+    <Error Condition="$([System.IO.File]::ReadAllText(%(BundledStylesheet.FullPath)).Contains('\'))"
+           Text="%(BundledStylesheet.Filename).css can't contain backslashes: MSBuild turns them into slashes on Linux." />
     <!-- One item per file, escaped so the CSS's semicolons don't split it into several items. -->
     <ItemGroup>
       <_BundleLine Include="$([MSBuild]::Escape($([System.IO.File]::ReadAllText(%(BundledStylesheet.FullPath)).TrimEnd())))" />

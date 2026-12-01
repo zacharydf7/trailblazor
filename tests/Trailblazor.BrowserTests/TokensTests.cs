@@ -334,8 +334,15 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
         var page = await OpenAsync(browser, "/tokens");
         var (_, token, html, property, expected) = ComponentTokens.Single(entry => entry.Name == name);
 
+        // A data grid links its own stylesheet as it renders; markup written here has to link it itself.
         var value = await page.EvaluateAsync<string>("""
-            ([token, html, property]) => {
+            async ([token, html, property]) => {
+                if (html.includes('tb-data-grid')) {
+                    const link = document.head.appendChild(document.createElement('link'));
+                    link.rel = 'stylesheet';
+                    link.href = '/_content/Trailblazor/data-grid.css';
+                    await new Promise(resolve => link.addEventListener('load', resolve));
+                }
                 const host = document.querySelector('main').appendChild(document.createElement('div'));
                 host.style.setProperty(token, '37px');
                 host.innerHTML = html;
