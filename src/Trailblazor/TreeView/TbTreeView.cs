@@ -1378,29 +1378,36 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         return [.. nodes.Where(node => !node.Ancestors().Any(nodes.Contains))];
     }
 
-    private async Task<MoveCheck> CheckDropAsync(IReadOnlyList<TreeNode<TItem>> sources, TreeNode<TItem> target,
-        TreeMovePosition position)
+    // Whether the move is allowed, and whether CanMove refused it rather than the tree's own rules.
+    private async Task<(MoveCheck Check, bool AppRefused)> CheckDropAsync(IReadOnlyList<TreeNode<TItem>> sources,
+        TreeNode<TItem> target, TreeMovePosition position)
     {
         // A row with no value can't be named to the app as the place a move goes, and a place the tree doesn't allow
         // is refused without a reason, as there is nothing the user could change.
         if (sources.Count == 0 || !sources.All(CanDragRow) || !HasValue(target) || !Allows(position))
         {
-            return new(false);
+            return (new(false), false);
         }
 
         // Beside or inside one of its own descendants, an item would move into itself.
         if (sources.Any(source => source == target || target.Ancestors().Contains(source)))
         {
-            return MoveCheck.Refuse(Labels.CantMoveIntoItself ?? Localizer[TbStrings.TreeViewCantMoveIntoItself]);
+            return (MoveCheck.Refuse(Labels.CantMoveIntoItself ?? Localizer[TbStrings.TreeViewCantMoveIntoItself]),
+                false);
         }
 
-        return CanMove is null ? MoveCheck.Allow
-            : await CanMove(new([.. sources.Select(source => source.Item)], target.Item, position));
+        if (CanMove is null)
+        {
+            return (MoveCheck.Allow, false);
+        }
+
+        var check = await CanMove(new([.. sources.Select(source => source.Item)], target.Item, position));
+        return (check, !check.Allowed);
     }
 
-    private Task<MoveCheck> OnDragOverAsync(string[] ids, string targetId, TreeMovePosition position) =>
-        _byId.TryGetValue(targetId, out var target) ? CheckDropAsync(NodesOf(ids), target, position)
-            : Task.FromResult(new MoveCheck(false));
+    private async Task<MoveCheck> OnDragOverAsync(string[] ids, string targetId, TreeMovePosition position) =>
+        _byId.TryGetValue(targetId, out var target) ? (await CheckDropAsync(NodesOf(ids), target, position)).Check
+            : new MoveCheck(false);
 
     // A drop arrives as an event on the tree rather than a script call, so a bUnit test can raise it too.
     private Task OnDropAsync(TreeDropEventArgs args) => CountedAsync(async () =>
@@ -1416,10 +1423,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private async Task MoveByKeyAsync(TreeNode<TItem> node, string key)
     {
         string? refusal = null;
-        var targets = KeyTargets(node, key);
-        foreach (var (target, position) in targets)
+        var appRefused = false;
+        foreach (var (target, position) in KeyTargets(node, key))
         {
-            var check = await CheckDropAsync([node], target, position);
+            var (check, byApp) = await CheckDropAsync([node], target, position);
             if (check.Allowed)
             {
                 await ApplyMoveAsync([node], target, position, keepFocus: true);
@@ -1427,9 +1434,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             }
 
             refusal ??= check.Reason;
+            appRefused |= byApp;
         }
 
-        if (targets.Count > 0)
+        if (appRefused)
         {
             Telemetry.Used(TelemetryName, "refuse");
         }
@@ -1475,10 +1483,14 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private async Task DropAsync(IReadOnlyList<TreeNode<TItem>> sources, TreeNode<TItem> target,
         TreeMovePosition position, bool keepFocus)
     {
-        var check = await CheckDropAsync(sources, target, position);
+        var (check, appRefused) = await CheckDropAsync(sources, target, position);
         if (!check.Allowed)
         {
-            Telemetry.Used(TelemetryName, "refuse");
+            if (appRefused)
+            {
+                Telemetry.Used(TelemetryName, "refuse");
+            }
+
             if (check.Reason is { } reason)
             {
                 Announcer.Polite(reason);

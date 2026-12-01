@@ -1226,15 +1226,16 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
         if (OnBlur.HasDelegate || commits)
         {
-            withEvents["ontbfocusleave"] = EventCallback.Factory.Create<FieldFocusEventArgs>(this, crossing =>
+            withEvents["ontbfocusleave"] = EventCallback.Factory.Create<FieldFocusEventArgs>(this, async crossing =>
             {
                 if (!crossing.CrossesField)
                 {
-                    return Task.CompletedTask;
+                    return;
                 }
 
+                await EditSettledAsync();
                 CommitEdit();
-                return OnBlur.InvokeAsync(new() { Type = "blur" });
+                await OnBlur.InvokeAsync(new() { Type = "blur" });
             });
         }
 
@@ -1243,6 +1244,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     // A field that updates its value while the user edits, with no commit event of its own, commits on being left.
     private protected virtual bool CommitsOnLeaving => false;
+
+    // Finishes taking what the user edited before focus left, so leaving commits it too.
+    private protected virtual Task EditSettledAsync() => Task.CompletedTask;
 
     // Marks the root disabled, read-only or required, so testing helpers can read it whatever parts the field has.
     private IReadOnlyDictionary<string, object>? WithStates(IReadOnlyDictionary<string, object>? attributes)

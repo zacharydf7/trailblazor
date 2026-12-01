@@ -133,6 +133,8 @@
         await SetTypedTextAsync(code);
         if (completes)
         {
+            // A complete code is committed, as the app may act on it before the field is left.
+            CommitEdit();
             await OnComplete.InvokeAsync(code);
         }
     }

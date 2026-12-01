@@ -81,22 +81,28 @@ public class FieldTelemetryTests : BunitContext
     }
 
     [Fact]
-    public async Task TextField_ShouldCountNothingForAFormReset_WhenTheUserChangedItFirst()
+    public async Task TextField_ShouldCountNothingForAFormResetAndCountTypingAfterIt_WhenTheResetCutTypingShort()
     {
         var cut = Render<TbForm>(form => form.Add(each => each.ChildContent, builder =>
         {
             builder.OpenComponent<TbTextField<string>>(0);
             builder.AddAttribute(1, nameof(TbTextField<string>.Label), "Trail");
             builder.AddAttribute(2, nameof(TbTextField<string>.Value), "Pine");
-            builder.AddAttribute(3, nameof(TbTextField<string>.TelemetryName), "trail-name");
+            builder.AddAttribute(3, nameof(TbTextField<string>.UpdateOnInput), true);
+            builder.AddAttribute(4, nameof(TbTextField<string>.TelemetryName), "trail-name");
             builder.CloseComponent();
         }));
-        await cut.Tb().TextField("Trail").EnterAsync("Cedar");
+        var field = cut.Tb().TextField("Trail");
+        await field.EnterAsync("Cedar");
+        await cut.Find("input").InputAsync(new ChangeEventArgs { Value = "Oak" });
 
         await cut.InvokeAsync(() => cut.Instance.ResetAsync());
-
         Assert.Equal("Pine", cut.Find("input").GetAttribute("value"));
         Assert.Single(_telemetry.Used("trail-name"));
+        // The reset ends the typing it cut short, so typing Cedar again changes Pine, the value the reset left.
+        await field.EnterAsync("Cedar");
+
+        Assert.Equal(2, _telemetry.Used("trail-name", "change").Count);
     }
 
     [Fact]
@@ -121,6 +127,21 @@ public class FieldTelemetryTests : BunitContext
         Assert.Equal("Use three letters or fewer.", cut.Tb().TextField("Trail").Error);
         Assert.Single(_telemetry.Used("trail-name", "change"));
         Assert.Empty(_telemetry.Failed("trail-name"));
+    }
+
+    [Fact]
+    public async Task CodeField_ShouldCountACompleteCodeOnce_WhenItIsTypedAndTheFieldIsLeftLater()
+    {
+        var cut = Render<TbCodeField>(field => field.Add(each => each.Label, "Verification code")
+            .Add(each => each.TelemetryName, "sign-in-code"));
+        var input = cut.Find("[data-part=input]");
+
+        await input.InputAsync(new ChangeEventArgs { Value = "12" });
+        await input.InputAsync(new ChangeEventArgs { Value = "123456" });
+        Assert.Single(_telemetry.Used("sign-in-code", "change"));
+        await input.ChangeAsync(new ChangeEventArgs { Value = "123456" });
+
+        Assert.Single(_telemetry.Used("sign-in-code", "change"));
     }
 
     [Fact]
@@ -200,6 +221,25 @@ public class FieldTelemetryTests : BunitContext
         await editor.EnterAsync("<p>Muddy</p>");
         await editor.EnterAsync("<p>Muddy by the bridge</p>");
         Assert.Empty(_telemetry.Used("trail-story"));
+        await editor.LeaveAsync();
+
+        Assert.Single(_telemetry.Used("trail-story", "change"));
+    }
+
+    [Fact]
+    public async Task RichTextEditor_ShouldCountTheLastUpdateWithTheLeave_WhenItArrivesWhileTheParentStillStoresOne()
+    {
+        var stored = new TaskCompletionSource();
+        var cut = Render<TbRichTextEditor>(editor => editor.Add(each => each.Label, "Story")
+            .Add(each => each.UpdateOnInput, true).Add(each => each.TelemetryName, "trail-story")
+            .Add(each => each.ValueChanged, (string _) => stored.Task));
+        var editor = cut.Tb().RichTextEditor("Story");
+
+        var first = editor.EnterAsync("<p>Muddy</p>");
+        var last = editor.EnterAsync("<p>Muddy by the bridge</p>");
+        var leave = editor.LeaveAsync();
+        stored.SetResult();
+        await Task.WhenAll(first, last, leave);
         await editor.LeaveAsync();
 
         Assert.Single(_telemetry.Used("trail-story", "change"));

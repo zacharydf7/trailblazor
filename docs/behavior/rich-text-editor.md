@@ -141,7 +141,7 @@ Familiar apps: Google Docs, Word for the web, Gmail's compose box, Outlook's mes
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, each value the editor sends on being left counts one `change`; with `UpdateOnInput`, the values it sends while the user types count as one `change` when focus leaves the editor. `FieldTelemetryTests.RichTextEditor_ShouldCountEachValueItSends_WhenItSendsOnlyOnLeaving`, `FieldTelemetryTests.RichTextEditor_ShouldCountItsUpdatesOnce_WhenItUpdatesOnInputAndTheUserLeaves`
+- [x] With a `TelemetryName`, each value the editor sends on being left counts one `change`; with `UpdateOnInput`, the values it sends while the user types count as one `change` when focus leaves the editor. `FieldTelemetryTests.RichTextEditor_ShouldCountEachValueItSends_WhenItSendsOnlyOnLeaving`, `FieldTelemetryTests.RichTextEditor_ShouldCountItsUpdatesOnce_WhenItUpdatesOnInputAndTheUserLeaves`, `FieldTelemetryTests.RichTextEditor_ShouldCountTheLastUpdateWithTheLeave_WhenItArrivesWhileTheParentStillStoresOne`
 
 ## Not applicable
 

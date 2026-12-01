@@ -269,17 +269,8 @@ public class TelemetryUseContractTests : BunitContext
 
     private static Dictionary<string, object> ParametersOf(Type component)
     {
-        var parameters = new Dictionary<string, object> { [nameof(TbButton.TelemetryName)] = Name };
-        if (ComponentContractTests.Setup.TryGetValue(component, out var setup))
-        {
-            parameters[setup.Name] = setup.Value;
-        }
-
-        foreach (var (name, value) in ComponentContractTests.RequiredParameters(component))
-        {
-            parameters[name] = value;
-        }
-
+        var parameters = ValueContractTests.BaseParameters(component);
+        parameters[nameof(TbButton.TelemetryName)] = Name;
         foreach (var (name, value) in Content.GetValueOrDefault(component) ?? [])
         {
             parameters[name] = value;

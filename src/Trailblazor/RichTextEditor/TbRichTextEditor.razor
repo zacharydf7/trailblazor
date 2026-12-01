@@ -255,6 +255,9 @@
     private readonly List<string> _echoes = [];
     // The ValueChanged now running; the parent gets one at a time, so it can't store an older value after a newer one.
     private Task? _delivering;
+    // The values taken from the script and not yet delivered, which leaving the editor waits for, since the script
+    // sends the last one as focus leaves.
+    private readonly List<Task> _takes = [];
     private string? _parameterValue;
     private object? _sentOptions;
     private bool _disposed;
@@ -730,6 +733,10 @@
 
     private protected override bool CommitsOnLeaving => UpdateOnInput;
 
+    // A take that fails is reported by its own handler, so the commit only waits for it.
+    private protected override async Task EditSettledAsync() => await Task.WhenAll(_takes.ToList())
+        .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+
     // Paragraphs with no text are still empty. Each check of a form asks again, so the last answer is kept.
     private protected override bool IsMissing(string? value)
     {
@@ -955,8 +962,22 @@
         await TakeAsync(html, RichTextDocument.Parse(html, Schema).ToHtml(), load: false);
     }
 
-    // The script holds the canonical value, loaded when it differs from what it sent or when the source changed it.
     private async Task TakeAsync(string? html, string canonical, bool load)
+    {
+        var take = TakeCoreAsync(html, canonical, load);
+        _takes.Add(take);
+        try
+        {
+            await take;
+        }
+        finally
+        {
+            _takes.Remove(take);
+        }
+    }
+
+    // The script holds the canonical value, loaded when it differs from what it sent or when the source changed it.
+    private async Task TakeCoreAsync(string? html, string canonical, bool load)
     {
         _sent = canonical;
         if ((load || canonical != html) && _handle is not null)

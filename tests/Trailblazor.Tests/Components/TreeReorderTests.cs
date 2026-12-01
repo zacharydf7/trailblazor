@@ -184,6 +184,20 @@ public class TreeReorderTests : BunitContext
         Assert.Equal(moves ? 1 : 0, _drops.Count);
     }
 
+    [Fact]
+    public async Task Keys_ShouldCountNoRefusal_WhenTheTreesOwnRulesRefuseTheMove()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 2)
+            .Add(tree => tree.MovePositions, TreeMovePositions.Before | TreeMovePositions.After)
+            .Add(tree => tree.TelemetryName, "places"));
+
+        await cut.InvokeAsync(() => Events().OnKey("6", "Indent", false, false));
+
+        Assert.Empty(_drops);
+        Assert.Empty(telemetry.Used("places"));
+    }
+
     [Theory]
     [InlineData(TreeMovePositions.All, "before inside after")]
     [InlineData(TreeMovePositions.Before | TreeMovePositions.After, "before after")]
