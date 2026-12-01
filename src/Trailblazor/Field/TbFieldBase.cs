@@ -285,8 +285,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     private protected string FieldId => field ??= $"tb-field-{ElementIds.For(Services).Next()}";
 
-    // An id given to the field names its control, so the label, styles, scripts and tests using it reach the control.
-    private protected string InputId => IdOfControl ?? $"{FieldId}-input";
+    /// <summary>The id for the field's input, which the label's <c>for</c> names. It's the <c>id</c> given to the
+    /// field, so styles, scripts and tests that use it reach the input, or one the field makes when none is given.</summary>
+    protected string InputId => IdOfControl ?? $"{FieldId}-input";
 
     // A field with two controls, such as a range, keeps an id on its root. Groups do too, since their roots don't use
     // RootAttributes.
@@ -386,13 +387,14 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // "Clear", since a name holding the label would also match a test looking the field up by its label.
     private protected string? ClearDescribedBy => ShownLabel is null ? null : LabelId;
 
-    // The consumer's input attributes, marked for focus when asked, which the library's autofocus script, dialogs and
-    // focus scopes look for. It isn't the native autofocus, which browsers act on even where a closed dialog or a
-    // focus scope should place focus. A field with several controls marks one itself: a group its root, a range its
-    // first part.
-    // While a check runs on a field that shows its status, the input is marked busy, as its validity is about to
-    // change.
-    private protected IReadOnlyDictionary<string, object>? ControlAttributes =>
+    // The autofocus mark is what the library's autofocus script, dialogs and focus scopes look for. It isn't the native
+    // autofocus, which browsers act on even where a closed dialog or a focus scope should place focus. A field with
+    // several controls marks one itself: a group its root, a range its first part.
+    /// <summary>The attributes for the field's input: <see cref="InputAttributes"/>; any attributes only an input
+    /// takes, such as <c>autocomplete</c>, that are written on the field; the mark <see cref="AutoFocus"/> needs;
+    /// and <c>aria-busy</c> while a <see cref="ValidationAsync"/> check runs with
+    /// <see cref="ShowValidationStatus"/>. Spread them on the input before its own attributes.</summary>
+    protected IReadOnlyDictionary<string, object>? ControlAttributes =>
         ShownStatus is FieldValidationStatus.Checking
             ? new Dictionary<string, object>(_controlAttributes ?? new Dictionary<string, object>())
             {
@@ -437,18 +439,29 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     private protected string RequiredId => $"{FieldId}-required";
 
-    private protected string? DescribedWithRequired(string? describedBy) =>
+    /// <summary>The ids in <paramref name="describedBy"/>, followed by the id of <see cref="RequiredDescription"/>
+    /// while the field is required.</summary>
+    /// <param name="describedBy">The ids the input is described by otherwise, such as
+    /// <see cref="InputDescribedBy"/>.</param>
+    protected string? DescribedWithRequired(string? describedBy) =>
         !IsRequired ? describedBy : describedBy is null ? RequiredId : $"{describedBy} {RequiredId}";
 
     // The input attributes come first, so ours win; where ours are empty the consumer's still apply.
     private protected object? InputNameAttribute => _inputName ?? InputAttributes?.GetValueOrDefault("name");
+
+    /// <summary>The <c>name</c> for the field's input, so a static form posts its value: the path of the property
+    /// bound with <c>@bind-Value</c>, or else the <c>name</c> in <see cref="InputAttributes"/>.</summary>
+    protected string? InputName => InputNameAttribute?.ToString();
 
     // Radios group by their shared name; only a static form post needs that name to be the bound field path.
     private protected string RadioGroupName => (RendererInfo.IsInteractive
         ? InputAttributes?.GetValueOrDefault("name")?.ToString()
         : InputNameAttribute?.ToString()) ?? FieldId;
 
-    private protected string? InputDescribedBy =>
+    /// <summary>The ids for the input's <c>aria-describedby</c>: the helper text, the validation status and the
+    /// messages while each shows, then any <c>aria-describedby</c> in <see cref="InputAttributes"/>. Null when there
+    /// are none.</summary>
+    protected string? InputDescribedBy =>
         (DescribedBy, InputAttributes?.GetValueOrDefault("aria-describedby")) switch
         {
             (null, var theirs) => theirs as string,
@@ -479,8 +492,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     private List<string> OwnMessages => ParentError is null ? _messages : [ParentError, .. _messages];
 
-    // Whether the field looks invalid: it has a message, or the parent marked it so.
-    private protected bool ShowsInvalid => Errors.Count > 0 || Invalid;
+    /// <summary>Whether the field shows as invalid: it has a message to show, or the parent set
+    /// <see cref="Invalid"/>. Set <c>aria-invalid="true"</c> on the input while this is true.</summary>
+    protected bool ShowsInvalid => Errors.Count > 0 || Invalid;
 
     // What counts as no value for Required: null, blank text or an empty list.
     private protected virtual bool IsMissing(TValue? value) => value switch
@@ -491,7 +505,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         _ => false,
     };
 
-    private protected bool IsRequired => Required || _modelRequired is not null;
+    /// <summary>Whether the field is required, through <see cref="Required"/> or a <see cref="RequiredAttribute"/> on
+    /// its bound property, as <see cref="Required"/> describes. Set <c>aria-required="true"</c> on the input, where its
+    /// role allows, while this is true.</summary>
+    protected bool IsRequired => Required || _modelRequired is not null;
 
     // A list field clears to an empty list, which [Required] accepts; one that clears to null overrides this.
     private protected virtual bool ClearsToEmptyList =>
@@ -712,11 +729,21 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private protected string CountedMessage(string key, int count) => string.Format(CultureInfo.CurrentCulture,
         Localizer.Plural(key, count), ShownLabel ?? Localizer[TbStrings.FieldUnnamed], count);
 
+    /// <summary>Takes a value the user gave the field: raises <see cref="ValueChanged"/>, checks the new value and
+    /// reads out any new message, and tells the surrounding <see cref="EditForm"/> the field changed. With a
+    /// <see cref="TelemetryName"/>, the change counts in <c>trailblazor.control.used</c> as <paramref name="edit"/>
+    /// says. A value that <c>Equals</c> the current one raises nothing.</summary>
+    /// <param name="value">The new value.</param>
+    /// <param name="edit">Whether the user finished the change (<see cref="ValueEdit.Committed"/>), is still
+    /// making it (<see cref="ValueEdit.Ongoing"/>), or made one that isn't counted as a change
+    /// (<see cref="ValueEdit.Uncounted"/>).</param>
+    protected Task SetValueAsync(TValue? value, ValueEdit edit = ValueEdit.Committed) =>
+        SetValueAsync(value, null, edit);
+
     // Typed text, from a field that updates as the user types, stays with the value it was typed for.
-    private protected async Task SetValueAsync(TValue? value, string? typedText = null,
-        ValueEdit edit = ValueEdit.Committed)
+    private async Task SetValueAsync(TValue? value, string? typedText, ValueEdit edit)
     {
-        CountChange(value, typedText is null ? edit : ValueEdit.Ongoing);
+        CountChange(value, edit);
         (_typedText, _typedValue) = (typedText, value);
         if (_parseError is null && EqualityComparer<TValue>.Default.Equals(value, Value))
         {
@@ -768,8 +795,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
     }
 
-    // Ends the user's ongoing edit, such as a slider's drag when the thumb is let go, counting it as one change.
-    private protected void CommitEdit() => CountChange(Value, ValueEdit.Committed);
+    /// <summary>Ends the user's edit made through <see cref="ValueEdit.Ongoing"/> changes, such as a slider's drag when
+    /// the thumb is let go, and counts it as one change, unless the value is back where the edit began.</summary>
+    protected void CommitEdit() => CountChange(Value, ValueEdit.Committed);
 
     // Runs once the app has a new value, before the field validates it and counts the commit, such as to raise a
     // callback that goes with the value.
@@ -810,7 +838,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     {
         if (parse && TryParse(text, out var value, out _))
         {
-            await SetValueAsync(value, text);
+            await SetValueAsync(value, text, ValueEdit.Ongoing);
         }
         else if (_unparsedText is not null)
         {
@@ -1339,7 +1367,9 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
 
     private protected bool IsDisposed => _disposed;
 
-    /// <inheritdoc />
+    /// <summary>Takes the field out of its form and stops its checks. A derived field that cleans up in a
+    /// <c>DisposeAsync</c> of its own must call this one from it: a field left in its form still counts toward the
+    /// form's validity and changes, and Blazor calls only <c>DisposeAsync</c> when a component has both.</summary>
     public void Dispose()
     {
         _disposed = true;

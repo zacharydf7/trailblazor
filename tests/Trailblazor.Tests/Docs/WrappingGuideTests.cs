@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Docs;
 
@@ -93,6 +94,66 @@ public class WrappingGuideTests : DocsTest
         var label = typeof(AppTextField).GetProperty(nameof(AppTextField.Label))!;
 
         Assert.True(label.IsDefined(typeof(Microsoft.AspNetCore.Components.EditorRequiredAttribute), false));
+    }
+
+    [Fact]
+    public async Task AppColorField_ShouldShowTheModelsMessageWithTheFieldsMarks_WhenTheFormIsSubmittedWithoutAColor()
+    {
+        var cut = Render<AppColorFieldExample>();
+        var input = cut.Find("input[type=color]");
+        Assert.Equal(input.Id, cut.Find("label").GetAttribute("for"));
+        Assert.Equal("_trail.Color", input.GetAttribute("name"));
+        Assert.Null(input.GetAttribute("aria-required"));
+        Assert.NotNull(cut.Find(".tb-field__required"));
+        var required = cut.Find("span[hidden][id$=-required]");
+
+        await cut.Find("form").SubmitAsync();
+
+        input = cut.Find("input[type=color]");
+        Assert.Equal("Pick a color for the trail.", cut.Find("[data-part=message]").TextContent.Trim());
+        Assert.Equal("true", input.GetAttribute("aria-invalid"));
+        Assert.Equal($"{cut.Find("[data-part=helper]").Id} {cut.Find("[data-part=error]").Id} {required.Id}",
+            input.GetAttribute("aria-describedby"));
+        Assert.Empty(cut.Find("output").TextContent);
+    }
+
+    [Fact]
+    public async Task AppColorField_ShouldShowTheMessageAtOnce_WhenTheUserPicksAColorTheModelDenies()
+    {
+        var cut = Render<AppColorFieldExample>();
+
+        await cut.Find("input[type=color]").ChangeAsync(new() { Value = "#ffffff" });
+
+        Assert.Equal("White doesn't show on the map.", cut.Find("[data-part=message]").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task AppColorField_ShouldBindSaveAndCountTheChange_WhenTheUserPicksAColor()
+    {
+        var telemetry = this.CollectTelemetry();
+        var cut = Render<AppColorFieldExample>();
+
+        await cut.Find("input[type=color]").ChangeAsync(new() { Value = "#2e7d32" });
+        await cut.Find("form").SubmitAsync();
+
+        Assert.Equal("Saved #2e7d32.", cut.Find("output").TextContent);
+        Assert.Equal("#2e7d32", cut.Find("input[type=color]").GetAttribute("value"));
+        var use = Assert.Single(telemetry.Used("trail-color"));
+        Assert.Equal(("change", "AppColorField"), (use.Action, use.Component));
+    }
+
+    [Fact]
+    public void AppColorField_ShouldPostItsValueFromAHiddenInput_WhenReadOnly()
+    {
+        var color = "#2e7d32";
+        var cut = Render<AppColorField>(parameters => parameters.Add(field => field.Label, "Trail color")
+            .Add(field => field.Value, color).Add(field => field.ReadOnly, true)
+            .Add(field => field.ValueExpression, () => color));
+
+        var hidden = cut.Find("input[type=hidden]");
+
+        Assert.True(cut.Find("input[type=color]").HasAttribute("disabled"));
+        Assert.Equal(("color", "#2e7d32"), (hidden.GetAttribute("name"), hidden.GetAttribute("value")));
     }
 
     // A wrapper that adds no markup of its own, around a component the testing helpers can drive.

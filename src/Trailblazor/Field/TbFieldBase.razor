@@ -3,6 +3,14 @@
 @inherits TbComponentBase
 
 @code {
+    /// <summary>Draws the field around <paramref name="input"/>, as the library's text fields are drawn: the label,
+    /// whose <c>for</c> names <see cref="InputId"/>, the box holding the input, then the helper text, the validation
+    /// status and the messages. The root takes the attributes given to the field, apart from the <c>id</c>, which
+    /// names the input, and gets <c>tb-field--disabled</c>, <c>tb-field--readonly</c> or <c>tb-field--invalid</c>
+    /// when the field is disabled, read only or invalid, and <c>data-required</c> when it's required.</summary>
+    /// <param name="input">The field's input, which takes <see cref="InputId"/> as its id.</param>
+    protected RenderFragment Layout(RenderFragment input) => Layout(null, input, null, null);
+
     // The label, the box with the input and its slots, then the helper text and messages, shared by the text fields.
     // `before` and `after` sit at the box's edges, outside the Start and End content.
     private protected RenderFragment Layout(FieldClasses? classes, RenderFragment input, RenderFragment? start,
@@ -55,9 +63,11 @@
             }
         </text>;
 
-    // A group or grid can't carry aria-required, so hidden text describes it as required instead. Keeping that text out
-    // of the label leaves its name, which test helpers match, unchanged.
-    private protected RenderFragment RequiredDescription =>
+    // Keeping the text out of the label leaves its name, which test helpers match, unchanged.
+    /// <summary>Hidden text saying the field is required, drawn only while <see cref="IsRequired"/> is true. Render it
+    /// beside an input whose role can't carry <c>aria-required</c>, such as a color input, and name it with
+    /// <see cref="DescribedWithRequired"/>, as the library's groups and grids do.</summary>
+    protected RenderFragment RequiredDescription =>
         @<text>
             @if (IsRequired)
             {

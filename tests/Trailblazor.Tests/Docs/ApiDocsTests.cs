@@ -202,6 +202,18 @@ public class ApiDocsTests
     }
 
     [Fact]
+    public void Describe_ShouldLeaveOutTheOverridesOfBlazorsMethods_WhenGivenTheFieldBase()
+    {
+        var field = ApiDocs.Describe(typeof(TbFieldBase<>));
+
+        var derived = Assert.Single(field.Groups, group => group.Name == "For derived classes").Members;
+        Assert.Equal(["InputId", "ControlAttributes", "InputName", "InputDescribedBy", "ShowsInvalid", "IsRequired",
+            "RequiredDescription", "DescribedWithRequired", "SetValueAsync", "CommitEdit", "Layout"],
+            derived.Select(member => member.ShortName));
+        Assert.All(derived, member => Assert.NotEmpty(member.Description));
+    }
+
+    [Fact]
     public void Describe_ShouldLinkACrossReference_WhenItsTargetHasATable()
     {
         var items = ApiDocs.Describe(typeof(TbDataGrid<>)).Members.Single(member => member.Name == "Items");

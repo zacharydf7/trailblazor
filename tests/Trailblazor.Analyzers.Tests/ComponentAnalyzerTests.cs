@@ -448,6 +448,22 @@ public class ComponentAnalyzerTests
     }
 
     [Fact]
+    public async Task ComponentAnalyzer_ShouldReportNoFieldLabel_WhenAnAppsOwnFieldHasNoLabel()
+    {
+        var ids = await IdsAsync("""
+            __builder.OpenComponent<ColorField>(0);
+            __builder.CloseComponent();
+            """, """
+            public class ColorField : TbFieldBase<string>
+            {
+                public override ValueTask FocusAsync(bool preventScroll = false) => ValueTask.CompletedTask;
+            }
+            """);
+
+        Assert.Equal(["TB004"], ids);
+    }
+
+    [Fact]
     public async Task ComponentAnalyzer_ShouldReportNoFieldLabel_WhenASelectIsGivenOnlyAnId()
     {
         var ids = await IdsAsync("""

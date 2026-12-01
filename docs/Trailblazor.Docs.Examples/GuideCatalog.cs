@@ -71,7 +71,11 @@ public static class GuideCatalog
         new("guides/plain-and-helpers", "Plain bUnit and Playwright, and the helpers",
             "Common testing tasks in plain bUnit and Playwright beside the helpers, and what the helpers add."),
         new("guides/wrapping", "Wrapping components",
-            "Give a component your app's defaults in a wrapper of your own, and pass everything else through."),
+            "Give a component your app's defaults in a wrapper of your own and pass everything else through, or build "
+                + "your own field around any input.")
+        {
+            Api = [typeof(TbFieldBase<>)],
+        },
         new("guides/coming-from-another-library", "Coming from another library",
             "Move pages over from another Blazor component library: the components, services, parameters, values, "
                 + "theme settings and icon names that differ, and the build warnings that catch habits carried over."),

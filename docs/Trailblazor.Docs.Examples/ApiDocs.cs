@@ -106,7 +106,7 @@ public static partial class ApiDocs
     }
 
     // An abstract base such as TbDialogContent is used through the protected members a derived class reads or
-    // overrides; those that ComponentBase declares belong to Blazor, not the library.
+    // overrides; those that ComponentBase declares belong to Blazor, even where the library overrides them.
     private static IReadOnlyList<ApiMember> Protected(Type type, NullabilityInfoContext nullability, string id)
     {
         const BindingFlags declared = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -117,7 +117,8 @@ public static partial class ApiDocs
             .. type.GetProperties(declared).Where(property => Inherited(property.GetMethod) && Ours(property))
                 .OrderBy(property => property.MetadataToken)
                 .Select(property => InterfaceProperty(property, nullability, id)),
-            .. Methods(type.GetMethods(declared).Where(method => Inherited(method) && Ours(method)), id),
+            .. Methods(type.GetMethods(declared)
+                .Where(method => Inherited(method) && Ours(method.GetBaseDefinition())), id),
         ];
     }
 
@@ -259,8 +260,9 @@ public static partial class ApiDocs
     private static readonly Dictionary<Type, Type> Closed = new()
     {
         [typeof(TbDialogContentHost<,>)] = typeof(TbDialogContentHost<RenameDialog, string>),
-        // An abstract base is read through a dialog that derives from it.
+        // An abstract base is read through a class that derives from it.
         [typeof(TbDialogContent<>)] = typeof(RenameDialog),
+        [typeof(TbFieldBase<>)] = typeof(AppColorField),
     };
 
     // Generic components are made concrete with object, or int where the type must be a struct, since their defaults

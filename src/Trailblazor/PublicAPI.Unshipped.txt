@@ -9782,3 +9782,18 @@ Trailblazor.TbAiPrompt.Revise.get -> System.Func<Trailblazor.AiPromptRequest!, S
 Trailblazor.TbAiPrompt.Revise.set -> void
 Trailblazor.TbRichTextEditor.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Trailblazor.TbRichTextEditor.End.set -> void
+Trailblazor.TbFieldBase<TValue>.CommitEdit() -> void
+Trailblazor.TbFieldBase<TValue>.ControlAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Trailblazor.TbFieldBase<TValue>.DescribedWithRequired(string? describedBy) -> string?
+Trailblazor.TbFieldBase<TValue>.InputName.get -> string?
+Trailblazor.TbFieldBase<TValue>.RequiredDescription.get -> Microsoft.AspNetCore.Components.RenderFragment!
+Trailblazor.TbFieldBase<TValue>.InputDescribedBy.get -> string?
+Trailblazor.TbFieldBase<TValue>.InputId.get -> string!
+Trailblazor.TbFieldBase<TValue>.IsRequired.get -> bool
+Trailblazor.TbFieldBase<TValue>.Layout(Microsoft.AspNetCore.Components.RenderFragment! input) -> Microsoft.AspNetCore.Components.RenderFragment!
+Trailblazor.TbFieldBase<TValue>.SetValueAsync(TValue? value, Trailblazor.ValueEdit edit = Trailblazor.ValueEdit.Committed) -> System.Threading.Tasks.Task!
+Trailblazor.TbFieldBase<TValue>.ShowsInvalid.get -> bool
+Trailblazor.ValueEdit
+Trailblazor.ValueEdit.Committed = 0 -> Trailblazor.ValueEdit
+Trailblazor.ValueEdit.Ongoing = 1 -> Trailblazor.ValueEdit
+Trailblazor.ValueEdit.Uncounted = 2 -> Trailblazor.ValueEdit

@@ -1,0 +1,25 @@
+@inherits TbFieldBase<string>
+
+@* A color input can't be read only, so a read-only field turns it off, as a file upload does, and posts its value
+   from a hidden input, since a static form leaves out a disabled one. With no value it shows black, and picking black
+   then raises no change, so the text beside it says when no color is picked yet. It can't carry aria-required either,
+   so the hidden required text describes it instead. *@
+@Layout(@<text>
+    <input @ref="_input" @attributes="ControlAttributes" type="color" id="@InputId" name="@InputName" value="@Value"
+           disabled="@(Disabled || ReadOnly)" aria-invalid="@(ShowsInvalid ? "true" : null)"
+           aria-describedby="@DescribedWithRequired(InputDescribedBy)" @onchange="ChangeAsync" />
+    @if (ReadOnly && !Disabled)
+    {
+        <input type="hidden" name="@InputName" value="@Value" />
+    }
+    <span>@(Value ?? "None picked")</span>
+    @RequiredDescription
+</text>)
+
+@code {
+    private ElementReference _input;
+
+    public override ValueTask FocusAsync(bool preventScroll = false) => _input.FocusAsync(preventScroll);
+
+    private Task ChangeAsync(ChangeEventArgs args) => SetValueAsync(args.Value as string);
+}

@@ -1,0 +1,25 @@
+@using System.ComponentModel.DataAnnotations
+
+<TbForm Model="_trail" DataAnnotations OnValidSubmit="Save" OnInvalidSubmit="() => _saved = null"
+        aria-label="Trail style" Style="max-inline-size: 24rem">
+    <AppColorField Label="Trail color" @bind-Value="_trail.Color" HelperText="The line the map draws for the trail."
+                   TelemetryName="trail-color" />
+    <TbStack Row Gap="2">
+        <TbButton Type="ButtonType.Submit" Variant="Variant.Filled" Tone="Tone.Primary">Save</TbButton>
+    </TbStack>
+    <output>@_saved</output>
+</TbForm>
+
+@code {
+    private readonly Trail _trail = new();
+    private string? _saved;
+
+    private void Save() => _saved = $"Saved {_trail.Color}.";
+
+    private sealed class Trail
+    {
+        [Required(ErrorMessage = "Pick a color for the trail.")]
+        [DeniedValues("#ffffff", ErrorMessage = "White doesn't show on the map.")]
+        public string? Color { get; set; }
+    }
+}

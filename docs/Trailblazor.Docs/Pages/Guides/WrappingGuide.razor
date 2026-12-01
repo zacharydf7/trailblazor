@@ -9,14 +9,17 @@
         <TbTableOfContentsItem TargetId="a-button" Text="A button" />
         <TbTableOfContentsItem TargetId="what-to-pass-through" Text="What to pass through" />
         <TbTableOfContentsItem TargetId="where-an-id-goes" Text="Where an id goes" />
+        <TbTableOfContentsItem TargetId="build-your-own-field" Text="Build your own field" />
         <TbTableOfContentsItem TargetId="testing" Text="Testing" />
+        <TbTableOfContentsItem TargetId="api" Text="API" />
         <TbTableOfContentsItem TargetId="related" Text="Related" />
     </Contents>
     <Header>
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Wrapping components</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             Wrap a component in your own to give it your app's defaults, in one place. A good wrapper stays small, and
-            whoever uses it can still do everything the component does.
+            whoever uses it can still do everything the component does. For an input the library has no field for,
+            build a field of your own.
         </TbText>
     </Header>
     <ChildContent>
@@ -177,6 +180,68 @@
             </table>
         </div>
 
+        <DocsHeading Id="build-your-own-field" Text="Build your own field" Class="docs-section" />
+        <TbText>
+            When the library has no field for an input, such as a control from another package or a browser input it
+            doesn't wrap, derive a component from <code>TbFieldBase&lt;TValue&gt;</code>. Your field then takes the
+            parameters every field takes, such as <code>Label</code>, <code>HelperText</code>, <code>Required</code>,
+            <code>Validation</code> and <code>TelemetryName</code>, and shows its label and messages as the library's
+            fields do. Inside a <code>TbForm</code> it's validated, reset and counted as changed like any other field,
+            and a validation summary links to it.
+        </TbText>
+        <div class="docs-example">
+            <AppColorFieldExample />
+        </div>
+        <CodeBlock Label="AppColorField.razor" Code="@ColorField" />
+        <CodeBlock Label="AppColorFieldExample.razor" Code="@ColorFieldExample" />
+        <ul>
+            <li>
+                <strong>Draw it with <code>Layout</code>.</strong> Pass it your input, and it adds the label, the box,
+                the helper text and the messages around it.
+            </li>
+            <li>
+                <strong>Wire the input to the field.</strong> Spread <code>ControlAttributes</code> on the input, so
+                <code>InputAttributes</code> and <code>AutoFocus</code> reach it, and put it first so the attributes
+                you set after it win. Then give it
+                <code>InputId</code> as its <code>id</code>, which the label names, <code>InputName</code> as its
+                <code>name</code>, so a static form posts its value, and <code>InputDescribedBy</code> as its
+                <code>aria-describedby</code>, so screen readers read the helper text and messages with it. Set
+                <code>aria-invalid</code> while <code>ShowsInvalid</code> is true, and <code>aria-required</code>
+                while <code>IsRequired</code> is true, where the input's role allows it. Where it doesn't, as for a
+                color input, render <code>RequiredDescription</code> and name it with
+                <code>DescribedWithRequired(InputDescribedBy)</code> instead. A form that fails to submit moves
+                focus to the first input that is marked invalid and described by a message.
+            </li>
+            <li>
+                <strong>Report the user's changes with <code>SetValueAsync</code>.</strong> It raises
+                <code>ValueChanged</code>, checks the new value, tells the form and reads out any new message. With a
+                <code>TelemetryName</code>, it counts <code>change</code> in <code>trailblazor.control.used</code>
+                under your class's name, never the value, as the library's fields count theirs.
+            </li>
+            <li>
+                <strong>Count a change once.</strong> An input that reports while the user is still choosing, such as
+                a slider being dragged, passes <code>ValueEdit.Ongoing</code> for each of those changes and calls
+                <code>CommitEdit</code> when the user lets go.
+            </li>
+            <li>
+                <strong>Implement <code>FocusAsync</code>.</strong> A validation summary's link moves focus to the
+                field through it.
+            </li>
+            <li>
+                <strong>Call the base method in an override.</strong> The field does its work in
+                <code>OnParametersSet</code>, <code>SetParametersAsync</code>, <code>OnAfterRender</code> and
+                <code>OnAfterRenderAsync</code>. A field that cleans up after itself, such as one holding a script
+                control, does it in a <code>DisposeAsync</code> (<code>@@implements IAsyncDisposable</code>) and calls
+                the base <code>Dispose()</code> from it. That takes the field out of its form, and Blazor won't call it
+                once the component has a <code>DisposeAsync</code>.
+            </li>
+        </ul>
+        <TbText>
+            Unlike a wrapper, a field of your own needs no <code>EditorRequired</code> on <code>Label</code>: the
+            library's <a href="guides/analyzers">analyzer</a> sees that it's a field and warns where it's used without a
+            label, as it does for the library's fields.
+        </TbText>
+
         <DocsHeading Id="testing" Text="Testing" Class="docs-section" />
         <TbText>
             A wrapper renders the same markup as the component inside it, so tests find it by its label and role, and the
@@ -184,6 +249,14 @@
             select is still <code>cut.Tb().Select("Size")</code>.
         </TbText>
         <CodeBlock Label="Finding a wrapped field" Code="@Finding" />
+        <TbText>
+            The testing packages have no helper for a field of your own, so a test finds its input by its label or
+            type and reads its messages from <code>[data-part=error] [data-part=message]</code>.
+        </TbText>
+        <CodeBlock Label="Testing a field of your own" Code="@OwnField" />
+
+        <DocsHeading Id="api" Text="API" Class="docs-section" />
+        <ApiTable Type="typeof(TbFieldBase<>)" />
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
@@ -200,6 +273,8 @@
     private static readonly string Example = ExampleSource.Of(typeof(AppComponentsExample)).Text;
     private static readonly string TextField = ExampleSource.Of(typeof(AppTextField)).Text;
     private static readonly string Button = ExampleSource.Of(typeof(AppButton)).Text;
+    private static readonly string ColorField = ExampleSource.Of(typeof(AppColorField)).Text;
+    private static readonly string ColorFieldExample = ExampleSource.Of(typeof(AppColorFieldExample)).Text;
 
     private const string Finding = """
         // bUnit, with the library's helper for the wrapped select
@@ -208,5 +283,16 @@
         // Playwright
         await page.GetByRole(AriaRole.Textbox, new() { Name = "Trail name" }).FillAsync("Ridge loop");
         await page.Tb().Select("Size").ChooseAsync("Large");
+        """;
+
+    private const string OwnField = """
+        // bUnit
+        await cut.Find("input[type=color]").ChangeAsync(new() { Value = "#ffffff" });
+        var message = cut.Find("[data-part=error] [data-part=message]").TextContent;
+
+        // Playwright
+        var messages = page.Locator("[data-part=error] [data-part=message]");
+        await page.GetByLabel("Trail color").FillAsync("#ffffff");
+        await Expect(messages).ToHaveTextAsync("White doesn't show on the map.");
         """;
 }
