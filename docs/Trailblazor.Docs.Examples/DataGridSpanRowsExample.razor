@@ -1,0 +1,21 @@
+@* Each region's name spans the trails sorted under it, and starts again on the next page. *@
+<TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trails by region" KeySelector="trail => trail.Id" CellNavigation
+            Striped PageSize="8" @bind-Sorts="_sorts">
+    <TbColumn Field="trail => trail.Region" SpanRows Sortable />
+    <TbColumn Field="trail => trail.Name" Title="Trail" Sortable />
+    <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" Format="N1" Sortable />
+</TbDataGrid>
+
+@code {
+    private IReadOnlyList<GridSort> _sorts = [new("Region", SortDirection.Ascending)];
+
+    private static readonly Trail[] Trails =
+    [
+        new(1, "Pine Hollow", "Cascades", 6.2), new(2, "Eagle Ridge", "Cascades", 14.1),
+        new(3, "Cedar Flats", "Cascades", 3.4), new(4, "Summit Gate", "Rockies", 12.0),
+        new(5, "Fern Loop", "Rockies", 5.3), new(6, "Lake Path", "Ozarks", 8.0), new(7, "Bluff Trail", "Ozarks", 9.7),
+        new(8, "Hollow Run", "Ozarks", 4.4), new(9, "Elk Meadow", "Rockies", 7.8), new(10, "Red Canyon", "Mojave", 11.5),
+    ];
+
+    private sealed record Trail(int Id, string Name, string Region, double LengthKm);
+}

@@ -16,7 +16,8 @@
                 GridLines == GridLines.Horizontal ? null : ClassNames.Modifier("tb-data-grid", "lines", GridLines),
                 Stacks ? ClassNames.Modifier("tb-data-grid", "stack-below", StackBelow!.Value) : null, Class)">
     <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
-    @{ CheckColumnKeys(); ArrangeColumns(); ArrangeDrawnColumns(); ArrangeForColumns(); UpdateRange(); DrawRowsForReorder(); }
+    @{ CheckColumnKeys(); ArrangeColumns(); ArrangeDrawnColumns(); ArrangeForColumns(); UpdateRange(); DrawRowsForReorder();
+       ArrangeSpans(); }
     @{ TakeRenderWait(); _formEdit = EditMode == GridEditMode.Form ? _edit ?? _formEdit : null; }
     @if (ToolbarContent is not null || ShowSearch || CanAdd || HasGroupBy || HideableColumns || Exportable)
     {
@@ -579,13 +580,21 @@
                     continue;
                 }
 
+                var merged = MergedRowsOf(key, column);
+                if (merged is [])
+                {
+                    continue;
+                }
+
                 var editable = CanEdit(column) && !IsDeleted(key);
                 var treeCell = tree is not null && column == _shownColumns[0];
                 var change = ChangeOf(key, column);
-                var inRange = InRange(key, column);
+                var inRange = merged?.Any(row => InRange(row, column)) ?? InRange(key, column);
                 @* Keyed, so a cell stays with its column, and keeps focus, as a grid that draws only the columns in view
                    scrolls. *@
-                <td @key="column.Key" data-column="@column.Key" data-part="@(treeCell ? "tree-cell" : null)"
+                <td @key="column.Key" data-column="@column.Key"
+                    data-part="@(treeCell ? "tree-cell" : merged is null ? null : "merged-cell")"
+                    rowspan="@merged?.Length" aria-rowspan="@merged?.Length"
                     data-pinned="@PinSide(column)" aria-colindex="@ColumnIndexOf(column)"
                     data-label="@StackLabel(column)" style="@PinStyle(column)" data-editable="@(editable ? "" : null)"
                     data-changed="@(change is null ? null : "")"
@@ -594,6 +603,7 @@
                     data-in-range="@(inRange ? "" : null)"
                     data-copy="@(CellSelection && column.CellTemplate is not null ? CopyTextOf(key, column, item) : null)"
                     class="@ClassNames.Join(column.CellClass, change is null ? null : "tb-data-grid__cell--changed",
+                               merged is null ? null : "tb-data-grid__cell--merged",
                                inRange ? "tb-data-grid__cell--in-range" : null, Classes?.Cell)"
                     @ondblclick="@(Handler<MouseEventArgs>(editable ? _startEdit.For((key, column)) : null))"
                     @ontbeditstart="@(Handler<EventArgs>(editable ? _startEdit.For((key, column)) : null))">

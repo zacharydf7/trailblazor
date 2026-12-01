@@ -219,6 +219,20 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
     [Parameter]
     public string? Class { get; set; }
 
+    /// <summary>Merges the column's cells into one cell that spans them where rows next to each other have equal
+    /// <see cref="Field"/> values, as <c>Equals</c> compares them, such as a region beside the trails sorted under it.
+    /// A column without a <see cref="Field"/> merges nothing. Rows merge in the order shown, within a page and a group.
+    /// A null value never merges, and neither does a row being edited or marked deleted; a row's open details end the
+    /// merge. A merged cell belongs to its first row: it draws from that row's item, and a click on it, or Enter or
+    /// Delete with cell navigation, acts on that row. A column the user can edit doesn't merge, so each row's value
+    /// stays in reach, and cells don't merge in a grid with <see cref="TbDataGrid{TItem}.Virtualize"/> or a
+    /// <see cref="TbDataGrid{TItem}.StackBelow"/> above <see cref="Breakpoint.Xs"/>, even while the grid is wide
+    /// enough to show a table, in a tree, or while the user can drag the rows into a new order. Exports and copied
+    /// cells still hold the value in every row.
+    /// </summary>
+    [Parameter]
+    public bool SpanRows { get; set; }
+
     internal string Key => Id ?? MemberPath ?? MemberName ?? Title ?? throw new InvalidOperationException(
         $"A {nameof(TbColumn<TItem>)} needs a {nameof(Field)}, an {nameof(Id)} or a {nameof(Title)}.");
 
@@ -310,7 +324,7 @@ public sealed partial class TbColumn<TItem> : ComponentBase, IDisposable
         object shown = (_compiled, Title, Id, Format, Sortable, SortBy?.Method, Filterable, FilterBy?.Method,
             FilterChoices is null, FilterTemplate is null, Groupable, GroupBy?.Method, Width, Pinned, Align, Class,
             CellTemplate is null, Header is null, Editable, EditTemplate is null, Validate?.Method, Aggregate,
-            AggregateBy?.Method, FooterTemplate is null);
+            AggregateBy?.Method, FooterTemplate is null, SpanRows);
         if (!shown.Equals(_shown))
         {
             _shown = shown;

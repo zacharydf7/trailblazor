@@ -6113,9 +6113,32 @@ public sealed class TbGridDriver
     // of its items yet.
     private const string OwnRows = ":scope > tbody > tr[data-part=row]:not([data-new])";
 
-    private IReadOnlyList<IReadOnlyList<string>> Texts(string rows) => [.. _find().QuerySelectorAll(rows)
-        .Select(row => (IReadOnlyList<string>)[.. row.Children.Where(cell => cell.HasAttribute("data-column"))
-            .Select(cell => cell.TextContent.Trim())])];
+    // A merged cell reads in each row it spans, so the rows read as they would unmerged.
+    private IReadOnlyList<IReadOnlyList<string>> Texts(string rows)
+    {
+        var keys = _find().QuerySelectorAll(":scope > thead > tr > th[data-column]")
+            .Select(header => header.GetAttribute("data-column")!).ToList();
+        return [.. _find().QuerySelectorAll(rows).Select(row => (IReadOnlyList<string>)[.. keys
+            .Select(key => CellIn(row, key)).OfType<IElement>().Select(cell => cell.TextContent.Trim())])];
+    }
+
+    // A row's cell in a column, or, in a row a merged cell covers, the merged cell from the row above where it starts.
+    private static IElement? CellIn(IElement row, string key)
+    {
+        for (var (above, gap) = (row, 0); above is not null; gap++)
+        {
+            if (above.Children.FirstOrDefault(cell => cell.LocalName == "td"
+                && cell.GetAttribute("data-column") == key) is { } cell)
+            {
+                return gap == 0 || int.TryParse(cell.GetAttribute("rowspan"), out var span) && span > gap ? cell : null;
+            }
+
+            above = above.PreviousElementSibling is { } previous && previous.GetAttribute("data-part") == "row"
+                ? previous : null;
+        }
+
+        return null;
+    }
 
     /// <summary>The row with a cell whose text is exactly this.</summary>
     public IElement Row(string cell) => RowOf(cell);
@@ -6217,9 +6240,10 @@ public sealed class TbGridDriver
         }
     }
 
-    /// <summary>The cell under the column with this title in the row <paramref name="row"/> matches.</summary>
+    /// <summary>The cell under the column with this title in the row <paramref name="row"/> matches. In a row a merged
+    /// cell covers, that's the merged cell.</summary>
     public IElement Cell(GridRowMatch row, string column) =>
-        RowOf(row).QuerySelector($":scope > td[data-column=\"{Header(column).GetAttribute("data-column")}\"]")
+        CellIn(RowOf(row), Header(column).GetAttribute("data-column")!)
         ?? throw new InvalidOperationException($"The row with {row} has no cell under \"{column}\".");
 
     /// <summary>Presses the Delete button of the row <paramref name="row"/> matches, as a user does, and returns once

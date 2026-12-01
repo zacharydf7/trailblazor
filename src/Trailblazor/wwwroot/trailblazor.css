@@ -11457,6 +11457,12 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         vertical-align: middle;
     }
 
+    /* A merged cell spans several rows, so it takes no one row's stripe, hover or selection. */
+    .tb-data-grid__cell--merged {
+        --_tb-data-grid-row-shade: transparent;
+        background: var(--tb-color-surface);
+    }
+
     /* A cell in the selected range has an outline as well as a tint, so the range doesn't rest on color alone. */
     .tb-data-grid__cell--in-range {
         background: var(--tb-color-primary-subtle);

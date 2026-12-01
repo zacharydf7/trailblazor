@@ -49,12 +49,56 @@ const isGridRole = table => ['grid', 'treegrid'].includes(table.getAttribute('ro
 const selectsMany = table => table.dataset.selection === 'multiple';
 const extendTo = (row, from) => row.dispatchEvent(new CustomEvent('tb-row-extend', { bubbles: true, detail: from }));
 
-// The column a cell starts at, counting the cells before it that span several.
-const startOf = cell => [...cell.parentElement.cells].slice(0, cell.cellIndex)
-    .reduce((sum, other) => sum + other.colSpan, 0);
+// A row a merged cell above covers is narrower than the header row by the cells it leaves out.
+const widthOf = row => [...row.cells].reduce((sum, cell) => sum + cell.colSpan, 0);
+const isCovered = row => widthOf(row) < widthOf(headerRowOf(row.closest('table')));
 
-const cellAt = (row, column) => [...row.cells].find(cell => startOf(cell) + cell.colSpan > column)
-    ?? row.cells[row.cells.length - 1];
+// The merged cell from a row above that spans down over this row's place in a column.
+const coverOf = (row, key) => {
+    for (let above = row.previousElementSibling, gap = 1; above?.dataset.part === 'row';
+        above = above.previousElementSibling, gap++) {
+        const cell = [...above.cells].find(one => one.dataset.column === key);
+        if (cell) {
+            return cell.rowSpan > gap ? cell : null;
+        }
+    }
+
+    return null;
+};
+
+// A row's cell in a column, or the merged cell that covers its place there.
+const cellIn = (row, key) => key == null ? null : [...row.cells].find(one => one.dataset.column === key)
+    ?? (isCovered(row) ? coverOf(row, key) : null);
+
+// A row's cells across, with the merged cells of the rows above in the places they cover.
+const cellsOf = row => {
+    const cells = [...row.cells];
+    if (!isCovered(row)) {
+        return cells;
+    }
+
+    let at = 0;
+    return [...headerRowOf(row.closest('table')).cells].flatMap(header => {
+        const key = header.dataset.column;
+        if (key && cells[at]?.dataset.column !== key) {
+            return coverOf(row, key) ?? [];
+        }
+
+        return cells[at++] ?? [];
+    });
+};
+
+// The column a cell starts at, counting the cells before it that span several.
+const startOf = cell => {
+    const cells = cellsOf(cell.parentElement);
+    return cells.slice(0, cells.indexOf(cell)).reduce((sum, other) => sum + other.colSpan, 0);
+};
+
+const cellAt = (row, column) => {
+    const cells = cellsOf(row);
+    let end = 0;
+    return cells.find(cell => (end += cell.colSpan) > column) ?? cells.at(-1);
+};
 
 // A grid that draws only the columns in view keeps its unpinned columns' keys and widths on the table. They start where
 // the first spacer does, after the columns pinned at the start.
@@ -665,9 +709,9 @@ export function createDataGrid(table, waitForReorder) {
             }
 
             const row = bodyRowsOf(table).find(line => line.dataset.key === id);
-            const cell = row && [...row.cells].find(other => other.dataset.column === column);
+            const cell = row && cellIn(row, column);
             if (cell) {
-                navigation.focusCell(cell);
+                navigation.focusCell(cell, row);
             } else {
                 navigation.focusPlace();
             }
@@ -858,7 +902,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
 
         const keys = columns.slice(Math.min(start, stop), Math.max(start, stop) + 1);
         return rows.slice(Math.min(top, bottom), Math.max(top, bottom) + 1).map(row => keys.map(key =>
-            [...row.cells].find(one => one.dataset.column === key)).map(one => one ? copyTextOf(one) : ''));
+            cellIn(row, key)).map(one => one ? copyTextOf(one) : ''));
     };
     // Ctrl+V pastes into what has focus, and a cell takes no text, so the paste goes to a hidden box that hands its
     // text to the server and focus back to the cell. With nothing to paste no paste event comes, so the box also goes
@@ -1034,8 +1078,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
                 ?? rowAt(placeIndex(rows), rows) ?? rows.at(-1);
             // A grid that draws only the columns in view finds the column by key, since its cells' places shift as it
             // scrolls, and a spacer is never a stop.
-            const keyed = row && drawsColumnsInView(table) && place.columnKey != null
-                ? [...row.cells].find(one => one.dataset.column === place.columnKey) : null;
+            const keyed = row && drawsColumnsInView(table) ? cellIn(row, place.columnKey) : null;
             // A column the box scrolled away from mustn't pull focus to whichever column now holds its place.
             const columnScrolledAway = drawsColumnsInView(table) && place.columnKey != null && !keyed
                 && unpinnedKeys(table).includes(place.columnKey);
@@ -1085,8 +1128,11 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
     });
     observer.observe(table, { childList: true, subtree: true, attributeFilter: ['role', 'disabled'] });
 
-    const focusCell = cell => {
+    // The row a merged cell was reached through, which the keys go on from while focus stays on that cell.
+    let lane = null;
+    const focusCell = (cell, through = cell.parentElement) => {
         ++moves;
+        lane = through;
         const element = stopOf(cell);
         makeStop(element, cell);
         steering = true;
@@ -1095,7 +1141,6 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
     };
 
     // A column not drawn yet is drawn first; focusing it then scrolls it into view, and the window follows the box.
-    const columnCell = (row, key) => key == null ? null : [...row.cells].find(one => one.dataset.column === key);
     const revealColumn = async (row, key) => {
         if (key === undefined) {
             return;
@@ -1104,11 +1149,11 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
         const move = ++moves;
         // Windows sent before this one can still be drawn after it, so the cell counts only once the server has drawn
         // this window, and in its own row, since a header or filter row can change while no body row does.
-        let drawn = () => columnCell(row, key);
+        let drawn = () => cellIn(row, key);
         if (!drawn()) {
             const at = unpinnedKeys(table).indexOf(key);
             table.dispatchEvent(new CustomEvent('tb-column-window', { bubbles: true, detail: { first: at, last: at } }));
-            drawn = () => table.dataset.columnWindow === `${at},${at}` ? columnCell(row, key) : null;
+            drawn = () => table.dataset.columnWindow === `${at},${at}` ? cellIn(row, key) : null;
         }
 
         revealing = true;
@@ -1134,7 +1179,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
         if (move === moves && (!focused || focused === page.body || table.contains(focused)) && target) {
             place.column = startOf(target);
             place.columnKey = key;
-            focusCell(target);
+            focusCell(target, row);
             // WebKit can scroll the focused cell into view a frame late, and columns sent for the box's scroll
             // position before then would leave the cell out.
             target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -1152,7 +1197,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
     };
     // The cell a move up or down lands on keeps the column, found by its key since the drawn columns may have moved.
     const landingCell = row => {
-        const keyed = drawsColumnsInView(table) ? columnCell(row, place.columnKey) : null;
+        const keyed = drawsColumnsInView(table) ? cellIn(row, place.columnKey) : null;
         if (keyed) {
             return keyed;
         }
@@ -1185,7 +1230,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
 
         const cell = row && landingCell(row);
         if (cell) {
-            focusCell(cell);
+            focusCell(cell, row);
         }
 
         return row;
@@ -1308,20 +1353,24 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
         }
 
         const rows = linesOf(table);
-        const row = cell.parentElement;
+        // A merged cell reached through a row it covers acts for that row.
+        const row = lane?.isConnected && lane !== cell.parentElement && cellsOf(lane).includes(cell) ? lane
+            : cell.parentElement;
         const index = indexOf(row, rows);
+        const cells = cellsOf(row);
         const rtl = getComputedStyle(table).direction === 'rtl';
         const across = (cellIndex, edge = false) => {
-            const next = row.cells[Math.min(Math.max(cellIndex, 0), row.cells.length - 1)];
+            const at = Math.min(Math.max(cellIndex, 0), cells.length - 1);
+            const next = cells[at];
             if (isSpacer(next)) {
-                const step = cellIndex > cell.cellIndex ? 1 : -1;
+                const step = cellIndex > cells.indexOf(cell) ? 1 : -1;
                 const key = beyondSpacer(cell, step, edge);
-                const over = row.cells[next.cellIndex + step];
+                const over = cells[at + step];
                 // Past the first or last unpinned column, the move steps over the spacer to a pinned or leading cell.
                 if (key === undefined && over && !isSpacer(over)) {
                     place.column = startOf(over);
                     place.columnKey = over.dataset.column ?? null;
-                    focusCell(over);
+                    focusCell(over, row);
                 } else {
                     revealColumn(row, key);
                 }
@@ -1331,7 +1380,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
 
             place.column = startOf(next);
             place.columnKey = next.dataset.column ?? null;
-            focusCell(next);
+            focusCell(next, row);
         };
         const page = () => Math.max(1, Math.floor(Math.min(scroll.clientHeight, viewOf(scroll).innerHeight)
             / (rowHeight() || fallbackRowHeight)) - 1);
@@ -1476,16 +1525,17 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
 
         switch (event.key) {
             case 'ArrowRight':
-                across(cell.cellIndex + (rtl ? -1 : 1));
+                across(cells.indexOf(cell) + (rtl ? -1 : 1));
                 break;
             case 'ArrowLeft':
-                across(cell.cellIndex + (rtl ? 1 : -1));
+                across(cells.indexOf(cell) + (rtl ? 1 : -1));
                 break;
+            // A merged cell moves as one: down goes past its last row, and up above its first.
             case 'ArrowDown':
-                moveVertically(index + 1);
+                moveVertically(indexOf(cell.parentElement, rows) + cell.rowSpan);
                 break;
             case 'ArrowUp':
-                moveVertically(index - 1);
+                moveVertically(indexOf(cell.parentElement, rows) - 1);
                 break;
             case 'PageDown':
                 moveVertically(inBody(index + page()));
@@ -1508,7 +1558,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
                 if (control) {
                     moveVertically(inBody(rowCount(rows)));
                 } else {
-                    across(row.cells.length - 1, true);
+                    across(cells.length - 1, true);
                 }
                 break;
             case 'Enter':
@@ -1531,8 +1581,9 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
                     return;
                 }
 
-                // A cell with nothing to go into clicks its row.
-                row.click();
+                // A cell with nothing to go into clicks its row; for a merged cell that's its first row, the same one a
+                // mouse click goes to.
+                cell.parentElement.click();
                 break;
             case ' ': {
                 // Space clicks a body row's box to select or unselect it, but not the header's, which would select every
@@ -1572,6 +1623,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
             // Focus the grid didn't move itself, such as a click, wins over a row or column still on its way.
             if (!steering) {
                 ++moves;
+                lane = null;
                 place.column = startOf(cell);
                 place.columnKey = cell.dataset.column ?? null;
             }
@@ -1616,7 +1668,7 @@ function createCellNavigation(table, scroll, rowHeight, waitFor, revealed) {
             const row = rowAt(placeIndex(rows), rows) ?? rows.at(-1);
             const cell = row && landingCell(row);
             if (cell) {
-                focusCell(cell);
+                focusCell(cell, row);
             }
         },
         dispose() {

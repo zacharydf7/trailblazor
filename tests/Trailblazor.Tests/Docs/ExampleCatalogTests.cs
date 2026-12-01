@@ -272,7 +272,7 @@ public partial class ExampleCatalogTests
         ["Announcer"] = ["polite", "assertive"],
         ["Charts"] = ["x-title", "y-title"],
         ["ColorPicker"] = ["hue", "saturation", "brightness", "alpha", "red", "green", "blue"],
-        ["DataGrid"] = ["tree-cell"],
+        ["DataGrid"] = ["tree-cell", "merged-cell"],
         ["Dialog"] = ["minimize", "maximize", "move", "resize"],
         ["FileUpload"] = ["cancel", "retry"],
         ["Pagination"] = ["first", "previous", "next", "last"],

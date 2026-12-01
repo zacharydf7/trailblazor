@@ -63,9 +63,10 @@ public partial class TbDataGrid<TItem>
         ];
     }
 
-    // The column's place among all the grid's columns, counted from 1, as aria-colindex gives it.
+    // The column's place among all the grid's columns, counted from 1, as aria-colindex gives it. Rows a merged cell
+    // covers leave out a cell, so while cells merge every cell gives its place.
     private int? ColumnIndexOf(TbColumn<TItem> column) =>
-        VirtualizeColumns ? LeadCount + _columnPlaces[column.Key] + 1 : null;
+        VirtualizeColumns || _mergesRows ? LeadCount + _columnPlaces[column.Key] + 1 : null;
 
     // A width the grid knows before the column is drawn: the user's, or else Width in px or rem, or else the default.
     private double PixelsOf(TbColumn<TItem> column) => KnownPixelsOf(column) ?? DefaultColumnWidth;

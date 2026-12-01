@@ -1,0 +1,47 @@
+@page "/grid-span-rows"
+
+@* Trails whose regions merge, read left to right and right to left, beside grades that merge too, and rows that can be
+   clicked and deleted. *@
+<TbStack Gap="4">
+    <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trails" KeySelector="trail => trail.Id" CellNavigation Striped
+                SelectionMode="SelectionMode.Multiple" RowClickSelects="false">
+        <TbColumn Field="trail => trail.Region" SpanRows />
+        <TbColumn Field="trail => trail.Name" />
+        <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" />
+    </TbDataGrid>
+    <div dir="rtl">
+        <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trails right to left" KeySelector="trail => trail.Id"
+                    CellNavigation>
+            <TbColumn Field="trail => trail.Region" SpanRows />
+            <TbColumn Field="trail => trail.Name" />
+            <TbColumn Field="trail => trail.LengthKm" Title="Length (km)" />
+        </TbDataGrid>
+    </div>
+    <TbDataGrid TItem="Trail" Items="Trails" AriaLabel="Trails by grade" KeySelector="trail => trail.Id" CellNavigation>
+        <TbColumn Field="trail => trail.Region" SpanRows />
+        <TbColumn Field="trail => trail.Grade" SpanRows />
+        <TbColumn Field="trail => trail.Name" />
+    </TbDataGrid>
+    <TbDataGrid TItem="Trail" Items="_deletable" AriaLabel="Deletable trails" KeySelector="trail => trail.Id"
+                CellNavigation OnRowDelete="(GridRowDelete<Trail> delete) => _deletable.Remove(delete.Item)"
+                OnRowClick="(Trail trail) => _clicked = trail.Name">
+        <TbColumn Field="trail => trail.Region" SpanRows />
+        <TbColumn Field="trail => trail.Name" />
+    </TbDataGrid>
+    <output aria-label="Clicked trail">@_clicked</output>
+</TbStack>
+
+@code {
+    private static readonly Trail[] Trails =
+    [
+        new(1, "Pine Hollow", "North", 6, "Easy"), new(2, "Eagle Ridge", "North", 14, "Easy"),
+        new(3, "Cedar Flats", "North", 3, "Hard"), new(4, "Summit Gate", "South", 12, "Hard"),
+        new(5, "Fern Loop", "South", 5, "Hard"), new(6, "Lake Path", "West", 8, "Easy"),
+    ];
+
+    private readonly List<Trail> _deletable = [.. Trails];
+
+    private string? _clicked;
+
+    private sealed record Trail(int Id, string Name, string Region, int LengthKm, string Grade);
+}

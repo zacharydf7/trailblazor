@@ -17211,6 +17211,19 @@ public static class ExampleCatalog
                     + "They stay outside any group and don't add to the totals, and an export of the selected rows "
                     + "still leaves them out, since they can't be selected. With cell navigation, as here, the arrow "
                     + "keys reach them like any other row.", typeof(DataGridPinnedRowsExample)),
+                new("merged-cells", "Merged cells", "A column's `SpanRows` merges equal values in rows next to each "
+                    + "other into one cell, such as each region beside the trails sorted under it. "
+                    + "The rows merge in the order shown, so sort by the column, and the merge starts again on each "
+                    + "page, as on page 2 here, and under each group's heading. A null value never merges. A merged "
+                    + "cell belongs to its first row: it draws from that row's item, and a click on it clicks that "
+                    + "row. It keeps the grid's surface while the rows beside it are striped, hovered or selected. "
+                    + "Exports and copied cells still hold the value in every row. With cell navigation, as here, "
+                    + "the arrow keys move through a merged cell as one. A column the user can edit doesn't merge, "
+                    + "so each row's value stays in reach, and a row being edited or marked deleted, or with its "
+                    + "details open below, ends the merge. Cells don't merge with `Virtualize`, which draws only "
+                    + "the rows in view, with a `StackBelow` above `Xs`, even while the grid is wide enough to show "
+                    + "a table, in a tree, or while rows can be dragged into a new order.",
+                    typeof(DataGridSpanRowsExample)),
                 new("detail-rows", "Detail rows", "`DetailTemplate` starts each row with a button that opens a row of "
                     + "details under it, here another grid of the trail's stages. `@bind-ExpandedItems` "
                     + "tells you which rows are open and opens them from code, and `SingleDetail`, which the switch "
@@ -17587,6 +17600,16 @@ public static class ExampleCatalog
                 new(["Ctrl+Home", "Ctrl+End"], "Goes to the first or last cell.") { When = "With cell navigation" },
                 new(["Up", "Down"], "Moves onto and off the rows `PinnedTopItems` and `PinnedBottomItems` pin, like "
                     + "any other row.") { When = "With cell navigation and pinned rows" },
+                new(["Up", "Down"], "Moves through a merged cell as one: Down from it goes to the row after its last, "
+                    + "and Up to the row before its first. Moving into its column from any row it spans lands on it.")
+                    { When = "With cell navigation and `SpanRows`" },
+                new(["Left", "Right", "Home", "End", "Space"], "On a merged cell, acts for the row it was reached "
+                    + "from: Left and Right move on along that row, Home and End go to its ends, and Space selects "
+                    + "or unselects that row. Reached by a click or from above, a merged cell acts for its first row.")
+                    { When = "With cell navigation and `SpanRows`" },
+                new(["Enter", "Delete"], "On a merged cell, acts on its first row, as a click does, whichever row "
+                    + "it was reached from: Enter clicks the row and Delete presses its Delete button.")
+                    { When = "With cell navigation and `SpanRows`" },
                 new(["Page Up", "Page Down"], "Moves by a screenful, scrolling a virtualized grid to rows not yet "
                     + "drawn.") { When = "With cell navigation" },
                 new(["Space"], "Selects or unselects the row of the cell in focus.") { When = "With cell navigation" },
@@ -17791,6 +17814,12 @@ public static class ExampleCatalog
                     + "its column's header. They carry no `aria-selected`, since they can't be selected.",
                 "A pinned column moves to its side of the table in the page's order too, so screen readers and Tab "
                     + "reach its cells in the order they show.",
+                "A merged cell from `SpanRows` sits in its first row with `rowspan` and `aria-rowspan` set to the "
+                    + "rows it spans, and the rows it covers leave that cell out. While any column merges, every "
+                    + "column's cell and header carries `aria-colindex`, so the cells after a covered one keep their "
+                    + "column's place.",
+                "A screen reader reads a merged cell with its first row, while Space, Left and Right act for the row "
+                    + "the cell was reached from, whose cells name that row once focus moves along it.",
                 "With `Virtualize` or a `PageSize`, the table's `aria-rowcount` holds the number of rows, headers, "
                     + "pinned rows, totals and rows being added included, and each drawn row's `aria-rowindex` its "
                     + "place, so screen readers can say where a row is among rows that aren't drawn, such as row 12 "
@@ -17978,6 +18007,8 @@ public static class ExampleCatalog
                 new("totals", "The totals row, under the rows."),
                 new("pinned-row", "A row `PinnedTopItems` or `PinnedBottomItems` pins: in the table's header under "
                     + "the column headers, or in its footer above the totals."),
+                new("merged-cell", "A cell `SpanRows` merges across rows, in the first row it spans, with the "
+                    + "`tb-data-grid__cell--merged` class."),
                 new("group-totals", "A group's totals row, under its rows."),
                 new("bands", "A row of group headings above the column headers."),
                 new("band", "A group's heading, across its columns."),
@@ -18095,6 +18126,9 @@ public static class ExampleCatalog
                 "`Rows` and `RowsAsync()` leave out pinned rows; read them with `PinnedTopRows` and "
                     + "`PinnedBottomRows` in bUnit, or `PinnedTopRowsAsync()` and `PinnedBottomRowsAsync()` in "
                     + "Playwright. A pinned row is `thead [data-part=pinned-row]` or `tfoot [data-part=pinned-row]`.",
+                "`Rows` and `RowsAsync()` read a merged cell's text in every row it spans, as though the cells "
+                    + "weren't merged, and `Cell` and `CellAsync` on a row it covers give the merged cell. Matching a "
+                    + "row by a merged cell's text finds its first row. Read a cell's span from its `rowspan`.",
                 "In a grid that edits in batches, `PasteAsync(row, column, text)` pastes tab-separated text at a "
                     + "cell as Ctrl+V does (one value in a grid that edits a cell at a time), in bUnit and in "
                     + "Playwright, where it doesn't use the system clipboard.",

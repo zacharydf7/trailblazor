@@ -2254,8 +2254,26 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     // of its items yet.
     private const string OwnRows = ":scope > tbody > tr[data-part=row]:not([data-new])";
 
-    private const string Texts = "rows => rows.map(row => [...row.querySelectorAll(':scope > td[data-column]')]"
-        + ".map(cell => cell.textContent.trim()))";
+    // A merged cell reads in each row it spans, so the rows read as they would unmerged.
+    private const string Texts = """
+        rows => rows.map(row => {
+            const keys = [...row.closest('table').tHead.querySelectorAll(':scope > tr > th[data-column]')]
+                .map(header => header.dataset.column);
+            const cellIn = key => {
+                for (let above = row, gap = 0; above; gap++) {
+                    const cell = [...above.cells].find(one => one.localName === 'td' && one.dataset.column === key);
+                    if (cell) {
+                        return gap === 0 || cell.rowSpan > gap ? cell : null;
+                    }
+
+                    above = above.previousElementSibling?.dataset.part === 'row' ? above.previousElementSibling : null;
+                }
+
+                return null;
+            };
+            return keys.map(cellIn).filter(cell => cell).map(cell => cell.textContent.trim());
+        })
+        """;
 
     /// <summary>The rows the grid shows on its current page, each as its data cells' texts, in the order of
     /// <see cref="ColumnsAsync"/>. Leaves out a row being added until it's saved; that row is in <see cref="NewRow"/>.
@@ -2474,12 +2492,15 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
         };
     }
 
-    /// <summary>The cell in the column with this title, of the row <paramref name="row"/> matches.</summary>
+    /// <summary>The cell in the column with this title, of the row <paramref name="row"/> matches. In a row a merged
+    /// cell covers, that's the merged cell.</summary>
     public async Task<ILocator> CellAsync(GridRowMatch row, string column)
     {
         var found = await FindRowAsync(row);
-        var id = await Header(column).GetAttributeAsync("data-column");
-        return found.Locator($":scope > td[data-column=\"{id}\"]");
+        var id = await Header(column).GetAttributeAsync("data-column") ?? "";
+        var cell = $"td[@data-column={TbTreeLocator.XPathText(id)}]";
+        // A row a merged cell covers has none of its own there, so the nearest row above that has one holds it.
+        return found.Locator($"xpath=(./{cell} | ./preceding-sibling::tr[{cell}][1]/{cell})[last()]");
     }
 
     /// <summary>Presses the Delete button of the row <paramref name="row"/> matches, as a user does, and waits until

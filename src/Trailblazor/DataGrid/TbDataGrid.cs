@@ -1314,7 +1314,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         builder.AddComponentParameter(4, nameof(GridRow<TItem>.Label), label);
         // A numbered row draws again when its place changes, as when a provider sorts the page it shows.
         builder.AddComponentParameter(5, nameof(GridRow<TItem>.Version),
-            (LinesVersion, RowVersion?.Invoke(item), RowIndexOf(at)));
+            (LinesVersion, RowVersion?.Invoke(item), RowIndexOf(at), _spanShapes.GetValueOrDefault(key)));
         builder.AddComponentParameter(6, nameof(GridRow<TItem>.Editing),
             _edit is { } edit && Equals(edit.Key, key) ? (edit, _editVersion) : null);
         var expanded = HasDetails && IsExpanded(item);

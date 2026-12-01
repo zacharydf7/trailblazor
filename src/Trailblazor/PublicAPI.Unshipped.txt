@@ -9797,3 +9797,5 @@ Trailblazor.ValueEdit
 Trailblazor.ValueEdit.Committed = 0 -> Trailblazor.ValueEdit
 Trailblazor.ValueEdit.Ongoing = 1 -> Trailblazor.ValueEdit
 Trailblazor.ValueEdit.Uncounted = 2 -> Trailblazor.ValueEdit
+Trailblazor.TbColumn<TItem>.SpanRows.get -> bool
+Trailblazor.TbColumn<TItem>.SpanRows.set -> void
