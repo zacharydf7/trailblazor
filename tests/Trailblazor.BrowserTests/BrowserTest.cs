@@ -196,9 +196,8 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
     protected static async Task GridsLoadedAsync(IPage page)
     {
         var loading = page.Locator(".tb-data-grid--loading");
-        for (var shown = 0; shown < 20 && await loading.CountAsync() > 0; shown++)
+        for (var shown = 0; shown < 20 && await page.QuerySelectorAsync(".tb-data-grid--loading") is { } grid; shown++)
         {
-            var grid = await loading.First.ElementHandleAsync();
             await grid.ScrollIntoViewIfNeededAsync();
             await page.WaitForFunctionAsync("grid => !grid.classList.contains('tb-data-grid--loading')", grid);
         }
