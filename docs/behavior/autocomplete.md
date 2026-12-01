@@ -72,6 +72,10 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 - [x] A search still running after half a second says "Searching…" once, politely; a faster one stays quiet. `TbAutocompleteTests.Search_ShouldSaySearchingOnce_WhenItTakesLongerThanHalfASecond`, `TbAutocompleteTests.Search_ShouldStayQuietAboutSearching_WhenItFinishesWithinHalfASecond`
 - [x] The list fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. Typing searches without counting; choosing a suggestion, or committing free text, counts. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Telling a browser's own move from the user's before the pointer has really moved in the window: the library learns the pointer's place from its real moves, so the first move a kind of pointer makes in a window counts as the user's, whoever sent it. The move's own `movementX` and `movementY` don't help: the test browsers report zero for real moves too.

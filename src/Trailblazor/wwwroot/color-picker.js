@@ -1,7 +1,7 @@
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 // The pad follows the pointer at once; the server hears the new saturation and brightness when the drag ends, and at
-// most every reportEvery milliseconds before then. While dragging, the position goes on the thumb, whose style the
-// server's renders never overwrite, until the server has the final position.
+// most every reportEvery milliseconds before then, with whether the drag has ended. While dragging, the position goes
+// on the thumb, whose style the server's renders never overwrite, until the server has the final position.
 const reportEvery = 120;
 
 export function createColorPad(pad, events) {
@@ -16,10 +16,10 @@ export function createColorPad(pad, events) {
     let dragging = false;
     let latest = null;
 
-    const report = () => {
+    const report = (done = false) => {
         timer = 0;
         reportedAt = performance.now();
-        return callDotNet(events, 'OnPad', latest.x, 1 - latest.y);
+        return callDotNet(events, 'OnPad', latest.x, 1 - latest.y, done);
     };
     const move = event => {
         const box = pad.getBoundingClientRect();
@@ -52,7 +52,7 @@ export function createColorPad(pad, events) {
         pad.releasePointerCapture(event.pointerId);
         pad.removeEventListener('pointermove', move);
         clearTimeout(timer);
-        report().finally(() => {
+        report(true).finally(() => {
             if (!dragging) {
                 thumb.style.removeProperty('--_tb-color-picker-x');
                 thumb.style.removeProperty('--_tb-color-picker-y');

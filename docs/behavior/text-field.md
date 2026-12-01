@@ -71,6 +71,11 @@ Familiar apps: any web form, Windows and macOS text boxes, the search box in a m
 - [x] A masked field is described by its format in words, such as "Enter it as (123) 456-7890.", while no error message shows, and a partly filled one says it isn't complete and how to enter it. `TextFieldMaskTests.Render_ShouldDescribeTheFormatInWords_WhenMasked`, `TextFieldMaskTests.Change_ShouldSayTheFieldIsntCompleteAndKeepTheText_WhenSlotsAreEmpty`
 - [x] With `Masks`, the description and the incomplete message say every format, as in "Enter it as 3412 345678 90123 or 1234 5678 9012 3456." `TextFieldMaskTests.Render_ShouldDescribeEveryMasksFormat_WhenGivenMasks`, `TextFieldMaskTests.Change_ShouldSayEveryFormat_WhenTheTextFillsNoMask`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, typed text counts one `change` once it's committed, when the field is left or Enter is pressed, not one for each key, even with `UpdateOnInput`; text typed back to what it was, a value the app sets, a form reset or a smart paste counts nothing. `FieldTelemetryTests.TextField_ShouldCountOneChangeWithoutTheValue_WhenTheUserCommitsANewValue`, `FieldTelemetryTests.TextField_ShouldCountTheTypingOnceOnCommitNotPerKey_WhenItUpdatesOnInput`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenTypingIsUndoneBeforeTheCommit`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenTheAppSetsTheValue`, `FieldTelemetryTests.TextField_ShouldCountNothingForAFormReset_WhenTheUserChangedItFirst`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenASmartPasteFillsIt`
+- [x] A value its validation refuses still counts its `change`, and isn't counted in `trailblazor.control.failed`. `FieldTelemetryTests.TextField_ShouldCountTheChangeButNoFailure_WhenItsValidationFails`
+
 ## Not applicable
 
 - Escape: a plain text box has no action for it. A browser's search box may clear on it, and `Clearable` adds a button.

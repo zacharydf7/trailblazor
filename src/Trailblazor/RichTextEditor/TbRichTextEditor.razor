@@ -728,6 +728,8 @@
 
     private protected override bool LabelTargetsInput => false;
 
+    private protected override bool CommitsOnLeaving => UpdateOnInput;
+
     // Paragraphs with no text are still empty. Each check of a form asks again, so the last answer is kept.
     private protected override bool IsMissing(string? value)
     {
@@ -1124,7 +1126,9 @@
                     ? RichTextDocument.Parse(delivered, Schema).Mentions : _mentions;
                 _mentionsToReport = mentions.SequenceEqual(_mentions) ? null : mentions;
                 (_mentionsOf, _mentions) = (delivered, mentions);
-                _delivering = SetValueAsync(delivered);
+                // With UpdateOnInput, the editing area's changes are counted once, when the user leaves the editor.
+                _delivering = SetValueAsync(delivered,
+                    edit: UpdateOnInput && !_source ? ValueEdit.Ongoing : ValueEdit.Committed);
                 await _delivering;
                 // A value the parent already holds raises no ValueChanged, as when an edit is undone back to a value
                 // the parent never replaced, but its mentions can still be news.

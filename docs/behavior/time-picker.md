@@ -35,6 +35,10 @@ Familiar apps: the start time of a calendar event, a pickup slot in a booking fo
 - [x] The clock button is described by the field's label. `TbTimePickerTests.Render_ShouldDescribeTheListButtonByTheFieldsLabel_WhenLabeled`
 - [x] The list fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. A typed time counts when the box is left or Enter is pressed, and each pick counts. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - A date: use a date picker, or a date-time picker for both.

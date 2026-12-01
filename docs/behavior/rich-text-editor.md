@@ -139,6 +139,10 @@ Familiar apps: Google Docs, Word for the web, Gmail's compose box, Outlook's mes
 - [x] In forced colors, the floating toolbar has a border on every side and the find bar keeps the border under it; the mention and slash command suggestions keep their border and the active one its outline, as the mention input's do; find matches take the system's mark colors and the current one its highlight; inline code keeps its monospace font once its tint is dropped. `MentionInputTests.Suggestions_ShouldKeepTheirBorderAndTheActiveOutline_WhenColorsAreForced`, `trailblazor.css`
 - [x] The editing area's description says how to leave the editor by keyboard from a list or table: Escape, then Tab. `TbRichTextEditorTests.TbRichTextEditor_ShouldDescribeHowToLeave_WhenRendered`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each value the editor sends on being left counts one `change`; with `UpdateOnInput`, the values it sends while the user types count as one `change` when focus leaves the editor. `FieldTelemetryTests.RichTextEditor_ShouldCountEachValueItSends_WhenItSendsOnlyOnLeaving`, `FieldTelemetryTests.RichTextEditor_ShouldCountItsUpdatesOnce_WhenItUpdatesOnInputAndTheUserLeaves`
+
 ## Not applicable
 
 - Fonts, sizes and arbitrary colors: the editor keeps to its formats and links. Highlight is one marker color, the browser's own for `<mark>`, and a text color is one of the design system's tones, not an arbitrary color, so it keeps its contrast in dark mode and in every palette. A pasted background color isn't read as a highlight, since most pasted text carries its source page's background.

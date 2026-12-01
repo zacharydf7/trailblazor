@@ -32,6 +32,10 @@ Familiar apps: the star rating of a shop's review form, and of an app store
 - [x] Screen readers hear a group named by its label, and each star as "1 star", "2 stars" and so on, or by `StarLabel`. `TbRatingTests.Render_ShouldBeALabeledGroupOfNamedStarsSharingAName_WhenCalled`, `TbRatingTests.Render_ShouldShowTheGivenNumberOfStarsWithTheirNames_WhenMaxAndStarLabelAreSet`
 - [x] A required rating with no stars chosen is invalid. `TbRatingTests.Click_ShouldMarkTheRatingInvalid_WhenARequiredRatingIsTakenBack`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Half stars, and showing an average such as 4.3: a rating is a choice of whole stars; show an average as text.

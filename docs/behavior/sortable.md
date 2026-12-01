@@ -72,6 +72,10 @@ Familiar apps: Trello's lists, Jira's backlog, a mail app's filter rules
 - [x] In forced colors, a refused drop's mark is dashed, and the reason why has a border, since forced colors drop the fill and shadow that were its edge. `SortableTests.RefusedDrop_ShouldShowADashedMarkAndABorderedReason_WhenColorsAreForced`
 - [x] In forced colors, a row's drop mark is a border at the item's start or end edge, dashed where it's refused. `SortableRowTests.Handle_ShouldMarkTheItemsStartEdgeWithABorder_WhenColorsAreForcedInARow`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a move the user asks for that `CanMove` refuses counts `refuse`, not a failure. `TbSortableTests.CanMove_ShouldCountARefusalButNoFailure_WhenItRefusesAMoveInAListWithATelemetryName`
+
 ## Not applicable
 
 - Pressing Space to lift an item before moving it, as some drag libraries do: the arrows move it at once, so there is no mode to enter or leave.

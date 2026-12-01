@@ -40,3 +40,7 @@ Familiar apps: the signature box of a parcel delivery app, and of an e-signing s
 - [x] `ToSvg` and `ToPngAsync` draw the signature's whole space, as high as its `SpaceHeight`. `TbSignaturePadTests.ToSvg_ShouldDrawTheWholeSpace_WhenTheSpaceIsHigher`, `TbSignaturePadTests.ToPngAsync_ShouldMakeAnImageTheSizeOfTheSignaturesSpace_WhenTheSpaceIsHigher`
 - [x] A signature stored without a space, such as one saved before `SpaceHeight`, reads as 200 high and draws as it did. `TbSignaturePadTests.ToSvg_ShouldDrawAsBefore_WhenTheSignatureWasStoredWithoutASpace`, `TbSignaturePadTests.Equals_ShouldCompareStrokesPointByPoint_WhenCalled`
 - [x] A signature's `SpaceHeight` must be positive, whether set in code or read from JSON. `TbSignaturePadTests.SpaceHeight_ShouldThrow_WhenASignatureIsGivenOneThatIsntPositive`
+
+## Telemetry
+
+- [x] With a `TelemetryName`, strokes, undo, clear and switching count their own actions in place of `change`, and a typed name counts `change` when its box is left. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`

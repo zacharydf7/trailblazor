@@ -2,6 +2,7 @@ using System.Globalization;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web.Virtualization;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -35,6 +36,21 @@ public class TbVirtualListTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Equal(["3", "3", "3"],
             cut.FindAll("[data-part=item]").Select(item => item.GetAttribute("aria-setsize"))));
+    }
+
+    [Fact]
+    public void PageProvider_ShouldCountTraceAndTimeTheFailedLoad_WhenItThrows()
+    {
+        using var telemetry = this.CollectTelemetry();
+
+        var thrown = Record.Exception(() => RenderList(parameters => parameters.Add(list => list.TelemetryName,
+            "trail-reports").Add(list => list.PageProvider,
+            _ => ValueTask.FromException<VirtualListPage<string>>(new IOException("Down")))));
+
+        Assert.IsType<IOException>(thrown);
+        Assert.Equal("System.IO.IOException", Assert.Single(telemetry.Failed("trail-reports", "load")).ErrorType);
+        Assert.Equal("failed", Assert.Single(telemetry.Loads("trail-reports", "load")).Outcome);
+        Assert.Equal("failed", Assert.Single(telemetry.Spans("trail-reports")).GetTagItem("trailblazor.outcome"));
     }
 
     [Fact]

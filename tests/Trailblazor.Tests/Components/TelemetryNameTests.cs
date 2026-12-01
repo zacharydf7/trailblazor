@@ -541,7 +541,9 @@ public class TelemetryNameTests : BunitContext
 
         Assert.Equal(["email-alerts"], Names(_shown));
         var use = Assert.Single(_used.GetMeasurementSnapshot());
-        Assert.Equal(["trailblazor.component", "trailblazor.telemetry_name"], use.Tags.Keys.Order());
+        Assert.Equal(["trailblazor.action", "trailblazor.component", "trailblazor.telemetry_name"],
+            use.Tags.Keys.Order());
+        Assert.Equal("change", use.Tags["trailblazor.action"]);
     }
 
     [Fact]
@@ -595,7 +597,7 @@ public class TelemetryNameTests : BunitContext
         cut.Find("[role=option]").Click();
 
         Assert.Equal(["trail-size"], Names(_shown));
-        Assert.Equal([("trail-size", "TbSelect", null), ("size-large", "TbOption", null)], Uses());
+        Assert.Equal([("trail-size", "TbSelect", "change"), ("size-large", "TbOption", null)], Uses());
     }
 
     [Fact]
@@ -768,6 +770,23 @@ public class TelemetryNameTests : BunitContext
         // code closes it, which isn't counted.
         Assert.Equal(["expand", "collapse", "select", "expand", "check", "activate", "move", "rename"],
             Uses().Select(use => use.Action));
+    }
+
+    [Fact]
+    public async Task TreeView_ShouldCountARefusedMoveButNoFailure_WhenCanMoveRefusesTheDrop()
+    {
+        using var telemetry = this.CollectTelemetry();
+        Place[] places = [new(1, "North"), new(4, "South")];
+        var cut = Render<TbTreeView<Place, int>>(parameters => parameters.Add(tree => tree.Items, places)
+            .Add(tree => tree.KeySelector, place => place.Id).Add(tree => tree.AriaLabel, "Places")
+            .Add(tree => tree.TelemetryName, "places").Add(tree => tree.OnMove, (TreeMove<Place> _) => { })
+            .Add(tree => tree.CanMove, _ => Task.FromResult(MoveCheck.Refuse("North stays first."))));
+
+        await cut.Find(".tb-tree").TriggerEventAsync("ontbtreedrop",
+            new TreeDropEventArgs { Rows = ["4"], Target = "1", Position = TreeMovePosition.Before });
+
+        Assert.Equal(["refuse"], telemetry.Used("places").Select(use => use.Action));
+        Assert.Empty(telemetry.Failed("places"));
     }
 
     [Fact]

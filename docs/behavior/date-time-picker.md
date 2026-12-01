@@ -49,6 +49,10 @@ Familiar apps: the start of a calendar event, a ride or shuttle booking
 - [x] The calendar and clock buttons are described by the field's label, so several pickers' buttons can be told apart. `TbDateTimePickerTests.Render_ShouldDescribeTheCalendarAndClockButtonsByTheFieldsLabel_WhenLabeled`
 - [x] The panel fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - One box for both the date and the time: the date box reads the app's format and opens a calendar, and the time box reads the culture's form and opens a list of times.

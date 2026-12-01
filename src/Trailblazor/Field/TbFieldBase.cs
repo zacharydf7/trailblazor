@@ -45,6 +45,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     private TValue? _typedValue;
     private TValue? _lastValue;
     private TValue? _valueToResetTo;
+    // The value before the user's ongoing edit, such as typing in a field that updates as they type, which counts as
+    // one change once committed.
+    private bool _editing;
+    private TValue? _editedFrom;
     private string? _inputName;
     private string? _shownError;
 
@@ -228,9 +232,11 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     public bool AutoFocus { get; set; }
 
     /// <summary>A label this field's use is counted under, such as <c>"email"</c>, so the app can see how people use
-    /// it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders, and
-    /// in <c>trailblazor.field.invalid</c> each time its <see cref="TbForm"/> is submitted while it has an error. A
-    /// checkbox, switch, select or list box also counts each change or choice. A field that calls the app's code, such
+    /// it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders, in
+    /// <c>trailblazor.field.invalid</c> each time its <see cref="TbForm"/> is submitted while it has an error, and in
+    /// <c>trailblazor.control.used</c> with the action <c>change</c> each time the user commits a new value: a text box
+    /// when it's left or Enter is pressed, even with <c>UpdateOnInput</c>, a slider when it's let go, and a picker or
+    /// checkbox with each change. A value set by the app's code isn't counted. A field that calls the app's code, such
     /// as an autocomplete's search, a tree select's lazy load, a file upload or a rich text editor's image upload,
     /// counts a call that fails in <c>trailblazor.control.failed</c>, runs each call in a span from the
     /// <c>Trailblazor</c> source and times it in <c>trailblazor.load.duration</c>. Its value is never recorded. It
@@ -705,8 +711,10 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         Localizer.Plural(key, count), ShownLabel ?? Localizer[TbStrings.FieldUnnamed], count);
 
     // Typed text, from a field that updates as the user types, stays with the value it was typed for.
-    private protected async Task SetValueAsync(TValue? value, string? typedText = null)
+    private protected async Task SetValueAsync(TValue? value, string? typedText = null,
+        ValueEdit edit = ValueEdit.Committed)
     {
+        CountChange(value, typedText is null ? edit : ValueEdit.Ongoing);
         (_typedText, _typedValue) = (typedText, value);
         if (_parseError is null && EqualityComparer<TValue>.Default.Equals(value, Value))
         {
@@ -737,6 +745,30 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
     }
 
+    // A commit counts against the value from before the edit it ends, so typing that updated the value counts once.
+    private void CountChange(TValue? value, ValueEdit edit)
+    {
+        if (edit == ValueEdit.Ongoing && !_editing)
+        {
+            (_editing, _editedFrom) = (true, Value);
+        }
+
+        if (edit != ValueEdit.Committed)
+        {
+            return;
+        }
+
+        var from = _editing ? _editedFrom : Value;
+        _editing = false;
+        if (TelemetryName is not null && !SameValue(value, from))
+        {
+            Telemetry.Used(TelemetryName, "change");
+        }
+    }
+
+    // Ends the user's ongoing edit, such as a slider's drag when the thumb is let go, counting it as one change.
+    private protected void CommitEdit() => CountChange(Value, ValueEdit.Committed);
+
     // Runs once the app has a new value, before the field validates it and counts the commit, such as to raise a
     // callback that goes with the value.
     private protected virtual Task ValueDeliveredAsync(TValue? value) => Task.CompletedTask;
@@ -758,12 +790,12 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     }
 
     // Text that doesn't parse leaves the value alone and stays in the input, so the user can fix it.
-    private protected async Task SetTextAsync(string? text)
+    private protected async Task SetTextAsync(string? text, ValueEdit edit = ValueEdit.Committed)
     {
         _typedText = null;
         if (TryParse(text, out var value, out var error))
         {
-            await SetValueAsync(value);
+            await SetValueAsync(value, edit: edit);
             return;
         }
 
@@ -1101,7 +1133,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
             return false;
         }
 
-        await SetValueAsync(value);
+        // The smart paste counts its own use.
+        await SetValueAsync(value, edit: ValueEdit.Uncounted);
         return true;
     }
 
@@ -1176,7 +1209,8 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // The browser tells whether focus crossed the root, since .NET's focus events don't say where focus went.
     private IReadOnlyDictionary<string, object>? WithFocusEvents(IReadOnlyDictionary<string, object>? attributes)
     {
-        if (!OnFocus.HasDelegate && !OnBlur.HasDelegate)
+        var commits = CommitsOnLeaving && TelemetryName is not null;
+        if (!OnFocus.HasDelegate && !OnBlur.HasDelegate && !commits)
         {
             return attributes;
         }
@@ -1190,14 +1224,25 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
                 crossing.CrossesField ? OnFocus.InvokeAsync(new() { Type = "focus" }) : Task.CompletedTask);
         }
 
-        if (OnBlur.HasDelegate)
+        if (OnBlur.HasDelegate || commits)
         {
             withEvents["ontbfocusleave"] = EventCallback.Factory.Create<FieldFocusEventArgs>(this, crossing =>
-                crossing.CrossesField ? OnBlur.InvokeAsync(new() { Type = "blur" }) : Task.CompletedTask);
+            {
+                if (!crossing.CrossesField)
+                {
+                    return Task.CompletedTask;
+                }
+
+                CommitEdit();
+                return OnBlur.InvokeAsync(new() { Type = "blur" });
+            });
         }
 
         return withEvents;
     }
+
+    // A field that updates its value while the user edits, with no commit event of its own, commits on being left.
+    private protected virtual bool CommitsOnLeaving => false;
 
     // Marks the root disabled, read-only or required, so testing helpers can read it whatever parts the field has.
     private IReadOnlyDictionary<string, object>? WithStates(IReadOnlyDictionary<string, object>? attributes)
@@ -1254,7 +1299,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     // back to would fail.
     async Task IFormField.ResetAsync()
     {
-        (_parseError, _unparsedText, _typedText) = (null, null, null);
+        (_parseError, _unparsedText, _typedText, _editing) = (null, null, null, false);
         ((IFormField)this).HideMessages();
         var changed = !EqualityComparer<TValue>.Default.Equals(Value, _valueToResetTo);
         if (changed)

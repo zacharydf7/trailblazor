@@ -152,8 +152,10 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
         + "messages, server errors and when validation runs.";
 
     private const string FieldTelemetry = "With a `TelemetryName`, such as `\"trail-name\"`, it counts "
-        + "`trailblazor.control.shown` as it first renders, and `trailblazor.field.invalid` each time its `TbForm` is "
-        + "submitted while it has an error. Its value is never recorded.";
+        + "`trailblazor.control.shown` as it first renders, `trailblazor.control.used` with the action `change` once "
+        + "for each new value the user commits, and `trailblazor.field.invalid` each time its `TbForm` is submitted "
+        + "while it has an error. A value set by the app's code, a form reset or a smart paste isn't counted, and no "
+        + "value is ever recorded.";
 
     private static bool IsField(Type type)
     {
@@ -333,8 +335,8 @@ public static class ExampleCatalog
     // What a checkbox reports, which a switch shares.
     private static readonly string[] CheckboxTelemetry =
     [
-        "It also counts `trailblazor.control.used` each time the user changes it. Only that it changed is counted, "
-            + "never to what.",
+        "Each check or uncheck counts one `change`, and so does a click that ends the mixed state. Only that it "
+            + "changed is counted, never to what.",
     ];
 
     // The parts every labeled field has; start and end hold its adornments.
@@ -2584,6 +2586,10 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"trail-list\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders. Scrolling through it isn't counted. What it shows is never recorded.",
+                "With a `TelemetryName`, each call to `ItemsProvider` or `PageProvider` runs in a `TbVirtualList load` "
+                    + "span, and how long it took is recorded in `trailblazor.load.duration` with the action `load`. "
+                    + "One that throws counts in `trailblazor.control.failed` with the action `load` and its "
+                    + "`error.type`, and the exception still goes on to the renderer, so it isn't logged again.",
             ],
         },
         new("chat", "Chat", ExampleCategory.Content,
@@ -4153,6 +4159,10 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"notes-dictation\"`, it counts `trailblazor.control.shown` once it "
                     + "shows, where the browser recognizes speech or, with `Recognize`, can record, and "
                     + "`trailblazor.control.used` with the action `start` or `stop`. What is said is never recorded.",
+                "With a `TelemetryName`, each `Recognize` call runs in a `TbSpeechToText recognize` span, and how "
+                    + "long it took is recorded in `trailblazor.load.duration` with the action `recognize`. One that "
+                    + "throws counts in `trailblazor.control.failed` with the action `recognize`, and is logged as a "
+                    + "warning either way.",
             ],
         },
         new("smart-paste", "Smart paste", ExampleCategory.Actions,
@@ -6516,7 +6526,8 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"hike-planner\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders and `trailblazor.control.used` with the action `select` each time a person shows "
                     + "another tab, `move` each time they move a panel, including by dragging a strip's button into "
-                    + "the dock, `close` each time they close one, `resize` each time they move a separator, "
+                    + "the dock, `close` each time they close one, `refuse` each time a panel's `CanClose` keeps it "
+                    + "open, `resize` each time they move a separator, "
                     + "`maximize` each time they maximize a group, `restore` each time they restore the groups, "
                     + "`float` each time they float a panel, from a menu or by dragging its tab, and `dock` each time "
                     + "they dock one with Dock. A window coming to the front isn't counted. `move_window` and "
@@ -7685,8 +7696,9 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"alert-order\"`, each move the user makes counts "
-                    + "`trailblazor.control.used` with the action `move` and the input `pointer` or `keyboard`. Moves "
-                    + "made with `MoveAsync` aren't counted, and which item moved is never recorded.",
+                    + "`trailblazor.control.used` with the action `move` and the input `pointer` or `keyboard`, or "
+                    + "`refuse` when `CanMove` refuses it, which isn't a failure. Moves made with `MoveAsync` aren't "
+                    + "counted, and which item moved is never recorded.",
             ],
         },
         new("kanban", "Kanban board", ExampleCategory.Content,
@@ -8698,6 +8710,8 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
+                "Typed text counts one `change` when the field is left or Enter is pressed, not one for each key, "
+                    + "even with `UpdateOnInput`. Text typed back to what it was before counts nothing.",
                 "A `Revealable` field also counts `trailblazor.control.used` with the action `reveal` each time the "
                     + "password is shown; hiding it isn't counted.",
             ],
@@ -9349,6 +9363,9 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
+                "Each value the editor sends counts one `change`: by default it sends when focus leaves it. With "
+                    + "`UpdateOnInput`, the values it sends while the user types count as one `change` when focus "
+                    + "leaves the editor.",
                 "A `MentionSearch` that fails is counted in `trailblazor.control.failed`, with the action `search`, "
                     + "when the editor has a `TelemetryName`, and logged as a warning either way. With a "
                     + "`TelemetryName`, each `MentionSearch` call, failed or not, runs in a span from the "
@@ -9449,6 +9466,11 @@ public static class ExampleCatalog
             ],
             Ready = new("[data-part=editor][data-ready]", "the editor"),
             Target = new("textbox", "Trail notes"),
+            Telemetry =
+            [
+                "Typed text counts one `change` when focus leaves the editor, not one for each key. The "
+                    + "toolbar's buttons change the text as typing does.",
+            ],
             Blocks = ["tb-field", "tb-markdown-editor"],
             DataParts =
             [
@@ -9577,6 +9599,8 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
+                "Typed text, mentions chosen included, counts one `change` when focus leaves the field, not one "
+                    + "for each key.",
                 "A `Search` that fails is counted in `trailblazor.control.failed`, with the action `search`, when the "
                     + "field has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, each "
                     + "`Search` call, failed or not, runs in a span from the `Trailblazor` source (see "
@@ -9700,6 +9724,12 @@ public static class ExampleCatalog
             ],
             Ready = new("[data-part=input]", "the input"),
             Target = new("spinbutton", "Quantity"),
+            Telemetry =
+            [
+                "Typed text counts one `change` when the field is left or Enter is pressed, even with "
+                    + "`UpdateOnInput`. Each step of its buttons or arrow keys counts, and a held button counts "
+                    + "once, when it's let go.",
+            ],
             Blocks = ["tb-field"],
             DataParts =
             [
@@ -10171,6 +10201,10 @@ public static class ExampleCatalog
             ],
             Ready = new("[data-part=input]", "the input, or each thumb of a range slider"),
             Target = new("slider", "Map brightness"),
+            Telemetry =
+            [
+                "A drag counts one `change` when the thumb is let go, and each arrow key counts one.",
+            ],
             Blocks = ["tb-slider"],
             DataParts =
             [
@@ -10565,7 +10599,8 @@ public static class ExampleCatalog
                 "It also counts `trailblazor.control.used` with an action each time the user does one of these: "
                     + "`draw` draws a stroke, `undo` takes the last stroke back, `clear` empties the pad, `type` "
                     + "or `draw_instead` switches to typing a name or back to drawing, and `enter_full_screen` opens "
-                    + "the full-screen dialog.",
+                    + "the full-screen dialog. These count in place of `change`; a typed name counts `change` when "
+                    + "the box is left.",
             ],
         },
         new("select", "Select", ExampleCategory.Inputs,
@@ -11027,10 +11062,10 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
-                "The select also counts `trailblazor.control.used` for each choice, with `trailblazor.input` `pointer` "
-                    + "or `keyboard`, or with `trailblazor.action` `remove` for a chip removed, `select_all` for "
-                    + "\"Select all\" or `add` for a value `NewItem` added. Only that a choice was made is counted, "
-                    + "never which.",
+                "A choice counts `change` only when it changes the value, with `trailblazor.input` `pointer` or "
+                    + "`keyboard`. A chip removed counts `remove`, \"Select all\" `select_all` and a value `NewItem` "
+                    + "added `add` instead, and the clear button counts `change`. Only that a choice was made is "
+                    + "counted, never which.",
                 "A `Search` that fails is counted in `trailblazor.control.failed`, with the action `search`, when the "
                     + "select has a `TelemetryName`, and logged as a warning either way. With a `TelemetryName`, each "
                     + "`Search` call, failed or not, runs in a span from the `Trailblazor` source (see "
@@ -11733,9 +11768,9 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
-                "It also counts `trailblazor.control.used` with `trailblazor.action` `add` for each addition, a "
-                    + "chosen suggestion included, and `remove` for each removal. The tags themselves are never "
-                    + "recorded.",
+                "It counts `trailblazor.control.used` with `trailblazor.action` `add` for each addition, a chosen "
+                    + "suggestion included, and `remove` for each removal, in place of `change`. The tags themselves "
+                    + "are never recorded.",
                 "With a `Search`, it records how long each search took in `trailblazor.load.duration`, and counts "
                     + "one that fails in `trailblazor.control.failed`, both with the action `search`.",
             ],
@@ -11854,6 +11889,12 @@ public static class ExampleCatalog
             ],
             Ready = new("[data-part=pad]", "the button that opens it and the color pad"),
             Target = new("textbox", "Trail marker"),
+            Telemetry =
+            [
+                "A drag on the pad or one of its sliders counts one `change` when it's let go, and each arrow key on "
+                    + "a slider counts one. A swatch, a typed color, an eyedropper pick and the clear button count one "
+                    + "each.",
+            ],
             Blocks = ["tb-field", "tb-color-picker"],
             DataParts =
             [
@@ -13012,6 +13053,8 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
+                "Choosing one option counts `change` when it changes the value, with `trailblazor.input` `pointer` "
+                    + "or `keyboard`.",
                 "An option with a `TelemetryName`, such as `\"size-large\"`, counts `trailblazor.control.used` each "
                     + "time it is chosen on its own. A disabled or read-only list box chooses nothing, so it counts "
                     + "nothing; the value is never recorded.",
@@ -13112,8 +13155,8 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
-                "With a `TelemetryName`, it also counts `trailblazor.control.used` with `trailblazor.action` `move` for "
-                    + "each move. Which items moved is never recorded.",
+                "With a `TelemetryName`, it counts `trailblazor.control.used` with `trailblazor.action` `move` for "
+                    + "each move, in place of `change`. Which items moved is never recorded.",
             ],
         },
         new("code-field", "Code field", ExampleCategory.Inputs,
@@ -15008,6 +15051,8 @@ public static class ExampleCatalog
                 "The header's window buttons count `trailblazor.control.used` with `trailblazor.action` `minimize`, "
                     + "`maximize` or `restore`, so you can see whether anyone uses them. Changes made from code "
                     + "aren't counted.",
+                "A close that a `TbDialog`'s `CanDismiss` refuses counts `trailblazor.control.used` with the action "
+                    + "`refuse`, which isn't a failure.",
             ],
         },
         new("drawer", "Drawer", ExampleCategory.Overlays,
@@ -15142,7 +15187,8 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, it counts as a dialog does: `trailblazor.control.shown` each time it "
                     + "opens, and `trailblazor.dialog.closed` and `trailblazor.dialog.duration` with how it closed. "
                     + "A swipe counts as `closed_by_button`, since it closes the drawer as that button does. Its "
-                    + "`trailblazor.component` is `TbDialog`.",
+                    + "`trailblazor.component` is `TbDialog`. A close that `CanDismiss` refuses counts "
+                    + "`trailblazor.control.used` with the action `refuse`.",
             ],
         },
         new("lightbox", "Lightbox", ExampleCategory.Overlays,
@@ -15252,6 +15298,9 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, it counts as a dialog does: `trailblazor.control.shown` each time it "
                     + "opens, and `trailblazor.dialog.closed` and `trailblazor.dialog.duration` with how it closed. "
                     + "Its `trailblazor.component` is `TbDialog`.",
+                "Its buttons count `trailblazor.control.used` under the `TelemetryName` and `trailblazor.component` "
+                    + "`TbLightbox`, with the action `show_previous`, `show_next`, `zoom` (a double click too), "
+                    + "`rotate` or `fit`. Which image was shown is never recorded.",
             ],
         },
         new("focus-scope", "Focus scope", ExampleCategory.Overlays,
@@ -16670,7 +16719,7 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"folders\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders, and `trailblazor.control.used` with `trailblazor.action` `expand`, `collapse`, "
                     + "`select`, `check`, `activate`, `move` or `rename` for each of those the user does, by pointer "
-                    + "or key.",
+                    + "or key, and `refuse` for a move that `CanMove` refuses, which isn't a failure.",
                 "Rows opened, selected or scrolled to from code aren't counted, and which rows were used is never "
                     + "recorded.",
                 "A `LoadChildren` that fails is counted in `trailblazor.control.failed`, with the action `load`, "
@@ -17822,6 +17871,7 @@ public static class ExampleCatalog
                     + "provider's groups, the number of groups and rows (see [tracing](guides/telemetry#tracing)). "
                     + "How long each took is recorded in `trailblazor.load.duration` with the action `load` and the "
                     + "outcome `succeeded` or `failed`.",
+                "A row move that `CanMove` refuses counts `refuse`, which isn't a failure.",
             ],
         },
         new("tree-grid", "Tree grid", ExampleCategory.Content,

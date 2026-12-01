@@ -41,6 +41,10 @@ Familiar apps: the browser's own radio buttons, the shipping choice at a checkou
 - [x] Each radio shows a focus ring for keyboard focus. `trailblazor.css`
 - [x] A click on another option's label doesn't raise `OnFocus` or `OnBlur`, in a dialog or tab panel too. `GroupFocusEventsTests.RadioGroup_ShouldRaiseNoBlurOrFocus_WhenAnotherOptionsLabelIsClicked`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Clearing a choice by clicking it again: native radios don't, and the pattern doesn't ask for it. A null option can stand for no choice.

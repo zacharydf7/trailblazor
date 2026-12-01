@@ -41,3 +41,7 @@ Familiar apps: the microphone buttons in Google Docs' voice typing and Gmail's s
 - [x] "Listening" and "Stopped listening" are announced, unless `Labels` words them, and with `Recognize`, "Recognizing speech" while it runs. `TbSpeechToTextTests.StartAsync_ShouldListenAndSayItIs_WhenPressed`, `TbSpeechToTextTests.Labels_ShouldWordTheAnnouncements_WhenGiven`, `TbSpeechToTextTests.RecordAsync_ShouldHandRecognizeTheRecordingAndOnTextItsText_WhenGivenRecognize`
 - [x] Where the browser recognizes no speech, the button stays hidden, and with `Recognize`, where it can't record. `SpeechToTextTests.SpeechToText_ShouldStayHidden_WhenTheBrowserRecognizesNoSpeech`, `SpeechToTextTests.SpeechToText_ShouldHideTheRecordingButton_WhenTheBrowserCantRecord`, `TbSpeechToTextTests.Render_ShouldStayHidden_WhenTheScriptHasntFoundSpeechRecognition`
 - [x] In forced colors, the button keeps a border, and while it listens it takes the system's highlight, as a pressed button does. `ForcedColorsTests.Example_ShouldDrawABorderAroundEachButtonAndSurface_WhenColorsAreForced`, `ToggleGroupTests.ToggleGroup_ShouldFillThePressedItemWithTheHighlight_WhenColorsAreForced`
+
+## Telemetry
+
+- [x] With a `TelemetryName`, each `Recognize` call is traced and timed with the action `recognize`, and one that throws counts in `trailblazor.control.failed` and is still said and logged. `TbSpeechToTextTests.RecordAsync_ShouldCountTraceAndTimeTheFailure_WhenRecognizeThrows`, `TbSpeechToTextTests.RecordAsync_ShouldTimeTheRecognitionAsSucceeded_WhenRecognizeReturnsText`

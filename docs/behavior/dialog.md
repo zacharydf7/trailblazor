@@ -119,6 +119,10 @@ Familiar apps: Windows and macOS message boxes and tool windows, Google Docs' di
 - [x] In forced colors, the dialog has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 - [x] When the opener has gone by the time the dialog closes, or the app removes it just after, focus moves to the first control in what took its place, such as the next row, instead of falling to the page. `FocusFallbackTests.Dialog_ShouldFocusTheNextRow_WhenItsConfirmationRemovesTheRowItWasOpenedFrom`, `FocusFallbackTests.Dialog_ShouldFocusTheNextRow_WhenItsOpenerIsGoneBeforeItCloses`
 
+## Telemetry
+
+- [x] With a `TelemetryName` in its options, a close that `CanDismiss` refuses counts `refuse`, not a failure or a close. `TbDialogTests.CloseButton_ShouldCountARefusalButNoFailure_WhenCanDismissRefusesADialogWithATelemetryName`
+
 ## Not applicable
 
 - Enter running a default button, as in an OS dialog: that comes from a form in the dialog's content; `PromptAsync`'s field submits on Enter.

@@ -17,6 +17,9 @@ public sealed class TbDialog : TbComponentBase, IAsyncDisposable
     [Inject]
     private DialogService Dialogs { get; set; } = default!;
 
+    [Inject]
+    private Telemetry Telemetry { get; set; } = default!;
+
     /// <summary>Whether the dialog is open. Bind it with <c>@bind-Open</c>: it turns false when the user dismisses
     /// the dialog. Once closed, the dialog stays in the page with <c>data-leaving</c> while it fades out.</summary>
     [Parameter]
@@ -65,7 +68,8 @@ public sealed class TbDialog : TbComponentBase, IAsyncDisposable
 
     /// <summary>Asked when the user presses Escape, clicks the backdrop or presses the close button. Return false to
     /// keep the dialog open, for example to ask about unsaved changes first. Setting <see cref="Open"/> to false
-    /// doesn't ask.</summary>
+    /// doesn't ask. With a <c>TelemetryName</c> in the options, each refusal counts in
+    /// <c>trailblazor.control.used</c> with the action <c>refuse</c>.</summary>
     [Parameter]
     public Func<DialogDismissReason, Task<bool>>? CanDismiss { get; set; }
 
@@ -133,6 +137,10 @@ public sealed class TbDialog : TbComponentBase, IAsyncDisposable
             if (CanDismiss is null || await CanDismiss(reason))
             {
                 await dialog.CancelAsync();
+            }
+            else if (dialog.Options.TelemetryName is { } name)
+            {
+                Telemetry.ControlUsed(name, DialogService.ComponentOf(dialog), "refuse");
             }
         };
         _dialog = dialog;

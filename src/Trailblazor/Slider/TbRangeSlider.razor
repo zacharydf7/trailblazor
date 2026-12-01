@@ -101,10 +101,11 @@
     // A thumb stops at the other, so the range never turns around.
     // Assistive technology sets a range input's value without keys or the pointer, so read-only holds here too.
     private Task SetStartAsync(string? text) => !ReadOnly && Parse(text) is decimal number
-        ? SetValueAsync(new((TValue)ToValue(Math.Min(number, End)), (TValue)ToValue(End)))
+        ? SetValueAsync(new((TValue)ToValue(Math.Min(number, End)), (TValue)ToValue(End)), edit: ValueEdit.Ongoing)
         : Task.CompletedTask;
 
     private Task SetEndAsync(string? text) => !ReadOnly && Parse(text) is decimal number
-        ? SetValueAsync(new((TValue)ToValue(Start), (TValue)ToValue(Math.Max(number, Start))))
+        ? SetValueAsync(new((TValue)ToValue(Start), (TValue)ToValue(Math.Max(number, Start))),
+            edit: ValueEdit.Ongoing)
         : Task.CompletedTask;
 }

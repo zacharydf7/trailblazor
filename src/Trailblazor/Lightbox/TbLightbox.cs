@@ -57,13 +57,19 @@ public partial class TbLightbox
     public LightboxLabels Labels { get; set; } = new();
 
     /// <summary>A label the lightbox's use is counted under, such as <c>"trail-photos"</c>, through the
-    /// <c>Trailblazor</c> meter, as for a dialog: shown each time it opens, and counted with how it closed. It names
-    /// the lightbox, never the user.</summary>
+    /// <c>Trailblazor</c> meter, as for a dialog: shown each time it opens, and counted with how it closed. Its
+    /// buttons count in <c>trailblazor.control.used</c> with the action <c>show_previous</c>, <c>show_next</c>,
+    /// <c>zoom</c>, <c>rotate</c> or <c>fit</c>. It names the lightbox, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
     [Inject]
     private ITbLocalizer Localizer { get; set; } = default!;
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    private ControlTelemetry Telemetry => field ??= new(Services, GetType());
 
     private int Current => Images.Count == 0 ? 0 : Math.Clamp(_current, 0, Images.Count - 1);
 
@@ -129,17 +135,36 @@ public partial class TbLightbox
 
     private void ResetView() => (_zoom, _turns) = (0, 0);
 
-    private async Task GoToAsync(int index)
+    private async Task GoByAsync(int by)
     {
-        _current = (index + Images.Count) % Images.Count;
+        Telemetry.Used(TelemetryName, by < 0 ? "show_previous" : "show_next");
+        _current = (Current + by + Images.Count) % Images.Count;
         ResetView();
         await IndexChanged.InvokeAsync(_current);
     }
 
-    private void ZoomBy(int steps) => _zoom = Math.Clamp(_zoom + steps, 0, Zooms.Length - 1);
+    private void ZoomBy(int steps)
+    {
+        Telemetry.Used(TelemetryName, "zoom");
+        _zoom = Math.Clamp(_zoom + steps, 0, Zooms.Length - 1);
+    }
 
     // A double click zooms in to twice the fitted size, or back out to fit.
-    private void ToggleZoom() => _zoom = _zoom == 0 ? Array.IndexOf(Zooms, 2d) : 0;
+    private void ToggleZoom()
+    {
+        Telemetry.Used(TelemetryName, "zoom");
+        _zoom = _zoom == 0 ? Array.IndexOf(Zooms, 2d) : 0;
+    }
 
-    private void Turn(int quarters) => _turns = (_turns + quarters + 4) % 4;
+    private void Turn(int quarters)
+    {
+        Telemetry.Used(TelemetryName, "rotate");
+        _turns = (_turns + quarters + 4) % 4;
+    }
+
+    private void Fit()
+    {
+        Telemetry.Used(TelemetryName, "fit");
+        ResetView();
+    }
 }

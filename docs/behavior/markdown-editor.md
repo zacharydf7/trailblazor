@@ -34,6 +34,10 @@ Familiar apps: GitHub's comment box, with its Write and Preview tabs; Reddit's a
 - [x] A link or HTML that would run script shows as text in the preview. `TbMarkdownEditorTests.ShowPreviewAsync_ShouldShowLinksAndHtmlThatRunScriptAsText_WhenTheMarkdownHasThem`
 - [x] In forced colors, the editor keeps its border. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, typed text counts one `change` when focus leaves the editor, not one for each key. `FieldTelemetryTests.MarkdownEditor_ShouldCountTheTypingOnce_WhenTheUserLeavesIt`
+
 ## Not applicable
 
 - Showing the formats while typing, without marks: that's the rich text editor.

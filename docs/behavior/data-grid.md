@@ -249,6 +249,10 @@ Familiar apps: Excel, Google Sheets, Outlook's message list, File Explorer's det
 - [x] The grid counts each finished save of an edit, whether taken or refused, and each cancel in `data-edits`, which the Playwright helpers wait on. `TbDataGridEditDriverTests.Edit_ShouldCountItsEndInDataEdits_WhenSavedOrCanceled`, `TbDataGridEditDriverTests.Edit_ShouldCountARefusedSaveInDataEdits_WhenTheAppTurnsItDown`
 - [x] `ResizeColumnWithKeysAsync` resizes a column by pressing Alt+R, then the key that widens or narrows it, then Enter, and in Playwright waits for the width and `StateChanged`; in bUnit it steps from the width the grid kept. `GridResizeTests.ResizeColumnWithKeysAsync_ShouldStepTheWidthAndWaitForIt_WhenCalled`, `HelperWaitTests.Grid_ShouldReturnOnceTheAppHasRunItsCallback_WhenEachHelperActs`, `TbDataGridResizeTests.ResizeColumnWithKeysAsync_ShouldStepFromTheWidthTheGridKept_WhenCalled`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a row move that `CanMove` refuses counts `refuse`, not a failure. `TbDataGridTests.RowMove_ShouldCountARefusalButNoFailure_WhenCanMoveRefusesInAGridWithATelemetryName`
+
 ## Not applicable
 
 - Touch controls for undo, redo and fill down: they have keys only, and on touch, editing a cell back to its value or Discard changes takes a change back, as the page's Notes say.

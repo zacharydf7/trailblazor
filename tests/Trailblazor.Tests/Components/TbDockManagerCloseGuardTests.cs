@@ -170,6 +170,19 @@ public class TbDockManagerCloseGuardTests : BunitContext
 
     // Each way a user closes the Trails panel. Delete, Backspace and a middle click all reach the dock through the
     // script's one call.
+    [Fact]
+    public async Task Close_ShouldCountARefusalButNoFailure_WhenCanCloseAnswersNoInADockWithATelemetryName()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderDock(Hike);
+        cut.Render(parameters => parameters.Add(dock => dock.TelemetryName, "hike-planner"));
+
+        await CloseAsync(cut, "driver");
+
+        Assert.Equal(["refuse"], telemetry.Used("hike-planner").Select(use => use.Action));
+        Assert.Empty(telemetry.Failed("hike-planner"));
+    }
+
     private async Task CloseAsync(IRenderedComponent<TbDockManager> cut, string route)
     {
         var dock = cut.Tb().Dock();

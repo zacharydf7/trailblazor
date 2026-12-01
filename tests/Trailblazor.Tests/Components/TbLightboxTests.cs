@@ -205,6 +205,23 @@ public class TbLightboxTests : BunitContext
         Assert.Equal("Each LightboxImage in a TbLightbox needs Alt text.", thrown.Message);
     }
 
+    [Fact]
+    public async Task TelemetryName_ShouldCountEachButtonPressed_WhenGiven()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderLightbox(index: 0);
+        var lightbox = cut.Tb().Lightbox("Trail photos");
+
+        await lightbox.NextAsync();
+        await lightbox.PreviousAsync();
+        await lightbox.ZoomInAsync();
+        await lightbox.RotateLeftAsync();
+        await lightbox.FitAsync();
+
+        Assert.Equal(["show_next", "show_previous", "zoom", "rotate", "fit"],
+            telemetry.Used("trail-photos").Select(use => use.Action));
+    }
+
     private IRenderedComponent<TbLightbox> RenderLightbox(int index, bool loop = true) =>
         Render<TbLightbox>(parameters => parameters.Add(lightbox => lightbox.Open, true)
             .Add(lightbox => lightbox.OpenChanged, open => _opens.Add(open))

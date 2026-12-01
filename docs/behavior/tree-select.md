@@ -69,6 +69,10 @@ Familiar apps: the folder picker in Google Drive's move dialog, the category pic
 - [x] Down Arrow in the filter box has its default prevented as it moves into the tree. `TreeSelectTests.Filter_ShouldMoveToTheFirstMatch_WhenDownArrowIsPressed`
 - [x] In forced colors, the open tree has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Typing into the field itself to filter, as a combobox does: the tree takes its own keys, including type-ahead, so the filter box sits in the popup instead.

@@ -68,6 +68,10 @@ Familiar apps: the date ranges on flight and hotel booking sites, Google Analyti
 - [x] The calendar button is described by the field's label, as the clear button is. `TbDateRangePickerTests.Render_ShouldDescribeTheCalendarButtonByTheFieldsLabel_WhenLabeled`
 - [x] The panel fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. A range picked in the calendar counts once, when its end is picked. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Tab staying inside the calendar, as in the pattern's modal: it's a popover, and tabbing out closes it so it doesn't cover what's next.

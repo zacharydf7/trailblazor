@@ -52,6 +52,10 @@ Familiar apps: a browser's color input, the color pickers in design tools and br
 - [x] In forced colors, the checked swatch has a border in the system's highlight color. `ColorPickerTests.Swatch_ShouldTakeTheHighlightBorder_WhenCheckedWithColorsForced`
 - [x] The panel fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a drag on the pad or a slider counts one `change` when it's let go, and a swatch, a typed color, an eyedropper pick or the clear button counts one each. `FieldTelemetryTests.ColorPicker_ShouldCountASliderDragOnceWhenLetGo_WhenTheHueMovesThroughSeveralValues`, `FieldTelemetryTests.ColorPicker_ShouldCountAPadDragOnce_WhenItsScriptReportsTheDragsEnd`, `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Keys on the pad: it's for the pointer and hidden from screen readers, and the sliders give the keyboard the same control.

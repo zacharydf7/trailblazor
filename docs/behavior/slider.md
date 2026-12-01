@@ -66,6 +66,10 @@ Familiar apps: the volume slider in an OS or video player, the price range filte
 - [x] A range slider's thumbs are named by the label followed by "Minimum" or "Maximum", which `Labels` replaces. `TbSliderTests.Render_ShouldNameEachThumbByTheLabelAndItsEnd_WhenARangeSlider`, `TbSliderTests.Labels_ShouldNameTheThumbs_WhenGiven`
 - [x] A vertical slider's thumbs have `aria-orientation="vertical"`. `TbSliderTests.Render_ShouldMarkEveryThumbVertical_WhenVertical`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a drag counts one `change` when the thumb is let go, not one for each value it passes, and each arrow key counts one. `FieldTelemetryTests.Slider_ShouldCountADragOnceWhenLetGo_WhenItMovesThroughSeveralValues`
+
 ## Not applicable
 
 - The mouse wheel: the pattern doesn't ask for it, and it would catch page scrolling.

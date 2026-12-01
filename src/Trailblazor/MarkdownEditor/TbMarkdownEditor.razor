@@ -163,7 +163,9 @@
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) => _input.FocusAsync(preventScroll);
 
-    private Task OnTextAsync(ChangeEventArgs change) => SetTextAsync(change.Value as string);
+    private Task OnTextAsync(ChangeEventArgs change) => SetTextAsync(change.Value as string, ValueEdit.Ongoing);
+
+    private protected override bool CommitsOnLeaving => true;
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)

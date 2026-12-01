@@ -39,3 +39,7 @@ Familiar apps: the "Customize toolbar" and "Choose columns" dialogs in desktop a
 - [x] Disabled or read-only, no button moves anything. `TbTransferListTests.Render_ShouldOfferNoMoves_WhenDisabledOrReadOnly`
 - [x] A chosen item loaded again matches its item through `Comparer`. `TbTransferListTests.Value_ShouldMatchItsItems_WhenTheComparerSaysTheyAreTheSame`
 - [x] In forced colors, a selected option's box takes the system's highlight. `TransferListTests.SelectedOption_ShouldFillItsBoxWithTheHighlight_WhenColorsAreForced`
+
+## Telemetry
+
+- [x] With a `TelemetryName`, each move counts `move`, in place of `change`. `TelemetryNameTests.TransferList_ShouldCountEachMoveButNotTheItems_WhenItHasATelemetryName`

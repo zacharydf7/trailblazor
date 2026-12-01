@@ -58,6 +58,10 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 - [x] A failed search shows and reads its message and raises `OnSearchFailed`, and typing again searches again. `TbTagInputSuggestionsTests.Search_ShouldShowAndSayItFailedAndRaiseOnSearchFailed_WhenTheSearchThrows`
 - [x] Both testing kits search, read the suggestions and choose one, and a suggestion the list doesn't show throws with the names it does. `TagInputTests.TagInput_ShouldChooseSuggestionsWithoutTheAddedTags_WhenTheTestingHelperSearches`, `TbTagInputSuggestionsTests.ChooseAsync_ShouldThrowListingTheSuggestions_WhenNoneHasTheName`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, adding and removing tags count `add` and `remove`, in place of `change`. `FieldTelemetryTests.TagInput_ShouldCountAddAndRemoveButNotChange_WhenTheUserAddsAndRemovesATag`
+
 ## Not applicable
 
 - Editing a tag in place: remove it and type it again, as most tag fields do.

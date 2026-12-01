@@ -109,7 +109,6 @@
     private Task OnChangeAsync(ChangeEventArgs e)
     {
         _shownIndeterminate = false;
-        Telemetry.Used(TelemetryName);
         return SetValueAsync((TValue)(object)(e.Value is true));
     }
 

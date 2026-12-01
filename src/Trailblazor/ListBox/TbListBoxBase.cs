@@ -135,8 +135,13 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
             return false;
         }
 
-        Telemetry.Used(TelemetryName, input: input);
-        await SetValueAsync(Choose(value));
+        var chosen = Choose(value);
+        if (!SameValue(chosen, Value))
+        {
+            Telemetry.Used(TelemetryName, "change", input);
+        }
+
+        await SetValueAsync(chosen, edit: ValueEdit.Uncounted);
         StateHasChanged();
         return true;
     }
@@ -178,7 +183,7 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
         if (items.Count > 0)
         {
             Telemetry.Used(TelemetryName, action, input);
-            await SetValueAsync(ChooseMany(items));
+            await SetValueAsync(ChooseMany(items), edit: ValueEdit.Uncounted);
             StateHasChanged();
             // One option chosen is heard on that option; several say how many are chosen now.
             if (items.Count > 1)

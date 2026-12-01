@@ -114,6 +114,7 @@ public abstract partial class TbSliderBase<[DynamicallyAccessedMembers(Dynamical
             return;
         }
 
+        CommitEdit();
         try
         {
             await OnValueCommitted.InvokeAsync(Value!);

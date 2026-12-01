@@ -150,10 +150,12 @@
         base.OnParametersSet();
     }
 
+    private protected override bool CommitsOnLeaving => true;
+
     // A mention whose text is gone is forgotten, so typing its text again later doesn't bring it back.
     private async Task OnTextAsync(ChangeEventArgs change)
     {
-        await SetTextAsync(change.Value as string);
+        await SetTextAsync(change.Value as string, ValueEdit.Ongoing);
         _chosen = Present();
         await ReportMentionsAsync();
     }

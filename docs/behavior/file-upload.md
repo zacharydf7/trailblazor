@@ -57,6 +57,10 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 - [x] `FileTemplate` shows a file in place of its name and size, and the testing helpers still find it by name. `TbFileUploadSendTests.FileTemplate_ShouldShowInPlaceOfTheNameAndSize_WhenGiven`
 - [x] With `Append`, uploaded and failed files stay listed with their status when more are chosen. `TbFileUploadSendTests.Append_ShouldKeepTheUploadedAndFailedFiles_WhenMoreAreChosen`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, choosing files, removing one and the clear button each count one `change`; `ClearAsync` from the app's code counts nothing. `FieldTelemetryTests.FileUpload_ShouldCountTheClearButtonButNotClearAsync_WhenTheFieldIsEmptied`
+
 ## Not applicable
 
 - Pasting a file and dropping outside the zone: the zone is the only drop target, as on a native input.

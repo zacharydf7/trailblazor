@@ -57,6 +57,10 @@ Familiar apps: the browser's number box, the Windows number up-down control, the
 - [x] The whole box shows the focus ring while focus is inside it. `trailblazor.css`
 - [x] In forced colors, the box keeps its border. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, typed text counts one `change` once it's committed, when the field is left or Enter is pressed, not one for each key, even with `UpdateOnInput`; text typed back to what it was, a value the app sets, a form reset or a smart paste counts nothing. Each step of its buttons or arrow keys counts one. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Home and End: optional in the pattern, and the browser's number box doesn't use them to step either.

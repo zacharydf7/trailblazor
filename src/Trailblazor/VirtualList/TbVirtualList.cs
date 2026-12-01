@@ -85,8 +85,10 @@ public partial class TbVirtualList<TItem>
     private JsModuleLoader Modules { get; set; } = default!;
 
     /// <summary>A label this list's use is counted under, such as <c>"trail-list"</c>, so the app can count how
-    /// often people see it through the <c>Trailblazor</c> meter. Controls that share a label count together; a control
-    /// without one isn't counted. It names what the control shows, never the user.</summary>
+    /// often people see it through the <c>Trailblazor</c> meter. Each call to <see cref="ItemsProvider"/> or
+    /// <see cref="PageProvider"/> runs in a span and is timed in <c>trailblazor.load.duration</c> with the action
+    /// <c>load</c>, and one that throws counts in <c>trailblazor.control.failed</c>. Controls that share a label count
+    /// together; a control without one isn't counted. It names what the control shows, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -215,6 +217,7 @@ public partial class TbVirtualList<TItem>
         _drawn = false;
         StateHasChanged();
         var drawsNothing = true;
+        var call = Telemetry.StartCall(TelemetryName, "load");
         try
         {
             IEnumerable<TItem> found;
@@ -236,7 +239,20 @@ public partial class TbVirtualList<TItem>
 
             var loaded = found.Select((item, at) => new VirtualItem<TItem>(request.StartIndex + at, item)).ToList();
             drawsNothing = loaded.Count == 0;
+            call?.Finish(request.CancellationToken.IsCancellationRequested ? "canceled" : "succeeded", loaded.Count);
             return new(loaded, total);
+        }
+        catch (Exception) when (request.CancellationToken.IsCancellationRequested)
+        {
+            call?.Finish("canceled");
+            throw;
+        }
+        // Counted without a warning of its own, since the exception goes on to Virtualize as before.
+        catch (Exception exception)
+        {
+            call?.Finish("failed", failure: exception);
+            Telemetry.Failed(TelemetryName, "load", exception);
+            throw;
         }
         finally
         {

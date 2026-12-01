@@ -467,8 +467,13 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
             return false;
         }
 
-        Telemetry.Used(TelemetryName, input: input);
-        await SetValueAsync(Choose(value));
+        var chosen = Choose(value);
+        if (!SameValue(chosen, Value))
+        {
+            Telemetry.Used(TelemetryName, "change", input);
+        }
+
+        await SetValueAsync(chosen, edit: ValueEdit.Uncounted);
         StateHasChanged();
         SayIfAtLimit();
         return true;
@@ -551,7 +556,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
         }
 
         Telemetry.Used(TelemetryName, "remove");
-        await SetValueAsync(Choose(option.Value));
+        await SetValueAsync(Choose(option.Value), edit: ValueEdit.Uncounted);
         StateHasChanged();
         Announcer.Polite(string.Format(CultureInfo.CurrentCulture, RemovedFormat, option.Name ?? text));
         if (!_disposed)
@@ -570,7 +575,7 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
         Telemetry.Used(TelemetryName, "select_all", args.Detail > 0 ? "pointer" : "keyboard");
         var enabled = _options.Where(option => !option.Disabled).Select(option => option.Value);
-        await SetValueAsync(ChooseAll(enabled, !AllChosen));
+        await SetValueAsync(ChooseAll(enabled, !AllChosen), edit: ValueEdit.Uncounted);
         StateHasChanged();
     }
 

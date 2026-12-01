@@ -279,7 +279,7 @@ public class TbMultiSelect<[DynamicallyAccessedMembers(DynamicallyAccessedMember
         }
 
         Telemetry.Used(TelemetryName, "add", input);
-        await SetValueAsync(IsChosen(item) ? Value : [.. Value ?? [], item]);
+        await SetValueAsync(IsChosen(item) ? Value : [.. Value ?? [], item], edit: ValueEdit.Uncounted);
         Announcer.Polite(string.Format(CultureInfo.CurrentCulture, Labels.Added
             ?? Localizer[TbStrings.MultiSelectAdded], ItemText?.Invoke(item) ?? FormatItem(item) ?? text));
     }

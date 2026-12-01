@@ -43,12 +43,13 @@ internal sealed class ControlTelemetry(IServiceProvider services, Type component
         }
     }
 
-    // A failure that throws nothing for the app to fix, such as a copy the browser refused, is counted but not logged.
-    public void Failed(string? telemetryName, string action)
+    // A failure that throws nothing for the app to fix, such as a copy the browser refused, is counted but not logged,
+    // and so is one that is logged elsewhere, such as an exception that still reaches the renderer.
+    public void Failed(string? telemetryName, string action, Exception? exception = null)
     {
         if (telemetryName is not null)
         {
-            Service?.ControlFailed(telemetryName, component, action);
+            Service?.ControlFailed(telemetryName, component, action, exception);
         }
     }
 

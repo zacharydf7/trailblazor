@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -321,6 +322,21 @@ public class TbDialogTests : BunitContext
 
         Assert.Equal([DialogDismissReason.CloseButton], asked);
         Assert.Single(cut.FindAll("dialog"));
+    }
+
+    [Fact]
+    public async Task CloseButton_ShouldCountARefusalButNoFailure_WhenCanDismissRefusesADialogWithATelemetryName()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = Render<TbDialog>(parameters => parameters.Add(d => d.Open, true).Add(d => d.Title, "Rename")
+            .Add(d => d.Options, new DialogOptions { TelemetryName = "rename-trail" })
+            .Add(d => d.CanDismiss, _ => Task.FromResult(false)));
+
+        await cut.Find("[data-part=close]").ClickAsync(new());
+
+        Assert.Equal(["refuse"], telemetry.Used("rename-trail").Select(use => use.Action));
+        Assert.Empty(telemetry.Failed("rename-trail"));
+        Assert.Empty(telemetry.DialogClosed("rename-trail"));
     }
 
     [Fact]

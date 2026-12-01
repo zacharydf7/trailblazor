@@ -337,7 +337,7 @@ public partial class TbTagInput : IAsyncDisposable
             SyncIds();
             _ids.AddRange(added.Select(_ => _nextId++));
             _idsFor = [.. tags];
-            await SetValueAsync(tags);
+            await SetValueAsync(tags, edit: ValueEdit.Uncounted);
             Announcer.Polite(string.Join(", ", added.Select(tag => Format(Labels.Added
                 ?? Localizer[TbStrings.TagInputAdded], tag))));
         }
@@ -434,7 +434,7 @@ public partial class TbTagInput : IAsyncDisposable
         Telemetry.Used(TelemetryName, "remove");
         _ids.RemoveAt(index);
         _idsFor = [.. tags];
-        await SetValueAsync(tags);
+        await SetValueAsync(tags, edit: ValueEdit.Uncounted);
         Announcer.Polite(Format(Labels.Removed ?? Localizer[TbStrings.TagInputRemoved], tag));
         // The removed tag can be suggested again: an open list searches again, and a closed one when it next opens.
         if (_listOpen && Runner.Searched)

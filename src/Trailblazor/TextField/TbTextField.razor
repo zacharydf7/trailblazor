@@ -189,13 +189,18 @@
         }
 
         builder.AddAttribute(10, "value", Text);
-        builder.AddAttribute(11, BindEvent, EventCallback.Factory.Create<ChangeEventArgs>(this, OnTextAsync));
+        builder.AddAttribute(11, BindEvent, EventCallback.Factory.Create<ChangeEventArgs>(this, OnInputAsync));
         builder.SetUpdatesAttributeName("value");
         // Enter and leaving the field commit at once. In a browser, debounced-input.js has sent the text by then, so
         // this is for where that script isn't running, as in bUnit tests that commit with a change.
         if (InputDelay is not null)
         {
             builder.AddAttribute(12, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, OnTextAsync));
+        }
+        // The value is already in, so the commit only counts the change.
+        else if (UpdateOnInput && TelemetryName is not null)
+        {
+            builder.AddAttribute(12, "onchange", EventCallback.Factory.Create(this, CommitEdit));
         }
 
         builder.AddAttribute(13, "data-input-delay", InputDelay);
@@ -240,6 +245,9 @@
     };
 
     private Task OnTextAsync(ChangeEventArgs change) => SetTextAsync(change.Value as string);
+
+    private Task OnInputAsync(ChangeEventArgs change) =>
+        SetTextAsync(change.Value as string, UpdateOnInput ? ValueEdit.Ongoing : ValueEdit.Committed);
 
     private string CountId => $"{FieldId}-count";
 

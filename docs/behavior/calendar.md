@@ -43,6 +43,10 @@ Familiar apps: the month view beside a booking form, a phone's calendar app jump
 - [x] With `Pick`, the calendar opens on the months or the years, a pick there sets the value to the month's first day or January 1, or the first day `Min` allows in it; with a month, pressing the title still shows the decade's years; Enter or Space on a month or year picks it; and the testing helpers stop at the month or year. `TbCalendarTests.Pick_ShouldOpenOnTheMonthsAndHoldAMonthsFirstDay_WhenItIsMonth`, `TbCalendarTests.Pick_ShouldOpenOnTheYearsAndHoldJanuaryFirst_WhenItIsYear`, `TbCalendarTests.Pick_ShouldHoldTheFirstDayMinAllows_WhenMinFallsInsideTheMonth`, `TbCalendarTests.Pick_ShouldStillShowTheYearsAndPickAMonthInThem_WhenTheTitleIsPressed`, `TbCalendarTests.Pick_ShouldSetTheMonth_WhenTheBrowserAsksForAPick`, `TbCalendarTests.Pick_ShouldHoldTheFirstDayMinAllows_WhenMinFallsInsideTheYear`, `TbCalendarTests.ChooseAsync_ShouldStopAtTheMonth_WhenTheCalendarPicksMonths`, `TbCalendarTests.ChooseAsync_ShouldStopAtTheYear_WhenTheCalendarPicksYears`, `CalendarTests.ChooseAsync_ShouldStopAtTheMonth_WhenTheCalendarPicksMonths`
 - [x] The chosen day, month or year says "selected" in its button's name, since focus is on the button and `aria-selected` on its cell. `TbCalendarTests.TbCalendar_ShouldSayTheDayIsSelected_WhenItIsTheValue`, `TbCalendarTests.TbCalendar_ShouldSayTheMonthOrYearIsSelectedInTheLabelsWord_WhenItIsTheValue`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Choosing a range: use a date range picker.

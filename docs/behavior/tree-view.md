@@ -92,6 +92,10 @@ Familiar apps: File Explorer, VS Code's file tree, Finder's list view
 - [x] In forced colors, a focused selected row doubles its selection outline, since a single one looks the same with or without focus. `ForcedColorsTests.Example_ShouldShowAFocusRingAtEachTabStop_WhenColorsAreForced`
 - [x] In forced colors, a disabled row, and every row of a disabled tree, is in the system's gray text color. `ForcedColorsTests.Example_ShouldShowEachDisabledControlAsDisabled_WhenColorsAreForced`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a drop or a move key that `CanMove` refuses counts `refuse`, not a failure. `TelemetryNameTests.TreeView_ShouldCountARefusedMoveButNoFailure_WhenCanMoveRefusesTheDrop`
+
 ## Not applicable
 
 - Keeping the selection, the open rows or a click on its way when `Items` is replaced with new class instances that are their own keys: every row is new then, so give a `KeySelector`, as analyzer rule TB012 suggests. With keys that stay the same, all of them stay. `TbTreeViewTests.Render_ShouldKeepTheOpenAndSelectedRows_WhenTheItemsAreReplacedWithNewInstances`, `TbTreeViewTests.Click_ShouldSelectItsRow_WhenTheItemsWereReplacedWithNewInstancesAfterTheRowWasFound`, `TreeViewExampleTests.ReloadExample_ShouldKeepTheOpenAndSelectedRows_WhenTheFoldersAreLoadedAgain`

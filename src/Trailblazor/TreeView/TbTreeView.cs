@@ -371,7 +371,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// <summary>A label the tree's use is counted under, such as <c>"folders"</c>, so the app can see how people use it
     /// through the <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>expand</c>,
     /// <c>collapse</c>, <c>select</c>, <c>check</c>, <c>activate</c>, <c>move</c> or <c>rename</c> each time the user
-    /// does one.
+    /// does one, and <c>refuse</c> each time <see cref="CanMove"/> refuses a move.
     /// A <see cref="LoadChildren"/> that fails is counted in <c>trailblazor.control.failed</c>, and each call runs in
     /// a span from the <c>Trailblazor</c> source and is timed in <c>trailblazor.load.duration</c>. Opening rows from
     /// code isn't counted, and which rows is never recorded. It names the tree, never the user.</summary>
@@ -1416,7 +1416,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private async Task MoveByKeyAsync(TreeNode<TItem> node, string key)
     {
         string? refusal = null;
-        foreach (var (target, position) in KeyTargets(node, key))
+        var targets = KeyTargets(node, key);
+        foreach (var (target, position) in targets)
         {
             var check = await CheckDropAsync([node], target, position);
             if (check.Allowed)
@@ -1426,6 +1427,11 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             }
 
             refusal ??= check.Reason;
+        }
+
+        if (targets.Count > 0)
+        {
+            Telemetry.Used(TelemetryName, "refuse");
         }
 
         if (refusal is not null)
@@ -1472,6 +1478,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         var check = await CheckDropAsync(sources, target, position);
         if (!check.Allowed)
         {
+            Telemetry.Used(TelemetryName, "refuse");
             if (check.Reason is { } reason)
             {
                 Announcer.Polite(reason);

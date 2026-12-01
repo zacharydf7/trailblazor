@@ -111,9 +111,11 @@
 
     /// <summary>A label this button's use is counted under, such as <c>"notes-dictation"</c>, so the app can count how
     /// often people see it and start or stop listening through the <c>Trailblazor</c> meter. It counts as seen once
-    /// it shows, where the browser recognizes speech or, with <see cref="Recognize"/>, can record. Controls that share
-    /// a label count together; a control without one isn't counted. It names what the control does, never the user,
-    /// and what is said is never recorded.</summary>
+    /// it shows, where the browser recognizes speech or, with <see cref="Recognize"/>, can record. Each
+    /// <see cref="Recognize"/> call runs in a span and is timed in <c>trailblazor.load.duration</c> with the action
+    /// <c>recognize</c>, and one that throws counts in <c>trailblazor.control.failed</c>. Controls that share a label
+    /// count together; a control without one isn't counted. It names what the control does, never the user, and what
+    /// is said is never recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -328,6 +330,7 @@
         Announcer.Polite(Labels.Recognizing ?? Localizer[TbStrings.SpeechToTextRecognizing]);
         StateHasChanged();
         string text;
+        TelemetryCall? call = null;
         try
         {
             // Read whole first, so the app gets a stream it can seek and measure.
@@ -338,17 +341,22 @@
             }
 
             audio.Position = 0;
+            call = Telemetry.StartCall(TelemetryName, "recognize");
             text = await recognize(new SpeechRecording(audio, contentType), _gone.Token);
+            call?.Finish("succeeded");
         }
         // Cut short only when the button goes away, with nothing left to report to.
         catch (Exception) when (_gone.IsCancellationRequested)
         {
+            call?.Finish("canceled");
             return;
         }
         catch (Exception exception)
         {
             // A failure, as when the app's service is down, is said rather than rethrown, which would end a Blazor
-            // Server circuit.
+            // Server circuit. It has its own warning, so it's counted without CallFailed's.
+            call?.Finish("failed", failure: exception);
+            Telemetry.Failed(TelemetryName, "recognize", exception);
             Services.GetService<ILogger<TbSpeechToText>>()?.SpeechNotRecognized(exception, TelemetryName);
             await FailedAsync(SpeechToTextError.Other);
             return;

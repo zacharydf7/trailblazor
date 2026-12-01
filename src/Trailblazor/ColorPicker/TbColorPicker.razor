@@ -150,7 +150,8 @@ else
                 "tb-color-picker__number")
         </label>;
 
-    // Each handler is one of the picker's own methods, so its id survives renders; a slider updates as it moves.
+    // Each handler is one of the picker's own methods, so its id survives renders; a slider updates as it moves, and
+    // its change event, when let go, commits the move.
     private RenderFragment ChannelInput(string type, string part, int max, string? value,
         Func<ChangeEventArgs, Task> handler, string? valueText, string className) => builder =>
     {
@@ -163,9 +164,14 @@ else
         builder.AddAttribute(6, "value", value);
         builder.AddAttribute(7, type == "range" ? "oninput" : "onchange", EventCallback.Factory.Create(this, handler));
         builder.SetUpdatesAttributeName("value");
-        builder.AddAttribute(8, "disabled", Disabled || ReadOnly);
-        builder.AddAttribute(9, "aria-valuetext", valueText);
-        builder.AddAttribute(10, "class", className);
+        if (type == "range")
+        {
+            builder.AddAttribute(8, "onchange", EventCallback.Factory.Create(this, CommitEdit));
+        }
+
+        builder.AddAttribute(9, "disabled", Disabled || ReadOnly);
+        builder.AddAttribute(10, "aria-valuetext", valueText);
+        builder.AddAttribute(11, "class", className);
         builder.CloseElement();
     };
 }

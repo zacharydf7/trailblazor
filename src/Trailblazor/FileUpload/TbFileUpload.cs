@@ -122,11 +122,13 @@ public partial class TbFileUpload
 
     /// <summary>Empties the field and raises <c>ValueChanged</c>, as its clear button does, without moving focus.
     /// </summary>
-    public async Task ClearAsync()
+    public Task ClearAsync() => ClearAsync(ValueEdit.Uncounted);
+
+    private async Task ClearAsync(ValueEdit edit)
     {
         _rejected.Clear();
         Forget([]);
-        await SetValueAsync(null);
+        await SetValueAsync(null, edit: edit);
         StateHasChanged();
         await ClearPickerAsync(forgetEarlier: true);
     }
@@ -493,7 +495,9 @@ public partial class TbFileUpload
         Announcer.Polite(string.Join(" ", [Count(chosen.Count), .. _rejected]));
         List<IBrowserFile> files = [.. kept, .. chosen];
         Forget(files);
-        await SetValueAsync(files.Count == 0 ? null : files);
+        // Files that were all refused leave an appending field's list as it was, which isn't a change.
+        await SetValueAsync(files.Count == 0 ? null : files,
+            edit: chosen.Count == 0 && Appends ? ValueEdit.Uncounted : ValueEdit.Committed);
         if (AutoUpload)
         {
             StartWaiting();
@@ -513,7 +517,7 @@ public partial class TbFileUpload
 
     private async Task OnClearClickedAsync()
     {
-        await ClearAsync();
+        await ClearAsync(ValueEdit.Committed);
         await FocusAsync();
     }
 

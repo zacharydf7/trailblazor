@@ -90,6 +90,10 @@ Familiar apps: a native `<select>`, the dropdowns in Windows and macOS settings
 - [x] As the filter changes how many options match, the new count is read out, such as "Results: 3"; "No matches" is read when none do. A virtualized list's count isn't read. `SelectExtrasTests.Filter_ShouldReadOutHowManyOptionsMatch_WhenTheCountChanges`
 - [x] The list fades in. In Chrome and Edge it fades out once closed, inert and hidden from screen readers and role queries, with focus still on the field and the testing helpers reading it as closed; other browsers take it away at once. With reduced motion it opens and closes at once. `MotionTests.Popup_ShouldStartFaded_WhenItOpens`, `MotionTests.Popup_ShouldStayShownButInertHiddenAndClosedWhileItFadesOut_WhenEscapeIsPressed`, `MotionTests.Popup_ShouldCloseAtOnce_WhenTheBrowserCantHoldItWhileItFades`, `MotionTests.Popup_ShouldOpenAndCloseAtOnce_WhenMotionIsReduced`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a choice counts one `change` with `trailblazor.input`, only when it changes the value; a removed chip, Select all and an added value count `remove`, `select_all` and `add` instead. `FieldTelemetryTests.Select_ShouldCountAChoiceWithItsInputOnlyWhenItChangesTheValue_WhenAnOptionIsChosenTwice`
+
 ## Not applicable
 
 - Telling a browser's own move from the user's before the pointer has really moved in the window: the library learns the pointer's place from its real moves, so the first move a kind of pointer makes in a window counts as the user's, whoever sent it. The move's own `movementX` and `movementY` don't help: the test browsers report zero for real moves too.

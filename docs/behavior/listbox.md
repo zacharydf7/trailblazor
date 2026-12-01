@@ -55,6 +55,10 @@ Familiar apps: a native `<select size>`, the list panes in Windows dialogs and m
 - [x] Clicking the label focuses the list. `ListBoxTests.ListBox_ShouldTakeFocus_WhenItsLabelIsClicked`
 - [x] A disabled list is out of the tab order. `TbListBoxBase.razor`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, choosing one option counts one `change` with `trailblazor.input` when it changes the value; choosing several at once counts `select_all` or `select_range` instead. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Plain click clearing the other choices, as in a native multiple-selection list: each click toggles, like the boxes it shows.

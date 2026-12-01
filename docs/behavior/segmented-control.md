@@ -32,6 +32,10 @@ Familiar apps: the unit switch (°C or °F) in a weather app's settings, and the
 - [x] A read-only control's segments stay focusable. `TbRadioGroupTests.Render_ShouldKeepEveryRadioFocusable_WhenReadOnly`
 - [x] A static form posts the chosen segment's value. `RadioGroupTests.RadioGroup_ShouldPostItsValue_WhenChosenInAStaticForm`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Choosing several segments at once: use a toggle group, whose items each stay pressed.

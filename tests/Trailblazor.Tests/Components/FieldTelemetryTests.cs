@@ -1,0 +1,273 @@
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
+using Trailblazor.Testing;
+
+namespace Trailblazor.Tests.Components;
+
+// A field counts the user's committed changes as uses with the action change, once each, and never what code does.
+public class FieldTelemetryTests : BunitContext
+{
+    private readonly TelemetryRecorder _telemetry;
+
+    public FieldTelemetryTests()
+    {
+        this.AddTrailblazor();
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        _telemetry = this.CollectTelemetry();
+    }
+
+    [Fact]
+    public async Task TextField_ShouldCountOneChangeWithoutTheValue_WhenTheUserCommitsANewValue()
+    {
+        var cut = RenderTextField();
+
+        await cut.Tb().TextField("Trail").EnterAsync("Pine Hollow");
+
+        var use = Assert.Single(_telemetry.Used("trail-name"));
+        Assert.Equal(("change", "TbTextField"), (use.Action, use.Component));
+        Assert.Equal(["trailblazor.action", "trailblazor.component", "trailblazor.telemetry_name"],
+            use.Tags.Keys.Order());
+    }
+
+    [Fact]
+    public async Task TextField_ShouldCountNothing_WhenTheUserCommitsTheValueItAlreadyHas()
+    {
+        var cut = RenderTextField(field => field.Add(each => each.Value, "Pine Hollow"));
+
+        await cut.Tb().TextField("Trail").EnterAsync("Pine Hollow");
+
+        Assert.Empty(_telemetry.Used("trail-name"));
+    }
+
+    [Fact]
+    public void TextField_ShouldCountNothing_WhenTheAppSetsTheValue()
+    {
+        var cut = RenderTextField(field => field.Add(each => each.Value, "Pine Hollow"));
+
+        cut.Render(field => field.Add(each => each.Value, "Cedar Ridge"));
+
+        Assert.Empty(_telemetry.Used("trail-name"));
+    }
+
+    [Fact]
+    public async Task TextField_ShouldCountTheTypingOnceOnCommitNotPerKey_WhenItUpdatesOnInput()
+    {
+        var cut = RenderTextField(field => field.Add(each => each.UpdateOnInput, true));
+        var input = cut.Find("input");
+
+        foreach (var typed in new[] { "P", "Pi", "Pin", "Pine" })
+        {
+            await input.InputAsync(new ChangeEventArgs { Value = typed });
+        }
+
+        Assert.Equal("Pine", cut.Instance.Value);
+        Assert.Empty(_telemetry.Used("trail-name"));
+        await input.ChangeAsync(new ChangeEventArgs { Value = "Pine" });
+        Assert.Single(_telemetry.Used("trail-name", "change"));
+    }
+
+    [Fact]
+    public async Task TextField_ShouldCountNothing_WhenTypingIsUndoneBeforeTheCommit()
+    {
+        var cut = RenderTextField(field => field.Add(each => each.UpdateOnInput, true).Add(each => each.Value, "Pine"));
+        var input = cut.Find("input");
+
+        await input.InputAsync(new ChangeEventArgs { Value = "Pines" });
+        await input.InputAsync(new ChangeEventArgs { Value = "Pine" });
+        await input.ChangeAsync(new ChangeEventArgs { Value = "Pine" });
+
+        Assert.Empty(_telemetry.Used("trail-name"));
+    }
+
+    [Fact]
+    public async Task TextField_ShouldCountNothingForAFormReset_WhenTheUserChangedItFirst()
+    {
+        var cut = Render<TbForm>(form => form.Add(each => each.ChildContent, builder =>
+        {
+            builder.OpenComponent<TbTextField<string>>(0);
+            builder.AddAttribute(1, nameof(TbTextField<string>.Label), "Trail");
+            builder.AddAttribute(2, nameof(TbTextField<string>.Value), "Pine");
+            builder.AddAttribute(3, nameof(TbTextField<string>.TelemetryName), "trail-name");
+            builder.CloseComponent();
+        }));
+        await cut.Tb().TextField("Trail").EnterAsync("Cedar");
+
+        await cut.InvokeAsync(() => cut.Instance.ResetAsync());
+
+        Assert.Equal("Pine", cut.Find("input").GetAttribute("value"));
+        Assert.Single(_telemetry.Used("trail-name"));
+    }
+
+    [Fact]
+    public async Task TextField_ShouldCountNothing_WhenASmartPasteFillsIt()
+    {
+        var cut = RenderTextField();
+
+        var taken = await cut.InvokeAsync(() => ((IFormField)cut.Instance).PasteAsync("Pine Hollow"));
+
+        Assert.True(taken);
+        Assert.Empty(_telemetry.Used("trail-name"));
+    }
+
+    [Fact]
+    public async Task TextField_ShouldCountTheChangeButNoFailure_WhenItsValidationFails()
+    {
+        var cut = RenderTextField(field => field.Add(each => each.Validation,
+            value => value?.Length > 3 ? ["Use three letters or fewer."] : []));
+
+        await cut.Tb().TextField("Trail").EnterAsync("Pine Hollow");
+
+        Assert.Equal("Use three letters or fewer.", cut.Tb().TextField("Trail").Error);
+        Assert.Single(_telemetry.Used("trail-name", "change"));
+        Assert.Empty(_telemetry.Failed("trail-name"));
+    }
+
+    [Fact]
+    public async Task Slider_ShouldCountADragOnceWhenLetGo_WhenItMovesThroughSeveralValues()
+    {
+        var cut = Render<TbSlider<int>>(slider => slider.Add(each => each.Label, "Distance")
+            .Add(each => each.TelemetryName, "distance"));
+        var thumb = cut.Find("input[type=range]");
+
+        foreach (var value in new[] { "10", "20", "30" })
+        {
+            await thumb.InputAsync(new ChangeEventArgs { Value = value });
+        }
+
+        Assert.Empty(_telemetry.Used("distance"));
+        await thumb.ChangeAsync(new ChangeEventArgs { Value = "30" });
+        Assert.Single(_telemetry.Used("distance", "change"));
+    }
+
+    [Fact]
+    public async Task ColorPicker_ShouldCountASliderDragOnceWhenLetGo_WhenTheHueMovesThroughSeveralValues()
+    {
+        var cut = Render<TbColorPicker>(picker => picker.Add(each => each.Label, "Color")
+            .Add(each => each.Value, "#1F5FAD").Add(each => each.TelemetryName, "trail-color"));
+        var hue = cut.Find("input[data-part=hue]");
+
+        foreach (var value in new[] { "40", "80", "120" })
+        {
+            await hue.InputAsync(new ChangeEventArgs { Value = value });
+        }
+
+        Assert.Empty(_telemetry.Used("trail-color"));
+        await cut.Find("input[data-part=hue]").ChangeAsync(new ChangeEventArgs { Value = "120" });
+        Assert.Single(_telemetry.Used("trail-color", "change"));
+    }
+
+    [Fact]
+    public async Task ColorPicker_ShouldCountAPadDragOnce_WhenItsScriptReportsTheDragsEnd()
+    {
+        SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var module = JSInterop.SetupModule("./_content/Trailblazor/color-picker.js");
+        module.Mode = JSRuntimeMode.Loose;
+        var cut = Render<TbColorPicker>(picker => picker.Add(each => each.Label, "Color")
+            .Add(each => each.TelemetryName, "trail-color"));
+        var pad = ((DotNetObjectReference<ColorPickerEvents>)module.Invocations["createColorPad"].Single()
+            .Arguments[1]!).Value;
+
+        await cut.InvokeAsync(() => pad.OnPad(0.2, 0.8, done: false));
+        await cut.InvokeAsync(() => pad.OnPad(0.4, 0.6, done: false));
+        Assert.Empty(_telemetry.Used("trail-color"));
+        await cut.InvokeAsync(() => pad.OnPad(0.5, 0.5, done: true));
+
+        Assert.Single(_telemetry.Used("trail-color", "change"));
+    }
+
+    [Fact]
+    public async Task MarkdownEditor_ShouldCountTheTypingOnce_WhenTheUserLeavesIt()
+    {
+        var cut = Render<TbMarkdownEditor>(editor => editor.Add(each => each.Label, "Notes")
+            .Add(each => each.TelemetryName, "trail-notes"));
+
+        await cut.Find("textarea").InputAsync(new ChangeEventArgs { Value = "Muddy" });
+        await cut.Find("textarea").InputAsync(new ChangeEventArgs { Value = "Muddy by the bridge" });
+        Assert.Empty(_telemetry.Used("trail-notes"));
+        await cut.Tb().MarkdownEditor("Notes").LeaveAsync();
+
+        Assert.Single(_telemetry.Used("trail-notes", "change"));
+    }
+
+    [Fact]
+    public async Task RichTextEditor_ShouldCountItsUpdatesOnce_WhenItUpdatesOnInputAndTheUserLeaves()
+    {
+        var cut = Render<TbRichTextEditor>(editor => editor.Add(each => each.Label, "Story")
+            .Add(each => each.UpdateOnInput, true).Add(each => each.TelemetryName, "trail-story"));
+        var editor = cut.Tb().RichTextEditor("Story");
+
+        await editor.EnterAsync("<p>Muddy</p>");
+        await editor.EnterAsync("<p>Muddy by the bridge</p>");
+        Assert.Empty(_telemetry.Used("trail-story"));
+        await editor.LeaveAsync();
+
+        Assert.Single(_telemetry.Used("trail-story", "change"));
+    }
+
+    [Fact]
+    public async Task RichTextEditor_ShouldCountEachValueItSends_WhenItSendsOnlyOnLeaving()
+    {
+        var cut = Render<TbRichTextEditor>(editor => editor.Add(each => each.Label, "Story")
+            .Add(each => each.TelemetryName, "trail-story"));
+
+        await cut.Tb().RichTextEditor("Story").EnterAsync("<p>Muddy</p>");
+
+        Assert.Single(_telemetry.Used("trail-story", "change"));
+    }
+
+    [Fact]
+    public async Task Select_ShouldCountAChoiceWithItsInputOnlyWhenItChangesTheValue_WhenAnOptionIsChosenTwice()
+    {
+        var cut = Render<TbSelect<string>>(select => select.Add(each => each.Label, "Size")
+            .Add(each => each.TelemetryName, "trail-size")
+            .AddChildContent<TbOption<string>>(option => option.Add(each => each.Value, "L").AddChildContent("Large")));
+
+        await cut.Tb().Select("Size").ChooseAsync("Large");
+        await cut.Tb().Select("Size").ChooseAsync("Large");
+
+        var use = Assert.Single(_telemetry.Used("trail-size"));
+        Assert.Equal(("change", "pointer"), (use.Action, use.Input));
+    }
+
+    [Fact]
+    public async Task TagInput_ShouldCountAddAndRemoveButNotChange_WhenTheUserAddsAndRemovesATag()
+    {
+        var cut = Render<TbTagInput>(tags => tags.Add(each => each.Label, "Tags")
+            .Add(each => each.TelemetryName, "trail-tags"));
+
+        await cut.Tb().TagInput("Tags").AddAsync("muddy");
+        await cut.Tb().TagInput("Tags").RemoveAsync("muddy");
+
+        Assert.Equal(["add", "remove"], _telemetry.Used("trail-tags").Select(use => use.Action));
+    }
+
+    [Fact]
+    public async Task FileUpload_ShouldCountTheClearButtonButNotClearAsync_WhenTheFieldIsEmptied()
+    {
+        var cut = Render<TbFileUpload>(upload => upload.Add(each => each.Label, "Map")
+            .Add(each => each.TelemetryName, "trail-map"));
+        var upload = cut.Tb().FileUpload("Map");
+
+        await upload.ChooseAsync(InputFileContent.CreateFromText("Pine", "map.txt"));
+        await cut.InvokeAsync(cut.Instance.ClearAsync);
+        await upload.ChooseAsync(InputFileContent.CreateFromText("Pine", "map.txt"));
+        await cut.Find("[data-part=clear]").ClickAsync(new());
+
+        Assert.Equal(3, _telemetry.Used("trail-map", "change").Count);
+    }
+
+    private IRenderedComponent<TbTextField<string>> RenderTextField(
+        Action<ComponentParameterCollectionBuilder<TbTextField<string>>>? configure = null) =>
+        Render<TbTextField<string>>(field =>
+        {
+            field.Add(each => each.Label, "Trail").Add(each => each.TelemetryName, "trail-name");
+            configure?.Invoke(field);
+        });
+
+    protected override void Dispose(bool disposing)
+    {
+        _telemetry.Dispose();
+        base.Dispose(disposing);
+    }
+}

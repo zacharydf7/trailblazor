@@ -194,20 +194,22 @@ public partial class TbSignaturePad
         }
 
         Telemetry.Used(TelemetryName, "draw");
-        return SetValueAsync(new Signature([.. Strokes, new SignatureStroke(points)]) { SpaceHeight = space });
+        return SetValueAsync(new Signature([.. Strokes, new SignatureStroke(points)]) { SpaceHeight = space },
+            edit: ValueEdit.Uncounted);
     }
 
     private Task UndoAsync()
     {
         Telemetry.Used(TelemetryName, "undo");
         return SetValueAsync(Strokes.Count <= 1 ? null
-            : new Signature([.. Strokes.Take(Strokes.Count - 1)]) { SpaceHeight = ShownSpaceHeight });
+            : new Signature([.. Strokes.Take(Strokes.Count - 1)]) { SpaceHeight = ShownSpaceHeight },
+            edit: ValueEdit.Uncounted);
     }
 
     private Task ClearAsync()
     {
         Telemetry.Used(TelemetryName, "clear");
-        return SetValueAsync(null);
+        return SetValueAsync(null, edit: ValueEdit.Uncounted);
     }
 
     private void SetFullScreen(bool open)
@@ -229,7 +231,7 @@ public partial class TbSignaturePad
         _switching = true;
         try
         {
-            await SetValueAsync(null);
+            await SetValueAsync(null, edit: ValueEdit.Uncounted);
         }
         finally
         {

@@ -392,6 +392,42 @@ public class TbSpeechToTextTests : BunitContext
     }
 
     [Fact]
+    public async Task RecordAsync_ShouldCountTraceAndTimeTheFailure_WhenRecognizeThrows()
+    {
+        Recognizes();
+        using var telemetry = this.CollectTelemetry();
+        var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes")
+            .Add(button => button.TelemetryName, "trail-notes")
+            .Add(button => button.Recognize, (_, _) => Task.FromException<string>(new HttpRequestException("Down"))));
+        var button = cut.Tb().SpeechToText("Dictate notes");
+
+        await button.StartAsync();
+        await button.RecordAsync([1]);
+
+        Assert.Equal("System.Net.Http.HttpRequestException",
+            Assert.Single(telemetry.Failed("trail-notes", "recognize")).ErrorType);
+        Assert.Equal("failed", Assert.Single(telemetry.Loads("trail-notes", "recognize")).Outcome);
+        Assert.Equal("failed", Assert.Single(telemetry.Spans("trail-notes")).GetTagItem("trailblazor.outcome"));
+    }
+
+    [Fact]
+    public async Task RecordAsync_ShouldTimeTheRecognitionAsSucceeded_WhenRecognizeReturnsText()
+    {
+        Recognizes();
+        using var telemetry = this.CollectTelemetry();
+        var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes")
+            .Add(button => button.TelemetryName, "trail-notes")
+            .Add(button => button.Recognize, (_, _) => Task.FromResult("Muddy by the bridge")));
+        var button = cut.Tb().SpeechToText("Dictate notes");
+
+        await button.StartAsync();
+        await button.RecordAsync([1]);
+
+        Assert.Equal("succeeded", Assert.Single(telemetry.Loads("trail-notes", "recognize")).Outcome);
+        Assert.Empty(telemetry.Failed("trail-notes"));
+    }
+
+    [Fact]
     public async Task RecordAsync_ShouldRaiseOnError_WhenRecognizeFindsNoWordsOrThrows()
     {
         Recognizes();

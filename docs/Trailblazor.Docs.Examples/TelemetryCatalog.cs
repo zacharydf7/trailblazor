@@ -42,25 +42,29 @@ public static class TelemetryCatalog
             "A control with a TelemetryName is used: clicked, chosen, changed, opened, closed or selected while it "
             + "is enabled. Many also say what they did, as trailblazor.action, such as show_next on a carousel or "
             + "close on an alert, and a choice in a select or list box, or of an option, whether a pointer or the "
-            + "keyboard made it, as trailblazor.input."),
+            + "keyboard made it, as trailblazor.input. A field counts change once for each new value the user "
+            + "commits, never for one the app's code sets."),
         new("trailblazor.control.failed", "Counter", "{failure}",
             "Loads, searches, exports, uploads, generated responses, extractions, copies and click handlers that "
             + "failed in controls with a TelemetryName.",
             [.. CommonTags, ActionTag, ErrorTypeTag],
-            "A data grid's DataProvider throws for its rows, or a tree view's or tree select's LoadChildren throws, "
-            + "with the action load. A data grid's export fails, in its DataProvider or while the file is built, "
-            + "such as when a column's field throws, with the action export. An autocomplete's or a mention input's "
-            + "Search, or a rich text editor's MentionSearch, throws, with the action search. An async content "
-            + "region's Load throws, with the action load. A file upload's Upload or a rich text editor's "
-            + "UploadImage throws, with the action upload. An AI prompt's Generate throws, with the action generate, "
-            + "or a smart paste's Extract, with the action extract. A copy button's copy is refused by the browser, "
-            + "with the action copy. A button's, icon button's, floating action button's or menu item's OnClick "
-            + "throws, with the action click; the exception still reaches the app, and Blazor logs it. An in-place "
-            + "editor's OnSave returns false or throws, with the action save. A failure that threw has error.type, "
-            + "the exception's full type name, never its message; a refused copy and an in-place editor's OnSave "
-            + "that returns false have none. A load, a search or a click handler that was canceled or replaced isn't "
-            + "counted. Each failure but a refused copy, an OnSave that returned false or a thrown click handler is "
-            + "also logged as a warning, whether or not the control has a TelemetryName."),
+            "A data grid's DataProvider throws for its rows, a tree view's or tree select's LoadChildren throws, or "
+            + "a virtual list's ItemsProvider or PageProvider throws, with the action load. A data grid's export "
+            + "fails, in its DataProvider or while the file is built, such as when a column's field throws, with the "
+            + "action export. An autocomplete's or a mention input's Search, or a rich text editor's MentionSearch, "
+            + "throws, with the action search. An async content region's Load throws, with the action load. A file "
+            + "upload's Upload or a rich text editor's UploadImage throws, with the action upload. An AI prompt's "
+            + "Generate throws, with the action generate, a smart paste's Extract, with the action extract, or a "
+            + "speech to text's Recognize, with the action recognize. A copy button's copy is refused by the "
+            + "browser, with the action copy. A button's, icon button's, floating action button's or menu item's "
+            + "OnClick throws, with the action click; the exception still reaches the app, and Blazor logs it. An "
+            + "in-place editor's OnSave returns false or throws, with the action save. A failure that threw has "
+            + "error.type, the exception's full type name, never its message; a refused copy and an in-place "
+            + "editor's OnSave that returns false have none. A load, a search or a click handler that was canceled "
+            + "or replaced isn't counted. Each failure but a refused copy, an OnSave that returned false, a thrown "
+            + "click handler or a virtual list's load is also logged as a warning, whether or not the control has a "
+            + "TelemetryName. A field's failed validation, and a change that a CanMove, CanChange, CanClose or "
+            + "CanDismiss refuses, aren't failures."),
         new("trailblazor.load.duration", "Histogram", "s",
             "How long loads, searches and other calls to the app's code took in controls with a TelemetryName, by "
             + "whether they succeeded or failed.",
@@ -68,12 +72,13 @@ public static class TelemetryCatalog
             "A control with a TelemetryName finishes a call it traces, with the seconds it took and the outcome "
             + "succeeded or failed, and for a call that threw, error.type, the exception's full type name. The "
             + "action is load for a data grid's DataProvider, a data grid's, tree view's or tree select's "
-            + "LoadChildren, and an async content region's Load; search for an autocomplete's or a mention input's "
-            + "Search and a rich text editor's MentionSearch; upload for a file upload's Upload and a rich text "
-            + "editor's UploadImage; generate for an AI prompt's Generate, timed until its response has streamed; "
-            + "and extract for a smart paste's Extract. An async content region's time leaves out how long a spinner "
-            + "is held to its minimum. A call that was canceled or replaced before it finished isn't "
-            + "recorded.", [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]),
+            + "LoadChildren, a virtual list's ItemsProvider or PageProvider, and an async content region's Load; "
+            + "search for an autocomplete's or a mention input's Search and a rich text editor's MentionSearch; "
+            + "upload for a file upload's Upload and a rich text editor's UploadImage; generate for an AI prompt's "
+            + "Generate, timed until its response has streamed; extract for a smart paste's Extract; and recognize "
+            + "for a speech to text's Recognize. An async content region's time leaves out how long a spinner is "
+            + "held to its minimum. A call that was canceled or replaced before it finished isn't recorded.",
+            [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]),
         new("trailblazor.handler.duration", "Histogram", "s",
             "How long the app's click handlers took in controls with a TelemetryName, with error.type when one "
             + "threw.",
@@ -118,7 +123,9 @@ public static class TelemetryCatalog
         new("add_group", "Add a group to a query builder."),
         new("auto_hide", "Hide a dock manager's panel at the dock's edge."),
         new("cancel", "Cancel an in-place editor's edit or a popconfirm."),
-        new("change", "Change a value in a property grid, model fields or a query builder."),
+        new("change", "Commit a new value in a field, once per change: typed text when the field is left or Enter "
+            + "is pressed, and each pick, check, choice or slider move let go. Also change a value in a property "
+            + "grid, model fields or a query builder."),
         new("check", "Check or uncheck a tree item."),
         new("choose", "Run a command from a command palette."),
         new("choose_comfortable", "Choose the comfortable density in a theme picker."),
@@ -157,7 +164,7 @@ public static class TelemetryCatalog
         new("fill_down", "Fill a data grid's cells down from the first."),
         new("filter", "Filter a data grid's column."),
         new("finish", "Press a stepper's Finish."),
-        new("fit", "Fit a viewport's content to its size."),
+        new("fit", "Fit a viewport's content to its size, or a lightbox's image to the window."),
         new("float", "Float a dock manager's panel in a window of its own."),
         new("generate", "Send an AI prompt, and its Generate: timed, traced, and counted when it fails."),
         new("go_back", "Press a stepper's Back."),
@@ -168,8 +175,8 @@ public static class TelemetryCatalog
         new("hide", "Hide a data grid's column or a chart's series."),
         new("ignore_busy", "Press a button that ignores the click because it is busy."),
         new("insert", "Insert an AI prompt's response, or use an insert divider."),
-        new("load", "A data grid's, tree view's, tree select's or async content's load: timed, traced, and counted "
-            + "when it fails."),
+        new("load", "A data grid's, tree view's, tree select's, virtual list's or async content's load: timed, "
+            + "traced, and counted when it fails."),
         new("maximize", "Maximize a dialog or a dock manager's panel group."),
         new("minimize", "Minimize a dialog."),
         new("move", "Move an item: a sortable's item, a kanban card, a tree item, a data grid's row, a transfer list's "
@@ -183,8 +190,11 @@ public static class TelemetryCatalog
         new("pin", "Pin or unpin a data grid's column."),
         new("pop_out", "Open a dock manager's panel in a browser window of its own."),
         new("press_off", "Press a button that is off and shows a DisabledReason."),
+        new("recognize", "A speech to text's Recognize: timed, traced, and counted when it fails."),
         new("redo", "Redo a data grid's edit."),
-        new("refuse", "Ask for a change the component refuses: a tab or step CanChange keeps, a kanban move, or an "
+        new("refuse", "Ask for a change the component refuses, which isn't a failure: a tab or step CanChange "
+            + "keeps, a move a sortable's, kanban board's, tree view's or data grid's CanMove or a kanban's limit "
+            + "refuses, a panel a dock manager's CanClose keeps, a dialog or drawer CanDismiss keeps open, or an "
             + "in-place editor's draft a field rejects."),
         new("remove", "Remove a chip, a tag, a chosen option or a query builder's condition or group."),
         new("rename", "Rename a tree item."),
@@ -196,6 +206,7 @@ public static class TelemetryCatalog
         new("retry", "Ask again: an async content's Retry, or an AI prompt's or a chat's."),
         new("return", "Return a dock manager's popped-out panel to the dock."),
         new("reveal", "Show a text field's password, or slide out a dock manager's auto-hidden panel."),
+        new("rotate", "Turn a lightbox's image a quarter turn."),
         new("save", "Save an in-place editor, and its OnSave: timed, traced, and counted when it fails."),
         new("save_changes", "Save a data grid's batch of edits."),
         new("search", "Search a data grid, and an autocomplete's, mention input's or rich text editor's search: "
@@ -206,8 +217,8 @@ public static class TelemetryCatalog
         new("send", "Send a chat message."),
         new("set_page_size", "Change a data grid's page size."),
         new("show", "Show a data grid's hidden column or a chart's hidden series."),
-        new("show_next", "Turn a carousel to the next slide."),
-        new("show_previous", "Turn a carousel to the previous slide."),
+        new("show_next", "Turn a carousel to the next slide, or a lightbox to the next image."),
+        new("show_previous", "Turn a carousel to the previous slide, or a lightbox to the previous image."),
         new("skip", "Leave a tour before its end."),
         new("sort", "Sort a data grid by a column."),
         new("start", "Start a speech to text's recording."),
@@ -218,7 +229,7 @@ public static class TelemetryCatalog
         new("undo_delete", "Restore a data grid's deleted row."),
         new("upload", "A file upload's Upload or a rich text editor's UploadImage: timed, traced, and counted when "
             + "it fails."),
-        new("zoom", "Zoom a chart or a viewport."),
+        new("zoom", "Zoom a chart, a viewport or a lightbox's image."),
     ];
 
     // Whether a pointer or the keyboard made a choice.

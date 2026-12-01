@@ -60,5 +60,6 @@
 
     // Assistive technology sets a range input's value without keys or the pointer, so read-only holds here too.
     private Task SetAsync(string? text) =>
-        !ReadOnly && Parse(text) is decimal number ? SetValueAsync((TValue)ToValue(number)) : Task.CompletedTask;
+        !ReadOnly && Parse(text) is decimal number ? SetValueAsync((TValue)ToValue(number), edit: ValueEdit.Ongoing)
+            : Task.CompletedTask;
 }

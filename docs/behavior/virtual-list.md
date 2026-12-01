@@ -33,6 +33,10 @@ Familiar apps: a social feed or news reader that scrolls on and on, a chat histo
 - [x] Before the page is interactive, every item in `Items` shows. `VirtualListTests.VirtualList_ShouldShowEveryItem_WhenThePageIsStatic`
 - [x] `ScrollToAsync` refuses a place past the last item, or with a `PageProvider` whose end isn't known, past a page beyond the items loaded. `TbVirtualListTests.ScrollToAsync_ShouldThrow_WhenThePlaceIsPastTheLastItem`, `TbVirtualListTests.ScrollToAsync_ShouldReachAPagePastTheItemsLoaded_WhenThePageProviderHasntSaidWhereTheyEnd`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each `ItemsProvider` or `PageProvider` call is traced and timed with the action `load`, and one that throws counts in `trailblazor.control.failed`, while the exception still reaches the renderer. `TbVirtualListTests.PageProvider_ShouldCountTraceAndTimeTheFailedLoad_WhenItThrows`
+
 ## Not applicable
 
 - Choosing items: a feed is for reading; use a list box to choose.

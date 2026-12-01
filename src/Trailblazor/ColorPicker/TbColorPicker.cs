@@ -191,19 +191,19 @@ public partial class TbColorPicker : IAsyncDisposable
         _alpha = shown.A;
     }
 
-    private Task SetColorAsync(ColorValue color)
+    private Task SetColorAsync(ColorValue color, ValueEdit edit = ValueEdit.Committed)
     {
         var hex = color.ToHex(Alpha);
         _shownValue = hex;
-        return SetValueAsync(hex);
+        return SetValueAsync(hex, edit: edit);
     }
 
     // The pad's script isn't a Blazor event, so the field renders itself once the new value and its messages are set.
-    private async Task OnPadAsync(double saturation, double brightness)
+    private async Task OnPadAsync(double saturation, double brightness, bool done)
     {
         _saturation = saturation;
         _brightness = brightness;
-        await SetColorAsync(Picked);
+        await SetColorAsync(Picked, done ? ValueEdit.Committed : ValueEdit.Ongoing);
         StateHasChanged();
     }
 
@@ -237,7 +237,7 @@ public partial class TbColorPicker : IAsyncDisposable
         }
 
         set(value);
-        return SetColorAsync(Picked);
+        return SetColorAsync(Picked, ValueEdit.Ongoing);
     }
 
     private Task SetChannelAsync(ChangeEventArgs args, Func<ColorValue, byte, ColorValue> with)

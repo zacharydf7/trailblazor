@@ -137,7 +137,7 @@ public partial class TbTransferList<[DynamicallyAccessedMembers(DynamicallyAcces
         Telemetry.Used(TelemetryName, "move");
         _markedAvailable = [];
         _markedChosen = [];
-        await SetValueAsync([.. chosen]);
+        await SetValueAsync([.. chosen], edit: ValueEdit.Uncounted);
         Announcer.Polite(Format(Labels.Moved ?? Localizer.Plural(TbStrings.TransferListMoved, moved.Count), moved.Count,
             toChosen ? ChosenTitle : AvailableTitle));
     }

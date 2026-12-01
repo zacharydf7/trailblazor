@@ -336,6 +336,10 @@ Familiar apps: VS Code's editor groups and panel, Visual Studio's tool windows, 
 - [x] A floating window in a compact dock is at least 18rem by 14rem, but no larger than the dock, and moves back inside the dock to fit, with its grip in its corner. On a phone, its percent of the dock would leave it too small to read. Its Move button and grip move and resize it from the box that shows, and a step that would make it smaller than that least size is off. Once the dock is wide again, it takes its percent back, or the one a resize gave it while compact: a move, or a resize along one side only, keeps the layout's size on the sides it leaves alone. `DockManagerCompactTests.Window_ShouldKeepARoomySizeInsideTheDock_WhenTheDockIsCompact`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a close that a panel's `CanClose` refuses counts `refuse`, not a failure. `TbDockManagerCloseGuardTests.Close_ShouldCountARefusalButNoFailure_WhenCanCloseAnswersNoInADockWithATelemetryName`
+
 ## Not applicable
 
 - In Chromium and WebKit, an alternate sheet that a script turned on before the window opened, when a script can't read its rules, as with one from another origin whose link has no `crossorigin` or whose server sends no CORS headers: those browsers don't say whether an alternate applies, and the rule that finds out can't be put into such a sheet, so it stays an alternate in the window. Loading the window's copy with `crossorigin` doesn't make the page's sheet readable. The same holds while the sheet's `media` doesn't match on the page, even where it matches in the window: the page is asked, and can only answer once its own media matches. A sheet switched by its link's `rel` or `href` is always followed.

@@ -32,6 +32,10 @@ Familiar apps: the toggles in phone settings, Windows Settings and macOS System 
 - [x] A disabled switch can't take focus. `TbCheckbox.razor`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. `TelemetryNameTests.Switch_ShouldCountEachChangeButNotTheValue_WhenItHasATelemetryName`
+
 ## Not applicable
 
 - Enter: optional in the pattern. A switch is a native checkbox, so Enter submits its form, as on any checkbox.

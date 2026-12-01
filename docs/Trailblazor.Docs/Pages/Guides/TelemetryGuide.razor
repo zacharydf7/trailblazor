@@ -140,9 +140,9 @@
         <DocsHeading Id="what-each-control-counts" Text="What each control counts" Class="docs-section" />
         <ul class="docs-notes">
             <li>
-                <strong>Buttons, icon buttons, links, list items, toggle items, checkboxes and switches:</strong> shown
-                as they first render, and used each time they are clicked, pressed or changed. A switch counts that it
-                changed, never to what. A click a busy button ignores counts as used with the action
+                <strong>Buttons, icon buttons, links, list items and toggle items:</strong> shown as they first
+                render, and used each time they are clicked or pressed. A click a busy button ignores counts as used
+                with the action
                 <code>ignore_busy</code>. A copy button counts each copy as used with the action
                 <code>copy</code>, and a copy the browser refuses in <code>trailblazor.control.failed</code> with the
                 action <code>copy</code>.
@@ -174,17 +174,21 @@
                 checkbox item or radio item counts its uses only, since it renders hidden until the menu opens.
             </li>
             <li>
-                <strong>Selects and list boxes:</strong> a labeled one is shown as it renders and used for each choice,
-                tagged with <code>trailblazor.input</code> set to <code>pointer</code> or <code>keyboard</code>, which
-                shows how many people choose by keyboard. Which value was chosen is never recorded.
+                <strong>Selects and list boxes:</strong> a labeled one is shown as it renders and used with the action
+                <code>change</code> for each choice that changes its value, tagged with <code>trailblazor.input</code>
+                set to <code>pointer</code> or <code>keyboard</code>, which shows how many people choose by keyboard.
+                Adding an item, removing a chip and choosing all or a range count as <code>add</code>,
+                <code>remove</code>, <code>select_all</code> and <code>select_range</code> instead. Which value was
+                chosen is never recorded.
             </li>
             <li>
                 <strong>Options:</strong> a labeled option counts its uses only, since its list renders hidden, and
                 counts nothing when a disabled or read-only list box refuses the choice.
             </li>
             <li>
-                <strong>Fields:</strong> every field takes a <code>TelemetryName</code>, shown as it renders and counted
-                in <code>trailblazor.field.invalid</code> each time its <code>TbForm</code> is submitted while it has an
+                <strong>Fields:</strong> every field takes a <code>TelemetryName</code>, shown as it renders, used with
+                the action <code>change</code> once for each new value the user commits, and counted in
+                <code>trailblazor.field.invalid</code> each time its <code>TbForm</code> is submitted while it has an
                 error, so the fields people trip over stand out. A <code>Revealable</code> text field also counts as
                 used, with the action <code>reveal</code>, each time its password is shown. An autocomplete, a
                 multi-select, a tag input or a mention input counts a <code>Search</code> that fails in
@@ -193,6 +197,28 @@
                 <code>search</code>. A file upload does the same for its <code>Upload</code>, with the action
                 <code>upload</code>, and so does a rich text editor for its <code>UploadImage</code>.
                 No value is ever recorded.
+            </li>
+            <li>
+                <strong>When a field's change counts:</strong> text counts once it's committed, not for each key, even
+                with <code>UpdateOnInput</code>: a text field, text area, masked field, number field or the box of a
+                date or time picker when it's left or Enter is pressed, and a markdown editor, a mention input or a
+                rich text editor with <code>UpdateOnInput</code> when focus leaves it. A picker, checkbox, switch,
+                radio group, rating, swatch or file choice counts each change, and a slider, range slider or color
+                slider counts a drag once, when it's let go, and each arrow key. Text typed back to what it was before
+                counts nothing, and so does a value the app's code sets: a <code>Value</code> it changes, a form
+                reset, a smart paste's fill or a file upload's <code>ClearAsync</code>. A field whose validation
+                fails still counts its change, and isn't a failure.
+            </li>
+            <li>
+                <strong>Fields with uses of their own:</strong> they count those in place of <code>change</code> for
+                the same act. A tag input counts <code>add</code> and <code>remove</code>, a transfer list
+                <code>move</code>, and a signature pad <code>draw</code>, <code>undo</code>, <code>clear</code>,
+                <code>type</code> and <code>draw_instead</code>, with <code>change</code> for a typed name.
+            </li>
+            <li>
+                <strong>No input for fields:</strong> fields don't carry <code>trailblazor.input</code>, since whether a
+                picker was used by pointer or keyboard can't be told reliably across browsers and pickers. A select's
+                and a list box's choices are the exception.
             </li>
             <li>
                 <strong>AI prompts and smart paste:</strong> an AI prompt's <code>Generate</code> and a smart paste's
@@ -220,7 +246,8 @@
                 <code>trailblazor.dialog.closed</code> and <code>trailblazor.dialog.duration</code> say how it closed:
                 <code>confirmed</code>, <code>denied</code> (the deny button of <code>AskAsync</code>),
                 <code>canceled</code>, <code>closed_by_escape</code>, <code>closed_by_backdrop</code> or
-                <code>closed_by_button</code>, and how long it was open. Its title and result are never recorded.
+                <code>closed_by_button</code>, and how long it was open. A close that <code>CanDismiss</code> refuses
+                counts as used with the action <code>refuse</code>. Its title and result are never recorded.
             </li>
             <li>
                 <strong>Hotkeys:</strong> shown as they render, and used each time their keys fire them.
@@ -278,7 +305,8 @@
                 <code>copy</code>, <code>paste</code>,
                 <code>delete</code>, <code>undo_delete</code> and <code>add</code> (in a grid that edits in
                 batches, <code>delete</code> and <code>undo_delete</code> count marking and restoring a row);
-                opening and closing a tree grid's row counts as <code>expand</code> and <code>collapse</code> too.
+                opening and closing a tree grid's row counts as <code>expand</code> and <code>collapse</code> too,
+                and a row move that <code>CanMove</code> refuses as <code>refuse</code>.
                 A <code>DataProvider</code> that fails to load the rows, or a <code>LoadChildren</code> that fails to
                 load a row's children, counts in <code>trailblazor.control.failed</code> as <code>load</code>, and
                 each of those loads records how long it took in <code>trailblazor.load.duration</code>. An
@@ -287,11 +315,35 @@
             </li>
             <li>
                 <strong>Tree views:</strong> shown as they render, and used with an action: <code>expand</code>,
-                <code>collapse</code>, <code>select</code>, <code>check</code>, <code>activate</code> or
-                <code>move</code>. A <code>LoadChildren</code> that fails counts in
+                <code>collapse</code>, <code>select</code>, <code>check</code>, <code>activate</code>,
+                <code>move</code> or <code>refuse</code>, for a move that <code>CanMove</code> refuses. A
+                <code>LoadChildren</code> that fails counts in
                 <code>trailblazor.control.failed</code>, as does a tree select's, under the tree select's name, and
                 each load records how long it took in <code>trailblazor.load.duration</code>. For grids and trees
                 alike, what code does, such as opening rows or scrolling to one, isn't counted.
+            </li>
+            <li>
+                <strong>Refusals:</strong> a change a component's check refuses is a use with the action
+                <code>refuse</code>, never a failure: a move a sortable's, kanban board's, tree view's or data grid's
+                <code>CanMove</code> refuses, a tab or step <code>CanChange</code> keeps, a panel a dock manager's
+                <code>CanClose</code> keeps, and a dialog or drawer <code>CanDismiss</code> keeps open.
+            </li>
+            <li>
+                <strong>Lightboxes:</strong> counted as dialogs, and used with the action <code>show_previous</code>,
+                <code>show_next</code>, <code>zoom</code>, <code>rotate</code> or <code>fit</code> each time one of
+                their buttons is pressed. Which image is never recorded.
+            </li>
+            <li>
+                <strong>Virtual lists:</strong> shown as they render, with how long each load of an
+                <code>ItemsProvider</code> or <code>PageProvider</code> took in <code>trailblazor.load.duration</code>,
+                with the action <code>load</code>. One that throws counts in <code>trailblazor.control.failed</code>,
+                and isn't logged again, since the exception still goes on to the renderer.
+            </li>
+            <li>
+                <strong>Speech to text:</strong> used with <code>start</code> and <code>stop</code>, and with
+                <code>Recognize</code>, how long each recognition took in <code>trailblazor.load.duration</code>, with
+                the action <code>recognize</code>. One that throws counts in <code>trailblazor.control.failed</code>
+                and is logged as <code>SpeechNotRecognized</code>. What was said is never recorded.
             </li>
         </ul>
 
@@ -727,6 +779,10 @@
         new("Vendors with many customers", "What does each customer use, and which paid features sit idle?",
             "The features as above, and an `ITelemetryTags` that adds the customer.",
             "`trailblazor.control.used` grouped by your customer tag, for account reviews and renewals."),
+        new("Settings and filters", "Which fields and options do people change, and which do they leave alone?",
+            "The fields of a settings page or a filter bar, such as `units` and `show-closed`.",
+            "`trailblazor.control.used` with the action `change` against `trailblazor.control.shown`: a field "
+            + "nobody changes may only need a better default."),
         new("Forms and data entry", "Where do people get stuck?", "The `TbForm` and its fields.",
             "Invalid submits in `trailblazor.form.submitted`, and `trailblazor.field.invalid` by field: the fields "
             + "to fix first."),
@@ -743,18 +799,21 @@
             "`trailblazor.control.used` by `trailblazor.action`: sorts and page sizes to set better defaults, "
             + "expands and moves to see how a tree is used."),
         new("Failing data", "Which lists and searches fail, and how often?",
-            "Data grids, tree views, tree selects, async content, autocompletes, multi-selects, tag inputs, mention "
-            + "inputs, rich text editors, file uploads, AI prompts, smart paste and in-place editors.",
+            "Data grids, tree views, tree selects, virtual lists, async content, autocompletes, multi-selects, tag "
+            + "inputs, mention inputs, rich text editors, file uploads, AI prompts, smart paste, speech to text and "
+            + "in-place editors.",
             "`trailblazor.control.failed` by name and `trailblazor.action` (`load`, `search`, `upload`, "
-            + "`generate`, `extract`, a grid's `export` or an in-place editor's `save`), split by `error.type` to "
-            + "tell timeouts from other errors. Each failure is also a warning in the app's log, with the exception, "
-            + "except an in-place editor's `OnSave` that returns false, which has none."),
+            + "`generate`, `extract`, `recognize`, a grid's `export` or an in-place editor's `save`), split by "
+            + "`error.type` to tell timeouts from other errors. Each failure is also a warning in the app's log, "
+            + "with the exception, except an in-place editor's `OnSave` that returns false, which has none, and a "
+            + "virtual list's load, whose exception goes on to the renderer."),
         new("Slow data", "Which sections keep people waiting?",
-            "Async content regions, data grids, tree views, tree selects, autocompletes, multi-selects, tag "
-            + "inputs, mention inputs, rich text editors, file uploads, AI prompts, smart paste and in-place editors.",
+            "Async content regions, data grids, tree views, tree selects, virtual lists, autocompletes, "
+            + "multi-selects, tag inputs, mention inputs, rich text editors, file uploads, AI prompts, smart paste, "
+            + "speech to text and in-place editors.",
             "`trailblazor.load.duration` by name and `trailblazor.action` (`load`, `search`, `upload`, `generate`, "
-            + "`extract` or `save`): the loads to speed up or cache first, the searches that make a field feel "
-            + "slow, and how long people wait on a model."),
+            + "`extract`, `recognize` or `save`): the loads to speed up or cache first, the searches that make a "
+            + "field feel slow, and how long people wait on a model."),
         new("Operations", "Which button is slow, or throws?",
             "The buttons and menu items that run real work, such as `export-csv`.",
             "`trailblazor.handler.duration` by name, `trailblazor.control.failed` with the action `click` by "

@@ -37,6 +37,10 @@ Familiar apps: the filter lists on shopping sites, notification settings pages
 - [x] A click on another option's label doesn't raise them either, and a link in a label still takes focus. `GroupFocusEventsTests.CheckboxGroup_ShouldRaiseNoBlurOrFocus_WhenAnotherOptionsLabelIsClicked`, `GroupFocusEventsTests.CheckboxGroup_ShouldLetALinkInALabelTakeFocus_WhenItIsPressed`
 - [x] Each box shows a focus ring for keyboard focus. `trailblazor.css`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Arrow keys and a single tab stop: each checkbox is its own control, unlike radios, and the pattern asks for no more.

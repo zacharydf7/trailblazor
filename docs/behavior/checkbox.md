@@ -34,6 +34,10 @@ Familiar apps: the browser's own checkbox, "Accept the terms" boxes, select-all 
 - [x] `FocusAsync` moves focus to the box. `FieldFocusTests.FocusAsync_ShouldMoveFocusToTheFieldsInput_WhenCalled`
 - [x] A checkbox that reveals a field with `AutoFocus` gives focus up to that field. `FieldFocusTests.AutoFocus_ShouldFocusTheField_WhenACheckboxRevealsIt`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. `TelemetryNameTests.Switch_ShouldCountEachChangeButNotTheValue_WhenItHasATelemetryName`, `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+
 ## Not applicable
 
 - Cycling back to mixed by clicking: mixed only comes from a null value, which the app sets, usually from the state of a group.

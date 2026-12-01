@@ -29,6 +29,10 @@ Familiar apps: photo viewers in Google Photos, GitHub's image previews, online s
 - [x] Zooming back out while the image's area has focus keeps focus there, so the keys go on working. `LightboxTests.Lightbox_ShouldKeepFocusOnTheStage_WhenItsImageIsZoomedBackOut`
 - [x] In forced colors, the lightbox has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, its previous, next, zoom, rotate and fit buttons, and a double click's zoom, count `show_previous`, `show_next`, `zoom`, `rotate` and `fit`. `TbLightboxTests.TelemetryName_ShouldCountEachButtonPressed_WhenGiven`
+
 ## Not applicable
 
 - Pinching to zoom the image: the zoom buttons, keys and a double click zoom it, and a pinch zooms the page as it does anywhere.

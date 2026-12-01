@@ -20,6 +20,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
     private bool _disposed;
     // Counts the moves the user asked for that the app has answered, made or refused, so a test can wait for its own.
     private int _answered;
+    // Whether CanMove refused the last move, which counts for a move the user asked for, not one from MoveAsync.
+    private bool _refused;
     // With an item size from the group, the items the browser last asked to draw, those in view and a few either side;
     // until it asks, the first ones.
     private readonly ShownWindow _window = new();
@@ -103,8 +105,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
 
     /// <summary>A label the list's use is counted under, such as <c>"rule-order"</c>, through the <c>Trailblazor</c>
     /// meter: shown when it renders, and used with the action <c>move</c> and the input <c>pointer</c> or
-    /// <c>keyboard</c> each time the user moves an item. Which item is never recorded. It names the list, never the
-    /// user.</summary>
+    /// <c>keyboard</c> each time the user moves an item, or <c>refuse</c> when <see cref="CanMove"/> refuses the move.
+    /// Which item is never recorded. It names the list, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -130,6 +132,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
 
     private ItemMover<TItem> Mover => _mover ??= new(Announcer, Localizer, () =>
     {
+        _refused = true;
         if (Group is not null)
         {
             Groups.Refused(Group);
@@ -369,11 +372,13 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
                 Hold(from, peer);
             }
 
+            _refused = false;
             if (Disabled || peer.Disabled || !await Mover.MoveAsync(() => Items, from, ListId, () => peer.Items, to,
                 peer.ListId, peer.CanMove, peer.OnMove, (item, count) => string.Format(CultureInfo.CurrentCulture,
                     Labels.MovedToList ?? Localizer[TbStrings.SortableMovedToList], TextOf(item), to + 1, count,
                     peer.Label)))
             {
+                CountRefusal();
                 return;
             }
 
@@ -404,8 +409,10 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
                 Hold(from, this);
             }
 
+            _refused = false;
             if (Disabled || !await MoveAsync(from, to))
             {
+                CountRefusal();
                 return;
             }
 
@@ -419,6 +426,14 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         {
             _answered++;
             StateHasChanged();
+        }
+    }
+
+    private void CountRefusal()
+    {
+        if (_refused)
+        {
+            Telemetry.Used(TelemetryName, "refuse");
         }
     }
 

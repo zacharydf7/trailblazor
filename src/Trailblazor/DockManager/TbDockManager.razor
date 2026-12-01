@@ -604,9 +604,9 @@
     public DockLabels Labels { get; set; } = new();
 
     /// <summary>A label this dock's use is counted under, such as <c>"workbench"</c>, so the app can count how often
-    /// people see it and select, move, close and resize its panels through the <c>Trailblazor</c> meter. Controls
-    /// that share a label count together; a control without one isn't counted. It names what the control does, never
-    /// the user.</summary>
+    /// people see it and select, move, close and resize its panels through the <c>Trailblazor</c> meter, and how often
+    /// a panel's <c>CanClose</c> keeps it open, with the action <c>refuse</c>. Controls that share a label count
+    /// together; a control without one isn't counted. It names what the control does, never the user.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
@@ -1125,7 +1125,13 @@
 
         try
         {
-            return await canClose();
+            var may = await canClose();
+            if (!may)
+            {
+                Telemetry.Used(TelemetryName, "refuse");
+            }
+
+            return may;
         }
         finally
         {

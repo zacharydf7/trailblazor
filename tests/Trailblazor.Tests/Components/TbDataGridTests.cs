@@ -1627,6 +1627,21 @@ public class TbDataGridTests : BunitContext
     }
 
     [Fact]
+    public async Task RowMove_ShouldCountARefusalButNoFailure_WhenCanMoveRefusesInAGridWithATelemetryName()
+    {
+        using var telemetry = this.CollectTelemetry();
+        List<Trail> trails = [.. Trails];
+        var cut = RenderTrails(trails, parameters => parameters.Add(grid => grid.TelemetryName, "trail-grid")
+            .Add(grid => grid.OnMove, (SortableMove<Trail> move) => move.ApplyTo(trails))
+            .Add(grid => grid.CanMove, _ => Task.FromResult(MoveCheck.Refuse("Pine Hollow stays first."))));
+
+        await cut.InvokeAsync(() => MoveEvents().OnDrop("3", "1", before: true));
+
+        Assert.Equal(["refuse"], telemetry.Used("trail-grid").Select(use => use.Action));
+        Assert.Empty(telemetry.Failed("trail-grid"));
+    }
+
+    [Fact]
     public async Task RowMove_ShouldAskAndMoveOnce_WhenAKeyComesAgainWhileCanMoveRuns()
     {
         List<Trail> trails = [.. Trails];

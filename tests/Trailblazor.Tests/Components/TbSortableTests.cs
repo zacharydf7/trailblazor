@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.JSInterop;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -271,6 +272,19 @@ public class TbSortableTests : BunitContext
         new SortableMove<string>("d", 3, 0).ApplyTo(items);
 
         Assert.Equal(["d", "b", "c", "a"], items);
+    }
+
+    [Fact]
+    public async Task CanMove_ShouldCountARefusalButNoFailure_WhenItRefusesAMoveInAListWithATelemetryName()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderRules(parameters => parameters.Add(list => list.TelemetryName, "rule-order")
+            .Add(list => list.CanMove, _ => Task.FromResult(MoveCheck.Refuse("The catch-all rule stays last."))));
+
+        await cut.InvokeAsync(() => Events().OnDrop("Archive the rest", "Block spam", before: true));
+
+        Assert.Equal(["refuse"], telemetry.Used("rule-order").Select(use => use.Action));
+        Assert.Empty(telemetry.Failed("rule-order"));
     }
 
     private IRenderedComponent<TbSortable<string>> RenderRules(
