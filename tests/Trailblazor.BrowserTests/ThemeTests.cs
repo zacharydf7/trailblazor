@@ -57,6 +57,46 @@ public class ThemeTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ThemePicker_ShouldShowAndRememberTheChosenPaletteAndDensity_WhenTheirItemsArePressed(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/theme", new() { ColorScheme = ColorScheme.Light });
+        var palettes = page.Tb().ToggleGroup("Palette");
+        var densities = page.Tb().ToggleGroup("Density");
+        Assert.Equal(["Graphite"], await palettes.PressedAsync());
+        var graphite = await PrimaryAsync(page);
+        var swatches = await page.Locator("[data-part=swatch]")
+            .EvaluateAllAsync<string[]>("swatches => swatches.map(swatch => getComputedStyle(swatch).backgroundImage)");
+        Assert.Equal(2, swatches.Distinct().Count());
+
+        await palettes.ChooseAsync("Tenant");
+        await densities.ChooseAsync("Compact");
+
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-palette", "tenant");
+        var tenant = await PrimaryAsync(page);
+        Assert.NotEqual(graphite, tenant);
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-density", "compact");
+        // The head script puts the choice back before the page paints, so it holds before the page is interactive.
+        await page.ReloadAsync(new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        Assert.Equal(["system", "tenant", "compact"], await ThemeAsync(page));
+        Assert.Equal(tenant, await PrimaryAsync(page));
+        Assert.Equal(["Tenant"], await palettes.PressedAsync());
+        Assert.Equal(["Compact"], await densities.PressedAsync());
+    }
+
+    // The primary color as the page draws it.
+    private static Task<string> PrimaryAsync(IPage page) => page.EvaluateAsync<string>("""
+        () => {
+            const probe = document.createElement('span');
+            probe.style.color = 'var(--tb-color-primary)';
+            document.body.append(probe);
+            const color = getComputedStyle(probe).color;
+            probe.remove();
+            return color;
+        }
+        """);
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ThemeService_ShouldShowAndRememberThePalette_WhenOneIsSet(string browser)
     {
         var page = await OpenAsync(browser, "/theme");

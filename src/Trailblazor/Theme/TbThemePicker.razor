@@ -4,34 +4,79 @@
 @inject IThemeService Theme
 @inject ITbLocalizer Localizer
 
-@* Nothing is pressed until the picker has read the page, which the head script may have put in a remembered mode. *@
-<TbToggleGroup TValue="ThemeMode?" @attributes="AdditionalAttributes"
-               aria-busy="@(!_loaded && (RendererInfo.IsInteractive || AssignedRenderMode is not null) ? "true" : null)"
-               AriaLabel="@(AriaLabel ?? Localizer[TbStrings.ThemePicker])" Value="@(_loaded ? Theme.Mode : null)"
-               ValueChanged="(ThemeMode? mode) => ChooseAsync(mode)"
-               Size="Size" Class="@Class" Style="@Style">
-    <TbToggleItem TValue="ThemeMode?" Value="ThemeMode.Light" Icon="BuiltInIcons.Sun"
-                  AriaLabel="@(Labels.Light ?? Localizer[TbStrings.ThemeLight])" />
-    <TbToggleItem TValue="ThemeMode?" Value="ThemeMode.Dark" Icon="BuiltInIcons.Moon"
-                  AriaLabel="@(Labels.Dark ?? Localizer[TbStrings.ThemeDark])" />
-    <TbToggleItem TValue="ThemeMode?" Value="ThemeMode.System" Icon="BuiltInIcons.Monitor"
-                  AriaLabel="@(Labels.System ?? Localizer[TbStrings.ThemeSystem])" />
-</TbToggleGroup>
+@if (Palettes is not { Count: > 0 } && !ShowDensity)
+{
+    @Modes(AdditionalAttributes, Class, Style)
+}
+else
+{
+    <div @attributes="AdditionalAttributes" class="@ClassNames.Join("tb-theme-picker", Class)" style="@Style">
+        @Modes(null, null, null)
+        @if (Palettes is { Count: > 0 })
+        {
+            <TbToggleGroup TValue="string" aria-busy="@Busy" Size="Size"
+                           AriaLabel="@(Labels.Palette ?? Localizer[TbStrings.ThemePalette])"
+                           Value="@(_loaded ? Theme.Palette.Name : "")"
+                           ValueChanged="(string name) => ChoosePaletteAsync(name)">
+                @foreach (var palette in Palettes)
+                {
+                    <TbToggleItem TValue="string" Value="palette.Name">
+                        <span aria-hidden="true" data-part="swatch" data-tb-palette="@palette.Name"
+                              class="tb-theme-picker__swatch"></span>
+                        @(PaletteText?.Invoke(palette) ?? DefaultText(palette))
+                    </TbToggleItem>
+                }
+            </TbToggleGroup>
+        }
+        @if (ShowDensity)
+        {
+            <TbToggleGroup TValue="Density?" aria-busy="@Busy" Size="Size"
+                           AriaLabel="@(Labels.Density ?? Localizer[TbStrings.ThemeDensity])"
+                           Value="@(_loaded ? Theme.Density : null)"
+                           ValueChanged="(Density? density) => ChooseDensityAsync(density)">
+                <TbToggleItem TValue="Density?" Value="Density.Comfortable"
+                              Text="@(Labels.Comfortable ?? Localizer[TbStrings.ThemeComfortable])" />
+                <TbToggleItem TValue="Density?" Value="Density.Compact"
+                              Text="@(Labels.Compact ?? Localizer[TbStrings.ThemeCompact])" />
+            </TbToggleGroup>
+        }
+    </div>
+}
 
 @code {
     private bool _loaded;
 
-    /// <summary>The picker's name for screen readers. Defaults to the localizer's "Theme".</summary>
+    /// <summary>The name of the picker's group of modes for screen readers. Defaults to the localizer's "Theme".
+    /// </summary>
     [Parameter]
     public string? AriaLabel { get; set; }
 
-    /// <summary>The words that name the picker's buttons. Each one left null uses the app's text.</summary>
+    /// <summary>The words that name the picker's groups and buttons. Each one left null uses the app's text.</summary>
     [Parameter]
     public ThemePickerLabels Labels { get; set; } = new();
 
     /// <summary>The size of the picker's buttons. Defaults to <see cref="Trailblazor.Size.Medium"/>.</summary>
     [Parameter]
     public Size Size { get; set; } = Size.Medium;
+
+    /// <summary>The palettes to offer in a group of their own after the modes, each with a swatch of its primary and
+    /// secondary colors. Choosing one calls <see cref="IThemeService.SetPaletteAsync"/>. None by default, so the
+    /// picker offers only the modes. A seeded palette's swatch shows its colors only once its CSS is on the page, so
+    /// list it in <see cref="ThemeSettings.Palettes"/>, or render a <see cref="TbPaletteStyle"/> for it, with the
+    /// page's nonce when it has a Content Security Policy, which the picker can't do itself since it doesn't know the
+    /// nonce.</summary>
+    [Parameter]
+    public IReadOnlyList<Palette>? Palettes { get; set; }
+
+    /// <summary>The text of each palette's button. Defaults to the palette's name with a capital first letter, such as
+    /// "Cobalt".</summary>
+    [Parameter]
+    public Func<Palette, string>? PaletteText { get; set; }
+
+    /// <summary>Adds a group that chooses a comfortable or compact page through
+    /// <see cref="IThemeService.SetDensityAsync"/>, after the modes and any palettes.</summary>
+    [Parameter]
+    public bool ShowDensity { get; set; }
 
     /// <summary>A label this picker's use is counted under, such as <c>"header-theme"</c>, so the app can count how
     /// often people see it and choose a theme through the <c>Trailblazor</c> meter. Controls that share a label count
@@ -43,6 +88,8 @@
     private IServiceProvider Services { get; set; } = default!;
 
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
+
+    private string? Busy => !_loaded && (RendererInfo.IsInteractive || AssignedRenderMode is not null) ? "true" : null;
 
     /// <inheritdoc />
     protected override void OnInitialized() => Theme.Changed += OnThemeChanged;
@@ -58,6 +105,20 @@
             StateHasChanged();
         }
     }
+
+    // Nothing is pressed until the picker has read the page, which the head script may have put in a remembered mode.
+    private RenderFragment Modes(IReadOnlyDictionary<string, object>? attributes, string? className, string? style) =>
+        @<TbToggleGroup TValue="ThemeMode?" @attributes="attributes" aria-busy="@Busy"
+                        AriaLabel="@(AriaLabel ?? Localizer[TbStrings.ThemePicker])"
+                        Value="@(_loaded ? Theme.Mode : null)" ValueChanged="(ThemeMode? mode) => ChooseAsync(mode)"
+                        Size="Size" Class="@className" Style="@style">
+            <TbToggleItem TValue="ThemeMode?" Value="ThemeMode.Light" Icon="BuiltInIcons.Sun"
+                          AriaLabel="@(Labels.Light ?? Localizer[TbStrings.ThemeLight])" />
+            <TbToggleItem TValue="ThemeMode?" Value="ThemeMode.Dark" Icon="BuiltInIcons.Moon"
+                          AriaLabel="@(Labels.Dark ?? Localizer[TbStrings.ThemeDark])" />
+            <TbToggleItem TValue="ThemeMode?" Value="ThemeMode.System" Icon="BuiltInIcons.Monitor"
+                          AriaLabel="@(Labels.System ?? Localizer[TbStrings.ThemeSystem])" />
+        </TbToggleGroup>;
 
     // The mode chosen is the action, since which theme people pick is what the count is for.
     private Task ChooseAsync(ThemeMode? mode)
@@ -75,6 +136,32 @@
         });
         return Theme.SetModeAsync(chosen);
     }
+
+    // A palette's name is the app's own, and may name a customer, so the count says only that one was chosen.
+    private Task ChoosePaletteAsync(string name)
+    {
+        if (Palettes?.FirstOrDefault(palette => palette.Name == name) is not { } chosen)
+        {
+            return Task.CompletedTask;
+        }
+
+        Telemetry.Used(TelemetryName, "choose_palette");
+        return Theme.SetPaletteAsync(chosen);
+    }
+
+    private Task ChooseDensityAsync(Density? density)
+    {
+        if (density is not { } chosen)
+        {
+            return Task.CompletedTask;
+        }
+
+        Telemetry.Used(TelemetryName, chosen == Density.Compact ? "choose_compact" : "choose_comfortable");
+        return Theme.SetDensityAsync(chosen);
+    }
+
+    private static string DefaultText(Palette palette) =>
+        char.ToUpperInvariant(palette.Name[0]) + palette.Name[1..];
 
     private void OnThemeChanged() => InvokeAsync(StateHasChanged);
 

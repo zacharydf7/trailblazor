@@ -9,6 +9,7 @@ Familiar apps: the Light, Dark and System choice in GitHub's appearance settings
 - [x] Tab enters on the pressed choice and leaves in one stop. `ToggleGroupTests.ToggleGroup_ShouldBeOneTabStopLandingOnThePressedItem_WhenTabbedThrough`
 - [x] Left, Right, Home and End move between the choices without picking one. `ToggleGroupTests.ToggleGroup_ShouldMoveFocusAndPressWithTheKeys_WhenTheArrowsHomeEndAndSpaceAreUsed`
 - [x] Enter and Space pick the focused choice. `ThemeTests.ThemePicker_ShouldPickTheFocusedMode_WhenSpaceOrEnterIsPressed`
+- [x] The palette and density groups are one tab stop each and take the same keys, since they're toggle groups. `TbThemePicker.razor`
 
 ## Pointer
 
@@ -24,6 +25,11 @@ Familiar apps: the Light, Dark and System choice in GitHub's appearance settings
 - [x] That palette comes back after a reload, before the page is interactive, and stays through an enhanced navigation. `SeededPaletteTests.ThemeHead_ShouldBringBackARuntimeSeededPalette_WhenThePageReloadsAndNavigates`
 - [x] The server's CSS for a palette in `ThemeSettings.Palettes` wins over older CSS the browser remembered for it. `SeededPaletteTests.ThemeHead_ShouldKeepTheServersColorsForAListedPalette_WhenRememberedCssIsOlder`
 - [x] A hovered choice looks different from the pressed one, and hover shows its name. `ToggleItemsTests.ThemePicker_ShouldShowAChoicesNameAndTellItFromThePressedOne_WhenHovered`
+- [x] Without `Palettes` or `ShowDensity`, the picker is the modes' group alone, as before. `TbThemePickerTests.Render_ShouldOfferOnlyTheModesInOneGroup_WhenNoPalettesOrDensityAreAsked`
+- [x] `Palettes` adds a Palette group after the modes, a button for each palette with its name and a swatch in its colors. `TbThemePickerTests.Palettes_ShouldOfferEachPaletteWithItsSwatchAfterTheModes_WhenGiven`, `ThemeTests.ThemePicker_ShouldShowAndRememberTheChosenPaletteAndDensity_WhenTheirItemsArePressed`
+- [x] The page's palette is pressed once read, and a click sets the one chosen. `TbThemePickerTests.Palettes_ShouldPressTheShownPaletteThenSetTheOneChosen_WhenInteractive`
+- [x] `ShowDensity` adds a Density group with Comfortable and Compact; the page's density is pressed once read, and a click sets the one chosen. `TbThemePickerTests.ShowDensity_ShouldPressTheShownDensityThenSetTheOneChosen_WhenInteractive`
+- [x] A palette and density chosen in the picker color and size the page at once and come back after a reload, before the page is interactive. `ThemeTests.ThemePicker_ShouldShowAndRememberTheChosenPaletteAndDensity_WhenTheirItemsArePressed`
 
 ## Touch
 
@@ -32,10 +38,14 @@ Familiar apps: the Light, Dark and System choice in GitHub's appearance settings
 ## Focus
 
 - [x] Nothing is pressed until the picker has read the page. `TbThemePickerTests.Render_ShouldPressNothing_WhenItHasNotReadThePageYet`
+- [x] No palette or density is pressed until then either, and each group is busy. `TbThemePickerTests.Render_ShouldPressNoPaletteOrDensityAndBeBusy_WhenItIsStillReadingThePage`
 - [x] Once read, the remembered mode is pressed. `TbThemePickerTests.Click_ShouldPressTheLoadedModeThenSetTheOnePressed_WhenInteractive`
 - [x] Focus stays on the chosen item after a pick. `TbThemePicker.razor`
 - [x] Keyboard focus shows a choice's name. `ToggleItemsTests.ThemePicker_ShouldShowTheNextChoicesName_WhenTheKeysMoveFocus`
 - [x] `Labels` renames the choices. `TbThemePickerTests.Labels_ShouldNameTheButtons_WhenGiven`
+- [x] `Labels` renames the palette and density groups and the densities, and `PaletteText` the palettes. `TbThemePickerTests.Labels_ShouldNameTheGroupsDensitiesAndPalettes_WhenGiven`
+- [x] A swatch is hidden from screen readers; its palette's button is named by its text. `TbThemePickerTests.Palettes_ShouldOfferEachPaletteWithItsSwatchAfterTheModes_WhenGiven`
+- [x] In forced colors, a swatch keeps its palette's colors. `trailblazor.css`
 - [x] In forced colors, each choice keeps a border, and the chosen one takes the system's highlight, as a toggle group's pressed item does. `ForcedColorsTests.Example_ShouldDrawABorderAroundEachButtonAndSurface_WhenColorsAreForced`, `ToggleGroupTests.ToggleGroup_ShouldFillThePressedItemWithTheHighlight_WhenColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 

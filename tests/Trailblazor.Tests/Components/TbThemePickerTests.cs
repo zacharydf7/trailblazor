@@ -16,6 +16,7 @@ public class TbThemePickerTests : BunitContext
         this.AddTrailblazor();
         _module = JSInterop.SetupModule("./_content/Trailblazor/theme.js");
         _module.SetupVoid("apply", _ => true).SetVoidResult();
+        _module.SetupVoid("applyPalette", _ => true).SetVoidResult();
         _module.Setup<string?[]?>("read").SetResult(["light", "graphite", "comfortable"]);
         JSInterop.SetupModule("./_content/Trailblazor/toggle-group.js").SetupModule("attachToggleGroup", _ => true);
     }
@@ -91,6 +92,119 @@ public class TbThemePickerTests : BunitContext
 
         Assert.Equal(["Hell", "Dunkel", "Wie das Gerät"],
             cut.FindAll("button").Select(item => item.GetAttribute("aria-label")));
+    }
+
+    [Fact]
+    public void Render_ShouldOfferOnlyTheModesInOneGroup_WhenNoPalettesOrDensityAreAsked()
+    {
+        var cut = Render<TbThemePicker>(parameters => parameters.Add(picker => picker.Class, "header-theme"));
+
+        Assert.Equal(["Theme"], cut.FindAll("[role=group]").Select(group => group.GetAttribute("aria-label")));
+        Assert.Contains("header-theme", cut.Find("[role=group]").ClassList);
+        Assert.Empty(cut.FindAll(".tb-theme-picker"));
+    }
+
+    [Fact]
+    public void Palettes_ShouldOfferEachPaletteWithItsSwatchAfterTheModes_WhenGiven()
+    {
+        var cut = Render<TbThemePicker>(parameters => parameters
+            .Add(picker => picker.Palettes, [Palette.Graphite, Palette.Cobalt])
+            .Add(picker => picker.Class, "header-theme"));
+
+        Assert.Equal(["Theme", "Palette"],
+            cut.FindAll("[role=group]").Select(group => group.GetAttribute("aria-label")));
+        Assert.Equal(["Graphite", "Cobalt"], cut.Tb().ToggleGroup("Palette").Element.QuerySelectorAll("button")
+            .Select(item => item.TextContent.Trim()));
+        Assert.Equal(["graphite", "cobalt"], cut.FindAll("[data-part=swatch]")
+            .Select(swatch => swatch.GetAttribute("data-tb-palette")));
+        Assert.All(cut.FindAll("[data-part=swatch]"),
+            swatch => Assert.Equal("true", swatch.GetAttribute("aria-hidden")));
+        Assert.Equal(["tb-theme-picker", "header-theme"], cut.Find(".tb-theme-picker").ClassList);
+        Assert.DoesNotContain("header-theme", cut.Find("[role=group]").ClassList);
+    }
+
+    [Fact]
+    public async Task Palettes_ShouldPressTheShownPaletteThenSetTheOneChosen_WhenInteractive()
+    {
+        _module.Setup<string?[]?>("read").SetResult(["light", "cobalt", "comfortable"]);
+        var cut = Render<TbThemePicker>(parameters => parameters
+            .Add(picker => picker.Palettes, [Palette.Graphite, Palette.Cobalt, Palette.Teal]));
+        var palettes = cut.Tb().ToggleGroup("Palette");
+        cut.WaitForAssertion(() => Assert.Equal(["Cobalt"], palettes.Pressed));
+
+        await palettes.ChooseAsync("Teal");
+
+        Assert.Equal(["Teal"], palettes.Pressed);
+        Assert.Equal(Palette.Teal, Services.GetRequiredService<IThemeService>().Palette);
+        Assert.Equal(["teal", null, true], _module.VerifyInvoke("applyPalette").Arguments);
+    }
+
+    [Fact]
+    public async Task ShowDensity_ShouldPressTheShownDensityThenSetTheOneChosen_WhenInteractive()
+    {
+        var cut = Render<TbThemePicker>(parameters => parameters.Add(picker => picker.ShowDensity, true));
+        var densities = cut.Tb().ToggleGroup("Density");
+        cut.WaitForAssertion(() => Assert.Equal(["Comfortable"], densities.Pressed));
+
+        await densities.ChooseAsync("Compact");
+
+        Assert.Equal(["Compact"], densities.Pressed);
+        Assert.Equal(["Theme", "Density"],
+            cut.FindAll("[role=group]").Select(group => group.GetAttribute("aria-label")));
+        Assert.Equal(["tbDensity", "compact", true], _module.VerifyInvoke("apply").Arguments);
+    }
+
+    [Fact]
+    public void Render_ShouldPressNoPaletteOrDensityAndBeBusy_WhenItIsStillReadingThePage()
+    {
+        _module.Setup<string?[]?>("read");
+
+        var cut = Render<TbThemePicker>(parameters => parameters
+            .Add(picker => picker.Palettes, [Palette.Graphite]).Add(picker => picker.ShowDensity, true));
+
+        Assert.All(cut.FindAll("[role=group]"), group => Assert.Equal("true", group.GetAttribute("aria-busy")));
+        Assert.All(cut.FindAll("button"), item => Assert.Equal("false", item.GetAttribute("aria-pressed")));
+    }
+
+    [Fact]
+    public async Task TelemetryName_ShouldCountThePaletteAndDensityChosen_WhenGiven()
+    {
+        using var used = new MetricCollector<long>(Services.GetRequiredService<IMeterFactory>(), "Trailblazor",
+            "trailblazor.control.used");
+        var cut = Render<TbThemePicker>(parameters => parameters.Add(picker => picker.TelemetryName, "header-theme")
+            .Add(picker => picker.Palettes, [Palette.Graphite, Palette.Cobalt])
+            .Add(picker => picker.ShowDensity, true));
+        cut.WaitForAssertion(() => Assert.Equal(["Graphite"], cut.Tb().ToggleGroup("Palette").Pressed));
+
+        await cut.Tb().ToggleGroup("Palette").ChooseAsync("Cobalt");
+        await cut.Tb().ToggleGroup("Density").ChooseAsync("Compact");
+        await cut.Tb().ToggleGroup("Density").ChooseAsync("Comfortable");
+
+        Assert.Equal(["choose_palette", "choose_compact", "choose_comfortable"],
+            used.GetMeasurementSnapshot().Select(measurement => measurement.Tags["trailblazor.action"]));
+    }
+
+    [Fact]
+    public void Labels_ShouldNameTheGroupsDensitiesAndPalettes_WhenGiven()
+    {
+        var cut = Render<TbThemePicker>(parameters => parameters
+            .Add(picker => picker.Labels, new ThemePickerLabels
+            {
+                Palette = "Farbpalette",
+                Density = "Dichte",
+                Comfortable = "Bequem",
+                Compact = "Kompakt",
+            })
+            .Add(picker => picker.Palettes, [Palette.Graphite, new Palette("acme-blue")])
+            .Add(picker => picker.PaletteText, palette => palette == Palette.Graphite ? "Standard" : "Acme")
+            .Add(picker => picker.ShowDensity, true));
+
+        Assert.Equal(["Theme", "Farbpalette", "Dichte"],
+            cut.FindAll("[role=group]").Select(group => group.GetAttribute("aria-label")));
+        Assert.Equal(["Standard", "Acme"], cut.Tb().ToggleGroup("Farbpalette").Element.QuerySelectorAll("button")
+            .Select(item => item.TextContent.Trim()));
+        Assert.Equal(["Bequem", "Kompakt"], cut.Tb().ToggleGroup("Dichte").Element.QuerySelectorAll("button")
+            .Select(item => item.TextContent.Trim()));
     }
 
     private static IElement Item(IRenderedComponent<TbThemePicker> cut, string name) =>

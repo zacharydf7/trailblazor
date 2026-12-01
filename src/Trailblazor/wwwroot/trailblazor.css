@@ -3239,6 +3239,32 @@
         z-index: 2;
     }
 
+    .tb-theme-picker {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--tb-space-2) var(--tb-space-3);
+    }
+
+    /* The swatch's data-tb-palette gives it the palette's own primary and secondary. */
+    .tb-theme-picker__swatch {
+        display: inline-block;
+        inline-size: 1em;
+        block-size: 1em;
+        margin-inline-end: var(--tb-space-2);
+        vertical-align: -0.125em;
+        border: 1px solid var(--tb-border-strong);
+        border-radius: var(--tb-radius-full);
+        background: linear-gradient(135deg, var(--tb-color-primary) 50%, var(--tb-color-secondary) 50%);
+    }
+
+    /* Forced colors would paint over the swatch, which shows the palette's colors. */
+    @media (forced-colors: active) {
+        .tb-theme-picker__swatch {
+            forced-color-adjust: none;
+        }
+    }
+
     .tb-stack {
         display: flex;
         flex-direction: column;

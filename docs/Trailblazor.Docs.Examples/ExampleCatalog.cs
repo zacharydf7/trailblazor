@@ -4535,18 +4535,22 @@ public static class ExampleCatalog
             ],
         },
         new("theme-picker", "Theme picker", ExampleCategory.Actions,
-            "Lets people choose a light or dark page, or follow their device, and remembers the choice.")
+            "Lets people choose a light or dark page or follow their device, and optionally a palette and a "
+                + "density, and remembers each choice.")
         {
             FullWidth = true,
             RightToLeftKeys = "Left moves to the next choice and Right to the previous one.",
             WhenToUse =
 [
                 "Use it in a settings page or header, so people can choose a light or dark page.",
+                "Give it `Palettes` or `ShowDensity` when people may also choose the app's colors or a compact page.",
             ],
             WhenNotToUse =
             [
                 "To put the choice in a settings form as a labeled field, use `IThemeService` directly, as "
                     + "[your own control](components/theme-picker#custom) shows.",
+                "For a long list of palettes, bind a [select](components/select) to `IThemeService.Palette` and "
+                    + "`SetPaletteAsync`, as [your own control](components/theme-picker#custom) binds the mode.",
             ],
             Related = ["toggle-group", "radio-group"],
             Sections =
@@ -4554,9 +4558,17 @@ public static class ExampleCatalog
                 new("modes", "Choosing a mode", "`TbThemePicker` offers Light, Dark and Match the device, and "
                     + "remembers the choice. `TbThemeHead` in `<head>` puts a remembered choice back before the page "
                     + "paints, so a dark page never flashes light first.", typeof(ThemePickerExample)),
-                new("custom", "Your own control", "`IThemeService` gives the current `Mode` and `Palette`, sets them, "
-                    + "and raises `Changed`, so any control can drive the theme. Call `LoadAsync` once the page is "
-                    + "interactive to read the remembered choice.", typeof(ThemePickerCustomExample)),
+                new("palettes", "Palettes", "`Palettes` adds a group after the modes with a button for each palette, "
+                    + "showing a swatch of its primary and secondary colors. Each button's text is the palette's name "
+                    + "with a capital first letter, or what `PaletteText` gives, as here. The choice is remembered as "
+                    + "the mode is, and `TbThemeHead` puts it back before the page paints.",
+                    typeof(ThemePickerPalettesExample)),
+                new("density", "Density", "`ShowDensity` adds a group for Comfortable and Compact after the modes and "
+                    + "any palettes. The choice is remembered as the mode is.", typeof(ThemePickerDensityExample)),
+                new("custom", "Your own control", "`IThemeService` gives the current `Mode`, `Palette` and "
+                    + "`Density`, sets them, and raises `Changed`, so any control can drive the theme. Call "
+                    + "`LoadAsync` once the page is interactive to read the remembered choice.",
+                    typeof(ThemePickerCustomExample)),
                 new("dark", "Drawing that matches the page", "`IsDark` says whether the page shows dark: true in dark "
                     + "mode, false in light, and in System mode whether the device is set to dark. Read it after "
                     + "`LoadAsync`, and redraw on `Changed`, which is also raised when the device switches in System "
@@ -4565,15 +4577,19 @@ public static class ExampleCatalog
             Api = [typeof(TbThemePicker), typeof(ThemePickerLabels), typeof(IThemeService), typeof(ThemeSettings)],
             Keyboard =
             [
-                new(["Tab"], "Moves into the picker and out of it, as one tab stop."),
-                new(["Left", "Right"], "Moves between the choices."),
-                new(["Home", "End"], "Goes to the first or last choice."),
+                new(["Tab"], "Moves into the picker, between its groups and out of it. Each group is one tab stop."),
+                new(["Left", "Right"], "Moves between a group's choices."),
+                new(["Home", "End"], "Goes to a group's first or last choice."),
                 new(["Enter", "Space"], "Picks the focused choice."),
             ],
             Labeling =
             [
                 "A `group` named by `AriaLabel`, or \"Theme\" without one, holding toggle buttons for Light, Dark and "
                     + "Match the device. `Labels` renames the buttons.",
+                "`Palettes` adds a `group` named \"Palette\", whose buttons are named by their text, and `ShowDensity` "
+                    + "one named \"Density\", with Comfortable and Compact. `Labels.Palette` and `Labels.Density` "
+                    + "rename the groups, and `Labels.Comfortable` and `Labels.Compact` the density buttons. The "
+                    + "swatches are hidden from screen readers.",
             ],
             Announcements =
             [
@@ -4581,22 +4597,46 @@ public static class ExampleCatalog
             ],
             Accessibility =
             [
-                "It behaves as a [toggle group](components/toggle-group) does.",
+                "It behaves as a [toggle group](components/toggle-group) does, and so does each group `Palettes` or "
+                    + "`ShowDensity` adds.",
+                "In forced colors, a swatch keeps the palette's colors, since they are what it shows.",
             ],
             AppDuties =
             [
-                "Nothing for the built-in picker. A control of your own built on `IThemeService` needs its own name "
-                    + "and must show the current choice, such as with `aria-pressed`.",
+                "With `Palettes`, give `PaletteText` when a palette's name isn't a word people would read, or the app "
+                    + "isn't in English, since each palette's button is named by that text. A control of your own "
+                    + "built on `IThemeService` needs its own name and must show the current choice, such as with "
+                    + "`aria-pressed`.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
-                "`TbThemeHead` applies a remembered theme before the page paints. Picking a choice starts working once "
-                    + "the page is interactive.",
+                "`TbThemeHead` puts back a remembered mode, palette and density before the page paints. No choice is "
+                    + "pressed until the picker has read the page, and picking starts working once the page is "
+                    + "interactive.",
             ],
-            Ready = new(".tb-toggle-group", "the group"),
+            Notes =
+            [
+                new("A swatch shows its palette's colors once the palette's CSS is on the page, as it is for a "
+                    + "built-in palette and for a seeded one in `ThemeSettings.Palettes`, which `TbThemeHead` writes. "
+                    + "A seeded palette that isn't listed there shows the page's colors in its swatch until it's "
+                    + "chosen, so list it in `ThemeSettings.Palettes`, or render a `TbPaletteStyle` for it, with the "
+                    + "page's `Nonce` when it has a Content Security Policy, as "
+                    + "[a palette from seed colors](guides/theming#seeded-palette) shows. The picker can't render one "
+                    + "itself, since it doesn't know the page's nonce."),
+                new("The groups sit side by side and wrap onto more lines when there's no room."),
+                new("With `Palettes` or `ShowDensity`, `Class`, `Style` and other attributes go on a `tb-theme-picker` "
+                    + "element that holds the groups, and `AriaLabel` names only the modes' group. Without them, they "
+                    + "go on the modes' group."),
+                new("When the page's palette isn't among `Palettes`, no palette is pressed."),
+            ],
+            Ready = new(".tb-toggle-group", "each group"),
             Target = new("group", "Theme"),
-            Blocks = ["tb-toggle-group", "tb-button"],
+            Blocks = ["tb-theme-picker", "tb-toggle-group", "tb-button"],
+            DataParts =
+            [
+                new("swatch", "A palette's swatch, before its name, with the palette's name in `data-tb-palette`."),
+            ],
             Scenario = new("modes", "it chooses Dark and checks the mode the app shows and, in a browser, the page's "
                 + "theme."),
             TestingTips =
@@ -4605,12 +4645,18 @@ public static class ExampleCatalog
                     + "`tooltip` role with its name.",
                 "In bUnit, `SwitchDevice(dark: true)` on `FakeThemeService` from `Services` switches the device to "
                     + "dark; in Playwright, `EmulateMediaAsync` with a `ColorScheme` does.",
+                "The palette and density groups are toggle groups too, in both packages: "
+                    + "`ToggleGroup(\"Palette\").ChooseAsync(\"Cobalt\")` and "
+                    + "`ToggleGroup(\"Density\").ChooseAsync(\"Compact\")` choose, and `Pressed`, or `PressedAsync()` "
+                    + "in Playwright, reads the choice.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"header-theme\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders and `trailblazor.control.used` each time a mode is chosen, with the action "
                     + "`choose_light`, `choose_dark` or `choose_system`.",
+                "Choosing a palette counts `choose_palette`, never which palette, since its name is the app's own and "
+                    + "may name a customer. Choosing a density counts `choose_comfortable` or `choose_compact`.",
             ],
         },
         new("ribbon", "Ribbon", ExampleCategory.Actions,

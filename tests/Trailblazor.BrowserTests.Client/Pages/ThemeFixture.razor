@@ -1,7 +1,11 @@
 @page "/theme"
 @inject IThemeService Theme
 
-<TbThemePicker />
+<TbThemePicker Palettes="Offered" ShowDensity />
 <button type="button" @onclick="() => Theme.SetPaletteAsync(Palette.Cobalt)">Use cobalt</button>
 <button type="button" @onclick='() => Theme.SetPaletteAsync(new Palette("forest"))'>Use forest</button>
 <button type="button" @onclick="() => Theme.SetDensityAsync(Density.Compact)">Use compact</button>
+
+@code {
+    private static readonly Palette[] Offered = [Palette.Graphite, TestAppOptions.Tenant];
+}

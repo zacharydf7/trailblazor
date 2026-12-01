@@ -661,6 +661,10 @@ const Trailblazor.TbStrings.ThemeDark = "Theme.Dark" -> string!
 const Trailblazor.TbStrings.ThemeLight = "Theme.Light" -> string!
 const Trailblazor.TbStrings.ThemePicker = "Theme.Picker" -> string!
 const Trailblazor.TbStrings.ThemeSystem = "Theme.System" -> string!
+const Trailblazor.TbStrings.ThemePalette = "Theme.Palette" -> string!
+const Trailblazor.TbStrings.ThemeDensity = "Theme.Density" -> string!
+const Trailblazor.TbStrings.ThemeComfortable = "Theme.Comfortable" -> string!
+const Trailblazor.TbStrings.ThemeCompact = "Theme.Compact" -> string!
 const Trailblazor.TbStrings.ToastActionAvailable = "Toast.ActionAvailable" -> string!
 const Trailblazor.TbStrings.ToastDismiss = "Toast.Dismiss" -> string!
 const Trailblazor.TbStrings.ToastRegion = "Toast.Region" -> string!
@@ -2978,6 +2982,12 @@ Trailblazor.TbThemePicker.AriaLabel.set -> void
 Trailblazor.TbThemePicker.Dispose() -> void
 Trailblazor.TbThemePicker.Size.get -> Trailblazor.Size
 Trailblazor.TbThemePicker.Size.set -> void
+Trailblazor.TbThemePicker.Palettes.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.Palette!>?
+Trailblazor.TbThemePicker.Palettes.set -> void
+Trailblazor.TbThemePicker.PaletteText.get -> System.Func<Trailblazor.Palette!, string!>?
+Trailblazor.TbThemePicker.PaletteText.set -> void
+Trailblazor.TbThemePicker.ShowDensity.get -> bool
+Trailblazor.TbThemePicker.ShowDensity.set -> void
 Trailblazor.TbThemePicker.TbThemePicker() -> void
 Trailblazor.TbTimePicker<TTime>
 Trailblazor.TbTimePicker<TTime>.Classes.get -> Trailblazor.FieldClasses?
@@ -5088,6 +5098,14 @@ Trailblazor.ThemePickerLabels.Dark.get -> string?
 Trailblazor.ThemePickerLabels.Dark.init -> void
 Trailblazor.ThemePickerLabels.System.get -> string?
 Trailblazor.ThemePickerLabels.System.init -> void
+Trailblazor.ThemePickerLabels.Palette.get -> string?
+Trailblazor.ThemePickerLabels.Palette.init -> void
+Trailblazor.ThemePickerLabels.Density.get -> string?
+Trailblazor.ThemePickerLabels.Density.init -> void
+Trailblazor.ThemePickerLabels.Comfortable.get -> string?
+Trailblazor.ThemePickerLabels.Comfortable.init -> void
+Trailblazor.ThemePickerLabels.Compact.get -> string?
+Trailblazor.ThemePickerLabels.Compact.init -> void
 Trailblazor.TbRangeSlider<TValue>.Labels.get -> Trailblazor.RangeSliderLabels!
 Trailblazor.TbRangeSlider<TValue>.Labels.set -> void
 Trailblazor.TbThemePicker.Labels.get -> Trailblazor.ThemePickerLabels!

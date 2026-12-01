@@ -1885,6 +1885,18 @@ public static class TbStrings
     /// <summary>"Match the device": names the theme picker's choice that follows the device's setting.</summary>
     public const string ThemeSystem = "Theme.System";
 
+    /// <summary>"Palette": names the theme picker's group of palettes.</summary>
+    public const string ThemePalette = "Theme.Palette";
+
+    /// <summary>"Density": names the theme picker's group of densities.</summary>
+    public const string ThemeDensity = "Theme.Density";
+
+    /// <summary>"Comfortable": names the theme picker's choice of the comfortable density.</summary>
+    public const string ThemeComfortable = "Theme.Comfortable";
+
+    /// <summary>"Compact": names the theme picker's choice of the compact density.</summary>
+    public const string ThemeCompact = "Theme.Compact";
+
     /// <summary>"{0} available, press F8.": read out after a toast's message when it has an action; {0} is the
     /// action's text.</summary>
     public const string ToastActionAvailable = "Toast.ActionAvailable";
@@ -3068,6 +3080,10 @@ public static class TbStrings
         [ThemeLight] = "Light",
         [ThemeDark] = "Dark",
         [ThemeSystem] = "Match the device",
+        [ThemePalette] = "Palette",
+        [ThemeDensity] = "Density",
+        [ThemeComfortable] = "Comfortable",
+        [ThemeCompact] = "Compact",
         [ToastActionAvailable] = "{0} available, press F8.",
         [ToastDismiss] = "Dismiss",
         [ToastRegion] = "Notifications",
