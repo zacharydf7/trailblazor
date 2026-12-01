@@ -9750,3 +9750,35 @@ Trailblazor.TbTagInput.OnSearchFailed.get -> Microsoft.AspNetCore.Components.Eve
 Trailblazor.TbTagInput.OnSearchFailed.set -> void
 Trailblazor.TbTagInput.Search.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<string!>!>!>?
 Trailblazor.TbTagInput.Search.set -> void
+const Trailblazor.TbStrings.AiPromptAccept = "AiPrompt.Accept" -> string!
+const Trailblazor.TbStrings.AiPromptOriginal = "AiPrompt.Original" -> string!
+const Trailblazor.TbStrings.AiPromptReject = "AiPrompt.Reject" -> string!
+const Trailblazor.TbStrings.AiPromptSuggested = "AiPrompt.Suggested" -> string!
+override Trailblazor.AiPromptRequest.Equals(object? obj) -> bool
+override Trailblazor.AiPromptRequest.GetHashCode() -> int
+override Trailblazor.AiPromptRequest.ToString() -> string!
+static Trailblazor.AiPromptRequest.operator !=(Trailblazor.AiPromptRequest? left, Trailblazor.AiPromptRequest? right) -> bool
+static Trailblazor.AiPromptRequest.operator ==(Trailblazor.AiPromptRequest? left, Trailblazor.AiPromptRequest? right) -> bool
+Trailblazor.AiPromptLabels.Accept.get -> string?
+Trailblazor.AiPromptLabels.Accept.init -> void
+Trailblazor.AiPromptLabels.Original.get -> string?
+Trailblazor.AiPromptLabels.Original.init -> void
+Trailblazor.AiPromptLabels.Reject.get -> string?
+Trailblazor.AiPromptLabels.Reject.init -> void
+Trailblazor.AiPromptLabels.Suggested.get -> string?
+Trailblazor.AiPromptLabels.Suggested.init -> void
+Trailblazor.AiPromptRequest
+Trailblazor.AiPromptRequest.<Clone>$() -> Trailblazor.AiPromptRequest!
+Trailblazor.AiPromptRequest.AiPromptRequest(string! Prompt, string! Text) -> void
+Trailblazor.AiPromptRequest.Deconstruct(out string! Prompt, out string! Text) -> void
+Trailblazor.AiPromptRequest.Equals(Trailblazor.AiPromptRequest? other) -> bool
+Trailblazor.AiPromptRequest.Prompt.get -> string!
+Trailblazor.AiPromptRequest.Prompt.init -> void
+Trailblazor.AiPromptRequest.Text.get -> string!
+Trailblazor.AiPromptRequest.Text.init -> void
+Trailblazor.TbAiPrompt.Inline.get -> bool
+Trailblazor.TbAiPrompt.Inline.set -> void
+Trailblazor.TbAiPrompt.Revise.get -> System.Func<Trailblazor.AiPromptRequest!, System.Threading.CancellationToken, System.Collections.Generic.IAsyncEnumerable<string!>!>?
+Trailblazor.TbAiPrompt.Revise.set -> void
+Trailblazor.TbRichTextEditor.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbRichTextEditor.End.set -> void

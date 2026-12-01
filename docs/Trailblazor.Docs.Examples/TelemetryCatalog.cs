@@ -117,6 +117,7 @@ public static class TelemetryCatalog
     // What a use or a failure was, in the present tense: a verb, or a verb and its object.
     public static IReadOnlyList<TelemetryValue> Actions { get; } =
     [
+        new("accept", "Accept an inline AI prompt's suggestion, which replaces the text it works on."),
         new("activate", "Open an item: a chart's point, a kanban card or a tree item."),
         new("add", "Add a row to a data grid, or a tag to a tag input."),
         new("add_condition", "Add a condition to a query builder."),
@@ -183,7 +184,7 @@ public static class TelemetryCatalog
         new("move", "Move an item: a sortable's item, a kanban card, a tree item, a data grid's row, a transfer list's "
             + "item or a dock manager's panel."),
         new("move_window", "Move a dock manager's floating window."),
-        new("open", "Open an app shell's drawer."),
+        new("open", "Open an app shell's drawer or an inline AI prompt."),
         new("open_detail", "Open a data grid row's detail."),
         new("page", "Go to another page of a data grid or a pagination."),
         new("paste", "Paste into a data grid, or press a smart paste."),
@@ -197,6 +198,7 @@ public static class TelemetryCatalog
             + "keeps, a move a sortable's, kanban board's, tree view's or data grid's CanMove or a kanban's limit "
             + "refuses, a panel a dock manager's CanClose keeps, a dialog or drawer CanDismiss keeps open, or an "
             + "in-place editor's draft a field rejects."),
+        new("reject", "Reject an inline AI prompt's suggestion, which leaves the text as it was."),
         new("remove", "Remove a chip, a tag, a chosen option or a query builder's condition or group."),
         new("rename", "Rename a tree item."),
         new("reorder", "Reorder a data grid's columns."),

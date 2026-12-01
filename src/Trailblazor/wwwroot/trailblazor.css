@@ -3880,6 +3880,60 @@
         gap: var(--tb-space-1);
     }
 
+    /* An inline prompt is a popover the script places under its field, or under the selected text. */
+    .tb-ai-prompt--inline {
+        box-sizing: border-box;
+        inline-size: min(32rem, calc(100vw - 2 * var(--tb-space-4)));
+        max-block-size: var(--_tb-available-block-size, 100vh);
+        overflow-y: auto;
+        margin: 0;
+        padding: var(--tb-space-3);
+        border: 1px solid var(--tb-border-subtle);
+        border-radius: var(--tb-popover-radius, var(--tb-radius-md));
+        background: var(--tb-color-surface-raised);
+        color: var(--tb-color-text);
+        box-shadow: var(--tb-shadow-md);
+        font: inherit;
+        font-size: var(--tb-font-size-md);
+        text-align: start;
+    }
+
+    .tb-ai-prompt--inline:not(:popover-open) {
+        display: none;
+    }
+
+    /* The original and the suggestion side by side, or one above the other where there's no room. */
+    .tb-ai-prompt__compare {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        gap: var(--tb-space-3);
+    }
+
+    .tb-ai-prompt__caption {
+        margin: 0 0 var(--tb-space-1);
+        font-size: var(--tb-font-size-sm);
+        color: var(--tb-color-text-muted);
+    }
+
+    /* The changed words: struck through and underlined, so they don't depend on color. */
+    .tb-ai-prompt__removed {
+        background: var(--tb-color-danger-subtle);
+        color: var(--tb-color-danger-text);
+        text-decoration: line-through;
+    }
+
+    .tb-ai-prompt__added {
+        background: var(--tb-color-success-subtle);
+        color: var(--tb-color-success-text);
+        text-decoration: underline;
+    }
+
+    /* A rich text editor's end sits beside its toolbar. */
+    .tb-field__control:has(> .tb-rich-text-editor) > .tb-field__end {
+        align-items: flex-start;
+        padding: var(--tb-space-1);
+    }
+
     /* The controls sit above the slides, and the slide buttons below them, as small dots. */
     .tb-carousel {
         display: grid;

@@ -50,6 +50,7 @@ Familiar apps: any web form, Windows and macOS text boxes, the search box in a m
 - [x] Text that doesn't parse stays in the input with its message, so it can be fixed. `TextFieldTests.TextField_ShouldKeepTheTextAndExplain_WhenTheTextDoesNotParse`
 
 - [x] `Copyable` adds a button at the end that copies the text, heard with the field's visible label. `TbCopyButtonTests.Copyable_ShouldCopyTheFieldsText_WhenTheTextFieldsButtonIsPressed`
+- [x] An inline AI prompt in `End` opens under the field's box, and Accept puts its suggestion in as typed text, with the focus back in the field; its button is off while the field is disabled or read-only. `AiPromptInlineTests.Open_ShouldShowThePromptUnderTheFieldWithTheFocusInIt_WhenItsButtonIsPressed`, `TbAiPromptInlineTests.Accept_ShouldPutTheSuggestionInTheFieldAndClose_WhenPressed`, `TbAiPromptInlineTests.Open_ShouldBeOff_WhenTheFieldIsDisabledOrReadOnly`
 
 ## Touch
 

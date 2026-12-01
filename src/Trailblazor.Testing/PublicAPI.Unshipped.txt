@@ -913,3 +913,8 @@ Trailblazor.Testing.TbTabsDriver.MoveAsync(string! tab, int index) -> System.Thr
 Trailblazor.Testing.TbTagInputDriver.ChooseAsync(string! suggestion) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTagInputDriver.SearchAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTagInputDriver.Suggestions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.Testing.TbAiPromptDriver.AcceptAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbAiPromptDriver.IsOpen.get -> bool
+Trailblazor.Testing.TbAiPromptDriver.OpenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbAiPromptDriver.Original.get -> string!
+Trailblazor.Testing.TbAiPromptDriver.RejectAsync() -> System.Threading.Tasks.Task!

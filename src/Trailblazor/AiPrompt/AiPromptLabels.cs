@@ -40,4 +40,20 @@ public sealed record AiPromptLabels
 
     /// <summary>Read out once a response is copied, for <see cref="TbStrings.AiPromptCopied"/>.</summary>
     public string? Copied { get; init; }
+
+    /// <summary>An inline prompt's button that puts the suggestion in place of the text, for
+    /// <see cref="TbStrings.AiPromptAccept"/>.</summary>
+    public string? Accept { get; init; }
+
+    /// <summary>An inline prompt's button that closes it and leaves the text as it was, for
+    /// <see cref="TbStrings.AiPromptReject"/>.</summary>
+    public string? Reject { get; init; }
+
+    /// <summary>The caption over the text an inline prompt works on, for <see cref="TbStrings.AiPromptOriginal"/>.
+    /// </summary>
+    public string? Original { get; init; }
+
+    /// <summary>The caption over an inline prompt's suggestion, for <see cref="TbStrings.AiPromptSuggested"/>.
+    /// </summary>
+    public string? Suggested { get; init; }
 }

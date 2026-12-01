@@ -1,0 +1,39 @@
+@using System.Runtime.CompilerServices
+
+<TbStack Gap="4">
+    <TbTextField @bind-Value="_title" Label="Trip title">
+        <End>
+            <TbAiPrompt Inline Label="Rewrite the title with AI" Revise="Rewrite" Suggestions="QuickActions" />
+        </End>
+    </TbTextField>
+    <TbRichTextEditor @bind-Value="_report" Label="Trail report">
+        <End>
+            <TbAiPrompt Inline Label="Rewrite the selection with AI" Revise="Rewrite" Suggestions="QuickActions"
+                        Placeholder="Select some text first, or write at the caret" />
+        </End>
+    </TbRichTextEditor>
+</TbStack>
+
+@code {
+    private static readonly string[] QuickActions = ["Make it shorter", "Make it friendlier", "Fix the spelling"];
+    private string? _title = "A long hike up the steep and rocky ridge trail";
+    private string? _report = "<p>We startd early and the trail was realy muddy after the rain.</p>";
+
+    // Stands in for a model, streaming a word at a time. An app sends the prompt and the text to its model's client
+    // here, with an instruction to return only the new text, and passes the token on.
+    private static async IAsyncEnumerable<string> Rewrite(AiPromptRequest request,
+        [EnumeratorCancellation] CancellationToken token)
+    {
+        var text = request.Prompt.Contains("short", StringComparison.OrdinalIgnoreCase)
+            ? string.Join(' ', request.Text.Split(' ').Where(word => word.Length > 4))
+            : request.Prompt.Contains("spell", StringComparison.OrdinalIgnoreCase)
+                ? request.Text.Replace("startd", "started").Replace("realy", "really")
+                : $"Good news: {request.Text}";
+        var words = text.Split(' ');
+        for (var at = 0; at < words.Length; at++)
+        {
+            await Task.Delay(60, token);
+            yield return at == 0 ? words[at] : $" {words[at]}";
+        }
+    }
+}

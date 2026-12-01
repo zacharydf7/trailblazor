@@ -354,6 +354,12 @@ public class ComponentContractTests : BunitContext
         {
             yield return (nameof(TbEmptyState.Title), "Sample");
         }
+        // An AI prompt needs a Generate, which isn't marked as required because an inline prompt takes Revise instead.
+        else if (component == typeof(TbAiPrompt))
+        {
+            yield return (nameof(TbAiPrompt.Generate), (Func<string, CancellationToken, IAsyncEnumerable<string>>)(
+                (_, _) => AsyncEnumerable.Empty<string>()));
+        }
 
         var required = component.GetProperties()
             .Where(property => property.IsDefined(typeof(EditorRequiredAttribute), inherit: true));

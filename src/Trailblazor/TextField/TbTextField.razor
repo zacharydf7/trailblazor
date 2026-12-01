@@ -5,6 +5,7 @@
 @typeparam TValue
 @inherits TbBoxedFieldBase<TValue>
 @implements IAsyncDisposable
+@implements IAiPromptTarget
 @inject JsModuleLoader Modules
 
 @Layout(Classes, Control, Start, EndWithClear)
@@ -21,7 +22,8 @@
     [Parameter]
     public RenderFragment? Start { get; set; }
 
-    /// <summary>Content after the input, such as a unit or a button.</summary>
+    /// <summary>Content after the input, such as a unit or a button. An inline <see cref="TbAiPrompt"/> here opens
+    /// over the field's text.</summary>
     [Parameter]
     public RenderFragment? End { get; set; }
 
@@ -288,7 +290,7 @@
 
     private bool ShowsClear => Clearable && !Disabled && !ReadOnly && !string.IsNullOrEmpty(Text);
 
-    private RenderFragment? EndWithClear => !ShowsClear && !Revealable && !Copyable ? End :
+    private RenderFragment? EndWithClear => !ShowsClear && !Revealable && !Copyable ? EndForPrompt :
         @<text>
             @if (ShowsClear)
             {
@@ -310,8 +312,23 @@
                 <TbCopyButton IconOnly Text="@(Text ?? "")" Size="Size.Small" Disabled="Disabled"
                               aria-describedby="@ClearDescribedBy" data-part="copy" />
             }
-            @End
+            @EndForPrompt
         </text>;
+
+    // An inline AI prompt in End works on this field.
+    private RenderFragment? EndForPrompt => End is null ? null :
+        @<CascadingValue TValue="IAiPromptTarget" Value="this" IsFixed>@End</CascadingValue>;
+
+    bool IAiPromptTarget.Revisable => !Disabled && !ReadOnly;
+
+    Task<(string Text, IJSObjectReference? Editor)> IAiPromptTarget.BeginRevisionAsync() =>
+        Task.FromResult<(string, IJSObjectReference?)>((Text ?? "", null));
+
+    async Task IAiPromptTarget.AcceptRevisionAsync(string text)
+    {
+        await SetTextAsync(text);
+        await _input.FocusAsync();
+    }
 
     /// <inheritdoc />
     protected override void OnParametersSet()

@@ -116,6 +116,7 @@ Familiar apps: Google Docs, Word for the web, Gmail's compose box, Outlook's mes
 - [x] In an editor with `MentionTriggers`, a pasted mention arrives whole with its id and trigger, read as `RichTextDocument` reads it; in an editor without, it arrives as its text. `RichTextEditorMentionTests.Mention_ShouldArriveWhole_WhenItsHtmlIsPasted`, `RichTextEditorMentionTests.Paste_ShouldReadMentionsAsDotNetDoes_WhenTheCorpusSampleIsPastedWhereMentionsAreKept`, `RichTextEditorMentionTests.Mention_ShouldArriveAsItsText_WhenItIsPastedWhereMentionsAreNotKept`
 - [x] Dragging selected text moves it, and text dropped from elsewhere goes in cleaned like a paste. `RichTextEditorTests.Drop_ShouldMoveDraggedTextAndCleanDroppedHtml_WhenTextIsDropped`
 - [ ] The browser's own menu works: cut, copy, paste and spelling suggestions. UNCONFIRMED
+- [x] An inline AI prompt in `End` opens under the selected text and follows it as the page scrolls; Accept replaces the selection in its style, as one step Ctrl+Z undoes. Its button is off while the editor is disabled or read-only, or shows its HTML source. `AiPromptInlineTests.Open_ShouldShowThePromptUnderTheSelectedText_WhenInARichTextEditor`, `AiPromptInlineTests.Accept_ShouldReplaceTheSelectionAsOneStepToUndo_WhenInARichTextEditor`, `TbAiPromptInlineTests.Accept_ShouldReplaceTheEditorsSelection_WhenThePromptIsInARichTextEditor`
 
 ## Touch
 

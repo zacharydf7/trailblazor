@@ -2,37 +2,109 @@
 @inherits TbComponentBase
 @implements IAsyncDisposable
 
-@* data-ready marks that the script handles Enter and Escape; data-generating, that a response is streaming. *@
-<section @ref="_root" @attributes="AdditionalAttributes" aria-labelledby="@($"{Id}-label")" style="@Style"
+@if (Inline)
+{
+    <TbIconButton Icon="BuiltInIcons.Sparkle" AriaLabel="@Label" ShowTooltip Size="Size.Small"
+                  Disabled="TriggerDisabled" aria-haspopup="dialog" aria-expanded="@(_open ? "true" : "false")"
+                  aria-controls="@SectionId" data-part="trigger" Class="tb-ai-prompt__trigger" OnClick="ToggleAsync" />
+}
+@* data-ready marks that the script handles Enter and Escape; data-generating, that a response is streaming. An inline
+   prompt is a popover the script shows while data-open is set. *@
+<section @ref="_root" @attributes="AdditionalAttributes" id="@SectionId"
+         popover="@(Inline ? "manual" : null)" role="@(Inline ? "dialog" : null)"
+         aria-labelledby="@($"{Id}-label")" style="@Style"
          data-ready="@(_handle is not null ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
-         data-generating="@(Generating ? "" : null)"
-         class="@ClassNames.Join("tb-ai-prompt", Class)">
-    <form data-part="composer" class="tb-ai-prompt__composer" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
-        <label id="@($"{Id}-label")" for="@($"{Id}-input")" data-part="label" class="tb-ai-prompt__label">
-            @Label
-        </label>
-        @Box
-        @* One button that turns into Stop while a response generates, and is never turned off by an empty box or
-           while it can stop a response, so focus on it stays put. *@
-        <TbButton Type="@(Generating ? ButtonType.Button : ButtonType.Submit)" Variant="Variant.Filled"
-                  Size="Size.Small" data-part="generate" OnClick="StopIfGenerating"
-                  Disabled="@(Disabled && !Generating)" class="tb-ai-prompt__generate">
-            @(Generating ? Text(Labels.Stop, TbStrings.AiPromptStop)
-                : Text(Labels.Generate, TbStrings.AiPromptGenerate))
-        </TbButton>
-        @if (Suggestions.Count > 0)
-        {
-            <div role="group" aria-label="@Text(Labels.Suggestions, TbStrings.AiPromptSuggestions)"
-                 data-part="suggestions" class="tb-ai-prompt__suggestions">
-                @foreach (var suggestion in Suggestions)
+         data-generating="@(Generating ? "" : null)" data-open="@(_open ? "" : null)"
+         class="@ClassNames.Join("tb-ai-prompt", Inline ? "tb-ai-prompt--inline" : null, Class)">
+    @if (Inline)
+    {
+        @* An inline prompt sits in the app's field, which may be in a form of the app's, so it has no form of its own;
+           the script's Enter presses the generate button. *@
+        <div data-part="composer" class="tb-ai-prompt__composer">@Composer</div>
+    }
+    else
+    {
+        <form data-part="composer" class="tb-ai-prompt__composer" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+            @Composer
+        </form>
+    }
+    @if (Inline && _outputs.Count > 0)
+    {
+        var output = _outputs[0].Output;
+        var busy = output.Status == AiPromptStatus.Generating;
+        <div data-part="outputs" class="tb-ai-prompt__outputs">
+            <div data-part="output" data-status="@output.Status.ToString().ToLowerInvariant()"
+                 aria-busy="@(busy ? "true" : null)" class="tb-ai-prompt__output">
+                <p data-part="prompt" class="tb-ai-prompt__prompt">@output.Prompt</p>
+                <div class="tb-ai-prompt__compare">
+                    @if (_original.Length > 0)
+                    {
+                        <div class="tb-ai-prompt__side">
+                            <p class="tb-ai-prompt__caption">@Text(Labels.Original, TbStrings.AiPromptOriginal)</p>
+                            <div data-part="original" class="tb-ai-prompt__text">
+                                @if (_changes is null)
+                                {
+                                    @_original
+                                }
+                                else
+                                {
+                                    @foreach (var (text, change) in _changes)
+                                    {
+                                        @if (change == WordChange.Removed)
+                                        {
+                                            <del class="tb-ai-prompt__removed">@text</del>
+                                        }
+                                        else if (change == WordChange.Same)
+                                        {
+                                            @text
+                                        }
+                                    }
+                                }
+                            </div>
+                        </div>
+                    }
+                    <div class="tb-ai-prompt__side">
+                        <p class="tb-ai-prompt__caption">@Text(Labels.Suggested, TbStrings.AiPromptSuggested)</p>
+                        <div data-part="text" class="tb-ai-prompt__text">
+                            @if (_changes is null)
+                            {
+                                @output.Text
+                            }
+                            else
+                            {
+                                @foreach (var (text, change) in _changes)
+                                {
+                                    @if (change == WordChange.Added)
+                                    {
+                                        <ins class="tb-ai-prompt__added">@text</ins>
+                                    }
+                                    else if (change == WordChange.Same)
+                                    {
+                                        @text
+                                    }
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+                @if (output.Status == AiPromptStatus.Failed)
                 {
-                    <TbButton Variant="Variant.Outlined" Size="Size.Small" Disabled="Disabled" data-part="suggestion"
-                              OnClick="() => Suggest(suggestion)">@suggestion</TbButton>
+                    <p data-part="error" class="tb-ai-prompt__error">@Text(Labels.Failed, TbStrings.AiPromptFailed)</p>
                 }
+                <div data-part="actions" class="tb-ai-prompt__actions">
+                    <TbButton Variant="Variant.Filled" Size="Size.Small" data-part="accept"
+                              Disabled="@(Disabled || busy || output.Text.Length == 0 || !Target!.Revisable)"
+                              OnClick="AcceptAsync">
+                        @Text(Labels.Accept, TbStrings.AiPromptAccept)
+                    </TbButton>
+                    <TbButton Variant="Variant.Text" Size="Size.Small" data-part="reject" OnClick="Reject">
+                        @Text(Labels.Reject, TbStrings.AiPromptReject)
+                    </TbButton>
+                </div>
             </div>
-        }
-    </form>
-    @if (_outputs.Count > 0)
+        </div>
+    }
+    else if (_outputs.Count > 0)
     {
         <ol aria-label="@Text(Labels.Responses, TbStrings.AiPromptResponses)" data-part="outputs"
             class="tb-ai-prompt__outputs">
@@ -83,3 +155,35 @@
         </ol>
     }
 </section>
+
+@code {
+    private RenderFragment Composer => @<text>
+        <label id="@($"{Id}-label")" for="@($"{Id}-input")" data-part="label" class="tb-ai-prompt__label">
+            @Label
+        </label>
+        @Box
+        @* One button that turns into Stop while a response generates, and is never turned off by an empty box or
+           while it can stop a response, so focus on it stays put. An inline prompt's generates as it's pressed;
+           its handler is the one for what the button reads as it renders, so a second Enter can't stop the
+           response it just started, and it isn't busy while that handler streams, so Stop takes the next click. *@
+        <TbButton Type="@(Generating || Inline ? ButtonType.Button : ButtonType.Submit)" Variant="Variant.Filled"
+                  Size="Size.Small" data-part="generate" BusyWhileRunning="@(Inline ? false : null)"
+                  OnClick="@(Inline && !Generating ? EventCallback.Factory.Create<MouseEventArgs>(this, SubmitAsync)
+                      : EventCallback.Factory.Create<MouseEventArgs>(this, StopIfGenerating))"
+                  Disabled="@(Disabled && !Generating)" class="tb-ai-prompt__generate">
+            @(Generating ? Text(Labels.Stop, TbStrings.AiPromptStop)
+                : Text(Labels.Generate, TbStrings.AiPromptGenerate))
+        </TbButton>
+        @if (Suggestions.Count > 0)
+        {
+            <div role="group" aria-label="@Text(Labels.Suggestions, TbStrings.AiPromptSuggestions)"
+                 data-part="suggestions" class="tb-ai-prompt__suggestions">
+                @foreach (var suggestion in Suggestions)
+                {
+                    <TbButton Variant="Variant.Outlined" Size="Size.Small" Disabled="Disabled" data-part="suggestion"
+                              OnClick="() => Suggest(suggestion)">@suggestion</TbButton>
+                }
+            </div>
+        }
+    </text>;
+}

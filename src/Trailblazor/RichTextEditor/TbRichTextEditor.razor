@@ -5,6 +5,7 @@
 @using Trailblazor.Primitives
 @inherits TbBoxedFieldBase<string>
 @implements IAsyncDisposable
+@implements IAiPromptTarget
 @inject JsModuleLoader Modules
 @inject IDialogService Dialogs
 
@@ -221,7 +222,7 @@
                       @onchange="OnSourceChangedAsync" class="tb-field__input tb-rich-text-editor__source"></textarea>
         }
     </div>
-</text>, null, null)
+</text>, null, EndForPrompt)
 
 @code {
     private ElementReference _content;
@@ -465,6 +466,28 @@
     /// <summary>Extra CSS classes for the field's inner parts.</summary>
     [Parameter]
     public FieldClasses? Classes { get; set; }
+
+    /// <summary>Content at the editor's end, beside the toolbar and the text, such as a button. An inline
+    /// <see cref="TbAiPrompt"/> here opens over the selected text, or at the caret when nothing is selected.</summary>
+    [Parameter]
+    public RenderFragment? End { get; set; }
+
+    // An inline AI prompt in End works on this editor's selection.
+    private RenderFragment? EndForPrompt => End is null ? null :
+        @<CascadingValue TValue="IAiPromptTarget" Value="this" IsFixed>@End</CascadingValue>;
+
+    bool IAiPromptTarget.Revisable => !Disabled && !ReadOnly && !_source && _handle is not null;
+
+    // The script keeps the selection, which Accept replaces, while the focus is in the prompt.
+    async Task<(string Text, IJSObjectReference? Editor)> IAiPromptTarget.BeginRevisionAsync() =>
+        (await _handle!.InvokeAsync<string>("holdSelection"), _handle);
+
+    async Task IAiPromptTarget.AcceptRevisionAsync(string text)
+    {
+        // The script sends the new value before this call returns, so it's taken by the time the edits settle.
+        await _handle!.InvokeVoidAsync("replaceHeld", text);
+        await EditSettledAsync();
+    }
 
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) =>

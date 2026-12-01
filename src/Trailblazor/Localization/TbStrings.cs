@@ -220,6 +220,18 @@ public static class TbStrings
     /// <summary>"Copied": read out once a response is copied.</summary>
     public const string AiPromptCopied = "AiPrompt.Copied";
 
+    /// <summary>"Accept": puts an inline AI prompt's suggestion in place of the text it works on.</summary>
+    public const string AiPromptAccept = "AiPrompt.Accept";
+
+    /// <summary>"Reject": closes an inline AI prompt and leaves the text as it was.</summary>
+    public const string AiPromptReject = "AiPrompt.Reject";
+
+    /// <summary>"Original": the caption over the text an inline AI prompt works on.</summary>
+    public const string AiPromptOriginal = "AiPrompt.Original";
+
+    /// <summary>"Suggested": the caption over an inline AI prompt's suggestion.</summary>
+    public const string AiPromptSuggested = "AiPrompt.Suggested";
+
     /// <summary>"{0} of {1}": a Kanban column's count against its limit; {0} is the cards in it and {1} the limit.
     /// </summary>
     public const string KanbanCount = "Kanban.Count";
@@ -2601,6 +2613,10 @@ public static class TbStrings
         [AiPromptStopped] = "Response stopped",
         [AiPromptFailed] = "Couldn't generate a response. Try again.",
         [AiPromptCopied] = "Copied",
+        [AiPromptAccept] = "Accept",
+        [AiPromptReject] = "Reject",
+        [AiPromptOriginal] = "Original",
+        [AiPromptSuggested] = "Suggested",
         [KanbanCount] = "{0} of {1}",
         [KanbanFull] = "{0} is full: its limit is {1}.",
         [KanbanAtMinimum] = "{0} can't go under its minimum of {1}.",

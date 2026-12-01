@@ -1,0 +1,36 @@
+@page "/ai-prompt-inline"
+@using System.Runtime.CompilerServices
+
+@* A text field and a rich text editor, each with an inline AI prompt in its End, with their values shown. Empty space
+   follows, so the page can scroll. *@
+<TbTextField TValue="string" Label="Title" @bind-Value="_title">
+    <End>
+        <TbAiPrompt Inline Label="Rewrite the title" Revise="Rewrite" Suggestions="QuickActions" />
+    </End>
+</TbTextField>
+<output data-testid="title">@_title</output>
+<TbRichTextEditor Label="Report" @bind-Value="_report">
+    <End>
+        <TbAiPrompt Inline Label="Rewrite the selection" Revise="Rewrite" Suggestions="QuickActions" />
+    </End>
+</TbRichTextEditor>
+<output data-testid="report">@_report</output>
+<div style="block-size: 150vh"></div>
+
+@code {
+    private static readonly string[] QuickActions = ["Shout"];
+    private string? _title = "Ridge loop";
+    private string? _report = "<p>The trail was <strong>muddy</strong> after the rain.</p>";
+
+    // Shouts the text back a word every 150 ms, so a test can act while the suggestion streams.
+    private static async IAsyncEnumerable<string> Rewrite(AiPromptRequest request,
+        [EnumeratorCancellation] CancellationToken token)
+    {
+        var words = (request.Text.Length == 0 ? request.Prompt : request.Text.ToUpperInvariant()).Split(' ');
+        for (var at = 0; at < words.Length; at++)
+        {
+            await Task.Delay(150, token);
+            yield return at == 0 ? words[at] : $" {words[at]}";
+        }
+    }
+}

@@ -563,12 +563,16 @@
                     <tr>
                         <th scope="row"><code>AiPrompt(label).PromptAsync(prompt)</code></th>
                         <td>
-                            Writes a prompt and generates; pass <code>Generate</code> a stub that yields fixed chunks.
+                            Writes a prompt and generates; pass <code>Generate</code>, or an inline prompt's
+                            <code>Revise</code>, a stub that yields fixed chunks.
                             <code>ChooseSuggestionAsync(suggestion)</code> clicks a suggestion, <code>Responses</code>
                             reads each response's text, newest first, and <code>Statuses</code> their statuses.
                             <code>StopAsync()</code> stops the response that's generating, and <code>CopyAsync()</code>,
                             <code>RetryAsync()</code> and <code>InsertAsync()</code> act on a response, the newest by
-                            default. <code>CopyAsync()</code> returns the text copied.
+                            default. <code>CopyAsync()</code> returns the text copied. For an inline prompt,
+                            <code>OpenAsync()</code> presses its button, <code>AcceptAsync()</code> and
+                            <code>RejectAsync()</code> decide on its suggestion, <code>IsOpen</code> says whether it's
+                            open, and <code>Original</code> reads the text it works on.
                         </td>
                     </tr>
                     <tr>
@@ -2193,9 +2197,9 @@
             <code>NotSupportedException</code> for other helpers, which find their component by its name. Fields,
             buttons and other components a component renders for itself aren't listed: the list boxes and filters of a
             transfer list, the calendar inside a date or date-time picker, the tree inside a tree select, a data grid's
-            search, page-size and filter fields, a pager's page box, a query builder's own fields, and the tabs of a
-            ribbon. That includes fields an app puts in a grid's <code>EditTemplate</code> or
-            <code>FilterTemplate</code>, which the grid's row edit and filter helpers reach. Each item finds its
+            search, page-size and filter fields, a pager's page box, a query builder's own fields, the tabs of a
+            ribbon, and an AI prompt's own box and buttons. That includes fields an app puts in a grid's
+            <code>EditTemplate</code> or <code>FilterTemplate</code>, which the grid's row edit and filter helpers reach. Each item finds its
             component by its place in the list, so a component added or removed before it shifts which one it finds.
             Playwright's list, like <code>Locator.AllAsync()</code>, holds what is on the page as it's called, so wait
             for the page to show what you expect first.
@@ -2570,7 +2574,11 @@
             + "`ChooseSuggestionAsync(suggestion)` clicks a suggestion, `ResponsesAsync()` reads each "
             + "response's text, newest first, and `StatusesAsync()` their statuses. `StopAsync()` stops the "
             + "response that's generating, and `CopyAsync()`, `RetryAsync()` and `InsertAsync()` act on a "
-            + "response, the newest by default. With `UseFakeBrowserAsync()`, `CopyAsync()` returns the text copied."),
+            + "response, the newest by default. With `UseFakeBrowserAsync()`, `CopyAsync()` returns the text copied. "
+            + "For an inline prompt, `OpenAsync()` presses its button and waits until the focus is in the prompt's "
+            + "box, `AcceptAsync()` waits until the field has the suggestion and the prompt has closed, and "
+            + "`RejectAsync()` until it has closed. `IsOpenAsync()` says whether it's open, and `OriginalAsync()` "
+            + "reads the text it works on."),
         new("Description list", "None; scope the page to tell several apart",
             "`DescriptionList().ValueOfAsync(term)` reads a term's value as it shows, or an empty string for a blank "
             + "one. `TermsAsync()` lists the terms."),

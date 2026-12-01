@@ -134,6 +134,10 @@ internal static class BuiltInIcons
     public static Icon Star { get; } =
         new("<path d=\"M12 17.3 18.2 21l-1.6-7 5.4-4.7-7.2-.6L12 2 9.2 8.7 2 9.3l5.4 4.7-1.6 7z\" />");
 
+    // A large four-pointed star and a small one, the usual sign for writing with AI.
+    public static Icon Sparkle { get; } = new("<path d=\"M10 3 11.8 8.2 17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zm8 "
+        + "10 .9 2.1L21 16l-2.1.9L18 19l-.9-2.1L15 16l2.1-.9z\" />");
+
     public static Icon More { get; } = new("<path d=\"M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 "
         + "0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z\" />");
 

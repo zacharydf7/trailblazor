@@ -444,7 +444,7 @@ public sealed class TrailblazorMarkup
     private const string Unowned = ":not(.tb-transfer-list *):not(nav[data-page-count] *)"
         + ":not([data-part=query-builder] *):not(.tb-data-grid__search *):not(.tb-data-grid__group-by-bar *)"
         + ":not(.tb-data-grid__filters *):not([data-part=grid] [data-part=filter-menu] *)"
-        + ":not(.tb-data-grid__editor *):not(.tb-data-grid__pager *)";
+        + ":not(.tb-data-grid__editor *):not(.tb-data-grid__pager *):not(.tb-ai-prompt *)";
 
     // For each driver All lists, what finds the element its own helper hands it and how the driver is made. The
     // selectors leave out the parts of other components, such as the calendar inside a date picker.
@@ -2647,8 +2647,8 @@ public sealed class TbChatDriver
     }
 }
 
-/// <summary>A <c>TbAiPrompt</c>, found by its <c>Label</c>. Responses are newest first, so index 0 is the latest.
-/// </summary>
+/// <summary>A <c>TbAiPrompt</c>, found by its <c>Label</c>. Responses are newest first, so index 0 is the latest. An
+/// inline prompt has one at most, its suggestion.</summary>
 public sealed class TbAiPromptDriver
 {
     private readonly Func<IElement> _find;
@@ -2667,13 +2667,55 @@ public sealed class TbAiPromptDriver
     public IReadOnlyList<AiPromptStatus> Statuses => [.. Outputs().Select(output =>
         Enum.Parse<AiPromptStatus>(output.GetAttribute("data-status")!, ignoreCase: true))];
 
-    /// <summary>Types the prompt in the box and generates, as pressing Enter does. A disabled prompt, or one still
-    /// generating, throws.</summary>
+    /// <summary>Whether an inline prompt is open.</summary>
+    public bool IsOpen => _find().HasAttribute("data-open");
+
+    /// <summary>The text an inline prompt works on, as it shows beside the suggestion, or an empty string before
+    /// there's a suggestion or when the text is empty.</summary>
+    public string Original => _find().QuerySelector("[data-part=original]")?.TextContent ?? "";
+
+    /// <summary>Opens an inline prompt over its field's text, as pressing its button does. A prompt that isn't inline,
+    /// or whose button is off because the prompt or its field is disabled or read-only, throws; an open one is left
+    /// as it is.</summary>
+    public async Task OpenAsync()
+    {
+        var prompt = _find();
+        var trigger = prompt.ParentElement?.QuerySelector($"[aria-controls='{prompt.Id}'][data-part=trigger]")
+            ?? throw new InvalidOperationException("This AI prompt isn't inline; only an inline prompt opens.");
+        if (trigger.HasAttribute("disabled"))
+        {
+            throw new InvalidOperationException(
+                "This AI prompt's button is off: the prompt, or the field it's in, is disabled or read-only.");
+        }
+
+        if (!prompt.HasAttribute("data-open"))
+        {
+            await trigger.ClickAsync(new MouseEventArgs { Detail = 1 });
+        }
+    }
+
+    /// <summary>Puts an inline prompt's suggestion in place of the text it works on, and closes the prompt. A prompt
+    /// with no suggestion, one still generating, or one whose field is disabled or read-only, throws.</summary>
+    public Task AcceptAsync() => DecideAsync("accept", "Accept");
+
+    /// <summary>Closes an inline prompt and leaves the text as it was. A prompt with no suggestion throws.</summary>
+    public Task RejectAsync() => DecideAsync("reject", "Reject");
+
+    /// <summary>Types the prompt in the box and generates, as pressing Enter does. A disabled prompt, a closed inline
+    /// one, or one still generating, throws.</summary>
     public async Task PromptAsync(string prompt)
     {
         var composer = Composer();
         await composer.QuerySelector("[data-part=input]")!.InputAsync(new ChangeEventArgs { Value = prompt });
-        await composer.SubmitAsync();
+        // An inline prompt has no form of its own; Enter presses its generate button.
+        if (composer.LocalName == "form")
+        {
+            await composer.SubmitAsync();
+        }
+        else
+        {
+            await composer.QuerySelector("[data-part=generate]")!.ClickAsync(new MouseEventArgs { Detail = 1 });
+        }
     }
 
     /// <summary>Clicks the suggestion with this text, which puts it in the box. A prompt without it throws.</summary>
@@ -2715,9 +2757,28 @@ public sealed class TbAiPromptDriver
     private List<IElement> Outputs() =>
         [.. _find().QuerySelectorAll(":scope > [data-part=outputs] > [data-part=output]")];
 
+    private async Task DecideAsync(string part, string name)
+    {
+        var button = (IsOpen ? Outputs().FirstOrDefault()?.QuerySelector($"[data-part={part}]") : null)
+            ?? throw new InvalidOperationException($"This AI prompt has no suggestion to {name.ToLowerInvariant()}.");
+        if (button.HasAttribute("disabled"))
+        {
+            throw new InvalidOperationException(
+                $"{name} is off: the suggestion has no text yet, the prompt is disabled or generating, or its field "
+                + "is disabled or read-only.");
+        }
+
+        await button.ClickAsync(new MouseEventArgs { Detail = 1 });
+    }
+
     private IElement Composer()
     {
         var prompt = _find();
+        if (prompt.HasAttribute("popover") && !prompt.HasAttribute("data-open"))
+        {
+            throw new InvalidOperationException("This AI prompt is closed; open it with OpenAsync first.");
+        }
+
         var composer = prompt.QuerySelector(":scope > [data-part=composer]")!;
         if (composer.QuerySelector("[data-part=input]")!.HasAttribute("disabled"))
         {

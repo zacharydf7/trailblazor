@@ -102,6 +102,12 @@ export function attachRichTextEditor(root, value, options) {
         colorState: () => editor.colorState(),
         insertPasted: html => editor.insertPasted(html),
         insertCommand: html => editor.insertCommand(html),
+        // What an inline AI prompt in the editor's End uses: the editing area and the selection's box, which its panel
+        // opens against, the selection's text, and the suggestion the user accepts, in place of that selection.
+        area: root,
+        holdSelection: () => editor.holdSelection(),
+        heldBox: () => editor.heldBox(),
+        replaceHeld: text => editor.replaceHeld(text),
         // Hands over the list that shows mention suggestions and the .NET object that searches for them; a null list
         // stops suggesting.
         setMentions: (listbox, events) => editor.setMentions(listbox, events),
@@ -517,6 +523,39 @@ class Editor {
         }
         this.root.focus();
         this.writeSelection();
+    }
+
+    // An inline AI prompt works on the selection it opened on, which the editor keeps while the focus is in the
+    // prompt. Its text is plain, with a line break between paragraphs.
+    holdSelection() {
+        this.readBack();
+        this.held = this.range();
+        return this.paragraphsIn(this.held.from, this.held.to)
+            .map(target => isAtom(target) ? '' : textOf(target.runs)).join('\n');
+    }
+
+    heldBox() {
+        const { from, to } = this.held ?? this.range();
+        const elements = this.blockElements();
+        const range = this.root.ownerDocument.createRange();
+        range.setStart(...pointAt(elements[from.block], from.offset));
+        range.setEnd(...pointAt(elements[to.block], to.offset));
+        const box = range.getBoundingClientRect();
+        // A caret in an empty paragraph has no box, so the prompt opens against the editing area.
+        return box.height ? box : this.root.getBoundingClientRect();
+    }
+
+    // Puts the accepted text in place of the held selection, in its style, as one step to undo, and sends the value,
+    // since the focus was in the prompt.
+    replaceHeld(text) {
+        if (this.readOnly || !this.held) return;
+        const { from, to } = this.held;
+        this.held = null;
+        const paragraphs = plainParagraphs(text, this.marksForReplacing(from, to), this.linkForReplacing(from, to));
+        this.root.focus();
+        this.selection = { anchor: from, head: to };
+        this.edit(() => this.insertParagraphs(paragraphs));
+        this.send();
     }
 
     // Replaces each match with the text, in the style of the match's first character, as one step to undo. Later
@@ -944,8 +983,7 @@ class Editor {
         const { from, to } = this.range();
         const marks = this.storedMarks ?? this.marksForReplacing(from, to);
         const link = this.linkForReplacing(from, to);
-        const paragraphs = pasted ?? text.split(/\r\n?|\n/)
-            .map(line => paragraph(normalize([{ text: line.replace(/[\t\f\xa0]/g, ' '), marks, link }])));
+        const paragraphs = pasted ?? plainParagraphs(text, marks, link);
         if (this.transformsPaste) {
             // Marks a paste that's waiting on the app's transform; test helpers wait for the mark to clear.
             this.root.dataset.pasting = '';
@@ -1771,6 +1809,9 @@ const sameRuns = (a, b) => a.length === b.length && a.every((run, i) => run.text
     && sameMarks(run.marks, b[i].marks) && run.link === b[i].link && sameMention(run.mention, b[i].mention));
 const length = runs => runs.reduce((sum, run) => sum + run.text.length, 0);
 const textOf = runs => runs.map(run => run.text).join('');
+// Plain text, as pasted or accepted from an AI prompt, takes the style of where it goes, with a paragraph per line.
+const plainParagraphs = (text, marks, link) => text.split(/\r\n?|\n/)
+    .map(line => paragraph(normalize([{ text: line.replace(/[\t\f\xa0]/g, ' '), marks, link }])));
 const compare = (a, b) => a.block - b.block || a.offset - b.offset;
 
 // As RichTextDocument does: a list item nests at most one level deeper than the list item before it, and other

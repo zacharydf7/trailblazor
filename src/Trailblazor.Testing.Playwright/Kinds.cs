@@ -89,7 +89,7 @@ internal static class Kinds
     private const string Unowned = ":not(.tb-transfer-list *):not(nav[data-page-count] *)"
         + ":not([data-part=query-builder] *):not(.tb-data-grid__search *):not(.tb-data-grid__group-by-bar *)"
         + ":not(.tb-data-grid__filters *):not([data-part=grid] [data-part=filter-menu] *)"
-        + ":not(.tb-data-grid__editor *):not(.tb-data-grid__pager *)";
+        + ":not(.tb-data-grid__editor *):not(.tb-data-grid__pager *):not(.tb-ai-prompt *)";
 
     public static Kind? Find(Type locator) => All.GetValueOrDefault(locator);
 

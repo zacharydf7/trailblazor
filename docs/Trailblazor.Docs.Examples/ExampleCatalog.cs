@@ -2817,6 +2817,7 @@ public static class ExampleCatalog
             [
                 "Use it where people ask a model for something they'll use, such as a summary, a draft or an answer "
                     + "they insert into their work.",
+                "Use `Inline` where people rewrite text they're writing in a text field or rich text editor.",
             ],
             WhenNotToUse =
             [
@@ -2824,7 +2825,7 @@ public static class ExampleCatalog
                 "For search over the app's own content, use a [command palette](components/command-palette) or an "
                     + "[autocomplete](components/autocomplete).",
             ],
-            Related = ["chat", "text-field", "command-palette"],
+            Related = ["chat", "text-field", "rich-text-editor", "command-palette"],
             Sections =
             [
                 new("basic", "AI prompt", "`Generate` connects any model: it takes the prompt and a "
@@ -2834,8 +2835,21 @@ public static class ExampleCatalog
                     + "newest first, each with Copy and Retry, and Insert when `OnInsert` is set, as the trip notes "
                     + "here show. `OutputTemplate` draws a response, such as Markdown rendered to HTML.",
                     typeof(AiPromptExample)),
+                new("inline", "Inline", "`Inline` makes the prompt a button in the `End` of a "
+                    + "[text field](components/text-field) or a [rich text editor](components/rich-text-editor), "
+                    + "which opens the prompt in a popover under the field's box, or under the text selected in "
+                    + "the editor. `Revise` gets the prompt and the text, the field's or the selection's, as an "
+                    + "`AiPromptRequest`, and streams the new text back as `Generate` does. `Suggestions` are the "
+                    + "app's quick actions. The suggestion shows beside the original, with the words it removes "
+                    + "struck through and the words it adds underlined. Accept puts it in place of the text, as one "
+                    + "step to undo in the editor, and Reject leaves the text as it was. With nothing selected in "
+                    + "the editor, the suggestion goes in at the caret.", typeof(AiPromptInlineExample)),
             ],
-            Api = [typeof(TbAiPrompt), typeof(AiPromptOutput), typeof(AiPromptStatus), typeof(AiPromptLabels)],
+            Api =
+            [
+                typeof(TbAiPrompt), typeof(AiPromptOutput), typeof(AiPromptStatus), typeof(AiPromptLabels),
+                typeof(AiPromptRequest),
+            ],
             Keyboard =
             [
                 new(["Tab"], "Moves through the box, the generate button, the suggestions, then each response's "
@@ -2843,12 +2857,24 @@ public static class ExampleCatalog
                 new(["Enter"], "Generates a response to the prompt.") { When = "In the box" },
                 new(["Shift+Enter"], "Starts a new line.") { When = "In the box" },
                 new(["Escape"], "Stops the response that's generating.") { When = "While a response generates" },
+                new(["Enter", "Space"], "Opens the prompt, with the focus in its box, or closes it.")
+                    { When = "On an inline prompt's button" },
+                new(["Escape"], "Closes the open prompt, leaving the text as it was.")
+                    { When = "On an inline prompt's button" },
+                new(["Escape"], "Closes the prompt and puts the focus back on its button, leaving the text as it "
+                    + "was.") { When = "In an inline prompt, while nothing generates" },
+                new(["Tab"], "Moves through the box, the generate button, the quick actions, then Accept and Reject; "
+                    + "Tab past Reject, or Shift+Tab past the button, closes the prompt.")
+                    { When = "In an inline prompt" },
             ],
             Labeling =
             [
                 "The prompt is a region named by its visible `Label`, which also labels the box.",
                 "The suggestions are a group named \"Suggestions\", and the responses a list named \"Responses\"; "
                     + "`Labels` can rename both.",
+                "An inline prompt's button and its dialog are named by the `Label` too. The original and the "
+                    + "suggestion have the captions \"Original\" and \"Suggested\", and the buttons under them read "
+                    + "Accept and Reject; `Labels` can reword all four.",
             ],
             Announcements =
             [
@@ -2856,22 +2882,45 @@ public static class ExampleCatalog
                     + "\"Response ready\", \"Response stopped\" or \"Couldn't generate a response. Try again.\" The "
                     + "streaming text itself isn't read out chunk by chunk; the response is `aria-busy` meanwhile.",
                 "Copy says \"Copied\" once the text is on the clipboard.",
+                "An inline prompt's suggestion is read out the same way: when it starts, is ready, stops or fails.",
             ],
             Accessibility =
             [
                 "The generate button turns into Stop while a response generates, so focus on it stays put.",
                 "The Enter that ends an input method's composition doesn't generate.",
+                "An inline prompt's button has `aria-haspopup=\"dialog\"` and `aria-expanded`, and the prompt is a "
+                    + "dialog that takes the focus into its box as it opens. Reject, Escape or pressing the button "
+                    + "again puts the focus back on the button, and Accept puts the focus back in the field.",
+                "The words a suggestion removes are `<del>` and struck through, and the words it adds are `<ins>` "
+                    + "and underlined, so the changes show without relying on color, including in forced colors.",
+                "Pressing outside an inline prompt, or moving the focus to another control on the page, such "
+                    + "as by Shift+Tab past its button, or Tab past its last button, closes it, so it never covers "
+                    + "what the focus moves to.",
             ],
             AppDuties =
             [
                 "Give the prompt box a `Label` that says what it's for, and keep responses as text a screen reader "
                     + "can read: an `OutputTemplate` that renders Markdown should turn its headings and lists into "
                     + "real HTML headings and lists.",
+                "Give an inline prompt a `Label` that says what it does to which field, such as \"Rewrite the title "
+                    + "with AI\", since it's the button's only name: a screen reader doesn't read the field's label "
+                    + "with it.",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
             [
                 "The box and the suggestions show, and generating works once the page is interactive.",
+                "An inline prompt's button shows, and opens the prompt once the page is interactive.",
+            ],
+            Notes =
+            [
+                new("An inline prompt goes in the `End` of a `TbTextField` or a `TbRichTextEditor`, and throws "
+                    + "anywhere else. Its button is off while the field is disabled or read-only, or while a rich "
+                    + "text editor shows its HTML source."),
+                new("In a rich text editor, the suggestion replaces the selection as plain text, a paragraph for each "
+                    + "line, in the style of the selection's first character. Ctrl+Z undoes it in one step."),
+                new("Accept counts as the user's edit: the field validates the new text, raises `ValueChanged` and "
+                    + "counts the field's `change`, as when it's typed."),
             ],
             Ready = new(".tb-ai-prompt", "the prompt"),
             Target = new("region", "Ask about the ridge trail"),
@@ -2885,15 +2934,21 @@ public static class ExampleCatalog
                 new("suggestion", "One suggestion."),
                 new("generate", "The button that generates, which reads Stop and stops the response while one "
                     + "generates; the prompt has `data-generating` meanwhile."),
-                new("outputs", "The list of responses, newest first."),
+                new("outputs", "The list of responses, newest first; an inline prompt's one suggestion."),
                 new("output", "One response, with `data-status` of generating, done, stopped or failed."),
                 new("prompt", "The prompt a response answers."),
-                new("text", "The response's text, or what `OutputTemplate` draws."),
+                new("text", "The response's text, or what `OutputTemplate` draws; an inline prompt's suggestion, "
+                    + "with the words it adds in `<ins>`."),
                 new("error", "The message on a failed response."),
-                new("actions", "A response's buttons."),
+                new("actions", "A response's buttons; an inline prompt's Accept and Reject."),
                 new("copy", "Copies the response's text."),
                 new("retry", "Generates the response again."),
                 new("insert", "Hands the response to `OnInsert`."),
+                new("trigger", "An inline prompt's button, which opens and closes it."),
+                new("original", "An inline prompt's text to work on, with the words the suggestion removes in "
+                    + "`<del>`."),
+                new("accept", "Puts an inline prompt's suggestion in place of the text."),
+                new("reject", "Closes an inline prompt, leaving the text as it was."),
             ],
             Scenario = new("basic", "it asks what to pack, waits for the answer to stream in, checks it, and inserts "
                 + "it into the trip notes."),
@@ -2911,7 +2966,16 @@ public static class ExampleCatalog
                 "In Playwright, `CopyAsync()` returns the text only while `page.UseFakeBrowserAsync()` stands in for "
                     + "the clipboard, and null otherwise. Call it before the page opens the app, or reload the page "
                     + "after.",
-                "In bUnit, pass `Generate` a stub that yields fixed chunks.",
+                "In bUnit, pass `Generate`, or an inline prompt's `Revise`, a stub that yields fixed chunks.",
+                "For an inline prompt, `OpenAsync()` presses its button, and `AcceptAsync()` or `RejectAsync()` "
+                    + "decides on the suggestion.",
+                "In Playwright, an inline prompt's `OpenAsync()` waits until the focus is in the prompt's box, "
+                    + "`AcceptAsync()` until the field has the suggestion and the prompt has closed, and "
+                    + "`RejectAsync()` until it has closed.",
+                "`IsOpenAsync()` or `IsOpen` says whether an inline prompt is open, and `OriginalAsync()` or "
+                    + "`Original` reads the text it works on.",
+                "In Playwright, an inline prompt's `Element` is found only while it's open, since a closed dialog "
+                    + "is hidden.",
             ],
             Telemetry =
             [
@@ -2919,9 +2983,10 @@ public static class ExampleCatalog
                     + "renders, and `trailblazor.control.used` with an action each time the user does one of these: "
                     + "`generate` sends a prompt, `choose_suggestion` picks a suggestion, `retry` asks again for a "
                     + "response, `stop` stops one being generated, `copy` copies a response and `insert` inserts one. "
-                    + "The prompts and responses are never recorded.",
-                "With a `TelemetryName`, each `Generate` call runs in a `TbAiPrompt generate` span from the "
-                    + "`Trailblazor` source, and how long it took to finish streaming is recorded in "
+                    + "An inline prompt also counts `open` as it opens, `accept` when its suggestion is accepted and "
+                    + "`reject` when it's rejected. The prompts and responses are never recorded.",
+                "With a `TelemetryName`, each `Generate` or `Revise` call runs in a `TbAiPrompt generate` span "
+                    + "from the `Trailblazor` source, and how long it took to finish streaming is recorded in "
                     + "`trailblazor.load.duration` with the action `generate`; a response the user stops isn't "
                     + "timed. One that fails is counted in `trailblazor.control.failed` with the action `generate`, "
                     + "and logged as a warning whether or not the prompt has a `TelemetryName`.",
@@ -8791,6 +8856,8 @@ public static class ExampleCatalog
             [
                 new("A press anywhere in the box outside its controls, such as its padding or a start "
                     + "icon, focuses the input."),
+                new("An [AI prompt](components/ai-prompt) with `Inline` in `End` is a button that opens a prompt over "
+                    + "the field's text, and Accept puts the suggestion in its place, as typing it would."),
                 new("While a `Required` message shows, the field's own `Validation` doesn't run, so it is the only "
                     + "message. `Invalid` marks the field invalid without a message, for a form that lists its errors "
                     + "elsewhere."),
@@ -9281,6 +9348,10 @@ public static class ExampleCatalog
             [
                 new("Typing, input methods, spellcheck and autocorrect go through the browser's own editing, so they "
                     + "work as in any text box, and the editor reads back the result."),
+                new("`End` holds content beside the toolbar and the text. An [AI prompt](components/ai-prompt) with "
+                    + "`Inline` there is a button that opens a prompt under the selected text, and Accept replaces "
+                    + "the selection, or goes in at the caret, as one step that Ctrl+Z undoes. The button is off "
+                    + "while the HTML source shows."),
                 new("A click on a link places the caret, as on any text. Ctrl+click (Cmd+click on macOS) opens the link "
                     + "in a new tab, and so does the link dialog's Open link."),
                 new("Images are off by default, since the app needs somewhere to store them. With "

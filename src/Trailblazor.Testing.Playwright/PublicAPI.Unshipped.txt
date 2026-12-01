@@ -906,3 +906,8 @@ Trailblazor.Testing.Playwright.TbTabsLocator.MoveAsync(string! tab, int index) -
 Trailblazor.Testing.Playwright.TbTagInputLocator.ChooseAsync(string! suggestion) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTagInputLocator.SearchAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTagInputLocator.SuggestionsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.Testing.Playwright.TbAiPromptLocator.AcceptAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbAiPromptLocator.IsOpenAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbAiPromptLocator.OpenAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbAiPromptLocator.OriginalAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbAiPromptLocator.RejectAsync() -> System.Threading.Tasks.Task!

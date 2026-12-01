@@ -1,0 +1,198 @@
+using Trailblazor.Testing.Playwright;
+using static Trailblazor.BrowserTests.RichTextEditorTests;
+
+namespace Trailblazor.BrowserTests;
+
+public class AiPromptInlineTests(BrowserFixture fixture) : BrowserTest(fixture)
+{
+    private const string Report = "<p>The trail was <strong>muddy</strong> after the rain.</p>";
+
+    private static ILocator Trigger(IPage page, string label) =>
+        page.GetByRole(AriaRole.Button, new() { Name = label, Exact = true });
+
+    private static ILocator Panel(IPage page, string label) =>
+        page.GetByRole(AriaRole.Dialog, new() { Name = label, Exact = true });
+
+    private static ILocator Box(IPage page, string label) => Panel(page, label).GetByRole(AriaRole.Textbox);
+
+    private async Task<IPage> OpenPageAsync(string browser)
+    {
+        var page = await OpenAsync(browser, "/ai-prompt-inline");
+        await Expect(page.Locator("section.tb-ai-prompt[data-ready]")).ToHaveCountAsync(2);
+        return page;
+    }
+
+    // Selects "muddy" in the report, and returns the selected text's box in the window.
+    private static async Task<double[]> SelectMuddyAsync(IPage page)
+    {
+        await SelectAsync(Editor(page, "Report"), 0, 14, 0, 19);
+        return await page.EvaluateAsync<double[]>("""
+            () => {
+                const box = getSelection().getRangeAt(0).getBoundingClientRect();
+                return [box.left, box.bottom];
+            }
+            """);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Open_ShouldShowThePromptUnderTheFieldWithTheFocusInIt_WhenItsButtonIsPressed(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+
+        await Trigger(page, "Rewrite the title").ClickAsync();
+
+        await Expect(Box(page, "Rewrite the title")).ToBeFocusedAsync();
+        await Expect(Trigger(page, "Rewrite the title")).ToHaveAttributeAsync("aria-expanded", "true");
+        var field = (await page.Locator("[data-part=control]").First.BoundingBoxAsync())!;
+        var panel = (await Panel(page, "Rewrite the title").BoundingBoxAsync())!;
+        Assert.True(panel.Y >= field.Y + field.Height, $"The prompt starts at {panel.Y}, above the field's end.");
+        Assert.Equal(field.X, panel.X, 1);
+
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(Panel(page, "Rewrite the title")).ToBeHiddenAsync();
+        await Expect(Trigger(page, "Rewrite the title")).ToBeFocusedAsync();
+        await Expect(Trigger(page, "Rewrite the title")).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Open_ShouldShowThePromptUnderTheSelectedText_WhenInARichTextEditor(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        var selection = await SelectMuddyAsync(page);
+
+        await Trigger(page, "Rewrite the selection").ClickAsync();
+
+        await Expect(Box(page, "Rewrite the selection")).ToBeFocusedAsync();
+        var panel = (await Panel(page, "Rewrite the selection").BoundingBoxAsync())!;
+        Assert.True(panel.Y >= selection[1], $"The prompt starts at {panel.Y}, above the selection's end.");
+        Assert.Equal(selection[0], panel.X, 1);
+        // It follows the text as the page scrolls.
+        await page.EvaluateAsync("""
+            () => new Promise(done => {
+                scrollBy(0, 40);
+                requestAnimationFrame(() => requestAnimationFrame(done));
+            })
+            """);
+        Assert.Equal(panel.Y - 40, (await Panel(page, "Rewrite the selection").BoundingBoxAsync())!.Y, 1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Accept_ShouldReplaceTheSelectionAsOneStepToUndo_WhenInARichTextEditor(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        await SelectMuddyAsync(page);
+        var prompt = page.Tb().AiPrompt("Rewrite the selection");
+
+        await prompt.OpenAsync();
+        await prompt.ChooseSuggestionAsync("Shout");
+        await prompt.PromptAsync("Shout");
+        Assert.Equal("muddy", await prompt.OriginalAsync());
+        await Expect(prompt.Element.Locator("ins")).ToHaveTextAsync("MUDDY");
+        await prompt.AcceptAsync();
+
+        // The new text keeps the selection's style, and the focus goes back to the text.
+        await Expect(page.GetByTestId("report")).ToHaveTextAsync(
+            "<p>The trail was <strong>MUDDY</strong> after the rain.</p>");
+        await Expect(Editor(page, "Report")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ControlOrMeta+z");
+        await Expect(Editor(page, "Report")).ToHaveTextAsync("The trail was muddy after the rain.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Escape_ShouldStopTheSuggestionAndThenClose_WhenPressedTwice(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        var prompt = page.Tb().AiPrompt("Rewrite the title");
+        await prompt.OpenAsync();
+        var box = Box(page, "Rewrite the title");
+
+        await box.FillAsync("one two three four five six seven eight nine ten");
+        await box.PressAsync("Enter");
+        await Expect(prompt.Element).ToHaveAttributeAsync("data-generating", "");
+        await box.PressAsync("Escape");
+
+        await Expect(prompt.Element.Locator("[data-part=output]")).ToHaveAttributeAsync("data-status", "stopped");
+        await Expect(Panel(page, "Rewrite the title")).ToBeVisibleAsync();
+        await box.PressAsync("Escape");
+        await Expect(Panel(page, "Rewrite the title")).ToBeHiddenAsync();
+        await Expect(page.GetByTestId("title")).ToHaveTextAsync("Ridge loop");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Prompt_ShouldClose_WhenShiftTabMovesTheFocusPastItsButton(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        await page.Tb().AiPrompt("Rewrite the title").OpenAsync();
+
+        await page.Keyboard.PressAsync("Shift+Tab");
+        await Expect(Trigger(page, "Rewrite the title")).ToBeFocusedAsync();
+        await Expect(Panel(page, "Rewrite the title")).ToBeVisibleAsync();
+        await page.Keyboard.PressAsync("Shift+Tab");
+
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Title", Exact = true })).ToBeFocusedAsync();
+        await Expect(Panel(page, "Rewrite the title")).ToBeHiddenAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Escape_ShouldCloseThePromptAndKeepTheFocus_WhenPressedOnItsButton(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        await page.Tb().AiPrompt("Rewrite the title").OpenAsync();
+        await Trigger(page, "Rewrite the title").FocusAsync();
+
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(Panel(page, "Rewrite the title")).ToBeHiddenAsync();
+        await Expect(Trigger(page, "Rewrite the title")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Prompt_ShouldKeepItsBorderAndItsMarkedWords_WhenColorsAreForced(string browser)
+    {
+        var page = await OpenAsync(browser, "/ai-prompt-inline", new() { ForcedColors = ForcedColors.Active });
+        await Expect(page.Locator("section.tb-ai-prompt[data-ready]")).ToHaveCountAsync(2);
+        var prompt = page.Tb().AiPrompt("Rewrite the title");
+
+        await prompt.OpenAsync();
+        await prompt.PromptAsync("Shout");
+
+        await Expect(prompt.Element).ToHaveCSSAsync("border-top-style", "solid");
+        await Expect(prompt.Element).ToHaveCSSAsync("border-top-width", "1px");
+        await Expect(prompt.Element.Locator("del").First).ToHaveCSSAsync("text-decoration-line", "line-through");
+        await Expect(prompt.Element.Locator("ins").First).ToHaveCSSAsync("text-decoration-line", "underline");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Prompt_ShouldClose_WhenPressedOutside(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        await page.Tb().AiPrompt("Rewrite the title").OpenAsync();
+
+        await page.GetByTestId("report").ClickAsync();
+
+        await Expect(Panel(page, "Rewrite the title")).ToBeHiddenAsync();
+        Assert.False(await page.Tb().AiPrompt("Rewrite the title").IsOpenAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldOpenPromptAcceptAndReject_WhenUsedOnATextField(string browser)
+    {
+        var page = await OpenPageAsync(browser);
+        var prompt = page.Tb().AiPrompt("Rewrite the title");
+
+        await prompt.OpenAsync();
+        await prompt.PromptAsync("Shout");
+        Assert.Equal(["RIDGE LOOP"], await prompt.ResponsesAsync());
+        // The prompt's own box isn't another text field.
+        Assert.Single(await page.Tb().AllAsync<TbTextFieldLocator>());
+        await prompt.RejectAsync();
+        await Expect(Trigger(page, "Rewrite the title")).ToBeFocusedAsync();
+        await prompt.OpenAsync();
+        await prompt.PromptAsync("Shout");
+        await prompt.AcceptAsync();
+
+        await Expect(page.GetByTestId("title")).ToHaveTextAsync("RIDGE LOOP");
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Title", Exact = true })).ToBeFocusedAsync();
+        Assert.False(await prompt.IsOpenAsync());
+    }
+}

@@ -47,8 +47,10 @@ export function createAnchoredPosition(floating, anchor, options) {
     };
 }
 
+// options.box, when given, returns the rectangle to place against instead of the anchor's own, such as a text
+// selection's inside the anchor; the anchor still sets the window, the direction and the size changes to follow.
 function position(floating, anchor, options) {
-    const anchorRect = anchor.getBoundingClientRect();
+    const anchorRect = options.box?.() ?? anchor.getBoundingClientRect();
     // The popup is measured at its natural size, so a cap from the last placement doesn't decide this one. Uncapped,
     // a scrolled popup would lose its place, so the place is put back once the new cap is on.
     const scrolled = floating.scrollTop;

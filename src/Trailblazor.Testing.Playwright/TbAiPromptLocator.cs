@@ -3,11 +3,16 @@ using Microsoft.Playwright;
 namespace Trailblazor.Testing.Playwright;
 
 /// <summary>A <c>TbAiPrompt</c>, found by its <c>Label</c>, or the only one in the scope. Responses are newest first, so
-/// index 0 is the latest.</summary>
+/// index 0 is the latest. An inline prompt has one at most, its suggestion.</summary>
 public sealed class TbAiPromptLocator(ILocator scope, string? label)
 {
-    /// <summary>The AI prompt's region.</summary>
-    public ILocator Element => Scope.ByRole(scope, AriaRole.Region, label).And(scope.Locator("section.tb-ai-prompt"));
+    /// <summary>The AI prompt's region, or an inline prompt's dialog, which is found only while it's open.</summary>
+    public ILocator Element => Scope.ByRole(scope, AriaRole.Region, label)
+        .Or(Scope.ByRole(scope, AriaRole.Dialog, label)).And(scope.Locator("section.tb-ai-prompt"));
+
+    // An inline prompt's button, named by the same Label.
+    private ILocator Trigger => Scope.ByRole(scope, AriaRole.Button, label)
+        .And(scope.Locator(".tb-ai-prompt__trigger"));
 
     private ILocator Outputs => Element.Locator(":scope > [data-part=outputs] > [data-part=output]");
 
@@ -27,8 +32,56 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
         return [.. statuses.Select(status => Enum.Parse<AiPromptStatus>(status, ignoreCase: true))];
     }
 
+    /// <summary>Whether an inline prompt is open.</summary>
+    public Task<bool> IsOpenAsync() => Scope.IsOpenAsync(Element);
+
+    /// <summary>The text an inline prompt works on, as it shows beside the suggestion, or an empty string before
+    /// there's a suggestion or when the text is empty.</summary>
+    public async Task<string> OriginalAsync()
+    {
+        var original = Element.Locator("[data-part=original]");
+        return await original.CountAsync() == 0 ? "" : await original.TextContentAsync() ?? "";
+    }
+
+    /// <summary>Opens an inline prompt over its field's text, as pressing its button does, and waits until it's open
+    /// with the focus in its box. A prompt that isn't inline, or whose button is off because the prompt or its field
+    /// is disabled or read-only, throws; an open one is left as it is.</summary>
+    public async Task OpenAsync()
+    {
+        if (await Trigger.CountAsync() == 0)
+        {
+            throw new InvalidOperationException("This AI prompt isn't inline; only an inline prompt opens.");
+        }
+
+        if (await Trigger.IsDisabledAsync())
+        {
+            throw new InvalidOperationException(
+                "This AI prompt's button is off: the prompt, or the field it's in, is disabled or read-only.");
+        }
+
+        if (await IsOpenAsync())
+        {
+            return;
+        }
+
+        // The button opens the prompt once the page is interactive and the prompt's script has attached.
+        var panel = Scope.Document(scope).Locator($"[id='{await Trigger.GetAttributeAsync("aria-controls")}']");
+        await Assertions.Expect(panel).ToHaveAttributeAsync("data-ready", "");
+        await Commit.ClickedAsync(Trigger);
+        await Assertions.Expect(Element.Locator(":scope > [data-part=composer] [data-part=input]")).ToBeFocusedAsync();
+    }
+
+    /// <summary>Puts an inline prompt's suggestion in place of the text it works on, and waits until the field has it
+    /// and the prompt has closed. A prompt with no suggestion, one still generating, or one whose field is disabled
+    /// or read-only, throws.</summary>
+    public Task AcceptAsync() => DecideAsync("accept", "Accept");
+
+    /// <summary>Closes an inline prompt, leaving the text as it was, and waits until it has closed. A prompt with no
+    /// suggestion throws.</summary>
+    public Task RejectAsync() => DecideAsync("reject", "Reject");
+
     /// <summary>Types the prompt in the box and presses Enter, as a user does, and waits until the response is done,
-    /// stopped or failed. A disabled prompt, or one still generating, throws.</summary>
+    /// stopped or failed. A disabled prompt, a closed inline one, or one still generating, throws.</summary>
     public async Task PromptAsync(string prompt)
     {
         var input = await ComposerAsync();
@@ -97,8 +150,34 @@ public sealed class TbAiPromptLocator(ILocator scope, string? label)
     public async Task InsertAsync(int index = 0) =>
         await Commit.ClickedAsync(await ButtonAsync(index, "insert", "Insert"));
 
+    private async Task DecideAsync(string part, string name)
+    {
+        var button = Outputs.First.Locator($"[data-part={part}]");
+        if (!await IsOpenAsync() || await button.CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"This AI prompt has no suggestion to {name.ToLowerInvariant()}.");
+        }
+
+        if (await button.IsDisabledAsync())
+        {
+            throw new InvalidOperationException(
+                $"{name} is off: the suggestion has no text yet, the prompt is disabled or generating, or its field "
+                + "is disabled or read-only.");
+        }
+
+        // The click is done once the field has the text; the prompt closes as it renders next.
+        var panel = Element;
+        await Commit.ClickedAsync(button);
+        await Assertions.Expect(panel).ToBeHiddenAsync();
+    }
+
     private async Task<ILocator> ComposerAsync()
     {
+        if (await Trigger.CountAsync() > 0 && !await IsOpenAsync())
+        {
+            throw new InvalidOperationException("This AI prompt is closed; open it with OpenAsync first.");
+        }
+
         await Element.WaitForAsync();
         var input = Element.Locator(":scope > [data-part=composer] [data-part=input]");
         if (await input.IsDisabledAsync())
