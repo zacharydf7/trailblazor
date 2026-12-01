@@ -544,6 +544,11 @@
         box-shadow: inset 0 -2px 0 var(--_tb-sortable-drop);
     }
 
+    /* A tree grid's row a drop goes into is lined above and below, apart from a line between rows. */
+    .tb-data-grid__row[data-drop="inside"] > td {
+        box-shadow: inset 0 2px 0 var(--_tb-sortable-drop), inset 0 -2px 0 var(--_tb-sortable-drop);
+    }
+
     .tb-data-grid__row[data-drop][data-drop-refused] > td {
         box-shadow: none;
         border-block: 2px dashed var(--_tb-sortable-drop);
@@ -748,6 +753,10 @@
             border-block-end: 2px solid Highlight;
         }
 
+        .tb-data-grid__row[data-drop="inside"] > td {
+            border-block: 2px solid Highlight;
+        }
+
         .tb-data-grid__row[data-drop-refused] > td {
             border-style: dashed;
         }
@@ -817,6 +826,12 @@
 
     :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
         .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+        > .tb-data-grid__row[data-drop="inside"] {
+        box-shadow: inset 0 0 0 2px var(--_tb-sortable-drop);
+    }
+
+    :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+        .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
         > .tb-data-grid__row[data-drop][data-drop-refused] {
         box-shadow: none;
         border-block: 2px dashed var(--_tb-sortable-drop);
@@ -835,6 +850,12 @@
             .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
             > .tb-data-grid__row[data-drop="after"] {
             border-block-end: 2px solid Highlight;
+        }
+
+        :is(.tb-data-grid--stack-below-sm, .tb-data-grid--stack-below-md, .tb-data-grid--stack-below-lg,
+            .tb-data-grid--stack-below-xl) > .tb-data-grid__scroll > .tb-data-grid__table > tbody
+            > .tb-data-grid__row[data-drop="inside"] {
+            border-block: 2px solid Highlight;
         }
     }
 

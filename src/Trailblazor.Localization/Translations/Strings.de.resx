@@ -1820,6 +1820,9 @@
   <data name="DataGrid.Changed" xml:space="preserve">
     <value>Geändert</value>
   </data>
+  <data name="DataGrid.TreeMoveHint" xml:space="preserve">
+    <value>Mit Pfeil nach oben und unten verschieben Sie die Zeile an ihren Nachbarn vorbei, mit Alt+Umschalt und den seitlichen Pfeiltasten in die Zeile darüber oder eine Ebene nach oben. Die Eingabetaste öffnet ein Menü mit Verschiebeoptionen.</value>
+  </data>
   <data name="DataGrid.UnsavedChanges" xml:space="preserve">
     <value>Nicht gespeicherte Änderungen: {0}</value>
   </data>

@@ -1,0 +1,48 @@
+@* Rows that move before, after or into other rows by their handles; the page applies each move to its own lists. *@
+<TbDataGrid TItem="Folder" Items="_folders" AriaLabel="Trail folders" KeySelector="folder => folder.Name"
+            ChildrenSelector="folder => folder.Children" @bind-ExpandedParents="_open" OnTreeMove="Move"
+            CanTreeMove="CheckMoveAsync">
+    <TbColumn Field="folder => folder.Name" />
+    <TbColumn Field="folder => folder.Files" />
+</TbDataGrid>
+
+@code {
+    private readonly List<Folder> _folders =
+    [
+        new("Maps", 12, [new("Summer maps", 3, []), new("Winter maps", 5, [])]),
+        new("Permits", 4, [new("Fishing permits", 1, [])]),
+        new("Trail guide", null),
+    ];
+
+    private IReadOnlyCollection<Folder> _open = [];
+
+    // A folder holds others; a file such as the trail guide holds nothing.
+    private sealed record Folder(string Name, int? Files, List<Folder>? Children = null);
+
+    private static Task<MoveCheck> CheckMoveAsync(TreeMove<Folder> move) => Task.FromResult(
+        move.Position == TreeMovePosition.Inside && move.Target.Children is null
+            ? MoveCheck.Refuse($"{move.Target.Name} is a file, so nothing can go into it.") : MoveCheck.Allow);
+
+    private void Move(TreeMove<Folder> move)
+    {
+        foreach (var folder in move.Items)
+        {
+            ListOf(folder).Remove(folder);
+        }
+
+        var into = move.Position == TreeMovePosition.Inside ? move.Target.Children! : ListOf(move.Target);
+        var at = move.Position switch
+        {
+            TreeMovePosition.Before => into.IndexOf(move.Target),
+            TreeMovePosition.After => into.IndexOf(move.Target) + 1,
+            _ => into.Count,
+        };
+        into.InsertRange(at, move.Items);
+    }
+
+    private List<Folder> ListOf(Folder folder) => Find(_folders, folder)!;
+
+    private static List<Folder>? Find(List<Folder> folders, Folder folder) => folders.Contains(folder) ? folders
+        : folders.Select(each => each.Children is null ? null : Find(each.Children, folder))
+            .FirstOrDefault(found => found is not null);
+}

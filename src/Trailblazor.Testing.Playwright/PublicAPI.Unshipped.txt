@@ -911,3 +911,8 @@ Trailblazor.Testing.Playwright.TbAiPromptLocator.IsOpenAsync() -> System.Threadi
 Trailblazor.Testing.Playwright.TbAiPromptLocator.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbAiPromptLocator.OriginalAsync() -> System.Threading.Tasks.Task<string!>!
 Trailblazor.Testing.Playwright.TbAiPromptLocator.RejectAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.DragRowIntoAsync(Trailblazor.Testing.Playwright.GridRowMatch! row, Trailblazor.Testing.Playwright.GridRowMatch! target) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.MoveRowUpAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.MoveRowDownAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.MoveRowInAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbGridLocator.MoveRowOutAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!

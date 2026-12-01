@@ -1295,13 +1295,6 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private bool CanDragRow(TreeNode<TItem> node) => OnMove.HasDelegate && MovePositions != TreeMovePositions.None
         && HasValue(node) && !Disabled && !IsItemDisabled(node) && ItemMovable?.Invoke(node.Item) != false;
 
-    private bool Allows(TreeMovePosition position) => MovePositions.HasFlag(position switch
-    {
-        TreeMovePosition.Before => TreeMovePositions.Before,
-        TreeMovePosition.After => TreeMovePositions.After,
-        _ => TreeMovePositions.Inside,
-    });
-
     // The handle's menu offers the moves the keys make, each only when MovePositions allows its place, and turns off
     // one with nowhere to go. It's read as the menu draws, so it follows the rows as they are when it opens.
     private IEnumerable<MoveChoice> MoveChoices(object key)
@@ -1314,7 +1307,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         var inside = MovePositions == TreeMovePositions.Inside;
         foreach (var (moveKey, step, position, text) in MenuSteps)
         {
-            if (inside || Allows(position))
+            if (inside || MovePositions.Allows(position))
             {
                 yield return new(text, KeyTargets(node, moveKey).Count == 0, _ => MoveFromMenuAsync(key, moveKey))
                 {
@@ -1350,13 +1343,6 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     private string HandleLabel(TreeNode<TItem> node) => string.Format(CultureInfo.CurrentCulture,
         Labels.Handle ?? Localizer[TbStrings.SortableHandle], TextOf(node));
 
-    // The allowed places, which the script splits each row into as drop zones.
-    private string MovePositionsAttribute => string.Join(' ', new[]
-    {
-        Allows(TreeMovePosition.Before) ? "before" : null, Allows(TreeMovePosition.Inside) ? "inside" : null,
-        Allows(TreeMovePosition.After) ? "after" : null,
-    }.OfType<string>());
-
     // A slot below a row inserts as its first child when its children show under it, and otherwise just after it. A
     // row with no value can't be named as the parent, so no slot goes inside one.
     private TreeInsertContext<TItem>? InsertBelow(TreeNode<TItem> node, TreeItemContext<TItem, TKey> context)
@@ -1384,7 +1370,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     {
         // A row with no value can't be named to the app as the place a move goes, and a place the tree doesn't allow
         // is refused without a reason, as there is nothing the user could change.
-        if (sources.Count == 0 || !sources.All(CanDragRow) || !HasValue(target) || !Allows(position))
+        if (sources.Count == 0 || !sources.All(CanDragRow) || !HasValue(target) || !MovePositions.Allows(position))
         {
             return (new(false), false);
         }

@@ -17561,7 +17561,9 @@ public static class ExampleCatalog
                 new("reorder-rows", "Reorder rows", "With `OnMove`, rows held in `Items` can be put in order while "
                     + "the grid isn't sorted or filtered. Each row gets a handle in an \"Order\" column: drag it, press "
                     + "the arrow keys on it, or choose from its menu. Moves can cross pages, and the app applies each "
-                    + "one. `CanMove` can refuse a move and say why, here keeping the trailhead first.",
+                    + "one. `CanMove` can refuse a move and say why, here keeping the trailhead first. A tree grid "
+                    + "moves its rows with `OnTreeMove` instead, as [Move rows](components/tree-grid#move-rows) "
+                    + "shows.",
                     typeof(DataGridReorderExample)),
                 new("labels", "Built-in text", "`Labels` replaces every word the grid itself shows and reads out, "
                     + "such as the header checkbox's name, the page size list's label and the count of rows shown. Its "
@@ -18310,7 +18312,8 @@ public static class ExampleCatalog
             "A data grid whose rows hold child rows, which open and close under them.")
         {
             RightToLeftKeys = "On a row's first cell, Left opens the row and Right closes it or goes to its parent; "
-                + "elsewhere Left moves to the next cell and Right to the previous one.",
+                + "elsewhere Left moves to the next cell and Right to the previous one. On a row's move handle, "
+                + "Alt+Shift+Left moves the row into the row above and Alt+Shift+Right moves it out of its parent.",
             FullWidth = true,
             WhenToUse =
             [
@@ -18334,9 +18337,10 @@ public static class ExampleCatalog
                     + "shows the rows that match along with the rows they're nested under, opened to show them; "
                     + "rows closed while a filter applies open again when the filters change. Totals and the count of "
                     + "rows shown cover every row that matches, at every level, and an export lists them all in tree "
-                    + "order. Everything else a data grid does works too, except grouping rows, moving them, paging "
-                    + "them and loading them from a `DataProvider`, which takes `LoadChildren` (see Top rows from a "
-                    + "provider); `Virtualize` shows a long tree.",
+                    + "order. Everything else a data grid does works too, except grouping rows, paging them and "
+                    + "loading them from a `DataProvider`, which takes `LoadChildren` (see Top rows from a provider); "
+                    + "`Virtualize` shows a long tree. Rows move with `OnTreeMove` rather than `OnMove` (see Move "
+                    + "rows).",
                     typeof(TreeGridExample)),
                 new("open-rows", "Open rows from code", "`@bind-ExpandedParents` holds the rows whose children show. "
                     + "Every row starts closed: set it to open rows, or to an empty list to close them all. "
@@ -18360,8 +18364,26 @@ public static class ExampleCatalog
                     + "`ScrollToAsync` reaches only rows on the page whose parents are open. An export lists every top "
                     + "row with the children loaded under it, and the rows can't be virtualized.",
                     typeof(TreeGridProviderExample)),
+                new("move-rows", "Move rows", "With `OnTreeMove`, each row gets a handle in an \"Order\" column, and "
+                    + "a row moves before, after or into another by dragging its handle onto the other row's top "
+                    + "edge, bottom edge or middle; an open row's bottom edge puts it above that row's first child. "
+                    + "On the handle, Up and Down move it past its neighbors, Alt+Shift with Right or Left moves it "
+                    + "into the row above or out of its parent, and its menu does each of those with one click or "
+                    + "tap. "
+                    + "`OnTreeMove` gets the `TreeMove` a tree view's `OnMove` gets, and the app applies it to its "
+                    + "items, as this one does; a row the move goes into opens. `CanTreeMove` can refuse a move and "
+                    + "say why, here keeping the trail guide, a file, from holding anything, and no row can move into "
+                    + "itself or a row under it. `TreeMovePositions` sets where rows may go, as a tree view's "
+                    + "`MovePositions` does in [No drops into a row](components/tree-view#reorder-only) and [Drop "
+                    + "onto a row](components/tree-view#file-into). The rows move while the grid isn't sorted, and "
+                    + "`OnTreeMove` needs a `ChildrenSelector`.",
+                    typeof(TreeGridMoveExample)),
             ],
-            Api = [typeof(TbDataGrid<>), typeof(TbColumn<>), typeof(DataGridClasses)],
+            Api =
+            [
+                typeof(TbDataGrid<>), typeof(TbColumn<>), typeof(TreeMove<>), typeof(MoveCheck),
+                typeof(DataGridLabels), typeof(SortableLabels), typeof(DataGridClasses),
+            ],
             Keyboard =
             [
                 new(["Tab"], "Reaches the grid once.") { When = "In the grid" },
@@ -18374,12 +18396,32 @@ public static class ExampleCatalog
                 new(["Home", "End"], "Goes to the ends of the row.") { When = "In the grid" },
                 new(["Ctrl+Home", "Ctrl+End"], "Goes to the first or last cell.") { When = "In the grid" },
                 new(["Page Up", "Page Down"], "Moves by a screenful.") { When = "In the grid" },
+                new(["Up", "Down", "Alt+Shift+Up", "Alt+Shift+Down"], "Moves the row past its neighbor.")
+                    { When = "On a row's move handle" },
+                new(["Alt+Shift+Right"], "Moves the row into the row above.") { When = "On a row's move handle" },
+                new(["Alt+Shift+Left"], "Moves the row out of its parent.") { When = "On a row's move handle" },
+                new(["Up", "Down", "Alt+Shift+Up", "Alt+Shift+Down"],
+                    "Files the row into the nearest row above or below that takes it.")
+                {
+                    When = "On a row's move handle, with only Inside allowed",
+                },
+                new(["Alt+Shift+Left"], "Files the row into its parent's parent.")
+                {
+                    When = "On a row's move handle, with only Inside allowed",
+                },
+                new(["Enter", "Space"], "Opens the handle's menu: Move up, Move down, Move into the item above and "
+                    + "Move out one level, each doing what the matching key does.") { When = "On a row's move handle" },
+                new(["Escape"], "Cancels a drag.") { When = "On a row's move handle" },
             ],
             Labeling =
             [
                 "It is a native `table` with the ARIA `treegrid` role, named by `AriaLabel`.",
                 "A row's button is named \"Rows under\" followed by the row's label, which is its `RowLabel` or else "
                     + "the text of the first column that has any.",
+                "A row's move handle is named \"Move\" and the row's label, as in \"Move Maps\", and is described by "
+                    + "the keys that move the row. `Labels.RowHandles.Handle` changes its name, `Labels.TreeMoveHint` "
+                    + "its description, and `Labels.RowHandles.MoveUp`, `Labels.RowHandles.MoveDown`, `Labels.MoveIn` "
+                    + "and `Labels.MoveOut` the menu's items.",
             ],
             Announcements =
             [
@@ -18387,6 +18429,14 @@ public static class ExampleCatalog
                     + "through `aria-level`, `aria-posinset`, `aria-setsize` and `aria-expanded`.",
                 "With `LoadChildren`, a row is `aria-busy` while its children load, and a load that fails is "
                     + "announced politely with `Labels.LoadFailed`, \"Couldn't load the rows.\" by default.",
+                "A move is read out, such as \"Trail guide moved into Maps.\" `Labels` changes the words with "
+                    + "`MovedBefore`, `MovedAfter` and `MovedInside`.",
+                "The reason `CanTreeMove` gives for refusing a place is read out when the move is tried, and so is "
+                    + "\"An item can't move into itself.\" (`Labels.CantMoveIntoItself`) for a place on a row under "
+                    + "it. A key for a place `TreeMovePositions` doesn't allow does nothing, and nothing is read out.",
+                "With only `TreeMovePositions.Inside`, the reason the nearest row refuses is read out when no row "
+                    + "takes it.",
+                "A move chosen from a row's handle is read out, or refused, as the matching key's is.",
             ],
             Accessibility =
             [
@@ -18394,11 +18444,19 @@ public static class ExampleCatalog
                     + "rows under it show or hide.",
                 "Rows are set in by their depth, and a row without children keeps the button's space, so names line "
                     + "up by level.",
+                "Each movable row's handle has a menu that moves the row with one click or tap, past its neighbors, "
+                    + "into the row above or out of its parent, so a single pointer reaches every place the keys do "
+                    + "(WCAG 2.5.7). After a move from the keys, focus is back on the row's handle in its new place.",
+                "A place a drag may not drop shows a dashed line and the reason beside it, so it doesn't rely on "
+                    + "color, and a drag held near the top or bottom of what scrolls keeps it scrolling.",
             ],
             AppDuties =
             [
                 "Give the grid an `AriaLabel`, and make each row's label identify it, through `RowLabel` or the first "
-                    + "column's text, since a row's expand button is named by it.",
+                    + "column's text, since a row's expand button and move handle are named by it.",
+                "Unless `TreeMovePositions` allows both `After` and `Inside`, a drag can drop a row among another "
+                    + "parent's rows, which the move handle and the keys can't reach. If your grid allows that, give "
+                    + "another way to make such a move with one click or tap, or refuse it with `CanTreeMove`.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -18408,6 +18466,8 @@ public static class ExampleCatalog
                     + "too.",
                 "With `LoadChildren`, a row that `ExpandedParents` opens loads its children while the page "
                     + "prerenders, and again once it turns interactive.",
+                "With `OnTreeMove`, move handles show but open no menu, and rows can't be dragged, until the page "
+                    + "is interactive.",
             ],
             Target = new("treegrid", "Trails by region"),
             Blocks = ["tb-data-grid"],
@@ -18415,6 +18475,13 @@ public static class ExampleCatalog
             [
                 new("tree-cell", "A row's first cell, which holds its button and is set in by its depth."),
                 new("tree-toggle", "A row's button that shows and hides its child rows."),
+                new("order", "The header of the column that holds the move handles, named \"Order\" for screen "
+                    + "readers."),
+                new("handle", "A movable row's move handle, the menu around the button a drag starts from. Each menu "
+                    + "item carries `data-move`: `up`, `down`, `in` or `out`. The row a drop goes before, into or "
+                    + "after carries `data-drop` set to `before`, `inside` or `after`, and `data-drop-refused` when "
+                    + "the row may not go there."),
+                new("drop-reason", "The reason shown while a dragged row is held over a place it may not go."),
             ],
             Scenario = new("nested-rows", "it filters the trails by name and checks that the match shows under its park and region, then "
                 + "clears the filter and opens a region."),
@@ -18431,12 +18498,19 @@ public static class ExampleCatalog
                     + "row's `aria-busy` to clear.",
                 "Rows carry `aria-level`, from 1 for a top row, so a test can read a row's depth, and the rest of "
                     + "the [data grid's](components/data-grid#testing) helpers work as they do there.",
+                "With `OnTreeMove`, `DragRowBeforeAsync`, `DragRowAfterAsync` and `DragRowIntoAsync` drag a row's "
+                    + "handle onto another row's top edge, bottom edge or middle, in both packages.",
+                "`MoveRowUpAsync`, `MoveRowDownAsync`, `MoveRowInAsync` and `MoveRowOutAsync` move a row from its "
+                    + "handle's menu, in both packages. In Playwright these and the drags wait for the app's answer.",
+                "`MoveRowAsync` with an index is for a flat grid; a tree grid's rows move with the helpers above.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, it counts `trailblazor.control.used` with `trailblazor.action` `expand` or "
                     + "`collapse` each time the user opens or closes a row, besides the data grid's other actions. "
                     + "Rows `ScrollToAsync` opens aren't counted, and which row was opened or closed is never recorded.",
+                "A row moved with `OnTreeMove` counts `move`, with `trailblazor.input` `pointer` or `keyboard`, and a "
+                    + "move `CanTreeMove` refuses counts `refuse`. Which row moved, and where, is never recorded.",
                 "A `LoadChildren` that fails is counted in `trailblazor.control.failed`, with the action `load`, "
                     + "and logged as a warning whether or not the grid has a `TelemetryName`.",
                 "With a `TelemetryName`, each `LoadChildren` call runs in a `TbDataGrid load` span from the "

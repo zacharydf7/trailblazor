@@ -2986,16 +2986,84 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     });
 
     /// <summary>Drags the row <paramref name="row"/> matches by its handle onto the top half of the row
-    /// <paramref name="target"/> matches, to move it just before that row, and waits for the app's answer. Both rows
-    /// must be on the page shown.</summary>
-    public Task DragRowBeforeAsync(GridRowMatch row, GridRowMatch target) => DragRowAsync(row, target, before: true);
+    /// <paramref name="target"/> matches, to move it just before that row, and waits for the app's answer. In a tree
+    /// grid it drops on the row's top edge, which goes before the row or where the grid's <c>TreeMovePositions</c>
+    /// sends that edge. Both rows must be on the page shown.</summary>
+    public Task DragRowBeforeAsync(GridRowMatch row, GridRowMatch target) => DragRowAsync(row, target, 0.1f);
 
     /// <summary>Drags the row <paramref name="row"/> matches by its handle onto the bottom half of the row
-    /// <paramref name="target"/> matches, to move it just after that row, and waits for the app's answer. Both rows
-    /// must be on the page shown.</summary>
-    public Task DragRowAfterAsync(GridRowMatch row, GridRowMatch target) => DragRowAsync(row, target, before: false);
+    /// <paramref name="target"/> matches, to move it just after that row, and waits for the app's answer. In a tree
+    /// grid it drops on the row's bottom edge, which goes after the row, above the first child of an open row, or
+    /// where the grid's <c>TreeMovePositions</c> sends that edge. Both rows must be on the page shown.</summary>
+    public Task DragRowAfterAsync(GridRowMatch row, GridRowMatch target) => DragRowAsync(row, target, 0.9f);
 
-    private async Task DragRowAsync(GridRowMatch row, GridRowMatch target, bool before)
+    /// <summary>Drags the tree grid row <paramref name="row"/> matches by its handle onto the middle of the row
+    /// <paramref name="target"/> matches, to move it into that row, or where the grid's <c>TreeMovePositions</c> sends
+    /// the middle, and waits for the app's answer. Both rows must be showing. Throws for a grid that isn't a tree grid
+    /// with an <c>OnTreeMove</c>.</summary>
+    public Task DragRowIntoAsync(GridRowMatch row, GridRowMatch target) => DragRowAsync(row, target, 0.5f);
+
+    /// <summary>Moves the tree grid row <paramref name="row"/> matches up past its neighbor, choosing Move up from its
+    /// handle's menu as a user would, and waits for the app's answer. Throws when the rows can't move, or the menu
+    /// doesn't offer the move or has it turned off.</summary>
+    public Task MoveRowUpAsync(GridRowMatch row) => MoveTreeRowAsync(row, "up");
+
+    /// <summary>Moves the tree grid row <paramref name="row"/> matches down past its neighbor, from its handle's menu,
+    /// as <see cref="MoveRowUpAsync"/> does.</summary>
+    public Task MoveRowDownAsync(GridRowMatch row) => MoveTreeRowAsync(row, "down");
+
+    /// <summary>Moves the tree grid row <paramref name="row"/> matches into the row above it, from its handle's menu,
+    /// as <see cref="MoveRowUpAsync"/> does.</summary>
+    public Task MoveRowInAsync(GridRowMatch row) => MoveTreeRowAsync(row, "in");
+
+    /// <summary>Moves the tree grid row <paramref name="row"/> matches out of its parent, from its handle's menu, as
+    /// <see cref="MoveRowUpAsync"/> does.</summary>
+    public Task MoveRowOutAsync(GridRowMatch row) => MoveTreeRowAsync(row, "out");
+
+    // The menu's items are found by their data-move, whatever the app's labels call them.
+    private async Task MoveTreeRowAsync(GridRowMatch row, string step)
+    {
+        var trigger = await TreeHandleAsync(row);
+        await HandleMoves.ChooseAsync(Root, trigger, row.Name, async menu =>
+        {
+            var choice = menu.Locator($"[role=menuitem][data-move={step}]");
+            return await choice.CountAsync() > 0 ? choice : throw new InvalidOperationException(
+                $"The handle of the row with {row} doesn't offer that move, which the grid's TreeMovePositions doesn't "
+                + "allow.");
+        });
+    }
+
+    private async Task<ILocator> TreeHandleAsync(GridRowMatch row)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        var trigger = Handle(await FindRowAsync(row));
+        return await Table.Locator(":scope > tbody[data-move-positions]").CountAsync() > 0
+            && await trigger.CountAsync() > 0 ? trigger : throw new InvalidOperationException("The tree grid's rows "
+                + "can't move: it needs an OnTreeMove and a ChildrenSelector, and mustn't be sorted.");
+    }
+
+    // A tree grid's script decides where the drop goes from where on the row it lands, so the drag lands there and
+    // waits for an answer only when the script marked a row to drop on.
+    private async Task DragRowAsync(GridRowMatch row, GridRowMatch target, float at)
+    {
+        await Assertions.Expect(Root).ToHaveAttributeAsync("data-ready", "");
+        if (at == 0.5f || await Table.Locator(":scope > tbody[data-move-positions]").CountAsync() > 0)
+        {
+            var trigger = await TreeHandleAsync(row);
+            var onto = await FindRowAsync(target);
+            await onto.EvaluateAsync("row => row.scrollIntoView({ block: 'center' })");
+            await trigger.ScrollIntoViewIfNeededAsync();
+            var start = (await trigger.BoundingBoxAsync())!;
+            await Commit.CountedAsync(Root, "data-commits", () => PointerDrag.DragAsync(scope.Page, start,
+                async () => (await onto.BoundingBoxAsync())!, at, alongSource: true,
+                landing: async () => await Table.Locator(":scope > tbody > tr[data-drop]").CountAsync() > 0));
+            return;
+        }
+
+        await DragFlatRowAsync(row, target, before: at < 0.5f);
+    }
+
+    private async Task DragFlatRowAsync(GridRowMatch row, GridRowMatch target, bool before)
     {
         var (source, onto) = (await FindRowAsync(row), await FindRowAsync(target));
         if (await source.CountAsync() == 0)
@@ -3013,7 +3081,8 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
 
     private static async Task<int> PlaceAsync(ILocator row) => int.Parse(await row.GetAttributeAsync("data-index")
         ?? throw new InvalidOperationException("The grid's rows can't move: it needs an OnMove and in-memory "
-            + "Items, and mustn't be sorted, filtered or grouped."), CultureInfo.InvariantCulture);
+            + "Items, and mustn't be sorted, filtered or grouped. A tree grid's rows move with OnTreeMove and the "
+            + "tree helpers, such as DragRowIntoAsync and MoveRowInAsync."), CultureInfo.InvariantCulture);
 
     /// <summary>Sorts the rows by this column alone, ascending or descending, clicking its header until it shows that
     /// order, and waits for a <c>DataProvider</c>'s rows.</summary>

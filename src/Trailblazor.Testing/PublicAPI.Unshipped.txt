@@ -918,3 +918,8 @@ Trailblazor.Testing.TbAiPromptDriver.IsOpen.get -> bool
 Trailblazor.Testing.TbAiPromptDriver.OpenAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbAiPromptDriver.Original.get -> string!
 Trailblazor.Testing.TbAiPromptDriver.RejectAsync() -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.DragRowIntoAsync(Trailblazor.Testing.GridRowMatch! row, Trailblazor.Testing.GridRowMatch! target) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.MoveRowUpAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.MoveRowDownAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.MoveRowInAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbGridDriver.MoveRowOutAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!

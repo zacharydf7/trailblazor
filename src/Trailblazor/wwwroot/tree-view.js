@@ -3,6 +3,7 @@ import { createTypeahead } from './typeahead.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 import { isComposing } from '../Trailblazor.Primitives/composing.js';
 import { frames, rowsNearView, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { treeDrop } from './tree-drop.js';
 
 // Alt+Shift with an arrow moves the focused row: past its neighbors, into the row above, or out of its parent.
 const moveKeys = { ArrowUp: 'MoveUp', ArrowDown: 'MoveDown', ArrowRight: 'Indent', ArrowLeft: 'Outdent' };
@@ -391,22 +392,6 @@ export function createTreeView(tree, events) {
         }
     };
     const selected = row => row.getAttribute('aria-selected') === 'true';
-    // The places the app allows share the row: its edges go before and after it, and the rest into it. Without Inside
-    // the halves go before and after, and a single place takes the whole row.
-    const allowed = () => (tree.dataset.movePositions ?? '').split(' ');
-    const positionAt = at => {
-        const places = allowed();
-        const edge = places.includes('inside') ? 0.25 : 0.5;
-        if (places.includes('before') && at < edge) {
-            return 'Before';
-        }
-
-        if (places.includes('after') && at >= 1 - edge) {
-            return 'After';
-        }
-
-        return places.includes('inside') ? 'Inside' : places.includes('before') ? 'Before' : 'After';
-    };
     const pointerDrag = createPointerDrag(tree, {
         itemSelector: '[role="treeitem"][data-draggable]',
         ownsPress: owns,
@@ -421,37 +406,23 @@ export function createTreeView(tree, events) {
             tree.dataset.dragging = '';
         },
         onMove: event => {
-            let row = tree.ownerDocument.elementFromPoint(event.clientX, event.clientY)
+            const under = tree.ownerDocument.elementFromPoint(event.clientX, event.clientY)
                 ?.closest('[role="treeitem"][data-key]');
-            if (!row || !owns(row) || sources.includes(row)) {
+            if (!under || !owns(under) || sources.includes(under)) {
                 clearDrop();
                 return;
             }
 
-            const box = row.getBoundingClientRect();
-            let position = positionAt((event.clientY - box.top) / box.height);
-            // Below an open row is above its first child, so the drop goes there, or into the row when Before isn't
-            // allowed. An After drop there would land below all of its children, away from the line, so with only
-            // After there is no drop.
+            const box = under.getBoundingClientRect();
             const list = rows();
-            const next = list[list.indexOf(row) + 1];
-            if (position === 'After' && row.getAttribute('aria-expanded') === 'true' && next
-                && level(next) > level(row)) {
-                if (allowed().includes('before')) {
-                    row = next;
-                    position = 'Before';
-                } else if (allowed().includes('inside')) {
-                    position = 'Inside';
-                } else {
-                    clearDrop();
-                    return;
-                }
-            }
-
-            if (sources.includes(row)) {
+            const drop = treeDrop(under, list[list.indexOf(under) + 1], (event.clientY - box.top) / box.height,
+                (tree.dataset.movePositions ?? '').split(' '));
+            if (!drop || sources.includes(drop.row)) {
                 clearDrop();
                 return;
             }
+
+            const { row, position } = drop;
             if (over?.row === row && over.position === position) {
                 return;
             }

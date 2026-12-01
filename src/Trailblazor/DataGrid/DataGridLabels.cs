@@ -44,8 +44,42 @@ public sealed record DataGridLabels
     public string? RangeOfMany { get; init; }
 
     /// <summary>The words of the row handles when rows can be moved: each handle's name, with <c>{0}</c> for the
-    /// row's label, and its hint, its menu's items and what's read out after a move.</summary>
+    /// row's label, and its hint, its menu's items and what's read out after a move. On a tree grid only its
+    /// <c>Handle</c>, <c>MoveUp</c> and <c>MoveDown</c> apply; <see cref="TreeMoveHint"/>, <see cref="MoveIn"/>,
+    /// <see cref="MoveOut"/>, <see cref="MovedBefore"/>, <see cref="MovedAfter"/> and <see cref="MovedInside"/> word
+    /// the rest.</summary>
     public SortableLabels RowHandles { get; init; } = new();
+
+    /// <summary>Describes a tree grid row's move handle with the keys that move the row, when the grid has an
+    /// <c>OnTreeMove</c>. Leave it null for the app's text for <see cref="TbStrings.DataGridTreeMoveHint"/>.</summary>
+    public string? TreeMoveHint { get; init; }
+
+    /// <summary>A tree grid row's move handle menu item that moves the row into the row above it. Leave it null for the
+    /// app's text for <see cref="TbStrings.TreeViewMoveIn"/>.</summary>
+    public string? MoveIn { get; init; }
+
+    /// <summary>A tree grid row's move handle menu item that moves the row out of its parent. Leave it null for the
+    /// app's text for <see cref="TbStrings.TreeViewMoveOut"/>.</summary>
+    public string? MoveOut { get; init; }
+
+    /// <summary>Read out after a tree grid's row moves before another, with <c>{0}</c> for the moved row's label and
+    /// <c>{1}</c> for the other's, as in "{0} moved before {1}." Leave it null for the app's text for
+    /// <see cref="TbStrings.TreeViewMovedBefore"/>.</summary>
+    public string? MovedBefore { get; init; }
+
+    /// <summary>Read out after a tree grid's row moves after another, with <c>{0}</c> for the moved row's label and
+    /// <c>{1}</c> for the other's, as in "{0} moved after {1}." Leave it null for the app's text for
+    /// <see cref="TbStrings.TreeViewMovedAfter"/>.</summary>
+    public string? MovedAfter { get; init; }
+
+    /// <summary>Read out after a tree grid's row moves into another, with <c>{0}</c> for the moved row's label and
+    /// <c>{1}</c> for the other's, as in "{0} moved into {1}." Leave it null for the app's text for
+    /// <see cref="TbStrings.TreeViewMovedInside"/>.</summary>
+    public string? MovedInside { get; init; }
+
+    /// <summary>Shown beside the drop place and read out when a tree grid's row would move into itself or a row under
+    /// it. Leave it null for the app's text for <see cref="TbStrings.TreeViewCantMoveIntoItself"/>.</summary>
+    public string? CantMoveIntoItself { get; init; }
 
     /// <summary>The names of the comparisons a filter menu offers.</summary>
     public ComparisonLabels Comparisons { get; init; } = new();

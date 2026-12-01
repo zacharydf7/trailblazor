@@ -2,8 +2,12 @@ import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-posit
 import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 import { frames, rowsNearView, viewOf, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { treeDrop } from './tree-drop.js';
 
 const moveKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
+// A tree grid's handle moves its row past its neighbors, into the row above or out of its parent, as Alt+Shift with
+// an arrow does on a tree view's row.
+const treeKeys = { ArrowUp: 'MoveUp', ArrowDown: 'MoveDown', ArrowRight: 'Indent', ArrowLeft: 'Outdent' };
 const rightToLeft = element => viewOf(element).getComputedStyle(element).direction === 'rtl';
 // A list with Row lays its items out in a row. With Row or Wrap, a drag looks for the nearest item on both axes.
 const inRow = list => 'row' in list.dataset;
@@ -30,6 +34,8 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
     };
     const handleOf = element => element?.closest('[data-part="handle"]');
     const triggerOf = item => item?.querySelector('[data-part="handle"] [data-part="trigger"]');
+    // A tree grid's body names the places its rows may go relative to another row: before, inside or after it.
+    const treePlaces = () => list.dataset.movePositions?.split(' ');
     let source = null;
     let over = null;
     // The handle a drag was released on, whose click would open its menu. A touch drag sends no click, so the next
@@ -147,9 +153,48 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         });
     };
 
+    // Over a tree grid's row, the dragged row goes before, inside or after it, as over a tree view's row.
+    const dragOverTreeRow = (item, event, places) => {
+        const box = item.getBoundingClientRect();
+        const all = items();
+        const drop = treeDrop(item, all[all.indexOf(item) + 1], (event.clientY - box.top) / box.height, places);
+        if (!drop || drop.row === source) {
+            clearDrop();
+            return;
+        }
+
+        const { row, position } = drop;
+        if (over?.item === row && over.position === position) {
+            return;
+        }
+
+        clearDrop();
+        row.dataset.drop = position.toLowerCase();
+        const current = over = { item: row, position };
+        callDotNet(events, 'OnTreeDragOver', source.dataset.key, row.dataset.key, position).then(check => {
+            if (over === current && check && !check.allowed) {
+                showRefusal(row, check.reason);
+            }
+        });
+    };
+
     // The move key the server hears for a key pressed on a handle, or null for another key. In a row, Left and Right
-    // step back or on in reading order, which the server hears as Up and Down.
-    const moveKey = key => {
+    // step back or on in reading order, which the server hears as Up and Down. A tree grid's handle takes plain Up
+    // and Down, as a grid's does, and Alt+Shift with any arrow, mirrored right to left, as a tree view's row does;
+    // plain Left and Right are left to move between cells.
+    const moveKey = event => {
+        const { key } = event;
+        if (treePlaces()) {
+            const mirrored = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' };
+            const plain = !event.altKey && !event.shiftKey && (key === 'ArrowUp' || key === 'ArrowDown');
+            return !event.ctrlKey && !event.metaKey && (plain || event.altKey && event.shiftKey)
+                ? treeKeys[rightToLeft(list) ? mirrored[key] ?? key : key] ?? null : null;
+        }
+
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+            return null;
+        }
+
         if (!inRow(list)) {
             return moveKeys.includes(key) ? key : null;
         }
@@ -165,8 +210,8 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
     const onKeyDown = event => {
         draggedHandle = null;
         const item = ownItem(event.target.closest?.('[data-part="handle"] [data-part="trigger"]'));
-        const key = moveKey(event.key);
-        if (!item || !key || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        const key = moveKey(event);
+        if (!item || !key) {
             return;
         }
 
@@ -246,6 +291,12 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
                 return;
             }
 
+            const places = treePlaces();
+            if (places) {
+                dragOverTreeRow(item, event, places);
+                return;
+            }
+
             const before = beforeMiddle(list, item, event);
             const all = items();
             const from = all.indexOf(source);
@@ -276,6 +327,8 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
             if (target?.list && moved) {
                 callDotNet(events, 'OnDropList', moved.dataset.key, target.list.dataset.listId,
                     target.item?.dataset.key ?? null, target.before);
+            } else if (target?.position && moved) {
+                callDotNet(events, 'OnTreeDrop', moved.dataset.key, target.item.dataset.key, target.position);
             } else if (target && moved) {
                 callDotNet(events, 'OnDrop', moved.dataset.key, target.item.dataset.key, target.before);
             }

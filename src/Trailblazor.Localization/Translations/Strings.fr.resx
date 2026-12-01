@@ -1991,6 +1991,9 @@
   <data name="DataGrid.Changed" xml:space="preserve">
     <value>Modifiée</value>
   </data>
+  <data name="DataGrid.TreeMoveHint" xml:space="preserve">
+    <value>Les flèches haut et bas la déplacent parmi ses voisines ; Alt+Maj avec les flèches latérales la place dans la ligne au-dessus ou la remonte d'un niveau. Entrée ouvre un menu de déplacements.</value>
+  </data>
   <data name="DataGrid.UnsavedChanges" xml:space="preserve">
     <value>Modifications non enregistrées : {0}</value>
   </data>

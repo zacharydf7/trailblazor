@@ -1,0 +1,54 @@
+@page "/tree-grid-move"
+
+@* A tree grid whose rows move before, after or into others, refusing any move into Music, and the same grid right to
+   left. *@
+<TbDataGrid TItem="Folder" Items="_folders" AriaLabel="Folders" KeySelector="folder => folder.Name"
+            ChildrenSelector="folder => folder.Children" @bind-ExpandedParents="_open"
+            OnTreeMove="move => Apply(_folders, move)" CanTreeMove="Check">
+    <TbColumn Field="folder => folder.Name" />
+    <TbColumn Field="folder => folder.Size" />
+</TbDataGrid>
+<div dir="rtl">
+    <TbDataGrid TItem="Folder" Items="_rightToLeft" AriaLabel="Folders right to left"
+                KeySelector="folder => folder.Name" ChildrenSelector="folder => folder.Children"
+                OnTreeMove="move => Apply(_rightToLeft, move)">
+        <TbColumn Field="folder => folder.Name" />
+        <TbColumn Field="folder => folder.Size" />
+    </TbDataGrid>
+</div>
+
+@code {
+    private readonly List<Folder> _folders = Make();
+    private readonly List<Folder> _rightToLeft = Make();
+    private IReadOnlyCollection<Folder> _open = [];
+
+    public sealed record Folder(string Name, int Size, List<Folder> Children);
+
+    private static List<Folder> Make() =>
+    [
+        new("Docs", 5, [new("Notes", 3, []), new("Plans", 9, [])]),
+        new("Photos", 20, [new("Trips", 12, [])]),
+        new("Music", 4, []),
+    ];
+
+    private static Task<MoveCheck> Check(TreeMove<Folder> move) => Task.FromResult(
+        move.Target.Name == "Music" && move.Position == TreeMovePosition.Inside
+            ? MoveCheck.Refuse("Music holds no folders.") : MoveCheck.Allow);
+
+    private static void Apply(List<Folder> folders, TreeMove<Folder> move)
+    {
+        var folder = move.Items[0];
+        ListOf(folders, folder)!.Remove(folder);
+        if (move.Position == TreeMovePosition.Inside)
+        {
+            move.Target.Children.Add(folder);
+            return;
+        }
+
+        var list = ListOf(folders, move.Target)!;
+        list.Insert(list.IndexOf(move.Target) + (move.Position == TreeMovePosition.After ? 1 : 0), folder);
+    }
+
+    private static List<Folder>? ListOf(List<Folder> folders, Folder folder) => folders.Contains(folder) ? folders
+        : folders.Select(each => ListOf(each.Children, folder)).FirstOrDefault(found => found is not null);
+}

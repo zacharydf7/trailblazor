@@ -58,6 +58,7 @@ import './option-filter.js';
 import './overlay.js';
 import './shortcuts.js';
 import './toolbar.js';
+import './tree-drop.js';
 import './typeahead.js';
 import './unnamed-options.js';
 

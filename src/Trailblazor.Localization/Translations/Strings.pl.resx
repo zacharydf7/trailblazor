@@ -1994,6 +1994,9 @@
   <data name="DataGrid.Changed" xml:space="preserve">
     <value>Zmieniono</value>
   </data>
+  <data name="DataGrid.TreeMoveHint" xml:space="preserve">
+    <value>Strzałki w górę i w dół przenoszą wiersz obok sąsiednich, a Alt+Shift ze strzałkami w bok przenosi go do wiersza powyżej lub o jeden poziom wyżej. Enter otwiera menu przenoszenia.</value>
+  </data>
   <data name="DataGrid.UnsavedChanges" xml:space="preserve">
     <value>Niezapisane zmiany: {0}</value>
   </data>

@@ -214,7 +214,7 @@
                     </tr>
                 }
                 <tr aria-rowindex="@(NumbersRows ? BandDepth + 1 : null)">
-                    @if (CanReorder)
+                    @if (HasMoveHandles)
                     {
                         <th scope="col" data-part="order" data-pinned="@LeadPin" style="@LeadStyle(0)"
                             class="tb-data-grid__handle">
@@ -335,7 +335,8 @@
                     @NewRows
                 </tbody>
             }
-            <tbody @ref="_body" data-sortable="@(CanReorder ? "" : null)">
+            <tbody @ref="_body" data-sortable="@(HasMoveHandles ? "" : null)"
+                   data-move-positions="@(CanMoveTreeRows ? TreeMovePositions.ToAttribute() : null)">
                 @if (!Virtualize)
                 {
                     @NewRows
@@ -434,7 +435,7 @@
             }
         </table>
     }
-    @if (OnMove.HasDelegate)
+    @if (HandlesMoves)
     {
         @* The announcer reads the reason out, so this is only for sight. *@
         <div data-part="drop-reason" class="tb-sortable__reason" aria-hidden="true" popover="manual"></div>
@@ -655,7 +656,7 @@
     // A row added to a batch grid can only be deleted, so its other lead cells are blank.
     private RenderFragment AddedLeadCells(object key, string label) =>
         @<text>
-            @if (CanReorder)
+            @if (HasMoveHandles)
             {
                 <td data-pinned="@LeadPin" style="@LeadStyle(0)" class="tb-data-grid__handle"></td>
             }
@@ -683,6 +684,15 @@
                         Format(Labels.RowHandles.Handle, TbStrings.SortableHandle, label ?? LabelOf(item)), at,
                         _total, disabled: false, Labels.RowHandles, Localizer,
                         (to, args) => MoveRowAsync(item, to, args.Detail > 0 ? "pointer" : "keyboard"))))
+                </td>
+            }
+            else if (CanMoveTreeRows)
+            {
+                <td data-pinned="@LeadPin" style="@LeadStyle(0)" class="tb-data-grid__handle">
+                    @((RenderFragment)(handle => MoveHandle.AddMenu(handle, 0,
+                        Format(Labels.RowHandles.Handle, TbStrings.SortableHandle, label ?? LabelOf(item)),
+                        Text(Labels.TreeMoveHint, TbStrings.DataGridTreeMoveHint), disabled: false,
+                        () => TreeMoveChoices(key))))
                 </td>
             }
             @if (HasDetails)
@@ -1002,7 +1012,7 @@
     // The handle, details and selection columns hold nothing in the rows that aren't items.
     private RenderFragment BlankLeadCells =>
         @<text>
-            @if (CanReorder)
+            @if (HasMoveHandles)
             {
                 <td data-pinned="@LeadPin" style="@LeadStyle(0)" class="tb-data-grid__handle"></td>
             }

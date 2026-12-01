@@ -1817,6 +1817,9 @@
   <data name="DataGrid.Changed" xml:space="preserve">
     <value>已更改</value>
   </data>
+  <data name="DataGrid.TreeMoveHint" xml:space="preserve">
+    <value>使用上下箭头键在相邻行之间移动，按 Alt+Shift 加左右箭头键可移入上方的行或移至上一级。按 Enter 可打开移动菜单。</value>
+  </data>
   <data name="DataGrid.UnsavedChanges" xml:space="preserve">
     <value>未保存的更改：{0}</value>
   </data>

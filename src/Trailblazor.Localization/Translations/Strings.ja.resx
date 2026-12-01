@@ -1817,6 +1817,9 @@
   <data name="DataGrid.Changed" xml:space="preserve">
     <value>変更あり</value>
   </data>
+  <data name="DataGrid.TreeMoveHint" xml:space="preserve">
+    <value>上下の方向キーで前後に移動し、Alt+Shiftと左右の方向キーで上の行の中、または1つ上の階層に移動します。Enterキーで移動メニューを開きます。</value>
+  </data>
   <data name="DataGrid.UnsavedChanges" xml:space="preserve">
     <value>未保存の変更: {0}件</value>
   </data>

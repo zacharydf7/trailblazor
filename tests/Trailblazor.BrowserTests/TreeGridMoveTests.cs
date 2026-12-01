@@ -1,0 +1,161 @@
+using Trailblazor.Testing.Playwright;
+
+namespace Trailblazor.BrowserTests;
+
+public class TreeGridMoveTests(BrowserFixture fixture) : BrowserTest(fixture)
+{
+    protected override bool HoldsTheMouse => true;
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldMoveARowBeforeAnotherAndSaySo_WhenItsHandleIsDroppedOnTheOthersTopEdge(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await page.Tb().Grid("Folders").DragRowBeforeAsync("Music", "Photos");
+
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Docs", "Music", "Photos"]);
+        await Expect(Said(page)).ToHaveTextAsync("Music moved before Photos.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldMoveARowAfterAnother_WhenItsHandleIsDroppedOnTheOthersBottomEdge(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await page.Tb().Grid("Folders").DragRowAfterAsync("Docs", "Photos");
+
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Photos", "Docs", "Music"]);
+        await Expect(Said(page)).ToHaveTextAsync("Docs moved after Photos.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldMoveARowIntoAnotherAndOpenIt_WhenItsHandleIsDroppedOnTheOthersMiddle(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+
+        await page.Tb().Grid("Folders").DragRowIntoAsync("Docs", "Photos");
+
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Photos", "Trips", "Docs", "Music"]);
+        await Expect(page.Tb().Grid("Folders").Row("Docs")).ToHaveAttributeAsync("aria-level", "2");
+        await Expect(Said(page)).ToHaveTextAsync("Docs moved into Photos.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldMarkTheDropPlaceAndShowWhyItsRefused_WhenTheRowIsHeldWhereItMayNotGo(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var grid = page.Tb().Grid("Folders");
+        var from = (await Handle(page, "Photos").BoundingBoxAsync())!;
+        var docs = (await grid.Row("Docs").BoundingBoxAsync())!;
+        var music = (await grid.Row("Music").BoundingBoxAsync())!;
+        var x = from.X + from.Width / 2;
+
+        await page.Mouse.MoveAsync(x, from.Y + from.Height / 2);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(x, docs.Y + docs.Height * 0.1f, new() { Steps = 10 });
+        await Expect(grid.Row("Docs")).ToHaveAttributeAsync("data-drop", "before");
+        await page.Mouse.MoveAsync(x, docs.Y + docs.Height * 0.9f, new() { Steps = 4 });
+        await Expect(grid.Row("Docs")).ToHaveAttributeAsync("data-drop", "after");
+        await page.Mouse.MoveAsync(x, music.Y + music.Height / 2, new() { Steps = 10 });
+        await Expect(grid.Row("Music")).ToHaveAttributeAsync("data-drop", "inside");
+        await Expect(grid.Row("Music")).ToHaveAttributeAsync("data-drop-refused", "");
+        await Expect(page.Locator("[data-part=drop-reason]").First).ToHaveTextAsync("Music holds no folders.");
+        await Expect(page.Locator("[data-part=drop-reason]").First).ToBeVisibleAsync();
+        await page.Mouse.UpAsync();
+
+        await Expect(Said(page)).ToHaveTextAsync("Music holds no folders.");
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Docs", "Photos", "Music"]);
+        await Expect(page.Locator("[data-drop]")).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldMoveTheRowAndKeepFocusOnItsHandle_WhenPressedOnTheHandle(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await Handle(page, "Music").FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Docs", "Music", "Photos"]);
+        await Expect(Handle(page, "Music")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowRight");
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Docs", "Notes", "Plans", "Music", "Photos"]);
+        await Expect(Said(page)).ToHaveTextAsync("Music moved into Docs.");
+        await Expect(Handle(page, "Music")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowLeft");
+
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Docs", "Notes", "Plans", "Music", "Photos"]);
+        await Expect(page.Tb().Grid("Folders").Row("Music")).ToHaveAttributeAsync("aria-level", "1");
+        await Expect(Said(page)).ToHaveTextAsync("Music moved after Docs.");
+        await Expect(Handle(page, "Music")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowDown");
+
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Docs", "Notes", "Plans", "Photos", "Music"]);
+        await Expect(Said(page)).ToHaveTextAsync("Music moved after Photos.");
+        await Expect(Handle(page, "Music")).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Enter_ShouldOpenTheHandlesMenuWhoseItemMovesTheRow_WhenPressedOnTheHandle(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await Handle(page, "Music").FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+        var moveUp = page.GetByRole(AriaRole.Menuitem, new() { Name = "Move up", Exact = true });
+        await Expect(moveUp).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Docs", "Music", "Photos"]);
+        await Expect(Said(page)).ToHaveTextAsync("Music moved before Photos.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldSwapLeftAndRight_WhenTheGridIsRightToLeft(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        await Handle(page, "Photos", "Folders right to left").FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowLeft");
+
+        await Expect(Rows(page, "Folders right to left")).ToHaveTextAsync(["Docs", "Notes", "Plans", "Photos",
+            "Music"]);
+        await Expect(page.Tb().Grid("Folders right to left").Row("Photos")).ToHaveAttributeAsync("aria-level", "2");
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowRight");
+
+        await Expect(page.Tb().Grid("Folders right to left").Row("Photos")).ToHaveAttributeAsync("aria-level", "1");
+        await Expect(Rows(page, "Folders right to left")).ToHaveTextAsync(["Docs", "Notes", "Plans", "Photos",
+            "Music"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MoveRowInAsync_ShouldMoveTheRowIntoTheRowAbove_WhenChosenFromItsHandleMenu(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var grid = page.Tb().Grid("Folders");
+
+        await grid.MoveRowInAsync("Photos");
+        await grid.MoveRowOutAsync("Photos");
+        await grid.MoveRowDownAsync("Docs");
+        await grid.MoveRowUpAsync("Music");
+
+        await Expect(Rows(page, "Folders")).ToHaveTextAsync(["Photos", "Music", "Docs", "Notes", "Plans"]);
+    }
+
+    // The rows' first cells, in order.
+    private static ILocator Rows(IPage page, string grid) =>
+        page.GetByRole(AriaRole.Treegrid, new() { Name = grid, Exact = true }).Locator("tbody td[data-column=Name]");
+
+    private static ILocator Said(IPage page) => page.Locator("[data-part=announcer] [role=status] p").Last;
+
+    private static ILocator Handle(IPage page, string row, string grid = "Folders") =>
+        page.GetByRole(AriaRole.Treegrid, new() { Name = grid, Exact = true })
+            .GetByRole(AriaRole.Button, new() { Name = $"Move {row}", Exact = true });
+
+    private async Task<IPage> OpenReadyAsync(string browser)
+    {
+        var page = await OpenAsync(browser, "/tree-grid-move");
+        await Expect(page.Locator("[data-part=grid]")).ToHaveCountAsync(2);
+        await Expect(page.Locator("[data-part=grid]:not([data-ready])")).ToHaveCountAsync(0);
+        return page;
+    }
+}

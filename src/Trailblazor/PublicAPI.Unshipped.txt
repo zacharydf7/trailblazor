@@ -9803,3 +9803,24 @@ Trailblazor.ValueEdit.Ongoing = 1 -> Trailblazor.ValueEdit
 Trailblazor.ValueEdit.Uncounted = 2 -> Trailblazor.ValueEdit
 Trailblazor.TbColumn<TItem>.SpanRows.get -> bool
 Trailblazor.TbColumn<TItem>.SpanRows.set -> void
+const Trailblazor.TbStrings.DataGridTreeMoveHint = "DataGrid.TreeMoveHint" -> string!
+Trailblazor.TbDataGrid<TItem>.OnTreeMove.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.TreeMove<TItem>!>
+Trailblazor.TbDataGrid<TItem>.OnTreeMove.set -> void
+Trailblazor.TbDataGrid<TItem>.CanTreeMove.get -> System.Func<Trailblazor.TreeMove<TItem>!, System.Threading.Tasks.Task<Trailblazor.MoveCheck!>!>?
+Trailblazor.TbDataGrid<TItem>.CanTreeMove.set -> void
+Trailblazor.TbDataGrid<TItem>.TreeMovePositions.get -> Trailblazor.TreeMovePositions
+Trailblazor.TbDataGrid<TItem>.TreeMovePositions.set -> void
+Trailblazor.DataGridLabels.TreeMoveHint.get -> string?
+Trailblazor.DataGridLabels.TreeMoveHint.init -> void
+Trailblazor.DataGridLabels.MoveIn.get -> string?
+Trailblazor.DataGridLabels.MoveIn.init -> void
+Trailblazor.DataGridLabels.MoveOut.get -> string?
+Trailblazor.DataGridLabels.MoveOut.init -> void
+Trailblazor.DataGridLabels.MovedBefore.get -> string?
+Trailblazor.DataGridLabels.MovedBefore.init -> void
+Trailblazor.DataGridLabels.MovedAfter.get -> string?
+Trailblazor.DataGridLabels.MovedAfter.init -> void
+Trailblazor.DataGridLabels.MovedInside.get -> string?
+Trailblazor.DataGridLabels.MovedInside.init -> void
+Trailblazor.DataGridLabels.CantMoveIntoItself.get -> string?
+Trailblazor.DataGridLabels.CantMoveIntoItself.init -> void

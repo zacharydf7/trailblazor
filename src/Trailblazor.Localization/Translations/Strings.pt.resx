@@ -1991,6 +1991,9 @@
   <data name="DataGrid.Changed" xml:space="preserve">
     <value>Com alteração</value>
   </data>
+  <data name="DataGrid.TreeMoveHint" xml:space="preserve">
+    <value>Use as setas para cima e para baixo para mover a linha entre as vizinhas, e Alt+Shift com as setas laterais para mover para dentro da linha acima ou um nível para fora. Enter abre um menu de movimentos.</value>
+  </data>
   <data name="DataGrid.UnsavedChanges" xml:space="preserve">
     <value>Alterações não salvas: {0}</value>
   </data>

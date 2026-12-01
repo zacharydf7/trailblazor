@@ -127,6 +127,8 @@ public partial class ExampleParameterTests
             + "default does.",
         ["TbTreeView.ItemSize"] = "The height of each row in a virtualized tree, which has to match the rows; the "
             + "default does.",
+        ["TbDataGrid.TreeMovePositions"] = "Works as the tree view's `MovePositions`, which its No drops into a row "
+            + "and Drop onto a row sections show.",
         ["TbDataGrid.PrerenderJson"] = PrerenderJson,
         ["TbTreeView.PrerenderJson"] = PrerenderJson,
         ["TbVirtualList.OverscanCount"] = "Only draws more items past each end for fast scrolling, which a demo "

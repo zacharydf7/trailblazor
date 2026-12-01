@@ -423,8 +423,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Gives a row's child rows, which makes the grid a tree grid: <see cref="Items"/> are the top rows, and a
     /// row with children starts its first column with a button that shows or hides them. Rows sort among their
     /// siblings, and filters show the rows that match along with the rows they're nested under, opened to show them.
-    /// A tree grid with a ChildrenSelector takes its rows from <see cref="Items"/>, and can't group, move or page
-    /// them; for top rows from a <see cref="DataProvider"/>, use <see cref="LoadChildren"/>.</summary>
+    /// A tree grid with a ChildrenSelector takes its rows from <see cref="Items"/>, and can't group or page them; its
+    /// rows move with <see cref="OnTreeMove"/>. For top rows from a <see cref="DataProvider"/>, use
+    /// <see cref="LoadChildren"/>.</summary>
     [Parameter]
     public Func<TItem, IEnumerable<TItem>?>? ChildrenSelector { get; set; }
 
@@ -699,7 +700,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Lets the user reorder rows held in <see cref="Items"/>, by dragging a row's handle or with the arrow
     /// keys on it, while the grid isn't sorted or filtered. Raised with the move; apply it to the items, as
     /// <see cref="SortableMove{TItem}.ApplyTo"/> does, and the grid shows the new order. Each row's handle is a menu
-    /// with a script of its own, so give a grid of many rows a <see cref="PageSize"/>.</summary>
+    /// with a script of its own, so give a grid of many rows a <see cref="PageSize"/>. A tree grid moves its rows with
+    /// <see cref="OnTreeMove"/> instead.</summary>
     [Parameter]
     public EventCallback<SortableMove<TItem>> OnMove { get; set; }
 
@@ -708,12 +710,34 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 
+    /// <summary>Lets the user move a tree grid's rows before, after or into other rows, by dragging a row's handle,
+    /// with keys on it or from its menu, while the grid isn't sorted. Raised with what moved and where to, as a
+    /// <see cref="TbTreeView{TItem, TKey}"/>'s <c>OnMove</c> is. The grid doesn't move the rows: apply the move to your
+    /// items, and the grid builds its rows again from them once this returns. It needs a
+    /// <see cref="ChildrenSelector"/>; a grid without one moves its rows with <see cref="OnMove"/>.</summary>
+    [Parameter]
+    public EventCallback<TreeMove<TItem>> OnTreeMove { get; set; }
+
+    /// <summary>Asked whether a tree grid's row may move, as its handle is dragged over a place and before a move from
+    /// the keys or the menu. Refuse with <see cref="MoveCheck.Refuse"/> and a reason, which shows beside the place and
+    /// is read out. A row can never move into itself or a row under it, whatever this says.</summary>
+    [Parameter]
+    public Func<TreeMove<TItem>, Task<MoveCheck>>? CanTreeMove { get; set; }
+
+    /// <summary>Where <see cref="OnTreeMove"/> lets rows move to, relative to the row they're dropped on: before it,
+    /// after it or into it. A drag splits each row among the allowed places, as a tree view's does, a key for a place
+    /// that isn't allowed does nothing, and the handle's menu leaves it out. With only Inside, though, Up and Down
+    /// file the row into the nearest showing row that takes it, and Alt+Shift+Left (Alt+Shift+Right right to left), or
+    /// Move out one level, files it into its parent's parent. Defaults to <see cref="TreeMovePositions.All"/>.</summary>
+    [Parameter]
+    public TreeMovePositions TreeMovePositions { get; set; } = TreeMovePositions.All;
+
     /// <summary>A label the grid's use is counted under, such as <c>"jobs"</c>, so the app can see how people use it
     /// through the <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>sort</c>,
     /// <c>filter</c>, <c>page</c>, <c>set_page_size</c>, <c>select</c>, <c>move</c>, <c>group</c>, <c>expand</c>,
     /// <c>collapse</c>, <c>edit</c>, <c>open_detail</c>, <c>close_detail</c>, <c>export_csv</c>,
     /// <c>export_excel</c> or <c>export_pdf</c> each time the user does one, and <c>refuse</c> each time
-    /// <see cref="CanMove"/> refuses a row move. A <see cref="DataProvider"/> that fails
+    /// <see cref="CanMove"/> or <see cref="CanTreeMove"/> refuses a row move. A <see cref="DataProvider"/> that fails
     /// to load the rows is counted in <c>trailblazor.control.failed</c> as <c>load</c>, and a failed export as
     /// <c>export</c>, and each call for the rows shown runs in a span from the <c>Trailblazor</c> source and is timed in
     /// <c>trailblazor.load.duration</c>. Which column,
@@ -947,7 +971,17 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         if (IsTree && (Groups is { Count: > 0 } || OnMove.HasDelegate))
         {
             throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} with a {nameof(ChildrenSelector)} or " +
-                $"{nameof(LoadChildren)} can't group its rows or move them.");
+                $"{nameof(LoadChildren)} can't group its rows or move them with {nameof(OnMove)}; a tree grid with a " +
+                $"{nameof(ChildrenSelector)} moves them with {nameof(OnTreeMove)}.");
+        }
+
+        // Children LoadChildren gave stay as they loaded, so a move the app makes wouldn't show.
+        if (OnTreeMove.HasDelegate && ChildrenSelector is null)
+        {
+            throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)}'s {nameof(OnTreeMove)} needs a " +
+                $"{nameof(ChildrenSelector)}: it moves the rows the {nameof(ChildrenSelector)} gives. A grid with " +
+                $"{nameof(LoadChildren)} can't move its rows, and a grid without children moves them with " +
+                $"{nameof(OnMove)}.");
         }
 
         if (ChildrenSelector is not null && DataProvider is not null)
@@ -1087,7 +1121,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 await AttachAsync();
             }
 
-            if (_moveEvents is null && OnMove.HasDelegate && RendererInfo.IsInteractive)
+            if (_moveEvents is null && HandlesMoves && RendererInfo.IsInteractive)
             {
                 await AttachReorderAsync();
             }
@@ -1536,13 +1570,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // The selection and order columns lead each row, so they stay with the columns pinned at the start.
     private bool PinsLead => _shownColumns is [var first, ..] && PinOf(first) == ColumnPin.Start;
 
-    private int LeadCount => (CanReorder ? 1 : 0) + (HasDetails ? 1 : 0) + (CanDelete ? 1 : 0)
+    private int LeadCount => (HasMoveHandles ? 1 : 0) + (HasDetails ? 1 : 0) + (CanDelete ? 1 : 0)
         + (SelectionMode == SelectionMode.None ? 0 : 1);
 
     private bool HasDetails => DetailTemplate is not null;
 
     // A row leads with its move handle, then its details button, its Delete button and its selection box.
-    private int DetailSlot => CanReorder ? 1 : 0;
+    private int DetailSlot => HasMoveHandles ? 1 : 0;
 
     private int DeleteSlot => DetailSlot + (HasDetails ? 1 : 0);
 
@@ -1866,7 +1900,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         // Tests wait for data-ready, so with rows that move it waits for their reordering too.
-        var waitForReorder = _createdWaitingForReorder = OnMove.HasDelegate && _reorder is null;
+        var waitForReorder = _createdWaitingForReorder = HandlesMoves && _reorder is null;
         var handle = await module.InvokeAsync<IJSObjectReference?>("createDataGrid", _table, waitForReorder);
         if (handle is not null && _disposed)
         {
@@ -1890,7 +1924,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private async Task AttachReorderAsync()
     {
         _moveEvents = DotNetObjectReference.Create(new SortableEvents(DispatchExceptionAsync, OnRowDragOverAsync,
-            OnRowDropAsync, OnRowKeyAsync) { Name = () => AriaLabel });
+            OnRowDropAsync, OnRowKeyAsync, onTreeDragOver: OnTreeRowDragOverAsync, onTreeDrop: OnTreeRowDropAsync)
+            { Name = () => AriaLabel });
         // A grid marked ready before its rows could move isn't ready again until they can.
         if (_handle is not null && !_createdWaitingForReorder)
         {
@@ -1920,9 +1955,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // The handles come and go as the grid is sorted, and rows draw again only when told to, so they are told to.
     private void DrawRowsForReorder()
     {
-        if (CanReorder != _reorderable)
+        if (HasMoveHandles != _reorderable)
         {
-            _reorderable = CanReorder;
+            _reorderable = HasMoveHandles;
             _rowVersion++;
         }
     }
@@ -1956,8 +1991,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         ItemMover<TItem>.DropIndex(AllIndexOf(id), AllIndexOf(targetId), before) is { } to
             ? MoveRowAsync(AllIndexOf(id), to, "pointer") : Task.CompletedTask;
 
-    private Task OnRowKeyAsync(string id, string key) =>
-        AllIndexOf(id) is >= 0 and var from && ItemMover<TItem>.TargetOf(key, from, AllItems.Count) is { } to
+    private Task OnRowKeyAsync(string id, string key) => IsTree ? OnTreeRowKeyAsync(id, key)
+        : AllIndexOf(id) is >= 0 and var from && ItemMover<TItem>.TargetOf(key, from, AllItems.Count) is { } to
             ? MoveRowAsync(from, to, "keyboard") : Task.CompletedTask;
 
     // A move chosen from a row's handle menu names the row's item, which is found where it is now.

@@ -2035,6 +2035,11 @@ public static class TbStrings
     /// handle.</summary>
     public const string DataGridOrder = "DataGrid.Order";
 
+    /// <summary>"Up and Down move it past its neighbors, and Alt+Shift with the side arrows moves it into the row
+    /// above or out one level. Enter opens a menu of moves.": describes the move handle of a tree grid's row.
+    /// </summary>
+    public const string DataGridTreeMoveHint = "DataGrid.TreeMoveHint";
+
     /// <summary>"{0}–{1} of {2}": the rows a data grid's page shows; {0} and {1} are the first and last, {2} the
     /// count of all rows.</summary>
     public const string DataGridRange = "DataGrid.Range";
@@ -3142,6 +3147,8 @@ public static class TbStrings
         [DataGridExportPdf] = "PDF",
         [DataGridExportSelected] = "Selected rows only",
         [DataGridOrder] = "Order",
+        [DataGridTreeMoveHint] = "Up and Down move it past its neighbors, and Alt+Shift with the side arrows moves "
+            + "it into the row above or out one level. Enter opens a menu of moves.",
         [DataGridRange] = "{0}–{1} of {2}",
         [DataGridRangeOfMany] = "{0}–{1} of many",
         [DataGridPages] = "Pages of {0}",

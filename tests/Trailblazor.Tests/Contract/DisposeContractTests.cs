@@ -38,9 +38,9 @@ public class DisposeContractTests : BunitContext
     };
 
     // Callbacks left without a handler: a handled ActiveKeyChanged makes the tabs keyed, so every tab would need a Key,
-    // and a form throws for OnSubmit beside OnValidSubmit.
+    // a form throws for OnSubmit beside OnValidSubmit, and a grid without a ChildrenSelector throws for OnTreeMove.
     private static readonly HashSet<string> Unhandled =
-        ["TbTabs.ActiveKeyChanged", "TbRibbon.ActiveKeyChanged", "TbForm.OnSubmit"];
+        ["TbTabs.ActiveKeyChanged", "TbRibbon.ActiveKeyChanged", "TbForm.OnSubmit", "TbDataGrid.OnTreeMove"];
 
     private readonly FakeTimeProvider _time = new();
     private readonly List<object?> _callbacks = [];
@@ -110,7 +110,8 @@ public class DisposeContractTests : BunitContext
             values[name] = value;
         }
 
-        ContractRules.AddCallbacks(component, values, _callbacks, name => Unhandled.Contains($"{component.Name}.{name}"));
+        ContractRules.AddCallbacks(component, values, _callbacks,
+            name => Unhandled.Contains($"{component.Name.Split('`')[0]}.{name}"));
         return values;
     }
 

@@ -2,8 +2,8 @@ namespace Trailblazor;
 
 /// <summary>Whether a move the user asked for is allowed, and if not, why, in words shown beside the drop and read out,
 /// such as "The default rule stays last." The <c>CanMove</c> of <see cref="TbSortable{TItem}"/>,
-/// <see cref="TbKanban{TItem}"/>, <see cref="TbDataGrid{TItem}"/> and <see cref="TbTreeView{TItem, TKey}"/> answers with
-/// one.</summary>
+/// <see cref="TbKanban{TItem}"/>, <see cref="TbDataGrid{TItem}"/> and <see cref="TbTreeView{TItem, TKey}"/>, and the
+/// data grid's <c>CanTreeMove</c>, answer with one.</summary>
 /// <param name="Allowed">Whether the items may move there.</param>
 /// <param name="Reason">Why they may not, when they may not.</param>
 public sealed record MoveCheck(bool Allowed, string? Reason = null)

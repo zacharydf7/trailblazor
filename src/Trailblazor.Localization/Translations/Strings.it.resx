@@ -1907,6 +1907,9 @@
   <data name="DataGrid.Changed" xml:space="preserve">
     <value>Modificata</value>
   </data>
+  <data name="DataGrid.TreeMoveHint" xml:space="preserve">
+    <value>Usa le frecce su e giù per spostarla tra le righe vicine, e Alt+Maiusc con le frecce laterali per spostarla nella riga sopra o fuori di un livello. Invio apre un menu di spostamenti.</value>
+  </data>
   <data name="DataGrid.UnsavedChanges" xml:space="preserve">
     <value>Modifiche non salvate: {0}</value>
   </data>

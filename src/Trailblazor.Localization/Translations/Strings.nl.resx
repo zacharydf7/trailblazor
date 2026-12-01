@@ -1820,6 +1820,9 @@
   <data name="DataGrid.Changed" xml:space="preserve">
     <value>Gewijzigd</value>
   </data>
+  <data name="DataGrid.TreeMoveHint" xml:space="preserve">
+    <value>Met pijl omhoog en omlaag verplaats je de rij langs de rijen ernaast, en met Alt+Shift en de pijltoetsen links en rechts naar de rij erboven of één niveau omhoog. Met Enter open je een menu met verplaatsingen.</value>
+  </data>
   <data name="DataGrid.UnsavedChanges" xml:space="preserve">
     <value>Niet-opgeslagen wijzigingen: {0}</value>
   </data>
