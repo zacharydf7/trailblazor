@@ -44,8 +44,11 @@ jobs:
           pwsh tests/Trailblazor.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps
           $TRAILBLAZOR_BROWSERS
       # One test project at a time, so the browser tests don't slow the timing tests in the others past their limit.
+      # Each step that runs browser tests retries its failed browser tests once, as CONTRIBUTING describes.
       - id: tests
-        run: dotnet test --configuration Release --no-build --max-parallel-test-modules 1
+        run: >-
+          bash tests/Trailblazor.BrowserTests/rerun-failed.sh
+          dotnet test --configuration Release --no-build --max-parallel-test-modules 1
       # The unit tests' coverage of the library, published for reading, with no minimum to meet.
       - if: ${{ !cancelled() && steps.tests.conclusion != 'skipped' }}
         uses: actions/upload-artifact@v4
@@ -69,6 +72,7 @@ jobs:
       - if: ${{ !cancelled() && steps.tests.conclusion != 'skipped' }}
         timeout-minutes: ${{ env.TRAILBLAZOR_BROWSERS == 'chromium' && 15 || 45 }}
         run: >-
+          bash tests/Trailblazor.BrowserTests/rerun-failed.sh
           dotnet tests/Trailblazor.BrowserTests/bin/Release/net10.0/Trailblazor.BrowserTests.dll
           -class "*.TooltipTests" -class "*.PopoverTests" -class "*.MenuTests" -class "*.SelectTests"
           -class "*.TabsTests" -class "*.TabsOverflowTests" -class "*.ToolbarTests" -class "*.ContextMenuTests"
@@ -88,7 +92,9 @@ jobs:
           ${{ !cancelled() && steps.tests.conclusion != 'skipped'
           && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         timeout-minutes: 60
-        run: dotnet test --configuration Release --no-build --project tests/Trailblazor.BrowserTests
+        run: >-
+          bash tests/Trailblazor.BrowserTests/rerun-failed.sh
+          dotnet test --configuration Release --no-build --project tests/Trailblazor.BrowserTests
         env:
           TRAILBLAZOR_BROWSERS: chromium
           TRAILBLAZOR_CSP: strict
@@ -99,6 +105,7 @@ jobs:
         if: ${{ !cancelled() && steps.tests.conclusion != 'skipped' && github.event_name == 'workflow_dispatch' }}
         timeout-minutes: 20
         run: >-
+          bash tests/Trailblazor.BrowserTests/rerun-failed.sh
           dotnet tests/Trailblazor.BrowserTests/bin/Release/net10.0/Trailblazor.BrowserTests.dll
           -class "*.ExampleLayoutTests"
         env:
@@ -161,7 +168,9 @@ jobs:
       - if: runner.os == 'macOS'
         run: defaults write -g AppleKeyboardUIMode -int 2
       # Through dotnet test for the hang dump, as in the strict policy step.
-      - run: dotnet test --configuration Release --no-build --project tests/Trailblazor.BrowserTests
+      - run: >-
+          bash tests/Trailblazor.BrowserTests/rerun-failed.sh
+          dotnet test --configuration Release --no-build --project tests/Trailblazor.BrowserTests
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

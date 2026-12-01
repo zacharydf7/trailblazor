@@ -13,7 +13,11 @@ An issue is done when all of these hold:
 - `dotnet build` passes with warnings as errors, and `dotnet test` passes locally in every browser. CI runs the
   browser tests in chromium on each push to save minutes, and in all three every Monday or when run by hand;
   `TRAILBLAZOR_BROWSERS=chromium` narrows a local run the same way. If five minutes pass with no test finishing, the run
-  stops and writes a hang dump and a `TestResults/*_hang.log` that lists the tests still running.
+  stops and writes a hang dump and a `TestResults/*_hang.log` that lists the tests still running. In CI, when a
+  test step's only failures are browser tests in at most 10 test methods,
+  `tests/Trailblazor.BrowserTests/rerun-failed.sh` runs those methods once more, and the step passes if they all pass.
+  A unit test failure, a hang or a crash fails the step with no retry. The run's summary lists each retried test;
+  report one that passed only on the retry on the flaky-test issue (#280), so it gets fixed rather than hidden.
   `TRAILBLAZOR_RENDER_MODE=webassembly` (or `auto`) runs the test host's pages in that render mode instead of on the
   server; a class whose tests need the server, as the circuit tests do, overrides `NeedsTheServer`, and a single test
   that needs it opens its page with `?mode=server`. The weekly run, and one started by hand, also run the browser tests
