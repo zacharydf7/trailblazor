@@ -66,8 +66,8 @@
   </ItemGroup>
 
   <!-- Written from the stylesheet at each build and served, like it, as static web assets: _content/Trailblazor/tokens/
-       in an app and on the docs site, and staticwebassets/tokens/ in the package. A pack with no build uses the
-       build's files, since resolving the tool's reference would build it. -->
+       in an app and on the docs site, and staticwebassets/tokens/ in the package. With NoBuild the build's files are
+       used, since resolving project references would build them and fail (NETSDK1085). -->
   <Target Name="WriteDesignTokens" DependsOnTargets="ResolveProjectReferences"
           Inputs="wwwroot\trailblazor.css;@(DesignTokensTool)" Outputs="$(IntermediateOutputPath)tokens\tokens.json"
           Condition="'$(DesignTimeBuild)' != 'true' and '$(NoBuild)' != 'true'">

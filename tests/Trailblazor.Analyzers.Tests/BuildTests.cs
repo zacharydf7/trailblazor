@@ -38,8 +38,9 @@ public partial class BuildTests
             await Dotnet.RunAsync("pack", library, "--no-build", "--output", folder.FullName);
 
             using var package = ZipFile.OpenRead(Assert.Single(Directory.GetFiles(folder.FullName, "*.nupkg")));
-            Assert.Contains("analyzers/dotnet/cs/Trailblazor.Analyzers.dll",
-                package.Entries.Select(entry => entry.FullName));
+            var entries = package.Entries.Select(entry => entry.FullName).ToList();
+            Assert.Contains("analyzers/dotnet/cs/Trailblazor.Analyzers.dll", entries);
+            Assert.Contains("staticwebassets/tokens/tokens.json", entries);
         }
         finally
         {
