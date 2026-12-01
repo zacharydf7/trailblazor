@@ -191,6 +191,21 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         return page;
     }
 
+    // A virtualized grid asks its provider for rows only once it's in view, so each grid still loading is shown in
+    // turn and stays in view until it has loaded.
+    protected static async Task GridsLoadedAsync(IPage page)
+    {
+        var loading = page.Locator(".tb-data-grid--loading");
+        for (var shown = 0; shown < 20 && await loading.CountAsync() > 0; shown++)
+        {
+            var grid = await loading.First.ElementHandleAsync();
+            await grid.ScrollIntoViewIfNeededAsync();
+            await page.WaitForFunctionAsync("grid => !grid.classList.contains('tb-data-grid--loading')", grid);
+        }
+
+        await Expect(loading).ToHaveCountAsync(0);
+    }
+
     // The trimmed app isn't prerendered, so its buttons appear only after WebAssembly starts.
     protected async Task<IPage> OpenTrimmedAppAsync(string browser)
     {

@@ -57,7 +57,7 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
         // The search box's script attaches once the app is interactive, which the prerendered page isn't.
         await page.Locator("#docs-search input[data-ready]")
             .WaitForAsync(new() { State = WaitForSelectorState.Attached });
-        await Expect(page.Locator(".tb-data-grid--loading")).ToHaveCountAsync(0);
+        await GridsLoadedAsync(page);
         await page.EvaluateAsync("() => document.fonts.ready");
         await SetThemeAsync(page, theme);
         await WaitForFadesAsync(page);

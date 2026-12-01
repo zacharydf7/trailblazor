@@ -291,7 +291,7 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
             new() { ViewportSize = new() { Width = 320, Height = 640 } });
         await Expect(page.Locator(".docs-example__stage").First).ToBeVisibleAsync();
 
-        await Expect(page.Locator(".tb-data-grid--loading")).ToHaveCountAsync(0);
+        await GridsLoadedAsync(page);
         await page.EvaluateAsync("() => document.fonts.ready");
 
         Assert.True(await page.Locator("html").EvaluateAsync<bool>("html => html.scrollWidth <= html.clientWidth"),
