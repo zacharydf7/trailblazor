@@ -4670,8 +4670,9 @@ public static class ExampleCatalog
                 "The palette and density groups are toggle groups too, in both packages: "
                     + "`ToggleGroup(\"Palette\").ChooseAsync(\"Cobalt\")` and "
                     + "`ToggleGroup(\"Density\").ChooseAsync(\"Compact\")` choose, and `Pressed`, or `PressedAsync()` "
-                    + "in Playwright, reads the choice. With them, the modes' group is "
-                    + "`ToggleGroup(\"Color mode\")`.",
+                    + "in Playwright, reads the choice.",
+                "With palette or density groups, the modes' group is `ToggleGroup(\"Color mode\")`; on its own, "
+                    + "it's `ToggleGroup(\"Theme\")`.",
             ],
             Telemetry =
             [
