@@ -3418,15 +3418,15 @@ Trailblazor.TransferListLabels.Equals(Trailblazor.TransferListLabels? other) -> 
 Trailblazor.TransferListLabels.TransferListLabels() -> void
 Trailblazor.TreeMove<TItem>
 Trailblazor.TreeMove<TItem>.<Clone>$() -> Trailblazor.TreeMove<TItem>!
-Trailblazor.TreeMove<TItem>.Deconstruct(out System.Collections.Generic.IReadOnlyList<TItem>! Items, out TItem Target, out Trailblazor.TreeMovePosition Position) -> void
+Trailblazor.TreeMove<TItem>.Deconstruct(out System.Collections.Generic.IReadOnlyList<TItem>! Items, out TItem? Target, out Trailblazor.TreeMovePosition Position) -> void
 Trailblazor.TreeMove<TItem>.Equals(Trailblazor.TreeMove<TItem>? other) -> bool
 Trailblazor.TreeMove<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
 Trailblazor.TreeMove<TItem>.Items.init -> void
 Trailblazor.TreeMove<TItem>.Position.get -> Trailblazor.TreeMovePosition
 Trailblazor.TreeMove<TItem>.Position.init -> void
-Trailblazor.TreeMove<TItem>.Target.get -> TItem
+Trailblazor.TreeMove<TItem>.Target.get -> TItem?
 Trailblazor.TreeMove<TItem>.Target.init -> void
-Trailblazor.TreeMove<TItem>.TreeMove(System.Collections.Generic.IReadOnlyList<TItem>! Items, TItem Target, Trailblazor.TreeMovePosition Position) -> void
+Trailblazor.TreeMove<TItem>.TreeMove(System.Collections.Generic.IReadOnlyList<TItem>! Items, TItem? Target, Trailblazor.TreeMovePosition Position) -> void
 Trailblazor.TreeMovePosition
 Trailblazor.TreeMovePosition.After = 1 -> Trailblazor.TreeMovePosition
 Trailblazor.TreeMovePosition.Before = 0 -> Trailblazor.TreeMovePosition
@@ -9859,3 +9859,24 @@ Trailblazor.TbKanban<TItem>.MoveGroup.get -> string?
 Trailblazor.TbKanban<TItem>.MoveGroup.set -> void
 Trailblazor.TbKanban<TItem>.MoveListId.get -> string?
 Trailblazor.TbKanban<TItem>.MoveListId.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.MoveGroup.get -> string?
+Trailblazor.TbTreeView<TItem, TKey>.MoveGroup.set -> void
+Trailblazor.TbTreeView<TItem, TKey>.MoveListId.get -> string?
+Trailblazor.TbTreeView<TItem, TKey>.MoveListId.set -> void
+Trailblazor.TreeMove<TItem>.FromList.get -> string?
+Trailblazor.TreeMove<TItem>.FromList.init -> void
+Trailblazor.TreeMove<TItem>.ToList.get -> string?
+Trailblazor.TreeMove<TItem>.ToList.init -> void
+Trailblazor.TreeViewLabels.MoveToList.get -> string?
+Trailblazor.TreeViewLabels.MoveToList.init -> void
+Trailblazor.TreeViewLabels.MovedToList.get -> string?
+Trailblazor.TreeViewLabels.MovedToList.init -> void
+Trailblazor.TreeViewLabels.MovedToListAfter.get -> string?
+Trailblazor.TreeViewLabels.MovedToListAfter.init -> void
+Trailblazor.TreeViewLabels.MovedToListBefore.get -> string?
+Trailblazor.TreeViewLabels.MovedToListBefore.init -> void
+Trailblazor.TreeViewLabels.MovedToListInside.get -> string?
+Trailblazor.TreeViewLabels.MovedToListInside.init -> void
+const Trailblazor.TbStrings.TreeViewMovedToListAfter = "TreeView.MovedToListAfter" -> string!
+const Trailblazor.TbStrings.TreeViewMovedToListBefore = "TreeView.MovedToListBefore" -> string!
+const Trailblazor.TbStrings.TreeViewMovedToListInside = "TreeView.MovedToListInside" -> string!

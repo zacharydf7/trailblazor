@@ -10,9 +10,10 @@ namespace Trailblazor;
 // inside or after another.
 internal sealed class SortableEvents(Func<Exception, Task> onException,
     Func<string, string, bool, Task<MoveCheck>> onDragOver, Func<string, string, bool, Task> onDrop,
-    Func<string, string, Task> onKey, Func<string, string, string?, bool, Task<MoveCheck>>? onDragOverList = null,
-    Func<string, string, string?, bool, Task>? onDropList = null, Func<string, string, Task>? onListKey = null,
-    Action<int, int>? onView = null, Action<string>? onHold = null,
+    Func<string, string, Task> onKey,
+    Func<string, string, string?, TreeMovePosition, Task<MoveCheck>>? onDragOverList = null,
+    Func<string, string, string?, TreeMovePosition, Task>? onDropList = null,
+    Func<string, string, Task>? onListKey = null, Action<int, int>? onView = null, Action<string>? onHold = null,
     Func<string, string, TreeMovePosition, Task<MoveCheck>>? onTreeDragOver = null,
     Func<string, string, TreeMovePosition, Task>? onTreeDrop = null)
     : ScriptListener(onException)
@@ -30,15 +31,16 @@ internal sealed class SortableEvents(Func<Exception, Task> onException,
     [JSInvokable]
     public Task OnKey(string id, string key) => Run(() => onKey(id, key));
 
-    // The target is null for a drop past the other list's last item, or on an empty list.
+    // The item goes before or after the target, or into it in a tree view; the target is null for a drop past the
+    // other list's last item, or on an empty list.
     [JSInvokable]
-    public Task<MoveCheck> OnDragOverList(string id, string listId, string? targetId, bool before) =>
-        Run(() => onDragOverList?.Invoke(id, listId, targetId, before) ?? Task.FromResult(new MoveCheck(false)),
+    public Task<MoveCheck> OnDragOverList(string id, string listId, string? targetId, TreeMovePosition position) =>
+        Run(() => onDragOverList?.Invoke(id, listId, targetId, position) ?? Task.FromResult(new MoveCheck(false)),
             new MoveCheck(false));
 
     [JSInvokable]
-    public Task OnDropList(string id, string listId, string? targetId, bool before) =>
-        Run(() => onDropList?.Invoke(id, listId, targetId, before) ?? Task.CompletedTask);
+    public Task OnDropList(string id, string listId, string? targetId, TreeMovePosition position) =>
+        Run(() => onDropList?.Invoke(id, listId, targetId, position) ?? Task.CompletedTask);
 
     [JSInvokable]
     public Task OnListKey(string id, string listId) => Run(() => onListKey?.Invoke(id, listId) ?? Task.CompletedTask);

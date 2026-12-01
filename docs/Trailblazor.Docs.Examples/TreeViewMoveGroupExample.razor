@@ -1,0 +1,69 @@
+@* A folder tree and an inbox grid share a MoveGroup: maps move between them, and in the tree beside or into rows. *@
+<TbStack Gap="4">
+    <TbStack Gap="2">
+        <TbText TextStyle="TextStyle.Label">Folders</TbText>
+        <TbTreeView TItem="Doc" TKey="string" AriaLabel="Folders" Items="_folders" KeySelector="doc => doc.Name"
+                    ChildrenSelector="doc => doc.Children" ItemText="doc => doc.Name" InitialExpandDepth="1"
+                    MoveGroup="maps" MoveListId="folders" OnMove="MoveInTree" CanMove="CheckTreeAsync" />
+    </TbStack>
+    <TbStack Gap="2">
+        <TbText TextStyle="TextStyle.Label">Inbox</TbText>
+        <TbDataGrid TItem="Doc" Items="_inbox" AriaLabel="Inbox" KeySelector="doc => doc.Name" MoveGroup="maps"
+                    MoveListId="inbox" OnMove="MoveInGrid" CanMove="CheckGridAsync" Size="Size.Small">
+            <TbColumn Field="doc => doc.Name" Title="Map" />
+        </TbDataGrid>
+    </TbStack>
+</TbStack>
+
+@code {
+    private readonly List<Doc> _folders =
+    [
+        new("Trails", true, new Doc("Larch loop"), new Doc("Heron path")),
+        new("Campsites", true, new Doc("Spruce camp")),
+    ];
+
+    private readonly List<Doc> _inbox = [new("Quarry spur"), new("Osprey point")];
+
+    // The tree's OnMove also gets maps from the inbox, whose FromList says where to take them from.
+    private void MoveInTree(TreeMove<Doc> move)
+    {
+        foreach (var doc in move.Items)
+        {
+            (move.FromList == "inbox" ? _inbox : Holder(doc)).Remove(doc);
+        }
+
+        // A move into the empty tree has no target, and its items become the top level.
+        var target = move.Target;
+        var into = target is null ? _folders
+            : move.Position == TreeMovePosition.Inside ? target.Children : Holder(target);
+        var at = target is null || move.Position == TreeMovePosition.Inside ? into.Count
+            : into.IndexOf(target) + (move.Position == TreeMovePosition.After ? 1 : 0);
+        into.InsertRange(at, move.Items);
+    }
+
+    // A row from the tree comes with From, its index among its siblings, so take it from there.
+    private void MoveInGrid(SortableMove<Doc> move) =>
+        move.ApplyBetween(move.FromList == "inbox" ? _inbox : Holder(move.Item), _inbox);
+
+    private static Task<MoveCheck> CheckTreeAsync(TreeMove<Doc> move) =>
+        Task.FromResult(move.Position == TreeMovePosition.Inside && move.Target is { IsFolder: false }
+            ? MoveCheck.Refuse("A map can't hold other maps.") : MoveCheck.Allow);
+
+    private static Task<MoveCheck> CheckGridAsync(SortableMove<Doc> move) =>
+        Task.FromResult(move.Item.IsFolder ? MoveCheck.Refuse("Only maps go in the inbox.") : MoveCheck.Allow);
+
+    // The list in the tree that holds the doc: the top level or a folder's children.
+    private List<Doc> Holder(Doc doc) => Find(_folders, doc)!;
+
+    private static List<Doc>? Find(List<Doc> docs, Doc doc) => docs.Contains(doc) ? docs
+        : docs.Select(each => Find(each.Children, doc)).FirstOrDefault(found => found is not null);
+
+    private sealed class Doc(string name, bool isFolder = false, params Doc[] children)
+    {
+        public string Name { get; } = name;
+
+        public bool IsFolder { get; } = isFolder;
+
+        public List<Doc> Children { get; } = [.. children];
+    }
+}

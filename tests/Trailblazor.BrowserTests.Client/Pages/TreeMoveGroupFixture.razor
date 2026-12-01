@@ -1,0 +1,83 @@
+@page "/tree-move-group"
+
+@* Two trees, a grid and a sortable list that share a move group, side by side, with Archive between the grid and the
+   list. Archive starts empty, Trails selects several rows and has room below its rows, and Trails takes nothing from
+   another list into North. *@
+<div style="display: flex; gap: 1rem; align-items: flex-start; padding: 1rem">
+    <section style="inline-size: 14rem">
+        <TbTreeView TItem="Trail" TKey="string" Items="_trails" ChildrenSelector="trail => trail.Children"
+                    KeySelector="trail => trail.Name" ItemText="trail => trail.Name" AriaLabel="Trails"
+                    MoveGroup="hikes" MoveListId="trails" InitialExpandDepth="1" OnMove="MoveInTree"
+                    CanMove="CheckAsync" SelectionMode="SelectionMode.Multiple" Style="min-block-size: 16rem" />
+    </section>
+    <section style="inline-size: 14rem">
+        <TbDataGrid TItem="Trail" Items="_inbox" AriaLabel="Inbox" KeySelector="trail => trail.Name"
+                    MoveGroup="hikes" MoveListId="inbox" OnMove="MoveInList">
+            <TbColumn Field="trail => trail.Name" />
+        </TbDataGrid>
+    </section>
+    <section style="inline-size: 14rem">
+        <TbTreeView TItem="Trail" TKey="string" Items="_archive" ChildrenSelector="trail => trail.Children"
+                    KeySelector="trail => trail.Name" ItemText="trail => trail.Name" AriaLabel="Archive"
+                    MoveGroup="hikes" MoveListId="archive" OnMove="MoveInTree" CanMove="CheckAsync" />
+    </section>
+    <section style="inline-size: 12rem">
+        <TbSortable TItem="Trail" Items="_wishlist" Label="Wishlist" Group="hikes" ListId="wishlist"
+                    ItemLabel="trail => trail.Name" KeySelector="trail => trail.Name" OnMove="MoveInList">
+            <ItemTemplate>@context.Name</ItemTemplate>
+        </TbSortable>
+    </section>
+</div>
+
+@code {
+    private readonly List<Trail> _trails =
+        [new("North", new Trail("Ridge"), new Trail("Pass")), new("South", new Trail("Lake"))];
+    private readonly List<Trail> _archive = [];
+    private readonly List<Trail> _inbox = [new("Creek"), new("Falls")];
+    private readonly List<Trail> _wishlist = [new("Summit")];
+
+    public sealed class Trail(string name, params Trail[] children)
+    {
+        public string Name { get; } = name;
+
+        public List<Trail> Children { get; } = [.. children];
+    }
+
+    private List<Trail> ListOf(string? id) => id switch
+    {
+        "trails" => _trails,
+        "archive" => _archive,
+        "inbox" => _inbox,
+        _ => _wishlist,
+    };
+
+    // An item leaves whichever list holds it and goes beside or into the target, or becomes an empty tree's root.
+    private void MoveInTree(TreeMove<Trail> move)
+    {
+        foreach (var item in move.Items)
+        {
+            Holder(item).Remove(item);
+        }
+
+        var (into, at) = move.Target is null ? (ListOf(move.ToList), 0) : move.Position switch
+        {
+            TreeMovePosition.Inside => (move.Target.Children, move.Target.Children.Count),
+            TreeMovePosition.Before => (Holder(move.Target), Holder(move.Target).IndexOf(move.Target)),
+            _ => (Holder(move.Target), Holder(move.Target).IndexOf(move.Target) + 1),
+        };
+        into.InsertRange(at, move.Items);
+    }
+
+    // A row from a tree leaves its siblings at From.
+    private void MoveInList(SortableMove<Trail> move) => move.ApplyBetween(Holder(move.Item), ListOf(move.ToList));
+
+    private static Task<MoveCheck> CheckAsync(TreeMove<Trail> move) =>
+        Task.FromResult(move.FromList != move.ToList && move.Position == TreeMovePosition.Inside
+            && move.Target?.Name == "North" ? MoveCheck.Refuse("North takes no new trails.") : MoveCheck.Allow);
+
+    private List<Trail> Holder(Trail trail) => new[] { _trails, _archive, _inbox, _wishlist }
+        .Select(list => Find(list, trail)).First(found => found is not null)!;
+
+    private static List<Trail>? Find(List<Trail> list, Trail trail) => list.Contains(trail) ? list
+        : list.Select(each => Find(each.Children, trail)).FirstOrDefault(found => found is not null);
+}

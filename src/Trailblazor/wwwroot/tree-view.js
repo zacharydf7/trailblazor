@@ -3,6 +3,7 @@ import { createTypeahead } from './typeahead.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 import { isComposing } from '../Trailblazor.Primitives/composing.js';
 import { frames, rowsNearView, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { createGroupDrop, createReasons, groupListAt } from './move-group.js';
 import { treeDrop } from './tree-drop.js';
 
 // Alt+Shift with an arrow moves the focused row: past its neighbors, into the row above, or out of its parent.
@@ -361,35 +362,34 @@ export function createTreeView(tree, events) {
 
     // A drag drops before, after or inside the row under the pointer, by where on the row it is; the server says
     // whether it may, and a refusal shows its reason beside the row.
-    const reason = own('[data-part="drop-reason"]')[0];
+    const reasons = createReasons();
     let sources = [];
+    // The row the drag started on, which alone moves to another list of the tree's group.
+    let pressed = null;
     let over = null;
     let opening = 0;
+    const groupDrop = createGroupDrop(reasons, (other, key, position) =>
+        callDotNet(events, 'OnDragOverList', pressed.dataset.key, other.dataset.listId, key, position));
     const clearDrop = () => {
         clearTimeout(opening);
         own('[data-drop]').forEach(row => {
             delete row.dataset.drop;
             delete row.dataset.dropRefused;
         });
-        if (reason) {
-            reason.hidden = true;
-        }
-
+        reasons.hide(tree);
         over = null;
     };
     const endDrag = () => {
         sources.forEach(row => delete row.dataset.dragging);
         sources = [];
+        pressed = null;
         delete tree.dataset.dragging;
         clearDrop();
+        groupDrop.clear();
     };
     const showRefusal = (row, text) => {
         row.dataset.dropRefused = '';
-        if (reason && text) {
-            reason.textContent = text;
-            reason.style.insetBlockStart = `${row.offsetTop + row.offsetHeight}px`;
-            reason.hidden = false;
-        }
+        reasons.show(tree, row, text);
     };
     const selected = row => row.getAttribute('aria-selected') === 'true';
     const pointerDrag = createPointerDrag(tree, {
@@ -400,14 +400,23 @@ export function createTreeView(tree, events) {
         // Dragging a selected row moves every selected row that can move. While it runs, the insert slots on the
         // rows' edges let the pointer through to the rows.
         onStart: row => {
+            pressed = row;
             sources = selected(row) ? rows().filter(other => selected(other) && other.matches('[data-draggable]'))
                 : [row];
             sources.forEach(source => { source.dataset.dragging = ''; });
             tree.dataset.dragging = '';
         },
         onMove: event => {
-            const under = tree.ownerDocument.elementFromPoint(event.clientX, event.clientY)
-                ?.closest('[role="treeitem"][data-key]');
+            const element = tree.ownerDocument.elementFromPoint(event.clientX, event.clientY);
+            const other = groupListAt(element, tree);
+            if (other) {
+                clearDrop();
+                groupDrop.dragOver(other, element, event);
+                return;
+            }
+
+            groupDrop.clear();
+            const under = element?.closest('[role="treeitem"][data-key]');
             if (!under || !owns(under) || sources.includes(under)) {
                 clearDrop();
                 return;
@@ -445,9 +454,14 @@ export function createTreeView(tree, events) {
         // The server checks the drop again, and says why when it refuses.
         onDrop: () => {
             const target = over;
+            const across = groupDrop.over;
+            const key = pressed?.dataset.key;
             const moved = sources.map(source => source.dataset.key);
             endDrag();
-            if (target) {
+            if (across && key) {
+                callDotNet(events, 'OnDropList', key, across.list.dataset.listId, across.item?.dataset.key ?? null,
+                    across.position);
+            } else if (target) {
                 tree.dispatchEvent(new CustomEvent('tb-tree-drop', {
                     bubbles: true,
                     detail: { rows: moved, target: target.row.dataset.key, position: target.position },
@@ -498,6 +512,7 @@ export function createTreeView(tree, events) {
             document.removeEventListener('scroll', scheduleView, { capture: true });
             removeEventListener('resize', scheduleView);
             pointerDrag.dispose();
+            reasons.hideAll();
             observer.disconnect();
             clearTimeout(opening);
             tree.removeEventListener('focusin', onFocusIn);

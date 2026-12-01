@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor;
 
-// A grid with a MoveGroup exchanges rows with the sortable lists and other grids of that group, as a sortable list
-// exchanges items with the others of its Group.
-public partial class TbDataGrid<TItem> : IMoveList<TItem>
+// A grid with a MoveGroup exchanges rows with the sortable lists, other grids and tree views of that group, as a
+// sortable list exchanges items with the others of its Group.
+public partial class TbDataGrid<TItem> : IFlatMoveList<TItem>
 {
     // The group this grid last joined, so a new MoveGroup leaves the old one.
     private string? _joinedGroup;
@@ -18,7 +18,7 @@ public partial class TbDataGrid<TItem> : IMoveList<TItem>
 
     bool IMoveList<TItem>.TakesItems => CanReorder;
 
-    IReadOnlyList<TItem> IMoveList<TItem>.MoveItems => AllItems;
+    IReadOnlyList<TItem> IFlatMoveList<TItem>.MoveItems => AllItems;
 
     // The rows draw their handles' menus only when told to, and the menus list the group's other lists.
     void ISortableGroupMember.GroupChanged() => _ = InvokeAsync(RenderRows);
@@ -54,31 +54,31 @@ public partial class TbDataGrid<TItem> : IMoveList<TItem>
     }
 
     // Where a row dropped before or after the row with targetId lands among all the items, or at their end with none.
-    int? IMoveList<TItem>.SlotOf(string? targetId, bool before) => targetId is null ? AllItems.Count
+    int? IFlatMoveList<TItem>.SlotOf(string? targetId, bool before) => targetId is null ? AllItems.Count
         : AllIndexOf(targetId) is >= 0 and var index ? index + (before ? 0 : 1) : null;
 
-    Task IMoveList<TItem>.TookAsync(TItem item, int at, bool follow) => ShowMovedRowAsync(item, at, follow);
+    Task IFlatMoveList<TItem>.TookAsync(TItem item, int at, bool follow) => ShowMovedRowAsync(item, at, follow);
 
     // The handle's menu offers each other list of the group, and choosing one moves the row to the end of that list.
-    private IReadOnlyList<MoveChoice> MoveTargets(TItem item) => MoveHandle.ListChoices(MovePeers, Labels.RowHandles,
-        Localizer, (peer, args) => TransferRowAsync(AllIndexOf(item), peer, peer.MoveItems.Count,
+    private IReadOnlyList<MoveChoice> MoveTargets(TItem item) => MoveHandle.ListChoices(MovePeers,
+        Labels.RowHandles.MoveToList, Localizer, (peer, args) => TransferRowAsync(AllIndexOf(item), peer, MoveSpot.End,
             args.Detail > 0 ? "pointer" : "keyboard", follow: true));
 
-    private Task<MoveCheck> OnRowDragOverListAsync(string id, string listId, string? targetId, bool before) =>
-        CanReorder && MovePeer(listId) is { TakesItems: true } peer && peer.SlotOf(targetId, before) is { } to
-            ? ItemMover<TItem>.CheckAsync(AllItems, AllIndexOf(id), MoveListId, peer.MoveItems, to, peer.ListId,
-                peer.CanMove)
-            : Task.FromResult(new MoveCheck(false));
+    private Task<MoveCheck> OnRowDragOverListAsync(string id, string listId, string? targetId,
+        TreeMovePosition position) => CanReorder && MovePeer(listId) is { } peer
+        ? ItemMover<TItem>.CheckAsync(AllItems, AllIndexOf(id), MoveListId, peer, new(targetId, position), keeps: null)
+        : Task.FromResult(new MoveCheck(false));
 
-    private Task OnRowDropListAsync(string id, string listId, string? targetId, bool before) =>
-        MovePeer(listId) is { } peer && peer.SlotOf(targetId, before) is { } to
-            ? TransferRowAsync(AllIndexOf(id), peer, to, "pointer", follow: false) : Task.CompletedTask;
+    private Task OnRowDropListAsync(string id, string listId, string? targetId, TreeMovePosition position) =>
+        MovePeer(listId) is { } peer
+            ? TransferRowAsync(AllIndexOf(id), peer, new(targetId, position), "pointer", follow: false)
+            : Task.CompletedTask;
 
     // The list the row goes to raises the move and draws the row; this grid draws its rows again without it.
-    private Task TransferRowAsync(int from, IMoveList<TItem> peer, int to, string input, bool follow) =>
+    private Task TransferRowAsync(int from, IMoveList<TItem> peer, MoveSpot spot, string input, bool follow) =>
         AnsweredAsync(async () =>
         {
-            if (!CanReorder || !await Mover.TransferAsync(() => AllItems, from, MoveListId, peer, peer.CanMove, to,
+            if (!CanReorder || !await Mover.TransferAsync(() => AllItems, from, MoveListId, peer, spot, keeps: null,
                 follow, LabelOf, Labels.RowHandles.MovedToList))
             {
                 return;

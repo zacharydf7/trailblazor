@@ -515,7 +515,7 @@ public sealed class TrailblazorMarkup
                 (markup, find) => new TbGridDriver(markup._findAll, find, markup._scripts)),
             // A tree select's tree is part of the tree select.
             [typeof(TbTreeDriver)] = (".tb-tree:not(.tb-tree-select__tree)",
-                (markup, find) => new TbTreeDriver(find, markup._scripts)),
+                (markup, find) => new TbTreeDriver(find, markup._scripts, markup._findAll)),
             // A ribbon's tabs are part of the ribbon.
             [typeof(TbTabsDriver)] = (".tb-tabs:not(.tb-ribbon *) > [role=tablist]",
                 (markup, find) => new TbTabsDriver(find, markup._findAll, markup._scripts)),
@@ -1105,7 +1105,7 @@ public sealed class TrailblazorMarkup
             : throw new InvalidOperationException(name is null
                 ? $"Expected one tree, found {trees.Count}; name the one to use."
                 : $"No tree is named \"{name}\".");
-    }, _scripts);
+    }, _scripts, _findAll);
 
     /// <summary>The <c>TbDataGrid</c> whose table has this accessible name, or the only grid in the markup when no
     /// name is given.</summary>
@@ -5732,16 +5732,20 @@ public sealed class TbTreeDriver
 {
     private readonly Func<IElement> _find;
     private readonly string[] _branch;
-    // Null for a tree select's tree, whose rows can't be renamed.
+    // Null for a tree select's tree, whose rows can't be renamed or moved to another list.
     private readonly ScriptCalls? _scripts;
+    // Finds the other lists of the tree's MoveGroup.
+    private readonly Func<string, IReadOnlyList<IElement>>? _findAll;
 
-    internal TbTreeDriver(Func<IElement> find, ScriptCalls? scripts = null) : this(find, [], scripts) { }
+    internal TbTreeDriver(Func<IElement> find, ScriptCalls? scripts = null,
+        Func<string, IReadOnlyList<IElement>>? findAll = null) : this(find, [], scripts, findAll) { }
 
     /// <summary>The tree.</summary>
     public IElement Element => _find();
 
-    private TbTreeDriver(Func<IElement> find, string[] branch, ScriptCalls? scripts) =>
-        (_find, _branch, _scripts) = (find, branch, scripts);
+    private TbTreeDriver(Func<IElement> find, string[] branch, ScriptCalls? scripts,
+        Func<string, IReadOnlyList<IElement>>? findAll) =>
+        (_find, _branch, _scripts, _findAll) = (find, branch, scripts, findAll);
 
     /// <summary>The texts of the rows that show, in order. In a branch, only the rows inside it count.</summary>
     public IReadOnlyList<string> Texts => [.. Shown().Select(row => row.GetAttribute("data-text") ?? "")];
@@ -5749,7 +5753,7 @@ public sealed class TbTreeDriver
     /// <summary>The rows inside the row at this path, as a driver whose paths start there, such as
     /// <c>Branch("Docs").SelectAsync("Guide")</c>. Its steps open the branch's row as they open the rows above.
     /// </summary>
-    public TbTreeDriver Branch(params string[] path) => new(_find, [.. _branch, .. path], _scripts);
+    public TbTreeDriver Branch(params string[] path) => new(_find, [.. _branch, .. path], _scripts, _findAll);
 
     /// <summary>The row with this text at any depth, which must be showing. It throws when no row or several rows show
     /// the text; <see cref="Item"/> tells them apart by their path.</summary>
@@ -5932,15 +5936,55 @@ public sealed class TbTreeDriver
             new KeyboardEventArgs { Key = "Enter" });
     }
 
-    // The menu's items are found by their data-move, whatever the app's labels call them.
-    private async Task MoveFromMenuAsync(string[] path, string step)
+    /// <summary>Opens the rows above the one at <paramref name="row"/> and moves it to the end of the list labeled
+    /// <paramref name="list"/> in the tree's <c>MoveGroup</c>, such as a sortable list, a data grid, a Kanban column or
+    /// another tree, through its move handle's menu as a user would. Throws when the row has no handle or no other
+    /// list in the group has that label.</summary>
+    public async Task MoveToListAsync(string[] row, string list)
     {
-        await ExpandAsync(path[..^1]);
-        var menu = Item(path).Children.FirstOrDefault(child => child.ClassList.Contains("tb-tree__handle"))
+        await ExpandAsync(row[..^1]);
+        var menu = HandleOf(row);
+        var choice = menu.QuerySelectorAll("[role=menuitem][data-list]")
+            .FirstOrDefault(choice => choice.GetAttribute("data-list") == list)
+            ?? throw new InvalidOperationException($"The row at {string.Join(" > ", row)} can't move to \"{list}\": no "
+                + "other list in the tree's group has that label.");
+        await TbMenuDriver.ClickAsync(menu.QuerySelector("[aria-haspopup=menu]")!, choice);
+    }
+
+    /// <summary>Opens the rows above the one at <paramref name="row"/> and drags it into the list labeled
+    /// <paramref name="list"/> in the tree's <c>MoveGroup</c>, such as a sortable list, a data grid, a Kanban column or
+    /// another tree, onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that
+    /// reads it; in a tree, the row that shows it) to land just before it, or onto the last half of that list's last
+    /// item (onto the list itself when it's empty) when <paramref name="before"/> is null, reporting the drag and the
+    /// drop as the tree's script would. Only the row dragged moves, even when other rows are selected. Throws when
+    /// the row can't be dragged, when the other list can't take items, when no other list in the group has that label,
+    /// or when the item <paramref name="before"/> isn't there.</summary>
+    public async Task DragToListAsync(string[] row, string list, string? before = null)
+    {
+        await ExpandAsync(row[..^1]);
+        var source = Item(row);
+        if (!source.HasAttribute("data-draggable") || _scripts is null || _findAll is null)
+        {
+            throw new InvalidOperationException($"The row at {string.Join(" > ", row)} can't be dragged: the tree "
+                + "needs an OnMove and mustn't be disabled, and the row must be enabled, have a value and be allowed "
+                + "by ItemMovable.");
+        }
+
+        await GroupLists.DragAsync(_scripts, _findAll, _find(), source, string.Join(" > ", row), list, before);
+    }
+
+    private IElement HandleOf(string[] path) =>
+        Item(path).Children.FirstOrDefault(child => child.ClassList.Contains("tb-tree__handle"))
             ?.QuerySelector("[data-part=handle]") ?? throw new InvalidOperationException(
                 $"The row at {string.Join(" > ", path)} has no move handle: the tree needs an OnMove and "
                 + "ShowMoveHandles and mustn't be disabled, and the row must be enabled, have a value and be allowed by "
                 + "ItemMovable.");
+
+    // The menu's items are found by their data-move, whatever the app's labels call them.
+    private async Task MoveFromMenuAsync(string[] path, string step)
+    {
+        await ExpandAsync(path[..^1]);
+        var menu = HandleOf(path);
         var choice = menu.QuerySelectorAll("[role=menuitem]").FirstOrDefault(item => item.GetAttribute("data-move")
             == step) ?? throw new InvalidOperationException(
                 $"The move handle of {string.Join(" > ", path)} doesn't offer that move, which the tree's MovePositions "
@@ -6617,9 +6661,9 @@ public sealed class TbGridDriver
     /// <see cref="MoveRowUpAsync"/> does.</summary>
     public Task MoveRowOutAsync(GridRowMatch row) => MoveTreeRowAsync(row, "out");
 
-    /// <summary>Moves the row <paramref name="row"/> matches to the end of the list labeled <paramref name="list"/>
-    /// in the grid's <c>MoveGroup</c>, a sortable list or another grid, through the row's handle's menu as a user
-    /// would. The row must be on the page shown. Throws when the rows can't move or no other list in the group has
+    /// <summary>Moves the row <paramref name="row"/> matches to the end of the list labeled <paramref name="list"/> in
+    /// the grid's <c>MoveGroup</c>, a sortable list, another grid or a tree view, through the row's handle's menu as a
+    /// user would. The row must be on the page shown. Throws when the rows can't move or no other list in the group has
     /// that label.</summary>
     public async Task MoveRowToListAsync(GridRowMatch row, string list)
     {
@@ -6634,12 +6678,12 @@ public sealed class TbGridDriver
     }
 
     /// <summary>Drags the row <paramref name="row"/> matches by its handle into the list labeled
-    /// <paramref name="list"/> in the grid's <c>MoveGroup</c>, a sortable list or another grid, onto the first half of
-    /// the item <paramref name="before"/> (in a grid, the row with a cell that reads it) to land just before it, or
-    /// past that list's last item when <paramref name="before"/> is null, reporting the drag and the drop as the
-    /// grid's script would. The row must be on the page shown. Throws when this grid's rows or the other list can't
-    /// take part in the move, when no other list in the group has that label, or when the item
-    /// <paramref name="before"/> isn't there.</summary>
+    /// <paramref name="list"/> in the grid's <c>MoveGroup</c>, a sortable list, another grid or a tree view, onto the
+    /// first half of the item <paramref name="before"/> (in a grid, the row with a cell that reads it; in a tree view,
+    /// onto the top edge of the row with that text) to land just before it, or past that list's last item when
+    /// <paramref name="before"/> is null, reporting the drag and the drop as the grid's script would. The row must be
+    /// on the page shown. Throws when this grid's rows or the other list can't take part in the move, when no other
+    /// list in the group has that label, or when the item <paramref name="before"/> isn't there.</summary>
     public async Task DragRowToListAsync(GridRowMatch row, string list, string? before = null)
     {
         await ShowRowAsync(row);
@@ -7270,18 +7314,18 @@ public sealed class TbKanbanDriver
         new("This board has lanes, so name the lane too, as Cards(column, lane) or Cell(column, lane) do.");
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the list labeled <paramref name="list"/> in
-    /// the board's <c>MoveGroup</c>, such as a sortable list, a data grid or another column, through its handle's menu
-    /// as a user would. Throws when the board has no such card drawn or no other list in the group has that label.
-    /// </summary>
+    /// the board's <c>MoveGroup</c>, such as a sortable list, a data grid, another column or a tree view, through its
+    /// handle's menu as a user would. Throws when the board has no such card drawn or no other list in the group has
+    /// that label.</summary>
     public async Task MoveCardToListAsync(string card, string list) => await ListOf(card).MoveToListAsync(card, list);
 
     /// <summary>Drags the card named <paramref name="card"/> by its handle into the list labeled
-    /// <paramref name="list"/> in the board's <c>MoveGroup</c>, such as a sortable list, a data grid or another column,
-    /// onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that reads it) to land
-    /// just before it, or past that list's last item when <paramref name="before"/> is null, reporting the drag and the
-    /// drop as the board's script would. Throws when the board has no such card drawn, when either list is disabled,
-    /// when no other list in the group has that label, or when the item <paramref name="before"/> isn't there.
-    /// </summary>
+    /// <paramref name="list"/> in the board's <c>MoveGroup</c>, such as a sortable list, a data grid, another column or
+    /// a tree view, onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that
+    /// reads it) to land just before it, or past that list's last item when <paramref name="before"/> is null,
+    /// reporting the drag and the drop as the board's script would. Throws when the board has no such card drawn, when
+    /// either list is disabled, when no other list in the group has that label, or when the item
+    /// <paramref name="before"/> isn't there.</summary>
     public async Task DragCardToListAsync(string card, string list, string? before = null) =>
         await ListOf(card).DragToListAsync(card, list, before);
 
@@ -7404,12 +7448,12 @@ public sealed class TbSortableDriver
     public async Task DragAfterAsync(string item, string target) => await DragAsync(item, target, before: false);
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle into the list labeled
-    /// <paramref name="list"/> in its group, a sortable list or a <c>TbDataGrid</c> with the same <c>MoveGroup</c>,
-    /// onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that reads it) to
-    /// land just before it, or onto the last half of that list's last item (onto the list itself when it's empty)
-    /// when <paramref name="before"/> is null, reporting the drag and the drop as the lists' script would. Throws when
-    /// either list is disabled, when no other list in its group has that label, or when the item
-    /// <paramref name="before"/> isn't there.</summary>
+    /// <paramref name="list"/> in its group, a sortable list, or a <c>TbDataGrid</c> or tree view with the same
+    /// <c>MoveGroup</c>, onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that
+    /// reads it; in a tree view, onto the top edge of the row with that text) to land just before it, or onto the last
+    /// half of that list's last item (onto the list itself when it's empty) when <paramref name="before"/> is null,
+    /// reporting the drag and the drop as the lists' script would. Throws when either list is disabled, when no other
+    /// list in its group has that label, or when the item <paramref name="before"/> isn't there.</summary>
     public async Task DragToListAsync(string item, string list, string? before = null)
     {
         var source = Item(item);
@@ -7476,23 +7520,26 @@ internal static class TreeDrops
     private static int Level(IElement row) => int.Parse(row.GetAttribute("aria-level")!, CultureInfo.InvariantCulture);
 }
 
-// The lists of a group: sortable lists, named by their labels, and grids' bodies, named by their grids' labels.
+// The lists of a group: sortable lists, named by their labels, grids' bodies, named by their grids' labels, and tree
+// views.
 internal static class GroupLists
 {
     private static string? LabelOf(IElement list) =>
         (list.LocalName == "tbody" ? list.ParentElement : list)?.GetAttribute("aria-label");
+
+    private static bool IsTree(IElement list) => list.ClassList.Contains("tb-tree");
 
     // Drags item, from the list from, into the list labeled label in its group, before the item or row named before,
     // or past the last one, as the source list's script reports it.
     public static async Task DragAsync(ScriptCalls scripts, Func<string, IReadOnlyList<IElement>> findAll,
         IElement from, IElement item, string name, string label, string? before)
     {
-        var others = findAll("[data-part=list][data-sortable], table > tbody[data-sortable], table > tbody[data-group]")
-            .Where(other => LabelOf(other) == label).ToList();
+        var others = findAll("[data-part=list][data-sortable], table > tbody[data-sortable], "
+            + "table > tbody[data-group], .tb-tree[data-group]").Where(other => LabelOf(other) == label).ToList();
         if (others is not [var other])
         {
-            throw new InvalidOperationException($"Expected one sortable list or grid labeled \"{label}\", but found "
-                + $"{others.Count}.");
+            throw new InvalidOperationException($"Expected one sortable list, grid or tree labeled \"{label}\", but "
+                + $"found {others.Count}.");
         }
 
         // Only another list of the item's group takes it.
@@ -7504,8 +7551,16 @@ internal static class GroupLists
                 + "its group.");
         }
 
+        if (IsTree(other))
+        {
+            if (other.GetAttribute("aria-disabled") == "true" || !other.HasAttribute("data-move-positions"))
+            {
+                throw new InvalidOperationException($"\"{name}\" can't move to \"{label}\", because that tree is "
+                    + "disabled or has no OnMove.");
+            }
+        }
         // A grid's body is marked sortable only while its rows can move, and takes rows only then.
-        if (other.ParentElement?.ClassList.Contains("tb-sortable--disabled") == true
+        else if (other.ParentElement?.ClassList.Contains("tb-sortable--disabled") == true
             || !other.HasAttribute("data-sortable"))
         {
             throw new InvalidOperationException($"\"{name}\" can't move to \"{label}\", because that list is disabled, "
@@ -7513,14 +7568,50 @@ internal static class GroupLists
                 + "filtered or grouped.");
         }
 
-        var target = before is not null ? Named(other, before) : ItemsOf(other).LastOrDefault();
-        var (id, listId) = (item.GetAttribute("data-key")!, other.GetAttribute("data-list-id")!);
-        var events = scripts.Sortable(LabelOf(from));
+        if ((IsTree(other) ? TreeSpot(other, before) : FlatSpot(other, before)) is not (var target, var position))
+        {
+            return;
+        }
+
+        var (id, listId, targetId) = (item.GetAttribute("data-key")!, other.GetAttribute("data-list-id")!,
+            target?.GetAttribute("data-key"));
         await scripts.InvokeAsync(async () =>
         {
-            await events.OnDragOverList(id, listId, target?.GetAttribute("data-key"), before is not null);
-            await events.OnDropList(id, listId, target?.GetAttribute("data-key"), before is not null);
+            if (IsTree(from))
+            {
+                var tree = scripts.Tree(LabelOf(from));
+                await tree.OnDragOverList(id, listId, targetId, position);
+                await tree.OnDropList(id, listId, targetId, position);
+                return;
+            }
+
+            var events = scripts.Sortable(LabelOf(from));
+            await events.OnDragOverList(id, listId, targetId, position);
+            await events.OnDropList(id, listId, targetId, position);
         });
+    }
+
+    // Onto the first half of the item before, or the last half of the last item; nothing marks an empty list's end.
+    private static (IElement? Target, TreeMovePosition Position) FlatSpot(IElement list, string? before) =>
+        before is not null ? (Named(list, before), TreeMovePosition.Before)
+            : (ItemsOf(list).LastOrDefault(), TreeMovePosition.After);
+
+    // Onto the top edge of the row before, or the bottom edge of the last row shown, as the tree's script places it,
+    // or past the rows of an empty tree; null when that edge takes no drop.
+    private static (IElement? Target, TreeMovePosition Position)? TreeSpot(IElement tree, string? before)
+    {
+        List<IElement> rows = [.. tree.QuerySelectorAll("[role=treeitem][data-key]")
+            .Where(row => row.Closest(".tb-tree") == tree)];
+        var places = (tree.GetAttribute("data-move-positions") ?? "").Split(' ');
+        if (before is null && rows.Count == 0)
+        {
+            return (null, TreeMovePosition.After);
+        }
+
+        var onto = before is null ? rows[^1] : rows.Where(row => row.GetAttribute("data-text") == before).ToList()
+            is [var named] ? named : throw new InvalidOperationException($"Expected one row named \"{before}\".");
+        return TreeDrops.Place(rows, onto, before is null ? TreeMovePosition.After : TreeMovePosition.Before, places)
+            is (var row, var position) ? (row, position) : null;
     }
 
     private static List<IElement> ItemsOf(IElement list) => [.. list.Children.Where(child => child.LocalName == "tr"

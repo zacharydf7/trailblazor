@@ -1860,20 +1860,54 @@ public sealed class TbTreeLocator(ILocator scope, ILocator tree)
         await HandledAsync(() => box.PressAsync("Enter"));
     }
 
+    /// <summary>Opens the rows above the one at <paramref name="row"/> and moves it to the end of the list labeled
+    /// <paramref name="list"/> in the tree's <c>MoveGroup</c>, such as a sortable list, a data grid, a Kanban column or
+    /// another tree, through its move handle's menu as a user would, and waits for the app's answer. Throws when the
+    /// row has no handle or no other list in the group has that label.</summary>
+    public async Task MoveToListAsync(string[] row, string list)
+    {
+        await ExpandAsync(row[..^1]);
+        var name = string.Join(" > ", row);
+        await HandleMoves.ChooseListAsync(Tree, await HandleAsync(row, name), name, list);
+    }
+
+    /// <summary>Opens the rows above the one at <paramref name="row"/> and drags it into the list labeled
+    /// <paramref name="list"/> in the tree's <c>MoveGroup</c>, such as a sortable list, a data grid, a Kanban column or
+    /// another tree, onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that
+    /// reads it; in a tree, the top edge of the row that shows it) to land just before it, or past that list's last
+    /// item (in a tree, onto its last row's bottom edge) when <paramref name="before"/> is null, and waits for the
+    /// app's answer. Only the row dragged moves, even when other rows are selected. Throws when the row can't be
+    /// dragged, when the other list can't take items, when no other list in the group has that label, or when the
+    /// item <paramref name="before"/> isn't there.</summary>
+    public async Task DragToListAsync(string[] row, string list, string? before = null)
+    {
+        await ExpandAsync(row[..^1]);
+        var source = await RowAsync(row);
+        if (await source.GetAttributeAsync("data-draggable") is null)
+        {
+            throw new InvalidOperationException($"The row at {string.Join(" > ", row)} can't be dragged: the tree "
+                + "needs an OnMove and mustn't be disabled, and the row must be enabled, have a value and be allowed "
+                + "by ItemMovable.");
+        }
+
+        await HandleMoves.DragToListAsync(scope, Tree, Tree, Tree, source, string.Join(" > ", row), list, before);
+    }
+
+    private async Task<ILocator> HandleAsync(string[] path, string name)
+    {
+        var trigger = (await RowAsync(path)).Locator(
+            ":scope > .tb-tree__handle > [data-part=handle] > [aria-haspopup=menu]");
+        return await trigger.CountAsync() > 0 ? trigger : throw new InvalidOperationException($"The row at {name} has "
+            + "no move handle: the tree needs an OnMove and ShowMoveHandles and mustn't be disabled, and the row must "
+            + "be enabled, have a value and be allowed by ItemMovable.");
+    }
+
     // The menu's items are found by their data-move, whatever the app's labels call them.
     private async Task MoveFromMenuAsync(string[] path, string step)
     {
         await ExpandAsync(path[..^1]);
         var name = string.Join(" > ", path);
-        var trigger = (await RowAsync(path)).Locator(
-            ":scope > .tb-tree__handle > [data-part=handle] > [aria-haspopup=menu]");
-        if (await trigger.CountAsync() == 0)
-        {
-            throw new InvalidOperationException($"The row at {name} has no move handle: the tree needs an OnMove and "
-                + "ShowMoveHandles and mustn't be disabled, and the row must be enabled, have a value and be allowed by "
-                + "ItemMovable.");
-        }
-
+        var trigger = await HandleAsync(path, name);
         await HandleMoves.ChooseAsync(Tree, trigger, name, async menu =>
         {
             var choice = menu.Locator($"[role=menuitem][data-move={step}]");
@@ -3020,10 +3054,10 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <see cref="MoveRowUpAsync"/> does.</summary>
     public Task MoveRowOutAsync(GridRowMatch row) => MoveTreeRowAsync(row, "out");
 
-    /// <summary>Moves the row <paramref name="row"/> matches to the end of the list labeled <paramref name="list"/>
-    /// in the grid's <c>MoveGroup</c>, a sortable list or another grid, through the row's handle's menu as a user
-    /// would, and waits for the app's answer. The row must be on the page shown. Throws when the rows can't move or no
-    /// other list in the group has that label.</summary>
+    /// <summary>Moves the row <paramref name="row"/> matches to the end of the list labeled <paramref name="list"/> in
+    /// the grid's <c>MoveGroup</c>, a sortable list, another grid or a tree view, through the row's handle's menu as a
+    /// user would, and waits for the app's answer. The row must be on the page shown. Throws when the rows can't move
+    /// or no other list in the group has that label.</summary>
     public async Task MoveRowToListAsync(GridRowMatch row, string list)
     {
         var found = await FindRowAsync(row);
@@ -3033,11 +3067,12 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     }
 
     /// <summary>Drags the row <paramref name="row"/> matches by its handle into the list labeled
-    /// <paramref name="list"/> in the grid's <c>MoveGroup</c>, a sortable list or another grid, onto the first half of
-    /// the item <paramref name="before"/> (in a grid, the row with a cell that reads it) to land just before it, or
-    /// past that list's last item when <paramref name="before"/> is null, and waits for the app's answer. The row must
-    /// be on the page shown. Throws when this grid's rows or the other list can't take part in the move, when no other
-    /// list in the group has that label, or when the item <paramref name="before"/> isn't there.</summary>
+    /// <paramref name="list"/> in the grid's <c>MoveGroup</c>, a sortable list, another grid or a tree view, onto the
+    /// first half of the item <paramref name="before"/> (in a grid, the row with a cell that reads it; in a tree view,
+    /// onto the top edge of the row with that text) to land just before it, or past that list's last item when
+    /// <paramref name="before"/> is null, and waits for the app's answer. The row must be on the page shown. Throws
+    /// when this grid's rows or the other list can't take part in the move, when no other list in the group has that
+    /// label, or when the item <paramref name="before"/> isn't there.</summary>
     public async Task DragRowToListAsync(GridRowMatch row, string list, string? before = null)
     {
         var found = await FindRowAsync(row);

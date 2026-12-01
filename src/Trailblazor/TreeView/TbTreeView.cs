@@ -303,7 +303,10 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// <summary>Raised when the user moves rows, by dragging them, from a row's move handle or with Alt+Shift and the
     /// arrow keys, with what moved and where to. The tree doesn't move them: apply the move to your items, so it can
     /// be undone like any other change, and the tree builds its rows again from them once this returns. Setting it
-    /// lets rows be dragged and gives each movable row a move handle.</summary>
+    /// lets rows be dragged and gives each movable row a move handle. With a <see cref="MoveGroup"/>, an item from
+    /// another list of the group is raised here too, with that list's id as <see cref="TreeMove{TItem}.FromList"/>:
+    /// take it out of that list as you put it in the tree. A row that moves to another list is raised on that list's
+    /// <c>OnMove</c> instead.</summary>
     [Parameter]
     public EventCallback<TreeMove<TItem>> OnMove { get; set; }
 
@@ -314,7 +317,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
 
     /// <summary>Asked whether a move is allowed, as a drag passes over a place and before a keyboard move. Refuse
     /// with <see cref="MoveCheck.Refuse"/> and a reason, which shows beside the place and is read out. An item can
-    /// never move into itself, whatever this says.</summary>
+    /// never move into itself, whatever this says. With a <see cref="MoveGroup"/>, an item coming from another list of
+    /// the group is asked here too, and a row leaving for another list is asked of that list's <c>CanMove</c>
+    /// instead.</summary>
     [Parameter]
     public Func<TreeMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 
@@ -371,7 +376,9 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     /// <summary>A label the tree's use is counted under, such as <c>"folders"</c>, so the app can see how people use it
     /// through the <c>Trailblazor</c> meter: shown when it renders, and used with the action <c>expand</c>,
     /// <c>collapse</c>, <c>select</c>, <c>check</c>, <c>activate</c>, <c>move</c> or <c>rename</c> each time the user
-    /// does one, and <c>refuse</c> each time <see cref="CanMove"/> refuses a move.
+    /// does one, and <c>refuse</c> each time <see cref="CanMove"/> refuses a move. With a <see cref="MoveGroup"/>, a
+    /// row that moves to another list counts <c>move</c> here with the input <c>pointer</c> or <c>keyboard</c>, or
+    /// <c>refuse</c> when that list's <c>CanMove</c> refuses it, and an item that comes in counts on the list it left.
     /// A <see cref="LoadChildren"/> that fails is counted in <c>trailblazor.control.failed</c>, and each call runs in
     /// a span from the <c>Trailblazor</c> source and is timed in <c>trailblazor.load.duration</c>. Opening rows from
     /// code isn't counted, and which rows is never recorded. It names the tree, never the user.</summary>
@@ -477,6 +484,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         {
             Flatten();
         }
+
+        JoinMoveGroup();
     }
 
     // Markup makes a new delegate on every render, so selectors are compared by method.
@@ -711,7 +720,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         }
 
         _events = DotNetObjectReference.Create(new TreeViewEvents(DispatchExceptionAsync, OnFocusAsync, OnKeyAsync,
-            OnExtendAsync, OnItemOrderAsync, OnDragOverAsync, OnViewAsync, OnFindAsync) { Name = () => AriaLabel });
+            OnExtendAsync, OnItemOrderAsync, OnDragOverAsync, OnViewAsync, OnFindAsync, OnDragOverListAsync,
+            OnDropListAsync) { Name = () => AriaLabel });
         var handle = await module.InvokeAsync<IJSObjectReference?>("createTreeView", _tree, _events);
         if (handle is null)
         {
@@ -1296,7 +1306,8 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
         && HasValue(node) && !Disabled && !IsItemDisabled(node) && ItemMovable?.Invoke(node.Item) != false;
 
     // The handle's menu offers the moves the keys make, each only when MovePositions allows its place, and turns off
-    // one with nowhere to go. It's read as the menu draws, so it follows the rows as they are when it opens.
+    // one with nowhere to go, then the group's other lists. It's read as the menu draws, so it follows the rows as they
+    // are when it opens.
     private IEnumerable<MoveChoice> MoveChoices(object key)
     {
         if (!_nodes.TryGetValue(key, out var node))
@@ -1314,6 +1325,11 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
                     Step = step,
                 };
             }
+        }
+
+        foreach (var choice in ListChoices(key))
+        {
+            yield return choice;
         }
     }
 
@@ -1387,9 +1403,18 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             return (MoveCheck.Allow, false);
         }
 
-        var check = await CanMove(new([.. sources.Select(source => source.Item)], target.Item, position));
+        var check = await CanMove(MoveOf(sources, target, position));
         return (check, !check.Allowed);
     }
+
+    // A move within the tree names the tree as both of its lists.
+    private TreeMove<TItem> MoveOf(IReadOnlyList<TreeNode<TItem>> sources, TreeNode<TItem> target,
+        TreeMovePosition position) =>
+        new([.. sources.Select(source => source.Item)], target.Item, position)
+        {
+            FromList = MoveListId,
+            ToList = MoveListId,
+        };
 
     private async Task<MoveCheck> OnDragOverAsync(string[] ids, string targetId, TreeMovePosition position) =>
         _byId.TryGetValue(targetId, out var target) ? (await CheckDropAsync(NodesOf(ids), target, position)).Check
@@ -1501,7 +1526,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
             _ => Labels.MovedInside ?? Localizer[TbStrings.TreeViewMovedInside],
         };
         Telemetry.Used(TelemetryName, "move");
-        await OnMove.InvokeAsync(new([.. sources.Select(source => source.Item)], target.Item, position));
+        await OnMove.InvokeAsync(MoveOf(sources, target, position));
         // The app applies a move to its items, often in place, so the rows are built again from them.
         _rowVersion++;
         Rebuild();
@@ -2108,6 +2133,7 @@ public partial class TbTreeView<TItem, TKey> : IAsyncDisposable, ITreeItemHost<T
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        MoveGroups.Leave(_joinedGroup, this);
         _keepsPrerendered?.Dispose();
         _scrollAfterRender?.Done.TrySetResult();
         foreach (var load in _loads.Values)

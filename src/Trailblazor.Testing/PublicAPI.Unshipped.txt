@@ -929,3 +929,5 @@ Trailblazor.Testing.TbGridDriver.MoveRowToListAsync(Trailblazor.Testing.GridRowM
 Trailblazor.Testing.TbGridDriver.DragRowToListAsync(Trailblazor.Testing.GridRowMatch! row, string! list, string? before = null) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbKanbanDriver.MoveCardToListAsync(string! card, string! list) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbKanbanDriver.DragCardToListAsync(string! card, string! list, string? before = null) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTreeDriver.MoveToListAsync(string![]! row, string! list) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTreeDriver.DragToListAsync(string![]! row, string! list, string? before = null) -> System.Threading.Tasks.Task!

@@ -2243,6 +2243,15 @@
   <data name="TreeView.RenameHint" xml:space="preserve">
     <value>F2キーでこの項目の名前を変更します。</value>
   </data>
+  <data name="TreeView.MovedToListBefore" xml:space="preserve">
+    <value>{0}を{2}の{1}の前に移動しました。</value>
+  </data>
+  <data name="TreeView.MovedToListAfter" xml:space="preserve">
+    <value>{0}を{2}の{1}の後に移動しました。</value>
+  </data>
+  <data name="TreeView.MovedToListInside" xml:space="preserve">
+    <value>{0}を{2}の{1}の中に移動しました。</value>
+  </data>
   <data name="TreeSelect.Filter" xml:space="preserve">
     <value>フィルター</value>
   </data>

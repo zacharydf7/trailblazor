@@ -32,21 +32,22 @@
     ];
 
     private static Task<MoveCheck> Check(TreeMove<Folder> move) => Task.FromResult(
-        move.Target.Name == "Music" && move.Position == TreeMovePosition.Inside
+        move.Target?.Name == "Music" && move.Position == TreeMovePosition.Inside
             ? MoveCheck.Refuse("Music holds no folders.") : MoveCheck.Allow);
 
     private static void Apply(List<Folder> folders, TreeMove<Folder> move)
     {
         var folder = move.Items[0];
+        var target = move.Target ?? throw new InvalidOperationException("A tree grid's move names its target row.");
         ListOf(folders, folder)!.Remove(folder);
         if (move.Position == TreeMovePosition.Inside)
         {
-            move.Target.Children.Add(folder);
+            target.Children.Add(folder);
             return;
         }
 
-        var list = ListOf(folders, move.Target)!;
-        list.Insert(list.IndexOf(move.Target) + (move.Position == TreeMovePosition.After ? 1 : 0), folder);
+        var list = ListOf(folders, target)!;
+        list.Insert(list.IndexOf(target) + (move.Position == TreeMovePosition.After ? 1 : 0), folder);
     }
 
     private static List<Folder>? ListOf(List<Folder> folders, Folder folder) => folders.Contains(folder) ? folders

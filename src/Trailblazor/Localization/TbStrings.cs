@@ -2490,6 +2490,18 @@ public static class TbStrings
     /// <summary>"F2 renames this item.": describes a tree row that can be renamed.</summary>
     public const string TreeViewRenameHint = "TreeView.RenameHint";
 
+    /// <summary>"{0} moved to {2}, before {1}.": said after an item from another list moves into a tree, with the
+    /// item, its new neighbor and the tree's name.</summary>
+    public const string TreeViewMovedToListBefore = "TreeView.MovedToListBefore";
+
+    /// <summary>"{0} moved to {2}, after {1}.": said after an item from another list moves into a tree, with the item,
+    /// its new neighbor and the tree's name.</summary>
+    public const string TreeViewMovedToListAfter = "TreeView.MovedToListAfter";
+
+    /// <summary>"{0} moved to {2}, into {1}.": said after an item from another list moves into a tree, with the item,
+    /// its new parent and the tree's name.</summary>
+    public const string TreeViewMovedToListInside = "TreeView.MovedToListInside";
+
     /// <summary>"Filter": names a tree select's filter box and is its placeholder.</summary>
     public const string TreeSelectFilter = "TreeSelect.Filter";
 
@@ -3270,6 +3282,9 @@ public static class TbStrings
         [TreeViewRename] = "Rename {0}",
         [TreeViewRenamed] = "{0} renamed to {1}.",
         [TreeViewRenameHint] = "F2 renames this item.",
+        [TreeViewMovedToListBefore] = "{0} moved to {2}, before {1}.",
+        [TreeViewMovedToListAfter] = "{0} moved to {2}, after {1}.",
+        [TreeViewMovedToListInside] = "{0} moved to {2}, into {1}.",
         [TreeSelectFilter] = "Filter",
         [TreeSelectClear] = "Clear",
         [TreeSelectMore] = "{0} more",

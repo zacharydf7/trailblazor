@@ -24,6 +24,7 @@ public partial class LabelsRuleTests
     {
         ["SortableMoved"] = "ItemMover takes SortableLabels.Moved as moved",
         ["SortableMovedToList"] = "ItemMover takes SortableLabels.MovedToList as movedToList",
+        ["SortableMoveToList"] = "MoveHandle.ListChoices takes each list's Labels.MoveToList as moveToList",
         ["TextFieldCount"] = "FieldCount takes each field's Labels.Count as countLabel",
         ["TextFieldCountOfLimit"] = "FieldCount takes each field's Labels.CountOfLimit as countOfLimitLabel",
         ["TextFieldCharactersLeft"] = "FieldCount takes each field's Labels.CharactersLeft as label",
@@ -52,8 +53,8 @@ public partial class LabelsRuleTests
         ["DialogMenus"] = ["TbDialog"],
         ["ToastFrame"] = ["TbRoot"],
         ["ToastHost"] = ["TbRoot"],
-        ["MoveHandle"] = ["TbSortable", "TbDataGrid"],
-        ["ItemMover"] = ["TbSortable", "TbDataGrid"],
+        ["MoveHandle"] = ["TbSortable", "TbDataGrid", "TbTreeView"],
+        ["ItemMover"] = ["TbSortable", "TbDataGrid", "TbTreeView"],
         ["CalendarDates"] = ["TbCalendar", "TbDatePicker", "TbDateRangePicker", "TbDateTimePicker"],
         ["RichTextLinkDialog"] = ["TbRichTextEditor"],
         ["Comparisons"] = ["TbDataGrid", "TbQueryBuilder"],

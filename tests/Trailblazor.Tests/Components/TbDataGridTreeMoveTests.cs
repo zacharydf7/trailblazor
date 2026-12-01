@@ -56,15 +56,16 @@ public class TbDataGridTreeMoveTests : BunitContext
     {
         Moves.Add(move);
         var folder = move.Items.Single();
+        var target = move.Target ?? throw new InvalidOperationException("A tree grid's move names its target row.");
         ListOf(folder).Remove(folder);
         if (move.Position == TreeMovePosition.Inside)
         {
-            move.Target.Children.Add(folder);
+            target.Children.Add(folder);
             return;
         }
 
-        var list = ListOf(move.Target);
-        list.Insert(list.IndexOf(move.Target) + (move.Position == TreeMovePosition.After ? 1 : 0), folder);
+        var list = ListOf(target);
+        list.Insert(list.IndexOf(target) + (move.Position == TreeMovePosition.After ? 1 : 0), folder);
     }
 
     private List<Folder> ListOf(Folder folder)
@@ -80,8 +81,8 @@ public class TbDataGridTreeMoveTests : BunitContext
         [.. cut.FindAll("tbody tr[data-part=row]").Select(row =>
             $"{row.GetAttribute("aria-level")} {row.QuerySelector("td[data-column=Name]")!.TextContent.Trim()}")];
 
-    private static (string Item, string Target, TreeMovePosition Position) Shape(TreeMove<Folder> move) =>
-        (string.Join(", ", move.Items.Select(folder => folder.Name)), move.Target.Name, move.Position);
+    private static (string Item, string? Target, TreeMovePosition Position) Shape(TreeMove<Folder> move) =>
+        (string.Join(", ", move.Items.Select(folder => folder.Name)), move.Target?.Name, move.Position);
 
     private SortableEvents MoveEvents() =>
         ((DotNetObjectReference<SortableEvents>)JSInterop.Invocations["attachSortable"].Single().Arguments[1]!).Value;
@@ -209,7 +210,7 @@ public class TbDataGridTreeMoveTests : BunitContext
             .Add(grid => grid.CanTreeMove, move =>
             {
                 asked.Add(move);
-                return Task.FromResult(move.Target.Name == "Music" ? MoveCheck.Refuse("Music holds no folders.")
+                return Task.FromResult(move.Target?.Name == "Music" ? MoveCheck.Refuse("Music holds no folders.")
                     : MoveCheck.Allow);
             }));
 

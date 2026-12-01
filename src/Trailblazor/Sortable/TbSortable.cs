@@ -9,7 +9,7 @@ namespace Trailblazor;
 /// The list doesn't move items itself: <see cref="OnMove"/> asks the app to, and <see cref="CanMove"/> can
 /// refuse.</summary>
 /// <typeparam name="TItem">The type of the items.</typeparam>
-public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem>
+public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<TItem>
 {
     private readonly KeyIds _ids = new();
     private ElementReference _list;
@@ -73,8 +73,10 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
     /// list in its group by a drag, by Left or Right on its handle, or from its handle's menu, and
     /// <see cref="ListId"/> tells the lists apart in <see cref="OnMove"/>. A <see cref="TbDataGrid{TItem}"/> with the
     /// same <see cref="TbDataGrid{TItem}.MoveGroup"/> is one of the lists too, and so is each open column of a
-    /// <see cref="TbKanban{TItem}"/> with that <see cref="TbKanban{TItem}.MoveGroup"/>. The lists must have the same
-    /// item type.
+    /// <see cref="TbKanban{TItem}"/> with that <see cref="TbKanban{TItem}.MoveGroup"/>. A
+    /// <see cref="TbTreeView{TItem, TKey}"/> with that <c>MoveGroup</c> is one list too, which Left and Right pass
+    /// over; it checks and raises an item moved into it as a <see cref="TreeMove{TItem}"/>. The lists must have the
+    /// same item type.
     /// </summary>
     [Parameter]
     public string? Group { get; set; }
@@ -291,7 +293,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
 
     private string TextOf(TItem item) => ItemLabel?.Invoke(item) ?? item?.ToString() ?? "";
 
-    // The other lists of this list's group that take its items, data grids included.
+    // The other lists of this list's group that take its items, data grids and tree views included.
     private IEnumerable<IMoveList<TItem>> Peers => Groups.Peers(Group, this);
 
     private IMoveList<TItem>? Peer(string listId) => Peers.FirstOrDefault(list => list.ListId == listId);
@@ -300,14 +302,14 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
 
     bool IMoveList<TItem>.TakesItems => !Disabled;
 
-    IReadOnlyList<TItem> IMoveList<TItem>.MoveItems => Items;
+    IReadOnlyList<TItem> IFlatMoveList<TItem>.MoveItems => Items;
 
     // Where an item dropped before or after the target lands in this list, or at its end with no target.
-    int? IMoveList<TItem>.SlotOf(string? targetId, bool before) =>
+    int? IFlatMoveList<TItem>.SlotOf(string? targetId, bool before) =>
         targetId is null ? Items.Count : IndexOf(targetId) is >= 0 and var index ? index + (before ? 0 : 1) : null;
 
     // An item that came by a key or a menu keeps focus, so it's held, and drawn even when it's out of view.
-    Task IMoveList<TItem>.TookAsync(TItem item, int at, bool follow)
+    Task IFlatMoveList<TItem>.TookAsync(TItem item, int at, bool follow)
     {
         if (follow)
         {
@@ -319,8 +321,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
     }
 
     // The handle's menu offers each other list of the group, and choosing one moves the item to the end of that list.
-    private IReadOnlyList<MoveChoice> MoveTargets(TItem item) => MoveHandle.ListChoices(Peers, Labels, Localizer,
-        (peer, args) => UserTransferAsync(IndexOf(IdOf(item)), peer, peer.MoveItems.Count,
+    private IReadOnlyList<MoveChoice> MoveTargets(TItem item) => MoveHandle.ListChoices(Peers, Labels.MoveToList,
+        Localizer, (peer, args) => UserTransferAsync(IndexOf(IdOf(item)), peer, MoveSpot.End,
             args.Detail > 0 ? "pointer" : "keyboard", follow: true));
 
     // A plain column's handle takes the hint MoveHandle gives every handle.
@@ -343,38 +345,38 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
         IndexOf(id) is >= 0 and var index && ItemMover<TItem>.TargetOf(key, index, Items.Count) is { } to
             ? UserMoveAsync(index, to, "keyboard", follow: true) : Task.CompletedTask;
 
-    private Task<MoveCheck> OnDragOverListAsync(string id, string listId, string? targetId, bool before) =>
-        !Disabled && Peer(listId) is { TakesItems: true } peer && peer.SlotOf(targetId, before) is { } to
-            ? ItemMover<TItem>.CheckAsync(Items, IndexOf(id), ListId, peer.MoveItems, to, peer.ListId, CanMoveTo(peer))
-            : Task.FromResult(new MoveCheck(false));
+    private Task<MoveCheck> OnDragOverListAsync(string id, string listId, string? targetId,
+        TreeMovePosition position) => !Disabled && Peer(listId) is { } peer
+        ? ItemMover<TItem>.CheckAsync(Items, IndexOf(id), ListId, peer, new(targetId, position), Keeps(peer))
+        : Task.FromResult(new MoveCheck(false));
 
     // Whether a move to peer takes the item off this list's board.
     private bool LeavesBoard(IMoveList<TItem> peer) =>
         Board is { } board && Groups.BoardOf(Group, peer.ListId) != board;
 
-    // An item that leaves a board is held to the board's own limits before the list it goes to is asked.
-    private Func<SortableMove<TItem>, Task<MoveCheck>>? CanMoveTo(IMoveList<TItem> peer) =>
-        LeavesBoard(peer) && Board!.Keeps(ListId!, peer.ListId) is { } reason
-            ? _ => Task.FromResult(MoveCheck.Refuse(reason)) : peer.CanMove;
+    // Why this list's board holds an item back from peer by its own limits, before peer is asked, or null.
+    private string? Keeps(IMoveList<TItem> peer) => LeavesBoard(peer) ? Board!.Keeps(ListId!, peer.ListId) : null;
 
-    private Task OnDropListAsync(string id, string listId, string? targetId, bool before) =>
-        Peer(listId) is { } peer && peer.SlotOf(targetId, before) is { } to
-            ? UserTransferAsync(IndexOf(id), peer, to, "pointer", follow: false) : Task.CompletedTask;
-
-    // Left and Right, or Up and Down in a row, keep the item at its place in the previous or next list, or put it at
-    // the end of a shorter one.
-    private Task OnListKeyAsync(string id, string listId) =>
-        IndexOf(id) is >= 0 and var index && Peer(listId) is { } peer
-            ? UserTransferAsync(index, peer, Math.Min(index, peer.MoveItems.Count), "keyboard", follow: true)
+    private Task OnDropListAsync(string id, string listId, string? targetId, TreeMovePosition position) =>
+        Peer(listId) is { } peer
+            ? UserTransferAsync(IndexOf(id), peer, new(targetId, position), "pointer", follow: false)
             : Task.CompletedTask;
 
-    private async Task UserTransferAsync(int from, IMoveList<TItem> peer, int to, string input, bool follow)
+    // Left and Right, or Up and Down in a row, keep the item at its place in the previous or next list, or put it at
+    // the end of a shorter one. The script sends them only toward another sortable list or a grid.
+    private Task OnListKeyAsync(string id, string listId) =>
+        IndexOf(id) is >= 0 and var index && Peer(listId) is IFlatMoveList<TItem> peer
+            ? UserTransferAsync(index, peer, MoveSpot.AtSlot(Math.Min(index, peer.MoveItems.Count)), "keyboard",
+                follow: true)
+            : Task.CompletedTask;
+
+    private async Task UserTransferAsync(int from, IMoveList<TItem> peer, MoveSpot spot, string input, bool follow)
     {
         try
         {
             _refused = false;
             IReadOnlyList<string> broken = LeavesBoard(peer) ? Board!.Breaks(ListId!, peer.ListId) : [];
-            if (Disabled || !await Mover.TransferAsync(() => Items, from, ListId, peer, CanMoveTo(peer), to, follow,
+            if (Disabled || !await Mover.TransferAsync(() => Items, from, ListId, peer, spot, Keeps(peer), follow,
                 TextOf, Labels.MovedToList))
             {
                 CountRefusal();

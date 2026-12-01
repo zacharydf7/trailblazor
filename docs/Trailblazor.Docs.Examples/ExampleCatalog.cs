@@ -7751,7 +7751,11 @@ public static class ExampleCatalog
                     + "An empty list that shares a group keeps room for one item and has a dashed outline, so it "
                     + "shows where an item can be dropped. A [Kanban board](components/kanban#move-group) whose "
                     + "`MoveGroup` is the group takes part too, each of its open columns a list named by its title, "
-                    + "or with `Lanes` each cell, by its column and lane.",
+                    + "or with `Lanes` each cell, by its column and lane, and so does a "
+                    + "[tree view](components/tree-view#move-group) with that `MoveGroup`, as one list whose items "
+                    + "land before, after or into its rows, which asks and raises a move into it with its own "
+                    + "`CanMove` and `OnMove`, as a `TreeMove`, and gives a row that leaves it a `From` among its "
+                    + "siblings.",
                     typeof(SortableGroupExample)),
                 new("with-grid", "With a data grid", "A [data grid](components/data-grid#move-group) whose `MoveGroup` "
                     + "is the list's `Group` takes part like another list, so a job moves between the open list and "
@@ -7791,7 +7795,7 @@ public static class ExampleCatalog
                 new(["Left", "Right"], "Moves the item to the same place in the previous or next list of its "
                     + "`Group`, or to the end of a shorter one, and focus follows it. A data grid with that "
                     + "`MoveGroup` is one of the lists, and so is each open column of a Kanban board with it and no "
-                    + "`Lanes`.")
+                    + "`Lanes`. A tree view of the group is passed over, and the handle's menu reaches it instead.")
                     { When = "On a handle in a column" },
                 new(["Left", "Right"], "Moves the item one place back or on in reading order, and focus stays on the "
                     + "handle.") { When = "On a handle in a `Row`" },
@@ -7876,9 +7880,8 @@ public static class ExampleCatalog
                     + "for the app's answer. In a `Row`, they drop on the half of the item that comes first or last in "
                     + "reading order, so they work in right-to-left pages too.",
                 "Between lists, `MoveToListAsync(\"Ridge loop\", \"Planned\")` moves an item through its handle's "
-                    + "menu, and `DragToListAsync` drags it there. Either takes a data grid's label or a Kanban "
-                    + "column's or cell's name too, and with a grid `DragToListAsync`'s `before` names the row by a "
-                    + "cell's text.",
+                    + "menu, and `DragToListAsync` drags it there. Either takes a grid's or tree's label, or a Kanban "
+                    + "column's or cell's name, too; `before` names a grid's row by a cell's text.",
                 "The helpers name an item by `ItemLabel`, or by its text when the list has none, so give a list "
                     + "whose items hold a field an `ItemLabel`.",
                 "`ItemsAsync()`, or `Items` in bUnit, reads the items' names in order, and leaves out the "
@@ -7972,8 +7975,9 @@ public static class ExampleCatalog
                     typeof(KanbanLimitsExample)),
                 new("move-group", "Moving cards to and from other lists", "`MoveGroup` puts the board's open columns "
                     + "in a group with the [sortable lists](components/sortable#between-lists) whose `Group` matches "
-                    + "it and any [data grid](components/data-grid#move-group) or other board with the same "
-                    + "`MoveGroup`, so a card can leave the board and an item, such as one from a backlog, can join "
+                    + "it and any [data grid](components/data-grid#move-group), "
+                    + "[tree view](components/tree-view#move-group) or other board with the same `MoveGroup`, so a "
+                    + "card can leave the board and an item, such as one from a backlog, can join "
                     + "it. Drag it across, press Right on a backlog item's handle or Left on a card's handle in the "
                     + "first column, or choose the other list from a handle's menu, which names each column by its "
                     + "title. `MoveListId` names the board: each column's list is `{MoveListId}/{column id}`, or "
@@ -8003,7 +8007,8 @@ public static class ExampleCatalog
                     { When = "On a card's handle" },
                 new(["Left", "Right"], "Moves the card to the open column before or after, in its own lane with "
                     + "`Lanes`, and focus follows it. With a `MoveGroup` and no `Lanes`, Left in the first column or "
-                    + "Right in the last moves it to the list of the group beside the board, such as a sortable list.")
+                    + "Right in the last moves it to the list of the group beside the board, such as a sortable list. "
+                    + "They pass over a tree view, which the handle's menu reaches instead.")
                     { When = "On a card's handle" },
                 new(["Enter", "Space"], "Opens its menu: Move up, Move down, Move to the start and Move to the end, then "
                     + "Move to each other column, or with `Lanes` each other cell, such as \"Move to Doing, North "
@@ -8181,7 +8186,8 @@ public static class ExampleCatalog
                     + "menu.",
                 "`Column(title)` gives that column's sortable list, for `MoveAsync` within it or a drag.",
                 "With a `MoveGroup`, `MoveCardToListAsync(card, list)` moves a card to the end of another list of the "
-                    + "group through its handle's menu, and `DragCardToListAsync(card, list, before)` drags it there.",
+                    + "group, such as a [tree view](components/tree-view#move-group), through its handle's menu, and "
+                    + "`DragCardToListAsync(card, list, before)` drags it there.",
                 "To bring an item onto the board, use its own list's helper with the column's title, such as "
                     + "`Sortable(\"Backlog\").MoveToListAsync(item, \"To do\")`.",
                 "`CollapseAsync(column)` and `ExpandAsync(column)` press a column's collapse button, and "
@@ -16853,6 +16859,20 @@ public static class ExampleCatalog
                     + "below that takes it, with Right into the row above, and with Left into its parent's parent. "
                     + "`Labels` changes what is read out after a move, here with `MovedInside`.",
                     typeof(TreeViewFileIntoExample)),
+                new("move-group", "Moving rows to and from other lists", "`MoveGroup` puts the whole tree in a group "
+                    + "with the [sortable lists](components/sortable#between-lists) whose `Group` matches it, and with "
+                    + "the [data grids](components/data-grid#move-group), [Kanban "
+                    + "boards](components/kanban#move-group) and other trees that have the same `MoveGroup`, so a row "
+                    + "can leave the tree and an item can join it. Drag a row onto another list, or an item onto a "
+                    + "row: the row's top or bottom edge puts it before or after that row and its middle into it, as "
+                    + "`MovePositions` allows. A row's move handle adds Move to each other list, and an item moved in "
+                    + "from a menu goes after the tree's last top-level row, or into or before it when `MovePositions` "
+                    + "leaves out After. `MoveListId` names the tree in every move. An item that comes in goes to the "
+                    + "tree's `CanMove` and `OnMove` as a `TreeMove` whose `FromList` names the list it left, so take "
+                    + "it out there as you put it in the tree. A row that leaves goes to the other list's handlers as "
+                    + "a `SortableMove` whose `From` is its index among its siblings. Here the inbox takes only maps, "
+                    + "and a map can't hold other maps.",
+                    typeof(TreeViewMoveGroupExample)),
                 new("rename", "Rename in place", "With `OnRename`, F2 turns the focused row's text into a text box "
                     + "holding it, selected. Enter saves, leaving the box saves too, and Escape cancels; after Enter or "
                     + "Escape, focus goes back to the row. While the box is open, its keys are its own, so typing doesn't "
@@ -16925,9 +16945,10 @@ public static class ExampleCatalog
                     When = "Moving rows, with only Inside allowed",
                 },
                 new(["Enter", "Space"], "On a row's move handle, opens its menu: Move up, Move down, Move into the "
-                    + "item above and Move out one level, each doing what the matching Alt+Shift key does. Up and Down "
-                    + "move through the menu, Enter chooses, and focus goes back to the row once it moves. Escape "
-                    + "closes the menu without moving.")
+                    + "item above and Move out one level, each doing what the matching Alt+Shift key does, and with a "
+                    + "`MoveGroup` Move to each other list of the group, which moves the row to the end of that list. "
+                    + "Up and Down move through the menu, Enter chooses, and focus goes back to the row once it moves, "
+                    + "in the list it went to. Escape closes the menu without moving.")
                 {
                     When = "Moving rows",
                 },
@@ -16952,8 +16973,10 @@ public static class ExampleCatalog
                 "A row is named by everything it shows, what's at its end included, so keep actions there short or "
                     + "give icon buttons an `AriaLabel`. Its move handle and insert slots are left out of its name.",
                 "A row's move handle is named \"Move\" and the row's text, as in \"Move Pine Hollow\". `Labels` "
-                    + "changes it with `Handle`, and the menu's items with `MoveUp`, `MoveDown`, `MoveIn` and "
-                    + "`MoveOut`.",
+                    + "changes it with `Handle`, and the menu's items with `MoveUp`, `MoveDown`, `MoveIn`, `MoveOut` "
+                    + "and, with a `MoveGroup`, `MoveToList`.",
+                "With a `MoveGroup`, the other lists' menus, and what is read out after a move into the tree, name "
+                    + "it by its `AriaLabel`.",
                 "A row's rename box is named \"Rename\" and the row's text, as in \"Rename Lake map\". `Labels` "
                     + "changes it with `Rename`. A refused name marks the box invalid and describes it with the "
                     + "reason.",
@@ -16968,6 +16991,13 @@ public static class ExampleCatalog
                     + "takes it.",
                 "The reason `CanMove` gives for refusing a place is read out when the move is tried.",
                 "A move chosen from a row's handle is read out, or refused, as the matching Alt+Shift key's is.",
+                "With a `MoveGroup`, a row moved to a sortable list, data grid or Kanban column is read out with "
+                    + "that list's name and its place there, such as \"Heron path moved to Inbox, position 3 of 3.\" "
+                    + "(`Labels.MovedToList`); one moved to another tree is read out with that tree's labels. An item "
+                    + "that comes in is read out with the tree's name and the row it went beside or into, such as "
+                    + "\"Osprey point moved to Folders, into Trails.\" (`MovedToListBefore`, `MovedToListAfter` and "
+                    + "`MovedToListInside`). One that goes into an empty tree is read out with `MovedToList`, such as "
+                    + "\"Osprey point moved to Folders, position 1 of 1.\"",
                 "A rename is read out, such as \"Lake map renamed to Lake chart.\" `Labels` changes the words with "
                     + "`Renamed`.",
                 "The reason the app gives in `Error` for refusing a name is read out.",
@@ -17004,6 +17034,10 @@ public static class ExampleCatalog
                     + "another way to make such a move with one click or tap, or refuse it with `CanMove`.",
                 "F2 is a keyboard shortcut people don't find on their own, so also give a visible way to rename, such "
                     + "as a Rename button that calls `StartRenameAsync`, which pointer and touch users need too.",
+                "With a `MoveGroup`, a move is raised only on the list it goes to, so the tree's `OnMove` takes an "
+                    + "item out of the list its `FromList` names, and each other list's `OnMove` takes a tree's row "
+                    + "out of its siblings at `From`. Give the tree an `AriaLabel` that stands apart from the group's "
+                    + "other lists, since their menus and the testing helpers name it by that.",
                 "Word `Error` so it says what to change, such as \"A name can't be empty.\"",
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
@@ -17080,6 +17114,19 @@ public static class ExampleCatalog
                 new("A row's `data-key` is its key's text for a string, number or date key. Any other key gets a "
                     + "made-up id such as `key-3`, and so does a key whose text is empty or that another key already "
                     + "has."),
+                new("A `MoveGroup` throws without a `MoveListId` or an `AriaLabel`, or when another list of the group "
+                    + "has the same id.")
+                    { Pitfall = true },
+                new("A drag to another list of the `MoveGroup` takes only the row dragged, even when other rows are "
+                    + "selected. Its children go with it in your items, but a flat list shows only the row."),
+                new("A row that leaves the tree has `From`, its index among its siblings, which fits data that holds "
+                    + "each row's children as a list. With a `ParentKeySelector` or `TbTreeItem`s, remove `move.Item` "
+                    + "itself rather than call `ApplyBetween` with `From`.")
+                    { Pitfall = true },
+                new("An item from another list that goes into an empty tree, by a drag or from a menu, has no row to "
+                    + "go beside, so its `TreeMove`'s `Target` is null, with `Position` `Inside` even when "
+                    + "`MovePositions` leaves out Inside: make the item the tree's first root.")
+                    { Pitfall = true },
             ],
             Ready = new(".tb-tree", "the tree"),
             Target = new("tree", "Trails by region"),
@@ -17100,9 +17147,11 @@ public static class ExampleCatalog
                 new("loading", "The message shown while rows load."),
                 new("failed", "The message and Retry button shown when rows fail to load."),
                 new("empty", "The message shown when there are no rows."),
-                new("drop-reason", "The reason shown while a dragged row is held over a place it may not go."),
+                new("drop-reason", "The reason shown while a dragged row, or an item from another list of the "
+                    + "`MoveGroup`, is held over a place it may not go."),
                 new("handle", "A movable row's move handle, the menu around the button that moves the row. Each menu "
-                    + "item carries `data-move`: `up`, `down`, `in` or `out`."),
+                    + "item carries `data-move`: `up`, `down`, `in` or `out`, or with a `MoveGroup` `data-list`, the "
+                    + "label of the other list it moves the row to."),
                 new("rename", "The text box that takes a row's text while it's renamed."),
                 new("rename-error", "Why the app refused a name, shown under the rename box."),
             ],
@@ -17161,6 +17210,14 @@ public static class ExampleCatalog
                 "In bUnit, `Texts` reads the rows that show, and `Row`, `Item` and `Items` find rows.",
                 "A bUnit drag step moves what a drag in the browser would, selected rows included, and goes through "
                     + "`CanMove` and `OnMove`.",
+                "With a `MoveGroup`, `MoveToListAsync(path, list)` moves a row to the end of another list of the "
+                    + "group through its handle's menu, and `DragToListAsync(path, list, before)` drags it there, in "
+                    + "bUnit and Playwright.",
+                "To bring an item into the tree, use its own list's helper with the tree's label, such as "
+                    + "`Grid(\"Inbox\").MoveRowToListAsync(row, \"Folders\")`. With `before`, it lands on the top edge "
+                    + "of the row with that text.",
+                "An item dragged over the tree from another list marks the row with `data-drop`, or the tree itself "
+                    + "with `data-drop=\"end\"` past its rows or when it's empty.",
                 "A `TbTreeItem` works only inside a `TbTreeView`.",
                 "In bUnit, `this.RenderTreeItem<TItem, TKey>(item)` renders an item, or a component of the app's "
                     + "that renders one, inside a real tree.",
@@ -17174,6 +17231,9 @@ public static class ExampleCatalog
                     + "or key, and `refuse` for a move that `CanMove` refuses, which isn't a failure.",
                 "Rows opened, selected or scrolled to from code aren't counted, and which rows were used is never "
                     + "recorded.",
+                "With a `MoveGroup`, a row that moves to another list counts `move` on the tree, with the input "
+                    + "`pointer` or `keyboard`, or `refuse` when that list's `CanMove` refuses it. An item that comes "
+                    + "in counts on the list it left.",
                 "A `LoadChildren` that fails is counted in `trailblazor.control.failed`, with the action `load`, "
                     + "and logged as a warning whether or not the tree has a `TelemetryName`.",
                 "With a `TelemetryName`, each `LoadChildren` call runs in a `TbTreeView load` span from the "
@@ -17689,13 +17749,15 @@ public static class ExampleCatalog
                     typeof(DataGridReorderExample)),
                 new("move-group", "Move rows between grids", "Grids with the same `MoveGroup` trade rows, as "
                     + "[sortable lists](components/sortable#with-grid) with that `Group` do, and a sortable list can "
-                    + "join them, as can each open column of a [Kanban board](components/kanban#move-group) with that "
-                    + "`MoveGroup`. Drag a row's handle onto the other grid, or choose Move to and the grid's name "
-                    + "from the handle's menu, which moves the row to the end of that grid. `MoveListId` names each "
-                    + "grid in a move's `FromList` and `ToList`, so one `OnMove` applies every move with "
-                    + "`ApplyBetween(from, to)`. The move goes to the `CanMove` and `OnMove` of the grid it goes to; "
-                    + "here, Assigned takes two reports at a time. Rows move between grids only while each can reorder "
-                    + "its own.",
+                    + "join them, as can each open column of a [Kanban board](components/kanban#move-group) and a "
+                    + "[tree view](components/tree-view#move-group) with that `MoveGroup`, which asks and raises a "
+                    + "move into it with its own `CanMove` and `OnMove`, as a `TreeMove`, and gives a row that leaves "
+                    + "it a `From` among its siblings. Drag a row's handle onto the other grid, or choose Move to and "
+                    + "the grid's name from the handle's menu, which moves the row to the end of that grid. "
+                    + "`MoveListId` names each grid in a move's `FromList` and `ToList`, so one `OnMove` applies every "
+                    + "move with `ApplyBetween(from, to)`. The move goes to the `CanMove` and `OnMove` of the grid it "
+                    + "goes to; here, Assigned takes two reports at a time. Rows move between grids only while each "
+                    + "can reorder its own.",
                     typeof(DataGridMoveGroupExample)),
                 new("labels", "Built-in text", "`Labels` replaces every word the grid itself shows and reads out, "
                     + "such as the header checkbox's name, the page size list's label and the count of rows shown. Its "
@@ -18337,7 +18399,7 @@ public static class ExampleCatalog
                     + "through its handle's menu, straight to either end or a place at a time.",
                 "With `OnMove`, `DragRowBeforeAsync` and `DragRowAfterAsync` drag a row onto another row.",
                 "With a `MoveGroup`, `MoveRowToListAsync(\"Lake path\", \"Assigned\")` moves a row to the end of "
-                    + "another grid or sortable list of the group through its handle's menu, and "
+                    + "another grid, sortable list or tree view of the group through its handle's menu, and "
                     + "`DragRowToListAsync` drags it there, before the item or row its `before` names.",
                 "Rows that can move carry `data-index`, their place among all the rows.",
                 "`ResizeColumnAsync(\"Region\", 200)` resizes the Region column to 200 pixels: in Playwright by "

@@ -355,7 +355,9 @@
                             <code>Texts</code> reads the rows that show, <code>Row(text)</code> finds the one row that
                             shows a text at any depth, and <code>Branch(path)</code> scopes the helpers to a row's
                             branch, with paths that start inside it. <code>ExpandAllAsync</code> opens this tree's
-                            rows only; a tree inside a row is its own tree, so open it with its own helper. A
+                            rows only; a tree inside a row is its own tree, so open it with its own helper. With a
+                            <code>MoveGroup</code>, <code>MoveToListAsync(path, list)</code> and
+                            <code>DragToListAsync</code> move a row to another list of the group. A
                             <code>TbTreeItem</code> works only inside a <code>TbTreeView</code>, so
                             <code>this.RenderTreeItem&lt;TItem, TKey&gt;(item)</code> renders it, or a component of the
                             app's that renders one, inside a real tree.
@@ -2374,7 +2376,9 @@
             + "nowhere, such as onto one of the moving rows, returns at once. `TextsAsync()` reads the rows that show, "
             + "`RowAsync(text)` finds the one row that shows a text at any depth, and `Branch(path)` scopes the "
             + "helpers to a row's branch, with paths that start inside it. `ExpandAllAsync()` opens this tree's rows "
-            + "only; a tree inside a row is its own tree, so open it with its own helper."),
+            + "only; a tree inside a row is its own tree, so open it with its own helper. With a `MoveGroup`, "
+            + "`MoveToListAsync(path, list)` and `DragToListAsync` move a row to another list of the group and wait "
+            + "for the app's answer."),
         new("Tree select", "Its label", "`TreeSelect(label)` chooses, checks and unchecks items by the texts along "
             + "their path and waits until the app has them; `FilterAsync(text)` types in its filter box, and "
             + "`TextAsync()` reads what the field shows. `IsDisabledAsync()` reads whether it's disabled, "

@@ -39,10 +39,10 @@ internal static class MoveHandle
     // The moves to each other list of the group, which take the item to the end of that list; a list that takes no
     // items is offered turned off.
     public static IReadOnlyList<MoveChoice> ListChoices<TItem>(IEnumerable<IMoveList<TItem>> peers,
-        SortableLabels labels, ITbLocalizer localizer, Func<IMoveList<TItem>, MouseEventArgs, Task> moveTo) =>
+        string? moveToList, ITbLocalizer localizer, Func<IMoveList<TItem>, MouseEventArgs, Task> moveTo) =>
     [
         .. peers.Select(peer => new MoveChoice(string.Format(CultureInfo.CurrentCulture,
-            labels.MoveToList ?? localizer[TbStrings.SortableMoveToList], peer.MoveLabel), !peer.TakesItems,
+            moveToList ?? localizer[TbStrings.SortableMoveToList], peer.MoveLabel), !peer.TakesItems,
             args => moveTo(peer, args)) { List = peer.MoveLabel }),
     ];
 

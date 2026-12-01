@@ -20,8 +20,8 @@
     private sealed record Folder(string Name, int? Files, List<Folder>? Children = null);
 
     private static Task<MoveCheck> CheckMoveAsync(TreeMove<Folder> move) => Task.FromResult(
-        move.Position == TreeMovePosition.Inside && move.Target.Children is null
-            ? MoveCheck.Refuse($"{move.Target.Name} is a file, so nothing can go into it.") : MoveCheck.Allow);
+        move.Position == TreeMovePosition.Inside && move.Target is { Children: null } file
+            ? MoveCheck.Refuse($"{file.Name} is a file, so nothing can go into it.") : MoveCheck.Allow);
 
     private void Move(TreeMove<Folder> move)
     {
@@ -30,13 +30,12 @@
             ListOf(folder).Remove(folder);
         }
 
-        var into = move.Position == TreeMovePosition.Inside ? move.Target.Children! : ListOf(move.Target);
-        var at = move.Position switch
-        {
-            TreeMovePosition.Before => into.IndexOf(move.Target),
-            TreeMovePosition.After => into.IndexOf(move.Target) + 1,
-            _ => into.Count,
-        };
+        // Target is null only for a move into an empty tree view from another list of a MoveGroup, never here.
+        var target = move.Target;
+        var into = target is null ? _folders
+            : move.Position == TreeMovePosition.Inside ? target.Children! : ListOf(target);
+        var at = target is null || move.Position == TreeMovePosition.Inside ? into.Count
+            : into.IndexOf(target) + (move.Position == TreeMovePosition.After ? 1 : 0);
         into.InsertRange(at, move.Items);
     }
 

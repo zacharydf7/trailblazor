@@ -10147,6 +10147,21 @@
         outline-offset: -2px;
     }
 
+    /* An item from another list of the group dropped past the rows, or on an empty tree, goes to the end of its top
+       level, so the whole tree is outlined. */
+    .tb-tree[data-drop="end"] {
+        --_tb-tree-drop: var(--tb-color-primary);
+        border-radius: var(--tb-radius-md);
+        outline: 2px solid var(--_tb-tree-drop);
+        outline-offset: -2px;
+    }
+
+    .tb-tree[data-drop="end"][data-drop-refused] {
+        --_tb-tree-drop: var(--tb-color-danger-text);
+        outline-style: dashed;
+        cursor: not-allowed;
+    }
+
     .tb-tree__drop-reason {
         position: absolute;
         inset-inline-start: var(--tb-space-2);
@@ -10252,6 +10267,10 @@
 
         .tb-tree__item[data-drop-refused] {
             border-style: dashed;
+        }
+
+        .tb-tree[data-drop="end"] {
+            outline-color: Highlight;
         }
     }
 

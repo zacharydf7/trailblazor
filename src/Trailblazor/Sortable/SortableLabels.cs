@@ -41,9 +41,10 @@ public sealed record SortableLabels
     /// </summary>
     public string? MoveToList { get; init; }
 
-    /// <summary>Read out after an item moves to another list in its group, with <c>{0}</c> for the item's text,
-    /// <c>{1}</c> for its position there, <c>{2}</c> for the number of items there and <c>{3}</c> for that list's
-    /// label. Leave it null for the app's text for <see cref="TbStrings.SortableMovedToList"/>.</summary>
+    /// <summary>Read out after an item moves to another list in its group, except a tree view, whose own labels word a
+    /// move into it, with <c>{0}</c> for the item's text, <c>{1}</c> for its position there, <c>{2}</c> for the number
+    /// of items there and <c>{3}</c> for that list's label. Leave it null for the app's text for
+    /// <see cref="TbStrings.SortableMovedToList"/>.</summary>
     public string? MovedToList { get; init; }
 
     /// <summary>Describes each item's handle in a list that shares a group, with the keys that move the item within

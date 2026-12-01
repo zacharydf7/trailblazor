@@ -922,3 +922,5 @@ Trailblazor.Testing.Playwright.TbGridLocator.MoveRowToListAsync(Trailblazor.Test
 Trailblazor.Testing.Playwright.TbGridLocator.DragRowToListAsync(Trailblazor.Testing.Playwright.GridRowMatch! row, string! list, string? before = null) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbKanbanLocator.MoveCardToListAsync(string! card, string! list) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbKanbanLocator.DragCardToListAsync(string! card, string! list, string? before = null) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbTreeLocator.MoveToListAsync(string![]! row, string! list) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbTreeLocator.DragToListAsync(string![]! row, string! list, string? before = null) -> System.Threading.Tasks.Task!

@@ -68,17 +68,17 @@ public class TbDataGridMoveGroupTests : BunitContext
     }
 
     [Theory]
-    [InlineData("Check weather", true, 1)]
-    [InlineData("Check weather", false, 2)]
-    [InlineData(null, false, 2)]
+    [InlineData("Check weather", TreeMovePosition.Before, 1)]
+    [InlineData("Check weather", TreeMovePosition.After, 2)]
+    [InlineData(null, TreeMovePosition.After, 2)]
     public async Task DropList_ShouldMoveTheRowIntoTheSortableListAndNameIt_WhenDroppedThere(string? target,
-        bool before, int expected)
+        TreeMovePosition position, int expected)
     {
         var cut = RenderLists();
 
         var check = await cut.InvokeAsync(() => Events("Assigned").OnDragOverList("Book campsite", "todo", target,
-            before));
-        await cut.InvokeAsync(() => Events("Assigned").OnDropList("Book campsite", "todo", target, before));
+            position));
+        await cut.InvokeAsync(() => Events("Assigned").OnDropList("Book campsite", "todo", target, position));
 
         Assert.True(check.Allowed);
         Assert.Equal([new("Book campsite", 0, expected) { FromList = "assigned", ToList = "todo" }], _moves);
@@ -92,7 +92,8 @@ public class TbDataGridMoveGroupTests : BunitContext
     {
         var cut = RenderLists();
 
-        await cut.InvokeAsync(() => Events("To do").OnDropList("Check weather", "assigned", "Fill water", true));
+        await cut.InvokeAsync(() => Events("To do").OnDropList("Check weather", "assigned", "Fill water",
+            TreeMovePosition.Before));
 
         Assert.Equal([new("Check weather", 1, 1) { FromList = "todo", ToList = "assigned" }], _moves);
         Assert.Equal(["Book campsite", "Check weather", "Fill water"], Names(cut, "Assigned"));
@@ -126,7 +127,8 @@ public class TbDataGridMoveGroupTests : BunitContext
         };
         var cut = RenderLists();
 
-        var check = await cut.InvokeAsync(() => Events("To do").OnDragOverList("Pack food", "assigned", null, false));
+        var check = await cut.InvokeAsync(() => Events("To do").OnDragOverList("Pack food", "assigned", null,
+            TreeMovePosition.After));
         await cut.Tb().Sortable("To do").DragToListAsync("Pack food", "Assigned");
         await cut.Tb().Grid("Done").MoveRowToListAsync("Buy maps", "Assigned");
 
@@ -220,7 +222,8 @@ public class TbDataGridMoveGroupTests : BunitContext
         _doneTakesRows = false;
         var cut = RenderLists();
 
-        var check = await cut.InvokeAsync(() => Events("To do").OnDragOverList("Pack food", "done", null, false));
+        var check = await cut.InvokeAsync(() => Events("To do").OnDragOverList("Pack food", "done", null,
+            TreeMovePosition.After));
 
         Assert.False(check.Allowed);
         Assert.Contains(cut.Find("ul[aria-label='To do']").QuerySelectorAll("[role=menuitem][data-list=Done]"),

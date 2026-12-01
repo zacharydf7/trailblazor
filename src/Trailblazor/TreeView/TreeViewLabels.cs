@@ -63,6 +63,33 @@ public sealed record TreeViewLabels
     /// <see cref="TbStrings.TreeViewMoveOut"/>.</summary>
     public string? MoveOut { get; init; }
 
+    /// <summary>The move handle's menu item that moves the row to the end of another list of the tree's
+    /// <c>MoveGroup</c>, with <c>{0}</c> for that list's label. Leave it null for the app's text for
+    /// <see cref="TbStrings.SortableMoveToList"/>.</summary>
+    public string? MoveToList { get; init; }
+
+    /// <summary>Read out after a row moves to a sortable list, data grid or Kanban column of the tree's
+    /// <c>MoveGroup</c>, or an item from another list goes into this tree while it's empty, with <c>{0}</c> for the
+    /// item's text, <c>{1}</c> for its position there, <c>{2}</c> for the number of items there and <c>{3}</c> for the
+    /// label of the list it went to. Leave it null for the app's text for
+    /// <see cref="TbStrings.SortableMovedToList"/>.</summary>
+    public string? MovedToList { get; init; }
+
+    /// <summary>Read out after an item from another list of the tree's <c>MoveGroup</c> moves before a row, with
+    /// <c>{0}</c> for the item, <c>{1}</c> for the row and <c>{2}</c> for the tree's label, as in "{0} moved to {2},
+    /// before {1}." Leave it null for the app's text for <see cref="TbStrings.TreeViewMovedToListBefore"/>.</summary>
+    public string? MovedToListBefore { get; init; }
+
+    /// <summary>Read out after an item from another list of the tree's <c>MoveGroup</c> moves after a row, with
+    /// <c>{0}</c> for the item, <c>{1}</c> for the row and <c>{2}</c> for the tree's label, as in "{0} moved to {2},
+    /// after {1}." Leave it null for the app's text for <see cref="TbStrings.TreeViewMovedToListAfter"/>.</summary>
+    public string? MovedToListAfter { get; init; }
+
+    /// <summary>Read out after an item from another list of the tree's <c>MoveGroup</c> moves into a row, with
+    /// <c>{0}</c> for the item, <c>{1}</c> for the row and <c>{2}</c> for the tree's label, as in "{0} moved to {2},
+    /// into {1}." Leave it null for the app's text for <see cref="TbStrings.TreeViewMovedToListInside"/>.</summary>
+    public string? MovedToListInside { get; init; }
+
     /// <summary>Names a row's rename box, with <c>{0}</c> for the row's text, as in "Rename {0}". Leave it null for the
     /// app's text for <see cref="TbStrings.TreeViewRename"/>.</summary>
     public string? Rename { get; init; }

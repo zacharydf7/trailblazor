@@ -50,6 +50,7 @@ import './field.js';
 import './field-slots.js';
 import './inert.js';
 import './mention-suggestions.js';
+import './move-group.js';
 import { forwardToo } from './pop-out.js';
 import './ribbon-key-tips.js';
 import './rich-text-find.js';

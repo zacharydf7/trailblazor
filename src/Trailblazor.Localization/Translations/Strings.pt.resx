@@ -2423,6 +2423,15 @@
   <data name="TreeView.RenameHint" xml:space="preserve">
     <value>F2 renomeia este item.</value>
   </data>
+  <data name="TreeView.MovedToListBefore" xml:space="preserve">
+    <value>{0} agora está em {2}, antes de {1}.</value>
+  </data>
+  <data name="TreeView.MovedToListAfter" xml:space="preserve">
+    <value>{0} agora está em {2}, depois de {1}.</value>
+  </data>
+  <data name="TreeView.MovedToListInside" xml:space="preserve">
+    <value>{0} agora está em {2}, dentro de {1}.</value>
+  </data>
   <data name="TreeSelect.Filter" xml:space="preserve">
     <value>Filtrar</value>
   </data>

@@ -55,12 +55,12 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
         HandleMoves.ChooseListAsync(List, Handle(item), item, list);
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle into the list labeled
-    /// <paramref name="list"/> in its group, a sortable list or a <c>TbDataGrid</c> with the same <c>MoveGroup</c>,
-    /// onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that reads it) to
-    /// land just before it, or onto the last half of that list's last item (onto the list itself when it's empty)
-    /// when <paramref name="before"/> is null, and waits for the app's answer. Throws when either list is disabled,
-    /// when no other list in its group has that label, or when the item <paramref name="before"/> isn't there.
-    /// </summary>
+    /// <paramref name="list"/> in its group, a sortable list, or a <c>TbDataGrid</c> or tree view with the same
+    /// <c>MoveGroup</c>, onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that
+    /// reads it; in a tree view, onto the top edge of the row with that text) to land just before it, or onto the last
+    /// half of that list's last item (onto the list itself when it's empty) when <paramref name="before"/> is null, and
+    /// waits for the app's answer. Throws when either list is disabled, when no other list in its group has that label,
+    /// or when the item <paramref name="before"/> isn't there.</summary>
     public Task DragToListAsync(string item, string list, string? before = null) => HandleMoves.DragToListAsync(scope,
         List.Locator("xpath=.."), List, List, Handle(item), item, list, before);
 
@@ -135,18 +135,20 @@ internal static class HandleMoves
                 + "has that label.");
         });
 
-    // Drags the handle from the list from into the list labeled label in its group, a sortable list or a grid's body,
-    // before the item or row named before or past the last one, and waits for the app's answer.
+    // Drags the handle, or a tree's row, from the list from into the list labeled label in its group, a sortable list,
+    // a grid's body or a tree, before the item or row named before or past the last one, and waits for the app's
+    // answer.
     public static async Task DragToListAsync(ILocator scope, ILocator ready, ILocator answers, ILocator from,
         ILocator trigger, string name, string label, string? before)
     {
         var quoted = Quote(label);
         var other = scope.Locator($"[data-part=list][data-sortable][aria-label={quoted}], "
-            + $"table[aria-label={quoted}] > tbody:is([data-sortable], [data-group])");
+            + $"table[aria-label={quoted}] > tbody:is([data-sortable], [data-group]), "
+            + $".tb-tree[data-group][aria-label={quoted}]");
         if (await other.CountAsync() is var found and not 1)
         {
-            throw new InvalidOperationException($"Expected one sortable list or grid labeled \"{label}\", but found "
-                + $"{found}.");
+            throw new InvalidOperationException($"Expected one sortable list, grid or tree labeled \"{label}\", but "
+                + $"found {found}.");
         }
 
         // Only another list of the item's group takes it.
@@ -156,6 +158,12 @@ internal static class HandleMoves
         {
             throw new InvalidOperationException($"\"{name}\" can't move to \"{label}\", which isn't another list of "
                 + "its group.");
+        }
+
+        if (await other.EvaluateAsync<bool>("list => list.classList.contains('tb-tree')"))
+        {
+            await DragToTreeAsync(ready, answers, trigger, other, name, label, before);
+            return;
         }
 
         // A grid's body is marked sortable only while its rows can move, and takes rows only then.
@@ -181,6 +189,30 @@ internal static class HandleMoves
 
         var (target, at) = named is not null ? (named, 0.25f)
             : await other.Locator(items).CountAsync() > 0 ? (other.Locator(items).Last, 0.75f) : (other, 0.5f);
+        await DragOntoAsync(ready, answers, trigger, target, at, alongSource: false, answered: true, name);
+    }
+
+    // Onto the top edge of the tree's row named before, or the bottom edge of its last row shown, where the tree's
+    // places send those edges, or onto an empty tree.
+    private static async Task DragToTreeAsync(ILocator ready, ILocator answers, ILocator trigger, ILocator tree,
+        string name, string label, string? before)
+    {
+        if (await tree.GetAttributeAsync("aria-disabled") == "true"
+            || await tree.GetAttributeAsync("data-move-positions") is null)
+        {
+            throw new InvalidOperationException($"\"{name}\" can't move to \"{label}\", because that tree is disabled "
+                + "or has no OnMove.");
+        }
+
+        var rows = tree.Locator("[role=treeitem][data-key]");
+        var named = before is null ? null : tree.Locator($"[role=treeitem][data-key][data-text={Quote(before)}]");
+        if (named is not null && await named.CountAsync() != 1)
+        {
+            throw new InvalidOperationException($"\"{label}\" has no row named \"{before}\".");
+        }
+
+        var (target, at) = named is not null ? (named, 0.1f)
+            : await rows.CountAsync() > 0 ? (rows.Last, 0.9f) : (tree, 0.5f);
         await DragOntoAsync(ready, answers, trigger, target, at, alongSource: false, answered: true, name);
     }
 

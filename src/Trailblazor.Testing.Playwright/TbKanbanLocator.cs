@@ -30,9 +30,9 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
         new("This board has lanes, so name the lane too, as CardsAsync(column, lane) or Cell(column, lane) do.");
 
     /// <summary>Moves the card named <paramref name="card"/> to the end of the list labeled <paramref name="list"/> in
-    /// the board's <c>MoveGroup</c>, such as a sortable list, a data grid or another column, through its handle's menu
-    /// as a user would, and waits for the app's answer. Throws when the board has no such card drawn or no other list
-    /// in the group has that label.</summary>
+    /// the board's <c>MoveGroup</c>, such as a sortable list, a data grid, another column or a tree view, through its
+    /// handle's menu as a user would, and waits for the app's answer. Throws when the board has no such card drawn or
+    /// no other list in the group has that label.</summary>
     public async Task MoveCardToListAsync(string card, string list)
     {
         var from = await ListOfAsync(card);
@@ -40,11 +40,11 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     }
 
     /// <summary>Drags the card named <paramref name="card"/> by its handle into the list labeled
-    /// <paramref name="list"/> in the board's <c>MoveGroup</c>, such as a sortable list, a data grid or another column,
-    /// onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that reads it) to land
-    /// just before it, or past that list's last item when <paramref name="before"/> is null, and waits for the app's
-    /// answer. Throws when the board has no such card drawn, when either list is disabled, when no other list in the
-    /// group has that label, or when the item <paramref name="before"/> isn't there.</summary>
+    /// <paramref name="list"/> in the board's <c>MoveGroup</c>, such as a sortable list, a data grid, another column or
+    /// a tree view, onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that
+    /// reads it) to land just before it, or past that list's last item when <paramref name="before"/> is null, and
+    /// waits for the app's answer. Throws when the board has no such card drawn, when either list is disabled, when no
+    /// other list in the group has that label, or when the item <paramref name="before"/> isn't there.</summary>
     public async Task DragCardToListAsync(string card, string list, string? before = null)
     {
         var from = await ListOfAsync(card);

@@ -65,16 +65,16 @@ public class TbSortableGroupTests : BunitContext
     }
 
     [Theory]
-    [InlineData("Book campsite", true, 0)]
-    [InlineData("Book campsite", false, 1)]
-    [InlineData(null, false, 1)]
-    public async Task Drop_ShouldPutTheItemWhereItWasDropped_WhenOnAnotherListOfTheGroup(string? target, bool before,
-        int expected)
+    [InlineData("Book campsite", TreeMovePosition.Before, 0)]
+    [InlineData("Book campsite", TreeMovePosition.After, 1)]
+    [InlineData(null, TreeMovePosition.After, 1)]
+    public async Task Drop_ShouldPutTheItemWhereItWasDropped_WhenOnAnotherListOfTheGroup(string? target,
+        TreeMovePosition position, int expected)
     {
         var cut = RenderBoard();
 
-        var check = await cut.InvokeAsync(() => Events(0).OnDragOverList("Pack food", "done", target, before));
-        await cut.InvokeAsync(() => Events(0).OnDropList("Pack food", "done", target, before));
+        var check = await cut.InvokeAsync(() => Events(0).OnDragOverList("Pack food", "done", target, position));
+        await cut.InvokeAsync(() => Events(0).OnDropList("Pack food", "done", target, position));
 
         Assert.True(check.Allowed);
         Assert.Equal(expected, _done.IndexOf("Pack food"));
@@ -89,8 +89,9 @@ public class TbSortableGroupTests : BunitContext
             ? MoveCheck.Refuse("Finish it first.") : MoveCheck.Allow);
         var cut = RenderBoard();
 
-        var check = await cut.InvokeAsync(() => Events(0).OnDragOverList("Pack food", "done", null, false));
-        await cut.InvokeAsync(() => Events(0).OnDropList("Pack food", "done", null, false));
+        var check = await cut.InvokeAsync(() => Events(0).OnDragOverList("Pack food", "done", null,
+            TreeMovePosition.After));
+        await cut.InvokeAsync(() => Events(0).OnDropList("Pack food", "done", null, TreeMovePosition.After));
 
         Assert.Equal(MoveCheck.Refuse("Finish it first."), check);
         Assert.Empty(_moves);
@@ -104,7 +105,8 @@ public class TbSortableGroupTests : BunitContext
         _doneDisabled = true;
         var cut = RenderBoard();
 
-        var check = await cut.InvokeAsync(() => Events(0).OnDragOverList("Pack food", "done", null, false));
+        var check = await cut.InvokeAsync(() => Events(0).OnDragOverList("Pack food", "done", null,
+            TreeMovePosition.After));
         await cut.InvokeAsync(() => Events(0).OnListKey("Pack food", "done"));
 
         Assert.False(check.Allowed);

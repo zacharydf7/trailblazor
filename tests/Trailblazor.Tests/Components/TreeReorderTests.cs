@@ -69,7 +69,7 @@ public class TreeReorderTests : BunitContext
         var cut = RenderPlaces(parameters => parameters.Add(tree => tree.CanMove, drop =>
         {
             asked.Add(drop);
-            return Task.FromResult(drop.Position == TreeMovePosition.Inside && drop.Target.Children is null
+            return Task.FromResult(drop.Position == TreeMovePosition.Inside && drop.Target is { Children: null }
                 ? MoveCheck.Refuse("Lakes can't hold places.") : MoveCheck.Allow);
         }));
 
@@ -79,7 +79,7 @@ public class TreeReorderTests : BunitContext
         Assert.Equal(MoveCheck.Refuse("Lakes can't hold places."), refused);
         Assert.Equal(MoveCheck.Allow, allowed);
         Assert.Equal(["Pass"], asked[0].Items.Select(place => place.Name));
-        Assert.Equal("Lake", asked[0].Target.Name);
+        Assert.Equal("Lake", asked[0].Target?.Name);
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public class TreeReorderTests : BunitContext
 
         var drop = Assert.Single(_drops);
         Assert.Equal(["Ridge", "South"], drop.Items.Select(place => place.Name));
-        Assert.Equal(("Pass", TreeMovePosition.After), (drop.Target.Name, drop.Position));
+        Assert.Equal(("Pass", TreeMovePosition.After), (drop.Target?.Name, drop.Position));
         announcer.WaitForAssertion(() =>
             Assert.Equal("2 items moved after Pass.", announcer.Find("[role=status] p").TextContent));
     }
@@ -151,7 +151,7 @@ public class TreeReorderTests : BunitContext
         await cut.InvokeAsync(() => Events().OnKey(key, move, false, false));
 
         var drop = Assert.Single(_drops);
-        Assert.Equal((target, position), (drop.Target.Name, drop.Position));
+        Assert.Equal((target, position), (drop.Target?.Name, drop.Position));
     }
 
     [Theory]
@@ -260,13 +260,13 @@ public class TreeReorderTests : BunitContext
     {
         var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 2)
             .Add(tree => tree.MovePositions, TreeMovePositions.Inside)
-            .Add(tree => tree.CanMove, (TreeMove<Place> drop) => Task.FromResult(drop.Target.Name == refused
+            .Add(tree => tree.CanMove, (TreeMove<Place> drop) => Task.FromResult(drop.Target?.Name == refused
                 ? MoveCheck.Refuse("Not there.") : MoveCheck.Allow)));
 
         await cut.InvokeAsync(() => Events().OnKey("6", move, false, false));
 
         var drop = Assert.Single(_drops);
-        Assert.Equal((target, TreeMovePosition.Inside), (drop.Target.Name, drop.Position));
+        Assert.Equal((target, TreeMovePosition.Inside), (drop.Target?.Name, drop.Position));
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public class TreeReorderTests : BunitContext
 
         await cut.InvokeAsync(() => Events().OnKey("3", "Outdent", false, false));
 
-        Assert.Equal("North", Assert.Single(_drops).Target.Name);
+        Assert.Equal("North", Assert.Single(_drops).Target?.Name);
     }
 
     [Fact]
@@ -287,7 +287,7 @@ public class TreeReorderTests : BunitContext
         var cut = RenderPlaces(parameters => parameters.Add(tree => tree.InitialExpandDepth, 2)
             .Add(tree => tree.MovePositions, TreeMovePositions.Inside)
             .Add(tree => tree.CanMove, (TreeMove<Place> drop) => Task.FromResult(
-                MoveCheck.Refuse($"{drop.Target.Name} is full."))));
+                MoveCheck.Refuse($"{drop.Target?.Name} is full."))));
 
         await cut.InvokeAsync(() => Events().OnKey("6", "MoveUp", false, false));
 
@@ -414,7 +414,7 @@ public class TreeReorderTests : BunitContext
             .Add(tree => tree.OnMove, (TreeMove<Place> drop) =>
             {
                 places.Remove(drop.Items[0]);
-                places.Insert(places.IndexOf(drop.Target), drop.Items[0]);
+                places.Insert(drop.Target is null ? places.Count : places.IndexOf(drop.Target), drop.Items[0]);
             }));
 
         await cut.Find(".tb-tree").TriggerEventAsync("ontbtreedrop",
@@ -443,7 +443,7 @@ public class TreeReorderTests : BunitContext
 
         var drop = Assert.Single(_drops);
         Assert.Equal(["Pass"], drop.Items.Select(place => place.Name));
-        Assert.Equal(("Lake", position), (drop.Target.Name, drop.Position));
+        Assert.Equal(("Lake", position), (drop.Target?.Name, drop.Position));
     }
 
     [Fact]
@@ -456,7 +456,7 @@ public class TreeReorderTests : BunitContext
         await tree.DragAfterAsync(["North", "Pass"], ["South"]);
 
         var drop = Assert.Single(_drops);
-        Assert.Equal(("Lake", TreeMovePosition.Before), (drop.Target.Name, drop.Position));
+        Assert.Equal(("Lake", TreeMovePosition.Before), (drop.Target?.Name, drop.Position));
     }
 
     [Fact]
@@ -538,7 +538,7 @@ public class TreeReorderTests : BunitContext
 
         var drop = Assert.Single(_drops);
         Assert.Equal([row[^1]], drop.Items.Select(place => place.Name));
-        Assert.Equal((target, position), (drop.Target.Name, drop.Position));
+        Assert.Equal((target, position), (drop.Target?.Name, drop.Position));
     }
 
     [Theory]
@@ -607,7 +607,7 @@ public class TreeReorderTests : BunitContext
 
         await cut.Tb().Tree("Places").MoveDownAsync("North");
 
-        Assert.Equal(("South", TreeMovePosition.After), (Assert.Single(_drops).Target.Name, _drops[0].Position));
+        Assert.Equal(("South", TreeMovePosition.After), (Assert.Single(_drops).Target?.Name, _drops[0].Position));
         Assert.Empty(selected);
     }
 
@@ -619,7 +619,7 @@ public class TreeReorderTests : BunitContext
 
         await cut.Tb().Tree("Places").MoveUpAsync("North", "Pass");
 
-        Assert.Equal(("Summit", TreeMovePosition.Inside), (Assert.Single(_drops).Target.Name, _drops[0].Position));
+        Assert.Equal(("Summit", TreeMovePosition.Inside), (Assert.Single(_drops).Target?.Name, _drops[0].Position));
     }
 
     [Fact]

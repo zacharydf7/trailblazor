@@ -4,12 +4,16 @@ namespace Trailblazor;
 /// <see cref="TbDataGrid{TItem}"/>, by dragging or with the keyboard. The component doesn't move the item; the app
 /// does, as <see cref="ApplyTo"/> shows.</summary>
 /// <param name="Item">The item being moved.</param>
-/// <param name="From">Its index before the move.</param>
+/// <param name="From">Its index before the move. For a row that leaves a <see cref="TbTreeView{TItem, TKey}"/>, its
+/// index among its siblings, the children of its parent row or the tree's roots. A tree whose items aren't nested
+/// lists, as with a <c>ParentKeySelector</c> or <c>TbTreeItem</c>s, can't use that index, so remove
+/// <paramref name="Item"/> itself rather than call <see cref="ApplyBetween"/>.</param>
 /// <param name="To">The index it ends up at, once the move is made.</param>
 public sealed record SortableMove<TItem>(TItem Item, int From, int To)
 {
     /// <summary>The <see cref="TbSortable{TItem}.ListId"/>, or a grid's <see cref="TbDataGrid{TItem}.MoveListId"/>,
-    /// of the list the item leaves, or null for a list without one.</summary>
+    /// of the list the item leaves, or null for a list without one. A row that leaves a tree view names the tree's
+    /// <see cref="TbTreeView{TItem, TKey}.MoveListId"/>.</summary>
     public string? FromList { get; init; }
 
     /// <summary>The <see cref="TbSortable{TItem}.ListId"/>, or a grid's <see cref="TbDataGrid{TItem}.MoveListId"/>,

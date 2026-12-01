@@ -34,7 +34,9 @@
             _steps.Remove(step);
         }
 
-        var at = _steps.IndexOf(move.Target) + (move.Position == TreeMovePosition.After ? 1 : 0);
+        // Target is null only for a move into an empty tree from another list of a MoveGroup, which goes to the end.
+        var at = move.Target is null ? _steps.Count
+            : _steps.IndexOf(move.Target) + (move.Position == TreeMovePosition.After ? 1 : 0);
         _steps.InsertRange(at, move.Items);
     }
 }

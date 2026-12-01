@@ -18,6 +18,7 @@
      data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
      data-virtual="@(Virtualize ? "" : null)" data-rows="@(Virtualize ? _rows.Count : null)"
      data-move-positions="@(OnMove.HasDelegate ? MovePositions.ToAttribute() : null)"
+     data-group="@MoveGroup" data-list-id="@MoveListId"
      data-follows-focus="@(FollowsFocus ? "" : null)" data-no-typeahead="@(TypeAhead ? null : "")"
      data-row-size="@(Virtualize ? RowSize : null)"
      style="@(Virtualize ? Styles.Join($"--_tb-tree-row-size: {RowSize}px", Style) : Style)"

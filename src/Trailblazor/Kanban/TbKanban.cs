@@ -91,7 +91,8 @@ public partial class TbKanban<TItem> : ISortableBoard
     /// apply every move with <see cref="SortableMove{TItem}.ApplyBetween"/>. The board's limits still hold: a card that
     /// comes in counts toward its column's <see cref="KanbanColumn{TItem}.Limit"/>, and one that leaves counts against
     /// its <see cref="KanbanColumn{TItem}.MinLimit"/>. The lists must have the same item type. Needs a
-    /// <see cref="MoveListId"/>.</summary>
+    /// <see cref="MoveListId"/>. A <see cref="TbTreeView{TItem, TKey}"/> with that <c>MoveGroup</c> is a list of the
+    /// group too, which checks and raises a card moved into it as a <see cref="TreeMove{TItem}"/>.</summary>
     [Parameter]
     public string? MoveGroup { get; set; }
 

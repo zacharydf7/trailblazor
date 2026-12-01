@@ -150,7 +150,7 @@ public class TbKanbanMoveGroupTests : BunitContext
         var cut = RenderLists();
 
         var check = await cut.InvokeAsync(() => Events("Doing").OnDragOverList("Fix the footbridge", "backlog", null,
-            false));
+            TreeMovePosition.After));
         await cut.Tb().Kanban().MoveCardToListAsync("Fix the footbridge", "Backlog");
 
         Assert.Equal(MoveCheck.Refuse("The backlog takes new work only."), check);
@@ -170,7 +170,7 @@ public class TbKanbanMoveGroupTests : BunitContext
         var cut = RenderLists();
 
         var check = await cut.InvokeAsync(() => Events("Backlog").OnDragOverList("Order gravel", "board/todo", null,
-            false));
+            TreeMovePosition.After));
         await cut.Tb().Sortable("Backlog").MoveToListAsync("Order gravel", "To do");
 
         Assert.Equal(MoveCheck.Refuse("Plan it before it joins the board."), check);
@@ -212,7 +212,7 @@ public class TbKanbanMoveGroupTests : BunitContext
         var cut = RenderLists();
 
         var check = await cut.InvokeAsync(() => Events("To do").OnDragOverList("Clear the ridge path", "backlog",
-            null, false));
+            null, TreeMovePosition.After));
         await cut.Tb().Kanban().MoveCardToListAsync("Clear the ridge path", "Backlog");
 
         Assert.Equal(MoveCheck.Refuse("To do can't go under its minimum of 2."), check);

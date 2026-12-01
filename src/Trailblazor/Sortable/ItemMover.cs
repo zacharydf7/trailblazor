@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Components;
 namespace Trailblazor;
 
 // Asks whether a move is allowed, has the app make it, and says what happened, for TbSortable and the data grid's rows,
-// within a list or to another list of their group. refused hears each move the app's CanMove turns down.
+// within a list or to another list of their group, and for a tree view's rows that go to another list. refused hears
+// each move the app's CanMove turns down.
 internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer localizer, Action? refused = null)
 {
     private bool _moving;
@@ -39,7 +40,31 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
     // Whether the item at index from may move to index to of into, as into's canMove decides.
     public static async Task<MoveCheck> CheckAsync(IReadOnlyList<TItem> items, int from, string? fromList,
         IReadOnlyList<TItem> into, int to, string? toList, Func<SortableMove<TItem>, Task<MoveCheck>>? canMove) =>
-        !Fits(items, from, into, to) ? new(false) : await AskAsync(items, from, fromList, to, toList, canMove);
+        !Fits(items, from, into, to) ? new(false) : await AskAsync(items[from], from, fromList, to, toList, canMove);
+
+    // Whether the item at index from may move to spot in another list of the group, as that list decides, unless keeps,
+    // the reason the item's own board holds it, refuses it first.
+    public static Task<MoveCheck> CheckAsync(IReadOnlyList<TItem> items, int from, string? fromList,
+        IMoveList<TItem> to, MoveSpot spot, string? keeps)
+    {
+        if (!to.TakesItems || from < 0 || from >= items.Count)
+        {
+            return Task.FromResult(new MoveCheck(false));
+        }
+
+        return to switch
+        {
+            IFlatMoveList<TItem> flat when SlotIn(flat, spot) is { } at =>
+                CheckAsync(items, from, fromList, flat.MoveItems, at, flat.ListId, Refusing(keeps) ?? flat.CanMove),
+            ITreeMoveList<TItem> tree when tree.MoveTo(items[from], fromList, spot) is { } move =>
+                AskTreeAsync(tree, move, keeps),
+            _ => Task.FromResult(new MoveCheck(false)),
+        };
+    }
+
+    // A CanMove that refuses every move for the reason given, or null for none.
+    private static Func<SortableMove<TItem>, Task<MoveCheck>>? Refusing(string? reason) =>
+        reason is null ? null : _ => Task.FromResult(MoveCheck.Refuse(reason));
 
     // Within a list the item must move and stay among its items; another list also takes it just past its last item.
     private static bool Fits(IReadOnlyList<TItem> items, int from, IReadOnlyList<TItem> into, int to)
@@ -48,10 +73,14 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
         return from >= 0 && from < items.Count && to >= 0 && to <= LastSlot(into, within) && !(within && from == to);
     }
 
-    private static async Task<MoveCheck> AskAsync(IReadOnlyList<TItem> items, int from, string? fromList, int to,
-        string? toList, Func<SortableMove<TItem>, Task<MoveCheck>>? canMove) =>
+    private static async Task<MoveCheck> AskAsync(TItem item, int from, string? fromList, int to, string? toList,
+        Func<SortableMove<TItem>, Task<MoveCheck>>? canMove) =>
         canMove is null ? MoveCheck.Allow
-            : await canMove(new(items[from], from, to) { FromList = fromList, ToList = toList });
+            : await canMove(new(item, from, to) { FromList = fromList, ToList = toList });
+
+    private static Task<MoveCheck> AskTreeAsync(ITreeMoveList<TItem> tree, TreeMove<TItem> move, string? keeps) =>
+        keeps is not null ? Task.FromResult(MoveCheck.Refuse(keeps))
+            : tree.CanMove?.Invoke(move) ?? Task.FromResult(MoveCheck.Allow);
 
     public Task<bool> MoveAsync(Func<IReadOnlyList<TItem>> items, int from, int to,
         Func<SortableMove<TItem>, Task<MoveCheck>>? canMove, EventCallback<SortableMove<TItem>> onMove,
@@ -59,13 +88,74 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
         MoveAsync(items, from, list, items, to, list, canMove, onMove, (item, count) => string.Format(
             CultureInfo.CurrentCulture, moved ?? localizer[TbStrings.SortableMoved], text(item), to + 1, count));
 
-    // True when the move was made. A move asked for while another runs, such as a held key's repeats, is dropped,
-    // so the app isn't asked again about a list that is about to change. items and into read the lists as they are
-    // now; the same function for both means the item stays in its list. said builds the announcement from the
-    // item and the number of items in the list it went to.
-    public async Task<bool> MoveAsync(Func<IReadOnlyList<TItem>> items, int from, string? fromList,
+    // True when the move was made. items and into read the lists as they are now; the same function for both means the
+    // item stays in its list. said builds the announcement from the item and the number of items in the list it went
+    // to.
+    public Task<bool> MoveAsync(Func<IReadOnlyList<TItem>> items, int from, string? fromList,
         Func<IReadOnlyList<TItem>> into, int to, string? toList, Func<SortableMove<TItem>, Task<MoveCheck>>? canMove,
         EventCallback<SortableMove<TItem>> onMove, Func<TItem, int, string> said)
+    {
+        var within = items == into;
+        IReadOnlyList<TItem> Into() => within ? items() : into();
+        return RunAsync(items, from, _ => Fits(items(), from, Into(), to),
+            item => AskAsync(item, from, fromList, to, toList, canMove), async item =>
+            {
+                var count = Into().Count + (within ? 0 : 1);
+                await onMove.InvokeAsync(new(item, from, to) { FromList = fromList, ToList = toList });
+                return said(item, count);
+            });
+    }
+
+    // Moves the item at from to spot in another list of the group, as that list's CanMove decides unless keeps, the
+    // reason the item's own board holds it, refuses it first; reads out where it went, and has that list draw it. True
+    // when the move was made.
+    public async Task<bool> TransferAsync(Func<IReadOnlyList<TItem>> items, int from, string? fromList,
+        IMoveList<TItem> to, MoveSpot spot, string? keeps, bool follow, Func<TItem, string> text, string? movedToList)
+    {
+        var before = items();
+        if (!to.TakesItems || from < 0 || from >= before.Count)
+        {
+            return false;
+        }
+
+        var item = before[from];
+        switch (to)
+        {
+            case IFlatMoveList<TItem> flat when SlotIn(flat, spot) is { } at:
+                if (!await MoveAsync(items, from, fromList, () => flat.MoveItems, at, flat.ListId,
+                    Refusing(keeps) ?? flat.CanMove, flat.OnMove, (moved, count) => string.Format(
+                        CultureInfo.CurrentCulture, movedToList ?? localizer[TbStrings.SortableMovedToList],
+                        text(moved), at + 1, count, flat.MoveLabel)))
+                {
+                    return false;
+                }
+
+                await flat.TookAsync(item, at, follow);
+                return true;
+            case ITreeMoveList<TItem> tree:
+                if (!await RunAsync(items, from, candidate => tree.MoveTo(candidate, fromList, spot) is not null,
+                    candidate => AskTreeAsync(tree, tree.MoveTo(candidate, fromList, spot)!, keeps), async candidate =>
+                    {
+                        var said = tree.Said(spot, text(candidate));
+                        await tree.OnMove.InvokeAsync(tree.MoveTo(candidate, fromList, spot)!);
+                        return said;
+                    }))
+                {
+                    return false;
+                }
+
+                await tree.TookAsync(item, spot, follow);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    // The steps every move takes. A move asked for while another runs, such as a held key's repeats, is dropped, so the
+    // app isn't asked again about a list that is about to change. fits says whether the item still has its place, ask
+    // returns what the app's CanMove says, and make raises OnMove and returns what is read out.
+    private async Task<bool> RunAsync(Func<IReadOnlyList<TItem>> items, int from, Func<TItem, bool> fits,
+        Func<TItem, Task<MoveCheck>> ask, Func<TItem, Task<string>> make)
     {
         var before = items();
         if (_moving || from < 0 || from >= before.Count)
@@ -76,14 +166,13 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
         _moving = true;
         try
         {
-            var within = items == into;
             var item = before[from];
-            if (!Fits(before, from, within ? before : into(), to))
+            if (!fits(item))
             {
                 return false;
             }
 
-            var check = await AskAsync(before, from, fromList, to, toList, canMove);
+            var check = await ask(item);
             if (!check.Allowed)
             {
                 if (check.Reason is { } reason)
@@ -95,18 +184,14 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
                 return false;
             }
 
-            // The app can change or replace either list while CanMove runs, and then the indexes may no longer fit.
+            // The app can change or replace either list while CanMove runs, and then the move may no longer fit.
             var now = items();
-            var target = within ? now : into();
-            if (from >= now.Count || to > LastSlot(target, within)
-                || !EqualityComparer<TItem>.Default.Equals(now[from], item))
+            if (from >= now.Count || !EqualityComparer<TItem>.Default.Equals(now[from], item) || !fits(item))
             {
                 return false;
             }
 
-            var count = target.Count + (within ? 0 : 1);
-            await onMove.InvokeAsync(new(item, from, to) { FromList = fromList, ToList = toList });
-            announcer.Polite(said(item, count));
+            announcer.Polite(await make(item));
             return true;
         }
         finally
@@ -115,30 +200,11 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
         }
     }
 
-    // Moves the item at from to slot at of another list of the group, as canMove decides, which is that list's CanMove
-    // unless the item's board holds it first, reads out that list's name with the item's place there, and has that
-    // list draw the item. True when the move was made.
-    public async Task<bool> TransferAsync(Func<IReadOnlyList<TItem>> items, int from, string? fromList,
-        IMoveList<TItem> to, Func<SortableMove<TItem>, Task<MoveCheck>>? canMove, int at, bool follow,
-        Func<TItem, string> text, string? movedToList)
-    {
-        var before = items();
-        if (!to.TakesItems || from < 0 || from >= before.Count)
-        {
-            return false;
-        }
-
-        var item = before[from];
-        if (!await MoveAsync(items, from, fromList, () => to.MoveItems, at, to.ListId, canMove, to.OnMove,
-            (moved, count) => string.Format(CultureInfo.CurrentCulture,
-                movedToList ?? localizer[TbStrings.SortableMovedToList], text(moved), at + 1, count, to.MoveLabel)))
-        {
-            return false;
-        }
-
-        await to.TookAsync(item, at, follow);
-        return true;
-    }
+    // A flat list's index for spot: Left and Right give it, and otherwise it's beside the target, which a flat list
+    // can't go into.
+    private static int? SlotIn(IFlatMoveList<TItem> list, MoveSpot spot) => spot.Slot
+        ?? (spot.Position == TreeMovePosition.Inside ? null
+            : list.SlotOf(spot.TargetId, spot.Position == TreeMovePosition.Before));
 
     private static int LastSlot(IReadOnlyList<TItem> into, bool within) => within ? into.Count - 1 : into.Count;
 }

@@ -26,8 +26,10 @@
     {
         var days = move.Items.Any(stop => stop.Children is not null);
         var inside = move.Position == TreeMovePosition.Inside;
-        var amongDays = move.Target.Children is not null != inside;
-        return Task.FromResult(inside && move.Target.Children is null ? MoveCheck.Refuse("A stop can't hold stops.")
+        // Target is null only for a move into an empty tree from another list of a MoveGroup, which goes among days.
+        var amongDays = move.Target is null || move.Target.Children is not null != inside;
+        return Task.FromResult(inside && move.Target is { Children: null }
+            ? MoveCheck.Refuse("A stop can't hold stops.")
             : days && !amongDays ? MoveCheck.Refuse("A day can't go inside a day.")
             : !days && amongDays ? MoveCheck.Refuse("A stop belongs in a day.")
             : MoveCheck.Allow);
@@ -40,13 +42,11 @@
             ListOf(stop).Remove(stop);
         }
 
-        var into = move.Position == TreeMovePosition.Inside ? move.Target.Children! : ListOf(move.Target);
-        var at = move.Position switch
-        {
-            TreeMovePosition.Before => into.IndexOf(move.Target),
-            TreeMovePosition.After => into.IndexOf(move.Target) + 1,
-            _ => into.Count,
-        };
+        var target = move.Target;
+        var into = target is null ? _plan
+            : move.Position == TreeMovePosition.Inside ? target.Children! : ListOf(target);
+        var at = target is null || move.Position == TreeMovePosition.Inside ? into.Count
+            : into.IndexOf(target) + (move.Position == TreeMovePosition.After ? 1 : 0);
         into.InsertRange(at, move.Items);
     }
 
