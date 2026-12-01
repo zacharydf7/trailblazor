@@ -61,7 +61,7 @@ public class DocsHeadingTests : DocsTest
         };
 
         // A demo's headings belong to the example, not to the page.
-        var own = headings.Where(heading => heading.Closest(".docs-example__demo") is null).ToList();
+        var own = headings.Where(heading => heading.Closest(".docs-example__demo, .docs-demo") is null).ToList();
         Assert.NotEmpty(own);
         Assert.All(own, heading => Assert.EndsWith($"#{heading.Id}",
             heading.NextElementSibling is { ClassName: "docs-heading__link" } link ? link.GetAttribute("href") : ""));

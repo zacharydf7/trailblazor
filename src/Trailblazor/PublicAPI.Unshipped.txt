@@ -1521,6 +1521,7 @@ Trailblazor.Palette.<Clone>$() -> Trailblazor.Palette!
 Trailblazor.Palette.Equals(Trailblazor.Palette? other) -> bool
 Trailblazor.Palette.CheckContrast() -> System.Collections.Generic.IReadOnlyList<Trailblazor.ContrastProblem!>!
 Trailblazor.Palette.Name.get -> string!
+Trailblazor.Palette.ToCss() -> string!
 Trailblazor.Palette.Palette(string! name) -> void
 override Trailblazor.Palette.Equals(object? obj) -> bool
 override Trailblazor.Palette.GetHashCode() -> int

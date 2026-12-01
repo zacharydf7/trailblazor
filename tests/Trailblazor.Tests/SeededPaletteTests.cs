@@ -140,7 +140,33 @@ public partial class SeededPaletteTests
         var primary = palette.Tokens.Single(token => token.Name == "--tb-color-primary");
         Assert.Equal(new OklchColor(0.69, 0.164, 30), primary.Dark with { L = Math.Round(primary.Dark.L, 3),
             C = Math.Round(primary.Dark.C, 3) });
-        Assert.DoesNotContain(palette.Tokens, token => token.Name.Contains("secondary"));
+    }
+
+    [Fact]
+    public void Tokens_ShouldTakeTheStylesheetsSecondary_WhenNoSecondaryIsSeeded()
+    {
+        var palette = Seeded(new() { Primary = "oklch(0.5 0.2 30)" });
+        var block = Regex.Match(Css, @":where\(:root\),\s*\[data-tb-palette=""graphite""\] \{(.*?)\}",
+            RegexOptions.Singleline).Groups[1].Value;
+
+        var declared = Regex.Match(block, @"--tb-color-secondary: light-dark\((.+?), (.+?)\);");
+        var secondary = palette.Tokens.Single(token => token.Name == "--tb-color-secondary");
+        Assert.Equal((Resolve(declared.Groups[1].Value), Resolve(declared.Groups[2].Value)),
+            (secondary.Light.ToCss(), secondary.Dark.ToCss()));
+        Assert.Contains(palette.Tokens, token => token.Name == "--tb-color-on-secondary");
+    }
+
+    [Fact]
+    public void Tokens_ShouldPairTheSeededDarkSecondaryWithTheStylesheetsLightOne_WhenOnlySecondaryDarkIsSeeded()
+    {
+        var palette = Seeded(new() { Primary = "oklch(0.5 0.2 30)", SecondaryDark = "oklch(0.7 0.15 140)" });
+        var block = Regex.Match(Css, @":where\(:root\),\s*\[data-tb-palette=""graphite""\] \{(.*?)\}",
+            RegexOptions.Singleline).Groups[1].Value;
+
+        var declared = Regex.Match(block, @"--tb-color-secondary: light-dark\((.+?), (.+?)\);");
+        var secondary = palette.Tokens.Single(token => token.Name == "--tb-color-secondary");
+        Assert.Equal(Resolve(declared.Groups[1].Value), secondary.Light.ToCss());
+        Assert.NotEqual(Resolve(declared.Groups[2].Value), secondary.Dark.ToCss());
     }
 
     [Fact]

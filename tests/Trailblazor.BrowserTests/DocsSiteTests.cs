@@ -96,7 +96,8 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         {
             "", "components/dialog", "components/form", "components/select", "components/tree-view",
             "components/data-grid/api", "preview/tree-view/many-rows", "guides/getting-started", "guides/forms",
-            "guides/accessibility", "guides/wrapping", "guides/theming", "guides/palettes", "guides/security",
+            "guides/accessibility", "guides/wrapping", "guides/theming", "guides/palettes", "guides/theme-studio",
+            "guides/security",
             "guides/spacing", "guides/browser", "guides/testing", "guides/migrating-tests",
             "guides/announcements", "guides/rich-text", "guides/icons", "guides/localization", "guides/right-to-left",
             "guides/telemetry", "guides/analyzers", "guides/upgrading", "guides/plain-and-helpers",
@@ -166,6 +167,42 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
             Assert.True(response.Ok, $"{address} didn't load.");
             Assert.NotNull((await response.JsonAsync())?.GetProperty("$description"));
         }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ThemeStudio_ShouldRestyleOnlyThePreviewAndRestoreItFromTheLink_WhenASeedChanges(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "guides/theme-studio");
+        var primary = page.GetByRole(AriaRole.Textbox, new() { Name = "Primary", Exact = true });
+        var region = page.GetByRole(AriaRole.Group, new() { Name = "Theme preview" });
+        var save = region.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).First;
+        var share = region.GetByRole(AriaRole.Button, new() { Name = "Share", Exact = true }).First;
+        const string Background = "element => getComputedStyle(element).backgroundColor";
+        const string SitePrimary = "main => getComputedStyle(main).getPropertyValue('--tb-color-primary')";
+        const string Secondary = "element => getComputedStyle(element).getPropertyValue('--tb-color-secondary')";
+        var before = await save.EvaluateAsync<string>(Background);
+        var site = await page.Locator("#main").EvaluateAsync<string>(SitePrimary);
+
+        await primary.FillAsync("#b91c1c");
+        await primary.PressAsync("Enter");
+
+        await Expect(save).Not.ToHaveCSSAsync("background-color", before);
+        await Expect(page).ToHaveURLAsync(new Regex(@"/guides/theme-studio/?\?pr=b91c1c$"));
+        Assert.Equal(site, await page.Locator("#main").EvaluateAsync<string>(SitePrimary));
+        var after = await save.EvaluateAsync<string>(Background);
+        await page.ReloadAsync();
+        await Expect(primary).ToHaveValueAsync("#b91c1c");
+        await Expect(save).ToHaveCSSAsync("background-color", after);
+
+        // With no secondary seed, the preview keeps the stylesheet's secondary whatever palette the site shows.
+        var (secondary, shareBefore) = (await region.EvaluateAsync<string>(Secondary),
+            await share.EvaluateAsync<string>(Background));
+        var siteSecondary = await page.Locator("#main").EvaluateAsync<string>(Secondary);
+        await page.Tb().Select("Palette").ChooseAsync("Rose");
+        await Expect(page.Locator("html")).ToHaveAttributeAsync("data-tb-palette", "rose");
+        Assert.NotEqual(siteSecondary, await page.Locator("#main").EvaluateAsync<string>(Secondary));
+        Assert.Equal(secondary, await region.EvaluateAsync<string>(Secondary));
+        Assert.Equal(shareBefore, await share.EvaluateAsync<string>(Background));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

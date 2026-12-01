@@ -26,9 +26,12 @@ public static class GuideCatalog
             "What components do for assistive technology, what your app must do, and what has and hasn't been tested."),
         new("guides/theming", "Theming", "Light and dark, palettes, density, and changing any design token.")
         {
-            Api = [typeof(TbPaletteStyle), typeof(ContrastProblem)],
+            Api = [typeof(Palette), typeof(PaletteSeeds), typeof(TbPaletteStyle), typeof(ContrastProblem)],
         },
         new("guides/palettes", "Palettes", "Every built-in palette on real components, in light and dark."),
+        new("guides/theme-studio", "Theme studio",
+            "Build a palette from seed colors, see it on real components, check its contrast, and copy it as C# "
+                + "or CSS."),
         new("guides/spacing", "Spacing",
             "Pad, space and push apart your own markup with tb-* classes on the components' spacing scale, hold bars "
                 + "in view with tb-sticky-*, and hide content by breakpoint with tb-hide-*."),

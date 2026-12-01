@@ -307,7 +307,9 @@
         <TbText>
             Pick a color to see it as the primary, with the hover, pressed, selected and focus colors that follow from
             it, then copy the CSS. If the color is too light for readable text on it in light mode, or too dark in dark
-            mode, it is darkened or lightened just that far; otherwise it is used as picked.
+            mode, it is darkened or lightened just that far; otherwise it is used as picked. To set the secondary,
+            neutral and status colors too, with corners, font, density and a contrast check, open the
+            <a href="guides/theme-studio">theme studio</a>.
         </TbText>
         <TbColorPicker Label="Brand color" @bind-Value="_brand" class="docs-demo" />
         <div class="docs-brand-preview docs-demo" style="@($"--tb-color-primary: {BrandPrimary}")">
@@ -366,7 +368,7 @@
             neutral tone, keeping the built-in grays' lightness in both modes. <code>PrimaryDark</code>,
             <code>Secondary</code> and <code>SecondaryDark</code> are optional, and so are the status colors
             <code>Success</code>, <code>Warning</code>, <code>Danger</code> and <code>Info</code> and their dark forms;
-            a status color left out keeps the stylesheet's. When a dark color is left out, Trailblazor uses a lighter
+            a secondary or status color left out keeps the stylesheet's. When a dark color is left out, Trailblazor uses a lighter
             form of the light one, except for a warning: choose a light warning that takes dark text, as amber does, and
             it serves dark mode too. <code>Chart</code> gives up to eight colors for a chart's series, in order, and
             <code>ChartDark</code> their dark forms, as <a href="#chart-colors">Chart colors</a> explains. Each seed
@@ -424,6 +426,16 @@
             <code>SetPaletteAsync</code> comes back from the first paint, since the theme script keeps its CSS.
         </TbText>
         <CodeBlock Label="MainLayout.razor" Code="@StandalonePalette" />
+        <TbText>
+            <code>Palette.ToCss()</code> returns a seeded palette's CSS, the same CSS <code>TbPaletteStyle</code>
+            writes, so a small tool or a test can write it to a stylesheet of your own. The
+            <a href="guides/theme-studio">theme studio</a> exports it too. Link the stylesheet in
+            <code>index.html</code> after Trailblazor's, remove the palette's <code>TbPaletteStyle</code>, and set the
+            palette by name alone: <code>new Palette("brand")</code>, without seeds. The theme script's attributes set
+            the first paint's palette and density, so give it <code>data-palette="brand"</code> too, and
+            <code>data-density="compact"</code> for a compact app.
+        </TbText>
+        <CodeBlock Label="SavePaletteCss.cs and index.html" Code="@SavePaletteCss" />
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Check a palette's contrast</TbText>
         <TbText>
@@ -670,6 +682,8 @@
         </div>
 
         <DocsHeading Id="api" Text="API" Class="docs-section" />
+        <ApiTable Type="typeof(Palette)" />
+        <ApiTable Type="typeof(PaletteSeeds)" />
         <ApiTable Type="typeof(TbPaletteStyle)" />
         <ApiTable Type="typeof(ContrastProblem)" />
 
@@ -677,6 +691,10 @@
         <ul>
             <li>
                 <a href="guides/palettes">Palettes</a>: every built-in palette on real components, in light and dark.
+            </li>
+            <li>
+                <a href="guides/theme-studio">Theme studio</a>: build a palette from seed colors, check its contrast and
+                copy it.
             </li>
             <li><a href="guides/spacing">Spacing</a>: the spacing scale and its utility classes.</li>
             <li>
@@ -940,6 +958,18 @@
         }
         <TbRoot />
         @Body
+        """;
+
+    private const string SavePaletteCss = """
+        // SavePaletteCss.cs, run once the seeds change
+        var brand = new Palette("brand") { Seeds = new() { Primary = "#1F5FAD", Neutral = "#5B6472" } };
+        File.WriteAllText("wwwroot/css/brand-palette.css", brand.ToCss());
+
+        <!-- index.html, after Trailblazor's stylesheet, and the theme script naming the palette -->
+        <link rel="stylesheet" href="css/brand-palette.css" />
+        <script src="_content/Trailblazor/theme-head.js"
+            data-mode="system" data-palette="brand"
+            data-density="comfortable" data-remember="true"></script>
         """;
 
     private const string CheckContrast = """

@@ -34,7 +34,8 @@ public sealed record PaletteSeeds
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? Secondary { get => _secondary; init => _secondary = Checked(value); }
 
-    /// <summary>The secondary color in dark mode. Defaults to a lighter form of <see cref="Secondary"/>.</summary>
+    /// <summary>The secondary color in dark mode. Defaults to a lighter form of <see cref="Secondary"/>, or the
+    /// stylesheet's dark secondary when <see cref="Secondary"/> isn't set.</summary>
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? SecondaryDark { get => _secondaryDark; init => _secondaryDark = Checked(value); }
 
@@ -48,7 +49,8 @@ public sealed record PaletteSeeds
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? Success { get => _success; init => _success = Checked(value); }
 
-    /// <summary>The success color in dark mode. Defaults to a lighter form of <see cref="Success"/>.</summary>
+    /// <summary>The success color in dark mode. Defaults to a lighter form of <see cref="Success"/>, or the
+    /// stylesheet's dark success color when <see cref="Success"/> isn't set.</summary>
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? SuccessDark { get => _successDark; init => _successDark = Checked(value); }
 
@@ -58,7 +60,7 @@ public sealed record PaletteSeeds
     public string? Warning { get => _warning; init => _warning = Checked(value); }
 
     /// <summary>The warning color in dark mode. Defaults to <see cref="Warning"/>, which takes dark text in both
-    /// modes.</summary>
+    /// modes, or the stylesheet's amber when <see cref="Warning"/> isn't set.</summary>
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? WarningDark { get => _warningDark; init => _warningDark = Checked(value); }
 
@@ -67,7 +69,8 @@ public sealed record PaletteSeeds
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? Danger { get => _danger; init => _danger = Checked(value); }
 
-    /// <summary>The danger color in dark mode. Defaults to a lighter form of <see cref="Danger"/>.</summary>
+    /// <summary>The danger color in dark mode. Defaults to a lighter form of <see cref="Danger"/>, or the
+    /// stylesheet's dark danger color when <see cref="Danger"/> isn't set.</summary>
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? DangerDark { get => _dangerDark; init => _dangerDark = Checked(value); }
 
@@ -76,7 +79,8 @@ public sealed record PaletteSeeds
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? Info { get => _info; init => _info = Checked(value); }
 
-    /// <summary>The info color in dark mode. Defaults to a lighter form of <see cref="Info"/>.</summary>
+    /// <summary>The info color in dark mode. Defaults to a lighter form of <see cref="Info"/>, or the stylesheet's
+    /// dark info color when <see cref="Info"/> isn't set.</summary>
     /// <exception cref="ArgumentException">The value isn't a hex or <c>oklch()</c> color.</exception>
     public string? InfoDark { get => _infoDark; init => _infoDark = Checked(value); }
 

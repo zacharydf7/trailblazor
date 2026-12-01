@@ -32,6 +32,17 @@ public sealed record Palette
         ? throw new InvalidOperationException($"Palette {Name} has no seeds to check.")
         : [.. SeededPalette.Build(this).ContrastProblems()];
 
+    /// <summary>The palette's CSS: a rule for its <c>data-tb-palette</c> name, with each color's light and dark value,
+    /// in Trailblazor's palette layer. It's the CSS <see cref="TbThemeHead"/> and <see cref="TbPaletteStyle"/> write.
+    /// Save it to a stylesheet of your own, such as a standalone WebAssembly app's, to color the page from its first
+    /// paint.</summary>
+    /// <exception cref="InvalidOperationException">The palette has no <see cref="Seeds"/>.</exception>
+    /// <exception cref="ArgumentException">The seeds give more <see cref="PaletteSeeds.ChartDark"/> colors than
+    /// <see cref="PaletteSeeds.Chart"/> ones.</exception>
+    public string ToCss() => Seeds is null
+        ? throw new InvalidOperationException($"Palette {Name} has no seeds to write CSS from.")
+        : SeededPalette.Build(this).ToCss();
+
     /// <summary>Near-monochrome grays with ink-colored primary actions and a blue secondary. The default.</summary>
     public static Palette Graphite { get; } = new("graphite");
 

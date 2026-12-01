@@ -1,0 +1,127 @@
+@* The theme studio's preview: real components in the states a theme colors. *@
+<div class="docs-studio__preview">
+    <TbStack Gap="3">
+        <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Actions</TbText>
+        <TbStack Row Gap="2" Wrap>
+            <TbButton>Save</TbButton>
+            <TbButton Variant="Variant.Soft">Preview</TbButton>
+            <TbButton Tone="Tone.Neutral" Variant="Variant.Outlined">Cancel</TbButton>
+            <TbButton Tone="Tone.Secondary">Share</TbButton>
+            <TbButton Tone="Tone.Danger" Variant="Variant.Soft">Delete</TbButton>
+            <TbButton Disabled>Publish</TbButton>
+        </TbStack>
+        <TbStack Row Gap="4" Align="Align.Center" Wrap>
+            <TbBadge Count="3">
+                <TbButton Variant="Variant.Outlined" aria-label="Review changes, 3 unsaved">Review changes</TbButton>
+            </TbBadge>
+            <TbAvatar Name="Ana Ruiz" />
+            <TbText>Read the <TbLink Href="guides/theming">theming guide</TbLink>.</TbText>
+        </TbStack>
+        <TbToggleGroup @bind-Value="_view" AriaLabel="Map view">
+            <TbToggleItem Value="@("Trails")" Text="Trails" />
+            <TbToggleItem Value="@("Satellite")" Text="Satellite" />
+            <TbToggleItem Value="@("Terrain")" Text="Terrain" />
+        </TbToggleGroup>
+        <TbPagination @bind-Page="_page" PageCount="8" AriaLabel="Trail reports" />
+    </TbStack>
+
+    <TbStack Gap="3">
+        <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Fields</TbText>
+        <TbTextField Label="Project name" @bind-Value="_projectName" />
+        <TbTextField Label="Owner email" @bind-Value="_ownerEmail" Invalid HelperText="Enter a whole email address." />
+        <TbTextField Label="Region" Value="@("North ridge")" Disabled />
+        <TbSelect Label="Difficulty" @bind-Value="_difficulty">
+            <TbOption Value="@("Easy")">Easy</TbOption>
+            <TbOption Value="@("Moderate")">Moderate</TbOption>
+            <TbOption Value="@("Hard")" Disabled>Hard</TbOption>
+        </TbSelect>
+        <TbSlider Label="Map brightness" @bind-Value="_brightness" ShowValue />
+    </TbStack>
+
+    <TbStack Gap="3">
+        <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Choices</TbText>
+        <TbStack Row Gap="4" Wrap>
+            <TbCheckbox Label="Share with team" @bind-Value="_share" />
+            <TbCheckbox Label="Archive" Value="false" Disabled />
+            <TbSwitch Label="Notifications" @bind-Value="_notify" />
+        </TbStack>
+        <TbRadioGroup Label="Map style" @bind-Value="_style">
+            <TbRadio Value="@("Topographic")" Text="Topographic" />
+            <TbRadio Value="@("Plain")" Text="Plain" />
+            <TbRadio Value="@("Printed")" Text="Printed" Disabled />
+        </TbRadioGroup>
+        <TbRating Label="Rate the ridge loop" @bind-Value="_rating" />
+        <TbStack Row Gap="2" Wrap>
+            <TbChip Text="Open" Selected="_open" SelectedChanged="(bool open) => _open = open" />
+            <TbChip Text="Closed" Selected="_closed" SelectedChanged="(bool closed) => _closed = closed" />
+            <TbChip Text="Field notes" Tone="Tone.Secondary" />
+            <TbChip Text="Dry" Tone="Tone.Success" />
+            <TbChip Text="Muddy" Tone="Tone.Warning" />
+            <TbChip Text="Washed out" Tone="Tone.Danger" />
+            <TbChip Text="New trail" Tone="Tone.Info" />
+        </TbStack>
+    </TbStack>
+
+    <TbStack Gap="3">
+        <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Navigation</TbText>
+        <TbTabs AriaLabel="Trail sections" @bind-ActiveKey="_section">
+            <TbTab Key="summary" Text="Summary">
+                <TbText>A steady climb to a lookout over the valley.</TbText>
+            </TbTab>
+            <TbTab Key="details" Text="Details">
+                <TbText>12 km, about 4 hours.</TbText>
+            </TbTab>
+            <TbTab Key="archive" Text="Archive" Disabled>
+                <TbText>Older reports.</TbText>
+            </TbTab>
+        </TbTabs>
+        <TbList aria-label="Trails">
+            <TbListItem Selected="_trail == 0" OnClick="() => _trail = 0">Ridge loop</TbListItem>
+            <TbListItem Selected="_trail == 1" OnClick="() => _trail = 1">Creek path</TbListItem>
+            <TbListItem Disabled>Summit trail (closed)</TbListItem>
+        </TbList>
+        <TbStepper @bind-ActiveKey="_step" AriaLabel="Trip booking">
+            <TbStep Title="Trip" Completed />
+            <TbStep Title="Gear" />
+            <TbStep Title="Payment" />
+        </TbStepper>
+    </TbStack>
+
+    <TbStack Gap="3">
+        <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Feedback</TbText>
+        <TbProgress AriaLabel="Upload" Value="60" />
+        @* A note, not a live region: the preview's alerts are part of the page, not news. *@
+        <TbAlert Tone="Tone.Success" role="note">The trail map is saved.</TbAlert>
+        <TbAlert Tone="Tone.Warning" role="note">Snow is forecast above 2,000 m.</TbAlert>
+        <TbAlert Tone="Tone.Danger" role="note">The creek crossing is washed out.</TbAlert>
+        <TbAlert Tone="Tone.Info" role="note">A new loop opens in June.</TbAlert>
+    </TbStack>
+
+    <TbCard Title="Ridge loop" Subtitle="12 km, about 4 hours">
+        <ChildContent>
+            <TbText>A steady climb to a lookout over the valley, and a shaded way back down.</TbText>
+        </ChildContent>
+        <Actions>
+            <TbButton Variant="Variant.Text">Save</TbButton>
+            <TbButton Variant="Variant.Text">Share</TbButton>
+        </Actions>
+    </TbCard>
+</div>
+
+@code {
+    private string? _view = "Trails";
+    private int _page = 2;
+    private string? _projectName = "Trail map";
+    private string? _ownerEmail = "ana@";
+    private string? _difficulty = "Moderate";
+    private int _brightness = 60;
+    private bool _share = true;
+    private bool _notify = true;
+    private string? _style = "Topographic";
+    private int _rating = 4;
+    private bool _open = true;
+    private bool _closed;
+    private string? _section = "summary";
+    private int _trail;
+    private string? _step = "Gear";
+}

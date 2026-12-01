@@ -50,7 +50,6 @@ public partial class ExampleParameterTests
         ["TbCarousel.Swipeable"] = Plain,
         ["TbContextMenu.Disabled"] = Plain,
         ["TbCopyButton.Disabled"] = Plain,
-        ["TbCopyButton.Variant"] = Plain,
         ["TbDockManager.MinGroupSize"] = Plain,
         ["TbDrawer.Size"] = Plain,
         ["TbDrawer.Swipeable"] = Plain,

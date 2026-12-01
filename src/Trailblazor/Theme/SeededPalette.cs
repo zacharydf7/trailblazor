@@ -17,9 +17,11 @@ internal sealed class SeededPalette
         [960] = (0.23, 0.012), [975] = (0.19, 0.011), [985] = (0.16, 0.01),
     };
 
-    // The stylesheet's status colors in light and dark mode, from its 600 and 400 shades, and amber's 400 for both.
-    private static readonly Dictionary<string, (OklchColor Light, OklchColor Dark)> StylesheetStatuses = new()
+    // The stylesheet's secondary and status colors in light and dark mode, from its 600 and 400 shades, and amber's 400
+    // for both.
+    private static readonly Dictionary<string, (OklchColor Light, OklchColor Dark)> StylesheetAccents = new()
     {
+        ["secondary"] = (new(0.52, 0.17, 260), new(0.71, 0.14, 260)),
         ["success"] = (new(0.52, 0.17, 150), new(0.71, 0.14, 150)),
         ["warning"] = (new(0.71, 0.14, 75), new(0.71, 0.14, 75)),
         ["danger"] = (new(0.52, 0.17, 27), new(0.71, 0.14, 27)),
@@ -58,22 +60,19 @@ internal sealed class SeededPalette
             new("--tb-color-neutral-subtle", Gray(100), Gray(800)),
             new("--tb-color-neutral-text", Gray(700), Gray(300)),
         ];
-        if (Parse(seeds.Secondary) is { } secondary)
-        {
-            tokens.AddRange(Accent("secondary", secondary, Parse(seeds.SecondaryDark) ?? Lighter(secondary)));
-        }
 
-        // Each status color is the seed's or else the stylesheet's, so a region with this palette never takes another
-        // palette's. A warning takes dark text in both modes, so its light color serves dark mode too.
-        foreach (var (status, light, dark) in new[] { ("success", seeds.Success, seeds.SuccessDark),
-            ("warning", seeds.Warning, seeds.WarningDark), ("danger", seeds.Danger, seeds.DangerDark),
-            ("info", seeds.Info, seeds.InfoDark) })
+        // The secondary and each status color are the seed's or else the stylesheet's, so a region with this palette
+        // never takes another palette's. A warning takes dark text in both modes, so its light color serves dark mode
+        // too.
+        foreach (var (accent, light, dark) in new[] { ("secondary", seeds.Secondary, seeds.SecondaryDark),
+            ("success", seeds.Success, seeds.SuccessDark), ("warning", seeds.Warning, seeds.WarningDark),
+            ("danger", seeds.Danger, seeds.DangerDark), ("info", seeds.Info, seeds.InfoDark) })
         {
-            var (fallbackLight, fallbackDark) = StylesheetStatuses[status];
+            var (fallbackLight, fallbackDark) = StylesheetAccents[accent];
             var seeded = Parse(light);
             var darkColor = Parse(dark) ?? (seeded is not { } color ? fallbackDark
-                : status == "warning" ? color : Lighter(color));
-            tokens.AddRange(Accent(status, seeded ?? fallbackLight, darkColor));
+                : accent == "warning" ? color : Lighter(color));
+            tokens.AddRange(Accent(accent, seeded ?? fallbackLight, darkColor));
         }
 
         var chart = seeds.Chart ?? [];
@@ -125,7 +124,7 @@ internal sealed class SeededPalette
         foreach (var dark in new[] { false, true })
         {
             var colors = Tokens.ToDictionary(token => token.Name, token => dark ? token.Dark : token.Light);
-            foreach (var accent in Accents.Where(accent => colors.ContainsKey(Color(accent))))
+            foreach (var accent in Accents)
             {
                 var states = accent == "warning" ? WarningStates(colors[Color(accent)], dark)
                     : States(colors[Color(accent)], dark);
@@ -161,7 +160,7 @@ internal sealed class SeededPalette
 
         yield return (Color("text-muted"), Color("background"), TextMinimum);
         yield return (Color("text-muted"), Color("surface"), TextMinimum);
-        foreach (var tone in Accents.Append("neutral").Where(tone => colors.ContainsKey(Color(tone))))
+        foreach (var tone in Accents.Append("neutral"))
         {
             foreach (var fill in new[] { tone, $"{tone}-hover", $"{tone}-active" })
             {

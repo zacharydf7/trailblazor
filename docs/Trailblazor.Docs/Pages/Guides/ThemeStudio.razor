@@ -1,0 +1,218 @@
+@page "/guides/theme-studio"
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject TimeProvider Time
+
+<PageTitle>Theme studio · Trailblazor</PageTitle>
+
+<DocsArticle Class="docs-article--guide">
+    <Contents>
+        <TbTableOfContentsItem TargetId="seeds" Text="Seed colors" />
+        <TbTableOfContentsItem TargetId="shape" Text="Corners, font and density" />
+        <TbTableOfContentsItem TargetId="preview" Text="Preview" />
+        <TbTableOfContentsItem TargetId="contrast" Text="Contrast" />
+        <TbTableOfContentsItem TargetId="export" Text="Export" />
+        <TbTableOfContentsItem TargetId="share" Text="Share" />
+        <TbTableOfContentsItem TargetId="related" Text="Related" />
+    </Contents>
+    <Header>
+        <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Theme studio</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
+            Build a palette from a few seed colors, see it on real components, check that its text reads well in light
+            and dark, and copy it into your app as C# or CSS. The link keeps your choices, so you can share it.
+        </TbText>
+    </Header>
+    <ChildContent>
+        <DocsHeading Id="seeds" Text="Seed colors" Class="docs-section" />
+        <TbText>
+            Trailblazor builds the palette from these colors, as it does for a <code>PaletteSeeds</code> in your app.
+            Only the primary is required. Leave any other color empty to keep the stylesheet's, and a dark color empty
+            to use a lighter form of the light one; a warning keeps its light color in dark mode. The neutral tints the
+            backgrounds, text and borders.
+        </TbText>
+        <div class="docs-studio__seeds docs-demo">
+            @foreach (var row in StudioTheme.SeedRows)
+            {
+                <div class="docs-studio__seed-row">
+                    @foreach (var seed in row)
+                    {
+                        <TbColorPicker Label="@seed.Label" Value="@_theme.Color(seed)"
+                                       ValueChanged="(string? color) => SetColor(seed, color)"
+                                       Clearable="seed != StudioTheme.Primary"
+                                       Placeholder="@(seed == StudioTheme.Primary ? null : "Default")" />
+                    }
+                </div>
+            }
+        </div>
+
+        <DocsHeading Id="shape" Text="Corners, font and density" Class="docs-section" />
+        <TbText>
+            Corners set the four radius tokens, <code>--tb-radius-sm</code> to <code>--tb-radius-xl</code>; pills and
+            round avatars stay round. The font sets <code>--tb-font-family</code>, which headings follow too. Each font
+            is a stack of fonts many devices already have, so the page downloads no web fonts.
+        </TbText>
+        <div class="docs-studio__controls docs-demo">
+            <TbSelect Label="Corners" Value="_theme.Corners" ValueChanged="(string? key) => SetCorners(key)">
+                @foreach (var choice in StudioTheme.CornerChoices)
+                {
+                    <TbOption Value="@choice.Key">@choice.Name</TbOption>
+                }
+            </TbSelect>
+            <TbSelect Label="Font" Value="_theme.FontFamily" ValueChanged="(string? key) => SetFont(key)">
+                @foreach (var choice in StudioTheme.FontChoices)
+                {
+                    <TbOption Value="@choice.Key">@choice.Name</TbOption>
+                }
+            </TbSelect>
+            <TbRadioGroup Label="Density" Value="_theme.Density"
+                          ValueChanged="(Density density) => SetDensity(density)">
+                <TbRadio Value="Density.Comfortable" Text="Comfortable" />
+                <TbRadio Value="Density.Compact" Text="Compact" />
+            </TbRadioGroup>
+        </div>
+
+        <DocsHeading Id="preview" Text="Preview" Class="docs-section" />
+        <TbText>
+            The preview takes the palette, corners, font and density above; the rest of this site keeps its own look.
+            It shows in the site's light or dark mode unless you choose one. Selected, invalid and disabled states are
+            already on show; hover over a control, or tab to it, to see its hover and focus colors.
+        </TbText>
+        <div class="docs-demo">
+            <TbToggleGroup @bind-Value="_mode" AriaLabel="Preview mode">
+                <TbToggleItem Value="@("site")" Text="Site" />
+                <TbToggleItem Value="@("light")" Text="Light" />
+                <TbToggleItem Value="@("dark")" Text="Dark" />
+            </TbToggleGroup>
+            <TbPaletteStyle Palette="_palette" />
+            <div class="docs-studio__region" role="group" aria-label="Theme preview" data-tb-palette="@_palette.Name"
+                 data-tb-theme="@(_mode == "site" ? null : _mode)"
+                 data-tb-density="@_theme.Density.ToString().ToLowerInvariant()"
+                 style="@string.Join("; ", _theme.Tokens)">
+                <StudioPreview />
+            </div>
+        </div>
+
+        <DocsHeading Id="contrast" Text="Contrast" Class="docs-section" />
+        <TbText>
+            The report lists each pair of colors under its WCAG minimum: 4.5:1 for text against its background, and
+            3:1 for the strong border, the primary and the focus ring against the page. These are the pairs
+            <code>Palette.CheckContrast()</code> returns and <code>TbThemeHead</code> warns about. Darken or lighten a
+            seed until its pairs are gone.
+        </TbText>
+        <div class="docs-demo">
+            <ContrastReport Problems="_problems" />
+        </div>
+
+        <DocsHeading Id="export" Text="Export" Class="docs-section" />
+        <TbText>
+            Export the palette one of two ways. Program.cs puts the seeds on your palette, for an app with a server,
+            where <code>TbThemeHead</code> writes its CSS, or for one that writes the palette with
+            <code>TbPaletteStyle</code>, since a standalone WebAssembly app has no <code>TbThemeHead</code>. app.css is
+            the palette's CSS itself, as <code>Palette.ToCss()</code> writes it, which colors a standalone app from its
+            first paint. With app.css, still choose the palette in Program.cs, by name alone with
+            <code>new Palette("brand")</code>, and set the density there. A standalone app also sets
+            <code>data-palette="brand"</code> on the theme script in index.html, and <code>data-density="compact"</code>
+            for compact density, since that script sets the first paint's palette and density. Either way, corners and
+            font are CSS tokens only, so when they aren't the defaults, add their rule to your stylesheet as well.
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@_theme.CSharp(PaletteName)" />
+        <CodeBlock Label="app.css" Code="@_paletteCss" />
+        @if (_theme.RootCss() is { Length: > 0 } rootCss)
+        {
+            <CodeBlock Label="app.css: corners and font" Code="@rootCss" />
+        }
+
+        <DocsHeading Id="share" Text="Share" Class="docs-section" />
+        <TbText>
+            The page's address holds every color, corner, font and density choice, so copy it to share the theme or
+            come back to it later. A
+            color left empty stays out of the link.
+        </TbText>
+        <TbCopyButton Text="@Link" Variant="Variant.Outlined" Labels="@(new() { Copy = "Copy link" })"
+                      class="docs-demo" />
+
+        <DocsHeading Id="related" Text="Related" Class="docs-section" />
+        <ul>
+            <li>
+                <a href="guides/theming#seeded-palette">A palette from seed colors</a>: set the seeds in your app, and
+                how each one is used.
+            </li>
+            <li><a href="guides/theming#density">Density</a>: the tokens compact density changes.</li>
+            <li><a href="guides/palettes">Palettes</a>: every built-in palette on real components.</li>
+            <li><a href="components/theme-picker">Theme picker</a>: let people choose a mode, palette and density.</li>
+        </ul>
+        <GuideFooter Page="GetType()" />
+    </ChildContent>
+</DocsArticle>
+
+@code {
+    private const string PaletteName = "brand";
+
+    // Browsers throttle rapid history changes, so a drag across a color writes the link once it stops.
+    private static readonly TimeSpan LinkDelay = TimeSpan.FromMilliseconds(400);
+
+    private StudioTheme _theme = new();
+    private Palette _palette = Palette.Graphite;
+    private IReadOnlyList<ContrastProblem> _problems = [];
+    private string _paletteCss = "";
+    private string? _mode = "site";
+    private ITimer? _linkTimer;
+
+    private string Link => Navigation.GetUriWithQueryParameters(_theme.Query());
+
+    protected override void OnInitialized()
+    {
+        _theme = StudioTheme.FromQuery(new Uri(Navigation.Uri).Query);
+        Apply();
+    }
+
+    private void SetColor(StudioSeed seed, string? color)
+    {
+        _theme.SetColor(seed, color);
+        Changed();
+    }
+
+    private void SetCorners(string? key)
+    {
+        _theme.Corners = key ?? StudioTheme.DefaultCorners;
+        Changed();
+    }
+
+    private void SetFont(string? key)
+    {
+        _theme.FontFamily = key ?? StudioTheme.DefaultFont;
+        Changed();
+    }
+
+    private void SetDensity(Density density)
+    {
+        _theme.Density = density;
+        Changed();
+    }
+
+    private void Changed()
+    {
+        Apply();
+        _linkTimer ??= Time.CreateTimer(_ => InvokeAsync(WriteLink), null, Timeout.InfiniteTimeSpan,
+            Timeout.InfiniteTimeSpan);
+        _linkTimer.Change(LinkDelay, Timeout.InfiniteTimeSpan);
+    }
+
+    private void Apply()
+    {
+        _palette = new Palette(PaletteName) { Seeds = _theme.ToSeeds() };
+        _problems = _palette.CheckContrast();
+        _paletteCss = _palette.ToCss();
+    }
+
+    // Blazor scrolls to the fragment of an address that hasn't changed, so only a changed link is written.
+    private void WriteLink()
+    {
+        if (Link != Navigation.Uri)
+        {
+            Navigation.NavigateTo(Link, replace: true);
+        }
+    }
+
+    public void Dispose() => _linkTimer?.Dispose();
+}

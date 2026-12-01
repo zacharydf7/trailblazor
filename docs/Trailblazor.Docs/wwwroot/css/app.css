@@ -613,6 +613,47 @@ a:focus-visible {
     color: var(--tb-color-text-muted);
 }
 
+.docs-studio__seeds {
+    display: grid;
+    gap: var(--tb-space-3);
+    margin-block: var(--tb-space-3);
+}
+
+.docs-studio__seed-row,
+.docs-studio__controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: var(--tb-space-3);
+}
+
+/* A field's control is wider than a phone's column unless its grid cell may shrink. */
+.docs-studio__seed-row > *,
+.docs-studio__controls > * {
+    min-inline-size: 0;
+}
+
+.docs-studio__controls {
+    margin-block: var(--tb-space-3);
+}
+
+/* The region sets its own palette, theme, density and tokens, so it paints its own background and text. */
+.docs-studio__region {
+    margin-block-start: var(--tb-space-3);
+    padding: var(--tb-space-5);
+    border: 1px solid var(--tb-border-subtle);
+    border-radius: var(--tb-radius-xl);
+    background: var(--tb-color-background);
+    color: var(--tb-color-text);
+    font-family: var(--tb-font-family);
+}
+
+.docs-studio__preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--tb-space-6);
+    align-items: start;
+}
+
 .docs-ramp {
     margin-block: var(--tb-space-4);
 }

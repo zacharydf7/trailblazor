@@ -91,8 +91,8 @@ public class DocsSearchTests
         "Lightbox", "Focus scope", "Popover", "Popconfirm", "Product tour",
         "Overlay" })]
     [InlineData("guides",
-        new[] { "Getting started", "Forms and validation", "Accessibility", "Theming", "Palettes", "Spacing",
-            "Browser", "Announcements", "Rich text", "Icons", "Localization", "Right-to-left and culture",
+        new[] { "Getting started", "Forms and validation", "Accessibility", "Theming", "Palettes", "Theme studio",
+            "Spacing", "Browser", "Announcements", "Rich text", "Icons", "Localization", "Right-to-left and culture",
             "Time zones", "Testing", "Migrating tests", "Plain bUnit and Playwright, and the helpers",
             "Wrapping components", "Coming from another library", "Troubleshooting", "Upgrading",
             "Content Security Policy", "Analyzers", "Telemetry" })]

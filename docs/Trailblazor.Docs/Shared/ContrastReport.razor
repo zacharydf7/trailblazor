@@ -1,0 +1,60 @@
+@using System.Globalization
+
+@* The theme studio's contrast report: a count read out as the seeds change, then a table for each mode. *@
+<p role="status">
+    @($"{Pairs(ThemeMode.Light, "No pairs")} under the minimum in light mode, {Pairs(ThemeMode.Dark, "none")} in dark "
+        + "mode.")
+</p>
+@foreach (var (mode, title) in Modes)
+{
+    var problems = Problems.Where(problem => problem.Mode == mode).ToList();
+    <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">@title</TbText>
+    @if (problems.Count == 0)
+    {
+        <TbText>Every pair meets its minimum.</TbText>
+    }
+    else
+    {
+        <div class="docs-api" tabindex="0" role="region" aria-label="@($"Contrast problems, {title}")">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Foreground</th>
+                        <th scope="col">Background</th>
+                        <th scope="col">Ratio</th>
+                        <th scope="col">Minimum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var problem in problems)
+                    {
+                        <tr>
+                            <th scope="row"><code>@problem.Foreground</code></th>
+                            <td><code>@problem.Background</code></td>
+                            <td>@Ratio(problem.Ratio)</td>
+                            <td>@Ratio(problem.Minimum)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private static readonly (ThemeMode Mode, string Title)[] Modes =
+        [(ThemeMode.Light, "Light mode"), (ThemeMode.Dark, "Dark mode")];
+
+    /// <summary>The pairs <see cref="Palette.CheckContrast"/> found, in either mode.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ContrastProblem> Problems { get; set; } = [];
+
+    private string Pairs(ThemeMode mode, string none) => Problems.Count(problem => problem.Mode == mode) switch
+    {
+        0 => none,
+        1 => "1 pair",
+        var count => $"{count} pairs",
+    };
+
+    private static string Ratio(double ratio) => $"{ratio.ToString("0.##", CultureInfo.InvariantCulture)}:1";
+}
