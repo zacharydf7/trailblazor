@@ -341,7 +341,10 @@ public class TokensTests(BrowserFixture fixture) : BrowserTest(fixture)
                     const link = document.head.appendChild(document.createElement('link'));
                     link.rel = 'stylesheet';
                     link.href = '/_content/Trailblazor/data-grid.css';
-                    await new Promise(resolve => link.addEventListener('load', resolve));
+                    await new Promise((resolve, reject) => {
+                        link.onload = resolve;
+                        link.onerror = () => reject(new Error(`Couldn't load ${link.href}`));
+                    });
                 }
                 const host = document.querySelector('main').appendChild(document.createElement('div'));
                 host.style.setProperty(token, '37px');
