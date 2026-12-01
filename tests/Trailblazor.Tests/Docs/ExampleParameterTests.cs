@@ -95,7 +95,6 @@ public partial class ExampleParameterTests
         ["TbSpeedDial.Size"] = Plain,
         ["TbSpeedDial.Tone"] = Plain,
         ["TbSubMenu.Icon"] = Plain,
-        ["TbThemePicker.AriaLabel"] = Plain,
         ["TbThemePicker.Size"] = Plain,
         ["TbToolbarButton.Size"] = Plain,
         ["TbToolbarButton.Variant"] = Plain,
