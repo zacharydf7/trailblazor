@@ -235,7 +235,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
     /// it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders, in
     /// <c>trailblazor.field.invalid</c> each time its <see cref="TbForm"/> is submitted while it has an error, and in
     /// <c>trailblazor.control.used</c> with the action <c>change</c> each time the user commits a new value: a text box
-    /// when it's left or Enter is pressed, even with <c>UpdateOnInput</c>, a slider when it's let go, and a picker or
+    /// when it's left or Enter is pressed, even with <c>UpdateOnInput</c>; a slider when it's let go; and a picker or
     /// checkbox with each change. A value set by the app's code isn't counted. A field that calls the app's code, such
     /// as an autocomplete's search, a tree select's lazy load, a file upload or a rich text editor's image upload,
     /// counts a call that fails in <c>trailblazor.control.failed</c>, runs each call in a span from the

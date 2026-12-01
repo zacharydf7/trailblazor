@@ -124,8 +124,8 @@ public static class TelemetryCatalog
         new("auto_hide", "Hide a dock manager's panel at the dock's edge."),
         new("cancel", "Cancel an in-place editor's edit or a popconfirm."),
         new("change", "Commit a new value in a field, once per change: typed text when the field is left or Enter "
-            + "is pressed, and each pick, check, choice or slider move let go. Also change a value in a property "
-            + "grid, model fields or a query builder."),
+            + "is pressed, each pick, check or choice, and a slider drag once it's let go. Also change a value in a "
+            + "property grid, model fields or a query builder."),
         new("check", "Check or uncheck a tree item."),
         new("choose", "Run a command from a command palette."),
         new("choose_comfortable", "Choose the comfortable density in a theme picker."),

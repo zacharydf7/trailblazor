@@ -9468,8 +9468,8 @@ public static class ExampleCatalog
             Target = new("textbox", "Trail notes"),
             Telemetry =
             [
-                "Typed text counts one `change` when focus leaves the editor, not one for each key. The "
-                    + "toolbar's buttons change the text as typing does.",
+                "Typed text counts one `change` when focus leaves the editor, not one for each key, and so do "
+                    + "edits made with the toolbar's buttons.",
             ],
             Blocks = ["tb-field", "tb-markdown-editor"],
             DataParts =

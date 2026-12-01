@@ -204,7 +204,7 @@
                 date or time picker when it's left or Enter is pressed, and a markdown editor, a mention input or a
                 rich text editor with <code>UpdateOnInput</code> when focus leaves it. A picker, checkbox, switch,
                 radio group, rating, swatch or file choice counts each change, and a slider, range slider or color
-                slider counts a drag once, when it's let go, and each arrow key. Text typed back to what it was before
+                slider counts each arrow key, and a drag once, when it's let go. Text typed back to what it was before
                 counts nothing, and so does a value the app's code sets: a <code>Value</code> it changes, a form
                 reset, a smart paste's fill or a file upload's <code>ClearAsync</code>. A field whose validation
                 fails still counts its change, and isn't a failure.
@@ -331,7 +331,7 @@
             <li>
                 <strong>Lightboxes:</strong> counted as dialogs, and used with the action <code>show_previous</code>,
                 <code>show_next</code>, <code>zoom</code>, <code>rotate</code> or <code>fit</code> each time one of
-                their buttons is pressed. Which image is never recorded.
+                their buttons is pressed. Which image was shown is never recorded.
             </li>
             <li>
                 <strong>Virtual lists:</strong> shown as they render, with how long each load of an
@@ -340,10 +340,11 @@
                 and isn't logged again, since the exception still goes on to the renderer.
             </li>
             <li>
-                <strong>Speech to text:</strong> used with <code>start</code> and <code>stop</code>, and with
-                <code>Recognize</code>, how long each recognition took in <code>trailblazor.load.duration</code>, with
-                the action <code>recognize</code>. One that throws counts in <code>trailblazor.control.failed</code>
-                and is logged as <code>SpeechNotRecognized</code>. What was said is never recorded.
+                <strong>Speech to text:</strong> shown once it appears, and used with <code>start</code> and
+                <code>stop</code>. With <code>Recognize</code>, each recognition is timed in
+                <code>trailblazor.load.duration</code> with the action <code>recognize</code>, and one that throws
+                counts in <code>trailblazor.control.failed</code> and is logged as <code>SpeechNotRecognized</code>.
+                What was said is never recorded.
             </li>
         </ul>
 

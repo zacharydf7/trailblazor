@@ -9,6 +9,6 @@ internal enum ValueEdit
     // The user is still editing, such as typing in a field that updates as they type; the commit counts it.
     Ongoing,
 
-    // The field counts it under an action of its own, such as a tag input's add, or code set it.
+    // Code set it, or the field counts it under an action of its own, such as a tag input's add.
     Uncounted,
 }

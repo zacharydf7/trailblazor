@@ -373,10 +373,10 @@ public abstract class TbFieldDriver
     public bool IsInvalid => _control() is var control
         && (control.GetAttribute("aria-invalid") == "true" || control.QuerySelector("[aria-invalid=true]") is not null);
 
-    /// <summary>Moves focus out of the field, as tabbing away does, which raises its <c>OnBlur</c> and, in a markdown
-    /// editor, a mention input or a rich text editor with <c>UpdateOnInput</c> that has a <c>TelemetryName</c>, commits
-    /// what the user typed, which counts as one <c>change</c>. Does nothing when the field listens for neither.
-    /// </summary>
+    /// <summary>Moves focus out of the field, as tabbing away does. That raises its <c>OnBlur</c> and, when a
+    /// markdown editor, a mention input or a rich text editor with <c>UpdateOnInput</c> has a <c>TelemetryName</c>,
+    /// commits what the user typed, which counts as one <c>change</c>. Does nothing when the field has neither an
+    /// <c>OnBlur</c> nor a commit on leaving.</summary>
     public async Task LeaveAsync()
     {
         // Only the field's own root raises OnBlur, and only when the app set one; the nearest root may instead be a
