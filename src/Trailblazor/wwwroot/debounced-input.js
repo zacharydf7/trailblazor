@@ -37,4 +37,11 @@ document.documentElement.addEventListener('input', event => {
     waiting.set(field, setTimeout(() => send(field), +field.dataset.inputDelay));
 });
 
-window.addEventListener('change', event => flush(event.target), { capture: true });
+// A field marked data-sends-on-leave, such as a tag input with a search, sends its text in its own event as focus
+// leaves and drops the waiting input itself, so the change event that fires first mustn't flush it.
+window.addEventListener('change', event => {
+    const field = /** @type {HTMLElement} */ (event.target);
+    if (!field.matches?.('[data-sends-on-leave]')) {
+        flush(field);
+    }
+}, { capture: true });

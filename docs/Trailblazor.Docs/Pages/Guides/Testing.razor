@@ -239,7 +239,9 @@
                         <td>
                             Adds a tag, or shows the field's message for one it refuses, and waits for the app's
                             answer. <code>RemoveAsync(tag)</code> removes one and waits too, and <code>Tags</code>
-                            reads them.
+                            reads them. With <code>Items</code> or <code>Search</code>, <code>SearchAsync(text)</code>
+                            types and waits for the suggestions, <code>Suggestions</code> reads them, and
+                            <code>ChooseAsync(suggestion)</code> adds one.
                         </td>
                     </tr>
                     <tr>
@@ -1831,7 +1833,7 @@
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row">Multi-select with <code>Search</code></th>
+                        <th scope="row">Multi-select or tag input with <code>Search</code></th>
                         <td>
                             The browser waits out its <code>DebounceDelay</code>, 200 milliseconds by default, like
                             those in the Typing row below. A search still running after half a second is announced.
@@ -1935,10 +1937,10 @@
                     <tr>
                         <th scope="row">Typing</th>
                         <td>
-                            A text field's or rich text editor's <code>UpdateDelay</code>, an autocomplete's or
-                            multi-select's <code>DebounceDelay</code> with <code>Search</code>, the data grid's filter
-                            and search fields (300 milliseconds) and the tree select's filter (200 milliseconds) wait
-                            in the browser.
+                            A text field's or rich text editor's <code>UpdateDelay</code>, an autocomplete's,
+                            multi-select's or tag input's <code>DebounceDelay</code> with <code>Search</code>, the data
+                            grid's filter and search fields (300 milliseconds) and the tree select's filter (200
+                            milliseconds) wait in the browser.
                         </td>
                         <td>Nothing to wait for: bUnit runs no script.</td>
                         <td>The real clock passes them. With <code>page.Clock</code> paused, run it by the delay.</td>
@@ -2336,7 +2338,9 @@
             + "reads it."),
         new("Tag input", "Its label", "`TagInput(label).AddAsync(text)` types a tag and presses Enter, "
             + "`RemoveAsync(tag)` clicks its remove button, and both wait for the app's answer; `TagsAsync()` reads "
-            + "the tags' text, and `Tags` is the tag elements, for assertions."),
+            + "the tags' text, and `Tags` is the tag elements, for assertions. With `Items` or `Search`, "
+            + "`SearchAsync(text)` types and waits for the suggestions, `SuggestionsAsync()` reads them, and "
+            + "`ChooseAsync(suggestion)` clicks one and waits for the app's answer."),
         new("Rich text editor", "Its label", "`RichTextEditor(label).EnterAsync(html)` pastes the HTML over the text, "
             + "leaves the editor and waits until the app has it; `Input` is the editing area, for typing and reading "
             + "its text. `MentionAsync(typed, suggestion)` types the start of a mention and chooses the suggestion, "

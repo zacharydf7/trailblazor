@@ -9,7 +9,7 @@ public class FormExampleTests : DocsTest
 {
     [Theory]
     [InlineData("select"), InlineData("autocomplete"), InlineData("listbox"), InlineData("radio-group")]
-    [InlineData("checkbox-group")]
+    [InlineData("checkbox-group"), InlineData("tag-input")]
     public void ComponentPage_ShouldLinkToChoosingAListField_WhenShowingAFieldThatPicksFromAList(string example)
     {
         var cut = ComponentPage(example);
@@ -23,7 +23,7 @@ public class FormExampleTests : DocsTest
         var cut = PageAt("guides/forms");
 
         Assert.NotNull(cut.Find("#choosing-a-list-field"));
-        Assert.Equal(["Radio group", "Checkbox group", "Select", "List box", "Autocomplete"],
+        Assert.Equal(["Radio group", "Checkbox group", "Select", "List box", "Autocomplete", "Tag input"],
             cut.FindAll("[aria-label='Fields that pick from a list'] tbody th").Select(row => row.TextContent));
     }
 

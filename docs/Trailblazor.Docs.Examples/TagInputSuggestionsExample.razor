@@ -1,0 +1,12 @@
+<TbStack Gap="2" Style="max-inline-size: 26rem">
+    <TbTagInput Label="Trail tags" @bind-Value="_tags" Items="KnownTags"
+                HelperText="Pick a tag other trails use, or type a new one." />
+    <TbText>@(_tags.Count == 0 ? "No tags yet." : $"Tags: {string.Join(", ", _tags)}")</TbText>
+</TbStack>
+
+@code {
+    private static readonly string[] KnownTags =
+        ["Café stop", "Dog friendly", "Family", "Lakeside", "Loop", "Shade", "Step-free", "Waterfall", "Wildflowers"];
+
+    private IReadOnlyList<string> _tags = ["Loop"];
+}

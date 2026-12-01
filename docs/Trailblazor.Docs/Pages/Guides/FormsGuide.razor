@@ -396,11 +396,12 @@
 
         <DocsHeading Id="choosing-a-list-field" Text="Choosing a list field" Class="docs-section" />
         <TbText>
-            Five fields pick from a list of options. When the options all fit on the page, use a radio or checkbox
+            Six fields pick from a list of options. When the options all fit on the page, use a radio or checkbox
             group, since options in view are the easiest to compare and take one click to pick. When they don't, use a
             select or a list box. When the options come from a search or someone may type a value that isn't in the
             list, use an autocomplete for one value, or a multi-select with <code>Search</code> or <code>NewItem</code>
-            for several.
+            for several. For several short text labels that people may make up, use a tag input, which can also suggest
+            known ones.
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="Fields that pick from a list">
             <table>
@@ -436,6 +437,14 @@
                         <th scope="row"><a href="components/autocomplete">Autocomplete</a></th>
                         <td>One</td>
                         <td>The options come from a search, or someone may type a value that isn't in the list.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><a href="components/tag-input">Tag input</a></th>
+                        <td>Any number</td>
+                        <td>
+                            Short text labels people may make up; <code>Items</code> or <code>Search</code> suggests
+                            known ones.
+                        </td>
                     </tr>
                 </tbody>
             </table>

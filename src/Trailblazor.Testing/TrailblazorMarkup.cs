@@ -5322,10 +5322,41 @@ public sealed class TbTagInputDriver : TbFieldDriver
         await button.ClickAsync(new MouseEventArgs { Detail = 1 });
     }
 
+    /// <summary>The suggestions in the field's list, in order, from what was typed last.</summary>
+    public IReadOnlyList<string> Suggestions => [.. Options().Select(Choices.NameOf)];
+
+    /// <summary>Types the text, as a user does, and waits for the suggestions for it: the field's <c>Items</c> that
+    /// contain it, or its <c>Search</c>'s results. Choose one next with <see cref="ChooseAsync"/>. A field with no
+    /// <c>Items</c> or <c>Search</c>, a statically rendered one, and a disabled or read-only one throw.</summary>
+    public async Task SearchAsync(string text)
+    {
+        var input = _find();
+        Typing.ThrowIfLocked(input, "a search");
+        if (input.GetAttribute("aria-controls") is null)
+        {
+            throw new InvalidOperationException("This tag input suggests nothing: give it Items or a Search, and "
+                + "render it on an interactive page.");
+        }
+
+        await input.InputAsync(new ChangeEventArgs { Value = text });
+    }
+
+    /// <summary>Chooses the suggestion with this name, as a click does, which adds it as a tag, or shows the field's
+    /// message if it refuses it. Type first with <see cref="SearchAsync"/>. It throws when no suggestion has this name.
+    /// </summary>
+    public async Task ChooseAsync(string suggestion) =>
+        await Choices.Named(Options().ToList(), suggestion).ClickAsync(new MouseEventArgs { Detail = 1 });
+
     private static string TextOf(IElement tag) => tag.QuerySelector(".tb-chip__label")!.TextContent.Trim();
 
     private IEnumerable<IElement> TagElements() =>
         _find().Closest("[data-part=control]")?.QuerySelectorAll("[data-part=tag]") ?? Enumerable.Empty<IElement>();
+
+    // The list sits in the box beside the input it belongs to.
+    private IEnumerable<IElement> Options() => _find().GetAttribute("aria-controls") is { } list
+        ? _find().Closest("[data-part=control]")?.QuerySelectorAll($"[id='{list}'] [role=option][data-part=option]")
+            ?? Enumerable.Empty<IElement>()
+        : [];
 }
 
 /// <summary>A <c>TbSignaturePad</c>, found by its label.</summary>

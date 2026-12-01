@@ -108,6 +108,24 @@ public class LoadDurationTests : BunitContext
     }
 
     [Fact]
+    public async Task TagInput_ShouldRecordHowLongItsSearchTook_WhenTheUserTypes()
+    {
+        var cut = Render<TbTagInput>(parameters => parameters.Add(field => field.Label, "Features")
+            .Add(field => field.TelemetryName, "feature-tags").Add(field => field.DebounceDelay, TimeSpan.Zero)
+            .Add(field => field.Search, (_, _) =>
+            {
+                _time.Advance(TimeSpan.FromMilliseconds(90));
+                return Task.FromResult<IEnumerable<string>>(["Shade"]);
+            }));
+
+        await cut.Tb().TagInput("Features").SearchAsync("sh");
+
+        var search = Assert.Single(_telemetry.Loads("feature-tags"));
+        Assert.Equal(("search", "succeeded", "TbTagInput", 0.09),
+            (search.Action, search.Outcome, search.Component, search.Value));
+    }
+
+    [Fact]
     public async Task MentionInput_ShouldRecordHowLongItsSearchTook_WhenTheUserTypesATrigger()
     {
         JSInterop.SetupModule("./_content/Trailblazor/mention-input.js")

@@ -42,14 +42,36 @@
         }
     }
     <input @attributes="ControlAttributes" @ref="_input" data-part="input" id="@InputId" type="text"
-           autocomplete="off" data-separators="@Separators"
+           autocomplete="off" data-separators="@Separators" data-input-delay="@InputDelay"
+           data-sends-on-leave="@(InputDelay is null ? null : "")"
+           role="@(Suggests ? "combobox" : null)" aria-autocomplete="@(Suggests ? "list" : null)"
+           aria-expanded="@(Suggests ? "false" : null)" aria-controls="@(Suggests ? ListboxId : null)"
            placeholder="@Placeholder" disabled="@Disabled" readonly="@ReadOnly"
            aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
            aria-describedby="@Described"
            class="@ClassNames.Join("tb-field__input", "tb-tag-input__input", Classes?.Input)"
-           @ontbtagadd="OnAddAsync" @ontbtagremove="OnRemoveKeyAsync" />
+           @oninput="TypedHandler" @ontbtagadd="OnAddAsync" @ontbtagremove="OnRemoveKeyAsync" />
     @if (Editable)
     {
         <span id="@HintId" class="tb-visually-hidden">@(Labels.Hint ?? Localizer[TbStrings.TagInputHint])</span>
+    }
+    @if (Suggests)
+    {
+        <div @ref="_listbox" id="@ListboxId" popover="manual" role="listbox" data-part="listbox"
+             aria-labelledby="@(ShownLabel is null ? null : LabelId)" aria-busy="@(Runner.Searching ? "true" : null)"
+             data-results-for="@Runner.ResultsFor" class="tb-select__listbox">
+            @* A listbox must hold options, so a message that stands in for them is one that can't be chosen. *@
+            @if (Runner.Results.Count == 0)
+            {
+                <div role="option" aria-disabled="true" aria-selected="false" data-part="status"
+                     class="tb-select__status">@ListStatus</div>
+            }
+            @for (var index = 0; index < Runner.Results.Count; index++)
+            {
+                var suggestion = Runner.Results[index];
+                <div id="@($"{ListboxId}-{index}")" role="option" aria-selected="false" data-part="option"
+                     class="tb-select__option" @onclick="_choose.For(suggestion)">@suggestion</div>
+            }
+        </div>
     }
 </text>, Start, End)

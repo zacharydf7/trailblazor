@@ -187,7 +187,7 @@
                 in <code>trailblazor.field.invalid</code> each time its <code>TbForm</code> is submitted while it has an
                 error, so the fields people trip over stand out. A <code>Revealable</code> text field also counts as
                 used, with the action <code>reveal</code>, each time its password is shown. An autocomplete, a
-                multi-select or a mention input counts a <code>Search</code> that fails in
+                multi-select, a tag input or a mention input counts a <code>Search</code> that fails in
                 <code>trailblazor.control.failed</code>, and records how long each search took in
                 <code>trailblazor.load.duration</code>, both with the action
                 <code>search</code>. A file upload does the same for its <code>Upload</code>, with the action
@@ -465,8 +465,8 @@
         <TbText>
             A control with a <code>TelemetryName</code> also traces its calls to your data: a data grid's
             <code>DataProvider</code> for the rows it shows (an export's isn't traced), a data grid's, tree
-            view's or tree select's <code>LoadChildren</code>, an autocomplete's, a multi-select's or a mention
-            input's <code>Search</code>, a rich text editor's <code>MentionSearch</code> and
+            view's or tree select's <code>LoadChildren</code>, an autocomplete's, a multi-select's, a tag
+            input's or a mention input's <code>Search</code>, a rich text editor's <code>MentionSearch</code> and
             <code>UploadImage</code>, a file upload's <code>Upload</code>, an AI prompt's <code>Generate</code>, a smart paste's
             <code>Extract</code>, an in-place editor's <code>OnSave</code>, and an async content region's
             <code>Load</code>. Each call is a span named for the
@@ -743,15 +743,15 @@
             "`trailblazor.control.used` by `trailblazor.action`: sorts and page sizes to set better defaults, "
             + "expands and moves to see how a tree is used."),
         new("Failing data", "Which lists and searches fail, and how often?",
-            "Data grids, tree views, tree selects, async content, autocompletes, multi-selects, mention inputs, rich "
-            + "text editors, file uploads, AI prompts, smart paste and in-place editors.",
+            "Data grids, tree views, tree selects, async content, autocompletes, multi-selects, tag inputs, mention "
+            + "inputs, rich text editors, file uploads, AI prompts, smart paste and in-place editors.",
             "`trailblazor.control.failed` by name and `trailblazor.action` (`load`, `search`, `upload`, "
             + "`generate`, `extract`, a grid's `export` or an in-place editor's `save`), split by `error.type` to "
             + "tell timeouts from other errors. Each failure is also a warning in the app's log, with the exception, "
             + "except an in-place editor's `OnSave` that returns false, which has none."),
         new("Slow data", "Which sections keep people waiting?",
-            "Async content regions, data grids, tree views, tree selects, autocompletes, multi-selects, mention "
-            + "inputs, rich text editors, file uploads, AI prompts, smart paste and in-place editors.",
+            "Async content regions, data grids, tree views, tree selects, autocompletes, multi-selects, tag "
+            + "inputs, mention inputs, rich text editors, file uploads, AI prompts, smart paste and in-place editors.",
             "`trailblazor.load.duration` by name and `trailblazor.action` (`load`, `search`, `upload`, `generate`, "
             + "`extract` or `save`): the loads to speed up or cache first, the searches that make a field feel "
             + "slow, and how long people wait on a model."),

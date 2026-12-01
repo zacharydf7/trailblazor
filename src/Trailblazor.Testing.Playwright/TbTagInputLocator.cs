@@ -46,4 +46,60 @@ public sealed class TbTagInputLocator(ILocator scope, ILocator input) : TbFieldL
             .Locator("[data-part=remove]").ClickAsync();
         return true;
     }));
+
+    /// <summary>The suggestions in the field's list, in order, from what was typed last.</summary>
+    public async Task<IReadOnlyList<string>> SuggestionsAsync() =>
+        await (await ListboxAsync()).EvaluateAsync<string[]>(Choices.OptionNames);
+
+    /// <summary>Once the field's keys work, types the text, which opens the list, and waits for the suggestions for it:
+    /// the field's <c>Items</c> that contain it, or its <c>Search</c>'s results once the browser has waited out
+    /// <c>DebounceDelay</c>. For empty text it presses Down, which opens the list on the empty input. Choose one next
+    /// with <see cref="ChooseAsync"/>. A field with no <c>Items</c> or <c>Search</c> throws.</summary>
+    public async Task SearchAsync(string text)
+    {
+        var listbox = await ListboxAsync();
+        // A user types only into a field in view, and the list opens beside it.
+        await Input.ScrollIntoViewIfNeededAsync();
+        // Filling raises an input even with the text the field holds, unless both are empty.
+        if (text.Length > 0 || await Input.InputValueAsync() != "")
+        {
+            await Input.FillAsync(text);
+        }
+        else
+        {
+            await Input.PressAsync("ArrowDown");
+        }
+
+        await Assertions.Expect(listbox).ToHaveAttributeAsync("data-results-for", text);
+        await Assertions.Expect(listbox).Not.ToHaveAttributeAsync("aria-busy", "true");
+    }
+
+    /// <summary>Clicks the suggestion with this name in the open list, which adds it as a tag, and waits until the app
+    /// has added it or the field has turned it down. Type first with <see cref="SearchAsync"/>, which opens the list.
+    /// It throws when no suggestion has this name.</summary>
+    public async Task ChooseAsync(string suggestion)
+    {
+        var listbox = await ListboxAsync();
+        var names = await listbox.EvaluateAsync<string[]>(Choices.OptionNames);
+        if (!names.Contains(suggestion))
+        {
+            throw Choices.NoOption(suggestion, names);
+        }
+
+        await Commit.WaitAsync(Input, async () =>
+        {
+            await listbox.GetByRole(AriaRole.Option, new() { Name = suggestion, Exact = true }).ClickAsync();
+            return true;
+        });
+    }
+
+    // The input names its list once the field's script has attached.
+    private async Task<ILocator> ListboxAsync()
+    {
+        await FoundAsync();
+        await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
+        var list = await Input.GetAttributeAsync("aria-controls") ?? throw new InvalidOperationException(
+            "This tag input suggests nothing: give it Items or a Search.");
+        return Scope.Document(scope).Locator($"[id='{list}']");
+    }
 }

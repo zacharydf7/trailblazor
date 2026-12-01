@@ -10656,7 +10656,8 @@ public static class ExampleCatalog
                 "To choose one option, or several, from a known list too long to show at once.",
                 "With `Filterable`, for a list long enough that the user would rather search it than scroll.",
                 "With `Search` on a `TbMultiSelect`, to choose several values from a server's results, such as people "
-                    + "from a directory, and with `NewItem`, to add values the list lacks, such as new tags.",
+                    + "from a directory, and with `NewItem`, to add values the list lacks, such as a new category "
+                    + "with an id of its own.",
                 "[Choosing a list field](guides/forms#choosing-a-list-field) compares it with the other fields that "
                     + "pick from a list.",
             ],
@@ -10667,6 +10668,8 @@ public static class ExampleCatalog
                 "For one value that the user may type even when the list doesn't have it, or one that comes from a "
                     + "search as they type, use an [autocomplete](components/autocomplete).",
                 "For a list that stays open on the page, use a [list box](components/listbox).",
+                "For short text labels where any text goes and known ones are suggested, use a "
+                    + "[tag input](components/tag-input#suggestions) with `Items` or `Search`.",
             ],
             Related = ["autocomplete", "listbox", "radio-group", "checkbox-group", "text-field"],
             Pattern = new("combobox", "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"),
@@ -11196,7 +11199,8 @@ public static class ExampleCatalog
                 "For a list that stays open on the page, use a [list box](components/listbox).",
                 "For free text with no suggestions, use a [text field](components/text-field).",
                 "To choose several values from a search, or add new ones, use a "
-                    + "[multi-select with Search](components/select#search).",
+                    + "[multi-select with Search](components/select#search), or, for short text labels, a "
+                    + "[tag input](components/tag-input#suggestions).",
             ],
             Related = ["select", "listbox", "text-field", "form"],
             Pattern = new("combobox", "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"),
@@ -11538,13 +11542,20 @@ public static class ExampleCatalog
             WhenToUse =
             [
                 "Use it when people make up their own short labels, such as keywords, features or email addresses.",
+                "With `Items` or `Search`, it also suggests labels already in use, so people can pick a known one or "
+                    + "type a new one.",
+                "[Choosing a list field](guides/forms#choosing-a-list-field) compares it with the other fields that "
+                    + "pick from a list.",
             ],
             WhenNotToUse =
             [
-                "To choose several from a known list, use a [multi-select](components/select) with `Chips`.",
-                "For one value people type, use a [text field](components/text-field).",
+                "When every value must come from a known list, or the values aren't plain text, such as records with "
+                    + "ids, use a [multi-select](components/select) with `Chips`.",
+                "For one value people type, use a [text field](components/text-field), or an "
+                    + "[autocomplete](components/autocomplete) to suggest values.",
             ],
             Related = ["select", "chip", "text-field", "autocomplete"],
+            Pattern = new("combobox", "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"),
             RightToLeftKeys = "Right moves from the start of the input to the last tag and back along the tags, and "
                 + "Left moves forward.",
             Sections =
@@ -11553,6 +11564,17 @@ public static class ExampleCatalog
                     + "a comma adds what was typed, trimmed, and leaving the field adds it too. Each tag shows as a "
                     + "chip with a remove button, and Backspace in the empty input removes the last one.",
                     typeof(TagInputExample)),
+                new("suggestions", "Suggestions", "`Items` lists tags to suggest. As someone types, the list shows "
+                    + "the ones that contain the text, ignoring case and accents, and leaves out tags already added. "
+                    + "Down opens the list on an empty input. Enter on a suggestion adds it, and Enter with none active "
+                    + "still adds what was typed, so people can pick a known tag or make a new one.",
+                    typeof(TagInputSuggestionsExample)),
+                new("search", "Search", "`Search` finds the suggestions on a server, such as people in a directory, "
+                    + "once typing pauses for `DebounceDelay`, 200 milliseconds by default; typing again cancels it "
+                    + "through its token. The list says when a search is running, finds nothing or fails, which also "
+                    + "raises `OnSearchFailed`, and the field still takes typed text. `MinCharacters` waits for more "
+                    + "typing, and `MaxItems`, 50 by default, caps the list. To see a failure, check the box and type.",
+                    typeof(TagInputSearchExample)),
                 new("rules", "Separators, limits and checks", "`Separators` sets the characters that add a tag, as "
                     + "Enter does; pasted text is split at them and at line breaks. A tag that's already there, one "
                     + "past `MaxTags`, or one `TagValidation` refuses stays in the input with a message. Tags match "
@@ -11578,11 +11600,21 @@ public static class ExampleCatalog
                     { When = "On a tag" },
                 new(["Tab"], "Leaves the tags for the input, and the input for the rest of the page. The remove "
                     + "buttons aren't tab stops of their own."),
+                new(["Down", "Up"], "Opens the list, and moves to the first or last suggestion when the list already "
+                    + "shows some. In an open list, moves to the next or previous suggestion.")
+                    { When = "With `Items` or `Search`" },
+                new(["Alt+Down"], "Opens the list without moving to a suggestion.")
+                    { When = "With `Items` or `Search`" },
+                new(["Enter"], "Adds the active suggestion as a tag. With none active, adds what was typed.")
+                    { When = "With `Items` or `Search`" },
+                new(["Escape"], "Closes the list and keeps what was typed.") { When = "With `Items` or `Search`" },
             ],
             Labeling =
             [
                 "The `Label` names the input and the list of tags. Each remove button is named \"Remove\" and its "
                     + "tag, such as \"Remove Shade\", unless `Labels.Remove` replaces it.",
+                "With `Items` or `Search`, the input is a `combobox`, and the `Label` names its list of suggestions "
+                    + "too.",
             ],
             Announcements =
             [
@@ -11590,19 +11622,27 @@ public static class ExampleCatalog
                     + "is read out as the field's error.",
                 "The input is described by a hint, \"Enter adds a tag. Left Arrow moves to the tags.\", which "
                     + "`Labels.Hint` replaces.",
+                "With suggestions, focus stays in the input, which points to the active one with "
+                    + "`aria-activedescendant`, so a screen reader reads each suggestion as it becomes active.",
+                "The number of suggestions is read when it changes, such as \"Suggestions: 3\". A `Search` still "
+                    + "running after half a second says \"Searching…\", and one that fails says \"Couldn't load "
+                    + "suggestions.\" `Labels` replaces these words.",
             ],
             Accessibility =
             [
                 "The tags are a list, so screen readers say how many there are, and each tag's remove button is a "
                     + "native button. Helper text and messages describe the input, an error sets `aria-invalid` on "
                     + "it, and `Required` sets `aria-required`.",
+                "With `Items` or `Search`, the input has `aria-autocomplete=\"list\"` and `aria-expanded`, and "
+                    + "controls a `listbox` of `option`s, as an autocomplete's does. While a search runs the list is "
+                    + "`aria-busy`.",
                 "A long tag ends in an ellipsis, and the box grows a row at a time as tags fill it.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
                 "The tags render, and a static form posts them, but adding and removing tags start working once the "
-                    + "page is interactive. Until then the tags have no remove buttons.",
+                    + "page is interactive. Until then the tags have no remove buttons, and there are no suggestions.",
             ],
             Ready = new("[data-part=input]", "the input"),
             Notes =
@@ -11622,6 +11662,10 @@ public static class ExampleCatalog
                 new("tag", "One tag."),
                 new("remove", "A tag's remove button."),
                 new("input", "The text box that tags are typed into."),
+                new("listbox", "The list of suggestions, with `Items` or `Search`."),
+                new("option", "One suggestion."),
+                new("status", "The message shown while a search runs, when nothing matches, when a search fails, or "
+                    + "before someone has typed enough. It's an option that can't be chosen."),
                 new("helper", "The help text under the field."),
                 new("error", "The validation message, or why a typed tag was refused."),
             ],
@@ -11632,11 +11676,22 @@ public static class ExampleCatalog
                 "In Playwright, `AddAsync` types the tag and presses Enter once the field's keys work, then waits "
                     + "for the app's answer. `Tags` is the locator of the tags, for `Expect`, and `TagsAsync()` reads "
                     + "their texts once. In bUnit, `Tags` is the texts.",
+                "With `Items` or `Search`, `SearchAsync(text)` types the text and waits for the suggestions, "
+                    + "`SuggestionsAsync()` (`Suggestions` in bUnit) reads them, and `ChooseAsync(suggestion)` clicks "
+                    + "one and waits for the app's answer.",
+                "In Playwright, `SearchAsync` waits until the list's `data-results-for` holds the typed text and "
+                    + "`aria-busy` has cleared, so it outlasts `DebounceDelay`. In bUnit, which has no browser, "
+                    + "`Search` runs on each input.",
+                "With `Items` or `Search`, the input's role is `combobox`, so find it with "
+                    + "`GetByRole(AriaRole.Combobox, …)` or through `Tb().TagInput(label)`.",
             ],
             Telemetry =
             [
-                "It also counts `trailblazor.control.used` with `trailblazor.action` `add` for each addition and "
-                    + "`remove` for each removal. The tags themselves are never recorded.",
+                "It also counts `trailblazor.control.used` with `trailblazor.action` `add` for each addition, a "
+                    + "chosen suggestion included, and `remove` for each removal. The tags themselves are never "
+                    + "recorded.",
+                "With a `Search`, it records how long each search took in `trailblazor.load.duration`, and counts "
+                    + "one that fails in `trailblazor.control.failed`, both with the action `search`.",
             ],
         },
         new("color-picker", "Color picker", ExampleCategory.Inputs,

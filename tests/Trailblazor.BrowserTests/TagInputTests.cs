@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -217,6 +218,125 @@ public class TagInputTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(page.GetByTestId("posted")).ToHaveTextAsync("Shade, Water");
         await Expect(page.Tb().TagInput("Features").Tags).ToHaveTextAsync(["Shade", "Water"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TagInput_ShouldSearchOnceForTheTextTypedBeforeAPause_WhenGivenASearch(string browser)
+    {
+        var page = await OpenAsync(browser, "/tag-input-suggestions");
+        var rangers = page.GetByRole(AriaRole.Combobox, new() { Name = "Rangers" });
+        await Expect(rangers).ToHaveAttributeAsync("data-ready", "");
+
+        await rangers.PressSequentiallyAsync("ada");
+
+        var options = page.GetByRole(AriaRole.Listbox, new() { Name = "Rangers" }).GetByRole(AriaRole.Option);
+        await Expect(options).ToHaveTextAsync(["Ada Brooks", "Adam Reyes"]);
+        await Expect(page.GetByTestId("searches")).ToHaveTextAsync("1");
+        await Expect(page.GetByTestId("inputs")).ToHaveTextAsync("1");
+        // No suggestion is active until the arrows move to one, so Enter would add the typed text.
+        Assert.Null(await rangers.GetAttributeAsync("aria-activedescendant"));
+        await rangers.PressAsync("ArrowDown");
+        await Expect(rangers).ToHaveAttributeAsync("aria-activedescendant",
+            (await options.First.GetAttributeAsync("id"))!);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TagInput_ShouldAddTheActiveSuggestionOrElseTheTypedText_WhenEnterIsPressed(string browser)
+    {
+        var page = await OpenAsync(browser, "/tag-input-suggestions");
+        var features = page.Tb().TagInput("Features");
+        await Expect(features.Input).ToHaveAttributeAsync("data-ready", "");
+        var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Features" });
+        await features.Input.FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Shade", "Shelter", "Water"]);
+        await page.Keyboard.TypeAsync("sh");
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Shade", "Shelter"]);
+        await page.Keyboard.PressAsync("ArrowDown");
+        // Up from the first suggestion wraps to the last.
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(features.Input).ToHaveAttributeAsync("aria-activedescendant",
+            (await list.GetByRole(AriaRole.Option, new() { Name = "Shelter" }).GetAttributeAsync("id"))!);
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(features.Tags).ToHaveTextAsync(["Shelter"]);
+        await Expect(features.Input).ToHaveValueAsync("");
+        await Expect(features.Input).ToHaveAttributeAsync("aria-expanded", "false");
+        await page.Keyboard.TypeAsync("wat");
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveTextAsync(["Water"]);
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(list).ToBeHiddenAsync();
+        await Expect(features.Input).ToHaveValueAsync("wat");
+        // The closed list still holds "Water", which Down would move to.
+        await page.Keyboard.PressAsync("Alt+ArrowDown");
+        await Expect(list).ToBeVisibleAsync();
+        Assert.Null(await features.Input.GetAttributeAsync("aria-activedescendant"));
+        await page.Keyboard.TypeAsync("er hole");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(features.Tags).ToHaveTextAsync(["Shelter", "water hole"]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TagInput_ShouldAddTheWaitingTextWithoutSearchingForIt_WhenTabLeavesTheField(string browser)
+    {
+        var page = await OpenAsync(browser, "/tag-input-suggestions");
+        var rangers = page.Tb().TagInput("Rangers");
+        await Expect(rangers.Input).ToHaveAttributeAsync("data-ready", "");
+
+        await rangers.Input.PressSequentiallyAsync("ada");
+        await rangers.Input.PressAsync("Tab");
+
+        await Expect(rangers.Tags).ToHaveTextAsync(["ada"]);
+        // A search the leave flushed would have reached the server before the tag did.
+        await Expect(page.GetByTestId("searches")).ToHaveTextAsync("0");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TagInput_ShouldLeaveEscapeToThePage_WhenItsOpenListIsTakenAway(string browser)
+    {
+        var page = await OpenAsync(browser, "/tag-input-suggestions");
+        var features = page.Tb().TagInput("Features");
+        await Expect(features.Input).ToHaveAttributeAsync("data-ready", "");
+        await features.Input.PressAsync("ArrowDown");
+        var list = page.GetByRole(AriaRole.Listbox, new() { Name = "Features" });
+        await Expect(list.GetByRole(AriaRole.Option)).ToHaveCountAsync(3);
+        await features.Input.PressAsync("ArrowDown");
+        await Expect(features.Input).ToHaveAttributeAsync("aria-activedescendant", new Regex(".+"));
+
+        // The render takes the list away before the script that showed it is replaced.
+        await page.GetByTestId("stop-suggesting").EvaluateAsync("button => button.click()");
+        await Expect(list).ToHaveCountAsync(0);
+
+        // The old script is let go a moment after the render, with no mark of its own, so Escape is tried until the
+        // page keeps it. A listener the old script left behind would take every one.
+        await page.WaitForFunctionAsync("""
+            () => {
+                const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+                document.body.dispatchEvent(escape);
+                return !escape.defaultPrevented;
+            }
+            """);
+        Assert.Null(await features.Input.GetAttributeAsync("aria-activedescendant"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TagInput_ShouldChooseSuggestionsWithoutTheAddedTags_WhenTheTestingHelperSearches(string browser)
+    {
+        var page = await OpenAsync(browser, "/tag-input-suggestions");
+        var rangers = page.Tb().TagInput("Rangers");
+        var features = page.Tb().TagInput("Features");
+
+        await features.SearchAsync("");
+        var offered = await features.SuggestionsAsync();
+        await rangers.SearchAsync("ben");
+        await rangers.ChooseAsync("Ben Okafor");
+        await rangers.SearchAsync("a");
+
+        Assert.Equal(["Shade", "Shelter", "Water"], offered);
+        await Expect(page.GetByTestId("rangers")).ToHaveTextAsync("Ben Okafor");
+        Assert.Equal(["Ben Okafor"], await rangers.TagsAsync());
+        Assert.Equal(["Ada Brooks", "Adam Reyes"], await rangers.SuggestionsAsync());
     }
 }
 

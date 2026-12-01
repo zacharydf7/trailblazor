@@ -9705,3 +9705,25 @@ Trailblazor.TbPropertyGrid<TModel>.Searchable.get -> bool
 Trailblazor.TbPropertyGrid<TModel>.Searchable.set -> void
 Trailblazor.ITelemetryFilter
 Trailblazor.ITelemetryFilter.ShouldRecord(string! telemetryName, string? action) -> bool
+Trailblazor.TagInputLabels.NoResults.get -> string?
+Trailblazor.TagInputLabels.NoResults.init -> void
+Trailblazor.TagInputLabels.Results.get -> string?
+Trailblazor.TagInputLabels.Results.init -> void
+Trailblazor.TagInputLabels.SearchFailed.get -> string?
+Trailblazor.TagInputLabels.SearchFailed.init -> void
+Trailblazor.TagInputLabels.Searching.get -> string?
+Trailblazor.TagInputLabels.Searching.init -> void
+Trailblazor.TagInputLabels.TypeToSearch.get -> string?
+Trailblazor.TagInputLabels.TypeToSearch.init -> void
+Trailblazor.TbTagInput.DebounceDelay.get -> System.TimeSpan
+Trailblazor.TbTagInput.DebounceDelay.set -> void
+Trailblazor.TbTagInput.Items.get -> System.Collections.Generic.IEnumerable<string!>?
+Trailblazor.TbTagInput.Items.set -> void
+Trailblazor.TbTagInput.MaxItems.get -> int?
+Trailblazor.TbTagInput.MaxItems.set -> void
+Trailblazor.TbTagInput.MinCharacters.get -> int
+Trailblazor.TbTagInput.MinCharacters.set -> void
+Trailblazor.TbTagInput.OnSearchFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Trailblazor.TbTagInput.OnSearchFailed.set -> void
+Trailblazor.TbTagInput.Search.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<string!>!>!>?
+Trailblazor.TbTagInput.Search.set -> void

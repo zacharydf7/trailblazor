@@ -910,3 +910,6 @@ Trailblazor.Testing.TbGridDriver.FillDownAsync() -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSelectDriver.AddAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbSelectDriver.SearchAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTabsDriver.MoveAsync(string! tab, int index) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTagInputDriver.ChooseAsync(string! suggestion) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTagInputDriver.SearchAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbTagInputDriver.Suggestions.get -> System.Collections.Generic.IReadOnlyList<string!>!

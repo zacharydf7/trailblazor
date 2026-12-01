@@ -1,0 +1,31 @@
+@page "/tag-input-suggestions"
+
+@* The search's delay outlasts the gap between quick keystrokes, so typing a word sends the server one input and
+   searches once. *@
+<div @oninput="() => _inputs++">
+    <TbTagInput @bind-Value="_rangers" Label="Rangers" Search="SearchAsync" DebounceDelay="TimeSpan.FromSeconds(1)" />
+</div>
+<TbTagInput @bind-Value="_features" Label="Features" Items="@(_suggestFeatures ? Features : null)" />
+@* A test clicks this from a script, which leaves focus where it is, so the list is still open as it goes. *@
+<button type="button" data-testid="stop-suggesting"
+        @onclick="() => _suggestFeatures = false">Stop suggesting features</button>
+<output data-testid="inputs">@_inputs</output>
+<output data-testid="searches">@_searches</output>
+<output data-testid="rangers">@string.Join(", ", _rangers)</output>
+<output data-testid="features">@string.Join(", ", _features)</output>
+
+@code {
+    private static readonly string[] Rangers = ["Ada Brooks", "Adam Reyes", "Ben Okafor"];
+    private static readonly string[] Features = ["Shade", "Shelter", "Water"];
+    private IReadOnlyList<string> _rangers = [];
+    private IReadOnlyList<string> _features = [];
+    private int _searches;
+    private int _inputs;
+    private bool _suggestFeatures = true;
+
+    private Task<IEnumerable<string>> SearchAsync(string text, CancellationToken _)
+    {
+        _searches++;
+        return Task.FromResult(Rangers.Where(ranger => ranger.Contains(text, StringComparison.OrdinalIgnoreCase)));
+    }
+}

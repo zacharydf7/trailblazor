@@ -1,7 +1,8 @@
 # Tag input
 
 Pattern: none; the WAI-ARIA Authoring Practices have no tag input, so it is a labeled text box beside a list of tags
-with native remove buttons
+with native remove buttons. With suggestions, the text box is an
+[editable combobox with list autocomplete](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/).
 
 Familiar apps: the topics field of a GitHub repository, the recipient field of an email app, a blog editor's tags
 
@@ -19,6 +20,9 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 - [x] Enter or Space on a tag presses its remove button, which removes it and moves to the next tag. `TbTagInputTests.RemoveAsync_ShouldMoveOnToTheNextTag_WhenTheButtonIsPressedFromTheKeyboard`
 - [x] On a right-to-left page, Right moves from the input to the last tag. `TagInputTests.TagInput_ShouldMoveToTheLastTagWithRight_WhenThePageIsRightToLeft`
 - [x] The remove buttons aren't tab stops, so the field is one stop in the tab order. `TbTagInputTests.Render_ShouldListEachTagWithANamedRemoveButtonOutOfTheTabOrder_WhenGivenTags`
+- [x] With `Items` or `Search`, typing opens the list of suggestions, Down on the empty input opens it with suggestions for no text, Down and Up move through the suggestions, Enter adds the active one, Enter with none active adds what was typed, and Escape closes the list and keeps the text. `TagInputTests.TagInput_ShouldAddTheActiveSuggestionOrElseTheTypedText_WhenEnterIsPressed`, `TbTagInputSuggestionsTests.Browse_ShouldSuggestForTheInputsTextOnce_WhenTheListOpensWithoutTyping`
+- [x] Up from the first suggestion wraps to the last, and Alt+Down opens the list without moving to a suggestion, even when it already holds some. `TagInputTests.TagInput_ShouldAddTheActiveSuggestionOrElseTheTypedText_WhenEnterIsPressed`
+- [x] With `Search`, the browser holds back keystrokes until typing pauses for `DebounceDelay`, so the server hears one input and searches once, and no suggestion is active until Down or Up moves to one. `TagInputTests.TagInput_ShouldSearchOnceForTheTextTypedBeforeAPause_WhenGivenASearch`, `TbTagInputSuggestionsTests.Search_ShouldRunForTheTypedTextAndLeaveTheWaitToTheBrowser_WhenTheUserTypes`
 
 ## Pointer
 
@@ -26,6 +30,7 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 - [x] Clicking anywhere in the box, between the tags, focuses the input. `field-box.js`
 - [x] Pasting text with separators or line breaks adds each part as a tag, and refused parts go back into the input, still separate, so adding them again checks each one on its own. If the field's separators are set to none, only the first refused part goes back. `TagInputTests.TagInput_ShouldAddEachPart_WhenAListIsPasted`, `TagInputTests.TagInput_ShouldCheckEachPutBackPartAgain_WhenTheyAreAddedAgain`, `TbTagInputTests.AddEvent_ShouldSplitTheTextAndPutBackTheRefusedParts_WhenItHoldsSeveralTags`
 - [x] Leaving the field adds what was typed, but switching to another window doesn't. `TagInputTests.TagInput_ShouldAddTheTypedText_WhenFocusLeavesTheField`, `TagInputTests.TagInput_ShouldKeepTheTypedText_WhenTheWholeWindowLosesFocus`
+- [x] Clicking a suggestion adds it as a tag, whole even when it holds a separator, and clears the typed text and the list. `TbTagInputSuggestionsTests.ChooseAsync_ShouldAddTheSuggestionAndDropTheList_WhenASuggestionIsChosen`, `TbTagInputSuggestionsTests.ChooseAsync_ShouldAddTheWholeSuggestion_WhenItHoldsASeparator`
 
 ## Touch
 
@@ -41,9 +46,19 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 - [x] A static form posts the tags. `TagInputTests.TagInput_ShouldPostItsTags_WhenUsedInAStaticForm`
 - [x] `Start` and `End` content sit in the box before the tags and after the input, on a static page too. `FieldAdornmentTests.Render_ShouldPutTheAppsStartAndEndFirstInTheBoxsSlots_WhenGivenStartAndEnd`
 - [x] In forced colors, the box keeps its border and each tag keeps a chip's outline. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`, `ChipTests.Chip_ShouldKeepAnOutlineAndMarkTheSelectedOne_WhenColorsAreForced`
+- [x] In forced colors, the open list of suggestions has a border on every side and the active suggestion keeps its outline, through the `tb-select__listbox` styles it shares with the autocomplete. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`, `AutocompleteTests.ActiveOption_ShouldKeepItsOutline_WhenColorsAreForced`
+- [x] With `Items` or `Search`, the input is a combobox that controls a listbox named by the label; without them, and on a static page, it stays a plain text box and the server doesn't hear each keystroke. If `Items` or `Search` arrive after the first render, the script is attached again with the list. `TbTagInputSuggestionsTests.Render_ShouldMakeTheInputAComboboxThatControlsTheList_WhenGivenItems`, `TbTagInputSuggestionsTests.Render_ShouldLeaveTheInputAPlainTextBox_WhenItSuggestsNothing`, `TbTagInputSuggestionsTests.Render_ShouldOfferNoList_WhenThePageIsStatic`, `TbTagInputSuggestionsTests.Items_ShouldAttachTheScriptAgainWithTheList_WhenTheyArriveAfterTheFirstRender`
+- [x] `Items` are filtered by the typed text, ignoring case and accents, and the list leaves out tags already added and repeats that differ only in case, up to `MaxItems`. `TbTagInputSuggestionsTests.Items_ShouldSuggestMatchesIgnoringCaseAndAccentsWithoutTheTagsAdded_WhenTheUserTypes`, `TbTagInputSuggestionsTests.Search_ShouldSuggestATagOnce_WhenItsResultsRepeatItInAnotherCase`, `TbTagInputSuggestionsTests.MaxItems_ShouldCapTheSuggestions_WhenMoreMatch`
+- [x] A chosen suggestion is checked as a typed tag is: one past `MaxTags` goes back into the input with the message. Adding what was typed drops its suggestions. `TbTagInputSuggestionsTests.ChooseAsync_ShouldPutTheSuggestionBackWithTheMessage_WhenTheFieldIsFull`, `TbTagInputSuggestionsTests.AddAsync_ShouldAddTheTypedTextAndDropItsSuggestions_WhenNoSuggestionIsChosen`
+- [x] A removed tag is suggested again: an open list searches again at once, and a closed one when it next opens. A tag the app adds through `Value` drops the suggestions, so the next open leaves it out. `TbTagInputSuggestionsTests.RemoveAsync_ShouldSuggestTheRemovedTagAgain_WhenTheListIsOpen`, `TbTagInputSuggestionsTests.RemoveAsync_ShouldSuggestTheRemovedTagOnTheNextOpen_WhenTheListIsClosed`, `TbTagInputSuggestionsTests.Value_ShouldNotSuggestATagTheAppAdded_WhenTheListOpensAgain`
+- [x] Leaving the field with text still waiting out `DebounceDelay` adds it as a tag without searching for it. `TagInputTests.TagInput_ShouldAddTheWaitingTextWithoutSearchingForIt_WhenTabLeavesTheField`
+- [x] A list taken out of the page while open, as when the field stops suggesting, leaves Escape to the page and no suggestion active, and a later removal starts no search and announces only the removal. `TagInputTests.TagInput_ShouldLeaveEscapeToThePage_WhenItsOpenListIsTakenAway`, `TbTagInputSuggestionsTests.RemoveAsync_ShouldSearchNothing_WhenTheFieldStoppedSuggestingWithItsListOpen`
+- [x] Typing again, or adding a tag, cancels a running `Search` through its token and drops its late results. `TbTagInputSuggestionsTests.Search_ShouldCancelTheRunningSearchAndDropItsResults_WhenTheUserTypesAgain`, `TbTagInputSuggestionsTests.Search_ShouldBeCanceled_WhenATagIsAddedWhileItRuns`
+- [x] While a search runs the list is `aria-busy` and says "Searching…", one still running after half a second reads it out, and the number of suggestions is read when it changes. Text shorter than `MinCharacters` asks for more without searching, and `Labels` replaces the list's words. `TbTagInputSuggestionsTests.Search_ShouldSaySearchingOnce_WhenItTakesLongerThanHalfASecond`, `TbTagInputSuggestionsTests.Search_ShouldAskForMoreTypingWithoutSearching_WhenTheTextIsShorterThanMinCharacters`, `TbTagInputSuggestionsTests.Labels_ShouldReplaceTheListsWords_WhenGiven`
+- [x] A failed search shows and reads its message and raises `OnSearchFailed`, and typing again searches again. `TbTagInputSuggestionsTests.Search_ShouldShowAndSayItFailedAndRaiseOnSearchFailed_WhenTheSearchThrows`
+- [x] Both testing kits search, read the suggestions and choose one, and a suggestion the list doesn't show throws with the names it does. `TagInputTests.TagInput_ShouldChooseSuggestionsWithoutTheAddedTags_WhenTheTestingHelperSearches`, `TbTagInputSuggestionsTests.ChooseAsync_ShouldThrowListingTheSuggestions_WhenNoneHasTheName`
 
 ## Not applicable
 
-- Suggestions while typing: a tag input takes any text. To choose from a known list, use a multi-select with chips.
 - Editing a tag in place: remove it and type it again, as most tag fields do.
 - Reordering tags by dragging: tags keep the order they were added in.

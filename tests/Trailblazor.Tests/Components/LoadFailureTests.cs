@@ -128,6 +128,20 @@ public class LoadFailureTests : BunitContext
     }
 
     [Fact]
+    public async Task TagInput_ShouldLogAWarningAndCountTheFailure_WhenItsSearchThrows()
+    {
+        JSInterop.SetupModule("./_content/Trailblazor/tag-input.js")
+            .SetupModule("createTagInput", _ => true).SetupVoid("dispose", _ => true).SetVoidResult();
+        var cut = Render<TbTagInput>(parameters => parameters.Add(field => field.Label, "Features")
+            .Add(field => field.TelemetryName, "feature-tags").Add(field => field.DebounceDelay, TimeSpan.Zero)
+            .Add(field => field.Search, (_, _) => Task.FromException<IEnumerable<string>>(new IOException("Down"))));
+
+        await cut.Tb().TagInput("Features").SearchAsync("sh");
+
+        AssertFailed("Trailblazor.TbTagInput", "TbTagInput feature-tags failed to search.", "feature-tags", "search");
+    }
+
+    [Fact]
     public async Task MentionInput_ShouldLogAWarningAndCountTheFailure_WhenItsSearchThrows()
     {
         var cut = Render<TbMentionInput>(parameters => parameters.Add(field => field.Label, "Comment")

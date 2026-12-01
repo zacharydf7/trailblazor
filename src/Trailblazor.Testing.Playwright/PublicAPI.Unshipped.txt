@@ -903,3 +903,6 @@ Trailblazor.Testing.Playwright.TbGridLocator.FillDownAsync() -> System.Threading
 Trailblazor.Testing.Playwright.TbSelectLocator.AddAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbSelectLocator.SearchAsync(string! text) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTabsLocator.MoveAsync(string! tab, int index) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbTagInputLocator.ChooseAsync(string! suggestion) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbTagInputLocator.SearchAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbTagInputLocator.SuggestionsAsync() -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!

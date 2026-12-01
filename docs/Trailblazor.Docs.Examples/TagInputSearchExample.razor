@@ -1,0 +1,30 @@
+<TbStack Gap="2" Style="max-inline-size: 26rem">
+    <TbCheckbox Label="Make the next search fail" @bind-Value="_failNext" />
+    <TbTagInput Label="Rangers to notify" @bind-Value="_rangers" Search="FindRangersAsync"
+                DebounceDelay="TimeSpan.FromMilliseconds(300)" MinCharacters="1" MaxItems="5"
+                OnSearchFailed="() => _failures++" HelperText="Type part of a name, or a whole email address." />
+    <TbText>@(_rangers.Count == 0 ? "Nobody yet." : $"Notifying: {string.Join(", ", _rangers)}")</TbText>
+    <TbText>Failed searches: @_failures</TbText>
+</TbStack>
+
+@code {
+    private static readonly string[] Directory =
+        ["Ada Brooks", "Ben Okafor", "Carmen Diaz", "Dev Patel", "Elena Rossi", "Femi Adeyemi"];
+
+    private IReadOnlyList<string> _rangers = [];
+    private bool _failNext;
+    private int _failures;
+
+    // A slow stand-in for a directory on a server, which throws when the box is checked.
+    private async Task<IEnumerable<string>> FindRangersAsync(string text, CancellationToken token)
+    {
+        await Task.Delay(600, token);
+        if (_failNext)
+        {
+            _failNext = false;
+            throw new InvalidOperationException("The directory didn't answer.");
+        }
+
+        return Directory.Where(name => name.Contains(text, StringComparison.OrdinalIgnoreCase));
+    }
+}
