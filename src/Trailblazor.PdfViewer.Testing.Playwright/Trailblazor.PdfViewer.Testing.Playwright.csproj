@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Not published until its docs land with #814, so a release tag leaves it out. -->
+    <IsPackable>false</IsPackable>
+    <Description>Playwright helpers that find and drive a TbPdfViewer through its test contract.</Description>
+    <PackageTags>blazor;testing;playwright;end-to-end;pdf</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Playwright" VersionOverride="$(PlaywrightMinimum)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Trailblazor.PdfViewer\Trailblazor.PdfViewer.csproj" />
+  </ItemGroup>
+
+</Project>

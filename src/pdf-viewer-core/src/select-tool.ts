@@ -1,0 +1,171 @@
+import type { Point, Rect, ResizeHandle } from "./geometry.js";
+import { moveRect, pageToDisplay, resizeRectBy } from "./geometry.js";
+import { KeyEditor } from "./key-editor.js";
+import type { RegionStore } from "./region-store.js";
+import type { RegionKeyPress, PointerInput, PointerPress, Preview, PressResult, Tool, ToolContext, ToolPresentation }
+  from "./tool.js";
+import { commitRect, isGone, minimumResizeSize, respondsToUser } from "./tool.js";
+
+interface DragBase {
+  id: string;
+  /** The region's page, or null for a region on every page, so the drag ends if that changes. */
+  page: number | null;
+  /** Where the pointer was pressed, in display space. */
+  start: Point;
+  original: Rect;
+  rect: Rect;
+  moved: boolean;
+}
+
+type Drag = (DragBase & { kind: "move" }) | (DragBase & { kind: "resize"; handle: ResizeHandle });
+
+/**
+ * Selects regions, drags them to move them, drags their handles to resize them, and edits the focused region with the
+ * keyboard. Pressing empty page area clears the selection. In a read-only viewer it does all that only for regions
+ * marked editableWhenReadOnly, and an empty press leaves the selection alone.
+ */
+export class SelectTool implements Tool {
+  readonly presentation: ToolPresentation;
+  readonly #readOnly: boolean;
+  readonly #store: RegionStore;
+  readonly #show: (preview: Preview | undefined) => void;
+  /** Kept for its options, which are read at each use because they can change. */
+  readonly #context: ToolContext;
+  readonly #keys: KeyEditor;
+  #drag: Drag | undefined;
+
+  constructor(context: ToolContext, readOnly = false) {
+    this.presentation = { pointer: "regions", focusable: true, handles: true, readOnly };
+    this.#readOnly = readOnly;
+    this.#store = context.store;
+    this.#show = context.show;
+    this.#context = context;
+    this.#keys = new KeyEditor(context, readOnly);
+  }
+
+  /** Whether a drag is under way. */
+  get dragging(): boolean {
+    return this.#drag !== undefined;
+  }
+
+  pointerDown({ geometry, point, target }: PointerPress): PressResult {
+    if (target === undefined) {
+      if (!this.#readOnly) {
+        this.#store.select([], "user");
+      }
+      return { gesture: false };
+    }
+    const region = this.#store.get(target.id)!;
+    if (!respondsToUser(region, this.#readOnly)) {
+      return { gesture: false };
+    }
+    const { id, page, rect } = region;
+    const start = pageToDisplay(geometry, point);
+    if (target.kind === "handle") {
+      this.#drag = { kind: "resize", handle: target.handle, id, page, start, original: rect, rect, moved: false };
+      return { gesture: true, focus: id };
+    }
+    this.#store.select([id], "user");
+    if (region.locked) {
+      return { gesture: false, focus: id };
+    }
+    this.#drag = { kind: "move", id, page, start, original: rect, rect, moved: false };
+    return { gesture: true, focus: id };
+  }
+
+  pointerMove(input: PointerInput): void {
+    const drag = this.#drag;
+    if (drag !== undefined) {
+      this.#follow(drag, input);
+      if (drag.moved) {
+        this.#show({ kind: "region", id: drag.id, rect: drag.rect });
+      }
+    }
+  }
+
+  pointerUp(input: PointerInput): void {
+    const drag = this.#drag;
+    if (drag === undefined) {
+      return;
+    }
+    this.#drag = undefined;
+    this.#follow(drag, input);
+    if (drag.moved) {
+      // Cleared first, so listeners of the change see the region where the store has it.
+      this.#show(undefined);
+      commitRect(this.#store, drag.id, drag.rect, drag.kind, input.geometry, this.#context.options.roundCoordinates);
+    }
+  }
+
+  cancel(): boolean {
+    const drag = this.#drag;
+    this.#drag = undefined;
+    if (drag?.moved) {
+      this.#show(undefined);
+    }
+    return drag !== undefined;
+  }
+
+  /**
+   * Focusing a region selects it only when the options ask for that, so moving focus through the regions changes
+   * nothing. A press selects through pointerDown instead.
+   */
+  focus(id: string): void {
+    const region = this.#store.get(id);
+    if (this.#context.options.selectOnFocus && region !== undefined && respondsToUser(region, this.#readOnly)) {
+      this.#store.select([id], "user");
+    }
+  }
+
+  /**
+   * A drag ends without a change once its region is removed, moved to another page or hidden, even if it comes back.
+   */
+  regionsChanged(): void {
+    const drag = this.#drag;
+    if (drag !== undefined && isGone(this.#store, drag)) {
+      this.cancel();
+    }
+    this.#keys.regionsChanged();
+  }
+
+  /**
+   * Selects, clears or deletes, and leaves edits to KeyEditor. A locked region can be selected, but not deleted or
+   * edited.
+   */
+  keyDown({ id, geometry, action }: RegionKeyPress): boolean {
+    const region = this.#store.get(id);
+    if (this.#drag !== undefined || region === undefined || region.hidden || !respondsToUser(region, this.#readOnly)) {
+      return false;
+    }
+    if (action.kind === "select" || action.kind === "clear") {
+      this.#store.select(action.kind === "select" ? [id] : [], "user");
+      return true;
+    }
+    if (region.locked) {
+      return false;
+    }
+    if (action.kind === "delete") {
+      this.#context.requestDelete(id);
+      return true;
+    }
+    return this.#keys.edit(id, geometry, action);
+  }
+
+  endKeyEdit(): void {
+    this.#keys.end();
+  }
+
+  #follow(drag: Drag, { geometry, point }: PointerInput): void {
+    const position = pageToDisplay(geometry, point);
+    const deltaX = position.x - drag.start.x;
+    const deltaY = position.y - drag.start.y;
+    // Converting a rectangle to display space and back can change it by rounding error, so a click must not convert.
+    if (deltaX === 0 && deltaY === 0 && !drag.moved) {
+      return;
+    }
+    drag.moved = true;
+    drag.rect = drag.kind === "move"
+      ? moveRect(geometry, drag.original, deltaX, deltaY)
+      : resizeRectBy(geometry, drag.original, drag.handle, deltaX, deltaY, minimumResizeSize);
+  }
+}

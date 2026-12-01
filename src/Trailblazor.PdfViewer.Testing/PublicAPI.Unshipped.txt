@@ -1,0 +1,52 @@
+#nullable enable
+override Trailblazor.PdfViewer.Testing.FakePdfCommand.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.Testing.FakePdfCommand.GetHashCode() -> int
+override Trailblazor.PdfViewer.Testing.FakePdfCommand.ToString() -> string!
+static Trailblazor.PdfViewer.Testing.FakePdfViewerServiceCollectionExtensions.AddFakePdfViewers(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Trailblazor.PdfViewer.Testing.FakePdfViewers!
+static Trailblazor.PdfViewer.Testing.FakePdfCommand.operator !=(Trailblazor.PdfViewer.Testing.FakePdfCommand? left, Trailblazor.PdfViewer.Testing.FakePdfCommand? right) -> bool
+static Trailblazor.PdfViewer.Testing.FakePdfCommand.operator ==(Trailblazor.PdfViewer.Testing.FakePdfCommand? left, Trailblazor.PdfViewer.Testing.FakePdfCommand? right) -> bool
+Trailblazor.PdfViewer.Testing.FakePdfViewer
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Commands.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.Testing.FakePdfCommand!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.CurrentPage.get -> int
+Trailblazor.PdfViewer.Testing.FakePdfViewer.DocumentBytes.get -> byte[]!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.DocumentBytes.set -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Drafts.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfRegion!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.DrawDefaults.get -> Trailblazor.PdfViewer.PdfDrawDefaults?
+Trailblazor.PdfViewer.Testing.FakePdfViewer.FailDocumentAsync(Trailblazor.PdfViewer.PdfErrorCode code = Trailblazor.PdfViewer.PdfErrorCode.InvalidPdf, string! message = "The document couldn't be opened.") -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.IsDisposed.get -> bool
+Trailblazor.PdfViewer.Testing.FakePdfViewer.IsDocumentOpen.get -> bool
+Trailblazor.PdfViewer.Testing.FakePdfViewer.IsOpening.get -> bool
+Trailblazor.PdfViewer.Testing.FakePdfViewer.KeyboardScope.get -> Microsoft.AspNetCore.Components.ElementReference?
+Trailblazor.PdfViewer.Testing.FakePdfViewer.LoadDocumentAsync(int pageCount = 1) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Options.get -> Trailblazor.PdfViewer.PdfViewerOptions!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.PageCount.get -> int
+Trailblazor.PdfViewer.Testing.FakePdfViewer.PageHeight.get -> double
+Trailblazor.PdfViewer.Testing.FakePdfViewer.PageHeight.set -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewer.PageWidth.get -> double
+Trailblazor.PdfViewer.Testing.FakePdfViewer.PageWidth.set -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewer.ReadOnly.get -> bool
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Regions.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfRegion!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.ReportErrorAsync(Trailblazor.PdfViewer.PdfErrorCode code = Trailblazor.PdfViewer.PdfErrorCode.Render, string! message = "The page couldn't be painted.") -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SelectedRegionIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SettleAsync() -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateClickAsync(string? id) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateDeleteKeyAsync(string! id) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateDrawAsync(Trailblazor.PdfViewer.PageRect rect) -> System.Threading.Tasks.Task<string!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateEditAsync(string! id, Trailblazor.PdfViewer.PageRect rect, Trailblazor.PdfViewer.EditGesture gesture) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulatePressOutsideAsync() -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Source.get -> Trailblazor.PdfViewer.PdfSource?
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Tool.get -> Trailblazor.PdfViewer.PdfTool
+Trailblazor.PdfViewer.Testing.FakePdfViewers
+Trailblazor.PdfViewer.Testing.FakePdfViewers.All.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.Testing.FakePdfViewer!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewers.FakePdfViewers() -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewers.Viewer.get -> Trailblazor.PdfViewer.Testing.FakePdfViewer!
+Trailblazor.PdfViewer.Testing.FakePdfViewerServiceCollectionExtensions
+Trailblazor.PdfViewer.Testing.FakePdfCommand
+Trailblazor.PdfViewer.Testing.FakePdfCommand.<Clone>$() -> Trailblazor.PdfViewer.Testing.FakePdfCommand!
+Trailblazor.PdfViewer.Testing.FakePdfCommand.Arguments.get -> System.Collections.Generic.IReadOnlyList<object?>!
+Trailblazor.PdfViewer.Testing.FakePdfCommand.Arguments.init -> void
+Trailblazor.PdfViewer.Testing.FakePdfCommand.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<object?>! Arguments) -> void
+Trailblazor.PdfViewer.Testing.FakePdfCommand.Equals(Trailblazor.PdfViewer.Testing.FakePdfCommand? other) -> bool
+Trailblazor.PdfViewer.Testing.FakePdfCommand.FakePdfCommand(string! Name, System.Collections.Generic.IReadOnlyList<object?>! Arguments) -> void
+Trailblazor.PdfViewer.Testing.FakePdfCommand.Name.get -> string!
+Trailblazor.PdfViewer.Testing.FakePdfCommand.Name.init -> void

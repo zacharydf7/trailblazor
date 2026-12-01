@@ -1,0 +1,317 @@
+@page "/"
+
+<div class="sample">
+    <aside class="sample-panel" @ref="_panel">
+        <h1>PDF viewer test host</h1>
+
+        <label>
+            Open a local file
+            <input type="file" accept="application/pdf" data-testid="file-input" @ref="_fileInput"
+                   @onchange="OpenSelectedFile" />
+        </label>
+
+        <div>
+            <button type="button" data-testid="tool-select"
+                    @onclick="() => _controller.SetToolAsync(PdfTool.Select)">
+                Select
+            </button>
+            <button type="button" data-testid="tool-draw" @onclick="DrawHeading">Draw heading</button>
+            <button type="button" data-testid="add-region" @onclick="AddRegion">Add from code</button>
+            <button type="button" data-testid="add-selected-region" @onclick="AddSelectedRegion">
+                Add from code and select
+            </button>
+            <button type="button" data-testid="rotate-page" @onclick="RotateCurrentPage">Rotate page to 180</button>
+            <button type="button" data-testid="read-bytes" @onclick="ReadDocumentBytes">Read document bytes</button>
+            <button type="button" data-testid="go-to-page-3" @onclick="GoToThirdPage">Go to page 3</button>
+            <button type="button" data-testid="border-hit-area" @onclick="UseBorderHitArea">Use border hit area</button>
+            <button type="button" data-testid="toggle-read-only" @onclick="() => _readOnly = !_readOnly">
+                Toggle read-only
+            </button>
+            <button type="button" data-testid="nudge-right" disabled="@(_selectedId is null)"
+                    @onclick="NudgeSelectedRight">
+                Nudge selected right
+            </button>
+            <button type="button" data-testid="announce"
+                    @onclick="@(() => _controller.AnnounceAsync("Sample announcement"))">
+                Announce
+            </button>
+        </div>
+
+        @if (_deleteRequest is not null)
+        {
+            <button type="button" data-testid="confirm-delete" @onclick="DeleteRequestedRegion">
+                Delete @_deleteRequest
+            </button>
+        }
+
+        @if (_pendingDialog is not null)
+        {
+            <div role="dialog" aria-label="Keep this region?" data-testid="confirm-dialog">
+                <p>Keep this region?</p>
+                <button type="button" data-testid="dialog-save" @onclick="() => _pendingDialog.TrySetResult(true)">
+                    Save
+                </button>
+                <button type="button" data-testid="dialog-cancel" @onclick="() => _pendingDialog.TrySetResult(false)">
+                    Cancel
+                </button>
+            </div>
+        }
+
+        <h2>Regions</h2>
+        <ul data-testid="region-list">
+            @foreach (var region in _regions)
+            {
+                <li data-listed-region="@region.Id">@region.Id on page @region.Page</li>
+            }
+        </ul>
+
+        <h2>Status</h2>
+        <dl>
+            <dt>Last change</dt>
+            <dd data-testid="last-change">@_lastChange</dd>
+            <dt>Selected region</dt>
+            <dd data-testid="selected-region">@(_selectedId ?? "none")</dd>
+            <dt>Selected IDs</dt>
+            <dd data-testid="selected-ids">@_selectedIds</dd>
+            <dt>Last kind</dt>
+            <dd data-testid="last-kind">@_lastKind</dd>
+            <dt>Last error</dt>
+            <dd data-testid="last-error">@_lastError</dd>
+            <dt>Documents loaded</dt>
+            <dd data-testid="load-count">@_loadCount</dd>
+            <dt>Document bytes</dt>
+            <dd data-testid="document-bytes">@_documentBytes</dd>
+            <dt>Page shown after turning</dt>
+            <dd data-testid="shown-page">@_shownPage</dd>
+        </dl>
+    </aside>
+
+    <main class="sample-viewer">
+        @* The headless query option shows the settings an application with its own controls would use. *@
+        <TbPdfViewer Controller="_controller" Source="_source" InitialPage="Page ?? 1" ShowToolbar="!Headless"
+                   Options="_options" Regions="_regions" @bind-SelectedRegionId="_selectedId"
+                   OnDocumentLoaded="() => _loadCount++" OnRegionsChanged="HandleRegionsChanged"
+                   OnSelectionChanged="ShowSelectedIds" OnRegionDrawn="DrawnRegionHandler"
+                   OnDeleteRequested="DeleteRequestHandler" ReadOnly="_readOnly"
+                   KeyboardScope="@(KeyboardScope ? _panel : null)"
+                   OnError="error => _lastError = error.Code.ToString()" />
+    </main>
+</div>
+
+@code {
+    private readonly PdfViewerController _controller = new();
+    private PdfViewerOptions _options = new();
+    private ElementReference _fileInput;
+    private ElementReference _panel;
+    private PdfSource? _source;
+    private TaskCompletionSource<bool>? _pendingDialog;
+    /// <summary>
+    /// The regions on display. The viewer shows this list, and the user's changes are written back to it.
+    /// </summary>
+    private readonly List<PdfRegion> _regions = [];
+    private string _lastChange = "";
+    private string _lastKind = "";
+    /// <summary>
+    /// The selected region's ID, which follows the user's selections and changes the viewer's selection when set.
+    /// </summary>
+    private string? _selectedId;
+    private string _selectedIds = "";
+    private string _lastError = "";
+    private int _loadCount;
+    private long _documentBytes;
+    private string _shownPage = "";
+    private int _nextRegion = 1;
+    private bool _readOnly;
+    private string? _deleteRequest;
+
+    [SupplyParameterFromQuery] public string? Doc { get; set; }
+
+    [SupplyParameterFromQuery] public int? Page { get; set; }
+
+    [SupplyParameterFromQuery] public bool Headless { get; set; }
+
+    /// <summary>
+    /// Shows a dialog after each drawing and waits for it inside the drawn-region handler, then keeps the region or
+    /// lets the viewer discard it.
+    /// </summary>
+    [SupplyParameterFromQuery] public bool ConfirmDraw { get; set; }
+
+    /// <summary>
+    /// Set only when drawings are confirmed, because the viewer holds drawn regions as drafts only while this has a
+    /// handler.
+    /// </summary>
+    private EventCallback<RegionDrawnArgs> DrawnRegionHandler =>
+        ConfirmDraw ? EventCallback.Factory.Create<RegionDrawnArgs>(this, ConfirmDrawnRegion) : default;
+
+    /// <summary>
+    /// Asks before deleting: pressing Delete only shows a button, and the region goes when it's clicked.
+    /// </summary>
+    [SupplyParameterFromQuery] public bool ConfirmDelete { get; set; }
+
+    /// <summary>
+    /// Set only when deletions are confirmed. Without a handler, the viewer deletes the region itself.
+    /// </summary>
+    private EventCallback<DeleteRequestedArgs> DeleteRequestHandler => ConfirmDelete
+        ? EventCallback.Factory.Create<DeleteRequestedArgs>(this, args => _deleteRequest = args.Region.Id)
+        : default;
+
+    /// <summary>
+    /// Picks the draw tool and turns to page 3 before the viewer has attached. The controller holds the commands until
+    /// it does, and the page turn applies to the document as it opens.
+    /// </summary>
+    [SupplyParameterFromQuery] public bool EarlyCommands { get; set; }
+
+    /// <summary>
+    /// Lets Alt with an arrow key move the selected region while focus is in this panel, as it might in an
+    /// application's own list of regions.
+    /// </summary>
+    [SupplyParameterFromQuery] public bool KeyboardScope { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (EarlyCommands)
+        {
+            _ = DrawHeading();
+            _ = _controller.GoToPageAsync(3);
+        }
+    }
+
+    /// <summary>
+    /// The panel's element reference is set only once this has rendered, so render again to pass it on.
+    /// </summary>
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && KeyboardScope)
+        {
+            StateHasChanged();
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        _source = Doc is null ? null : PdfSource.FromUrl($"/{Doc}");
+        _options = _options with
+        {
+            InitialZoom = Headless ? PdfZoomMode.FitPage : PdfZoomMode.FitWidth,
+            HideFormFields = Headless,
+            KeyboardEditing = !Headless,
+            RoundCoordinates = Headless,
+            Coordinates = Headless ? PdfCoordinates.Display : PdfCoordinates.Page,
+            RegionHitArea = Headless ? PdfRegionHitArea.Border : PdfRegionHitArea.Fill,
+        };
+    }
+
+    /// <summary>The regions belong to the document they were drawn on, so a new document starts with none.</summary>
+    private void OpenSelectedFile()
+    {
+        _regions.Clear();
+        _source = PdfSource.FromFileInput(_fileInput);
+    }
+
+    private Task DrawHeading() => _controller.SetToolAsync(PdfTool.DrawRectangle, new PdfDrawDefaults
+    {
+        Kind = "heading",
+        Label = "Heading region",
+    });
+
+    private void AddRegion()
+    {
+        var id = $"code-{_nextRegion++}";
+        var rect = new PageRect(50, 50, 150, 80);
+        var region = new PdfRegion(id, _controller.CurrentPage, rect) { Label = $"Region {id}" };
+        _regions.Add(region);
+        Record("Added", ChangeOrigin.Api, region);
+    }
+
+    /// <summary>The viewer gets the region before the selection, though both change in one render.</summary>
+    private void AddSelectedRegion()
+    {
+        AddRegion();
+        _selectedId = _regions[^1].Id;
+    }
+
+    private Task RotateCurrentPage() =>
+        _controller.SetPageRotationAsync(_controller.CurrentPage, PageRotation.Rotate180);
+
+    private async Task ReadDocumentBytes()
+    {
+        using var stream = new MemoryStream();
+        await _controller.CopyDocumentToAsync(stream);
+        _documentBytes = stream.Length;
+    }
+
+    /// <summary>Shows the page reached only once the turn has finished, which is when the page has rendered.</summary>
+    private async Task GoToThirdPage()
+    {
+        _shownPage = "";
+        await _controller.GoToPageAsync(3);
+        _shownPage = _controller.CurrentPage.ToString();
+    }
+
+    /// <summary>The move comes back through the change handler, which writes it into the list.</summary>
+    private Task NudgeSelectedRight() => _controller.MoveRegionByAsync(_selectedId!, 10, 0);
+
+    private void DeleteRequestedRegion()
+    {
+        _regions.RemoveAll(region => region.Id == _deleteRequest);
+        _deleteRequest = null;
+    }
+
+    private void UseBorderHitArea() => _options = _options with { RegionHitArea = PdfRegionHitArea.Border };
+
+    private async Task ShowSelectedIds() =>
+        _selectedIds = string.Join(" ", await _controller.GetSelectedRegionIdsAsync());
+
+    /// <summary>Writes what the user did into the list, which is what keeps it from being undone.</summary>
+    private void HandleRegionsChanged(RegionsChangedArgs args)
+    {
+        foreach (var added in args.Added)
+        {
+            _regions.Add(added);
+            Record("Added", ChangeOrigin.User, added);
+        }
+        foreach (var update in args.Updated)
+        {
+            // A region removed from the list while the user was changing it stays removed.
+            var index = _regions.FindIndex(region => region.Id == update.Region.Id);
+            if (index >= 0)
+            {
+                _regions[index] = update.Region;
+                Record("Updated", ChangeOrigin.User, update.Region);
+            }
+        }
+        foreach (var removed in args.Removed)
+        {
+            _regions.RemoveAll(region => region.Id == removed.Id);
+            Record("Removed", ChangeOrigin.User, removed);
+        }
+    }
+
+    /// <summary>
+    /// Adding the drawn region to the list keeps it. Returning without adding it, as on Cancel or while an earlier
+    /// drawing's dialog is still open, leaves the viewer to discard it. A draft discarded along with its document
+    /// counts as canceled, which also closes the dialog.
+    /// </summary>
+    private async Task ConfirmDrawnRegion(RegionDrawnArgs args)
+    {
+        if (_pendingDialog is not null)
+        {
+            return;
+        }
+        var dialog = _pendingDialog = new TaskCompletionSource<bool>();
+        using var discarded = args.CancellationToken.Register(() => dialog.TrySetResult(false));
+        var keep = await dialog.Task;
+        _pendingDialog = null;
+        if (keep)
+        {
+            _regions.Add(args.Region);
+            Record("Added", ChangeOrigin.User, args.Region);
+        }
+    }
+
+    private void Record(string kind, ChangeOrigin origin, PdfRegion region)
+    {
+        _lastChange = $"{kind} {origin} {region.Id}";
+        _lastKind = region.Kind ?? "";
+    }
+}

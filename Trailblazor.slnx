@@ -8,6 +8,9 @@
     <Project Path="src/Trailblazor.Analyzers/Trailblazor.Analyzers.csproj" />
     <Project Path="src/Trailblazor.Icons.Material/Trailblazor.Icons.Material.csproj" />
     <Project Path="src/Trailblazor.Localization/Trailblazor.Localization.csproj" />
+    <Project Path="src/Trailblazor.PdfViewer/Trailblazor.PdfViewer.csproj" />
+    <Project Path="src/Trailblazor.PdfViewer.Testing/Trailblazor.PdfViewer.Testing.csproj" />
+    <Project Path="src/Trailblazor.PdfViewer.Testing.Playwright/Trailblazor.PdfViewer.Testing.Playwright.csproj" />
     <Project Path="src/Trailblazor.Primitives/Trailblazor.Primitives.csproj" />
     <Project Path="src/Trailblazor.Templates/Trailblazor.Templates.csproj" />
     <Project Path="src/Trailblazor.Testing.Playwright/Trailblazor.Testing.Playwright.csproj" />
@@ -27,6 +30,9 @@
     <Project Path="tests/Trailblazor.BrowserTests.Host/Trailblazor.BrowserTests.Host.csproj" />
     <Project Path="tests/Trailblazor.TrimmedApp/Trailblazor.TrimmedApp.csproj" />
     <Project Path="tests/Trailblazor.BrowserTests/Trailblazor.BrowserTests.csproj" />
+    <Project Path="tests/Trailblazor.PdfViewer.BrowserTests/Trailblazor.PdfViewer.BrowserTests.csproj" />
+    <Project Path="tests/Trailblazor.PdfViewer.TestHost/Trailblazor.PdfViewer.TestHost.csproj" />
+    <Project Path="tests/Trailblazor.PdfViewer.Tests/Trailblazor.PdfViewer.Tests.csproj" />
     <Project Path="tests/Trailblazor.PlaywrightFloorTests/Trailblazor.PlaywrightFloorTests.csproj" />
     <Project Path="tests/Trailblazor.Testing.Server.Tests/Trailblazor.Testing.Server.Tests.csproj" />
     <Project Path="tests/Trailblazor.Tests/Trailblazor.Tests.csproj" />

@@ -1,0 +1,30 @@
+@implements IAsyncDisposable
+
+<div class="tb-pdf-root" @attributes="AdditionalAttributes">
+    @if (ShowToolbar)
+    {
+        var controller = ActiveController;
+        var noDocument = !controller.IsDocumentOpen;
+        <div class="tb-pdf-toolbar" role="toolbar" aria-label="PDF viewer controls">
+            <button type="button" aria-label="Previous page" disabled="@(controller.CurrentPage <= 1)"
+                    @onclick="() => controller.GoToPageAsync(controller.CurrentPage - 1)">&#8249;</button>
+            <span class="tb-pdf-page-status" role="status">
+                @(noDocument ? "No document" : $"Page {controller.CurrentPage} of {controller.PageCount}")
+            </span>
+            <button type="button" aria-label="Next page" disabled="@(controller.CurrentPage >= controller.PageCount)"
+                    @onclick="() => controller.GoToPageAsync(controller.CurrentPage + 1)">&#8250;</button>
+            <button type="button" aria-label="Zoom out" disabled="@noDocument"
+                    @onclick="() => controller.ZoomByAsync(1 / ZoomStep)">&#8722;</button>
+            <button type="button" aria-label="Zoom in" disabled="@noDocument"
+                    @onclick="() => controller.ZoomByAsync(ZoomStep)">+</button>
+            <button type="button" disabled="@noDocument"
+                    @onclick="() => controller.SetZoomAsync(PdfZoomMode.FitWidth)">Fit width</button>
+            <button type="button" disabled="@noDocument"
+                    @onclick="() => controller.SetZoomAsync(PdfZoomMode.FitPage)">Fit page</button>
+            <button type="button" aria-label="Rotate clockwise" disabled="@noDocument"
+                    @onclick="() => controller.RotateByAsync(90)">&#8635;</button>
+        </div>
+    }
+    @* Blazor renders only this empty element. Everything inside it belongs to the viewer's JavaScript. *@
+    <tb-pdf-viewer @ref="_host"></tb-pdf-viewer>
+</div>

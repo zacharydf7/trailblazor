@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <!-- Not published until its docs land with #814, so a release tag leaves it out. -->
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Members without summaries are allowed until #814 documents the remaining ones, and Razor's render methods have
+         no nullable annotations, which the API files can't fix. -->
+    <NoWarn>$(NoWarn);CS1591;RS0041</NoWarn>
+    <!-- The viewer is MIT; the pdf.js files under wwwroot/pdfjs are Apache 2.0, with BSD, MIT and CC0 parts. -->
+    <PackageLicenseExpression>MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0</PackageLicenseExpression>
+    <Description>A PDF viewer for Trailblazor: TbPdfViewer, with pdf.js and its script as static web assets.</Description>
+    <PackageTags>blazor;pdf;pdf-viewer;pdfjs</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Trailblazor.PdfViewer.Tests" />
+    <InternalsVisibleTo Include="Trailblazor.PdfViewer.Testing" />
+  </ItemGroup>
+
+</Project>

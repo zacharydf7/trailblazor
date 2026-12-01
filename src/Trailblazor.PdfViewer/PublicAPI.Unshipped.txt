@@ -1,0 +1,400 @@
+#nullable enable
+override Trailblazor.PdfViewer.DeleteRequestedArgs.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.DeleteRequestedArgs.GetHashCode() -> int
+override Trailblazor.PdfViewer.DeleteRequestedArgs.ToString() -> string!
+override Trailblazor.PdfViewer.DocumentLoadedArgs.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.DocumentLoadedArgs.GetHashCode() -> int
+override Trailblazor.PdfViewer.DocumentLoadedArgs.ToString() -> string!
+override Trailblazor.PdfViewer.PageChangedArgs.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PageChangedArgs.GetHashCode() -> int
+override Trailblazor.PdfViewer.PageChangedArgs.ToString() -> string!
+override Trailblazor.PdfViewer.PageInfo.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PageInfo.GetHashCode() -> int
+override Trailblazor.PdfViewer.PageInfo.ToString() -> string!
+override Trailblazor.PdfViewer.PageRect.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfDrawDefaults.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfDrawDefaults.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfDrawDefaults.ToString() -> string!
+override Trailblazor.PdfViewer.PdfError.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfError.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfError.ToString() -> string!
+override Trailblazor.PdfViewer.PdfLength.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfRegion.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfRegion.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfRegion.ToString() -> string!
+override Trailblazor.PdfViewer.PdfRegionStyle.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfRegionStyle.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfRegionStyle.ToString() -> string!
+override Trailblazor.PdfViewer.PdfSource.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfSource.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfViewerOptions.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfViewerOptions.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfViewerOptions.ToString() -> string!
+override Trailblazor.PdfViewer.RegionDrawnArgs.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.RegionDrawnArgs.GetHashCode() -> int
+override Trailblazor.PdfViewer.RegionDrawnArgs.ToString() -> string!
+override Trailblazor.PdfViewer.RegionsChangedArgs.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.RegionsChangedArgs.GetHashCode() -> int
+override Trailblazor.PdfViewer.RegionsChangedArgs.ToString() -> string!
+override Trailblazor.PdfViewer.RegionUpdate.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.RegionUpdate.GetHashCode() -> int
+override Trailblazor.PdfViewer.RegionUpdate.ToString() -> string!
+override Trailblazor.PdfViewer.SelectionChangedArgs.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.SelectionChangedArgs.GetHashCode() -> int
+override Trailblazor.PdfViewer.SelectionChangedArgs.ToString() -> string!
+override Trailblazor.PdfViewer.TbPdfViewer.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Trailblazor.PdfViewer.TbPdfViewer.OnParametersSetAsync() -> System.Threading.Tasks.Task!
+static Trailblazor.PdfViewer.DeleteRequestedArgs.operator !=(Trailblazor.PdfViewer.DeleteRequestedArgs? left, Trailblazor.PdfViewer.DeleteRequestedArgs? right) -> bool
+static Trailblazor.PdfViewer.DeleteRequestedArgs.operator ==(Trailblazor.PdfViewer.DeleteRequestedArgs? left, Trailblazor.PdfViewer.DeleteRequestedArgs? right) -> bool
+static Trailblazor.PdfViewer.DocumentLoadedArgs.operator !=(Trailblazor.PdfViewer.DocumentLoadedArgs? left, Trailblazor.PdfViewer.DocumentLoadedArgs? right) -> bool
+static Trailblazor.PdfViewer.DocumentLoadedArgs.operator ==(Trailblazor.PdfViewer.DocumentLoadedArgs? left, Trailblazor.PdfViewer.DocumentLoadedArgs? right) -> bool
+static Trailblazor.PdfViewer.PageChangedArgs.operator !=(Trailblazor.PdfViewer.PageChangedArgs? left, Trailblazor.PdfViewer.PageChangedArgs? right) -> bool
+static Trailblazor.PdfViewer.PageChangedArgs.operator ==(Trailblazor.PdfViewer.PageChangedArgs? left, Trailblazor.PdfViewer.PageChangedArgs? right) -> bool
+static Trailblazor.PdfViewer.PageInfo.operator !=(Trailblazor.PdfViewer.PageInfo? left, Trailblazor.PdfViewer.PageInfo? right) -> bool
+static Trailblazor.PdfViewer.PageInfo.operator ==(Trailblazor.PdfViewer.PageInfo? left, Trailblazor.PdfViewer.PageInfo? right) -> bool
+static Trailblazor.PdfViewer.PageRect.operator !=(Trailblazor.PdfViewer.PageRect left, Trailblazor.PdfViewer.PageRect right) -> bool
+static Trailblazor.PdfViewer.PageRect.operator ==(Trailblazor.PdfViewer.PageRect left, Trailblazor.PdfViewer.PageRect right) -> bool
+static Trailblazor.PdfViewer.PdfDrawDefaults.operator !=(Trailblazor.PdfViewer.PdfDrawDefaults? left, Trailblazor.PdfViewer.PdfDrawDefaults? right) -> bool
+static Trailblazor.PdfViewer.PdfDrawDefaults.operator ==(Trailblazor.PdfViewer.PdfDrawDefaults? left, Trailblazor.PdfViewer.PdfDrawDefaults? right) -> bool
+static Trailblazor.PdfViewer.PdfError.operator !=(Trailblazor.PdfViewer.PdfError? left, Trailblazor.PdfViewer.PdfError? right) -> bool
+static Trailblazor.PdfViewer.PdfError.operator ==(Trailblazor.PdfViewer.PdfError? left, Trailblazor.PdfViewer.PdfError? right) -> bool
+static Trailblazor.PdfViewer.PdfLength.Css(string! length) -> Trailblazor.PdfViewer.PdfLength
+static Trailblazor.PdfViewer.PdfLength.implicit operator Trailblazor.PdfViewer.PdfLength(string! cssLength) -> Trailblazor.PdfViewer.PdfLength
+static Trailblazor.PdfViewer.PdfLength.operator !=(Trailblazor.PdfViewer.PdfLength left, Trailblazor.PdfViewer.PdfLength right) -> bool
+static Trailblazor.PdfViewer.PdfLength.operator ==(Trailblazor.PdfViewer.PdfLength left, Trailblazor.PdfViewer.PdfLength right) -> bool
+static Trailblazor.PdfViewer.PdfLength.PageUnits(double units) -> Trailblazor.PdfViewer.PdfLength
+static Trailblazor.PdfViewer.PdfRegion.operator !=(Trailblazor.PdfViewer.PdfRegion? left, Trailblazor.PdfViewer.PdfRegion? right) -> bool
+static Trailblazor.PdfViewer.PdfRegion.operator ==(Trailblazor.PdfViewer.PdfRegion? left, Trailblazor.PdfViewer.PdfRegion? right) -> bool
+static Trailblazor.PdfViewer.PdfRegionStyle.operator !=(Trailblazor.PdfViewer.PdfRegionStyle? left, Trailblazor.PdfViewer.PdfRegionStyle? right) -> bool
+static Trailblazor.PdfViewer.PdfRegionStyle.operator ==(Trailblazor.PdfViewer.PdfRegionStyle? left, Trailblazor.PdfViewer.PdfRegionStyle? right) -> bool
+static Trailblazor.PdfViewer.PdfSource.FromFileInput(Microsoft.AspNetCore.Components.ElementReference fileInput) -> Trailblazor.PdfViewer.PdfSource!
+static Trailblazor.PdfViewer.PdfSource.FromUrl(string! url, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? headers = null, bool withCredentials = false) -> Trailblazor.PdfViewer.PdfSource!
+static Trailblazor.PdfViewer.PdfSource.implicit operator Trailblazor.PdfViewer.PdfSource?(string? url) -> Trailblazor.PdfViewer.PdfSource?
+static Trailblazor.PdfViewer.PdfViewerOptions.operator !=(Trailblazor.PdfViewer.PdfViewerOptions? left, Trailblazor.PdfViewer.PdfViewerOptions? right) -> bool
+static Trailblazor.PdfViewer.PdfViewerOptions.operator ==(Trailblazor.PdfViewer.PdfViewerOptions? left, Trailblazor.PdfViewer.PdfViewerOptions? right) -> bool
+static Trailblazor.PdfViewer.RegionDrawnArgs.operator !=(Trailblazor.PdfViewer.RegionDrawnArgs? left, Trailblazor.PdfViewer.RegionDrawnArgs? right) -> bool
+static Trailblazor.PdfViewer.RegionDrawnArgs.operator ==(Trailblazor.PdfViewer.RegionDrawnArgs? left, Trailblazor.PdfViewer.RegionDrawnArgs? right) -> bool
+static Trailblazor.PdfViewer.RegionsChangedArgs.operator !=(Trailblazor.PdfViewer.RegionsChangedArgs? left, Trailblazor.PdfViewer.RegionsChangedArgs? right) -> bool
+static Trailblazor.PdfViewer.RegionsChangedArgs.operator ==(Trailblazor.PdfViewer.RegionsChangedArgs? left, Trailblazor.PdfViewer.RegionsChangedArgs? right) -> bool
+static Trailblazor.PdfViewer.RegionUpdate.operator !=(Trailblazor.PdfViewer.RegionUpdate? left, Trailblazor.PdfViewer.RegionUpdate? right) -> bool
+static Trailblazor.PdfViewer.RegionUpdate.operator ==(Trailblazor.PdfViewer.RegionUpdate? left, Trailblazor.PdfViewer.RegionUpdate? right) -> bool
+static Trailblazor.PdfViewer.SelectionChangedArgs.operator !=(Trailblazor.PdfViewer.SelectionChangedArgs? left, Trailblazor.PdfViewer.SelectionChangedArgs? right) -> bool
+static Trailblazor.PdfViewer.SelectionChangedArgs.operator ==(Trailblazor.PdfViewer.SelectionChangedArgs? left, Trailblazor.PdfViewer.SelectionChangedArgs? right) -> bool
+Trailblazor.PdfViewer.ChangeOrigin
+Trailblazor.PdfViewer.ChangeOrigin.Api = 1 -> Trailblazor.PdfViewer.ChangeOrigin
+Trailblazor.PdfViewer.ChangeOrigin.User = 0 -> Trailblazor.PdfViewer.ChangeOrigin
+Trailblazor.PdfViewer.DeleteRequestedArgs
+Trailblazor.PdfViewer.DeleteRequestedArgs.<Clone>$() -> Trailblazor.PdfViewer.DeleteRequestedArgs!
+Trailblazor.PdfViewer.DeleteRequestedArgs.Deconstruct(out Trailblazor.PdfViewer.PdfRegion! Region) -> void
+Trailblazor.PdfViewer.DeleteRequestedArgs.DeleteRequestedArgs(Trailblazor.PdfViewer.PdfRegion! Region) -> void
+Trailblazor.PdfViewer.DeleteRequestedArgs.Equals(Trailblazor.PdfViewer.DeleteRequestedArgs? other) -> bool
+Trailblazor.PdfViewer.DeleteRequestedArgs.Region.get -> Trailblazor.PdfViewer.PdfRegion!
+Trailblazor.PdfViewer.DeleteRequestedArgs.Region.init -> void
+Trailblazor.PdfViewer.DocumentLoadedArgs
+Trailblazor.PdfViewer.DocumentLoadedArgs.<Clone>$() -> Trailblazor.PdfViewer.DocumentLoadedArgs!
+Trailblazor.PdfViewer.DocumentLoadedArgs.Deconstruct(out int PageCount) -> void
+Trailblazor.PdfViewer.DocumentLoadedArgs.DocumentLoadedArgs(int PageCount) -> void
+Trailblazor.PdfViewer.DocumentLoadedArgs.Equals(Trailblazor.PdfViewer.DocumentLoadedArgs? other) -> bool
+Trailblazor.PdfViewer.DocumentLoadedArgs.PageCount.get -> int
+Trailblazor.PdfViewer.DocumentLoadedArgs.PageCount.init -> void
+Trailblazor.PdfViewer.EditGesture
+Trailblazor.PdfViewer.EditGesture.Move = 0 -> Trailblazor.PdfViewer.EditGesture
+Trailblazor.PdfViewer.EditGesture.Nudge = 2 -> Trailblazor.PdfViewer.EditGesture
+Trailblazor.PdfViewer.EditGesture.Resize = 1 -> Trailblazor.PdfViewer.EditGesture
+Trailblazor.PdfViewer.PageChangedArgs
+Trailblazor.PdfViewer.PageChangedArgs.<Clone>$() -> Trailblazor.PdfViewer.PageChangedArgs!
+Trailblazor.PdfViewer.PageChangedArgs.Deconstruct(out int Page) -> void
+Trailblazor.PdfViewer.PageChangedArgs.Equals(Trailblazor.PdfViewer.PageChangedArgs? other) -> bool
+Trailblazor.PdfViewer.PageChangedArgs.Page.get -> int
+Trailblazor.PdfViewer.PageChangedArgs.Page.init -> void
+Trailblazor.PdfViewer.PageChangedArgs.PageChangedArgs(int Page) -> void
+Trailblazor.PdfViewer.PageInfo
+Trailblazor.PdfViewer.PageInfo.<Clone>$() -> Trailblazor.PdfViewer.PageInfo!
+Trailblazor.PdfViewer.PageInfo.Deconstruct(out int Page, out string? Label, out double Width, out double Height, out Trailblazor.PdfViewer.PageRotation Rotation) -> void
+Trailblazor.PdfViewer.PageInfo.Equals(Trailblazor.PdfViewer.PageInfo? other) -> bool
+Trailblazor.PdfViewer.PageInfo.Height.get -> double
+Trailblazor.PdfViewer.PageInfo.Height.init -> void
+Trailblazor.PdfViewer.PageInfo.Label.get -> string?
+Trailblazor.PdfViewer.PageInfo.Label.init -> void
+Trailblazor.PdfViewer.PageInfo.Page.get -> int
+Trailblazor.PdfViewer.PageInfo.Page.init -> void
+Trailblazor.PdfViewer.PageInfo.PageInfo(int Page, string? Label, double Width, double Height, Trailblazor.PdfViewer.PageRotation Rotation) -> void
+Trailblazor.PdfViewer.PageInfo.Rotation.get -> Trailblazor.PdfViewer.PageRotation
+Trailblazor.PdfViewer.PageInfo.Rotation.init -> void
+Trailblazor.PdfViewer.PageInfo.Width.get -> double
+Trailblazor.PdfViewer.PageInfo.Width.init -> void
+Trailblazor.PdfViewer.PageRect
+Trailblazor.PdfViewer.PageRect.Deconstruct(out double X, out double Y, out double Width, out double Height) -> void
+Trailblazor.PdfViewer.PageRect.Equals(Trailblazor.PdfViewer.PageRect other) -> bool
+Trailblazor.PdfViewer.PageRect.Height.get -> double
+Trailblazor.PdfViewer.PageRect.Height.init -> void
+Trailblazor.PdfViewer.PageRect.PageRect() -> void
+Trailblazor.PdfViewer.PageRect.PageRect(double X, double Y, double Width, double Height) -> void
+Trailblazor.PdfViewer.PageRect.Width.get -> double
+Trailblazor.PdfViewer.PageRect.Width.init -> void
+Trailblazor.PdfViewer.PageRect.X.get -> double
+Trailblazor.PdfViewer.PageRect.X.init -> void
+Trailblazor.PdfViewer.PageRect.Y.get -> double
+Trailblazor.PdfViewer.PageRect.Y.init -> void
+Trailblazor.PdfViewer.PageRotation
+Trailblazor.PdfViewer.PageRotation.Clockwise270 = 270 -> Trailblazor.PdfViewer.PageRotation
+Trailblazor.PdfViewer.PageRotation.Clockwise90 = 90 -> Trailblazor.PdfViewer.PageRotation
+Trailblazor.PdfViewer.PageRotation.None = 0 -> Trailblazor.PdfViewer.PageRotation
+Trailblazor.PdfViewer.PageRotation.Rotate180 = 180 -> Trailblazor.PdfViewer.PageRotation
+Trailblazor.PdfViewer.PdfBorderStyle
+Trailblazor.PdfViewer.PdfBorderStyle.Dashed = 1 -> Trailblazor.PdfViewer.PdfBorderStyle
+Trailblazor.PdfViewer.PdfBorderStyle.Dotted = 2 -> Trailblazor.PdfViewer.PdfBorderStyle
+Trailblazor.PdfViewer.PdfBorderStyle.Double = 3 -> Trailblazor.PdfViewer.PdfBorderStyle
+Trailblazor.PdfViewer.PdfBorderStyle.Solid = 0 -> Trailblazor.PdfViewer.PdfBorderStyle
+Trailblazor.PdfViewer.PdfCoordinates
+Trailblazor.PdfViewer.PdfCoordinates.Display = 1 -> Trailblazor.PdfViewer.PdfCoordinates
+Trailblazor.PdfViewer.PdfCoordinates.Page = 0 -> Trailblazor.PdfViewer.PdfCoordinates
+Trailblazor.PdfViewer.PdfDrawDefaults
+Trailblazor.PdfViewer.PdfDrawDefaults.<Clone>$() -> Trailblazor.PdfViewer.PdfDrawDefaults!
+Trailblazor.PdfViewer.PdfDrawDefaults.AppData.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Trailblazor.PdfViewer.PdfDrawDefaults.AppData.init -> void
+Trailblazor.PdfViewer.PdfDrawDefaults.CssClass.get -> string?
+Trailblazor.PdfViewer.PdfDrawDefaults.CssClass.init -> void
+Trailblazor.PdfViewer.PdfDrawDefaults.Equals(Trailblazor.PdfViewer.PdfDrawDefaults? other) -> bool
+Trailblazor.PdfViewer.PdfDrawDefaults.Kind.get -> string?
+Trailblazor.PdfViewer.PdfDrawDefaults.Kind.init -> void
+Trailblazor.PdfViewer.PdfDrawDefaults.Label.get -> string?
+Trailblazor.PdfViewer.PdfDrawDefaults.Label.init -> void
+Trailblazor.PdfViewer.PdfDrawDefaults.PdfDrawDefaults() -> void
+Trailblazor.PdfViewer.PdfDrawDefaults.Style.get -> Trailblazor.PdfViewer.PdfRegionStyle?
+Trailblazor.PdfViewer.PdfDrawDefaults.Style.init -> void
+Trailblazor.PdfViewer.PdfError
+Trailblazor.PdfViewer.PdfError.<Clone>$() -> Trailblazor.PdfViewer.PdfError!
+Trailblazor.PdfViewer.PdfError.Code.get -> Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfError.Code.init -> void
+Trailblazor.PdfViewer.PdfError.Deconstruct(out Trailblazor.PdfViewer.PdfErrorCode Code, out string! Message, out bool DocumentClosed) -> void
+Trailblazor.PdfViewer.PdfError.DocumentClosed.get -> bool
+Trailblazor.PdfViewer.PdfError.DocumentClosed.init -> void
+Trailblazor.PdfViewer.PdfError.Equals(Trailblazor.PdfViewer.PdfError? other) -> bool
+Trailblazor.PdfViewer.PdfError.Message.get -> string!
+Trailblazor.PdfViewer.PdfError.Message.init -> void
+Trailblazor.PdfViewer.PdfError.PdfError(Trailblazor.PdfViewer.PdfErrorCode Code, string! Message, bool DocumentClosed) -> void
+Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfErrorCode.Command = 7 -> Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfErrorCode.InvalidPdf = 1 -> Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfErrorCode.Network = 2 -> Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfErrorCode.Page = 5 -> Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfErrorCode.PasswordIncorrect = 4 -> Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfErrorCode.PasswordRequired = 3 -> Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfErrorCode.Render = 6 -> Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfErrorCode.Unknown = 0 -> Trailblazor.PdfViewer.PdfErrorCode
+Trailblazor.PdfViewer.PdfKeyModifier
+Trailblazor.PdfViewer.PdfKeyModifier.Alt = 1 -> Trailblazor.PdfViewer.PdfKeyModifier
+Trailblazor.PdfViewer.PdfKeyModifier.Control = 0 -> Trailblazor.PdfViewer.PdfKeyModifier
+Trailblazor.PdfViewer.PdfKeyModifier.Meta = 2 -> Trailblazor.PdfViewer.PdfKeyModifier
+Trailblazor.PdfViewer.PdfLength
+Trailblazor.PdfViewer.PdfLength.CssLength.get -> string?
+Trailblazor.PdfViewer.PdfLength.Equals(Trailblazor.PdfViewer.PdfLength other) -> bool
+Trailblazor.PdfViewer.PdfLength.PageUnitCount.get -> double?
+Trailblazor.PdfViewer.PdfLength.PdfLength() -> void
+Trailblazor.PdfViewer.PdfRegion
+Trailblazor.PdfViewer.PdfRegion.<Clone>$() -> Trailblazor.PdfViewer.PdfRegion!
+Trailblazor.PdfViewer.PdfRegion.AppData.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+Trailblazor.PdfViewer.PdfRegion.AppData.init -> void
+Trailblazor.PdfViewer.PdfRegion.CssClass.get -> string?
+Trailblazor.PdfViewer.PdfRegion.CssClass.init -> void
+Trailblazor.PdfViewer.PdfRegion.Deconstruct(out string! Id, out int? Page, out Trailblazor.PdfViewer.PageRect Rect) -> void
+Trailblazor.PdfViewer.PdfRegion.EditableWhenReadOnly.get -> bool
+Trailblazor.PdfViewer.PdfRegion.EditableWhenReadOnly.init -> void
+Trailblazor.PdfViewer.PdfRegion.Equals(Trailblazor.PdfViewer.PdfRegion? other) -> bool
+Trailblazor.PdfViewer.PdfRegion.FocusOrder.get -> int
+Trailblazor.PdfViewer.PdfRegion.FocusOrder.init -> void
+Trailblazor.PdfViewer.PdfRegion.Hidden.get -> bool
+Trailblazor.PdfViewer.PdfRegion.Hidden.init -> void
+Trailblazor.PdfViewer.PdfRegion.Id.get -> string!
+Trailblazor.PdfViewer.PdfRegion.Id.init -> void
+Trailblazor.PdfViewer.PdfRegion.Kind.get -> string?
+Trailblazor.PdfViewer.PdfRegion.Kind.init -> void
+Trailblazor.PdfViewer.PdfRegion.Label.get -> string?
+Trailblazor.PdfViewer.PdfRegion.Label.init -> void
+Trailblazor.PdfViewer.PdfRegion.Locked.get -> bool
+Trailblazor.PdfViewer.PdfRegion.Locked.init -> void
+Trailblazor.PdfViewer.PdfRegion.Page.get -> int?
+Trailblazor.PdfViewer.PdfRegion.Page.init -> void
+Trailblazor.PdfViewer.PdfRegion.PdfRegion(string! Id, int? Page, Trailblazor.PdfViewer.PageRect Rect) -> void
+Trailblazor.PdfViewer.PdfRegion.Rect.get -> Trailblazor.PdfViewer.PageRect
+Trailblazor.PdfViewer.PdfRegion.Rect.init -> void
+Trailblazor.PdfViewer.PdfRegion.Selectable.get -> bool
+Trailblazor.PdfViewer.PdfRegion.Selectable.init -> void
+Trailblazor.PdfViewer.PdfRegion.Style.get -> Trailblazor.PdfViewer.PdfRegionStyle?
+Trailblazor.PdfViewer.PdfRegion.Style.init -> void
+Trailblazor.PdfViewer.PdfRegionHitArea
+Trailblazor.PdfViewer.PdfRegionHitArea.Border = 1 -> Trailblazor.PdfViewer.PdfRegionHitArea
+Trailblazor.PdfViewer.PdfRegionHitArea.Fill = 0 -> Trailblazor.PdfViewer.PdfRegionHitArea
+Trailblazor.PdfViewer.PdfRegionStyle
+Trailblazor.PdfViewer.PdfRegionStyle.<Clone>$() -> Trailblazor.PdfViewer.PdfRegionStyle!
+Trailblazor.PdfViewer.PdfRegionStyle.BorderStyle.get -> Trailblazor.PdfViewer.PdfBorderStyle?
+Trailblazor.PdfViewer.PdfRegionStyle.BorderStyle.init -> void
+Trailblazor.PdfViewer.PdfRegionStyle.BorderWidth.get -> Trailblazor.PdfViewer.PdfLength?
+Trailblazor.PdfViewer.PdfRegionStyle.BorderWidth.init -> void
+Trailblazor.PdfViewer.PdfRegionStyle.Color.get -> string?
+Trailblazor.PdfViewer.PdfRegionStyle.Color.init -> void
+Trailblazor.PdfViewer.PdfRegionStyle.Equals(Trailblazor.PdfViewer.PdfRegionStyle? other) -> bool
+Trailblazor.PdfViewer.PdfRegionStyle.Fill.get -> string?
+Trailblazor.PdfViewer.PdfRegionStyle.Fill.init -> void
+Trailblazor.PdfViewer.PdfRegionStyle.PdfRegionStyle() -> void
+Trailblazor.PdfViewer.PdfSource
+Trailblazor.PdfViewer.PdfSource.Equals(Trailblazor.PdfViewer.PdfSource? other) -> bool
+Trailblazor.PdfViewer.PdfTool
+Trailblazor.PdfViewer.PdfTool.DrawRectangle = 1 -> Trailblazor.PdfViewer.PdfTool
+Trailblazor.PdfViewer.PdfTool.None = 2 -> Trailblazor.PdfViewer.PdfTool
+Trailblazor.PdfViewer.PdfTool.Select = 0 -> Trailblazor.PdfViewer.PdfTool
+Trailblazor.PdfViewer.PdfViewerController
+Trailblazor.PdfViewer.PdfViewerController.AnnounceAsync(string! message) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.CommitDraftAsync(string! id) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.CopyDocumentToAsync(System.IO.Stream! destination, long maximumSize = 1073741824, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.CurrentPage.get -> int
+Trailblazor.PdfViewer.PdfViewerController.DiscardDraftAsync(string! id) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.GetPageInfoAsync(int page, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Trailblazor.PdfViewer.PageInfo!>!
+Trailblazor.PdfViewer.PdfViewerController.GetSelectedRegionIdsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string!>!>!
+Trailblazor.PdfViewer.PdfViewerController.GoToPageAsync(int page, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.IsDocumentOpen.get -> bool
+Trailblazor.PdfViewer.PdfViewerController.MoveRegionByAsync(string! id, double deltaX, double deltaY) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.PageCount.get -> int
+Trailblazor.PdfViewer.PdfViewerController.PdfViewerController() -> void
+Trailblazor.PdfViewer.PdfViewerController.ScrollRegionIntoViewAsync(string! id, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.SelectRegionAsync(string? id) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.SelectRegionsAsync(System.Collections.Generic.IEnumerable<string!>! ids) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.SetPageRotationAsync(int page, Trailblazor.PdfViewer.PageRotation? rotation) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.SetRotationAsync(Trailblazor.PdfViewer.PageRotation rotation) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.SetToolAsync(Trailblazor.PdfViewer.PdfTool tool, Trailblazor.PdfViewer.PdfDrawDefaults? drawDefaults = null) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.SetZoomAsync(double scale) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.SetZoomAsync(Trailblazor.PdfViewer.PdfZoomMode mode) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.StateChanged -> System.Action?
+Trailblazor.PdfViewer.PdfViewerOptions
+Trailblazor.PdfViewer.PdfViewerOptions.<Clone>$() -> Trailblazor.PdfViewer.PdfViewerOptions!
+Trailblazor.PdfViewer.PdfViewerOptions.ClearSelectionOnOutsidePress.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.ClearSelectionOnOutsidePress.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.Coordinates.get -> Trailblazor.PdfViewer.PdfCoordinates
+Trailblazor.PdfViewer.PdfViewerOptions.Coordinates.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.DrawOverRegions.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.DrawOverRegions.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.Equals(Trailblazor.PdfViewer.PdfViewerOptions? other) -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.HideFormFields.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.HideFormFields.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.InitialZoom.get -> Trailblazor.PdfViewer.PdfZoomMode
+Trailblazor.PdfViewer.PdfViewerOptions.InitialZoom.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.KeepZoom.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.KeepZoom.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.KeyboardEditing.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.KeyboardEditing.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.KeyboardLargeStep.get -> double
+Trailblazor.PdfViewer.PdfViewerOptions.KeyboardLargeStep.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.KeyboardLargeStepModifier.get -> Trailblazor.PdfViewer.PdfKeyModifier
+Trailblazor.PdfViewer.PdfViewerOptions.KeyboardLargeStepModifier.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.KeyboardMoveModifier.get -> Trailblazor.PdfViewer.PdfKeyModifier
+Trailblazor.PdfViewer.PdfViewerOptions.KeyboardMoveModifier.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.KeyboardStep.get -> double
+Trailblazor.PdfViewer.PdfViewerOptions.KeyboardStep.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.PdfViewerOptions() -> void
+Trailblazor.PdfViewer.PdfViewerOptions.RegionHitArea.get -> Trailblazor.PdfViewer.PdfRegionHitArea
+Trailblazor.PdfViewer.PdfViewerOptions.RegionHitArea.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.RoundCoordinates.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.RoundCoordinates.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.SelectOnCreate.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.SelectOnCreate.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.SelectOnFocus.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.SelectOnFocus.init -> void
+Trailblazor.PdfViewer.PdfViewerOptions.WheelZoom.get -> bool
+Trailblazor.PdfViewer.PdfViewerOptions.WheelZoom.init -> void
+Trailblazor.PdfViewer.PdfZoomMode
+Trailblazor.PdfViewer.PdfZoomMode.FitPage = 1 -> Trailblazor.PdfViewer.PdfZoomMode
+Trailblazor.PdfViewer.PdfZoomMode.FitWidth = 0 -> Trailblazor.PdfViewer.PdfZoomMode
+Trailblazor.PdfViewer.RegionDrawnArgs
+Trailblazor.PdfViewer.RegionDrawnArgs.<Clone>$() -> Trailblazor.PdfViewer.RegionDrawnArgs!
+Trailblazor.PdfViewer.RegionDrawnArgs.CancellationToken.get -> System.Threading.CancellationToken
+Trailblazor.PdfViewer.RegionDrawnArgs.CancellationToken.init -> void
+Trailblazor.PdfViewer.RegionDrawnArgs.Deconstruct(out Trailblazor.PdfViewer.PdfRegion! Region, out System.Threading.CancellationToken CancellationToken) -> void
+Trailblazor.PdfViewer.RegionDrawnArgs.Equals(Trailblazor.PdfViewer.RegionDrawnArgs? other) -> bool
+Trailblazor.PdfViewer.RegionDrawnArgs.Region.get -> Trailblazor.PdfViewer.PdfRegion!
+Trailblazor.PdfViewer.RegionDrawnArgs.Region.init -> void
+Trailblazor.PdfViewer.RegionDrawnArgs.RegionDrawnArgs(Trailblazor.PdfViewer.PdfRegion! Region, System.Threading.CancellationToken CancellationToken) -> void
+Trailblazor.PdfViewer.RegionsChangedArgs
+Trailblazor.PdfViewer.RegionsChangedArgs.<Clone>$() -> Trailblazor.PdfViewer.RegionsChangedArgs!
+Trailblazor.PdfViewer.RegionsChangedArgs.Added.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfRegion!>!
+Trailblazor.PdfViewer.RegionsChangedArgs.Added.init -> void
+Trailblazor.PdfViewer.RegionsChangedArgs.Deconstruct(out long Sequence, out System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfRegion!>! Added, out System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.RegionUpdate!>! Updated, out System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfRegion!>! Removed) -> void
+Trailblazor.PdfViewer.RegionsChangedArgs.Equals(Trailblazor.PdfViewer.RegionsChangedArgs? other) -> bool
+Trailblazor.PdfViewer.RegionsChangedArgs.RegionsChangedArgs(long Sequence, System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfRegion!>! Added, System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.RegionUpdate!>! Updated, System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfRegion!>! Removed) -> void
+Trailblazor.PdfViewer.RegionsChangedArgs.Removed.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfRegion!>!
+Trailblazor.PdfViewer.RegionsChangedArgs.Removed.init -> void
+Trailblazor.PdfViewer.RegionsChangedArgs.Sequence.get -> long
+Trailblazor.PdfViewer.RegionsChangedArgs.Sequence.init -> void
+Trailblazor.PdfViewer.RegionsChangedArgs.Updated.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.RegionUpdate!>!
+Trailblazor.PdfViewer.RegionsChangedArgs.Updated.init -> void
+Trailblazor.PdfViewer.RegionUpdate
+Trailblazor.PdfViewer.RegionUpdate.<Clone>$() -> Trailblazor.PdfViewer.RegionUpdate!
+Trailblazor.PdfViewer.RegionUpdate.Deconstruct(out Trailblazor.PdfViewer.PdfRegion! Region, out Trailblazor.PdfViewer.PdfRegion! Previous, out Trailblazor.PdfViewer.EditGesture? Gesture) -> void
+Trailblazor.PdfViewer.RegionUpdate.Equals(Trailblazor.PdfViewer.RegionUpdate? other) -> bool
+Trailblazor.PdfViewer.RegionUpdate.Gesture.get -> Trailblazor.PdfViewer.EditGesture?
+Trailblazor.PdfViewer.RegionUpdate.Gesture.init -> void
+Trailblazor.PdfViewer.RegionUpdate.Previous.get -> Trailblazor.PdfViewer.PdfRegion!
+Trailblazor.PdfViewer.RegionUpdate.Previous.init -> void
+Trailblazor.PdfViewer.RegionUpdate.Region.get -> Trailblazor.PdfViewer.PdfRegion!
+Trailblazor.PdfViewer.RegionUpdate.Region.init -> void
+Trailblazor.PdfViewer.RegionUpdate.RegionUpdate(Trailblazor.PdfViewer.PdfRegion! Region, Trailblazor.PdfViewer.PdfRegion! Previous, Trailblazor.PdfViewer.EditGesture? Gesture = null) -> void
+Trailblazor.PdfViewer.SelectionChangedArgs
+Trailblazor.PdfViewer.SelectionChangedArgs.<Clone>$() -> Trailblazor.PdfViewer.SelectionChangedArgs!
+Trailblazor.PdfViewer.SelectionChangedArgs.Count.get -> int
+Trailblazor.PdfViewer.SelectionChangedArgs.Count.init -> void
+Trailblazor.PdfViewer.SelectionChangedArgs.Deconstruct(out long Sequence, out Trailblazor.PdfViewer.ChangeOrigin Origin, out string? PrimaryId, out int Count) -> void
+Trailblazor.PdfViewer.SelectionChangedArgs.Equals(Trailblazor.PdfViewer.SelectionChangedArgs? other) -> bool
+Trailblazor.PdfViewer.SelectionChangedArgs.Origin.get -> Trailblazor.PdfViewer.ChangeOrigin
+Trailblazor.PdfViewer.SelectionChangedArgs.Origin.init -> void
+Trailblazor.PdfViewer.SelectionChangedArgs.PrimaryId.get -> string?
+Trailblazor.PdfViewer.SelectionChangedArgs.PrimaryId.init -> void
+Trailblazor.PdfViewer.SelectionChangedArgs.SelectionChangedArgs(long Sequence, Trailblazor.PdfViewer.ChangeOrigin Origin, string? PrimaryId, int Count) -> void
+Trailblazor.PdfViewer.SelectionChangedArgs.Sequence.get -> long
+Trailblazor.PdfViewer.SelectionChangedArgs.Sequence.init -> void
+Trailblazor.PdfViewer.TbPdfViewer
+Trailblazor.PdfViewer.TbPdfViewer.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Trailblazor.PdfViewer.TbPdfViewer.AdditionalAttributes.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.Controller.get -> Trailblazor.PdfViewer.PdfViewerController?
+Trailblazor.PdfViewer.TbPdfViewer.Controller.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.PdfViewer.TbPdfViewer.InitialPage.get -> int
+Trailblazor.PdfViewer.TbPdfViewer.InitialPage.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.KeyboardScope.get -> Microsoft.AspNetCore.Components.ElementReference?
+Trailblazor.PdfViewer.TbPdfViewer.KeyboardScope.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.OnDeleteRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.DeleteRequestedArgs!>
+Trailblazor.PdfViewer.TbPdfViewer.OnDeleteRequested.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.OnDocumentLoaded.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.DocumentLoadedArgs!>
+Trailblazor.PdfViewer.TbPdfViewer.OnDocumentLoaded.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.OnError.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.PdfError!>
+Trailblazor.PdfViewer.TbPdfViewer.OnError.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.OnPageChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
+Trailblazor.PdfViewer.TbPdfViewer.OnPageChanged.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.OnRegionDrawn.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.RegionDrawnArgs!>
+Trailblazor.PdfViewer.TbPdfViewer.OnRegionDrawn.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.OnRegionsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.RegionsChangedArgs!>
+Trailblazor.PdfViewer.TbPdfViewer.OnRegionsChanged.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.OnSelectionChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.SelectionChangedArgs!>
+Trailblazor.PdfViewer.TbPdfViewer.OnSelectionChanged.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.Options.get -> Trailblazor.PdfViewer.PdfViewerOptions?
+Trailblazor.PdfViewer.TbPdfViewer.Options.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.ReadOnly.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ReadOnly.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.Regions.get -> System.Collections.Generic.IReadOnlyCollection<Trailblazor.PdfViewer.PdfRegion!>?
+Trailblazor.PdfViewer.TbPdfViewer.Regions.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.SelectedRegionId.get -> string?
+Trailblazor.PdfViewer.TbPdfViewer.SelectedRegionId.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.SelectedRegionIdChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string?>
+Trailblazor.PdfViewer.TbPdfViewer.SelectedRegionIdChanged.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.ShowToolbar.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ShowToolbar.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.Source.get -> Trailblazor.PdfViewer.PdfSource?
+Trailblazor.PdfViewer.TbPdfViewer.Source.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.TbPdfViewer() -> void
+~override Trailblazor.PdfViewer.PageRect.Equals(object obj) -> bool
+~override Trailblazor.PdfViewer.PageRect.ToString() -> string
+~override Trailblazor.PdfViewer.PdfLength.Equals(object obj) -> bool
+~override Trailblazor.PdfViewer.PdfLength.ToString() -> string
+Trailblazor.PdfViewer._Imports
+Trailblazor.PdfViewer._Imports._Imports() -> void
+Trailblazor.PdfViewer._Imports.Execute() -> void
+~override Trailblazor.PdfViewer.TbPdfViewer.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

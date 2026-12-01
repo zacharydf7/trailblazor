@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Trailblazor.PdfViewer\Trailblazor.PdfViewer.csproj" />
+    <None Include="..\PdfViewerFixtures\*.pdf" Link="documents\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

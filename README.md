@@ -38,6 +38,10 @@ src/
   Trailblazor.Analyzers/     build warnings for accessibility and usage mistakes
   Trailblazor.Icons.Material/  Google's Material Symbols as icons for TbIcon (paths under Apache 2.0)
   Trailblazor.Localization/  translations of the built-in strings and CLDR plural rules: AddTrailblazorLocalization()
+  Trailblazor.PdfViewer/     TbPdfViewer, a side package with pdf.js (Apache 2.0) and its built script
+  Trailblazor.PdfViewer.Testing/  a fake PDF viewer for bUnit tests of apps that use TbPdfViewer
+  Trailblazor.PdfViewer.Testing.Playwright/  Playwright helpers that drive TbPdfViewer through its test contract
+  pdf-viewer-core/           the PDF viewer's TypeScript, built with esbuild into Trailblazor.PdfViewer
   Trailblazor.Testing/       bUnit setup for consumers: this.AddTrailblazor()
   Trailblazor.Testing.Playwright/  Playwright helpers for consumers: page.Tb().Select("Size").ChooseAsync("Medium")
   Trailblazor.Testing.Server/  a test clock an app maps, so Playwright tests can move its server's timers
@@ -50,6 +54,8 @@ tests/
   Trailblazor.Analyzers.Tests/  analyzer tests, on generated code and on a real Razor build
   Trailblazor.BrowserTests/  Playwright browser tests
   Trailblazor.Benchmarks/    BenchmarkDotNet timings, run by hand (see CONTRIBUTING)
+  Trailblazor.PdfViewer.Tests/  the PDF viewer's bUnit tests, and its contract scenarios against the fake viewer
+  Trailblazor.PdfViewer.BrowserTests/  its Playwright tests and the same scenarios, against its test host
 ```
 
 ## Building

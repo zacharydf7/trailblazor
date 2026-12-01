@@ -486,3 +486,8 @@ CLAUDE.local.md
 
 # Built from trailblazor.css and the components' own stylesheets.
 src/Trailblazor/wwwroot/trailblazor.bundle.css
+
+# The PDF viewer script's own build folder and test report. What it builds into Trailblazor.PdfViewer's wwwroot is
+# committed.
+src/pdf-viewer-core/dist/
+src/pdf-viewer-core/playwright-report/

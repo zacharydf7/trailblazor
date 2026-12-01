@@ -1,0 +1,6 @@
+# The PDF viewer's fixtures hold byte offsets, so converting their line endings would corrupt them.
+*.pdf binary
+# The PDF viewer's script builds to the same bytes on every machine, and CI checks its committed output against a fresh
+# build. pdf.js ships byte for byte, as published.
+src/pdf-viewer-core/** text=auto eol=lf
+src/Trailblazor.PdfViewer/wwwroot/** -text

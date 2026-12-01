@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Viewer test harness</title>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    tb-pdf-viewer { height: 100%; }
+  </style>
+  <script type="module">
+    import "/dist/tb-pdf-viewer.js";
+    window.viewerReady = true;
+  </script>
+</head>
+<body>
+  <tb-pdf-viewer id="viewer"></tb-pdf-viewer>
+</body>
+</html>

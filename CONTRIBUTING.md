@@ -433,6 +433,32 @@ native speaker has reviewed it.
   3. Add the language to `TbResourceLocalizer.Languages`, the localization guide's list, `src/package-readme.md` and
      the CHANGELOG.
 
+## The PDF viewer's script
+
+`Trailblazor.PdfViewer` is a side package: nothing in `Trailblazor` or the core testing packages references it. Its
+script is TypeScript in `src/pdf-viewer-core`, bundled with esbuild and unit tested with Vitest, unlike the library's
+plain JavaScript modules. What it builds is committed in `src/Trailblazor.PdfViewer/wwwroot`: the bundle, its
+stylesheet and source map, and the pdf.js files the package ships, with `THIRD-PARTY-NOTICES.md` written from them. So
+`dotnet build` and the .NET tests need no Node, and only a change to the script does.
+
+- Install Node 24, then run `npm ci` in `src/pdf-viewer-core`.
+- After changing the script, run `npm run build` and commit what it changes. CI fails when a fresh build differs from
+  what's committed.
+- `npm run typecheck`, `npm test` (Vitest) and the browser suite run the script's own suites; CI runs them in the
+  `pdf-viewer-script` job. Its weekly run gives the browser suite as `npx playwright test --project=chromium
+  --project=chromium-dpr2 --project=forced-colors --project=firefox --project=webkit`. A bare `npx playwright test`
+  also ends with the performance project, whose budgets CI leaves out; `npm run test:performance` runs it alone.
+- pdf.js is pinned to one exact version in `package.json`, and `package-lock.json` holds its hash. The build refuses
+  any other version, and fails if a file it ships isn't in the notices or its license looks copyleft. pdf.js's
+  standard fonts, sandbox and QuickJS never ship.
+- `npm run fixtures` writes the PDFs in `tests/PdfViewerFixtures` and their `manifest.json`.
+- Both of the viewer's browser suites, Playwright Test in `src/pdf-viewer-core` and
+  `tests/Trailblazor.PdfViewer.BrowserTests`, run without retries, and CI's `rerun-failed.sh` leaves them alone.
+- The DOM hooks, element methods and events are the test contract in `docs/pdf-viewer/test-contract.md`; a change to
+  one updates it, `testing.md` where the kit changes, and the CHANGELOG.
+- Until #814, the viewer is outside the Definition of done's script, driver, telemetry and behavior-checklist rules
+  and their contract tests.
+
 ## Releasing
 
 All eight packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version

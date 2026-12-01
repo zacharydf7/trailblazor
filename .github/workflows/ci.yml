@@ -124,6 +124,14 @@ jobs:
           name: hang-logs
           path: TestResults/*_hang.log
           if-no-files-found: ignore
+      # The PDF viewer's browser tests run their test host as a server of its own, whose errors rarely show up in a
+      # test's failure message.
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-viewer-test-host-log
+          path: tests/Trailblazor.PdfViewer.BrowserTests/bin/Release/net10.0/test-host.log
+          if-no-files-found: ignore
 
   # TypeScript's checker reads the library's scripts, with the settings in jsconfig.json, and writes nothing. It's a job
   # of its own, so a type error doesn't keep the tests from running.
@@ -132,6 +140,51 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: npx --yes --package typescript@7.0.2 tsc -p jsconfig.json
+
+  # The PDF viewer's script is TypeScript, which esbuild builds into Trailblazor.PdfViewer's wwwroot, with pdf.js's files
+  # and the notices. That output is committed, so building the package needs no Node. This job checks that a fresh build
+  # from the pinned pdf.js matches it, then runs the script's own suites: Vitest, and Playwright Test in Chromium, with
+  # Firefox and WebKit too once a week and on a run started by hand. The performance project's budgets are set for a
+  # developer machine, so CI leaves it out; run it with npm run test:performance.
+  pdf-viewer-script:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      ALL_BROWSERS: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    defaults:
+      run:
+        working-directory: src/pdf-viewer-core
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/pdf-viewer-core/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Check that the committed build is current
+        run: |
+          changes="$(git status --porcelain -- ../Trailblazor.PdfViewer)"
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "::error::The built script, pdf.js files or notices differ from what's committed. Run npm run build in src/pdf-viewer-core and commit the result."
+            exit 1
+          fi
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install --with-deps chromium ${{ env.ALL_BROWSERS == 'true' && 'firefox webkit' || '' }}
+      - run: >-
+          npx playwright test --reporter=list,html --project=chromium --project=chromium-dpr2 --project=forced-colors
+          ${{ env.ALL_BROWSERS == 'true' && '--project=firefox --project=webkit' || '' }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-viewer-playwright
+          path: |
+            src/pdf-viewer-core/playwright-report/
+            src/pdf-viewer-core/test-results/
+          if-no-files-found: ignore
 
   # Once a week, and on a run started by hand, the browser tests run in Chromium in the other two render modes, and in
   # WebKit on macOS, which is closer to Safari than WebKit on Linux. A failure in one leg doesn't stop the others.

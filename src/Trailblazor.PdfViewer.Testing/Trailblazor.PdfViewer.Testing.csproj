@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Not published until its docs land with #814, so a release tag leaves it out. -->
+    <IsPackable>false</IsPackable>
+    <Description>A fake PDF viewer for component tests of apps that use Trailblazor.PdfViewer, such as tests written with bUnit.</Description>
+    <PackageTags>blazor;testing;bunit;pdf</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Trailblazor.PdfViewer\Trailblazor.PdfViewer.csproj" />
+  </ItemGroup>
+
+</Project>

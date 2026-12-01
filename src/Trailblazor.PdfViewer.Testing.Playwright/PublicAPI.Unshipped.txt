@@ -1,0 +1,21 @@
+#nullable enable
+static Trailblazor.PdfViewer.Testing.Playwright.LocatorExtensions.OutsideViewers(this Microsoft.Playwright.ILocator! locator) -> Microsoft.Playwright.ILocator!
+Trailblazor.PdfViewer.Testing.Playwright.LocatorExtensions
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.ClickRegionAsync(string! id) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.Drafts.get -> Microsoft.Playwright.ILocator!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.DragRegionByAsync(string! id, double deltaX, double deltaY) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.DrawAsync(Trailblazor.PdfViewer.PageRect rect, int? page = null) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.Host.get -> Microsoft.Playwright.ILocator!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.Page(int number) -> Microsoft.Playwright.ILocator!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.PageRectAsync(string! id) -> System.Threading.Tasks.Task<Trailblazor.PdfViewer.PageRect>!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.Region(string! id) -> Microsoft.Playwright.ILocator!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.Regions(string? kind = null) -> Microsoft.Playwright.ILocator!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.RunAndWaitForChangeAsync(System.Func<System.Threading.Tasks.Task!>! action) -> System.Threading.Tasks.Task<int>!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.Selected.get -> Microsoft.Playwright.ILocator!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.TbPdfViewerLocator(Microsoft.Playwright.ILocator! host) -> void
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.TbPdfViewerLocator(Microsoft.Playwright.IPage! page) -> void
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.TextRectAsync(string! text, int? page = null) -> System.Threading.Tasks.Task<Trailblazor.PdfViewer.PageRect>!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.WaitForPointerTargetAsync(Microsoft.Playwright.ILocator! target, double x, double y) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.WaitForReadyAsync(int? page = null) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.Playwright.TbPdfViewerLocator.WaitForToolAsync(Trailblazor.PdfViewer.PdfTool tool, string? kind = null) -> System.Threading.Tasks.Task!
