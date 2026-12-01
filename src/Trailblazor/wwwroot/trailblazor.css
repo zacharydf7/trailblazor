@@ -12959,6 +12959,10 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         margin-block-start: var(--tb-space-3);
     }
 
+    .tb-property-grid__no-results {
+        color: var(--tb-color-text-muted);
+    }
+
     .tb-property-grid__group-label {
         padding-block: var(--tb-space-1);
         border-radius: var(--tb-radius-sm);

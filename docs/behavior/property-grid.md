@@ -6,10 +6,16 @@ Familiar apps: Visual Studio's and Figma's properties panels, a game engine's in
 
 ## Keyboard
 
-- [x] Tab moves through the editors and the group headings, in the order the properties come. `PropertyGridTests.Tab_ShouldVisitEachEditorAndGroupHeadingInOrder_WhenPressedThroughTheGrid`
+- [x] Tab moves through the search box, the editors and the group headings, in the order the properties come. `PropertyGridTests.Tab_ShouldVisitEachEditorAndGroupHeadingInOrder_WhenPressedThroughTheGrid`
 - [x] Enter or Space on a group heading folds the group away and opens it again. `PropertyGridTests.Group_ShouldFoldAwayAndOpenAgain_WhenItsHeadingIsPressedWithTheKeyboard`
 - [x] Tab reaches a nested object's button, which starts closed; Enter shows its properties, Tab moves into them, and Space on the button hides them again. `PropertyGridTests.Object_ShouldShowAndHideItsProperties_WhenItsButtonIsPressedWithTheKeyboard`
-- [ ] A search box filters the properties by name, opens the groups and nested objects with a match, and announces the count. #768
+- [x] With `Searchable`, a search box above the properties shows only those whose labels contain what's typed, ignoring case, accents and the spaces around it, each under its group, which is open. `TbPropertyGridTests.Search_ShouldShowOnlyThePropertiesWhoseLabelsHoldTheTextUnderTheirGroup_WhenTextIsTyped`, `PropertyGridTests.Search_ShouldOpenAFoldedGroupWithAMatchAndShowEveryPropertyAgain_WhenTheBoxIsCleared`
+- [x] The box searches once typing pauses for 300 ms, or at once on Enter. `TbPropertyGridTests.Search_ShouldLeaveThePauseToTheBrowserAndSearchAtOnceOnEnter_WhenTextIsTyped`, `TextFieldTests.TextField_ShouldSendOnlyTheTextTypedBeforeAPause_WhenGivenAnUpdateDelay`, `TextFieldTests.TextField_ShouldUpdateAtOnce_WhenEnterOrLeavingTheFieldEndsTheDelay`
+- [x] A group folded before a search opens when it holds a match, and clearing the box shows every property again. `PropertyGridTests.Search_ShouldOpenAFoldedGroupWithAMatchAndShowEveryPropertyAgain_WhenTheBoxIsCleared`
+- [x] A match inside a nested object keeps the objects it's in, which open to show only the match. `TbPropertyGridTests.Search_ShouldOpenTheObjectsAMatchIsInAndShowOnlyTheMatch_WhenANestedPropertyMatches`
+- [x] An object whose own label matches keeps all its properties, and stays closed while none of them matches. `TbPropertyGridTests.Search_ShouldKeepEveryPropertyOfTheObject_WhenTheObjectsOwnLabelMatches`
+- [x] Clearing the box shows every property again, with each object as open or closed as it was before the search, and announces nothing. `TbPropertyGridTests.Search_ShouldShowEveryPropertyWithItsObjectsAsTheyWere_WhenTheBoxIsCleared`
+- [x] Before the page is interactive, the search box is disabled. `TbPropertyGridTests.Render_ShouldOfferTheSearchBoxOnlyOnceInteractive_WhenSearchableIsSet`
 - [x] Each editor is the same field component used elsewhere, so it takes the same keys, such as the arrows in a number field or a select. `TbPropertyGrid.cs`
 
 ## Pointer
@@ -34,6 +40,8 @@ Familiar apps: Visual Studio's and Figma's properties panels, a game engine's in
 - [x] A hand-built field's `Fields` show under its button in order, without group headings, each labeled by the last part of its path when it has no label, and a change reports the path. `TbPropertyGridTests.Fields_ShouldListAHandBuiltObjectsFieldsInOrderAndReportTheirPath_WhenItsButtonIsClicked`
 - [x] A hand-built object whose `Get` returns null shows an empty read-only value. `TbPropertyGridTests.Fields_ShouldShowAnEmptyReadOnlyValue_WhenTheObjectIsNull`
 - [x] A field with both `Fields` and an `EditorTemplate` shows the template. `TbPropertyGridTests.Fields_ShouldGiveWayToTheTemplate_WhenAFieldHasBothFieldsAndAnEditorTemplate`
+- [x] An object opened or closed with its button during a search goes back to how it was before the search once the box is cleared. `TbPropertyGridTests.Search_ShouldPutAnObjectBackAsItWasBeforeTheSearch_WhenItsButtonWasPressedDuringIt`
+- [x] An object the search opened closes and opens again with its button, and a new search opens each object with a match again. `TbPropertyGridTests.Search_ShouldOpenEachObjectWithAMatchAgain_WhenTheTextChangesAfterOneWasClosed`
 
 ## Touch
 
@@ -43,8 +51,12 @@ Familiar apps: Visual Studio's and Figma's properties panels, a game engine's in
 
 - [x] Each editor is labeled by its property's display name, or its name split into words, with its description as help text. `TbPropertyGridTests.Render_ShouldListEachVisiblePropertyWithAnEditorForItsTypeUnderItsGroup_WhenGivenAModel`
 - [x] A nested object's properties are in a `group` named by the object, so screen readers say which object each field belongs to, and its button says whether they're shown. `TbPropertyGridTests.Toggle_ShouldShowAndHideTheObjectsProperties_WhenItsButtonIsClicked`
+- [x] The search box is named "Search properties", or by `Labels.Search`. `TbPropertyGridTests.Search_ShouldUseTheGivenWordsAndCountEachSearch_WhenLabelsAndATelemetryNameAreGiven`
+- [x] After a search, the number of matches is announced politely, as "Results: 2". `TbPropertyGridTests.Search_ShouldOpenTheObjectsAMatchIsInAndShowOnlyTheMatch_WhenANestedPropertyMatches`
+- [x] When nothing matches, the grid shows and announces "No matches". `TbPropertyGridTests.Search_ShouldShowAndSayNoMatches_WhenNoPropertyMatches`
 - [x] In forced colors, each property's field keeps its border. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`
 
 ## Not applicable
 
 - Arrow keys between rows, as in a grid: the properties are a form of fields, which Tab moves through.
+- Escape clearing the search, as in VS Code's settings: the box doesn't handle Escape, as the data grid's search and the select's filter don't, so Escape does whatever the browser does in a field of type search.

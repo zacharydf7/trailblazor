@@ -9683,3 +9683,23 @@ override Trailblazor.TabMove.GetHashCode() -> int
 override Trailblazor.TabMove.ToString() -> string!
 static Trailblazor.TabMove.operator !=(Trailblazor.TabMove? left, Trailblazor.TabMove? right) -> bool
 static Trailblazor.TabMove.operator ==(Trailblazor.TabMove? left, Trailblazor.TabMove? right) -> bool
+const Trailblazor.TbStrings.PropertyGridSearch = "PropertyGrid.Search" -> string!
+override Trailblazor.PropertyGridLabels.Equals(object? obj) -> bool
+override Trailblazor.PropertyGridLabels.GetHashCode() -> int
+override Trailblazor.PropertyGridLabels.ToString() -> string!
+static Trailblazor.PropertyGridLabels.operator !=(Trailblazor.PropertyGridLabels? left, Trailblazor.PropertyGridLabels? right) -> bool
+static Trailblazor.PropertyGridLabels.operator ==(Trailblazor.PropertyGridLabels? left, Trailblazor.PropertyGridLabels? right) -> bool
+Trailblazor.PropertyGridLabels
+Trailblazor.PropertyGridLabels.<Clone>$() -> Trailblazor.PropertyGridLabels!
+Trailblazor.PropertyGridLabels.Equals(Trailblazor.PropertyGridLabels? other) -> bool
+Trailblazor.PropertyGridLabels.NoResults.get -> string?
+Trailblazor.PropertyGridLabels.NoResults.init -> void
+Trailblazor.PropertyGridLabels.PropertyGridLabels() -> void
+Trailblazor.PropertyGridLabels.Results.get -> string?
+Trailblazor.PropertyGridLabels.Results.init -> void
+Trailblazor.PropertyGridLabels.Search.get -> string?
+Trailblazor.PropertyGridLabels.Search.init -> void
+Trailblazor.TbPropertyGrid<TModel>.Labels.get -> Trailblazor.PropertyGridLabels!
+Trailblazor.TbPropertyGrid<TModel>.Labels.set -> void
+Trailblazor.TbPropertyGrid<TModel>.Searchable.get -> bool
+Trailblazor.TbPropertyGrid<TModel>.Searchable.set -> void

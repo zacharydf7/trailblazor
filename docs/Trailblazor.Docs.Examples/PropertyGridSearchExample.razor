@@ -1,0 +1,59 @@
+@using System.ComponentModel
+@using System.ComponentModel.DataAnnotations
+
+<TbStack Gap="3" Style="max-inline-size: 28rem">
+    <TbPropertyGrid Model="_trail" Label="Trail settings" Searchable OnChange="field => _last = field.Name" />
+    <TbText Muted>Last changed: @(_last ?? "nothing yet")</TbText>
+</TbStack>
+
+@code {
+    private readonly Trail _trail = new();
+    private string? _last;
+
+    public enum Surface
+    {
+        Paved,
+        Gravel,
+        Dirt,
+    }
+
+    [TypeConverter(typeof(ExpandableObjectConverter))]
+    public sealed class Address
+    {
+        public string Street { get; set; } = "1200 Canyon Rd";
+
+        public string City { get; set; } = "Boulder";
+
+        [Display(Name = "Postal code")]
+        public string PostalCode { get; set; } = "80302";
+    }
+
+    public sealed class Trail
+    {
+        public string Name { get; set; } = "Ridge loop";
+
+        [Display(Name = "Length (km)", GroupName = "Route")]
+        public double LengthKm { get; set; } = 12.5;
+
+        [Display(Name = "Elevation gain (m)", GroupName = "Route")]
+        public int ElevationGain { get; set; } = 640;
+
+        [Category("Route")]
+        public Surface Surface { get; set; } = Surface.Gravel;
+
+        [Category("Status")]
+        public bool Open { get; set; } = true;
+
+        [Category("Status")]
+        [Display(Name = "Reopens")]
+        public DateOnly? ReopensOn { get; set; }
+
+        [Category("Places")]
+        [Description("Where hikers park and set off.")]
+        public Address Trailhead { get; set; } = new();
+
+        [Category("Places")]
+        [Display(Name = "Ranger station")]
+        public Address RangerStation { get; set; } = new() { Street = "88 Ranger Way", PostalCode = "80304" };
+    }
+}

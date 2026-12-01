@@ -948,6 +948,9 @@ public static class TbStrings
     /// <summary>"Filter {0}": labels the filter box above a list; {0} is the list's title.</summary>
     public const string TransferListFilter = "TransferList.Filter";
 
+    /// <summary>"Search properties": names a property grid's search box.</summary>
+    public const string PropertyGridSearch = "PropertyGrid.Search";
+
     /// <summary>"opens in a new tab": read after the text of a link or menu item that opens a new tab.</summary>
     public const string NewTabHint = "NewTabHint";
 
@@ -1116,11 +1119,12 @@ public static class TbStrings
     /// <summary>"Filter": names a select's or a list box's filter box.</summary>
     public const string SelectFilter = "Select.Filter";
 
-    /// <summary>"No matches": shown when a select's or a list box's filter finds nothing.</summary>
+    /// <summary>"No matches": shown when a select's or a list box's filter, or a property grid's search, finds nothing.
+    /// </summary>
     public const string SelectNoResults = "Select.NoResults";
 
     /// <summary>"Results: {0}": read out with the number of options that contain what was typed in a select's filter
-    /// box; {0} is the number.</summary>
+    /// box, or of properties in a property grid's search; {0} is the number.</summary>
     public const string SelectResults = "Select.Results";
 
     /// <summary>"Nothing to choose from": shown in a select's list when it has no options.</summary>
@@ -2797,6 +2801,7 @@ public static class TbStrings
         [CodeFieldCharacters] = "{0} characters",
         [CodeFieldCharactersOne] = "1 character",
         [TransferListFilter] = "Filter {0}",
+        [PropertyGridSearch] = "Search properties",
         [NewTabHint] = "opens in a new tab",
         [NumberFieldDecrease] = "Decrease",
         [NumberFieldIncrease] = "Increase",

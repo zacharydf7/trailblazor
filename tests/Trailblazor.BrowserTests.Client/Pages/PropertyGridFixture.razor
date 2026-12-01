@@ -3,7 +3,7 @@
 @using System.ComponentModel.DataAnnotations
 
 <div style="max-inline-size: 32rem; padding: 2rem">
-    <TbPropertyGrid Model="_trail" Label="Trail" OnChange="field => _changed = field.Name" />
+    <TbPropertyGrid Model="_trail" Label="Trail" Searchable OnChange="field => _changed = field.Name" />
     <p>Changed @_changed: @_trail.Allowed, @_trail.MapColor, @_trail.Trailhead.Town</p>
 </div>
 

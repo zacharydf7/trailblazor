@@ -38,8 +38,10 @@ public class PropertyGridTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Tab_ShouldVisitEachEditorAndGroupHeadingInOrder_WhenPressedThroughTheGrid(string browser)
     {
         var page = await OpenAsync(browser, "/property-grid");
-        await page.GetByRole(AriaRole.Textbox, new() { Name = "Name" }).FocusAsync();
+        await page.GetByRole(AriaRole.Searchbox, new() { Name = "Search properties" }).FocusAsync();
 
+        await page.Keyboard.PressAsync("Tab");
+        await Expect(page.GetByRole(AriaRole.Textbox, new() { Name = "Name" })).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Tab");
         await Expect(page.Locator("summary", new() { HasText = "Route" })).ToBeFocusedAsync();
         await page.Keyboard.PressAsync("Tab");
@@ -77,5 +79,25 @@ public class PropertyGridTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Tb().PropertyGrid("Trail", "Trailhead.Town").TextField("Town").EnterAsync("Lyons");
 
         await Expect(page.GetByText("Changed Trailhead.Town: Hikers, #336699, Lyons")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Search_ShouldOpenAFoldedGroupWithAMatchAndShowEveryPropertyAgain_WhenTheBoxIsCleared(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/property-grid");
+        var length = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Length (km)" });
+        var name = page.GetByRole(AriaRole.Textbox, new() { Name = "Name" });
+        var search = page.Tb().PropertyGrid("Trail").TextField("Search properties");
+        await page.Locator("summary", new() { HasText = "Route" }).ClickAsync();
+        await Expect(length).ToBeHiddenAsync();
+
+        await search.EnterAsync("length");
+        await Expect(length).ToBeVisibleAsync();
+        await Expect(name).ToHaveCountAsync(0);
+        await search.EnterAsync("");
+
+        await Expect(name).ToBeVisibleAsync();
+        await Expect(length).ToBeVisibleAsync();
     }
 }

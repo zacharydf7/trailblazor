@@ -1,28 +1,52 @@
 @namespace Trailblazor
+@using Microsoft.AspNetCore.Components.Forms
 @typeparam TModel where TModel : class
 @inherits TbComponentBase
 
+@{
+    var groups = Groups.ToList();
+}
 <div @attributes="AdditionalAttributes" role="group" aria-label="@Label" style="@Style"
      class="@ClassNames.Join("tb-property-grid", Class)">
-    @foreach (var group in Groups)
+    @if (Searchable)
+    {
+        @* A page's form around the grid doesn't own the search, and the search works only once the page is
+           interactive. *@
+        <div data-part="search" class="tb-property-grid__search">
+            <CascadingValue TValue="EditContext" Value="null">
+                <CascadingValue TValue="TbForm" Value="null">
+                    <TbTextField TValue="string" AriaLabel="@SearchLabel" Placeholder="@SearchLabel"
+                                 Type="TextFieldType.Search" UpdateOnInput UpdateDelay="SearchDelay" Value="_search"
+                                 ValueChanged="Search" Disabled="!RendererInfo.IsInteractive" />
+                </CascadingValue>
+            </CascadingValue>
+        </div>
+    }
+    @foreach (var group in groups)
     {
         @if (group.Key is null)
         {
-            @Rows(group)
+            @Rows(group, filtering: Searching)
         }
         else
         {
-            @* A group folds away like a disclosure, and screen readers hear its heading as the summary. *@
-            <details open class="tb-property-grid__group" data-part="group">
+            @* A group folds away like a disclosure, and screen readers hear its heading as the summary. The browser
+               keeps whether it's open, so a new element opens each group as a search starts and ends. *@
+            <details @key="(group.Key, Searching)" open class="tb-property-grid__group" data-part="group">
                 <summary class="tb-property-grid__group-label" data-part="group-label">@group.Key</summary>
-                @Rows(group)
+                @Rows(group, filtering: Searching)
             </details>
         }
+    }
+    @if (groups.Count == 0 && Searching)
+    {
+        <div data-part="no-results" class="tb-property-grid__no-results">@NoResultsText</div>
     }
 </div>
 
 @code {
-    private RenderFragment Rows(IEnumerable<PropertyGridField> fields, bool nested = false) => @<text>
+    private RenderFragment Rows(IEnumerable<PropertyGridField> fields, bool nested = false, bool filtering = false) =>
+        @<text>
         @foreach (var field in fields)
         {
             var isObject = IsObject(field);
@@ -31,7 +55,7 @@
                      isObject ? "tb-property-grid__property--object" : null)">
                 @if (isObject)
                 {
-                    @Object(field, nested)
+                    @Object(field, nested, filtering)
                 }
                 else
                 {
@@ -42,11 +66,12 @@
     </text>;
 
     // A nested object is a disclosure: its button shows and hides a group of its properties, named by the object.
-    private RenderFragment Object(PropertyGridField field, bool nested)
+    private RenderFragment Object(PropertyGridField field, bool nested, bool filtering)
     {
         var id = ObjectId(field);
         var label = field.LabelText(nested);
-        var open = _open.Contains(field.Name);
+        var open = IsOpen(field);
+        var filteringInside = filtering && !Matches(field, nested);
         return @<text>
             <TbButton Variant="Variant.Text" Tone="Tone.Neutral" StartIcon="Chevron"
                       Class="tb-property-grid__object-toggle" data-part="object-toggle"
@@ -64,7 +89,7 @@
                  class="tb-property-grid__object-properties" data-part="object-properties">
                 @if (open)
                 {
-                    @Rows(field.Fields!, nested: true)
+                    @Rows(Shown(field.Fields!, nested: true, filteringInside), nested: true, filteringInside)
                 }
             </div>
         </text>;

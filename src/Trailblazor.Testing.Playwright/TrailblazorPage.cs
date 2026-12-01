@@ -378,7 +378,9 @@ public sealed class TrailblazorPage(ILocator scope)
     /// <c>page.Tb().PropertyGrid("Trail properties").NumberField("Length (km)")</c>. Given a <paramref name="path"/>,
     /// only that property's fields, so a label that repeats in another nested object can be told apart:
     /// <c>PropertyGrid("Trail properties", "Start.City").TextField("City")</c>. A nested object's properties show
-    /// once its button is clicked.</summary>
+    /// once its button is clicked. A <c>Searchable</c> grid's search box is a text field too, named "Search properties"
+    /// unless the grid's <c>Labels</c> word it: <c>PropertyGrid("Trail properties").TextField("Search properties")
+    /// .EnterAsync("city")</c> searches at once.</summary>
     public TrailblazorPage PropertyGrid(string label, string? path = null)
     {
         var grid = scope.GetByRole(AriaRole.Group, new() { Name = label, Exact = true })

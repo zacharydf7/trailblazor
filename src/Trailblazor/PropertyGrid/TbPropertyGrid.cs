@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 
@@ -15,6 +16,8 @@ public sealed partial class TbPropertyGrid<
     private IReadOnlyList<PropertyGridField> _fields = [];
     private readonly HashSet<string> _open = [];
     private readonly Dictionary<string, string> _objectIds = [];
+    private readonly Dictionary<string, bool> _openWhileSearching = [];
+    private string _search = "";
 
     /// <summary>The object whose public properties are listed, as <see cref="PropertyGridField.For{T}"/> reads them.
     /// Required unless <see cref="Fields"/> lists them.</summary>
@@ -39,14 +42,35 @@ public sealed partial class TbPropertyGrid<
     [Parameter]
     public bool ReadOnly { get; set; }
 
+    /// <summary>Adds a search box above the properties, which shows only those whose labels contain what's typed,
+    /// ignoring case and accents, once typing pauses for 300 ms, or at once on Enter. Each match keeps its group and
+    /// the objects it is nested in, which open to show it, and an object whose own label matches keeps all its
+    /// properties, which show once its button is pressed. An object's button pressed during a search changes it only until the search's text changes, so
+    /// clearing the box shows every property again, with each object as open or closed as it was before the search.
+    /// </summary>
+    [Parameter]
+    public bool Searchable { get; set; }
+
+    /// <summary>The words the grid shows and says to screen readers: the search box's name, what shows when nothing
+    /// matches, and the number of matches read out. Each one left null uses the app's text.</summary>
+    [Parameter]
+    public PropertyGridLabels Labels { get; set; } = new();
+
     /// <summary>A label the grid's use is counted under, such as <c>"trail-settings"</c>, through the
     /// <c>Trailblazor</c> meter: shown when it first renders, and used with the action <c>change</c> each time the
-    /// user changes a property. Which property and its value are never recorded.</summary>
+    /// user changes a property, and <c>search</c> each time the grid searches for new text (spaces around it don't
+    /// count). Which property, its value and the search's text are never recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
 
     [Inject]
     private IServiceProvider Services { get; set; } = default!;
+
+    [Inject]
+    private ITbLocalizer Localizer { get; set; } = default!;
+
+    [Inject]
+    private IAnnouncer Announcer { get; set; } = default!;
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
@@ -54,9 +78,19 @@ public sealed partial class TbPropertyGrid<
 
     private static readonly Icon Chevron = BuiltInIcons.ChevronEnd with { MirrorsInRightToLeft = true };
 
+    private static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(300);
+
     // The properties without a group come first, then each group in the order its first property comes.
-    private IEnumerable<IGrouping<string?, PropertyGridField>> Groups =>
-        _fields.GroupBy(property => property.Group).OrderBy(group => group.Key is null ? 0 : 1);
+    private IEnumerable<IGrouping<string?, PropertyGridField>> Groups => Shown(_fields, nested: false, Searching)
+        .GroupBy(property => property.Group).OrderBy(group => group.Key is null ? 0 : 1);
+
+    private string Searched => _search.Trim();
+
+    private bool Searching => Searchable && Searched.Length > 0;
+
+    private string SearchLabel => Labels.Search ?? Localizer[TbStrings.PropertyGridSearch];
+
+    private string NoResultsText => Labels.NoResults ?? Localizer[TbStrings.SelectNoResults];
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -90,13 +124,60 @@ public sealed partial class TbPropertyGrid<
     private string ObjectId(PropertyGridField field) => _objectIds.TryGetValue(field.Name, out var id) ? id
         : _objectIds[field.Name] = $"{Id}-{_objectIds.Count}";
 
+    // A search opens each object holding a match; a button pressed during it overrides that until the text changes,
+    // so clearing the box restores the objects as they were.
+    private bool IsOpen(PropertyGridField field) => Searching
+        ? (_openWhileSearching.TryGetValue(field.Name, out var open) ? open
+            : _open.Contains(field.Name) || HoldsMatch(field))
+        : _open.Contains(field.Name);
+
     private void Toggle(PropertyGridField field)
     {
-        if (!_open.Remove(field.Name))
+        if (!Searching)
         {
-            _open.Add(field.Name);
+            if (!_open.Remove(field.Name))
+            {
+                _open.Add(field.Name);
+            }
+
+            return;
+        }
+
+        _openWhileSearching[field.Name] = !IsOpen(field);
+    }
+
+    private void Search(string? text)
+    {
+        var before = Searched;
+        _search = text ?? "";
+        if (Searched == before)
+        {
+            return;
+        }
+
+        _openWhileSearching.Clear();
+        Telemetry.Used(TelemetryName, "search");
+        if (Searching)
+        {
+            var count = MatchCount(_fields, nested: false);
+            Announcer.Polite(count == 0 ? NoResultsText
+                : string.Format(CultureInfo.CurrentCulture, Labels.Results ?? Localizer[TbStrings.SelectResults],
+                    count));
         }
     }
+
+    private bool Matches(PropertyGridField field, bool nested) => TextFold.Contains(field.LabelText(nested), Searched);
+
+    private bool HoldsMatch(PropertyGridField field) =>
+        IsObject(field) && field.Fields!.Any(inner => Matches(inner, nested: true) || HoldsMatch(inner));
+
+    // While filtering, the fields that match or hold a match; an object whose own label matches stops the filtering
+    // inside it.
+    private IEnumerable<PropertyGridField> Shown(IEnumerable<PropertyGridField> fields, bool nested, bool filtering) =>
+        filtering ? fields.Where(field => Matches(field, nested) || HoldsMatch(field)) : fields;
+
+    private int MatchCount(IEnumerable<PropertyGridField> fields, bool nested) => fields.Sum(field =>
+        (Matches(field, nested) ? 1 : 0) + (IsObject(field) ? MatchCount(field.Fields!, nested: true) : 0));
 
     private void AddEditor(RenderTreeBuilder builder, PropertyGridField field, bool nested)
     {

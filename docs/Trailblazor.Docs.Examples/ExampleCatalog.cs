@@ -13149,6 +13149,14 @@ public static class ExampleCatalog
                     + "read-only value. A struct stays one value even when marked, since a change would set a copy. "
                     + "Any other class, such as a `Uri`, shows as read-only text. Hand-built fields list an object's "
                     + "properties in `PropertyGridField.Fields`.", typeof(PropertyGridObjectsExample)),
+                new("search", "Search", "`Searchable` adds a search box above the properties. Once typing pauses, "
+                    + "or on Enter, it shows only the properties whose labels contain the text, ignoring case and "
+                    + "accents, and reads out how many match. Each match keeps its group, and the objects it's in open "
+                    + "to show it, as searching for `city` shows here. An object whose own label matches keeps all "
+                    + "its properties, which show once its button is pressed, as searching for `station` shows. When nothing matches, the grid says \"No matches\". "
+                    + "An object's button pressed during a search changes it only until the text changes, so clearing "
+                    + "the box shows every property again, with every group open and each object open or closed as it "
+                    + "was before the search.", typeof(PropertyGridSearchExample)),
                 new("template", "Your own editor", "A field's `EditorTemplate` draws its editor in place of the one "
                     + "its type picks, such as a [rating](components/rating) for a number of stars. Its "
                     + "`PropertyEditorContext` holds the value, plus the label, description and read-only state the "
@@ -13157,11 +13165,14 @@ public static class ExampleCatalog
                     + "Here `PropertyGridField.For` reads the model, and the rating's field gets a template.",
                     typeof(PropertyGridTemplateExample)),
             ],
-            Api = [typeof(TbPropertyGrid<>), typeof(PropertyGridField), typeof(PropertyEditorContext)],
+            Api = [typeof(TbPropertyGrid<>), typeof(PropertyGridField), typeof(PropertyEditorContext),
+                typeof(PropertyGridLabels)],
             Keyboard =
             [
-                new(["Tab", "Shift+Tab"], "Moves through the editors, the group headings and nested objects' "
-                    + "buttons.") { When = "In the grid" },
+                new(["Tab", "Shift+Tab"], "Moves through the search box, the editors, the group headings and "
+                    + "nested objects' buttons.") { When = "In the grid" },
+                new(["Enter"], "Searches at once, without waiting for typing to pause.")
+                    { When = "In the search box" },
                 new(["Enter", "Space"], "Folds a group away or opens it again.") { When = "On a group heading" },
                 new(["Enter", "Space"], "Shows or hides the object's properties.")
                     { When = "On a nested object's button" },
@@ -13169,6 +13180,8 @@ public static class ExampleCatalog
             Labeling =
             [
                 "The grid is a `group` named by `Label`.",
+                "With `Searchable`, the search box is named by `Labels.Search`, \"Search properties\" in English, "
+                    + "which also shows in it while it's empty.",
                 "Each editor is labeled by its property's display name or, without one, by its name split into "
                     + "words.",
                 "A `[Flags]` enum's checkboxes are a group named by that label, and each checkbox by its name split "
@@ -13183,12 +13196,16 @@ public static class ExampleCatalog
                 "A nested object's button is announced as collapsed or expanded through `aria-expanded`, with the "
                     + "object's description, if any.",
                 "Each editor is announced as it would be on its own, with its description as its help text.",
+                "After a search, the number of matching properties is read out politely, as \"Results: 2\", or "
+                    + "\"No matches\" when none match. Clearing the box reads out nothing.",
             ],
             Accessibility =
             [
                 "Every property is a labeled field, so the grid reads like a form, in the order the properties come.",
                 "A nested object is a disclosure: a button with `aria-expanded` and `aria-controls` for the group "
                     + "of its properties, which starts closed.",
+                "The search box comes before the properties in the Tab order. A search keeps each match's groups "
+                    + "and objects, so screen readers still say where a field belongs.",
             ],
             AppDuties =
             [
@@ -13203,6 +13220,7 @@ public static class ExampleCatalog
                 "The properties and their values render, and the group headings fold, but changes need the page to be "
                     + "interactive.",
                 "A nested object's button shows its properties only once the page is interactive.",
+                "With `Searchable`, the search box is disabled until the page is interactive.",
             ],
             Notes =
             [
@@ -13213,6 +13231,8 @@ public static class ExampleCatalog
                     + "under it.") { Pitfall = true },
                 new("Only the `typeof(ExpandableObjectConverter)` marker expands an object; a subclass of it, or the "
                     + "attribute's string form, doesn't."),
+                new("The search looks at labels only, not at values or descriptions. It looks inside objects that "
+                    + "aren't null, as their buttons would show them."),
             ],
             Target = new("group", "Trail properties"),
             Blocks = ["tb-property-grid"],
@@ -13226,6 +13246,8 @@ public static class ExampleCatalog
                 new("object-description", "A nested object's description, under its button."),
                 new("object-properties", "The `group` of a nested object's properties, each a `property` with its "
                     + "path in `data-name`."),
+                new("search", "The search box `Searchable` adds, above the properties."),
+                new("no-results", "What shows in place of the properties when nothing matches the search."),
             ],
             Scenario = new("model", "it reads a property, changes two others, and checks which property the app says "
                 + "changed each time."),
@@ -13248,6 +13270,9 @@ public static class ExampleCatalog
                 "`PropertyGrid(label, path)` finds a nested field by its path, so a label that repeats in another "
                     + "object is told apart: in the Nested objects example, `PropertyGrid(\"Trail details\", "
                     + "\"Trailhead.City\").TextField(\"City\")`.",
+                "In the Search example, the search box is a text field found by its name: `PropertyGrid(\"Trail "
+                    + "settings\").TextField(\"Search properties\").EnterAsync(\"city\")` searches at once, without "
+                    + "waiting for typing to pause, and `EnterAsync(\"\")` clears it.",
                 "A property's editor is in `[data-part=property][data-name=LengthKm]`, and a nested one's in "
                     + "`[data-name='Trailhead.City']`.",
             ],
@@ -13255,7 +13280,8 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"trail-settings\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders and `trailblazor.control.used` with the action `change` each time the user "
-                    + "changes a property. Which property and its value are never recorded.",
+                    + "changes a property, and `search` each time the grid searches for new text (spaces around it "
+                    + "don't count). Which property, its value and the search's text are never recorded.",
             ],
         },
         new("model-fields", "Form from a model", ExampleCategory.Inputs,

@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Drawing;
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
@@ -561,9 +562,182 @@ public class TbPropertyGridTests : BunitContext
             error.Message);
     }
 
-    private IRenderedComponent<TbPropertyGrid<Hike>> RenderHike(Hike hike) =>
+    [Fact]
+    public async Task Search_ShouldShowOnlyThePropertiesWhoseLabelsHoldTheTextUnderTheirGroup_WhenTextIsTyped()
+    {
+        var cut = RenderGrid(parameters => parameters.Add(grid => grid.Searchable, true));
+        var search = cut.Tb().PropertyGrid("Trail").TextField("Search properties");
+
+        // Case and accents don't matter, and neither do the spaces around the text.
+        await search.EnterAsync(" LÉNGTH ");
+
+        Assert.Equal(["LengthKm"], Names(cut.Find(".tb-property-grid"), direct: false));
+        Assert.Equal("Route", cut.Find("[data-part=group-label]").TextContent);
+        Assert.Equal(["Results: 1"], Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task Search_ShouldLeaveThePauseToTheBrowserAndSearchAtOnceOnEnter_WhenTextIsTyped()
+    {
+        var cut = RenderGrid(parameters => parameters.Add(grid => grid.Searchable, true));
+        var input = cut.Find("[data-part=search] input");
+
+        Assert.Equal("300", input.GetAttribute("data-input-delay"));
+        // Enter commits the text with a change event, which skips the wait.
+        await input.ChangeAsync(new ChangeEventArgs { Value = "length" });
+
+        Assert.Equal(["LengthKm"], Names(cut.Find(".tb-property-grid"), direct: false));
+    }
+
+    [Fact]
+    public async Task Search_ShouldOpenTheObjectsAMatchIsInAndShowOnlyTheMatch_WhenANestedPropertyMatches()
+    {
+        var cut = RenderHike(new Hike(), searchable: true);
+
+        await cut.Tb().PropertyGrid("Hike").TextField("Search properties").EnterAsync("postal");
+
+        Assert.Equal(["Base", "Base.PostalCode", "Office", "Office.PostalCode"],
+            Names(cut.Find(".tb-property-grid"), direct: false));
+        Assert.Equal(["true", "true"],
+            cut.FindAll("[data-part=object-toggle]").Select(button => button.GetAttribute("aria-expanded")));
+        Assert.Equal("80302", cut.Tb().PropertyGrid("Hike", "Base.PostalCode").TextField("Postal code").Text);
+        Assert.Equal(["Results: 2"], Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task Search_ShouldKeepEveryPropertyOfTheObject_WhenTheObjectsOwnLabelMatches()
+    {
+        var cut = RenderHike(new Hike(), searchable: true);
+
+        await cut.Tb().PropertyGrid("Hike").TextField("Search properties").EnterAsync("start");
+        // Nothing inside Start matches, so it stays closed until its button is clicked.
+        Assert.Equal("false", cut.Tb().Button("Start").Element.GetAttribute("aria-expanded"));
+        await cut.Tb().Button("Start").ClickAsync();
+
+        Assert.Equal(["Start", "Start.Name", "Start.Address", "Start.Next"],
+            Names(cut.Find(".tb-property-grid"), direct: false));
+    }
+
+    [Fact]
+    public async Task Search_ShouldShowAndSayNoMatches_WhenNoPropertyMatches()
+    {
+        var cut = RenderGrid(parameters => parameters.Add(grid => grid.Searchable, true));
+
+        await cut.Tb().PropertyGrid("Trail").TextField("Search properties").EnterAsync("altitude");
+
+        Assert.Empty(cut.FindAll("[data-part=property], [data-part=group]"));
+        Assert.Equal("No matches", cut.Find("[data-part=no-results]").TextContent);
+        Assert.Equal(["No matches"], Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Fact]
+    public async Task Search_ShouldShowEveryPropertyWithItsObjectsAsTheyWere_WhenTheBoxIsCleared()
+    {
+        var cut = RenderHike(new Hike(), searchable: true);
+        await cut.Tb().Button("Start").ClickAsync();
+        var search = cut.Tb().PropertyGrid("Hike").TextField("Search properties");
+        await search.EnterAsync("city");
+        // Closing an object the search opened hides its match until the search changes.
+        await cut.Tb().Button("Office").ClickAsync();
+        Assert.Equal(["Base", "Base.City", "Office"], Names(cut.Find(".tb-property-grid"), direct: false));
+
+        await search.EnterAsync("");
+
+        Assert.Equal(["Start", "Start.Name", "Start.Address", "Start.Next", "Base", "Mail", "End", "Office", "Summit"],
+            Names(cut.Find(".tb-property-grid"), direct: false));
+        Assert.Empty(cut.FindAll("[data-part=no-results]"));
+        // Nothing is said once the box is empty.
+        Assert.Equal(["Results: 2"], Services.GetRequiredService<FakeAnnouncer>().Polite);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Search_ShouldPutAnObjectBackAsItWasBeforeTheSearch_WhenItsButtonWasPressedDuringIt(bool open)
+    {
+        var cut = RenderHike(new Hike(), searchable: true);
+        if (open)
+        {
+            await cut.Tb().Button("Start").ClickAsync();
+        }
+
+        var search = cut.Tb().PropertyGrid("Hike").TextField("Search properties");
+        // Start's own label matches and nothing inside it does, so the search leaves it as it was.
+        await search.EnterAsync("start");
+        await cut.Tb().Button("Start").ClickAsync();
+        Assert.Equal(open ? "false" : "true", cut.Tb().Button("Start").Element.GetAttribute("aria-expanded"));
+        await search.EnterAsync("");
+
+        Assert.Equal(open ? "true" : "false", cut.Tb().Button("Start").Element.GetAttribute("aria-expanded"));
+    }
+
+    [Fact]
+    public async Task Search_ShouldOpenEachObjectWithAMatchAgain_WhenTheTextChangesAfterOneWasClosed()
+    {
+        var cut = RenderHike(new Hike(), searchable: true);
+        var search = cut.Tb().PropertyGrid("Hike").TextField("Search properties");
+        await search.EnterAsync("city");
+
+        // Its button opens a closed one again, and spaces around the text change no search.
+        await cut.Tb().Button("Base").ClickAsync();
+        await cut.Tb().Button("Base").ClickAsync();
+        await cut.Tb().Button("Office").ClickAsync();
+        await search.EnterAsync("city ");
+        Assert.Equal(("true", "false"), (cut.Tb().Button("Base").Element.GetAttribute("aria-expanded"),
+            cut.Tb().Button("Office").Element.GetAttribute("aria-expanded")));
+        await search.EnterAsync("cit");
+
+        Assert.Equal(["Base", "Base.City", "Office", "Office.City"],
+            Names(cut.Find(".tb-property-grid"), direct: false));
+    }
+
+    [Fact]
+    public async Task Search_ShouldUseTheGivenWordsAndCountEachSearch_WhenLabelsAndATelemetryNameAreGiven()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderGrid(parameters => parameters.Add(grid => grid.Searchable, true)
+            .Add(grid => grid.TelemetryName, "trail-settings")
+            .Add(grid => grid.Labels, new PropertyGridLabels
+            {
+                Search = "Find a setting", NoResults = "Nothing found", Results = "{0} found",
+            }));
+        var search = cut.Tb().PropertyGrid("Trail").TextField("Find a setting");
+
+        await search.EnterAsync("open");
+        await search.EnterAsync("open ");
+        await search.EnterAsync("altitude");
+
+        Assert.Equal("Find a setting", cut.Find("[data-part=search] input").GetAttribute("placeholder"));
+        Assert.Equal("Nothing found", cut.Find("[data-part=no-results]").TextContent);
+        Assert.Equal(["2 found", "Nothing found"], Services.GetRequiredService<FakeAnnouncer>().Polite);
+        Assert.Equal(2, telemetry.Used("trail-settings", "search").Count);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void Render_ShouldOfferTheSearchBoxOnlyOnceInteractive_WhenSearchableIsSet(bool interactive,
+        bool disabled)
+    {
+        SetRendererInfo(new RendererInfo(interactive ? "Server" : "Static", interactive));
+
+        var cut = RenderGrid(parameters => parameters.Add(grid => grid.Searchable, true));
+
+        Assert.Equal(disabled, cut.Tb().PropertyGrid("Trail").TextField("Search properties").IsDisabled);
+        Assert.Equal("search", cut.Find("[data-part=search] input").GetAttribute("type"));
+    }
+
+    [Fact]
+    public void Render_ShouldOfferNoSearchBox_WhenSearchableIsLeftOff()
+    {
+        var cut = RenderGrid();
+
+        Assert.Empty(cut.FindAll("[data-part=search]"));
+    }
+
+    private IRenderedComponent<TbPropertyGrid<Hike>> RenderHike(Hike hike, bool searchable = false) =>
         Render<TbPropertyGrid<Hike>>(parameters => parameters.Add(grid => grid.Model, hike)
-            .Add(grid => grid.Label, "Hike")
+            .Add(grid => grid.Label, "Hike").Add(grid => grid.Searchable, searchable)
             .Add(grid => grid.OnChange, (PropertyGridField field) => _changed.Add(field.Name)));
 
     private IRenderedComponent<TbPropertyGrid<object>> RenderHandBuilt(PropertyGridField field) =>
