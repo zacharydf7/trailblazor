@@ -44,4 +44,4 @@ Familiar apps: the microphone buttons in Google Docs' voice typing and Gmail's s
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, each `Recognize` call is traced and timed with the action `recognize`, and one that throws counts in `trailblazor.control.failed` and is still said and logged. `TbSpeechToTextTests.RecordAsync_ShouldCountTraceAndTimeTheFailure_WhenRecognizeThrows`, `TbSpeechToTextTests.RecordAsync_ShouldTimeTheRecognitionAsSucceeded_WhenRecognizeReturnsText`
+- [x] With a `TelemetryName`, each `Recognize` call is traced and timed with the action `recognize`, and one that throws counts in `trailblazor.control.failed` and is still said and logged. `TbSpeechToTextTests.RecordAsync_ShouldCountTraceTimeSayAndLogTheFailure_WhenRecognizeThrows`, `TbSpeechToTextTests.RecordAsync_ShouldTimeTheRecognitionAsSucceeded_WhenRecognizeReturnsText`

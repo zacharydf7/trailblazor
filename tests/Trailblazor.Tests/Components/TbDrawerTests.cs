@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Components;
 
@@ -93,6 +94,21 @@ public class TbDrawerTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("dialog")));
         Assert.Equal([false], changes);
+    }
+
+    [Fact]
+    public async Task CloseButton_ShouldCountARefusalButNoFailure_WhenCanDismissRefusesANamedDrawer()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = Render<TbDrawer>(parameters => parameters.Add(drawer => drawer.Open, true)
+            .Add(drawer => drawer.Title, "Filters").Add(drawer => drawer.TelemetryName, "trail-filters")
+            .Add(drawer => drawer.CanDismiss, _ => Task.FromResult(false)));
+
+        await cut.Find("[data-part=close]").ClickAsync(new());
+
+        Assert.Equal(["refuse"], telemetry.Used("trail-filters").Select(use => use.Action));
+        Assert.Empty(telemetry.Failed("trail-filters"));
+        Assert.Empty(telemetry.DialogClosed("trail-filters"));
     }
 
     [Fact]

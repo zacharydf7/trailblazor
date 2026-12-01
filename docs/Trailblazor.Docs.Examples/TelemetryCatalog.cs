@@ -123,9 +123,10 @@ public static class TelemetryCatalog
         new("add_group", "Add a group to a query builder."),
         new("auto_hide", "Hide a dock manager's panel at the dock's edge."),
         new("cancel", "Cancel an in-place editor's edit or a popconfirm."),
-        new("change", "Commit a new value in a field, once per change: typed text when the field is left or Enter "
-            + "is pressed, each pick, check or choice, and a slider drag once it's let go. Also change a value in a "
-            + "property grid, model fields or a query builder."),
+        new("change", "Commit a new value in a field, once per change: typed text when the field is left, Enter "
+            + "is pressed in a single-line box, focus leaves an editor or a code field's code is complete; each pick, "
+            + "check or choice; and a slider drag once it's let go. Also change a value in a property grid, model "
+            + "fields or a query builder."),
         new("check", "Check or uncheck a tree item."),
         new("choose", "Run a command from a command palette."),
         new("choose_comfortable", "Choose the comfortable density in a theme picker."),

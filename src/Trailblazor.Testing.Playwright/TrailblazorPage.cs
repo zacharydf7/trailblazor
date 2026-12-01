@@ -831,7 +831,8 @@ public abstract class TbFieldLocator
     /// <c>aria-invalid</c>, which screen readers announce.</summary>
     public Task<bool> IsInvalidAsync() => OnceFoundAsync(() => Control.EvaluateAsync<bool>(Marked));
 
-    /// <summary>Moves focus out of the field, as tabbing away does, which raises its <c>OnBlur</c>. Does nothing when
+    /// <summary>Moves focus out of the field, as tabbing away does, which raises its <c>OnBlur</c> and commits what
+    /// was typed in an editor that commits on leaving, such as a markdown editor or a mention input. Does nothing when
     /// focus isn't in the field, since a user who isn't in a field can't leave it. Wait for what the app does next with
     /// <c>Expect</c>.</summary>
     public Task LeaveAsync() => OnceFoundAsync(() => Control.EvaluateAsync(Leave));

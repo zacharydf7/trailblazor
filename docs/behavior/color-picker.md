@@ -54,7 +54,7 @@ Familiar apps: a browser's color input, the color pickers in design tools and br
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, a drag on the pad or a slider counts one `change` when it's let go, and a swatch, a typed color, an eyedropper pick or the clear button counts one each. `FieldTelemetryTests.ColorPicker_ShouldCountASliderDragOnceWhenLetGo_WhenTheHueMovesThroughSeveralValues`, `FieldTelemetryTests.ColorPicker_ShouldCountAPadDragOnce_WhenItsScriptReportsTheDragsEnd`, `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+- [x] With a `TelemetryName`, a drag on the pad or a slider counts one `change` when it's let go, and a swatch, a typed color, an eyedropper pick or the clear button counts one each. `FieldTelemetryTests.ColorPicker_ShouldCountASliderDragOnceWhenLetGo_WhenTheHueMovesThroughSeveralValues`, `FieldTelemetryTests.ColorPicker_ShouldCountAPadDragOnce_WhenItsScriptReportsTheDragsEnd`, `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, `FieldTelemetryTests.ColorPicker_ShouldCountOneChange_WhenASwatchIsChosen`
 
 ## Not applicable
 

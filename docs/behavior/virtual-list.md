@@ -35,7 +35,7 @@ Familiar apps: a social feed or news reader that scrolls on and on, a chat histo
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, each `ItemsProvider` or `PageProvider` call is traced and timed with the action `load`, and one that throws counts in `trailblazor.control.failed`, while the exception still reaches the renderer. `TbVirtualListTests.PageProvider_ShouldCountTraceAndTimeTheFailedLoad_WhenItThrows`
+- [x] With a `TelemetryName`, each `ItemsProvider` or `PageProvider` call is traced, with the number of items that came back, and timed with the action `load`, and one that throws counts in `trailblazor.control.failed`, while the exception still reaches the renderer. `TbVirtualListTests.PageProvider_ShouldCountTraceAndTimeTheFailedLoad_WhenItThrows`, `TbVirtualListTests.Load_ShouldBeTracedAndTimedWithTheItemsThatCameBack_WhenTheListHasATelemetryName`
 
 ## Not applicable
 

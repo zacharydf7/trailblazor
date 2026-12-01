@@ -43,4 +43,4 @@ Familiar apps: the signature box of a parcel delivery app, and of an e-signing s
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, strokes, undo, clear and switching count their own actions in place of `change`, and a typed name counts `change` when its box is left. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+- [x] With a `TelemetryName`, strokes, undo, clear and switching count their own actions in place of `change`, and a typed name counts `change` when its box is left. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, `FieldTelemetryTests.SignaturePad_ShouldCountATypedNameAsAChange_WhenItsBoxIsLeft`

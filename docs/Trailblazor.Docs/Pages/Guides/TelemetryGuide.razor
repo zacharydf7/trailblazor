@@ -201,8 +201,10 @@
             <li>
                 <strong>When a field's change counts:</strong> text counts once it's committed, not for each key, even
                 with <code>UpdateOnInput</code>: a text field, text area, masked field, number field or the box of a
-                date or time picker when it's left or Enter is pressed, and a markdown editor, a mention input or a
-                rich text editor with <code>UpdateOnInput</code> when focus leaves it. A picker, checkbox, switch,
+                date or time picker when it's left, or for a single-line box when Enter is pressed, and a markdown
+                editor, a mention input or a rich text editor with <code>UpdateOnInput</code> when focus leaves it. A
+                code field counts once the whole code is typed, before <code>OnComplete</code>, and nothing more when
+                it's left. A picker, checkbox, switch,
                 radio group, rating, swatch or file choice counts each change, and a slider, range slider or color
                 slider counts each arrow key, and a drag once, when it's let go. Text typed back to what it was before
                 counts nothing, and so does a value the app's code sets: a <code>Value</code> it changes, a form
@@ -325,13 +327,15 @@
             <li>
                 <strong>Refusals:</strong> a change a component's check refuses is a use with the action
                 <code>refuse</code>, never a failure: a move a sortable's, kanban board's, tree view's or data grid's
-                <code>CanMove</code> refuses, a tab or step <code>CanChange</code> keeps, a panel a dock manager's
-                <code>CanClose</code> keeps, and a dialog or drawer <code>CanDismiss</code> keeps open.
+                <code>CanMove</code> refuses, or a kanban's limit, a tab or step <code>CanChange</code> keeps, a panel
+                a dock manager's <code>CanClose</code> keeps, a dialog or drawer <code>CanDismiss</code> keeps open,
+                and an in-place editor's draft a field rejects.
             </li>
             <li>
                 <strong>Lightboxes:</strong> counted as dialogs, and used with the action <code>show_previous</code>,
                 <code>show_next</code>, <code>zoom</code>, <code>rotate</code> or <code>fit</code> each time one of
-                their buttons is pressed. Which image was shown is never recorded.
+                their buttons is pressed, and <code>zoom</code> for a double click's zoom too. Which image was shown is
+                never recorded.
             </li>
             <li>
                 <strong>Virtual lists:</strong> shown as they render, with how long each load of an
@@ -521,8 +525,9 @@
             view's or tree select's <code>LoadChildren</code>, an autocomplete's, a multi-select's, a tag
             input's or a mention input's <code>Search</code>, a rich text editor's <code>MentionSearch</code> and
             <code>UploadImage</code>, a file upload's <code>Upload</code>, an AI prompt's <code>Generate</code>, a smart paste's
-            <code>Extract</code>, an in-place editor's <code>OnSave</code>, and an async content region's
-            <code>Load</code>. Each call is a span named for the
+            <code>Extract</code>, an in-place editor's <code>OnSave</code>, a virtual list's
+            <code>ItemsProvider</code> or <code>PageProvider</code>, a speech to text's <code>Recognize</code>, and an
+            async content region's <code>Load</code>. Each call is a span named for the
             component and what it does, such as <code>TbDataGrid load</code>, so your own database or HTTP spans nest
             under it and a slow grid leads to its query. Listen to the <code>Trailblazor</code> source beside the meter:
         </TbText>
@@ -536,8 +541,9 @@
                 outcome, so an app that collects metrics without traces still sees which calls are slow.
             </li>
             <li>
-                A grid's, tree view's or search's call that returned has <code>trailblazor.items</code>: the rows or
-                children that came back, or the results kept, at most the field's limit.
+                A grid's, tree view's, virtual list's or search's call that returned has
+                <code>trailblazor.items</code>: the rows, children or items that came back, or the results kept, at
+                most the field's limit.
             </li>
             <li>
                 A call that failed has the error status and <code>error.type</code>, the exception's full type name,

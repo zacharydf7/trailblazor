@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components;
 namespace Trailblazor;
 
 // Asks whether a move is allowed, has the app make it, and says what happened, for TbSortable and the data grid's rows.
-// refused hears each move the check turns down.
+// refused hears each move the app's CanMove turns down.
 internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer localizer, Action? refused = null)
 {
     private bool _moving;
@@ -36,17 +36,22 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
         Func<SortableMove<TItem>, Task<MoveCheck>>? canMove, string? list) =>
         CheckAsync(items, from, list, items, to, list, canMove);
 
-    // Whether the item at index from may move to index to of into, as into's canMove decides. Within a
-    // list the item must move and stay among its items; another list also takes it just past its last item.
+    // Whether the item at index from may move to index to of into, as into's canMove decides.
     public static async Task<MoveCheck> CheckAsync(IReadOnlyList<TItem> items, int from, string? fromList,
-        IReadOnlyList<TItem> into, int to, string? toList, Func<SortableMove<TItem>, Task<MoveCheck>>? canMove)
+        IReadOnlyList<TItem> into, int to, string? toList, Func<SortableMove<TItem>, Task<MoveCheck>>? canMove) =>
+        !Fits(items, from, into, to) ? new(false) : await AskAsync(items, from, fromList, to, toList, canMove);
+
+    // Within a list the item must move and stay among its items; another list also takes it just past its last item.
+    private static bool Fits(IReadOnlyList<TItem> items, int from, IReadOnlyList<TItem> into, int to)
     {
         var within = ReferenceEquals(items, into);
-        return from < 0 || from >= items.Count || to < 0 || to > LastSlot(into, within) || (within && from == to)
-            ? new(false)
-            : canMove is null ? MoveCheck.Allow
-            : await canMove(new(items[from], from, to) { FromList = fromList, ToList = toList });
+        return from >= 0 && from < items.Count && to >= 0 && to <= LastSlot(into, within) && !(within && from == to);
     }
+
+    private static async Task<MoveCheck> AskAsync(IReadOnlyList<TItem> items, int from, string? fromList, int to,
+        string? toList, Func<SortableMove<TItem>, Task<MoveCheck>>? canMove) =>
+        canMove is null ? MoveCheck.Allow
+            : await canMove(new(items[from], from, to) { FromList = fromList, ToList = toList });
 
     public Task<bool> MoveAsync(Func<IReadOnlyList<TItem>> items, int from, int to,
         Func<SortableMove<TItem>, Task<MoveCheck>>? canMove, EventCallback<SortableMove<TItem>> onMove,
@@ -73,7 +78,12 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
         {
             var within = items == into;
             var item = before[from];
-            var check = await CheckAsync(before, from, fromList, within ? before : into(), to, toList, canMove);
+            if (!Fits(before, from, within ? before : into(), to))
+            {
+                return false;
+            }
+
+            var check = await AskAsync(before, from, fromList, to, toList, canMove);
             if (!check.Allowed)
             {
                 if (check.Reason is { } reason)

@@ -57,7 +57,7 @@ Familiar apps: a native `<select size>`, the list panes in Windows dialogs and m
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, choosing one option counts one `change` with `trailblazor.input` when it changes the value; choosing several at once counts `select_all` or `select_range` instead. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+- [x] With a `TelemetryName`, choosing one option counts one `change` with `trailblazor.input` when it changes the value; choosing several at once counts `select_all` or `select_range` instead. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, `TelemetryOutcomeTests.ListBox_ShouldCountEachChoiceAndHowItWasMade_WhenItHasATelemetryName`, `TelemetryOutcomeTests.MultiListBox_ShouldCountOneUseWithItsAction_WhenSeveralOptionsAreChosenAtOnce`, `TelemetryOutcomeTests.MultiListBox_ShouldCountOneUseWithItsAction_WhenARangeIsChosen`
 
 ## Not applicable
 

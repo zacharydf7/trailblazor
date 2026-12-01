@@ -59,7 +59,7 @@ Familiar apps: a native file input, the drop zones in GitHub and Google Drive
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, choosing files, removing one and the clear button each count one `change`; `ClearAsync` from the app's code counts nothing. `FieldTelemetryTests.FileUpload_ShouldCountTheClearButtonButNotClearAsync_WhenTheFieldIsEmptied`
+- [x] With a `TelemetryName`, choosing files, removing one and the clear button each count one `change`; `ClearAsync` from the app's code counts nothing. `FieldTelemetryTests.FileUpload_ShouldCountTheClearButtonButNotClearAsync_WhenTheFieldIsEmptied`, `FieldTelemetryTests.FileUpload_ShouldCountRemovingAFile_WhenTheUserRemovesOne`
 
 ## Not applicable
 

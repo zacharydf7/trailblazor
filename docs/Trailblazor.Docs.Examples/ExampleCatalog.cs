@@ -125,7 +125,9 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
         "Where the testing packages have a helper for the field, it reads the field's error messages: `Error` is the "
             + "first one, `Errors` all of them in order, and `IsInvalid` whether the field is marked invalid. In "
             + "Playwright they're `ErrorAsync()`, `ErrorsAsync()` and `IsInvalidAsync()`.",
-        "`LeaveAsync()` moves focus out of the field, which raises its `OnBlur`.",
+        "`LeaveAsync()` moves focus out of the field, which raises its `OnBlur` and commits what was typed in an "
+            + "editor that commits on leaving, such as a markdown editor or a mention input, which is when its "
+            + "`change` counts.",
         "`IsDisabled`, `IsReadOnly` and `IsRequired` (`IsDisabledAsync()`, `IsReadOnlyAsync()` and `IsRequiredAsync()` "
             + "in Playwright) read whether the field is turned off, read-only or required.",
         "`Element` is the field's root, around its label, control and messages, for checking what the helper doesn't "
@@ -154,8 +156,9 @@ public sealed record Example(string Name, string Title, ExampleCategory Category
     private const string FieldTelemetry = "With a `TelemetryName`, such as `\"trail-name\"`, it counts "
         + "`trailblazor.control.shown` as it first renders, `trailblazor.control.used` with the action `change` once "
         + "for each new value the user commits, and `trailblazor.field.invalid` each time its `TbForm` is submitted "
-        + "while it has an error. A value set by the app's code, a form reset or a smart paste isn't counted, and no "
-        + "value is ever recorded.";
+        + "while it has an error. A field with actions of its own, such as a tag input's `add` and `remove`, counts "
+        + "those instead. A value set by the app's code, a form reset or a smart paste isn't counted, and no value "
+        + "is ever recorded.";
 
     private static bool IsField(Type type)
     {
@@ -337,6 +340,11 @@ public static class ExampleCatalog
     [
         "Each check or uncheck counts one `change`, and so does a click that ends the mixed state. Only that it "
             + "changed is counted, never to what.",
+    ];
+
+    private static readonly string[] SwitchTelemetry =
+    [
+        "Each switch on or off counts one `change`. Only that it changed is counted, never to what.",
     ];
 
     // The parts every labeled field has; start and end hold its adornments.
@@ -2587,9 +2595,10 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"trail-list\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders. Scrolling through it isn't counted. What it shows is never recorded.",
                 "With a `TelemetryName`, each call to `ItemsProvider` or `PageProvider` runs in a `TbVirtualList load` "
-                    + "span, and how long it took is recorded in `trailblazor.load.duration` with the action `load`. "
-                    + "One that throws counts in `trailblazor.control.failed` with the action `load` and its "
-                    + "`error.type`, and the exception still goes on to the renderer, so it isn't logged again.",
+                    + "span (see [tracing](guides/telemetry#tracing)), and how long it took is recorded in "
+                    + "`trailblazor.load.duration` with the action `load`. One that throws counts in "
+                    + "`trailblazor.control.failed` with the action `load` and its `error.type`, and the exception "
+                    + "still goes on to the renderer, so it isn't logged again.",
             ],
         },
         new("chat", "Chat", ExampleCategory.Content,
@@ -4159,10 +4168,11 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"notes-dictation\"`, it counts `trailblazor.control.shown` once it "
                     + "shows, where the browser recognizes speech or, with `Recognize`, can record, and "
                     + "`trailblazor.control.used` with the action `start` or `stop`. What is said is never recorded.",
-                "With a `TelemetryName`, each `Recognize` call runs in a `TbSpeechToText recognize` span, and how "
-                    + "long it took is recorded in `trailblazor.load.duration` with the action `recognize`. One that "
-                    + "throws counts in `trailblazor.control.failed` with the action `recognize`, and is logged as a "
-                    + "warning either way.",
+                "With a `TelemetryName`, each `Recognize` call runs in a `TbSpeechToText recognize` span (see "
+                    + "[tracing](guides/telemetry#tracing)), and how long it took is recorded in "
+                    + "`trailblazor.load.duration` with the action `recognize`. One that throws counts in "
+                    + "`trailblazor.control.failed` with the action `recognize`, and is logged as a warning either "
+                    + "way.",
             ],
         },
         new("smart-paste", "Smart paste", ExampleCategory.Actions,
@@ -8710,8 +8720,9 @@ public static class ExampleCatalog
             ],
             Telemetry =
             [
-                "Typed text counts one `change` when the field is left or Enter is pressed, not one for each key, "
-                    + "even with `UpdateOnInput`. Text typed back to what it was before counts nothing.",
+                "Typed text counts one `change` when the field is left, or for a single-line box when Enter is "
+                    + "pressed, not one for each key, even with `UpdateOnInput`. Text typed back to what it was before "
+                    + "counts nothing.",
                 "A `Revealable` field also counts `trailblazor.control.used` with the action `reveal` each time the "
                     + "password is shown; hiding it isn't counted.",
             ],
@@ -10087,7 +10098,7 @@ public static class ExampleCatalog
                 "A browser script is what stops a `ReadOnly` switch from changing, so in bUnit a `Change` on one "
                     + "still changes the value. Test read-only behavior in Playwright.",
             ],
-            Telemetry = CheckboxTelemetry,
+            Telemetry = SwitchTelemetry,
         },
         new("slider", "Slider", ExampleCategory.Inputs,
             "Chooses a number, or a range, by dragging a thumb along a track or with the arrow keys.")
@@ -13221,6 +13232,12 @@ public static class ExampleCatalog
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             Ready = new("[data-part=input]", "the input"),
             Target = new("textbox", "Verification code"),
+            Telemetry =
+            [
+                "Typed code counts one `change` once the whole code is typed, before `OnComplete`, and "
+                    + "nothing more when the field is left; a code left unfinished counts when the field is "
+                    + "left.",
+            ],
             Blocks = ["tb-code-field"],
             DataParts =
             [

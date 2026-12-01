@@ -68,7 +68,7 @@ Familiar apps: the volume slider in an OS or video player, the price range filte
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, a drag counts one `change` when the thumb is let go, not one for each value it passes, and each arrow key counts one. `FieldTelemetryTests.Slider_ShouldCountADragOnceWhenLetGo_WhenItMovesThroughSeveralValues`
+- [x] With a `TelemetryName`, a drag counts one `change` when the thumb is let go, not one for each value it passes, and each arrow key counts one, since its keys raise the thumb's input and change events together. `FieldTelemetryTests.Slider_ShouldCountADragOnceWhenLetGo_WhenItMovesThroughSeveralValues`, `slider-keys.js`
 
 ## Not applicable
 

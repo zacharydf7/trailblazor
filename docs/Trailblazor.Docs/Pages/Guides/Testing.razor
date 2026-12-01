@@ -951,7 +951,9 @@
             Playwright) read whether the field is turned off or read-only, by its own setting or its form's, and
             whether it's required, by its <code>Required</code> or a <code>[Required]</code> on its model property.
             Use them for checks such as "the field stays off until the terms are accepted".
-            <code>LeaveAsync()</code> moves focus out of the field, which raises its <code>OnBlur</code>. A text or
+            <code>LeaveAsync()</code> moves focus out of the field, which raises its <code>OnBlur</code> and commits
+            what was typed in an editor that commits on leaving, such as a markdown editor or a mention input, which
+            is when its <code>change</code> counts. A text or
             number field's <code>EnterAsync</code> also leaves the field after typing,
             as a user moving on would.
         </TbText>

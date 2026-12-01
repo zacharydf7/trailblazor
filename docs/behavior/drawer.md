@@ -44,6 +44,10 @@ Familiar apps: the filter panel on a shop's search results, and the share sheet 
 - [x] A field focused behind the sticky actions, such as by Tab, scrolls out from behind them while they fit on one row. `DrawerTests.Drawer_ShouldScrollAFocusedFieldOutFromBehindItsActions_WhenTheyCoverIt`
 - [x] In forced colors, the drawer has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 
+## Telemetry
+
+- [x] With a `TelemetryName`, a close that `CanDismiss` refuses counts `refuse`, not a failure or a close. `TbDrawerTests.CloseButton_ShouldCountARefusalButNoFailure_WhenCanDismissRefusesANamedDrawer`
+
 ## Not applicable
 
 - Staying open as part of the page's layout, as an app's navigation does: that's `TbAppShell`'s `Aside`, which sits beside the page on a wide window and opens in a drawer on a narrow one, since the library ships the app's layout.

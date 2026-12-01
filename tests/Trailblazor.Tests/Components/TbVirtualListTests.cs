@@ -38,6 +38,34 @@ public class TbVirtualListTests : BunitContext
             cut.FindAll("[data-part=item]").Select(item => item.GetAttribute("aria-setsize"))));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Load_ShouldBeTracedAndTimedWithTheItemsThatCameBack_WhenTheListHasATelemetryName(bool pages)
+    {
+        using var telemetry = this.CollectTelemetry();
+
+        var cut = RenderList(parameters =>
+        {
+            parameters.Add(list => list.TelemetryName, "trail-reports");
+            if (pages)
+            {
+                parameters.Add(list => list.PageProvider, request => ValueTask.FromResult(
+                    new VirtualListPage<string>([.. Trails.Skip(request.StartIndex).Take(request.Count)], false)));
+            }
+            else
+            {
+                parameters.Add(list => list.ItemsProvider, request => ValueTask.FromResult(
+                    new ItemsProviderResult<string>(Trails.Skip(request.StartIndex).Take(request.Count),
+                        Trails.Length)));
+            }
+        });
+
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("[data-part=item]").Count));
+        Assert.Equal("succeeded", Assert.Single(telemetry.Loads("trail-reports", "load")).Outcome);
+        Assert.Equal(3, Assert.Single(telemetry.Spans("trail-reports")).GetTagItem("trailblazor.items"));
+    }
+
     [Fact]
     public void PageProvider_ShouldCountTraceAndTimeTheFailedLoad_WhenItThrows()
     {

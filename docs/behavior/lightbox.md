@@ -31,7 +31,7 @@ Familiar apps: photo viewers in Google Photos, GitHub's image previews, online s
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, its previous, next, zoom, rotate and fit buttons, and a double click's zoom, count `show_previous`, `show_next`, `zoom`, `rotate` and `fit`. `TbLightboxTests.TelemetryName_ShouldCountEachButtonPressed_WhenGiven`
+- [x] With a `TelemetryName`, its previous, next, zoom, rotate and fit buttons, and a double click's zoom, count `show_previous`, `show_next`, `zoom`, `rotate` and `fit`. `TbLightboxTests.TelemetryName_ShouldCountEachButtonPressed_WhenGiven`, `TbLightboxTests.TelemetryName_ShouldCountADoubleClicksZoom_WhenGiven`
 
 ## Not applicable
 

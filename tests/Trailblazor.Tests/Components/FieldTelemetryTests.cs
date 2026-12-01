@@ -297,6 +297,107 @@ public class FieldTelemetryTests : BunitContext
         Assert.Equal(3, _telemetry.Used("trail-map", "change").Count);
     }
 
+    [Fact]
+    public async Task NumberField_ShouldCountEachStepAndAHeldButtonOnceWhenLetGo_WhenTheUserSteps()
+    {
+        var cut = Render<TbNumberField<int>>(field => field.Add(each => each.Label, "Hikers")
+            .Add(each => each.TelemetryName, "hikers"));
+        var stepper = cut.Find("[blazor\\:ontbnumberstep]");
+
+        await stepper.TriggerEventAsync("ontbnumberstep", new NumberStepEventArgs { Direction = 1 });
+        Assert.Single(_telemetry.Used("hikers", "change"));
+        foreach (var _ in Enumerable.Range(0, 3))
+        {
+            await stepper.TriggerEventAsync("ontbnumberstep", new NumberStepEventArgs { Direction = 1, Held = true });
+        }
+
+        Assert.Single(_telemetry.Used("hikers", "change"));
+        await stepper.TriggerEventAsync("ontbnumberstep", new NumberStepEventArgs { Direction = 0 });
+
+        Assert.Equal(2, _telemetry.Used("hikers", "change").Count);
+        Assert.Equal(4, cut.Instance.Value);
+    }
+
+    [Fact]
+    public async Task MentionInput_ShouldCountTheTypingOnce_WhenTheUserLeavesIt()
+    {
+        var cut = Render<TbMentionInput>(field => field.Add(each => each.Label, "Note")
+            .Add(each => each.TelemetryName, "trail-note"));
+        var input = cut.Find("[data-part=input]");
+
+        await input.InputAsync(new ChangeEventArgs { Value = "Muddy" });
+        await input.InputAsync(new ChangeEventArgs { Value = "Muddy by the bridge" });
+        Assert.Empty(_telemetry.Used("trail-note"));
+        await cut.Tb().MentionInput("Note").LeaveAsync();
+
+        Assert.Single(_telemetry.Used("trail-note", "change"));
+    }
+
+    [Fact]
+    public async Task FileUpload_ShouldCountRemovingAFile_WhenTheUserRemovesOne()
+    {
+        var cut = Render<TbFileUpload>(upload => upload.Add(each => each.Label, "Maps")
+            .Add(each => each.Multiple, true).Add(each => each.TelemetryName, "trail-maps"));
+        await cut.Tb().FileUpload("Maps").ChooseAsync(InputFileContent.CreateFromText("Pine", "pine.txt"),
+            InputFileContent.CreateFromText("Cedar", "cedar.txt"));
+
+        await cut.Find("[data-part=file] [data-part=remove]").ClickAsync(new());
+
+        Assert.Single(cut.FindAll("[data-part=file]"));
+        Assert.Equal(2, _telemetry.Used("trail-maps", "change").Count);
+    }
+
+    [Fact]
+    public async Task Autocomplete_ShouldCountAChoiceButNotTheTyping_WhenTheUserTypesAndChooses()
+    {
+        var cut = Render<TbAutocomplete<string>>(field => field.Add(each => each.Label, "Trail")
+            .Add(each => each.Items, ["Pine", "Cedar"]).Add(each => each.TelemetryName, "trail-pick"));
+        var field = cut.Tb().Autocomplete("Trail");
+
+        await field.TypeAsync("Pi");
+        Assert.Empty(_telemetry.Used("trail-pick"));
+        await field.ChooseAsync("Pi", "Pine");
+
+        Assert.Single(_telemetry.Used("trail-pick", "change"));
+    }
+
+    [Fact]
+    public async Task SignaturePad_ShouldCountATypedNameAsAChange_WhenItsBoxIsLeft()
+    {
+        var cut = Render<TbSignaturePad>(pad => pad.Add(each => each.Label, "Signature")
+            .Add(each => each.TelemetryName, "waiver-signature"));
+
+        await cut.Tb().SignaturePad("Signature").TypeNameAsync("Ada Lovelace");
+
+        Assert.Equal(["type", "change"], _telemetry.Used("waiver-signature").Select(use => use.Action));
+    }
+
+    [Fact]
+    public async Task ColorPicker_ShouldCountOneChange_WhenASwatchIsChosen()
+    {
+        var cut = Render<TbColorPicker>(picker => picker.Add(each => each.Label, "Color")
+            .Add(each => each.Palette, ["#112233", "#445566"]).Add(each => each.TelemetryName, "trail-color"));
+
+        await cut.FindAll("[data-part=swatch]")[1].ChangeAsync(new ChangeEventArgs { Value = true });
+
+        Assert.Equal("#445566", cut.Instance.Value);
+        Assert.Single(_telemetry.Used("trail-color", "change"));
+    }
+
+    [Fact]
+    public async Task DateRangePicker_ShouldCountOnce_WhenTheEndOfARangeIsPicked()
+    {
+        var cut = Render<TbDateRangePicker<DateOnly>>(picker => picker.Add(each => each.Label, "Trip")
+            .Add(each => each.Value, new DateRange<DateOnly>(new DateOnly(2026, 6, 3), new DateOnly(2026, 6, 10)))
+            .Add(each => each.TelemetryName, "trip-dates"));
+
+        await cut.Find("[data-part=day][data-date='2026-06-15']").ClickAsync(new());
+        Assert.Empty(_telemetry.Used("trip-dates"));
+        await cut.Find("[data-part=day][data-date='2026-06-20']").ClickAsync(new());
+
+        Assert.Single(_telemetry.Used("trip-dates", "change"));
+    }
+
     private IRenderedComponent<TbTextField<string>> RenderTextField(
         Action<ComponentParameterCollectionBuilder<TbTextField<string>>>? configure = null) =>
         Render<TbTextField<string>>(field =>

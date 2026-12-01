@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics.Testing;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using Microsoft.JSInterop;
 using Trailblazor.Testing;
 
@@ -392,9 +394,11 @@ public class TbSpeechToTextTests : BunitContext
     }
 
     [Fact]
-    public async Task RecordAsync_ShouldCountTraceAndTimeTheFailure_WhenRecognizeThrows()
+    public async Task RecordAsync_ShouldCountTraceTimeSayAndLogTheFailure_WhenRecognizeThrows()
     {
         Recognizes();
+        var logs = new FakeLogCollector();
+        Services.AddLogging(logging => logging.AddProvider(new FakeLoggerProvider(logs)));
         using var telemetry = this.CollectTelemetry();
         var cut = Render<TbSpeechToText>(parameters => parameters.Add(button => button.Label, "Dictate notes")
             .Add(button => button.TelemetryName, "trail-notes")
@@ -408,6 +412,8 @@ public class TbSpeechToTextTests : BunitContext
             Assert.Single(telemetry.Failed("trail-notes", "recognize")).ErrorType);
         Assert.Equal("failed", Assert.Single(telemetry.Loads("trail-notes", "recognize")).Outcome);
         Assert.Equal("failed", Assert.Single(telemetry.Spans("trail-notes")).GetTagItem("trailblazor.outcome"));
+        Assert.Equal("Speech recognition failed.", Services.GetRequiredService<FakeAnnouncer>().Polite[^1]);
+        Assert.Equal("SpeechNotRecognized", Assert.Single(logs.GetSnapshot()).Id.Name);
     }
 
     [Fact]

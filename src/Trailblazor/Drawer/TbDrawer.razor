@@ -46,7 +46,8 @@
 
     /// <summary>Asked when the user presses Escape, clicks the backdrop, presses the close button or swipes the drawer
     /// closed. Return false to keep the drawer open, for example to ask about unsaved changes first. Setting
-    /// <see cref="Open"/> to false doesn't ask.</summary>
+    /// <see cref="Open"/> to false doesn't ask. With a <see cref="TelemetryName"/>, each refusal counts in
+    /// <c>trailblazor.control.used</c> with the action <c>refuse</c>.</summary>
     [Parameter]
     public Func<DialogDismissReason, Task<bool>>? CanDismiss { get; set; }
 

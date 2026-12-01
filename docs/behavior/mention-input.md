@@ -41,7 +41,7 @@ Familiar apps: mentioning someone with @ in GitHub, Slack or Google Docs comment
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, typed text, mentions chosen included, counts one `change` when focus leaves the field, not one for each key. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`
+- [x] With a `TelemetryName`, typed text, mentions chosen included, counts one `change` when focus leaves the field, not one for each key. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, `FieldTelemetryTests.MentionInput_ShouldCountTheTypingOnce_WhenTheUserLeavesIt`
 
 ## Not applicable
 

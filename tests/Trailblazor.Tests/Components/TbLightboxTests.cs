@@ -222,6 +222,17 @@ public class TbLightboxTests : BunitContext
             telemetry.Used("trail-photos").Select(use => use.Action));
     }
 
+    [Fact]
+    public async Task TelemetryName_ShouldCountADoubleClicksZoom_WhenGiven()
+    {
+        using var telemetry = this.CollectTelemetry();
+        var cut = RenderLightbox(index: 0);
+
+        await cut.Find("[data-part=stage]").DoubleClickAsync(new());
+
+        Assert.Equal(["zoom"], telemetry.Used("trail-photos").Select(use => use.Action));
+    }
+
     private IRenderedComponent<TbLightbox> RenderLightbox(int index, bool loop = true) =>
         Render<TbLightbox>(parameters => parameters.Add(lightbox => lightbox.Open, true)
             .Add(lightbox => lightbox.OpenChanged, open => _opens.Add(open))
