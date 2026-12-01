@@ -72,7 +72,9 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
     /// <summary>A name shared by the lists an item can move between, such as a board's columns. An item moves to another
     /// list in its group by a drag, by Left or Right on its handle, or from its handle's menu, and
     /// <see cref="ListId"/> tells the lists apart in <see cref="OnMove"/>. A <see cref="TbDataGrid{TItem}"/> with the
-    /// same <see cref="TbDataGrid{TItem}.MoveGroup"/> is one of the lists too. The lists must have the same item type.
+    /// same <see cref="TbDataGrid{TItem}.MoveGroup"/> is one of the lists too, and so is each open column of a
+    /// <see cref="TbKanban{TItem}"/> with that <see cref="TbKanban{TItem}.MoveGroup"/>. The lists must have the same
+    /// item type.
     /// </summary>
     [Parameter]
     public string? Group { get; set; }
@@ -131,14 +133,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
 
-    private ItemMover<TItem> Mover => _mover ??= new(Announcer, Localizer, () =>
-    {
-        _refused = true;
-        if (Group is not null)
-        {
-            Groups.Refused(Group);
-        }
-    });
+    private ItemMover<TItem> Mover => _mover ??= new(Announcer, Localizer, () => _refused = true);
 
     /// <summary>Moves the item at <paramref name="from"/> to <paramref name="to"/>, as the user would, for an app's own
     /// buttons such as "Move up": it asks <see cref="CanMove"/>, raises <see cref="OnMove"/> and says what moved.
@@ -216,8 +211,11 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
         }
     }
 
-    // A board sets the height of every item in its group's lists, which then draw only the items near the view.
-    private float? ItemSize => Group is null ? null : Groups.ItemSize(Group);
+    // The board that owns this list, such as a Kanban whose column it is.
+    private ISortableBoard? Board => Groups.BoardOf(Group, ListId);
+
+    // A board sets the height of every item in its lists, which then draw only the items near the view.
+    private float? ItemSize => Board?.ItemSize;
 
     private string? ItemSizeText => ItemSize?.ToString(CultureInfo.InvariantCulture);
 
@@ -347,8 +345,17 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
 
     private Task<MoveCheck> OnDragOverListAsync(string id, string listId, string? targetId, bool before) =>
         !Disabled && Peer(listId) is { TakesItems: true } peer && peer.SlotOf(targetId, before) is { } to
-            ? ItemMover<TItem>.CheckAsync(Items, IndexOf(id), ListId, peer.MoveItems, to, peer.ListId, peer.CanMove)
+            ? ItemMover<TItem>.CheckAsync(Items, IndexOf(id), ListId, peer.MoveItems, to, peer.ListId, CanMoveTo(peer))
             : Task.FromResult(new MoveCheck(false));
+
+    // Whether a move to peer takes the item off this list's board.
+    private bool LeavesBoard(IMoveList<TItem> peer) =>
+        Board is { } board && Groups.BoardOf(Group, peer.ListId) != board;
+
+    // An item that leaves a board is held to the board's own limits before the list it goes to is asked.
+    private Func<SortableMove<TItem>, Task<MoveCheck>>? CanMoveTo(IMoveList<TItem> peer) =>
+        LeavesBoard(peer) && Board!.Keeps(ListId!, peer.ListId) is { } reason
+            ? _ => Task.FromResult(MoveCheck.Refuse(reason)) : peer.CanMove;
 
     private Task OnDropListAsync(string id, string listId, string? targetId, bool before) =>
         Peer(listId) is { } peer && peer.SlotOf(targetId, before) is { } to
@@ -366,14 +373,20 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
         try
         {
             _refused = false;
-            if (Disabled
-                || !await Mover.TransferAsync(() => Items, from, ListId, peer, to, follow, TextOf, Labels.MovedToList))
+            IReadOnlyList<string> broken = LeavesBoard(peer) ? Board!.Breaks(ListId!, peer.ListId) : [];
+            if (Disabled || !await Mover.TransferAsync(() => Items, from, ListId, peer, CanMoveTo(peer), to, follow,
+                TextOf, Labels.MovedToList))
             {
                 CountRefusal();
                 return;
             }
 
-            Telemetry.Used(TelemetryName, "move", input);
+            foreach (var message in broken)
+            {
+                Announcer.Polite(message);
+            }
+
+            Count("move", input);
         }
         finally
         {
@@ -403,7 +416,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
                 return;
             }
 
-            Telemetry.Used(TelemetryName, "move", input);
+            Count("move", input);
             if (follow)
             {
                 FocusHeldAfterRender();
@@ -420,8 +433,15 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem
     {
         if (_refused)
         {
-            Telemetry.Used(TelemetryName, "refuse");
+            Count("refuse");
         }
+    }
+
+    // The board that owns the list counts what the user does with its items too.
+    private void Count(string action, string? input = null)
+    {
+        Telemetry.Used(TelemetryName, action, input);
+        Board?.Used(action, input);
     }
 
     // Keys the spacer that stands for the items left out, apart from any item's key.

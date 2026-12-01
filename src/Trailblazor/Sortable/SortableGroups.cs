@@ -4,40 +4,57 @@ namespace Trailblazor;
 
 // The sortable lists and data grids on a page that share a group, so an item can move from one to another. Each has a
 // ListId, which TbSortable requires in a group, as the grid does its MoveListId. Lists are offered in their handles'
-// menus in the order a board gives with Order, such as a Kanban's columns, or else in the order they first joined, and
-// the others redraw when one joins or leaves, so their menus stay current. The board gives the order, the item size
-// and what hears its lists' refusals again before its lists draw, since all three are forgotten once the last list
-// leaves.
+// menus in the order a board gives with Own, such as a Kanban's columns, or else in the order they first joined, and
+// the others redraw when one joins or leaves, so their menus stay current. A board owns some lists of the group, which
+// it sizes and counts, and gives them again before they draw, since the group forgets them once its last list leaves.
 internal sealed class SortableGroups
 {
     private readonly Dictionary<string, List<ISortableGroupMember>> _groups = [];
     private readonly Dictionary<string, List<string>> _places = [];
-    private readonly Dictionary<string, float> _itemSizes = [];
-    private readonly Dictionary<string, Action> _refusals = [];
+    private readonly Dictionary<string, Dictionary<string, ISortableBoard>> _boards = [];
 
-    // A list that joins later, such as a Kanban column that opens, then takes its place among the others.
-    public void Order(string group, IEnumerable<string> listIds) => _places[group] = [.. listIds];
-
-    // A board whose lists may be long, such as a Kanban with Virtualize, gives every item one height, in pixels, so
-    // each list draws only the items near the view; null draws them all.
-    public void SizeItems(string group, float? itemSize)
+    // The board's lists, in its order, so one that joins later, such as a Kanban column that opens, takes its place
+    // among them. The group's other lists keep their places before or after the board's.
+    public void Own(string group, ISortableBoard board, IReadOnlyList<string> listIds)
     {
-        if (itemSize is { } size)
+        var places = _places.GetValueOrDefault(group) ?? [];
+        var first = places.FindIndex(listIds.Contains);
+        List<string> others = [.. places.Where(id => !listIds.Contains(id))];
+        others.InsertRange(first < 0 ? others.Count : first, listIds);
+        _places[group] = others;
+
+        Disown(group, board);
+        if (!_boards.TryGetValue(group, out var owned))
         {
-            _itemSizes[group] = size;
+            _boards[group] = owned = [];
         }
-        else
+
+        foreach (var id in listIds)
         {
-            _itemSizes.Remove(group);
+            owned[id] = board;
         }
     }
 
-    public float? ItemSize(string group) => _itemSizes.TryGetValue(group, out var size) ? size : null;
+    public void Disown(string? group, ISortableBoard board)
+    {
+        if (group is not null && _boards.TryGetValue(group, out var owned))
+        {
+            foreach (var id in owned.Where(pair => pair.Value == board).Select(pair => pair.Key).ToList())
+            {
+                owned.Remove(id);
+            }
+        }
+    }
 
-    // A board counts the moves the user asks for that its lists refuse, such as one that would break a limit.
-    public void HearRefusals(string group, Action refused) => _refusals[group] = refused;
+    // The list ids the group's other boards own, which their lists take as they join.
+    public IEnumerable<string> OwnedByOthers(string group, ISortableBoard board) =>
+        _boards.TryGetValue(group, out var owned)
+            ? owned.Where(pair => pair.Value != board).Select(pair => pair.Key) : [];
 
-    public void Refused(string group) => _refusals.GetValueOrDefault(group)?.Invoke();
+    // The board that owns the list, or null for a list of its own.
+    public ISortableBoard? BoardOf(string? group, string? listId) =>
+        group is not null && listId is not null && _boards.TryGetValue(group, out var owned)
+            ? owned.GetValueOrDefault(listId) : null;
 
     public void Join(string group, ISortableGroupMember list)
     {
@@ -102,8 +119,7 @@ internal sealed class SortableGroups
         {
             _groups.Remove(group);
             _places.Remove(group);
-            _itemSizes.Remove(group);
-            _refusals.Remove(group);
+            _boards.Remove(group);
         }
 
         Changed(lists, list);
@@ -130,6 +146,23 @@ internal interface ISortableGroupMember
     string? ListId { get; }
 
     void GroupChanged();
+}
+
+// A board whose lists are among its group's, such as a Kanban's columns.
+internal interface ISortableBoard
+{
+    // Every item's height in its lists, in pixels, so each draws only the items near the view; null draws them all.
+    float? ItemSize { get; }
+
+    // Hears each move the user makes from one of its lists, and each refusal of one.
+    void Used(string action, string? input);
+
+    // Why the board keeps an item in fromList rather than let it go to toList, a list outside the board, or null when
+    // it lets the item go; a move between its own lists is checked by the list it goes to.
+    string? Keeps(string fromList, string? toList);
+
+    // What an item that leaves its list fromList for toList, a list outside the board, breaks, read out after the move.
+    IReadOnlyList<string> Breaks(string fromList, string? toList);
 }
 
 // A list of a group whose items are TItems, as a TbSortable or a data grid's rows are. An item moves to another list

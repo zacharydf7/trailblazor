@@ -29,6 +29,47 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     private static InvalidOperationException LanesNamed() =>
         new("This board has lanes, so name the lane too, as CardsAsync(column, lane) or Cell(column, lane) do.");
 
+    /// <summary>Moves the card named <paramref name="card"/> to the end of the list labeled <paramref name="list"/> in
+    /// the board's <c>MoveGroup</c>, such as a sortable list, a data grid or another column, through its handle's menu
+    /// as a user would, and waits for the app's answer. Throws when the board has no such card drawn or no other list
+    /// in the group has that label.</summary>
+    public async Task MoveCardToListAsync(string card, string list)
+    {
+        var from = await ListOfAsync(card);
+        await HandleMoves.ChooseListAsync(from, HandleOf(from, card), card, list);
+    }
+
+    /// <summary>Drags the card named <paramref name="card"/> by its handle into the list labeled
+    /// <paramref name="list"/> in the board's <c>MoveGroup</c>, such as a sortable list, a data grid or another column,
+    /// onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that reads it) to land
+    /// just before it, or past that list's last item when <paramref name="before"/> is null, and waits for the app's
+    /// answer. Throws when the board has no such card drawn, when either list is disabled, when no other list in the
+    /// group has that label, or when the item <paramref name="before"/> isn't there.</summary>
+    public async Task DragCardToListAsync(string card, string list, string? before = null)
+    {
+        var from = await ListOfAsync(card);
+        await HandleMoves.DragToListAsync(scope, from.Locator("xpath=.."), from, from, HandleOf(from, card), card, list,
+            before);
+    }
+
+    // The column, or lane's cell, that holds the card, found by its label, so it stays found once the card has moved.
+    private async Task<ILocator> ListOfAsync(string card)
+    {
+        var label = await (await CardAsync(card)).Locator("xpath=..").GetAttributeAsync("aria-label");
+        return Scope.ByRole(Element, AriaRole.List, label).And(Element.Locator("[data-sortable]"));
+    }
+
+    private async Task<ILocator> CardAsync(string card)
+    {
+        await Element.WaitForAsync();
+        var found = TbSortableLocator.Named(Element, "[data-sortable] > [data-part=item]", card);
+        return await found.CountAsync() is var count and not 1
+            ? throw new InvalidOperationException($"Expected one card named \"{card}\", found {count}.") : found;
+    }
+
+    private static ILocator HandleOf(ILocator list, string card) => TbSortableLocator
+        .Named(list, ":scope > [data-part=item]", card).Locator(":scope > [data-part=handle] > [aria-haspopup=menu]");
+
     /// <summary>The lanes' titles, top to bottom, or none on a board without lanes.</summary>
     public async Task<IReadOnlyList<string>> LanesAsync()
     {
@@ -145,13 +186,7 @@ public sealed class TbKanbanLocator(ILocator scope, string? name)
     // The card's body or checkbox, or the reason it has none.
     private async Task<ILocator> PartAsync(string card, string part, string missing)
     {
-        await Element.WaitForAsync();
-        var found = TbSortableLocator.Named(Element, "[data-sortable] > [data-part=item]", card);
-        if (await found.CountAsync() is var count and not 1)
-        {
-            throw new InvalidOperationException($"Expected one card named \"{card}\", found {count}.");
-        }
-
+        var found = await CardAsync(card);
         var element = found.Locator($":scope > .tb-sortable__content [data-part={part}]");
         return await element.CountAsync() == 1 ? element : throw new InvalidOperationException(missing);
     }

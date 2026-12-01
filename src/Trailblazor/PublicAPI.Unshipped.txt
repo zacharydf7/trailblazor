@@ -9855,3 +9855,7 @@ Trailblazor.TbDataGrid<TItem>.MoveGroup.get -> string?
 Trailblazor.TbDataGrid<TItem>.MoveGroup.set -> void
 Trailblazor.TbDataGrid<TItem>.MoveListId.get -> string?
 Trailblazor.TbDataGrid<TItem>.MoveListId.set -> void
+Trailblazor.TbKanban<TItem>.MoveGroup.get -> string?
+Trailblazor.TbKanban<TItem>.MoveGroup.set -> void
+Trailblazor.TbKanban<TItem>.MoveListId.get -> string?
+Trailblazor.TbKanban<TItem>.MoveListId.set -> void

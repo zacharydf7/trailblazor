@@ -115,10 +115,12 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
         }
     }
 
-    // Moves the item at from to slot at of another list of the group, as that list's CanMove decides, reads out that
-    // list's name with the item's place there, and has that list draw the item. True when the move was made.
+    // Moves the item at from to slot at of another list of the group, as canMove decides, which is that list's CanMove
+    // unless the item's board holds it first, reads out that list's name with the item's place there, and has that
+    // list draw the item. True when the move was made.
     public async Task<bool> TransferAsync(Func<IReadOnlyList<TItem>> items, int from, string? fromList,
-        IMoveList<TItem> to, int at, bool follow, Func<TItem, string> text, string? movedToList)
+        IMoveList<TItem> to, Func<SortableMove<TItem>, Task<MoveCheck>>? canMove, int at, bool follow,
+        Func<TItem, string> text, string? movedToList)
     {
         var before = items();
         if (!to.TakesItems || from < 0 || from >= before.Count)
@@ -127,7 +129,7 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
         }
 
         var item = before[from];
-        if (!await MoveAsync(items, from, fromList, () => to.MoveItems, at, to.ListId, to.CanMove, to.OnMove,
+        if (!await MoveAsync(items, from, fromList, () => to.MoveItems, at, to.ListId, canMove, to.OnMove,
             (moved, count) => string.Format(CultureInfo.CurrentCulture,
                 movedToList ?? localizer[TbStrings.SortableMovedToList], text(moved), at + 1, count, to.MoveLabel)))
         {

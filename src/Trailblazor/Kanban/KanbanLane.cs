@@ -16,6 +16,8 @@ public sealed record KanbanLane<TItem>(string Id, string Title, IReadOnlyDiction
 
     /// <summary>The id, <c>{Id}/{columnId}</c>, that a move gives as its <see cref="SortableMove{TItem}.FromList"/> or
     /// <see cref="SortableMove{TItem}.ToList"/> for this lane's cell of the column <paramref name="columnId"/>, so the
-    /// app can find the cards the move applies to. Lane and column ids can't hold a slash.</summary>
+    /// app can find the cards the move applies to, after the board's <see cref="TbKanban{TItem}.MoveListId"/> and a
+    /// slash on a board with a <see cref="TbKanban{TItem}.MoveGroup"/>. Lane and column ids can't hold a slash.
+    /// </summary>
     public string CellId(string columnId) => $"{Id}/{columnId}";
 }

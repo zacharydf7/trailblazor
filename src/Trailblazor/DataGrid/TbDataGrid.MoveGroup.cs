@@ -78,8 +78,8 @@ public partial class TbDataGrid<TItem> : IMoveList<TItem>
     private Task TransferRowAsync(int from, IMoveList<TItem> peer, int to, string input, bool follow) =>
         AnsweredAsync(async () =>
         {
-            if (!CanReorder || !await Mover.TransferAsync(() => AllItems, from, MoveListId, peer, to, follow, LabelOf,
-                Labels.RowHandles.MovedToList))
+            if (!CanReorder || !await Mover.TransferAsync(() => AllItems, from, MoveListId, peer, peer.CanMove, to,
+                follow, LabelOf, Labels.RowHandles.MovedToList))
             {
                 return;
             }

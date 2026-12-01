@@ -920,3 +920,5 @@ Trailblazor.Testing.Playwright.TbChartLocator.TooltipTextAsync(string! series, s
 Trailblazor.Testing.Playwright.TbPieChartLocator.TooltipTextAsync(string! slice) -> System.Threading.Tasks.Task<string?>!
 Trailblazor.Testing.Playwright.TbGridLocator.MoveRowToListAsync(Trailblazor.Testing.Playwright.GridRowMatch! row, string! list) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.DragRowToListAsync(Trailblazor.Testing.Playwright.GridRowMatch! row, string! list, string? before = null) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbKanbanLocator.MoveCardToListAsync(string! card, string! list) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbKanbanLocator.DragCardToListAsync(string! card, string! list, string? before = null) -> System.Threading.Tasks.Task!

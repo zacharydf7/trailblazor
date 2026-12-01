@@ -7749,7 +7749,10 @@ public static class ExampleCatalog
                     + "them all, with `ApplyBetween(from, to)`. A move between lists goes only to the `OnMove` and "
                     + "`CanMove` of the list the item goes to; here, Hiked refuses a trail that hasn't been planned. "
                     + "An empty list that shares a group keeps room for one item and has a dashed outline, so it "
-                    + "shows where an item can be dropped.", typeof(SortableGroupExample)),
+                    + "shows where an item can be dropped. A [Kanban board](components/kanban#move-group) whose "
+                    + "`MoveGroup` is the group takes part too, each of its open columns a list named by its title, "
+                    + "or with `Lanes` each cell, by its column and lane.",
+                    typeof(SortableGroupExample)),
                 new("with-grid", "With a data grid", "A [data grid](components/data-grid#move-group) whose `MoveGroup` "
                     + "is the list's `Group` takes part like another list, so a job moves between the open list and "
                     + "the crew's grid here. Drag it across, press Left or Right on a list item's handle, or choose "
@@ -7787,7 +7790,9 @@ public static class ExampleCatalog
                     { When = "On a handle in a column" },
                 new(["Left", "Right"], "Moves the item to the same place in the previous or next list of its "
                     + "`Group`, or to the end of a shorter one, and focus follows it. A data grid with that "
-                    + "`MoveGroup` is one of the lists.") { When = "On a handle in a column" },
+                    + "`MoveGroup` is one of the lists, and so is each open column of a Kanban board with it and no "
+                    + "`Lanes`.")
+                    { When = "On a handle in a column" },
                 new(["Left", "Right"], "Moves the item one place back or on in reading order, and focus stays on the "
                     + "handle.") { When = "On a handle in a `Row`" },
                 new(["Up", "Down"], "Moves the item to the same place in the previous or next list of its `Group`, "
@@ -7871,8 +7876,9 @@ public static class ExampleCatalog
                     + "for the app's answer. In a `Row`, they drop on the half of the item that comes first or last in "
                     + "reading order, so they work in right-to-left pages too.",
                 "Between lists, `MoveToListAsync(\"Ridge loop\", \"Planned\")` moves an item through its handle's "
-                    + "menu, and `DragToListAsync` drags it there. Either takes a data grid's label too, and "
-                    + "`DragToListAsync`'s `before` then names the row by a cell's text.",
+                    + "menu, and `DragToListAsync` drags it there. Either takes a data grid's label or a Kanban "
+                    + "column's or cell's name too, and with a grid `DragToListAsync`'s `before` names the row by a "
+                    + "cell's text.",
                 "The helpers name an item by `ItemLabel`, or by its text when the list has none, so give a list "
                     + "whose items hold a field an `ItemLabel`.",
                 "`ItemsAsync()`, or `Items` in bUnit, reads the items' names in order, and leaves out the "
@@ -7940,7 +7946,8 @@ public static class ExampleCatalog
                     + "`KanbanLane` records, each with an `Id`, a `Title` and its `Cards` in each column by the "
                     + "column's `Id`. The columns then give only their headings and limits, and each lane's cell of a "
                     + "column is a list of its own, named by both, such as \"Doing, North crew\". A move's `FromList` "
-                    + "and `ToList` are the cells' `CellId`s, so apply it between your cells' lists. A card's Left "
+                    + "and `ToList` are the cells' `CellId`s, after the board's `MoveListId` and a slash with a "
+                    + "`MoveGroup`, so apply it between your cells' lists. A card's Left "
                     + "and Right stay in its lane, its menu moves it to any cell, and a column's `Limit` and `MinLimit` "
                     + "count every lane's cards in it: Doing starts full here, so a card that joins it is read out as "
                     + "over its limit, but one that moves between its lanes isn't. The lane titles stay in view as the "
@@ -7963,6 +7970,19 @@ public static class ExampleCatalog
                     + "cards and show above them, and the column's own limits still count the whole column. Here the "
                     + "urgent lane takes one card at a time in Doing, and Doing as a whole takes three.",
                     typeof(KanbanLimitsExample)),
+                new("move-group", "Moving cards to and from other lists", "`MoveGroup` puts the board's open columns "
+                    + "in a group with the [sortable lists](components/sortable#between-lists) whose `Group` matches "
+                    + "it and any [data grid](components/data-grid#move-group) or other board with the same "
+                    + "`MoveGroup`, so a card can leave the board and an item, such as one from a backlog, can join "
+                    + "it. Drag it across, press Right on a backlog item's handle or Left on a card's handle in the "
+                    + "first column, or choose the other list from a handle's menu, which names each column by its "
+                    + "title. `MoveListId` names the board: each column's list is `{MoveListId}/{column id}`, or "
+                    + "`{MoveListId}/{CellId}` with `Lanes`, such as `board/doing`, in every move, between the board's "
+                    + "own columns too, so one `OnMove` applies them all with `ApplyBetween(from, to)`. A move goes to "
+                    + "the `CanMove` and `OnMove` of the list it goes to, not the one it leaves; here, a job from the "
+                    + "backlog has to start before it's done. The board's limits still hold: a card that comes in "
+                    + "counts toward its column's `Limit`, and one that leaves counts against its column's `MinLimit`.",
+                    typeof(KanbanMoveGroupExample)),
                 new("cards", "Opening and selecting cards", "`OnCardActivate` gets the card a user opens with a "
                     + "click on its body or Enter, such as to show its details; the text under this board names the "
                     + "open card. Each card's body beside its handle is then a button that takes focus, and the handle "
@@ -7982,11 +8002,13 @@ public static class ExampleCatalog
                     + "handle. With `Virtualize`, the card is drawn there and scrolled into view.")
                     { When = "On a card's handle" },
                 new(["Left", "Right"], "Moves the card to the open column before or after, in its own lane with "
-                    + "`Lanes`, and focus follows it.")
+                    + "`Lanes`, and focus follows it. With a `MoveGroup` and no `Lanes`, Left in the first column or "
+                    + "Right in the last moves it to the list of the group beside the board, such as a sortable list.")
                     { When = "On a card's handle" },
                 new(["Enter", "Space"], "Opens its menu: Move up, Move down, Move to the start and Move to the end, then "
                     + "Move to each other column, or with `Lanes` each other cell, such as \"Move to Doing, North "
-                    + "crew\". After a move from the menu, focus goes back to the card's handle.")
+                    + "crew\", and with a `MoveGroup` each other list of the group. After a move from the menu, focus "
+                    + "goes back to the card's handle, in the list it went to.")
                     { When = "On a card's handle" },
                 new(["Enter"], "Opens the card, raising `OnCardActivate`.")
                     { When = "On a card's body, with `OnCardActivate`" },
@@ -8020,6 +8042,8 @@ public static class ExampleCatalog
                 "With `Collapsible`, each column's button is named \"Cards in\" followed by the column's title, and "
                     + "`aria-expanded` says whether the column is open, with `aria-controls` pointing to its cards "
                     + "while it is. `Labels.Cards` rewords the name.",
+                "With a `MoveGroup`, the other lists' menus, and what is read out after a move to the board, name "
+                    + "each open column by its title, or each lane's cell by its column and lane.",
             ],
             Announcements =
             [
@@ -8032,6 +8056,10 @@ public static class ExampleCatalog
                 "With `LimitMode` set to `Refuse`, such a move is refused, and the reason is read out instead, such "
                     + "as \"Doing is full: its limit is 2.\" or \"To do can't go under its minimum of 3.\" A reason "
                     + "`CanMove` gives is read out the same way.",
+                "With a `MoveGroup`, a card moved to another list of the group is read out with that list's name and "
+                    + "its place there, such as \"Fix the footbridge moved to Backlog, position 4 of 4.\", and an "
+                    + "item that comes in with the column's title. A card that takes its column under its `MinLimit` "
+                    + "as it leaves reads that out just after the move.",
                 "With `SelectedCards`, a card's checkbox reads out its own change as checked or not checked. Space "
                     + "or a click with Ctrl or Cmd on the card's body changes the checkbox beside it, so that is read "
                     + "out, such as \"Patch the boardwalk selected.\" `Labels.Selected` and `Labels.Deselected` "
@@ -8064,6 +8092,9 @@ public static class ExampleCatalog
                     + "announcements.",
                 "With `OnCardActivate` or `SelectedCards`, make each card's content identify the card, since it names "
                     + "the card's controls, and keep links, buttons and fields out of `CardTemplate`.",
+                "With a `MoveGroup`, title the columns so they stand apart from the group's other lists, since the "
+                    + "other lists' menus and the testing helpers name a column by its title. Handle every list's "
+                    + "`OnMove` in one place, since a move is raised on the list it goes to.",
             ],
             Notes =
             [
@@ -8083,6 +8114,10 @@ public static class ExampleCatalog
                     { Pitfall = true },
                 new("With `LimitMode` set to `Refuse`, a column under its minimum keeps every card until it's "
                     + "refilled, since each move out would take it further under."),
+                new("A `MoveGroup` throws without a `MoveListId`, or when one of the board's lists, "
+                    + "`{MoveListId}/{column id}`, or `{MoveListId}/{CellId}` with `Lanes`, has the id of another list "
+                    + "of the group.")
+                    { Pitfall = true },
             ],
             Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
             BeforeInteractive =
@@ -8125,10 +8160,14 @@ public static class ExampleCatalog
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"trail-work\"`, it counts `trailblazor.control.shown` as it first "
-                    + "renders, and `trailblazor.control.used` with an action: `move` for each move, `refuse` for "
-                    + "each move the user asks for that is refused, by a limit or by `CanMove`, `activate` for each "
-                    + "card opened, `select` each time a card is selected or deselected, and `collapse` or `expand` "
-                    + "each time a column collapses or opens. Which card or column is never recorded.",
+                    + "renders, and `trailblazor.control.used` with an action: `move` for each move, with the input "
+                    + "`pointer` or `keyboard`, `refuse` for each move the user asks for that is refused, by a limit "
+                    + "or by `CanMove`, `activate` for each card opened, `select` each time a card is selected or "
+                    + "deselected, and `collapse` or `expand` each time a column collapses or opens. Which card or "
+                    + "column is never recorded.",
+                "With a `MoveGroup`, a card that leaves the board counts `move` on the board, or `refuse` when the "
+                    + "board's limits or the list it goes to refuse it, and an item that comes in counts on the list "
+                    + "it left.",
             ],
             Scenario = new("basic", "it moves a card to another column from its handle's menu, checks both columns, "
                 + "and checks that a move into the full column goes through and is read out as over its limit."),
@@ -8141,6 +8180,10 @@ public static class ExampleCatalog
                 "`MoveToColumnAsync(card, column)` moves a card to the end of another column through its handle's "
                     + "menu.",
                 "`Column(title)` gives that column's sortable list, for `MoveAsync` within it or a drag.",
+                "With a `MoveGroup`, `MoveCardToListAsync(card, list)` moves a card to the end of another list of the "
+                    + "group through its handle's menu, and `DragCardToListAsync(card, list, before)` drags it there.",
+                "To bring an item onto the board, use its own list's helper with the column's title, such as "
+                    + "`Sortable(\"Backlog\").MoveToListAsync(item, \"To do\")`.",
                 "`CollapseAsync(column)` and `ExpandAsync(column)` press a column's collapse button, and "
                     + "`IsCollapsedAsync(column)`, or `IsCollapsed(column)` in bUnit, reads whether it's collapsed.",
                 "`IsFullAsync(column)`, or `IsFull(column)` in bUnit, reads whether a column holds its `Limit`, and "
@@ -17629,9 +17672,10 @@ public static class ExampleCatalog
                     typeof(DataGridReorderExample)),
                 new("move-group", "Move rows between grids", "Grids with the same `MoveGroup` trade rows, as "
                     + "[sortable lists](components/sortable#with-grid) with that `Group` do, and a sortable list can "
-                    + "join them. Drag a row's handle onto the other grid, or choose Move to and the grid's name from "
-                    + "the handle's menu, which moves the row to the end of that grid. `MoveListId` names each grid "
-                    + "in a move's `FromList` and `ToList`, so one `OnMove` applies every move with "
+                    + "join them, as can each open column of a [Kanban board](components/kanban#move-group) with that "
+                    + "`MoveGroup`. Drag a row's handle onto the other grid, or choose Move to and the grid's name "
+                    + "from the handle's menu, which moves the row to the end of that grid. `MoveListId` names each "
+                    + "grid in a move's `FromList` and `ToList`, so one `OnMove` applies every move with "
                     + "`ApplyBetween(from, to)`. The move goes to the `CanMove` and `OnMove` of the grid it goes to; "
                     + "here, Assigned takes two reports at a time. Rows move between grids only while each can reorder "
                     + "its own.",

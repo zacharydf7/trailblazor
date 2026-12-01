@@ -1,0 +1,43 @@
+@* A backlog beside the board shares its MoveGroup, so a job moves onto the board and back off it. *@
+<TbStack Row Gap="4" Wrap Align="Align.Start">
+    <TbStack Gap="2" Style="inline-size: 14rem">
+        <TbText TextStyle="TextStyle.Label">Backlog</TbText>
+        <TbSortable TItem="string" Items="_backlog" Label="Backlog" Group="trail-jobs" ListId="backlog" OnMove="Move"
+                    CanMove="CheckAsync">
+            <ItemTemplate>@context</ItemTemplate>
+            <EmptyContent>Nothing waiting</EmptyContent>
+        </TbSortable>
+    </TbStack>
+    <TbKanban TItem="string" AriaLabel="Trail jobs" Columns="Columns" MoveGroup="trail-jobs" MoveListId="board"
+              OnMove="Move" CanMove="CheckAsync"
+              Style="flex: 1 1 32rem; min-inline-size: 0; --tb-kanban-column-width: 14rem">
+        <CardTemplate>@context</CardTemplate>
+    </TbKanban>
+</TbStack>
+
+@code {
+    private readonly List<string> _backlog = ["Survey the north loop", "Order gravel", "Repaint the trail map"];
+    private readonly Dictionary<string, List<string>> _cards = new()
+    {
+        ["todo"] = ["Clear fallen trees"],
+        ["doing"] = ["Fix the footbridge"],
+        ["done"] = [],
+    };
+
+    private IReadOnlyList<KanbanColumn<string>> Columns =>
+    [
+        new("todo", "To do", _cards["todo"]),
+        new("doing", "Doing", _cards["doing"]),
+        new("done", "Done", _cards["done"]),
+    ];
+
+    // One handler serves the backlog and the board, whose columns' lists are "board/" and the column's id.
+    private void Move(SortableMove<string> move) => move.ApplyBetween(Jobs(move.FromList), Jobs(move.ToList));
+
+    private List<string> Jobs(string? id) => id == "backlog" ? _backlog : _cards[id!["board/".Length..]];
+
+    // The list a job goes to decides: a job from the backlog has to be started before it can be done.
+    private static Task<MoveCheck> CheckAsync(SortableMove<string> move) =>
+        Task.FromResult(move.FromList == "backlog" && move.ToList == "board/done"
+            ? MoveCheck.Refuse("Start a job before it's done.") : MoveCheck.Allow);
+}

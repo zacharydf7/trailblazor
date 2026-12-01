@@ -11,11 +11,13 @@ namespace Trailblazor;
 /// doesn't move cards itself: <see cref="OnMove"/> asks the app to, and <see cref="CanMove"/> or, with
 /// <see cref="LimitMode"/> set to <see cref="KanbanLimitMode.Refuse"/>, a column's limits can refuse.</summary>
 /// <typeparam name="TItem">The type of the cards.</typeparam>
-public partial class TbKanban<TItem>
+public partial class TbKanban<TItem> : ISortableBoard
 {
     private string Id => field ??= $"tb-kanban-{ElementIds.For(Services).Next()}";
-    // The columns' sortable lists share this group, so cards move only between this board's columns.
-    private string Group => field ??= $"tb-kanban-{ElementIds.For(Services).Next()}";
+    // Without a MoveGroup, the columns' lists share this group, so cards move only between this board's columns.
+    private string OwnGroup => field ??= $"tb-kanban-{ElementIds.For(Services).Next()}";
+    // The group this board last owned lists in, so a new MoveGroup leaves the old one.
+    private string? _owned;
     private ElementReference _board;
     private IJSObjectReference? _script;
     private bool _disposed;
@@ -66,15 +68,40 @@ public partial class TbKanban<TItem>
     /// <see cref="SortableMove{TItem}.ToList"/> are the columns' <see cref="KanbanColumn{TItem}.Id"/>s, and
     /// <see cref="SortableMove{TItem}.ApplyBetween"/> applies it. With <see cref="Lanes"/>, they are the cells'
     /// <see cref="KanbanLane{TItem}.CellId"/>s, and <see cref="SortableMove{TItem}.ApplyBetween"/> applies any move,
-    /// such as to another lane of the same column.</summary>
+    /// such as to another lane of the same column. With a <see cref="MoveGroup"/>, they start with the board's
+    /// <see cref="MoveListId"/>, and a card that comes from another list of the group is raised here too, while one
+    /// that leaves the board is raised on the list it goes to.</summary>
     [Parameter]
     public EventCallback<SortableMove<TItem>> OnMove { get; set; }
 
     /// <summary>Asked while a card is dragged over a place and before a move is made, after the board's own check of
     /// the limits when <see cref="LimitMode"/> is <see cref="KanbanLimitMode.Refuse"/>. A refusal's reason shows beside
-    /// the drop and is read out.</summary>
+    /// the drop and is read out. With a <see cref="MoveGroup"/>, a card that comes from another list of the group is
+    /// checked here too, while one that leaves the board is checked by the list it goes to.</summary>
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
+
+    /// <summary>A name shared with the <see cref="TbSortable{TItem}"/> lists, data grids and other boards that cards
+    /// move between, as a sortable's <see cref="TbSortable{TItem}.Group"/> is, such as a backlog beside the board.
+    /// Each open column, or with <see cref="Lanes"/> each cell, is then a list of the group, named in the other lists'
+    /// menus by its title, or a cell by its column and lane. A card moves to another list by a drag or from its
+    /// handle's menu, and without lanes by Left in the first column or Right in the last to the list of the group
+    /// beside the board; an item from another list moves into a column the same ways. A move is checked with the
+    /// <c>CanMove</c> and raised on the <c>OnMove</c> of the list it goes to, not the one it leaves, so one handler can
+    /// apply every move with <see cref="SortableMove{TItem}.ApplyBetween"/>. The board's limits still hold: a card that
+    /// comes in counts toward its column's <see cref="KanbanColumn{TItem}.Limit"/>, and one that leaves counts against
+    /// its <see cref="KanbanColumn{TItem}.MinLimit"/>. The lists must have the same item type. Needs a
+    /// <see cref="MoveListId"/>.</summary>
+    [Parameter]
+    public string? MoveGroup { get; set; }
+
+    /// <summary>Names the board in a move's <see cref="SortableMove{TItem}.FromList"/> and
+    /// <see cref="SortableMove{TItem}.ToList"/> with a <see cref="MoveGroup"/>, such as <c>"board"</c>: each column's
+    /// list is then <c>{MoveListId}/{columnId}</c>, such as <c>"board/doing"</c>, or with <see cref="Lanes"/> each
+    /// cell's is <c>{MoveListId}/{CellId}</c>, in moves between the board's own columns too. Required with a
+    /// <see cref="MoveGroup"/>, and the lists it names must be unique within it.</summary>
+    [Parameter]
+    public string? MoveListId { get; set; }
 
     /// <summary>Drawn at the foot of each column, such as a button that adds a card to it.</summary>
     [Parameter]
@@ -149,9 +176,11 @@ public partial class TbKanban<TItem>
 
     /// <summary>A label this board's use is counted under, such as <c>"trail-work"</c>, so the app can see how people
     /// use it through the <c>Trailblazor</c> meter: counted in <c>trailblazor.control.shown</c> when it first renders,
-    /// and in <c>trailblazor.control.used</c> with an action: <c>move</c> each time a card moves, <c>refuse</c> each
-    /// time a move is refused, <c>activate</c> each time a card is opened, <c>select</c> each time one is selected or
-    /// deselected, and <c>collapse</c> or <c>expand</c> each time a column collapses or opens. Which card or column is
+    /// and in <c>trailblazor.control.used</c> with an action: <c>move</c>, with the input <c>pointer</c> or
+    /// <c>keyboard</c>, each time a card moves, <c>refuse</c> each time a move is refused, <c>activate</c> each time a
+    /// card is opened, <c>select</c> each time one is selected or deselected, and <c>collapse</c> or <c>expand</c> each
+    /// time a column collapses or opens. With a <see cref="MoveGroup"/>, a card that leaves the board counts
+    /// <c>move</c> or <c>refuse</c> here, and one that comes in counts on the list it left. Which card or column is
     /// never recorded.</summary>
     [Parameter]
     public string? TelemetryName { get; set; }
@@ -220,12 +249,25 @@ public partial class TbKanban<TItem>
 
     private int? Handled => RendererInfo.IsInteractive ? _handled : null;
 
+    private string Group => MoveGroup ?? OwnGroup;
+
+    // In a MoveGroup, the board's lists are named after it, so they stay apart from the group's other lists.
+    private string ListIdOf(string columnOrCell) => MoveGroup is null ? columnOrCell : $"{MoveListId}/{columnOrCell}";
+
+    private string ListIdOf(KanbanLane<TItem> lane, KanbanColumn<TItem> column) => ListIdOf(lane.CellId(column.Id));
+
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
         if (string.IsNullOrWhiteSpace(AriaLabel))
         {
             throw new InvalidOperationException($"{nameof(TbKanban<TItem>)} needs an {nameof(AriaLabel)}.");
+        }
+
+        if (MoveGroup is not null && string.IsNullOrEmpty(MoveListId))
+        {
+            throw new InvalidOperationException($"A {nameof(TbKanban<TItem>)} with a {nameof(MoveGroup)} needs a "
+                + $"{nameof(MoveListId)}, which names its columns in moves between the group's lists.");
         }
 
         // A cell's id joins its lane's and column's with a slash, so an id with one could name two cells.
@@ -250,19 +292,57 @@ public partial class TbKanban<TItem>
             _selectedKeys = [.. _selected.Select(KeyOf)];
         }
 
+        ThrowIfListIdTaken();
         OrderColumns();
     }
 
     // The cards' menus offer the columns in the board's order, even one that opens after the others rendered, and the
-    // columns of a virtualized board, even one that opens, size their cards for it. The board also counts the moves its
-    // columns refuse.
+    // columns of a virtualized board, even one that opens, size their cards for it. The board also counts the moves
+    // made from its columns and the ones refused.
     private void OrderColumns()
     {
-        Groups.Order(Group, ShownLanes is not { } lanes ? Columns.Select(column => column.Id)
-            : lanes.SelectMany(lane => Columns.Select(column => lane.CellId(column.Id))));
-        Groups.SizeItems(Group, Virtualize ? CardSize : null);
-        Groups.HearRefusals(Group, () => Telemetry.Used(TelemetryName, "refuse"));
+        if (_owned != Group)
+        {
+            Groups.Disown(_owned, this);
+            _owned = Group;
+        }
+
+        Groups.Own(Group, this, ShownLanes is not { } lanes ? [.. Columns.Select(column => ListIdOf(column.Id))]
+            : [.. lanes.SelectMany(lane => Columns.Select(column => ListIdOf(lane, column)))]);
     }
+
+    // A column's list id joins MoveListId and the column's id, so a clash names those rather than the joined id.
+    private void ThrowIfListIdTaken()
+    {
+        if (MoveGroup is null)
+        {
+            return;
+        }
+
+        HashSet<string?> taken = [.. Groups.Lists<ISortableGroupMember>(MoveGroup)
+            .Where(list => Groups.BoardOf(MoveGroup, list.ListId) != this).Select(list => list.ListId),
+            .. Groups.OwnedByOthers(MoveGroup, this)];
+        foreach (var column in Columns)
+        {
+            var ids = ShownLanes is { } lanes ? lanes.Select(lane => ListIdOf(lane, column)) : [ListIdOf(column.Id)];
+            if (ids.FirstOrDefault(taken.Contains) is { } id)
+            {
+                throw new InvalidOperationException($"The {nameof(TbKanban<TItem>)} column \"{column.Id}\" would join "
+                    + $"the group \"{MoveGroup}\" as \"{id}\", from its {nameof(MoveListId)} and its id, but another "
+                    + $"list of the group has that id; give the board another {nameof(MoveListId)}.");
+            }
+        }
+    }
+
+    float? ISortableBoard.ItemSize => Virtualize ? CardSize : null;
+
+    void ISortableBoard.Used(string action, string? input) => Telemetry.Used(TelemetryName, action, input);
+
+    string? ISortableBoard.Keeps(string fromList, string? toList) =>
+        LimitMode == KanbanLimitMode.Refuse ? Broken(fromList, toList, refusing: true).FirstOrDefault() : null;
+
+    IReadOnlyList<string> ISortableBoard.Breaks(string fromList, string? toList) =>
+        [.. Broken(fromList, toList, refusing: false)];
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -300,6 +380,7 @@ public partial class TbKanban<TItem>
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        Groups.Disown(_owned, this);
         if (_script is not null)
         {
             await _script.DisposeHandleAsync();
@@ -308,7 +389,8 @@ public partial class TbKanban<TItem>
 
     private async Task<MoveCheck> CheckAsync(SortableMove<TItem> move)
     {
-        if (LimitMode == KanbanLimitMode.Refuse && Broken(move, refusing: true).FirstOrDefault() is { } reason)
+        if (LimitMode == KanbanLimitMode.Refuse
+            && Broken(move.FromList, move.ToList, refusing: true).FirstOrDefault() is { } reason)
         {
             return MoveCheck.Refuse(reason);
         }
@@ -319,20 +401,20 @@ public partial class TbKanban<TItem>
     // The limits a move breaks, worded as why it's refused or as what it did: the list it joins already holds its most
     // cards, or the one it leaves its fewest. A move within what a limit counts, such as between a column's lanes for
     // the column's own limits, changes no count.
-    private IEnumerable<string> Broken(SortableMove<TItem> move, bool refusing)
+    private IEnumerable<string> Broken(string? fromList, string? toList, bool refusing)
     {
-        foreach (var to in Limits(move.ToList))
+        foreach (var to in Limits(toList))
         {
-            if (to.Max is { } most && to.Count >= most && !Holds(to, move.FromList))
+            if (to.Max is { } most && to.Count >= most && !Holds(to, fromList))
             {
                 yield return refusing ? Said(Labels.Full, TbStrings.KanbanFull, to.Title, most)
                     : Said(Labels.OverLimit, TbStrings.KanbanOverLimit, to.Title, most);
             }
         }
 
-        foreach (var from in Limits(move.FromList))
+        foreach (var from in Limits(fromList))
         {
-            if (from.Min is { } least && from.Count <= least && !Holds(from, move.ToList))
+            if (from.Min is { } least && from.Count <= least && !Holds(from, toList))
             {
                 yield return refusing ? Said(Labels.AtMinimum, TbStrings.KanbanAtMinimum, from.Title, least)
                     : Said(Labels.UnderMinimum, TbStrings.KanbanUnderMinimum, from.Title, least);
@@ -348,7 +430,7 @@ public partial class TbKanban<TItem>
             yield break;
         }
 
-        if (ShownLanes?.FirstOrDefault(lane => lane.CellId(column.Id) == list) is { } lane
+        if (ShownLanes?.FirstOrDefault(lane => ListIdOf(lane, column) == list) is { } lane
             && LimitIn(lane, column) is { } limit)
         {
             yield return new(CellLabel(column, lane), CardsIn(lane, column).Count, limit.Max, limit.Min, column.Id,
@@ -361,8 +443,10 @@ public partial class TbKanban<TItem>
     private bool Holds(Limited limited, string? list) =>
         limited.Cell is null ? ColumnOf(list) == limited.Column : list == limited.Cell;
 
-    private string? ColumnOf(string? list) => ShownLanes is not { } lanes ? list : Columns.FirstOrDefault(column =>
-        lanes.Any(lane => lane.CellId(column.Id) == list))?.Id;
+    // The id of the column that owns this list, directly or through one of its lanes' cells; null for a list outside
+    // the board.
+    private string? ColumnOf(string? list) => Columns.FirstOrDefault(column => ShownLanes is not { } lanes
+        ? ListIdOf(column.Id) == list : lanes.Any(lane => ListIdOf(lane, column) == list))?.Id;
 
     private string ToggleLabel(KanbanColumn<TItem> column) => string.Format(CultureInfo.CurrentCulture,
         Labels.Cards ?? Localizer[TbStrings.KanbanCards], column.Title);
@@ -384,8 +468,7 @@ public partial class TbKanban<TItem>
     // sortable says where the card went, so they come first.
     private async Task MoveAsync(SortableMove<TItem> move)
     {
-        Telemetry.Used(TelemetryName, "move");
-        List<string> broken = [.. Broken(move, refusing: false)];
+        List<string> broken = [.. Broken(move.FromList, move.ToList, refusing: false)];
         await OnMove.InvokeAsync(move);
         foreach (var message in broken)
         {

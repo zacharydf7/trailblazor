@@ -671,7 +671,9 @@
                             body, <code>SelectCardAsync(card)</code> and <code>DeselectCardAsync(card)</code> click its
                             checkbox, and <code>SelectedCards</code> reads the selected cards. With
                             <code>Virtualize</code>, <code>Cards</code>, <code>SelectedCards</code> and the card helpers
-                            see only the cards drawn, and <code>MoveToColumnAsync</code> finds only those.
+                            see only the cards drawn, and <code>MoveToColumnAsync</code> finds only those. With a
+                            <code>MoveGroup</code>, <code>MoveCardToListAsync(card, list)</code> and
+                            <code>DragCardToListAsync</code> move a card to another list of the group.
                         </td>
                     </tr>
                     <tr>
@@ -2636,7 +2638,8 @@
             + "`DeselectCardAsync(card)` click its checkbox, each waiting until the app has handled it, and "
             + "`SelectedCardsAsync()` reads the selected cards. With `Virtualize`, `CardsAsync`, "
             + "`SelectedCardsAsync()` and the card helpers see only the cards drawn, and `MoveToColumnAsync` finds "
-            + "only those."),
+            + "only those. With a `MoveGroup`, `MoveCardToListAsync(card, list)` and `DragCardToListAsync` move a "
+            + "card to another list of the group and wait for the app's answer."),
         new("Menubar", "Its AriaLabel, or none for the only one", "`Menubar(name).Menu(menu)` gives the bar's "
             + "menu with this name, to open it or choose its items as `Menu(trigger)` does, such as "
             + "`Menu(\"Edit\").ChooseAsync(\"Undo\")`. `MenusAsync()` reads the menus' names."),

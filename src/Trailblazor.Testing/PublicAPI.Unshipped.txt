@@ -927,3 +927,5 @@ Trailblazor.Testing.TbChartDriver.TooltipText(string! series, string! place) -> 
 Trailblazor.Testing.TbPieChartDriver.TooltipText(string! slice) -> string?
 Trailblazor.Testing.TbGridDriver.MoveRowToListAsync(Trailblazor.Testing.GridRowMatch! row, string! list) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.DragRowToListAsync(Trailblazor.Testing.GridRowMatch! row, string! list, string? before = null) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbKanbanDriver.MoveCardToListAsync(string! card, string! list) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbKanbanDriver.DragCardToListAsync(string! card, string! list, string? before = null) -> System.Threading.Tasks.Task!

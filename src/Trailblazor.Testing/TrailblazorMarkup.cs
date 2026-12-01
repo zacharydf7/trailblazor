@@ -7269,6 +7269,30 @@ public sealed class TbKanbanDriver
     private static InvalidOperationException LanesNamed() =>
         new("This board has lanes, so name the lane too, as Cards(column, lane) or Cell(column, lane) do.");
 
+    /// <summary>Moves the card named <paramref name="card"/> to the end of the list labeled <paramref name="list"/> in
+    /// the board's <c>MoveGroup</c>, such as a sortable list, a data grid or another column, through its handle's menu
+    /// as a user would. Throws when the board has no such card drawn or no other list in the group has that label.
+    /// </summary>
+    public async Task MoveCardToListAsync(string card, string list) => await ListOf(card).MoveToListAsync(card, list);
+
+    /// <summary>Drags the card named <paramref name="card"/> by its handle into the list labeled
+    /// <paramref name="list"/> in the board's <c>MoveGroup</c>, such as a sortable list, a data grid or another column,
+    /// onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that reads it) to land
+    /// just before it, or past that list's last item when <paramref name="before"/> is null, reporting the drag and the
+    /// drop as the board's script would. Throws when the board has no such card drawn, when either list is disabled,
+    /// when no other list in the group has that label, or when the item <paramref name="before"/> isn't there.
+    /// </summary>
+    public async Task DragCardToListAsync(string card, string list, string? before = null) =>
+        await ListOf(card).DragToListAsync(card, list, before);
+
+    // The column, or lane's cell, that holds the card, found by its label.
+    private TbSortableDriver ListOf(string card)
+    {
+        var label = Card(card).ParentElement!.GetAttribute("aria-label");
+        return new(() => _find().QuerySelectorAll("[data-part=list][data-sortable]")
+            .First(list => list.GetAttribute("aria-label") == label), _findAll, _scripts);
+    }
+
     /// <summary>The lanes' titles, top to bottom, or none on a board without lanes.</summary>
     public IReadOnlyList<string> Lanes => [.. _find().QuerySelectorAll(":scope > [data-part=lanes] > [data-part=lane]")
         .Select(lane => lane.TextContent.Trim())];

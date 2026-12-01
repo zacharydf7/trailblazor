@@ -75,9 +75,9 @@
             @if (!collapsed && ShownLanes is null)
             {
                 <TbSortable TItem="TItem" Items="column.Cards" ItemTemplate="cards" Label="@column.Title"
-                            ItemLabel="CardLabel" KeySelector="KeySelector" Group="@Group" ListId="@column.Id"
-                            OnMove="MoveAsync" CanMove="CheckAsync" Disabled="Disabled" Labels="Labels.Moves"
-                            id="@cardsId" class="tb-kanban__cards" />
+                            ItemLabel="CardLabel" KeySelector="KeySelector" Group="@Group"
+                            ListId="@ListIdOf(column.Id)" OnMove="MoveAsync" CanMove="CheckAsync" Disabled="Disabled"
+                            Labels="Labels.Moves" id="@cardsId" class="tb-kanban__cards" />
             }
             else if (!collapsed)
             {
@@ -112,7 +112,7 @@
                             }
                             <TbSortable TItem="TItem" Items="CardsIn(lane, column)" ItemTemplate="cards"
                                         Label="@CellLabel(column, lane)" ItemLabel="CardLabel" KeySelector="KeySelector"
-                                        Group="@Group" ListId="@lane.CellId(column.Id)" OnMove="MoveAsync"
+                                        Group="@Group" ListId="@ListIdOf(lane, column)" OnMove="MoveAsync"
                                         CanMove="CheckAsync" Disabled="Disabled" Labels="Labels.Moves"
                                         class="tb-kanban__cards" />
                         </div>

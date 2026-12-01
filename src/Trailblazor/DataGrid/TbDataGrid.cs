@@ -715,7 +715,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
 
     /// <summary>A name shared with the <see cref="TbSortable{TItem}"/> lists and other grids that rows move between,
-    /// as a sortable's <see cref="TbSortable{TItem}.Group"/> is, such as an unassigned list beside an assigned grid. A
+    /// as a sortable's <see cref="TbSortable{TItem}.Group"/> is, such as an unassigned list beside an assigned grid,
+    /// and each open column of a <see cref="TbKanban{TItem}"/> with that <see cref="TbKanban{TItem}.MoveGroup"/>. A
     /// row moves to another list of the group by a drag or from its handle's menu, which lists the others. A move is
     /// checked with <see cref="CanMove"/> and raised on <see cref="OnMove"/> of the list it goes to, not the one it
     /// leaves, with <see cref="SortableMove{TItem}.FromList"/> and <see cref="SortableMove{TItem}.ToList"/> naming the
