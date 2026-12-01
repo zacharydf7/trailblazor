@@ -56,7 +56,8 @@ public static class TbStrings
     public const string ChartSummary = "Chart.Summary";
 
     /// <summary>"{0}, {1}: {2}, {3} of {4}": what screen readers hear for a chart's point; {0} is its place, {1}
-    /// its series, {2} its value, {3} its position along the chart and {4} the number of places.</summary>
+    /// its series, {2} its value or the text TooltipText gives it, {3} its position along the chart and {4} the
+    /// number of places.</summary>
     public const string ChartPoint = "Chart.Point";
 
     /// <summary>"No value": what a chart's tooltip shows for a series with no value at a place.</summary>
@@ -114,11 +115,12 @@ public static class TbStrings
     public const string ChartDonut = "Chart.Donut";
 
     /// <summary>"{0}: {1}, {2} of {3}": what screen readers hear for a pie chart's slice the keys are on, with its
-    /// label, its value and share, its position among the items and how many items there are.</summary>
+    /// label, its value and share or the text TooltipText gives it, its position among the items and how many items
+    /// there are.</summary>
     public const string ChartSlice = "Chart.Slice";
 
-    /// <summary>"{0} ({1})": a pie chart slice's value and its share, in the tooltip and in the slice's name.
-    /// </summary>
+    /// <summary>"{0} ({1})": a pie chart slice's value and its share, in the tooltip and in the slice's name, unless
+    /// TooltipText gives the slice a text.</summary>
     public const string ChartValueAndShare = "Chart.ValueAndShare";
 
     /// <summary>"Value": heads the column of values in a pie chart's data table.</summary>

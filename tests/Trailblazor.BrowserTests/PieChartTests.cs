@@ -102,6 +102,42 @@ public class PieChartTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TooltipText_ShouldShowTheAppsTextForTheSlice_WhenThePointerOrTheKeysMove(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/pie-chart/tooltip");
+        var chart = Pie(page, "Pass sales this season");
+        var plot = chart.Locator("[data-part=plot]");
+        var tooltip = chart.Locator("[data-part=tooltip]");
+        var text = tooltip.Locator(".tb-chart__tooltip-text");
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+        static string Text(int sold, double share, int sales) =>
+            $"{sold} ({Share(share)})\n{sales.ToString("C0", CultureInfo.CurrentCulture)} in sales";
+        var week = await MiddleAsync(chart, 1);
+
+        await page.Mouse.MoveAsync(week.X, week.Y);
+
+        // The text is beside the slice's key, since the slice's label heads the tooltip, and keeps its line break.
+        await Expect(tooltip.Locator(".tb-chart__tooltip-place")).ToHaveTextAsync("Week");
+        await Expect(text).ToHaveTextAsync(Text(300, 0.3, 12000));
+        Assert.Equal(Text(300, 0.3, 12000), await text.EvaluateAsync<string>("text => text.innerText"));
+        await Expect(tooltip.Locator(".tb-chart__tooltip-name, .tb-chart__tooltip-value")).ToHaveCountAsync(0);
+        var (key, written) = (await tooltip.Locator(".tb-chart__tooltip-key").BoundingBoxAsync(),
+            await text.BoundingBoxAsync());
+        Assert.True(key!.Y >= written!.Y && key.Y < written.Y + written.Height, "The key isn't beside the text.");
+
+        // The keys start on the first slice, and the slice's name and the tooltip follow them.
+        var box = await plot.BoundingBoxAsync();
+        await page.Mouse.MoveAsync(box!.X + 4, box.Y + 4);
+        await plot.Locator("[tabindex='0']").FocusAsync();
+        var focused = page.Locator(":focus");
+        await Expect(focused).ToHaveAccessibleNameAsync($"Day: {Text(500, 0.5, 7500)}, 1 of 3");
+        await Expect(text).ToHaveTextAsync(Text(500, 0.5, 7500));
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(focused).ToHaveAccessibleNameAsync($"Week: {Text(300, 0.3, 12000)}, 2 of 3");
+        await Expect(text).ToHaveTextAsync(Text(300, 0.3, 12000));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Keys_ShouldMoveBetweenNamedSlicesAndChooseOne_WhenThePieHasFocus(string browser)
     {
         var page = await OpenAsync(browser, "/examples/pie-chart/click");

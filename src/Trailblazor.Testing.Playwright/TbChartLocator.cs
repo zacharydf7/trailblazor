@@ -34,6 +34,15 @@ public sealed class TbChartLocator(ILocator scope, string? name)
         }
         """;
 
+    // The app's tooltip text for a series' point at this place's index, or null where the series has none.
+    private const string TooltipOf = """
+        (chart, [series, place]) => {
+            const marks = [...chart.querySelectorAll('.tb-chart__marks [data-series]')]
+                .find(one => one.dataset.series === series);
+            return marks?.dataset.tooltips === undefined ? null : JSON.parse(marks.dataset.tooltips)[place];
+        }
+        """;
+
     /// <summary>The chart's figure.</summary>
     public ILocator Element => Scope.ByRole(scope, AriaRole.Figure, name).And(scope.Locator("figure.tb-chart"));
 
@@ -76,17 +85,30 @@ public sealed class TbChartLocator(ILocator scope, string? name)
         await (await CellAsync(series, place)).GetAttributeAsync("data-tone") is { } tone
             ? Enum.Parse<Tone>(tone, true) : null;
 
+    /// <summary>The text the chart's <c>TooltipText</c> gives the tooltip for this series' point at this place, or
+    /// null where it gives none: on a chart without one, where it returns null, for a hidden series and where the
+    /// series has no value. A series or a place the chart doesn't have throws.</summary>
+    public async Task<string?> TooltipTextAsync(string series, string place)
+    {
+        var (_, row) = await FindAsync(series, place);
+        return await Element.EvaluateAsync<string?>(TooltipOf, new object[] { series, row });
+    }
+
     // The data table's cell for this series at this place.
     private async Task<ILocator> CellAsync(string series, string place)
     {
+        var (column, row) = await FindAsync(series, place);
+        return Element.Locator("[data-part=table] tbody tr").Nth(row).Locator("td").Nth(column);
+    }
+
+    // The data table's column for this series and row for this place.
+    private async Task<(int Column, int Row)> FindAsync(string series, string place)
+    {
         var column = (await SeriesAsync()).ToList().IndexOf(series);
         var row = (await PlacesAsync()).ToList().IndexOf(place);
-        if (column < 0 || row < 0)
-        {
-            throw new InvalidOperationException(Missing(column < 0 ? "series" : "place", series, place));
-        }
-
-        return Element.Locator("[data-part=table] tbody tr").Nth(row).Locator("td").Nth(column);
+        return column < 0 || row < 0
+            ? throw new InvalidOperationException(Missing(column < 0 ? "series" : "place", series, place))
+            : (column, row);
     }
 
     /// <summary>Whether this series is hidden: left out of the drawing, with its values still in the data table. A

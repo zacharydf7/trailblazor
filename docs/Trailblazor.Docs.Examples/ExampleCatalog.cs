@@ -1289,6 +1289,13 @@ public static class ExampleCatalog
                     + "text or a table. For a bar chart, `Horizontal` gives the names a column of their own, as "
                     + "\"Horizontal bars\" shows, where a name too long for the column is cut short with an "
                     + "ellipsis.", typeof(ChartLongNamesExample)),
+                new("tooltip", "Tooltip text", "`TooltipText` writes the tooltip's text for each point in place of "
+                    + "its value, here how many hikers a day the month had. It gets a `ChartTooltipContext` with the "
+                    + "item, its `X` as given, its place as the chart writes it, the series' name, the value, and the "
+                    + "value as the data table writes it (`Text`). The text goes under the series' name and keeps its "
+                    + "line breaks, and screen readers hear it in the point's name. The chart writes every point's "
+                    + "text as it draws, so the tooltip needs nothing from the server as it moves. Return null to keep "
+                    + "a point's value. The data table still writes the values.", typeof(ChartTooltipExample)),
                 new("click", "Acting on a point", "`OnPointClick` is raised with the item, the series' name and the "
                     + "value when the user clicks or taps a point, or presses Enter or Space while it has focus. A "
                     + "click on the plot picks the bar under the pointer, or else the nearest point at that place, "
@@ -1312,8 +1319,8 @@ public static class ExampleCatalog
             [
                 typeof(TbChart<>), typeof(TbLineSeries<>), typeof(TbAreaSeries<>), typeof(TbScatterSeries<>),
                 typeof(TbBarSeries<>), typeof(TbXAxis), typeof(TbYAxis), typeof(TbReferenceLine),
-                typeof(TbReferenceBand), typeof(ChartPoint<>), typeof(ChartStacking), typeof(ChartCurve),
-                typeof(ChartScale), typeof(ChartView), typeof(ChartLabels), typeof(ChartClasses),
+                typeof(TbReferenceBand), typeof(ChartPoint<>), typeof(ChartTooltipContext<>), typeof(ChartStacking),
+                typeof(ChartCurve), typeof(ChartScale), typeof(ChartView), typeof(ChartLabels), typeof(ChartClasses),
             ],
             Anatomy = """
                 <TbChart Items="…" X="…" Title="…">
@@ -1361,7 +1368,8 @@ public static class ExampleCatalog
             Announcements =
             [
                 "As focus moves to a point, it is read by its place, its series, its value and its position, as in "
-                    + "\"Jul 2, Valley: 24, 2 of 10\". `Labels.Point` rewords it.",
+                    + "\"Jul 2, Valley: 24, 2 of 10\". `Labels.Point` rewords it. With `TooltipText`, the app's text "
+                    + "takes the value's place, as in \"Jul, North rim: 2,760 hikers, about 89 a day, 3 of 5\".",
                 "Choosing a point announces nothing by itself; what the app then shows is the app's to announce.",
                 "A legend button reads as pressed while its series shows and as not pressed once it is hidden.",
                 "On a zoomable chart the text after the zoom buttons is a status, so screen readers hear what part "
@@ -1409,8 +1417,8 @@ public static class ExampleCatalog
                 "The tooltip shows on hover and on focus, stays for as long as the pointer is over the plot or a "
                     + "point has focus, and never times out. After a tap it stays until a tap elsewhere. Escape "
                     + "hides it wherever focus is, and a dialog around the chart stays open for that press, unless "
-                    + "a field being edited in the dialog takes the key first. Everything it shows is in the data "
-                    + "table too.",
+                    + "a field being edited in the dialog takes the key first. Without `TooltipText`, everything it "
+                    + "shows is in the data table too.",
                 "A click or a tap anywhere over a place picks a point there, so on an even scale no target is "
                     + "smaller than the place is wide, or tall on a horizontal chart. In a stack of areas, it "
                     + "picks the point of the band it is inside. On a continuous scale an item's target is the "
@@ -1457,6 +1465,8 @@ public static class ExampleCatalog
                 "With `OnPointClick`, say in text near the chart what choosing a point does, as in \"Pick a month "
                     + "to see its busiest day\": a point reads as an image, with nothing to say it can be chosen.",
                 "Check a `Color` you set for 3:1 contrast against the surface in both themes.",
+                "With `TooltipText`, also say in text near the chart anything it adds to the values: the data table "
+                    + "has only the values, and before the page is interactive there is no tooltip.",
                 "With `ItemTone`, say in text near the chart what the marks with a tone have in common, as in \"The "
                     + "ford is closed while the river is above 60 cm\".",
                 "Don't tell marks or series apart by `Tone.Success` against `Tone.Danger` alone: red and green are "
@@ -1625,6 +1635,9 @@ public static class ExampleCatalog
                     { Pitfall = true },
                 new("A split series' legend entries each hide and show their own value's series, and its "
                     + "`Hidden` hides all of them; `HiddenChanged` isn't raised for one value's series."),
+                new("`TooltipText` is called for each point that has a value every time the chart draws, as a "
+                    + "series' `Value` is, and never as the pointer moves, so keep it quick. `ShowValues` still "
+                    + "writes the value on a mark, not the app's text."),
                 new("A thinned stack of areas is drawn through every place any of its areas keeps, so its areas "
                     + "still meet, and a line broken by gaps keeps each run's ends; both can be drawn through more "
                     + "than `MaxDrawnPoints` points. A series with markers is drawn through every point, so each "
@@ -1642,7 +1655,8 @@ public static class ExampleCatalog
                 new("plot", "The area the series are drawn in, or the message when there is nothing to draw."),
                 new("x-title", "The title of the axis the items run along, under the plot, or above it on a "
                     + "horizontal chart."),
-                new("tooltip", "The values at the place the pointer or the keys are on."),
+                new("tooltip", "The values at the place the pointer or the keys are on, or the text the app's "
+                    + "`TooltipText` gives them."),
                 new("values", "The labels of the values written on marks, with `ShowValues`."),
                 new("zoom", "A zoomable chart's buttons, with the text that says what part of the scale is shown."),
                 new("move-back", "A zoomable chart's Move back button, inside `zoom`."),
@@ -1714,6 +1728,10 @@ public static class ExampleCatalog
                     + "split series: a `g` of `rect` bars, the `path` of a line or of an area's line, or a `g` of a "
                     + "scatter's marks. A hidden series has none.",
                 "An area's fill is a `path.tb-chart__area` in `svg.tb-chart__fills`, outside its series' element.",
+                "`TooltipText(series, place)` reads the text the app's `TooltipText` gives a point, or null where it "
+                    + "gives none (`TooltipTextAsync(series, place)` in Playwright).",
+                "Without the helpers, a series' element has the texts in `data-tooltips`, a JSON array with an entry "
+                    + "for each place, and the tooltip shows a point's text in a `.tb-chart__tooltip-text`.",
             ],
             Telemetry =
             [
@@ -1761,6 +1779,11 @@ public static class ExampleCatalog
                     + "`ItemTone` gives single items a tone's color in place of that, such as danger for closed "
                     + "trails. The legend names the slice, so the tone is never the only thing that tells it apart.",
                     typeof(PieChartToneExample)),
+                new("tooltip", "Tooltip text", "`TooltipText` writes a slice's tooltip in place of its value and "
+                    + "share, here with the sales its passes made on a second line. It gets a `ChartTooltipContext` "
+                    + "whose `Text` is the value and share as the tooltip writes them, and whose `Place` and `Series` "
+                    + "are the slice's label. Screen readers hear the text in the slice's name. Return null to keep "
+                    + "a slice's value and share.", typeof(PieChartTooltipExample)),
                 new("click", "Acting on a slice", "`OnSliceClick` is raised with the item, its label and its value "
                     + "when the user clicks or taps a slice, or presses Enter or Space while it has focus.",
                     typeof(PieChartClickExample)),
@@ -1774,7 +1797,11 @@ public static class ExampleCatalog
                     + "name the chart for screen readers with `AriaLabel`. `Diameter` sets how wide the pie is.",
                     typeof(PieChartCardExample)),
             ],
-            Api = [typeof(TbPieChart<>), typeof(ChartPoint<>), typeof(PieChartLabels), typeof(ChartClasses)],
+            Api =
+            [
+                typeof(TbPieChart<>), typeof(ChartPoint<>), typeof(ChartTooltipContext<>), typeof(PieChartLabels),
+                typeof(ChartClasses),
+            ],
             Anatomy = """
                 <TbPieChart Items="…" Label="…" Value="…" Title="…" Donut>
                     …
@@ -1797,7 +1824,8 @@ public static class ExampleCatalog
             Announcements =
             [
                 "As focus moves to a slice, it is read by its label, its value, its share and its position, as in "
-                    + "\"Week: 260 (33%), 2 of 3\". `Labels.Slice` rewords it.",
+                    + "\"Week: 260 (33%), 2 of 3\". `Labels.Slice` rewords it. With `TooltipText`, the app's text "
+                    + "takes the place of the value and share.",
                 "Choosing a slice announces nothing by itself; what the app then shows is the app's to announce.",
             ],
             Labeling =
@@ -1824,7 +1852,7 @@ public static class ExampleCatalog
                 "The tooltip shows on hover and on focus, stays for as long as the pointer is over a slice or a "
                     + "slice has focus, and never times out. After a tap it stays until a tap elsewhere. Escape "
                     + "hides it wherever focus is, and a dialog around the chart stays open for that press. "
-                    + "Everything it shows is in the data table too.",
+                    + "Without `TooltipText`, everything it shows is in the data table too.",
                 "A thin slice is a small target for a pointer, since only the slice itself takes a click. The arrow "
                     + "keys reach every slice, and the legend and the data table give every share.",
                 "A line in the surface's color parts the slices, and the eight series colors each have 3:1 contrast "
@@ -1849,6 +1877,9 @@ public static class ExampleCatalog
                 "With `OnSliceClick`, say in text near the chart what choosing a slice does, as in \"Pick a cause "
                     + "to see what the rangers advise\": a slice reads as an image, with nothing to say it can be "
                     + "chosen.",
+                "With `TooltipText`, also say in text near the chart anything it adds to the values: the legend and "
+                    + "the data table have only the values and shares, and before the page is interactive there is "
+                    + "no tooltip.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -1896,7 +1927,8 @@ public static class ExampleCatalog
                 new("plot", "The square the pie is drawn in, or the message when there is nothing to draw."),
                 new("center", "What the app puts in the middle of a donut."),
                 new("legend", "The list of the slices' labels with their keys and shares."),
-                new("tooltip", "The value and the share of the slice the pointer or the keys are on."),
+                new("tooltip", "The value and the share of the slice the pointer or the keys are on, or the text "
+                    + "the app's `TooltipText` gives it."),
                 new("table", "The disclosure that holds the data table."),
             ],
             Scenario = new("click", "it reads a cause's value and share, clicks its slice, and checks what the app "
@@ -1916,6 +1948,11 @@ public static class ExampleCatalog
                 "A slice is a `path.tb-pie__slice` with `data-place` set to its item's number, from zero. A slice "
                     + "with a tone has a class such as `tb-chart__tone--danger`, and its value's cell in the data "
                     + "table has `data-tone=\"danger\"`.",
+                "`TooltipText(slice)` reads the text the app's `TooltipText` gives a slice, or null where it gives "
+                    + "none (`TooltipTextAsync(slice)` in Playwright).",
+                "Without the helpers, the pie's `g[data-series]` in `svg.tb-chart__marks` has the texts in "
+                    + "`data-tooltips`, a JSON array with an entry for each item, and the tooltip shows a slice's text "
+                    + "in a `.tb-chart__tooltip-text`.",
             ],
             Telemetry =
             [

@@ -36,7 +36,8 @@
             else
             {
                 <svg class="tb-chart__marks" viewBox="@Box" role="img" aria-label="@Summary(rows)" focusable="false">
-                    <g data-series="" data-number="0" data-values="@Values(rows)" data-points="@Points(rows)">
+                    <g data-series="" data-number="0" data-values="@Values(rows)" data-points="@Points(rows)"
+                       data-tooltips="@Tooltips(rows)">
                         @for (var place = 0; place < rows.Count; place++)
                         {
                             if (rows[place].Slice is { } slice)

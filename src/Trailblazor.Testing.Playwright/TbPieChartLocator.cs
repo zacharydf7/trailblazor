@@ -22,6 +22,14 @@ public sealed class TbPieChartLocator(ILocator scope, string? name)
         }
         """;
 
+    // The app's tooltip text for the slice of the item at this place, or null where it has none.
+    private const string TooltipOf = """
+        (plot, place) => {
+            const tooltips = plot.querySelector('.tb-chart__marks [data-series]')?.dataset.tooltips;
+            return tooltips === undefined ? null : JSON.parse(tooltips)[place];
+        }
+        """;
+
     /// <summary>The chart's figure.</summary>
     public ILocator Element => Scope.ByRole(scope, AriaRole.Figure, name).And(scope.Locator("figure.tb-pie"));
 
@@ -42,6 +50,15 @@ public sealed class TbPieChartLocator(ILocator scope, string? name)
     /// <summary>This item's share of the total, as the chart's data table writes it, such as "60%", or an empty
     /// string where the item has no slice. A label the chart doesn't have throws.</summary>
     public async Task<string> ShareAsync(string slice) => await CellAsync(slice, 1);
+
+    /// <summary>The text the chart's <c>TooltipText</c> gives the tooltip for this item's slice, or null where it
+    /// gives none: on a chart without one, where it returns null, and for an item with no slice. A label the chart
+    /// doesn't have throws.</summary>
+    public async Task<string?> TooltipTextAsync(string slice)
+    {
+        var row = await RowAsync(slice);
+        return await Plot.EvaluateAsync<string?>(TooltipOf, row);
+    }
 
     /// <summary>Clicks this item's slice, and waits for the app's <c>OnSliceClick</c> to run. A label the chart
     /// doesn't have throws, and so do an item with no slice and a chart with no <c>OnSliceClick</c>.</summary>

@@ -229,8 +229,8 @@
                         if (drawn.Bars && !drawn.Hidden)
                         {
                             <g data-series="@drawn.Name" data-number="@index" data-values="@Values(drawn)"
-                               data-points="@Points(drawn)" data-tones="@Tones(tones[index])" class="@Slot(index)"
-                               style="@Color(index)">
+                               data-points="@Points(drawn)" data-tones="@Tones(tones[index])"
+                               data-tooltips="@Tooltips(plan, index)" class="@Slot(index)" style="@Color(index)">
                                 @for (var place = 0; place < drawn.Marks.Count; place++)
                                 {
                                     if (drawn.Marks[place] is { } bar)
@@ -269,7 +269,7 @@
                             {
                                 <path data-series="@drawn.Name" data-number="@index" data-values="@Values(drawn)"
                                       data-points="@Points(drawn)" data-tones="@Tones(tones[index])"
-                                      style="@Color(index)" d="@drawn.Path"
+                                      data-tooltips="@Tooltips(plan, index)" style="@Color(index)" d="@drawn.Path"
                                       class="@ClassNames.Join("tb-chart__line", Slot(index))" />
                             }
                         }
@@ -288,8 +288,8 @@
                         if (series[index].Dots)
                         {
                             <g data-series="@drawn.Name" data-number="@index" data-values="@Values(drawn)"
-                               data-points="@Points(drawn)" data-tones="@Tones(tones[index])" class="@Slot(index)"
-                               style="@Color(index)">
+                               data-points="@Points(drawn)" data-tones="@Tones(tones[index])"
+                               data-tooltips="@Tooltips(plan, index)" class="@Slot(index)" style="@Color(index)">
                                 @for (var place = 0; place < drawn.Points.Count; place++)
                                 {
                                     if (drawn.Points[place] is { } at)

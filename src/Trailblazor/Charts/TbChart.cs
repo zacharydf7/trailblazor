@@ -109,6 +109,14 @@ public partial class TbChart<TItem>
     [Parameter]
     public EventCallback<ChartPoint<TItem>> OnPointClick { get; set; }
 
+    /// <summary>What the tooltip writes for a point in place of its value, such as
+    /// <c>point => $"{point.Text} hikers, about {point.Value / point.Item.Days:N0} a day"</c>. The chart calls it
+    /// for each point that has a value as it draws, so the tooltip needs nothing from the server as it moves. The
+    /// text goes under the series' name, wraps and keeps its line breaks, and screen readers hear it in the point's
+    /// name in place of the value. Null keeps the value; the data table always writes the values.</summary>
+    [Parameter]
+    public Func<ChartTooltipContext<TItem>, string?>? TooltipText { get; set; }
+
     /// <summary>The words the chart shows and says to screen readers.</summary>
     [Parameter]
     public ChartLabels Labels { get; set; } = new();
@@ -876,6 +884,29 @@ public partial class TbChart<TItem>
 
     // One line for each place, for the script to read: a value as the table writes it, empty where there is none.
     private static string Values(ChartSeriesPlan drawn) => string.Join('\n', drawn.Text);
+
+    // The app's text for each of a series' points, for the script's tooltip, or null without a TooltipText.
+    private string? Tooltips(ChartPlan plan, int index)
+    {
+        if (TooltipText is not { } write)
+        {
+            return null;
+        }
+
+        var (part, text) = (_parts[index], plan.Series[index].Text);
+        string? Write(IReadOnlyList<TItem> rows, int place)
+        {
+            if (text[place] is not { } value)
+            {
+                return null;
+            }
+
+            var item = rows[part.IndexAt(rows)];
+            return write(new(item, X!(item), plan.Places[place], part.Name, part.ValueAt(rows)!.Value, value));
+        }
+
+        return ChartValues.Json(_rows.Select(Write));
+    }
 
     // Where the keys and the pointer find each of a series' values, as whole steps of the 10,000 grid: the middle of
     // a bar's value end, or a line's point. A place with no value has a dash.

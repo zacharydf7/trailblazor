@@ -9824,3 +9824,29 @@ Trailblazor.DataGridLabels.MovedInside.get -> string?
 Trailblazor.DataGridLabels.MovedInside.init -> void
 Trailblazor.DataGridLabels.CantMoveIntoItself.get -> string?
 Trailblazor.DataGridLabels.CantMoveIntoItself.init -> void
+Trailblazor.ChartTooltipContext<TItem>
+Trailblazor.ChartTooltipContext<TItem>.<Clone>$() -> Trailblazor.ChartTooltipContext<TItem>!
+Trailblazor.ChartTooltipContext<TItem>.ChartTooltipContext(TItem Item, object? X, string! Place, string! Series, double Value, string! Text) -> void
+Trailblazor.ChartTooltipContext<TItem>.Deconstruct(out TItem Item, out object? X, out string! Place, out string! Series, out double Value, out string! Text) -> void
+Trailblazor.ChartTooltipContext<TItem>.Equals(Trailblazor.ChartTooltipContext<TItem>? other) -> bool
+Trailblazor.ChartTooltipContext<TItem>.Item.get -> TItem
+Trailblazor.ChartTooltipContext<TItem>.Item.init -> void
+Trailblazor.ChartTooltipContext<TItem>.Place.get -> string!
+Trailblazor.ChartTooltipContext<TItem>.Place.init -> void
+Trailblazor.ChartTooltipContext<TItem>.Series.get -> string!
+Trailblazor.ChartTooltipContext<TItem>.Series.init -> void
+Trailblazor.ChartTooltipContext<TItem>.Text.get -> string!
+Trailblazor.ChartTooltipContext<TItem>.Text.init -> void
+Trailblazor.ChartTooltipContext<TItem>.Value.get -> double
+Trailblazor.ChartTooltipContext<TItem>.Value.init -> void
+Trailblazor.ChartTooltipContext<TItem>.X.get -> object?
+Trailblazor.ChartTooltipContext<TItem>.X.init -> void
+Trailblazor.TbChart<TItem>.TooltipText.get -> System.Func<Trailblazor.ChartTooltipContext<TItem>!, string?>?
+Trailblazor.TbChart<TItem>.TooltipText.set -> void
+Trailblazor.TbPieChart<TItem>.TooltipText.get -> System.Func<Trailblazor.ChartTooltipContext<TItem>!, string?>?
+Trailblazor.TbPieChart<TItem>.TooltipText.set -> void
+override Trailblazor.ChartTooltipContext<TItem>.Equals(object? obj) -> bool
+override Trailblazor.ChartTooltipContext<TItem>.GetHashCode() -> int
+override Trailblazor.ChartTooltipContext<TItem>.ToString() -> string!
+static Trailblazor.ChartTooltipContext<TItem>.operator !=(Trailblazor.ChartTooltipContext<TItem>? left, Trailblazor.ChartTooltipContext<TItem>? right) -> bool
+static Trailblazor.ChartTooltipContext<TItem>.operator ==(Trailblazor.ChartTooltipContext<TItem>? left, Trailblazor.ChartTooltipContext<TItem>? right) -> bool

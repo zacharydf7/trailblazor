@@ -1,0 +1,17 @@
+@page "/chart-tooltip"
+
+@* A tooltip text with what reads like the placeholders and replacement patterns of a point's name, none for
+   Wednesday, and a series with no value on Tuesday. *@
+<div style="width: 24rem">
+    <TbChart TItem="Day" Items="Days" X="day => day.Name" Title="River level" Height="12rem"
+             TooltipText="@(point => point.Place == "Wed" ? null : $"{point.Text} cm, {{3}} of {{4}} at $&")">
+        <TbBarSeries Name="Level" Value="day => day.Level" />
+        <TbLineSeries Name="Rain" Value="day => day.Rain" />
+    </TbChart>
+</div>
+
+@code {
+    private static readonly Day[] Days = [new("Mon", 40, 5), new("Tue", 55, null), new("Wed", 70, 8)];
+
+    private sealed record Day(string Name, int Level, int? Rain);
+}

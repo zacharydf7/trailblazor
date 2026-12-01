@@ -46,6 +46,8 @@ export function attachChart(plot, events, point, noValue, activates) {
             values: element.dataset.values.split('\n'),
             // The tone of each place's mark, where the series gives single marks one.
             tones: element.dataset.tones?.split(' '),
+            // The app's text for each place, where it gives the tooltip one in place of the value.
+            tooltips: element.dataset.tooltips === undefined ? null : JSON.parse(element.dataset.tooltips),
             points: element.dataset.points.split(' ').map(point => {
                 const [x, y] = point.split(',');
                 return point === '-' ? null : { x: x / 10000, y: y / 10000 };
@@ -93,8 +95,16 @@ export function attachChart(plot, events, point, noValue, activates) {
                 key.style.setProperty('--_tb-chart-series', slice
                     ? viewOf(plot).getComputedStyle(slice).getPropertyValue('--_tb-chart-series') : one.color);
             }
-            row.append(key, element('span', 'tb-chart__tooltip-name', one.name),
-                element('strong', 'tb-chart__tooltip-value', one.values[place] || options.noValue));
+            // The app's text goes under the series' name, or beside the key of a pie's slice, which has no series name.
+            const text = one.tooltips?.[place];
+            if (text == null) {
+                row.append(key, element('span', 'tb-chart__tooltip-name', one.name),
+                    element('strong', 'tb-chart__tooltip-value', one.values[place] || options.noValue));
+            } else {
+                row.append(key, ...(one.name ? [element('span', 'tb-chart__tooltip-name', one.name)] : []),
+                    element('span', 'tb-chart__tooltip-text', text));
+            }
+
             return row;
         });
         tooltip.replaceChildren(element('div', 'tb-chart__tooltip-place', places[place]), ...rows);
@@ -327,9 +337,10 @@ export function attachChart(plot, events, point, noValue, activates) {
     const nameOf = (seriesIndex, place) => {
         const { places, series } = read();
         const one = series[seriesIndex];
-        return options.point.replace('{0}', places[place]).replace('{1}', one.name)
-            .replace('{2}', one.values[place] || options.noValue).replace('{3}', place + 1)
-            .replace('{4}', places.length);
+        // One pass, so a {3} or a $ in the app's text or a name is left as written.
+        const parts = [places[place], one.name, one.tooltips?.[place] ?? (one.values[place] || options.noValue),
+            place + 1, places.length];
+        return options.point.replace(/\{([0-4])\}/g, (_, number) => parts[number]);
     };
 
     const putOn = (proxy, seriesIndex, placeIndex) => {
@@ -530,7 +541,8 @@ export function attachChart(plot, events, point, noValue, activates) {
     });
     observer.observe(plot, {
         subtree: true, childList: true, attributes: true,
-        attributeFilter: ['data-places', 'data-at', 'data-points', 'data-values', 'data-tones', 'class', 'style'],
+        attributeFilter: ['data-places', 'data-at', 'data-points', 'data-values', 'data-tones', 'data-tooltips',
+            'class', 'style'],
     });
 
     plot.addEventListener('pointermove', onPointerMove);

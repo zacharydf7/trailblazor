@@ -20,6 +20,7 @@ Familiar apps: Excel and Google Sheets pie charts, Grafana pie panels
 - [x] Moving over a slice shows a tooltip with its label, its value and its share, level with the slice, with a key in the slice's color and no line through the plot. `PieChartTests.Tooltip_ShouldShowTheSliceUnderThePointerAndHideOffThePie_WhenThePointerMoves`
 - [x] While a slice has focus, the tooltip goes back to it when the pointer leaves the slices. `PieChartTests.Keys_ShouldMoveBetweenNamedSlicesAndChooseOne_WhenThePieHasFocus`
 - [x] Off the pie, and in a donut's hole, there is no tooltip. `PieChartTests.Tooltip_ShouldShowTheSliceUnderThePointerAndHideOffThePie_WhenThePointerMoves`, `PieChartTests.Donut_ShouldShowItsContentInTheHoleAndHaveNoSliceThere_WhenDrawn`
+- [x] With `TooltipText`, the tooltip shows the app's text beside the slice's key, in place of its value and share, keeping its line breaks, and follows the pointer and the keys; an item with no slice gets no text. `PieChartTests.TooltipText_ShouldShowTheAppsTextForTheSlice_WhenThePointerOrTheKeysMove`, `TbChartTooltipTests.TooltipText_ShouldGetEachSliceWithItsValueAndShare_WhenGivenOnAPie`, `TbChartTooltipTests.TooltipText_ShouldGiveNoText_WhenThePieHasNoTooltipText`
 - [x] A click on a slice raises `OnSliceClick` with its item, its label and its value. `PieChartScenarioTests.RescuesByCause_ShouldShowTheRangersAdvice_WhenACausesSliceIsClicked`, `TbPieChartTests.Click_ShouldTellTheAppTheItemItsLabelAndItsValue_WhenASliceIsActivated`
 - [x] Moving over the pie sends nothing to the server. `chart.js`
 - [x] The pie is a circle that fills a square plot, 16rem wide by default, with its legend beside it. `PieChartTests.Pie_ShouldBeARoundDrawingBesideItsLegend_WhenThereIsRoom`
@@ -37,6 +38,7 @@ Familiar apps: Excel and Google Sheets pie charts, Grafana pie panels
 
 - [x] The focus ring is drawn in the middle of the slice that has focus, right to left too. `PieChartTests.Keys_ShouldMoveBetweenNamedSlicesAndChooseOne_WhenThePieHasFocus`, `PieChartTests.Keys_ShouldSwapLeftAndRight_WhenThePieRunsRightToLeft`
 - [x] Each slice that takes focus is named by its label, its value, its share and its position, such as "Week: 260 (33%), 2 of 3". `PieChartTests.Keys_ShouldMoveBetweenNamedSlicesAndChooseOne_WhenThePieHasFocus`
+- [x] With `TooltipText`, a slice's name has the app's text in place of its value and share. `PieChartTests.TooltipText_ShouldShowTheAppsTextForTheSlice_WhenThePointerOrTheKeysMove`
 - [x] The drawing is one image named by its kind and its slices, inside a figure named by the chart's title. `TbPieChartTests.Render_ShouldNameTheFigureByItsTitleAndTheDrawingByItsKindAndSlices_WhenGivenATitle`
 - [x] The legend lists each slice with its share, and its keys are hidden from screen readers. `TbPieChartTests.Render_ShouldListEachSliceWithItsShareInTheLegend_WhenDrawn`
 - [x] The data table under the chart holds every item's value and share. `TbPieChartTests.Render_ShouldHoldEveryValueAndShareInATableUnderTheChart_WhenDrawn`

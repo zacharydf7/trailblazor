@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.ExceptionServices;
+using System.Text.Json;
 using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components;
@@ -8192,6 +8193,16 @@ public sealed class TbChartDriver
         return _find().QuerySelectorAll("[data-part=table] tbody tr")[row].QuerySelectorAll("td")[column];
     }
 
+    /// <summary>The text the chart's <c>TooltipText</c> gives the tooltip for this series' point at this place, or
+    /// null where it gives none: on a chart without one, where it returns null, for a hidden series and where the
+    /// series has no value. A series or a place the chart doesn't have throws.</summary>
+    public string? TooltipText(string series, string place)
+    {
+        var (_, row) = Find(series, place);
+        return TooltipTexts.At(_find().QuerySelectorAll(".tb-chart__marks [data-series]")
+            .FirstOrDefault(marks => marks.GetAttribute("data-series") == series), row);
+    }
+
     /// <summary>Whether this series is hidden: left out of the drawing, with its values still in the data table. A
     /// series the chart doesn't have throws.</summary>
     public bool IsSeriesHidden(string series) => !Series.Contains(series)
@@ -8303,6 +8314,21 @@ public sealed class TbChartDriver
     private static string Text(IElement element) => element.TextContent;
 }
 
+// The app's tooltip text that a chart writes on a series' marks, as a JSON array with an entry for each place.
+internal static class TooltipTexts
+{
+    internal static string? At(IElement? marks, int place)
+    {
+        if (marks?.GetAttribute("data-tooltips") is not { } texts)
+        {
+            return null;
+        }
+
+        using var document = JsonDocument.Parse(texts);
+        return document.RootElement[place].GetString();
+    }
+}
+
 /// <summary>A <c>TbPieChart</c>, found by its <c>Title</c> or <c>AriaLabel</c>.</summary>
 public sealed class TbPieChartDriver
 {
@@ -8345,6 +8371,12 @@ public sealed class TbPieChartDriver
         var events = _scripts.Chart(plot.Id);
         await _scripts.InvokeAsync(() => events.OnActivate(0, Row(slice), "pointer"));
     }
+
+    /// <summary>The text the chart's <c>TooltipText</c> gives the tooltip for this item's slice, or null where it
+    /// gives none: on a chart without one, where it returns null, and for an item with no slice. A label the chart
+    /// doesn't have throws.</summary>
+    public string? TooltipText(string slice) =>
+        TooltipTexts.At(_find().QuerySelector(".tb-chart__marks [data-series]"), Row(slice));
 
     private int Row(string slice) => Slices.ToList().IndexOf(slice) is >= 0 and var row ? row
         : throw new InvalidOperationException($"The chart has no item labeled \"{slice}\".");

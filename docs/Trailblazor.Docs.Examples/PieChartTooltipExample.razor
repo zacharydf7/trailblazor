@@ -1,0 +1,8 @@
+<TbPieChart Items="Passes" Label="pass => pass.Kind" Value="pass => pass.Sold" Title="Pass sales this season"
+            TooltipText="@(slice => $"{slice.Text}\n{slice.Value * slice.Item.Price:C0} in sales")" />
+
+@code {
+    private static readonly Pass[] Passes = [new("Day", 500, 15), new("Week", 300, 40), new("Season", 200, 150)];
+
+    private sealed record Pass(string Kind, int Sold, int Price);
+}

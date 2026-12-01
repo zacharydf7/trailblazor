@@ -916,3 +916,5 @@ Trailblazor.Testing.Playwright.TbGridLocator.MoveRowUpAsync(Trailblazor.Testing.
 Trailblazor.Testing.Playwright.TbGridLocator.MoveRowDownAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.MoveRowInAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbGridLocator.MoveRowOutAsync(Trailblazor.Testing.Playwright.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbChartLocator.TooltipTextAsync(string! series, string! place) -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbPieChartLocator.TooltipTextAsync(string! slice) -> System.Threading.Tasks.Task<string?>!

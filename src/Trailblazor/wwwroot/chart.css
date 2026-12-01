@@ -596,6 +596,13 @@
         white-space: nowrap;
     }
 
+    /* The app's text for a point takes a line of its own under the series' name, and may run to several. */
+    .tb-chart__tooltip-text {
+        grid-column: 2 / -1;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
     /* The element that has focus sits on its point, so the focus ring is drawn around the point. */
     .tb-chart__focus {
         position: absolute;

@@ -923,3 +923,5 @@ Trailblazor.Testing.TbGridDriver.MoveRowUpAsync(Trailblazor.Testing.GridRowMatch
 Trailblazor.Testing.TbGridDriver.MoveRowDownAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.MoveRowInAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbGridDriver.MoveRowOutAsync(Trailblazor.Testing.GridRowMatch! row) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbChartDriver.TooltipText(string! series, string! place) -> string?
+Trailblazor.Testing.TbPieChartDriver.TooltipText(string! slice) -> string?

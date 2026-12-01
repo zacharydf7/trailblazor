@@ -1,0 +1,15 @@
+<TbChart TItem="Month" Items="Months" X="month => month.Name" Title="Hikers by month"
+         TooltipText="@(point => $"{point.Text} hikers, about {point.Value / point.Item.Days:N0} a day")">
+    <TbBarSeries Name="North rim" Value="month => month.North" />
+    <TbBarSeries Name="South rim" Value="month => month.South" />
+</TbChart>
+
+@code {
+    private static readonly Month[] Months =
+    [
+        new("May", 31, 1240, 860), new("Jun", 30, 1980, 1420), new("Jul", 31, 2760, 2130), new("Aug", 31, 2510, 1870),
+        new("Sep", 30, 1390, 940),
+    ];
+
+    private sealed record Month(string Name, int Days, int North, int South);
+}

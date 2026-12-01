@@ -98,6 +98,14 @@ public partial class TbPieChart<TItem>
     [Parameter]
     public EventCallback<ChartPoint<TItem>> OnSliceClick { get; set; }
 
+    /// <summary>What the tooltip writes for a slice in place of its value and share, such as
+    /// <c>slice => $"{slice.Text}, {slice.Value * slice.Item.Price:C0} in sales"</c>. The chart calls it for each
+    /// slice as it draws, so the tooltip needs nothing from the server as it moves. The text wraps and keeps its line
+    /// breaks, and screen readers hear it in the slice's name in place of the value and share. Null keeps them; the
+    /// legend and the data table always give them.</summary>
+    [Parameter]
+    public Func<ChartTooltipContext<TItem>, string?>? TooltipText { get; set; }
+
     /// <summary>The words the chart shows and says to screen readers.</summary>
     [Parameter]
     public PieChartLabels Labels { get; set; } = new();
@@ -232,12 +240,16 @@ public partial class TbPieChart<TItem>
         string.Join('\n', rows.Select(row => row.Label.ReplaceLineEndings(" ")));
 
     // One line for each item, for the tooltip and a slice's name: its value and its share, as "42 (60%)".
-    private string Values(List<Row> rows)
-    {
-        var format = Labels.ValueAndShare ?? Localizer[TbStrings.ChartValueAndShare];
-        return string.Join('\n', rows.Select(row => row.Slice is null ? row.Value
-            : string.Format(CultureInfo.CurrentCulture, format, row.Value, row.Share)));
-    }
+    private string Values(List<Row> rows) => string.Join('\n', rows.Select(Written));
+
+    private string Written(Row row) => row.Slice is null ? row.Value : string.Format(CultureInfo.CurrentCulture,
+        Labels.ValueAndShare ?? Localizer[TbStrings.ChartValueAndShare], row.Value, row.Share);
+
+    // The app's text for each slice, for the script's tooltip, or null without a TooltipText.
+    private string? Tooltips(List<Row> rows) => TooltipText is not { } write ? null
+        : ChartValues.Json(rows.Select((row, place) => row.Slice is null ? null
+            : write(new(_items[place], Label!(_items[place]), row.Label, row.Label, _values[place]!.Value,
+                Written(row)))));
 
     // The middle of each slice, where the keys' focus ring and the tooltip sit, as whole steps of the 10,000 grid.
     // An item with no slice has a dash.

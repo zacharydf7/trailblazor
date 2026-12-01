@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text;
+using System.Text.Json;
 
 namespace Trailblazor;
 
@@ -26,6 +28,14 @@ internal static class ChartValues
     // Whether a value is of a number type. An enum is not, though it has a number under it.
     public static bool IsNumber(object value) =>
         value is not Enum && Type.GetTypeCode(value.GetType()) is >= TypeCode.SByte and <= TypeCode.Decimal;
+
+    // Texts as a JSON array, null where there is none: JSON, not one line per place, so a text may hold line breaks.
+    public static string Json(IEnumerable<string?> texts) => $"[{string.Join(',', texts.Select(text =>
+        text is null ? "null" : $"\"{JsonEncodedText.Encode(Whole(text))}\""))}]";
+
+    // A lone half of a surrogate pair, as in text cut off inside an emoji, can't be encoded, so it becomes U+FFFD.
+    private static string Whole(string text) => !text.AsSpan().ContainsAnyInRange('\uD800', '\uDFFF') ? text
+        : Encoding.UTF8.GetString(Encoding.UTF8.GetBytes(text));
 
     // An enum reads as its name in words, and a date without a time of day as a short date, unless a format says
     // otherwise.

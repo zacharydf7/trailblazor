@@ -25,13 +25,14 @@ public sealed record PieChartLabels
     public string? Donut { get; init; }
 
     /// <summary>What screen readers hear for a slice the keys are on, with <c>{0}</c> for its label, <c>{1}</c> for
-    /// its value and share, <c>{2}</c> for its position among the items and <c>{3}</c> for how many items there are.
-    /// Leave it null for the app's text for <see cref="TbStrings.ChartSlice"/>.</summary>
+    /// its value and share or the text <c>TooltipText</c> gives it, <c>{2}</c> for its position among the items and
+    /// <c>{3}</c> for how many items there are. Leave it null for the app's text for
+    /// <see cref="TbStrings.ChartSlice"/>.</summary>
     public string? Slice { get; init; }
 
-    /// <summary>How a slice's value and share are written together in the tooltip and in a slice's name, with
-    /// <c>{0}</c> for the value and <c>{1}</c> for the share. Leave it null for the app's text for
-    /// <see cref="TbStrings.ChartValueAndShare"/>.</summary>
+    /// <summary>How a slice's value and share are written together in the tooltip and in a slice's name, unless
+    /// <c>TooltipText</c> gives the slice a text, with <c>{0}</c> for the value and <c>{1}</c> for the share. Leave
+    /// it null for the app's text for <see cref="TbStrings.ChartValueAndShare"/>.</summary>
     public string? ValueAndShare { get; init; }
 
     /// <summary>The heading of the data table's column of values, such as "Jobs". Leave it null for the app's text

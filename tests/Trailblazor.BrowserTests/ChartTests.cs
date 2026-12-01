@@ -758,6 +758,103 @@ public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TooltipText_ShouldShowTheAppsTextForThePoint_WhenThePointerOrTheKeysMove(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/chart/tooltip");
+        var chart = Chart(page, "Hikers by month");
+        var plot = chart.Locator("[data-part=plot]");
+        var tooltip = chart.Locator("[data-part=tooltip]");
+        var texts = tooltip.Locator(".tb-chart__tooltip-text");
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+        var box = await plot.BoundingBoxAsync();
+        static string Text(int hikers, int aDay) =>
+            $"{hikers.ToString("N0", CultureInfo.CurrentCulture)} hikers, about {aDay} a day";
+
+        // July is the third of five places, and May the first.
+        await page.Mouse.MoveAsync(box!.X + box.Width * 2.5f / 5, box.Y + 10);
+        await Expect(tooltip.Locator(".tb-chart__tooltip-place")).ToHaveTextAsync("Jul");
+        await Expect(texts).ToHaveTextAsync([Text(2760, 89), Text(2130, 69)]);
+        await Expect(tooltip.Locator(".tb-chart__tooltip-value")).ToHaveCountAsync(0);
+        await page.Mouse.MoveAsync(box.X + box.Width * 0.5f / 5, box.Y + 10);
+        await Expect(tooltip.Locator(".tb-chart__tooltip-place")).ToHaveTextAsync("May");
+        await Expect(texts).ToHaveTextAsync([Text(1240, 40), Text(860, 28)]);
+        await page.Mouse.MoveAsync(box.X + box.Width / 2, box.Y + box.Height + 80);
+        await Expect(tooltip).ToBeHiddenAsync();
+
+        // The keys start on May's North rim point, and the point's name and the tooltip follow them.
+        await plot.Locator("[tabindex='0']").FocusAsync();
+        var focused = page.Locator(":focus");
+        await Expect(focused).ToHaveAccessibleNameAsync($"May, North rim: {Text(1240, 40)}, 1 of 5");
+        await Expect(texts).ToHaveTextAsync([Text(1240, 40), Text(860, 28)]);
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(focused).ToHaveAccessibleNameAsync($"Jun, North rim: {Text(1980, 66)}, 2 of 5");
+        await Expect(tooltip.Locator(".tb-chart__tooltip-place")).ToHaveTextAsync("Jun");
+        await Expect(texts).ToHaveTextAsync([Text(1980, 66), Text(1420, 47)]);
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(focused).ToHaveAccessibleNameAsync($"Jun, South rim: {Text(1420, 47)}, 2 of 5");
+        await Expect(tooltip.Locator("[data-active] .tb-chart__tooltip-name")).ToHaveTextAsync("South rim");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TooltipText_ShouldStayAsWrittenInThePointsName_WhenItHasPlaceholders(string browser)
+    {
+        var page = await OpenAsync(browser, "/chart-tooltip");
+        var plot = Chart(page, "River level").Locator("[data-part=plot]");
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+
+        await plot.Locator("[tabindex='0']").FocusAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        await Expect(page.Locator(":focus")).ToHaveAccessibleNameAsync("Tue, Level: 55 cm, {3} of {4} at $&, 2 of 3");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TooltipText_ShouldKeepThePointsValue_WhenItsTextIsNullOrItHasNoValue(string browser)
+    {
+        var page = await OpenAsync(browser, "/chart-tooltip");
+        var chart = Chart(page, "River level");
+        var plot = chart.Locator("[data-part=plot]");
+        var rows = chart.Locator("[data-part=tooltip] .tb-chart__tooltip-row");
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+        await plot.Locator("[tabindex='0']").FocusAsync();
+        var focused = page.Locator(":focus");
+
+        // On Tuesday the rain has no value, so its row reads "No value" beside the level's text.
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(rows.Nth(0).Locator(".tb-chart__tooltip-text")).ToHaveTextAsync("55 cm, {3} of {4} at $&");
+        await Expect(rows.Nth(1).Locator(".tb-chart__tooltip-value")).ToHaveTextAsync("No value");
+
+        // Wednesday's text is null, so its points keep their values, in the tooltip and in their names.
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(focused).ToHaveAccessibleNameAsync("Wed, Level: 70, 3 of 3");
+        await Expect(rows.Locator(".tb-chart__tooltip-value")).ToHaveTextAsync(["70", "8"]);
+        await Expect(rows.Locator(".tb-chart__tooltip-text")).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TooltipText_ShouldSitUnderTheSeriesName_WhenTheChartRunsEitherWay(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/chart/tooltip");
+        var plot = Chart(page, "Hikers by month").Locator("[data-part=plot]");
+        var row = plot.Locator(".tb-chart__tooltip-row").First;
+        await Expect(plot).ToHaveAttributeAsync("data-ready", "");
+
+        foreach (var direction in new[] { "ltr", "rtl" })
+        {
+            await page.EvaluateAsync("direction => { document.documentElement.dir = direction; }", direction);
+            await plot.Locator("[tabindex='0']").FocusAsync();
+            var name = await row.Locator(".tb-chart__tooltip-name").BoundingBoxAsync();
+            var text = await row.Locator(".tb-chart__tooltip-text").BoundingBoxAsync();
+
+            // The text starts where the name does, on the line under it.
+            Assert.True(text!.Y >= name!.Y + name.Height - 1, $"The text is at {text.Y}, {direction}.");
+            var (start, nameStart) = direction == "ltr" ? (text.X, name.X)
+                : (text.X + text.Width, name.X + name.Width);
+            Assert.InRange(start - nameStart, -1, 1);
+        }
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tooltip_ShouldStayInsideThePlot_WhenThePlotIsNarrow(string browser)
     {
         var page = await OpenAsync(browser, "/examples/chart/stacking",
