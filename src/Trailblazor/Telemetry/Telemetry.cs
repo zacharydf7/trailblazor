@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using Microsoft.Extensions.Options;
@@ -22,6 +23,11 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
 
     public const string ErrorTypeTag = "error.type";
 
+    public const string RenderModeTag = "trailblazor.render_mode";
+
+    // The browser stops waiting for an answer to a click by then, and a longer time from it is refused.
+    public static readonly TimeSpan LongestInteraction = TimeSpan.FromSeconds(10);
+
     // One source for the whole process, as ActivitySource is meant to be used; an app listens with AddSource.
     internal static readonly ActivitySource Spans = new(TelemetryInstruments.MeterName, TelemetryInstruments.Version);
 
@@ -31,8 +37,15 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     // The source of Blazor's own spans, such as the one around each event it dispatches.
     private const string BlazorSource = "Microsoft.AspNetCore.Components";
 
-    public void ControlShown(string telemetryName, Type component) =>
+    // The labeled controls shown or used in this scope, by name, whose clicks the browser may time. The browser
+    // could send any name, so only these are recorded, under the component the name was last seen on.
+    private readonly ConcurrentDictionary<string, string> _timed = new();
+
+    public void ControlShown(string telemetryName, Type component)
+    {
         Add(instruments.ControlsShown, 1, telemetryName, NameOf(component));
+        Timed(telemetryName, component);
+    }
 
     public void ToastShown(string telemetryName) =>
         Add(instruments.ControlsShown, 1, telemetryName, ToastComponent);
@@ -43,6 +56,7 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     {
         Add(instruments.ControlsUsed, 1, telemetryName, NameOf(component), (ActionTag, action), (InputTag, input));
         TagBlazorSpan(telemetryName, component, action);
+        Timed(telemetryName, component);
     }
 
     // The action says what failed, such as a load or a search, and error.type the exception's type when one was thrown.
@@ -62,6 +76,17 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
         {
             Add(instruments.ControlsFailed, 1, telemetryName, NameOf(component), (ActionTag, action),
                 (ErrorTypeTag, errorType));
+        }
+    }
+
+    // A click the browser timed, from the click to the paint after the app had handled it. The render mode tells a
+    // round trip to the server apart from a render in the browser.
+    public void InteractionFinished(string telemetryName, bool keyboard, TimeSpan took, string renderMode)
+    {
+        if (_timed.TryGetValue(telemetryName, out var component) && took >= TimeSpan.Zero && took <= LongestInteraction)
+        {
+            Add(instruments.InteractionDuration, took.TotalSeconds, telemetryName, component, (ActionTag, "click"),
+                (InputTag, keyboard ? "keyboard" : "pointer"), (RenderModeTag, renderMode));
         }
     }
 
@@ -153,6 +178,14 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
             case Histogram<T> histogram:
                 histogram.Record(value, tags);
                 break;
+        }
+    }
+
+    private void Timed(string telemetryName, Type component)
+    {
+        if (options.Value.Telemetry is { Enabled: true, TimeInteractions: true })
+        {
+            _timed[telemetryName] = NameOf(component);
         }
     }
 

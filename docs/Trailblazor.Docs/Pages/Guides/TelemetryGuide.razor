@@ -19,6 +19,7 @@
         <TbTableOfContentsItem TargetId="leaving-a-user-out" Text="Leaving a user out" />
         <TbTableOfContentsItem TargetId="tracing" Text="Tracing" />
         <TbTableOfContentsItem TargetId="find-the-slow-feature" Text="Find the slow feature in your traces" />
+        <TbTableOfContentsItem TargetId="interaction-times" Text="Interaction times" />
         <TbTableOfContentsItem TargetId="render-modes" Text="Render modes" />
         <TbTableOfContentsItem TargetId="reading-the-counts" Text="Reading the counts" />
         <TbTableOfContentsItem TargetId="testing" Text="Testing" />
@@ -361,10 +362,12 @@
         </ul>
         <TbText>
             Uses also carry <code>trailblazor.action</code>, what the component did, for components that do more than
-            one thing, and failures, load times and handler times carry it to say what failed or was timed. A failure,
-            a load time or a handler time whose call threw adds <code>error.type</code>, the exception's full type
-            name, such as <code>System.TimeoutException</code>, as OpenTelemetry's own duration metrics do, so a
-            dashboard can tell timeouts from authorization errors. The table shows each instrument's tags.
+            one thing, and failures, load times, handler times and interaction times carry it to say what failed or
+            was timed. A failure, a load time or a handler time whose call threw adds <code>error.type</code>, the
+            exception's full type name, such as <code>System.TimeoutException</code>, as OpenTelemetry's own duration
+            metrics do, so a dashboard can tell timeouts from authorization errors. Interaction times also carry
+            <code>trailblazor.render_mode</code>, where the components ran: <code>server</code>,
+            <code>webassembly</code> or <code>webview</code>. The table shows each instrument's tags.
         </TbText>
         <div class="docs-api" tabindex="0" role="region" aria-label="The Trailblazor meter's instruments">
             <table>
@@ -429,7 +432,9 @@
                 such as <code>closed_by_escape</code>. A form submit's <code>valid</code> and <code>invalid</code> are
                 the one exception, named after <code>OnValidSubmit</code> and <code>OnInvalidSubmit</code>.
             </li>
-            <li><code>trailblazor.input</code> says whether a pointer or the keyboard made a choice.</li>
+            <li>
+                <code>trailblazor.input</code> says whether a pointer or the keyboard made a choice or a timed click.
+            </li>
             <li>Each value is lowercase, with underscores between words.</li>
         </ul>
         @foreach (var (title, values) in Vocabulary)
@@ -476,7 +481,8 @@
             They go on every count, so never put a user's name, email or id in them.
         </DocsCallout>
         <DocsCallout Tone="Tone.Warning" Title="Consent for browser telemetry">
-            Sending telemetry from the browser, as a WebAssembly app does, can need the user's consent under EU rules
+            Sending telemetry from the browser, as a WebAssembly app does, or <code>TimeInteractions</code> on any
+            render mode, can need the user's consent under EU rules
             even when no personal data is in it. Ask your own privacy advisers; the app decides when to export.
         </DocsCallout>
 
@@ -605,6 +611,117 @@
                    Language="CodeLanguage.Plain" />
         <CodeBlock Label="The slowest click handlers, in PromQL" Code="@SlowHandlers" Language="CodeLanguage.Plain" />
 
+        <DocsHeading Id="interaction-times" Text="Interaction times" Class="docs-section" />
+        <TbText>
+            <code>trailblazor.handler.duration</code> times your handler, but not all of what people wait for. On
+            Interactive Server a click also goes to the server and back, and the page has to render and paint. Turn
+            on <code>TimeInteractions</code>, and the browser times each click on a labeled button, icon button,
+            floating action button or menu item, from the click to the first paint after your handler has finished
+            and Blazor has rendered its answer, much as the browser's own Interaction to Next Paint (INP) does. The
+            times go in <code>trailblazor.interaction.duration</code>, in seconds, and its buckets have boundaries at
+            INP's 200 ms and 500 ms, where a response stops being good and then becomes poor.
+        </TbText>
+        <CodeBlock Label="Program.cs" Code="@TimeInteractions" />
+        <TbText>For WebAssembly or Auto, set it in the client's <code>AddTrailblazor</code> too.</TbText>
+        <ul class="docs-notes">
+            <li>
+                Each time carries the name, the component, the action <code>click</code>,
+                <code>trailblazor.input</code> (<code>pointer</code>, or <code>keyboard</code> for Enter, Space or an
+                assistive technology's click) and <code>trailblazor.render_mode</code>: <code>server</code>,
+                <code>webassembly</code> or <code>webview</code>, so the round trip to the server shows beside a render
+                in the browser.
+            </li>
+            <li>
+                Your <code>ITelemetryFilter</code> is asked with the action <code>click</code>, and your own tags are
+                added, as for every other count.
+            </li>
+            <li>
+                <code>TbRoot</code> runs the script and records what it sends in its own session. On Interactive Server
+                the times come over the circuit; on WebAssembly they're recorded in the browser and exported by the
+                client, as other counts are.
+            </li>
+            <li>
+                With interactivity set page by page, give <code>TbRoot</code> a <code>HostRenderMode</code>; only
+                controls in that session's render mode are timed. Static output, whether a static page or a prerendered
+                page that hasn't turned interactive yet, carries no mark, so a click on it is never timed.
+            </li>
+            <li>
+                Only a name that a control in the session has shown or used is recorded, and only a time between 0
+                and 10 seconds, so a doctored browser can't add names to your dashboards. It can still send times
+                that aren't real, as it can for any measurement taken in the browser.
+            </li>
+            <li>bUnit has no browser, so no click is timed in a bUnit test.</li>
+        </ul>
+        <CodeBlock Label="The slowest clicks at the 75th percentile, as INP is read, in PromQL" Code="@SlowClicks"
+                   Language="CodeLanguage.Plain" />
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">What it costs</TbText>
+        <ul>
+            <li>Off, which is the default: no script loads, and the markup carries no mark.</li>
+            <li>
+                On: each labeled button and menu item carries <code>data-tb-telemetry</code> with its name. The page
+                has one click listener, and a labeled click watches its button's or menu's count of finished clicks
+                until it changes, then waits one animation frame: a few microseconds of script for each click.
+            </li>
+            <li>
+                The times go to .NET in batches of up to 20: when 20 are waiting, 10 seconds after the first of them,
+                or when the page is hidden, which browsers do before they close it or leave it. Each time is about 50
+                bytes plus its name, so a full batch is about 1.2 KB, less than the clicks themselves sent to an
+                Interactive Server circuit.
+            </li>
+        </ul>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Limits</TbText>
+        <ul class="docs-notes">
+            <li>
+                The time ends at the render that finishes the click, when the button's <code>data-clicks</code> or the
+                menu's <code>data-commits</code> changes, which only Blazor's render of the app's answer does, or when
+                the button or menu leaves the page, as when the app removes it or goes to another page.
+            </li>
+            <li>
+                A spinner, a menu closing in the browser or any other change to the page doesn't end it, so a handler
+                that awaits a slow call is timed to its end. Compare it with <code>trailblazor.handler.duration</code>
+                to see what the trip and the render add.
+            </li>
+            <li>
+                A handler that awaits the user, such as a confirmation dialog, is timed until the user answers, or
+                dropped after 10 seconds.
+            </li>
+            <li>
+                A click the app hasn't handled within 10 seconds, or one that waits while the page is hidden, isn't
+                recorded.
+            </li>
+            <li>
+                A second click on the same button or menu while the first is still being handled, such as one a busy
+                button ignores, isn't timed, and the first one's time runs until both have been handled. When the
+                second one's handler is no slower, that adds at most the gap between the clicks.
+            </li>
+            <li>A click on a disabled button or menu item isn't timed.</li>
+            <li>
+                The time ends once the browser has painted the frame; the screen can show it one frame later, about
+                16 ms at 60 Hz.
+            </li>
+            <li>
+                In every browser, the time starts at the click event's own timestamp, so it includes any wait for a
+                busy page.
+            </li>
+            <li>
+                Trailblazor doesn't use the Event Timing API that INP is built on: its entries end at the first paint
+                after the page's own listeners have run, before an Interactive Server answer arrives.
+            </li>
+            <li>
+                Safari slows animation frames to 30 a second in Low Power Mode, which can make the wait for a frame up
+                to about 33 ms instead of 16.
+            </li>
+            <li>
+                Only clicks are timed, by pointer, Enter or Space. A click a script makes isn't timed, so neither is a
+                ribbon control chosen by its key tip or a menu item with an <code>Href</code> chosen with Space, and
+                neither is a click in a dock panel that shows in a browser window of its own.
+            </li>
+            <li>
+                The last batch is sent as the page is hidden. When the page is closing, it can lose the race with the
+                page's end, or on Interactive Server with the circuit's.
+            </li>
+        </ul>
+
         <DocsHeading Id="render-modes" Text="Render modes" Class="docs-section" />
         <ul class="docs-notes">
             <li>
@@ -707,6 +824,10 @@
                 a call to your data starts no span.
             </li>
         </ul>
+        <TbText>
+            Interaction times are off unless the app turns them on;
+            <a href="guides/telemetry#interaction-times">Interaction times</a> lists what they cost.
+        </TbText>
         <TbText>
             An app that listens to every meter but doesn't want its UI counted turns the components off, which stops
             their spans too; there's no setting that keeps one without the other:
@@ -825,6 +946,10 @@
             "The buttons and menu items that run real work, such as `export-csv`.",
             "`trailblazor.handler.duration` by name, `trailblazor.control.failed` with the action `click` by "
             + "`error.type`, and in traces, Blazor's event spans by `trailblazor.telemetry_name`."),
+        new("Perceived speed", "How long do people wait for a click to show?",
+            "The buttons and menu items people wait on, with `TimeInteractions` on.",
+            "`trailblazor.interaction.duration` by name at the 75th percentile, split by "
+            + "`trailblazor.render_mode`: the clicks to speed up first, and what the trip to the server adds."),
         new("Accessibility", "How many people choose by keyboard, and close dialogs with Escape?",
             "Selects, list boxes, their options, and dialogs.",
             "`trailblazor.control.used` by `trailblazor.input`, and dialogs `closed_by_escape`: real keyboard use "
@@ -871,6 +996,16 @@
         histogram_quantile(0.95,
           sum by (le, trailblazor_telemetry_name)
             (rate(trailblazor_handler_duration_seconds_bucket[1h])))
+        """;
+
+    private const string TimeInteractions = """
+        builder.Services.AddTrailblazor(options => options.Telemetry.TimeInteractions = true);
+        """;
+
+    private const string SlowClicks = """
+        histogram_quantile(0.75,
+          sum by (le, trailblazor_telemetry_name, trailblazor_render_mode)
+            (rate(trailblazor_interaction_duration_seconds_bucket[1h])))
         """;
 
     private const string Labels = """

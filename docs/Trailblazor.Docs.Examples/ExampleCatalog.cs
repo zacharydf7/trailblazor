@@ -321,12 +321,19 @@ public static class ExampleCatalog
         "With a `TelemetryName`, how long each `OnClick` took is recorded in `trailblazor.handler.duration` with the "
             + "action `click`. One that throws also counts in `trailblazor.control.failed` with the action `click`, "
             + "and both carry `error.type`, the exception's type. The exception still reaches the app.",
+        TimedClicks,
     ];
 
     // What a menu item's OnClick reports, wherever the item is.
     private const string MenuItemHandlerTelemetry = "How long a labeled item's `OnClick` took is recorded in "
         + "`trailblazor.handler.duration` with the action `click`. One that throws also counts in "
-        + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the exception's type.";
+        + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the exception's type. "
+        + TimedClicks;
+
+    // What the browser times for a labeled button or menu item, when the app asks.
+    private const string TimedClicks = "With `TelemetrySettings.TimeInteractions` on, the browser also times each "
+        + "click on a control with a `TelemetryName`, from the click to the first paint after the app has handled it, "
+        + "in `trailblazor.interaction.duration`; see [Interaction times](guides/telemetry#interaction-times).";
 
     private const string InlineClickNote = "Blazor matches parameter names regardless of case, so `onclick` binds to "
         + "the `OnClick` parameter: an inline script such as `onclick=\"reveal()\"` doesn't compile, and an `onclick` "
@@ -5141,7 +5148,8 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, how long a ribbon button's `OnClick` took is recorded in "
                     + "`trailblazor.handler.duration` with the action `click`. One that throws also counts in "
                     + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the "
-                    + "exception's type.",
+                    + "exception's type. " + TimedClicks + " A control chosen by its key tip isn't timed, since the "
+                    + "key tip clicks it from a script.",
             ],
         },
         new("toolbar", "Toolbar", ExampleCategory.Actions,
@@ -5241,7 +5249,7 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, how long each `OnClick` took is recorded in `trailblazor.handler.duration` "
                     + "with the action `click`, in the row or from the overflow menu. One that throws also counts in "
                     + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the "
-                    + "exception's type.",
+                    + "exception's type. " + TimedClicks,
                 "The toolbar itself counts nothing, and neither do the other controls in it unless they have a "
                     + "`TelemetryName` of their own.",
             ],

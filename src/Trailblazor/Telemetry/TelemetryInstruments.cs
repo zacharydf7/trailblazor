@@ -19,6 +19,11 @@ internal sealed class TelemetryInstruments
     public static readonly IReadOnlyList<double> LoadBuckets = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5,
         5, 7.5, 10];
 
+    // An interaction's time, with boundaries at 200 and 500 ms, where Interaction to Next Paint turns from good to
+    // needing improvement and then to poor.
+    public static readonly IReadOnlyList<double> InteractionBuckets = [0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5,
+        0.75, 1, 2.5, 5, 10];
+
     // A dialog stays open while someone reads and types, so its buckets reach half an hour.
     public static readonly IReadOnlyList<double> DialogBuckets = [0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600, 1800];
 
@@ -39,6 +44,10 @@ internal sealed class TelemetryInstruments
         HandlerDuration = meter.CreateHistogram<double>("trailblazor.handler.duration", "s",
             "How long the app's click handlers took in controls with a TelemetryName, with error.type when one "
             + "threw.", tags: null, new InstrumentAdvice<double> { HistogramBucketBoundaries = LoadBuckets });
+        InteractionDuration = meter.CreateHistogram<double>("trailblazor.interaction.duration", "s",
+            "How long clicks on controls with a TelemetryName took to show on screen, timed in the browser from the "
+            + "click to the paint after the app had handled it.", tags: null,
+            new InstrumentAdvice<double> { HistogramBucketBoundaries = InteractionBuckets });
         DialogsClosed = meter.CreateCounter<long>("trailblazor.dialog.closed", "{dialog}",
             "Dialogs with a TelemetryName that closed, by how they closed.");
         DialogDuration = meter.CreateHistogram<double>("trailblazor.dialog.duration", "s",
@@ -130,6 +139,8 @@ internal sealed class TelemetryInstruments
     public Histogram<double> LoadDuration { get; }
 
     public Histogram<double> HandlerDuration { get; }
+
+    public Histogram<double> InteractionDuration { get; }
 
     public Counter<long> DialogsClosed { get; }
 

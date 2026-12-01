@@ -155,6 +155,10 @@ public abstract partial class TbButtonBase : TbComponentBase, IDisposable
 
     private bool Cooling => _coolingSince is not null;
 
+    // The browser times a click by data-clicks, which only an interactive button shows, and a click on a button that's
+    // off or cooling down runs no handler.
+    private string? TimedName => !RendererInfo.IsInteractive || Off || Cooling ? null : Telemetry.Timed(TelemetryName);
+
     // The whole seconds left of the cooldown, counting a part second as one.
     // A timer can fire a few milliseconds early, which mustn't round a second up to the one before.
     private static readonly TimeSpan TickLeeway = TimeSpan.FromMilliseconds(50);

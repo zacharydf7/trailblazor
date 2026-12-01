@@ -22,7 +22,7 @@ public static class TelemetryCatalog
     // What a use was, for a component that does more than one thing, such as a grid's sort or page.
     public const string ActionTag = "trailblazor.action";
 
-    // Whether a pointer or the keyboard made a choice in a select or list box, or of an option.
+    // Whether a pointer or the keyboard made a choice in a select or list box, or of an option, or a timed click.
     public const string InputTag = "trailblazor.input";
 
     // How a dialog, toast, form submit or load ended.
@@ -30,6 +30,9 @@ public static class TelemetryCatalog
 
     // The full type name of the exception a failed call or click handler threw.
     public const string ErrorTypeTag = "error.type";
+
+    // Where the components ran when a click was timed: server, webassembly or webview.
+    public const string RenderModeTag = "trailblazor.render_mode";
 
     public static IReadOnlyList<TelemetryInstrument> Instruments { get; } =
     [
@@ -88,6 +91,19 @@ public static class TelemetryCatalog
             + "canceled, such as by an HTTP call that timed out, also has error.type, the exception's full type "
             + "name. A control without an OnClick records nothing.",
             [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]),
+        new("trailblazor.interaction.duration", "Histogram", "s",
+            "How long clicks on controls with a TelemetryName took to show on screen, timed in the browser from the "
+            + "click to the paint after the app had handled it.",
+            [.. CommonTags, ActionTag, InputTag, RenderModeTag],
+            "Only when the app turns on TelemetrySettings.TimeInteractions. A button, icon button, floating action "
+            + "button or menu item with a TelemetryName is clicked, by pointer or keyboard, in a toolbar, a ribbon or "
+            + "an overflow menu too, and the first paint after the app has handled it, or after the button or menu "
+            + "leaves the page, as when the app removes it or goes to another page, comes within 10 seconds of the "
+            + "click: the seconds from the click to that paint, with the action click, the input pointer or "
+            + "keyboard, and the render mode server, webassembly or webview. The browser sends the times in batches, "
+            + "so they arrive up to 10 seconds late. A click that waits longer, or while the page is hidden, isn't "
+            + "recorded.",
+            [0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, 0.75, 1, 2.5, 5, 10]),
         new("trailblazor.dialog.closed", "Counter", "{dialog}",
             "Dialogs with a TelemetryName that closed, by how they closed.", [.. CommonTags, OutcomeTag],
             "A dialog with a TelemetryName closes: confirmed, denied, canceled, closed_by_escape, closed_by_backdrop "
@@ -138,7 +154,8 @@ public static class TelemetryCatalog
         new("choose_suggestion", "Pick a suggestion in an AI prompt or a chat."),
         new("choose_system", "Choose the device's theme in a theme picker."),
         new("clear", "Empty a signature pad."),
-        new("click", "Run a button's or a menu item's OnClick, in trailblazor.handler.duration and when it throws."),
+        new("click", "Run a button's or a menu item's OnClick, in trailblazor.handler.duration and when it throws, or "
+            + "click it, in trailblazor.interaction.duration."),
         new("close", "Close an alert, a banner, an overlay, a tab, an app shell's drawer or a dock manager's panel."),
         new("close_detail", "Close a data grid row's detail."),
         new("collapse", "Collapse an accordion item, a navigation group, a tree item, a grid's group or row, a kanban "
@@ -238,8 +255,9 @@ public static class TelemetryCatalog
     // Whether a pointer or the keyboard made a choice.
     public static IReadOnlyList<TelemetryValue> Inputs { get; } =
     [
-        new("keyboard", "The keyboard made the choice."),
-        new("pointer", "A mouse, pen or touch made the choice."),
+        new("keyboard", "The keyboard made the choice, or the timed click: Enter, Space or an assistive "
+            + "technology's click."),
+        new("pointer", "A mouse, pen or touch made the choice, or the timed click."),
     ];
 
     // How something ended, in the past tense. A form submit's valid and invalid are the one exception, named after

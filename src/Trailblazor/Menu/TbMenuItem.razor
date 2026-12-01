@@ -9,7 +9,8 @@
     <a @attributes="AdditionalAttributes" href="@(Disabled ? null : Href)" target="@TargetAttribute"
        rel="@RelAttribute" role="menuitem" tabindex="-1" style="@Style"
        aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@DescribedBy" aria-keyshortcuts="@KeyShortcuts"
-       class="@ClassNames.Join("tb-menu__item", Classes?.Item, Class)" @onclick="OnClickAsync">
+       class="@ClassNames.Join("tb-menu__item", Classes?.Item, Class)"
+       data-tb-telemetry="@TimedName" @onclick="OnClickAsync">
         @Content
         @if (NewTab)
         {
@@ -22,7 +23,7 @@ else
     <button @attributes="AdditionalAttributes" type="button" role="menuitem" tabindex="-1" style="@Style"
             aria-disabled="@(Disabled ? "true" : null)" aria-describedby="@DescribedBy"
             aria-keyshortcuts="@KeyShortcuts" class="@ClassNames.Join("tb-menu__item", Classes?.Item, Class)"
-            @onclick="OnClickAsync">
+            data-tb-telemetry="@TimedName" @onclick="OnClickAsync">
         @Content
     </button>
 }
@@ -101,6 +102,11 @@ else
     private IServiceProvider Services { get; set; } = default!;
 
     private ControlTelemetry Telemetry => _telemetry ??= new(Services, GetType());
+
+    // The browser times a click by the menu's count of finished handlers, which only an interactive menu shows, so an
+    // item outside a menu isn't timed, and a disabled item runs no handler.
+    private string? TimedName => !RendererInfo.IsInteractive || Disabled || Commits is null ? null
+        : Telemetry.Timed(TelemetryName);
 
     private string DescriptionId => field ??= $"tb-menu-item-{ElementIds.For(Services).Next()}-description";
 

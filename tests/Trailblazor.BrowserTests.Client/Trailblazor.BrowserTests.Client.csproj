@@ -7,6 +7,8 @@
     <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
     <!-- Every culture's data, since a page runs in the host's culture, whatever the browser's language. -->
     <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+    <!-- A page that shows what the Trailblazor meter records reads it in WebAssembly too. -->
+    <MetricsSupport>true</MetricsSupport>
   </PropertyGroup>
 
   <ItemGroup>

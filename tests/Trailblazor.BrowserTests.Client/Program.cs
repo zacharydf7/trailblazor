@@ -8,11 +8,17 @@ using Trailblazor.BrowserTests.Host;
 // invariant culture; without it, WebAssembly would take the browser's.
 var search = OperatingSystem.IsBrowser()
     ? JSHost.GlobalThis.GetPropertyAsJSObject("location")?.GetPropertyAsString("search") : null;
-var name = HttpUtility.ParseQueryString(search ?? "")["culture"];
+var query = HttpUtility.ParseQueryString(search ?? "");
+var name = query["culture"];
 var culture = string.IsNullOrEmpty(name) ? CultureInfo.InvariantCulture : new CultureInfo(name);
 CultureInfo.DefaultThreadCurrentCulture = culture;
 CultureInfo.DefaultThreadCurrentUICulture = culture;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
-builder.Services.AddTrailblazor(TestAppOptions.Configure);
+// A test times clicks in WebAssembly with ?timing=on; the server's pages time them on the host started for that.
+builder.Services.AddTrailblazor(options =>
+{
+    TestAppOptions.Configure(options);
+    options.Telemetry.TimeInteractions = query["timing"] == "on";
+});
 await builder.Build().RunAsync();

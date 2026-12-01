@@ -270,6 +270,7 @@ public class TelemetryTests : BunitContext
         Assert.Equal(Telemetry.InputTag, TelemetryCatalog.InputTag);
         Assert.Equal(Telemetry.OutcomeTag, TelemetryCatalog.OutcomeTag);
         Assert.Equal(Telemetry.ErrorTypeTag, TelemetryCatalog.ErrorTypeTag);
+        Assert.Equal(Telemetry.RenderModeTag, TelemetryCatalog.RenderModeTag);
         Assert.Equal(TelemetryCatalog.Instruments.Select(instrument => (TelemetryCatalog.MeterName, instrument.Name,
                 instrument.Kind, (string?)instrument.Unit, (string?)instrument.Description)),
             published.Select(instrument => (instrument.Meter.Name, instrument.Name,

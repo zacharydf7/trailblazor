@@ -19,6 +19,7 @@ public partial class ScriptWindowsTests
         ["browser.js"] = "It reports the page's own window.",
         ["static-form.js"] = "It serves static pages, which show in no other window.",
         ["speech-to-text.js"] = "It reads the page's language.",
+        ["interaction-timing.js"] = "It times clicks on the page, whose changes and paints it watches.",
     };
 
     // Single lines that are about the page itself, in scripts that otherwise follow their element.

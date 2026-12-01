@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Trailblazor;
 
@@ -88,6 +89,11 @@ internal sealed class ControlTelemetry(IServiceProvider services, Type component
 
         service.HandlerFinished(telemetryName, component, action, time.GetElapsedTime(started), null);
     }
+
+    // The data-tb-telemetry mark the browser times a labeled control's clicks by; null unless TimeInteractions is on.
+    public string? Timed(string? telemetryName) =>
+        telemetryName is not null && services.GetService<IOptions<TrailblazorOptions>>()?.Value.Telemetry is
+            { Enabled: true, TimeInteractions: true } ? telemetryName : null;
 
     public void Invalid(string? telemetryName)
     {

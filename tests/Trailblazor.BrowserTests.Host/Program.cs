@@ -18,7 +18,12 @@ builder.Services.AddRazorComponents()
         options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromSeconds(30);
     })
     .AddInteractiveWebAssemblyComponents();
-builder.Services.AddTrailblazor(TestAppOptions.Configure);
+// The interaction timing tests start the host again with TimeInteractions=true.
+builder.Services.AddTrailblazor(options =>
+{
+    TestAppOptions.Configure(options);
+    options.Telemetry.TimeInteractions = builder.Configuration.GetValue<bool>("TimeInteractions");
+});
 // The test clock tests start the host again with TestClock=true, and move its clock over HTTP.
 var testClock = builder.Configuration.GetValue<bool>("TestClock");
 if (testClock)

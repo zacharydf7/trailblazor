@@ -3256,6 +3256,8 @@ Trailblazor.TelemetrySettings
 Trailblazor.TelemetrySettings.Enabled.get -> bool
 Trailblazor.TelemetrySettings.Enabled.set -> void
 Trailblazor.TelemetrySettings.TelemetrySettings() -> void
+Trailblazor.TelemetrySettings.TimeInteractions.get -> bool
+Trailblazor.TelemetrySettings.TimeInteractions.set -> void
 Trailblazor.TextElement
 Trailblazor.TextElement.Div = 2 -> Trailblazor.TextElement
 Trailblazor.TextElement.H1 = 4 -> Trailblazor.TextElement

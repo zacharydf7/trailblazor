@@ -1,0 +1,86 @@
+@page "/interaction-timing"
+@using System.Diagnostics.Metrics
+@using System.Globalization
+@implements IDisposable
+@inject IMeterFactory Meters
+
+@* A labeled button and an unlabeled one, a labeled button whose handler answers after 300 ms, one that turns off
+   with a reason for the 300 ms, a menu item that answers after a second and one that answers at once, and each click
+   time this app's Trailblazor meter records, as an app's own OpenTelemetry setup would hear it. *@
+<TbButton TelemetryName="save-draft" OnClick="() => _saves++">Save</TbButton>
+<TbButton OnClick="() => _saves++">Publish</TbButton>
+<TbButton TelemetryName="slow-save" OnClick="SaveSlowlyAsync">Save slowly</TbButton>
+<TbButton TelemetryName="save-once" Disabled="_savingOnce" DisabledReason="Saving…" OnClick="SaveOnceAsync">
+    Save once
+</TbButton>
+<TbMenu Label="Actions">
+    <TbMenuItem TelemetryName="slow-archive" OnClick="ArchiveAsync">Archive</TbMenuItem>
+    <TbMenuItem TelemetryName="quick-note" OnClick="() => _saves++">Note</TbMenuItem>
+</TbMenu>
+<output aria-label="Saves">@_saves</output>
+<ul aria-label="Click times">
+    @foreach (var time in _times)
+    {
+        <li>@time</li>
+    }
+</ul>
+
+@code {
+    private readonly MeterListener _listener = new();
+    private readonly List<string> _times = [];
+    private int _saves;
+    private bool _savingOnce;
+
+    protected override void OnInitialized()
+    {
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
+
+        // On the server, another test's host has a meter of its own, which the listener would hear too.
+        _listener.InstrumentPublished = (instrument, listener) =>
+        {
+            if (instrument.Meter.Scope == Meters && instrument.Name == "trailblazor.interaction.duration")
+            {
+                listener.EnableMeasurementEvents(instrument);
+            }
+        };
+        _listener.SetMeasurementEventCallback<double>((_, seconds, tags, _) =>
+        {
+            var all = tags.ToArray().ToDictionary(tag => tag.Key, tag => tag.Value);
+            var time = string.Join(" ", new[] { "trailblazor.telemetry_name", "trailblazor.component",
+                    "trailblazor.action", "trailblazor.input", "trailblazor.render_mode" }.Select(key => all[key]))
+                + " " + seconds.ToString(CultureInfo.InvariantCulture);
+            _ = InvokeAsync(() =>
+            {
+                _times.Add(time);
+                StateHasChanged();
+            });
+        });
+        _listener.Start();
+    }
+
+    private async Task SaveSlowlyAsync()
+    {
+        await Task.Delay(300);
+        _saves++;
+    }
+
+    private async Task SaveOnceAsync()
+    {
+        _savingOnce = true;
+        await Task.Delay(300);
+        _savingOnce = false;
+        _saves++;
+    }
+
+    // Long enough that a test can open the menu again and choose Note while it runs.
+    private async Task ArchiveAsync()
+    {
+        await Task.Delay(1000);
+        _saves++;
+    }
+
+    public void Dispose() => _listener.Dispose();
+}
