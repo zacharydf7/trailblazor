@@ -8,13 +8,14 @@ namespace Trailblazor;
 /// <param name="To">The index it ends up at, once the move is made.</param>
 public sealed record SortableMove<TItem>(TItem Item, int From, int To)
 {
-    /// <summary>The <see cref="TbSortable{TItem}.ListId"/> of the list the item leaves, or null for a list without
-    /// one.</summary>
+    /// <summary>The <see cref="TbSortable{TItem}.ListId"/>, or a grid's <see cref="TbDataGrid{TItem}.MoveListId"/>,
+    /// of the list the item leaves, or null for a list without one.</summary>
     public string? FromList { get; init; }
 
-    /// <summary>The <see cref="TbSortable{TItem}.ListId"/> of the list the item goes to. It differs from
-    /// <see cref="FromList"/> when the item moves to another list in its <see cref="TbSortable{TItem}.Group"/>, and
-    /// <see cref="To"/> is then its index in that list.</summary>
+    /// <summary>The <see cref="TbSortable{TItem}.ListId"/>, or a grid's <see cref="TbDataGrid{TItem}.MoveListId"/>,
+    /// of the list the item goes to. It differs from <see cref="FromList"/> when the item moves to another list in its
+    /// <see cref="TbSortable{TItem}.Group"/> or <see cref="TbDataGrid{TItem}.MoveGroup"/>, and <see cref="To"/> is
+    /// then its index in that list.</summary>
     public string? ToList { get; init; }
 
     /// <summary>Makes the move in <paramref name="items"/>, the list the component shows. Throws for a move between

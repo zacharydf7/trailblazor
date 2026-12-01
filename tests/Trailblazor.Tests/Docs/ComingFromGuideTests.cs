@@ -41,6 +41,8 @@ public partial class ComingFromGuideTests : DocsTest
             .Distinct().ToList();
 
         Assert.NotEmpty(links);
+        // Each page renders once, as two copies of a page's examples would share their move groups' list ids.
+        Dictionary<string, string> pages = [];
         Assert.All(links, link =>
         {
             var parts = link.Split('#');
@@ -52,7 +54,11 @@ public partial class ComingFromGuideTests : DocsTest
             Assert.True(known, $"{path} isn't a page the site has.");
             if (section is not null)
             {
-                var markup = name is null ? PageAt(path).Markup : ComponentPage(name).Markup;
+                if (!pages.TryGetValue(path, out var markup))
+                {
+                    pages[path] = markup = name is null ? PageAt(path).Markup : ComponentPage(name).Markup;
+                }
+
                 Assert.True(markup.Contains($"id=\"{section}\"", StringComparison.Ordinal),
                     $"{link} has no such section.");
             }

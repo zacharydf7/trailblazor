@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor;
 
-// Asks whether a move is allowed, has the app make it, and says what happened, for TbSortable and the data grid's rows.
-// refused hears each move the app's CanMove turns down.
+// Asks whether a move is allowed, has the app make it, and says what happened, for TbSortable and the data grid's rows,
+// within a list or to another list of their group. refused hears each move the app's CanMove turns down.
 internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer localizer, Action? refused = null)
 {
     private bool _moving;
@@ -113,6 +113,29 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
         {
             _moving = false;
         }
+    }
+
+    // Moves the item at from to slot at of another list of the group, as that list's CanMove decides, reads out that
+    // list's name with the item's place there, and has that list draw the item. True when the move was made.
+    public async Task<bool> TransferAsync(Func<IReadOnlyList<TItem>> items, int from, string? fromList,
+        IMoveList<TItem> to, int at, bool follow, Func<TItem, string> text, string? movedToList)
+    {
+        var before = items();
+        if (!to.TakesItems || from < 0 || from >= before.Count)
+        {
+            return false;
+        }
+
+        var item = before[from];
+        if (!await MoveAsync(items, from, fromList, () => to.MoveItems, at, to.ListId, to.CanMove, to.OnMove,
+            (moved, count) => string.Format(CultureInfo.CurrentCulture,
+                movedToList ?? localizer[TbStrings.SortableMovedToList], text(moved), at + 1, count, to.MoveLabel)))
+        {
+            return false;
+        }
+
+        await to.TookAsync(item, at, follow);
+        return true;
     }
 
     private static int LastSlot(IReadOnlyList<TItem> into, bool within) => within ? into.Count - 1 : into.Count;

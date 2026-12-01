@@ -3020,6 +3020,32 @@ public sealed class TbGridLocator(ILocator scope, ILocator grid)
     /// <see cref="MoveRowUpAsync"/> does.</summary>
     public Task MoveRowOutAsync(GridRowMatch row) => MoveTreeRowAsync(row, "out");
 
+    /// <summary>Moves the row <paramref name="row"/> matches to the end of the list labeled <paramref name="list"/>
+    /// in the grid's <c>MoveGroup</c>, a sortable list or another grid, through the row's handle's menu as a user
+    /// would, and waits for the app's answer. The row must be on the page shown. Throws when the rows can't move or no
+    /// other list in the group has that label.</summary>
+    public async Task MoveRowToListAsync(GridRowMatch row, string list)
+    {
+        var found = await FindRowAsync(row);
+        // A row that can't move has no place, which throws the reason.
+        await PlaceAsync(found);
+        await HandleMoves.ChooseListAsync(Root, Handle(found), row.Name, list);
+    }
+
+    /// <summary>Drags the row <paramref name="row"/> matches by its handle into the list labeled
+    /// <paramref name="list"/> in the grid's <c>MoveGroup</c>, a sortable list or another grid, onto the first half of
+    /// the item <paramref name="before"/> (in a grid, the row with a cell that reads it) to land just before it, or
+    /// past that list's last item when <paramref name="before"/> is null, and waits for the app's answer. The row must
+    /// be on the page shown. Throws when this grid's rows or the other list can't take part in the move, when no other
+    /// list in the group has that label, or when the item <paramref name="before"/> isn't there.</summary>
+    public async Task DragRowToListAsync(GridRowMatch row, string list, string? before = null)
+    {
+        var found = await FindRowAsync(row);
+        await PlaceAsync(found);
+        await HandleMoves.DragToListAsync(scope, Root, Root, Table.Locator(":scope > tbody[data-sortable]"),
+            Handle(found), row.Name, list, before);
+    }
+
     // The menu's items are found by their data-move, whatever the app's labels call them.
     private async Task MoveTreeRowAsync(GridRowMatch row, string step)
     {

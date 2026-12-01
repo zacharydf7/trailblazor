@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
@@ -34,6 +35,16 @@ internal static class MoveHandle
         MoveChoice Step(string text, int to) =>
             new(text, to < 0 || to >= count || to == index, args => moveTo(to, args));
     }
+
+    // The moves to each other list of the group, which take the item to the end of that list; a list that takes no
+    // items is offered turned off.
+    public static IReadOnlyList<MoveChoice> ListChoices<TItem>(IEnumerable<IMoveList<TItem>> peers,
+        SortableLabels labels, ITbLocalizer localizer, Func<IMoveList<TItem>, MouseEventArgs, Task> moveTo) =>
+    [
+        .. peers.Select(peer => new MoveChoice(string.Format(CultureInfo.CurrentCulture,
+            labels.MoveToList ?? localizer[TbStrings.SortableMoveToList], peer.MoveLabel), !peer.TakesItems,
+            args => moveTo(peer, args)) { List = peer.MoveLabel }),
+    ];
 
     // A handle whose menu offers the given moves, which are read as the menu draws its items.
     public static void AddMenu(RenderTreeBuilder builder, int sequence, string label, string? hint, bool disabled,

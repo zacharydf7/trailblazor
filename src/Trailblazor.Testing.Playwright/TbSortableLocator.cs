@@ -52,57 +52,17 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
     /// its group, through its handle's menu as a user would, and waits for the app's answer. Throws when either list
     /// is disabled or no other list in the group has that label.</summary>
     public Task MoveToListAsync(string item, string list) =>
-        HandleMoves.ChooseAsync(List, Handle(item), item, async menu =>
-        {
-            foreach (var choice in await menu.Locator("[role=menuitem][data-list]").AllAsync())
-            {
-                if (await choice.GetAttributeAsync("data-list") == list)
-                {
-                    return choice;
-                }
-            }
-
-            throw new InvalidOperationException($"\"{item}\" can't move to \"{list}\": no other list in its group has "
-                + "that label.");
-        });
+        HandleMoves.ChooseListAsync(List, Handle(item), item, list);
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle into the list labeled
-    /// <paramref name="list"/> in its group, onto the first half of the item <paramref name="before"/> to land just
-    /// before it, or onto the last half of that list's last item (onto the list itself when it's empty) when
-    /// <paramref name="before"/> is null, and waits for the app's answer. Throws when either list is disabled, when
-    /// no other list in its group has that label, or when the item <paramref name="before"/> isn't there.</summary>
-    public async Task DragToListAsync(string item, string list, string? before = null)
-    {
-        var other = new TbSortableLocator(scope, list);
-        if (await other.List.CountAsync() is var found and not 1)
-        {
-            throw new InvalidOperationException($"Expected one sortable list labeled \"{list}\", but found {found}.");
-        }
-
-        // Only another list of the item's group takes it.
-        var group = await List.GetAttributeAsync("data-group");
-        if (list == name || group is null || await other.List.GetAttributeAsync("data-group") != group)
-        {
-            throw new InvalidOperationException($"\"{item}\" can't move to \"{list}\", which isn't another list of its "
-                + "group.");
-        }
-
-        if (await other.List.Locator("xpath=..").EvaluateAsync<bool>(
-            "root => root.classList.contains('tb-sortable--disabled')"))
-        {
-            throw new InvalidOperationException($"\"{item}\" can't move to \"{list}\", because that list is disabled.");
-        }
-
-        if (before is not null && await other.Item(before).CountAsync() != 1)
-        {
-            throw new InvalidOperationException($"\"{list}\" has no item named \"{before}\".");
-        }
-
-        var (target, at) = before is not null ? (other.Item(before), 0.25f)
-            : await other.Items.CountAsync() > 0 ? (other.Items.Last, 0.75f) : (other.List, 0.5f);
-        await HandleMoves.DragOntoAsync(List.Locator("xpath=.."), List, Handle(item), target, at, alongSource: false,
-            answered: true, item);
-    }
+    /// <paramref name="list"/> in its group, a sortable list or a <c>TbDataGrid</c> with the same <c>MoveGroup</c>,
+    /// onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that reads it) to
+    /// land just before it, or onto the last half of that list's last item (onto the list itself when it's empty)
+    /// when <paramref name="before"/> is null, and waits for the app's answer. Throws when either list is disabled,
+    /// when no other list in its group has that label, or when the item <paramref name="before"/> isn't there.
+    /// </summary>
+    public Task DragToListAsync(string item, string list, string? before = null) => HandleMoves.DragToListAsync(scope,
+        List.Locator("xpath=.."), List, List, Handle(item), item, list, before);
 
     private async Task DragAsync(string item, string target, bool before) =>
         await HandleMoves.DragAsync(List.Locator("xpath=.."), List,
@@ -158,6 +118,73 @@ internal static class HandleMoves
             from = now;
         }
     }
+
+    // Opens the handle's menu, chooses the move to the list labeled label, and waits for the app's answer.
+    public static Task ChooseListAsync(ILocator answers, ILocator trigger, string name, string label) =>
+        ChooseAsync(answers, trigger, name, async menu =>
+        {
+            foreach (var choice in await menu.Locator("[role=menuitem][data-list]").AllAsync())
+            {
+                if (await choice.GetAttributeAsync("data-list") == label)
+                {
+                    return choice;
+                }
+            }
+
+            throw new InvalidOperationException($"\"{name}\" can't move to \"{label}\": no other list in its group "
+                + "has that label.");
+        });
+
+    // Drags the handle from the list from into the list labeled label in its group, a sortable list or a grid's body,
+    // before the item or row named before or past the last one, and waits for the app's answer.
+    public static async Task DragToListAsync(ILocator scope, ILocator ready, ILocator answers, ILocator from,
+        ILocator trigger, string name, string label, string? before)
+    {
+        var quoted = Quote(label);
+        var other = scope.Locator($"[data-part=list][data-sortable][aria-label={quoted}], "
+            + $"table[aria-label={quoted}] > tbody:is([data-sortable], [data-group])");
+        if (await other.CountAsync() is var found and not 1)
+        {
+            throw new InvalidOperationException($"Expected one sortable list or grid labeled \"{label}\", but found "
+                + $"{found}.");
+        }
+
+        // Only another list of the item's group takes it.
+        var group = await from.GetAttributeAsync("data-group");
+        if (await other.GetAttributeAsync("data-list-id") == await from.GetAttributeAsync("data-list-id")
+            || group is null || await other.GetAttributeAsync("data-group") != group)
+        {
+            throw new InvalidOperationException($"\"{name}\" can't move to \"{label}\", which isn't another list of "
+                + "its group.");
+        }
+
+        // A grid's body is marked sortable only while its rows can move, and takes rows only then.
+        if (await other.EvaluateAsync<bool>("list => !list.hasAttribute('data-sortable')"
+            + " || list.parentElement.classList.contains('tb-sortable--disabled')"))
+        {
+            throw new InvalidOperationException($"\"{name}\" can't move to \"{label}\", because that list is disabled, "
+                + "or that grid's rows can't move: it needs an OnMove and in-memory Items, and mustn't be sorted, "
+                + "filtered or grouped.");
+        }
+
+        const string items = ":scope > [data-part=item], :scope > tr[data-part=row]:not([data-new])";
+        var named = before is null ? null : TbSortableLocator.Named(other, ":scope > [data-part=item]", before)
+            .Or(other.Locator(":scope > tr[data-part=row]:not([data-new])").Filter(new()
+            {
+                Has = trigger.Page.Locator("td")
+                    .Filter(new() { HasTextRegex = new($"^\\s*{Regex.Escape(before)}\\s*$") }),
+            }));
+        if (named is not null && await named.CountAsync() != 1)
+        {
+            throw new InvalidOperationException($"\"{label}\" has no item named \"{before}\".");
+        }
+
+        var (target, at) = named is not null ? (named, 0.25f)
+            : await other.Locator(items).CountAsync() > 0 ? (other.Locator(items).Last, 0.75f) : (other, 0.5f);
+        await DragOntoAsync(ready, answers, trigger, target, at, alongSource: false, answered: true, name);
+    }
+
+    private static string Quote(string text) => $"\"{text.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"";
 
     // Opens the handle's menu, chooses the menu item that pick returns, and waits for the app's answer.
     public static async Task ChooseAsync(ILocator answers, ILocator trigger, string name,

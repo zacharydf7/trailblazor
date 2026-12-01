@@ -1,0 +1,32 @@
+@* Two grids with the same MoveGroup trade rows: a report moves from the new ones to the assigned ones and back. *@
+<TbStack Gap="4">
+    @foreach (var (id, label) in Grids)
+    {
+        <TbStack Gap="2">
+            <TbText TextStyle="TextStyle.Label">@label</TbText>
+            <TbDataGrid TItem="Report" Items="Reports(id)" AriaLabel="@label" KeySelector="report => report.Trail"
+                        MoveGroup="reports" MoveListId="@id" OnMove="Move" CanMove="CheckAsync" Size="Size.Small">
+                <TbColumn Field="report => report.Trail" />
+                <TbColumn Field="report => report.Problem" />
+            </TbDataGrid>
+        </TbStack>
+    }
+</TbStack>
+
+@code {
+    private static readonly (string Id, string Label)[] Grids = [("new", "New reports"), ("assigned", "Assigned")];
+    private readonly List<Report> _new = [new("Ridge loop", "Fallen tree"), new("Lake path", "Washed-out step")];
+    private readonly List<Report> _assigned = [new("Old mill trail", "Missing sign")];
+
+    // One handler serves both grids: FromList and ToList are their MoveListIds.
+    private void Move(SortableMove<Report> move) => move.ApplyBetween(Reports(move.FromList), Reports(move.ToList));
+
+    private List<Report> Reports(string? id) => id == "new" ? _new : _assigned;
+
+    // The grid a row goes to is the one asked: the crew takes two reports at a time.
+    private Task<MoveCheck> CheckAsync(SortableMove<Report> move) =>
+        Task.FromResult(move.ToList == "assigned" && move.FromList == "new" && _assigned.Count >= 2
+            ? MoveCheck.Refuse("The crew takes two reports at a time.") : MoveCheck.Allow);
+
+    private sealed record Report(string Trail, string Problem);
+}

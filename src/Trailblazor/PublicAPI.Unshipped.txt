@@ -9850,3 +9850,7 @@ override Trailblazor.ChartTooltipContext<TItem>.GetHashCode() -> int
 override Trailblazor.ChartTooltipContext<TItem>.ToString() -> string!
 static Trailblazor.ChartTooltipContext<TItem>.operator !=(Trailblazor.ChartTooltipContext<TItem>? left, Trailblazor.ChartTooltipContext<TItem>? right) -> bool
 static Trailblazor.ChartTooltipContext<TItem>.operator ==(Trailblazor.ChartTooltipContext<TItem>? left, Trailblazor.ChartTooltipContext<TItem>? right) -> bool
+Trailblazor.TbDataGrid<TItem>.MoveGroup.get -> string?
+Trailblazor.TbDataGrid<TItem>.MoveGroup.set -> void
+Trailblazor.TbDataGrid<TItem>.MoveListId.get -> string?
+Trailblazor.TbDataGrid<TItem>.MoveListId.set -> void

@@ -23,6 +23,7 @@ public partial class LabelsRuleTests
     private static readonly Dictionary<string, string> HandedIn = new()
     {
         ["SortableMoved"] = "ItemMover takes SortableLabels.Moved as moved",
+        ["SortableMovedToList"] = "ItemMover takes SortableLabels.MovedToList as movedToList",
         ["TextFieldCount"] = "FieldCount takes each field's Labels.Count as countLabel",
         ["TextFieldCountOfLimit"] = "FieldCount takes each field's Labels.CountOfLimit as countOfLimitLabel",
         ["TextFieldCharactersLeft"] = "FieldCount takes each field's Labels.CharactersLeft as label",

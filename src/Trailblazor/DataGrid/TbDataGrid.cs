@@ -191,7 +191,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     [Parameter]
     public Func<TItem, object>? KeySelector { get; set; }
 
-    /// <summary>Names the table for screen readers.</summary>
+    /// <summary>Names the table for screen readers. A <see cref="MoveGroup"/> requires it, and it then also names the
+    /// grid in the other lists' menus and in what is read out after a move to it.</summary>
     [Parameter]
     public string? AriaLabel { get; set; }
 
@@ -700,15 +701,38 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <summary>Lets the user reorder rows held in <see cref="Items"/>, by dragging a row's handle or with the arrow
     /// keys on it, while the grid isn't sorted or filtered. Raised with the move; apply it to the items, as
     /// <see cref="SortableMove{TItem}.ApplyTo"/> does, and the grid shows the new order. Each row's handle is a menu
-    /// with a script of its own, so give a grid of many rows a <see cref="PageSize"/>. A tree grid moves its rows with
-    /// <see cref="OnTreeMove"/> instead.</summary>
+    /// with a script of its own, so give a grid of many rows a <see cref="PageSize"/>. A move from another list of the
+    /// <see cref="MoveGroup"/> is raised here, on the grid it goes to; apply it to both with
+    /// <see cref="SortableMove{TItem}.ApplyBetween"/>. A tree grid moves its rows with <see cref="OnTreeMove"/>
+    /// instead.</summary>
     [Parameter]
     public EventCallback<SortableMove<TItem>> OnMove { get; set; }
 
     /// <summary>Asked while a row is dragged over a place and before a move is made. A refusal's reason shows beside
-    /// the drop and is read out.</summary>
+    /// the drop and is read out. A move from another list of the <see cref="MoveGroup"/> is checked here, on the grid
+    /// it goes to, and not on the list it leaves.</summary>
     [Parameter]
     public Func<SortableMove<TItem>, Task<MoveCheck>>? CanMove { get; set; }
+
+    /// <summary>A name shared with the <see cref="TbSortable{TItem}"/> lists and other grids that rows move between,
+    /// as a sortable's <see cref="TbSortable{TItem}.Group"/> is, such as an unassigned list beside an assigned grid. A
+    /// row moves to another list of the group by a drag or from its handle's menu, which lists the others. A move is
+    /// checked with <see cref="CanMove"/> and raised on <see cref="OnMove"/> of the list it goes to, not the one it
+    /// leaves, with <see cref="SortableMove{TItem}.FromList"/> and <see cref="SortableMove{TItem}.ToList"/> naming the
+    /// two; apply it to both with <see cref="SortableMove{TItem}.ApplyBetween"/>. The lists must have the same item
+    /// type. Needs a <see cref="MoveListId"/> and an <see cref="AriaLabel"/>, which names the grid in the other lists'
+    /// menus and in what is read out. Rows move to and from the grid only while they can move within it: with an
+    /// <see cref="OnMove"/> and <see cref="Items"/>, unsorted, unfiltered and ungrouped. A tree grid can't join one.
+    /// </summary>
+    [Parameter]
+    public string? MoveGroup { get; set; }
+
+    /// <summary>Names this grid in a move's <see cref="SortableMove{TItem}.FromList"/> and
+    /// <see cref="SortableMove{TItem}.ToList"/>, such as <c>"assigned"</c>, as a sortable's
+    /// <see cref="TbSortable{TItem}.ListId"/> does. Required with a <see cref="MoveGroup"/>, and unique within it. A
+    /// move within the grid names it as both ends.</summary>
+    [Parameter]
+    public string? MoveListId { get; set; }
 
     /// <summary>Lets the user move a tree grid's rows before, after or into other rows, by dragging a row's handle,
     /// with keys on it or from its menu, while the grid isn't sorted. Raised with what moved and where to, as a
@@ -737,7 +761,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// <c>filter</c>, <c>page</c>, <c>set_page_size</c>, <c>select</c>, <c>move</c>, <c>group</c>, <c>expand</c>,
     /// <c>collapse</c>, <c>edit</c>, <c>open_detail</c>, <c>close_detail</c>, <c>export_csv</c>,
     /// <c>export_excel</c> or <c>export_pdf</c> each time the user does one, and <c>refuse</c> each time
-    /// <see cref="CanMove"/> or <see cref="CanTreeMove"/> refuses a row move. A <see cref="DataProvider"/> that fails
+    /// <see cref="CanMove"/>, <see cref="CanTreeMove"/>, or the <c>CanMove</c> of another list of the
+    /// <see cref="MoveGroup"/> that a row goes to refuses a row move. A <see cref="DataProvider"/> that fails
     /// to load the rows is counted in <c>trailblazor.control.failed</c> as <c>load</c>, and a failed export as
     /// <c>export</c>, and each call for the rows shown runs in a span from the <c>Trailblazor</c> source and is timed in
     /// <c>trailblazor.load.duration</c>. Which column,
@@ -1027,6 +1052,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 $"{nameof(Height)} or {nameof(Fill)}, and no {nameof(PageSize)}.");
         }
 
+        JoinMoveGroup();
         if (!ReferenceEquals(Sorts, _sortsFromParent))
         {
             _sortsFromParent = Sorts;
@@ -1924,7 +1950,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private async Task AttachReorderAsync()
     {
         _moveEvents = DotNetObjectReference.Create(new SortableEvents(DispatchExceptionAsync, OnRowDragOverAsync,
-            OnRowDropAsync, OnRowKeyAsync, onTreeDragOver: OnTreeRowDragOverAsync, onTreeDrop: OnTreeRowDropAsync)
+            OnRowDropAsync, OnRowKeyAsync, OnRowDragOverListAsync, OnRowDropListAsync,
+            onTreeDragOver: OnTreeRowDragOverAsync, onTreeDrop: OnTreeRowDropAsync)
             { Name = () => AriaLabel });
         // A grid marked ready before its rows could move isn't ready again until they can.
         if (_handle is not null && !_createdWaitingForReorder)
@@ -1985,7 +2012,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     private Task<MoveCheck> OnRowDragOverAsync(string id, string targetId, bool before) =>
         CanReorder && ItemMover<TItem>.DropIndex(AllIndexOf(id), AllIndexOf(targetId), before) is { } to
-            ? Mover.CheckAsync(AllItems, AllIndexOf(id), to, CanMove, list: null) : Task.FromResult(new MoveCheck(false));
+            ? Mover.CheckAsync(AllItems, AllIndexOf(id), to, CanMove, MoveListId)
+            : Task.FromResult(new MoveCheck(false));
 
     private Task OnRowDropAsync(string id, string targetId, bool before) =>
         ItemMover<TItem>.DropIndex(AllIndexOf(id), AllIndexOf(targetId), before) is { } to
@@ -2006,14 +2034,19 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     {
         if (!CanReorder || from < 0
             || !await Mover.MoveAsync(() => AllItems, from, to, CanMove, OnMove, LabelOf, Labels.RowHandles.Moved,
-                list: null))
+                MoveListId))
         {
             return;
         }
 
-        var moved = AllItems[to];
-
         Telemetry.Used(TelemetryName, "move", input);
+        await ShowMovedRowAsync(AllItems[to], to, follow: input == "keyboard");
+    }
+
+    // Goes to the page of the row that moved to index to and draws the rows again; with follow, keeps focus on the
+    // row's handle.
+    private async Task ShowMovedRowAsync(TItem moved, int to, bool follow)
+    {
         var page = _pageSize is { } size ? to / size + 1 : 1;
         if (page != _page)
         {
@@ -2023,12 +2056,18 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         await RefreshAsync();
-        if (input == "keyboard" && Virtualize && _handle is not null)
+        // A row chosen from a menu, or one from another list, isn't drawn until the next render.
+        if (follow)
+        {
+            await NextRenderAsync();
+        }
+
+        if (follow && Virtualize && _handle is not null)
         {
             await _handle.InvokeVoidAsync("scrollToRow", IdOf(moved), to);
         }
 
-        if (input == "keyboard" && _reorder is not null)
+        if (follow && _reorder is not null)
         {
             await _reorder.InvokeVoidAsync("focusHandle", IdOf(moved));
         }
@@ -3487,6 +3526,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        MoveGroups.Leave(_joinedGroup, this);
         _keepsPrerendered?.Dispose();
         _load?.Cancel();
         _exporting.Cancel();

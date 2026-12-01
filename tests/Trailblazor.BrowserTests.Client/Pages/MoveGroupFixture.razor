@@ -1,0 +1,62 @@
+@page "/move-group"
+
+@* A sortable list and two grids that share a move group, side by side. Done starts empty, and Assigned refuses
+   Fill water. Below them, a list and an empty virtualized grid share a group of their own. *@
+<div style="display: flex; gap: 1rem; align-items: flex-start; padding: 1rem">
+    <section style="inline-size: 14rem">
+        <TbSortable TItem="Chore" Items="_unassigned" Label="Unassigned" Group="crew" ListId="unassigned"
+                    ItemLabel="chore => chore.Name" KeySelector="chore => chore.Name" OnMove="Move"
+                    CanMove="CheckAsync">
+            <ItemTemplate>@context.Name</ItemTemplate>
+        </TbSortable>
+    </section>
+    @foreach (var (id, label) in Grids)
+    {
+        <section style="inline-size: 16rem">
+            <TbDataGrid TItem="Chore" Items="Chores(id)" AriaLabel="@label" KeySelector="chore => chore.Name"
+                        MoveGroup="crew" MoveListId="@id" OnMove="Move" CanMove="CheckAsync">
+                <TbColumn Field="chore => chore.Name" />
+            </TbDataGrid>
+        </section>
+    }
+</div>
+<div style="display: flex; gap: 1rem; align-items: flex-start; padding: 1rem">
+    <section style="inline-size: 14rem">
+        <TbSortable TItem="Chore" Items="_spare" Label="Spare" Group="spare" ListId="spare"
+                    ItemLabel="chore => chore.Name" KeySelector="chore => chore.Name" OnMove="Move">
+            <ItemTemplate>@context.Name</ItemTemplate>
+        </TbSortable>
+    </section>
+    <section style="inline-size: 16rem">
+        <TbDataGrid TItem="Chore" Items="_later" AriaLabel="Later" KeySelector="chore => chore.Name" MoveGroup="spare"
+                    MoveListId="later" OnMove="Move" Virtualize Height="10rem">
+            <TbColumn Field="chore => chore.Name" />
+        </TbDataGrid>
+    </section>
+</div>
+
+@code {
+    private static readonly (string Id, string Label)[] Grids = [("assigned", "Assigned"), ("done", "Done")];
+    private readonly List<Chore> _unassigned = [new("Pack food"), new("Check weather"), new("Fill water")];
+    private readonly List<Chore> _assigned = [new("Book campsite"), new("Buy maps")];
+    private readonly List<Chore> _done = [];
+    private readonly List<Chore> _spare = [new("Sharpen saws")];
+    private readonly List<Chore> _later = [];
+
+    public sealed record Chore(string Name);
+
+    private List<Chore> Chores(string? id) => id switch
+    {
+        "unassigned" => _unassigned,
+        "assigned" => _assigned,
+        "spare" => _spare,
+        "later" => _later,
+        _ => _done,
+    };
+
+    private void Move(SortableMove<Chore> move) => move.ApplyBetween(Chores(move.FromList), Chores(move.ToList));
+
+    private static Task<MoveCheck> CheckAsync(SortableMove<Chore> move) =>
+        Task.FromResult(move.Item.Name == "Fill water" && move.ToList == "assigned"
+            ? MoveCheck.Refuse("Fill water needs a lead first.") : MoveCheck.Allow);
+}

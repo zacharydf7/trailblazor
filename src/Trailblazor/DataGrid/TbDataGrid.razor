@@ -335,7 +335,8 @@
                     @NewRows
                 </tbody>
             }
-            <tbody @ref="_body" data-sortable="@(HasMoveHandles ? "" : null)"
+            <tbody @ref="_body" data-sortable="@(HasMoveHandles ? "" : null)" data-group="@MoveGroup"
+                   data-list-id="@MoveListId"
                    data-move-positions="@(CanMoveTreeRows ? TreeMovePositions.ToAttribute() : null)">
                 @if (!Virtualize)
                 {
@@ -683,7 +684,8 @@
                     @((RenderFragment)(handle => MoveHandle.Add(handle, 0,
                         Format(Labels.RowHandles.Handle, TbStrings.SortableHandle, label ?? LabelOf(item)), at,
                         _total, disabled: false, Labels.RowHandles, Localizer,
-                        (to, args) => MoveRowAsync(item, to, args.Detail > 0 ? "pointer" : "keyboard"))))
+                        (to, args) => MoveRowAsync(item, to, args.Detail > 0 ? "pointer" : "keyboard"),
+                        MoveGroup is null ? null : () => MoveTargets(item))))
                 </td>
             }
             else if (CanMoveTreeRows)

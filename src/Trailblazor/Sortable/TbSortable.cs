@@ -9,7 +9,7 @@ namespace Trailblazor;
 /// The list doesn't move items itself: <see cref="OnMove"/> asks the app to, and <see cref="CanMove"/> can
 /// refuse.</summary>
 /// <typeparam name="TItem">The type of the items.</typeparam>
-public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupMember
+public sealed partial class TbSortable<TItem> : TbComponentBase, IMoveList<TItem>
 {
     private readonly KeyIds _ids = new();
     private ElementReference _list;
@@ -71,7 +71,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
 
     /// <summary>A name shared by the lists an item can move between, such as a board's columns. An item moves to another
     /// list in its group by a drag, by Left or Right on its handle, or from its handle's menu, and
-    /// <see cref="ListId"/> tells the lists apart in <see cref="OnMove"/>. The lists must have the same item type.
+    /// <see cref="ListId"/> tells the lists apart in <see cref="OnMove"/>. A <see cref="TbDataGrid{TItem}"/> with the
+    /// same <see cref="TbDataGrid{TItem}.MoveGroup"/> is one of the lists too. The lists must have the same item type.
     /// </summary>
     [Parameter]
     public string? Group { get; set; }
@@ -167,27 +168,9 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
                 + $"{nameof(ListId)}, which names it in moves between the group's lists.");
         }
 
-        if (Group is not null
-            && Groups.Lists<ISortableGroupMember>(Group).Any(list => list != this && list.ListId == ListId))
-        {
-            throw new InvalidOperationException($"{nameof(TbSortable<TItem>)} \"{ListId}\" shares its {nameof(ListId)} "
-                + $"with another list of the group \"{Group}\"; give each list its own.");
-        }
-
-        if (Group != _joined)
-        {
-            if (_joined is not null)
-            {
-                Groups.Leave(_joined, this);
-            }
-
-            if (Group is not null)
-            {
-                Groups.Join(Group, this);
-            }
-
-            _joined = Group;
-        }
+        _joined = Groups.Rejoin(_joined, Group, this, () => new InvalidOperationException(
+            $"{nameof(TbSortable<TItem>)} \"{ListId}\" shares its {nameof(ListId)} with another list of the group "
+            + $"\"{Group}\"; give each list its own."));
     }
 
     /// <inheritdoc />
@@ -283,11 +266,11 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
     }
 
     // A move from a key or the handle's menu keeps focus on the item, so it's held before the move draws its new place.
-    private void Hold(int from, TbSortable<TItem> list)
+    private void Hold(int from)
     {
         if (from >= 0 && from < Items.Count)
         {
-            list._held = KeyOf(Items[from]);
+            _held = KeyOf(Items[from]);
         }
     }
 
@@ -310,22 +293,37 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
 
     private string TextOf(TItem item) => ItemLabel?.Invoke(item) ?? item?.ToString() ?? "";
 
-    // The other lists of this list's group that take its items.
-    private IEnumerable<TbSortable<TItem>> Peers =>
-        Group is null ? [] : Groups.Lists<TbSortable<TItem>>(Group).Where(list => list != this);
+    // The other lists of this list's group that take its items, data grids included.
+    private IEnumerable<IMoveList<TItem>> Peers => Groups.Peers(Group, this);
 
-    private TbSortable<TItem>? Peer(string listId) => Peers.FirstOrDefault(list => list.ListId == listId);
+    private IMoveList<TItem>? Peer(string listId) => Peers.FirstOrDefault(list => list.ListId == listId);
+
+    string IMoveList<TItem>.MoveLabel => Label;
+
+    bool IMoveList<TItem>.TakesItems => !Disabled;
+
+    IReadOnlyList<TItem> IMoveList<TItem>.MoveItems => Items;
 
     // Where an item dropped before or after the target lands in this list, or at its end with no target.
-    private int? SlotOf(string? targetId, bool before) =>
+    int? IMoveList<TItem>.SlotOf(string? targetId, bool before) =>
         targetId is null ? Items.Count : IndexOf(targetId) is >= 0 and var index ? index + (before ? 0 : 1) : null;
 
+    // An item that came by a key or a menu keeps focus, so it's held, and drawn even when it's out of view.
+    Task IMoveList<TItem>.TookAsync(TItem item, int at, bool follow)
+    {
+        if (follow)
+        {
+            _held = KeyOf(item);
+            FocusHeldAfterRender();
+        }
+
+        return Task.CompletedTask;
+    }
+
     // The handle's menu offers each other list of the group, and choosing one moves the item to the end of that list.
-    private IReadOnlyList<MoveChoice> MoveTargets(TItem item) => [.. Peers.Select(peer => new MoveChoice(
-        string.Format(CultureInfo.CurrentCulture, Labels.MoveToList ?? Localizer[TbStrings.SortableMoveToList],
-            peer.Label), peer.Disabled,
-        args => UserTransferAsync(IndexOf(IdOf(item)), peer, peer.Items.Count,
-            args.Detail > 0 ? "pointer" : "keyboard", follow: true)) { List = peer.Label })];
+    private IReadOnlyList<MoveChoice> MoveTargets(TItem item) => MoveHandle.ListChoices(Peers, Labels, Localizer,
+        (peer, args) => UserTransferAsync(IndexOf(IdOf(item)), peer, peer.MoveItems.Count,
+            args.Detail > 0 ? "pointer" : "keyboard", follow: true));
 
     // A plain column's handle takes the hint MoveHandle gives every handle.
     private string? HandleHint => Group is not null ? Labels.GroupHint ?? Labels.Hint
@@ -348,8 +346,8 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
             ? UserMoveAsync(index, to, "keyboard", follow: true) : Task.CompletedTask;
 
     private Task<MoveCheck> OnDragOverListAsync(string id, string listId, string? targetId, bool before) =>
-        !Disabled && Peer(listId) is { Disabled: false } peer && peer.SlotOf(targetId, before) is { } to
-            ? ItemMover<TItem>.CheckAsync(Items, IndexOf(id), ListId, peer.Items, to, peer.ListId, peer.CanMove)
+        !Disabled && Peer(listId) is { TakesItems: true } peer && peer.SlotOf(targetId, before) is { } to
+            ? ItemMover<TItem>.CheckAsync(Items, IndexOf(id), ListId, peer.MoveItems, to, peer.ListId, peer.CanMove)
             : Task.FromResult(new MoveCheck(false));
 
     private Task OnDropListAsync(string id, string listId, string? targetId, bool before) =>
@@ -360,33 +358,22 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
     // the end of a shorter one.
     private Task OnListKeyAsync(string id, string listId) =>
         IndexOf(id) is >= 0 and var index && Peer(listId) is { } peer
-            ? UserTransferAsync(index, peer, Math.Min(index, peer.Items.Count), "keyboard", follow: true)
+            ? UserTransferAsync(index, peer, Math.Min(index, peer.MoveItems.Count), "keyboard", follow: true)
             : Task.CompletedTask;
 
-    private async Task UserTransferAsync(int from, TbSortable<TItem> peer, int to, string input, bool follow)
+    private async Task UserTransferAsync(int from, IMoveList<TItem> peer, int to, string input, bool follow)
     {
         try
         {
-            if (follow)
-            {
-                Hold(from, peer);
-            }
-
             _refused = false;
-            if (Disabled || peer.Disabled || !await Mover.MoveAsync(() => Items, from, ListId, () => peer.Items, to,
-                peer.ListId, peer.CanMove, peer.OnMove, (item, count) => string.Format(CultureInfo.CurrentCulture,
-                    Labels.MovedToList ?? Localizer[TbStrings.SortableMovedToList], TextOf(item), to + 1, count,
-                    peer.Label)))
+            if (Disabled
+                || !await Mover.TransferAsync(() => Items, from, ListId, peer, to, follow, TextOf, Labels.MovedToList))
             {
                 CountRefusal();
                 return;
             }
 
             Telemetry.Used(TelemetryName, "move", input);
-            if (follow)
-            {
-                peer.FocusHeldAfterRender();
-            }
         }
         finally
         {
@@ -406,7 +393,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
         {
             if (follow)
             {
-                Hold(from, this);
+                Hold(from);
             }
 
             _refused = false;
@@ -472,10 +459,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, ISortableGroupM
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
-        if (_joined is not null)
-        {
-            Groups.Leave(_joined, this);
-        }
+        Groups.Leave(_joined, this);
 
         if (_handle is not null)
         {

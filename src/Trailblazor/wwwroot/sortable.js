@@ -21,8 +21,11 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         return null;
     }
 
-    const root = list.closest('.tb-sortable, .tb-data-grid') ?? list;
-    const items = (of = list) => [...of.children].filter(item => item.matches(itemSelector));
+    const rootOf = element => element.closest('.tb-sortable, .tb-data-grid') ?? element;
+    const root = rootOf(list);
+    // Another list of the group may be a sortable list or a grid's body, whose items are its rows.
+    const items = (of = list) => [...of.children]
+        .filter(item => item.matches(of === list ? itemSelector : '[data-part="item"], tr[data-part="row"]'));
     // The lists of this list's group, which an item can move between, in the order they appear.
     const group = list.dataset.group;
     const groupLists = () => group ? [...list.ownerDocument.querySelectorAll('[data-sortable]')]
@@ -72,7 +75,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
             delete element.dataset.drop;
             delete element.dataset.dropRefused;
         });
-        for (const box of [reason(), over?.list && reason(over.list.closest('.tb-sortable'))]) {
+        for (const box of [reason(), over?.list && reason(rootOf(over.list))]) {
             if (box) {
                 hideReason(box);
             }
@@ -134,7 +137,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         }
 
         const all = items(other);
-        const target = (item?.matches(itemSelector) ? item : null) ?? (onBothAxes(other) ? nearest(other, event)
+        const target = (item && all.includes(item) ? item : null) ?? (onBothAxes(other) ? nearest(other, event)
             : all.find(each => beforeMiddle(other, each, event)) ?? all.at(-1)) ?? null;
         const before = !!target && beforeMiddle(other, target, event);
         if (over?.list === other && over.item === target && over.before === before) {
@@ -148,7 +151,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         callDotNet(events, 'OnDragOverList', source.dataset.key, other.dataset.listId, target?.dataset.key ?? null,
             before).then(check => {
             if (over === current && check && !check.allowed) {
-                showRefusal(marked, check.reason, other.closest('.tb-sortable'));
+                showRefusal(marked, check.reason, rootOf(other));
             }
         });
     };
@@ -220,12 +223,13 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
         callDotNet(events, 'OnKey', item.dataset.key, key);
     };
     // Left and Right move the item to the list before or after this one in its group, the other way around in
-    // right-to-left text, and in a row Up and Down do. They're heard before the menu's own keys too.
+    // right-to-left text, and in a row Up and Down do. They're heard before the menu's own keys too. A grid's rows
+    // move to the other lists from their handles' menus, since a grid's Left and Right go between cells.
     const onSideKeyDown = event => {
         const item = ownItem(event.target.closest?.('[data-part="handle"] [data-part="trigger"]'));
         const keys = inRow(list) ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
-        if (!item || !group || !keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey
-            || event.shiftKey) {
+        if (!item || !group || root !== list.closest('.tb-sortable') || !keys.includes(event.key) || event.altKey
+            || event.ctrlKey || event.metaKey || event.shiftKey) {
             return;
         }
 

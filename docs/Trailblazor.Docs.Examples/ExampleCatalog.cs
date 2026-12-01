@@ -7742,6 +7742,12 @@ public static class ExampleCatalog
                     + "`CanMove` of the list the item goes to; here, Hiked refuses a trail that hasn't been planned. "
                     + "An empty list that shares a group keeps room for one item and has a dashed outline, so it "
                     + "shows where an item can be dropped.", typeof(SortableGroupExample)),
+                new("with-grid", "With a data grid", "A [data grid](components/data-grid#move-group) whose `MoveGroup` "
+                    + "is the list's `Group` takes part like another list, so a job moves between the open list and "
+                    + "the crew's grid here. Drag it across, press Left or Right on a list item's handle, or choose "
+                    + "the other list from a handle's menu. The grid's `MoveListId` names it in `FromList` and "
+                    + "`ToList`, so the same `OnMove` applies every move, and the grid's `CanMove` keeps the crew to "
+                    + "ten hours. The list and the grid must have the same item type.", typeof(SortableGridExample)),
                 new("row", "In a row", "`Row` lays the items out side by side, such as each day's stops here or a "
                     + "strip of photos. Left and Right move an item one place in reading order, mirrored in "
                     + "right-to-left text, and in a `Group` Up and Down move it to the previous or next list. A drag "
@@ -7772,8 +7778,8 @@ public static class ExampleCatalog
                 new(["Up", "Down"], "Moves the item one place, and focus stays on the handle.")
                     { When = "On a handle in a column" },
                 new(["Left", "Right"], "Moves the item to the same place in the previous or next list of its "
-                    + "`Group`, or to the end of a shorter one, and focus follows it.")
-                    { When = "On a handle in a column" },
+                    + "`Group`, or to the end of a shorter one, and focus follows it. A data grid with that "
+                    + "`MoveGroup` is one of the lists.") { When = "On a handle in a column" },
                 new(["Left", "Right"], "Moves the item one place back or on in reading order, and focus stays on the "
                     + "handle.") { When = "On a handle in a `Row`" },
                 new(["Up", "Down"], "Moves the item to the same place in the previous or next list of its `Group`, "
@@ -7857,7 +7863,8 @@ public static class ExampleCatalog
                     + "for the app's answer. In a `Row`, they drop on the half of the item that comes first or last in "
                     + "reading order, so they work in right-to-left pages too.",
                 "Between lists, `MoveToListAsync(\"Ridge loop\", \"Planned\")` moves an item through its handle's "
-                    + "menu, and `DragToListAsync` drags it there.",
+                    + "menu, and `DragToListAsync` drags it there. Either takes a data grid's label too, and "
+                    + "`DragToListAsync`'s `before` then names the row by a cell's text.",
                 "The helpers name an item by `ItemLabel`, or by its text when the list has none, so give a list "
                     + "whose items hold a field an `ItemLabel`.",
                 "`ItemsAsync()`, or `Items` in bUnit, reads the items' names in order, and leaves out the "
@@ -17134,7 +17141,8 @@ public static class ExampleCatalog
                 "For items nested inside each other, use a [tree view](components/tree-view), or a "
                     + "[tree grid](components/tree-grid) when they share columns of data.",
             ],
-            Related = ["table", "list", "tree-view", "tree-grid", "pagination", "context-menu", "query-builder"],
+            Related = ["table", "list", "tree-view", "tree-grid", "pagination", "context-menu", "query-builder",
+                "sortable"],
             Pattern = new("table", "https://www.w3.org/WAI/ARIA/apg/patterns/table/"),
             Sections =
             [
@@ -17604,6 +17612,15 @@ public static class ExampleCatalog
                     + "moves its rows with `OnTreeMove` instead, as [Move rows](components/tree-grid#move-rows) "
                     + "shows.",
                     typeof(DataGridReorderExample)),
+                new("move-group", "Move rows between grids", "Grids with the same `MoveGroup` trade rows, as "
+                    + "[sortable lists](components/sortable#with-grid) with that `Group` do, and a sortable list can "
+                    + "join them. Drag a row's handle onto the other grid, or choose Move to and the grid's name from "
+                    + "the handle's menu, which moves the row to the end of that grid. `MoveListId` names each grid "
+                    + "in a move's `FromList` and `ToList`, so one `OnMove` applies every move with "
+                    + "`ApplyBetween(from, to)`. The move goes to the `CanMove` and `OnMove` of the grid it goes to; "
+                    + "here, Assigned takes two reports at a time. Rows move between grids only while each can reorder "
+                    + "its own.",
+                    typeof(DataGridMoveGroupExample)),
                 new("labels", "Built-in text", "`Labels` replaces every word the grid itself shows and reads out, "
                     + "such as the header checkbox's name, the page size list's label and the count of rows shown. Its "
                     + "`RowHandles` words the row handles and `Comparisons` names the filter menus' comparisons. "
@@ -17746,13 +17763,17 @@ public static class ExampleCatalog
                 new(["Up", "Down"], "Moves the row up or down, and focus stays on the handle.")
                     { When = "On a row's move handle" },
                 new(["Home", "End"], "Moves the row to the start or end.") { When = "On a row's move handle" },
-                new(["Enter", "Space"], "Opens its menu of moves.") { When = "On a row's move handle" },
+                new(["Enter", "Space"], "Opens its menu of moves, which with a `MoveGroup` ends with Move to each "
+                    + "other list of the group.") { When = "On a row's move handle" },
+                new(["Left", "Right"], "Stay with the grid, and don't move the row to another list of its "
+                    + "`MoveGroup` as a sortable list's handle does.") { When = "On a row's move handle" },
                 new(["Escape"], "Cancels a drag.") { When = "On a row's move handle" },
             ],
             Labeling =
             [
                 "It is a native `table` named by `AriaLabel`, with a header cell for each column, so screen readers "
-                    + "read each cell with its column.",
+                    + "read each cell with its column. A `MoveGroup` requires `AriaLabel`, which then also names the "
+                    + "grid in the other lists' menus and in what is read out after a move to it.",
                 "The search field is named \"Search\", or `Labels.Search`. The name is a hidden label, which is "
                     + "enough because the same text shows in the field as its placeholder.",
                 "With `OnRowDelete`, or `Deletable` in a grid that edits in batches, each row's Delete button is "
@@ -17837,6 +17858,9 @@ public static class ExampleCatalog
                     + "`Labels.Empty` to what should be read out.",
                 "A failed export reads \"Couldn't export the rows.\", or `Labels.ExportFailed`, and the rows shown "
                     + "stay as they were.",
+                "A row moved to another list of its `MoveGroup` is read out with that list's name and its place "
+                    + "there, such as \"Lake path moved to Assigned, position 2 of 2.\" "
+                    + "(`Labels.RowHandles.MovedToList`), or why that list refused it.",
                 "An edit's error shows under its field and is read out.",
                 "Each move of a row is read out with its new position, and so is the reason `CanMove` refuses one.",
                 "Resizing a column with the keys reads out the column, its width and the keys, such as \"Resizing "
@@ -17945,6 +17969,8 @@ public static class ExampleCatalog
                     + "a cell too, as [Clicking a row](components/data-grid#row-click) shows.",
                 "Set `RowLabel` when a row's first column doesn't say which row it is, so its checkbox, move handle "
                     + "and Delete button can.",
+                "Give each list of a `MoveGroup` its own label, since the other lists' menus and the testing "
+                    + "helpers name a list by it.",
                 "Ask before a delete that can't be undone, or offer Undo after it, as "
                     + "[Confirm and delete](recipes/confirm-and-delete) shows; Delete on a cell deletes at once.",
                 "Give a new row's item its `KeySelector` key in `NewItem` or `OnRowAdd`, so focus can follow the row "
@@ -17995,7 +18021,8 @@ public static class ExampleCatalog
                     + "`LoadChildren` with `Virtualize`; `Virtualize` with a `DetailTemplate`, with a "
                     + "`PageSize`, or with no `Height` or `Fill`; and `Virtualize` or `VirtualizeColumns` with a "
                     + "`StackBelow` above `Xs`. Build warning [TB013](guides/analyzers#rules) reports them in markup. "
-                    + "For a virtualized grid's details, see "
+                    + "A `MoveGroup` throws too without a `MoveListId` or an `AriaLabel`, on a tree grid, or with a "
+                    + "`MoveListId` that another list of the group already uses. For a virtualized grid's details, see "
                     + "[Details of virtual rows](components/data-grid#virtual-details).")
                     { Pitfall = true },
                 new("Rows that don't come back from JSON as they went in aren't kept under a `PrerenderKey`: "
@@ -18110,7 +18137,7 @@ public static class ExampleCatalog
                 new("select", "The cell that holds a row's checkbox or radio, and its header cell."),
                 new("order", "The header cell of the column that holds the rows' drag handles."),
                 new("handle", "A row's drag handle."),
-                new("drop-reason", "The reason shown while a dragged row is held over a place it may not go."),
+                new("drop-reason", "The reason shown while a dragged row or item is held over a place it may not go."),
                 new("loading", "The row shown while rows load and there are none yet: its message, or "
                     + "`LoadingContent` with the message kept for screen readers."),
                 new("empty", "The message shown when there are no rows."),
@@ -18228,6 +18255,9 @@ public static class ExampleCatalog
                 "With `OnMove`, `page.Tb().Grid(\"Route stops\").MoveRowAsync(\"Trailhead\", 2)` moves a row "
                     + "through its handle's menu, straight to either end or a place at a time.",
                 "With `OnMove`, `DragRowBeforeAsync` and `DragRowAfterAsync` drag a row onto another row.",
+                "With a `MoveGroup`, `MoveRowToListAsync(\"Lake path\", \"Assigned\")` moves a row to the end of "
+                    + "another grid or sortable list of the group through its handle's menu, and "
+                    + "`DragRowToListAsync` drags it there, before the item or row its `before` names.",
                 "Rows that can move carry `data-index`, their place among all the rows.",
                 "`ResizeColumnAsync(\"Region\", 200)` resizes the Region column to 200 pixels: in Playwright by "
                     + "dragging its edge and waiting until the grid keeps the width and `StateChanged` has run; in "
@@ -18333,6 +18363,8 @@ public static class ExampleCatalog
                     + "which is deleted only once the changes are saved, `add` counts each press of Add row, and "
                     + "`delete` also counts removing an added row. A paste into a grid that edits a cell at a time "
                     + "counts `paste`, and `edit` once the cell is saved.",
+                "A row moved to another list of its `MoveGroup` counts `move` on the grid it left, and one that list's "
+                    + "`CanMove` refuses counts `refuse` on that grid too.",
                 "A page `ScrollToAsync` moves to, or a group it opens, isn't counted, and which column, filter "
                     + "value, page, group, rows or width were used, what was searched for, what value an edit saved, "
                     + "or what text was pasted, is never recorded.",

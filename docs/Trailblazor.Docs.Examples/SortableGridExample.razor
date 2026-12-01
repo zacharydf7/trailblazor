@@ -1,0 +1,37 @@
+@* A list of open jobs and a grid of the crew's jobs share a group, so a job moves from either to the other. *@
+<TbStack Row Gap="4" Wrap Align="Align.Start">
+    <TbStack Gap="2" Style="inline-size: 14rem">
+        <TbText TextStyle="TextStyle.Label">Open jobs</TbText>
+        <TbSortable TItem="Job" Items="_open" Label="Open jobs" Group="jobs" ListId="open"
+                    ItemLabel="job => job.Title" KeySelector="job => job.Title" OnMove="Move" CanMove="CheckAsync">
+            <ItemTemplate>@context.Title</ItemTemplate>
+            <EmptyContent>No open jobs</EmptyContent>
+        </TbSortable>
+    </TbStack>
+    <TbStack Gap="2" Style="inline-size: min(100%, 22rem)">
+        <TbText TextStyle="TextStyle.Label">Crew's jobs</TbText>
+        <TbDataGrid TItem="Job" Items="_crew" AriaLabel="Crew's jobs" KeySelector="job => job.Title"
+                    MoveGroup="jobs" MoveListId="crew" OnMove="Move" CanMove="CheckAsync" Size="Size.Small">
+            <TbColumn Field="job => job.Title" Title="Job" />
+            <TbColumn Field="job => job.Hours" Title="Hours" />
+        </TbDataGrid>
+    </TbStack>
+</TbStack>
+
+@code {
+    private readonly List<Job> _open = [new("Clear the creek crossing", 3), new("Paint the trail blazes", 2)];
+    private readonly List<Job> _crew = [new("Repair the footbridge", 6), new("Restock the ranger hut", 1)];
+
+    // One handler serves both: FromList and ToList are the list's ListId and the grid's MoveListId.
+    private void Move(SortableMove<Job> move) => move.ApplyBetween(Jobs(move.FromList), Jobs(move.ToList));
+
+    private List<Job> Jobs(string? id) => id == "open" ? _open : _crew;
+
+    // The list or grid a job goes to is the one asked: the crew takes no more than ten hours.
+    private Task<MoveCheck> CheckAsync(SortableMove<Job> move) =>
+        Task.FromResult(move.ToList == "crew" && move.FromList != "crew"
+            && _crew.Sum(job => job.Hours) + move.Item.Hours > 10
+                ? MoveCheck.Refuse("The crew has no more than ten hours.") : MoveCheck.Allow);
+
+    private sealed record Job(string Title, int Hours);
+}
