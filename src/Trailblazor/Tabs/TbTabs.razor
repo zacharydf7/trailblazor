@@ -50,6 +50,7 @@
                     aria-keyshortcuts="@WithTheirs(tab, "aria-keyshortcuts", ShortcutsOf(tab))"
                     aria-describedby="@WithTheirs(tab, "aria-describedby", HintsOf(tab))"
                     data-ready="@(RendererInfo.IsInteractive ? "" : null)"
+                    data-clicks="@(RendererInfo.IsInteractive ? tab.Clicks : null)" data-tb-telemetry="@tab.TimedName"
                     class="@ClassNames.Join("tb-tabs__tab", Classes?.Tab, tab.HeaderClass)"
                     @onclick="_click.For(tab)">@tab.HeaderContent</button>
         }
@@ -707,6 +708,7 @@
         finally
         {
             _answered++;
+            tab.Clicks++;
         }
     }
 

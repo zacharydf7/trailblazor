@@ -330,7 +330,7 @@ public static class ExampleCatalog
         + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the exception's type. "
         + TimedClicks;
 
-    // What the browser times for a labeled button or menu item, when the app asks.
+    // What the browser times for a labeled control, when the app asks.
     private const string TimedClicks = "With `TelemetrySettings.TimeInteractions` on, the browser also times each "
         + "click on a control with a `TelemetryName`, from the click to the first paint after the app has handled it, "
         + "in `trailblazor.interaction.duration`; see [Interaction times](guides/telemetry#interaction-times).";
@@ -5185,8 +5185,9 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, how long a ribbon button's `OnClick` took is recorded in "
                     + "`trailblazor.handler.duration` with the action `click`. One that throws also counts in "
                     + "`trailblazor.control.failed` with the action `click`, and both carry `error.type`, the "
-                    + "exception's type. " + TimedClicks + " A control chosen by its key tip isn't timed, since the "
-                    + "key tip clicks it from a script.",
+                    + "exception's type. " + TimedClicks + " A control chosen by its key tip is timed as a keyboard "
+                    + "click.",
+                "A `TbRibbonTab` with a `TelemetryName` is timed as a tab is, under `TbTab`.",
             ],
         },
         new("toolbar", "Toolbar", ExampleCategory.Actions,
@@ -7599,6 +7600,8 @@ public static class ExampleCatalog
                     + "renders, `trailblazor.control.used` for each click or toggle, and `trailblazor.control.used` "
                     + "with `trailblazor.action` `remove` when it is removed. Leave the `TelemetryName` off chips that "
                     + "only show something.",
+                TimedClicks + " A click on the chip or its remove button is timed, but not a removal with Delete or "
+                    + "Backspace, nor a chip that only links.",
             ],
         },
         new("list", "List", ExampleCategory.Content,
@@ -13387,6 +13390,10 @@ public static class ExampleCatalog
                     + "`TelemetryName` counts one use instead, with `trailblazor.action` `select_all` for Ctrl+A or "
                     + "`select_range` for Shift+click, Shift+Up, Shift+Down, Shift+Home, Shift+End or Shift+Space. Its "
                     + "`trailblazor.input` says whether the pointer or the keys chose the options.",
+                "With `TelemetrySettings.TimeInteractions` on, the browser also times each choice in a "
+                    + "single-selection list box with a `TelemetryName`, by a click or a key, from the click or key to "
+                    + "the first paint after the app has handled it, in `trailblazor.interaction.duration`; a multiple "
+                    + "list box isn't timed. See [Interaction times](guides/telemetry#interaction-times).",
             ],
         },
         new("transfer-list", "Transfer list", ExampleCategory.Inputs,
@@ -16443,7 +16450,8 @@ public static class ExampleCatalog
                     + "and `data-reorderable` with `Reorderable` once the page is interactive. In `Text` and "
                     + "`Outlined` tabs, where the browser supports anchor positioning, its `::after` is the selected "
                     + "tab's line."),
-                new("tab", "One tab. While a tab is dragged, it and the tabs' root have `data-dragging`, and the tab "
+                new("tab", "One tab, with `data-clicks` counting its clicks and close-mark clicks once the app has "
+                    + "handled them. While a tab is dragged, it and the tabs' root have `data-dragging`, and the tab "
                     + "it would land beside has `data-drop`, `before` or `after`."),
                 new("tab-anchor", "A hidden marker that keeps a tab's place when tabs move."),
                 new("icon", "A tab's icon."),
@@ -16517,6 +16525,8 @@ public static class ExampleCatalog
                     + "`trailblazor.action` `close` when the user closes it, or `refuse` when the user chooses it "
                     + "and `CanChange` refuses, or `move` when the user moves it, with `trailblazor.input` `pointer` "
                     + "for a drag or `keyboard` for its keys.",
+                TimedClicks + " A click on a tab or its close mark is timed under `TbTab`, but a tab the arrow keys "
+                    + "select, or one closed or moved with keys, isn't, since no click reaches it.",
             ],
         },
         new("accordion", "Accordion", ExampleCategory.Navigation,

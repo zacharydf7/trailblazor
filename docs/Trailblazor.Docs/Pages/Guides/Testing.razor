@@ -1576,8 +1576,10 @@
                         <td>
                             <code>data-clicks</code> to change on the <code>TbButton</code>, <code>TbIconButton</code>
                             or <code>TbLink</code>; it counts the clicks whose <code>OnClick</code> has finished. A
-                            handler that awaits a dialog's answer finishes only once the dialog is answered, so also end
-                            the wait when a dialog opens, as the helpers do. The helpers that press a component's own
+                            tab's header counts its clicks and close-mark clicks the same way, once the tabs' callbacks
+                            and its <code>OnClick</code> or <code>OnClose</code> have finished. A handler that awaits a
+                            dialog's answer finishes only once the dialog is answered, so also end the wait when a
+                            dialog opens, as the helpers do. The helpers that press a component's own
                             button wait this way too: an alert's or banner's close, an insert divider, a popconfirm's
                             buttons, a viewport's zoom buttons, a toolbar button, a toggle item, a carousel's Next and
                             Previous, and a signature pad's Undo and Clear.
@@ -1599,9 +1601,12 @@
                             drops it has handled rather than changes: a double-click adds three, and keys aren't counted.
                             A chip counts its clicks and removals, and a list item with an <code>OnClick</code> its
                             clicks, once the app's handlers have finished; a chip or item that only links somewhere has
-                            no count. An accordion item's header and a nav group's button count their toggles once
-                            <code>ExpandedChanged</code> has run, and a stepper counts each step click and each Back, Next
-                            or Finish press it handles, refused ones too, once the form check, <code>CanChange</code>,
+                            no count. A click on a chip's remove button, or Delete or Backspace, while an earlier
+                            <code>OnRemove</code> runs counts at once, so Playwright's <code>RemoveAsync</code> then
+                            returns at once. An accordion item's header and a nav group's button count their toggles
+                            once <code>ExpandedChanged</code> has run, and a stepper counts each step click and each
+                            Back, Next or Finish press it handles, refused ones too, once the form check,
+                            <code>CanChange</code>,
                             and <code>ActiveKeyChanged</code> or <code>OnFinish</code> have run. A carousel's picker counts the picks that move the
                             slides once <code>ActiveIndexChanged</code> has run, a hotkey's marker counts its
                             presses once <code>OnPress</code> has run, and an in-place editor counts each save and

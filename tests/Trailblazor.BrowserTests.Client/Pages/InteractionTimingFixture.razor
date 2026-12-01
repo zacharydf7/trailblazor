@@ -5,8 +5,11 @@
 @inject IMeterFactory Meters
 
 @* A labeled button and an unlabeled one, a labeled button whose handler answers after 300 ms, one that turns off
-   with a reason for the 300 ms, a menu item that answers after a second and one that answers at once, and each click
-   time this app's Trailblazor meter records, as an app's own OpenTelemetry setup would hear it. *@
+   with a reason for the 300 ms, a menu item that answers after a second and one that answers at once, a tab, a chip
+   and a list box each labeled with a 300 ms handler beside an unlabeled one, tabs that can be dragged with a labeled
+   tab that answers after a second, a link menu item and a ribbon button with a key tip, each labeled with a 300 ms
+   handler, and each click time this app's
+   Trailblazor meter records, as an app's own OpenTelemetry setup would hear it. *@
 <TbButton TelemetryName="save-draft" OnClick="() => _saves++">Save</TbButton>
 <TbButton OnClick="() => _saves++">Publish</TbButton>
 <TbButton TelemetryName="slow-save" OnClick="SaveSlowlyAsync">Save slowly</TbButton>
@@ -17,6 +20,38 @@
     <TbMenuItem TelemetryName="slow-archive" OnClick="ArchiveAsync">Archive</TbMenuItem>
     <TbMenuItem TelemetryName="quick-note" OnClick="() => _saves++">Note</TbMenuItem>
 </TbMenu>
+<TbTabs AriaLabel="Sections">
+    <TbTab Text="Overview" OnClick="() => _saves++" />
+    <TbTab Text="Billing" TelemetryName="billing-tab" OnClick="SaveSlowlyAsync" />
+</TbTabs>
+<TbChip Text="Open trails" TelemetryName="filter-open" OnClick="SaveSlowlyAsync" />
+<TbChip Text="Closed trails" OnClick="() => _saves++" />
+<TbListBox TValue="string" Label="Trail" TelemetryName="trail-list" Value="_trail" ValueChanged="ChooseTrailAsync">
+    <TbOption Value="@("Ridge loop")">Ridge loop</TbOption>
+    <TbOption Value="@("Creek path")">Creek path</TbOption>
+    <TbOption Value="@("Summit spur")">Summit spur</TbOption>
+    <TbOption Value="@("Lake shore")">Lake shore</TbOption>
+</TbListBox>
+<TbListBox TValue="string" Label="Region" Value="_region" ValueChanged="ChooseRegion">
+    <TbOption Value="@("North")">North</TbOption>
+    <TbOption Value="@("South")">South</TbOption>
+</TbListBox>
+<TbTabs AriaLabel="Stages" Reorderable OnReorder="(TabMove move) => { }">
+    <TbTab Text="Idea" />
+    <TbTab Text="Draft" TelemetryName="draft-stage" OnClick="ArchiveAsync" />
+</TbTabs>
+<TbMenu Label="Links">
+    <TbMenuItem TelemetryName="notes-link" Href="interaction-timing#notes" OnClick="SaveSlowlyAsync">
+        Read the notes
+    </TbMenuItem>
+</TbMenu>
+<TbRibbon AriaLabel="Journal">
+    <TbRibbonTab Title="Home" KeyTip="H">
+        <TbRibbonGroup Label="Entry">
+            <TbRibbonButton Label="New entry" KeyTip="N" TelemetryName="new-entry" OnClick="SaveSlowlyAsync" />
+        </TbRibbonGroup>
+    </TbRibbonTab>
+</TbRibbon>
 <output aria-label="Saves">@_saves</output>
 <ul aria-label="Click times">
     @foreach (var time in _times)
@@ -30,6 +65,8 @@
     private readonly List<string> _times = [];
     private int _saves;
     private bool _savingOnce;
+    private string? _trail;
+    private string? _region;
 
     protected override void OnInitialized()
     {
@@ -64,6 +101,19 @@
     private async Task SaveSlowlyAsync()
     {
         await Task.Delay(300);
+        _saves++;
+    }
+
+    private async Task ChooseTrailAsync(string? trail)
+    {
+        await Task.Delay(300);
+        _trail = trail;
+        _saves++;
+    }
+
+    private void ChooseRegion(string? region)
+    {
+        _region = region;
         _saves++;
     }
 

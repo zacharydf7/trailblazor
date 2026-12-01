@@ -12,15 +12,16 @@
                  Disabled ? "tb-chip--disabled" : null, Class)">
     @if (Href is not null && !Disabled)
     {
-        <a href="@Href" data-part="action" class="tb-chip__action" @onclick="LinkClick" @onkeydown="OnKeyDownAsync">
+        <a href="@Href" data-part="action" class="tb-chip__action" data-tb-telemetry="@TimedName" @onclick="LinkClick"
+           @onkeydown="OnKeyDownAsync">
             @Content
         </a>
     }
     else if (Toggles || OnClick.HasDelegate)
     {
         <button type="button" data-part="action" class="tb-chip__action" disabled="@Disabled"
-                aria-pressed="@(Toggles ? (Selected ? "true" : "false") : null)" @onclick="OnActionClickAsync"
-                @onkeydown="OnKeyDownAsync">
+                aria-pressed="@(Toggles ? (Selected ? "true" : "false") : null)" data-tb-telemetry="@TimedName"
+                @onclick="OnActionClickAsync" @onkeydown="OnKeyDownAsync">
             @Content
         </button>
     }
@@ -31,7 +32,7 @@
     @if (OnRemove.HasDelegate)
     {
         <button type="button" data-part="remove" class="tb-chip__remove" disabled="@Disabled"
-                aria-label="@RemoveName" @onclick="RemoveAsync"
+                aria-label="@RemoveName" data-tb-telemetry="@TimedName" @onclick="RemoveAsync"
                 @onkeydown="OnKeyDownAsync">
             <TbIcon Icon="BuiltInIcons.Close" Size="Size.Small" />
         </button>
@@ -158,6 +159,11 @@
     // A chip that only links has no handlers for a test to wait for, so it has no count.
     private bool OnlyLinks => Href is not null && !OnClick.HasDelegate && !OnRemove.HasDelegate;
 
+    // The browser times a click by data-commits, which only an interactive chip with a handler shows, and a disabled
+    // chip's buttons can't be clicked.
+    private string? TimedName => !RendererInfo.IsInteractive || Disabled || OnlyLinks ? null
+        : Telemetry.Timed(TelemetryName);
+
     // An empty callback leaves the link without a handler, so a plain link chip's clicks stay in the browser. A link
     // chip with an OnClick or OnRemove has a count, so its link clicks go through the handler to be counted.
     private EventCallback<MouseEventArgs> LinkClick => TelemetryName is null && OnlyLinks ? OnClick
@@ -207,9 +213,11 @@
     // In a group, focus moves to the chip that takes this one's place, instead of falling back to the page.
     private async Task RemoveAsync()
     {
-        // A second click on the remove button while an async OnRemove runs mustn't ask again.
+        // A second click on the remove button while an async OnRemove runs mustn't ask again, but counts as answered,
+        // as a busy button's ignored click does, so the browser times the first click until both are answered.
         if (_removing)
         {
+            _commits++;
             return;
         }
 

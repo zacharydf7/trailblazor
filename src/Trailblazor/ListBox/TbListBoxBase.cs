@@ -78,6 +78,10 @@ public abstract partial class TbListBoxBase<[DynamicallyAccessedMembers(Dynamica
 
     private protected abstract string? FormatItem(object? item);
 
+    // The browser times a click on an option, or the key its script clicks one for, by the field's data-commits. A
+    // disabled or read-only list box chooses nothing, and a multiple one's ranges move that count without a click.
+    private string? TimedName => Multiple || Disabled || ReadOnly ? null : Telemetry.Timed(TelemetryName);
+
     // A disabled listbox stays focusable so screen readers can find it; FocusAsync leaves it alone.
     /// <inheritdoc />
     public override ValueTask FocusAsync(bool preventScroll = false) =>

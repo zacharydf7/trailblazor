@@ -1,7 +1,9 @@
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { swallowedClicks } from '../Trailblazor.Primitives/pointer-drag.js';
 
-// Times each click on a control marked data-tb-telemetry, from the click to the first paint after the app has handled
-// it, and sends the times to .NET in batches. On Interactive Server the time holds the round trip and the render.
+// Times each click on a control marked data-tb-telemetry, or the key a script clicks it for, from the click or key to
+// the first paint after the app has handled it, and sends the times to .NET in batches. On Interactive Server the
+// time holds the round trip and the render.
 const batchSize = 20;
 const flushDelay = 10_000;
 const mostWaiting = 20;
@@ -13,15 +15,25 @@ let batch = [];
 let flushTimer = 0;
 // A hidden page doesn't paint, so a click that waited across a hide isn't timed.
 let hides = 0;
+// The key the user pressed, which is still being handled while its eventPhase isn't 0.
+let pressed = null;
 
-// The counter a click raises once it's handled: data-clicks on a button, or data-commits on the menu of an item that
-// runs a handler. Only Blazor's render of the app's answer changes it; Trailblazor's own scripts change the page
-// sooner, such as when a menu closes.
+// The counter a click raises once it's handled: data-clicks on a button or a tab, or data-commits on the menu of an
+// item that runs a handler, on a chip for its buttons and link, or on a list box's field for its options. Only
+// Blazor's render of the app's answer changes it; Trailblazor's own scripts change the page sooner, such as when a
+// menu closes.
 const counterOf = target => {
     const item = target.closest?.('[role^="menuitem"]');
     if (item) {
         // A submenu's trigger only opens it, and a disabled item runs nothing.
         return item.matches('[aria-haspopup], [aria-disabled="true"]') ? null : item.closest('[data-commits]');
+    }
+
+    // A chip that only links counts nothing, and a disabled option runs nothing.
+    const owner = target.closest?.('.tb-chip :is(button, a), .tb-listbox [role="option"]:not([aria-disabled="true"])')
+        ?.closest('.tb-chip, .tb-field');
+    if (owner) {
+        return owner.hasAttribute('data-commits') ? owner : null;
     }
 
     return target.closest?.('[data-clicks]');
@@ -31,8 +43,9 @@ const countOf = counter => counter.getAttribute('data-clicks') ?? counter.getAtt
 // Each click that reaches the handler adds one to the counter, so a click is answered once the counter has gone up by
 // the clicks it stands for, or once the counter leaves the page, as when the app removes the control.
 const changes = new MutationObserver(() => {
-    const answered = waiting.filter(click => !click.counter.isConnected
-        || Number(countOf(click.counter)) - Number(click.count) >= click.needed);
+    waiting = waiting.filter(click => !swallowedClicks.has(click.event));
+    const answered = waiting.filter(click => !click.counter.isConnected || Number(countOf(click.counter))
+        - Number(click.count) >= 1 + click.more.filter(more => !swallowedClicks.has(more)).length);
     if (answered.length === 0) {
         return;
     }
@@ -61,6 +74,7 @@ export function watch(target, longestMilliseconds) {
     // Heard on the window, ahead of Blazor's listener on the document, since WebAssembly can change the page while it
     // handles the click.
     window.addEventListener('click', clicked, true);
+    window.addEventListener('keydown', keyPressed, true);
     document.addEventListener('visibilitychange', visibilityChanged);
     return {
         dispose: () => {
@@ -74,6 +88,7 @@ export function watch(target, longestMilliseconds) {
 
 function stop() {
     window.removeEventListener('click', clicked, true);
+    window.removeEventListener('keydown', keyPressed, true);
     document.removeEventListener('visibilitychange', visibilityChanged);
     changes.disconnect();
     clearTimeout(flushTimer);
@@ -81,29 +96,46 @@ function stop() {
     listener = null;
     waiting = [];
     batch = [];
+    pressed = null;
+}
+
+function keyPressed(event) {
+    if (event.isTrusted) {
+        pressed = event;
+    }
 }
 
 function clicked(event) {
     const counter = counterOf(event.target);
     // A click whose handler still runs, or that its control never answers, stops waiting once it's too late to time.
-    waiting = waiting.filter(click => event.timeStamp - click.start <= longest);
-    // Which answer belongs to which click can't be told apart, so any click while another waits on the same counter,
-    // timed or not, makes the earlier one wait for both, as when a busy button ignores the second click.
+    // A click that ended a drag never reached the app.
+    waiting = waiting.filter(click => !swallowedClicks.has(click.event) && event.timeStamp - click.start <= longest);
+    // A script's click is timed only from the key it stands for, as when a list box clicks the option an arrow key
+    // reaches. A click in a panel's own window reaches this page only as a copy, so it isn't timed.
+    const key = !event.isTrusted && pressed?.eventPhase ? pressed : null;
     const earlier = counter && waiting.find(click => click.counter === counter);
-    if (earlier) {
-        earlier.needed++;
+    // A held key's repeats click option after option, which would time the first click for as long as the hold, so
+    // the click waiting on the same counter is dropped and a repeat isn't timed.
+    if (key?.repeat) {
+        waiting = waiting.filter(click => click !== earlier);
         return;
     }
 
-    // A script's click isn't timed, nor is one in a panel's own window, which reaches this page only as a copy.
+    // Which answer belongs to which click can't be told apart, so any click while another waits on the same counter,
+    // timed or not, makes the earlier one wait for both, as when a busy button ignores the second click.
+    if (earlier) {
+        earlier.more.push(event);
+        return;
+    }
+
     const control = event.target.closest?.('[data-tb-telemetry]');
-    if (!event.isTrusted || !control || !counter?.contains(control) || waiting.length >= mostWaiting) {
+    if (!(event.isTrusted || key) || !control || !counter?.contains(control) || waiting.length >= mostWaiting) {
         return;
     }
 
     // A click the keyboard made, with Enter or Space, has a click count of 0.
-    waiting.push({ name: control.dataset.tbTelemetry, keyboard: event.detail === 0, start: event.timeStamp, hides,
-        counter, count: countOf(counter), needed: 1 });
+    waiting.push({ name: control.dataset.tbTelemetry, keyboard: key !== null || event.detail === 0,
+        start: (key ?? event).timeStamp, hides, counter, count: countOf(counter), more: [], event });
     changes.observe(document.body,
         { subtree: true, childList: true, attributes: true, attributeFilter: ['data-clicks', 'data-commits'] });
 }

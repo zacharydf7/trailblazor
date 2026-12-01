@@ -45,7 +45,7 @@ internal sealed class TabHeader : ComponentBase
             builder.AddAttribute(8, "data-part", "close");
             builder.AddAttribute(9, "aria-hidden", "true");
             builder.AddAttribute(10, "class", ClassNames.Join("tb-tabs__close", classes?.Close));
-            builder.AddAttribute(11, "onclick", EventCallback.Factory.Create(this, Tab.CloseAsync));
+            builder.AddAttribute(11, "onclick", EventCallback.Factory.Create(this, Tab.CloseClickedAsync));
             builder.AddEventStopPropagationAttribute(12, "onclick", true);
             builder.OpenComponent<TbIcon>(13);
             builder.AddComponentParameter(14, nameof(TbIcon.Icon), BuiltInIcons.Close);

@@ -14,6 +14,9 @@ const scrollSpeed = 0.4;
 // The most time one step makes up for, so a stalled page doesn't leap past what the user was aiming for.
 const longestStep = 50;
 
+// The clicks that ended a drag, which never reach the app, so the script that times clicks can drop them.
+export const swallowedClicks = new WeakSet();
+
 export function createPointerDrag(container, { itemSelector, ignoreSelector = null, ownsPress = target => true,
     scrolls = true, scrollsSideways = () => false, scrollsDown = () => true, onStart, onMove, onDrop, onCancel }) {
     let pending = null;
@@ -179,6 +182,7 @@ export function createPointerDrag(container, { itemSelector, ignoreSelector = nu
     const onClick = event => {
         if (justDragged) {
             justDragged = false;
+            swallowedClicks.add(event);
             event.stopPropagation();
         }
     };

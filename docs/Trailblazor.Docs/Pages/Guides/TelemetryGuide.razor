@@ -616,8 +616,9 @@
             <code>trailblazor.handler.duration</code> times your handler, but not all of what people wait for. On
             Interactive Server a click also goes to the server and back, and the page has to render and paint. Turn
             on <code>TimeInteractions</code>, and the browser times each click on a labeled button, icon button,
-            floating action button or menu item, from the click to the first paint after your handler has finished
-            and Blazor has rendered its answer, much as the browser's own Interaction to Next Paint (INP) does. The
+            floating action button, menu item, tab or chip, and each choice in a labeled single-selection list box, by
+            a click or a key, from the click or key to the first paint after your handler has finished and Blazor has
+            rendered its answer, much as the browser's own Interaction to Next Paint (INP) does. The
             times go in <code>trailblazor.interaction.duration</code>, in seconds, and its buckets have boundaries at
             INP's 200 ms and 500 ms, where a response stops being good and then becomes poor.
         </TbText>
@@ -626,8 +627,9 @@
         <ul class="docs-notes">
             <li>
                 Each time carries the name, the component, the action <code>click</code>,
-                <code>trailblazor.input</code> (<code>pointer</code>, or <code>keyboard</code> for Enter, Space or an
-                assistive technology's click) and <code>trailblazor.render_mode</code>: <code>server</code>,
+                <code>trailblazor.input</code> (<code>pointer</code>, or <code>keyboard</code> for Enter, Space, an
+                assistive technology's click or a key that a component's script clicks for, such as an arrow key in a
+                list box) and <code>trailblazor.render_mode</code>: <code>server</code>,
                 <code>webassembly</code> or <code>webview</code>, so the round trip to the server shows beside a render
                 in the browser.
             </li>
@@ -658,9 +660,9 @@
         <ul>
             <li>Off, which is the default: no script loads, and the markup carries no mark.</li>
             <li>
-                On: each labeled button and menu item carries <code>data-tb-telemetry</code> with its name. The page
-                has one click listener, and a labeled click watches its button's or menu's count of finished clicks
-                until it changes, then waits one animation frame: a few microseconds of script for each click.
+                On: each labeled control it times carries <code>data-tb-telemetry</code> with its name. The page has
+                one click listener and one key listener, and a labeled click watches its control's count of finished
+                clicks until it changes, then waits one animation frame: a few microseconds of script for each click.
             </li>
             <li>
                 The times go to .NET in batches of up to 20: when 20 are waiting, 10 seconds after the first of them,
@@ -672,9 +674,10 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Limits</TbText>
         <ul class="docs-notes">
             <li>
-                The time ends at the render that finishes the click, when the button's <code>data-clicks</code> or the
-                menu's <code>data-commits</code> changes, which only Blazor's render of the app's answer does, or when
-                the button or menu leaves the page, as when the app removes it or goes to another page.
+                The time ends at the render that finishes the click, when the count of finished clicks changes:
+                <code>data-clicks</code> on a button or a tab, or <code>data-commits</code> on a menu, a chip or a list
+                box's field. Only Blazor's render of the app's answer changes it. The time also ends when the control
+                leaves the page, as when the app removes it or goes to another page.
             </li>
             <li>
                 A spinner, a menu closing in the browser or any other change to the page doesn't end it, so a handler
@@ -690,18 +693,26 @@
                 recorded.
             </li>
             <li>
-                A second click on the same button or menu while the first is still being handled, such as one a busy
-                button ignores, isn't timed, and the first one's time runs until both have been handled. When the
-                second one's handler is no slower, that adds at most the gap between the clicks.
+                A second click on the same button, tab, chip, menu or list box while the first is still being handled,
+                such as one a busy button ignores, isn't timed, and the first one's time runs until both have been
+                handled. When the second one's handler is no slower, that adds at most the gap between the clicks.
             </li>
-            <li>A click on a disabled button or menu item isn't timed.</li>
+            <li>
+                Delete or Backspace on a chip while a click on it is still being handled raises the same
+                <code>data-commits</code> count, so the click's time can end when the removal is handled instead.
+            </li>
+            <li>
+                A key held down isn't timed: each repeat chooses the next option in a list box, so a time for the first
+                press would last as long as the hold.
+            </li>
+            <li>A click on a disabled control, or a choice in a read-only list box, isn't timed.</li>
             <li>
                 The time ends once the browser has painted the frame; the screen can show it one frame later, about
                 16 ms at 60 Hz.
             </li>
             <li>
-                In every browser, the time starts at the click event's own timestamp, so it includes any wait for a
-                busy page.
+                In every browser, the time starts at the timestamp of the click event, or of the key for a click a
+                component's script makes for it, so it includes any wait for a busy page.
             </li>
             <li>
                 Trailblazor doesn't use the Event Timing API that INP is built on: its entries end at the first paint
@@ -712,9 +723,13 @@
                 to about 33 ms instead of 16.
             </li>
             <li>
-                Only clicks are timed, by pointer, Enter or Space. A click a script makes isn't timed, so neither is a
-                ribbon control chosen by its key tip or a menu item with an <code>Href</code> chosen with Space, and
-                neither is a click in a dock panel that shows in a browser window of its own.
+                Only clicks are timed: by pointer, Enter or Space, or by a component's script for a key the user
+                pressed, such as an arrow key in a list box, Space on a menu item with an <code>Href</code> or a
+                ribbon key tip, which is timed from the key. A click a script makes is timed only while that key is
+                still being handled; any other script click isn't timed, and neither is a click in a dock panel that
+                shows in a browser window of its own, or the click that ends a drag, which never reaches the app. Keys
+                that act without a click aren't timed either, such as the arrow keys between tabs or Delete on a chip,
+                and a multiple list box isn't timed, since its ranges reach the app without a click.
             </li>
             <li>
                 The last batch is sent as the page is hidden. When the page is closing, it can lose the race with the
@@ -947,7 +962,7 @@
             "`trailblazor.handler.duration` by name, `trailblazor.control.failed` with the action `click` by "
             + "`error.type`, and in traces, Blazor's event spans by `trailblazor.telemetry_name`."),
         new("Perceived speed", "How long do people wait for a click to show?",
-            "The buttons and menu items people wait on, with `TimeInteractions` on.",
+            "The buttons, menu items, tabs, chips and list boxes people wait on, with `TimeInteractions` on.",
             "`trailblazor.interaction.duration` by name at the 75th percentile, split by "
             + "`trailblazor.render_mode`: the clicks to speed up first, and what the trip to the server adds."),
         new("Accessibility", "How many people choose by keyboard, and close dialogs with Escape?",

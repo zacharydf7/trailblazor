@@ -136,6 +136,26 @@
         return Tabs!.CloseAsync(this);
     }
 
+    // The header's clicks whose handlers have finished, shown as data-clicks.
+    internal int Clicks { get; set; }
+
+    // The browser times a click by data-clicks, which only an interactive tab shows; a disabled tab can't be clicked.
+    internal string? TimedName => !RendererInfo.IsInteractive || Disabled ? null : Telemetry.Timed(TelemetryName);
+
+    // A click on the close mark counts as one of the header's, even one ignored while an earlier close runs.
+    internal async Task CloseClickedAsync()
+    {
+        try
+        {
+            await CloseAsync();
+        }
+        finally
+        {
+            Clicks++;
+            Tabs!.Refresh();
+        }
+    }
+
     private bool IsSelected => Tabs!.ActiveTab == this;
 
     internal void CountUse(string? action = null, string? input = null) => Telemetry.Used(TelemetryName, action, input);

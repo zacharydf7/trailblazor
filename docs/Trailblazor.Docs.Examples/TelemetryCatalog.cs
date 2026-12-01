@@ -96,10 +96,11 @@ public static class TelemetryCatalog
             + "click to the paint after the app had handled it.",
             [.. CommonTags, ActionTag, InputTag, RenderModeTag],
             "Only when the app turns on TelemetrySettings.TimeInteractions. A button, icon button, floating action "
-            + "button or menu item with a TelemetryName is clicked, by pointer or keyboard, in a toolbar, a ribbon or "
-            + "an overflow menu too, and the first paint after the app has handled it, or after the button or menu "
-            + "leaves the page, as when the app removes it or goes to another page, comes within 10 seconds of the "
-            + "click: the seconds from the click to that paint, with the action click, the input pointer or "
+            + "button, menu item, tab or chip with a TelemetryName is clicked, by pointer or keyboard, in a toolbar, a "
+            + "ribbon or an overflow menu too, or a single-selection list box with one has an option chosen by a click "
+            + "or a key, and the first paint after the app has handled it, or after the control or menu leaves the "
+            + "page, as when the app removes it or goes to another page, comes within 10 seconds of the click or key: "
+            + "the seconds from the click or key to that paint, with the action click, the input pointer or "
             + "keyboard, and the render mode server, webassembly or webview. The browser sends the times in batches, "
             + "so they arrive up to 10 seconds late. A click that waits longer, or while the page is hidden, isn't "
             + "recorded.",
@@ -155,7 +156,7 @@ public static class TelemetryCatalog
         new("choose_system", "Choose the device's theme in a theme picker."),
         new("clear", "Empty a signature pad."),
         new("click", "Run a button's or a menu item's OnClick, in trailblazor.handler.duration and when it throws, or "
-            + "click it, in trailblazor.interaction.duration."),
+            + "click a labeled control, or choose a list box's option, in trailblazor.interaction.duration."),
         new("close", "Close an alert, a banner, an overlay, a tab, an app shell's drawer or a dock manager's panel."),
         new("close_detail", "Close a data grid row's detail."),
         new("collapse", "Collapse an accordion item, a navigation group, a tree item, a grid's group or row, a kanban "
