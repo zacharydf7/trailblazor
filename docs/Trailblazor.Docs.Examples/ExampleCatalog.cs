@@ -17429,7 +17429,10 @@ public static class ExampleCatalog
                     + "view are drawn, so the grid can hold thousands of rows without pages. `ScrollToAsync` scrolls "
                     + "to any row held in memory. With a `DataProvider`, rows load as they scroll into view, or, "
                     + "with `Groups`, as their group opens (see [Virtual groups from a server]"
-                    + "(components/data-grid#virtual-groups)), and `ScrollToAsync` finds only a loaded row. `ScrollToAsync`, and with `CellNavigation` Ctrl+Home, "
+                    + "(components/data-grid#virtual-groups)). A tree grid's top rows load all at once, and each "
+                    + "row's children load as it opens (see [Virtual rows from a provider]"
+                    + "(components/tree-grid#virtual-provider-rows)). `ScrollToAsync` finds only a loaded row. "
+                    + "`ScrollToAsync`, and with `CellNavigation` Ctrl+Home, "
                     + "Ctrl+End, Page Up and Page Down, reach a row even when rows are taller than the grid's `Size` "
                     + "sets, such as with `--tb-data-grid-row-height` or text that wraps.",
                     typeof(DataGridVirtualExample)),
@@ -17630,7 +17633,8 @@ public static class ExampleCatalog
                     + "filter, search or query clears `AllMatching`, since it no longer says which rows are shown. "
                     + "Without "
                     + "`AllMatching`, the box selects only the page's rows, and a virtualized grid with a "
-                    + "`DataProvider` has none.", typeof(DataGridSelectMatchingExample)),
+                    + "`DataProvider` has none, unless it's a tree grid, whose box selects the rows shown.",
+                    typeof(DataGridSelectMatchingExample)),
                 new("server-groups", "Groups from a server", "A `DataProvider` can group the rows itself, so the "
                     + "rows group without all of them loading. With `Groups` set, the grid asks for the top-level "
                     + "groups, each a `GridGroup` with its value and row count, and they start closed. Opening one "
@@ -17738,7 +17742,7 @@ public static class ExampleCatalog
                     { When = "With cell navigation and `SelectionMode.Multiple`" },
                 new(["Ctrl+A", "Cmd+A"], "Selects the same rows as the header's checkbox: every row on the page, or "
                     + "with `AllMatching`, every matching row. A virtualized grid with a `DataProvider` and no "
-                    + "`AllMatching` leaves these keys to the browser.")
+                    + "`AllMatching`, except a tree grid's, leaves these keys to the browser.")
                     { When = "With cell navigation and `SelectionMode.Multiple`" },
                 new(["Tab"], "Reaches the grid once, and then the controls in any open details.")
                     { When = "With cell navigation" },
@@ -18092,8 +18096,7 @@ public static class ExampleCatalog
                 new("Some setups throw as the grid renders: `Items` with a `DataProvider`; a `ChildrenSelector` "
                     + "with a `LoadChildren` or a `DataProvider`; a "
                     + "`ChildrenSelector` or `LoadChildren` with `Groups` or `OnMove`, or with `Items` and a "
-                    + "`PageSize`; a `DataProvider` and "
-                    + "`LoadChildren` with `Virtualize`; `Virtualize` with a `DetailTemplate`, with a "
+                    + "`PageSize`; `Virtualize` with a `DetailTemplate`, with a "
                     + "`PageSize`, or with no `Height` or `Fill`; and `Virtualize` or `VirtualizeColumns` with a "
                     + "`StackBelow` above `Xs`. Build warning [TB013](guides/analyzers#rules) reports them in markup. "
                     + "A `MoveGroup` throws too without a `MoveListId` or an `AriaLabel`, on a tree grid, or with a "
@@ -18509,10 +18512,21 @@ public static class ExampleCatalog
                     + "provider sorts and filters the top rows and gives them a page at a time with a `PageSize`, and "
                     + "each row's children load as it opens, under it on its page. Filters go to the provider, so they "
                     + "pick the top rows and leave the children as they loaded; the grid sorts the children among "
-                    + "their siblings. Totals and the row count are the provider's, for its top rows, and "
-                    + "`ScrollToAsync` reaches only rows on the page whose parents are open. An export lists every top "
-                    + "row with the children loaded under it, and the rows can't be virtualized.",
+                    + "their siblings. Totals and, without `Virtualize`, the row count are the provider's, for its top "
+                    + "rows, and "
+                    + "`ScrollToAsync` reaches only loaded rows on the page, opening the rows they're nested under. An "
+                    + "export lists every top row with the children loaded under it. To scroll through many top rows "
+                    + "instead, see [Virtual rows from a provider](components/tree-grid#virtual-provider-rows).",
                     typeof(TreeGridProviderExample)),
+                new("virtual-provider-rows", "Virtual rows from a provider", "With `Virtualize` too, the grid asks "
+                    + "the provider for every top row in one request, with a null `Count`, and draws only the rows in "
+                    + "view. The grid counts the top rows it gets, so the provider's `TotalCount` isn't used. A row's "
+                    + "children load as it opens and show under it without moving it or the rows "
+                    + "above, so the scroll stays where it was. `aria-rowcount` counts the top rows and the children "
+                    + "shown, and the keys work as in any tree grid. The grid holds every top row, so for a top level "
+                    + "too large to load at once, page it with a `PageSize` in place of `Virtualize`. Here 5,000 hikes "
+                    + "load at once: scroll down and open one, and its legs load in place under it.",
+                    typeof(TreeGridVirtualProviderExample)),
                 new("move-rows", "Move rows", "With `OnTreeMove`, each row gets a handle in an \"Order\" column, and "
                     + "a row moves before, after or into another by dragging its handle onto the other row's top "
                     + "edge, bottom edge or middle; an open row's bottom edge puts it above that row's first child. "
@@ -18576,6 +18590,8 @@ public static class ExampleCatalog
             [
                 "Each row says its depth, its place among its siblings and, when it has children, whether it is open, "
                     + "through `aria-level`, `aria-posinset`, `aria-setsize` and `aria-expanded`.",
+                "In a virtualized grid, `aria-rowcount` counts the rows shown at every level, and each drawn row "
+                    + "has its place among them as its `aria-rowindex`, so opening a row renumbers the rows below.",
                 "With `LoadChildren`, a row is `aria-busy` while its children load, and a load that fails is "
                     + "announced politely with `Labels.LoadFailed`, \"Couldn't load the rows.\" by default.",
                 "A move is read out, such as \"Trail guide moved into Maps.\" `Labels` changes the words with "
@@ -18642,6 +18658,8 @@ public static class ExampleCatalog
                 "In bUnit, `cut.Tb().Grid(\"Trails by region\")` has the same `ExpandAsync` and `CollapseAsync`.",
                 "With `LoadChildren`, both `ExpandAsync` helpers wait until the row's children have loaded, and "
                     + "return as well when the row turns out to have none and loses its button.",
+                "In a virtualized grid, `ExpandAsync` and `CollapseAsync` scroll to the row first, in both packages, "
+                    + "as the data grid's row helpers do.",
                 "If the load fails the row closes, so the bUnit `ExpandAsync` returns with it closed and the "
                     + "Playwright one fails. A test that opens the row without these helpers should wait for the "
                     + "row's `aria-busy` to clear.",

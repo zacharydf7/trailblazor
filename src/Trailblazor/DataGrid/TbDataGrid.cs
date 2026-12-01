@@ -436,8 +436,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// load that fails is announced and raised on <see cref="OnLoadFailed"/>, and the row closes, so opening it tries
     /// again. Children stay loaded for as long as the grid is on the page, even with new <see cref="Items"/>. Without
     /// a <see cref="DataProvider"/>, filters match the rows loaded so far. With one, the provider sorts and filters the
-    /// top rows and gives them a page at a time; filters leave the children as they loaded, and the children sort
-    /// among their siblings. Set this or <see cref="ChildrenSelector"/>, not both.</summary>
+    /// top rows and gives them a page at a time, or, with <see cref="Virtualize"/>, all at once; filters leave the
+    /// children as they loaded, and the children sort among their siblings. Set this or
+    /// <see cref="ChildrenSelector"/>, not both.</summary>
     [Parameter]
     public Func<TItem, CancellationToken, Task<IEnumerable<TItem>>>? LoadChildren { get; set; }
 
@@ -572,7 +573,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     /// thousands of rows. It needs a <see cref="Height"/> or <see cref="Fill"/> for the rows to scroll in, and can't
     /// have a <see cref="PageSize"/>. With a <see cref="DataProvider"/>, rows load as they scroll into view, or, with
     /// <see cref="Groups"/>, as their group opens, and the header has no box that selects every row, since most of
-    /// them aren't loaded; bind <see cref="AllMatching"/> to get one that selects every matching row.</summary>
+    /// them aren't loaded; bind <see cref="AllMatching"/> to get one that selects every matching row. With a
+    /// <see cref="DataProvider"/> and <see cref="LoadChildren"/>, every top row loads at once, each row's children
+    /// load as it opens, and the header does have the box, which selects the rows shown.</summary>
     [Parameter]
     public bool Virtualize { get; set; }
 
@@ -804,8 +807,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private int PageCount => _pageSize is not { } size ? 1
         : CountUnknown ? (_reach.Reached + size - 1) / size + 1 : Math.Max(1, (_total + size - 1) / size);
 
-    // A provider's rows aren't all loaded, so a virtualized grid's box selects them only as every matching row.
-    private bool CanSelectAll => SelectsAllMatching || !(Virtualize && DataProvider is not null);
+    // A provider's rows aren't all loaded, so a virtualized grid's box selects them only as every matching row. A
+    // virtualized tree holds every top row, so its box selects the rows it shows.
+    private bool CanSelectAll => SelectsAllMatching || !(Virtualize && DataProvider is not null) || VirtualizesTree;
 
     private bool SelectsAllMatching => SelectionMode == SelectionMode.Multiple && DataProvider is not null && !IsTree
         && AllMatchingChanged.HasDelegate;
@@ -904,8 +908,9 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     private bool HasNoRows => Virtualize && DataProvider is not null ? _total == 0 && !CountUnknown
         : _lines.Count == 0;
 
-    // A grouped grid's lines count headings too, so the rows the filters leave are counted apart.
-    private int RowCount => DataProvider is null || ProvidesGroups ? _matched : _total;
+    // A grouped grid's lines count headings too, and a virtualized tree's count the children shown, so the rows the
+    // filters leave are counted apart.
+    private int RowCount => DataProvider is null || ProvidesGroups || VirtualizesTree ? _matched : _total;
 
     private int ColumnCount => _shownColumns.Count + LeadCount;
 
@@ -1017,12 +1022,6 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} with a {nameof(ChildrenSelector)} or " +
                 $"{nameof(LoadChildren)} can't split {nameof(Items)} into pages; set {nameof(Virtualize)} to show " +
                 $"many rows, or take the top rows from a {nameof(DataProvider)}.");
-        }
-
-        if (IsTree && DataProvider is not null && Virtualize)
-        {
-            throw new InvalidOperationException($"A {nameof(TbDataGrid<TItem>)} with a {nameof(DataProvider)} and " +
-                $"{nameof(LoadChildren)} can't virtualize its rows; set a {nameof(PageSize)} to show many rows.");
         }
 
         // Cards show every column and are far taller than a row, so drawing only what's in view would go wrong.
@@ -1244,7 +1243,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     public async Task ScrollToAsync(TItem item)
     {
         var key = KeyOf(item);
-        var opened = Items is not null && (!IsTree ? OpenGroupsOf(item) : await OpenParentsOfAsync(item));
+        var opened = IsTree ? await OpenParentsOfAsync(item) : Items is not null && OpenGroupsOf(item);
         if (Virtualize)
         {
             // Virtualize draws the opened groups' lines only once the grid renders, so the scroll waits for it.
@@ -1253,7 +1252,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
                 await NextRenderAsync();
             }
 
-            var at = DataProvider is null || ProvidesGroups ? PlaceOf(_lines, key)
+            var at = DrawsHeldLines ? PlaceOf(_lines, key)
                 : _rows.FindIndex(row => Equals(KeyOf(row), key)) is var loaded and >= 0 ? _rowsStart + loaded : -1;
             if (_handle is not null && at >= 0)
             {
@@ -1406,8 +1405,11 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         builder.CloseElement();
     }
 
-    private ItemsProviderDelegate<GridLine>? VirtualRowsProvider =>
-        DataProvider is null || VirtualizesGroups ? null : LoadVirtualRowsAsync;
+    // Virtualize draws the lines the grid holds: Items, a provider's groups or a provider's tree. Otherwise it asks the
+    // provider for the rows it draws.
+    private bool DrawsHeldLines => DataProvider is null || VirtualizesGroups || VirtualizesTree;
+
+    private ItemsProviderDelegate<GridLine>? VirtualRowsProvider => DrawsHeldLines ? null : LoadVirtualRowsAsync;
 
     // A guess at a row's height, matching the stylesheet's comfortable density; Virtualize corrects it once it scrolls.
     private float RowSize => Size switch
@@ -2074,7 +2076,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     {
         TypeFilters();
         await ClearAllMatchingForNewFiltersAsync();
-        if (DataProvider is not null && Virtualize)
+        if (DataProvider is not null && Virtualize && !IsTree)
         {
             await (VirtualizesGroups ? ShowVirtualGroupsAsync(force) : ReloadVirtualRowsAsync(force));
             return;
@@ -2163,7 +2165,13 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
         ShowRows([.. result.Items]);
         _totals = new(result.Totals);
-        if (result.TotalCount is { } count)
+        if (VirtualizesTree)
+        {
+            // Every top row loads at once, and the lines count the children shown too, so the rows are counted apart.
+            _uncounted = false;
+            _matched = result.Items.Count;
+        }
+        else if (result.TotalCount is { } count)
         {
             _uncounted = false;
             _total = count;
@@ -2568,7 +2576,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // A tree row under closed rows is shown before the grid goes to it.
     private async Task<bool> OpenParentsOfAsync(TItem item)
     {
-        var filtering = Filtering;
+        var filtering = DataProvider is null && Filtering;
         var opened = false;
         var key = KeyOf(item);
         while (_parentOf.TryGetValue(key, out var parent))
@@ -2582,7 +2590,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
             return false;
         }
 
-        Arrange(force: true);
+        ArrangeTree();
         if (!filtering)
         {
             await ExpandedParentsChanged.InvokeAsync([.. _openParents.Values]);
@@ -2736,8 +2744,18 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
     // A provider's rows are the top of the tree, as it sorted, filtered and paged them, with the children loaded so far
     // under the open ones.
-    private void ShowProviderTree() =>
+    private void ShowProviderTree()
+    {
         ShowLines([.. TreeLines(_providerRows).Lines.Select(line => line with { Index = Offset + line.Index })]);
+        if (VirtualizesTree)
+        {
+            _total = _lines.Count;
+        }
+    }
+
+    // A virtualized tree asks the provider for every top row at once, as a grid without pages does, and Virtualize
+    // draws them and the open rows' children from memory.
+    private bool VirtualizesTree => Virtualize && DataProvider is not null && IsTree;
 
     private void ArrangeTree()
     {

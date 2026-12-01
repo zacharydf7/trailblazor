@@ -1,0 +1,29 @@
+@* Five thousand hikes from a provider, each loading its legs as it opens. *@
+<TbDataGrid TItem="Hike" DataProvider="LoadHikesAsync" AriaLabel="Hikes and their legs" KeySelector="hike => hike.Id"
+            LoadChildren="LoadLegsAsync" HasChildren="hike => hike.Legs > 0" Virtualize Height="20rem">
+    <TbColumn Field="hike => hike.Name" Title="Hike" Sortable />
+    <TbColumn Field="hike => hike.Miles" Format="N1" Sortable />
+</TbDataGrid>
+
+@code {
+    private static readonly string[] Trails =
+        ["Pine Hollow loop", "Eagle Ridge traverse", "Cedar Flats", "Fern Gully", "Summit Gate", "Lake camp"];
+
+    private static readonly Hike[] Hikes = [.. Enumerable.Range(1, 5000).Select(id =>
+        new Hike(id, $"{Trails[id % 6]} #{id}", 4 + id % 9 * 1.5, 2 + id % 3))];
+
+    // Over EF Core, pass rows => rows.CountAsync(cancel) and rows => rows.ToListAsync(cancel) instead.
+    private static Task<GridResult<Hike>> LoadHikesAsync(GridRequest request, CancellationToken cancel) =>
+        request.ToResultAsync(Hikes.AsQueryable(), hike => hike.Id, rows => Task.FromResult(rows.Count()),
+            rows => Task.FromResult(rows.ToList()));
+
+    // Stands in for a server that's slow to list a hike's legs.
+    private static async Task<IEnumerable<Hike>> LoadLegsAsync(Hike hike, CancellationToken cancel)
+    {
+        await Task.Delay(600, cancel);
+        return [.. Enumerable.Range(1, hike.Legs).Select(leg =>
+            new Hike(10_000 + hike.Id * 10 + leg, $"Leg {leg}", hike.Miles / hike.Legs, 0))];
+    }
+
+    private sealed record Hike(int Id, string Name, double Miles, int Legs);
+}

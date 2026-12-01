@@ -460,9 +460,6 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
             : tree is not null && !Set("DataProvider") && Set("PageSize")
                 ? (tree, $"with a {tree} can't split Items into pages; set Virtualize to show many rows, or take the " +
                     "top rows from a DataProvider")
-            : tree is not null && Set("DataProvider") && virtualizes
-                ? (tree, "with a DataProvider and LoadChildren can't virtualize its rows; set a PageSize to " +
-                    "show many rows")
             : (virtualizes || IsOn(usage, "VirtualizeColumns")) && Set("StackBelow")
                 && Unwrap(usage.Parameters["StackBelow"].Value)?.ConstantValue is not { HasValue: true, Value: 0 }
                 ? ("StackBelow", "that virtualizes its rows or columns can't stack its rows")

@@ -17,7 +17,7 @@ public class GridProviderGroupTests(BrowserFixture fixture) : BrowserTest(fixtur
     }
 
     // How far the heading and the box's scroll have moved from where they were, over the next 30 frames.
-    private const string MostMoved = """
+    internal const string MostMoved = """
         ([heading, box, top, scrollTop]) => new Promise(resolve => {
             let most = 0;
             let frames = 0;

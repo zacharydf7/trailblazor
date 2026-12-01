@@ -216,6 +216,23 @@ public class DataGridExampleTests : DocsTest
     }
 
     [Fact]
+    public async Task VirtualProviderTreeExample_ShouldShowAHikesLegsUnderIt_WhenItOpens()
+    {
+        var cut = Render<TreeGridVirtualProviderExample>();
+        var grid = cut.Tb().Grid("Hikes and their legs");
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("tr[data-key='1']")));
+
+        await grid.ExpandAsync("Eagle Ridge traverse #1");
+
+        var hike = cut.Find("tr[data-key='1']");
+        var first = hike.NextElementSibling!;
+        Assert.Equal("Leg 1", first.QuerySelector("td[data-column=Name]")!.TextContent.Trim());
+        Assert.Equal("2", first.GetAttribute("aria-level"));
+        Assert.Equal(int.Parse(hike.GetAttribute("aria-rowindex")!) + 1,
+            int.Parse(first.GetAttribute("aria-rowindex")!));
+    }
+
+    [Fact]
     public void ColumnsExample_ShouldOrderGradesByRank_WhenSortedFromTheStart()
     {
         var cut = Render<DataGridColumnsExample>();

@@ -1,0 +1,29 @@
+@page "/grid-virtual-tree"
+
+@* A virtualized tree grid of 5,000 folders from a provider, each loading its three files as it opens, both answering
+   after a pause as a server would. *@
+<TbDataGrid TItem="Entry" DataProvider="ProvideAsync" AriaLabel="Archive" KeySelector="entry => entry.Id"
+            LoadChildren="LoadFilesAsync" HasChildren="entry => entry.Id <= 5_000" Virtualize Height="20rem">
+    <TbColumn Field="entry => entry.Name" />
+    <TbColumn Field="entry => entry.Size" />
+</TbDataGrid>
+
+@code {
+    private static readonly List<Entry> Folders =
+        [.. Enumerable.Range(1, 5_000).Select(id => new Entry(id, $"Folder {id}", id % 90))];
+
+    public sealed record Entry(int Id, string Name, int Size);
+
+    private static async Task<GridResult<Entry>> ProvideAsync(GridRequest request, CancellationToken token)
+    {
+        await Task.Delay(300, token);
+        return new([.. Folders.Skip(request.StartIndex).Take(request.Count ?? Folders.Count)], Folders.Count);
+    }
+
+    private static async Task<IEnumerable<Entry>> LoadFilesAsync(Entry folder, CancellationToken token)
+    {
+        await Task.Delay(300, token);
+        return Enumerable.Range(1, 3).Select(file => new Entry(100_000 + folder.Id * 10 + file,
+            $"File {folder.Id}.{file}", file));
+    }
+}

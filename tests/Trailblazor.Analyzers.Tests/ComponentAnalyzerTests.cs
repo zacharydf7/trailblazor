@@ -1558,8 +1558,7 @@ public class ComponentAnalyzerTests
     [InlineData(GridItems + GridLoadChildren, "")]
     [InlineData(GridProvider + GridLoadChildren, "")]
     [InlineData(GridProvider + GridLoadChildren + """__builder.AddComponentParameter(7, "PageSize", 20);""", "")]
-    [InlineData(GridProvider + GridLoadChildren + GridVirtualize + GridHeight, "with a DataProvider and " +
-        "LoadChildren can't virtualize its rows; set a PageSize to show many rows")]
+    [InlineData(GridProvider + GridLoadChildren + GridVirtualize + GridHeight, "")]
     [InlineData(GridItems + GridLoadChildren + """__builder.AddComponentParameter(7, "PageSize", 20);""",
         "with a LoadChildren can't split Items into pages; set Virtualize to show many rows, or take the top rows " +
         "from a DataProvider")]

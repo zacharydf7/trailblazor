@@ -186,6 +186,69 @@ public class TreeGridTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toggle_ShouldLoadTheChildrenInPlace_WhenARowDeepInAVirtualizedProvidersTreeOpens(string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-virtual-tree");
+        var grid = page.GetByRole(AriaRole.Treegrid, new() { Name = "Archive" });
+        await Expect(Toggle(page, "Archive", "Folder 1")).ToBeVisibleAsync();
+        var box = await page.Locator("[data-part=scroll]").Filter(new() { Has = grid }).ElementHandleAsync();
+        // Down in steps to near folder 3,700 of 5,000.
+        for (var step = 1; step <= 5; step++)
+        {
+            await box.EvaluateAsync("(box, part) => box.scrollTop = box.scrollHeight * part", step * 0.148);
+            await page.WaitForTimeoutAsync(100);
+        }
+
+        var toggle = Toggle(page, "Archive", "Folder 3700");
+        await toggle.EvaluateAsync("toggle => toggle.scrollIntoView({ block: 'center' })");
+        var folder = await grid.Locator("tr[aria-rowindex='3701']").ElementHandleAsync();
+        Assert.Equal("3700", await folder.GetAttributeAsync("data-key"));
+        var top = await folder.EvaluateAsync<double>(
+            "(row, box) => row.getBoundingClientRect().top - box.getBoundingClientRect().top", box);
+        var scrollTop = await box.EvaluateAsync<double>("box => box.scrollTop");
+
+        await toggle.ClickAsync();
+        var first = grid.Locator("tr[data-key='137001']");
+        await Expect(first).ToBeVisibleAsync();
+
+        Assert.True(await page.EvaluateAsync<double>(GridProviderGroupTests.MostMoved,
+            new object[] { folder, box, top, scrollTop }) < 1.5);
+        Assert.Equal("3702", await first.GetAttributeAsync("aria-rowindex"));
+        Assert.Equal("2", await first.GetAttributeAsync("aria-level"));
+        Assert.Equal("5004", await grid.GetAttributeAsync("aria-rowcount"));
+        var under = await first.EvaluateAsync<double>(
+            "(row, folder) => row.getBoundingClientRect().top - folder.getBoundingClientRect().bottom", folder);
+        Assert.InRange(under, -1.5, 1.5);
+        await Expect(toggle).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(first.Locator("td[data-column=Name]")).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowUp");
+        await Expect(toggle).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(toggle).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(first).ToHaveCountAsync(0);
+        await Expect(grid).ToHaveAttributeAsync("aria-rowcount", "5001");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(first).ToBeVisibleAsync();
+        await Expect(toggle).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ExpandAsync_ShouldScrollToTheRowAndWaitForItsChildren_WhenAVirtualizedProvidersTreeHasItFarDown(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/grid-virtual-tree");
+        var grid = page.Tb().Grid("Archive");
+        await Expect(Toggle(page, "Archive", "Folder 1")).ToBeVisibleAsync();
+
+        await grid.ExpandAsync("Folder 4000");
+
+        await Expect(grid.Row("File 4000.1")).ToHaveAttributeAsync("aria-rowindex", "4002");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Toggle_ShouldOpenTheRowWithoutEditing_WhenTheFirstColumnIsEditable(string browser)
     {
         var page = await OpenReadyAsync(browser);

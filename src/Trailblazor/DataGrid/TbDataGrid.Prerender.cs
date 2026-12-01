@@ -37,7 +37,7 @@ public partial class TbDataGrid<TItem>
     // component's own method.
     private void KeepPrerenderedRows()
     {
-        if (_keepsPrerendered is null && PrerenderKey is not null && !RendererInfo.IsInteractive)
+        if (_keepsPrerendered is null && PrerenderKey is not null && !RendererInfo.IsInteractive && !Virtualize)
         {
             _keepsPrerendered = Persisted?.RegisterOnPersisting(PersistRowsAsync);
         }
@@ -70,7 +70,7 @@ public partial class TbDataGrid<TItem>
     // one, so the provider is asked only if the grid's first request differs.
     private bool TryShowPrerenderedRows()
     {
-        if (_lookedForPrerendered || PrerenderKey is null || Persisted is not { } persisted)
+        if (_lookedForPrerendered || PrerenderKey is null || Virtualize || Persisted is not { } persisted)
         {
             return false;
         }
