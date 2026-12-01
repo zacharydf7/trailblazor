@@ -60,6 +60,69 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.True(await RanAsync(hard, "color"));
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabLine_ShouldSlideFromTheOldTabToTheNew_WhenAnotherIsSelected(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs");
+        // A long slide, so a frame in the middle of it is read.
+        await page.EvaluateAsync(
+            "() => document.documentElement.style.setProperty('--tb-motion-duration-normal', '3s')");
+
+        var (from, to, moved) = await SelectAndWatchAsync(page);
+
+        // Firefox doesn't animate anchored edges, so there the line moves at once.
+        if (browser == "firefox")
+        {
+            Assert.Equal(to, moved, tolerance: 0.5);
+            return;
+        }
+
+        Assert.True(moved > from && moved < to - 1,
+            $"The line was at {moved} in the first frame it moved, not between {from} and {to}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabLine_ShouldMoveAtOnce_WhenMotionIsReduced(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs", new() { ReducedMotion = ReducedMotion.Reduce });
+
+        var (_, to, moved) = await SelectAndWatchAsync(page);
+
+        Assert.Equal(to, moved, tolerance: 0.5);
+    }
+
+    // Selects Details after Summary and returns where the line started and should end, and where it was in the first
+    // frame it moved.
+    private static async Task<(double From, double To, double Moved)> SelectAndWatchAsync(IPage page)
+    {
+        var sections = page.GetByRole(AriaRole.Tablist, new() { Name = "Report sections" });
+        var from = await sections.GetByRole(AriaRole.Tab, new() { Name = "Summary" }).ElementHandleAsync();
+        var to = sections.GetByRole(AriaRole.Tab, new() { Name = "Details 3" });
+        // From the list's padding edge, as the line's left is, and unrounded, unlike offsetLeft.
+        var positions = await page.EvaluateAsync<double[]>("""
+            tabs => tabs.map(tab => tab.getBoundingClientRect().left
+                - tab.parentElement.getBoundingClientRect().left - tab.parentElement.clientLeft)
+            """, new[] { from, await to.ElementHandleAsync() });
+        var watching = to.EvaluateAsync<double>("""
+            async (tab, start) => {
+                for (let frame = 0; frame < 600; frame++) {
+                    const left = parseFloat(getComputedStyle(tab.parentElement, '::after').left);
+                    if (Math.abs(left - start) > 1) {
+                        return left;
+                    }
+
+                    await new Promise(requestAnimationFrame);
+                }
+
+                return -1;
+            }
+            """, positions[0]);
+
+        await to.ClickAsync();
+
+        return (positions[0], positions[1], await watching);
+    }
+
     public static TheoryData<string, string> PopupsInEveryBrowser => new(
         from browser in AllBrowsers.Names from popup in new[] { "menu", "select" } select (browser, popup));
 

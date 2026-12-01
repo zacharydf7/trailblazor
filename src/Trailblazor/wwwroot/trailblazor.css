@@ -10081,12 +10081,6 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         color: var(--tb-color-text);
     }
 
-    /* Text and outlined lists underline the selected tab; the pill variants fill it instead. */
-    :is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list > .tb-tabs__tab[aria-selected="true"] {
-        box-shadow: inset 0 calc(-1 * var(--tb-tabs-indicator-size, 2px)) 0
-            var(--tb-tabs-indicator-color, var(--tb-color-primary));
-    }
-
     /* Beside a vertical list, the selected tab's line runs down its inner edge instead. */
     .tb-tabs--vertical > .tb-tabs__list > .tb-tabs__tab {
         border-radius: 0;
@@ -10095,46 +10089,16 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
         text-align: start;
     }
 
-    .tb-tabs--vertical:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
-        > .tb-tabs__tab[aria-selected="true"] {
-        box-shadow: inset calc(-1 * var(--tb-tabs-indicator-size, 2px)) 0 0
-            var(--tb-tabs-indicator-color, var(--tb-color-primary));
-    }
-
-    .tb-tabs--vertical:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
-        > .tb-tabs__tab[aria-selected="true"]:dir(rtl) {
-        box-shadow: inset var(--tb-tabs-indicator-size, 2px) 0 0
-            var(--tb-tabs-indicator-color, var(--tb-color-primary));
-    }
-
     /* Tabs under or after their panels round the corners away from the panels, and mark the selected tab on the edge
        facing them. */
     .tb-tabs--placement-bottom > .tb-tabs__list > .tb-tabs__tab {
         border-radius: 0 0 var(--tb-radius-sm) var(--tb-radius-sm);
     }
 
-    .tb-tabs--placement-bottom:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
-        > .tb-tabs__tab[aria-selected="true"] {
-        box-shadow: inset 0 var(--tb-tabs-indicator-size, 2px) 0
-            var(--tb-tabs-indicator-color, var(--tb-color-primary));
-    }
-
     .tb-tabs--placement-end > .tb-tabs__list > .tb-tabs__tab {
         border-radius: 0;
         border-start-end-radius: var(--tb-radius-sm);
         border-end-end-radius: var(--tb-radius-sm);
-    }
-
-    .tb-tabs--placement-end:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
-        > .tb-tabs__tab[aria-selected="true"] {
-        box-shadow: inset var(--tb-tabs-indicator-size, 2px) 0 0
-            var(--tb-tabs-indicator-color, var(--tb-color-primary));
-    }
-
-    .tb-tabs--placement-end:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
-        > .tb-tabs__tab[aria-selected="true"]:dir(rtl) {
-        box-shadow: inset calc(-1 * var(--tb-tabs-indicator-size, 2px)) 0 0
-            var(--tb-tabs-indicator-color, var(--tb-color-primary));
     }
 
     /* Soft and filled tabs are pills with no line under the row; the selected one takes the variant's fill. */
@@ -10160,6 +10124,45 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
     .tb-tabs--filled > .tb-tabs__list > .tb-tabs__tab[aria-selected="true"] {
         background: var(--tb-color-primary);
         color: var(--tb-color-on-primary);
+    }
+
+    /* Without anchor positioning, the list can't draw the sliding line (further down), so the selected tab draws its
+       own on the edge facing the panels. */
+    @supports not ((position-anchor: --_tb-tabs-selected) and (inset: anchor(inside))) {
+        :is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list > .tb-tabs__tab[aria-selected="true"] {
+            box-shadow: inset 0 calc(-1 * var(--tb-tabs-indicator-size, 2px)) 0
+                var(--tb-tabs-indicator-color, var(--tb-color-primary));
+        }
+
+        .tb-tabs--vertical:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
+            > .tb-tabs__tab[aria-selected="true"] {
+            box-shadow: inset calc(-1 * var(--tb-tabs-indicator-size, 2px)) 0 0
+                var(--tb-tabs-indicator-color, var(--tb-color-primary));
+        }
+
+        .tb-tabs--vertical:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
+            > .tb-tabs__tab[aria-selected="true"]:dir(rtl) {
+            box-shadow: inset var(--tb-tabs-indicator-size, 2px) 0 0
+                var(--tb-tabs-indicator-color, var(--tb-color-primary));
+        }
+
+        .tb-tabs--placement-bottom:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
+            > .tb-tabs__tab[aria-selected="true"] {
+            box-shadow: inset 0 var(--tb-tabs-indicator-size, 2px) 0
+                var(--tb-tabs-indicator-color, var(--tb-color-primary));
+        }
+
+        .tb-tabs--placement-end:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
+            > .tb-tabs__tab[aria-selected="true"] {
+            box-shadow: inset var(--tb-tabs-indicator-size, 2px) 0 0
+                var(--tb-tabs-indicator-color, var(--tb-color-primary));
+        }
+
+        .tb-tabs--placement-end:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list
+            > .tb-tabs__tab[aria-selected="true"]:dir(rtl) {
+            box-shadow: inset calc(-1 * var(--tb-tabs-indicator-size, 2px)) 0 0
+                var(--tb-tabs-indicator-color, var(--tb-color-primary));
+        }
     }
 
     @media (forced-colors: active) {
@@ -10209,6 +10212,49 @@ d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-
             border-inline-start: 2px solid Highlight;
             padding-inline-end: var(--tb-space-3);
             padding-inline-start: calc(var(--tb-space-3) - 2px);
+        }
+    }
+
+    /* The list draws the selected tab's line as its ::after, anchored to the selected tab and painted behind the tabs,
+       so it slides to a newly selected one. A browser that can't animate anchored edges moves the line at once, and
+       forced colors mark the tab itself. Pills keep their fill on the tab, where a checker can measure their text's
+       contrast. */
+    @supports (position-anchor: --_tb-tabs-selected) and (inset: anchor(inside)) {
+        @media (forced-colors: none) {
+            :is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list {
+                position: relative;
+                isolation: isolate;
+            }
+
+            :is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list > .tb-tabs__tab[aria-selected="true"] {
+                anchor-name: --_tb-tabs-selected;
+            }
+
+            :is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list::after {
+                content: "";
+                position: absolute;
+                z-index: -1;
+                position-anchor: --_tb-tabs-selected;
+                inset: auto anchor(inside) anchor(inside);
+                block-size: var(--tb-tabs-indicator-size, 2px);
+                background: var(--tb-tabs-indicator-color, var(--tb-color-primary));
+                transition: inset var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
+            }
+
+            .tb-tabs--vertical:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list::after {
+                inset-block: anchor(inside);
+                inset-inline: auto anchor(inside);
+                inline-size: var(--tb-tabs-indicator-size, 2px);
+                block-size: auto;
+            }
+
+            .tb-tabs--placement-bottom:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list::after {
+                inset-block: anchor(inside) auto;
+            }
+
+            .tb-tabs--placement-end:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list::after {
+                inset-inline: anchor(inside) auto;
+            }
         }
     }
 

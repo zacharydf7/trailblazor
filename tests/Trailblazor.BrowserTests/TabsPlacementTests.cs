@@ -1,10 +1,9 @@
-using System.Globalization;
-using System.Text.RegularExpressions;
+using System.Text.Json;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
 
-public partial class TabsPlacementTests(BrowserFixture fixture) : BrowserTest(fixture)
+public class TabsPlacementTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     private static ILocator List(IPage page, string name) =>
         page.GetByRole(AriaRole.Tablist, new() { Name = name, Exact = true });
@@ -80,27 +79,82 @@ public partial class TabsPlacementTests(BrowserFixture fixture) : BrowserTest(fi
         }
     }
 
-    [GeneratedRegex(@"(-?[\d.]+)px (-?[\d.]+)px")]
-    private static partial Regex Offsets();
+    public static TheoryData<string, string, string> PagesInEachDirection => new(
+        from browser in AllBrowsers.Names
+        from path in new[] { "/tabs-placement", "/tab-variants" }
+        from direction in new[] { "ltr", "rtl" }
+        select (browser, path, direction));
 
-    [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Tabs_ShouldLineTheSelectedTabsEdgeThatFacesThePanel_WhenPlacedOnEachSide(string browser)
+    // How many lists on each page have a shown panel to check against.
+    private static readonly Dictionary<string, int> ListsWithAPanel =
+        new() { ["/tabs-placement"] = 10, ["/tab-variants"] = 3 };
+
+    // Each list's line is checked against the side its shown panel is on, and a pill list draws no line. Reduced
+    // motion, so a line moved by the change of direction is read where it lands.
+    [Theory, MemberData(nameof(PagesInEachDirection))]
+    public async Task Tabs_ShouldLineTheSelectedTabsEdgeThatFacesThePanel_WhenPlacedOnEachSide(string browser,
+        string path, string direction)
     {
-        var page = await OpenAsync(browser, "/tabs-placement");
+        var page = await OpenAsync(browser, path, new() { ReducedMotion = ReducedMotion.Reduce });
 
-        // An inset shadow pushed down draws along the top edge, and one pushed left along the right edge.
-        foreach (var (name, x, y) in new[]
-        {
-            ("below", 0, 2), ("before", -2, 0), ("after", 2, 0),
-            ("Flipped below", 0, 2), ("Flipped before", 2, 0), ("Flipped after", -2, 0),
-        })
-        {
-            var shadow = await List(page, name).GetByRole(AriaRole.Tab, new() { Name = "North" })
-                .EvaluateAsync<string>("tab => getComputedStyle(tab).boxShadow");
-            var offsets = Offsets().Match(shadow).Groups;
-            Assert.Equal((x, y), (int.Parse(offsets[1].Value, CultureInfo.InvariantCulture),
-                int.Parse(offsets[2].Value, CultureInfo.InvariantCulture)));
-        }
+        var result = await page.EvaluateAsync<JsonElement>("""
+            ([direction, browser]) => {
+                document.documentElement.dir = direction;
+                const misplaced = [];
+                let checked = 0;
+                for (const list of document.querySelectorAll('[role=tablist]')) {
+                    const tab = list.querySelector(':scope > [aria-selected=true]');
+                    const panel = list.parentElement.querySelector(':scope > [role=tabpanel]:not([hidden])');
+                    if (!tab || !panel) {
+                        continue;
+                    }
+
+                    checked++;
+                    const name = list.getAttribute('aria-label');
+                    const ownLine = getComputedStyle(tab).boxShadow;
+                    if (!/^(none|rgba\(0, 0, 0, 0\))/.test(ownLine)) {
+                        misplaced.push(`${name}: the tab draws a line of its own, ${ownLine}`);
+                    }
+
+                    const line = getComputedStyle(list, '::after');
+                    if (list.parentElement.matches('.tb-tabs--soft, .tb-tabs--filled')) {
+                        if (line.content !== 'none') {
+                            misplaced.push(`${name}: a list of pills draws a line`);
+                        }
+
+                        continue;
+                    }
+
+                    const [box, selected, shown] = [list, tab, panel].map(element => element.getBoundingClientRect());
+                    const drawn = [box.left + list.clientLeft + parseFloat(line.left) - list.scrollLeft,
+                        box.top + list.clientTop + parseFloat(line.top) - list.scrollTop,
+                        parseFloat(line.width), parseFloat(line.height)];
+                    const edge = shown.top >= box.bottom - 1 ? 'bottom' : shown.bottom <= box.top + 1 ? 'top'
+                        : shown.left >= box.right - 1 ? 'right' : 'left';
+                    const expected = {
+                        bottom: [selected.left, selected.bottom - 2, selected.width, 2],
+                        top: [selected.left, selected.top, selected.width, 2],
+                        right: [selected.right - 2, selected.top, 2, selected.height],
+                        left: [selected.left, selected.top, 2, selected.height],
+                    }[edge];
+                    // In a right-to-left row that scrolls sideways, Chromium reports the line's left and right from
+                    // another origin, though it draws the line in the right place.
+                    const skewed = browser === 'chromium' && list.scrollWidth > list.clientWidth
+                        && getComputedStyle(list).direction === 'rtl';
+                    const compared = skewed ? [1, 2, 3] : [0, 1, 2, 3];
+                    if (compared.some(index => Math.abs(drawn[index] - expected[index]) > 0.5)) {
+                        misplaced.push(`${name}: the line is at ${drawn.map(Math.round)}, not along the ${edge} edge `
+                            + `at ${expected.map(Math.round)}`);
+                    }
+                }
+
+                return { checked, misplaced };
+            }
+            """, new[] { direction, browser });
+
+        Assert.Empty(result.GetProperty("misplaced").EnumerateArray().Select(entry => entry.GetString()));
+        Assert.True(result.GetProperty("checked").GetInt32() >= ListsWithAPanel[path],
+            $"Only {result.GetProperty("checked").GetInt32()} lists were checked.");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -123,6 +177,9 @@ public partial class TabsPlacementTests(BrowserFixture fixture) : BrowserTest(fi
                 """);
 
             Assert.Equal([edge, ""], lined);
+            // The border is the only mark: the list draws no line of its own.
+            Assert.Equal("none", await List(page, name).EvaluateAsync<string>(
+                "list => getComputedStyle(list, '::after').content"));
         }
     }
 

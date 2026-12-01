@@ -243,6 +243,28 @@ public class TabsReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByTestId("asked")).ToHaveTextAsync("0");
     }
 
+    // Reduced motion, so the line is read where it lands.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldTakeTheSelectedTabsLineAlong_WhenTheSelectedTabIsMoved(string browser)
+    {
+        var page = await OpenAsync(browser, "/tabs-reorder", new() { ReducedMotion = ReducedMotion.Reduce });
+        await Expect(page.Locator("[role=tablist]:not([data-ready])")).ToHaveCountAsync(0);
+        var falls = Tab(page, "Day plan", "Falls");
+        await falls.FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowRight");
+
+        await Expect(Tabs(page, "Day plan")).ToHaveTextAsync(["Trailhead", "Lookout", "Falls", "Lake"]);
+        var lefts = await falls.EvaluateAsync<double[]>("""
+            tab => {
+                const list = tab.parentElement;
+                return [parseFloat(getComputedStyle(list, '::after').left),
+                    tab.getBoundingClientRect().left - list.getBoundingClientRect().left - list.clientLeft];
+            }
+            """);
+        Assert.Equal(lefts[1], lefts[0], tolerance: 0.5);
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Keys_ShouldFollowTheListsAxisAndDirection_WhenAColumnOrARightToLeftRowMovesATab(string browser)
     {

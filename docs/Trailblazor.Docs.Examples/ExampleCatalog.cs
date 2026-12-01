@@ -15840,7 +15840,9 @@ public static class ExampleCatalog
                 new("variants", "Variants", "`Variant` marks the selected tab: `Text` and `Outlined` mark it with a "
                     + "line on the edge facing the panels (an underline with the default `Top`), and `Soft` and "
                     + "`Filled` make it a pill, in vertical lists too. `--tb-tabs-indicator-color` and "
-                    + "`--tb-tabs-indicator-size` restyle that line.", typeof(TabsVariantExample)),
+                    + "`--tb-tabs-indicator-size`, set on `TbTabs` or an element around it, not on a single tab, "
+                    + "restyle that line. The line slides to a newly selected tab (Chrome, Edge, Safari 26 or later).",
+                    typeof(TabsVariantExample)),
                 new("vertical", "Vertical", "`Vertical` stands a tab list beside its panel, and `Icon` adds an icon to "
                     + "a tab. The icon isn't read out.", typeof(TabsVerticalExample)),
                 new("placement", "Placement", "`Placement` puts the tabs on any side of their panels. `Top`, the "
@@ -15987,6 +15989,7 @@ public static class ExampleCatalog
                 "A change `CanChange` refuses puts focus back on the selected tab, so a screen reader announces it "
                     + "again.",
                 "A tab moved with its keys keeps focus in its new place, and is scrolled into view.",
+                "With reduced motion, the selected tab's line moves at once instead of sliding.",
             ],
             AppDuties =
             [
@@ -16022,7 +16025,9 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("list", "The row of tabs, with `data-more-left` and `data-more-right` on the sides that fade, "
-                    + "and `data-reorderable` with `Reorderable` once the page is interactive."),
+                    + "and `data-reorderable` with `Reorderable` once the page is interactive. In `Text` and "
+                    + "`Outlined` tabs, where the browser supports anchor positioning, its `::after` is the selected "
+                    + "tab's line."),
                 new("tab", "One tab. While a tab is dragged, it and the tabs' root have `data-dragging`, and the tab "
                     + "it would land beside has `data-drop`, `before` or `after`."),
                 new("tab-anchor", "A hidden marker that keeps a tab's place when tabs move."),

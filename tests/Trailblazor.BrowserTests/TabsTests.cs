@@ -10,12 +10,12 @@ public class TabsTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         Assert.SkipWhen(Popped, ChangesThePagesMain);
         var page = await OpenAsync(browser, "/examples/tabs");
-        var selected = page.GetByRole(AriaRole.Tab, new() { Name = "Summary" });
+        var list = page.GetByRole(AriaRole.Tablist, new() { Name = "Report sections" });
 
         await page.EvaluateAsync(
             "() => document.querySelector('main').style.setProperty('--tb-tabs-indicator-size', '5px')");
 
-        await Expect(selected).ToHaveCSSAsync("box-shadow", new Regex("-5px"));
+        Assert.Equal("5px", await list.EvaluateAsync<string>("list => getComputedStyle(list, '::after').height"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -520,6 +520,12 @@
                 progress bars and gauges moving to a new value.
             </li>
             <li>
+                <code>--tb-motion-duration-normal</code> also times the selected tab's line in <code>Text</code> and
+                <code>Outlined</code> tabs, which slides to a newly selected tab in Chrome, Edge and Safari 26 or
+                later. Firefox can't animate it, so the line moves at once there, and in forced colors it stays on the
+                selected tab. Pill tabs and a segmented radio group switch their fill without sliding.
+            </li>
+            <li>
                 <code>--tb-motion-duration-slow</code> (300ms): a carousel's turn, unless its
                 <code>--tb-carousel-duration</code> says otherwise.
             </li>
@@ -533,7 +539,10 @@
         <DocsHeading Id="reduced-motion" Text="Reduced motion" Class="docs-section" />
         <TbText>When the device asks for reduced motion:</TbText>
         <ul>
-            <li>Transitions finish at once, so popups open and close without fading.</li>
+            <li>
+                Transitions finish at once, so popups open and close without fading, and the selected tab's line
+                moves without sliding.
+            </li>
             <li>A busy button's spinner stops, and so does a tree row's spinner while its children load.</li>
             <li>A skeleton stops its pulse or wave and shows as a still placeholder.</li>
             <li>An indeterminate progress bar or circle fills and gently pulses in place instead of moving.</li>
