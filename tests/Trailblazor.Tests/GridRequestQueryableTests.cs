@@ -87,22 +87,28 @@ public class GridRequestQueryableTests
     private static GridRequest RoundTrip(GridRequest request) =>
         JsonSerializer.Deserialize(JsonSerializer.Serialize(request, GridRequest.Json), GridRequest.Json)!;
 
+    // The rows each operator keeps in the seed data, shared with the SQLite tests.
+    public static TheoryData<FilterOperator, string> EachOperator => new()
+    {
+        { FilterOperator.Contains, "Eagle Ridge,Ridge Loop" },
+        { FilterOperator.DoesNotContain, "Cedar Flats,Ridge Loop,Fern Gully" },
+        { FilterOperator.StartsWith, "Ridge Loop" },
+        { FilterOperator.EndsWith, "Cedar Flats" },
+        { FilterOperator.EqualTo, "Pine Hollow,Fern Gully" },
+        { FilterOperator.NotEqualTo, "Eagle Ridge,Cedar Flats,Ridge Loop" },
+        { FilterOperator.LessThan, "Cedar Flats" },
+        { FilterOperator.LessThanOrEqualTo, "Pine Hollow,Cedar Flats,Fern Gully" },
+        { FilterOperator.GreaterThan, "Eagle Ridge,Ridge Loop" },
+        { FilterOperator.GreaterThanOrEqualTo, "Cedar Flats,Fern Gully" },
+        { FilterOperator.IsEmpty, "Cedar Flats,Ridge Loop" },
+        { FilterOperator.IsNotEmpty, "Pine Hollow,Eagle Ridge,Fern Gully" },
+        { FilterOperator.IsAnyOf, "Eagle Ridge,Ridge Loop" },
+        { FilterOperator.IsNoneOf, "Eagle Ridge,Ridge Loop,Fern Gully" },
+        { FilterOperator.Between, "Pine Hollow,Eagle Ridge,Fern Gully" },
+    };
+
     [Theory]
-    [InlineData(FilterOperator.Contains, "Eagle Ridge,Ridge Loop")]
-    [InlineData(FilterOperator.DoesNotContain, "Cedar Flats,Ridge Loop,Fern Gully")]
-    [InlineData(FilterOperator.StartsWith, "Ridge Loop")]
-    [InlineData(FilterOperator.EndsWith, "Cedar Flats")]
-    [InlineData(FilterOperator.EqualTo, "Pine Hollow,Fern Gully")]
-    [InlineData(FilterOperator.NotEqualTo, "Eagle Ridge,Cedar Flats,Ridge Loop")]
-    [InlineData(FilterOperator.LessThan, "Cedar Flats")]
-    [InlineData(FilterOperator.LessThanOrEqualTo, "Pine Hollow,Cedar Flats,Fern Gully")]
-    [InlineData(FilterOperator.GreaterThan, "Eagle Ridge,Ridge Loop")]
-    [InlineData(FilterOperator.GreaterThanOrEqualTo, "Cedar Flats,Fern Gully")]
-    [InlineData(FilterOperator.IsEmpty, "Cedar Flats,Ridge Loop")]
-    [InlineData(FilterOperator.IsNotEmpty, "Pine Hollow,Eagle Ridge,Fern Gully")]
-    [InlineData(FilterOperator.IsAnyOf, "Eagle Ridge,Ridge Loop")]
-    [InlineData(FilterOperator.IsNoneOf, "Eagle Ridge,Ridge Loop,Fern Gully")]
-    [InlineData(FilterOperator.Between, "Pine Hollow,Eagle Ridge,Fern Gully")]
+    [MemberData(nameof(EachOperator))]
     public void ApplyTo_ShouldKeepTheRowsTheFilterMatches_WhenGivenEachOperator(FilterOperator op, string expected)
     {
         Assert.Equal(expected.Split(','), Applied(Where(FilterFor(op))));
