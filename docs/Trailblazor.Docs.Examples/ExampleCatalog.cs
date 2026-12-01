@@ -15702,8 +15702,8 @@ public static class ExampleCatalog
                     + "interactive, only the selected panel renders. An `id` on a `TbTab` goes on its tab, the button "
                     + "people click, while `Class`, `Style` and other attributes go on its panel. `HeaderClass` and "
                     + "`HeaderAttributes` reach the tab itself, for a class or a `data-*` attribute of your own. An "
-                    + "`aria-describedby` or `aria-keyshortcuts` in `HeaderAttributes` is kept, and a closable tab "
-                    + "adds its close hint and its keys after it.",
+                    + "`aria-describedby` or `aria-keyshortcuts` in `HeaderAttributes` is kept, and a closable or "
+                    + "movable tab adds its hints and its keys after it.",
                     typeof(TabsExample)),
                 new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`, and sets the tabs' height and text "
                     + "size, the same steps as a button's.", typeof(TabsSizeExample)),
@@ -15775,7 +15775,9 @@ public static class ExampleCatalog
                     + "`Key`; move the tab in your list there, as `ApplyTo` does. Give each `TbTab` in the loop a "
                     + "`@key`, so a moved tab keeps its panel. The selected tab stays selected, the move is read out "
                     + "once made, and moving a tab doesn't ask `CanChange`, since the selection doesn't change. "
-                    + "Dragging a tab near either end of a scrolling row scrolls the row.",
+                    + "Dragging a tab near either end of a scrolling row scrolls the row, or a column that scrolls. "
+                    + "The Move earlier and Move later buttons in each panel move the tab in the list themselves, for "
+                    + "people who can't drag or use the keys.",
                     typeof(TabsReorderExample)),
                 new("add", "Adding tabs", "`OnAdd` ends the row of tabs with an add button, named by `Labels.Add`, or "
                     + "\"Add tab\" in English. Add a tab there, and select it to show it. The button stays at the row's "
@@ -15810,11 +15812,13 @@ public static class ExampleCatalog
                     + "panel's first control when the panel starts with one. Any `Start` content comes before the "
                     + "tab list, and the add button and any `End` content come between the tab list and the panel."),
                 new(["Delete", "Backspace"], "Closes the focused tab.") { When = "On a tab with an `OnClose`" },
-                new(["Alt+Shift+Left", "Alt+Shift+Right"], "Moves the focused tab a place back or on.")
+                new(["Alt+Shift+Left", "Alt+Shift+Right"], "Moves the focused tab a place back or on. Does nothing "
+                    + "at that end; moves don't wrap.")
                 {
                     When = "With `Reorderable`, in a row",
                 },
-                new(["Alt+Shift+Up", "Alt+Shift+Down"], "Moves the focused tab a place up or down.")
+                new(["Alt+Shift+Up", "Alt+Shift+Down"], "Moves the focused tab a place up or down. Does nothing at "
+                    + "that end; moves don't wrap.")
                 {
                     When = "With `Reorderable`, in a column",
                 },
@@ -15822,6 +15826,7 @@ public static class ExampleCatalog
                 {
                     When = "With `Reorderable`",
                 },
+                new(["Escape"], "Cancels the drag and leaves the tab where it was.") { When = "While dragging a tab" },
             ],
             Labeling =
             [
@@ -15831,9 +15836,9 @@ public static class ExampleCatalog
             [
                 "A `tablist` of `tab`s, each controlling a `tabpanel`. A column, with `Placement` `Start` or `End` "
                     + "or `Vertical`, has `aria-orientation=\"vertical\"`.",
-                "A tab that can close has `aria-keyshortcuts=\"Delete Backspace\"` and is described by \"Press Delete "
-                    + "to close\", which `Labels.CloseHint` rewords. Its close mark is hidden from screen readers, "
-                    + "since a tab can't hold a button.",
+                "A tab that can close has `Delete Backspace` in `aria-keyshortcuts`, before any move keys, and is "
+                    + "described by \"Press Delete to close\", which `Labels.CloseHint` rewords. Its close mark is "
+                    + "hidden from screen readers, since a tab can't hold a button.",
                 "With `Reorderable`, each enabled tab names its move keys in `aria-keyshortcuts` and is described by "
                     + "\"Alt+Shift and the arrow keys move this tab.\", which `Labels.MoveHint` rewords. After a move, "
                     + "a message such as \"Falls moved to position 3 of 4.\" is read out politely once the app has "
@@ -15886,9 +15891,10 @@ public static class ExampleCatalog
             Blocks = ["tb-tabs"],
             DataParts =
             [
-                new("list", "The row of tabs, with `data-more-left` and `data-more-right` on the sides that fade."),
-                new("tab", "One tab. While a tab is dragged, it has `data-dragging`, and the tab it would land "
-                    + "beside has `data-drop`, `before` or `after`."),
+                new("list", "The row of tabs, with `data-more-left` and `data-more-right` on the sides that fade, "
+                    + "and `data-reorderable` with `Reorderable` once the page is interactive."),
+                new("tab", "One tab. While a tab is dragged, it and the tabs' root have `data-dragging`, and the tab "
+                    + "it would land beside has `data-drop`, `before` or `after`."),
                 new("tab-anchor", "A hidden marker that keeps a tab's place when tabs move."),
                 new("icon", "A tab's icon."),
                 new("close", "The close mark of a tab with an `OnClose`."),
@@ -15925,11 +15931,14 @@ public static class ExampleCatalog
                 "Both `Tabs` helpers also have `CloseAsync(\"Summary\")`, which clicks the close mark of a tab with "
                     + "an `OnClose`, and `AddAsync()`, which clicks the add button.",
                 "With `Reorderable`, both `Tabs` helpers have `MoveAsync(\"Summary\", 0)`, which moves a tab to a "
-                    + "position with Alt+Shift and the keys, as a user would: Home or End for the first or last place, "
-                    + "otherwise the arrow a place at a time, so `OnReorder` sees each step.",
+                    + "place counting from 0, with Alt+Shift and the keys as a user would: Home or End for the first "
+                    + "or last place, otherwise the arrow a place at a time, so `OnReorder` sees each step.",
+                "`MoveAsync` throws when the tabs can't move or the tab is disabled, and stops when the app doesn't "
+                    + "make a step.",
                 "In a browser, `MoveAsync` waits until the tabs show the app's new order. In bUnit, it reports that "
                     + "order as the browser would, so the tabs follow too.",
-                "A drag needs a real pointer, so test one in a browser with `page.Mouse`.",
+                "A drag needs a real pointer, so test one in a browser: press with `page.Mouse`, move a few pixels "
+                    + "to start the drag, then move in steps to the target.",
                 "In a browser, `CloseAsync` and `AddAsync` wait until the app's handler has run.",
                 "In bUnit, a handler that waits for the user, such as one that opens a dialog, keeps the helper "
                     + "waiting until `FakeDialogService.Answer` answers it. The Playwright helpers return once the "

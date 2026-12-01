@@ -30,6 +30,26 @@
     </TbTabs>
 </div>
 <p data-testid="legs">@string.Join(", ", _legs)</p>
+
+@* A column too long for its box, and tabs whose app takes a moment to make each move. *@
+<div style="block-size: 10rem">
+    <TbTabs AriaLabel="Long column" Placement="Placement.End" Fill Reorderable
+            OnReorder="move => move.ApplyTo(_camps)">
+        @foreach (var camp in _camps)
+        {
+            <TbTab @key="camp" Text="@camp">@camp panel</TbTab>
+        }
+    </TbTabs>
+</div>
+<p data-testid="camps">@string.Join(", ", _camps)</p>
+
+<TbTabs AriaLabel="Slow plan" Reorderable OnReorder="MoveSlowlyAsync">
+    @foreach (var ridge in _ridges)
+    {
+        <TbTab @key="ridge" Text="@ridge">@ridge panel</TbTab>
+    }
+</TbTabs>
+<p data-testid="ridges">@string.Join(", ", _ridges)</p>
 @* Room to scroll the page, so a row can sit at the window's top. *@
 <div style="block-size: 150vh"></div>
 
@@ -37,6 +57,8 @@
     private readonly List<string> _stops = ["Trailhead", "Falls", "Lookout", "Lake"];
     private readonly List<string> _packs = ["Food", "Water", "Shelter"];
     private readonly List<string> _legs = [.. Enumerable.Range(1, 12).Select(leg => $"Leg {leg}")];
+    private readonly List<string> _camps = [.. Enumerable.Range(1, 12).Select(camp => $"Camp {camp}")];
+    private readonly List<string> _ridges = ["North", "East", "South"];
     private int _index = 1;
     private int _asked;
 
@@ -44,5 +66,11 @@
     {
         _asked++;
         return Task.FromResult(true);
+    }
+
+    private async Task MoveSlowlyAsync(TabMove move)
+    {
+        await Task.Delay(500);
+        move.ApplyTo(_ridges);
     }
 }

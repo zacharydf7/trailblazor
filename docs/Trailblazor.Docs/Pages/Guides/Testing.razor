@@ -338,6 +338,9 @@
                             selected one. <code>Panel(tab)</code> scopes the helpers to that tab's panel, and
                             <code>PanelElement(tab)</code> hands back the panel itself, to check what it shows.
                             <code>Tabs()</code> with no name ignores tab lists nested in a panel.
+                            <code>CloseAsync(tab)</code> clicks a tab's close mark and <code>AddAsync()</code> the add
+                            button. <code>MoveAsync(tab, index)</code> moves a tab to a place, counting from 0, with
+                            Alt+Shift and the keys, and returns once the tabs show the app's new order.
                         </td>
                     </tr>
                     <tr>
@@ -2491,7 +2494,10 @@
             + "reads the tabs and `SelectedAsync()` the selected one. `Panel(tab)` scopes the helpers to that tab's "
             + "panel, and `PanelElement(tab)` hands back the panel itself; select the tab first, since a hidden "
             + "panel's fields can't be used. With no name, `Tabs()` finds "
-            + "the visible tab list, so name the outer list when a shown panel holds another."),
+            + "the visible tab list, so name the outer list when a shown panel holds another. `CloseAsync(tab)` "
+            + "clicks a tab's close mark and `AddAsync()` the add button, each waiting for the app's handler. "
+            + "`MoveAsync(tab, index)` moves a tab to a place, counting from 0, with Alt+Shift and the keys, and "
+            + "returns once the tabs show the app's new order."),
         new("Dialog, drawer or hotkeys help", "Its title, or none for the only open one",
             "`Dialog(title).ChooseAsync(button)` answers it with a button's name, and `CancelAsync()` dismisses it "
             + "with Escape; both wait until it has left the page, or, on a static page, until it closes. For a "

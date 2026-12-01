@@ -2,8 +2,15 @@
     <TbTabs AriaLabel="Day plan" Reorderable OnReorder="move => move.ApplyTo(_stops)" @bind-ActiveKey="_stop">
         @foreach (var stop in _stops)
         {
+            var at = _stops.IndexOf(stop);
             <TbTab @key="stop" Key="@stop" Text="@stop" OnClose="() => _stops.Remove(stop)">
-                <TbText>Notes for @stop.</TbText>
+                <TbStack Gap="2">
+                    <TbText>Notes for @stop.</TbText>
+                    <TbStack Row Gap="2">
+                        <TbButton Disabled="at == 0" OnClick="() => Move(stop, -1)">Move earlier</TbButton>
+                        <TbButton Disabled="at == _stops.Count - 1" OnClick="() => Move(stop, 1)">Move later</TbButton>
+                    </TbStack>
+                </TbStack>
             </TbTab>
         }
     </TbTabs>
@@ -13,4 +20,10 @@
 @code {
     private readonly List<string> _stops = ["Trailhead", "Falls", "Lookout", "Lake"];
     private string? _stop = "Falls";
+
+    private void Move(string stop, int by)
+    {
+        var at = _stops.IndexOf(stop);
+        new TabMove(at, at + by, stop).ApplyTo(_stops);
+    }
 }

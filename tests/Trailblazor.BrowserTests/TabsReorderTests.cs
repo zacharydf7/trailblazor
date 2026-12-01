@@ -140,14 +140,7 @@ public class TabsReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Mouse.DownAsync();
         await page.Mouse.MoveAsync(first.X + first.Width / 2 + 8, first.Y + first.Height / 2, new() { Steps = 2 });
         await page.Mouse.MoveAsync(row.X + row.Width - 4, first.Y + first.Height / 2, new() { Steps = 10 });
-        await list.EvaluateAsync("""
-            list => new Promise((done, fail) => {
-                const late = setTimeout(() => fail(new Error('The row never scrolled to its end.')), 5000);
-                const check = () => list.scrollLeft >= list.scrollWidth - list.clientWidth - 1
-                    ? (clearTimeout(late), done()) : requestAnimationFrame(check);
-                check();
-            })
-            """);
+        await ScrolledToTheEndAsync(list, sideways: true);
         // The scroll moves the tabs under a pointer that holds still, so the line follows to the last tab.
         await Expect(Tab(page, "Long trip", "Leg 12")).ToHaveAttributeAsync("data-drop", "after");
         await page.Mouse.UpAsync();
@@ -159,6 +152,65 @@ public class TabsReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(Tab(page, "Long trip", "Leg 2")).ToHaveAttributeAsync("aria-selected", "true");
         Assert.True(await list.EvaluateAsync<bool>(
             "list => list.scrollLeft >= list.scrollWidth - list.clientWidth - 1"), "The row scrolled away from the drop.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldScrollTheColumnAndDropPastItsLastTab_WhenHeldNearTheBottomOfAColumnThatOverflows(
+        string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var list = List(page, "Long column");
+        await list.ScrollIntoViewIfNeededAsync();
+        var column = (await list.BoundingBoxAsync())!;
+        var first = (await Tab(page, "Long column", "Camp 1").BoundingBoxAsync())!;
+
+        await page.Mouse.MoveAsync(first.X + first.Width / 2, first.Y + first.Height / 2);
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(first.X + first.Width / 2, first.Y + first.Height / 2 + 8, new() { Steps = 2 });
+        await page.Mouse.MoveAsync(first.X + first.Width / 2, column.Y + column.Height - 4, new() { Steps = 10 });
+        await ScrolledToTheEndAsync(list, sideways: false);
+        await Expect(Tab(page, "Long column", "Camp 12")).ToHaveAttributeAsync("data-drop", "after");
+        await page.Mouse.UpAsync();
+
+        await Expect(page.GetByTestId("camps")).ToHaveTextAsync(string.Join(", ",
+            Enumerable.Range(2, 11).Select(camp => $"Camp {camp}").Append("Camp 1")));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Drag_ShouldPutTheTabBackAndMoveNothing_WhenEscapeIsPressedDuringTheDrag(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var lookout = (await Tab(page, "Day plan", "Lookout").BoundingBoxAsync())!;
+
+        await DragAsync(page, Tab(page, "Day plan", "Trailhead"), lookout.X + lookout.Width * 0.75f,
+            lookout.Y + lookout.Height / 2, async () =>
+            {
+                await Expect(Tab(page, "Day plan", "Lookout")).ToHaveAttributeAsync("data-drop", "after");
+                await page.Keyboard.PressAsync("Escape");
+                await Expect(page.Locator("[data-dragging], [data-drop]")).ToHaveCountAsync(0);
+            });
+        // The server answers in order, so a drop sent on release would land before this move.
+        await page.Tb().Tabs("Day plan").MoveAsync("Lake", 2);
+
+        await Expect(page.GetByTestId("stops")).ToHaveTextAsync("Trailhead, Falls, Lake, Lookout");
+        await Expect(page.Locator("[data-part=announcer]")).Not.ToContainTextAsync("Trailhead moved");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Keys_ShouldIgnoreAMoveKey_WhenTheAppIsStillMakingTheLastMove(string browser)
+    {
+        var page = await OpenReadyAsync(browser);
+        var list = List(page, "Slow plan");
+        await Tab(page, "Slow plan", "North").FocusAsync();
+
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowRight");
+        await page.Keyboard.PressAsync("Alt+Shift+ArrowRight");
+        await Expect(Tabs(page, "Slow plan")).ToHaveTextAsync(["East", "North", "South"]);
+        // The server answers in order, so a second move sent with the first would be answered before this one.
+        await page.Tb().Tabs("Slow plan").MoveAsync("South", 0);
+
+        await Expect(page.GetByTestId("ridges")).ToHaveTextAsync("South, East, North");
+        await Expect(list).ToHaveAttributeAsync("data-commits", "2");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -269,6 +321,18 @@ public class TabsReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
                 : 'no line';
         }
         """);
+
+    // Waits until what the drag scrolls has reached its end, and fails once a few seconds have passed.
+    private static Task ScrolledToTheEndAsync(ILocator scroller, bool sideways) => scroller.EvaluateAsync("""
+        (scroller, sideways) => new Promise((done, fail) => {
+            const late = setTimeout(() => fail(new Error('The drag never scrolled to the end.')), 5000);
+            const check = () => (sideways
+                ? scroller.scrollLeft >= scroller.scrollWidth - scroller.clientWidth - 1
+                : scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - 1)
+                ? (clearTimeout(late), done()) : requestAnimationFrame(check);
+            check();
+        })
+        """, sideways);
 
     private async Task<IPage> OpenReadyAsync(string browser, bool rightToLeft = false)
     {

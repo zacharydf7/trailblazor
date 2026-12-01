@@ -165,7 +165,8 @@
     /// <summary>Lets the user put the tabs in another order, by dragging a tab along the list, or with Alt+Shift and the
     /// arrow keys along the list, Home or End, on the focused tab. Each move raises <see cref="OnReorder"/>, which
     /// must make it, and is read out once the app has made it. It needs an interactive page; a static page can't move
-    /// tabs.</summary>
+    /// tabs. Needs an <see cref="OnReorder"/>; without one, the tabs throw an
+    /// <see cref="InvalidOperationException"/>.</summary>
     [Parameter]
     public bool Reorderable { get; set; }
 
