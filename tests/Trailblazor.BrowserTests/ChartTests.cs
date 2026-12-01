@@ -761,7 +761,7 @@ public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task TooltipText_ShouldShowTheAppsTextForThePoint_WhenThePointerOrTheKeysMove(string browser)
     {
         var page = await OpenAsync(browser, "/examples/chart/tooltip");
-        var chart = Chart(page, "Hikers by month");
+        var chart = Chart(page, "Monthly hikers on each rim");
         var plot = chart.Locator("[data-part=plot]");
         var tooltip = chart.Locator("[data-part=tooltip]");
         var texts = tooltip.Locator(".tb-chart__tooltip-text");
@@ -835,7 +835,7 @@ public class ChartTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task TooltipText_ShouldSitUnderTheSeriesName_WhenTheChartRunsEitherWay(string browser)
     {
         var page = await OpenAsync(browser, "/examples/chart/tooltip");
-        var plot = Chart(page, "Hikers by month").Locator("[data-part=plot]");
+        var plot = Chart(page, "Monthly hikers on each rim").Locator("[data-part=plot]");
         var row = plot.Locator(".tb-chart__tooltip-row").First;
         await Expect(plot).ToHaveAttributeAsync("data-ready", "");
 

@@ -1,4 +1,4 @@
-<TbChart TItem="Month" Items="Months" X="month => month.Name" Title="Hikers by month"
+<TbChart TItem="Month" Items="Months" X="month => month.Name" Title="Monthly hikers on each rim"
          TooltipText="@(point => $"{point.Text} hikers, about {point.Value / point.Item.Days:N0} a day")">
     <TbBarSeries Name="North rim" Value="month => month.North" />
     <TbBarSeries Name="South rim" Value="month => month.South" />
