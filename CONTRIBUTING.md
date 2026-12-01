@@ -334,6 +334,18 @@ budget either gets smaller or raises the budget in the same commit, with the rea
 earn their bytes, but a jump nobody can explain is a bug. When raising a budget, set it about 5% above the new size, so
 the next small addition still fits and a big one still fails.
 
+## Scrolling a large grid
+
+Only a browser shows what scrolling costs, so `GridManyRowsTests` opens the data grid's 100,000-row example in each
+browser and scrolls it from the first row to the last in 50 steps, waiting at each step until rows are drawn across the
+middle of the box. It fails when the table holds more than 100 rows at any of the steps, which means the grid drew more
+than the rows around the view, or when the scroll takes 15 seconds or more. Locally the scroll took 1.7 to 3.2 seconds,
+on the server and in WebAssembly, even with other browser tests running beside it, so the limit gives a slow runner
+about five times the room. A grid that drew 2,000 rows a step took 16.5 seconds, so the limit still catches that. A
+change that takes the scroll past the limit is treated like a size over budget: find the cost, or raise the limit in
+the same commit with the reason. Each run writes its time to the test output, so a margin that's shrinking shows
+before it fails.
+
 ## Releasing
 
 All seven packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version

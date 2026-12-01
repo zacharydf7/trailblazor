@@ -1,0 +1,25 @@
+@* The entries are made on a click, so the page doesn't build 100,000 rows for every reader who opens it. *@
+<TbStack Gap="3">
+    <TbButton Variant="Variant.Outlined" OnClick="ShowEntries">Show 100,000 entries</TbButton>
+    @if (_entries is not null)
+    {
+        <TbDataGrid TItem="LogEntry" Items="_entries" AriaLabel="Trail log" KeySelector="entry => entry.Id" Virtualize
+                    Height="24rem" Size="Size.Small" Striped>
+            <TbColumn Field="entry => entry.Id" Title="Entry" />
+            <TbColumn Field="entry => entry.Trail" />
+            <TbColumn Field="entry => entry.LoggedAt" Title="Logged" Format="g" />
+            <TbColumn Field="entry => entry.DistanceKm" Title="Distance (km)" Format="N1" Sortable />
+        </TbDataGrid>
+    }
+</TbStack>
+
+@code {
+    private static readonly string[] Trails = ["Ridge Loop", "Lakeshore Path", "Summit Trail", "Old Mill Way"];
+
+    private LogEntry[]? _entries;
+
+    private void ShowEntries() => _entries ??= [.. Enumerable.Range(1, 100_000).Select(id => new LogEntry(id,
+        Trails[id % Trails.Length], new DateTime(2026, 1, 1).AddMinutes(id * 5), 2 + id * 37 % 180 / 10.0))];
+
+    private sealed record LogEntry(int Id, string Trail, DateTime LoggedAt, double DistanceKm);
+}

@@ -16963,6 +16963,12 @@ public static class ExampleCatalog
                     + "to any row held in memory. With a `DataProvider`, rows load as they scroll into view, and "
                     + "`ScrollToAsync` finds only a loaded row.",
                     typeof(DataGridVirtualExample)),
+                new("many-rows", "A hundred thousand rows", "Pressing Show 100,000 entries fills this grid with "
+                    + "100,000 trail log entries. With `Virtualize`, it draws only the rows in view and a few around "
+                    + "them, so it scrolls as quickly as a grid of a hundred. The work in memory still grows with the "
+                    + "rows: the entries are all held there, and each sort by Distance goes through every one of them. "
+                    + "For rows kept on a server, a `DataProvider` loads only the rows that scroll into view and sorts "
+                    + "and filters where the data is.", typeof(DataGridManyRowsExample)),
                 new("virtual-add", "Add to virtual rows", "With `Virtualize`, Add row works as in "
                     + "[Add rows](components/data-grid#add-rows), and the new row stays in view under the header while "
                     + "the rows scroll beneath it, until it's saved or dropped; in a grid that edits in batches, so do "
@@ -17574,6 +17580,11 @@ public static class ExampleCatalog
                     { Pitfall = true },
                 new("Each move handle is a menu with a script of its own, so set a `PageSize` on a grid with many rows "
                     + "that can move."),
+                new("`Virtualize` keeps scrolling quick however many rows the grid holds, as "
+                    + "[A hundred thousand rows](components/data-grid#many-rows) shows, but rows in `Items` are all "
+                    + "held in memory, and each sort, filter, search or grouping goes through every one of them. When "
+                    + "that takes too long, or the rows live on a server, use a `DataProvider`, which holds only the "
+                    + "rows it loaded."),
                 new("A grid with `StackBelow` measures its own width, so it takes the width its container gives it, "
                     + "not its columns' width: in a row of a flex layout, give it a width or let it grow. While "
                     + "stacked, column widths don't apply, column groups' headings are hidden, and the header, pinned "
