@@ -80,6 +80,22 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         }
     }
 
+    // A segmented control's sliding fill is a pseudo-element, and axe can't see past one drawn as a background.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SegmentText_ShouldPassTheContrastCheck_WhenAxeMeasuresIt(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/segmented-control");
+
+        var result = await page.RunAxe(WcagAA);
+
+        static IEnumerable<string> SegmentTexts(IEnumerable<AxeResultItem> rules) => rules
+            .Where(rule => rule.Id == "color-contrast").SelectMany(rule => rule.Nodes)
+            .Select(node => node.Target.ToString()).Where(target => target.Contains("tb-radio-group__options"));
+        Assert.Empty(SegmentTexts(result.Incomplete));
+        Assert.Empty(SegmentTexts(result.Violations));
+        Assert.NotEmpty(SegmentTexts(result.Passes));
+    }
+
     public static TheoryData<string> AllExamples => new(ExampleCatalog.All.Select(example => example.Name));
 
     // Compact density shrinks controls toward the 24px target size, so every example is checked in it in chromium, and

@@ -5508,6 +5508,7 @@
 
     .tb-radio-group--segmented {
         --_tb-segment-height: var(--tb-control-height);
+        --_tb-segment-radius: calc(var(--tb-radius-md) - 2px);
     }
 
     .tb-radio-group--segmented.tb-radio-group--small {
@@ -5524,7 +5525,7 @@
         justify-content: center;
         min-height: max(24px, calc(var(--_tb-segment-height) - 6px));
         padding: 0 var(--tb-space-3);
-        border-radius: calc(var(--tb-radius-md) - 2px);
+        border-radius: var(--_tb-segment-radius);
         font-weight: var(--tb-font-weight-medium);
     }
 
@@ -5563,6 +5564,54 @@
             forced-color-adjust: none;
             background: Highlight;
             color: HighlightText;
+        }
+    }
+
+    /* The group draws a copy of the chosen segment's fill as its ::after, anchored to the chosen segment and painted
+       behind the segments, so it slides to a newly chosen one, across rows too. A segment takes its own fill only when
+       the slide lands, and drops it at once when another is chosen. A browser that can't animate anchored edges moves
+       the copy at once, and forced colors highlight the segment itself. A disabled chosen segment has no copy, so its
+       fill dims with it. */
+    @supports (position-anchor: --_tb-segment-chosen) and (inset: anchor(inside)) {
+        @media (forced-colors: none) {
+            .tb-radio-group--segmented .tb-radio-group__options {
+                position: relative;
+                isolation: isolate;
+            }
+
+            .tb-radio-group--segmented .tb-radio {
+                transition: background-color 0s,
+                    color var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
+            }
+
+            .tb-radio-group--segmented .tb-radio:hover {
+                transition: background-color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard),
+                    color var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
+            }
+
+            /* Its own fill waits for the copy to arrive, and its text changes color over the same time. */
+            .tb-radio-group--segmented .tb-radio:has(.tb-radio__input:checked) {
+                anchor-name: --_tb-segment-chosen;
+                transition: background-color 0s var(--tb-motion-duration-normal),
+                    color var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
+            }
+
+            .tb-radio-group--segmented .tb-radio-group__options::after {
+                content: "";
+                position: absolute;
+                z-index: -1;
+                position-anchor: --_tb-segment-chosen;
+                /* 1px inside, so the copy's smoothed corners stay hidden under the segment's own fill. */
+                inset: calc(anchor(inside) + 1px);
+                border-radius: calc(var(--_tb-segment-radius) - 1px);
+                /* A shadow, not a background, so axe looks past the copy to the segment's own fill. */
+                box-shadow: inset 0 0 0 100vmax var(--_tb-choice-fill);
+                transition: inset var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
+            }
+
+            .tb-radio-group--segmented .tb-radio-group__options:not(:has(.tb-radio__input:checked:enabled))::after {
+                content: none;
+            }
         }
     }
 

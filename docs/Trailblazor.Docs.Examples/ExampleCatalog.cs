@@ -4657,8 +4657,8 @@ public static class ExampleCatalog
                     + "text from the fill by at least 4.5:1.",
                 "The focused segment shows the focus ring around it, since its radio is hidden.",
                 "In forced-colors mode the chosen segment takes the system highlight.",
-                "A segment's shade and fill fade in briefly as it is pointed at or chosen; with reduced motion they "
-                    + "change at once.",
+                "A segment's shade fades in briefly as it is pointed at, and the fill slides to a newly chosen "
+                    + "segment (Chrome, Edge, Safari 26 or later); with reduced motion both change at once.",
             ],
             AppDuties =
             [
@@ -4680,7 +4680,9 @@ public static class ExampleCatalog
                 new("label", "The group's legend, and each segment's text."),
                 new("helper", "The help text under the group."),
                 new("error", "The validation message, shown while the value is invalid."),
-                new("options", "The row of segments."),
+                new("options", "The row of segments. Where the browser supports anchor positioning and colors aren't "
+                    + "forced, its `::after` is the copy of the fill that slides to a newly chosen segment. It draws "
+                    + "nothing while no enabled segment is chosen."),
                 new("input", "One segment's radio, hidden over the segment."),
             ],
             Scenario = new("segments", "it reads the chosen difficulty, chooses another segment, and checks what the "
@@ -4694,6 +4696,9 @@ public static class ExampleCatalog
                     + "new() { Name = \"Hard\" })` inside the group, as on a radio group.",
                 "The radio covers its segment's text, so click the radio rather than the text.",
                 "In bUnit, `Change(true)` on a segment's `input` chooses it.",
+                "Before an axe scan right after choosing a segment, wait for its own fill (its `background-color` is "
+                    + "no longer transparent), or run with reduced motion. While the fill slides, the new segment's "
+                    + "text sits on a copy axe can't see.",
             ],
         },
         new("theme-picker", "Theme picker", ExampleCategory.Actions,

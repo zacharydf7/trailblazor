@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Trailblazor.Testing.Playwright;
 
 namespace Trailblazor.BrowserTests;
@@ -6,6 +7,8 @@ namespace Trailblazor.BrowserTests;
 // Motion is read from the transitions the browser runs, not from pixels.
 public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
+    private const string Clear = "rgba(0, 0, 0, 0)";
+
     // An example and an item in it whose fill changes on hover.
     private static readonly (string Example, string Selector)[] HoverItems =
     [
@@ -48,16 +51,106 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Segment_ShouldFadeItsFill_WhenChosen(string browser)
+    public async Task Segment_ShouldFadeItsText_WhenChosen(string browser)
     {
         var page = await OpenAsync(browser, "/examples/segmented-control");
-        var hard = page.GetByRole(AriaRole.Radio, new() { Name = "Hard" }).Locator("xpath=..");
+        var hard = Segment(page, "Hard");
         await WatchTransitionsAsync(page);
 
         await hard.ClickAsync();
 
-        Assert.True(await RanAsync(hard, "background-color"));
         Assert.True(await RanAsync(hard, "color"));
+    }
+
+    // The arrow keys choose, so no hover shade shows on the segment while its fill waits. Both durations are long, so a
+    // fill that faded instead of changing at once would still show when read.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Segment_ShouldTakeItsOwnFillOnlyWhenTheSlideLands_WhenChosen(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/segmented-control");
+        await page.EvaluateAsync("""
+            () => ['--tb-motion-duration-normal', '--tb-motion-duration-fast']
+                .forEach(token => document.documentElement.style.setProperty(token, '2s'))
+            """);
+        await page.GetByRole(AriaRole.Radio, new() { Name = "Moderate" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        await Expect(Segment(page, "Moderate")).ToHaveCSSAsync("background-color", Clear, new() { Timeout = 500 });
+        // Transparent, written in the color space the waiting transition starts from.
+        Assert.Matches(@"(, 0| / 0)\)$", await Segment(page, "Hard").EvaluateAsync<string>(
+            "segment => getComputedStyle(segment).backgroundColor"));
+        await Expect(Segment(page, "Hard")).Not.ToHaveCSSAsync("background-color", new Regex(@"(, 0| / 0)\)$"));
+    }
+
+    // A segment's fill goes at once when another is chosen, and the browser can't tell that from the pointer leaving.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Segment_ShouldDropItsHoverShadeAtOnce_WhenThePointerLeaves(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/segmented-control");
+        var solo = Segment(page, "Solo");
+        await solo.HoverAsync();
+        await Expect(solo).Not.ToHaveCSSAsync("background-color", Clear);
+        await WatchTransitionsAsync(page);
+
+        await page.Mouse.MoveAsync(0, 0);
+
+        await Expect(solo).ToHaveCSSAsync("background-color", Clear);
+        Assert.False(await RanAsync(solo, "background-color", frames: 5));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SegmentFill_ShouldSlideFromTheOldSegmentToTheNew_WhenAnotherIsChosen(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/segmented-control");
+        // A long slide, so a frame in the middle of it is read.
+        await page.EvaluateAsync(
+            "() => document.documentElement.style.setProperty('--tb-motion-duration-normal', '3s')");
+
+        var (from, to, moved) = await PickAndWatchAsync(page, Segment(page, "Moderate"), Segment(page, "Hard"));
+
+        // Firefox doesn't animate anchored edges, so there the fill moves at once.
+        if (browser == "firefox")
+        {
+            Assert.Equal(to, moved, tolerance: 0.5);
+            return;
+        }
+
+        Assert.True(moved > from && moved < to - 1,
+            $"The fill was at {moved} in the first frame it moved, not between {from} and {to}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SegmentFill_ShouldSlideToTheNextRow_WhenTheSegmentsWrap(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/segmented-control");
+        await page.EvaluateAsync(
+            "() => document.documentElement.style.setProperty('--tb-motion-duration-normal', '3s')");
+        // Narrow enough that Hard wraps under Easy and Moderate.
+        await Segment(page, "Moderate").Locator("xpath=..").EvaluateAsync("track => track.style.maxWidth = '150px'");
+
+        var (from, to, moved) = await PickAndWatchAsync(page, Segment(page, "Moderate"), Segment(page, "Hard"),
+            edge: "top");
+
+        if (browser == "firefox")
+        {
+            Assert.Equal(to, moved, tolerance: 0.5);
+            return;
+        }
+
+        Assert.True(moved > from && moved < to - 1,
+            $"The fill's top was at {moved} in the first frame it moved, not between {from} and {to}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SegmentFill_ShouldMoveAtOnce_WhenMotionIsReduced(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/segmented-control",
+            new() { ReducedMotion = ReducedMotion.Reduce });
+
+        var (_, to, moved) = await PickAndWatchAsync(page, Segment(page, "Moderate"), Segment(page, "Hard"));
+
+        Assert.Equal(to, moved, tolerance: 0.5);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -93,22 +186,35 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
 
     // Selects Details after Summary and returns where the line started and should end, and where it was in the first
     // frame it moved.
-    private static async Task<(double From, double To, double Moved)> SelectAndWatchAsync(IPage page)
+    private static Task<(double From, double To, double Moved)> SelectAndWatchAsync(IPage page)
     {
         var sections = page.GetByRole(AriaRole.Tablist, new() { Name = "Report sections" });
-        var from = await sections.GetByRole(AriaRole.Tab, new() { Name = "Summary" }).ElementHandleAsync();
-        var to = sections.GetByRole(AriaRole.Tab, new() { Name = "Details 3" });
-        // From the list's padding edge, as the line's left is, and unrounded, unlike offsetLeft.
+        return PickAndWatchAsync(page, sections.GetByRole(AriaRole.Tab, new() { Name = "Summary" }),
+            sections.GetByRole(AriaRole.Tab, new() { Name = "Details 3" }));
+    }
+
+    // Clicks one item after another was picked, and returns where the ::after their parent draws on the picked one
+    // started and should end along the edge, left or top, and where it was in the first frame it moved.
+    private static async Task<(double From, double To, double Moved)> PickAndWatchAsync(IPage page, ILocator from,
+        ILocator to, string edge = "left")
+    {
+        // From the parent's padding edge, as the ::after's edge is, and unrounded, unlike offsetLeft. The ::after keeps
+        // its offset from the item it is on, such as a segment's 1px inset.
         var positions = await page.EvaluateAsync<double[]>("""
-            tabs => tabs.map(tab => tab.getBoundingClientRect().left
-                - tab.parentElement.getBoundingClientRect().left - tab.parentElement.clientLeft)
-            """, new[] { from, await to.ElementHandleAsync() });
+            ([items, edge]) => {
+                const border = edge === 'left' ? 'clientLeft' : 'clientTop';
+                const [from, to] = items.map(item => item.getBoundingClientRect()[edge]
+                    - item.parentElement.getBoundingClientRect()[edge] - item.parentElement[border]);
+                const start = parseFloat(getComputedStyle(items[0].parentElement, '::after')[edge]);
+                return [start, to + start - from];
+            }
+            """, new object[] { new[] { await from.ElementHandleAsync(), await to.ElementHandleAsync() }, edge });
         var watching = to.EvaluateAsync<double>("""
-            async (tab, start) => {
+            async (item, [start, edge]) => {
                 for (let frame = 0; frame < 600; frame++) {
-                    const left = parseFloat(getComputedStyle(tab.parentElement, '::after').left);
-                    if (Math.abs(left - start) > 1) {
-                        return left;
+                    const at = parseFloat(getComputedStyle(item.parentElement, '::after')[edge]);
+                    if (Math.abs(at - start) > 1) {
+                        return at;
                     }
 
                     await new Promise(requestAnimationFrame);
@@ -116,12 +222,15 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
 
                 return -1;
             }
-            """, positions[0]);
+            """, new object[] { positions[0], edge });
 
         await to.ClickAsync();
 
         return (positions[0], positions[1], await watching);
     }
+
+    private static ILocator Segment(IPage page, string name) =>
+        page.GetByRole(AriaRole.Radio, new() { Name = name }).Locator("xpath=..");
 
     public static TheoryData<string, string> PopupsInEveryBrowser => new(
         from browser in AllBrowsers.Names from popup in new[] { "menu", "select" } select (browser, popup));
