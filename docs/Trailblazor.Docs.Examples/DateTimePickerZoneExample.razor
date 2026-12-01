@@ -1,0 +1,11 @@
+<TbStack Gap="2">
+    <TbDateTimePicker TDateTime="DateTimeOffset" Label="Sunrise hike starts, park time" @bind-Value="_start"
+                      TimeZone="ParkTime" HelperText="The park keeps Mountain Time, wherever you plan from." />
+    <output>@(_start is { } start ? $"Stored as {start:yyyy-MM-dd HH:mm zzz}." : "No date chosen yet.")</output>
+</TbStack>
+
+@code {
+    private static readonly TimeZoneInfo ParkTime = TimeZoneInfo.FindSystemTimeZoneById("America/Denver");
+
+    private DateTimeOffset? _start = new(2026, 7, 18, 5, 30, 0, TimeSpan.FromHours(-6));
+}

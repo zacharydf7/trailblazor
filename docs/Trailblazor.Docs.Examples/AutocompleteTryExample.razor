@@ -1,0 +1,13 @@
+@inherits ControlledExample
+
+<TbAutocomplete TValue="string" Label="Try this autocomplete" @bind-Value="_campsite" Search="FindAsync"
+                @attributes="Values" Style="max-inline-size: 20rem" />
+
+@code {
+    private static readonly string[] Campsites = ["Alder Flat", "Birch Point", "Cedar Bend", "Fern Hollow"];
+
+    private string? _campsite;
+
+    private static Task<IEnumerable<string>> FindAsync(string text, CancellationToken token) =>
+        Task.FromResult(Campsites.Where(campsite => campsite.Contains(text, StringComparison.OrdinalIgnoreCase)));
+}

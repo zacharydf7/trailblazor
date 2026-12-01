@@ -26,6 +26,25 @@ public class DialogTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByText("Renamed to Annual report")).ToBeVisibleAsync();
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TrailLog_ShouldKeepFocusOnItsWindowButtonAndCancel_WhenItMinimizesRestoresAndCloses(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/dialog/header-window-state");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Open the trail log" }).ClickAsync();
+        var dialog = page.GetByRole(AriaRole.Dialog, new() { Name = "Trail log" });
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Minimize" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(dialog.GetByRole(AriaRole.Button, new() { Name = "Restore" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(dialog.GetByRole(AriaRole.Button, new() { Name = "Minimize" })).ToBeFocusedAsync();
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+        await Expect(dialog).ToHaveCountAsync(0);
+        await Expect(page.GetByText("Nothing logged")).ToBeVisibleAsync();
+    }
+
     // A positioned dialog's distance from the window edge, --tb-space-4.
     private const double EdgeGap = 16;
 

@@ -1,0 +1,32 @@
+@* The page's first palette has Ctrl+K, so this one opens from its button alone. *@
+<TbStack Gap="4" Align="Align.Start">
+    <TbButton Variant="Variant.Outlined" OnClick="() => _open = true">Call a ranger</TbButton>
+    <TbCommandPalette TItem="Ranger" Items="Rangers" @bind-Open="_open" Shortcut="@null" Label="Call a ranger"
+                      Placeholder="Search the rangers" ItemText="ranger => ranger.Name"
+                      OnChoose="ranger => _calling = ranger.Name">
+        <ItemTemplate>
+            <TbStack Row Gap="2" Align="Align.Center">
+                <TbAvatar Name="@context.Name" Size="Size.Small" Decorative />
+                <TbStack Gap="0">
+                    <span>@context.Name</span>
+                    <TbText TextStyle="TextStyle.Caption" Muted>@context.Station</TbText>
+                </TbStack>
+            </TbStack>
+        </ItemTemplate>
+    </TbCommandPalette>
+    <p>Calling: @(_calling ?? "no one yet")</p>
+</TbStack>
+
+@code {
+    private static readonly Ranger[] Rangers =
+    [
+        new("Ana Lopez", "North ridge station"),
+        new("Dan Ng", "Lakeshore station"),
+        new("Priya Shah", "Visitor center"),
+    ];
+
+    private bool _open;
+    private string? _calling;
+
+    private sealed record Ranger(string Name, string Station);
+}

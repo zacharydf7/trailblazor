@@ -1,0 +1,40 @@
+@* Each step's own buttons move it, so the tree hides its move handles; dragging and Alt+Shift still work. A button
+   whose step is already first or last stays focusable, so focus doesn't drop to the page. *@
+<TbTreeView @ref="_tree" TItem="string" TKey="string" AriaLabel="Hike plan" Items="_steps"
+            KeySelector="step => step" ItemText="step => step" OnMove="Move" ShowMoveHandles="false"
+            MovePositions="TreeMovePositions.Before | TreeMovePositions.After">
+    <ItemEndTemplate>
+        <TbIconButton Icon="ExampleIcons.ArrowUp" Size="Size.Small" AriaLabel="@($"Move {context.Item} up")"
+                      Disabled="@(context.Item == _steps[0])" FocusableWhenDisabled
+                      OnClick="() => ShiftAsync(context.Item, -1)" />
+        <TbIconButton Icon="ExampleIcons.ArrowDown" Size="Size.Small" AriaLabel="@($"Move {context.Item} down")"
+                      Disabled="@(context.Item == _steps[^1])" FocusableWhenDisabled
+                      OnClick="() => ShiftAsync(context.Item, 1)" />
+    </ItemEndTemplate>
+</TbTreeView>
+
+@code {
+    private readonly List<string> _steps = ["Park at the trailhead", "Cross the creek", "Climb to the saddle", "Rest"];
+
+    private TbTreeView<string, string> _tree = default!;
+
+    // The list changes in place, so the tree builds its rows again from it.
+    private async Task ShiftAsync(string step, int by)
+    {
+        var at = _steps.IndexOf(step);
+        _steps.RemoveAt(at);
+        _steps.Insert(at + by, step);
+        await _tree.RefreshAsync();
+    }
+
+    private void Move(TreeMove<string> move)
+    {
+        foreach (var step in move.Items)
+        {
+            _steps.Remove(step);
+        }
+
+        var at = _steps.IndexOf(move.Target) + (move.Position == TreeMovePosition.After ? 1 : 0);
+        _steps.InsertRange(at, move.Items);
+    }
+}

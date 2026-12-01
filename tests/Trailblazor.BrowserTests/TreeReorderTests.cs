@@ -433,6 +433,23 @@ public class TreeReorderTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Fact]
+    public async Task OwnMoveButton_ShouldKeepFocus_WhenItsStepReachesAnEnd()
+    {
+        var page = await OpenAsync("chromium", "/examples/tree-view/own-move-buttons");
+        var tree = page.GetByRole(AriaRole.Tree, new() { Name = "Hike plan" });
+        await Expect(tree).ToHaveAttributeAsync("data-ready", "");
+        var up = tree.GetByRole(AriaRole.Button, new() { Name = "Move Cross the creek up" });
+        await up.FocusAsync();
+
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(tree.Locator("[role=treeitem] .tb-tree__text")).ToHaveTextAsync(["Cross the creek",
+            "Park at the trailhead", "Climb to the saddle", "Rest"]);
+        await Expect(up).ToHaveAttributeAsync("aria-disabled", "true");
+        await Expect(up).ToBeFocusedAsync();
+    }
+
+    [Fact]
     public async Task Tree_ShouldSelectTheRowAndAddNothing_WhenAHiddenSlotsEdgeIsTappedOnATouchScreen()
     {
         var page = await OpenAsync("chromium", "/examples/tree-view", new() { IsMobile = true, HasTouch = true });

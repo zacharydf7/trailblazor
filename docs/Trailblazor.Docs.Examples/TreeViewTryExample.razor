@@ -1,0 +1,11 @@
+@inherits ControlledExample
+
+<TbTreeView TItem="string" TKey="string" AriaLabel="Try this tree" InitialExpandDepth="1" @attributes="Values">
+    <TbTreeItem Text="Maps">
+        <TbTreeItem Value="@("ridge")" Text="Ridge map" />
+        <TbTreeItem Value="@("lake")" Text="Lake map" />
+    </TbTreeItem>
+    <TbTreeItem Text="Permits">
+        <TbTreeItem Value="@("fishing")" Text="Fishing permit" />
+    </TbTreeItem>
+</TbTreeView>

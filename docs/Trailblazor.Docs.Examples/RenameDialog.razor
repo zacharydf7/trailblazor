@@ -13,6 +13,8 @@
     [Parameter]
     public string? Name { get; set; }
 
+    protected override string DefaultTitle => "Rename report";
+
     protected override void OnInitialized() => _original = Name;
 
     // Escape, the backdrop and the close button cancel as the Cancel button does, asking first once the name changed.

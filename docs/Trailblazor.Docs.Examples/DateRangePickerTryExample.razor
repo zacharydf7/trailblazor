@@ -1,0 +1,7 @@
+@inherits ControlledExample
+
+<TbDateRangePicker TDate="DateOnly" Label="Try this range picker" @bind-Value="_trip" @attributes="Values" />
+
+@code {
+    private DateRange<DateOnly> _trip;
+}

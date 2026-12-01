@@ -1,0 +1,23 @@
+<TbMentionInput Label="Trip note" @bind-Value="_note" Triggers="#" Items="Trails" HelperText="Type # to link a trail."
+                Style="max-inline-size: 32rem">
+    <ItemTemplate>
+        <TbStack Row Gap="2" Align="Align.Center">
+            <TbIcon Icon="ExampleIcons.Trail" Size="Size.Small" />
+            <span>@context.Text</span>
+            <TbText TextStyle="TextStyle.Caption" Muted>@context.Description, @(Lengths[context.Id!]) km</TbText>
+        </TbStack>
+    </ItemTemplate>
+</TbMentionInput>
+
+@code {
+    private static readonly MentionItem[] Trails =
+    [
+        new("pine-hollow") { Id = "t1", Description = "Pine Hollow loop" },
+        new("eagle-ridge") { Id = "t2", Description = "Eagle Ridge traverse" },
+        new("cedar-flats") { Id = "t3", Description = "Cedar Flats" },
+    ];
+
+    private static readonly Dictionary<string, double> Lengths = new() { ["t1"] = 6.4, ["t2"] = 14.2, ["t3"] = 3.1 };
+
+    private string? _note;
+}

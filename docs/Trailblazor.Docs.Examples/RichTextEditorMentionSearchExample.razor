@@ -1,0 +1,45 @@
+<TbStack Gap="2" Style="max-inline-size: 32rem">
+    <TbCheckbox Label="Make the next search fail" @bind-Value="_failNext" />
+    <TbRichTextEditor Label="Shift notes" @bind-Value="_notes" MentionTriggers="@("@")" MentionSearch="FindAsync"
+                      MaxMentionItems="4" OnMentionSearchFailed="() => _failures++"
+                      HelperText="Type @@ and part of a name.">
+        <MentionItemTemplate>
+            <TbStack Row Gap="2" Align="Align.Center">
+                <TbAvatar Name="@context.Text" Size="Size.Small" Decorative />
+                <span>@context.Text</span>
+                <TbText TextStyle="TextStyle.Caption" Muted>@context.Description</TbText>
+            </TbStack>
+        </MentionItemTemplate>
+    </TbRichTextEditor>
+    <TbText>Failed searches: @_failures</TbText>
+</TbStack>
+
+@code {
+    private static readonly MentionItem[] Staff =
+    [
+        new("Ana Lopez") { Id = "u1", Description = "Trail crew" },
+        new("Ben Okafor") { Id = "u2", Description = "Ranger" },
+        new("Carmen Diaz") { Id = "u3", Description = "Ranger" },
+        new("Dan Ng") { Id = "u4", Description = "Ranger" },
+        new("Elena Rossi") { Id = "u5", Description = "Volunteer" },
+        new("Femi Adeyemi") { Id = "u6", Description = "Trail crew" },
+        new("Priya Shah") { Id = "u7", Description = "Volunteer" },
+    ];
+
+    private string? _notes;
+    private bool _failNext;
+    private int _failures;
+
+    // A slow stand-in for a staff directory on a server, which throws when the box is checked.
+    private async Task<IEnumerable<MentionItem>> FindAsync(MentionQuery query, CancellationToken token)
+    {
+        await Task.Delay(600, token);
+        if (_failNext)
+        {
+            _failNext = false;
+            throw new InvalidOperationException("The directory didn't answer.");
+        }
+
+        return Staff.Where(person => person.Text.Contains(query.Text, StringComparison.OrdinalIgnoreCase));
+    }
+}

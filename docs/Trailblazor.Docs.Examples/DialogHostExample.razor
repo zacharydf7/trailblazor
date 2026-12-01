@@ -11,10 +11,10 @@
     </TbDockPanel>
     @if (_renaming)
     {
-        <TbDockPanel Id="rename" Title="Rename report" Closable="false">
+        <TbDockPanel Id="rename" Title="@(_renameTitle ?? "Rename")" Closable="false">
             <div class="tb-p-3">
                 <TbDialogContentHost TDialog="RenameDialog" TResult="string" OnClosed="Renamed"
-                                     Parameters="p => p.Set(d => d.Name, _name)" />
+                                     Parameters="p => p.Set(d => d.Name, _name)" @bind-Title="_renameTitle" />
             </div>
         </TbDockPanel>
     }
@@ -24,6 +24,7 @@
     private static readonly DockLayout Layout = new(new DockSplit(new DockGroup("report"), new DockGroup("rename")));
 
     private string _name = "Quarterly report";
+    private string? _renameTitle;
     private string _status = "";
     private bool _renaming;
 

@@ -1,0 +1,15 @@
+@inject IDialogService Dialogs
+
+<TbButton Variant="Variant.Outlined" BusyWhileRunning="false" OnClick="OpenLogAsync">Open the trail log</TbButton>
+<TbText class="tb-mt-3">@_status</TbText>
+
+@code {
+    private string _status = "";
+
+    private async Task OpenLogAsync()
+    {
+        var result = await Dialogs.ShowAsync<TrailLogDialog, string>("Trail log",
+            options: new() { Modal = false, Draggable = true });
+        _status = result.Confirmed ? $"Logged: {result.Value}" : "Nothing logged";
+    }
+}

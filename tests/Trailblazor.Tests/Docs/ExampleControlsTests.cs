@@ -1,5 +1,6 @@
 using Bunit;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Docs.Pages;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Docs;
@@ -62,6 +63,11 @@ public class ExampleControlsTests : DocsTest
 
     [Theory]
     [InlineData("button"), InlineData("text-field"), InlineData("select"), InlineData("tabs"), InlineData("dialog")]
+    [InlineData("checkbox"), InlineData("switch"), InlineData("radio-group"), InlineData("slider")]
+    [InlineData("toggle-group"), InlineData("number-field"), InlineData("date-picker"), InlineData("chip")]
+    [InlineData("badge"), InlineData("card"), InlineData("alert"), InlineData("progress"), InlineData("avatar")]
+    [InlineData("tooltip"), InlineData("accordion"), InlineData("tree-view"), InlineData("data-grid")]
+    [InlineData("autocomplete"), InlineData("menu"), InlineData("date-time-picker"), InlineData("date-range-picker")]
     public void ExampleCatalog_ShouldOfferControlsFirst_WhenGivenAMainPage(string name)
     {
         Assert.NotNull(ExampleCatalog.Find(name)!.Sections[0].Controls);
@@ -85,17 +91,52 @@ public class ExampleControlsTests : DocsTest
     [InlineData("text-field", "Disabled", ".tb-field--disabled")]
     [InlineData("select", "Disabled", ".tb-field--disabled")]
     [InlineData("tabs", "Centered", ".tb-tabs__list--centered")]
-    public void ExampleFrame_ShouldChangeTheDemoAndShowTheParameter_WhenItsSwitchIsTurnedOn(string page,
+    [InlineData("checkbox", "Disabled", "input[type=checkbox][disabled]")]
+    [InlineData("switch", "Disabled", "input[role=switch][disabled]")]
+    [InlineData("radio-group", "Segmented", ".tb-radio-group--segmented")]
+    [InlineData("slider", "Vertical", ".tb-slider--vertical")]
+    [InlineData("toggle-group", "Vertical", ".tb-toggle-group--vertical")]
+    [InlineData("number-field", "Disabled", ".tb-field--disabled")]
+    [InlineData("date-picker", "Disabled", ".tb-field--disabled")]
+    [InlineData("chip", "Disabled", ".tb-chip--disabled")]
+    [InlineData("card", "Outlined", ".tb-surface--outlined")]
+    [InlineData("progress", "Striped", ".tb-progress--striped")]
+    [InlineData("tooltip", "ShowArrow", "[role=tooltip] [data-part=arrow]")]
+    [InlineData("tree-view", "Checkable", "[role=treeitem][aria-checked]")]
+    [InlineData("data-grid", "Striped", ".tb-data-grid--striped")]
+    [InlineData("autocomplete", "Disabled", ".tb-field--disabled")]
+    [InlineData("date-time-picker", "Disabled", ".tb-field--disabled")]
+    [InlineData("date-range-picker", "Disabled", ".tb-field--disabled")]
+    public async Task ExampleFrame_ShouldChangeTheDemoAndShowTheParameter_WhenItsSwitchIsTurnedOn(string page,
         string parameter, string changed)
     {
         var cut = ComponentPage(page);
         var firstDemo = () => cut.FindAll(".docs-example__demo")[0];
         Assert.Null(firstDemo().QuerySelector(changed));
 
-        cut.FindAll("[role=group][aria-label=Controls] input[role=switch]")[0].Change(true);
+        await Controls(cut).Switch(parameter).CheckAsync();
 
         Assert.NotNull(firstDemo().QuerySelector(changed));
         Assert.Contains($" {parameter}", cut.Find("#code-try-it").TextContent);
+    }
+
+    [Theory]
+    [InlineData("badge", "Overlap", "Circular", ".tb-badge--circular")]
+    [InlineData("alert", "Variant", "Filled", ".tb-alert--filled")]
+    [InlineData("avatar", "Shape", "Rounded", ".tb-avatar--rounded")]
+    [InlineData("accordion", "Variant", "Outlined", ".tb-accordion--outlined")]
+    [InlineData("menu", "Variant", "Filled", ".tb-button--filled")]
+    public async Task ExampleFrame_ShouldChangeTheDemoAndShowTheValue_WhenAChoiceControlChanges(string page,
+        string parameter, string value, string changed)
+    {
+        var cut = ComponentPage(page);
+        var firstDemo = () => cut.FindAll(".docs-example__demo")[0];
+        Assert.Null(firstDemo().QuerySelector(changed));
+
+        await Controls(cut).Select(parameter).ChooseAsync(value);
+
+        Assert.NotNull(firstDemo().QuerySelector(changed));
+        Assert.Matches($@"{parameter}=""\w+\.{value}""", cut.Find("#code-try-it").TextContent);
     }
 
     [Fact]
@@ -149,4 +190,7 @@ public class ExampleControlsTests : DocsTest
         Assert.False(cut.Find("#code-try-it").HasAttribute("hidden"));
         Assert.Contains("<TbButton Loading>Try this button</TbButton>", cut.Find("#code-try-it").TextContent);
     }
+
+    private static TrailblazorMarkup Controls(IRenderedComponent<ComponentPage> cut) =>
+        cut.Tb().Within(() => cut.Find("[role=group][aria-label=Controls]"));
 }

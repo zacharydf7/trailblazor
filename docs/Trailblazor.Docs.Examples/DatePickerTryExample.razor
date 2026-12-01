@@ -1,0 +1,8 @@
+@inherits ControlledExample
+
+<TbDatePicker TDate="DateOnly" Label="Try this date picker" @bind-Value="_date" @attributes="Values"
+              Style="max-inline-size: 20rem" />
+
+@code {
+    private DateOnly? _date;
+}

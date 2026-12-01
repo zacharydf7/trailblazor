@@ -189,7 +189,8 @@ public abstract class DataGridKeysTests(BrowserFixture fixture) : BrowserTest(fi
     {
         var page = await OpenAsync(browser, "/examples/data-grid");
         var header = Table(page, "Trails").Locator("th[data-title='Length (km)']");
-        await Expect(page.Locator(".tb-data-grid").First).ToHaveAttributeAsync("data-ready", "");
+        await Expect(page.Locator("[data-part=grid]").Filter(new() { Has = Table(page, "Trails") }))
+            .ToHaveAttributeAsync("data-ready", "");
 
         await header.GetByRole(AriaRole.Button).FocusAsync();
         await page.Keyboard.PressAsync("Enter");

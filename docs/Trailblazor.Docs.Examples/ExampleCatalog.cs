@@ -858,6 +858,15 @@ public static class ExampleCatalog
             Related = ["image", "badge", "menu"],
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(AvatarTryExample))
+                {
+                    Controls = new("<TbAvatar Name=\"Ana Lopez\"{controls} />",
+                        ExampleControl.Text(nameof(TbAvatar.Initials)),
+                        ExampleControl.Choice(nameof(TbAvatar.Size), Size.Medium),
+                        ExampleControl.Choice(nameof(TbAvatar.Shape), AvatarShape.Circle),
+                        ExampleControl.Choice(nameof(TbAvatar.Tone), Tone.Neutral)),
+                },
                 new("basic", "Picture, initials or icon", "`Name` says whose avatar it is. With `Src`, the avatar "
                     + "shows their picture. Without one, and while the picture loads or if it fails to, it shows the "
                     + "first letters of their first and last names. An empty `Initials` shows an icon instead: a "
@@ -2833,7 +2842,8 @@ public static class ExampleCatalog
                     + "which the response shows as it arrives. Enter generates, Shift+Enter starts a new line, and "
                     + "Stop or Escape cancels the token. `Suggestions` fill the box, ready to change. Responses list "
                     + "newest first, each with Copy and Retry, and Insert when `OnInsert` is set, as the trip notes "
-                    + "here show. `OutputTemplate` draws a response, such as Markdown rendered to HTML.",
+                    + "here show. `OutputTemplate` draws a response, here its Markdown rendered to HTML with "
+                    + "`RichTextDocument.FromMarkdown`.",
                     typeof(AiPromptExample)),
                 new("inline", "Inline", "`Inline` makes the prompt a button in the `End` of a "
                     + "[text field](components/text-field) or a [rich text editor](components/rich-text-editor), "
@@ -3246,6 +3256,16 @@ public static class ExampleCatalog
             Related = ["surface", "grid", "image", "avatar"],
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(CardTryExample))
+                {
+                    Controls = new("<TbCard{controls}>\n    <TbText>A steady climb to a lookout over the "
+                    + "valley.</TbText>\n</TbCard>",
+                        ExampleControl.Text(nameof(TbCard.Title), "Try this card"),
+                        ExampleControl.Text(nameof(TbCard.Subtitle)),
+                        ExampleControl.Choice(nameof(TbCard.Elevation), Elevation.Low),
+                        ExampleControl.Switch(nameof(TbCard.Outlined))),
+                },
                 new("basic", "Title, content and actions", "`Title` is the card's heading and names it for screen "
                     + "readers, with `Subtitle` on a line under it. The content goes below them, and `Actions` holds "
                     + "buttons along the bottom.", typeof(CardExample)),
@@ -4402,6 +4422,19 @@ public static class ExampleCatalog
             Pattern = new("button", "https://www.w3.org/WAI/ARIA/apg/patterns/button/"),
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(ToggleGroupTryExample))
+                {
+                    Controls = new("<TbToggleGroup @bind-Value=\"_view\" AriaLabel=\"Try this group\"{controls}>\n    "
+                    + "<TbToggleItem Value=\"@(\"Trails\")\" Text=\"Trails\" />\n    <TbToggleItem "
+                    + "Value=\"@(\"Satellite\")\" Text=\"Satellite\" />\n    <TbToggleItem "
+                    + "Value=\"@(\"Terrain\")\" Text=\"Terrain\" />\n</TbToggleGroup>",
+                        ExampleControl.Choice(nameof(TbToggleGroup<string>.Variant), Variant.Outlined),
+                        ExampleControl.Choice(nameof(TbToggleGroup<string>.Tone), Tone.Neutral),
+                        ExampleControl.Choice(nameof(TbToggleGroup<string>.Size), Size.Medium),
+                        ExampleControl.Switch(nameof(TbToggleGroup<string>.Vertical)),
+                        ExampleControl.Switch(nameof(TbToggleGroup<string>.Disabled))),
+                },
                 new("one", "Pick one", "`TbToggleGroup` keeps one item pressed, and `Value` holds it.",
                     typeof(ToggleGroupExample)),
                 new("any-number", "Pick any number", "`TbMultiToggleGroup` lets any number of items stay pressed, and "
@@ -5713,7 +5746,10 @@ public static class ExampleCatalog
                     + "closes when the app closes the panel or moves it elsewhere in the layout. A window takes the "
                     + "page's style sheets and what the page sets on its root element, and follows the sheets in the "
                     + "page's head and the root as they change. When the browser refuses to open the window, the "
-                    + "panel stays where it was.",
+                    + "panel stays where it was. `AllowPopOut=\"false\"` on a panel keeps it on the page, as for "
+                    + "Route here. Use it for a panel that holds an iframe, which loads again when it moves, or that "
+                    + "runs a script that finds its elements through the page's document. `PoppedOutChanged` gives "
+                    + "the ids of the panels in windows of their own each time a panel pops out or comes back.",
                     typeof(DockManagerPopOutExample)),
                 new("short-lived", "Panels that come and go", "`KeepWindowFor` sets how long a panel's browser "
                     + "window stays open after the app takes the panel away while it shows there, as when a task's "
@@ -5810,7 +5846,8 @@ public static class ExampleCatalog
                     + "wide screen too, as the switch shows; on a phone the dock is narrow either way. The layout "
                     + "keeps every group, and they show again once the dock is wide enough. A floating window in a "
                     + "compact dock is at least 18rem by 14rem, but no larger than the dock, and moves back inside the "
-                    + "dock to fit, so its tabs, buttons and panel stay usable. The button calls "
+                    + "dock to fit, so its tabs, buttons and panel stay usable. `CompactBelow=\"Breakpoint.Xs\"` "
+                    + "keeps the groups side by side at every width, as the Never option shows. The button calls "
                     + "`ShowAsync(panel)` on the dock, which brings a docked panel to the front from code.",
                     typeof(DockManagerCompactExample)),
             ],
@@ -7232,6 +7269,15 @@ public static class ExampleCatalog
             Pattern = new("alert", "https://www.w3.org/WAI/ARIA/apg/patterns/alert/"),
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(AlertTryExample))
+                {
+                    Controls = new("<TbAlert{controls}>Try this alert: the ridge trail closes at dusk.</TbAlert>",
+                        ExampleControl.Choice(nameof(TbAlert.Tone), Tone.Info),
+                        ExampleControl.Choice(nameof(TbAlert.Variant), AlertVariant.Soft),
+                        ExampleControl.Text(nameof(TbAlert.Title)),
+                        ExampleControl.Switch(nameof(TbAlert.ShowIcon), true)),
+                },
                 new("tones", "Tones", "`Tone` says what kind of message an alert carries. Success, Warning, Danger and "
                     + "Info each have their own icon shape, so those tones don't rest on color "
                     + "alone.", typeof(AlertExample)),
@@ -7405,6 +7451,15 @@ public static class ExampleCatalog
             Related = ["badge", "button", "checkbox-group", "toggle-group"],
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(ChipTryExample))
+                {
+                    Controls = new("<TbChip Text=\"Try this chip\"{controls} />",
+                        ExampleControl.Choice(nameof(TbChip.Variant), Variant.Soft),
+                        ExampleControl.Choice(nameof(TbChip.Tone), Tone.Neutral),
+                        ExampleControl.Choice(nameof(TbChip.Size), Size.Medium),
+                        ExampleControl.Switch(nameof(TbChip.Disabled))),
+                },
                 new("removable", "Removable", "`OnRemove` adds a remove button. When a chip in a `TbChipGroup` is "
                     + "removed, focus moves to the chip that takes its place, or to the group when none is "
                     + "left.", typeof(ChipExample)),
@@ -8071,6 +8126,16 @@ public static class ExampleCatalog
             Related = ["chip", "alert", "icon-button"],
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(BadgeTryExample))
+                {
+                    Controls = new("<TbBadge Count=\"3\"{controls}>\n    <TbIconButton Icon=\"ExampleIcons.Bell\" "
+                    + "AriaLabel=\"Notifications, 3 unread\" />\n</TbBadge>",
+                        ExampleControl.Choice(nameof(TbBadge.Tone), Tone.Primary),
+                        ExampleControl.Choice(nameof(TbBadge.Placement), BadgePlacement.TopEnd),
+                        ExampleControl.Choice(nameof(TbBadge.Overlap), BadgeOverlap.Rectangular),
+                        ExampleControl.Switch(nameof(TbBadge.Visible), true)),
+                },
                 new("count", "Count", "Wrap a badge around what it marks, and `Count` shows the number. It takes no "
                     + "focus and never catches clicks, which reach what's under it.", typeof(BadgeExample)),
                 new("dot", "Dot", "With no `Count`, a badge is a dot.", typeof(BadgeDotExample)),
@@ -8150,6 +8215,16 @@ public static class ExampleCatalog
             Related = ["skeleton", "button", "alert", "linear-gauge", "gauge"],
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(ProgressTryExample))
+                {
+                    Controls = new("<TbProgress Value=\"60\" Label=\"Try this progress\"{controls} />",
+                        ExampleControl.Choice(nameof(TbProgress.Tone), Tone.Primary),
+                        ExampleControl.Choice(nameof(TbProgress.Size), Size.Medium),
+                        ExampleControl.Switch(nameof(TbProgress.Circular)),
+                        ExampleControl.Switch(nameof(TbProgress.Striped)),
+                        ExampleControl.Switch(nameof(TbProgress.ShowValue))),
+                },
                 new("value", "Value or indeterminate", "A progress bar's `Value` shows how far along the work is. "
                     + "Leaving it null makes the bar indeterminate, for work with no known end. When `Min` equals `Max`, "
                     + "as for zero total work, the bar shows the work as finished.", typeof(ProgressExample)),
@@ -9021,6 +9096,13 @@ public static class ExampleCatalog
                     + "comes from the page, so check each id before acting on it. Without `MentionTriggers` the "
                     + "editor keeps no mentions, and one pasted in is plain text.",
                     typeof(RichTextEditorMentionsExample)),
+                new("mention-search", "Searching for mentions", "`MentionSearch` finds the suggestions on a server, "
+                    + "such as staff in a directory, and typing more cancels the previous search through its token. "
+                    + "`MaxMentionItems` (8 unless set, 4 here) caps the list, and `MentionItemTemplate` draws each "
+                    + "suggestion, here with the person's avatar. If the search fails, the list closes, screen "
+                    + "readers hear that suggestions couldn't load, and `OnMentionSearchFailed` gets the exception. To "
+                    + "see a failure, check the box and type @ in the editor.",
+                    typeof(RichTextEditorMentionSearchExample)),
                 new("slash-commands", "Slash commands", "With `SlashCommands`, typing `/` at the start of a "
                     + "word opens a list of commands. It has the kinds of block that `Blocks` allows and the "
                     + "toolbar has a button for, under their buttons' names: headings, a quote and lists to turn "
@@ -9603,11 +9685,18 @@ public static class ExampleCatalog
                     + "Typing one at the start of a word passes the trigger and the text typed after it to `Search`, "
                     + "and the suggestions open under the trigger. Choosing a suggestion replaces what was typed with "
                     + "the trigger, the suggestion's text and a space. The value is plain text; `@bind-Mentions` "
-                    + "holds the `MentionItem`, with its `Id`, of each mention whose text is still in the field. "
-                    + "Without `Search`, `Items` are filtered by the text typed after the trigger. If `Search` fails, "
-                    + "the list closes, screen readers hear that suggestions couldn't load, and `OnSearchFailed` gets "
-                    + "the exception.",
+                    + "holds the `MentionItem`, with its `Id`, of each mention whose text is still in the field.",
                     typeof(MentionInputExample)),
+                new("items", "Suggestions from a list", "Without `Search`, `Items` are filtered by the text typed "
+                    + "after the trigger, for a short list the page already has. `ItemTemplate` draws each "
+                    + "suggestion in place of its text and description, here with a trail icon and the trail's "
+                    + "length. Keep the suggestion's text first, since "
+                    + "screen readers read the template's text as the suggestion's name.",
+                    typeof(MentionInputItemsExample)),
+                new("search-failed", "When the search fails", "If `Search` fails, the list closes, screen readers "
+                    + "hear that suggestions couldn't load, and `OnSearchFailed` gets the exception. Typing again "
+                    + "searches again. To see a failure, check the box and type @ in the field.",
+                    typeof(MentionInputFailureExample)),
             ],
             Api =
             [
@@ -9712,6 +9801,16 @@ public static class ExampleCatalog
             Pattern = new("spinbutton", "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/"),
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(NumberFieldTryExample))
+                {
+                    Controls = new("<TbNumberField Label=\"Try this field\"{controls} @bind-Value=\"_count\" />",
+                        ExampleControl.Choice(nameof(TbNumberField<int>.Variant), FieldVariant.Outlined),
+                        ExampleControl.Choice(nameof(TbNumberField<int>.Size), Size.Medium),
+                        ExampleControl.Switch(nameof(TbNumberField<int>.HideStepButtons)),
+                        ExampleControl.Switch(nameof(TbNumberField<int>.Disabled)),
+                        ExampleControl.Switch(nameof(TbNumberField<int>.ReadOnly))),
+                },
                 new("limits-and-steps", "Limits and steps", "`Min` and `Max` set the limits. A typed value outside them, or "
                     + "text that isn't a number, shows an error and stays in the field to be fixed, and the bound value "
                     + "doesn't change. A number can be typed with an exponent, such as `1e3`, in a field of any number "
@@ -9867,6 +9966,16 @@ public static class ExampleCatalog
             Pattern = new("checkbox", "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/"),
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(CheckboxTryExample))
+                {
+                    Controls = new("<TbCheckbox Label=\"Try this checkbox\"{controls} @bind-Value=\"_checked\" />",
+                        ExampleControl.Choice(nameof(TbCheckbox<bool>.Tone), Tone.Primary),
+                        ExampleControl.Choice(nameof(TbCheckbox<bool>.Size), Size.Medium),
+                        ExampleControl.Choice(nameof(TbCheckbox<bool>.LabelPlacement), ChoiceLabelPlacement.End),
+                        ExampleControl.Switch(nameof(TbCheckbox<bool>.Disabled)),
+                        ExampleControl.Switch(nameof(TbCheckbox<bool>.ReadOnly))),
+                },
                 new("label-and-help", "Label and help text", "`Label` names the box, and clicking the label toggles "
                     + "it. `HelperText` adds a hint. A long label wraps beside the box.", typeof(CheckboxExample)),
                 new("label-start", "Label at the start", "`LabelPlacement=\"ChoiceLabelPlacement.Start\"` puts the "
@@ -10089,6 +10198,15 @@ public static class ExampleCatalog
             Pattern = new("switch", "https://www.w3.org/WAI/ARIA/apg/patterns/switch/"),
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(SwitchTryExample))
+                {
+                    Controls = new("<TbSwitch Label=\"Try this switch\"{controls} @bind-Value=\"_on\" />",
+                        ExampleControl.Choice(nameof(TbSwitch.Tone), Tone.Primary),
+                        ExampleControl.Choice(nameof(TbSwitch.Size), Size.Medium),
+                        ExampleControl.Choice(nameof(TbSwitch.LabelPlacement), ChoiceLabelPlacement.End),
+                        ExampleControl.Switch(nameof(TbSwitch.Disabled))),
+                },
                 new("label-and-help", "Label and help text", "`Label` names the switch, and clicking the label toggles "
                     + "it. `HelperText` adds a hint. A long label wraps beside the switch.", typeof(SwitchExample)),
                 new("required", "Required", "A `Required` switch must be on, as when someone has to accept a setting "
@@ -10195,6 +10313,15 @@ public static class ExampleCatalog
                 + "vertical slider isn't flipped, so Up and Right still raise the value.",
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(SliderTryExample))
+                {
+                    Controls = new("<TbSlider Label=\"Try this slider\"{controls} @bind-Value=\"_value\" />",
+                        ExampleControl.Choice(nameof(TbSlider<int>.Size), Size.Medium),
+                        ExampleControl.Switch(nameof(TbSlider<int>.ShowValue)),
+                        ExampleControl.Switch(nameof(TbSlider<int>.Vertical)),
+                        ExampleControl.Switch(nameof(TbSlider<int>.Disabled))),
+                },
                 new("value", "Value", "`ShowValue` shows the value above the thumb, and `ValueFormatter` sets its "
                     + "text. `@bind-Value` follows the thumb as it moves, and `OnValueCommitted` reports where it "
                     + "settled, once someone lets go or finishes with the keys.", typeof(SliderExample)),
@@ -10348,6 +10475,18 @@ public static class ExampleCatalog
                 + "doesn't swap them.",
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(RadioGroupTryExample))
+                {
+                    Controls = new("<TbRadioGroup Label=\"Try this group\"{controls} @bind-Value=\"_pace\">\n    "
+                    + "<TbRadio Value=\"@(\"Easy\")\" Text=\"Easy\" />\n    <TbRadio Value=\"@(\"Steady\")\" "
+                    + "Text=\"Steady\" />\n    <TbRadio Value=\"@(\"Fast\")\" Text=\"Fast\" />\n</TbRadioGroup>",
+                        ExampleControl.Switch(nameof(TbRadioGroup<string>.Row)),
+                        ExampleControl.Switch(nameof(TbRadioGroup<string>.Segmented)),
+                        ExampleControl.Choice(nameof(TbRadioGroup<string>.Size), Size.Medium),
+                        ExampleControl.Choice(nameof(TbRadioGroup<string>.Tone), Tone.Primary),
+                        ExampleControl.Switch(nameof(TbRadioGroup<string>.Disabled))),
+                },
                 new("options-and-value", "Options and value", "Each `TbRadio` is an option, labeled by its `Text` or "
                     + "by its content, and the group's `Value` holds the chosen option's value, which can be any type, "
                     + "such as an enum. `Disabled` on an option turns off that option alone.",
@@ -11373,6 +11512,17 @@ public static class ExampleCatalog
             Pattern = new("combobox", "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"),
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(AutocompleteTryExample))
+                {
+                    Controls = new("<TbAutocomplete TValue=\"string\" Label=\"Try this autocomplete\"{controls} "
+                    + "@bind-Value=\"_campsite\" Search=\"FindAsync\" />",
+                        ExampleControl.Text(nameof(TbAutocomplete<string>.Placeholder)),
+                        ExampleControl.Switch(nameof(TbAutocomplete<string>.Clearable)),
+                        ExampleControl.Switch(nameof(TbAutocomplete<string>.FreeText)),
+                        ExampleControl.Switch(nameof(TbAutocomplete<string>.OpenOnFocus)),
+                        ExampleControl.Switch(nameof(TbAutocomplete<string>.Disabled))),
+                },
                 new("search", "Search", "`Search` finds the suggestions as someone types, and is canceled when they "
                     + "type again. `ItemText` turns a suggestion into text, and `ItemTemplate` draws it in the list.",
                     typeof(AutocompleteExample)),
@@ -12376,6 +12526,17 @@ public static class ExampleCatalog
             RightToLeftKeys = "Left moves to the next day, month or year, and Right to the previous one.",
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(DatePickerTryExample))
+                {
+                    Controls = new("<TbDatePicker TDate=\"DateOnly\" Label=\"Try this date picker\"{controls} "
+                    + "@bind-Value=\"_date\" />",
+                        ExampleControl.Text(nameof(TbDatePicker<DateOnly>.Placeholder)),
+                        ExampleControl.Choice(nameof(TbDatePicker<DateOnly>.Pick), CalendarPick.Day),
+                        ExampleControl.Switch(nameof(TbDatePicker<DateOnly>.ShowWeekNumbers)),
+                        ExampleControl.Switch(nameof(TbDatePicker<DateOnly>.Clearable)),
+                        ExampleControl.Switch(nameof(TbDatePicker<DateOnly>.Disabled))),
+                },
                 new("value", "Value", "`@bind-Value` holds the date. It can be typed in the box or picked in the "
                     + "calendar, which opens on the chosen date. A typed date follows the field's format but may leave "
                     + "out leading zeros or give the year in two digits. `TDate` can be `DateOnly` or "
@@ -12618,6 +12779,17 @@ public static class ExampleCatalog
             RightToLeftKeys = "Left moves to the next day, month or year, and Right to the previous one.",
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(DateTimePickerTryExample))
+                {
+                    Controls = new("<TbDateTimePicker TDateTime=\"DateTime\" Label=\"Try this picker\"{controls} "
+                    + "@bind-Value=\"_start\" />",
+                        ExampleControl.Text(nameof(TbDateTimePicker<DateTime>.Placeholder)),
+                        ExampleControl.Switch(nameof(TbDateTimePicker<DateTime>.ShowWeekNumbers)),
+                        ExampleControl.Switch(nameof(TbDateTimePicker<DateTime>.Clearable)),
+                        ExampleControl.Switch(nameof(TbDateTimePicker<DateTime>.Disabled)),
+                        ExampleControl.Switch(nameof(TbDateTimePicker<DateTime>.ReadOnly))),
+                },
                 new("value", "Value", "`@bind-Value` holds the date and time. The date is typed in its box or "
                     + "picked in the calendar; a typed date follows the field's format but may leave out leading zeros "
                     + "or give the year in two digits. The time is typed in the `Culture`'s form, such as 2:30 PM, "
@@ -12647,6 +12819,9 @@ public static class ExampleCatalog
                     + "the box is empty, so the helper text gives the format. `FirstDayOfWeek` starts the calendar's "
                     + "weeks on a day other than the culture's, and `ShowWeekNumbers` numbers them.",
                     typeof(DateTimePickerCultureExample)),
+                new("time-zone", "Another time zone", "`TimeZone` shows a `DateTimeOffset` in a set zone, such as a "
+                    + "park's, whatever the app's zone is. A date and time the user chooses takes that zone's offset, "
+                    + "as the text under the field shows.", typeof(DateTimePickerZoneExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the value from changing: the "
                     + "boxes can't be edited and the calendar button turns off. `Disabled` takes the field out of the "
                     + "tab order and the post.", typeof(DateTimePickerStatesExample)),
@@ -12784,6 +12959,18 @@ public static class ExampleCatalog
             RightToLeftKeys = "Left moves to the next day and Right to the previous one.",
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(DateRangePickerTryExample))
+                {
+                    Controls = new("<TbDateRangePicker TDate=\"DateOnly\" Label=\"Try this range picker\"{controls} "
+                    + "@bind-Value=\"_trip\" />",
+                        ExampleControl.Text(nameof(TbDateRangePicker<DateOnly>.StartPlaceholder)),
+                        ExampleControl.Text(nameof(TbDateRangePicker<DateOnly>.EndPlaceholder)),
+                        ExampleControl.Switch(nameof(TbDateRangePicker<DateOnly>.ShowWeekNumbers)),
+                        ExampleControl.Switch(nameof(TbDateRangePicker<DateOnly>.Clearable)),
+                        ExampleControl.Switch(nameof(TbDateRangePicker<DateOnly>.Disabled)),
+                        ExampleControl.Switch(nameof(TbDateRangePicker<DateOnly>.ReadOnly))),
+                },
                 new("range-and-value", "Range and value", "`@bind-Value` holds a `DateRange`, with a `Start` and an "
                     + "`End`. Dates can be typed in the boxes or picked in the calendar.",
                     typeof(DateRangePickerExample)),
@@ -13935,6 +14122,17 @@ public static class ExampleCatalog
             Pattern = new("tooltip", "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/"),
             Sections =
             [
+                new("try-it", "Try it", "Use the controls, then hover over or focus the button to see what each "
+                    + "parameter does.",
+                    typeof(TooltipTryExample))
+                {
+                    Controls = new("<TbTooltip Text=\"Try this tooltip\"{controls}>\n    <TbButton "
+                    + "Variant=\"Variant.Outlined\">Hover or focus me</TbButton>\n</TbTooltip>",
+                        ExampleControl.Choice(nameof(TbTooltip.Placement), Placement.Top),
+                        ExampleControl.Choice(nameof(TbTooltip.Align), PlacementAlign.Center),
+                        ExampleControl.Switch(nameof(TbTooltip.ShowArrow)),
+                        ExampleControl.Switch(nameof(TbTooltip.Disabled))),
+                },
                 new("description", "Describing a control", "Wrap a tooltip around a control, and `Text` appears when "
                     + "the pointer rests on the control or it takes keyboard focus. On a menu or popover trigger, the "
                     + "tooltip shows again when Escape closes the popup and hands focus back.", typeof(TooltipExample)),
@@ -14072,6 +14270,18 @@ public static class ExampleCatalog
             RightToLeftKeys = "Left opens a submenu and Right closes it.",
             Sections =
             [
+                new("try-it", "Try it", "Use the controls, then open the menu to see what each parameter does.",
+                    typeof(MenuTryExample))
+                {
+                    Controls = new("<TbMenu Label=\"Try this menu\"{controls}>\n    "
+                    + "<TbMenuItem>Duplicate</TbMenuItem>\n    <TbMenuItem>Rename</TbMenuItem>\n    "
+                    + "<TbMenuItem>Delete</TbMenuItem>\n</TbMenu>",
+                        ExampleControl.Choice(nameof(TbMenu.Variant), Variant.Outlined),
+                        ExampleControl.Choice(nameof(TbMenu.Size), Size.Medium),
+                        ExampleControl.Choice(nameof(TbMenu.Placement), Placement.Bottom),
+                        ExampleControl.Choice(nameof(TbMenu.Align), PlacementAlign.Start),
+                        ExampleControl.Switch(nameof(TbMenu.Disabled))),
+                },
                 new("items", "Items", "A menu's items run `OnClick` when chosen, which closes the menu. `Icon` adds an "
                     + "icon, and `End` puts a count at the item's end, which screen readers read as part of "
                     + "the item's name. `Disabled` turns an item off but keeps it focusable, marked `aria-disabled`, "
@@ -14514,6 +14724,10 @@ public static class ExampleCatalog
                 new("pages", "Go to a page", "`ItemHref` goes to the command's page once `OnChoose` has run, and "
                     + "`ItemDescription` adds a line under its name. A second palette on a page needs its own "
                     + "`Shortcut`, or none, as here.", typeof(CommandPalettePagesExample)),
+                new("own-rows", "Your own rows", "`ItemTemplate` draws each command in place of its icon, name, "
+                    + "description and shortcut, here each ranger with an avatar and a station. The search still "
+                    + "matches `ItemText`, but the matched letters aren't marked in the template's text.",
+                    typeof(CommandPaletteTemplateExample)),
             ],
             Api = [typeof(TbCommandPalette<>), typeof(CommandPaletteLabels)],
             Keyboard =
@@ -14811,10 +15025,11 @@ public static class ExampleCatalog
                     + "`Parameters` sets the content's parameters as `Show` does, and `DismissAsync` asks the "
                     + "content to close as Escape would, for whatever stands in for Escape there. The host has "
                     + "no window: a size, a position or a header the content sets does nothing, and its title "
-                    + "comes through `@bind-Title`. The content's `Dialog.HasWindow` is false there, so it can "
-                    + "leave out controls of its own that only make sense in a window, such as a maximize "
-                    + "button. Once the content closes the host renders nothing. Here the "
-                    + "panel renames the report with the content the first example opens in a dialog.",
+                    + "comes through `@bind-Title`, which here puts the content's `DefaultTitle` on the panel's "
+                    + "tab. The content's `Dialog.HasWindow` is false there, so it can leave out controls of its own "
+                    + "that only make sense in a window, such as a maximize button. Once the content closes the host "
+                    + "renders nothing. Here the panel renames the report with the content the first example opens "
+                    + "in a dialog.",
                     typeof(DialogHostExample), typeof(RenameDialog)),
                 new("run-time", "Choosing at run time", "`ShowDynamicAsync` opens a dialog by its type, with its "
                     + "parameters by name, for a form chosen while the app "
@@ -14839,6 +15054,13 @@ public static class ExampleCatalog
                     + "minimized, dragging it moves the dialog, and the title still names the dialog. The header's "
                     + "window and close buttons give way to it, so the page renders the controls it needs.",
                     typeof(DialogHeaderExample)),
+                new("header-window-state", "Window buttons of your own", "Content that inherits "
+                    + "`TbDialogContent` can minimize its dialog from its own `TbDialogHeader` by setting "
+                    + "`Dialog.WindowState`. The header's `WindowStateChanged` gives each new state, however it "
+                    + "changed, so the header shows the button that fits: Minimize here, then Restore while the "
+                    + "dialog is minimized. Keep it one button whose text changes, so focus stays on it. The "
+                    + "header's close button gives way too, so the content's Cancel closes the dialog.",
+                    typeof(DialogHeaderStateExample), typeof(TrailLogDialog)),
                 new("first-focus", "Where focus starts", "A dialog starts where Tab would, on its first field or "
                     + "button or a group's chosen radio, or on an element marked `autofocus`. "
                     + "`InitialFocus = DialogFocus.Dialog` starts on the dialog itself, so a screen reader begins at "
@@ -16262,6 +16484,15 @@ public static class ExampleCatalog
             Pattern = new("accordion", "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/"),
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(AccordionTryExample))
+                {
+                    Controls = new("<TbAccordion{controls}>\n    <TbAccordionItem Title=\"Permits\" "
+                    + "Expanded>…</TbAccordionItem>\n    <TbAccordionItem Title=\"Parking\">…</TbAccordionItem>"
+                    + "\n    <TbAccordionItem Title=\"Dogs\">…</TbAccordionItem>\n</TbAccordion>",
+                        ExampleControl.Choice(nameof(TbAccordion.Variant), AccordionVariant.Plain),
+                        ExampleControl.Switch(nameof(TbAccordion.Multiple))),
+                },
                 new("items", "Items", "Each `TbAccordionItem` is a section with a `Title`. Opening one closes the "
                     + "others. `Expanded` opens one, and `Disabled` turns one off.", typeof(AccordionExample)),
                 new("multiple", "Several open at once", "`Multiple` lets several items of an accordion stay open.",
@@ -16396,6 +16627,19 @@ public static class ExampleCatalog
             Pattern = new("tree view", "https://www.w3.org/WAI/ARIA/apg/patterns/treeview/"),
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(TreeViewTryExample))
+                {
+                    Controls = new("<TbTreeView TItem=\"string\" TKey=\"string\" AriaLabel=\"Try this tree\" "
+                    + "InitialExpandDepth=\"1\"{controls}>\n    <TbTreeItem Text=\"Maps\">\n        <TbTreeItem "
+                    + "Value=\"@(\"ridge\")\" Text=\"Ridge map\" />\n        <TbTreeItem Value=\"@(\"lake\")\" "
+                    + "Text=\"Lake map\" />\n    </TbTreeItem>\n    <TbTreeItem Text=\"Permits\">\n        "
+                    + "<TbTreeItem Value=\"@(\"fishing\")\" Text=\"Fishing permit\" />\n    </TbTreeItem>\n"
+                    + "</TbTreeView>",
+                        ExampleControl.Choice(nameof(TbTreeView<string, string>.SelectionMode), SelectionMode.Single),
+                        ExampleControl.Switch(nameof(TbTreeView<string, string>.Checkable)),
+                        ExampleControl.Switch(nameof(TbTreeView<string, string>.Disabled))),
+                },
                 new("filter-and-select", "Filter, select and open", "Rows come from `Items`. Typing in the field "
                     + "filters them and keeps each match's parents. Only trails can be selected, so a click on a region "
                     + "opens or closes it. Double-clicking a trail or pressing Enter on it opens it. "
@@ -16479,9 +16723,14 @@ public static class ExampleCatalog
                     + "Its menu moves the row up or down past its neighbor, into the row above, or out one level, with "
                     + "one click or tap, so people who can't drag or use Alt+Shift and the arrows can move rows too. The "
                     + "menu offers only the places `MovePositions` allows, turns off a move with nowhere to go, and "
-                    + "goes through `CanMove` and `OnMove` as the keys do. `ShowMoveHandles=\"false\"` hides the "
-                    + "handles, for an app that gives its own way to move a row with one click or tap.",
+                    + "goes through `CanMove` and `OnMove` as the keys do.",
                     typeof(TreeViewMoveMenuExample)),
+                new("own-move-buttons", "Your own move buttons", "`ShowMoveHandles=\"false\"` hides the move "
+                    + "handles, for an app that gives its own way to move a row with one click or tap, such as the "
+                    + "Up and Down buttons on each step here. Dragging and Alt+Shift with the arrows still move rows. "
+                    + "A button that can't move its step further stays focusable with `FocusableWhenDisabled`, so "
+                    + "focus doesn't fall to the page.",
+                    typeof(TreeViewOwnMoveExample)),
                 new("reorder-only", "No drops into a row", "`MovePositions` sets where rows may go. With "
                     + "`TreeMovePositions.Before | TreeMovePositions.After`, a drop on a row's top half goes before it "
                     + "and on its bottom half after it. Alt+Shift+Right, which would move a row into the one above, "
@@ -16500,7 +16749,8 @@ public static class ExampleCatalog
                     + "find rows and Enter doesn't activate the row. `OnRename` gets the item and the new text, and "
                     + "the app renames its item, or sets `Error` to keep the box open showing why not, as a blank or "
                     + "taken name does here. `StartRenameAsync(key)` opens the box from code, as each row's Rename "
-                    + "button does, and `ItemRenamable` decides which rows can be renamed.",
+                    + "button does, and `ItemRenamable` decides which rows can be renamed, here all but the park's "
+                    + "rules.",
                     typeof(TreeViewRenameExample)),
                 new("many-rows", "Many rows", "With `Virtualize`, only the rows in view render, so ten thousand rows "
                     + "scroll smoothly. Every row is `ItemSize` pixels tall, and the rows scroll in a tree given a "
@@ -16843,6 +17093,19 @@ public static class ExampleCatalog
             Pattern = new("table", "https://www.w3.org/WAI/ARIA/apg/patterns/table/"),
             Sections =
             [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(DataGridTryExample))
+                {
+                    Controls = new("<TbDataGrid TItem=\"Trail\" Items=\"Trails\" AriaLabel=\"Try this grid\"{controls}>"
+                    + "\n    <TbColumn Field=\"trail => trail.Name\" />\n    <TbColumn "
+                    + "Field=\"trail => trail.Region\" />\n    <TbColumn Field=\"trail => trail.LengthKm\" "
+                    + "Title=\"Length (km)\" Format=\"N1\" />\n"
+                    + "</TbDataGrid>",
+                        ExampleControl.Choice(nameof(TbDataGrid<object>.Size), Size.Medium),
+                        ExampleControl.Switch(nameof(TbDataGrid<object>.Striped)),
+                        ExampleControl.Choice(nameof(TbDataGrid<object>.GridLines), GridLines.Horizontal),
+                        ExampleControl.Switch(nameof(TbDataGrid<object>.ShowSearch))),
+                },
                 new("sort-page-and-select", "Sort, page and select", "Click a header to sort by it: the next click "
                     + "reverses it, and the next stops sorting by it. Shift adds a column to the sorts. Pages come "
                     + "with a line such as \"1–5 of 7\" and a `TbPagination`, which in a narrow grid shows fewer "

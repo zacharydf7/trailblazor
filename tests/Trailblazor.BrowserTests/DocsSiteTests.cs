@@ -389,13 +389,14 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         var contents = page.GetByRole(AriaRole.Navigation, new() { Name = "On this page" });
         await Expect(contents).ToHaveAttributeAsync("data-ready", "");
 
-        await Expect(contents.GetByRole(AriaRole.Link)).ToHaveTextAsync(["Usage", "Filter, select and open",
+        await Expect(contents.GetByRole(AriaRole.Link)).ToHaveTextAsync(["Usage", "Try it", "Filter, select and open",
             "Keep what's inside a match", "Multiple selection", "Checkboxes", "Independent checks", "Disabled rows",
             "Item template", "Row classes and attributes", "Flat data", "Data that loads again", "Type-ahead",
             "Children that load when opened", "Open rows on a prerendered page", "Empty", "Move and insert",
-            "Moving without dragging", "No drops into a row", "Drop onto a row", "Rename in place", "Many rows",
-            "Content instead of rows", "Open state kept on your items", "Built-in text", "Accessibility",
-            "Notes and limitations", "Telemetry", "Design tokens", "Testing", "Related"]);
+            "Moving without dragging", "Your own move buttons", "No drops into a row", "Drop onto a row",
+            "Rename in place", "Many rows", "Content instead of rows", "Open state kept on your items",
+            "Built-in text", "Accessibility", "Notes and limitations", "Telemetry", "Design tokens", "Testing",
+            "Related"]);
         await contents.GetByRole(AriaRole.Link, new() { Name = "Many rows" }).ClickAsync();
 
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Many rows", Level = 2 })).ToBeInViewportAsync();

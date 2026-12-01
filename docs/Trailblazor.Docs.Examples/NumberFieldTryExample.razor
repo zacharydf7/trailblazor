@@ -1,0 +1,7 @@
+@inherits ControlledExample
+
+<TbNumberField Label="Try this field" @bind-Value="_count" @attributes="Values" Style="max-inline-size: 16rem" />
+
+@code {
+    private int? _count = 2;
+}

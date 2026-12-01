@@ -4,7 +4,8 @@ namespace Trailblazor.BrowserTests;
 
 public class MentionInputTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
-    private static ILocator Listbox(IPage page) => page.Locator(".tb-mention-input__listbox");
+    private static ILocator Listbox(IPage page) =>
+        page.GetByRole(AriaRole.Listbox, new() { Name = "Comment", Exact = true, IncludeHidden = true });
 
     // Types the text and presses the key in one task, so its suggestions can't arrive before the key. Returns whether
     // the field kept the key from the browser.
@@ -55,7 +56,8 @@ public class MentionInputTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(Listbox(page)).ToBeVisibleAsync();
         await Expect(Listbox(page).GetByRole(AriaRole.Option)).ToHaveTextAsync(["Ana LopezTrail crew", "Dan NgRanger"]);
-        var caret = (await page.Locator("[data-part=caret]").BoundingBoxAsync())!;
+        var caret = (await input.Locator("xpath=ancestor::*[contains(@class, 'tb-mention-input')][1]")
+            .Locator("[data-part=caret]").BoundingBoxAsync())!;
         var list = (await Listbox(page).BoundingBoxAsync())!;
         Assert.InRange(list.X - caret.X, -1, 1);
         Assert.True(list.Y >= caret.Y + caret.Height, $"The list starts at {list.Y}, above the caret's bottom.");

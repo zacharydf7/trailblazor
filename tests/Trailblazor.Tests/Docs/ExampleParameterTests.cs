@@ -148,22 +148,11 @@ public partial class ExampleParameterTests
             + "Policy guide, and has no visible effect.",
     };
 
-    // Parameters still waiting for an example.
-    private static readonly string[] NotYetShown =
-    [
-        "TbAiPrompt.OutputTemplate", "TbCommandPalette.ItemTemplate", "TbDateTimePicker.TimeZone",
-        "TbDialogContentHost.Title", "TbDialogContentHost.TitleChanged", "TbDialogHeader.WindowStateChanged",
-        "TbDockManager.CompactBelow", "TbDockManager.PoppedOutChanged", "TbDockPanel.AllowPopOut",
-        "TbMentionInput.Items", "TbMentionInput.ItemTemplate", "TbMentionInput.OnSearchFailed",
-        "TbRichTextEditor.MaxMentionItems", "TbRichTextEditor.MentionItemTemplate", "TbRichTextEditor.MentionSearch",
-        "TbRichTextEditor.OnMentionSearchFailed", "TbTreeView.ItemRenamable", "TbTreeView.ShowMoveHandles",
-    ];
-
     [Fact]
     public void ExampleCatalog_ShouldShowEveryParameter_WhenItIsNotAllowlisted()
     {
         var missing = Unshown().Where(parameter => !Allowlist.ContainsKey(parameter)
-            && !Shared.ContainsKey(parameter.Split('.')[1]) && !NotYetShown.Contains(parameter)).ToList();
+            && !Shared.ContainsKey(parameter.Split('.')[1])).ToList();
 
         Assert.True(missing.Count == 0, $"No example sets {string.Join(", ", missing)}. Show each in an example, or "
             + "add it to the allowlist with a reason.");
@@ -172,11 +161,11 @@ public partial class ExampleParameterTests
     [Fact]
     public void ExampleCatalog_ShouldAllowlistOnlyParametersNoExampleShows_WhenCalled()
     {
-        var shown = Allowlist.Keys.Concat(NotYetShown).Except(Unshown()).ToList();
+        var shown = Allowlist.Keys.Except(Unshown()).ToList();
         var gone = Shared.Keys.Except(Parameters().Select(parameter => parameter.Property.Name)).ToList();
 
         Assert.True(shown.Count == 0,
-            $"An example now sets {string.Join(", ", shown)}, so remove them from Allowlist or NotYetShown.");
+            $"An example now sets {string.Join(", ", shown)}, so remove them from Allowlist.");
         Assert.True(gone.Count == 0, $"No component has {string.Join(", ", gone)}, so remove them from Shared.");
     }
 

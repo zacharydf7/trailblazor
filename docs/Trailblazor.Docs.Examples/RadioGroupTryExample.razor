@@ -1,0 +1,11 @@
+@inherits ControlledExample
+
+<TbRadioGroup Label="Try this group" @bind-Value="_pace" @attributes="Values">
+    <TbRadio Value="@("Easy")" Text="Easy" />
+    <TbRadio Value="@("Steady")" Text="Steady" />
+    <TbRadio Value="@("Fast")" Text="Fast" />
+</TbRadioGroup>
+
+@code {
+    private string _pace = "Steady";
+}

@@ -1,3 +1,4 @@
+using AngleSharp.Dom;
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
 using Trailblazor.Docs.Examples;
@@ -35,6 +36,40 @@ public class TreeViewExampleTests : DocsTest
         cut.Find("[data-part=failed] button").Click();
 
         cut.WaitForAssertion(() => Assert.Contains("River valley spur", cut.Tb().Tree("Regions to open").Texts), Load);
+    }
+
+    [Fact]
+    public async Task OwnMoveExample_ShouldMoveStepsAndKeepTheButtonAtAnEndFocusable_WhenItsButtonsArePressed()
+    {
+        var cut = Render<TreeViewOwnMoveExample>();
+        var tree = cut.Tb().Tree("Hike plan");
+        Assert.Empty(cut.FindAll("[data-part=handle]"));
+
+        await Button(cut, "Move Cross the creek up").ClickAsync(new());
+
+        Assert.Equal(["Cross the creek", "Park at the trailhead", "Climb to the saddle", "Rest"], tree.Texts);
+        AssertOffButFocusable(Button(cut, "Move Cross the creek up"));
+
+        await Button(cut, "Move Climb to the saddle down").ClickAsync(new());
+
+        Assert.Equal(["Cross the creek", "Park at the trailhead", "Rest", "Climb to the saddle"], tree.Texts);
+        AssertOffButFocusable(Button(cut, "Move Climb to the saddle down"));
+        Assert.NotEqual("true", Button(cut, "Move Climb to the saddle up").GetAttribute("aria-disabled"));
+    }
+
+    [Fact]
+    public async Task OwnMoveExample_ShouldPutADraggedStepBeforeOrAfterItsTarget_WhenDropped()
+    {
+        var cut = Render<TreeViewOwnMoveExample>();
+        var tree = cut.Tb().Tree("Hike plan");
+
+        await tree.DragBeforeAsync(["Rest"], ["Park at the trailhead"]);
+
+        Assert.Equal(["Rest", "Park at the trailhead", "Cross the creek", "Climb to the saddle"], tree.Texts);
+
+        await tree.DragAfterAsync(["Rest"], ["Climb to the saddle"]);
+
+        Assert.Equal(["Park at the trailhead", "Cross the creek", "Climb to the saddle", "Rest"], tree.Texts);
     }
 
     [Fact]
@@ -219,5 +254,12 @@ public class TreeViewExampleTests : DocsTest
         Assert.Contains("ExpandAllAsync", cut.Find("ul[aria-label='Testing tips']").TextContent);
         Assert.DoesNotContain("OnMove", accessibility);
         Assert.DoesNotContain("InsertTemplate", accessibility);
+    }
+
+    // Off, but still a tab stop, so focus stays on it when the step reaches an end.
+    private static void AssertOffButFocusable(IElement button)
+    {
+        Assert.Equal("true", button.GetAttribute("aria-disabled"));
+        Assert.False(button.HasAttribute("disabled"));
     }
 }

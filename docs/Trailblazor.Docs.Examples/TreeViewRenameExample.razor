@@ -1,10 +1,14 @@
-@* F2 renames the focused row, as its Rename button does; a blank name or one its folder already has is refused. *@
+@* F2 renames the focused row, as its Rename button does; a blank name or one its folder already has is refused.
+   The park's rules keep their name, so their row has no Rename button and F2 does nothing there. *@
 <TbTreeView @ref="_tree" TItem="Entry" TKey="int" AriaLabel="Trip files" Items="_entries"
             KeySelector="entry => entry.Id" ChildrenSelector="entry => entry.Children" ItemText="entry => entry.Name"
-            InitialExpandDepth="1" OnRename="Rename">
+            InitialExpandDepth="1" OnRename="Rename" ItemRenamable="entry => !entry.FromThePark">
     <ItemEndTemplate>
-        <TbIconButton Icon="ExampleIcons.Pencil" Size="Size.Small" AriaLabel="@($"Rename {context.Item.Name}")"
-                      OnClick="() => _tree.StartRenameAsync(context.Key)" />
+        @if (!context.Item.FromThePark)
+        {
+            <TbIconButton Icon="ExampleIcons.Pencil" Size="Size.Small" AriaLabel="@($"Rename {context.Item.Name}")"
+                          OnClick="() => _tree.StartRenameAsync(context.Key)" />
+        }
     </ItemEndTemplate>
 </TbTreeView>
 
@@ -12,7 +16,7 @@
     private readonly List<Entry> _entries =
     [
         new(1, "Maps", [new(2, "Ridge map"), new(3, "Lake map")]),
-        new(4, "Permits", [new(5, "Fishing permit")]),
+        new(4, "Permits", [new(5, "Fishing permit"), new(6, "Park rules") { FromThePark = true }]),
     ];
 
     private TbTreeView<Entry, int> _tree = default!;
@@ -25,6 +29,8 @@
         public string Name { get; set; } = name;
 
         public List<Entry>? Children { get; } = children;
+
+        public bool FromThePark { get; init; }
     }
 
     private void Rename(TreeRename<Entry> rename)

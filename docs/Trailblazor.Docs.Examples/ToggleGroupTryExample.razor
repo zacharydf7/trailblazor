@@ -1,0 +1,11 @@
+@inherits ControlledExample
+
+<TbToggleGroup @bind-Value="_view" AriaLabel="Try this group" @attributes="Values">
+    <TbToggleItem Value="@("Trails")" Text="Trails" />
+    <TbToggleItem Value="@("Satellite")" Text="Satellite" />
+    <TbToggleItem Value="@("Terrain")" Text="Terrain" />
+</TbToggleGroup>
+
+@code {
+    private string? _view = "Trails";
+}
