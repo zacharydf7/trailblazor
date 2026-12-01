@@ -94,7 +94,7 @@ Familiar apps: File Explorer, VS Code's file tree, Finder's list view
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, a drop or a move key that `CanMove` refuses counts `refuse`, not a failure; a move the tree's own rules refuse, such as a place `MovePositions` leaves out, counts nothing. `TelemetryNameTests.TreeView_ShouldCountARefusedMoveButNoFailure_WhenCanMoveRefusesTheDrop`, `TreeReorderTests.Keys_ShouldCountNoRefusal_WhenTheTreesOwnRulesRefuseTheMove`
+- [x] With a `TelemetryName`, a drop or a move key that `CanMove` refuses counts `refuse`, not a failure; a move the tree's own rules refuse, such as a place `MovePositions` leaves out, counts nothing. `TelemetryNameTests.TreeView_ShouldCountARefusedMoveButNoFailure_WhenCanMoveRefusesTheDrop`, `TreeReorderTests.Keys_ShouldCountNoRefusal_WhenTheTreesOwnRulesRefuseTheMove`, `TreeReorderTests.Keys_ShouldCountOneRefusal_WhenCanMoveRefusesEveryPlaceTheKeyOffers`, `TreeReorderTests.Drop_ShouldCountNoRefusal_WhenTheTreesOwnRulesRefuseIt`
 
 ## Not applicable
 

@@ -3,6 +3,7 @@ using System.Text.Json;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Trailblazor.Primitives;
@@ -40,6 +41,30 @@ public class TbRichTextEditorTests : BunitContext
 
     // .NET reads a color for every tone, so the script and the style sheet have to know each one too: a tone only
     // .NET knew would make the editor load its value again, and lose its undo history, each time it came up.
+    [Fact]
+    public async Task OnBlur_ShouldComeAfterTheParentStoresTheValueSentOnLeaving_WhenItsHandlerIsStillRunning()
+    {
+        var release = new TaskCompletionSource();
+        string? stored = null;
+        string? storedAtBlur = "(not raised)";
+        var cut = Render<TbRichTextEditor>(parameters => parameters.Add(editor => editor.Label, "Trail report")
+            .Add(editor => editor.ValueChanged, async (string value) =>
+            {
+                await release.Task;
+                stored = value;
+            })
+            .Add(editor => editor.OnBlur, (FocusEventArgs _) => storedAtBlur = stored));
+
+        var sent = cut.Find("[data-part=input]").TriggerEventAsync("ontbrichtextchange",
+            new RichTextChangeEventArgs { Html = "<p>Muddy</p>" });
+        var left = cut.Find("[data-tb-focus-root=field]").TriggerEventAsync("ontbfocusleave",
+            new FieldFocusEventArgs { CrossesField = true, CrossesEdit = true });
+        release.SetResult();
+        await Task.WhenAll(sent, left);
+
+        Assert.Equal("<p>Muddy</p>", storedAtBlur);
+    }
+
     [Fact]
     public void Colors_ShouldBeTheTonesInTheScriptAndTheStyleSheet_WhenComparedWithTheToneEnum()
     {
