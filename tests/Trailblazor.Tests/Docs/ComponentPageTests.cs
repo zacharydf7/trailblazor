@@ -2,6 +2,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Docs.Shared;
 
 namespace Trailblazor.Tests.Docs;
 
@@ -21,6 +22,37 @@ public class ComponentPageTests : DocsTest
 
         Assert.Contains(cut.FindAll("p"), paragraph =>
             paragraph.TextContent.Trim() == $"Right to left: {ExampleCatalog.Find(name)!.RightToLeftKeys}");
+    }
+
+    [Fact]
+    public void ComponentPage_ShouldMountOnlyTheLinkedSectionsDemo_WhenTheSiteMountsDemosNearTheView()
+    {
+        Services.AddScoped<DemoMounting>();
+        var demos = JSInterop.SetupModule("./js/demos.js");
+        var linked = ExampleCatalog.Find("button")!.Sections[^1];
+        Services.GetRequiredService<NavigationManager>().NavigateTo($"components/button#{linked.Id}");
+
+        var cut = ComponentPage("button");
+
+        var frames = cut.FindComponents<ExampleFrame>();
+        Assert.All(frames, frame => Assert.Equal(frame.Instance.Section != linked,
+            frame.Find(".docs-example__demo").HasAttribute("data-waiting")));
+        demos.VerifyInvoke("watch", calledTimes: frames.Count - 1);
+    }
+
+    [Fact]
+    public async Task DemoMounting_ShouldMountTheDemoOfEachFrameItIsGiven_WhenTheFramesNearTheView()
+    {
+        Services.AddScoped<DemoMounting>();
+        var demos = JSInterop.SetupModule("./js/demos.js");
+        var cut = ComponentPage("button");
+        Assert.All(cut.FindAll(".docs-example__demo"), demo => Assert.Empty(demo.Children));
+        var id = (string)demos.Invocations["watch"][0].Arguments[1]!;
+
+        await cut.InvokeAsync(() => Services.GetRequiredService<DemoMounting>().Show([id]));
+
+        var mounted = cut.FindAll(".docs-example__demo").Where(demo => !demo.HasAttribute("data-waiting")).ToList();
+        Assert.NotEmpty(Assert.Single(mounted).Children);
     }
 
     [Fact]

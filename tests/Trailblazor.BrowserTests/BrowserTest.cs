@@ -184,11 +184,31 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         OpenAtAsync(browser, HostAddress(path), options);
 
     // For the published docs site, a WebAssembly app that has loaded once its page heading shows.
-    protected async Task<IPage> OpenDocsAsync(string browser, string path, BrowserNewContextOptions? options = null)
+    protected async Task<IPage> OpenDocsAsync(string browser, string path, BrowserNewContextOptions? options = null,
+        bool everyDemo = true)
     {
         var page = await OpenAtAsync(browser, new Uri(Fixture.DocsAddress, path), options);
         await page.Locator(".docs-main h1").First.WaitForAsync();
+        // Demos mount as they near the view, and most tests use demos anywhere on the page, so by default this mounts
+        // them all.
+        if (everyDemo)
+        {
+            await ShowEveryDemoAsync(page);
+            // Demos mounting above a linked section move it, so the page scrolls back to it, as the link did.
+            if (new Uri(Fixture.DocsAddress, path).Fragment is { Length: > 1 } fragment)
+            {
+                await page.EvaluateAsync("id => document.getElementById(id)?.scrollIntoView()", fragment[1..]);
+            }
+        }
+
         return page;
+    }
+
+    // Mounts every demo on the docs page, and on each page it goes to after.
+    protected static async Task ShowEveryDemoAsync(IPage page)
+    {
+        await page.EvaluateAsync("async () => (await import('./js/demos.js')).showAll()");
+        await Expect(page.Locator(".docs-example__demo[data-waiting]")).ToHaveCountAsync(0, new() { Timeout = 30_000 });
     }
 
     // A virtualized grid asks its provider for rows only once it's in view, so each grid still loading is shown in

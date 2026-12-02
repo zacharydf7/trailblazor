@@ -5,6 +5,8 @@
 
 <TbRoot />
 
+<TbProgress AriaLabel="Loading the page" Size="Size.Small" class="docs-progress" aria-hidden="true" />
+
 <a href="@Navigation.ToSection("main")" class="docs-skip" @onclick="SkipAsync"
    @onclick:preventDefault>Skip to content</a>
 <div class="@ClassNames">
@@ -60,6 +62,9 @@
     private SearchBox _search = null!;
     private DotNetObjectReference<MainLayout>? _self;
     private IJSObjectReference? _shortcuts;
+    private IJSObjectReference? _progress;
+    private IDisposable? _navigating;
+    private bool _loading;
 
     // The home page is the whole map, so it spans the window without the sidebar.
     private bool IsHome => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0] == "";
@@ -110,6 +115,13 @@
             _self = DotNetObjectReference.Create(this);
             await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/shortcuts.js");
             _shortcuts = await module.InvokeAsync<IJSObjectReference>("listen", _self);
+            _progress = await JS.InvokeAsync<IJSObjectReference>("import", "./js/progress.js");
+            _navigating = Navigation.RegisterLocationChangingHandler(ShowProgressAsync);
+        }
+        else if (_loading)
+        {
+            _loading = false;
+            await _progress!.InvokeVoidAsync("stop");
         }
 
         if (_focusSearch)
@@ -126,6 +138,18 @@
         }
     }
 
+    // Another page can take a moment to build, so the progress bar shows first; a link within the page needs none.
+    private async ValueTask ShowProgressAsync(LocationChangingContext context)
+    {
+        if (PathOf(context.TargetLocation) != PathOf(Navigation.Uri))
+        {
+            _loading = true;
+            await _progress!.InvokeVoidAsync("start");
+        }
+    }
+
+    private string PathOf(string address) => Navigation.ToAbsoluteUri(address).GetLeftPart(UriPartial.Path);
+
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         _menuOpen = false;
@@ -137,6 +161,12 @@
     public async ValueTask DisposeAsync()
     {
         Navigation.LocationChanged -= OnLocationChanged;
+        _navigating?.Dispose();
+        if (_progress is not null)
+        {
+            await _progress.DisposeAsync();
+        }
+
         if (_shortcuts is not null)
         {
             await _shortcuts.InvokeVoidAsync("dispose");

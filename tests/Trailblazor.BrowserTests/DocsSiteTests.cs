@@ -83,6 +83,7 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await page.GotoAsync(new Uri(Fixture.DocsAddress, "").ToString());
         await page.Locator(".docs-main h1").WaitForAsync();
+        await ShowEveryDemoAsync(page);
         Assert.Empty(loads);
         await page.GetByRole(AriaRole.Link, new() { Name = "Icon", Exact = true }).First.ClickAsync();
 

@@ -1,9 +1,18 @@
 @using Trailblazor.Docs.Examples
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+@inject NavigationManager Navigation
 
 @* The demo comes first and its code only on request, so a page with several sections stays short. *@
-<div class="docs-example docs-example--frame" data-full-width="@(FullWidth ? "" : null)">
+<div class="docs-example docs-example--frame" data-full-width="@(FullWidth ? "" : null)" @ref="_frame">
     <div class="docs-example__stage" data-controls="@(ShowsControls ? "" : null)">
-        <div class="docs-example__demo"><DynamicComponent Type="Section.Component" Parameters="DemoParameters" /></div>
+        @* Until it mounts, the demo holds its place, so the page doesn't jump. *@
+        <div class="docs-example__demo" data-waiting="@(_shown ? null : "")">
+            @if (_shown)
+            {
+                <DynamicComponent Type="Section.Component" Parameters="DemoParameters" />
+            }
+        </div>
         @if (ShowsControls)
         {
             @* Controls can't change anything before the app runs, so a statically rendered page leaves them out. *@
@@ -45,6 +54,9 @@
 
 @code {
     private bool _showCode;
+    private bool _shown;
+    private ElementReference _frame;
+    private string? _watch;
     private int _file;
     private IReadOnlyDictionary<string, object?>? _values;
 
@@ -69,7 +81,37 @@
     private Dictionary<string, object?>? DemoParameters =>
         ShowsControls ? new() { [nameof(ControlledExample.Values)] = _values } : null;
 
-    protected override void OnInitialized() => _values = Section.Controls?.Initial;
+    private DemoMounting? Mounting => Services.GetService<DemoMounting>();
+
+    protected override void OnInitialized()
+    {
+        _values = Section.Controls?.Initial;
+        // A link to the section mounts its demo at once, as the page scrolls to it.
+        _shown = !RendererInfo.IsInteractive || Mounting is null
+            || new Uri(Navigation.Uri).Fragment == $"#{Section.Id}";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_shown)
+        {
+            _watch = await Mounting!.WatchAsync(_frame, Show);
+        }
+    }
+
+    private void Show()
+    {
+        _shown = true;
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_watch is not null && !_shown)
+        {
+            await Mounting!.UnwatchAsync(_frame, _watch);
+        }
+    }
 
     // With controls, what a reader wants is the markup for the values they chose, not the demo that takes them.
     private string FileOf(ExampleSource source) => Section.Controls is null ? source.File : "Markup";

@@ -381,6 +381,11 @@ a:focus-visible {
     max-width: 100%;
 }
 
+/* About a typical demo's height, so the page moves little as demos mount. */
+.docs-example__demo[data-waiting] {
+    min-block-size: 12rem;
+}
+
 .docs-example[data-full-width] .docs-example__stage {
     justify-items: stretch;
 }
@@ -483,6 +488,29 @@ a:focus-visible {
 .docs-views__link[aria-current="page"] {
     border-block-end-color: var(--docs-brand);
     color: var(--docs-brand-text);
+}
+
+/* The bar renders only while another page loads, so it never animates out of sight, and appears only after 100 ms,
+   so a page that shows quickly never shows it. */
+.docs-progress {
+    display: none;
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+}
+
+html[data-loading] .docs-progress {
+    display: flex;
+    animation: docs-progress-show 0s 100ms forwards;
+}
+
+@keyframes docs-progress-show {
+    to {
+        opacity: 1;
+    }
 }
 
 /* The skip link waits above the page until a keyboard user tabs to it. */

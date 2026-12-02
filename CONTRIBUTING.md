@@ -104,6 +104,17 @@ with an id, a title, a sentence or two and its own example component. The page s
 and its code on request, and lists the sections under "On this page". Demos sit centered in their frame; set `FullWidth`
 on an entry whose demos need the frame's width, such as a grid or a layout component.
 
+A demo mounts once its frame is in view or within a screen below it, after scrolling rests, so a page with many
+sections appears right away; until then the frame holds its place. An example mustn't assume it renders with the page.
+A link to a section mounts that section's demo at once, printing mounts them all, and the `preview/<name>/<section>`
+page always shows its demo. A browser test that works with demos anywhere on a page opens it with `OpenDocsAsync`,
+which mounts every demo; pass `everyDemo: false` to test the mounting itself. `DocsPageLoadTests` times the data
+grid page from a nav click to its first demo, once with demos mounting as they near the view and once with every demo
+mounted, as the page did before, and fails unless the first takes under half as long as the second. Locally the page
+took 4.5 to 6.2 seconds with every demo and 0.75 to 1.8 without, so the check has room for a slow runner, and it
+compares two times taken beside each other rather than one against a fixed number. Each run writes both times to the
+test output.
+
 The rest of the page comes from the entry's other slots. `Api`, `WhenToUse`, `Related`, `Accessibility`, `Blocks`,
 `Target`, `Modes` and `BeforeInteractive` are required. So is `AppDuties`, except on a field's page, which gets the
 shared duty; a layout piece's says "Nothing" and why. Every other slot is optional, and an empty one renders
