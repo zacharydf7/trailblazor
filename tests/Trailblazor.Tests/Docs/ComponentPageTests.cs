@@ -268,7 +268,7 @@ public class ComponentPageTests : DocsTest
         var cut = ComponentPage("text-field");
 
         Assert.Contains("AriaLabel", cut.FindAll("ul[aria-label=Labeling] li")[^1].TextContent);
-        Assert.Contains("OnFocus", cut.FindAll("ul[aria-label='Notes and limitations'] li")[^1].TextContent);
+        Assert.Contains("OnFocus", cut.FindAll("ul[aria-label='Notes and limitations'] > li")[^1].TextContent);
         Assert.DoesNotContain("OnFocus", cut.Find("ul[aria-label=Accessibility]").TextContent);
         Assert.DoesNotContain("TB004", cut.Find("ul[aria-label=Accessibility]").TextContent);
     }

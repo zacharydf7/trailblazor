@@ -7,41 +7,13 @@ public class CatalogTextTests
     // A paragraph over about 120 words is a wall nobody reads, so completeness goes into lists, tables and Details.
     private const int MaxWords = 120;
 
-    // How many paragraphs, list items or table cells each place, as page#anchor, still has over MaxWords (#909). The
-    // counts only go down.
-    private static readonly Dictionary<string, int> TooLongToday = new()
-    {
-        ["autocomplete#header-and-footer"] = 1, ["autocomplete#notes"] = 1, ["calendar#notes"] = 1,
-        ["cascader#notes"] = 1, ["checkbox#notes"] = 1, ["checkbox-group#notes"] = 1, ["code-field#notes"] = 1,
-        ["color-picker#notes"] = 1, ["date-picker#notes"] = 1, ["date-range-picker#notes"] = 1,
-        ["date-time-picker#notes"] = 1, ["date-time-picker#value"] = 1, ["file-upload#notes"] = 1,
-        ["listbox#notes"] = 1, ["markdown-editor#notes"] = 1, ["mention-input#notes"] = 1,
-        ["number-field#limits-and-steps"] = 1, ["number-field#notes"] = 1, ["radio-group#notes"] = 1,
-        ["rating#notes"] = 1, ["rich-text-editor#notes"] = 1, ["segmented-control#notes"] = 1, ["select#add"] = 1,
-        ["select#header-and-footer"] = 1, ["select#notes"] = 1, ["signature-pad#notes"] = 1, ["slider#notes"] = 1,
-        ["switch#notes"] = 1, ["tag-input#notes"] = 1, ["text-field#notes"] = 1, ["time-picker#notes"] = 1,
-        ["transfer-list#notes"] = 1, ["tree-select#notes"] = 1,
-    };
-
     [Fact]
-    public void ExampleCatalog_ShouldAddNoParagraphOverTheLimit_WhenComparedWithTooLongToday()
+    public void ExampleCatalog_ShouldHoldNoParagraphOverTheLimit_WhenCalled()
     {
-        var added = TooLong().Where(place => place.Value > TooLongToday.GetValueOrDefault(place.Key))
-            .Select(place => $"{place.Key}: {place.Value}").ToList();
+        var places = TooLong().Select(place => $"{place.Key}: {place.Value}").ToList();
 
-        Assert.True(added.Count == 0,
-            $"New paragraphs, bullets or table cells over {MaxWords} words: {string.Join(", ", added)}");
-    }
-
-    [Fact]
-    public void TooLongToday_ShouldHoldNoCountAboveWhatIsStillOverTheLimit_WhenCalled()
-    {
-        var counts = TooLong();
-
-        var lower = TooLongToday.Where(place => counts.GetValueOrDefault(place.Key) < place.Value)
-            .Select(place => $"{place.Key}: {counts.GetValueOrDefault(place.Key)}").ToList();
-
-        Assert.True(lower.Count == 0, $"Lower these counts, and remove any that reach 0: {string.Join(", ", lower)}");
+        Assert.True(places.Count == 0,
+            $"Paragraphs, bullets or table cells over {MaxWords} words: {string.Join(", ", places)}");
     }
 
     [Fact]

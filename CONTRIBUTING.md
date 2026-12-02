@@ -262,9 +262,8 @@ mark it "n/a" with a reason (a layout component has no keys, for example). Some 
 - [ ] A paragraph keeps to about 80 words. Separate behaviors are bullets, one fact each, and edge cases go into a
       "Details:" list or a section of their own.
 - [ ] Facts that share a shape, such as "when X happens, the component does Y", are a table.
-- [ ] Completeness goes into structure, never into a longer paragraph. `CatalogTextTests` fails on a new paragraph,
-      bullet or table cell over 120 words. Its `TooLongToday` list counts the older ones for each page section, and
-      those counts only go down: when you split one, lower its count, and remove the entry at 0.
+- [ ] Completeness goes into structure, never into a longer paragraph. `CatalogTextTests` fails on any paragraph,
+      bullet or table cell over 120 words.
 - [ ] Terms, section names and order match the other component pages; no time-bound wording ("for now", "currently").
 - [ ] Every statement matches the code: parameter names, defaults, keys and announcements were checked against the
       component and its tests, and every demo and link works on a phone at 390 px and in both themes.

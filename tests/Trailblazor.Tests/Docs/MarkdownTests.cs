@@ -79,7 +79,7 @@ public class MarkdownTests
     {
         var markdown = await MarkdownOf("components/select");
 
-        Assert.Contains("\n- `OnFocus` and `OnBlur` report focus moving into the field", markdown);
+        Assert.Contains("\n- Shared by every field:\n  - `OnFocus` and `OnBlur` report focus moving into the field", markdown);
         Assert.Contains("\n| Key | Action |\n| --- | --- |\n| **While closed** |  |\n"
             + "| Down Up Enter Space | Opens the list. |", markdown);
         Assert.Contains("[radio group](https://trailblazor.dev/components/radio-group.md)", markdown);
