@@ -243,6 +243,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 | `tb-pdf-selection-change` | `{ sequence, origin, ids, primaryId }`. `ids` has every selected region in the order selected, and `primaryId` is the last of them, or `null` |
 | `tb-pdf-search-change` | `{ query, index, total, page }`, when a search has counted its matches, after each move to the next or previous match, even when there's one match or none, and when the search ends, with an empty `query`, `0` for `index` and `total`, and a `null` `page` |
 | `tb-pdf-wheel-zoom` | `{ zoom }`, once a zoom with Ctrl and the wheel has rested for 300 ms, with the zoom it ended at |
+| `tb-pdf-zoom-change` | `{ zoom, mode }`, when the zoom shown changes, whether set as a number, by a fit mode, or by the viewer's size changing under a fit mode. `mode` is `fit-width`, `fit-page` or `null` |
 | `tb-pdf-error` | `{ code, message, documentFailed }`, where `code` is one of the `data-error-code` values when `documentFailed` is true. Otherwise it's `page` or `render` for a page that failed, or `command` for a rejected command from .NET. For a URL source, `network` also covers any other error from pdf.js, because it reports a refused connection as a generic error |
 
 Region changes fire when a gesture finishes, never during a drag. `sequence` counts every change to regions and

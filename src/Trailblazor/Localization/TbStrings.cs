@@ -1090,6 +1090,21 @@ public static class TbStrings
     /// <summary>"No matches": announces a PDF viewer's search that found nothing.</summary>
     public const string PdfViewerNoMatches = "PdfViewer.NoMatches";
 
+    /// <summary>"Page": names a PDF viewer's page field in its toolbar.</summary>
+    public const string PdfViewerPage = "PdfViewer.Page";
+
+    /// <summary>"of {0}": follows a PDF viewer's page field in its toolbar; {0} is the number of pages.</summary>
+    public const string PdfViewerPageCount = "PdfViewer.PageCount";
+
+    /// <summary>"Zoom": names a PDF viewer's zoom menu in its toolbar.</summary>
+    public const string PdfViewerZoom = "PdfViewer.Zoom";
+
+    /// <summary>"Open a PDF": names a PDF viewer's button that opens a PDF from the user's device.</summary>
+    public const string PdfViewerOpen = "PdfViewer.Open";
+
+    /// <summary>"Download": names a PDF viewer's button that downloads its document.</summary>
+    public const string PdfViewerDownload = "PdfViewer.Download";
+
     /// <summary>"Match": names a query builder group's list that picks whether an item must meet all of its conditions or any of them.</summary>
     public const string QueryBuilderMatch = "QueryBuilder.Match";
 
@@ -2947,6 +2962,11 @@ public static class TbStrings
         [PdfViewerRegionResized] = "{0} resized to {1} by {2}",
         [PdfViewerSearchResult] = "{0} of {1}",
         [PdfViewerNoMatches] = "No matches",
+        [PdfViewerPage] = "Page",
+        [PdfViewerPageCount] = "of {0}",
+        [PdfViewerZoom] = "Zoom",
+        [PdfViewerOpen] = "Open a PDF",
+        [PdfViewerDownload] = "Download",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
         [RatingStar] = "1 star",

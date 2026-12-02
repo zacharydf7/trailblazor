@@ -74,6 +74,7 @@ export interface TbPdfEventMap {
   "tb-pdf-selection-change": SelectionChanged;
   "tb-pdf-search-change": SearchResult;
   "tb-pdf-wheel-zoom": { zoom: number };
+  "tb-pdf-zoom-change": { zoom: number; mode: "fit-width" | "fit-page" | null };
   "tb-pdf-error": ViewerErrorDetail;
 }
 

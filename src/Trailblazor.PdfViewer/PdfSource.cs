@@ -136,6 +136,8 @@ public sealed class PdfSource : IEquatable<PdfSource>
             url = _url ?? throw new InvalidOperationException("A stream source opens only through TbPdfViewer."),
             headers = _headers,
             withCredentials = _withCredentials,
+            // A stream's URL is the viewer's own endpoint, with no name in it to download under.
+            fileName = _openStream is null ? null : "document.pdf",
         };
 
     private static bool HeadersEqual(IReadOnlyDictionary<string, string>? left,

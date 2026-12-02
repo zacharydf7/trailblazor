@@ -3143,8 +3143,8 @@ public static class ExampleCatalog
             Sections =
             [
                 new("reading", "Reading a document", "Give `Source` a URL and the viewer shows the document: every "
-                    + "page in one scrolling column, with a toolbar for pages, zoom, fit and rotation. Only the pages "
-                    + "near the view are drawn, so a long document scrolls smoothly.\n\n"
+                    + "page in one scrolling column, with a toolbar for pages, zoom, rotation and downloading. Only the "
+                    + "pages near the view are drawn, so a long document scrolls smoothly.\n\n"
                     + "- The viewer fills its container, so give it or its container a height; without one it's 300 "
                     + "pixels tall.\n"
                     + "- A relative URL resolves against the page's base address, as a link's does.\n"
@@ -3176,9 +3176,43 @@ public static class ExampleCatalog
                     + "Case is ignored unless `PdfSearchOptions.CaseSensitive` is set, and `WholeWord` skips matches "
                     + "inside longer words. A page's text is read only once a search needs it.",
                     typeof(PdfViewerSearchExample)),
-                new("own-toolbar", "Your own toolbar", "`ShowToolbar=\"false\"` hides the viewer's toolbar. The "
-                    + "controller's methods, such as `GoToPageAsync` and `SetZoomAsync`, still work, and "
-                    + "`OnDocumentLoaded` and `OnPageChanged` give the page count and the current page.",
+                new("features", "Choosing features", "These parameters choose the toolbar's features. `ShowDownload` "
+                    + "and `ShowOpen` also turn their keyboard shortcuts on and off, while hiding the toolbar leaves "
+                    + "every shortcut working. The controller's methods still work with a feature off.\n\n"
+                    + "| Parameter | Default | What it offers |\n"
+                    + "| `ShowToolbar` | On | The toolbar itself: page buttons and field, zoom and rotation. |\n"
+                    + "| `ShowDownload` | On | A button that downloads the document under its file name, as "
+                    + "browsers' own PDF viewers do. `DownloadFileName` names the app's document. |\n"
+                    + "| `ShowOpen` | Off | A button that opens a PDF from the user's device, shown until `Source` "
+                    + "changes. The browser reads the file, so its bytes never cross the circuit. |\n\n"
+                    + "The zoom menu offers fit width, fit page and preset levels from 50% to 400%, and shows any other "
+                    + "zoom, such as one from Ctrl and the wheel, as it is.",
+                    typeof(PdfViewerFeaturesExample)),
+                new("shortcuts", "Keyboard shortcuts", "The shortcuts act while focus is anywhere in the viewer, its "
+                    + "toolbar included, and all but Open wait for a document to open. A letter alone doesn't fire "
+                    + "while the user types in a field, such as the page field. Mod is Ctrl, or ⌘ on Apple devices, and "
+                    + "the defaults follow browsers' own PDF viewers.\n\n"
+                    + "| Action | `PdfViewerShortcuts` property | Default |\n"
+                    + "| Next page | `NextPage` | N |\n"
+                    + "| Previous page | `PreviousPage` | P |\n"
+                    + "| Zoom in | `ZoomIn` | Mod+= or Mod+Plus |\n"
+                    + "| Zoom out | `ZoomOut` | Mod+- |\n"
+                    + "| Fit width | `FitWidth` | Mod+\\ |\n"
+                    + "| Rotate clockwise | `Rotate` | Mod+] |\n"
+                    + "| Open a PDF, with `ShowOpen` | `Open` | Mod+O |\n"
+                    + "| Download, with `ShowDownload` | `Download` | Mod+S |\n\n"
+                    + "Change one with `Shortcuts=\"PdfViewerShortcuts.Default with { Download = \\\"Mod+Shift+S\\\" "
+                    + "}\"`, or set it to null to turn it off. A key `TbHotkey` can't read, or one key for two "
+                    + "actions, throws an `ArgumentException` that names the properties. A `TbHotkeysHelp` lists the "
+                    + "shortcuts under the viewer's name.\n\n"
+                    + "The example below turns N and P off and moves Download to Mod+Shift+S. Its Viewer shortcuts "
+                    + "button opens a `TbHotkeysHelp` with the rest.",
+                    typeof(PdfViewerShortcutsExample)),
+                new("own-toolbar", "Your own toolbar", "`ShowToolbar=\"false\"` hides the viewer's toolbar, and "
+                    + "its keyboard shortcuts still work. So do the controller's methods, such as `GoToPageAsync`, "
+                    + "`SetZoomAsync` and `DownloadAsync`. `OnDocumentLoaded` and `OnPageChanged` give the page count "
+                    + "and the current page, and `OnZoomChanged` the zoom, which `PdfViewerController.Zoom` and "
+                    + "`ZoomMode` also hold.",
                     typeof(PdfViewerToolbarExample)),
                 new("sources", "Sources", "A source can be a URL, a file the user picks, or a stream your server "
                     + "reads.\n\n"
@@ -3195,11 +3229,14 @@ public static class ExampleCatalog
                     typeof(PdfViewerErrorExample)),
             ],
             Api = [typeof(TbPdfViewer), typeof(PdfViewerController), typeof(PdfSource), typeof(PdfViewerOptions),
-                typeof(PdfViewerLabels), typeof(PdfRegion), typeof(PdfRegionStyle), typeof(PdfDrawDefaults),
-                typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(RegionsChangedArgs), typeof(PdfError)],
+                typeof(PdfViewerShortcuts), typeof(PdfViewerLabels), typeof(PdfRegion), typeof(PdfRegionStyle),
+                typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(RegionsChangedArgs),
+                typeof(ZoomChangedArgs), typeof(PdfError)],
             Anatomy = """
                 <div class="tb-pdf-root">                         the component's element, which takes class and style
                     <div class="tb-pdf-toolbar" role="toolbar">   unless ShowToolbar is false
+                        page buttons, the page field, zoom buttons and menu, rotate, open and download
+                    <input type="file" data-part="open-input" hidden>   with ShowOpen
                     <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
                         <div class="tb-pdf-viewport">              the scrolling area, a tab stop
                             <div class="tb-pdf-page" role="group" data-page-number="3" data-mounted="true">
@@ -3210,8 +3247,9 @@ public static class ExampleCatalog
                 """,
             Keyboard =
             [
-                new(["Tab"], "Reaches the toolbar's buttons, then the scrolling area, then each page's regions as one "
-                    + "stop."),
+                new(["Tab"], "Reaches the toolbar, then the scrolling area, then each page's regions as one stop. The "
+                    + "toolbar is one stop: Left and Right move between its controls, and Home and End go to the first "
+                    + "or last."),
                 new(["Arrow keys"], "In the scrolling area, scrolls. On a region, moves focus to the next or previous "
                     + "region without selecting it."),
                 new(["Home", "End"], "Moves focus to a page's first or last region."),
@@ -3227,6 +3265,18 @@ public static class ExampleCatalog
                 new(["Escape"], "Clears the selection, or cancels a drag or a drawing.")
                     { When = "With KeyboardEditing on, as by default" },
                 new(["Ctrl+Wheel"], "Zooms around the pointer, unless `WheelZoom` is off."),
+                new(["N", "P"], "Goes to the next or previous page. These and the shortcuts below are defaults that "
+                    + "`Shortcuts` can change; see Keyboard shortcuts.")
+                    { When = "With focus in the viewer, outside a text field" },
+                new(["Ctrl+=", "Ctrl+Plus", "Ctrl+-"], "Zooms in or out.")
+                    { When = "With focus in the viewer; ⌘ on Apple devices" },
+                new(["Ctrl+\\"], "Fits the page's width to the viewer.")
+                    { When = "With focus in the viewer; ⌘ on Apple devices" },
+                new(["Ctrl+]"], "Turns the pages clockwise.") { When = "With focus in the viewer; ⌘ on Apple devices" },
+                new(["Ctrl+O"], "Opens a PDF from the user's device.")
+                    { When = "With `ShowOpen` on and focus in the viewer; ⌘ on Apple devices" },
+                new(["Ctrl+S"], "Downloads the document.")
+                    { When = "With `ShowDownload` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
             ],
             RightToLeftKeys = "The arrow keys don't swap in a right-to-left page, since the document area stays left "
                 + "to right.",
@@ -3237,6 +3287,8 @@ public static class ExampleCatalog
                     + "}\"`.",
                 "A region is named by its `Label`, or else \"Region 2 on page 3\". Give regions labels that say what "
                     + "they mark.",
+                "In the toolbar, the page field is named \"Page\" and the zoom menu \"Zoom\", and each button by "
+                    + "what it does, such as \"Next page\".",
                 "`Labels` changes every word the viewer shows and says. Any it leaves null come from the app's text "
                     + "for the `TbStrings.PdfViewer*` keys, which Trailblazor.Localization translates.",
             ],
@@ -3278,6 +3330,9 @@ public static class ExampleCatalog
             ],
             Notes =
             [
+                new("The viewer's toolbar and shortcuts are Trailblazor components, so the app needs "
+                    + "`AddTrailblazor()` in its services and `<TbStyles />` for Trailblazor's stylesheet.")
+                    { Pitfall = true },
                 new("pdf.js draws the pages. It ships inside the package, so an app needs no Node and no CDN, and "
                     + "the package's THIRD-PARTY-NOTICES.md covers its files."),
                 new("Hosting: `MapStaticAssets()` serves the viewer's character maps (`.bcmap`) and color profiles "
@@ -3312,6 +3367,10 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("fallback", "The link to the document on a static or prerendering page."),
+                new("page", "The toolbar's page field with the page count after it, or \"No document\" while none is "
+                    + "open."),
+                new("zoom", "The toolbar's zoom menu."),
+                new("open-input", "The hidden file input the Open button clicks, with `ShowOpen`."),
             ],
             TestingTips =
             [
@@ -3322,6 +3381,11 @@ public static class ExampleCatalog
                 "`WaitForReadyAsync()` waits until the document is open and the current page is drawn and has its "
                     + "text. Without the helper, wait for `data-document-state=\"ready\"` and the page's "
                     + "`data-page-state=\"rendered\"`.",
+                "The toolbar is built from Trailblazor's components, so `Tb()` reaches its parts in both kits: "
+                    + "`NumberField(\"Page\")`, `Select(\"Zoom\")`, and buttons by name, such as \"Download\".",
+                "In bUnit, a download shows as a `DownloadAsync` entry in `FakePdfViewer.Commands`; in Playwright, "
+                    + "wait for the browser's download event. A shortcut acts only while focus is in the viewer, so "
+                    + "focus it before pressing keys.",
                 "Both kits work through the viewer's test contract, `data-*` attributes such as "
                     + "`data-document-state` and `data-region-id` that ship in production, so tests need no timers.",
             ],
@@ -3329,9 +3393,9 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"statement-viewer\"`, it counts `trailblazor.control.shown` once, "
                     + "and `trailblazor.control.used` for each document it opens (`open`), page change (`page`), "
-                    + "zoom from the toolbar or Ctrl+wheel (`zoom`, once a wheel gesture rests, trackpad pinches "
-                    + "included) and region the user draws (`draw`), moves (`move`), resizes (`resize`) or deletes "
-                    + "(`delete`).",
+                    + "zoom from the toolbar, a shortcut or Ctrl+wheel (`zoom`, once a wheel gesture rests, trackpad "
+                    + "pinches included), download from the toolbar or its shortcut (`download`) and region the user "
+                    + "draws (`draw`), moves (`move`), resizes (`resize`) or deletes (`delete`).",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "
                     + "Nothing in a document, and no URL, is recorded.",

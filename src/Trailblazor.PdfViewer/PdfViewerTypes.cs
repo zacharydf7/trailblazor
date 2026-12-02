@@ -524,6 +524,11 @@ public sealed record DeleteRequestedArgs(PdfRegion Region);
 /// </summary>
 public sealed record SelectionChangedArgs(long Sequence, ChangeOrigin Origin, string? PrimaryId, int Count);
 
+/// <summary>The zoom the viewer shows changed.</summary>
+/// <param name="Zoom">The zoom, where 1 is 100%.</param>
+/// <param name="Mode">The fit mode that worked the zoom out, or null for a zoom set as a number.</param>
+public sealed record ZoomChangedArgs(double Zoom, PdfZoomMode? Mode);
+
 /// <summary>A document opened, with <paramref name="PageCount"/> pages.</summary>
 public sealed record DocumentLoadedArgs(int PageCount);
 

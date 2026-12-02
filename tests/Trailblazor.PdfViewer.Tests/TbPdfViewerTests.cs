@@ -455,7 +455,8 @@ public class TbPdfViewerTests : BunitContext
 
         await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(5, 5)));
 
-        Assert.Equal("Page 5 of 5", viewer.Find(".tb-pdf-page-status").TextContent);
+        Assert.Equal(5, viewer.Tb().NumberField("Page").Value);
+        Assert.Equal("of 5", viewer.Find(".tb-pdf-page-status").TextContent);
     }
 
     [Fact]
@@ -815,14 +816,16 @@ public class TbPdfViewerTests : BunitContext
     [Fact]
     public async Task Toolbar_ShouldUseTheLabels_WhenGivenSome()
     {
-        var labels = new PdfViewerLabels { PageOf = "Seite {0} von {1}", ZoomIn = "Größer", FitWidth = "Breite" };
+        var labels = new PdfViewerLabels { Page = "Seite", PageCount = "von {0}", ZoomIn = "Größer", FitWidth = "Breite" };
         var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Labels, labels));
 
         await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(5, 2)));
+        await viewer.InvokeAsync(() => Notifications.NotifyZoomChanged(new ZoomChangedArgs(1, PdfZoomMode.FitWidth)));
 
-        Assert.Equal("Seite 2 von 5", viewer.Find(".tb-pdf-page-status").TextContent);
+        Assert.Equal(2, viewer.Tb().NumberField("Seite").Value);
+        Assert.Equal("von 5", viewer.Find(".tb-pdf-page-status").TextContent);
         Assert.Single(viewer.FindAll("[aria-label='Größer']"));
-        Assert.Contains(viewer.FindAll("button"), button => button.TextContent == "Breite");
+        Assert.Equal("Breite", viewer.Tb().Select("Zoom").Text);
     }
 
     [Fact]
@@ -882,7 +885,8 @@ public class TbPdfViewerTests : BunitContext
         var error = new PdfError(PdfErrorCode.Render, "Bad page", DocumentClosed: false);
         await viewer.InvokeAsync(() => Notifications.NotifyError(error));
 
-        Assert.Equal("Page 1 of 5", viewer.Find(".tb-pdf-page-status").TextContent);
+        Assert.Equal(1, viewer.Tb().NumberField("Page").Value);
+        Assert.Equal("of 5", viewer.Find(".tb-pdf-page-status").TextContent);
     }
 
     [Fact]
@@ -1257,9 +1261,10 @@ public class TbPdfViewerTests : BunitContext
         var first = new PdfViewerController();
         var second = new PdfViewerController();
         var third = new PdfViewerController();
+        // The toolbar's own fields would call this stand-in bridge too.
         var viewer = Render<TbPdfViewer>(parameters => parameters
             .Add(component => component.Controller, first)
-            .Add(component => component.Source, "/a.pdf"));
+            .Add(component => component.Source, "/a.pdf").Add(component => component.ShowToolbar, false));
         await viewer.InvokeAsync(() => viewer.Instance.HandleDocumentLoadedAsync(new DocumentLoadedNotification(5, 2)));
         var answered = new TaskCompletionSource();
         bridge.Held = ("open", answered.Task);

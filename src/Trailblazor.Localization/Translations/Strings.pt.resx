@@ -1121,6 +1121,21 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>Nenhuma correspondência</value>
   </data>
+  <data name="PdfViewer.Page" xml:space="preserve">
+    <value>Página</value>
+  </data>
+  <data name="PdfViewer.PageCount" xml:space="preserve">
+    <value>de {0}</value>
+  </data>
+  <data name="PdfViewer.Zoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="PdfViewer.Open" xml:space="preserve">
+    <value>Abrir um PDF</value>
+  </data>
+  <data name="PdfViewer.Download" xml:space="preserve">
+    <value>Baixar</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Corresponder a</value>
   </data>

@@ -868,9 +868,19 @@ test.describe("wheel zoom that .NET counts", () => {
       await page.keyboard.up("Control");
 
       await expect.poll(async () => (await zooms()).length).toBe(1);
-      expect((await calls()).map(([method]) => method)).toEqual(wheelZoom ? ["NotifyWheelZoom"] : []);
+      const wheelCalls = (await calls()).map(([method]) => method).filter((method) => method === "NotifyWheelZoom");
+      expect(wheelCalls).toEqual(wheelZoom ? ["NotifyWheelZoom"] : []);
     });
   }
+
+  test("setZoom_ShouldTellDotNetTheNewZoom_WhenItChanges", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 });
+    const calls = await attachRecording(viewer, { regions: false, selection: false });
+
+    await viewer.setZoom(2);
+
+    await expect.poll(calls).toContainEqual(["NotifyZoomChanged", { zoom: 2, mode: null }]);
+  });
 });
 
 test.describe("editing that .NET takes part in", () => {

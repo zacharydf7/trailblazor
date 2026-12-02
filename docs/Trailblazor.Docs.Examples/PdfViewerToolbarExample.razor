@@ -11,14 +11,19 @@
             Forward
         </TbButton>
         <TbButton Variant="Variant.Outlined" OnClick="() => _viewer.SetZoomAsync(PdfZoomMode.FitPage)">Whole page</TbButton>
+        <TbText>Zoom @_zoom.ToString("P0")</TbText>
+        <TbButton Variant="Variant.Outlined" OnClick="() => _viewer.DownloadAsync()">Save a copy</TbButton>
     </TbStack>
     <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" ShowToolbar="false"
                  Layout="PdfLayout.SinglePage" OnDocumentLoaded="loaded => _pageCount = loaded.PageCount"
-                 OnPageChanged="page => _page = page" style="height: 480px" />
+                 OnPageChanged="page => _page = page" OnZoomChanged="args => _zoom = args.Zoom"
+                 style="height: 480px" />
 </TbStack>
 
 @code {
     private readonly PdfViewerController _viewer = new();
     private int _page = 1;
     private int _pageCount;
+    // 1 is 100%.
+    private double _zoom = 1;
 }

@@ -493,3 +493,66 @@ override Trailblazor.PdfViewer.PdfViewerLabels.GetHashCode() -> int
 override Trailblazor.PdfViewer.PdfViewerLabels.ToString() -> string!
 static Trailblazor.PdfViewer.PdfViewerLabels.operator !=(Trailblazor.PdfViewer.PdfViewerLabels? left, Trailblazor.PdfViewer.PdfViewerLabels? right) -> bool
 static Trailblazor.PdfViewer.PdfViewerLabels.operator ==(Trailblazor.PdfViewer.PdfViewerLabels? left, Trailblazor.PdfViewer.PdfViewerLabels? right) -> bool
+Trailblazor.PdfViewer.PdfViewerController.DownloadAsync(string? fileName = null) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.Zoom.get -> double?
+Trailblazor.PdfViewer.PdfViewerController.ZoomMode.get -> Trailblazor.PdfViewer.PdfZoomMode?
+Trailblazor.PdfViewer.PdfViewerLabels.Download.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Download.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Open.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Open.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Page.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Page.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.PageCount.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.PageCount.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Zoom.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Zoom.init -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts
+Trailblazor.PdfViewer.PdfViewerShortcuts.<Clone>$() -> Trailblazor.PdfViewer.PdfViewerShortcuts!
+Trailblazor.PdfViewer.PdfViewerShortcuts.Download.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.Download.init -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts.Equals(Trailblazor.PdfViewer.PdfViewerShortcuts? other) -> bool
+Trailblazor.PdfViewer.PdfViewerShortcuts.FitWidth.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.FitWidth.init -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts.NextPage.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.NextPage.init -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts.Open.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.Open.init -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts.PdfViewerShortcuts() -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts.PreviousPage.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.PreviousPage.init -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts.Rotate.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.Rotate.init -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts.ZoomIn.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.ZoomIn.init -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts.ZoomOut.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.ZoomOut.init -> void
+Trailblazor.PdfViewer.TbPdfViewer.OnZoomChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.ZoomChangedArgs!>
+Trailblazor.PdfViewer.TbPdfViewer.OnZoomChanged.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.Shortcuts.get -> Trailblazor.PdfViewer.PdfViewerShortcuts!
+Trailblazor.PdfViewer.TbPdfViewer.Shortcuts.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.ShowDownload.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ShowDownload.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.ShowOpen.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ShowOpen.set -> void
+Trailblazor.PdfViewer.ZoomChangedArgs
+Trailblazor.PdfViewer.ZoomChangedArgs.<Clone>$() -> Trailblazor.PdfViewer.ZoomChangedArgs!
+Trailblazor.PdfViewer.ZoomChangedArgs.Deconstruct(out double Zoom, out Trailblazor.PdfViewer.PdfZoomMode? Mode) -> void
+Trailblazor.PdfViewer.ZoomChangedArgs.Equals(Trailblazor.PdfViewer.ZoomChangedArgs? other) -> bool
+Trailblazor.PdfViewer.ZoomChangedArgs.Mode.get -> Trailblazor.PdfViewer.PdfZoomMode?
+Trailblazor.PdfViewer.ZoomChangedArgs.Mode.init -> void
+Trailblazor.PdfViewer.ZoomChangedArgs.Zoom.get -> double
+Trailblazor.PdfViewer.ZoomChangedArgs.Zoom.init -> void
+Trailblazor.PdfViewer.ZoomChangedArgs.ZoomChangedArgs(double Zoom, Trailblazor.PdfViewer.PdfZoomMode? Mode) -> void
+override Trailblazor.PdfViewer.PdfViewerShortcuts.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfViewerShortcuts.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfViewerShortcuts.ToString() -> string!
+override Trailblazor.PdfViewer.ZoomChangedArgs.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.ZoomChangedArgs.GetHashCode() -> int
+override Trailblazor.PdfViewer.ZoomChangedArgs.ToString() -> string!
+static Trailblazor.PdfViewer.PdfViewerShortcuts.Default.get -> Trailblazor.PdfViewer.PdfViewerShortcuts!
+static Trailblazor.PdfViewer.PdfViewerShortcuts.operator !=(Trailblazor.PdfViewer.PdfViewerShortcuts? left, Trailblazor.PdfViewer.PdfViewerShortcuts? right) -> bool
+static Trailblazor.PdfViewer.PdfViewerShortcuts.operator ==(Trailblazor.PdfViewer.PdfViewerShortcuts? left, Trailblazor.PdfViewer.PdfViewerShortcuts? right) -> bool
+static Trailblazor.PdfViewer.ZoomChangedArgs.operator !=(Trailblazor.PdfViewer.ZoomChangedArgs? left, Trailblazor.PdfViewer.ZoomChangedArgs? right) -> bool
+static Trailblazor.PdfViewer.ZoomChangedArgs.operator ==(Trailblazor.PdfViewer.ZoomChangedArgs? left, Trailblazor.PdfViewer.ZoomChangedArgs? right) -> bool
+Trailblazor.PdfViewer.TbPdfViewer.DownloadFileName.get -> string?
+Trailblazor.PdfViewer.TbPdfViewer.DownloadFileName.set -> void

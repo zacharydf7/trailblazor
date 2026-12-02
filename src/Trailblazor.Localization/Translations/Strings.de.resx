@@ -998,6 +998,21 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>Keine Treffer</value>
   </data>
+  <data name="PdfViewer.Page" xml:space="preserve">
+    <value>Seite</value>
+  </data>
+  <data name="PdfViewer.PageCount" xml:space="preserve">
+    <value>von {0}</value>
+  </data>
+  <data name="PdfViewer.Zoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="PdfViewer.Open" xml:space="preserve">
+    <value>PDF öffnen</value>
+  </data>
+  <data name="PdfViewer.Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Übereinstimmung</value>
   </data>

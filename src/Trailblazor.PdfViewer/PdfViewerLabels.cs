@@ -23,7 +23,7 @@ public sealed record PdfViewerLabels
     /// <see cref="TbStrings.PdfViewerNextPage"/>.</summary>
     public string? NextPage { get; init; }
 
-    /// <summary>Names each page, shows the current page in the toolbar and announces a change of page, such as
+    /// <summary>Names each page and announces a change of page, such as
     /// "Page {0} of {1}": {0} is the page's number and {1} the number of pages. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerPageOf"/>.</summary>
     public string? PageOf { get; init; }
@@ -83,6 +83,26 @@ public sealed record PdfViewerLabels
     /// <summary>Announces a search that found nothing. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerNoMatches"/>.</summary>
     public string? NoMatches { get; init; }
+
+    /// <summary>Names the toolbar's page field. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPage"/>.</summary>
+    public string? Page { get; init; }
+
+    /// <summary>Follows the page field, such as "of {0}": {0} is the number of pages. Leave it null for the app's text
+    /// for <see cref="TbStrings.PdfViewerPageCount"/>.</summary>
+    public string? PageCount { get; init; }
+
+    /// <summary>Names the toolbar's zoom menu. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerZoom"/>.</summary>
+    public string? Zoom { get; init; }
+
+    /// <summary>Names the button that opens a PDF from the user's device. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerOpen"/>.</summary>
+    public string? Open { get; init; }
+
+    /// <summary>Names the button that downloads the document. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerDownload"/>.</summary>
+    public string? Download { get; init; }
 }
 
 /// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>

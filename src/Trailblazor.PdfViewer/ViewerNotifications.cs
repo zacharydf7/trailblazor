@@ -35,6 +35,9 @@ internal sealed class ViewerNotifications(TbPdfViewer viewer)
     [JSInvokable]
     public void NotifyWheelZoom() => viewer.HandleWheelZoom();
 
+    [JSInvokable]
+    public Task NotifyZoomChanged(ZoomChangedArgs args) => viewer.HandleZoomChangedAsync(args);
+
     /// <summary>
     /// Runs work on the viewer's renderer, where notifications from the browser arrive. A backend in .NET, such as a
     /// test's fake, sends its notifications through this instead of interop.

@@ -1061,6 +1061,21 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>Nessuna corrispondenza</value>
   </data>
+  <data name="PdfViewer.Page" xml:space="preserve">
+    <value>Pagina</value>
+  </data>
+  <data name="PdfViewer.PageCount" xml:space="preserve">
+    <value>di {0}</value>
+  </data>
+  <data name="PdfViewer.Zoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="PdfViewer.Open" xml:space="preserve">
+    <value>Apri un PDF</value>
+  </data>
+  <data name="PdfViewer.Download" xml:space="preserve">
+    <value>Scarica</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Corrispondenza</value>
   </data>

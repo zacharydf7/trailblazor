@@ -12,7 +12,14 @@ const contentTypes = { ".html": "text/html", ".js": "text/javascript", ".mjs": "
 
 createServer(async (request, response) => {
   const { pathname } = new URL(request.url, "http://localhost");
-  const decoded = normalize(decodeURIComponent(pathname));
+  let decoded;
+  try {
+    decoded = normalize(decodeURIComponent(pathname));
+  } catch {
+    // A malformed escape, which a test sends on purpose, is a bad request rather than a crash.
+    response.writeHead(400).end();
+    return;
+  }
   const path = decoded.includes(join("tests", "PdfViewerFixtures"))
     ? join(repositoryRoot, decoded)
     : join(packageRoot, decoded);

@@ -28,6 +28,15 @@ internal static class KeyShortcut
     public static bool IsValid(string shortcut) => shortcut.Split('+') is [.. var modifiers, var key]
         && key.Trim().Length > 0 && modifiers.All(modifier => Modifiers.ContainsKey(modifier.Trim()));
 
+    // The same shortcut written one way: each modifier by its name here, in the order Mod, Ctrl, Alt, Shift, Meta.
+    public static string Normalize(string shortcut)
+    {
+        string[] order = ["Mod", "Ctrl", "Alt", "Shift", "Meta"];
+        var parts = shortcut.Split('+', StringSplitOptions.TrimEntries);
+        var modifiers = order.Where(name => parts[..^1].Contains(name, StringComparer.OrdinalIgnoreCase));
+        return string.Join('+', modifiers.Append(parts[^1]));
+    }
+
     // A shortcut of one character, Space or Plus, with Shift at most, fires on a key people type. A named key such as
     // Escape or F2 doesn't.
     public static bool IsCharacterKey(string shortcut) => shortcut.Split('+') is [.. var modifiers, var key]

@@ -1,3 +1,5 @@
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
-await WebAssemblyHostBuilder.CreateDefault(args).Build().RunAsync();
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
+builder.Services.AddTrailblazor();
+await builder.Build().RunAsync();

@@ -10,7 +10,7 @@ import { UseCounter } from "./use-counter.js";
 type PdfJs = typeof import("pdfjs-dist");
 
 export type DocumentSource =
-  | { kind: "url"; url: string; headers?: Record<string, string>; withCredentials?: boolean }
+  | { kind: "url"; url: string; headers?: Record<string, string>; withCredentials?: boolean; fileName?: string | null }
   | { kind: "data"; data: Uint8Array }
   | { kind: "file"; file: Blob };
 

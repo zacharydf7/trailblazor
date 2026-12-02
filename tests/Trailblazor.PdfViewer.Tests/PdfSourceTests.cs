@@ -91,4 +91,22 @@ public class PdfSourceTests
     [Fact]
     public void FromUrl_ShouldThrow_WhenGivenEmptyUrl() =>
         Assert.Throws<ArgumentException>(() => PdfSource.FromUrl(""));
+
+    [Fact]
+    public void ToInterop_ShouldNameAStreamsDownload_WhenServed()
+    {
+        var source = PdfSource.FromStream(_ => Task.FromResult<Stream>(new MemoryStream())).ServedFrom("/streams/abc");
+
+        var json = System.Text.Json.JsonSerializer.Serialize(source.ToInterop());
+
+        Assert.Contains("\"fileName\":\"document.pdf\"", json);
+    }
+
+    [Fact]
+    public void ToInterop_ShouldLeaveTheNameToTheUrl_WhenGivenAUrl()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(PdfSource.FromUrl("/files/trail.pdf").ToInterop());
+
+        Assert.Contains("\"fileName\":null", json);
+    }
 }

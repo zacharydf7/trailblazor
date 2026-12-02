@@ -1124,6 +1124,21 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>Brak dopasowań</value>
   </data>
+  <data name="PdfViewer.Page" xml:space="preserve">
+    <value>Strona</value>
+  </data>
+  <data name="PdfViewer.PageCount" xml:space="preserve">
+    <value>z {0}</value>
+  </data>
+  <data name="PdfViewer.Zoom" xml:space="preserve">
+    <value>Powiększenie</value>
+  </data>
+  <data name="PdfViewer.Open" xml:space="preserve">
+    <value>Otwórz plik PDF</value>
+  </data>
+  <data name="PdfViewer.Download" xml:space="preserve">
+    <value>Pobierz</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Dopasowanie</value>
   </data>

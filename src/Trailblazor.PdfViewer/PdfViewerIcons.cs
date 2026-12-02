@@ -1,0 +1,23 @@
+namespace Trailblazor.PdfViewer;
+
+// The toolbar's icons, drawn on a 24-unit grid as lines in the text color.
+internal static class PdfViewerIcons
+{
+    private const string Lines = "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" "
+        + "stroke-linejoin=\"round\"";
+
+    public static Icon PreviousPage { get; } = new($"<path {Lines} d=\"M15 5l-7 7 7 7\" />");
+
+    public static Icon NextPage { get; } = new($"<path {Lines} d=\"M9 5l7 7-7 7\" />");
+
+    public static Icon ZoomOut { get; } = new($"<path {Lines} d=\"M5 12h14\" />");
+
+    public static Icon ZoomIn { get; } = new($"<path {Lines} d=\"M5 12h14M12 5v14\" />");
+
+    public static Icon Rotate { get; } = new($"<path {Lines} d=\"M19 12a7 7 0 1 1-2.1-5M19 4v4h-4\" />");
+
+    public static Icon Open { get; } = new($"<path {Lines} d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 "
+        + "2H5a2 2 0 0 1-2-2z\" />");
+
+    public static Icon Download { get; } = new($"<path {Lines} d=\"M12 4v11M7 10l5 5 5-5M5 20h14\" />");
+}

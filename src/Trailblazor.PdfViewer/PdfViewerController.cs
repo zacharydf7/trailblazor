@@ -56,6 +56,22 @@ public sealed class PdfViewerController
     public Task SetZoomAsync(PdfZoomMode mode) => SendAsync(backend => backend.SetZoomAsync(mode));
 
     /// <summary>
+    /// The zoom the viewer shows, where 1 is 100%, or null while no page has been sized. It changes when the viewer
+    /// reports a new zoom, as <see cref="TbPdfViewer.OnZoomChanged"/> does.
+    /// </summary>
+    public double? Zoom { get; private set; }
+
+    /// <summary>The fit mode that worked out <see cref="Zoom"/>, or null for a zoom set as a number.</summary>
+    public PdfZoomMode? ZoomMode { get; private set; }
+
+    /// <summary>
+    /// Saves the document to the user's device under <paramref name="fileName"/>, or else its own name: the URL's last
+    /// segment or the chosen file's name. The browser builds the file from the bytes it has, so none cross a Blazor
+    /// Server circuit.
+    /// </summary>
+    public Task DownloadAsync(string? fileName = null) => SendAsync(backend => backend.DownloadAsync(fileName));
+
+    /// <summary>
     /// Sets the viewing rotation, <see cref="PageRotation.None"/>, <see cref="PageRotation.Clockwise90"/>,
     /// <see cref="PageRotation.Rotate180"/> or <see cref="PageRotation.Clockwise270"/>, which is added to any rotation the
     /// page already has.
@@ -225,6 +241,13 @@ public sealed class PdfViewerController
         }
     }
 
+    /// <summary>Records the zoom the viewer reported, raising <see cref="StateChanged"/>.</summary>
+    internal void SetZoom(double? zoom, PdfZoomMode? mode)
+    {
+        (Zoom, ZoomMode) = (zoom, mode);
+        StateChanged?.Invoke();
+    }
+
     /// <summary>Records what the viewer reported, raising <see cref="StateChanged"/> if anything changed.</summary>
     internal void SetState(int pageCount, int currentPage)
     {
@@ -234,6 +257,10 @@ public sealed class PdfViewerController
         }
         PageCount = pageCount;
         CurrentPage = currentPage;
+        if (pageCount == 0)
+        {
+            (Zoom, ZoomMode) = (null, null);
+        }
         StateChanged?.Invoke();
     }
 

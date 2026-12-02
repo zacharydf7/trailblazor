@@ -995,6 +995,21 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>一致する項目はありません</value>
   </data>
+  <data name="PdfViewer.Page" xml:space="preserve">
+    <value>ページ</value>
+  </data>
+  <data name="PdfViewer.PageCount" xml:space="preserve">
+    <value>/{0}</value>
+  </data>
+  <data name="PdfViewer.Zoom" xml:space="preserve">
+    <value>ズーム</value>
+  </data>
+  <data name="PdfViewer.Open" xml:space="preserve">
+    <value>PDF を開く</value>
+  </data>
+  <data name="PdfViewer.Download" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>一致条件</value>
   </data>

@@ -375,11 +375,22 @@
   }
 
   /* The page arrows point the way the pages go, so they turn around in a right-to-left page. */
-  .tb-pdf-toolbar__arrow {
-    display: inline-block;
+  .tb-pdf-toolbar:dir(rtl) .tb-pdf-toolbar__arrow svg {
+    transform: scaleX(-1);
   }
 
-  .tb-pdf-toolbar:dir(rtl) .tb-pdf-toolbar__arrow {
-    transform: scaleX(-1);
+  .tb-pdf-toolbar__page {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .tb-pdf-toolbar__page .tb-field {
+    inline-size: 4.5em;
+  }
+
+  .tb-pdf-toolbar__zoom {
+    inline-size: 8.5em;
   }
 }

@@ -1,0 +1,17 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbButton Variant="Variant.Outlined" OnClick="() => _help = true">Viewer shortcuts</TbButton>
+    <TbHotkeysHelp @bind-Open="_help" />
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" Shortcuts="Shortcuts" style="height: 480px" />
+</TbStack>
+
+@code {
+    // Mod+Shift+S downloads here, and N and P are left to the app.
+    private static readonly PdfViewerShortcuts Shortcuts = PdfViewerShortcuts.Default with
+    {
+        Download = "Mod+Shift+S", NextPage = null, PreviousPage = null,
+    };
+
+    private bool _help;
+}

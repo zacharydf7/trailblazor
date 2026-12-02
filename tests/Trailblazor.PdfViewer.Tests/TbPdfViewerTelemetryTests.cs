@@ -71,13 +71,25 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
         await Viewer.SimulateDeleteKeyAsync(id);
         await ClickAsync(viewer, "Next page");
         await ClickAsync(viewer, "Zoom in");
-        await ClickAsync(viewer, "Fit page");
+        await viewer.Tb().Select("Zoom").ChooseAsync("Fit page");
         viewer.Render();
 
         var shownOnce = Assert.Single(shown.GetMeasurementSnapshot());
         Assert.Equal(("statement-viewer", "TbPdfViewer"), ((string?)shownOnce.Tags["trailblazor.telemetry_name"],
             (string?)shownOnce.Tags["trailblazor.component"]));
         Assert.Equal(["open", "draw", "move", "resize", "delete", "page", "zoom", "zoom"], Actions(used));
+    }
+
+    [Fact]
+    public async Task Telemetry_ShouldCountADownload_WhenTheToolbarDownloads()
+    {
+        using var used = Collect<long>("trailblazor.control.used");
+        var viewer = RenderViewer("download-viewer", new PdfViewerController());
+        await Viewer.LoadDocumentAsync(pageCount: 1);
+
+        await ClickAsync(viewer, "Download");
+
+        Assert.Equal(["open", "download"], Actions(used));
     }
 
     [Fact]

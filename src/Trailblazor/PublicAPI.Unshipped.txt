@@ -9916,3 +9916,9 @@ const Trailblazor.TbStrings.PdfViewerRegionMoved = "PdfViewer.RegionMoved" -> st
 const Trailblazor.TbStrings.PdfViewerRegionResized = "PdfViewer.RegionResized" -> string!
 const Trailblazor.TbStrings.PdfViewerSearchResult = "PdfViewer.SearchResult" -> string!
 const Trailblazor.TbStrings.PdfViewerNoMatches = "PdfViewer.NoMatches" -> string!
+static Trailblazor.TbHotkey.ReadKeys(string! keys) -> System.Collections.Generic.IReadOnlyList<string!>?
+const Trailblazor.TbStrings.PdfViewerPage = "PdfViewer.Page" -> string!
+const Trailblazor.TbStrings.PdfViewerPageCount = "PdfViewer.PageCount" -> string!
+const Trailblazor.TbStrings.PdfViewerZoom = "PdfViewer.Zoom" -> string!
+const Trailblazor.TbStrings.PdfViewerOpen = "PdfViewer.Open" -> string!
+const Trailblazor.TbStrings.PdfViewerDownload = "PdfViewer.Download" -> string!

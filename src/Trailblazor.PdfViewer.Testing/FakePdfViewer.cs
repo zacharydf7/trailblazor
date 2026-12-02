@@ -67,6 +67,10 @@ public sealed partial class FakePdfViewer : IViewerBackend
     /// <summary>Completes when the document being opened has loaded, failed or been replaced.</summary>
     private TaskCompletionSource _opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _opening;
+    // The zoom as the browser keeps it: a fit mode, or the number in _zoom when there's no mode.
+    private PdfZoomMode? _zoomMode;
+    private double _zoom = 1;
+    private string? _reportedZoom;
     /// <summary>
     /// Notifications sent after the call that caused them returned, which may not have been handled yet.
     /// </summary>
@@ -78,6 +82,7 @@ public sealed partial class FakePdfViewer : IViewerBackend
         _notifications = notifications;
         Options = options;
         _subscriptions = subscriptions;
+        _zoomMode = options.InitialZoom;
     }
 
     public PdfViewerOptions Options { get; private set; }
@@ -112,6 +117,12 @@ public sealed partial class FakePdfViewer : IViewerBackend
     public IReadOnlyList<FakePdfPage> Pages => !IsDocumentOpen ? []
         : Layout == PdfLayout.SinglePage ? [PageAt(_pageNumber)]
         : [.. Enumerable.Range(1, PageCount).Select(PageAt)];
+
+    /// <summary>
+    /// The zoom a fit mode works out to, since the fake has no viewer size to fit the page to. 1 unless a test sets
+    /// another. A change is reported with the next zoom or the next document that opens.
+    /// </summary>
+    public double FitZoom { get; set; } = 1;
 
     /// <summary>The size of every page, in the coordinates regions use. US Letter unless a test sets another.</summary>
     public double PageWidth { get; set; } = 612;
@@ -174,6 +185,7 @@ public sealed partial class FakePdfViewer : IViewerBackend
         var previousPage = _pageNumber;
         _pageNumber = Math.Clamp(_requestedPage ?? _openingPage, 1, pageCount);
         await notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(pageCount, _pageNumber));
+        await ReportZoomAsync(notifications);
         if (_pageNumber != previousPage)
         {
             await notifications.NotifyPageChanged(new PageChangedArgs(_pageNumber));
@@ -464,7 +476,15 @@ public sealed partial class FakePdfViewer : IViewerBackend
         } while (sent != _sent);
     }
 
-    Task IViewerBackend.ConfigureAsync(PdfViewerOptions options) => Change(() => Options = options);
+    // As in the browser, a new initial zoom applies at once while no document is open.
+    Task IViewerBackend.ConfigureAsync(PdfViewerOptions options) => Change(() =>
+    {
+        if (!IsDocumentOpen && options.InitialZoom != Options.InitialZoom)
+        {
+            _zoomMode = options.InitialZoom;
+        }
+        Options = options;
+    });
 
     Task IViewerBackend.SubscribeAsync(ViewerSubscriptions subscriptions) =>
         Change(() => _subscriptions = subscriptions);
@@ -481,6 +501,10 @@ public sealed partial class FakePdfViewer : IViewerBackend
     {
         CloseDocument();
         Source = source;
+        if (!Options.KeepZoom)
+        {
+            _zoomMode = Options.InitialZoom;
+        }
         _opening = true;
         _openingPage = initialPage;
         _requestedPage = null;
@@ -509,11 +533,20 @@ public sealed partial class FakePdfViewer : IViewerBackend
         CommandAsync(nameof(PdfViewerController.GoToPageAsync), [page],
             notifications => TurnToAsync(notifications, page, cancellationToken));
 
-    Task IViewerBackend.SetZoomAsync(double scale) => Record(nameof(PdfViewerController.SetZoomAsync), scale);
+    Task IViewerBackend.SetZoomAsync(double scale) => CommandAsync(nameof(PdfViewerController.SetZoomAsync), [scale],
+        notifications => ZoomToAsync(notifications, null, scale));
 
-    Task IViewerBackend.SetZoomAsync(PdfZoomMode mode) => Record(nameof(PdfViewerController.SetZoomAsync), mode);
+    Task IViewerBackend.SetZoomAsync(PdfZoomMode mode) => CommandAsync(nameof(PdfViewerController.SetZoomAsync),
+        [mode], notifications => ZoomToAsync(notifications, mode, _zoom));
 
-    Task IViewerBackend.ZoomByAsync(double factor) => Record(nameof(PdfViewerController.ZoomByAsync), factor);
+    Task IViewerBackend.DownloadAsync(string? fileName) =>
+        Record(nameof(PdfViewerController.DownloadAsync), fileName);
+
+    Task IViewerBackend.ChooseFileAsync(ElementReference input) => Record("ChooseFile");
+
+    // As in the browser, there's nothing to multiply until a page has been sized.
+    Task IViewerBackend.ZoomByAsync(double factor) => CommandAsync(nameof(PdfViewerController.ZoomByAsync), [factor],
+        notifications => IsDocumentOpen ? ZoomToAsync(notifications, null, CurrentZoom * factor) : Task.CompletedTask);
 
     Task IViewerBackend.SetRotationAsync(int degrees) =>
         Record(nameof(PdfViewerController.SetRotationAsync), (PageRotation)degrees);
@@ -682,6 +715,31 @@ public sealed partial class FakePdfViewer : IViewerBackend
         }
         return Task.CompletedTask;
     });
+
+    private double CurrentZoom => _zoomMode is null ? _zoom : FitZoom;
+
+    /// <summary>Keeps a zoom, between 10% and 1000% as in the browser, and reports it while a page is shown.</summary>
+    private Task ZoomToAsync(ViewerNotifications notifications, PdfZoomMode? mode, double zoom)
+    {
+        if (!double.IsFinite(zoom))
+        {
+            return Task.CompletedTask;
+        }
+        (_zoomMode, _zoom) = (mode, Math.Clamp(zoom, 0.1, 10));
+        return IsDocumentOpen ? ReportZoomAsync(notifications) : Task.CompletedTask;
+    }
+
+    /// <summary>Reports the zoom when it changed.</summary>
+    private async Task ReportZoomAsync(ViewerNotifications notifications)
+    {
+        var zoom = $"{CurrentZoom} {_zoomMode}";
+        if (_reportedZoom == zoom)
+        {
+            return;
+        }
+        _reportedZoom = zoom;
+        await notifications.NotifyZoomChanged(new ZoomChangedArgs(CurrentZoom, _zoomMode));
+    }
 
     private Task Record(string name, params object?[] arguments) =>
         CommandAsync(name, arguments, _ => Task.CompletedTask);
@@ -892,6 +950,7 @@ public sealed partial class FakePdfViewer : IViewerBackend
             SendLater(notifications => notifications.NotifySearchChanged(NoSearch));
         }
         PageCount = 0;
+        _reportedZoom = null;
         _opening = false;
         _opened.TrySetResult();
         _opened = new(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -11,35 +11,72 @@
     {
         var controller = ActiveController;
         var noDocument = !controller.IsDocumentOpen;
-        var fitWidth = Text(Labels.FitWidth, TbStrings.PdfViewerFitWidth);
-        var fitPage = Text(Labels.FitPage, TbStrings.PdfViewerFitPage);
-        <div class="tb-pdf-toolbar" role="toolbar" aria-label="@Text(Labels.Toolbar, TbStrings.PdfViewerToolbar)">
-            <button type="button" aria-label="@Text(Labels.PreviousPage, TbStrings.PdfViewerPreviousPage)"
-                    disabled="@(controller.CurrentPage <= 1)"
-                    @onclick="() => controller.GoToPageAsync(controller.CurrentPage - 1)">
-                <span class="tb-pdf-toolbar__arrow" aria-hidden="true">&#8249;</span>
-            </button>
+        <TbToolbar AriaLabel="@Text(Labels.Toolbar, TbStrings.PdfViewerToolbar)" Size="Size.Small"
+                   Class="tb-pdf-toolbar">
+            <TbToolbarButton AriaLabel="@Text(Labels.PreviousPage, TbStrings.PdfViewerPreviousPage)"
+                             Icon="PdfViewerIcons.PreviousPage" class="tb-pdf-toolbar__arrow" Size="Size.Small"
+                             Disabled="@(controller.CurrentPage <= 1)" OnClick="() => TurnByAsync(-1)" />
             @* Not a live region: the viewer itself announces each page change. *@
-            <span class="tb-pdf-page-status">
-                @(noDocument ? Text(Labels.NoDocument, TbStrings.PdfViewerNoDocument)
-                    : PageOf(controller.CurrentPage, controller.PageCount))
-            </span>
-            <button type="button" aria-label="@Text(Labels.NextPage, TbStrings.PdfViewerNextPage)"
-                    disabled="@(controller.CurrentPage >= controller.PageCount)"
-                    @onclick="() => controller.GoToPageAsync(controller.CurrentPage + 1)">
-                <span class="tb-pdf-toolbar__arrow" aria-hidden="true">&#8250;</span>
-            </button>
-            <button type="button" aria-label="@Text(Labels.ZoomOut, TbStrings.PdfViewerZoomOut)" disabled="@noDocument"
-                    @onclick="() => CountZoom(controller.ZoomByAsync(1 / ZoomStep))">&#8722;</button>
-            <button type="button" aria-label="@Text(Labels.ZoomIn, TbStrings.PdfViewerZoomIn)" disabled="@noDocument"
-                    @onclick="() => CountZoom(controller.ZoomByAsync(ZoomStep))">+</button>
-            <button type="button" disabled="@noDocument"
-                    @onclick="() => CountZoom(controller.SetZoomAsync(PdfZoomMode.FitWidth))">@fitWidth</button>
-            <button type="button" disabled="@noDocument"
-                    @onclick="() => CountZoom(controller.SetZoomAsync(PdfZoomMode.FitPage))">@fitPage</button>
-            <button type="button" aria-label="@Text(Labels.Rotate, TbStrings.PdfViewerRotate)" disabled="@noDocument"
-                    @onclick="() => controller.RotateByAsync(90)">&#8635;</button>
-        </div>
+            <div class="tb-pdf-toolbar__page" data-part="page">
+                @if (noDocument)
+                {
+                    <span class="tb-pdf-page-status">@Text(Labels.NoDocument, TbStrings.PdfViewerNoDocument)</span>
+                }
+                else
+                {
+                    <TbNumberField TValue="int" AriaLabel="@Text(Labels.Page, TbStrings.PdfViewerPage)"
+                                   Value="controller.CurrentPage" ValueChanged="GoToPageAsync" Min="1"
+                                   Max="controller.PageCount" HideStepButtons Size="Size.Small" />
+                    <span class="tb-pdf-page-status">@PageCountText(controller.PageCount)</span>
+                }
+            </div>
+            <TbToolbarButton AriaLabel="@Text(Labels.NextPage, TbStrings.PdfViewerNextPage)"
+                             Icon="PdfViewerIcons.NextPage" class="tb-pdf-toolbar__arrow" Size="Size.Small"
+                             Disabled="@(controller.CurrentPage >= controller.PageCount)"
+                             OnClick="() => TurnByAsync(1)" />
+            <TbToolbarSeparator />
+            <TbToolbarButton AriaLabel="@Text(Labels.ZoomOut, TbStrings.PdfViewerZoomOut)" Icon="PdfViewerIcons.ZoomOut"
+                             Size="Size.Small" Disabled="@noDocument" OnClick="() => ZoomByAsync(1 / ZoomStep)" />
+            <div class="tb-pdf-toolbar__zoom" data-part="zoom">
+                <TbSelect TValue="string" AriaLabel="@Text(Labels.Zoom, TbStrings.PdfViewerZoom)" Size="Size.Small"
+                          Items="ZoomChoices" ItemText="ZoomText" UnmatchedText="ZoomText" Value="ZoomValue(controller)"
+                          ValueChanged="ZoomToAsync" Disabled="@noDocument" />
+            </div>
+            <TbToolbarButton AriaLabel="@Text(Labels.ZoomIn, TbStrings.PdfViewerZoomIn)" Icon="PdfViewerIcons.ZoomIn"
+                             Size="Size.Small" Disabled="@noDocument" OnClick="() => ZoomByAsync(ZoomStep)" />
+            <TbToolbarSeparator />
+            <TbToolbarButton AriaLabel="@Text(Labels.Rotate, TbStrings.PdfViewerRotate)" Icon="PdfViewerIcons.Rotate"
+                             Size="Size.Small" Disabled="@noDocument" OnClick="RotateAsync" />
+            @if (ShowOpen || ShowDownload)
+            {
+                <TbToolbarSeparator />
+            }
+            @if (ShowOpen)
+            {
+                <TbToolbarButton AriaLabel="@Text(Labels.Open, TbStrings.PdfViewerOpen)" Icon="PdfViewerIcons.Open"
+                                 Size="Size.Small" OnClick="ChooseFileAsync" />
+            }
+            @if (ShowDownload)
+            {
+                <TbToolbarButton AriaLabel="@Text(Labels.Download, TbStrings.PdfViewerDownload)"
+                                 Icon="PdfViewerIcons.Download" Size="Size.Small" Disabled="@noDocument"
+                                 OnClick="DownloadAsync" />
+            }
+        </TbToolbar>
+    }
+    @if (ShowOpen && RendererInfo.IsInteractive)
+    {
+        <input type="file" accept="application/pdf" hidden class="tb-pdf-open-input" data-part="open-input"
+               aria-label="@Text(Labels.Open, TbStrings.PdfViewerOpen)" @ref="_openInput" @onchange="OpenChosenFile" />
+    }
+    @if (RendererInfo.IsInteractive)
+    {
+        @foreach (var shortcut in ActiveShortcuts)
+        {
+            <TbHotkey @key="shortcut.Name" Keys="@shortcut.Keys" Scope="HotkeyScope.Parent" AllowCharacterKey
+                      Description="@shortcut.Description" Group="@Text(Labels.Viewer, TbStrings.PdfViewerLabel)"
+                      Disabled="@(shortcut.NeedsDocument && !ActiveController.IsDocumentOpen)" OnPress="shortcut.Run" />
+        }
     }
     @* Blazor renders only this empty element. Everything inside it belongs to the viewer's JavaScript. *@
     <tb-pdf-viewer @ref="_host"></tb-pdf-viewer>

@@ -68,6 +68,7 @@ export class ViewerBridge {
     forward("tb-pdf-page-change", "NotifyPageChanged");
     forward("tb-pdf-error", "NotifyError");
     forward("tb-pdf-search-change", "NotifySearchChanged");
+    forward("tb-pdf-zoom-change", "NotifyZoomChanged");
     host.addEventListener("tb-pdf-wheel-zoom", () => {
       if (this.#subscriptions.wheelZoom) {
         void this.#notify("NotifyWheelZoom");
@@ -148,6 +149,9 @@ export class ViewerBridge {
   scrollRegionIntoView = (id: string): Promise<void> => this.#host.scrollRegionIntoView(id);
   announce = (message: string): void => this.#host.announce(message);
   setZoom = (zoom: ZoomSetting): void => this.#run(this.#host.setZoom(zoom));
+  download = (fileName: string | null): void => this.#run(this.#host.download(fileName ?? undefined));
+  /** Opens the browser's file picker on the toolbar's hidden input, which only script can click. */
+  chooseFile = (input: HTMLInputElement): void => input.click();
   /** Does nothing until a page has been sized, because until then there's no zoom to multiply. */
   zoomBy = (factor: number): void => {
     if (this.#host.zoom !== undefined) {

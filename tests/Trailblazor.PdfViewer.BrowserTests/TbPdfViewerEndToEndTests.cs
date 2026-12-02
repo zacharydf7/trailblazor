@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Text;
 using Microsoft.Playwright;
@@ -60,8 +61,15 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
 
     private ILocator TestId(string id) => _page.GetByTestId(id);
 
-    /// <summary>The toolbar's "Page 2 of 3", which isn't a live region: the viewer announces pages itself.</summary>
-    private ILocator PageStatus => _page.Locator(".tb-pdf-page-status");
+    /// <summary>
+    /// Checks the toolbar's page field and its "of 3", which aren't a live region: the viewer announces pages itself.
+    /// </summary>
+    private async Task ExpectToolbarPageAsync(int page, int pageCount)
+    {
+        await Expect(_page.GetByRole(AriaRole.Spinbutton, new() { Name = "Page", Exact = true }))
+            .ToHaveValueAsync(page.ToString(CultureInfo.InvariantCulture));
+        await Expect(_page.Locator(".tb-pdf-page-status")).ToHaveTextAsync($"of {pageCount}");
+    }
 
     /// <summary>
     /// The click reaches the viewer through .NET, so wait for its contract to confirm the switch before dragging.
@@ -103,7 +111,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
 
         await Expect(_viewer.Page(1).Locator("canvas")).ToBeVisibleAsync();
         await Expect(_viewer.Page(1).Locator(".textLayer")).ToContainTextAsync("Page 1 sample text");
-        await Expect(PageStatus).ToHaveTextAsync("Page 1 of 3");
+        await ExpectToolbarPageAsync(1, 3);
         Assert.Empty(_consoleProblems);
     }
 
@@ -114,7 +122,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await OpenAsync(page: 2);
 
         await Expect(_viewer.Page(2).Locator(".textLayer")).ToContainTextAsync("Page 2 sample text");
-        await Expect(PageStatus).ToHaveTextAsync("Page 2 of 3");
+        await ExpectToolbarPageAsync(2, 3);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -126,7 +134,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await _page.Locator(".tb-pdf-viewport").EvaluateAsync(
             "viewport => viewport.scrollTop = viewport.querySelector('[data-page-number=\"2\"]').offsetTop - 100");
 
-        await Expect(PageStatus).ToHaveTextAsync("Page 2 of 3");
+        await ExpectToolbarPageAsync(2, 3);
         await Expect(_page.Locator(".tb-pdf-announcer")).ToHaveTextAsync("Page 2 of 3");
         await Expect(_page.GetByRole(AriaRole.Group, new() { Name = "Page 2 of 3", Exact = true }))
             .ToHaveAttributeAsync("data-mounted", "true");
@@ -141,7 +149,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await _page.GetByRole(AriaRole.Button, new() { Name = "Next page" }).ClickAsync();
 
         await _viewer.WaitForReadyAsync(2);
-        await Expect(PageStatus).ToHaveTextAsync("Page 2 of 3");
+        await ExpectToolbarPageAsync(2, 3);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -152,8 +160,92 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
 
         await _page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
 
-        await Expect(_page.Locator(".tb-pdf-toolbar__arrow").First)
+        await Expect(_page.Locator(".tb-pdf-toolbar__arrow svg").First)
             .ToHaveCSSAsync("transform", "matrix(-1, 0, 0, 1, 0, 0)");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToolbarDownload_ShouldSaveTheDocument_WhenClicked(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+
+        var download = await _page.RunAndWaitForDownloadAsync(() =>
+            _page.GetByRole(AriaRole.Button, new() { Name = "Download" }).ClickAsync());
+
+        var cancel = TestContext.Current.CancellationToken;
+        Assert.Equal("letter.pdf", download.SuggestedFilename);
+        Assert.Equal(await File.ReadAllBytesAsync(Path.Combine(DocumentsDirectory, "letter.pdf"), cancel),
+            await File.ReadAllBytesAsync(await download.PathAsync(), cancel));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DownloadShortcut_ShouldSaveTheDocument_WhenPressed(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+        await _page.Locator(".tb-pdf-viewport").FocusAsync();
+
+        var download = await _page.RunAndWaitForDownloadAsync(() => _page.Keyboard.PressAsync("ControlOrMeta+s"));
+
+        Assert.Equal("letter.pdf", download.SuggestedFilename);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageShortcut_ShouldTurnThePage_WhenPressedInTheViewer(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+        await _page.Locator(".tb-pdf-viewport").FocusAsync();
+
+        await _page.Keyboard.PressAsync("n");
+
+        await _viewer.WaitForReadyAsync(2);
+        await ExpectToolbarPageAsync(2, 3);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToolbarPageField_ShouldGoToThePage_WhenANumberIsTyped(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+
+        await _page.GetByRole(AriaRole.Spinbutton, new() { Name = "Page", Exact = true }).FillAsync("3");
+        await _page.Keyboard.PressAsync("Enter");
+
+        await _viewer.WaitForReadyAsync(3);
+        await ExpectToolbarPageAsync(3, 3);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToolbarZoomMenu_ShouldShowTheViewersZoom_WhenItChanges(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+        var zoom = _page.GetByRole(AriaRole.Combobox, new() { Name = "Zoom", Exact = true });
+        await Expect(zoom).ToHaveTextAsync("Fit width");
+
+        await zoom.ClickAsync();
+        await _page.GetByRole(AriaRole.Option, new() { Name = "150%", Exact = true }).ClickAsync();
+        await Expect(_page.Locator("tb-pdf-viewer")).ToHaveAttributeAsync("data-zoom", "1.5");
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Zoom in" }).ClickAsync();
+
+        await Expect(zoom).ToHaveTextAsync("188%");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToolbarOpen_ShouldShowTheChosenFile_WhenOneIsPicked(string browser)
+    {
+        await StartAsync(browser);
+        await _page.GotoAsync("/?doc=documents/letter.pdf&open=true");
+        await _viewer.WaitForReadyAsync(1);
+
+        var chooser = await _page.RunAndWaitForFileChooserAsync(() =>
+            _page.GetByRole(AriaRole.Button, new() { Name = "Open a PDF" }).ClickAsync());
+        await chooser.SetFilesAsync(Path.Combine(DocumentsDirectory, "a4.pdf"));
+
+        await ExpectToolbarPageAsync(1, 1);
+        Assert.Empty(_consoleProblems);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -693,7 +785,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
 
         // Until the new file starts loading, the old document still counts as ready on page 3, so name page 1.
         await _viewer.WaitForReadyAsync(1);
-        await Expect(PageStatus).ToHaveTextAsync("Page 1 of 1");
+        await ExpectToolbarPageAsync(1, 1);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -734,7 +826,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
 
         await _viewer.WaitForToolAsync(PdfTool.DrawRectangle, "heading");
         await _viewer.WaitForReadyAsync(3);
-        await Expect(PageStatus).ToHaveTextAsync("Page 3 of 3");
+        await ExpectToolbarPageAsync(3, 3);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

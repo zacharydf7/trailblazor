@@ -108,6 +108,55 @@ test("zoom_ShouldReportDisplayedScale_WhenZoomIsFitMode", async ({ page }) => {
   await expect(viewer.host).toHaveAttribute("data-zoom", String(zoom));
 });
 
+test("zoomChange_ShouldReportEachNewZoomOnce_WhenTheZoomChanges", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+  const events = await viewer.recordEvents("tb-pdf-zoom-change");
+  await viewer.open("letter");
+  const fitted = await viewer.host.evaluate((element: PdfViewerElement) => element.zoom);
+
+  await viewer.host.evaluate(async (element: PdfViewerElement) => {
+    await element.setZoom(2);
+    await element.setZoom(2);
+    await element.setZoom("fit-page");
+  });
+
+  const fitPage = await viewer.host.evaluate((element: PdfViewerElement) => element.zoom);
+  expect(await events()).toEqual([
+    { zoom: fitted, mode: "fit-width" }, { zoom: 2, mode: null }, { zoom: fitPage, mode: "fit-page" }]);
+});
+
+test("download_ShouldSaveTheDocumentUnderItsName_WhenNoNameIsGiven", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: 1 });
+
+  const [download] = await Promise.all([page.waitForEvent("download"),
+    viewer.host.evaluate((element: PdfViewerElement) => element.download())]);
+
+  expect(download.suggestedFilename()).toBe("letter.pdf");
+  expect(readFileSync(await download.path())).toEqual(readFileSync(join(fixturesDirectory, "letter.pdf")));
+});
+
+test("download_ShouldUseTheSourcesFileName_WhenItGivesOne", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+  await viewer.host.evaluate((element: PdfViewerElement, url) =>
+    element.open({ kind: "url", url, fileName: "statement.pdf" }), fixtureUrl("letter"));
+
+  const [download] = await Promise.all([page.waitForEvent("download"),
+    viewer.host.evaluate((element: PdfViewerElement) => element.download())]);
+
+  expect(download.suggestedFilename()).toBe("statement.pdf");
+});
+
+test("download_ShouldUseTheNameGiven_WhenGivenOne", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: 1 });
+
+  const [download] = await Promise.all([page.waitForEvent("download"),
+    viewer.host.evaluate((element: PdfViewerElement) => element.download("statement.pdf"))]);
+
+  expect(download.suggestedFilename()).toBe("statement.pdf");
+});
+
 test("getPageInfo_ShouldReject_WhenPageIsBeyondEnd", async ({ page }) => {
   const viewer = await openViewer(page, { initialZoom: 1 });
 
@@ -216,6 +265,15 @@ test("open_ShouldReportNetworkError_WhenDocumentIsMissing", async ({ page }) => 
   await viewer.host.evaluate((element: PdfViewerElement) => void element.open({ kind: "url", url: "/missing.pdf" }));
 
   await expect(viewer.host).toHaveAttribute("data-document-state", "error");
+  await expect(viewer.host).toHaveAttribute("data-error-code", "network");
+});
+
+test("open_ShouldReportNetworkError_WhenTheUrlHasAMalformedEscape", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+
+  await viewer.host.evaluate((element: PdfViewerElement) => void element.open({ kind: "url", url: "/a%zz.pdf" }));
+
   await expect(viewer.host).toHaveAttribute("data-error-code", "network");
 });
 

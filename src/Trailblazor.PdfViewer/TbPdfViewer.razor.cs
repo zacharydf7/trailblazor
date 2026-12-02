@@ -26,6 +26,10 @@ public partial class TbPdfViewer
     private IViewerBackend? _backend;
     private PdfViewerController? _attachedController;
     private PdfSource? _openedSource;
+    // A file the user opened from the toolbar, shown instead of Source until Source changes.
+    private PdfSource? _chosenSource;
+    private PdfSource? _lastSource;
+    private ElementReference _openInput;
     private PdfViewerOptions? _sentOptions;
     private ViewerLabelTexts? _sentLabels;
     private ViewerSubscriptions _sentSubscriptions;
@@ -100,10 +104,39 @@ public partial class TbPdfViewer
     [Parameter] public PdfLayout Layout { get; set; } = PdfLayout.Continuous;
 
     /// <summary>
-    /// Whether the viewer shows its toolbar. With it off, the controller's methods still work, so an app can build its
-    /// own.
+    /// Whether the viewer shows its toolbar: page buttons and field, zoom and rotation, and the buttons
+    /// <see cref="ShowDownload"/> and <see cref="ShowOpen"/> add. With it off, the controller's methods and the keyboard
+    /// shortcuts still work, so an app can build its own.
     /// </summary>
     [Parameter] public bool ShowToolbar { get; set; } = true;
+
+    /// <summary>
+    /// Whether the viewer offers to download the document, with a toolbar button and its shortcut. On by default, as in
+    /// browsers' own PDF viewers. With it off, <see cref="PdfViewerController.DownloadAsync"/> still works.
+    /// </summary>
+    [Parameter] public bool ShowDownload { get; set; } = true;
+
+    /// <summary>
+    /// The file name the Download button and its shortcut save the app's document under. By default it's the URL's
+    /// last segment, or <c>document.pdf</c> for a stream source, whose URL is the viewer's own. A file the user opened
+    /// with <see cref="ShowOpen"/> keeps its own name.
+    /// </summary>
+    [Parameter] public string? DownloadFileName { get; set; }
+
+    /// <summary>
+    /// Whether the viewer offers to open a PDF from the user's device, with a toolbar button and its shortcut. The file
+    /// replaces the document on display until <see cref="Source"/> changes. Off by default, since most apps choose the
+    /// document.
+    /// </summary>
+    [Parameter] public bool ShowOpen { get; set; }
+
+    /// <summary>
+    /// The keyboard shortcuts, which act while focus is in the viewer. Change one with
+    /// <c>PdfViewerShortcuts.Default with { Download = "Mod+Shift+S" }</c>, or set one to null to turn it off. A feature
+    /// that's switched off has no shortcut. Each key must be one <see cref="TbHotkey"/> can read, and no two actions can
+    /// share a key.
+    /// </summary>
+    [Parameter] public PdfViewerShortcuts Shortcuts { get; set; } = PdfViewerShortcuts.Default;
 
     /// <summary>
     /// How the viewer behaves. Changing it takes effect at once, without ending a gesture in progress.
@@ -212,6 +245,12 @@ public partial class TbPdfViewer
     [Parameter] public EventCallback<PdfSearchResult> OnSearchChanged { get; set; }
 
     /// <summary>
+    /// Raised when the zoom the viewer shows changes, whether from the toolbar, a shortcut, Ctrl and the wheel, your
+    /// code, or a fit mode adjusting to the viewer's size. <see cref="PdfViewerController.Zoom"/> follows it too.
+    /// </summary>
+    [Parameter] public EventCallback<ZoomChangedArgs> OnZoomChanged { get; set; }
+
+    /// <summary>
     /// A label this viewer is counted under, such as <c>"statement-viewer"</c>, through the <c>Trailblazor</c> meter:
     /// in <c>trailblazor.control.shown</c> when it first renders, and in <c>trailblazor.control.used</c> for each
     /// document it opens (<c>open</c>), each page change (<c>page</c>), each zoom from its toolbar or with Ctrl and the
@@ -244,9 +283,6 @@ public partial class TbPdfViewer
 
     private string Text(string? label, string key) => label ?? Localizer?[key] ?? TbStrings.English(key);
 
-    private string PageOf(int page, int pageCount) =>
-        string.Format(CultureInfo.CurrentCulture, Text(Labels.PageOf, TbStrings.PdfViewerPageOf), page, pageCount);
-
     private PdfViewerController ActiveController => Controller ?? _ownController;
 
     private PdfViewerOptions CurrentOptions => Options ?? DefaultOptions;
@@ -278,6 +314,12 @@ public partial class TbPdfViewer
                 "Trailblazor.PdfViewer.Server. A viewer that runs in the browser can't open a stream source, so give " +
                 $"it {nameof(PdfSource)}.{nameof(PdfSource.FromUrl)} instead.");
         }
+        CheckShortcuts();
+        if (!Equals(Source, _lastSource))
+        {
+            _lastSource = Source;
+            _chosenSource = null;
+        }
         // Until the first render has attached, there's nothing to update, and attaching sends the latest parameters.
         if (_backend is null)
         {
@@ -294,6 +336,7 @@ public partial class TbPdfViewer
         var next = _attachedController = ActiveController;
         next.SetState(previous.PageCount, previous.CurrentPage);
         next.SetSearchResult(previous.SearchResult);
+        next.SetZoom(previous.Zoom, previous.ZoomMode);
         previous.Detach(this);
         await SendChangesAsync(_backend);
         // If the viewer was disposed or swapped controllers again during the wait, this controller never takes over
@@ -302,6 +345,7 @@ public partial class TbPdfViewer
         {
             next.SetState(0, 0);
             next.SetSearchResult(null);
+            next.SetZoom(null, null);
             return;
         }
         next.Attach(this, _backend);
@@ -377,9 +421,10 @@ public partial class TbPdfViewer
             _sentKeyboardScopeId = scope?.Id;
             await backend.SetKeyboardScopeAsync(scope);
         }
-        if (!_disposed && (Source is null ? _openedSource is not null : !Source.Equals(_openedSource)))
+        var shown = _chosenSource ?? Source;
+        if (!_disposed && (shown is null ? _openedSource is not null : !shown.Equals(_openedSource)))
         {
-            _openedSource = Source;
+            _openedSource = shown;
             // Opening or closing ends the document on display at once, so there's nothing to wait for. It also clears
             // the browser's regions and selection, so whatever the list holds is sent again for the next document, and
             // so is the selected region.
@@ -395,7 +440,7 @@ public partial class TbPdfViewer
             StopServingStream();
             _load?.Finish("canceled");
             _load = null;
-            if (Source is null)
+            if (shown is null)
             {
                 await backend.CloseAsync();
             }
@@ -403,7 +448,7 @@ public partial class TbPdfViewer
             {
                 Telemetry.Used(TelemetryName, "open");
                 StartLoad();
-                await backend.OpenAsync(Serve(Source), InitialPage);
+                await backend.OpenAsync(Serve(shown), InitialPage);
             }
         }
         if (!_disposed && Regions is not null && TakeRegionChanges(Regions) is { } batch)
@@ -454,6 +499,126 @@ public partial class TbPdfViewer
     }
 
     internal void HandleWheelZoom() => Telemetry.Used(TelemetryName, "zoom");
+
+    internal async Task HandleZoomChangedAsync(ZoomChangedArgs args)
+    {
+        ActiveController.SetZoom(args.Zoom, args.Mode);
+        await OnZoomChanged.InvokeAsync(args);
+        StateHasChanged();
+    }
+
+    private static readonly string[] ZoomChoices = ["fit-width", "fit-page", "0.5", "0.75", "1", "1.25", "1.5", "2",
+        "3", "4"];
+
+    private string ZoomText(string choice) => choice switch
+    {
+        "fit-width" => Text(Labels.FitWidth, TbStrings.PdfViewerFitWidth),
+        "fit-page" => Text(Labels.FitPage, TbStrings.PdfViewerFitPage),
+        _ => double.Parse(choice, CultureInfo.InvariantCulture).ToString("P0", CultureInfo.CurrentCulture),
+    };
+
+    private static string? ZoomValue(PdfViewerController controller) => controller.ZoomMode switch
+    {
+        PdfZoomMode.FitWidth => "fit-width",
+        PdfZoomMode.FitPage => "fit-page",
+        _ => controller.Zoom is { } zoom ? Math.Round(zoom, 2).ToString(CultureInfo.InvariantCulture) : null,
+    };
+
+    private string PageCountText(int pageCount) => string.Format(CultureInfo.CurrentCulture,
+        Text(Labels.PageCount, TbStrings.PdfViewerPageCount), pageCount);
+
+    private Task TurnByAsync(int pages) => GoToPageAsync(ActiveController.CurrentPage + pages);
+
+    private Task GoToPageAsync(int page) => ActiveController.GoToPageAsync(page);
+
+    private Task ZoomByAsync(double factor) => CountZoom(ActiveController.ZoomByAsync(factor));
+
+    private Task ZoomToAsync(string? choice) => choice switch
+    {
+        null => Task.CompletedTask,
+        "fit-width" => CountZoom(ActiveController.SetZoomAsync(PdfZoomMode.FitWidth)),
+        "fit-page" => CountZoom(ActiveController.SetZoomAsync(PdfZoomMode.FitPage)),
+        _ => CountZoom(ActiveController.SetZoomAsync(double.Parse(choice, CultureInfo.InvariantCulture))),
+    };
+
+    private Task RotateAsync() => ActiveController.RotateByAsync(90);
+
+    private async Task DownloadAsync()
+    {
+        Telemetry.Used(TelemetryName, "download");
+        // A file the user opened keeps its own name.
+        await ActiveController.DownloadAsync(_chosenSource is null ? DownloadFileName : null);
+    }
+
+    private Task ChooseFileAsync() => _backend?.ChooseFileAsync(_openInput) ?? Task.CompletedTask;
+
+    private async Task OpenChosenFile()
+    {
+        _chosenSource = PdfSource.FromFileInput(_openInput);
+        if (_backend is not null)
+        {
+            await SendChangesAsync(_backend);
+        }
+    }
+
+    /// <summary>The shortcuts to listen for: those with a key whose feature is on.</summary>
+    private IEnumerable<(string Name, string Keys, string Description, Func<Task> Run, bool NeedsDocument)>
+        ActiveShortcuts
+    {
+        get
+        {
+            var all = new (string Name, string? Keys, string Description, Func<Task> Run, bool On, bool NeedsDocument)[]
+            {
+                (nameof(PdfViewerShortcuts.PreviousPage), Shortcuts.PreviousPage,
+                    Text(Labels.PreviousPage, TbStrings.PdfViewerPreviousPage), () => TurnByAsync(-1), true, true),
+                (nameof(PdfViewerShortcuts.NextPage), Shortcuts.NextPage,
+                    Text(Labels.NextPage, TbStrings.PdfViewerNextPage), () => TurnByAsync(1), true, true),
+                (nameof(PdfViewerShortcuts.ZoomOut), Shortcuts.ZoomOut, Text(Labels.ZoomOut, TbStrings.PdfViewerZoomOut),
+                    () => ZoomByAsync(1 / ZoomStep), true, true),
+                (nameof(PdfViewerShortcuts.ZoomIn), Shortcuts.ZoomIn, Text(Labels.ZoomIn, TbStrings.PdfViewerZoomIn),
+                    () => ZoomByAsync(ZoomStep), true, true),
+                (nameof(PdfViewerShortcuts.FitWidth), Shortcuts.FitWidth,
+                    Text(Labels.FitWidth, TbStrings.PdfViewerFitWidth), () => ZoomToAsync("fit-width"), true, true),
+                (nameof(PdfViewerShortcuts.Rotate), Shortcuts.Rotate, Text(Labels.Rotate, TbStrings.PdfViewerRotate),
+                    RotateAsync, true, true),
+                (nameof(PdfViewerShortcuts.Open), Shortcuts.Open, Text(Labels.Open, TbStrings.PdfViewerOpen),
+                    ChooseFileAsync, ShowOpen, false),
+                (nameof(PdfViewerShortcuts.Download), Shortcuts.Download,
+                    Text(Labels.Download, TbStrings.PdfViewerDownload), DownloadAsync, ShowDownload, true),
+            };
+            return all.Where(shortcut => shortcut.On && shortcut.Keys is not null).Select(shortcut =>
+                (shortcut.Name, shortcut.Keys!, shortcut.Description, shortcut.Run, shortcut.NeedsDocument));
+        }
+    }
+
+    /// <summary>
+    /// Throws for a shortcut a hotkey can't read, or for two actions on one key, naming the properties.
+    /// </summary>
+    private void CheckShortcuts()
+    {
+        var keys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, value, _, _, _) in ActiveShortcuts)
+        {
+            var chords = TbHotkey.ReadKeys(value) ?? throw new ArgumentException($"{nameof(PdfViewerShortcuts)}.{name} "
+                + $"is \"{value}\", which a hotkey can't read. Use a key such as \"Mod+S\" or \"N\", or null to turn it "
+                + "off.", nameof(Shortcuts));
+            foreach (var chord in chords)
+            {
+                // Mod is Ctrl on most devices and Meta on Apple ones, so it shares a press with both.
+                string[] presses = chord.StartsWith("Mod+", StringComparison.Ordinal)
+                    ? [chord, .. TbHotkey.ReadKeys($"Ctrl{chord[3..]} Meta{chord[3..]}")!] : [chord];
+                foreach (var press in presses)
+                {
+                    if (keys.TryGetValue(press, out var other) && other != name)
+                    {
+                        throw new ArgumentException($"{nameof(PdfViewerShortcuts)}.{name} and {other} both use "
+                            + $"\"{chord}\". Give each its own key, or set one to null.", nameof(Shortcuts));
+                    }
+                    keys[press] = name;
+                }
+            }
+        }
+    }
 
     private Task CountZoom(Task zooming)
     {

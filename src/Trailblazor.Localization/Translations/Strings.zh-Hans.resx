@@ -995,6 +995,21 @@
   <data name="PdfViewer.NoMatches" xml:space="preserve">
     <value>无匹配项</value>
   </data>
+  <data name="PdfViewer.Page" xml:space="preserve">
+    <value>页</value>
+  </data>
+  <data name="PdfViewer.PageCount" xml:space="preserve">
+    <value>共 {0} 页</value>
+  </data>
+  <data name="PdfViewer.Zoom" xml:space="preserve">
+    <value>缩放</value>
+  </data>
+  <data name="PdfViewer.Open" xml:space="preserve">
+    <value>打开 PDF</value>
+  </data>
+  <data name="PdfViewer.Download" xml:space="preserve">
+    <value>下载</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>匹配</value>
   </data>

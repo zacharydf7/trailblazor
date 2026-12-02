@@ -4,8 +4,7 @@ Pattern: [Listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/) for the re
 
 Familiar apps: Adobe Acrobat Reader, the PDF viewers built into Chrome, Edge and Firefox, Preview on macOS
 
-Scrolling through pages gets its own lines in part 2 of #814, and the toolbar with #816. A test named after a
-`*.spec.ts` or `*.test.ts` file comes from the script's own suites in `src/pdf-viewer-core/test`.
+A test named after a `*.spec.ts` or `*.test.ts` file comes from the script's own suites in `src/pdf-viewer-core/test`.
 
 ## Keyboard
 
@@ -33,6 +32,18 @@ Scrolling through pages gets its own lines in part 2 of #814, and the toolbar wi
 - [x] With the border hit area, only an unselected region's edges catch the pointer, so inner regions stay reachable. `dense-pages.spec.ts press_ShouldSelectOuterRegion_WhenPressedOnItsBorder`, `dense-pages.spec.ts press_ShouldReachInnerRegionThroughOuterRegion_WhenPressedOnInnerBorder`
 - [x] The document's text can be selected outside regions. `regions.spec.ts regions_ShouldNotBlockTextSelection_WhenPointerIsOutsideThem`
 - [x] A second pointer is ignored while one drags. `interaction.spec.ts drag_ShouldIgnoreAnotherPointer_WhenItMovesAndLiftsOutsidePage`
+
+## Toolbar
+
+- [x] The toolbar has page buttons, a page field with the page count, zoom buttons, a zoom menu with fit width, fit page and preset levels, rotation and download; a button that can't act is disabled. `TbPdfViewerToolbarTests.Toolbar_ShouldOfferDownloadButNotOpen_WhenCalled`, `TbPdfViewerToolbarTests.DownloadButton_ShouldBeDisabled_WhenNoDocumentIsOpen`, `TbPdfViewerTests.Toolbar_ShouldDisablePreviousButton_WhenOnFirstPage`, `TbPdfViewerToolbarTests.ZoomMenu_ShouldShowTheFitMode_WhenADocumentOpens`, `TbPdfViewerToolbarTests.ZoomMenu_ShouldZoomToTheChoice_WhenOneIsChosen`, `TbPdfViewerToolbarTests.ZoomInButton_ShouldZoomFromTheShownZoom_WhenClicked`
+- [x] Typing a page number in the page field goes to that page. `TbPdfViewerToolbarTests.PageField_ShouldGoToThePage_WhenOneIsTyped`, `TbPdfViewerEndToEndTests.ToolbarPageField_ShouldGoToThePage_WhenANumberIsTyped`
+- [x] Download saves the document under its file name, or `DownloadFileName`, in every browser. `TbPdfViewerEndToEndTests.ToolbarDownload_ShouldSaveTheDocument_WhenClicked`, `TbPdfViewerToolbarTests.DownloadButton_ShouldDownloadTheDocument_WhenClicked`, `TbPdfViewerToolbarTests.DownloadButton_ShouldUseTheFileName_WhenGivenOne`
+- [x] `ShowDownload` off takes away the button and its shortcut. `TbPdfViewerToolbarTests.Toolbar_ShouldLeaveOutDownload_WhenShowDownloadIsOff`
+- [x] With `ShowOpen`, the user can open a PDF from their device, and it shows until `Source` changes. `TbPdfViewerEndToEndTests.ToolbarOpen_ShouldShowTheChosenFile_WhenOneIsPicked`, `TbPdfViewerToolbarTests.OpenButton_ShouldOpenTheFilePicker_WhenShowOpenIsOn`, `TbPdfViewerToolbarTests.OpenInput_ShouldShowTheChosenFileUntilSourceChanges_WhenAFileIsChosen`
+- [x] The keyboard shortcuts act while focus is in the viewer and, all but Open, while a document is open. They take the browser's own keys such as Ctrl+S, and can be changed or turned off; a key a hotkey can't read, or one key for two actions in any modifier order, throws naming the properties. `TbPdfViewerEndToEndTests.PageShortcut_ShouldTurnThePage_WhenPressedInTheViewer`, `TbPdfViewerToolbarTests.Shortcuts_ShouldWaitForADocument_WhenNoneIsOpen`, `TbPdfViewerToolbarTests.ZoomShortcuts_ShouldZoom_WhenPressed`, `TbPdfViewerToolbarTests.RotateShortcut_ShouldTurnThePagesClockwise_WhenPressed`, `TbHotkeyTests.ReadKeys_ShouldWriteEachChordOneWay_WhenGivenModifiersInAnyOrder`, `TbPdfViewerEndToEndTests.DownloadShortcut_ShouldSaveTheDocument_WhenPressed`, `TbPdfViewerToolbarTests.PageShortcuts_ShouldTurnThePage_WhenPressed`, `TbPdfViewerToolbarTests.Shortcuts_ShouldTurnOneOff_WhenSetToNull`, `TbPdfViewerToolbarTests.Shortcuts_ShouldThrowNamingTheShortcut_WhenAKeyIsUnreadable`, `TbPdfViewerToolbarTests.Shortcuts_ShouldThrowNamingBoth_WhenTwoShareAKey`, `TbPdfViewerToolbarTests.Shortcuts_ShouldAllowAKeyOfAFeatureThatIsOff_WhenGivenItForAnother`
+- [x] `OnZoomChanged` and the controller's `Zoom` report the zoom, which is forgotten when the document closes, carries over with `KeepZoom` and passes to a controller that replaces another. `TbPdfViewerToolbarTests.Controller_ShouldTakeTheZoom_WhenItReplacesAnother`, `TbPdfViewerToolbarTests.OnZoomChanged_ShouldReportEachZoom_WhenTheToolbarIsHidden`, `TbPdfViewerToolbarTests.Controller_ShouldForgetTheZoom_WhenTheDocumentCloses`, `TbPdfViewerToolbarTests.Zoom_ShouldCarryOver_WhenKeepZoomIsOn`
+- [ ] Printing. #817
+- [ ] Panels for thumbnails and the outline. #819
 
 ## Touch
 
@@ -70,7 +81,7 @@ Scrolling through pages gets its own lines in part 2 of #814, and the toolbar wi
 
 ## Telemetry
 
-- [x] With a `TelemetryName`, it counts shown once, and a use for each document opened, page change, zoom from its toolbar, and region drawn, moved, resized or deleted. `TbPdfViewerTelemetryTests.Telemetry_ShouldCountShownOnceAndEachUse_WhenNamed`, `TbPdfViewerTelemetryTests.Telemetry_ShouldCountEachDrawAndDeleteOnce_WhenHandlersDecide`
+- [x] With a `TelemetryName`, it counts shown once, and a use for each document opened, page change, zoom from its toolbar, download, and region drawn, moved, resized or deleted. `TbPdfViewerTelemetryTests.Telemetry_ShouldCountShownOnceAndEachUse_WhenNamed`, `TbPdfViewerTelemetryTests.Telemetry_ShouldCountADownload_WhenTheToolbarDownloads`, `TbPdfViewerTelemetryTests.Telemetry_ShouldCountEachDrawAndDeleteOnce_WhenHandlersDecide`
 - [x] Each document's load is timed in `trailblazor.load.duration`, in a `TbPdfViewer load` span, and a document that can't open is counted as failed with its error code. `TbPdfViewerTelemetryTests.Load_ShouldBeTimedInASpan_WhenTheDocumentOpens`, `TbPdfViewerTelemetryTests.Load_ShouldCountTheFailureByItsCode_WhenTheDocumentCantOpen`
 - [x] Zooming with Ctrl and the wheel is counted once a gesture rests, as `zoom`. `options.spec.ts controlWheel_ShouldReportOneZoom_WhenAGestureRests`, `TbPdfViewerTelemetryTests.WheelZoom_ShouldCountOneUse_WhenTheViewerReportsIt`
 

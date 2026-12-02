@@ -1,0 +1,40 @@
+namespace Trailblazor.PdfViewer;
+
+/// <summary>
+/// The keyboard shortcuts of a <see cref="TbPdfViewer"/>, each in <see cref="TbHotkey"/>'s format, such as
+/// <c>"Mod+S"</c>, where Mod is Ctrl, or ⌘ on Apple devices. Null turns one off. They act only while focus is in the
+/// viewer, and a letter alone never fires while someone types in a field. The defaults follow browsers' own PDF viewers.
+/// </summary>
+public sealed record PdfViewerShortcuts
+{
+    /// <summary>The defaults: N and P for pages, Mod with plus, minus and backslash for zoom, Mod+] to rotate, Mod+O
+    /// to open and Mod+S to download. They act only while a document is open, except Open.</summary>
+    public static PdfViewerShortcuts Default { get; } = new();
+
+    /// <summary>Goes to the next page. <c>"N"</c> by default.</summary>
+    public string? NextPage { get; init; } = "N";
+
+    /// <summary>Goes to the previous page. <c>"P"</c> by default.</summary>
+    public string? PreviousPage { get; init; } = "P";
+
+    /// <summary>Zooms in. <c>"Mod+= Mod+Plus"</c> by default: the key that also types a plus sign, and a plus key of
+    /// its own, such as the number pad's.</summary>
+    public string? ZoomIn { get; init; } = "Mod+= Mod+Plus";
+
+    /// <summary>Zooms out. <c>"Mod+-"</c> by default.</summary>
+    public string? ZoomOut { get; init; } = "Mod+-";
+
+    /// <summary>Fits the page's width to the viewer. <c>"Mod+\"</c> by default.</summary>
+    public string? FitWidth { get; init; } = "Mod+\\";
+
+    /// <summary>Turns the pages clockwise. <c>"Mod+]"</c> by default.</summary>
+    public string? Rotate { get; init; } = "Mod+]";
+
+    /// <summary>Opens a PDF from the user's device, while <see cref="TbPdfViewer.ShowOpen"/> is on. <c>"Mod+O"</c> by
+    /// default.</summary>
+    public string? Open { get; init; } = "Mod+O";
+
+    /// <summary>Downloads the document, while <see cref="TbPdfViewer.ShowDownload"/> is on. <c>"Mod+S"</c> by
+    /// default.</summary>
+    public string? Download { get; init; } = "Mod+S";
+}

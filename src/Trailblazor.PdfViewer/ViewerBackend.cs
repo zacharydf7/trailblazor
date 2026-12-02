@@ -56,6 +56,8 @@ internal interface IViewerBackend : IAsyncDisposable
 
     Task SetToolAsync(PdfTool tool, PdfDrawDefaults? drawDefaults);
 
+    Task DownloadAsync(string? fileName);
+    Task ChooseFileAsync(ElementReference input);
     Task CopyDocumentToAsync(Stream destination, long maximumSize, CancellationToken cancellationToken);
 
     Task MoveRegionByAsync(string id, double deltaX, double deltaY);
@@ -164,6 +166,8 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     public Task SetZoomAsync(double scale) => SendAsync("setZoom", scale);
 
     public Task SetZoomAsync(PdfZoomMode mode) => SendAsync("setZoom", mode);
+    public Task DownloadAsync(string? fileName) => SendAsync("download", fileName);
+    public Task ChooseFileAsync(ElementReference input) => SendAsync("chooseFile", input);
 
     public Task ZoomByAsync(double factor) => SendAsync("zoomBy", factor);
 

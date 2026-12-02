@@ -103,6 +103,10 @@ export class PdfViewerElement extends HTMLElement {
   #pageNumber = 1;
   #options = defaultOptions;
   #zoom: ZoomSetting = defaultOptions.initialZoom;
+  /** The zoom the last tb-pdf-zoom-change reported, so a layout at the same zoom reports nothing. */
+  #reportedZoom: string | undefined;
+  /** The file name a download of the document takes unless it's given one. */
+  #sourceName = "document.pdf";
   /** The zoom being displayed or rendered, as a number: #zoom itself, or the scale a fit mode worked out to. */
   #scale: number | undefined;
   #rotation: Rotation = 0;
@@ -285,6 +289,7 @@ export class PdfViewerElement extends HTMLElement {
    */
   open(source: DocumentSource, initialPage = 1): Promise<void> {
     this.#requestedPage = undefined;
+    this.#sourceName = nameOf(source);
     this.#opening = this.#open(source, initialPage);
     return this.#opening;
   }
@@ -496,6 +501,24 @@ export class PdfViewerElement extends HTMLElement {
   /** The original document's bytes. For a URL source, this fetches whatever hasn't been fetched yet. */
   async getDocumentData(): Promise<Uint8Array> {
     return (await this.#requireSession()).getData();
+  }
+
+  /**
+   * Saves the original document to the user's device under the file name given, or else the source's own: the URL's
+   * last segment or the chosen file's name. The bytes stay in the browser.
+   */
+  async download(fileName?: string): Promise<void> {
+    const data = await this.getDocumentData();
+    const url = URL.createObjectURL(new Blob([data as BlobPart], { type: "application/pdf" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName ?? this.#sourceName;
+    link.hidden = true;
+    this.append(link);
+    link.click();
+    link.remove();
+    // Revoke once the click has been handled; revoking right away can cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   /** Throws for draw defaults the store would refuse, so the mistake surfaces here rather than when the user draws. */
@@ -1144,6 +1167,11 @@ export class PdfViewerElement extends HTMLElement {
     }
     this.#scale = scale;
     this.dataset.zoom = String(scale);
+    const mode = typeof this.#zoom === "string" ? this.#zoom : null;
+    if (this.#reportedZoom !== `${scale} ${mode}`) {
+      this.#reportedZoom = `${scale} ${mode}`;
+      this.#emit("tb-pdf-zoom-change", { zoom: scale, mode });
+    }
     if (this.#column !== undefined) {
       const sizes = Array.from({ length: session.pageCount },
         (_, index) => session.displaySize(index + 1, this.#rotation));
@@ -1447,6 +1475,7 @@ export class PdfViewerElement extends HTMLElement {
     const closing = this.#session;
     this.#session = undefined;
     this.#scale = undefined;
+    this.#reportedZoom = undefined;
     delete this.dataset.pageCount;
     delete this.dataset.currentPage;
     delete this.dataset.zoom;
@@ -1518,4 +1547,21 @@ function formatNumber(value: number): string {
 
 function clampPage(page: number, pageCount: number): number {
   return Math.min(Math.max(Math.trunc(page), 1), pageCount);
+}
+
+/** A document's own file name: the one its source gives, a URL's last segment or a chosen file's name, ending in .pdf. */
+function nameOf(source: DocumentSource): string {
+  if (source.kind === "url" && source.fileName) {
+    return source.fileName;
+  }
+  let name = "";
+  try {
+    const url = source.kind === "url" ? new URL(source.url, document.baseURI) : undefined;
+    name = url !== undefined && /^https?:$/.test(url.protocol)
+      ? decodeURIComponent(url.pathname.split("/").pop() ?? "")
+      : source.kind === "file" && source.file instanceof File ? source.file.name : "";
+  } catch {
+    // A URL that doesn't parse, or has a malformed escape, keeps the default name; opening it reports the problem.
+  }
+  return name === "" ? "document.pdf" : /\.pdf$/i.test(name) ? name : `${name}.pdf`;
 }

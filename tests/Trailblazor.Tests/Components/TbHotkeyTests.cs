@@ -66,6 +66,24 @@ public class TbHotkeyTests : BunitContext
         Assert.Equal(keys, cut.Find("[data-part=hotkey]").GetAttribute("data-keys"));
     }
 
+    [Theory]
+    [InlineData("Mod+S", true)]
+    [InlineData("E Ctrl+E", true)]
+    [InlineData("Ctrl + Shift + P", true)]
+    [InlineData("", false)]
+    [InlineData("Mod+", false)]
+    [InlineData("Hyper+S", false)]
+    public void ReadKeys_ShouldSayWhetherAHotkeyCanReadThem_WhenGivenKeys(string keys, bool valid)
+    {
+        Assert.Equal(valid, TbHotkey.ReadKeys(keys) is not null);
+    }
+
+    [Fact]
+    public void ReadKeys_ShouldWriteEachChordOneWay_WhenGivenModifiersInAnyOrder()
+    {
+        Assert.Equal(["Mod+Shift+S", "Ctrl+Alt+P"], TbHotkey.ReadKeys("shift + mod+S Alt+ctrl+P"));
+    }
+
     [Fact]
     public void Render_ShouldAcceptACharacterKey_WhenAllowed()
     {

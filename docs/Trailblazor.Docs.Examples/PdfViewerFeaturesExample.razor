@@ -1,0 +1,15 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbStack Row Gap="4" Wrap>
+        <TbSwitch Label="Open a PDF" @bind-Value="_open" />
+        <TbSwitch Label="Download" @bind-Value="_download" />
+    </TbStack>
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" ShowOpen="_open" ShowDownload="_download"
+                 style="height: 480px" />
+</TbStack>
+
+@code {
+    private bool _open = true;
+    private bool _download = true;
+}
