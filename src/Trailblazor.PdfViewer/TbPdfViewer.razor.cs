@@ -100,7 +100,8 @@ public partial class TbPdfViewer
     [Parameter] public PdfLayout Layout { get; set; } = PdfLayout.Continuous;
 
     /// <summary>
-    /// Whether it shows its toolbar. Off, the controller's methods still work, for a toolbar of your own.
+    /// Whether the viewer shows its toolbar. With it off, the controller's methods still work, so an app can build its
+    /// own.
     /// </summary>
     [Parameter] public bool ShowToolbar { get; set; } = true;
 
@@ -213,9 +214,9 @@ public partial class TbPdfViewer
     /// <summary>
     /// A label this viewer is counted under, such as <c>"statement-viewer"</c>, through the <c>Trailblazor</c> meter:
     /// in <c>trailblazor.control.shown</c> when it first renders, and in <c>trailblazor.control.used</c> for each
-    /// document it opens (<c>open</c>), each page change (<c>page</c>), each zoom from its toolbar (<c>zoom</c>), and
-    /// each region the user draws (<c>draw</c>), moves (<c>move</c>), resizes (<c>resize</c>) or deletes
-    /// (<c>delete</c>). Each document's load is timed in <c>trailblazor.load.duration</c> and runs in a
+    /// document it opens (<c>open</c>), each page change (<c>page</c>), each zoom from its toolbar or with Ctrl and the
+    /// wheel (<c>zoom</c>), and each region the user draws (<c>draw</c>), moves (<c>move</c>), resizes
+    /// (<c>resize</c>) or deletes (<c>delete</c>). Each document's load is timed in <c>trailblazor.load.duration</c> and runs in a
     /// <c>TbPdfViewer load</c> span from the <c>Trailblazor</c> source, and a document that can't open is counted in
     /// <c>trailblazor.control.failed</c>, with its <see cref="PdfErrorCode"/> as <c>error.type</c>, such as
     /// <c>network</c>. Nothing in a document, and no URL, is recorded.
@@ -257,7 +258,7 @@ public partial class TbPdfViewer
     private ViewerSubscriptions CurrentSubscriptions =>
         new(OnRegionsChanged.HasDelegate || Regions is not null || TelemetryName is not null,
             OnSelectionChanged.HasDelegate || SelectedRegionIdChanged.HasDelegate, OnRegionDrawn.HasDelegate,
-            OnDeleteRequested.HasDelegate);
+            OnDeleteRequested.HasDelegate, TelemetryName is not null);
 
     /// <inheritdoc />
     protected override async Task OnParametersSetAsync()
@@ -451,6 +452,8 @@ public partial class TbPdfViewer
         // The load's span lasts until the browser reports back, so the work after this isn't part of it.
         Activity.Current = current;
     }
+
+    internal void HandleWheelZoom() => Telemetry.Used(TelemetryName, "zoom");
 
     private Task CountZoom(Task zooming)
     {

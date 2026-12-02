@@ -73,3 +73,4 @@ Trailblazor.PdfViewer.Testing.FakePdfPage.Name.init -> void
 Trailblazor.PdfViewer.Testing.FakePdfPage.Number.get -> int
 Trailblazor.PdfViewer.Testing.FakePdfPage.Number.init -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateDragRegionByAsync(string! id, double deltaX, double deltaY) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateWheelZoomAsync() -> System.Threading.Tasks.Task!

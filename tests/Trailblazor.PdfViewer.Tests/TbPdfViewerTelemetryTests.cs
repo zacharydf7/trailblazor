@@ -100,6 +100,18 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
     }
 
     [Fact]
+    public async Task WheelZoom_ShouldCountOneUse_WhenTheViewerReportsIt()
+    {
+        using var used = Collect<long>("trailblazor.control.used");
+        RenderViewer("wheel-viewer", new PdfViewerController());
+        await Viewer.LoadDocumentAsync(pageCount: 3);
+
+        await Viewer.SimulateWheelZoomAsync();
+
+        Assert.Equal(["open", "zoom"], Actions(used));
+    }
+
+    [Fact]
     public async Task Telemetry_ShouldCountNoPageChange_WhenADocumentOpensOnItsInitialPage()
     {
         using var used = Collect<long>("trailblazor.control.used");

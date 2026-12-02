@@ -32,6 +32,9 @@ internal sealed class ViewerNotifications(TbPdfViewer viewer)
     [JSInvokable]
     public Task NotifySearchChanged(PdfSearchResult result) => viewer.HandleSearchChangedAsync(result);
 
+    [JSInvokable]
+    public void NotifyWheelZoom() => viewer.HandleWheelZoom();
+
     /// <summary>
     /// Runs work on the viewer's renderer, where notifications from the browser arrive. A backend in .NET, such as a
     /// test's fake, sends its notifications through this instead of interop.
@@ -72,4 +75,5 @@ internal sealed record DocumentLoadedNotification(int PageCount, int Page, long?
 /// <paramref name="Drawn"/> the browser also keeps each drawn region as a draft until its handler has finished, and
 /// with <paramref name="DeleteRequested"/> it leaves a region the user asks to delete where it is.
 /// </summary>
-internal readonly record struct ViewerSubscriptions(bool Regions, bool Selection, bool Drawn, bool DeleteRequested);
+internal readonly record struct ViewerSubscriptions(bool Regions, bool Selection, bool Drawn, bool DeleteRequested,
+    bool WheelZoom);

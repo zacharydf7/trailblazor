@@ -1,0 +1,30 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbSwitch Label="Lock the boxes" @bind-Value="_locked" />
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" Regions="_regions" ReadOnly="_locked"
+                 OnRegionsChanged="Apply" style="height: 480px" />
+</TbStack>
+
+@code {
+    private bool _locked = true;
+
+    // The note stays editable while the rest is locked, as a box a dialog asks the user to adjust would.
+    private readonly List<PdfRegion> _regions =
+    [
+        new("water", 1, new PageRect(66, 202, 470, 24)) { Label = "Water warning" },
+        new("note", 1, new PageRect(66, 290, 300, 24)) { Label = "Your note", EditableWhenReadOnly = true },
+    ];
+
+    private void Apply(RegionsChangedArgs change)
+    {
+        foreach (var update in change.Updated)
+        {
+            var index = _regions.FindIndex(region => region.Id == update.Region.Id);
+            if (index >= 0)
+            {
+                _regions[index] = update.Region;
+            }
+        }
+    }
+}

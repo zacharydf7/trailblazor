@@ -4,8 +4,7 @@
     <!-- Not published until its docs land with #814, so a release tag leaves it out. -->
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- Members without summaries are allowed until #814 documents the remaining ones, and Razor's render methods have
-         no nullable annotations, which the API files can't fix. -->
+    <!-- Razor's render methods have no nullable annotations, which the API files can't fix. -->
     <NoWarn>$(NoWarn);RS0041</NoWarn>
     <!-- The viewer is MIT; the pdf.js files under wwwroot/pdfjs are Apache 2.0, with BSD, MIT and CC0 parts. -->
     <PackageLicenseExpression>MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0</PackageLicenseExpression>

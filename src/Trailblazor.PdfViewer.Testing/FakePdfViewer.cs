@@ -410,6 +410,25 @@ public sealed partial class FakePdfViewer : IViewerBackend
     });
 
     /// <summary>
+    /// Reports a zoom with Ctrl and the wheel, as the browser does once the wheel rests. The fake keeps no zoom of its
+    /// own, so this only tells the component, which counts it under a <c>TelemetryName</c>. Throws while
+    /// <see cref="PdfViewerOptions.WheelZoom"/> is off, since the wheel then doesn't zoom.
+    /// </summary>
+    public Task SimulateWheelZoomAsync() => ActAsync(notifications =>
+    {
+        RequireDocument();
+        if (!Options.WheelZoom)
+        {
+            throw new InvalidOperationException("Wheel zoom is off, so Ctrl and the wheel don't zoom.");
+        }
+        if (_subscriptions.WheelZoom)
+        {
+            notifications.NotifyWheelZoom();
+        }
+        return Task.CompletedTask;
+    });
+
+    /// <summary>
     /// Scrolls the continuous layout until a page is the current one, as the user does, which mounts it and the pages
     /// on either side of it. Throws in the single-page layout, where the user turns pages with the toolbar or the
     /// application's own controls instead.

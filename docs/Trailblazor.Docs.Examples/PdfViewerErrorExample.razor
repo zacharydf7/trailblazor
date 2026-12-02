@@ -1,0 +1,22 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    @if (_error is { } error)
+    {
+        <TbAlert Tone="Tone.Danger" Title="The guide didn't open">@Describe(error.Code)</TbAlert>
+    }
+    <TbPdfViewer Source="ExampleDocuments.MissingGuide" OnError="error => _error = error" style="height: 320px" />
+</TbStack>
+
+@code {
+    private PdfError? _error;
+
+    // The viewer shows and announces nothing itself when a document can't open, so the app says what happened.
+    private static string Describe(PdfErrorCode code) => code switch
+    {
+        PdfErrorCode.Network => "It couldn't be fetched. Check the connection and try again.",
+        PdfErrorCode.InvalidPdf => "The file isn't a PDF, or it's damaged.",
+        PdfErrorCode.PasswordRequired => "It needs a password, which this app can't ask for.",
+        _ => "Something went wrong while opening it.",
+    };
+}

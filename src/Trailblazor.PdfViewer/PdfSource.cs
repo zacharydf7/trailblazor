@@ -36,7 +36,10 @@ public sealed class PdfSource : IEquatable<PdfSource>
         _selection = selection;
     }
 
-    /// <summary>A URL the browser fetches, with optional request headers and cross-origin credentials.</summary>
+    /// <summary>
+    /// A URL the browser fetches, with optional request headers and cross-origin credentials. A relative URL resolves
+    /// against the page's base address, as a link's does.
+    /// </summary>
     public static PdfSource FromUrl(string url, IReadOnlyDictionary<string, string>? headers = null,
         bool withCredentials = false)
     {
@@ -67,8 +70,8 @@ public sealed class PdfSource : IEquatable<PdfSource>
     }
 
     /// <summary>
-    /// Lets a URL be used directly as a source. A null or empty URL gives no source, so a bound URL that hasn't been
-    /// set yet leaves the viewer empty.
+    /// Lets a URL be used directly as a source, resolved as <see cref="FromUrl"/> resolves it. A null or empty URL gives
+    /// no source, so a bound URL that hasn't been set yet leaves the viewer empty.
     /// </summary>
     public static implicit operator PdfSource?(string? url) => string.IsNullOrEmpty(url) ? null : FromUrl(url);
 

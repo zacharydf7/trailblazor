@@ -1,0 +1,24 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbStack Row Gap="2" Align="Align.Center" Wrap>
+        <TbButton Variant="Variant.Outlined" Disabled="@(_page <= 1)" OnClick="() => _viewer.GoToPageAsync(_page - 1)">
+            Back
+        </TbButton>
+        <TbText>Page @_page of @_pageCount</TbText>
+        <TbButton Variant="Variant.Outlined" Disabled="@(_page >= _pageCount)"
+                  OnClick="() => _viewer.GoToPageAsync(_page + 1)">
+            Forward
+        </TbButton>
+        <TbButton Variant="Variant.Outlined" OnClick="() => _viewer.SetZoomAsync(PdfZoomMode.FitPage)">Whole page</TbButton>
+    </TbStack>
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" ShowToolbar="false"
+                 Layout="PdfLayout.SinglePage" OnDocumentLoaded="loaded => _pageCount = loaded.PageCount"
+                 OnPageChanged="page => _page = page" style="height: 480px" />
+</TbStack>
+
+@code {
+    private readonly PdfViewerController _viewer = new();
+    private int _page = 1;
+    private int _pageCount;
+}

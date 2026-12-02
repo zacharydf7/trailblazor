@@ -27,6 +27,8 @@ export interface ViewerSubscriptions {
   drawn: boolean;
   /** Whether .NET decides on each region the user asks to delete. Without that, the region is removed at once. */
   deleteRequested: boolean;
+  /** Whether .NET counts each zoom the user makes with Ctrl and the wheel. */
+  wheelZoom: boolean;
 }
 
 /**
@@ -66,6 +68,11 @@ export class ViewerBridge {
     forward("tb-pdf-page-change", "NotifyPageChanged");
     forward("tb-pdf-error", "NotifyError");
     forward("tb-pdf-search-change", "NotifySearchChanged");
+    host.addEventListener("tb-pdf-wheel-zoom", () => {
+      if (this.#subscriptions.wheelZoom) {
+        void this.#notify("NotifyWheelZoom");
+      }
+    }, { signal });
     host.addEventListener("tb-pdf-region-drawn", (event) => {
       if (this.#subscriptions.drawn) {
         event.preventDefault();

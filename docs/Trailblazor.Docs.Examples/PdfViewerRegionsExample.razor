@@ -1,16 +1,11 @@
 @using Trailblazor.PdfViewer
 
 <TbStack Gap="2">
-    <TbStack Row Gap="2" Align="Align.Center">
-        <TbButton Variant="@(_tool == PdfTool.Select ? Variant.Filled : Variant.Outlined)"
-                  aria-pressed="@(_tool == PdfTool.Select ? "true" : "false")" OnClick="() => UseAsync(PdfTool.Select)">
-            Select
-        </TbButton>
-        <TbButton Variant="@(_tool == PdfTool.DrawRectangle ? Variant.Filled : Variant.Outlined)"
-                  aria-pressed="@(_tool == PdfTool.DrawRectangle ? "true" : "false")"
-                  OnClick="() => UseAsync(PdfTool.DrawRectangle)">
-            Draw a box
-        </TbButton>
+    <TbStack Row Gap="2" Align="Align.Center" Wrap>
+        <TbToggleGroup TValue="PdfTool" Value="_tool" ValueChanged="UseAsync" AriaLabel="Tool">
+            <TbToggleItem Value="PdfTool.Select" Text="Select" />
+            <TbToggleItem Value="PdfTool.DrawRectangle" Text="Draw a box" />
+        </TbToggleGroup>
         <TbText>@_regions.Count boxes. Selected: @(_regions.Find(box => box.Id == _selected)?.Label ?? "none")</TbText>
     </TbStack>
     <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" Regions="_regions"
@@ -35,13 +30,18 @@
         await _viewer.SetToolAsync(tool, tool == PdfTool.DrawRectangle ? new PdfDrawDefaults { Label = "Note" } : null);
     }
 
-    // The viewer reports what the user drew, moved, resized or deleted; the app keeps the list.
+    // The viewer reports what the user drew, moved, resized or deleted; the app keeps the list. An update can arrive
+    // for a region the app has just removed, so it's skipped.
     private void Apply(RegionsChangedArgs change)
     {
         _regions.AddRange(change.Added);
         foreach (var update in change.Updated)
         {
-            _regions[_regions.FindIndex(region => region.Id == update.Region.Id)] = update.Region;
+            var index = _regions.FindIndex(region => region.Id == update.Region.Id);
+            if (index >= 0)
+            {
+                _regions[index] = update.Region;
+            }
         }
         _regions.RemoveAll(region => change.Removed.Any(removed => removed.Id == region.Id));
     }

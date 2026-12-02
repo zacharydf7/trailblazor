@@ -73,6 +73,7 @@ export interface TbPdfEventMap {
   "tb-pdf-regions-changed": RegionsChanged;
   "tb-pdf-selection-change": SelectionChanged;
   "tb-pdf-search-change": SearchResult;
+  "tb-pdf-wheel-zoom": { zoom: number };
   "tb-pdf-error": ViewerErrorDetail;
 }
 

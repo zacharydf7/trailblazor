@@ -1,0 +1,26 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbStack Row Gap="2" Align="Align.Center" Wrap>
+        <label for="pdf-file">Open a PDF from your device</label>
+        <input id="pdf-file" type="file" accept="application/pdf" @ref="_input" @onchange="OpenFile" />
+    </TbStack>
+    <TbPdfViewer Source="_source" OnError="error => _error = error.Code" style="height: 480px" />
+    @if (_error is not null)
+    {
+        <TbAlert Tone="Tone.Warning" Title="That file didn't open">It isn't a PDF, or it's damaged.</TbAlert>
+    }
+</TbStack>
+
+@code {
+    private ElementReference _input;
+    private PdfSource? _source = ExampleDocuments.TrailGuide;
+    private PdfErrorCode? _error;
+
+    // The browser reads the file itself, so no bytes of it cross a Blazor Server circuit.
+    private void OpenFile()
+    {
+        _error = null;
+        _source = PdfSource.FromFileInput(_input);
+    }
+}

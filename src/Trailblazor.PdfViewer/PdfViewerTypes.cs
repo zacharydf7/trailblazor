@@ -115,11 +115,11 @@ internal sealed class PdfLengthJsonConverter : JsonConverter<PdfLength>
 /// <summary>What the draw tool gives each new region.</summary>
 public sealed record PdfDrawDefaults
 {
-    /// <summary>How the regions the user draws are drawn, and the draft while it's being drawn.</summary>
+    /// <summary>How each region the user draws looks, including the draft while it's being drawn.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PdfRegionStyle? Style { get; init; }
 
-    /// <summary>The accessible name the regions the user draws get, such as "Note".</summary>
+    /// <summary>The accessible name given to each region the user draws, such as "Note".</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Label { get; init; }
 
@@ -477,6 +477,10 @@ public sealed record PdfSearchOptions
 /// match. <paramref name="Total"/> is how many matches the whole document has, and <paramref name="Page"/> is the
 /// current match's page, or null when there's no match.
 /// </summary>
+/// <param name="Query">The text searched for, or empty when there's no search.</param>
+/// <param name="Index">The current match's position among all of them, counting from 1, or 0 with no match.</param>
+/// <param name="Total">How many matches the whole document has.</param>
+/// <param name="Page">The current match's page, or null with no match.</param>
 public sealed record PdfSearchResult(string Query, int Index, int Total, int? Page);
 
 /// <summary>
@@ -492,6 +496,10 @@ public sealed record RegionUpdate(PdfRegion Region, PdfRegion Previous, EditGest
 /// while one of yours is on its way to the browser wins over yours, so an update can arrive for a region you've just
 /// removed from your list. Ignore it, and the next render removes the region again.
 /// </summary>
+/// <param name="Sequence">Counts every change to regions and selection, so the largest is the newest.</param>
+/// <param name="Added">The regions the user drew.</param>
+/// <param name="Updated">The regions the user moved or resized, each with how it was before.</param>
+/// <param name="Removed">The regions the user deleted, as they were.</param>
 public sealed record RegionsChangedArgs(long Sequence, IReadOnlyList<PdfRegion> Added,
     IReadOnlyList<RegionUpdate> Updated, IReadOnlyList<PdfRegion> Removed);
 
@@ -557,5 +565,8 @@ public enum PdfErrorCode
 /// <summary>
 /// A viewer failure. <paramref name="DocumentClosed"/> tells whether the document failed to open and is now closed.
 /// </summary>
+/// <param name="Code">What went wrong.</param>
+/// <param name="Message">A description for logs and developers, in English, not for users.</param>
+/// <param name="DocumentClosed">Whether the document failed to open and is now closed.</param>
 public sealed record PdfError(PdfErrorCode Code, string Message,
     [property: JsonPropertyName("documentFailed")] bool DocumentClosed);

@@ -26,6 +26,8 @@ import { defaultOptions, mergeOptions, needsRepaint, normalizeZoom } from "./vie
 
 /** How long scrolling has to rest on a page before it's announced, in milliseconds. */
 const pageAnnouncementDelay = 250;
+/** How long Ctrl+wheel has to rest before a zoom gesture counts as finished, in milliseconds. */
+const wheelZoomRest = 300;
 /** How fast Ctrl+wheel zooms, as a power of the wheel distance. A wheel notch of 100 changes zoom by about 22%. */
 const wheelZoomRate = 0.002;
 const stylesUrl = new URL("./tb-pdf-viewer.css", import.meta.url).href;
@@ -89,6 +91,7 @@ export class PdfViewerElement extends HTMLElement {
   #unassignedPage = 1;
   /** The timer that announces a page scrolled to, once scrolling has stopped on it. */
   #pageAnnouncement: ReturnType<typeof setTimeout> | undefined;
+  #wheelZoomEnd: ReturnType<typeof setTimeout> | undefined;
   /** Stands for the latest open() or close(). An open that finds another here has been replaced. */
   #openAttempt = {};
   /** The latest open(), so commands sent while its document loads can wait for it. close() forgets it. */
@@ -1226,6 +1229,9 @@ export class PdfViewerElement extends HTMLElement {
     const fractionY = (event.clientY - before.top) / before.height;
 
     void this.setZoom(this.#scale * Math.exp(-event.deltaY * wheelZoomRate));
+    // One turn of the wheel sends many events, so a gesture is reported once, when the wheel rests.
+    clearTimeout(this.#wheelZoomEnd);
+    this.#wheelZoomEnd = setTimeout(() => this.#emit("tb-pdf-wheel-zoom", { zoom: this.#scale! }), wheelZoomRest);
 
     const after = element.getBoundingClientRect();
     this.#viewport!.scrollLeft += after.left + fractionX * after.width - event.clientX;
@@ -1431,6 +1437,7 @@ export class PdfViewerElement extends HTMLElement {
     this.#latestSearch = Promise.resolve(noSearch);
     this.#endSearch();
     clearTimeout(this.#pageAnnouncement);
+    clearTimeout(this.#wheelZoomEnd);
     if (this.#scrollFrame !== undefined) {
       cancelAnimationFrame(this.#scrollFrame);
       this.#scrollFrame = undefined;

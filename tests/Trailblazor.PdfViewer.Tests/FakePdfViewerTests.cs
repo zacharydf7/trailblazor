@@ -527,6 +527,14 @@ public class FakePdfViewerTests : BunitContext
     }
 
     [Fact]
+    public async Task SimulateWheelZoomAsync_ShouldThrow_WhenWheelZoomIsOff()
+    {
+        await OpenAsync(parameters => parameters.Add(page => page.Options, new PdfViewerOptions { WheelZoom = false }));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Viewer.SimulateWheelZoomAsync());
+    }
+
+    [Fact]
     public void Pages_ShouldBeEmpty_WhenNoDocumentIsOpen()
     {
         Render<ApplicationPage>();

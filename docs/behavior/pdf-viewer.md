@@ -72,7 +72,7 @@ Scrolling through pages gets its own lines in part 2 of #814, and the toolbar wi
 
 - [x] With a `TelemetryName`, it counts shown once, and a use for each document opened, page change, zoom from its toolbar, and region drawn, moved, resized or deleted. `TbPdfViewerTelemetryTests.Telemetry_ShouldCountShownOnceAndEachUse_WhenNamed`, `TbPdfViewerTelemetryTests.Telemetry_ShouldCountEachDrawAndDeleteOnce_WhenHandlersDecide`
 - [x] Each document's load is timed in `trailblazor.load.duration`, in a `TbPdfViewer load` span, and a document that can't open is counted as failed with its error code. `TbPdfViewerTelemetryTests.Load_ShouldBeTimedInASpan_WhenTheDocumentOpens`, `TbPdfViewerTelemetryTests.Load_ShouldCountTheFailureByItsCode_WhenTheDocumentCantOpen`
-- [ ] Zooming with Ctrl and the wheel is counted. #814
+- [x] Zooming with Ctrl and the wheel is counted once a gesture rests, as `zoom`. `options.spec.ts controlWheel_ShouldReportOneZoom_WhenAGestureRests`, `TbPdfViewerTelemetryTests.WheelZoom_ShouldCountOneUse_WhenTheViewerReportsIt`
 
 ## Styles
 

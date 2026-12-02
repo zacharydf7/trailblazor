@@ -380,6 +380,22 @@ test.describe("wheel zoom", () => {
     expect(Math.abs(after.y + after.height * fractionY - point.y)).toBeLessThanOrEqual(2);
   });
 
+  test("controlWheel_ShouldReportOneZoom_WhenAGestureRests", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1 });
+    const zooms = await viewer.recordEvents("tb-pdf-wheel-zoom");
+    const point = await viewer.pagePoint(0.5, 0.25);
+    await page.mouse.move(point.x, point.y);
+
+    await page.keyboard.down("Control");
+    for (let notch = 0; notch < 3; notch++) {
+      await page.mouse.wheel(0, -100);
+    }
+    await page.keyboard.up("Control");
+
+    await expect.poll(async () => (await zooms()).length).toBe(1);
+    expect((await zooms())[0]!.zoom).toBeCloseTo(Number(await viewer.host.getAttribute("data-zoom")), 2);
+  });
+
   test("controlWheel_ShouldBeLeftToPage_WhenWheelZoomIsOff", async ({ page }) => {
     const viewer = await openViewer(page, { initialZoom: 1, wheelZoom: false });
     const point = await viewer.pagePoint(0.5, 0.25);

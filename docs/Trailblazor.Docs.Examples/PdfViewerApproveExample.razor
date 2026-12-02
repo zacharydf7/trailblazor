@@ -1,0 +1,52 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbStack Row Gap="2" Align="Align.Center" Wrap>
+        @if (_pending is null)
+        {
+            <TbText>Draw a box on the page. It stays a dashed draft until you keep or discard it.</TbText>
+        }
+        else
+        {
+            <TbText>Keep this box?</TbText>
+            <TbButton OnClick="() => _pending.TrySetResult(true)">Keep</TbButton>
+            <TbButton Variant="Variant.Outlined" OnClick="() => _pending.TrySetResult(false)">Discard</TbButton>
+        }
+        <TbText>@_regions.Count kept</TbText>
+    </TbStack>
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" Regions="_regions"
+                 OnRegionDrawn="ConfirmAsync" OnRegionsChanged="Apply" style="height: 480px" />
+</TbStack>
+
+@code {
+    private readonly PdfViewerController _viewer = new();
+    private readonly List<PdfRegion> _regions = [];
+    private TaskCompletionSource<bool>? _pending;
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? _viewer.SetToolAsync(PdfTool.DrawRectangle) : Task.CompletedTask;
+
+    // The draft waits while this runs. Adding it to the list keeps it; finishing without that discards it.
+    private async Task ConfirmAsync(RegionDrawnArgs drawn)
+    {
+        _pending = new TaskCompletionSource<bool>();
+        if (await _pending.Task)
+        {
+            _regions.Add(drawn.Region);
+        }
+        _pending = null;
+    }
+
+    private void Apply(RegionsChangedArgs change)
+    {
+        _regions.RemoveAll(region => change.Removed.Any(removed => removed.Id == region.Id));
+        foreach (var update in change.Updated)
+        {
+            var index = _regions.FindIndex(region => region.Id == update.Region.Id);
+            if (index >= 0)
+            {
+                _regions[index] = update.Region;
+            }
+        }
+    }
+}

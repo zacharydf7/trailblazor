@@ -9,7 +9,7 @@ type RecordingWindow = Window & { dotNetCalls: unknown[][]; bridge: ViewerBridge
 
 /** Attaches a bridge that records every call it makes to .NET, and returns a way to read them back. */
 async function attachRecording(viewer: Viewer,
-  subscriptions: { regions: boolean; selection: boolean; deleteRequested?: boolean }) {
+  subscriptions: { regions: boolean; selection: boolean; deleteRequested?: boolean; wheelZoom?: boolean }) {
   await viewer.host.evaluate(async (element: PdfViewerElement, flags) => {
     const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
     const recorder = window as unknown as RecordingWindow;
@@ -17,7 +17,7 @@ async function attachRecording(viewer: Viewer,
     const dotNet = {
       invokeMethodAsync: (...call: unknown[]) => { recorder.dotNetCalls.push(call); return Promise.resolve(); },
     };
-    recorder.bridge = attach(element, dotNet, {}, { drawn: false, deleteRequested: false, ...flags });
+    recorder.bridge = attach(element, dotNet, {}, { drawn: false, deleteRequested: false, wheelZoom: false, ...flags });
   }, subscriptions);
   return () => viewer.page.evaluate(() => (window as unknown as RecordingWindow).dotNetCalls);
 }
@@ -553,7 +553,7 @@ test.describe("Blazor bridge", () => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       const calls: unknown[][] = [];
       const dotNet = { invokeMethodAsync: (...call: unknown[]) => { calls.push(call); return Promise.resolve(); } };
-      attach(element, dotNet, {}, { regions: false, selection: false, drawn: false, deleteRequested: false });
+      attach(element, dotNet, {}, { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false });
       await element.open({ kind: "url", url }, 7);
       return calls.filter(([method]) => method === "NotifyDocumentLoaded");
     }, fixtureUrl("page-labels"));
@@ -626,7 +626,7 @@ test.describe("Blazor bridge", () => {
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       const bridge = attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: true, selection: true, drawn: false, deleteRequested: false });
+        { regions: true, selection: true, drawn: false, deleteRequested: false, wheelZoom: false });
       bridge.open({ kind: "file-input", input: document.createElement("input") }, 1);
     });
 
@@ -640,7 +640,7 @@ test.describe("Blazor bridge", () => {
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: true, selection: true, drawn: false, deleteRequested: false }).zoomBy(1.25);
+        { regions: true, selection: true, drawn: false, deleteRequested: false, wheelZoom: false }).zoomBy(1.25);
     });
     await viewer.open("letter");
 
@@ -654,7 +654,7 @@ test.describe("Blazor bridge", () => {
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: true, selection: true, drawn: false, deleteRequested: false }).setRotation(45);
+        { regions: true, selection: true, drawn: false, deleteRequested: false, wheelZoom: false }).setRotation(45);
     });
 
     await expect.poll(errors).toHaveLength(1);
@@ -669,7 +669,7 @@ test.describe("Blazor bridge commands", () => {
     const state = await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       const bridge = attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: false, selection: false, drawn: false, deleteRequested: false });
+        { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false });
       await bridge.goToPage(2);
       return element.querySelector<HTMLElement>(".tb-pdf-page")!.dataset;
     });
@@ -687,7 +687,7 @@ test.describe("Blazor bridge commands", () => {
     const before = await calls();
     await page.evaluate(() => {
       (window as unknown as RecordingWindow).bridge
-        .subscribe({ regions: true, selection: false, drawn: false, deleteRequested: false });
+        .subscribe({ regions: true, selection: false, drawn: false, deleteRequested: false, wheelZoom: false });
     });
     await viewer.drag({ x: from.x + 10, y: from.y }, { x: from.x + 20, y: from.y });
 
@@ -701,7 +701,7 @@ test.describe("Blazor bridge commands", () => {
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: false, selection: false, drawn: false, deleteRequested: false })
+        { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false })
         .rotateBy(90);
     });
 
@@ -714,7 +714,7 @@ test.describe("Blazor bridge commands", () => {
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: false, selection: false, drawn: false, deleteRequested: false })
+        { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false })
         .configure({ regionHitArea: "border" });
     });
 
@@ -743,7 +743,7 @@ async function attachWaitingOnDrawnHandler(viewer: Viewer) {
       },
     };
     waiting.bridge = attach(element, dotNet, {},
-      { regions: true, selection: false, drawn: true, deleteRequested: false });
+      { regions: true, selection: false, drawn: true, deleteRequested: false, wheelZoom: false });
   });
   return () => viewer.page.evaluate(() => (window as unknown as WaitingWindow).dotNetCalls);
 }
@@ -852,6 +852,25 @@ test.describe("drawn regions that .NET decides on", () => {
 
     await expect(viewer.drafts).toHaveCount(1);
   });
+});
+
+test.describe("wheel zoom that .NET counts", () => {
+  for (const wheelZoom of [true, false]) {
+    test(`controlWheel_ShouldTellDotNetOnlyWhenSubscribed_WhenWheelZoomSubscriptionIs${wheelZoom}`, async ({ page }) => {
+      const viewer = await openViewer(page, { initialZoom: 1 });
+      const calls = await attachRecording(viewer, { regions: false, selection: false, wheelZoom });
+      const zooms = await viewer.recordEvents("tb-pdf-wheel-zoom");
+      const point = await viewer.pagePoint(0.5, 0.25);
+      await page.mouse.move(point.x, point.y);
+
+      await page.keyboard.down("Control");
+      await page.mouse.wheel(0, -100);
+      await page.keyboard.up("Control");
+
+      await expect.poll(async () => (await zooms()).length).toBe(1);
+      expect((await calls()).map(([method]) => method)).toEqual(wheelZoom ? ["NotifyWheelZoom"] : []);
+    });
+  }
 });
 
 test.describe("editing that .NET takes part in", () => {
