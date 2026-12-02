@@ -1,7 +1,8 @@
 # Trailblazor
 
-An MIT-licensed Blazor UI component library for .NET 10: accessible by default, styled with design tokens and cascade
-layers, and built on the browser's native `<dialog>` and Popover API.
+A Blazor UI component library for .NET 10: accessible by default, styled with design tokens and cascade layers, and
+built on the browser's native `<dialog>` and Popover API. It's MIT-licensed, apart from the pdf.js files that
+Trailblazor.PdfViewer bundles, which are Apache 2.0 with BSD, MIT and CC0 parts.
 
 The packages ship together, at one version:
 
@@ -16,5 +17,10 @@ The packages ship together, at one version:
   Chinese text for the components' built-in strings, with plural rules, set up with `AddTrailblazorLocalization()`.
 - **Trailblazor.Templates**: `dotnet new trailblazor-app`, a Blazor Web App set up with Trailblazor, with optional tests
   and telemetry. Install it with `dotnet new install Trailblazor.Templates`.
+- **Trailblazor.PdfViewer**: an optional side package with `TbPdfViewer`, a PDF viewer that draws pages with pdf.js.
+- **Trailblazor.PdfViewer.Server**: serves `PdfSource.FromStream` documents to the viewer from your server.
+- **Trailblazor.PdfViewer.Testing**: a fake viewer for bUnit tests of apps that use `TbPdfViewer`.
+- **Trailblazor.PdfViewer.Testing.Playwright**: Playwright helpers that drive `TbPdfViewer` through its test
+  contract.
 
 Getting started, the component pages and the guides are at [trailblazor.dev](https://trailblazor.dev/).

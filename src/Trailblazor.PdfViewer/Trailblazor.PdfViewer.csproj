@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <!-- Not published until its docs land with #814, so a release tag leaves it out. -->
-    <IsPackable>false</IsPackable>
+    <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Razor's render methods have no nullable annotations, which the API files can't fix. -->
     <NoWarn>$(NoWarn);RS0041</NoWarn>

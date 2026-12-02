@@ -486,3 +486,10 @@ Trailblazor.PdfViewer.PdfViewerLabels.NoMatches.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.NoMatches.init -> void
 Trailblazor.PdfViewer.TbPdfViewer.Labels.get -> Trailblazor.PdfViewer.PdfViewerLabels!
 Trailblazor.PdfViewer.TbPdfViewer.Labels.set -> void
+Trailblazor.PdfViewer.PdfViewerLabels.<Clone>$() -> Trailblazor.PdfViewer.PdfViewerLabels!
+Trailblazor.PdfViewer.PdfViewerLabels.Equals(Trailblazor.PdfViewer.PdfViewerLabels? other) -> bool
+override Trailblazor.PdfViewer.PdfViewerLabels.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfViewerLabels.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfViewerLabels.ToString() -> string!
+static Trailblazor.PdfViewer.PdfViewerLabels.operator !=(Trailblazor.PdfViewer.PdfViewerLabels? left, Trailblazor.PdfViewer.PdfViewerLabels? right) -> bool
+static Trailblazor.PdfViewer.PdfViewerLabels.operator ==(Trailblazor.PdfViewer.PdfViewerLabels? left, Trailblazor.PdfViewer.PdfViewerLabels? right) -> bool

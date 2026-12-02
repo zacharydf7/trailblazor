@@ -498,12 +498,12 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
   Chromium, where `PolicyWatch` fails a test on any violation.
 - The viewer counts itself with a `TelemetryName`, and `BehaviorChecklistTests` checks its checklist,
   `docs/behavior/pdf-viewer.md`. The telemetry contract tests don't scan the viewer, so its actions and log events go
-  into `TelemetryCatalog` by hand. Until #814 is done, it's outside the Definition of done's script and
-  driver rules and their contract tests.
+  into `TelemetryCatalog` by hand. Three of the Definition of done's rules don't hold for it yet, until #914: app
+  callbacks don't go through `ScriptListener`, its script uses `window`, and no parity test compares its two kits.
 
 ## Releasing
 
-All eight packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
+All twelve packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
 of the others it uses, since some read each other's internals. Before tagging, move the entries in each
 `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt` and the analyzer's `AnalyzerReleases.Unshipped.md` entries into
 `AnalyzerReleases.Shipped.md` under the new version, and put the CHANGELOG's Unreleased lists under it too. Tag a

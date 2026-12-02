@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Not published until its docs land with #814, so a release tag leaves it out. -->
-    <IsPackable>false</IsPackable>
+    <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>The server endpoint for Trailblazor.PdfViewer's stream sources, so a viewer rendered on the server can show a document the server reads without sending it over the circuit.</Description>
     <PackageTags>blazor;pdf;pdf-viewer;aspnetcore</PackageTags>
