@@ -38,6 +38,8 @@ public class TelemetryUseContractTests : BunitContext
         [typeof(TbWatermark)] = Shows,
         [typeof(TbVirtualList<string>)] = "it shows the app's items, which count themselves, and counts its loads; "
             + "TbVirtualListTests checks them",
+        [typeof(TbDropZone<string>)] = "its uses are moves into it and out of it, which need another list of its "
+            + "group; TbDropZoneTests checks them",
         [typeof(TbForm)] = "its use is a submit, counted in trailblazor.form.submitted, which TelemetryOutcomeTests "
             + "checks",
         [typeof(TbDrawer)] = Dialog, [typeof(TbHotkeysHelp)] = Dialog,

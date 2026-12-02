@@ -938,3 +938,10 @@ Trailblazor.Testing.Playwright.TbRatingDisplayLocator.TbRatingDisplayLocator(Mic
 Trailblazor.Testing.Playwright.TbRatingDisplayLocator.TextAsync() -> System.Threading.Tasks.Task<string!>!
 Trailblazor.Testing.Playwright.TbRatingDisplayLocator.ValueAsync() -> System.Threading.Tasks.Task<double>!
 Trailblazor.Testing.Playwright.TrailblazorPage.RatingDisplay() -> Trailblazor.Testing.Playwright.TbRatingDisplayLocator!
+Trailblazor.Testing.Playwright.TbDropZoneLocator
+Trailblazor.Testing.Playwright.TbDropZoneLocator.DragToListAsync(string! list, string? before = null) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDropZoneLocator.Element.get -> Microsoft.Playwright.ILocator!
+Trailblazor.Testing.Playwright.TbDropZoneLocator.ItemAsync() -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbDropZoneLocator.MoveToListAsync(string! list) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDropZoneLocator.TbDropZoneLocator(Microsoft.Playwright.ILocator! scope, string! label) -> void
+Trailblazor.Testing.Playwright.TrailblazorPage.DropZone(string! label) -> Trailblazor.Testing.Playwright.TbDropZoneLocator!

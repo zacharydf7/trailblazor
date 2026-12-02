@@ -1,0 +1,37 @@
+@namespace Trailblazor
+@typeparam TItem where TItem : class
+@inherits TbComponentBase
+@implements IAsyncDisposable
+
+@* The other lists' scripts find the zone as a list of their group by data-sortable, and its class tells them an item
+   dropped anywhere on it goes in. The script sets data-ready once drags from the held item are heard. *@
+<div @ref="_root" @attributes="AdditionalAttributes" style="@Style" role="group" aria-label="@Label" tabindex="-1"
+     aria-disabled="@(Disabled ? "true" : null)" data-sortable data-group="@MoveGroup"
+     data-list-id="@MoveListId" data-commits="@_answered"
+     class="@ClassNames.Join("tb-drop-zone", Item is null ? "tb-drop-zone--empty" : null,
+         Disabled ? "tb-drop-zone--disabled" : null, Class)">
+    @if (Item is { } item)
+    {
+        @* Test helpers find the item by its label, since its template can hold more text than its name. *@
+        <div data-part="item" data-key="@HeldKey" data-text="@ItemLabel?.Invoke(item)" class="tb-drop-zone__item">
+            @((RenderFragment)(handle => MoveHandle.AddMenu(handle, 0, HandleLabel(item),
+                Labels.Hint ?? Localizer[TbStrings.DropZoneHint], Disabled, MoveTargets)))
+            <div class="tb-drop-zone__content">
+                @if (ItemTemplate is null)
+                {
+                    @TextOf(item)
+                }
+                else
+                {
+                    @ItemTemplate(item)
+                }
+            </div>
+        </div>
+    }
+    else if (EmptyContent is not null)
+    {
+        <div data-part="empty" class="tb-drop-zone__empty">@EmptyContent</div>
+    }
+    @* The announcer reads the reason out, so this is only for sight. *@
+    <div data-part="drop-reason" class="tb-drop-zone__reason" aria-hidden="true" popover="manual"></div>
+</div>

@@ -2,14 +2,16 @@ import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-posit
 import { viewOf } from '../Trailblazor.Primitives/pages.js';
 import { treeDrop } from './tree-drop.js';
 
-// Drags between the lists of a move group: sortable lists, grids' bodies and tree views. sortable.js and tree-view.js
-// share these, so an item dragged from either lands, and shows why not, the same way in each kind of list.
+// Drags between the lists of a move group: sortable lists, grids' bodies, tree views and drop zones. sortable.js and
+// tree-view.js share these, so an item dragged from either lands, and shows why not, the same way in each kind of list.
 
 export const rightToLeft = element => viewOf(element).getComputedStyle(element).direction === 'rtl';
 // A list with Row lays its items out in a row. With Row or Wrap, a drag looks for the nearest item on both axes.
 export const inRow = list => 'row' in list.dataset;
 export const onBothAxes = list => inRow(list) || 'wrap' in list.dataset;
 const isTree = list => list.classList.contains('tb-tree');
+// A drop zone takes an item dropped anywhere on it.
+const isZone = list => list.classList.contains('tb-drop-zone');
 
 // The list of from's group under element, other than from itself, or null.
 export function groupListAt(element, from) {
@@ -107,8 +109,9 @@ export function createReasons() {
     return { show, hide, hideAll: () => [...shown.keys()].forEach(box => hide(box.parentElement)) };
 }
 
-// The list whose drop-reason box a drop on the list shows in: a sortable list's or a grid's root, or the tree.
-const rootOf = list => list.closest('.tb-tree, .tb-sortable, .tb-data-grid') ?? list;
+// The list whose drop-reason box a drop on the list shows in: a sortable list's or a grid's root, the tree or the
+// zone.
+const rootOf = list => list.closest('.tb-tree, .tb-sortable, .tb-data-grid, .tb-drop-zone') ?? list;
 
 const itemsOf = list => [...list.children].filter(item => item.matches('[data-part="item"], tr[data-part="row"]'));
 
@@ -143,8 +146,9 @@ const treeSpot = (tree, element, event) => {
 };
 
 // A drag over the other lists of a group. Each list marks where the item would land, the item it goes before, after or
-// into with data-drop, or the list itself with data-drop="end" for its end, and check asks the server whether it may,
-// with that list, the key of the item (null for the end) and the place: Before, After or, in a tree, Inside.
+// into with data-drop, or the list itself with data-drop="end" for its end or a drop zone, and check asks the server
+// whether it may, with that list, the key of the item (null for the end) and the place: Before, After or, in a tree,
+// Inside.
 export function createGroupDrop(reasons, check) {
     let over = null;
     const clear = () => {
@@ -157,7 +161,8 @@ export function createGroupDrop(reasons, check) {
         over = null;
     };
     const dragOver = (list, element, event) => {
-        const spot = isTree(list) ? treeSpot(list, element, event) : flatSpot(list, element, event);
+        const spot = isZone(list) ? { item: null, position: 'After' }
+            : isTree(list) ? treeSpot(list, element, event) : flatSpot(list, element, event);
         if (!spot) {
             clear();
             return;

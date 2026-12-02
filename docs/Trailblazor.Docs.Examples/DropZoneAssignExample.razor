@@ -1,0 +1,72 @@
+<TbCard Title="Weekend trail patrol">
+    <TbStack Gap="4">
+        <TbStack Gap="2">
+            <TbText TextStyle="TextStyle.Label">Volunteers</TbText>
+            <TbSortable TItem="string" Items="_volunteers" Label="Volunteers" Row Wrap Group="patrol"
+                        ListId="volunteers" OnMove="Move">
+                <ItemTemplate>@context</ItemTemplate>
+                <EmptyContent>Everyone has a shift</EmptyContent>
+            </TbSortable>
+        </TbStack>
+        <TbGrid Gap="3">
+            @foreach (var shift in _shifts)
+            {
+                <TbGridItem SpanMd="4">
+                    <TbStack Gap="2">
+                        <TbText TextStyle="TextStyle.Label">@shift.Name</TbText>
+                        <TbDropZone TItem="string" Item="shift.Volunteer" Label="@shift.Name" MoveGroup="patrol"
+                                    MoveListId="@shift.Id" OnMove="Move">
+                            <EmptyContent>Open shift</EmptyContent>
+                        </TbDropZone>
+                    </TbStack>
+                </TbGridItem>
+            }
+        </TbGrid>
+        <TbText Muted>@_shifts.Count(shift => shift.Volunteer is not null) of @_shifts.Length shifts filled.</TbText>
+    </TbStack>
+</TbCard>
+
+@code {
+    private readonly List<string> _volunteers = ["Dana", "Eli", "Farah", "Gus"];
+    private readonly Shift[] _shifts =
+        [new("saturday", "Saturday morning"), new("sunday", "Sunday morning"), new("sunday-late", "Sunday evening")];
+
+    // A volunteer moves between the pool and the shifts, and from one shift to another. A shift that was taken hands
+    // its volunteer back to the pool.
+    private void Move(SortableMove<string> move)
+    {
+        if (move.FromList == "volunteers")
+        {
+            _volunteers.RemoveAt(move.From);
+        }
+        else
+        {
+            ShiftOf(move.FromList).Volunteer = null;
+        }
+
+        if (move.ToList == "volunteers")
+        {
+            _volunteers.Insert(move.To, move.Item);
+            return;
+        }
+
+        var shift = ShiftOf(move.ToList);
+        if (shift.Volunteer is { } previous)
+        {
+            _volunteers.Add(previous);
+        }
+
+        shift.Volunteer = move.Item;
+    }
+
+    private Shift ShiftOf(string? id) => _shifts.Single(shift => shift.Id == id);
+
+    private sealed class Shift(string id, string name)
+    {
+        public string Id { get; } = id;
+
+        public string Name { get; } = name;
+
+        public string? Volunteer { get; set; }
+    }
+}

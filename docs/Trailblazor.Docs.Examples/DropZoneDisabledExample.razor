@@ -1,0 +1,22 @@
+<TbStack Row Gap="4" Wrap Align="Align.Start">
+    <TbStack Gap="2" Style="inline-size: 16rem">
+        <TbText TextStyle="TextStyle.Label">Trip reports</TbText>
+        <TbSortable TItem="string" Items="_reports" Label="Trip reports" Group="reports" ListId="reports"
+                    OnMove="move => move.ApplyTo(_reports)">
+            <ItemTemplate>@context</ItemTemplate>
+        </TbSortable>
+    </TbStack>
+    <TbStack Gap="2" Style="inline-size: 14rem">
+        <TbText TextStyle="TextStyle.Label">Archive</TbText>
+        <TbDropZone TItem="string" Item="_archived" Label="Archive" MoveGroup="reports" MoveListId="archive"
+                    Disabled>
+            <EmptyContent>Archiving is paused during the audit</EmptyContent>
+        </TbDropZone>
+    </TbStack>
+</TbStack>
+
+@code {
+    private readonly List<string> _reports = ["Lake path, June", "Old mill trail, July"];
+    private readonly string _archived =
+        "Ridge loop, May: notes on the washed-out footbridge at the second creek crossing";
+}

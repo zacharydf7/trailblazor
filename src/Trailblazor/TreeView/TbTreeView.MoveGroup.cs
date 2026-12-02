@@ -177,7 +177,7 @@ public partial class TbTreeView<TItem, TKey> : ITreeMoveList<TItem>
     {
         _listRefused = false;
         if (!CanDragRow(node) || !await ListMover.TransferAsync(() => SiblingItems(node), SiblingIndex(node),
-            MoveListId, peer, spot, keeps: null, follow, _ => TextOf(node), Labels.MovedToList))
+            MoveListId, peer, spot, keeps: null, follow, _ => TextOf(node), Labels.MovedToList, input))
         {
             if (_listRefused)
             {

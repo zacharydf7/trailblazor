@@ -55,12 +55,13 @@ public sealed class TbSortableLocator(ILocator scope, string? name)
         HandleMoves.ChooseListAsync(List, Handle(item), item, list);
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle into the list labeled
-    /// <paramref name="list"/> in its group, a sortable list, or a <c>TbDataGrid</c> or tree view with the same
-    /// <c>MoveGroup</c>, onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that
-    /// reads it; in a tree view, onto the top edge of the row with that text) to land just before it, or onto the last
-    /// half of that list's last item (onto the list itself when it's empty) when <paramref name="before"/> is null, and
-    /// waits for the app's answer. Throws when either list is disabled, when no other list in its group has that label,
-    /// or when the item <paramref name="before"/> isn't there.</summary>
+    /// <paramref name="list"/> in its group, a sortable list, or a <c>TbDataGrid</c>, tree view or <c>TbDropZone</c>
+    /// with the same <c>MoveGroup</c>, onto the first half of the item <paramref name="before"/> (in a grid, the row
+    /// with a cell that reads it; in a tree view, onto the top edge of the row with that text) to land just before it,
+    /// or onto the last half of that list's last item (onto the list itself when it's empty, and anywhere on a drop
+    /// zone) when <paramref name="before"/> is null, and waits for the app's answer. Throws when either list is
+    /// disabled, when no other list in its group has that label, or when the item <paramref name="before"/> isn't
+    /// there.</summary>
     public Task DragToListAsync(string item, string list, string? before = null) => HandleMoves.DragToListAsync(scope,
         List.Locator("xpath=.."), List, List, Handle(item), item, list, before);
 
@@ -136,19 +137,19 @@ internal static class HandleMoves
         });
 
     // Drags the handle, or a tree's row, from the list from into the list labeled label in its group, a sortable list,
-    // a grid's body or a tree, before the item or row named before or past the last one, and waits for the app's
-    // answer.
+    // a grid's body, a tree or a drop zone, before the item or row named before or past the last one, and waits for
+    // the app's answer.
     public static async Task DragToListAsync(ILocator scope, ILocator ready, ILocator answers, ILocator from,
         ILocator trigger, string name, string label, string? before)
     {
         var quoted = Quote(label);
         var other = scope.Locator($"[data-part=list][data-sortable][aria-label={quoted}], "
             + $"table[aria-label={quoted}] > tbody:is([data-sortable], [data-group]), "
-            + $".tb-tree[data-group][aria-label={quoted}]");
+            + $".tb-tree[data-group][aria-label={quoted}], .tb-drop-zone[data-group][aria-label={quoted}]");
         if (await other.CountAsync() is var found and not 1)
         {
-            throw new InvalidOperationException($"Expected one sortable list, grid or tree labeled \"{label}\", but "
-                + $"found {found}.");
+            throw new InvalidOperationException($"Expected one sortable list, grid, tree or drop zone labeled "
+                + $"\"{label}\", but found {found}.");
         }
 
         // Only another list of the item's group takes it.
@@ -163,6 +164,19 @@ internal static class HandleMoves
         if (await other.EvaluateAsync<bool>("list => list.classList.contains('tb-tree')"))
         {
             await DragToTreeAsync(ready, answers, trigger, other, name, label, before);
+            return;
+        }
+
+        // A drop zone takes an item dropped anywhere on it.
+        if (await other.EvaluateAsync<bool>("list => list.classList.contains('tb-drop-zone')"))
+        {
+            if (await other.GetAttributeAsync("aria-disabled") == "true" || before is not null)
+            {
+                throw new InvalidOperationException($"\"{name}\" can't move to \"{label}\", because that drop zone is "
+                    + "disabled, or because `before` was given and a drop zone has no items to go before.");
+            }
+
+            await DragOntoAsync(ready, answers, trigger, other, 0.5f, alongSource: false, answered: true, name);
             return;
         }
 

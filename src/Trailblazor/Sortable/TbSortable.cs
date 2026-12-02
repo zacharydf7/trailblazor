@@ -75,8 +75,10 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
     /// same <see cref="TbDataGrid{TItem}.MoveGroup"/> is one of the lists too, and so is each open column of a
     /// <see cref="TbKanban{TItem}"/> with that <see cref="TbKanban{TItem}.MoveGroup"/>. A
     /// <see cref="TbTreeView{TItem, TKey}"/> with that <c>MoveGroup</c> is one list too, which Left and Right pass
-    /// over; it checks and raises an item moved into it as a <see cref="TreeMove{TItem}"/>. The lists must have the
-    /// same item type.
+    /// over; it checks and raises an item moved into it as a <see cref="TreeMove{TItem}"/>. A
+    /// <see cref="TbDropZone{TItem}"/> with that <c>MoveGroup</c> takes one item at a time, which Left and Right pass
+    /// over too; its <c>Accepts</c> and <c>OnMove</c> answer for an item moved into it. The lists must have the same
+    /// item type.
     /// </summary>
     [Parameter]
     public string? Group { get; set; }
@@ -377,7 +379,7 @@ public sealed partial class TbSortable<TItem> : TbComponentBase, IFlatMoveList<T
             _refused = false;
             IReadOnlyList<string> broken = LeavesBoard(peer) ? Board!.Breaks(ListId!, peer.ListId) : [];
             if (Disabled || !await Mover.TransferAsync(() => Items, from, ListId, peer, spot, Keeps(peer), follow,
-                TextOf, Labels.MovedToList))
+                TextOf, Labels.MovedToList, input))
             {
                 CountRefusal();
                 return;

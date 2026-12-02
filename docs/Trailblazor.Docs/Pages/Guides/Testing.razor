@@ -778,6 +778,15 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>DropZone(label).Item</code></th>
+                        <td>
+                            The name of the item the zone holds, or null while it's empty.
+                            <code>MoveToListAsync(list)</code> and <code>DragToListAsync(list)</code> move that item to
+                            a list of its group. An item moves into the zone through its own list's helpers, such as
+                            <code>Sortable(name).MoveToListAsync(item, "Trash")</code>.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>Slider(label).SetAsync(value)</code></th>
                         <td>
                             Moves the slider as a drag does, landing on the nearest step within its range, and
@@ -2451,6 +2460,10 @@
             + "and `DragToListAsync(item, list)` move it to another list of its group, and each waits for the app's "
             + "answer; `ItemsAsync()` reads the order. An item is named by the list's `ItemLabel`, or by its text "
             + "when the list has none."),
+        new("Drop zone", "Its Label", "`DropZone(label).ItemAsync()` reads the name of the item the zone holds, or "
+            + "null while it's empty, and `MoveToListAsync(list)` and `DragToListAsync(list)` move that item to a list "
+            + "of its group and wait for the app's answer. An item moves into the zone through its own list's "
+            + "helpers, such as `Sortable(name).MoveToListAsync(item, \"Trash\")`."),
         new("Accordion", "An item's header, or its title alone beside a badge",
             "`AccordionItem(header).ExpandAsync()` opens the item, waits until the app's `ExpandedChanged` has run "
             + "and it is open, and hands back its panel; `CollapseAsync()` closes it."),

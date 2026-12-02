@@ -2465,6 +2465,12 @@
   <data name="Sortable.MovedToList" xml:space="preserve">
     <value>{0} spostato in {3}, posizione {1} di {2}.</value>
   </data>
+  <data name="DropZone.Hint" xml:space="preserve">
+    <value>Invio apre un menu di spostamenti.</value>
+  </data>
+  <data name="DropZone.Moved" xml:space="preserve">
+    <value>{0} spostato in {1}.</value>
+  </data>
   <data name="TreeView.CantMoveIntoItself" xml:space="preserve">
     <value>Un elemento non può essere spostato in se stesso.</value>
   </data>

@@ -2369,6 +2369,12 @@
   <data name="Sortable.MovedToList" xml:space="preserve">
     <value>{0}を{3}の{2}個中{1}番目に移動しました。</value>
   </data>
+  <data name="DropZone.Hint" xml:space="preserve">
+    <value>Enterキーで移動メニューを開きます。</value>
+  </data>
+  <data name="DropZone.Moved" xml:space="preserve">
+    <value>{0}を{1}に移動しました。</value>
+  </data>
   <data name="TreeView.CantMoveIntoItself" xml:space="preserve">
     <value>項目をそれ自体の中に移動することはできません。</value>
   </data>

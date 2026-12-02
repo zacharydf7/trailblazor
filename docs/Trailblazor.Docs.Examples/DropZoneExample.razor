@@ -1,0 +1,47 @@
+<TbStack Row Gap="4" Wrap Align="Align.Start">
+    <TbStack Gap="2" Style="inline-size: 16rem">
+        <TbText TextStyle="TextStyle.Label">Photos</TbText>
+        <TbSortable TItem="string" Items="_photos" Label="Photos" Group="cover-photo" ListId="photos" OnMove="Move">
+            <ItemTemplate>@context</ItemTemplate>
+            <EmptyContent>Every photo is in use</EmptyContent>
+        </TbSortable>
+    </TbStack>
+    <TbStack Gap="2" Style="inline-size: 16rem">
+        <TbText TextStyle="TextStyle.Label">Cover</TbText>
+        <TbDropZone TItem="string" Item="_cover" Label="Cover" MoveGroup="cover-photo" MoveListId="cover"
+                    OnMove="Move">
+            <ItemTemplate>@context</ItemTemplate>
+            <EmptyContent>Drop a photo here</EmptyContent>
+        </TbDropZone>
+    </TbStack>
+</TbStack>
+
+@code {
+    private readonly List<string> _photos = ["Ridge at dawn", "Lake path", "Old mill"];
+    private string? _cover = "Pine trail";
+
+    // One handler serves the list and the slot: FromList and ToList say which.
+    private void Move(SortableMove<string> move)
+    {
+        if (move.ToList == "cover")
+        {
+            // The photo the cover held goes back to the end of the list.
+            _photos.RemoveAt(move.From);
+            if (_cover is not null)
+            {
+                _photos.Add(_cover);
+            }
+
+            _cover = move.Item;
+        }
+        else if (move.FromList == "cover")
+        {
+            _cover = null;
+            _photos.Insert(move.To, move.Item);
+        }
+        else
+        {
+            move.ApplyTo(_photos);
+        }
+    }
+}

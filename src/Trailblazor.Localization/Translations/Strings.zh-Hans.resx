@@ -2369,6 +2369,12 @@
   <data name="Sortable.MovedToList" xml:space="preserve">
     <value>{0}已移至{3}的第 {1} 位，共 {2} 项。</value>
   </data>
+  <data name="DropZone.Hint" xml:space="preserve">
+    <value>按 Enter 可打开移动菜单。</value>
+  </data>
+  <data name="DropZone.Moved" xml:space="preserve">
+    <value>{0}已移至{1}。</value>
+  </data>
   <data name="TreeView.CantMoveIntoItself" xml:space="preserve">
     <value>项不能移入其自身。</value>
   </data>

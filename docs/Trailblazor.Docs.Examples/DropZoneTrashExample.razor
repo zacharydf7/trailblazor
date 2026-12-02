@@ -1,0 +1,36 @@
+<TbStack Row Gap="4" Wrap Align="Align.Start">
+    <TbStack Gap="2" Style="inline-size: 16rem">
+        <TbText TextStyle="TextStyle.Label">Trail chores</TbText>
+        <TbSortable TItem="string" Items="_chores" Label="Trail chores" Group="chores" ListId="chores" OnMove="Move">
+            <ItemTemplate>@context</ItemTemplate>
+            <EmptyContent>No chores left</EmptyContent>
+        </TbSortable>
+    </TbStack>
+    <TbStack Gap="2" Style="inline-size: 14rem">
+        @* The trash keeps nothing, so its Item stays null. *@
+        <TbDropZone TItem="string" Label="Trash" MoveGroup="chores" MoveListId="trash" OnMove="Move"
+                    Labels="_labels" TelemetryName="chore-trash">
+            <EmptyContent>Drop a chore here to delete it</EmptyContent>
+        </TbDropZone>
+        <TbText Muted>Deleted: @(_deleted.Count == 0 ? "none" : string.Join(", ", _deleted))</TbText>
+    </TbStack>
+</TbStack>
+
+@code {
+    private readonly List<string> _chores = ["Clear fallen branches", "Repaint trail markers", "Fix the footbridge"];
+    private readonly List<string> _deleted = [];
+    private readonly DropZoneLabels _labels = new() { Moved = "{0} deleted." };
+
+    private void Move(SortableMove<string> move)
+    {
+        if (move.ToList == "trash")
+        {
+            _chores.RemoveAt(move.From);
+            _deleted.Add(move.Item);
+        }
+        else
+        {
+            move.ApplyTo(_chores);
+        }
+    }
+}

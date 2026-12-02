@@ -1160,6 +1160,10 @@ public sealed class TrailblazorMarkup
                 : $"No sortable list is named \"{name}\".");
     }, _findAll, _scripts);
 
+    /// <summary>The <c>TbDropZone</c> with this <c>Label</c>, such as "Trash".</summary>
+    public TbDropZoneDriver DropZone(string label) => new(() => Only([.. _findAll(".tb-drop-zone")
+        .Where(zone => zone.GetAttribute("aria-label") == label)], "drop zone", label), _findAll, _scripts);
+
     // A field's label names its control by for or aria-labelledby; a required field's label ends with an asterisk. A
     // field with no label, such as one editing a grid's cell, is named by its aria-label, or by any one of the
     // elements its own aria-labelledby names, as Playwright's GetByLabel finds it too.
@@ -7509,12 +7513,13 @@ public sealed class TbSortableDriver
     public async Task DragAfterAsync(string item, string target) => await DragAsync(item, target, before: false);
 
     /// <summary>Drags the item named <paramref name="item"/> by its handle into the list labeled
-    /// <paramref name="list"/> in its group, a sortable list, or a <c>TbDataGrid</c> or tree view with the same
-    /// <c>MoveGroup</c>, onto the first half of the item <paramref name="before"/> (in a grid, the row with a cell that
-    /// reads it; in a tree view, onto the top edge of the row with that text) to land just before it, or onto the last
-    /// half of that list's last item (onto the list itself when it's empty) when <paramref name="before"/> is null,
-    /// reporting the drag and the drop as the lists' script would. Throws when either list is disabled, when no other
-    /// list in its group has that label, or when the item <paramref name="before"/> isn't there.</summary>
+    /// <paramref name="list"/> in its group, a sortable list, or a <c>TbDataGrid</c>, tree view or <c>TbDropZone</c>
+    /// with the same <c>MoveGroup</c>, onto the first half of the item <paramref name="before"/> (in a grid, the row
+    /// with a cell that reads it; in a tree view, onto the top edge of the row with that text) to land just before it,
+    /// or onto the last half of that list's last item (onto the list itself when it's empty, and anywhere on a drop
+    /// zone) when <paramref name="before"/> is null, reporting the drag and the drop as the lists' script would. Throws
+    /// when either list is disabled, when no other list in its group has that label, or when the item
+    /// <paramref name="before"/> isn't there.</summary>
     public async Task DragToListAsync(string item, string list, string? before = null)
     {
         var source = Item(item);
@@ -7546,6 +7551,63 @@ public sealed class TbSortableDriver
         return items.Count == 1 ? items[0]
             : throw new InvalidOperationException($"Expected one item named \"{name}\", found {items.Count}.");
     }
+}
+
+/// <summary>A <c>TbDropZone</c>, found by its <c>Label</c>: the item it holds, and moves of that item to the other lists
+/// of its group. An item moves into the zone through its own list's helper, such as a sortable's
+/// <c>MoveToListAsync(item, "Trash")</c> or <c>DragToListAsync(item, "Trash")</c>.</summary>
+public sealed class TbDropZoneDriver
+{
+    private readonly Func<IElement> _find;
+    private readonly Func<string, IReadOnlyList<IElement>> _findAll;
+    private readonly ScriptCalls _scripts;
+
+    internal TbDropZoneDriver(Func<IElement> find, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts)
+        => (_find, _findAll, _scripts) = (find, findAll, scripts);
+
+    /// <summary>The zone.</summary>
+    public IElement Element => _find();
+
+    /// <summary>The name of the item the zone holds, its <c>ItemLabel</c> or else its text, or null while the zone is
+    /// empty.</summary>
+    public string? Item => HeldItem() is { } item ? NameOf(item) : null;
+
+    /// <summary>Moves the item the zone holds to the end of the list labeled <paramref name="list"/> in its group,
+    /// through its handle's menu as a user would. Throws when the zone is empty or disabled, or no other list in the
+    /// group has that label.</summary>
+    public async Task MoveToListAsync(string list)
+    {
+        var (item, name) = Held();
+        var menu = Handle(item);
+        var trigger = HandleMenu.TriggerOf(menu, name);
+        var choice = menu.QuerySelectorAll("[role=menuitem][data-list]")
+            .FirstOrDefault(choice => choice.GetAttribute("data-list") == list)
+            ?? throw new InvalidOperationException($"\"{name}\" can't move to \"{list}\": no other list in its group "
+                + "has that label.");
+        await TbMenuDriver.ClickAsync(trigger, choice);
+    }
+
+    /// <summary>Drags the item the zone holds by its handle into the list labeled <paramref name="list"/> in its
+    /// group, as a sortable's <c>DragToListAsync</c> does: onto the first half of the item <paramref name="before"/>,
+    /// or past that list's last item when it's null, reporting the drag and the drop as the zone's script would.
+    /// Throws when the zone is empty or disabled, or no other list in its group has that label.</summary>
+    public async Task DragToListAsync(string list, string? before = null)
+    {
+        var (item, name) = Held();
+        HandleMenu.TriggerOf(Handle(item), name);
+        await GroupLists.DragAsync(_scripts, _findAll, _find(), item, name, list, before);
+    }
+
+    private IElement? HeldItem() => _find().Children.FirstOrDefault(child => child.GetAttribute("data-part") == "item");
+
+    private (IElement Item, string Name) Held() => HeldItem() is { } item ? (item, NameOf(item))
+        : throw new InvalidOperationException($"The drop zone \"{_find().GetAttribute("aria-label")}\" holds no item.");
+
+    private static IElement Handle(IElement item) =>
+        item.Children.First(child => child.GetAttribute("data-part") == "handle");
+
+    private static string NameOf(IElement item) => item.GetAttribute("data-text")
+        ?? item.Children.First(child => child.ClassList.Contains("tb-drop-zone__content")).TextContent.Trim();
 }
 
 // Where a drag onto a row of a tree view or a tree grid drops, as their scripts work it out: the row's top edge,
@@ -7581,8 +7643,8 @@ internal static class TreeDrops
     private static int Level(IElement row) => int.Parse(row.GetAttribute("aria-level")!, CultureInfo.InvariantCulture);
 }
 
-// The lists of a group: sortable lists, named by their labels, grids' bodies, named by their grids' labels, and tree
-// views.
+// The lists of a group: sortable lists, named by their labels, grids' bodies, named by their grids' labels, tree
+// views and drop zones.
 internal static class GroupLists
 {
     private static string? LabelOf(IElement list) =>
@@ -7590,17 +7652,20 @@ internal static class GroupLists
 
     private static bool IsTree(IElement list) => list.ClassList.Contains("tb-tree");
 
+    private static bool IsZone(IElement list) => list.ClassList.Contains("tb-drop-zone");
+
     // Drags item, from the list from, into the list labeled label in its group, before the item or row named before,
     // or past the last one, as the source list's script reports it.
     public static async Task DragAsync(ScriptCalls scripts, Func<string, IReadOnlyList<IElement>> findAll,
         IElement from, IElement item, string name, string label, string? before)
     {
         var others = findAll("[data-part=list][data-sortable], table > tbody[data-sortable], "
-            + "table > tbody[data-group], .tb-tree[data-group]").Where(other => LabelOf(other) == label).ToList();
+                + "table > tbody[data-group], .tb-tree[data-group], .tb-drop-zone[data-group]")
+            .Where(other => LabelOf(other) == label).ToList();
         if (others is not [var other])
         {
-            throw new InvalidOperationException($"Expected one sortable list, grid or tree labeled \"{label}\", but "
-                + $"found {others.Count}.");
+            throw new InvalidOperationException($"Expected one sortable list, grid, tree or drop zone labeled "
+                + $"\"{label}\", but found {others.Count}.");
         }
 
         // Only another list of the item's group takes it.
@@ -7612,7 +7677,15 @@ internal static class GroupLists
                 + "its group.");
         }
 
-        if (IsTree(other))
+        if (IsZone(other))
+        {
+            if (other.GetAttribute("aria-disabled") == "true" || before is not null)
+            {
+                throw new InvalidOperationException($"\"{name}\" can't move to \"{label}\", because that drop zone is "
+                    + "disabled, or because `before` was given and a drop zone has no items to go before.");
+            }
+        }
+        else if (IsTree(other))
         {
             if (other.GetAttribute("aria-disabled") == "true" || !other.HasAttribute("data-move-positions"))
             {
@@ -7629,7 +7702,10 @@ internal static class GroupLists
                 + "filtered or grouped.");
         }
 
-        if ((IsTree(other) ? TreeSpot(other, before) : FlatSpot(other, before)) is not (var target, var position))
+        // A drop zone takes an item dropped anywhere on it.
+        (IElement? Target, TreeMovePosition Position)? spot = IsZone(other) ? (null, TreeMovePosition.After)
+            : IsTree(other) ? TreeSpot(other, before) : FlatSpot(other, before);
+        if (spot is not (var target, var position))
         {
             return;
         }

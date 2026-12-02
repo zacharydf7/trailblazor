@@ -8622,8 +8622,10 @@ public static class ExampleCatalog
             [
                 "To reorder rows with columns, use a [data grid](components/data-grid) with `OnMove`.",
                 "To reorder nested items, use a [tree view](components/tree-view) with `OnMove`.",
+                "For a place that takes one item, such as a slot or a trash target, add a "
+                    + "[drop zone](components/drop-zone) to the list's `Group`.",
             ],
-            Related = ["data-grid", "tree-view", "list"],
+            Related = ["data-grid", "tree-view", "drop-zone", "list"],
             RightToLeftKeys = "In a column, Left moves an item to the next list of its group, and Right to the one "
                 + "before. In a row, Left moves it one place on and Right one place back; Up and Down don't swap.",
             Sections =
@@ -8650,7 +8652,10 @@ public static class ExampleCatalog
                     + "its title, or with `Lanes` each cell is, named by its column and lane.\n"
                     + "- A [tree view](components/tree-view#move-group): it is one list whose items land before, after "
                     + "or into its rows. It asks and raises a move into it with its own `CanMove` and `OnMove`, as a "
-                    + "`TreeMove`, and gives a row that leaves it a `From` among its siblings.",
+                    + "`TreeMove`, and gives a row that leaves it a `From` among its siblings.\n"
+                    + "- A [drop zone](components/drop-zone): a slot or a trash target that takes one item wherever "
+                    + "it's dropped on it, offered in the handles' menus by its `Label`. Its own `Accepts` and "
+                    + "`OnMove` answer for a move into it.",
                     typeof(SortableGroupExample)),
                 new("with-grid", "With a data grid", "A [data grid](components/data-grid#move-group) whose `MoveGroup` "
                     + "is the list's `Group` takes part like another list, so a job moves between the open list and "
@@ -8692,12 +8697,14 @@ public static class ExampleCatalog
                 new(["Left", "Right"], "Moves the item to the same place in the previous or next list of its "
                     + "`Group`, or to the end of a shorter one, and focus follows it. A data grid with that "
                     + "`MoveGroup` is one of the lists, and so is each open column of a Kanban board with it and no "
-                    + "`Lanes`. A tree view of the group is passed over, and the handle's menu reaches it instead.")
+                    + "`Lanes`. A tree view or drop zone of the group is passed over, and the handle's menu reaches "
+                    + "it instead.")
                     { When = "On a handle in a column" },
                 new(["Left", "Right"], "Moves the item one place back or on in reading order, and focus stays on the "
                     + "handle.") { When = "On a handle in a `Row`" },
                 new(["Up", "Down"], "Moves the item to the same place in the previous or next list of its `Group`, "
-                    + "or to the end of a shorter one, and focus follows it. Without a `Group`, they open the menu.")
+                    + "or to the end of a shorter one, and focus follows it. A tree view or drop zone of the group is "
+                    + "passed over, and the handle's menu reaches it instead. Without a `Group`, they open the menu.")
                     { When = "On a handle in a `Row`" },
                 new(["Escape"], "Cancels a drag.") { When = "While dragging" },
             ],
@@ -8777,8 +8784,8 @@ public static class ExampleCatalog
                     + "for the app's answer. In a `Row`, they drop on the half of the item that comes first or last in "
                     + "reading order, so they work in right-to-left pages too.",
                 "Between lists, `MoveToListAsync(\"Ridge loop\", \"Planned\")` moves an item through its handle's "
-                    + "menu, and `DragToListAsync` drags it there. Either takes a grid's or tree's label, or a Kanban "
-                    + "column's or cell's name, too; `before` names a grid's row by a cell's text.",
+                    + "menu, and `DragToListAsync` drags it there. Either takes a grid's, tree's or drop zone's label, "
+                    + "or a Kanban column's or cell's name, too; `before` names a grid's row by a cell's text.",
                 "The helpers name an item by `ItemLabel`, or by its text when the list has none, so give a list "
                     + "whose items hold a field an `ItemLabel`.",
                 "`ItemsAsync()`, or `Items` in bUnit, reads the items' names in order, and leaves out the "
@@ -8799,6 +8806,163 @@ public static class ExampleCatalog
                     + "`trailblazor.control.used` with the action `move` and the input `pointer` or `keyboard`, or "
                     + "`refuse` when `CanMove` refuses it, which isn't a failure. Moves made with `MoveAsync` aren't "
                     + "counted, and which item moved is never recorded.",
+            ],
+        },
+        new("drop-zone", "Drop zone", ExampleCategory.Content,
+            "A place such as a slot, a trash target or a cell that takes one item from a sortable list, data grid, "
+                + "Kanban board or tree view, and can refuse an item and say why.")
+        {
+            FullWidth = true,
+            WhenToUse =
+            [
+                "Use it beside the lists of a move group for a place that takes one item at a time rather than a list "
+                    + "in order, such as a cover photo, a trip leader, a shift or a trash target.",
+            ],
+            WhenNotToUse =
+            [
+                "To hold several items in order, use another [sortable list](components/sortable) in the same group.",
+                "For cards that move through stages, use a [Kanban board](components/kanban).",
+                "For files dropped from the computer, use a [file upload](components/file-upload).",
+            ],
+            Related = ["sortable", "kanban", "data-grid", "tree-view", "file-upload"],
+            Sections =
+            [
+                new("slot", "A slot", "A drop zone takes items from the lists whose group is its `MoveGroup`. "
+                    + "`MoveListId` names it in each move's `FromList` and `ToList`, and `Label` names it, as in the "
+                    + "menu item Move to Cover. The zone doesn't keep the item: `OnMove` asks the app to, and the app "
+                    + "passes it back as `Item`, which `ItemTemplate` draws.\n\n"
+                    + "- Drag a photo onto the cover, or choose Move to Cover from its handle's menu.\n"
+                    + "- The item the zone holds has a handle of its own, so it can be dragged back to the list or "
+                    + "moved from its menu.\n"
+                    + "- `EmptyContent` shows while `Item` is null.\n\n"
+                    + "Here the photo the cover held goes back to the end of the list.", typeof(DropZoneExample)),
+                new("trash", "A trash target", "A zone that keeps nothing leaves `Item` null, so it always shows its "
+                    + "`EmptyContent`. Here `OnMove` deletes the chore, and `Labels.Moved` words what is read out "
+                    + "after it.", typeof(DropZoneTrashExample)),
+                new("accepts", "Refusing an item", "`Accepts` says whether the zone takes an item, with a "
+                    + "`MoveCheck`. A refusal's reason shows under the zone while the item is dragged over it, and is "
+                    + "read out when the move is chosen from a menu or the item is dropped. Here only a hiker trained "
+                    + "in first aid can lead, so Ben is refused. Without `Accepts`, the zone takes every item, even "
+                    + "when it already holds one.", typeof(DropZoneAcceptsExample)),
+                new("assign", "Assigning shifts", "Each shift is a zone in the same group as the volunteers, so a "
+                    + "volunteer moves from the pool to a shift, from one shift to another, and back. The zones' "
+                    + "`MoveListId`s tell the shifts apart in one `OnMove`, and a shift that was taken hands its "
+                    + "volunteer back to the pool.", typeof(DropZoneAssignExample)),
+                new("disabled", "Disabled", "`Disabled` turns the zone off: it takes no items, the lists' menus offer "
+                    + "it turned off, and the handle of the item it holds is off. A long name, as here, wraps within "
+                    + "the zone.", typeof(DropZoneDisabledExample)),
+            ],
+            Api = [typeof(TbDropZone<>), typeof(SortableMove<>), typeof(MoveCheck), typeof(DropZoneLabels)],
+            Anatomy = """
+                <TbDropZone Label="…" MoveGroup="…" MoveListId="…" Item="…" Accepts="…" OnMove="…">
+                    <ItemTemplate>…</ItemTemplate>
+                    <EmptyContent>…</EmptyContent>
+                </TbDropZone>
+                """,
+            NoPattern = "No Authoring Practices pattern covers a drop target; the zone is a named group, the lists' "
+                + "handles reach it through their menu buttons, and the item it holds has a menu button of its own.",
+            Keyboard =
+            [
+                new(["Enter", "Space"], "Opens the handle's menu, whose Move to items each name a list of the group "
+                    + "and take the item to its end, and focus follows it.")
+                    { When = "On the handle of the item the zone holds" },
+                new(["Up", "Down"], "Open the handle's menu too, since the item has no place to step to within the "
+                    + "zone.") { When = "On the handle of the item the zone holds" },
+                new(["Enter", "Space"], "Opens the handle's menu, where the Move to item named for the zone's "
+                    + "`Label` moves the item into the zone, and focus follows it.") { When = "On a list's handle" },
+                new(["Escape"], "Cancels a drag.") { When = "While dragging" },
+            ],
+            Labeling =
+            [
+                "A `group` named by its `Label`, which also names it in the lists' menus and in what is read out.",
+                "The `Label` isn't shown, so show the same words beside the zone, as the examples do. Without one the "
+                    + "zone throws, since it names the zone in the lists' menus.",
+                "The item it holds has a handle, a menu button named \"Move\" followed by the item's `ItemLabel`, "
+                    + "described as \"Enter opens a menu of moves.\"",
+                "`Labels` rewords the handle's name (with `{0}` for the item's text) and description, its menu's "
+                    + "Move to items (with `{0}` for the list's label), what is read out after a move into the zone "
+                    + "(`Moved`, with `{0}` for the item's text and `{1}` for the zone's label) and after its item "
+                    + "moves out to a sortable list or data grid (`MovedToList`, with `{0}` for the item's text, `{1}` "
+                    + "for its position there, `{2}` for the number of items there and `{3}` for that list's label).",
+            ],
+            Announcements =
+            [
+                "A move into the zone is announced with its label, such as \"Lake path moved to Cover.\"",
+                "Focus on the zone reads its `Label` as a group.",
+                "A move out to a sortable list or data grid is announced with that list's label and the item's "
+                    + "place, such as \"Pine trail moved to Photos, position 4 of 4.\"; `Labels.MovedToList` rewords "
+                    + "it. A move to a tree view is worded as the tree words one, and a move to another zone with that "
+                    + "zone's `Moved`.",
+                "A move `Accepts` refuses is announced with its reason, which also shows under the zone during a "
+                    + "drag.",
+            ],
+            Accessibility =
+            [
+                "Every list of the group offers the zone in its handles' menus, the single-pointer and keyboard way "
+                    + "that replaces dragging (WCAG 2.5.7). Left and Right on a sortable list's handle, or Up and Down "
+                    + "in a `Row`, pass over the zone, so an arrow key never drops an item in it by accident.",
+                "A click or tap on the held item's handle opens its menu, and a finger held still on it starts a "
+                    + "drag, as on a sortable list's handle.",
+                "After a move from a menu, focus goes to the handle of the item the zone now holds, or to the zone "
+                    + "itself when it keeps nothing.",
+                "Dragged over, the zone fills with a tint and a solid outline; where it refuses, the outline is "
+                    + "dashed, so it doesn't rely on color. In forced colors the outline stays.",
+            ],
+            AppDuties =
+            [
+                "Give the zone a `Label` that names it in a menu, such as \"Trash\" or \"Cover\", show its name beside "
+                    + "it, and set `ItemLabel` to text that names the item it holds.",
+                "Take the item out of the list it came from in `OnMove`, and set `Item` for a zone that keeps it.",
+                "Word each `Accepts` refusal so it says what would be accepted.",
+            ],
+            Notes =
+            [
+                new("A move into the zone raises the zone's `OnMove`, not the list's, and a move of its item out "
+                    + "raises the `OnMove` of the list it goes to, with the zone's `MoveListId` as `FromList` and a "
+                    + "`From` of 0. One handler can serve them all."),
+                new("`To` is always 0 for a move into the zone, wherever the item is dropped on it."),
+                new("`Accepts` is asked for every item dragged over the zone, so keep it quick; a check that needs "
+                    + "the server can run in `OnMove`, which then leaves the item where it was."),
+            ],
+            Modes = new(ModeSupport.DisplayOnly, ModeSupport.DisplayOnly),
+            BeforeInteractive =
+            [
+                "The zone renders with its item or its `EmptyContent`. Drops, the lists' menu items and the held "
+                    + "item's handle start working once the page is interactive.",
+            ],
+            Ready = new(".tb-drop-zone", "the zone"),
+            Target = new("group", "Cover"),
+            Blocks = ["tb-drop-zone"],
+            DataParts =
+            [
+                new("item", "The item the zone holds."),
+                new("empty", "The `EmptyContent`, while the zone holds nothing."),
+                new("handle", "The held item's drag handle, which also moves it from its menu."),
+                new("drop-reason", "The reason shown while a dragged item is held over a zone that refuses it."),
+            ],
+            Scenario = new("slot", "it moves a photo onto the cover from its handle's menu, checks the cover and the "
+                + "list, and moves the photo back."),
+            TestingTips =
+            [
+                "Move an item into a zone with its list's helpers: `Sortable(\"Photos\").MoveToListAsync(\"Lake "
+                    + "path\", \"Cover\")` chooses Move to Cover from its handle's menu, and `DragToListAsync` drags it "
+                    + "onto the zone. The data grid's, Kanban board's and tree view's helpers take a zone's label too.",
+                "`DropZone(\"Cover\").Item` (`ItemAsync()` in Playwright) reads the name of the item the zone holds, "
+                    + "or null while it's empty.",
+                "`DropZone(\"Cover\").MoveToListAsync(\"Photos\")` and `DragToListAsync(\"Photos\")` move the item "
+                    + "it holds out to a list, and in Playwright each waits for the app's answer.",
+                "By hand, find the zone with `GetByRole(AriaRole.Group, new() { Name = \"Cover\" })`. While an item "
+                    + "is dragged over it, it has `data-drop`, and `data-drop-refused` where it refuses.",
+                "Its held item's handle is found as `GetByRole(AriaRole.Button, new() { Name = \"Move Pine trail\" })`, "
+                    + "and, as on a sortable list, gets `data-ready` once it's focused, pointed at or clicked.",
+            ],
+            Telemetry =
+            [
+                "With a `TelemetryName`, such as `\"chore-trash\"`, the zone counts `trailblazor.control.shown` when "
+                    + "it renders, and each item that moves into or out of the zone counts `trailblazor.control.used` "
+                    + "with the action `move` and the input `pointer` or `keyboard`, and a move `Accepts` refuses, or "
+                    + "that the list its item goes to refuses, counts `refuse`, which isn't a failure. Which item "
+                    + "moved is never recorded.",
             ],
         },
         new("kanban", "Kanban board", ExampleCategory.Content,

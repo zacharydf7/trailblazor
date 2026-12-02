@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Components;
 
 namespace Trailblazor;
 
-// The sortable lists, data grids and tree views on a page that share a group, so an item can move from one to another.
-// Each has a ListId, which TbSortable requires in a group, as the grid and the tree do their MoveListId. Lists are
-// offered in their handles' menus in the order a board gives with Own, such as a Kanban's columns, or else in the order
-// they first joined, and the others redraw when one joins or leaves, so their menus stay current. A board owns some
-// lists of the group, which it sizes and counts, and gives them again before they draw, since the group forgets them
-// once its last list leaves.
+// The sortable lists, data grids, tree views and drop zones on a page that share a group, so an item can move from one
+// to another. Each has a ListId, which TbSortable requires in a group, as the grid, the tree and the zone do their
+// MoveListId. Lists are offered in their handles' menus in the order a board gives with Own, such as a Kanban's
+// columns, or else in the order they first joined, and the others redraw when one joins or leaves, so their menus stay
+// current. A board owns some lists of the group, which it sizes and counts, and gives them again before they draw,
+// since the group forgets them once its last list leaves.
 internal sealed class SortableGroups
 {
     private readonly Dictionary<string, List<ISortableGroupMember>> _groups = [];
@@ -166,9 +166,9 @@ internal interface ISortableBoard
     IReadOnlyList<string> Breaks(string fromList, string? toList);
 }
 
-// A list of a group whose items are TItems: a TbSortable, a data grid's rows or a tree view's rows. An item moves to
-// another list through that list: its CanMove is asked, its OnMove raised, and it draws the item once the app has moved
-// it.
+// A list of a group whose items are TItems: a TbSortable, a data grid's rows, a tree view's rows or a drop zone. An
+// item moves to another list through that list: its CanMove is asked, its OnMove raised, and it draws the item once the
+// app has moved it.
 internal interface IMoveList<TItem> : ISortableGroupMember
 {
     // Its name in the other lists' menus and in what is read out after a move to it.
@@ -210,6 +210,24 @@ internal interface ITreeMoveList<TItem> : IMoveList<TItem>
 
     // Builds the rows again once the app has moved item to spot, and with follow gives its row focus.
     Task TookAsync(TItem item, MoveSpot spot, bool follow);
+}
+
+// A TbDropZone, which takes one item at a time wherever it's dropped on it, as its Accepts allows; its SortableMove's To
+// is always 0.
+internal interface IDropZone<TItem> : IMoveList<TItem>
+{
+    MoveCheck Check(TItem item);
+
+    EventCallback<SortableMove<TItem>> OnMove { get; }
+
+    // What is read out once the item, named by text, has moved into the zone.
+    string Said(string text);
+
+    // Counts a refusal by Accepts.
+    void Refused();
+
+    // Counts the move, made with input, and with follow gives the zone focus once it draws the item.
+    void Took(bool follow, string input);
 }
 
 // Where an item from another list of the group goes: before, after or, in a tree, into the item TargetId names, or with

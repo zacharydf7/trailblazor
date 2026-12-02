@@ -2465,6 +2465,12 @@
   <data name="Sortable.MovedToList" xml:space="preserve">
     <value>{0} se movió a {3}, posición {1} de {2}.</value>
   </data>
+  <data name="DropZone.Hint" xml:space="preserve">
+    <value>Entrar abre un menú de movimientos.</value>
+  </data>
+  <data name="DropZone.Moved" xml:space="preserve">
+    <value>{0} se movió a {1}.</value>
+  </data>
   <data name="TreeView.CantMoveIntoItself" xml:space="preserve">
     <value>Un elemento no se puede mover dentro de sí mismo.</value>
   </data>

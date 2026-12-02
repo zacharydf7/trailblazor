@@ -2555,6 +2555,12 @@
   <data name="Sortable.MovedToList" xml:space="preserve">
     <value>Przeniesiono {0} do listy {3}, pozycja {1} z {2}.</value>
   </data>
+  <data name="DropZone.Hint" xml:space="preserve">
+    <value>Enter otwiera menu przenoszenia.</value>
+  </data>
+  <data name="DropZone.Moved" xml:space="preserve">
+    <value>Przeniesiono {0} do: {1}.</value>
+  </data>
   <data name="TreeView.CantMoveIntoItself" xml:space="preserve">
     <value>Nie można przenieść elementu do niego samego.</value>
   </data>

@@ -10028,3 +10028,51 @@ const Trailblazor.TbStrings.RatingDisplayRated = "RatingDisplay.Rated" -> string
 override Trailblazor.TbRatingDisplay.OnAfterRender(bool firstRender) -> void
 override Trailblazor.TbRatingDisplay.OnParametersSet() -> void
 ~override Trailblazor.TbRatingDisplay.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Trailblazor.DropZoneLabels
+Trailblazor.DropZoneLabels.<Clone>$() -> Trailblazor.DropZoneLabels!
+Trailblazor.DropZoneLabels.DropZoneLabels() -> void
+Trailblazor.DropZoneLabels.Equals(Trailblazor.DropZoneLabels? other) -> bool
+Trailblazor.DropZoneLabels.Handle.get -> string?
+Trailblazor.DropZoneLabels.Handle.init -> void
+Trailblazor.DropZoneLabels.Hint.get -> string?
+Trailblazor.DropZoneLabels.Hint.init -> void
+Trailblazor.DropZoneLabels.MoveToList.get -> string?
+Trailblazor.DropZoneLabels.MoveToList.init -> void
+Trailblazor.DropZoneLabels.Moved.get -> string?
+Trailblazor.DropZoneLabels.Moved.init -> void
+Trailblazor.DropZoneLabels.MovedToList.get -> string?
+Trailblazor.DropZoneLabels.MovedToList.init -> void
+Trailblazor.TbDropZone<TItem>
+Trailblazor.TbDropZone<TItem>.Accepts.get -> System.Func<TItem!, Trailblazor.MoveCheck!>?
+Trailblazor.TbDropZone<TItem>.Accepts.set -> void
+Trailblazor.TbDropZone<TItem>.Disabled.get -> bool
+Trailblazor.TbDropZone<TItem>.Disabled.set -> void
+Trailblazor.TbDropZone<TItem>.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbDropZone<TItem>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbDropZone<TItem>.EmptyContent.set -> void
+Trailblazor.TbDropZone<TItem>.Item.get -> TItem?
+Trailblazor.TbDropZone<TItem>.Item.set -> void
+Trailblazor.TbDropZone<TItem>.ItemLabel.get -> System.Func<TItem!, string!>?
+Trailblazor.TbDropZone<TItem>.ItemLabel.set -> void
+Trailblazor.TbDropZone<TItem>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem!>?
+Trailblazor.TbDropZone<TItem>.ItemTemplate.set -> void
+Trailblazor.TbDropZone<TItem>.Label.get -> string!
+Trailblazor.TbDropZone<TItem>.Label.set -> void
+Trailblazor.TbDropZone<TItem>.Labels.get -> Trailblazor.DropZoneLabels!
+Trailblazor.TbDropZone<TItem>.Labels.set -> void
+Trailblazor.TbDropZone<TItem>.MoveGroup.get -> string?
+Trailblazor.TbDropZone<TItem>.MoveGroup.set -> void
+Trailblazor.TbDropZone<TItem>.MoveListId.get -> string?
+Trailblazor.TbDropZone<TItem>.MoveListId.set -> void
+Trailblazor.TbDropZone<TItem>.OnMove.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.SortableMove<TItem!>!>
+Trailblazor.TbDropZone<TItem>.OnMove.set -> void
+Trailblazor.TbDropZone<TItem>.TbDropZone() -> void
+Trailblazor.TbDropZone<TItem>.TelemetryName.get -> string?
+Trailblazor.TbDropZone<TItem>.TelemetryName.set -> void
+const Trailblazor.TbStrings.DropZoneHint = "DropZone.Hint" -> string!
+const Trailblazor.TbStrings.DropZoneMoved = "DropZone.Moved" -> string!
+override Trailblazor.DropZoneLabels.Equals(object? obj) -> bool
+override Trailblazor.DropZoneLabels.GetHashCode() -> int
+override Trailblazor.DropZoneLabels.ToString() -> string!
+static Trailblazor.DropZoneLabels.operator !=(Trailblazor.DropZoneLabels? left, Trailblazor.DropZoneLabels? right) -> bool
+static Trailblazor.DropZoneLabels.operator ==(Trailblazor.DropZoneLabels? left, Trailblazor.DropZoneLabels? right) -> bool

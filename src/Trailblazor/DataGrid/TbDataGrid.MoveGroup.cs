@@ -79,7 +79,7 @@ public partial class TbDataGrid<TItem> : IFlatMoveList<TItem>
         AnsweredAsync(async () =>
         {
             if (!CanReorder || !await Mover.TransferAsync(() => AllItems, from, MoveListId, peer, spot, keeps: null,
-                follow, LabelOf, Labels.RowHandles.MovedToList))
+                follow, LabelOf, Labels.RowHandles.MovedToList, input))
             {
                 return;
             }

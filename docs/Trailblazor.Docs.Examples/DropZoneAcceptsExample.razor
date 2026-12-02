@@ -1,0 +1,59 @@
+<TbStack Row Gap="4" Wrap Align="Align.Start">
+    <TbStack Gap="2" Style="inline-size: 16rem">
+        <TbText TextStyle="TextStyle.Label">Hikers</TbText>
+        <TbSortable TItem="Hiker" Items="_hikers" Label="Hikers" Group="trip-leader" ListId="hikers"
+                    ItemLabel="hiker => hiker.Name" OnMove="Move">
+            <ItemTemplate>
+                <TbStack Gap="0">
+                    <TbText>@context.Name</TbText>
+                    <TbText Muted TextStyle="TextStyle.Caption">
+                        @(context.FirstAid ? "First aid trained" : "No first aid training")
+                    </TbText>
+                </TbStack>
+            </ItemTemplate>
+        </TbSortable>
+    </TbStack>
+    <TbStack Gap="2" Style="inline-size: 16rem">
+        <TbText TextStyle="TextStyle.Label">Trip leader</TbText>
+        <TbDropZone TItem="Hiker" Item="_leader" Label="Trip leader" MoveGroup="trip-leader" MoveListId="leader"
+                    ItemLabel="hiker => hiker.Name" Accepts="CheckLeader" OnMove="Move">
+            <ItemTemplate>@context.Name</ItemTemplate>
+            <EmptyContent>Drop a hiker trained in first aid here</EmptyContent>
+        </TbDropZone>
+    </TbStack>
+</TbStack>
+
+@code {
+    private readonly List<Hiker> _hikers = [new("Ana", FirstAid: true), new("Ben", FirstAid: false),
+        new("Chloe", FirstAid: true)];
+    private Hiker? _leader;
+
+    // The reason shows under the zone while a hiker is dragged over it, and is read out after a refused move.
+    private static MoveCheck CheckLeader(Hiker hiker) => hiker.FirstAid ? MoveCheck.Allow
+        : MoveCheck.Refuse($"{hiker.Name} needs first aid training to lead.");
+
+    private void Move(SortableMove<Hiker> move)
+    {
+        if (move.ToList == "leader")
+        {
+            _hikers.RemoveAt(move.From);
+            if (_leader is not null)
+            {
+                _hikers.Add(_leader);
+            }
+
+            _leader = move.Item;
+        }
+        else if (move.FromList == "leader")
+        {
+            _leader = null;
+            _hikers.Insert(move.To, move.Item);
+        }
+        else
+        {
+            move.ApplyTo(_hikers);
+        }
+    }
+
+    private sealed record Hiker(string Name, bool FirstAid);
+}

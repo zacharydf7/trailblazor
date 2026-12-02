@@ -58,6 +58,8 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
                 CheckAsync(items, from, fromList, flat.MoveItems, at, flat.ListId, Refusing(keeps) ?? flat.CanMove),
             ITreeMoveList<TItem> tree when tree.MoveTo(items[from], fromList, spot) is { } move =>
                 AskTreeAsync(tree, move, keeps),
+            IDropZone<TItem> zone =>
+                Task.FromResult(keeps is null ? zone.Check(items[from]) : MoveCheck.Refuse(keeps)),
             _ => Task.FromResult(new MoveCheck(false)),
         };
     }
@@ -107,10 +109,11 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
     }
 
     // Moves the item at from to spot in another list of the group, as that list's CanMove decides unless keeps, the
-    // reason the item's own board holds it, refuses it first; reads out where it went, and has that list draw it. True
-    // when the move was made.
+    // reason the item's own board holds it, refuses it first; reads out where it went, and has that list draw it. A
+    // drop zone counts the move with input. True when the move was made.
     public async Task<bool> TransferAsync(Func<IReadOnlyList<TItem>> items, int from, string? fromList,
-        IMoveList<TItem> to, MoveSpot spot, string? keeps, bool follow, Func<TItem, string> text, string? movedToList)
+        IMoveList<TItem> to, MoveSpot spot, string? keeps, bool follow, Func<TItem, string> text, string? movedToList,
+        string input)
     {
         var before = items();
         if (!to.TakesItems || from < 0 || from >= before.Count)
@@ -146,9 +149,43 @@ internal sealed class ItemMover<TItem>(IAnnouncer announcer, ITbLocalizer locali
 
                 await tree.TookAsync(item, spot, follow);
                 return true;
+            case IDropZone<TItem> zone:
+                if (!await RunAsync(items, from, _ => true,
+                    candidate => Task.FromResult(AskZone(zone, candidate, keeps)), async candidate =>
+                    {
+                        await zone.OnMove.InvokeAsync(new(candidate, from, 0)
+                        {
+                            FromList = fromList,
+                            ToList = zone.ListId,
+                        });
+                        return zone.Said(text(candidate));
+                    }))
+                {
+                    return false;
+                }
+
+                zone.Took(follow, input);
+                return true;
             default:
                 return false;
         }
+    }
+
+    // A zone counts its own refusals; one by the item's board isn't the zone's.
+    private static MoveCheck AskZone(IDropZone<TItem> zone, TItem item, string? keeps)
+    {
+        if (keeps is not null)
+        {
+            return MoveCheck.Refuse(keeps);
+        }
+
+        var check = zone.Check(item);
+        if (!check.Allowed)
+        {
+            zone.Refused();
+        }
+
+        return check;
     }
 
     // The steps every move takes. A move asked for while another runs, such as a held key's repeats, is dropped, so the

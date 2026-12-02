@@ -1,0 +1,74 @@
+@page "/drop-zone"
+
+@* The cover keeps the photo dropped on it and refuses the old mill; the trash keeps nothing. The archive comes after
+   the zones, so Right on a photo's handle passes over them to reach it. *@
+<div style="display: flex; gap: 1rem; align-items: flex-start; padding: 1rem">
+    <section style="inline-size: 14rem">
+        <TbSortable TItem="string" Items="_photos" Label="Photos" Group="desk" ListId="photos" OnMove="Move">
+            <ItemTemplate>@context</ItemTemplate>
+        </TbSortable>
+        <output data-testid="photos">@string.Join(", ", _photos)</output>
+    </section>
+    <section style="inline-size: 12rem">
+        <TbDropZone TItem="string" Item="_cover" Label="Cover" MoveGroup="desk" MoveListId="cover" Accepts="Check"
+                    OnMove="Move">
+            <EmptyContent>Drop a photo here</EmptyContent>
+        </TbDropZone>
+        <output data-testid="cover">@_cover</output>
+    </section>
+    <section style="inline-size: 12rem">
+        <TbDropZone TItem="string" Label="Trash" MoveGroup="desk" MoveListId="trash" OnMove="Move">
+            <EmptyContent>Drop here to delete</EmptyContent>
+        </TbDropZone>
+        <output data-testid="trash">@string.Join(", ", _trash)</output>
+    </section>
+    <section style="inline-size: 14rem">
+        <TbSortable TItem="string" Items="_archive" Label="Archive" Group="desk" ListId="archive" OnMove="Move">
+            <ItemTemplate>@context</ItemTemplate>
+            <EmptyContent>Nothing archived</EmptyContent>
+        </TbSortable>
+        <output data-testid="archive">@string.Join(", ", _archive)</output>
+    </section>
+</div>
+
+@code {
+    private readonly List<string> _photos = ["Ridge at dawn", "Lake path", "Old mill"];
+    private readonly List<string> _archive = [];
+    private readonly List<string> _trash = [];
+    private string? _cover;
+
+    private static MoveCheck Check(string photo) =>
+        photo == "Old mill" ? MoveCheck.Refuse("Pick a photo of a trail.") : MoveCheck.Allow;
+
+    private void Move(SortableMove<string> move)
+    {
+        if (move.FromList == "cover")
+        {
+            _cover = null;
+        }
+        else
+        {
+            List(move.FromList).RemoveAt(move.From);
+        }
+
+        switch (move.ToList)
+        {
+            case "cover":
+                if (_cover is not null)
+                {
+                    _photos.Add(_cover);
+                }
+
+                _cover = move.Item;
+                break;
+            case "trash":
+                _trash.Add(move.Item);
+                break;
+            default:
+                List(move.ToList).Insert(move.To, move.Item);
+                break;
+        }
+    }
+
+    private List<string> List(string? id) => id == "photos" ? _photos : _archive;
+}

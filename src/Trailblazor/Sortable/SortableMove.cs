@@ -13,13 +13,15 @@ public sealed record SortableMove<TItem>(TItem Item, int From, int To)
 {
     /// <summary>The <see cref="TbSortable{TItem}.ListId"/>, or a grid's <see cref="TbDataGrid{TItem}.MoveListId"/>,
     /// of the list the item leaves, or null for a list without one. A row that leaves a tree view names the tree's
-    /// <see cref="TbTreeView{TItem, TKey}.MoveListId"/>.</summary>
+    /// <see cref="TbTreeView{TItem, TKey}.MoveListId"/>, and an item that leaves a drop zone the zone's
+    /// <see cref="TbDropZone{TItem}.MoveListId"/>, with a <see cref="From"/> of 0.</summary>
     public string? FromList { get; init; }
 
     /// <summary>The <see cref="TbSortable{TItem}.ListId"/>, or a grid's <see cref="TbDataGrid{TItem}.MoveListId"/>,
     /// of the list the item goes to. It differs from <see cref="FromList"/> when the item moves to another list in its
     /// <see cref="TbSortable{TItem}.Group"/> or <see cref="TbDataGrid{TItem}.MoveGroup"/>, and <see cref="To"/> is
-    /// then its index in that list.</summary>
+    /// then its index in that list. A move into a <see cref="TbDropZone{TItem}"/> names the zone's
+    /// <see cref="TbDropZone{TItem}.MoveListId"/>, with a <see cref="To"/> of 0.</summary>
     public string? ToList { get; init; }
 
     /// <summary>Makes the move in <paramref name="items"/>, the list the component shows. Throws for a move between

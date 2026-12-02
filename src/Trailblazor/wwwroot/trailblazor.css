@@ -11516,7 +11516,76 @@
         cursor: not-allowed;
     }
 
-    .tb-sortable__reason {
+    /* A drop zone shows a dashed edge while it's empty, so it reads as a place to drop. Dragged over, it fills with the
+       primary tint and a solid line; where it refuses, the line is dashed in the danger color. */
+    .tb-drop-zone {
+        --_tb-drop-zone-mark: var(--tb-color-primary);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-block-size: calc(var(--tb-item-height) + 2 * var(--tb-space-2));
+        padding: var(--tb-space-2);
+        border: 1px solid var(--tb-border-subtle);
+        border-radius: var(--tb-radius-md);
+        background: var(--tb-color-surface);
+        color: var(--tb-color-text);
+    }
+
+    .tb-drop-zone--empty {
+        border-style: dashed;
+        border-color: var(--tb-border-strong);
+    }
+
+    .tb-drop-zone--disabled {
+        background: var(--tb-color-surface-sunken);
+        color: var(--tb-color-text-muted);
+    }
+
+    .tb-drop-zone:focus-visible {
+        outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
+        outline-offset: var(--tb-focus-ring-offset);
+    }
+
+    .tb-drop-zone__item {
+        display: flex;
+        align-items: center;
+        gap: var(--tb-space-2);
+    }
+
+    .tb-drop-zone__item[data-dragging] {
+        opacity: 0.5;
+    }
+
+    .tb-drop-zone__content {
+        flex: 1;
+        min-inline-size: 0;
+    }
+
+    .tb-drop-zone__empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--tb-space-2);
+        color: var(--tb-color-text-muted);
+        text-align: center;
+    }
+
+    .tb-drop-zone[data-drop] {
+        outline: 2px solid var(--_tb-drop-zone-mark);
+        outline-offset: -2px;
+        background: var(--tb-color-primary-subtle);
+    }
+
+    .tb-drop-zone[data-drop][data-drop-refused] {
+        --_tb-drop-zone-mark: var(--tb-color-danger-text);
+        outline-style: dashed;
+        background: var(--tb-color-surface);
+        cursor: not-allowed;
+    }
+
+    .tb-sortable__reason,
+    .tb-drop-zone__reason {
         border: 0;
         padding: var(--tb-space-1) var(--tb-space-2);
         border-radius: var(--tb-radius-sm);
@@ -11555,8 +11624,13 @@
         }
 
         /* The reason floats over the list, and forced colors drop the fill and shadow that were its edge. */
-        .tb-sortable__reason {
+        .tb-sortable__reason,
+        .tb-drop-zone__reason {
             border: 1px solid CanvasText;
+        }
+
+        .tb-drop-zone[data-drop] {
+            --_tb-drop-zone-mark: Highlight;
         }
     }
 

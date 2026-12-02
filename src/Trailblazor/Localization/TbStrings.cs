@@ -2621,6 +2621,13 @@ public static class TbStrings
     /// text, new position, the number of items in that list and the list's name.</summary>
     public const string SortableMovedToList = "Sortable.MovedToList";
 
+    /// <summary>"Enter opens a menu of moves.": describes the move handle of the item a drop zone holds.</summary>
+    public const string DropZoneHint = "DropZone.Hint";
+
+    /// <summary>"{0} moved to {1}.": said after an item moves into a drop zone, with its text and the zone's name.
+    /// </summary>
+    public const string DropZoneMoved = "DropZone.Moved";
+
     /// <summary>"An item can't move into itself.": why a tree move into an item's own branch is refused.</summary>
     public const string TreeViewCantMoveIntoItself = "TreeView.CantMoveIntoItself";
 
@@ -3529,6 +3536,8 @@ public static class TbStrings
             "Left and Right move it, and Home and End move it to the start or end. Enter opens a menu of moves.",
         [SortableMoveToList] = "Move to {0}",
         [SortableMovedToList] = "{0} moved to {3}, position {1} of {2}.",
+        [DropZoneHint] = "Enter opens a menu of moves.",
+        [DropZoneMoved] = "{0} moved to {1}.",
     }.ToFrozenDictionary();
 
     /// <summary>The key of <paramref name="key"/>'s one-form, such as <see cref="FileUploadChosenOne"/> for

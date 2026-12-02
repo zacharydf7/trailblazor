@@ -11,18 +11,20 @@ const moveKeys = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
 const treeKeys = { ArrowUp: 'MoveUp', ArrowDown: 'MoveDown', ArrowRight: 'Indent', ArrowLeft: 'Outdent' };
 
 // Moves the items of a list, or the rows of a grid's body, by dragging a handle or with the arrow keys on it. The
-// server makes each move, so this only names the item, by its key, and where it went: before or after another item.
+// server makes each move, so this only names the item, by its key, and where it went: before or after another item. A
+// drop zone's one item moves only to the other lists of its group.
 export function attachSortable(list, events, itemSelector = '[data-part="item"]') {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!list) {
         return null;
     }
 
-    const root = list.closest('.tb-sortable, .tb-data-grid') ?? list;
+    const root = list.closest('.tb-sortable, .tb-data-grid, .tb-drop-zone') ?? list;
     const items = () => [...list.children].filter(item => item.matches(itemSelector));
-    // The lists of this list's group, which an item can move between, in the order they appear.
+    // The lists of this list's group that Left and Right move an item between, in the order they appear; a drop zone
+    // is reached from the handle's menu instead.
     const group = list.dataset.group;
-    const groupLists = () => group ? [...list.ownerDocument.querySelectorAll('[data-sortable]')]
+    const groupLists = () => group ? [...list.ownerDocument.querySelectorAll('[data-sortable]:not(.tb-drop-zone)')]
         .filter(other => other.dataset.group === group) : [];
     // A list or grid inside an item has handles and items of its own, which are its business.
     const ownItem = element => {
@@ -95,6 +97,11 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
     // plain Left and Right are left to move between cells.
     const moveKey = event => {
         const { key } = event;
+        // A drop zone's item has no place to step to, so Up and Down open the handle's menu.
+        if (list.classList.contains('tb-drop-zone')) {
+            return null;
+        }
+
         if (treePlaces()) {
             const mirrored = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' };
             const plain = !event.altKey && !event.shiftKey && (key === 'ArrowUp' || key === 'ArrowDown');
@@ -304,7 +311,7 @@ export function attachSortable(list, events, itemSelector = '[data-part="item"]'
     addEventListener('resize', scheduleView);
     scheduleView();
 
-    list.closest('.tb-sortable')?.setAttribute('data-ready', '');
+    list.closest('.tb-sortable, .tb-drop-zone')?.setAttribute('data-ready', '');
     return {
         // Blazor may move the item's element, which takes focus off its handle, so the server gives it back here.
         focusHandle(key) {
