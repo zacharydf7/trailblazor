@@ -85,6 +85,8 @@ export class PageView {
   /** The render whose canvas will be the detail, like #canvasRender. */
   #detailRender: Detail & { handle: RenderHandle } | undefined;
   #textRender: TextRender | undefined;
+  /** Settles once the text being laid out is on the page with its highlights, or has failed or been canceled. */
+  #textSettled: Promise<void> | undefined;
   #textReady = false;
   #pageState: PageState | undefined;
   #textState: TextState | undefined;
@@ -306,7 +308,12 @@ export class PageView {
 
   /** Resolves once the text layer is ready, or once laying it out has failed or been canceled. */
   async whenTextSettled(): Promise<void> {
-    await this.#textRender?.done.catch(() => {});
+    // Painting again before the text is ready lays it out again, so this waits until no newer layout has started.
+    let settled: Promise<void> | undefined;
+    do {
+      settled = this.#textSettled;
+      await settled?.catch(() => {});
+    } while (settled !== this.#textSettled);
   }
 
   /** Highlights a search's matches on this page, replacing any highlighted before. */
@@ -532,7 +539,7 @@ export class PageView {
     container.className = "textLayer";
     const render = this.page.renderText(container, scale, viewRotation);
     this.#textRender = render;
-    render.done.then(() => this.#structureOf(container)).then((structure) => {
+    this.#textSettled = render.done.then(() => this.#structureOf(container)).then((structure) => {
       if (render === this.#textRender) {
         this.regions.element.before(container);
         if (structure !== undefined) {

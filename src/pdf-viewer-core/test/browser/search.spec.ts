@@ -1,8 +1,17 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { Rect } from "../../src/geometry.js";
 import type { SearchOptions, SearchResult } from "../../src/search.js";
 import type { PdfViewerElement } from "../../src/viewer-element.js";
 import { openViewer, Viewer } from "./support.js";
+
+declare global {
+  interface Window {
+    // Optional: only this spec's pages set them, but the global declaration applies to every file in the project.
+    holdStructure?: boolean;
+    releaseStructure?: () => void;
+  }
+}
 
 /** A line of the search fixture: where its text starts and its baseline, in page units from the top-left corner. */
 type Line = [x: number, baseline: number];
@@ -63,6 +72,31 @@ async function expectInView(viewer: Viewer, index: number): Promise<void> {
   expect(box.y + box.height).toBeLessThanOrEqual(view.y + view.height + 1);
 }
 
+/**
+ * Keeps the pages' structure requests from the worker while `window.holdStructure` is set, so no text the viewer lays
+ * out can be ready, and sends them once `window.releaseStructure()` is called.
+ */
+async function holdStructureRequests(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const held: (() => void)[] = [];
+    window.holdStructure = false;
+    window.releaseStructure = () => {
+      window.holdStructure = false;
+      held.splice(0).forEach((send) => send());
+    };
+    window.Worker = class extends Worker {
+      override postMessage(message: unknown, options?: StructuredSerializeOptions | Transferable[]): void {
+        const send = () => super.postMessage(message, options as StructuredSerializeOptions | undefined);
+        if (window.holdStructure && (message as { action?: unknown } | null)?.action === "GetStructTree") {
+          held.push(send);
+        } else {
+          send();
+        }
+      }
+    };
+  });
+}
+
 test.describe("search", () => {
   test("search_ShouldHighlightEachMatchOnItsText_WhenMatchesAreOnPageInView", async ({ page }) => {
     const viewer = await openViewer(page, { initialZoom: 1 }, "search");
@@ -109,6 +143,55 @@ test.describe("search", () => {
 
     await expectInView(viewer, 3);
     await expect(viewer.host).toHaveAttribute("data-current-page", "6");
+  });
+
+  test("previousMatch_ShouldScrollMatchIntoView_WhenItsPageTextIsReadyAfterPagePaints", async ({ page }) => {
+    await holdStructureRequests(page);
+    const viewer = await openViewer(page, { initialZoom: 2 }, "search");
+    await search(viewer, "gamma");
+
+    await viewer.host.evaluate(async (host: PdfViewerElement) => {
+      window.holdStructure = true;
+      const moving = host.previousMatch();
+      await new Promise<void>((resolve) => host.addEventListener("tb-pdf-page-rendered", ({ detail }) => {
+        if (detail.page === 6) {
+          resolve();
+        }
+      }));
+      window.releaseStructure!();
+      await moving;
+    });
+
+    await expectInView(viewer, 3);
+    await expect(viewer.host).toHaveAttribute("data-current-page", "6");
+  });
+
+  test("previousMatch_ShouldHighlightMatch_WhenPageIsZoomedWhileSearchWaitsForItsText", async ({ page }) => {
+    await holdStructureRequests(page);
+    const viewer = await openViewer(page, { initialZoom: 2 }, "search");
+    await search(viewer, "gamma");
+
+    const shown = await viewer.host.evaluate(async (host: PdfViewerElement) => {
+      const steps: string[] = [];
+      window.holdStructure = true;
+      const moving = host.previousMatch().then(() => steps.push("resolved"));
+      await new Promise<void>((resolve) => host.addEventListener("tb-pdf-page-rendered", ({ detail }) => {
+        if (detail.page === 6 && detail.scale === 2) {
+          resolve();
+        }
+      }));
+      // A task later, the search is waiting for the page's text, and the zoom paints the page and lays it out again.
+      await new Promise((resolve) => setTimeout(resolve));
+      const page6 = host.querySelector<HTMLElement>('.tb-pdf-page[data-page-number="6"]')!;
+      steps.push(`zoomed with text ${page6.dataset.textState}`);
+      await host.setZoom(3);
+      window.releaseStructure!();
+      await moving;
+      const marked = page6.querySelector(".tb-pdf-match[data-current]") !== null;
+      return { steps, text: page6.dataset.textState, marked };
+    });
+
+    expect(shown).toEqual({ steps: ["zoomed with text pending", "resolved"], text: "ready", marked: true });
   });
 
   test("highlight_ShouldStayOnItsText_WhenZoomedAfterMovingToMatchOnAnotherPage", async ({ page }) => {
