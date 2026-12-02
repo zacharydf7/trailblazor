@@ -1,11 +1,13 @@
 import type { EngineDocument, EnginePage } from "./engine.js";
-import type { Rotation } from "./geometry.js";
+import type { Rotation, Size } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
 
 /** One open document and what the viewer remembers about it, all of which is discarded when the document closes. */
 export class DocumentSession {
   readonly #document: EngineDocument;
   readonly #pageRotations = new Map<number, Rotation>();
+  /** Each page fetched so far: its size at zoom 1 as it's displayed with no viewing rotation, and its own rotation. */
+  readonly #shapes = new Map<number, Size & { rotation: Rotation }>();
 
   constructor(document: EngineDocument) {
     this.#document = document;
@@ -20,8 +22,23 @@ export class DocumentSession {
     return this.#document.pageLabels;
   }
 
-  getPage(pageNumber: number): Promise<EnginePage> {
-    return this.#document.getPage(pageNumber);
+  async getPage(pageNumber: number): Promise<EnginePage> {
+    const page = await this.#document.getPage(pageNumber);
+    this.#shapes.set(pageNumber, { ...page.cssSize(1, 0), rotation: page.geometry(0).rotation });
+    return page;
+  }
+
+  /**
+   * A page's size at zoom 1 as it's displayed with the viewing rotation, or undefined until the page has been fetched.
+   */
+  displaySize(pageNumber: number, viewingRotation: Rotation): Size | undefined {
+    const shape = this.#shapes.get(pageNumber);
+    if (shape === undefined) {
+      return undefined;
+    }
+    const { width, height, rotation } = shape;
+    return this.#addedRotation(rotation, pageNumber, viewingRotation) % 180 === 0 ? { width, height }
+      : { width: height, height: width };
   }
 
   /** The original document's bytes. For a URL source, this fetches whatever hasn't been fetched yet. */
@@ -43,8 +60,12 @@ export class DocumentSession {
    * alone.
    */
   viewRotation(page: EnginePage, pageNumber: number, viewingRotation: Rotation): Rotation {
+    return this.#addedRotation(page.geometry(0).rotation, pageNumber, viewingRotation);
+  }
+
+  #addedRotation(ownRotation: Rotation, pageNumber: number, viewingRotation: Rotation): Rotation {
     const final = this.#pageRotations.get(pageNumber);
-    return final === undefined ? viewingRotation : normalizeRotation(final - page.geometry(0).rotation);
+    return final === undefined ? viewingRotation : normalizeRotation(final - ownRotation);
   }
 
   destroy(): Promise<void> {

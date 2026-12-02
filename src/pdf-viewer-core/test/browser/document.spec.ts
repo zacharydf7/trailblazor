@@ -69,7 +69,7 @@ test("getPageInfo_ShouldKeepPageLabel_WhenListenerTriesToChangeReportedLabels", 
 });
 
 test("getPageInfo_ShouldFreePageOnlyAfterItsViewIsGone_WhenAskedAboutDisplayedPage", async ({ page }) => {
-  const viewer = await openViewer(page, { initialZoom: 1 });
+  const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" });
   // pdf.js uses the same page class for every document, so a page from a second document gives access to the method
   // that frees a page's resources. Wrapping that method records every page the viewer frees.
   await page.evaluate(async (url) => {

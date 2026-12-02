@@ -1,12 +1,18 @@
+import { canvasBytes, canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
 import type { EnginePage, RenderHandle, TextRender } from "./engine.js";
 import { RenderCanceled } from "./engine.js";
-import type { PageGeometry, Rotation } from "./geometry.js";
+import type { PageGeometry, Rotation, Size } from "./geometry.js";
 import { displaySize } from "./geometry.js";
 import type { RegionStore } from "./region-store.js";
 import { RegionView } from "./region-view.js";
 import type { ToolPresentation } from "./tool.js";
 
-const maximumCanvasPixels = 2 ** 25;
+const maximumPixels = maximumCanvasPixels();
+
+/** The bytes a page's canvas takes when the page is shown at a CSS size. */
+export function canvasBytesAt(cssSize: Size): number {
+  return canvasBytes(canvasSize(cssSize, window.devicePixelRatio || 1, maximumPixels));
+}
 
 /** The page's render state, as data-page-state shows it. */
 type PageState = "pending" | "rendering" | "rendered" | "error";
@@ -29,11 +35,13 @@ export interface PageViewListener {
   onRenderError(error: unknown): void;
   /** The page started or stopped rendering or extracting its text. */
   onBusyChanged(): void;
+  /** The page's canvases changed, and so did the bytes they hold. */
+  onCanvasesChanged(): void;
 }
 
 /**
- * One displayed page: its element, its canvas and text, and its regions. Its data attributes report render and text
- * state, as the test contract describes. They are written here and never read back.
+ * One mounted page: its canvas, its text and its regions, in the page's element. Its data attributes report render
+ * and text state, as the test contract describes. They are written here and never read back.
  */
 export class PageView {
   readonly element: HTMLElement;
@@ -41,24 +49,30 @@ export class PageView {
   readonly pageNumber: number;
   readonly page: EnginePage;
   readonly #listener: PageViewListener;
+  /** How the page is shown now, which its canvas catches up with when it's painted. */
+  #display: PageDisplay | undefined;
+  /** How the page was shown when its canvas was painted. */
+  #paintedDisplay: PageDisplay | undefined;
+  #canvas: HTMLCanvasElement | undefined;
   /** The render whose canvas will be shown. A render that finds another here has been replaced or canceled. */
-  #canvasRender: RenderHandle | undefined;
+  #canvasRender: { handle: RenderHandle; canvas: HTMLCanvasElement } | undefined;
   #textRender: TextRender | undefined;
   #textReady = false;
   #pageState: PageState | undefined;
   #textState: TextState | undefined;
 
-  constructor(pageNumber: number, page: EnginePage, geometry: PageGeometry, store: RegionStore,
-    presentation: ToolPresentation, listener: PageViewListener) {
+  /**
+   * Fills the page's element, which stays in place once the view is disposed. Regions that aren't tied to a page show
+   * on it if it's the current page.
+   */
+  constructor(element: HTMLElement, pageNumber: number, page: EnginePage, geometry: PageGeometry, store: RegionStore,
+    presentation: ToolPresentation, current: boolean, listener: PageViewListener) {
     this.pageNumber = pageNumber;
     this.page = page;
     this.#listener = listener;
-    this.element = document.createElement("div");
-    this.element.className = "tb-pdf-page";
-    this.element.dataset.pageNumber = String(pageNumber);
-    this.element.setAttribute("role", "group");
-    this.element.setAttribute("aria-label", `Page ${pageNumber}`);
-    this.regions = new RegionView(this.element, pageNumber, geometry, store, presentation);
+    this.element = element;
+    element.dataset.mounted = "true";
+    this.regions = new RegionView(element, pageNumber, geometry, store, presentation, current);
   }
 
   /** Whether the page is rendering or extracting its text. */
@@ -66,75 +80,149 @@ export class PageView {
     return this.#pageState === "rendering" || this.#textState === "pending";
   }
 
+  /** Whether the canvas shows the page as it's displayed now. */
+  get painted(): boolean {
+    return this.#display !== undefined && this.#display === this.#paintedDisplay;
+  }
+
+  /** Whether painting the page as it's shown has failed, which holds until it's shown another way. */
+  get failed(): boolean {
+    return this.#pageState === "error";
+  }
+
+  /** The bytes held by the canvas on show and by the one being painted. */
+  get canvasBytes(): number {
+    return (this.#canvas === undefined ? 0 : canvasBytes(this.#canvas))
+      + (this.#canvasRender === undefined ? 0 : canvasBytes(this.#canvasRender.canvas));
+  }
+
+  /** The bytes the next painting's canvas will hold. */
+  get nextCanvasBytes(): number {
+    if (this.#display === undefined) {
+      return 0;
+    }
+    const { scale, viewRotation } = this.#display;
+    return canvasBytesAt(this.page.cssSize(scale, viewRotation));
+  }
+
+  /** The bytes its canvases hold, plus the next painting's when one is due and hasn't started. */
+  get expectedCanvasBytes(): number {
+    return this.canvasBytes
+      + (this.painted || this.failed || this.#canvasRender !== undefined ? 0 : this.nextCanvasBytes);
+  }
+
   /** Marks the page as waiting for a size to fit, which cancels any render under way. */
   markPending(): void {
     this.#cancelCanvasRender();
+    this.#display = undefined;
     this.#setPageState("pending");
   }
 
   /**
-   * Sizes the page at once so regions follow the zoom immediately, then repaints. The old canvas stays visible until
-   * the new one is ready, and data-render-scale changes only then, so a test can't mistake a stretched page for a
-   * finished render. Resolves when this render finishes or fails, or when it's canceled or replaced.
+   * Sizes the page at once, so regions and text follow a zoom or rotation immediately, and cancels any painting of an
+   * earlier display. The old canvas stays visible until the next painting finishes, and data-render-scale changes only
+   * then, so a test can't mistake a stretched page for a finished render. Does nothing if the display hasn't changed.
    */
-  async render({ scale, viewRotation, geometry, hideFormFields }: PageDisplay): Promise<void> {
+  show(display: PageDisplay): void {
+    const shown = this.#display;
+    if (shown !== undefined && shown.scale === display.scale && shown.viewRotation === display.viewRotation
+      && shown.hideFormFields === display.hideFormFields && sameGeometry(shown.geometry, display.geometry)) {
+      return;
+    }
     this.#cancelCanvasRender();
+    this.#display = display;
     const { element, page } = this;
+    const { scale, viewRotation, geometry } = display;
     const size = page.cssSize(scale, viewRotation);
     element.style.width = `${size.width}px`;
     element.style.height = `${size.height}px`;
     element.style.setProperty("--total-scale-factor", String(page.totalScale(scale)));
     // How many CSS pixels one unit of the regions' coordinates takes at this zoom, for borders given in page units.
     element.style.setProperty("--tb-pdf-unit", `${size.width / displaySize(geometry).width}px`);
-    this.#setPageState("rendering");
     element.dataset.rotation = String(page.geometry(viewRotation).rotation);
     element.dataset.pageWidth = String(geometry.width);
     element.dataset.pageHeight = String(geometry.height);
     this.regions.geometry = geometry;
+    if (this.#textReady) {
+      this.#textRender!.update(scale, viewRotation);
+    }
+    this.#setPageState("rendering");
+  }
 
+  /**
+   * Paints the canvas for the display shown, and starts laying out the text if it isn't ready. Resolves when this
+   * painting finishes or fails, or when it's canceled or replaced.
+   */
+  async paint(): Promise<void> {
+    const display = this.#display;
+    if (display === undefined) {
+      return;
+    }
+    this.#cancelCanvasRender();
+    const { scale, viewRotation, hideFormFields } = display;
     const canvas = document.createElement("canvas");
     canvas.className = "tb-pdf-canvas";
     canvas.setAttribute("role", "presentation");
-    const canvasOptions = { maximumPixels: maximumCanvasPixels, hideFormFields };
-    const canvasRender = page.renderCanvas(canvas, scale, viewRotation, canvasOptions);
-    this.#canvasRender = canvasRender;
-    this.#renderText(scale, viewRotation);
+    const handle = this.page.renderCanvas(canvas, scale, viewRotation, { maximumPixels, hideFormFields });
+    const render = this.#canvasRender = { handle, canvas };
+    this.#listener.onCanvasesChanged();
+    if (!this.#textReady) {
+      this.#renderText(scale, viewRotation);
+    }
 
     try {
-      await canvasRender.done;
+      await handle.done;
     } catch (error) {
-      if (!(error instanceof RenderCanceled) && canvasRender === this.#canvasRender) {
-        this.#setPageState("error");
-        this.#listener.onRenderError(error);
+      if (!(error instanceof RenderCanceled) && render === this.#canvasRender) {
+        this.failPaint(error);
       }
       return;
     }
-    if (canvasRender === this.#canvasRender) {
-      element.querySelector(":scope > .tb-pdf-canvas")?.remove();
-      element.prepend(canvas);
-      element.dataset.renderScale = String(scale);
+    if (render === this.#canvasRender) {
+      this.#canvasRender = undefined;
+      releaseCanvas(this.#canvas);
+      this.#canvas = canvas;
+      this.element.prepend(canvas);
+      this.#paintedDisplay = display;
+      this.element.dataset.renderScale = String(scale);
       this.#setPageState("rendered");
+      this.#listener.onCanvasesChanged();
       this.#listener.onRendered(scale);
     }
   }
 
+  /** Marks the page as failed to paint, dropping any canvas being painted, and reports the error. */
+  failPaint(error: unknown): void {
+    this.#cancelCanvasRender();
+    this.#setPageState("error");
+    this.#listener.onRenderError(error);
+  }
+
+  /** Empties the page's element, leaving it as a placeholder of the same size, and lets go of the page. */
   dispose(): void {
     this.#cancelCanvasRender();
+    releaseCanvas(this.#canvas);
+    this.#canvas = undefined;
     this.#textRender?.cancel();
     this.#textRender = undefined;
-    this.element.remove();
+    const { element } = this;
+    element.replaceChildren();
+    element.removeAttribute("tabindex");
+    element.style.removeProperty("--total-scale-factor");
+    element.style.removeProperty("--tb-pdf-unit");
+    for (const name of ["pageState", "textState", "renderScale", "rotation", "pageWidth", "pageHeight",
+      "regionCount"]) {
+      delete element.dataset[name];
+    }
+    element.dataset.mounted = "false";
     this.page.release();
   }
 
   /**
    * Keeps text off the rendering path, because extraction can take seconds on some documents, and nothing else should
-   * wait for it. A finished layer just moves to the new zoom or rotation.
+   * wait for it. A finished layer just moves to a new zoom or rotation when the page is shown.
    */
   #renderText(scale: number, viewRotation: Rotation): void {
-    if (this.#textReady) {
-      this.#textRender!.update(scale, viewRotation);
-      return;
-    }
     this.#textRender?.cancel();
     this.#setTextState("pending");
     const container = document.createElement("div");
@@ -146,6 +234,11 @@ export class PageView {
         this.regions.element.before(container);
         this.#textReady = true;
         this.#setTextState("ready");
+        // The page may have been shown at another zoom while its text was laid out.
+        const { scale: shownScale, viewRotation: shownRotation } = this.#display ?? { scale, viewRotation };
+        if (shownScale !== scale || shownRotation !== viewRotation) {
+          render.update(shownScale, shownRotation);
+        }
       }
     }, (error: unknown) => {
       if (render === this.#textRender && !(error instanceof RenderCanceled)) {
@@ -168,7 +261,25 @@ export class PageView {
   }
 
   #cancelCanvasRender(): void {
-    this.#canvasRender?.cancel();
-    this.#canvasRender = undefined;
+    const render = this.#canvasRender;
+    if (render !== undefined) {
+      this.#canvasRender = undefined;
+      render.handle.cancel();
+      releaseCanvas(render.canvas);
+      this.#listener.onCanvasesChanged();
+    }
+  }
+}
+
+function sameGeometry(first: PageGeometry, second: PageGeometry): boolean {
+  return first.width === second.width && first.height === second.height && first.rotation === second.rotation;
+}
+
+/** Shrinks a canvas that's no longer needed, since WebKit holds on to its memory until then, even once it's gone. */
+function releaseCanvas(canvas: HTMLCanvasElement | undefined): void {
+  if (canvas !== undefined) {
+    canvas.remove();
+    canvas.width = 0;
+    canvas.height = 0;
   }
 }

@@ -32,6 +32,8 @@ const fixtures = {
   annotations: [page(letter, { annotated: true })],
   // Long enough for pdf.js to use range requests, and with filler so that loading one page fetches little of it.
   "range-large": Array.from({ length: 40 }, () => page(letter, { filler: 12_000 })),
+  // Long enough that the continuous layout can mount only a few of its pages, and a canvas budget has to give some up.
+  "thousand-pages": Array.from({ length: 1000 }, () => page(letter)),
   // The second page has thousands of separate text runs, which is what makes a text layer expensive.
   "dense-text": [page(letter), page(letter, { denseText: true })],
   // Red text in a font whose glyphs the document draws itself. Each glyph is three quarters of an em wide and tall, so

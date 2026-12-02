@@ -283,7 +283,8 @@ test.describe("text layer", () => {
 
   test("zoom_ShouldKeepTextLayerAndItsReadyState_WhenLayerIsFinished", async ({ page }) => {
     const viewer = await openViewer(page, { initialZoom: 1 });
-    await page.locator(".textLayer").evaluate((element) => { element.setAttribute("data-marker", "same"); });
+    const textLayer = viewer.pageElement(1).locator(".textLayer");
+    await textLayer.evaluate((element) => { element.setAttribute("data-marker", "same"); });
     const states: (string | undefined)[] = [];
     await page.exposeFunction("recordTextState", (state: string) => { states.push(state); });
     await viewer.pageElement().evaluate((element) => {
@@ -294,7 +295,7 @@ test.describe("text layer", () => {
 
     await viewer.setZoom(2);
 
-    await expect(page.locator(".textLayer")).toHaveAttribute("data-marker", "same");
+    await expect(textLayer).toHaveAttribute("data-marker", "same");
     expect(states).toEqual([]);
   });
 
@@ -333,7 +334,7 @@ test.describe("text layer", () => {
   });
 
   test("pageChange_ShouldBeReportedBeforeRenderFinishes_WhenNavigating", async ({ page }) => {
-    const viewer = await openViewer(page, { initialZoom: 1 });
+    const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" });
     const order = await page.evaluate(async () => {
       const host = document.querySelector("tb-pdf-viewer") as PdfViewerElement;
       const events: string[] = [];

@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { NewPageRegion } from "../../src/region-store.js";
 import type { PdfViewerElement } from "../../src/viewer-element.js";
+import type { PageLayout } from "../../src/viewer-options.js";
 import { fixtureUrl, openViewer, Viewer } from "./support.js";
 
 // Timings are taken inside the page, so Playwright's round trips don't count. Each budget is several times what the
@@ -75,8 +76,8 @@ function median(values: number[]): number {
   return sorted[Math.floor(sorted.length / 2)]!;
 }
 
-async function openWithRegions(page: Page, count: number): Promise<Viewer> {
-  const viewer = await openViewer(page, { initialZoom: 1 });
+async function openWithRegions(page: Page, count: number, layout: PageLayout = "continuous"): Promise<Viewer> {
+  const viewer = await openViewer(page, { initialZoom: 1, layout });
   await viewer.host.evaluate(async (element: PdfViewerElement, value) => {
     element.setRegions(window.perf!.grid(value, 1));
     await window.perf!.nextFrame();
@@ -361,7 +362,7 @@ test("setZoom_ShouldRepaintWithinBudget_WhenPageHas5000RegionsWithBordersInPageU
 });
 
 test("goToPage_ShouldShowPageWithinBudget_WhenPagesHave5000RegionsEach", async ({ page }) => {
-  const viewer = await openWithRegions(page, 5_000);
+  const viewer = await openWithRegions(page, 5_000, "single-page");
   await viewer.host.evaluate((element: PdfViewerElement) => {
     window.perf!.grid(5_000, 2, 5_000).forEach((region) => element.addRegion(region));
   });
@@ -378,7 +379,7 @@ test("goToPage_ShouldShowPageWithinBudget_WhenPagesHave5000RegionsEach", async (
 });
 
 test("goToPage_ShouldShowTextWithinBudget_WhenPageHas3000TextRuns", async ({ page }) => {
-  const viewer = await openViewer(page, { initialZoom: 1 }, "dense-text");
+  const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" }, "dense-text");
 
   const { time, textState } = await viewer.host.evaluate(async (element: PdfViewerElement) => {
     const start = performance.now();
@@ -393,4 +394,17 @@ test("goToPage_ShouldShowTextWithinBudget_WhenPageHas3000TextRuns", async ({ pag
   expect(textState).toBe("ready");
   expect(await viewer.pageElement(2).locator(".textLayer span").count()).toBeGreaterThanOrEqual(3_000);
   expectWithinBudget(time, 600);
+});
+
+test("goToPage_ShouldShowFarPageWithinBudget_WhenContinuousLayoutHasThousandPages", async ({ page }) => {
+  const viewer = await openViewer(page, {}, "thousand-pages");
+
+  const time = await viewer.host.evaluate(async (element: PdfViewerElement) => {
+    const start = performance.now();
+    await element.goToPage(500);
+    return performance.now() - start;
+  });
+
+  await expect(viewer.pageElement(500)).toHaveAttribute("data-page-state", "rendered");
+  expectWithinBudget(time, 150);
 });

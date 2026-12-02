@@ -130,9 +130,9 @@ public sealed record PdfDrawDefaults
 }
 
 /// <summary>
-/// An app-defined region on a page, displayed as a real DOM element with <c>data-region-id</c> set to its ID. A null
-/// <paramref name="Page"/> shows it on whichever page is displayed, clipped where that page is smaller than its
-/// rectangle.
+/// An app-defined region on a page, displayed as a real DOM element with <c>data-region-id</c> set to its ID while its
+/// page is mounted. A null <paramref name="Page"/> shows it on the current page, clipped where that page is smaller
+/// than its rectangle.
 /// </summary>
 public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
 {
@@ -223,6 +223,20 @@ public enum PdfZoomMode
     [JsonStringEnumMemberName("fit-page")] FitPage,
 }
 
+/// <summary>How <see cref="TbPdfViewer"/> lays out a document's pages.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<PdfLayout>))]
+public enum PdfLayout
+{
+    /// <summary>
+    /// Every page in one column that the user scrolls through. Only the pages near the view are mounted: their canvas,
+    /// text and regions are in the DOM, while the others are placeholders of the page's size.
+    /// </summary>
+    [JsonStringEnumMemberName("continuous")] Continuous,
+
+    /// <summary>One page at a time. The viewer turns pages only when asked to, such as by its toolbar.</summary>
+    [JsonStringEnumMemberName("single-page")] SinglePage,
+}
+
 /// <summary>What region rectangles are measured against.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PdfCoordinates>))]
 public enum PdfCoordinates
@@ -282,6 +296,14 @@ public sealed record PdfViewerOptions
     /// Whether a document that opens keeps the zoom the last one had, instead of opening at <see cref="InitialZoom"/>.
     /// </summary>
     public bool KeepZoom { get; init; }
+
+    /// <summary>
+    /// How many bytes the pages' canvases may hold together, at four bytes a pixel. In the continuous layout, pages
+    /// out of view keep their canvases only while they fit, and the farthest are unmounted first. Pages in view always
+    /// get one, so a few large pages at a high zoom can take more. A value that isn't positive is ignored. Defaults to
+    /// 192 MiB.
+    /// </summary>
+    public long CanvasBudget { get; init; } = 192L * 1024 * 1024;
 
     /// <summary>Leaves form fields unpainted, while other annotations still appear.</summary>
     public bool HideFormFields { get; init; }

@@ -45,7 +45,7 @@ test.describe("commands that overlap", () => {
   });
 
   test("goToPage_ShouldShowLastRequestedPage_WhenCalledRepeatedly", async ({ page }) => {
-    const viewer = await openViewer(page, { initialZoom: 1 });
+    const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" });
 
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       await Promise.all([element.goToPage(2), element.goToPage(3), element.goToPage(2)]);
@@ -194,6 +194,26 @@ test.describe("bad zoom", () => {
 });
 
 test.describe("failures after opening", () => {
+  test("setZoom_ShouldReportRenderErrorAndEndBusy_WhenBrowserRefusesCanvas", async ({ page }) => {
+    const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" });
+    const errors = await viewer.recordEvents("tb-pdf-error");
+    await page.evaluate(() => {
+      const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "width")!;
+      Object.defineProperty(HTMLCanvasElement.prototype, "width", {
+        ...width,
+        set() {
+          throw new Error("Canvas refused.");
+        },
+      });
+    });
+
+    await viewer.host.evaluate((element: PdfViewerElement) => element.setZoom(2));
+
+    await expect(viewer.pageElement(1)).toHaveAttribute("data-page-state", "error");
+    await expect(viewer.host).not.toHaveAttribute("data-busy");
+    expect(await errors()).toEqual([{ code: "render", message: "Canvas refused.", documentFailed: false }]);
+  });
+
   test("goToPage_ShouldReportErrorAndKeepPage_WhenPageCannotLoad", async ({ page }) => {
     const viewer = await openViewer(page, { initialZoom: 1 });
     const errors = await viewer.recordEvents("tb-pdf-error");
@@ -338,9 +358,10 @@ test.describe("layout", () => {
       void element.open({ kind: "url", url });
     }, fixtureUrl("letter"));
 
-    await expect(host.locator(".tb-pdf-page")).toHaveAttribute("data-page-state", "rendered");
+    const firstPage = host.locator(".tb-pdf-page[data-page-number='1']");
+    await expect(firstPage).toHaveAttribute("data-page-state", "rendered");
     expect((await host.boundingBox())!.height).toBeGreaterThanOrEqual(300);
-    expect((await host.locator(".tb-pdf-page").boundingBox())!.width).toBeGreaterThan(100);
+    expect((await firstPage.boundingBox())!.width).toBeGreaterThan(100);
   });
 
   test("viewer_ShouldFitWidth_WhenViewportHasWidthButNoHeight", async ({ page }) => {
@@ -643,7 +664,7 @@ test.describe("Blazor bridge", () => {
 
 test.describe("Blazor bridge commands", () => {
   test("goToPage_ShouldResolveAfterPageHasRendered_WhenSentFromDotNet", async ({ page }) => {
-    const viewer = await openViewer(page, { initialZoom: 1 }, "mixed-sizes");
+    const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" }, "mixed-sizes");
 
     const state = await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
@@ -911,6 +932,7 @@ test.describe("commands sent while a document opens", () => {
     const result = await viewer.host.evaluate(async (element: PdfViewerElement, url) => {
       const rendered: number[] = [];
       element.addEventListener("tb-pdf-page-rendered", (event) => rendered.push((event as CustomEvent).detail.page));
+      element.configure({ layout: "single-page" });
       void element.open({ kind: "url", url });
       await element.goToPage(3);
       return { rendered, state: element.querySelector<HTMLElement>(".tb-pdf-page")!.dataset.pageState };

@@ -15,6 +15,7 @@ public sealed class ViewerContractTests(TestHostFixture app) : IAsyncDisposable,
     private IBrowserContext? _context;
     private IPage _page = default!;
     private TbPdfViewerLocator _viewer = default!;
+    private PdfLayout _layout;
 
     private async Task StartAsync(string browser)
     {
@@ -33,20 +34,24 @@ public sealed class ViewerContractTests(TestHostFixture app) : IAsyncDisposable,
         }
     }
 
-    public static TheoryData<string, string> Scenarios =>
-        InEveryBrowser.With([.. ViewerContract.Names.Select(row => row.Data)]);
+    public static TheoryData<string, string, PdfLayout> Scenarios =>
+        InEveryBrowser.With([.. ViewerContract.Cases.Select(row => row.Data)]);
 
     [Theory, MemberData(nameof(Scenarios))]
-    public async Task Scenario_ShouldPlayOutAsWithFakeViewer_WhenRunInBrowser(string browser, string scenario)
+    public async Task Scenario_ShouldPlayOutAsWithFakeViewer_WhenRunInBrowser(string browser, string scenario,
+        PdfLayout layout)
     {
+        _layout = layout;
         await StartAsync(browser);
         await ViewerContract.RunAsync(scenario, this);
     }
 
     async Task IViewerDriver.OpenAsync(string options)
     {
-        await _page.GotoAsync($"/?doc=documents/letter.pdf&{options}");
+        await _page.GotoAsync($"/?doc=documents/letter.pdf&{ViewerContract.LayoutOption(_layout)}&{options}");
         await _viewer.WaitForReadyAsync(1);
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-layout",
+            _layout == PdfLayout.SinglePage ? "single-page" : "continuous");
     }
 
     Task IViewerDriver.ClickAsync(string testId) => _page.GetByTestId(testId).ClickAsync();

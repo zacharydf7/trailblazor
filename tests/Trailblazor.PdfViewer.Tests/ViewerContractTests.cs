@@ -16,6 +16,7 @@ public class ViewerContractTests : BunitContext, IViewerDriver
 {
     private readonly FakePdfViewers _viewers;
     private IRenderedComponent<Home> _home = default!;
+    private PdfLayout _layout;
 
     public ViewerContractTests()
     {
@@ -25,15 +26,20 @@ public class ViewerContractTests : BunitContext, IViewerDriver
     private FakePdfViewer Viewer => _viewers.Viewer;
 
     [Theory]
-    [MemberData(nameof(ViewerContract.Names), MemberType = typeof(ViewerContract))]
-    public Task Scenario_ShouldPlayOutAsInBrowser_WhenRunWithFakeViewer(string scenario) =>
-        ViewerContract.RunAsync(scenario, this);
+    [MemberData(nameof(ViewerContract.Cases), MemberType = typeof(ViewerContract))]
+    public Task Scenario_ShouldPlayOutAsInBrowser_WhenRunWithFakeViewer(string scenario, PdfLayout layout)
+    {
+        _layout = layout;
+        return ViewerContract.RunAsync(scenario, this);
+    }
 
     async Task IViewerDriver.OpenAsync(string options)
     {
-        Services.GetRequiredService<NavigationManager>().NavigateTo($"/?doc=documents/letter.pdf&{options}");
+        Services.GetRequiredService<NavigationManager>().NavigateTo(
+            $"/?doc=documents/letter.pdf&{ViewerContract.LayoutOption(_layout)}&{options}");
         _home = Render<Home>();
         await Viewer.LoadDocumentAsync(pageCount: 3);
+        Assert.Equal(_layout, Viewer.Layout);
     }
 
     Task IViewerDriver.ClickAsync(string testId) =>

@@ -28,7 +28,21 @@
   scrollbar-gutter: stable;
 }
 
-/* Automatic margins center the page, and unlike align-items they keep all of it reachable when it overflows. */
+/*
+  Automatic margins center the page, or the continuous layout's column of pages, and unlike align-items they keep all
+  of it reachable when it overflows. The viewer keeps the view in place itself when a page above it changes size, the
+  same way in every browser, so the browser's scroll anchoring stays out of it.
+*/
+.tb-pdf-pages {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: auto;
+  overflow-anchor: none;
+}
+
 .tb-pdf-page {
   --scale-round-x: 1px;
   --scale-round-y: 1px;
@@ -37,6 +51,10 @@
   margin: auto;
   overflow: hidden;
   background: #fff;
+}
+
+.tb-pdf-pages > .tb-pdf-page {
+  margin: 0;
 }
 
 .tb-pdf-canvas {

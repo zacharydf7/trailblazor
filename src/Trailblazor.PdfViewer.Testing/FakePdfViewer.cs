@@ -11,6 +11,12 @@ namespace Trailblazor.PdfViewer.Testing;
 public sealed record FakePdfCommand(string Name, IReadOnlyList<object?> Arguments);
 
 /// <summary>
+/// A page the viewer has an element for, a group whose accessible <see cref="Name"/> gives its place in the document,
+/// such as "Page 3 of 12". A mounted page has its canvas, text and regions in the DOM; one that isn't is a placeholder.
+/// </summary>
+public sealed record FakePdfPage(int Number, string Name, bool IsMounted);
+
+/// <summary>
 /// Stands in for the browser side of one <see cref="TbPdfViewer"/> in a component test, such as one written with bUnit.
 /// It keeps the viewer's regions, drafts, selection, tool and read-only state in memory and applies the same rules as
 /// the real viewer, so the component raises the same events, in the same order and with the same sequence numbers.
@@ -22,7 +28,8 @@ public sealed record FakePdfCommand(string Name, IReadOnlyList<object?> Argument
 /// couldn't do what they ask, such as moving a locked region or drawing while the viewer is read-only, so a test can't
 /// pass on something that can't happen. As in the browser, commands that name a region the viewer doesn't have, or
 /// that the viewer refuses, fail with a <see cref="JSException"/>, and commands that need a document wait for one that
-/// is opening.
+/// is opening. In the continuous layout, the fake counts the current page and the pages on either side of it as
+/// mounted, as the browser mounts the pages near the view, and a region the user acts on has to be on one of them.
 /// </remarks>
 public sealed partial class FakePdfViewer : IViewerBackend
 {
@@ -80,8 +87,19 @@ public sealed partial class FakePdfViewer : IViewerBackend
     /// <summary>The open document's number of pages, or 0 when none is open.</summary>
     public int PageCount { get; private set; }
 
-    /// <summary>The displayed page, or 0 when no document is open.</summary>
+    /// <summary>The current page, or 0 when no document is open.</summary>
     public int CurrentPage => IsDocumentOpen ? _pageNumber : 0;
+
+    /// <summary>The layout the component asked for.</summary>
+    public PdfLayout Layout { get; private set; } = PdfLayout.Continuous;
+
+    /// <summary>
+    /// The pages the viewer has an element for: every page in the continuous layout, and only the current page in the
+    /// single-page layout. Empty while no document is open.
+    /// </summary>
+    public IReadOnlyList<FakePdfPage> Pages => !IsDocumentOpen ? []
+        : Layout == PdfLayout.SinglePage ? [PageAt(_pageNumber)]
+        : [.. Enumerable.Range(1, PageCount).Select(PageAt)];
 
     /// <summary>The size of every page, in the coordinates regions use. US Letter unless a test sets another.</summary>
     public double PageWidth { get; set; } = 612;
@@ -163,7 +181,7 @@ public sealed partial class FakePdfViewer : IViewerBackend
     });
 
     /// <summary>
-    /// Draws a rectangle on the displayed page with the draw tool, and returns the new region's ID. With an
+    /// Draws a rectangle on the current page with the draw tool, and returns the new region's ID. With an
     /// <see cref="TbPdfViewer.OnRegionDrawn"/> handler, the region stays a draft until the handler finishes, and this
     /// completes after that. Unless <see cref="PdfViewerOptions.DrawOverRegions"/> is on, a draw can't start on an
     /// region, because a press there selects it. The fake checks that only for
@@ -357,6 +375,28 @@ public sealed partial class FakePdfViewer : IViewerBackend
     });
 
     /// <summary>
+    /// Scrolls the continuous layout until a page is the current one, as the user does, which mounts it and the pages
+    /// on either side of it. Throws in the single-page layout, where the user turns pages with the toolbar or the
+    /// application's own controls instead.
+    /// </summary>
+    public Task SimulateScrollToPageAsync(int page) => ActAsync(async notifications =>
+    {
+        RequireDocument();
+        if (Layout != PdfLayout.Continuous)
+        {
+            throw new InvalidOperationException(
+                "The single-page layout doesn't scroll from page to page. Turn pages through the controller.");
+        }
+        ArgumentOutOfRangeException.ThrowIfLessThan(page, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(page, PageCount);
+        if (page != _pageNumber)
+        {
+            _pageNumber = page;
+            await notifications.NotifyPageChanged(new PageChangedArgs(page));
+        }
+    });
+
+    /// <summary>
     /// Completes once the component has handled every notification sent so far, including those that the
     /// application's own changes caused, such as a selection that a removed region ended.
     /// </summary>
@@ -376,6 +416,8 @@ public sealed partial class FakePdfViewer : IViewerBackend
         Change(() => _subscriptions = subscriptions);
 
     Task IViewerBackend.SetReadOnlyAsync(bool readOnly) => Change(() => ReadOnly = readOnly);
+
+    Task IViewerBackend.SetLayoutAsync(PdfLayout layout) => Change(() => Layout = layout);
 
     Task IViewerBackend.SetKeyboardScopeAsync(ElementReference? scope) => Change(() => KeyboardScope = scope);
 
@@ -430,7 +472,7 @@ public sealed partial class FakePdfViewer : IViewerBackend
     Task IViewerBackend.ScrollRegionIntoViewAsync(string id, CancellationToken cancellationToken) =>
         CommandAsync(nameof(PdfViewerController.ScrollRegionIntoViewAsync), [id], async notifications =>
         {
-            if (RequireRegion(id).Page is { } page && (_opening || page != _pageNumber))
+            if (RequireRegion(id).Page is { } page && (_opening || !IsMounted(page)))
             {
                 await TurnToAsync(notifications, page, cancellationToken);
             }
@@ -798,14 +840,16 @@ public sealed partial class FakePdfViewer : IViewerBackend
     private PdfRegion RequireRegion(string id) => _regions.GetValueOrDefault(id)
         ?? throw new JSException($"No region with ID \"{id}\" exists.");
 
-    /// <summary>A region the user can point at and act on, on the displayed page.</summary>
+    /// <summary>A region the user can point at and act on, on a mounted page.</summary>
     private PdfRegion RequireReachable(string id)
     {
         var target = _regions.GetValueOrDefault(id)
             ?? throw new InvalidOperationException($"No region with ID \"{id}\" exists.");
         var reason = target switch
         {
-            { Page: { } page } when page != _pageNumber => $"is on page {page}, but page {_pageNumber} is displayed",
+            { Page: { } page } when !IsMounted(page) => Layout == PdfLayout.SinglePage
+                ? $"is on page {page}, but page {_pageNumber} is displayed"
+                : $"is on page {page}, which isn't mounted while page {_pageNumber} is current",
             { Hidden: true } => "is hidden",
             { Selectable: false } => "isn't selectable",
             { EditableWhenReadOnly: false } when ReadOnly => "isn't editable while the viewer is read-only",
@@ -846,7 +890,15 @@ public sealed partial class FakePdfViewer : IViewerBackend
         }
     }
 
-    /// <summary>Whether a region on the displayed page catches a press at a point, with the fill hit area.</summary>
+    /// <summary>
+    /// Whether a page is mounted: the current page, and in the continuous layout the pages on either side of it too.
+    /// </summary>
+    private bool IsMounted(int page) =>
+        Layout == PdfLayout.SinglePage ? page == _pageNumber : Math.Abs(page - _pageNumber) <= 1;
+
+    private FakePdfPage PageAt(int page) => new(page, $"Page {page} of {PageCount}", IsMounted(page));
+
+    /// <summary>Whether a region on the current page catches a press at a point, with the fill hit area.</summary>
     private bool CatchesPress(PdfRegion target, double x, double y) =>
         (target.Page is null || target.Page == _pageNumber) && !target.Hidden && target.Selectable &&
         x >= target.Rect.X && x < target.Rect.X + target.Rect.Width &&

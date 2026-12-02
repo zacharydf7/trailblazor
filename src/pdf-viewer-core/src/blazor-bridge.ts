@@ -4,7 +4,7 @@ import { errorMessage } from "./events.js";
 import type { ChangeOrigin, RegionBatch, RegionUpdate, PageRegion } from "./region-store.js";
 import type { DrawDefaults, ViewerTool } from "./tool.js";
 import type { PdfViewerElement } from "./viewer-element.js";
-import type { ViewerOptions, ZoomSetting } from "./viewer-options.js";
+import type { PageLayout, ViewerOptions, ZoomSetting } from "./viewer-options.js";
 
 /** The part of Blazor's DotNetObjectReference this module needs. */
 interface DotNetReference {
@@ -100,6 +100,8 @@ export class ViewerBridge {
 
   /** Applies options at once, without ending a gesture in progress. */
   configure = (options: ViewerOptions): void => this.#host.configure(options);
+  /** Rebuilds the pages in another layout, keeping the current page. */
+  setLayout = (layout: PageLayout): void => this.#host.configure({ layout });
 
   /**
    * Most commands return as soon as they are accepted, because a large document can outlast the interop call timeout.

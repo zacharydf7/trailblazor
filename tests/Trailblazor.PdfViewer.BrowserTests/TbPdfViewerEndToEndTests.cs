@@ -50,6 +50,9 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
 
     private ILocator TestId(string id) => _page.GetByTestId(id);
 
+    /// <summary>The toolbar's "Page 2 of 3", which isn't a live region: the viewer announces pages itself.</summary>
+    private ILocator PageStatus => _page.Locator(".tb-pdf-page-status");
+
     /// <summary>
     /// The click reaches the viewer through .NET, so wait for its contract to confirm the switch before dragging.
     /// </summary>
@@ -73,7 +76,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
 
         await Expect(_viewer.Page(1).Locator("canvas")).ToBeVisibleAsync();
         await Expect(_viewer.Page(1).Locator(".textLayer")).ToContainTextAsync("Page 1 sample text");
-        await Expect(_page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Page 1 of 3");
+        await Expect(PageStatus).ToHaveTextAsync("Page 1 of 3");
         Assert.Empty(_consoleProblems);
     }
 
@@ -84,7 +87,22 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await OpenAsync(page: 2);
 
         await Expect(_viewer.Page(2).Locator(".textLayer")).ToContainTextAsync("Page 2 sample text");
-        await Expect(_page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Page 2 of 3");
+        await Expect(PageStatus).ToHaveTextAsync("Page 2 of 3");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Scrolling_ShouldChangePageInToolbarAndAnnounceIt_WhenNextPageTakesUpMostOfView(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+
+        await _page.Locator(".tb-pdf-viewport").EvaluateAsync(
+            "viewport => viewport.scrollTop = viewport.querySelector('[data-page-number=\"2\"]').offsetTop - 100");
+
+        await Expect(PageStatus).ToHaveTextAsync("Page 2 of 3");
+        await Expect(_page.Locator(".tb-pdf-announcer")).ToHaveTextAsync("Page 2 of 3");
+        await Expect(_page.GetByRole(AriaRole.Group, new() { Name = "Page 2 of 3", Exact = true }))
+            .ToHaveAttributeAsync("data-mounted", "true");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -96,7 +114,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await _page.GetByRole(AriaRole.Button, new() { Name = "Next page" }).ClickAsync();
 
         await _viewer.WaitForReadyAsync(2);
-        await Expect(_page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Page 2 of 3");
+        await Expect(PageStatus).ToHaveTextAsync("Page 2 of 3");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -588,7 +606,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
 
         // Until the new file starts loading, the old document still counts as ready on page 3, so name page 1.
         await _viewer.WaitForReadyAsync(1);
-        await Expect(_page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Page 1 of 1");
+        await Expect(PageStatus).ToHaveTextAsync("Page 1 of 1");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -629,7 +647,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
 
         await _viewer.WaitForToolAsync(PdfTool.DrawRectangle, "heading");
         await _viewer.WaitForReadyAsync(3);
-        await Expect(_page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Page 3 of 3");
+        await Expect(PageStatus).ToHaveTextAsync("Page 3 of 3");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

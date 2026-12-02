@@ -6,7 +6,10 @@ namespace Trailblazor.PdfViewer.Contract;
 /// </summary>
 public interface IViewerDriver
 {
-    /// <summary>Opens the three-page letter.pdf, with extra query options such as <c>confirmDraw=true</c>.</summary>
+    /// <summary>
+    /// Opens the three-page letter.pdf in the layout the scenario runs in, with extra query options such as
+    /// <c>confirmDraw=true</c>.
+    /// </summary>
     Task OpenAsync(string options = "");
 
     /// <summary>Clicks one of the test host's own controls by its test ID.</summary>
@@ -124,7 +127,13 @@ public static class ViewerContract
         },
     };
 
-    public static TheoryData<string> Names => [.. Scenarios.Keys];
+    /// <summary>Each scenario in each layout.</summary>
+    public static TheoryData<string, PdfLayout> Cases =>
+        [.. Scenarios.Keys.SelectMany(name => Enum.GetValues<PdfLayout>().Select(layout => (name, layout)))];
+
+    /// <summary>The test host's query option for a layout.</summary>
+    public static string LayoutOption(PdfLayout layout) =>
+        layout == PdfLayout.SinglePage ? "layout=single-page" : "layout=continuous";
 
     public static Task RunAsync(string name, IViewerDriver driver) => Scenarios[name](driver);
 

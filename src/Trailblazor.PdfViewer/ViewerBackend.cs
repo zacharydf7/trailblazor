@@ -16,6 +16,8 @@ internal interface IViewerBackend : IAsyncDisposable
 
     Task SetReadOnlyAsync(bool readOnly);
 
+    Task SetLayoutAsync(PdfLayout layout);
+
     /// <summary>An element outside the viewer where the keys that move regions also work, or null for none.</summary>
     Task SetKeyboardScopeAsync(ElementReference? scope);
 
@@ -132,6 +134,8 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     public Task SubscribeAsync(ViewerSubscriptions subscriptions) => SendAsync("subscribe", subscriptions);
 
     public Task SetReadOnlyAsync(bool readOnly) => SendAsync("setReadOnly", readOnly);
+
+    public Task SetLayoutAsync(PdfLayout layout) => SendAsync("setLayout", layout);
 
     public Task SetKeyboardScopeAsync(ElementReference? scope) => SendAsync("setKeyboardScope", scope);
 

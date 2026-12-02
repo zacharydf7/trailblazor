@@ -2,6 +2,7 @@
 
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { TextContent } from "pdfjs-dist/types/src/display/api.js";
+import { canvasSize } from "./canvas-budget.js";
 import type { PageGeometry, Rotation } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
 import { UseCounter } from "./use-counter.js";
@@ -159,10 +160,9 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
     totalScale: (scale) => scale * page.userUnit,
     renderCanvas(canvas, scale, viewRotation, { maximumPixels, hideFormFields }) {
       const target = viewport(scale, viewRotation);
-      const pixelLimit = Math.sqrt(maximumPixels / (target.width * target.height));
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, pixelLimit);
-      canvas.width = Math.floor(target.width * pixelRatio);
-      canvas.height = Math.floor(target.height * pixelRatio);
+      const size = canvasSize(target, window.devicePixelRatio || 1, maximumPixels);
+      canvas.width = size.width;
+      canvas.height = size.height;
       const task = page.render({
         canvas,
         viewport: target,

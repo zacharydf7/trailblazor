@@ -2,7 +2,24 @@ import type { KeyModifier } from "./keyboard-editing.js";
 
 export type ZoomSetting = number | "fit-width" | "fit-page";
 
+/**
+ * How pages are laid out. "continuous" scrolls through every page in one column. "single-page" shows one page at a
+ * time, and the viewer turns pages only when asked to.
+ */
+export type PageLayout = "continuous" | "single-page";
+
 export interface ViewerOptions {
+  /**
+   * How pages are laid out. A change takes effect at once, keeping the current page, and ends any gesture in progress.
+   * Defaults to "continuous".
+   */
+  layout?: PageLayout;
+  /**
+   * How many bytes the pages' canvases may hold together, at four bytes a pixel. Pages out of view keep their canvases
+   * only while they fit, and the farthest are unmounted first. Pages in view always get one, so a few large pages at a
+   * high zoom can take more. A value that isn't a positive number is ignored. Defaults to 192 MiB.
+   */
+  canvasBudget?: number;
   /**
    * The zoom each document opens at. Defaults to fit-width. A change takes effect at once while no document is open,
    * and otherwise when the next one opens. With keepZoom on, the zoom carries over from one document to the next
@@ -77,6 +94,8 @@ export interface ViewerOptions {
 export type ResolvedOptions = Required<ViewerOptions>;
 
 export const defaultOptions: ResolvedOptions = Object.freeze({
+  layout: "continuous",
+  canvasBudget: 192 * 1024 * 1024,
   initialZoom: "fit-width",
   keepZoom: false,
   hideFormFields: false,
@@ -105,6 +124,8 @@ const maximumZoom = 10;
 export function mergeOptions(current: ResolvedOptions, options: ViewerOptions): ResolvedOptions {
   const zoom = options.initialZoom === undefined ? undefined : normalizeZoom(options.initialZoom);
   const merged: ResolvedOptions = {
+    layout: options.layout ?? current.layout,
+    canvasBudget: positive(options.canvasBudget) ?? current.canvasBudget,
     initialZoom: zoom ?? current.initialZoom,
     keepZoom: options.keepZoom ?? current.keepZoom,
     hideFormFields: options.hideFormFields ?? current.hideFormFields,
@@ -129,7 +150,7 @@ export function mergeOptions(current: ResolvedOptions, options: ViewerOptions): 
   return merged;
 }
 
-/** The value, if it's a number an arrow key can step by. */
+/** The value, if it's a positive number. */
 function positive(value: number | undefined): number | undefined {
   return value !== undefined && Number.isFinite(value) && value > 0 ? value : undefined;
 }

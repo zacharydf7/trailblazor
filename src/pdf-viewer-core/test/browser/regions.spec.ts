@@ -1,14 +1,17 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { PdfViewerElement } from "../../src/viewer-element.js";
+import type { PageLayout } from "../../src/viewer-options.js";
 import { expectRectsClose, fixtureUrl, parseRect, Viewer } from "./support.js";
 
 const start = { x: 100, y: 100, width: 200, height: 100 };
 
-async function openViewer(page: import("@playwright/test").Page, fixture = "letter", zoom = 1): Promise<Viewer> {
+async function openViewer(page: import("@playwright/test").Page, fixture = "letter", zoom = 1,
+  layout: PageLayout = "continuous"): Promise<Viewer> {
   const viewer = new Viewer(page);
   viewer.failOnFakeWorker();
   await viewer.goto();
+  await viewer.host.evaluate((element: PdfViewerElement, value) => element.configure({ layout: value }), layout);
   await viewer.open(fixture);
   await viewer.setZoom(zoom);
   return viewer;
@@ -277,7 +280,7 @@ test.describe("drafts", () => {
   });
 
   test("draft_ShouldShowOnlyOnItsPage_WhenPageTurnsAwayAndBack", async ({ page }) => {
-    const viewer = await openViewer(page);
+    const viewer = await openViewer(page, "letter", 1, "single-page");
     await viewer.keepDrawnRegionsAsDrafts();
     const id = await viewer.drawDraft();
     const rect = await viewer.drafts.getAttribute("data-page-rect");
@@ -877,8 +880,8 @@ test.describe("keyboard", () => {
 
     const pageGroup = page.getByRole("group", { name: "Page 1" });
     await expect(pageGroup).toBeFocused();
-    await expect(page.locator(".tb-pdf-regions")).not.toHaveAttribute("role");
-    await expect(page.locator(".tb-pdf-regions")).not.toHaveAttribute("aria-label");
+    await expect(viewer.pageElement(1).locator(".tb-pdf-regions")).not.toHaveAttribute("role");
+    await expect(viewer.pageElement(1).locator(".tb-pdf-regions")).not.toHaveAttribute("aria-label");
     const ring = await pageGroup.evaluate((element) => {
       const computed = getComputedStyle(element, "::after");
       return { style: computed.outlineStyle, offset: parseFloat(computed.outlineOffset) };
@@ -1400,7 +1403,7 @@ test.describe("programmatic changes", () => {
   });
 
   test("regionCount_ShouldTrackPage_WhenRegionsSpanPages", async ({ page }) => {
-    const viewer = await openViewer(page);
+    const viewer = await openViewer(page, "letter", 1, "single-page");
     await viewer.addRegion({ id: "a", page: 1, rect: start });
     await viewer.addRegion({ id: "b", page: 2, rect: start });
 

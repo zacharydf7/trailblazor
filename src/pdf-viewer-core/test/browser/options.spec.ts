@@ -108,7 +108,7 @@ test.describe("busy state", () => {
   });
 
   test("dataBusy_ShouldBeSetAtOnceAndStayUntilNewPageIsReady_WhenTurningPage", async ({ page }) => {
-    const viewer = await openViewer(page, { initialZoom: 1 });
+    const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" });
     const changes = await recordBusy(viewer);
 
     const busyAtOnce = await viewer.host.evaluate((element: PdfViewerElement) => {
@@ -193,7 +193,7 @@ test.describe("zoom and scroll for a new document or page", () => {
   });
 
   test("goToPage_ShouldShowNewPageFromTop_WhenPreviousPageWasScrolled", async ({ page }) => {
-    const viewer = await openViewer(page, { initialZoom: 3 });
+    const viewer = await openViewer(page, { initialZoom: 3, layout: "single-page" });
     const viewport = page.locator(".tb-pdf-viewport");
     await viewport.evaluate((element) => element.scrollTo(200, 600));
 
@@ -228,7 +228,7 @@ test.describe("zoom and scroll for a new document or page", () => {
   });
 
   test("goToPage_ShouldKeepScroll_WhenGivenPageAlreadyShown", async ({ page }) => {
-    const viewer = await openViewer(page, { initialZoom: 3 });
+    const viewer = await openViewer(page, { initialZoom: 3, layout: "single-page" });
     const viewport = page.locator(".tb-pdf-viewport");
     await viewport.evaluate((element) => element.scrollTo(0, 600));
 
@@ -265,7 +265,7 @@ test.describe("fit and center", () => {
   });
 
   test("page_ShouldBeCenteredBothWays_WhenSmallerThanViewer", async ({ page }) => {
-    const viewer = await openViewer(page, { initialZoom: 0.5 });
+    const viewer = await openViewer(page, { initialZoom: 0.5, layout: "single-page" });
 
     const box = (await viewer.pageElement().boundingBox())!;
     const host = (await viewer.host.boundingBox())!;
@@ -718,7 +718,7 @@ test.describe("scrolling a region into view", () => {
   });
 
   test("scrollRegionIntoView_ShouldTurnToRegionPage_WhenRegionIsOnAnotherPage", async ({ page }) => {
-    const viewer = await openViewer(page, { initialZoom: 1 }, "mixed-sizes");
+    const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" }, "mixed-sizes");
     await viewer.addRegion({ id: "b", page: 2, rect: start });
 
     await viewer.host.evaluate((element: PdfViewerElement) => element.scrollRegionIntoView("b"));

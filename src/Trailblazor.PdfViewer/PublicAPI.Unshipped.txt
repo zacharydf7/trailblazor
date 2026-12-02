@@ -187,6 +187,9 @@ Trailblazor.PdfViewer.PdfKeyModifier
 Trailblazor.PdfViewer.PdfKeyModifier.Alt = 1 -> Trailblazor.PdfViewer.PdfKeyModifier
 Trailblazor.PdfViewer.PdfKeyModifier.Control = 0 -> Trailblazor.PdfViewer.PdfKeyModifier
 Trailblazor.PdfViewer.PdfKeyModifier.Meta = 2 -> Trailblazor.PdfViewer.PdfKeyModifier
+Trailblazor.PdfViewer.PdfLayout
+Trailblazor.PdfViewer.PdfLayout.Continuous = 0 -> Trailblazor.PdfViewer.PdfLayout
+Trailblazor.PdfViewer.PdfLayout.SinglePage = 1 -> Trailblazor.PdfViewer.PdfLayout
 Trailblazor.PdfViewer.PdfLength
 Trailblazor.PdfViewer.PdfLength.CssLength.get -> string?
 Trailblazor.PdfViewer.PdfLength.Equals(Trailblazor.PdfViewer.PdfLength other) -> bool
@@ -268,6 +271,8 @@ Trailblazor.PdfViewer.PdfViewerController.SetZoomAsync(Trailblazor.PdfViewer.Pdf
 Trailblazor.PdfViewer.PdfViewerController.StateChanged -> System.Action?
 Trailblazor.PdfViewer.PdfViewerOptions
 Trailblazor.PdfViewer.PdfViewerOptions.<Clone>$() -> Trailblazor.PdfViewer.PdfViewerOptions!
+Trailblazor.PdfViewer.PdfViewerOptions.CanvasBudget.get -> long
+Trailblazor.PdfViewer.PdfViewerOptions.CanvasBudget.init -> void
 Trailblazor.PdfViewer.PdfViewerOptions.ClearSelectionOnOutsidePress.get -> bool
 Trailblazor.PdfViewer.PdfViewerOptions.ClearSelectionOnOutsidePress.init -> void
 Trailblazor.PdfViewer.PdfViewerOptions.Coordinates.get -> Trailblazor.PdfViewer.PdfCoordinates
@@ -361,6 +366,8 @@ Trailblazor.PdfViewer.TbPdfViewer.InitialPage.get -> int
 Trailblazor.PdfViewer.TbPdfViewer.InitialPage.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.KeyboardScope.get -> Microsoft.AspNetCore.Components.ElementReference?
 Trailblazor.PdfViewer.TbPdfViewer.KeyboardScope.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.Layout.get -> Trailblazor.PdfViewer.PdfLayout
+Trailblazor.PdfViewer.TbPdfViewer.Layout.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.OnDeleteRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.DeleteRequestedArgs!>
 Trailblazor.PdfViewer.TbPdfViewer.OnDeleteRequested.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.OnDocumentLoaded.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.DocumentLoadedArgs!>

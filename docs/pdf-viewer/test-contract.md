@@ -4,10 +4,34 @@ The viewer's DOM is part of its public API. These attributes aren't stripped fro
 what ships. Wait on them instead of using timers, and use them from any test framework.
 
 Everything sits inside `<tb-pdf-viewer>`, in the light DOM, so ordinary selectors reach it. The viewer is an ARIA region
-named "PDF viewer" unless the application gives it `aria-label` or `aria-labelledby`, and each page is a group named
-"Page 2" or similar, so `getByRole("region", { name: "PDF viewer" })` and `getByRole("group", { name: "Page 2" })` find
-them. The viewer's scrolling area, `.tb-pdf-viewport`, is a tab stop, so keyboard users can scroll a zoomed page with
-the arrow keys.
+named "PDF viewer" unless the application gives it `aria-label` or `aria-labelledby`, and each page is a group named for
+its place in the document, such as "Page 2 of 12", so `getByRole("region", { name: "PDF viewer" })` and
+`getByRole("group", { name: "Page 2 of 12" })` find them. The viewer's scrolling area, `.tb-pdf-viewport`, is a tab
+stop, so keyboard users can scroll through the pages with the arrow keys.
+
+## Layouts
+
+The viewer lays pages out in one of two ways, which the `layout` option sets and `data-layout` reports:
+
+- **Continuous**, the default. Every page has a `.tb-pdf-page` element, in one column the user scrolls through, but only
+  the pages near the view are *mounted*: they hold the page's canvas, its text layer and its regions. The others are
+  empty placeholders of the page's size, with `data-mounted="false"`. A page's size is known once it has been loaded;
+  until then a placeholder takes the size of the page the viewer opened or switched layout on. The current page
+  follows the scrolling: it stays current while all of it is in view, and otherwise the page that takes up most of
+  the view becomes current. A viewer that's hidden, such as in an inactive tab, keeps its place in the document, and
+  a page turned to meanwhile is at the top of the view once it's shown again.
+- **Single page**. Only the current page has an element, and it's always mounted. The viewer turns pages only when asked
+  to, with `goToPage`.
+
+Each change of the current page is announced in `.tb-pdf-announcer`, a polite ARIA live region, as "Page 3 of 12". A
+page turned to is announced at once, and a page the user scrolls to only once scrolling has rested on it for a quarter
+of a second, so dragging the scrollbar across many pages announces only the last.
+
+In the continuous layout, pages out of view keep their canvases only while all the canvases fit the `canvasBudget`
+option, a number of bytes counting four a pixel, and the farthest are unmounted first. Pages in view always get one, so
+a few large pages at a high zoom can take more. A page holding focus, such as one with a focused region, stays mounted
+however far it scrolls. One canvas never has more than about 33 million pixels, or 16.7 million on iPhone and iPad,
+beyond which browsers draw a blank canvas; the page is painted less sharply instead.
 
 ## Viewer: `tb-pdf-viewer`
 
@@ -16,9 +40,11 @@ the arrow keys.
 | `data-document-state` | `idle`, `loading`, `ready`, `error` |
 | `data-error-code` | Present only in the `error` state: `invalid-pdf`, `network`, `password-required`, `password-incorrect`, `unknown` |
 | `data-page-count` | Number of pages, once the document is open |
-| `data-current-page` | The displayed page, starting at 1 |
+| `data-current-page` | The current page, starting at 1. In the continuous layout it changes as the user scrolls |
+| `data-layout` | `continuous` or `single-page` |
+| `data-canvas-bytes` | The bytes the pages' canvases hold, at four a pixel, including a canvas being painted |
 | `data-zoom` | The zoom being displayed or rendered, with 1 meaning 100%. Absent until a page has been sized. The element's `zoom` property gives the same number |
-| `data-busy` | Present while a document is loading, a page turn is under way, or the page shown is rendering or extracting its text, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
+| `data-busy` | Present while a document is loading, a page turn is under way, a page is being fetched to mount, or a mounted page is rendering or extracting its text, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
 | `data-tool` | `select`, `draw-rect`, `none`. Unless the `drawOverRegions` option is on, `draw-rect` treats regions as `select` does: a press on a region selects it and a drag moves it. Only a press elsewhere on the page draws. `draw-rect` shows no resize handles |
 | `data-tool-kind` | The kind the draw tool gives its regions. Present only while the draw tool is chosen with a kind |
 | `data-readonly` | `true` while the user is kept from selecting, drawing and editing regions, otherwise `false`. `data-tool` keeps showing the chosen tool meanwhile |
@@ -31,12 +57,15 @@ the arrow keys.
 | Attribute | Values |
 |---|---|
 | `data-page-number` | The page number, starting at 1 |
-| `data-page-state` | `pending` (no size to fit yet, usually because the viewer is hidden), `rendering`, `rendered`, `error` |
+| `data-mounted` | `true` while the page's canvas, text and regions are in the DOM, `false` for a placeholder. The single-page layout's page is always mounted |
+| `data-page-state` | `pending` (no size to fit yet, usually because the viewer is hidden), `rendering`, `rendered`, `error`. On a placeholder, only `error`, for a page that couldn't be loaded |
 | `data-text-state` | `pending`, `ready`, `error` |
 | `data-render-scale` | The zoom of the last finished render |
 | `data-rotation` | Total clockwise rotation, including the page's own |
 | `data-page-width`, `data-page-height` | Size in the coordinates regions use: unrotated in `page` coordinates, as displayed in `display` coordinates |
 | `data-region-count` | Number of regions on this page |
+
+Apart from `data-page-number`, `data-mounted` and an `error` page state, these appear only while the page is mounted.
 
 Text can take seconds to extract on some documents and doesn't hold up painting, so `data-page-state` can be `rendered`
 while `data-text-state` is still `pending`. Zooming or rotating a finished page leaves `data-text-state` at `ready`.
@@ -67,10 +96,13 @@ without a label is named "Region 3 on page 2" or similar, with a number no other
 gets which number depends on the order regions were shown, so use `data-region-id` for identity, as names can also be
 localized or repeated.
 
-Regions appear only for the displayed page. A region whose `page` is `null` appears on whichever page is displayed, at
-the same coordinates, and is clipped where that page is smaller than its rectangle. To read any region in the document,
-call `getRegion(id)` or `getRegions()` on the element. `data-region-count` gives the number on the displayed page. The
-regions these return are frozen, so change one with `updateRegion`.
+Regions appear only on mounted pages. A region whose `page` is `null` appears on the current page, at the same
+coordinates, and is clipped where that page is smaller than its rectangle. If one of these regions has focus when the
+user scrolls to another page, they all stay on the page they're on until focus leaves them, so scrolling doesn't take
+focus away. To read any region in the document, mounted or not, call `getRegion(id)` or `getRegions()` on the
+element. `data-region-count` gives the number on a mounted page. The regions these return are frozen, so change one
+with `updateRegion`. `scrollRegionIntoView(id)` scrolls only as far as it takes to show a region, and first turns to
+its page if that isn't mounted.
 
 To set up a test's regions in one step, call `setRegions(list)`, which makes the list the only regions, or
 `applyRegions({ upsert, remove })`, which adds or replaces some and removes others. Either one raises at most one
@@ -127,7 +159,7 @@ pointer during a draw looks the same.
 A draft is visible, but it isn't a region. It has no `data-region-id`, isn't counted in `data-region-count`, isn't
 returned by `getRegions()`, and can't be selected, moved or resized. Because it carries its draw tool's
 `data-region-kind`, a selector on that attribute alone matches drafts too; add `[data-region-id]` to match only regions.
-Like a region, it appears only while its page is displayed.
+Like a region, it appears only while its page is mounted.
 
 `commitDraft(id)` on the element adds the draft as a region and reports it as a change the user made.
 `discardDraft(id)` drops it. Each returns whether there was such a draft. Adding a region with a draft's ID, through
@@ -148,10 +180,10 @@ rotation, and are scaled by its UserUnit. A rectangle keeps its numbers when the
 the content.
 
 Three methods on the element give geometry without reading attributes. `getPageInfo(page)` resolves to
-`{ page, label, width, height, rotation }` for any page, displayed or not. The size is in the coordinates regions use,
+`{ page, label, width, height, rotation }` for any page, mounted or not. The size is in the coordinates regions use,
 and `label` is the page's label, or `null` if the document defines none. `pageToClient(page, { x, y })` returns where a
-point on the displayed page is in the browser viewport, as `clientX` and `clientY` would report it, or `undefined` for a
-page that isn't displayed. Use it to aim the real mouse at page coordinates. `clientToPage(page, { x, y })` does the
+point on a mounted page is in the browser viewport, as `clientX` and `clientY` would report it, or `undefined` for a
+page that isn't mounted. Use it to aim the real mouse at page coordinates. `clientToPage(page, { x, y })` does the
 reverse: it turns a viewport position, such as a corner of an element's bounding box, into the coordinates regions use.
 
 ## Events
@@ -162,7 +194,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 |---|---|
 | `tb-pdf-document-loaded` | `{ pageCount, pageLabels }`, where `pageLabels` has each page's label in page order, or is `null` if the document defines none |
 | `tb-pdf-page-rendered` | `{ page, scale }` |
-| `tb-pdf-page-change` | `{ page }` |
+| `tb-pdf-page-change` | `{ page }`, when the current page changes, whether a page turn or the user's scrolling changed it |
 | `tb-pdf-region-drawn` | `{ region }`, the region the user finished drawing, with the draw tool's defaults applied. It's raised before the region is added, and it can be canceled. Unless a listener calls `preventDefault()`, the region is added at once and `tb-pdf-regions-changed` follows. A listener that cancels it keeps the region as a draft, and commits or discards it later |
 | `tb-pdf-delete-requested` | `{ region }`, the region the user pressed Delete on. It can be canceled. Unless a listener calls `preventDefault()`, the region is removed at once and `tb-pdf-regions-changed` follows. A listener that cancels it decides for itself, and removes the region if it agrees. The Blazor component cancels it whenever `OnDeleteRequested` has a handler. A locked region raises nothing |
 | `tb-pdf-regions-changed` | `{ sequence, origin, added, updated, removed }`, where `origin` is `user` or `api`. One event reports one change, however many regions it touched. `added` and `removed` list regions, the removed ones as they were. `updated` lists `{ region, previous, gesture }`, where `previous` is the region before the change. `gesture` is set when the user changed the rectangle: `move` for dragging the region, `resize` for dragging a handle or a run of arrow keys with the move modifier and Shift, `nudge` for a run of arrow keys with the move modifier or a call to `moveRegionBy` |
@@ -176,6 +208,9 @@ selection, so it tells which of two events is newer.
 
 - **Don't retry.** The viewer's own suites run without test-level retries, and yours can too if they wait on the
   attributes above.
+- **Bring a page in before acting on it.** In the continuous layout, a page far from the view has no canvas, text or
+  regions. Call `goToPage(n)` or `scrollRegionIntoView(id)` to bring the page in, then wait for the page as usual. A
+  test written for one page at a time can set the `single-page` layout instead.
 - **Wait for the tool.** On Blazor Server, a button that switches tools goes through the circuit, so a drag that starts
   at once can begin with the old tool. Wait for `data-tool` to show the new value first, and `data-tool-kind` when draw
   tools differ only in kind. The same goes for `ReadOnly` and `data-readonly`.

@@ -14,4 +14,4 @@ export type { KeyModifier } from "./keyboard-editing.js";
 export type { BorderStyle, ChangeOrigin, EditGesture, NewPageRegion, RegionBatch, RegionPatch, RegionsChanged,
   RegionStyle, RegionUpdate, PageRegion, SelectionChanged } from "./region-store.js";
 export type { DrawDefaults, ViewerTool } from "./tool.js";
-export type { ViewerOptions, ZoomSetting } from "./viewer-options.js";
+export type { PageLayout, ViewerOptions, ZoomSetting } from "./viewer-options.js";

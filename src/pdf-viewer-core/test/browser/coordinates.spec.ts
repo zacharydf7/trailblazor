@@ -164,7 +164,7 @@ test("clientToPage_ShouldGiveRegionCorner_WhenGivenWhereItIsShown", async ({ pag
 });
 
 test("clientToPage_ShouldReturnUndefined_WhenPageIsNotDisplayed", async ({ page }) => {
-  const viewer = await openViewer(page, { initialZoom: 1 });
+  const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" });
 
   const point = await viewer.host.evaluate((element: PdfViewerElement) => element.clientToPage(2, { x: 0, y: 0 }));
 
@@ -172,7 +172,7 @@ test("clientToPage_ShouldReturnUndefined_WhenPageIsNotDisplayed", async ({ page 
 });
 
 test("pageToClient_ShouldReturnUndefined_WhenPageIsNotDisplayed", async ({ page }) => {
-  const viewer = await openViewer(page, { initialZoom: 1 });
+  const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" });
 
   const point = await viewer.host.evaluate((element: PdfViewerElement) => element.pageToClient(2, { x: 0, y: 0 }));
 

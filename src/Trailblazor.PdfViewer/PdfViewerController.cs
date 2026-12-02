@@ -19,7 +19,10 @@ public sealed class PdfViewerController
     /// <summary>The open document's number of pages, or 0 when none is open.</summary>
     public int PageCount { get; private set; }
 
-    /// <summary>The displayed page, or 0 when no document is open.</summary>
+    /// <summary>
+    /// The current page, or 0 when no document is open. In the continuous layout, it follows the user's scrolling: it
+    /// stays current while all of it is in view, and otherwise the page that takes up most of the view becomes current.
+    /// </summary>
     public int CurrentPage { get; private set; }
 
     /// <summary>
@@ -28,8 +31,9 @@ public sealed class PdfViewerController
     public event Action? StateChanged;
 
     /// <summary>
-    /// Completes once the page is shown, or once the turn has failed or another has replaced it. While a document is
-    /// opening, it opens on this page instead of <see cref="TbPdfViewer.InitialPage"/>. Failures are reported through
+    /// Completes once the page is shown, or once the turn has failed or another has replaced it. In the continuous
+    /// layout, the page's top is scrolled to the top of the view. While a document is opening, it opens on this page
+    /// instead of <see cref="TbPdfViewer.InitialPage"/>. Failures are reported through
     /// <see cref="TbPdfViewer.OnError"/>. Canceling stops the wait, not the page turn.
     /// </summary>
     public Task GoToPageAsync(int page, CancellationToken cancellationToken = default) =>
@@ -61,7 +65,7 @@ public sealed class PdfViewerController
     }
 
     /// <summary>
-    /// Turns to a region's page if it isn't displayed, then scrolls only as far as it takes to show the region.
+    /// Turns to a region's page if it isn't mounted, then scrolls only as far as it takes to show the region.
     /// Completes once it's in view. Canceling stops the wait, not the scrolling.
     /// </summary>
     public Task ScrollRegionIntoViewAsync(string id, CancellationToken cancellationToken = default) =>
@@ -76,7 +80,7 @@ public sealed class PdfViewerController
     public Task AnnounceAsync(string message) => SendAsync(backend => backend.AnnounceAsync(message));
 
     /// <summary>
-    /// A page's label, and its size and rotation in the coordinates regions use, whether or not it's displayed.
+    /// A page's label, and its size and rotation in the coordinates regions use, whether or not it's mounted.
     /// </summary>
     public Task<PageInfo> GetPageInfoAsync(int page, CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.GetPageInfoAsync(page, cancellationToken), cancellationToken);

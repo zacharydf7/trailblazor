@@ -1,3 +1,5 @@
+import type { BudgetedPage } from "./canvas-budget.js";
+import { pagesToEvict } from "./canvas-budget.js";
 import { DocumentSession } from "./document-session.js";
 import type { DocumentSource, EngineDocument, EnginePage } from "./engine.js";
 import { DocumentError, openDocument } from "./engine.js";
@@ -9,12 +11,17 @@ import { InteractionController } from "./interaction-controller.js";
 import type { NewPageRegion, RegionBatch, RegionPatch, RegionsChanged, PageRegion, SelectionChanged }
   from "./region-store.js";
 import { checkAppDataKeys, RegionStore } from "./region-store.js";
-import { PageView } from "./page-view.js";
+import { createPageElement, PageColumn } from "./page-column.js";
+import type { PageDisplay } from "./page-view.js";
+import { canvasBytesAt, PageView } from "./page-view.js";
+import { RenderQueue } from "./render-queue.js";
 import type { DrawDefaults, ToolOptions, ViewerTool } from "./tool.js";
 import { commitRect } from "./tool.js";
 import type { ResolvedOptions, ViewerOptions, ZoomSetting } from "./viewer-options.js";
 import { defaultOptions, mergeOptions, needsRepaint, normalizeZoom } from "./viewer-options.js";
 
+/** How long scrolling has to rest on a page before it's announced, in milliseconds. */
+const pageAnnouncementDelay = 250;
 /** How fast Ctrl+wheel zooms, as a power of the wheel distance. A wheel notch of 100 changes zoom by about 22%. */
 const wheelZoomRate = 0.002;
 const stylesUrl = new URL("./tb-pdf-viewer.css", import.meta.url).href;
@@ -56,8 +63,27 @@ export class PdfViewerElement extends HTMLElement {
   #controller: InteractionController | undefined;
   #resizeObserver: ResizeObserver | undefined;
   #session: DocumentSession | undefined;
-  /** The displayed page. This viewer shows one page at a time. */
-  #view: PageView | undefined;
+  /** The mounted pages. The single-page layout mounts only the page it shows. */
+  readonly #views = new Map<number, PageView>();
+  /** The continuous layout's pages, once the document has opened in it. */
+  #column: PageColumn | undefined;
+  /** Pages being fetched to mount, each with the bytes its canvas is expected to take and its mounting and painting. */
+  readonly #mounting = new Map<number, { bytes: number; done: Promise<void> }>();
+  /** Pages that failed to load since they came near the view. They're fetched again only once they've left it. */
+  readonly #failedPages = new Set<number>();
+  /** Paints one page at a time, nearest the view first. */
+  readonly #paints = new RenderQueue<PageView>();
+  /** The page whose size the continuous layout's pages take until their own is known. */
+  #fallbackPage = 1;
+  /** The frame that will catch up with scrolling. */
+  #scrollFrame: number | undefined;
+  /**
+   * The page that shows the regions not tied to a page: the current page, except while focus is on one of those regions
+   * on another page, which keeps them there until focus leaves.
+   */
+  #unassignedPage = 1;
+  /** The timer that announces a page scrolled to, once scrolling has stopped on it. */
+  #pageAnnouncement: ReturnType<typeof setTimeout> | undefined;
   /** Stands for the latest open() or close(). An open that finds another here has been replaced. */
   #openAttempt = {};
   /** The latest open(), so commands sent while its document loads can wait for it. close() forgets it. */
@@ -76,7 +102,7 @@ export class PdfViewerElement extends HTMLElement {
   #drawDefaults: DrawDefaults = {};
   #readOnly = false;
   #keyboardScope: Element | null = null;
-  /** How many page turns are under way, from fetching the page until it has rendered. */
+  /** How many page turns are under way, from fetching or scrolling to the page until it has rendered. */
   #turns = 0;
   /** Where screen readers hear about changes they can't otherwise perceive, such as a region moved with a key. */
   #announcer: HTMLElement | undefined;
@@ -106,9 +132,11 @@ export class PdfViewerElement extends HTMLElement {
     this.dataset.regionHitArea = this.#options.regionHitArea;
     this.dataset.selectedRegion = "";
     this.dataset.lastChange = "0";
+    this.dataset.layout = this.#options.layout;
+    this.dataset.canvasBytes = "0";
     this.#viewport = document.createElement("div");
     this.#viewport.className = "tb-pdf-viewport";
-    // A tab stop, so keyboard users can scroll a page that's zoomed past the viewer with the arrow keys.
+    // A tab stop, so keyboard users can scroll through the pages with the arrow keys.
     this.#viewport.tabIndex = 0;
     this.#announcer = document.createElement("div");
     this.#announcer.className = "tb-pdf-announcer";
@@ -118,6 +146,13 @@ export class PdfViewerElement extends HTMLElement {
     this.#resizeObserver.observe(this.#viewport);
     // Not passive, because it has to stop the browser from zooming the whole page.
     this.#viewport.addEventListener("wheel", (event) => this.#onWheel(event), { passive: false });
+    this.#viewport.addEventListener("scroll", () => this.#onScroll(), { passive: true });
+    // Once focus has settled elsewhere, the regions not tied to a page can follow the current page again.
+    this.#viewport.addEventListener("focusout", () => setTimeout(() => {
+      this.#placeUnassigned(true);
+      // The page that held focus may now be one the budget gives up.
+      this.#updateMounts();
+    }));
     this.#controller = new InteractionController(this.#viewport, this.#store, toolOptions(this.#options), {
       requestDelete: (id) => this.#onDeleteRequested(id),
       announceEdit: (id, rect, resized) => this.#announceEdit(id, rect, resized),
@@ -129,8 +164,9 @@ export class PdfViewerElement extends HTMLElement {
 
   /**
    * Applies the options given. Any left out keep their current values. They take effect at once without ending a
-   * gesture, and the page repaints only for options that change how it's painted or measured. A new initial zoom takes
-   * effect at once while no document is open, and otherwise when the next document opens, unless keepZoom is on.
+   * gesture, except a new layout, which rebuilds the pages, keeping the current page. Pages repaint only for options
+   * that change how they're painted or measured. A new initial zoom takes effect at once while no document is open,
+   * and otherwise when the next document opens, unless keepZoom is on.
    */
   configure(options: ViewerOptions): void {
     const before = this.#options;
@@ -139,11 +175,16 @@ export class PdfViewerElement extends HTMLElement {
       this.#zoom = after.initialZoom;
     }
     this.dataset.regionHitArea = after.regionHitArea;
+    this.dataset.layout = after.layout;
     if (this.#controller !== undefined) {
       this.#controller.options = toolOptions(after);
     }
-    if (needsRepaint(before, after)) {
-      void this.#renderCurrentPage();
+    if (after.layout !== before.layout) {
+      void this.#changeLayout();
+    } else if (needsRepaint(before, after)) {
+      void this.#relayout();
+    } else if (after.canvasBudget !== before.canvasBudget) {
+      this.#updateMounts();
     }
   }
 
@@ -174,7 +215,10 @@ export class PdfViewerElement extends HTMLElement {
     }
   }
 
-  /** The displayed page, or 0 when no document is open. */
+  /**
+   * The current page, or 0 when no document is open. In the continuous layout, it stays current while all of it is in
+   * view, and otherwise the page that takes up most of the view becomes current.
+   */
   get currentPage(): number {
     return this.#session === undefined ? 0 : this.#pageNumber;
   }
@@ -283,8 +327,8 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   /**
-   * Turns to a page, and resolves once it's shown. While a document is opening, it opens on this page instead, and this
-   * resolves once that document is shown.
+   * Turns to a page, and resolves once it's shown. In the continuous layout, that scrolls its top to the top of the
+   * view. While a document is opening, it opens on this page instead, and this resolves once that document is shown.
    */
   async goToPage(pageNumber: number): Promise<void> {
     if (this.#session === undefined && this.#opening !== undefined) {
@@ -294,7 +338,7 @@ export class PdfViewerElement extends HTMLElement {
       const target = clampPage(pageNumber, this.#session.pageCount);
       // Showing the page again would rebuild it and take focus from the region the user is on. While any turn is under
       // way, the request goes ahead and replaces that turn, so the page asked for is the one that ends up shown.
-      if (target === this.#view?.pageNumber && this.#turns === 0) {
+      if (this.#options.layout === "single-page" && this.#views.has(target) && this.#turns === 0) {
         return;
       }
       await this.#showPage(this.#session, target);
@@ -329,13 +373,13 @@ export class PdfViewerElement extends HTMLElement {
     }
   }
 
-  /** Turns to a region's page if it isn't displayed, then scrolls only as far as it takes to show the region. */
+  /** Turns to a region's page if it isn't mounted, then scrolls only as far as it takes to show the region. */
   async scrollRegionIntoView(id: string): Promise<void> {
     const region = this.#requireRegion(id);
-    if (region.page !== null && region.page !== this.#view?.pageNumber) {
+    if (region.page !== null && !this.#views.has(region.page)) {
       await this.goToPage(region.page);
     }
-    this.#view?.regions.scrollIntoView(id);
+    this.#viewShowing(id)?.regions.scrollIntoView(id);
   }
 
   /** Sets the zoom. A number that isn't finite is ignored, since there's no page size it could produce. */
@@ -343,14 +387,14 @@ export class PdfViewerElement extends HTMLElement {
     const normalized = normalizeZoom(zoom);
     if (normalized !== undefined) {
       this.#zoom = normalized;
-      await this.#renderCurrentPage();
+      await this.#relayout();
     }
   }
 
   /** Sets the viewing rotation, which is added to any rotation the page already has. */
   async setRotation(degrees: number): Promise<void> {
     this.#rotation = normalizeRotation(degrees);
-    await this.#renderCurrentPage();
+    await this.#relayout();
   }
 
   /**
@@ -361,9 +405,7 @@ export class PdfViewerElement extends HTMLElement {
   async setPageRotation(pageNumber: number, degrees: number | null): Promise<void> {
     const rotation = degrees === null ? null : normalizeRotation(degrees);
     (await this.#openedSession())?.setPageRotation(pageNumber, rotation);
-    if (pageNumber === this.#pageNumber) {
-      await this.#renderCurrentPage();
-    }
+    await this.#relayout();
   }
 
   /** The original document's bytes. For a URL source, this fetches whatever hasn't been fetched yet. */
@@ -467,7 +509,7 @@ export class PdfViewerElement extends HTMLElement {
     this.#store.select(ids, "api");
   }
 
-  /** Reads any region, including those on pages that are not displayed and so have no element. */
+  /** Reads any region, including those on pages that aren't mounted and so have no element. */
   getRegion(id: string): PageRegion | undefined {
     return this.#store.get(id);
   }
@@ -476,7 +518,7 @@ export class PdfViewerElement extends HTMLElement {
     return this.#store.all();
   }
 
-  /** A page's label, and its size and rotation in the coordinates regions use, whether or not it's displayed. */
+  /** A page's label, and its size and rotation in the coordinates regions use, whether or not it's mounted. */
   async getPageInfo(pageNumber: number): Promise<PageInfo> {
     const session = await this.#requireSession();
     if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > session.pageCount) {
@@ -494,8 +536,8 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   /**
-   * Where a point on the displayed page is in the browser viewport, in the coordinates of clientX and clientY. Returns
-   * undefined unless that page is the one displayed.
+   * Where a point on a mounted page is in the browser viewport, in the coordinates of clientX and clientY. Returns
+   * undefined for a page that isn't mounted.
    */
   pageToClient(pageNumber: number, point: Point): Point | undefined {
     const shown = this.#shownPage(pageNumber);
@@ -511,8 +553,8 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   /**
-   * Where a point in the browser viewport is on the displayed page, in the coordinates regions use. This reverses
-   * `pageToClient`. Returns undefined unless that page is the one displayed.
+   * Where a point in the browser viewport is on a mounted page, in the coordinates regions use. This reverses
+   * `pageToClient`. Returns undefined for a page that isn't mounted.
    */
   clientToPage(pageNumber: number, point: Point): Point | undefined {
     const shown = this.#shownPage(pageNumber);
@@ -526,10 +568,10 @@ export class PdfViewerElement extends HTMLElement {
     });
   }
 
-  /** The displayed page's geometry and where it is on screen, or undefined unless the page is the one displayed. */
+  /** A mounted page's geometry and where it is on screen, or undefined for a page that isn't mounted. */
   #shownPage(pageNumber: number): { geometry: PageGeometry; size: Size; bounds: DOMRect } | undefined {
-    const view = this.#view;
-    if (view === undefined || this.#session === undefined || pageNumber !== view.pageNumber) {
+    const view = this.#views.get(pageNumber);
+    if (view === undefined || this.#session === undefined) {
       return undefined;
     }
     const geometry = this.#viewGeometry(this.#session, view);
@@ -550,6 +592,17 @@ export class PdfViewerElement extends HTMLElement {
 
   async #turnTo(session: DocumentSession, pageNumber: number, previousPage: number): Promise<void> {
     const navigation = this.#navigation = {};
+    const continuous = this.#options.layout === "continuous";
+    if (continuous && this.#column !== undefined) {
+      // A page the document can't have fails as it would to load, keeping the pages on screen.
+      if (!Number.isInteger(pageNumber)) {
+        this.#emitError("page", new RangeError(`Page must be a whole number, but was ${pageNumber}.`));
+        return;
+      }
+      this.#column.scrollToPage(pageNumber);
+      await this.#arriveAt(pageNumber, previousPage);
+      return;
+    }
     let page: EnginePage;
     try {
       page = await session.getPage(pageNumber);
@@ -563,34 +616,103 @@ export class PdfViewerElement extends HTMLElement {
       page.release();
       return;
     }
-    const changed = previousPage !== pageNumber;
-    this.#pageNumber = pageNumber;
-    this.dataset.currentPage = String(pageNumber);
-    const geometry = this.#regionGeometry(page, session.viewRotation(page, pageNumber, this.#rotation));
-    const view = new PageView(pageNumber, page, geometry, this.#store, this.#controller!.presentation, {
-      onRendered: (scale) => this.#emit("tb-pdf-page-rendered", { page: pageNumber, scale }),
-      onRenderError: (error) => this.#emitError("render", error),
-      onBusyChanged: () => this.#updateBusy(),
-    });
-    this.#replaceView(view);
-    this.#viewport!.replaceChildren(view.element);
+    this.#clearPages();
+    this.#setCurrentPage(pageNumber);
+    if (continuous) {
+      // Pages whose size isn't known yet take the size of this one.
+      this.#fallbackPage = pageNumber;
+      const column = this.#column = new PageColumn(this.#viewport!, session.pageCount);
+      this.#viewport!.replaceChildren(column.element);
+      this.#mountView(column.pageElement(pageNumber), page);
+      // Before the layout, which scrolls there, or once the viewer is laid out if it's hidden.
+      column.scrollToPage(pageNumber);
+      this.#applyLayout();
+      await this.#arriveAt(pageNumber, previousPage);
+      return;
+    }
+    const element = createPageElement(pageNumber, session.pageCount);
+    this.#viewport!.replaceChildren(element);
+    this.#mountView(element, page);
     // Another page starts at its top left, rather than where the last one was scrolled to. A new document already does,
     // because closing the last one emptied the viewport.
-    if (changed) {
+    if (previousPage !== pageNumber) {
       this.#viewport!.scrollTop = 0;
       this.#viewport!.scrollLeft = 0;
     }
-    const rendered = this.#renderCurrentPage();
+    const rendered = this.#relayout();
     // Listeners hear about the page before it finishes painting, so they can replace its regions without waiting.
-    if (changed) {
-      this.#emit("tb-pdf-page-change", { page: pageNumber });
+    if (previousPage !== pageNumber) {
+      this.#pageChanged(pageNumber);
     }
     await rendered;
   }
 
-  /** A document that can't show its first page has failed and closes. Otherwise the page already on screen stays there. */
+  /**
+   * Makes a page of the continuous layout the current one once the view has scrolled to it, and resolves once it has
+   * painted. Listeners hear about the page before it finishes painting, so they can replace its regions without
+   * waiting.
+   */
+  async #arriveAt(pageNumber: number, previousPage: number): Promise<void> {
+    this.#setCurrentPage(pageNumber);
+    this.#updateMounts();
+    if (previousPage !== pageNumber) {
+      this.#pageChanged(pageNumber);
+    }
+    await this.#whenPainted(pageNumber);
+  }
+
+  /**
+   * Makes a page the current one, which is the page that shows the regions not tied to a page. When the user scrolled
+   * there, those regions stay where they are while one of them has focus.
+   */
+  #setCurrentPage(pageNumber: number, scrolled = false): void {
+    this.#pageNumber = pageNumber;
+    this.dataset.currentPage = String(pageNumber);
+    this.#placeUnassigned(scrolled);
+  }
+
+  /**
+   * Moves the regions not tied to a page to the current page, unless asked to keep them while one of them has focus on
+   * the page they're on, since moving it would take focus away.
+   */
+  #placeUnassigned(keepFocused: boolean): void {
+    const holder = this.#views.get(this.#unassignedPage);
+    const current = this.#views.get(this.#pageNumber);
+    if (holder === current) {
+      this.#unassignedPage = this.#pageNumber;
+      return;
+    }
+    const focused = keepFocused ? holder?.regions.targetOf(document.activeElement) : undefined;
+    if (focused?.kind === "region" && this.#store.get(focused.id)?.page === null) {
+      return;
+    }
+    if (holder !== undefined) {
+      holder.regions.showsUnassigned = false;
+    }
+    this.#unassignedPage = this.#pageNumber;
+    if (current !== undefined) {
+      current.regions.showsUnassigned = true;
+    }
+  }
+
+  /**
+   * Tells listeners that the current page has changed, and screen reader users too. A page the user scrolls to is
+   * announced only once scrolling has rested on it, so dragging the scrollbar across many pages announces one.
+   */
+  #pageChanged(pageNumber: number, scrolled = false): void {
+    this.#emit("tb-pdf-page-change", { page: pageNumber });
+    clearTimeout(this.#pageAnnouncement);
+    const announcePage = () => this.announce(`Page ${this.#pageNumber} of ${this.#session!.pageCount}`);
+    if (scrolled) {
+      this.#pageAnnouncement = setTimeout(announcePage, pageAnnouncementDelay);
+    } else {
+      announcePage();
+    }
+  }
+
+  /** A document that can't show its first page has failed and closes. Otherwise the pages already on screen stay. */
   async #onPageFailed(error: unknown): Promise<void> {
-    if (this.#view !== undefined) {
+    if (this.#views.size > 0) {
       this.#emitError("page", error);
       return;
     }
@@ -599,6 +721,227 @@ export class PdfViewerElement extends HTMLElement {
     if (attempt === this.#openAttempt) {
       this.#fail(error);
     }
+  }
+
+  /** Mounts a fetched page in its element. The caller shows and paints it once the layout has a zoom for it. */
+  #mountView(element: HTMLElement, page: EnginePage): PageView {
+    const session = this.#session!;
+    const pageNumber = Number(element.dataset.pageNumber);
+    const geometry = this.#regionGeometry(page, session.viewRotation(page, pageNumber, this.#rotation));
+    const view = new PageView(element, pageNumber, page, geometry, this.#store, this.#controller!.presentation,
+      pageNumber === this.#unassignedPage, {
+        onRendered: (scale) => this.#emit("tb-pdf-page-rendered", { page: pageNumber, scale }),
+        onRenderError: (error) => this.#emitError("render", error),
+        onBusyChanged: () => this.#updateBusy(),
+        onCanvasesChanged: () => this.#updateCanvasBytes(),
+      });
+    this.#views.set(pageNumber, view);
+    this.#controller!.attach(view);
+    return view;
+  }
+
+  /**
+   * Fetches a page of the continuous layout and mounts it, then shows and paints it. A page that has left the view by
+   * the time it's fetched isn't mounted.
+   */
+  #mount(session: DocumentSession, pageNumber: number, bytes: number): void {
+    const entry = { bytes, done: Promise.resolve() };
+    this.#mounting.set(pageNumber, entry);
+    entry.done = this.#fetchAndMount(session, pageNumber, entry);
+  }
+
+  async #fetchAndMount(session: DocumentSession, pageNumber: number, entry: object): Promise<void> {
+    let page: EnginePage;
+    try {
+      page = await session.getPage(pageNumber);
+    } catch (error) {
+      if (this.#mounting.get(pageNumber) === entry) {
+        this.#mounting.delete(pageNumber);
+        this.#failedPages.add(pageNumber);
+        this.#column!.pageElement(pageNumber).dataset.pageState = "error";
+        this.#updateBusy();
+        this.#emitError("page", error);
+      }
+      return;
+    }
+    if (this.#mounting.get(pageNumber) !== entry || session !== this.#session) {
+      page.release();
+      return;
+    }
+    this.#mounting.delete(pageNumber);
+    const column = this.#column!;
+    column.setSize(pageNumber, session.displaySize(pageNumber, this.#rotation)!);
+    const view = this.#mountView(column.pageElement(pageNumber), page);
+    if (this.#scale !== undefined) {
+      view.show(this.#display(view, this.#scale));
+    }
+    // Only once the page shows it's rendering, so the viewer never looks idle in between.
+    this.#updateBusy();
+    await this.#schedulePaint(view);
+  }
+
+  /** Lets go of a mounted page, or one being fetched, leaving its element as a placeholder. */
+  #unmount(pageNumber: number): void {
+    this.#mounting.delete(pageNumber);
+    const view = this.#views.get(pageNumber);
+    if (view !== undefined) {
+      this.#views.delete(pageNumber);
+      this.#controller!.detach(view);
+      this.#paints.drop(view);
+      view.dispose();
+    }
+  }
+
+  /** Unmounts every page and empties the viewport, ending any gesture. */
+  #clearPages(): void {
+    for (const pageNumber of [...this.#views.keys(), ...this.#mounting.keys()]) {
+      this.#unmount(pageNumber);
+    }
+    this.#failedPages.clear();
+    this.#column = undefined;
+    this.#viewport?.replaceChildren();
+    this.#updateCanvasBytes();
+    this.#updateBusy();
+  }
+
+  /** Rebuilds the pages in the layout now chosen, keeping the current page. */
+  async #changeLayout(): Promise<void> {
+    const session = this.#session;
+    if (session !== undefined && (this.#views.size > 0 || this.#column !== undefined)) {
+      this.#clearPages();
+      await this.#showPage(session, this.#pageNumber);
+    }
+  }
+
+  /**
+   * In the continuous layout, mounts the pages within a view's height of the view, nearest first, as far as the canvas
+   * budget allows, and unmounts the rest. Pages in view, and one holding focus, always stay.
+   */
+  #updateMounts(): void {
+    const column = this.#column;
+    const session = this.#session;
+    // While the viewer is hidden, nothing is laid out to measure, and every page keeps the state it had.
+    if (column === undefined || session === undefined || this.#scale === undefined || !column.place()) {
+      return;
+    }
+    const near = new Set(column.pagesInView(this.#viewport!.clientHeight).map(({ page }) => page));
+    for (const pageNumber of [...this.#views.keys(), ...this.#mounting.keys()]) {
+      if (!near.has(pageNumber) && !this.#holdsFocus(pageNumber)) {
+        this.#unmount(pageNumber);
+      }
+    }
+    for (const pageNumber of this.#failedPages) {
+      if (!near.has(pageNumber)) {
+        this.#failedPages.delete(pageNumber);
+        delete column.pageElement(pageNumber).dataset.pageState;
+      }
+    }
+    // A zoom or a smaller budget can leave the pages out of view taking more than it allows.
+    this.#makeRoom(0, -1, 0);
+    const byDistance = [...near].map((pageNumber) => ({ pageNumber, distance: column.distanceFromView(pageNumber) }))
+      .sort((first, second) => first.distance - second.distance);
+    for (const { pageNumber, distance } of byDistance) {
+      const view = this.#views.get(pageNumber);
+      if (view !== undefined) {
+        this.#paints.reprioritize(view, distance);
+      } else if (!this.#mounting.has(pageNumber) && !this.#failedPages.has(pageNumber)) {
+        const size = session.displaySize(pageNumber, this.#rotation)
+          ?? session.displaySize(this.#fallbackPage, this.#rotation)!;
+        const bytes = canvasBytesAt({ width: size.width * this.#scale, height: size.height * this.#scale });
+        if (this.#makeRoom(pageNumber, distance, bytes)) {
+          this.#mount(session, pageNumber, bytes);
+        }
+      }
+    }
+    this.#updateCanvasBytes();
+    this.#updateBusy();
+  }
+
+  /**
+   * Unmounts pages farther from the view than `distance`, farthest first, until a canvas of `needed` bytes fits the
+   * canvas budget beside the rest. Returns false, unmounting nothing, when it can't fit and its page could be given up,
+   * as a page out of view can. The single-page layout has only its one page, which always gets its canvas.
+   */
+  #makeRoom(pageNumber: number, distance: number, needed: number): boolean {
+    const column = this.#column;
+    if (column === undefined) {
+      return true;
+    }
+    const pages: BudgetedPage[] = [];
+    for (const view of this.#views.values()) {
+      // A page's own canvas on show stays until the new one replaces it.
+      const bytes = view.pageNumber === pageNumber ? view.canvasBytes : view.expectedCanvasBytes;
+      pages.push(this.#budgeted(column, view.pageNumber, bytes));
+    }
+    for (const [mounting, { bytes }] of this.#mounting) {
+      pages.push(this.#budgeted(column, mounting, bytes));
+    }
+    const { evict, fits } = pagesToEvict(pages, needed, distance, this.#options.canvasBudget);
+    if (!fits && distance > 0 && !this.#holdsFocus(pageNumber)) {
+      return false;
+    }
+    for (const evicted of evict) {
+      this.#unmount(evicted);
+    }
+    return true;
+  }
+
+  #budgeted(column: PageColumn, pageNumber: number, bytes: number): BudgetedPage {
+    const distance = column.distanceFromView(pageNumber);
+    return { page: pageNumber, bytes, distance, kept: distance === 0 || this.#holdsFocus(pageNumber) };
+  }
+
+  /** Whether focus is on a page, or in it, which keeps the page mounted so keyboard users don't lose their place. */
+  #holdsFocus(pageNumber: number): boolean {
+    const element = this.#views.get(pageNumber)?.element;
+    return element !== undefined && element.contains(document.activeElement);
+  }
+
+  /**
+   * Paints a page once the pages nearer the view have painted, making room for its canvas in the budget first. A page
+   * out of view that can't fit is unmounted instead.
+   */
+  #schedulePaint(view: PageView): Promise<void> {
+    const priority = this.#column?.distanceFromView(view.pageNumber) ?? 0;
+    return this.#paints.schedule(view, priority, async () => {
+      if (this.#views.get(view.pageNumber) !== view || view.painted || view.failed) {
+        return;
+      }
+      try {
+        const distance = this.#column?.distanceFromView(view.pageNumber) ?? 0;
+        if (!this.#makeRoom(view.pageNumber, distance, view.nextCanvasBytes)) {
+          this.#unmount(view.pageNumber);
+          return;
+        }
+        this.#updateCanvasBytes();
+        await view.paint();
+      } catch (error) {
+        // A failure that isn't the render's own, such as a canvas the browser refuses, fails the page the same way.
+        if (this.#views.get(view.pageNumber) === view) {
+          view.failPaint(error);
+        } else {
+          this.#emitError("render", error);
+        }
+      } finally {
+        this.#updateCanvasBytes();
+        this.#updateBusy();
+      }
+    });
+  }
+
+  /** Resolves once a page has painted, or once it can't, because it was unmounted or isn't being mounted. */
+  #whenPainted(pageNumber: number): Promise<void> {
+    const view = this.#views.get(pageNumber);
+    if (view !== undefined) {
+      return view.painted ? Promise.resolve() : this.#schedulePaint(view);
+    }
+    return this.#mounting.get(pageNumber)?.done ?? Promise.resolve();
+  }
+
+  /** The page under a point, if it belongs to this viewer. */
+  #pageAt(target: EventTarget | null): HTMLElement | undefined {
+    const page = target instanceof Element ? target.closest<HTMLElement>(".tb-pdf-page") : null;
+    return page !== null && this.contains(page) ? page : undefined;
   }
 
   /** The space region rectangles are measured in. Display space is just a page that isn't rotated any further. */
@@ -612,10 +955,18 @@ export class PdfViewerElement extends HTMLElement {
     return this.#regionGeometry(view.page, session.viewRotation(view.page, view.pageNumber, this.#rotation));
   }
 
-  /** The space regions on a page are measured in, whether or not the page is displayed. */
+  /** How a mounted page is displayed at a zoom. */
+  #display(view: PageView, scale: number): PageDisplay {
+    const viewRotation = this.#session!.viewRotation(view.page, view.pageNumber, this.#rotation);
+    const geometry = this.#regionGeometry(view.page, viewRotation);
+    return { scale, viewRotation, geometry, hideFormFields: this.#options.hideFormFields };
+  }
+
+  /** The space regions on a page are measured in, whether or not the page is mounted. */
   async #geometryOfPage(pageNumber: number): Promise<PageGeometry> {
-    if (this.#view?.pageNumber === pageNumber) {
-      return this.#view.regions.geometry;
+    const view = this.#views.get(pageNumber);
+    if (view !== undefined) {
+      return view.regions.geometry;
     }
     const session = await this.#requireSession();
     const page = await session.getPage(pageNumber);
@@ -634,26 +985,34 @@ export class PdfViewerElement extends HTMLElement {
     return region;
   }
 
-  /** Shows a page's view instead of the current one, ending any gesture on the one it replaces. */
-  #replaceView(view: PageView | undefined): void {
-    if (this.#view !== undefined) {
-      this.#controller!.detach(this.#view);
-      this.#view.dispose();
+  /** The mounted page that shows a region, if any does. */
+  #viewShowing(id: string): PageView | undefined {
+    for (const view of this.#views.values()) {
+      if (view.regions.shows(id)) {
+        return view;
+      }
     }
-    this.#view = view;
-    if (view !== undefined) {
-      this.#controller!.attach(view);
-    }
-    this.#updateBusy();
+    return undefined;
   }
 
   /**
-   * Sets data-busy while a document is loading, a page turn is under way, or the page shown is rendering or extracting
-   * its text, so it's absent exactly when the viewer is idle.
+   * Sets data-busy while a document is loading, a page turn is under way, or a page is being fetched to mount or is
+   * rendering or extracting its text, so it's absent exactly when the viewer is idle.
    */
   #updateBusy(): void {
-    const busy = this.dataset.documentState === "loading" || this.#turns > 0 || (this.#view?.busy ?? false);
+    let busy = this.dataset.documentState === "loading" || this.#turns > 0 || this.#mounting.size > 0;
+    for (const view of this.#views.values()) {
+      busy ||= view.busy;
+    }
     this.toggleAttribute("data-busy", busy);
+  }
+
+  #updateCanvasBytes(): void {
+    let bytes = 0;
+    for (const view of this.#views.values()) {
+      bytes += view.canvasBytes;
+    }
+    this.dataset.canvasBytes = String(bytes);
   }
 
   /** The chosen tool is kept while the viewer is read-only, for when that ends. */
@@ -661,35 +1020,58 @@ export class PdfViewerElement extends HTMLElement {
     this.#controller?.setTool(this.#tool, this.#drawDefaults, this.#readOnly);
   }
 
-  /** Works out the displayed page's zoom and rotation, and has it repaint. */
-  async #renderCurrentPage(): Promise<void> {
-    const view = this.#view;
-    const session = this.#session;
-    if (view === undefined || session === undefined) {
-      return;
+  /** Lays the pages out again, and resolves once the current page has painted. */
+  async #relayout(): Promise<void> {
+    if (this.#applyLayout()) {
+      this.#updateMounts();
+      await this.#whenPainted(this.#pageNumber);
     }
-    const viewRotation = session.viewRotation(view.page, view.pageNumber, this.#rotation);
-    const scale = this.#resolveScale(view.page, viewRotation);
+  }
+
+  /**
+   * Works out the zoom from the current page, sizes every page at it, and shows each mounted page at it, scheduling
+   * those that changed to paint. Returns false when there's no size to fit yet.
+   */
+  #applyLayout(): boolean {
+    const session = this.#session;
+    if (session === undefined || (this.#views.size === 0 && this.#column === undefined)) {
+      return false;
+    }
+    const size = session.displaySize(this.#pageNumber, this.#rotation)
+      ?? session.displaySize(this.#fallbackPage, this.#rotation)!;
+    const scale = this.#resolveScale(size);
     if (scale === undefined) {
       // There's no size to fit yet, usually because the viewer is hidden, so the resize observer renders it once there
       // is. Observing again forgets the last size, because hiding and showing within one frame would otherwise look
       // like no change. That only works at no size at all: anything else would count as a change and fire again every
       // frame.
-      view.markPending();
+      for (const view of this.#views.values()) {
+        view.markPending();
+      }
       if (this.#viewport!.clientWidth === 0 && this.#viewport!.clientHeight === 0) {
         this.#resizeObserver!.unobserve(this.#viewport!);
         this.#resizeObserver!.observe(this.#viewport!);
       }
-      return;
+      return false;
     }
     this.#scale = scale;
     this.dataset.zoom = String(scale);
-    const geometry = this.#regionGeometry(view.page, viewRotation);
-    await view.render({ scale, viewRotation, geometry, hideFormFields: this.#options.hideFormFields });
+    if (this.#column !== undefined) {
+      const sizes = Array.from({ length: session.pageCount },
+        (_, index) => session.displaySize(index + 1, this.#rotation));
+      this.#column.layout(scale, sizes, session.displaySize(this.#fallbackPage, this.#rotation)!);
+    }
+    for (const view of this.#views.values()) {
+      view.show(this.#display(view, scale));
+      if (!view.painted) {
+        void this.#schedulePaint(view);
+      }
+    }
+    return true;
   }
 
   /** Returns undefined if the page should fit a size the viewer doesn't have yet, which usually means it's hidden. */
-  #resolveScale(page: EnginePage, viewRotation: Rotation): number | undefined {
+  #resolveScale(pageSize: Size): number | undefined {
     if (typeof this.#zoom === "number") {
       return this.#zoom;
     }
@@ -697,18 +1079,51 @@ export class PdfViewerElement extends HTMLElement {
     if (width === 0 || (this.#zoom === "fit-page" && height === 0)) {
       return undefined;
     }
-    return fitScale(this.#zoom, page.cssSize(1, viewRotation), { width, height });
+    return fitScale(this.#zoom, pageSize, { width, height });
   }
 
   #onResize(): void {
+    // Hiding the viewer resets its scrolling, so the column notes it's out of place, to go back once it's shown.
+    this.#column?.place();
     if (typeof this.#zoom !== "number") {
-      void this.#renderCurrentPage();
+      void this.#relayout();
+    } else {
+      this.#updateMounts();
     }
+  }
+
+  #onScroll(): void {
+    if (this.#column !== undefined && this.#scrollFrame === undefined) {
+      this.#scrollFrame = requestAnimationFrame(() => this.#onScrollFrame());
+    }
+  }
+
+  /**
+   * Catches up with scrolling once a frame: the current page becomes the one taking up most of the view, unless it's
+   * still all in view, and pages mount and unmount.
+   */
+  #onScrollFrame(): void {
+    this.#scrollFrame = undefined;
+    const column = this.#column;
+    // Scrolling that a hidden viewer resets isn't the user's.
+    if (column === undefined || !column.place()) {
+      return;
+    }
+    column.remember();
+    const inView = column.pagesInView();
+    if (inView.length > 0 && !inView.some(({ page, whole }) => page === this.#pageNumber && whole)) {
+      const most = inView.reduce((first, other) => other.visibleHeight > first.visibleHeight ? other : first);
+      if (most.page !== this.#pageNumber) {
+        this.#setCurrentPage(most.page, true);
+        this.#pageChanged(most.page, true);
+      }
+    }
+    this.#updateMounts();
   }
 
   /** Zooms around the pointer, so whatever is under it stays there. */
   #onWheel(event: WheelEvent): void {
-    const element = this.#view?.element;
+    const element = this.#pageAt(event.target) ?? this.#views.get(this.#pageNumber)?.element;
     if (!event.ctrlKey || !this.#options.wheelZoom || element === undefined) {
       return;
     }
@@ -727,18 +1142,23 @@ export class PdfViewerElement extends HTMLElement {
     this.#viewport!.scrollTop += after.top + fractionY * after.height - event.clientY;
   }
 
-  /** Brings the page up to date before listeners hear of the change. */
+  /** Brings the mounted pages up to date before listeners hear of the change. */
   #onRegionsChanged(change: RegionsChanged): void {
     this.dataset.lastChange = String(change.sequence);
     const changed = [...change.added, ...change.removed, ...change.updated.map((update) => update.region)];
-    this.#view?.regions.syncRegions(changed.map(({ id }) => id));
+    const ids = changed.map(({ id }) => id);
+    for (const view of this.#views.values()) {
+      view.regions.syncRegions(ids);
+    }
     this.#controller?.regionsChanged();
     this.#emit("tb-pdf-regions-changed", change);
   }
 
   #onSelectionChanged(change: SelectionChanged): void {
     this.dataset.selectedRegion = change.primaryId ?? "";
-    this.#view?.regions.syncSelection();
+    for (const view of this.#views.values()) {
+      view.regions.syncSelection();
+    }
     this.#emit("tb-pdf-selection-change", change);
   }
 
@@ -757,7 +1177,7 @@ export class PdfViewerElement extends HTMLElement {
    * commits or discards it later. Otherwise it's committed at once.
    */
   #onDraftAdded(draft: PageRegion): void {
-    this.#view?.regions.syncDrafts();
+    this.#syncDrafts();
     if (this.#emit("tb-pdf-region-drawn", { region: draft }, true)) {
       this.#store.commitDraft(draft.id);
     }
@@ -780,16 +1200,27 @@ export class PdfViewerElement extends HTMLElement {
    * committed it as hidden or unselectable, and then it isn't selected.
    */
   #onDraftResolved(id: string, committed: boolean): void {
-    this.#view?.regions.syncDrafts();
+    this.#syncDrafts();
     const region = this.#store.get(id);
     if (committed && this.#options.selectOnCreate && region?.selectable && !region.hidden) {
       this.#store.select([id], "user");
     }
   }
 
+  #syncDrafts(): void {
+    for (const view of this.#views.values()) {
+      view.regions.syncDrafts();
+    }
+  }
+
   async #closeDocument(): Promise<void> {
     this.#navigation = undefined;
-    this.#replaceView(undefined);
+    clearTimeout(this.#pageAnnouncement);
+    if (this.#scrollFrame !== undefined) {
+      cancelAnimationFrame(this.#scrollFrame);
+      this.#scrollFrame = undefined;
+    }
+    this.#clearPages();
     this.#store.clear("api");
     const closing = this.#session;
     this.#session = undefined;
@@ -840,7 +1271,7 @@ export class PdfViewerElement extends HTMLElement {
    * set to use.
    */
   #announceEdit(id: string, { x, y, width, height }: Rect, resized: boolean): void {
-    const name = this.#view?.regions.nameOf(id) ?? id;
+    const name = this.#viewShowing(id)?.regions.nameOf(id) ?? id;
     this.announce(resized
       ? `${name} resized to ${formatNumber(width)} by ${formatNumber(height)}`
       : `${name} moved to ${formatNumber(x)}, ${formatNumber(y)}`);

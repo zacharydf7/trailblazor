@@ -8,7 +8,8 @@
         <div class="tb-pdf-toolbar" role="toolbar" aria-label="PDF viewer controls">
             <button type="button" aria-label="Previous page" disabled="@(controller.CurrentPage <= 1)"
                     @onclick="() => controller.GoToPageAsync(controller.CurrentPage - 1)">&#8249;</button>
-            <span class="tb-pdf-page-status" role="status">
+            @* Not a live region: the viewer itself announces each page change. *@
+            <span class="tb-pdf-page-status">
                 @(noDocument ? "No document" : $"Page {controller.CurrentPage} of {controller.PageCount}")
             </span>
             <button type="button" aria-label="Next page" disabled="@(controller.CurrentPage >= controller.PageCount)"

@@ -38,9 +38,9 @@ public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposa
 
     public static TheoryData<string, string> UnrotatedAndRotatedPages => InEveryBrowser.With("letter", "rotate-90");
 
-    private async Task OpenAsync(string document, bool headless)
+    private async Task OpenAsync(string document, bool headless, string layout = "continuous")
     {
-        await _page.GotoAsync($"/?doc=documents/{document}.pdf&headless={headless}");
+        await _page.GotoAsync($"/?doc=documents/{document}.pdf&headless={headless}&layout={layout}");
         await _viewer.WaitForReadyAsync();
     }
 
@@ -73,6 +73,24 @@ public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposa
         await _viewer.DragRegionByAsync("code-1", 30, 20);
 
         RectAssert.Near(new PageRect(80, 70, 150, 80), await _viewer.PageRectAsync("code-1"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragRegionByAsync_ShouldMoveRegionOnItsOwnPage_WhenThatPageIsMountedButNotCurrent(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false);
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Next page" }).ClickAsync();
+        await _viewer.WaitForReadyAsync(2);
+        await _page.GetByTestId("add-region").ClickAsync();
+        await Expect(_viewer.Page(2).Locator("[data-region-id='code-1']")).ToHaveCountAsync(1);
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Previous page" }).ClickAsync();
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-current-page", "1");
+
+        await _viewer.DragRegionByAsync("code-1", 30, 20);
+
+        RectAssert.Near(new PageRect(80, 70, 150, 80), await _viewer.PageRectAsync("code-1"));
+        await Expect(_page.GetByTestId("last-change")).ToHaveTextAsync("Updated User code-1");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -271,7 +289,7 @@ public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposa
     public async Task OutsideViewers_ShouldLeaveOutDocumentText_WhenTextIsInTextLayer(string browser)
     {
         await StartAsync(browser);
-        await OpenAsync("letter", headless: false);
+        await OpenAsync("letter", headless: false, layout: "single-page");
         await Expect(_page.GetByText("sample text")).ToHaveCountAsync(1);
 
         await Expect(_page.GetByText("sample text").OutsideViewers()).ToHaveCountAsync(0);

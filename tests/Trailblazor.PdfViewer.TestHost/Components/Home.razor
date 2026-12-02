@@ -89,6 +89,7 @@
     <main class="sample-viewer">
         @* The headless query option shows the settings an application with its own controls would use. *@
         <TbPdfViewer Controller="_controller" Source="_source" InitialPage="Page ?? 1" ShowToolbar="!Headless"
+                   Layout="@(Layout == "single-page" ? PdfLayout.SinglePage : PdfLayout.Continuous)"
                    Options="_options" Regions="_regions" @bind-SelectedRegionId="_selectedId"
                    OnDocumentLoaded="() => _loadCount++" OnRegionsChanged="HandleRegionsChanged"
                    OnSelectionChanged="ShowSelectedIds" OnRegionDrawn="DrawnRegionHandler"
@@ -129,6 +130,9 @@
     [SupplyParameterFromQuery] public int? Page { get; set; }
 
     [SupplyParameterFromQuery] public bool Headless { get; set; }
+
+    /// <summary>"single-page" shows one page at a time. Anything else leaves the viewer's continuous layout.</summary>
+    [SupplyParameterFromQuery] public string? Layout { get; set; }
 
     /// <summary>
     /// Shows a dialog after each drawing and waits for it inside the drawn-region handler, then keeps the region or

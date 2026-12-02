@@ -1,7 +1,6 @@
 import type { PageGeometry, Point, Rect, ResizeHandle } from "./geometry.js";
 import { compareReadingOrder, pageRectToDisplay, pageRectToPercent } from "./geometry.js";
 import type { RegionStore, RegionStyle, PageRegion } from "./region-store.js";
-import { isOnPage } from "./region-store.js";
 import type { DrawDefaults, PointerTarget, Preview, ToolPresentation } from "./tool.js";
 import { respondsToUser } from "./tool.js";
 
@@ -34,6 +33,8 @@ export class RegionView {
   readonly #store: RegionStore;
   #geometry: PageGeometry;
   #presentation: ToolPresentation;
+  /** Whether this page shows the regions that aren't tied to a page, which appear on the current page only. */
+  #showsUnassigned: boolean;
   #shownSelection: readonly string[] = [];
   /** The region whose handles are shown. */
   #handlesFor: string | undefined;
@@ -54,12 +55,13 @@ export class RegionView {
   #lostFocusAt: { rect: Rect; focusOrder: number } | undefined;
 
   constructor(page: HTMLElement, pageNumber: number, geometry: PageGeometry, store: RegionStore,
-    presentation: ToolPresentation) {
+    presentation: ToolPresentation, showsUnassigned: boolean) {
     this.#page = page;
     this.#pageNumber = pageNumber;
     this.#geometry = geometry;
     this.#store = store;
     this.#presentation = presentation;
+    this.#showsUnassigned = showsUnassigned;
 
     this.element = document.createElement("div");
     this.element.className = "tb-pdf-region-layer";
@@ -83,6 +85,13 @@ export class RegionView {
     if (geometry.width !== width || geometry.height !== height || geometry.rotation !== rotation) {
       this.#geometry = geometry;
       this.#appliedStates.clear();
+      this.sync();
+    }
+  }
+
+  set showsUnassigned(shows: boolean) {
+    if (shows !== this.#showsUnassigned) {
+      this.#showsUnassigned = shows;
       this.sync();
     }
   }
@@ -143,7 +152,7 @@ export class RegionView {
 
   /** Brings the DOM in line with the store, keeping existing elements so focus survives updates. */
   sync(): void {
-    const regions = this.#store.forPage(this.#pageNumber);
+    const regions = this.#store.forPage(this.#pageNumber).filter((region) => this.#isShown(region));
     this.#page.dataset.regionCount = String(regions.length);
 
     const ids = new Set(regions.map((region) => region.id));
@@ -191,7 +200,7 @@ export class RegionView {
   syncRegions(ids: readonly string[]): void {
     for (const id of ids) {
       const region = this.#store.get(id);
-      if (region !== undefined && isOnPage(region, this.#pageNumber)) {
+      if (region !== undefined && this.#isShown(region)) {
         this.#applyRegion(region);
       } else {
         const element = this.#regionElements.get(id);
@@ -225,7 +234,7 @@ export class RegionView {
     }
     for (const id of changed) {
       const region = this.#store.get(id);
-      if (region !== undefined && isOnPage(region, this.#pageNumber)) {
+      if (region !== undefined && this.#isShown(region)) {
         this.#applyRegion(region);
       }
     }
@@ -260,6 +269,10 @@ export class RegionView {
     if (moved !== undefined) {
       this.#placeRegion(moved.id, moved.rect);
     }
+  }
+
+  #isShown(region: PageRegion): boolean {
+    return region.page === this.#pageNumber || (region.page === null && this.#showsUnassigned);
   }
 
   #removeElement(id: string, element: HTMLElement): void {
@@ -452,7 +465,7 @@ export class RegionView {
     this.#handlesFor = undefined;
     const [id, ...others] = this.#store.selectedIds;
     const selected = id === undefined || others.length > 0 ? undefined : this.#store.get(id);
-    if (selected === undefined || !isOnPage(selected, this.#pageNumber) || selected.locked || selected.hidden
+    if (selected === undefined || !this.#isShown(selected) || selected.locked || selected.hidden
       || !respondsToUser(selected, this.#presentation.readOnly) || !this.#presentation.handles) {
       return;
     }

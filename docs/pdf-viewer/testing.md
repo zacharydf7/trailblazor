@@ -24,12 +24,12 @@ await Expect(viewer.Regions("heading")).ToHaveCountAsync(1);
 
 | Member | Use |
 |---|---|
-| `Page(n)`, `Region(id)`, `Regions(kind)`, `Drafts`, `Selected` | Locators for the displayed page and its regions. `Regions` leaves out drafts |
+| `Page(n)`, `Region(id)`, `Regions(kind)`, `Drafts`, `Selected` | Locators for a page and for the regions on the mounted pages. `Regions` leaves out drafts |
 | `WaitForReadyAsync(page)` | Waits until the document is open and the page is rendered with its text ready |
 | `WaitForToolAsync(tool, kind)` | Waits until a tool chosen from .NET has reached the browser |
 | `PageRectAsync(id)` | A region's rectangle as a `PageRect`, parsed without depending on the test machine's culture |
-| `DrawAsync(rect, page)` | Draws a rectangle with the real mouse |
-| `DragRegionByAsync(id, x, y)` | Drags a region with the real mouse so that its rectangle moves by that much |
+| `DrawAsync(rect, page)` | Draws a rectangle with the real mouse, on the page you give, or else the current one. The page must be mounted |
+| `DragRegionByAsync(id, x, y)` | Drags a region on a mounted page with the real mouse so that its rectangle moves by that much |
 | `ClickRegionAsync(id)` | Clicks a region where it catches the pointer, including with the border hit area |
 | `WaitForPointerTargetAsync(target, x, y)` | Waits until a point is over an element, for a gesture the kit has no method for |
 | `RunAndWaitForChangeAsync(action)` | Runs an action and waits until the viewer has recorded a region change |
@@ -61,13 +61,20 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
 - **Keyboard.** Focus the region, then press keys: `await viewer.Region(id).FocusAsync();` and
   `await page.Keyboard.PressAsync("Alt+ArrowRight");` to move it. Arrow keys alone move focus between regions, and
   Space selects. `data-page-rect` changes at once, and .NET hears of it shortly after.
+- **Long documents.** In the continuous layout, the default, only the pages near the view are mounted, with their
+  canvas, text and regions; the rest are placeholders (`data-mounted="false"`). Before acting on a page far from the
+  view, bring it in as a user would, through your application's own controls or the toolbar's Next page button, or call
+  the element's method, such as `await viewer.Host.EvaluateAsync("(host, n) => host.goToPage(n)", 50);`, then
+  `WaitForReadyAsync(50)`. Locators such as `Regions` and the text layer now cover every mounted page, so scope a count
+  to one page with `viewer.Page(n).Locator(...)` or read its `data-region-count`. A test written for one page at a time
+  can give the viewer `Layout="PdfLayout.SinglePage"`.
 - **Rotation.** Nothing changes: `DrawAsync` and `DragRegionByAsync` take the same values at every rotation. With page
   coordinates, a rectangle stays on the same content when the page turns.
 - **Drawn regions your application confirms.** With an `OnRegionDrawn` handler, a finished draw adds a draft to
   `viewer.Drafts`, and no region appears until the handler keeps it.
-- **Opening another document.** Until the new document starts loading, the old one still counts as open, so pass
-  `WaitForReadyAsync` a page the old document isn't showing, or first wait on something only the new document has,
-  such as its `data-page-count`.
+- **Opening another document.** Until the new document starts loading, the old one still counts as open, so first wait
+  on something only the new document has, such as its `data-page-count`, or else pass `WaitForReadyAsync` a page the
+  old document doesn't have mounted.
 - **Assertions on .NET state.** The DOM is right as soon as a gesture ends, and the change reaches .NET over the circuit
   slightly later. Use Playwright's retrying `Expect` on anything Razor renders from a viewer event.
 
@@ -99,8 +106,13 @@ Assert.Single(page.Instance.Regions);
   region, drawing while the viewer is read-only, or resizing a region that isn't the one selected.
 - **Commands.** As in the browser, a command that names a region the viewer doesn't have, or that the viewer refuses,
   fails with a `JSException`, and a command that needs a document waits for one that is opening.
-- **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly` and `CurrentPage` show what the viewer has,
-  and `Commands` lists what your code sent through the controller, such as zoom changes.
+- **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout` and `CurrentPage` show what the
+  viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes.
+- **Pages.** `Pages` lists the page groups the viewer has, each with its accessible name, such as "Page 3 of 12", and
+  whether it's mounted. In the continuous layout, the fake counts the current page and the pages on either side of it
+  as mounted, and the user can act only on regions there. The fake's `SimulateScrollToPageAsync` scrolls another page
+  in, as the user does, and the controller's `GoToPageAsync`, and its `ScrollRegionIntoViewAsync` for a page that
+  isn't mounted, make that page current.
 - **Your own changes.** When your code changes the regions, the viewer may answer later, for example with a selection
   that ended because its region was removed. `SettleAsync` waits until your component has heard all of it.
 

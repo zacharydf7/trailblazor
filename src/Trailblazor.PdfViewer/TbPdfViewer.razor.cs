@@ -24,6 +24,8 @@ public partial class TbPdfViewer
     private PdfSource? _openedSource;
     private PdfViewerOptions? _sentOptions;
     private ViewerSubscriptions _sentSubscriptions;
+    /// <summary>The layout the browser has, which starts as the continuous one.</summary>
+    private PdfLayout _sentLayout = PdfLayout.Continuous;
     private bool _sentReadOnly;
     /// <summary>The ID of the keyboard scope element last sent, or null when none was.</summary>
     private string? _sentKeyboardScopeId;
@@ -78,6 +80,13 @@ public partial class TbPdfViewer
     /// <see cref="PdfViewerController.GoToPageAsync"/> for that.
     /// </summary>
     [Parameter] public int InitialPage { get; set; } = 1;
+
+    /// <summary>
+    /// How the pages are laid out. <see cref="PdfLayout.Continuous"/>, the default, scrolls through every page, and
+    /// <see cref="PdfLayout.SinglePage"/> shows one page at a time. Changing it rebuilds the pages, keeping the current
+    /// page, and ends any gesture in progress.
+    /// </summary>
+    [Parameter] public PdfLayout Layout { get; set; } = PdfLayout.Continuous;
 
     [Parameter] public bool ShowToolbar { get; set; } = true;
 
@@ -273,6 +282,11 @@ public partial class TbPdfViewer
         {
             _sentSubscriptions = CurrentSubscriptions;
             await backend.SubscribeAsync(_sentSubscriptions);
+        }
+        if (!_disposed && Layout != _sentLayout)
+        {
+            _sentLayout = Layout;
+            await backend.SetLayoutAsync(_sentLayout);
         }
         if (!_disposed && ReadOnly != _sentReadOnly)
         {

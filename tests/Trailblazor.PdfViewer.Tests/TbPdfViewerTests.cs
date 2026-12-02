@@ -201,6 +201,38 @@ public class TbPdfViewerTests : BunitContext
     }
 
     [Fact]
+    public void Layout_ShouldNotBeSent_WhenLeftAtContinuous()
+    {
+        Render<TbPdfViewer>(parameters => parameters.Add(viewer => viewer.Source, "/a.pdf"));
+
+        Assert.Equal(["open"], BridgeCalls);
+    }
+
+    [Fact]
+    public void Layout_ShouldBeSentBeforeDocumentOpens_WhenSetToSinglePage()
+    {
+        Render<TbPdfViewer>(parameters => parameters
+            .Add(viewer => viewer.Source, "/a.pdf")
+            .Add(viewer => viewer.Layout, PdfLayout.SinglePage));
+
+        Assert.Equal(["setLayout", "open"], BridgeCalls);
+        Assert.Equal(PdfLayout.SinglePage, Assert.Single(_bridge.Invocations["setLayout"]).Arguments[0]);
+    }
+
+    [Fact]
+    public void Layout_ShouldBeSentOnceEachTime_WhenItChanges()
+    {
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Layout,
+            PdfLayout.SinglePage));
+
+        viewer.Render(parameters => parameters.Add(component => component.Layout, PdfLayout.SinglePage));
+        viewer.Render(parameters => parameters.Add(component => component.Layout, PdfLayout.Continuous));
+
+        var sent = _bridge.Invocations.Where(call => call.Identifier == "setLayout").Select(call => call.Arguments[0]);
+        Assert.Equal([PdfLayout.SinglePage, PdfLayout.Continuous], sent);
+    }
+
+    [Fact]
     public void KeyboardScope_ShouldBeSentOnce_WhenSetToCapturedElement()
     {
         var scope = new ElementReference("panel");
@@ -285,7 +317,7 @@ public class TbPdfViewerTests : BunitContext
 
         await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(5, 5)));
 
-        Assert.Equal("Page 5 of 5", viewer.Find("[role=status]").TextContent);
+        Assert.Equal("Page 5 of 5", viewer.Find(".tb-pdf-page-status").TextContent);
     }
 
     [Fact]
@@ -517,7 +549,7 @@ public class TbPdfViewerTests : BunitContext
     {
         var viewer = Render<TbPdfViewer>();
 
-        Assert.Equal("No document", viewer.Find("[role=status]").TextContent);
+        Assert.Equal("No document", viewer.Find(".tb-pdf-page-status").TextContent);
     }
 
     [Fact]
@@ -529,7 +561,7 @@ public class TbPdfViewerTests : BunitContext
         var error = new PdfError(PdfErrorCode.InvalidPdf, "Bad file", DocumentClosed: true);
         await viewer.InvokeAsync(() => Notifications.NotifyError(error));
 
-        Assert.Equal("No document", viewer.Find("[role=status]").TextContent);
+        Assert.Equal("No document", viewer.Find(".tb-pdf-page-status").TextContent);
     }
 
     [Fact]
@@ -541,7 +573,7 @@ public class TbPdfViewerTests : BunitContext
         var error = new PdfError(PdfErrorCode.Render, "Bad page", DocumentClosed: false);
         await viewer.InvokeAsync(() => Notifications.NotifyError(error));
 
-        Assert.Equal("Page 1 of 5", viewer.Find("[role=status]").TextContent);
+        Assert.Equal("Page 1 of 5", viewer.Find(".tb-pdf-page-status").TextContent);
     }
 
     [Fact]
@@ -687,8 +719,9 @@ public class TbPdfViewerTests : BunitContext
     {
         var options = new PdfViewerOptions
         {
-            InitialZoom = PdfZoomMode.FitPage, KeepZoom = true, HideFormFields = true, KeyboardEditing = false,
-            KeyboardStep = 0.5, KeyboardLargeStep = 25, KeyboardMoveModifier = PdfKeyModifier.Meta,
+            InitialZoom = PdfZoomMode.FitPage, KeepZoom = true, CanvasBudget = 50_000_000, HideFormFields = true,
+            KeyboardEditing = false, KeyboardStep = 0.5, KeyboardLargeStep = 25,
+            KeyboardMoveModifier = PdfKeyModifier.Meta,
             KeyboardLargeStepModifier = PdfKeyModifier.Alt, SelectOnFocus = true, RoundCoordinates = true,
             SelectOnCreate = true, DrawOverRegions = true, ClearSelectionOnOutsidePress = true, WheelZoom = false,
             Coordinates = PdfCoordinates.Display, RegionHitArea = PdfRegionHitArea.Border,
@@ -697,13 +730,22 @@ public class TbPdfViewerTests : BunitContext
         var json = System.Text.Json.JsonSerializer.Serialize(options, InteropJson);
 
         const string expected = """
-            {"initialZoom":"fit-page","keepZoom":true,"hideFormFields":true,"keyboardEditing":false,"keyboardStep":0.5,
-            "keyboardLargeStep":25,"keyboardMoveModifier":"meta","keyboardLargeStepModifier":"alt",
+            {"initialZoom":"fit-page","keepZoom":true,"canvasBudget":50000000,"hideFormFields":true,
+            "keyboardEditing":false,"keyboardStep":0.5,"keyboardLargeStep":25,"keyboardMoveModifier":"meta",
+            "keyboardLargeStepModifier":"alt",
             "selectOnFocus":true,"roundCoordinates":true,
             "selectOnCreate":true,"drawOverRegions":true,"clearSelectionOnOutsidePress":true,"wheelZoom":false,
             "coordinates":"display","regionHitArea":"border"}
             """;
         Assert.Equal(expected.Replace("\n", "").Replace("\r", ""), json);
+    }
+
+    [Theory]
+    [InlineData(PdfLayout.Continuous, "\"continuous\"")]
+    [InlineData(PdfLayout.SinglePage, "\"single-page\"")]
+    public void PdfLayout_ShouldSerializeAsViewerReadsIt_WhenGivenEachLayout(PdfLayout layout, string expected)
+    {
+        Assert.Equal(expected, System.Text.Json.JsonSerializer.Serialize(layout, InteropJson));
     }
 
     [Fact]

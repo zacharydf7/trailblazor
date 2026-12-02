@@ -27,28 +27,32 @@ public sealed class TbPdfViewerLocator
     /// <summary>The <c>tb-pdf-viewer</c> element.</summary>
     public ILocator Host { get; }
 
-    /// <summary>The page element with this number, which exists only while the page is displayed.</summary>
+    /// <summary>
+    /// The page element with this number. In the continuous layout every page has one, which holds the page's canvas,
+    /// text and regions only while the page is mounted, near the view. In the single-page layout only the page shown
+    /// has one.
+    /// </summary>
     public ILocator Page(int number) => Host.Locator($".tb-pdf-page[data-page-number=\"{number}\"]");
 
-    /// <summary>The region with this ID, while its page is displayed.</summary>
+    /// <summary>The region with this ID, while its page is mounted.</summary>
     public ILocator Region(string id) => Host.Locator($"[data-region-id={CssString(id)}]");
 
-    /// <summary>The regions on the displayed page, optionally only those of one kind. Drafts aren't included.</summary>
+    /// <summary>The regions on the mounted pages, optionally only those of one kind. Drafts aren't included.</summary>
     public ILocator Regions(string? kind = null) => kind is null
         ? Host.Locator("[data-region-id]")
         : Host.Locator($"[data-region-id][data-region-kind={CssString(kind)}]");
 
-    /// <summary>The drawn regions on the displayed page that are still drafts.</summary>
+    /// <summary>The drawn regions on the mounted pages that are still drafts.</summary>
     public ILocator Drafts => Host.Locator("[data-draft-id]");
 
-    /// <summary>The selected regions on the displayed page.</summary>
+    /// <summary>The selected regions on the mounted pages.</summary>
     public ILocator Selected => Host.Locator("[data-region-id][aria-selected=\"true\"]");
 
     /// <summary>
     /// Waits until the document is open and a page is rendered with its text ready: the given page, or else whichever
     /// page is current once the document is open. Right after choosing a new document, the old one still counts as
-    /// open until the new one starts loading, so pass a page the old document isn't showing, or first wait on
-    /// something only the new document has.
+    /// open until the new one starts loading, so first wait on something only the new document has, such as its
+    /// <c>data-page-count</c>, or else pass a page the old document doesn't have mounted.
     /// </summary>
     public async Task WaitForReadyAsync(int? page = null)
     {
@@ -125,11 +129,11 @@ public sealed class TbPdfViewerLocator
 
     /// <summary>
     /// Drags a region with the real mouse by a distance in the coordinates regions use, so its rectangle moves by that
-    /// much at any zoom or rotation. The region must be on the displayed page and able to catch the pointer.
+    /// much at any zoom or rotation. The region must be on a mounted page and able to catch the pointer.
     /// </summary>
     public async Task DragRegionByAsync(string id, double deltaX, double deltaY)
     {
-        var pageNumber = await CurrentPageAsync();
+        var pageNumber = await PageOfRegionAsync(id);
         var rect = await PageRectAsync(id);
         var moved = rect with { X = rect.X + deltaX, Y = rect.Y + deltaY };
         var left = Math.Min(rect.X, moved.X);
@@ -149,7 +153,7 @@ public sealed class TbPdfViewerLocator
     /// </summary>
     public async Task ClickRegionAsync(string id)
     {
-        await ScrollIntoViewAsync(await CurrentPageAsync(), await PageRectAsync(id));
+        await ScrollIntoViewAsync(await PageOfRegionAsync(id), await PageRectAsync(id));
         var point = await PressPointAsync(id);
         var (x, y) = MousePoint(point.X, point.Y);
         await Host.Page.Mouse.ClickAsync(x, y);
@@ -210,6 +214,10 @@ public sealed class TbPdfViewerLocator
         return int.Parse(value, CultureInfo.InvariantCulture);
     }
 
+    /// <summary>The number of the page a region is shown on.</summary>
+    private async Task<int> PageOfRegionAsync(string id) =>
+        await Region(id).EvaluateAsync<int>("region => Number(region.closest('.tb-pdf-page').dataset.pageNumber)");
+
     private async Task<int> LastChangeAsync() =>
         int.Parse((await Host.GetAttributeAsync("data-last-change"))!, CultureInfo.InvariantCulture);
 
@@ -219,13 +227,15 @@ public sealed class TbPdfViewerLocator
             "(host, [page, x, y]) => { const p = host.pageToClient(page, { x, y }); return p && [p.x, p.y]; }",
             new object[] { pageNumber, x, y });
         return point is null
-            ? throw new InvalidOperationException($"Page {pageNumber} isn't displayed.")
+            ? throw new InvalidOperationException(
+                $"Page {pageNumber} isn't mounted. Bring it into view first, through the application or the " +
+                "element's goToPage.")
             : (point[0], point[1]);
     }
 
     /// <summary>
-    /// Scrolls the viewer into the browser window, and then scrolls within it so that an area of the displayed page is
-    /// in the part of the viewer the browser shows, centering it when it isn't already there. A real mouse can't press
+    /// Scrolls the viewer into the browser window, and then scrolls within it so that an area of a mounted page is in
+    /// the part of the viewer the browser shows, centering it when it isn't already there. A real mouse can't press
     /// what's scrolled out of sight.
     /// </summary>
     private async Task ScrollIntoViewAsync(int pageNumber, PageRect area)

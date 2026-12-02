@@ -249,7 +249,7 @@ test.describe("other pointers during a gesture", () => {
 
 test.describe("page change during a gesture", () => {
   test("drawRect_ShouldAddNothing_WhenPageChangesBeforeRelease", async ({ page }) => {
-    const viewer = await openViewer(page, { initialZoom: 1 }, "mixed-sizes");
+    const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" }, "mixed-sizes");
     await viewer.setTool("draw-rect");
     const events = await viewer.recordAdded();
 
@@ -267,7 +267,7 @@ test.describe("page change during a gesture", () => {
   });
 
   test("move_ShouldReportNothing_WhenPageChangesBeforeRelease", async ({ page }) => {
-    const viewer = await openViewer(page, { initialZoom: 1 }, "mixed-sizes");
+    const viewer = await openViewer(page, { initialZoom: 1, layout: "single-page" }, "mixed-sizes");
     await viewer.addRegion({ id: "a", page: 1, rect });
     const events = await viewer.recordUpdated();
 

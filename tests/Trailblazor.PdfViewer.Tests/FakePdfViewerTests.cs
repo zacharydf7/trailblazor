@@ -39,6 +39,8 @@ public class FakePdfViewerTests : BunitContext
 
         [Parameter] public bool ConfirmDelete { get; set; }
 
+        [Parameter] public PdfLayout Layout { get; set; }
+
         public void Refresh() => StateHasChanged();
 
         protected override void BuildRenderTree(RenderTreeBuilder builder)
@@ -49,6 +51,7 @@ public class FakePdfViewerTests : BunitContext
             builder.AddComponentParameter(3, nameof(TbPdfViewer.Controller), Controller);
             builder.AddComponentParameter(4, nameof(TbPdfViewer.Options), Options);
             builder.AddComponentParameter(5, nameof(TbPdfViewer.ReadOnly), ReadOnly);
+            builder.AddComponentParameter(12, nameof(TbPdfViewer.Layout), Layout);
             builder.AddComponentParameter(6, nameof(TbPdfViewer.OnRegionsChanged),
                 EventCallback.Factory.Create<RegionsChangedArgs>(this, ApplyUserChanges));
             builder.AddComponentParameter(7, nameof(TbPdfViewer.OnSelectionChanged),
@@ -418,10 +421,123 @@ public class FakePdfViewerTests : BunitContext
     [Fact]
     public async Task SimulateEditAsync_ShouldThrow_WhenRegionIsOnAnotherPage()
     {
-        await OpenAsync(regions: Region with { Page = 2 });
+        await OpenAsync(parameters => parameters.Add(page => page.Layout, PdfLayout.SinglePage),
+            Region with { Page = 2 });
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             Viewer.SimulateEditAsync("region", new PageRect(90, 70, 150, 80), EditGesture.Move));
+    }
+
+    [Fact]
+    public async Task SimulateEditAsync_ShouldThrow_WhenRegionIsOnPageThatIsNotMounted()
+    {
+        await OpenAsync(regions: Region with { Page = 3 });
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Viewer.SimulateEditAsync("region", new PageRect(90, 70, 150, 80), EditGesture.Move));
+
+        Assert.Contains("isn't mounted", exception.Message);
+    }
+
+    [Fact]
+    public async Task SimulateEditAsync_ShouldMoveRegion_WhenRegionIsOnMountedPageNextToCurrentOne()
+    {
+        var page = await OpenAsync(regions: Region with { Page = 2 });
+
+        await Viewer.SimulateEditAsync("region", new PageRect(90, 70, 150, 80), EditGesture.Move);
+
+        Assert.Equal(new PageRect(90, 70, 150, 80), Assert.Single(page.Instance.Regions).Rect);
+    }
+
+    [Fact]
+    public async Task Layout_ShouldBeContinuous_WhenLeftUnset()
+    {
+        await OpenAsync();
+
+        Assert.Equal(PdfLayout.Continuous, Viewer.Layout);
+    }
+
+    [Fact]
+    public async Task Layout_ShouldReachFakeAndKeepCurrentPage_WhenChangedWhileDocumentIsOpen()
+    {
+        var page = await OpenAsync();
+        await page.Instance.Controller.GoToPageAsync(2, Xunit.TestContext.Current.CancellationToken);
+
+        page.Render(parameters => parameters.Add(component => component.Layout, PdfLayout.SinglePage));
+
+        Assert.Equal((PdfLayout.SinglePage, 2), (Viewer.Layout, Viewer.CurrentPage));
+    }
+
+    [Fact]
+    public async Task Pages_ShouldBeGroupForEveryPageNamedWithItsPlace_WhenLayoutIsContinuous()
+    {
+        await OpenAsync();
+
+        Assert.Equal(
+            [new FakePdfPage(1, "Page 1 of 3", true), new(2, "Page 2 of 3", true), new(3, "Page 3 of 3", false)],
+            Viewer.Pages);
+    }
+
+    [Fact]
+    public async Task Pages_ShouldBeOnlyCurrentPage_WhenLayoutIsSinglePage()
+    {
+        var page = await OpenAsync(parameters => parameters.Add(component => component.Layout, PdfLayout.SinglePage));
+
+        await page.Instance.Controller.GoToPageAsync(3, Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal([new FakePdfPage(3, "Page 3 of 3", true)], Viewer.Pages);
+    }
+
+    [Fact]
+    public void Pages_ShouldBeEmpty_WhenNoDocumentIsOpen()
+    {
+        Render<ApplicationPage>();
+
+        Assert.Empty(Viewer.Pages);
+    }
+
+    [Fact]
+    public async Task SimulateScrollToPageAsync_ShouldMakePageCurrentAndMountItsNeighbors_WhenLayoutIsContinuous()
+    {
+        var page = await OpenAsync();
+
+        await Viewer.SimulateScrollToPageAsync(3);
+
+        Assert.Equal(3, page.Instance.Controller.CurrentPage);
+        Assert.Equal(3, page.Instance.Events[^1]);
+        Assert.Equal([2, 3], Viewer.Pages.Where(each => each.IsMounted).Select(each => each.Number));
+    }
+
+    [Fact]
+    public async Task SimulateScrollToPageAsync_ShouldThrow_WhenLayoutIsSinglePage()
+    {
+        await OpenAsync(parameters => parameters.Add(component => component.Layout, PdfLayout.SinglePage));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Viewer.SimulateScrollToPageAsync(2));
+    }
+
+    [Fact]
+    public async Task ScrollRegionIntoViewAsync_ShouldMakeRegionsPageCurrent_WhenPageIsNotMounted()
+    {
+        var page = await OpenAsync(regions: Region with { Page = 3 });
+        Assert.False(Viewer.Pages[2].IsMounted);
+
+        await page.Instance.Controller.ScrollRegionIntoViewAsync("region", Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(3, page.Instance.Controller.CurrentPage);
+        Assert.Equal([new DocumentLoadedArgs(3), 3], page.Instance.Events);
+        Assert.True(Viewer.Pages[2].IsMounted);
+    }
+
+    [Fact]
+    public async Task ScrollRegionIntoViewAsync_ShouldKeepCurrentPage_WhenRegionsPageIsMounted()
+    {
+        var page = await OpenAsync(regions: Region with { Page = 2 });
+
+        await page.Instance.Controller.ScrollRegionIntoViewAsync("region", Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, page.Instance.Controller.CurrentPage);
+        Assert.Equal([new DocumentLoadedArgs(3)], page.Instance.Events);
     }
 
     [Fact]
