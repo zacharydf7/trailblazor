@@ -12,6 +12,7 @@
     <ProjectReference Include="..\..\src\Trailblazor\Trailblazor.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.Icons.Material\Trailblazor.Icons.Material.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.Localization\Trailblazor.Localization.csproj" />
+    <ProjectReference Include="..\..\src\Trailblazor.PdfViewer\Trailblazor.PdfViewer.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -29,6 +30,8 @@
     <EmbeddedResource Include="..\..\src\Trailblazor\wwwroot\*.css"
                       Exclude="..\..\src\Trailblazor\wwwroot\trailblazor.bundle.css"
                       LogicalName="Css/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\src\Trailblazor.PdfViewer\wwwroot\tb-pdf-viewer.css"
+                      LogicalName="Css/tb-pdf-viewer.css" />
     <EmbeddedResource Include="..\..\CHANGELOG.md" LogicalName="Changelog/CHANGELOG.md" />
     <EmbeddedResource Include="..\..\src\Trailblazor.Icons.Material\MaterialIconsNames.txt"
                       LogicalName="Icons/MaterialIconsNames.txt" />
@@ -39,7 +42,8 @@
     <ItemGroup>
       <EmbeddedResource Include="@(ReferenceCopyLocalPaths)" LogicalName="Api/%(Filename)%(Extension)"
                         Condition="'%(Filename)%(Extension)' == 'Trailblazor.xml'
-                            Or '%(Filename)%(Extension)' == 'Trailblazor.Localization.xml'" />
+                            Or '%(Filename)%(Extension)' == 'Trailblazor.Localization.xml'
+                            Or '%(Filename)%(Extension)' == 'Trailblazor.PdfViewer.xml'" />
     </ItemGroup>
   </Target>
 

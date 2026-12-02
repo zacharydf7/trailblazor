@@ -10,6 +10,7 @@ namespace Trailblazor.PdfViewer;
 /// </summary>
 public readonly record struct PageRect(double X, double Y, double Width, double Height);
 
+/// <summary>How a region is drawn: its border and fill. Each value left null keeps the viewer's default.</summary>
 public sealed record PdfRegionStyle
 {
     /// <summary>Border color, as any CSS color.</summary>
@@ -40,9 +41,16 @@ public sealed record PdfRegionStyle
 [JsonConverter(typeof(JsonStringEnumConverter<PdfBorderStyle>))]
 public enum PdfBorderStyle
 {
+    /// <summary>One continuous line.</summary>
     [JsonStringEnumMemberName("solid")] Solid,
+
+    /// <summary>A line of dashes.</summary>
     [JsonStringEnumMemberName("dashed")] Dashed,
+
+    /// <summary>A line of dots.</summary>
     [JsonStringEnumMemberName("dotted")] Dotted,
+
+    /// <summary>Two parallel lines.</summary>
     [JsonStringEnumMemberName("double")] Double,
 }
 
@@ -71,6 +79,7 @@ public readonly record struct PdfLength
     /// <summary>A number of units in the coordinates regions use, which scales with the zoom like the page.</summary>
     public static PdfLength PageUnits(double units) => new(null, units);
 
+    /// <summary>Lets a CSS length, such as <c>"2px"</c>, be used directly as a length.</summary>
     public static implicit operator PdfLength(string cssLength) => Css(cssLength);
 }
 
@@ -106,9 +115,11 @@ internal sealed class PdfLengthJsonConverter : JsonConverter<PdfLength>
 /// <summary>What the draw tool gives each new region.</summary>
 public sealed record PdfDrawDefaults
 {
+    /// <summary>How the regions the user draws are drawn, and the draft while it's being drawn.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PdfRegionStyle? Style { get; init; }
 
+    /// <summary>The accessible name the regions the user draws get, such as "Note".</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Label { get; init; }
 
@@ -134,6 +145,9 @@ public sealed record PdfDrawDefaults
 /// page is mounted. A null <paramref name="Page"/> shows it on the current page, clipped where that page is smaller
 /// than its rectangle.
 /// </summary>
+/// <param name="Id">The region's ID, unique in the viewer, shown as <c>data-region-id</c>.</param>
+/// <param name="Page">The page the region is on, counting from 1, or null for the current page.</param>
+/// <param name="Rect">Where the region is on its page, in the coordinates the viewer is set to use.</param>
 public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
 {
     /// <summary>A locked region can be selected, but not moved, resized or deleted by the user.</summary>
@@ -186,6 +200,7 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, string>? AppData { get; init; }
 
+    /// <summary>How the region is drawn: its border and fill. Null keeps the viewer's default.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PdfRegionStyle? Style { get; init; }
 
@@ -200,6 +215,7 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
         && Kind == other.Kind
         && CssClass == other.CssClass && Style == other.Style && SameEntries(AppData, other.AppData);
 
+    /// <summary>A hash code that agrees with <see cref="Equals(PdfRegion?)"/>.</summary>
     public override int GetHashCode() => HashCode.Combine(Id, Page, Rect, Kind, Label);
 
     private static bool SameEntries(IReadOnlyDictionary<string, string>? first,
@@ -208,18 +224,28 @@ public sealed record PdfRegion(string Id, int? Page, PageRect Rect)
             && first.All(entry => second.TryGetValue(entry.Key, out var value) && value == entry.Value));
 }
 
+/// <summary>What the pointer does on the viewer's pages.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PdfTool>))]
 public enum PdfTool
 {
+    /// <summary>Selects, moves and resizes regions, and selects text.</summary>
     [JsonStringEnumMemberName("select")] Select,
+
+    /// <summary>Draws a new rectangle with a drag, and selects and moves regions as the select tool does.</summary>
     [JsonStringEnumMemberName("draw-rect")] DrawRectangle,
+
+    /// <summary>Does nothing to regions, which the pointer passes through.</summary>
     [JsonStringEnumMemberName("none")] None,
 }
 
+/// <summary>A zoom that follows the viewer's size.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PdfZoomMode>))]
 public enum PdfZoomMode
 {
+    /// <summary>The page's width fills the viewer's.</summary>
     [JsonStringEnumMemberName("fit-width")] FitWidth,
+
+    /// <summary>The whole page fits in the viewer.</summary>
     [JsonStringEnumMemberName("fit-page")] FitPage,
 }
 
@@ -272,7 +298,10 @@ public enum PdfRegionHitArea
 [JsonConverter(typeof(JsonStringEnumConverter<PdfKeyModifier>))]
 public enum PdfKeyModifier
 {
+    /// <summary>The Ctrl key.</summary>
     [JsonStringEnumMemberName("ctrl")] Control,
+
+    /// <summary>The Alt key, or Option on a Mac.</summary>
     [JsonStringEnumMemberName("alt")] Alt,
 
     /// <summary>The Command key on a Mac, and the Windows key elsewhere.</summary>
@@ -383,7 +412,10 @@ public sealed record PdfViewerOptions
 [JsonConverter(typeof(JsonStringEnumConverter<ChangeOrigin>))]
 public enum ChangeOrigin
 {
+    /// <summary>The person using the viewer made the change.</summary>
     [JsonStringEnumMemberName("user")] User,
+
+    /// <summary>The application's code made the change.</summary>
     [JsonStringEnumMemberName("api")] Api,
 }
 
@@ -410,9 +442,16 @@ public enum EditGesture
 /// <summary>A clockwise rotation in quarter turns.</summary>
 public enum PageRotation
 {
+    /// <summary>Upright.</summary>
     None = 0,
+
+    /// <summary>A quarter turn clockwise.</summary>
     Clockwise90 = 90,
+
+    /// <summary>Upside down.</summary>
     Rotate180 = 180,
+
+    /// <summary>Three quarter turns clockwise, which is a quarter turn counterclockwise.</summary>
     Clockwise270 = 270,
 }
 
@@ -477,16 +516,20 @@ public sealed record DeleteRequestedArgs(PdfRegion Region);
 /// </summary>
 public sealed record SelectionChangedArgs(long Sequence, ChangeOrigin Origin, string? PrimaryId, int Count);
 
+/// <summary>A document opened, with <paramref name="PageCount"/> pages.</summary>
 public sealed record DocumentLoadedArgs(int PageCount);
 
+/// <summary>The current page changed to <paramref name="Page"/>, counting from 1.</summary>
 public sealed record PageChangedArgs(int Page);
 
+/// <summary>What went wrong, in a <see cref="PdfError"/>.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<PdfErrorCode>))]
 public enum PdfErrorCode
 {
     /// <summary>The document couldn't open, for a reason the other codes don't cover.</summary>
     [JsonStringEnumMemberName("unknown")] Unknown,
 
+    /// <summary>The file isn't a PDF, or is too damaged to open.</summary>
     [JsonStringEnumMemberName("invalid-pdf")] InvalidPdf,
 
     /// <summary>
@@ -495,8 +538,10 @@ public enum PdfErrorCode
     /// </summary>
     [JsonStringEnumMemberName("network")] Network,
 
+    /// <summary>The document is encrypted and needs a password to open.</summary>
     [JsonStringEnumMemberName("password-required")] PasswordRequired,
 
+    /// <summary>The password given for an encrypted document is wrong.</summary>
     [JsonStringEnumMemberName("password-incorrect")] PasswordIncorrect,
 
     /// <summary>A page couldn't be loaded. The document stays open.</summary>

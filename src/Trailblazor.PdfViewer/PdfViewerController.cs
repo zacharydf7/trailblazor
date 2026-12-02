@@ -46,8 +46,12 @@ public sealed class PdfViewerController
     public Task GoToPageAsync(int page, CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.GoToPageAsync(page, cancellationToken), cancellationToken);
 
+    /// <summary>Zooms to <paramref name="scale"/>, where 1 is 100%.</summary>
     public Task SetZoomAsync(double scale) => SendAsync(backend => backend.SetZoomAsync(scale));
 
+    /// <summary>
+    /// Zooms so the page fits the viewer's width, or all of it fits, and keeps fitting as the viewer resizes.
+    /// </summary>
     public Task SetZoomAsync(PdfZoomMode mode) => SendAsync(backend => backend.SetZoomAsync(mode));
 
     /// <summary>Sets the viewing rotation, which is added to any rotation the page already has.</summary>
@@ -92,6 +96,10 @@ public sealed class PdfViewerController
     public Task<PageInfo> GetPageInfoAsync(int page, CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.GetPageInfoAsync(page, cancellationToken), cancellationToken);
 
+    /// <summary>
+    /// Chooses what the pointer does. With <see cref="PdfTool.DrawRectangle"/>, <paramref name="drawDefaults"/> gives
+    /// the regions the user draws their kind, label and style.
+    /// </summary>
     public Task SetToolAsync(PdfTool tool, PdfDrawDefaults? drawDefaults = null) =>
         SendAsync(backend => backend.SetToolAsync(tool, drawDefaults));
 

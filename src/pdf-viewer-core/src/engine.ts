@@ -103,8 +103,10 @@ function loadPdfJs(): Promise<PdfJs> {
 
 export async function openDocument(source: DocumentSource): Promise<EngineDocument> {
   const pdfJs = await loadPdfJs();
+  // A relative URL is relative to the document's base, as a link's is, rather than to the page's own address.
+  const url = source.kind === "url" ? new URL(source.url, globalThis.document.baseURI) : undefined;
   const location = source.kind === "url"
-    ? { url: source.url, httpHeaders: source.headers, withCredentials: source.withCredentials }
+    ? { url: url!.href, httpHeaders: source.headers, withCredentials: source.withCredentials }
     : { data: source.kind === "file" ? new Uint8Array(await source.file.arrayBuffer()) : source.data };
   const task = pdfJs.getDocument({
     ...location,
@@ -144,7 +146,7 @@ export async function openDocument(source: DocumentSource): Promise<EngineDocume
   // pdf.js gives every caller the same object for a page, so freeing a page's resources has to wait for its last user.
   const pageUsers = new UseCounter<number>();
   // Only a web server can offer ranges; a data: or blob: URL always loads whole.
-  const loadedWhole = source.kind === "url" && /^https?:$/.test(new URL(source.url, window.location.href).protocol)
+  const loadedWhole = url !== undefined && /^https?:$/.test(url.protocol)
     && progress.total > smallestWholeLoadReported && progress.loaded >= progress.total;
   return {
     pageCount: document.numPages,

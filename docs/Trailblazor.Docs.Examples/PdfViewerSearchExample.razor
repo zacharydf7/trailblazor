@@ -1,0 +1,30 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    <TbStack Row Gap="2" Align="Align.End" Wrap>
+        <TbTextField Label="Find in the guide" @bind-Value="_query" />
+        <TbButton OnClick="SearchAsync">Find</TbButton>
+        <TbButton Variant="Variant.Outlined" Disabled="@(_result is not { Total: > 0 })"
+                  OnClick="() => _viewer.PreviousMatchAsync()">Previous</TbButton>
+        <TbButton Variant="Variant.Outlined" Disabled="@(_result is not { Total: > 0 })"
+                  OnClick="() => _viewer.NextMatchAsync()">Next</TbButton>
+        <TbText>@Describe(_result)</TbText>
+    </TbStack>
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer"
+                 OnSearchChanged="result => _result = result" style="height: 480px" />
+</TbStack>
+
+@code {
+    private readonly PdfViewerController _viewer = new();
+    private string _query = "water";
+    private PdfSearchResult? _result;
+
+    private async Task SearchAsync() => await _viewer.SearchAsync(_query);
+
+    private static string Describe(PdfSearchResult? result) => result switch
+    {
+        null or { Query: "" } => "",
+        { Total: 0 } => "No matches",
+        _ => $"{result.Index} of {result.Total}, on page {result.Page}",
+    };
+}

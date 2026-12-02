@@ -97,6 +97,10 @@ public sealed class PdfSource : IEquatable<PdfSource>
     /// <summary>This stream source, served from <paramref name="url"/>, which equals the source it came from.</summary>
     internal PdfSource ServedFrom(string url) => new(_openStream!, url, _selection);
 
+    /// <summary>
+    /// Whether two sources are the same document: the same URL with the same options, or the same file input or
+    /// stream source. The viewer opens a document again only when its source isn't equal to the last one.
+    /// </summary>
     public bool Equals(PdfSource? other)
     {
         if (other is null)
@@ -111,8 +115,10 @@ public sealed class PdfSource : IEquatable<PdfSource>
             && HeadersEqual(_headers, other._headers);
     }
 
+    /// <summary>Whether <paramref name="obj"/> is a source equal to this one.</summary>
     public override bool Equals(object? obj) => Equals(obj as PdfSource);
 
+    /// <summary>A hash code that agrees with <see cref="Equals(PdfSource?)"/>.</summary>
     public override int GetHashCode() =>
         _selection == Guid.Empty ? HashCode.Combine(_url, _withCredentials) : _selection.GetHashCode();
 

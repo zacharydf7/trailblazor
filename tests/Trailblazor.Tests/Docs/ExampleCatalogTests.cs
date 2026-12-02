@@ -442,7 +442,7 @@ public partial class ExampleCatalogTests
             + @"\[""data-part""\]\s*=\s*""([a-z0-9-]+)""");
         // Comments name parts too, as the Classes records' summaries do, without rendering them.
         var comments = new Regex(@"^\s*//[^\n]*|@\*[\s\S]*?\*@", RegexOptions.Multiline);
-        return Directory.EnumerateFiles(library, "*.*", SearchOption.AllDirectories)
+        var parts = Directory.EnumerateFiles(library, "*.*", SearchOption.AllDirectories)
             .Where(file => file.EndsWith(".razor") || file.EndsWith(".cs"))
             .Select(file => Path.GetRelativePath(library, file).Split(Path.DirectorySeparatorChar))
             .Where(path => path.Length > 1 && path[0] is not ("obj" or "bin"))
@@ -457,5 +457,11 @@ public partial class ExampleCatalogTests
                         .Contains($"dataset.part = '{name}'"))
                     : [])
                 .ToHashSet());
+        // The PDF viewer is a side package, with its component's files at its root.
+        var viewer = Path.Combine(Repository.Root, "src", "Trailblazor.PdfViewer");
+        parts["PdfViewer"] = Directory.EnumerateFiles(viewer, "*.razor")
+            .SelectMany(file => part.Matches(comments.Replace(File.ReadAllText(file), "")))
+            .Select(match => match.Groups.Values.Skip(1).First(group => group.Success).Value).ToHashSet();
+        return parts;
     }
 }

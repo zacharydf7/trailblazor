@@ -374,7 +374,7 @@ public static partial class ApiDocs
     private static IReadOnlyDictionary<string, XElement> LoadSummaries()
     {
         var assembly = typeof(ApiDocs).Assembly;
-        return new[] { "Api/Trailblazor.xml", "Api/Trailblazor.Localization.xml" }
+        return new[] { "Api/Trailblazor.xml", "Api/Trailblazor.Localization.xml", "Api/Trailblazor.PdfViewer.xml" }
             .SelectMany(name =>
             {
                 using var stream = assembly.GetManifestResourceStream(name)

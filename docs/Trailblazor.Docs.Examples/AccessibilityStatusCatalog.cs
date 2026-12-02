@@ -43,6 +43,7 @@ public static class AccessibilityStatusCatalog
         new("chat", Tested, Tested, None),
         new("ai-prompt", Tested, Tested, None),
         new("image", None, None, None),
+        new("pdf-viewer", Tested, Tested, None),
         new("watermark", None, Tested, None),
         new("divider", None, None, None),
         new("surface", None, Tested, None),

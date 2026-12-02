@@ -180,6 +180,21 @@ test("open_ShouldReportDocumentsSize_WhenServerOffersNoRanges", async ({ page })
   expect((await events()).map((event) => event.loadedWholeSize)).toEqual([size]);
 });
 
+test("open_ShouldResolveRelativeUrlAgainstTheDocumentsBase_WhenThePageHasOne", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+  // As in a Blazor app, whose base is its root while the page's own address is deeper.
+  await page.evaluate(() => {
+    const base = document.createElement("base");
+    base.href = "/tests/PdfViewerFixtures/";
+    document.head.prepend(base);
+  });
+
+  await viewer.host.evaluate((element: PdfViewerElement) => void element.open({ kind: "url", url: "letter.pdf" }));
+
+  await expect(viewer.host).toHaveAttribute("data-document-state", "ready");
+});
+
 test("open_ShouldReportInvalidPdf_WhenGivenNonPdfData", async ({ page }) => {
   const viewer = new Viewer(page);
   await viewer.goto();

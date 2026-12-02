@@ -1,0 +1,74 @@
+// Writes the sample PDF the PDF viewer examples show. Run with: node docs/Trailblazor.Docs.Examples/Samples/generate.mjs
+import { writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const output = join(dirname(fileURLToPath(import.meta.url)), "..", "wwwroot", "trail-guide.pdf");
+
+const pages = [
+  ["Ridge Trail Guide", [
+    "The Ridge Trail climbs 600 meters in its first two kilometers, then follows the ridge to the lookout.",
+    "Allow five hours for the round trip, and start early in summer, when the afternoons turn stormy.",
+    "",
+    "Before you go",
+    "Bring two liters of water for each person. The spring at the halfway mark runs dry by August.",
+    "Check the forecast the evening before. Lightning reaches the open ridge before it reaches the valley.",
+    "Tell someone where you are going and when you expect to be back.",
+  ]],
+  ["Trail sections", [
+    "Trailhead to the switchbacks: 1.2 km, steady climb through pine forest.",
+    "Switchbacks to the saddle: 0.8 km, steep, loose rock after rain.",
+    "Saddle to the lookout: 2.5 km, mostly level along the ridge, little shade.",
+    "",
+    "Water",
+    "The halfway spring flows from May to July. Treat all water before drinking it.",
+  ]],
+  ["At the lookout", [
+    "The lookout tower is open from 9 a.m. to 5 p.m. Its stairs close in high wind.",
+    "On a clear day you can see three ranges to the west and the lake to the south.",
+    "",
+    "Coming down",
+    "Return the way you came. The old fire road to the east is closed for repairs.",
+    "Most falls happen on the way down, on the switchbacks, when people are tired.",
+  ]],
+];
+
+function escape(text) {
+  return text.replace(/[\\()]/g, (character) => `\\${character}`);
+}
+
+function content([title, lines], pageNumber) {
+  const body = lines.map((line, index) => {
+    const heading = line !== "" && lines[index - 1] === "";
+    return `BT /${heading ? "F2 14" : "F1 11"} Tf 72 ${660 - index * 22} Td (${escape(line)}) Tj ET`;
+  });
+  return [`BT /F2 22 Tf 72 710 Td (${escape(title)}) Tj ET`, ...body,
+    `BT /F1 9 Tf 72 48 Td (Page ${pageNumber} of ${pages.length}) Tj ET`].join("\n");
+}
+
+const objects = [];
+const add = (body) => objects.push(body) && objects.length;
+const catalog = add("");
+const pageTree = add("");
+const regular = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+const bold = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+const kids = pages.map((page, index) => {
+  const stream = content(page, index + 1);
+  const contents = add(`<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`);
+  return add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 612 792] /Contents ${contents} 0 R `
+    + `/Resources << /Font << /F1 ${regular} 0 R /F2 ${bold} 0 R >> >> >>`);
+});
+objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R >>`;
+objects[pageTree - 1] = `<< /Type /Pages /Kids [${kids.map((id) => `${id} 0 R`).join(" ")}] /Count ${kids.length} >>`;
+
+let pdf = "%PDF-1.7\n";
+const offsets = objects.map((body, index) => {
+  const offset = Buffer.byteLength(pdf);
+  pdf += `${index + 1} 0 obj\n${body}\nendobj\n`;
+  return offset;
+});
+const xref = Buffer.byteLength(pdf);
+pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+  + offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("")
+  + `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+await writeFile(output, pdf, "latin1");

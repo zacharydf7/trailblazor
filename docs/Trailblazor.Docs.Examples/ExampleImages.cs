@@ -12,3 +12,9 @@ public static class ExampleImages
         + "%3Crect width='64' height='64' fill='%23f2c9a0'/%3E%3Ccircle cx='32' cy='26' r='12' fill='%238a5a3b'/%3E"
         + "%3Cpath d='M10 64c2-14 11-20 22-20s20 6 22 20z' fill='%233d6b8f'/%3E%3C/svg%3E";
 }
+
+// Documents the examples show, from this project's static files. Samples/generate.mjs writes them.
+public static class ExampleDocuments
+{
+    public const string TrailGuide = "_content/Trailblazor.Docs.Examples/trail-guide.pdf";
+}

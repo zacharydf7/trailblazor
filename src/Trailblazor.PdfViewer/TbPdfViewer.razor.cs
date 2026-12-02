@@ -99,6 +99,9 @@ public partial class TbPdfViewer
     /// </summary>
     [Parameter] public PdfLayout Layout { get; set; } = PdfLayout.Continuous;
 
+    /// <summary>
+    /// Whether it shows its toolbar. Off, the controller's methods still work, for a toolbar of your own.
+    /// </summary>
     [Parameter] public bool ShowToolbar { get; set; } = true;
 
     /// <summary>
@@ -158,8 +161,12 @@ public partial class TbPdfViewer
     /// <summary>Raised when the document has opened, which can be before its first page has painted.</summary>
     [Parameter] public EventCallback<DocumentLoadedArgs> OnDocumentLoaded { get; set; }
 
+    /// <summary>
+    /// Raised when the current page changes, with its number, whether a page turn or scrolling changed it.
+    /// </summary>
     [Parameter] public EventCallback<int> OnPageChanged { get; set; }
 
+    /// <summary>Raised when the document can't open, or a page can't load or paint.</summary>
     [Parameter] public EventCallback<PdfError> OnError { get; set; }
 
     /// <summary>
@@ -219,6 +226,7 @@ public partial class TbPdfViewer
     /// </summary>
     [Parameter] public PdfViewerLabels Labels { get; set; } = new();
 
+    /// <summary>Attributes for the viewer's outer element, such as <c>style</c> to give it a height.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
@@ -251,6 +259,7 @@ public partial class TbPdfViewer
             OnSelectionChanged.HasDelegate || SelectedRegionIdChanged.HasDelegate, OnRegionDrawn.HasDelegate,
             OnDeleteRequested.HasDelegate);
 
+    /// <inheritdoc />
     protected override async Task OnParametersSetAsync()
     {
         if (CurrentOptions.KeyboardMoveModifier == CurrentOptions.KeyboardLargeStepModifier)
@@ -297,6 +306,7 @@ public partial class TbPdfViewer
         next.Attach(this, _backend);
     }
 
+    /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         Telemetry.Rendered(TelemetryName);
@@ -659,6 +669,7 @@ public partial class TbPdfViewer
         }
     }
 
+    /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
         _disposed = true;

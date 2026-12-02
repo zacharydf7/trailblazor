@@ -34,7 +34,6 @@ public static class UpcomingCatalog
         new("Gantt chart", ExampleCategory.Content, 203),
         new("Image editor", ExampleCategory.Content, 210),
         new("Maps", ExampleCategory.Content, 208),
-        new("PDF viewer", ExampleCategory.Content, 205),
         new("Pivot grid", ExampleCategory.Content, 202),
         new("Scheduler", ExampleCategory.Content, 201),
         new("Spreadsheet", ExampleCategory.Content, 206),

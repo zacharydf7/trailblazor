@@ -1,3 +1,5 @@
+using Trailblazor.PdfViewer;
+
 namespace Trailblazor.Docs.Examples;
 
 // In the order the docs site lists them.
@@ -3119,6 +3121,149 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"trail-photo\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders. Loading and failing aren't uses, so `OnLoad` and `OnError` count nothing. What "
                     + "it shows is never recorded.",
+            ],
+        },
+        new("pdf-viewer", "PDF viewer", ExampleCategory.Content,
+            "Shows a PDF in the page, with scrolling, zoom, search and regions users draw, move and resize.")
+        {
+            FullWidth = true,
+            WhenToUse =
+            [
+                "Use it to show a PDF inside the app: a statement, a contract, a scanned form.",
+                "Use its regions when the app works on top of a document: marking zones to extract, places for "
+                    + "fields, or parts to review.",
+            ],
+            WhenNotToUse =
+            [
+                "To let users download a file and read it elsewhere, a [link](components/link) is enough.",
+                "For a picture, use an [image](components/image) or a [lightbox](components/lightbox).",
+            ],
+            Related = ["image", "lightbox", "file-upload"],
+            Pattern = new("listbox, for the regions on a page", "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/"),
+            Sections =
+            [
+                new("reading", "Reading a document", "Give `Source` a URL and the viewer shows the document: every "
+                    + "page in one scrolling column, with a toolbar for pages, zoom, fit and rotation. Only the pages "
+                    + "near the view are drawn, so a long document scrolls smoothly.\n\n"
+                    + "- The browser fetches the file itself, in ranges when the server offers them, so no PDF bytes "
+                    + "cross a Blazor Server circuit.\n"
+                    + "- `Layout=\"PdfLayout.SinglePage\"` shows one page at a time instead.\n"
+                    + "- `ShowToolbar=\"false\"` hides the toolbar; the controller's methods still work.",
+                    typeof(PdfViewerExample)),
+                new("regions", "Regions", "Regions are the app's own rectangles on pages. Users select them, and with "
+                    + "the draw tool they draw new ones; they move and resize them with the pointer or the "
+                    + "keyboard.\n\n"
+                    + "- `Regions` is the app's list, and `OnRegionsChanged` reports each change the user made, once a "
+                    + "gesture ends.\n"
+                    + "- `@bind-SelectedRegionId` follows the selection.\n"
+                    + "- `PdfViewerController.SetToolAsync` switches between selecting and drawing.\n"
+                    + "- Rectangles are in page units from the page's top-left corner, at any zoom or rotation.",
+                    typeof(PdfViewerRegionsExample)),
+                new("search", "Search", "`PdfViewerController.SearchAsync` searches every page, highlights the "
+                    + "matches and moves to the first one on or after the current page. `NextMatchAsync` and "
+                    + "`PreviousMatchAsync` move on, wrapping around, and `OnSearchChanged` reports each result.\n\n"
+                    + "Case is ignored unless `PdfSearchOptions.CaseSensitive` is set, and `WholeWord` skips parts of "
+                    + "words. A page's text is read only once a search needs it.", typeof(PdfViewerSearchExample)),
+            ],
+            Api = [typeof(TbPdfViewer), typeof(PdfViewerController), typeof(PdfSource), typeof(PdfViewerOptions),
+                typeof(PdfViewerLabels), typeof(PdfRegion)],
+            Keyboard =
+            [
+                new(["Tab"], "Reaches the scrolling area, then each page's regions as one stop."),
+                new(["Arrow keys"], "In the scrolling area, scroll. On a region, move focus to the next or previous "
+                    + "region without selecting it."),
+                new(["Home", "End"], "Move focus to a page's first or last region."),
+                new(["Space", "Enter"], "Select the focused region."),
+                new(["Alt+Arrow keys"], "Move the focused region one page unit; with Ctrl, ten."),
+                new(["Alt+Shift+Arrow keys"], "Resize the focused region."),
+                new(["Delete"], "Delete the focused region, or ask the app through `OnDeleteRequested`."),
+                new(["Escape"], "Clear the selection, or cancel a drag or a drawing."),
+                new(["Ctrl+Wheel"], "Zoom around the pointer."),
+            ],
+            Labeling =
+            [
+                "The viewer is a region named \"PDF viewer\", and each page a group named \"Page 3 of 12\". Give the "
+                    + "viewer an `aria-label` to name it for its document, such as \"Trail guide\".",
+                "A region is named by its `Label`, or else \"Region 2 on page 3\". Give regions labels that say what "
+                    + "they mark.",
+                "`Labels` changes every word the viewer shows and says, or the app's text for the "
+                    + "`TbStrings.PdfViewer` keys does, which Trailblazor.Localization translates.",
+            ],
+            Announcements =
+            [
+                "A polite live region announces each change of page, such as \"Page 3 of 12\", once scrolling rests "
+                    + "on it.",
+                "It also announces a search's result, such as \"4 of 17\" or \"No matches\", and where a key moved "
+                    + "or resized a region.",
+            ],
+            Accessibility =
+            [
+                "The page's text is a real text layer over the drawing, so users can select it and screen readers "
+                    + "read it in reading order. Text a PDF draws as pictures, such as a scan, has no text.",
+                "The regions on a page follow the listbox pattern: one tab stop, arrow keys between them, and the "
+                    + "selection in `aria-selected`.",
+                "Drawing a new region needs a pointer for now; a keyboard way to draw one is tracked in #913.",
+                "In forced colors, regions, handles and search highlights keep visible outlines in system colors.",
+            ],
+            AppDuties =
+            [
+                "Name the viewer for its document when a page has more than one, and give regions labels.",
+                "An untagged or scanned PDF can't be made accessible by any viewer: offer the content another way "
+                    + "too when it matters.",
+            ],
+            Modes = new(ModeSupport.Partial, ModeSupport.Partial),
+            BeforeInteractive =
+            [
+                "On a static page, and while a page prerenders, it shows a link to the document, \"Open the PDF\", "
+                    + "for a relative or http(s) URL source, and no toolbar. Once interactive, the viewer replaces it.",
+            ],
+            Notes =
+            [
+                new("pdf.js draws the pages. It ships inside the package, so an app needs no Node and no CDN, and "
+                    + "the package's THIRD-PARTY-NOTICES.md covers its files."),
+                new("Hosting: `MapStaticAssets()` serves the viewer's character maps (`.bcmap`) and color profiles "
+                    + "(`.icc`). With `UseStaticFiles()` instead, add content types for both, or text in some "
+                    + "documents won't show.") { Pitfall = true },
+                new("Range requests need the server to send `Accept-Ranges: bytes` and a `Content-Length`, and no "
+                    + "`Content-Encoding`. Without them, a large document loads whole, and the viewer logs a warning "
+                    + "that says what to change.") { Pitfall = true },
+                new("A strict Content Security Policy needs `worker-src 'self'` and `'wasm-unsafe-eval'` for the "
+                    + "viewer's worker and image decoders."),
+                new("On Blazor Server, `PdfSource.FromStream` opens a document your server reads, through the "
+                    + "`Trailblazor.PdfViewer.Server` package's `AddPdfViewerStreams()` and `MapPdfViewerStreams()`. "
+                    + "Add authorization to the endpoint as you would for any file."),
+                new("Fonts a PDF names but doesn't embed, such as Helvetica, are drawn in the fonts on the user's "
+                    + "device, so their width can differ a little from the original."),
+                new("The area around the pages and the toolbar follow the app's theme, dark mode included, while the "
+                    + "pages stay white paper. In a right-to-left page, the toolbar follows the page's direction and "
+                    + "the document area stays left to right, since a PDF's pages are fixed shapes."),
+            ],
+            Target = new("region", "PDF viewer"),
+            Blocks = ["tb-pdf-viewer"],
+            Scenario = new("regions", "it chooses the draw tool, draws a box on the first page and checks that the "
+                + "app keeps it. Its bUnit test draws through the fake viewer, which stands in for the browser's."),
+            DataParts =
+            [
+                new("fallback", "The link to the document on a static or prerendering page."),
+            ],
+            TestingTips =
+            [
+                "Install `Trailblazor.PdfViewer.Testing` for bUnit: `AddFakePdfViewers()` puts a fake viewer in the "
+                    + "browser's place, which your test drives as a user would, such as drawing a region.",
+                "Install `Trailblazor.PdfViewer.Testing.Playwright` for browser tests: `TbPdfViewerLocator` waits "
+                    + "for pages, draws with the real mouse and reads regions in page units.",
+                "Both work through the viewer's test contract, `data-*` attributes such as `data-document-state` and "
+                    + "`data-region-id` that ship in production, so tests need no timers.",
+            ],
+            Telemetry =
+            [
+                "With a `TelemetryName`, such as `\"statement-viewer\"`, it counts `trailblazor.control.shown` once, "
+                    + "and `trailblazor.control.used` for each document it opens (`open`), page change (`page`), "
+                    + "toolbar zoom (`zoom`) and region the user draws (`draw`), moves (`move`), resizes (`resize`) "
+                    + "or deletes (`delete`).",
+                "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
+                    + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "
+                    + "Nothing in a document, and no URL, is recorded.",
             ],
         },
         new("watermark", "Watermark", ExampleCategory.Content,
