@@ -11,22 +11,15 @@ public class CatalogTextTests
     // counts only go down.
     private static readonly Dictionary<string, int> TooLongToday = new()
     {
-        ["ai-prompt#inline"] = 1, ["app-shell#basic"] = 1, ["autocomplete#header-and-footer"] = 1,
-        ["autocomplete#notes"] = 1, ["calendar#notes"] = 1, ["cascader#notes"] = 1, ["checkbox#notes"] = 1,
-        ["checkbox-group#notes"] = 1, ["code-field#notes"] = 1, ["color-picker#notes"] = 1, ["context-menu#area"] = 1,
-        ["date-picker#notes"] = 1, ["date-range-picker#notes"] = 1, ["date-time-picker#notes"] = 1,
-        ["date-time-picker#value"] = 1, ["dialog#header"] = 1, ["dialog#hosting"] = 1, ["dialog#notes"] = 1,
-        ["dock-manager#auto-hide"] = 1, ["dock-manager#floating"] = 1, ["dock-manager#layout"] = 1,
-        ["dock-manager#maximizing"] = 1, ["dock-manager#moving"] = 1, ["dock-manager#narrow"] = 1,
-        ["dock-manager#notes"] = 1, ["dock-manager#remembering"] = 1, ["dock-manager#saving"] = 1,
-        ["dock-manager#telemetry"] = 1, ["dock-manager#what-it-does"] = 2, ["file-upload#notes"] = 1,
-        ["focus-scope#blocking"] = 1, ["focus-scope#editing"] = 1, ["hotkeys#page"] = 1, ["listbox#notes"] = 1,
-        ["markdown-editor#notes"] = 1, ["mention-input#notes"] = 1, ["number-field#limits-and-steps"] = 1,
-        ["number-field#notes"] = 1, ["radio-group#notes"] = 1, ["rating#notes"] = 1, ["ribbon#key-tips"] = 1,
-        ["rich-text-editor#notes"] = 1, ["segmented-control#notes"] = 1, ["select#add"] = 1,
+        ["autocomplete#header-and-footer"] = 1, ["autocomplete#notes"] = 1, ["calendar#notes"] = 1,
+        ["cascader#notes"] = 1, ["checkbox#notes"] = 1, ["checkbox-group#notes"] = 1, ["code-field#notes"] = 1,
+        ["color-picker#notes"] = 1, ["date-picker#notes"] = 1, ["date-range-picker#notes"] = 1,
+        ["date-time-picker#notes"] = 1, ["date-time-picker#value"] = 1, ["file-upload#notes"] = 1,
+        ["listbox#notes"] = 1, ["markdown-editor#notes"] = 1, ["mention-input#notes"] = 1,
+        ["number-field#limits-and-steps"] = 1, ["number-field#notes"] = 1, ["radio-group#notes"] = 1,
+        ["rating#notes"] = 1, ["rich-text-editor#notes"] = 1, ["segmented-control#notes"] = 1, ["select#add"] = 1,
         ["select#header-and-footer"] = 1, ["select#notes"] = 1, ["signature-pad#notes"] = 1, ["slider#notes"] = 1,
-        ["smart-paste#basic"] = 1, ["switch#notes"] = 1, ["tabs#before-interactive"] = 1, ["tabs#reorder"] = 1,
-        ["tag-input#notes"] = 1, ["text-field#notes"] = 1, ["time-picker#notes"] = 1, ["tooltip#delays"] = 1,
+        ["switch#notes"] = 1, ["tag-input#notes"] = 1, ["text-field#notes"] = 1, ["time-picker#notes"] = 1,
         ["transfer-list#notes"] = 1, ["tree-select#notes"] = 1,
     };
 

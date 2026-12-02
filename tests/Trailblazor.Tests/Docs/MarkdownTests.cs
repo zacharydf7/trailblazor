@@ -46,8 +46,9 @@ public class MarkdownTests
                 : section.Sources.Select(source => source.Text.ReplaceLineEndings("\n").Trim());
             Assert.All(code, text => Assert.Contains(text, markdown));
         });
-        // Each note's longest run of plain words, which the catalog's markup leaves as they are.
-        Assert.All(example.NotesShown, note => Assert.Contains(note.Text.Split('`', '[', ']', '(', ')')
+        // Each note's longest run of plain words in one paragraph, item or cell, which the markup leaves as they are.
+        Assert.All(example.NotesShown, note => Assert.Contains(CatalogMarkup.Blocks(note.Text)
+            .SelectMany(block => block.Texts).SelectMany(text => text.Split('`', '[', ']', '(', ')'))
             .MaxBy(run => run.Length)!.Trim(), markdown));
         Assert.All(new[] { "## Accessibility", "## Telemetry", "## Design tokens", "## Testing" },
             heading => Assert.Contains($"\n{heading}\n", markdown));
