@@ -889,6 +889,12 @@ code {
     margin-block-start: var(--tb-space-3);
 }
 
+/* In an article, a code block and the text beside it are spaced apart, so the code never touches a sentence. */
+.docs-article__body > p + .docs-code,
+.docs-article__body > .docs-code + p {
+    margin-block-start: var(--tb-space-4);
+}
+
 /* A guide's text, code, tables and callouts are spaced alike; headings keep their own spacing. */
 .docs-article--guide .docs-article__body > :not(h1, h2, h3, .docs-heading)
     + :not(h2, h3, .docs-heading, .docs-article__folded) {

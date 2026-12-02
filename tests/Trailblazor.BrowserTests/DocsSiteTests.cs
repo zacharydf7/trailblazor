@@ -337,6 +337,21 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ComponentPage_ShouldSpaceTheFindingItCodeFromTheTextAroundIt_WhenShown(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "components/button");
+        var before = (await page.GetByText("Find it by its role, the way a person finds it:").BoundingBoxAsync())!;
+        var code = (await page.Locator(".docs-code").Filter(new()
+        {
+            Has = page.GetByRole(AriaRole.Region, new() { Name = "Finding it in Playwright" }),
+        }).BoundingBoxAsync())!;
+        var after = (await page.GetByText("Its parts carry a stable").BoundingBoxAsync())!;
+
+        Assert.True(code.Y - (before.Y + before.Height) >= 12, "The code should sit apart from the text above it.");
+        Assert.True(after.Y - (code.Y + code.Height) >= 12, "The text below the code should sit apart from it.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ComponentPage_ShouldScrollLongCodeLinesWithoutWrapping_WhenTheyDontFit(string browser)
     {
         var page = await OpenDocsAsync(browser, "components/tree-view",
