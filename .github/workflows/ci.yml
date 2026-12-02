@@ -162,7 +162,7 @@ jobs:
     timeout-minutes: 40
     env:
       ALL_BROWSERS: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
-      # PDF_GOLDENS: "true" turns the render goldens on, once they're committed (#822).
+      PDF_GOLDENS: "true"
     defaults:
       run:
         working-directory: src/pdf-viewer-core

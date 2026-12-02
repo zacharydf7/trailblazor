@@ -24,8 +24,8 @@ Ubuntu 24.04 runner, and other machines draw text with other fonts and rasterize
 | CI's weekly run, and runs started by hand | All three |
 | The goldens workflow and the monthly update | All three |
 
-CI sets `PDF_GOLDENS` only once the goldens are committed: until then, the line that sets it in the
-`pdf-viewer-script` job stays commented out. The goldens workflow and the monthly update set it themselves.
+CI's `pdf-viewer-script` job sets `PDF_GOLDENS` in its `env`. The goldens workflow and the monthly update set it
+themselves.
 
 **What keeps them stable.** The suite runs with no retries, so the goldens can't rely on one:
 
@@ -79,9 +79,6 @@ runner:
    ```
 
 4. Look through each changed golden's image diff, then commit them with the change.
-
-The first time, skip step 1, and in the same commit as the goldens uncomment `PDF_GOLDENS: "true"` in the
-`pdf-viewer-script` job's `env` in `.github/workflows/ci.yml`.
 
 ## Advisories
 
