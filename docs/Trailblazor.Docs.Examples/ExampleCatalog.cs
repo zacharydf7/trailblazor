@@ -3331,6 +3331,7 @@ public static class ExampleCatalog
                                 <div class="tb-pdf-page" role="group" data-page-number="3" data-mounted="true">
                                     <canvas>, the text layer
                                     <canvas class="tb-pdf-detail">     the part in view, sharper, at high zoom
+                                    <div class="tb-pdf-structure">     a tagged PDF's structure, for screen readers
                                     <div class="tb-pdf-links">         the page's links, one tab stop each
                                         <a class="tb-pdf-link" data-link-page="2" aria-label="Go to page 2">
                                     <div class="tb-pdf-notes">         the page's notes, one tab stop each
@@ -3444,16 +3445,24 @@ public static class ExampleCatalog
                 "When a document needs a password, the prompt opens as a dialog, and its title and description are "
                     + "read with the focused field. After a wrong password, the field reads as invalid with its "
                     + "message.",
-                "On a device whose main pointer is coarse, such as a phone or tablet, each handle is a 44 by 44 pixel "
-                    + "target. A pinch over the pages zooms the document, not the browser page; with `WheelZoom` off, "
-                    + "the pinch is left to the browser, for users who rely on zooming the whole page.",
             ],
             Accessibility =
             [
                 "The page's text is a real text layer over the drawing, so users can select it and screen readers can "
-                    + "read it. It follows the order the PDF draws its text in, which isn't always reading order. "
-                    + "Text a PDF draws as an image, such as a scan, has no text layer.",
-                "A tagged PDF's headings, lists and tables don't reach screen readers as structure.",
+                    + "read it. Text a PDF draws as an image, such as a scan, has no text layer.",
+                "A tagged PDF's headings, paragraphs, lists, tables and figures reach the browser's accessibility "
+                    + "tree as structure, read in the order of the tags: each part gets its role, a heading its level "
+                    + "and a figure its alternate text, and the parts own their text where it lies on the page.",
+                "A PDF without tags has no structure to give: its text reads in the order the page draws it, with no "
+                    + "headings, lists or tables.",
+                "Only the pages near the view have their text and structure; the others are empty groups named for "
+                    + "their page, such as \"Page 9 of 12\". Scrolling or turning to a page mounts it.",
+                "The structure is checked in Chromium's accessibility tree only; Firefox's and Safari's aren't "
+                    + "checked, and no pass with a screen reader, such as NVDA, JAWS or VoiceOver, is on record for "
+                    + "it.",
+                "On a device whose main pointer is coarse, such as a phone or tablet, each handle is a 44 by 44 pixel "
+                    + "target. A pinch over the pages zooms the document, not the browser page; with `WheelZoom` off, "
+                    + "the pinch is left to the browser, for users who rely on zooming the whole page.",
                 "The regions on a page follow the listbox pattern: one tab stop, arrow keys between them, and the "
                     + "selection in `aria-selected`.",
                 "Regions can be drawn from the keyboard: with the draw tool chosen, D or `StartKeyboardDrawAsync` "
@@ -3480,8 +3489,7 @@ public static class ExampleCatalog
                     + "labels.",
                 "Handle `OnError` and show a message when the document can't open; the viewer shows and announces "
                     + "nothing itself.",
-                "An untagged or scanned PDF can't be made accessible by any viewer: offer the content another way "
-                    + "too when it matters.",
+                "For an untagged or scanned PDF, offer the content another way too when it matters.",
                 "With `ShowPasswordPrompt` off, your own prompt must label its field, move focus to it, and say when "
                     + "`PasswordRequiredArgs.Incorrect` is set.",
             ],
@@ -3559,6 +3567,8 @@ public static class ExampleCatalog
                     + "browser's place, which your test drives as a user would, such as drawing a region.",
                 "Install `Trailblazor.PdfViewer.Testing.Playwright` for browser tests: `TbPdfViewerLocator` draws "
                     + "with the real mouse and reads regions in page units.",
+                "In a browser test, find a tagged document's parts by role, such as `GetByRole(AriaRole.Heading, new() "
+                    + "{ Level = 1, Name = \"Ridge Trail Guide\" })`. The fake viewer has no structure.",
                 "To test touch in a browser, give the context `HasTouch = true`: `Touchscreen.TapAsync` works as a "
                     + "click, and finger drags and pinches need a Chromium debugging protocol session "
                     + "(`Input.dispatchTouchEvent`).",

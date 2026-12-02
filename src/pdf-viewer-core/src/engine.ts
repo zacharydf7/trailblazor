@@ -82,6 +82,30 @@ const notNotes = new Set(["Link", "Widget", "Popup"]);
 
 export class RenderCanceled extends Error {}
 
+/** A part of a tagged document's structure, such as a heading or a table, with what it holds. */
+export interface StructureNode {
+  /** The tag's role, such as H1, P, L, LI, Table, TR, TH, TD or Figure. */
+  role: string;
+  /** The alternate text a figure or formula has. */
+  alt?: string;
+  /** Whether a table's header cell heads its row, its column or both. */
+  scope?: "Row" | "Column" | "Both";
+  /** How many rows or columns a table's cell spans, when more than one. */
+  rowSpan?: number;
+  colSpan?: number;
+  lang?: string;
+  children: (StructureNode | StructureContent)[];
+}
+
+/**
+ * Content a part of the structure holds: an image, an annotation, or text, whose id is the one pdf.js gives its run in
+ * the text layer.
+ */
+export interface StructureContent {
+  type: "content" | "object" | "annotation";
+  id: string;
+}
+
 export interface CanvasOptions {
   maximumPixels: number;
   /** Leaves form fields unpainted, while other annotations still appear. */
@@ -115,6 +139,8 @@ export interface EnginePage {
   links(): Promise<PageLink[]>;
   /** The page's notes that have text. */
   notes(): Promise<PageNote[]>;
+  /** The page's part of a tagged document's structure, or null when the document has no tags. */
+  structure(): Promise<StructureNode | null>;
   /** Lets go of the page. Its resources are freed once everything that got this page has let go. */
   release(): void;
 }
@@ -294,7 +320,9 @@ export async function openDocument(source: DocumentSource, ownerDocument: Docume
 
 /** Returns a page's text from the cache, keeping the most recently used pages. */
 function cachedTextContent(page: PDFPageProxy, cache: Map<number, Promise<TextContent>>): Promise<TextContent> {
-  const content = cache.get(page.pageNumber) ?? page.getTextContent({ disableNormalization: true });
+  // With the marked content, the text layer wraps each tagged run in an element the structure can point to.
+  const content = cache.get(page.pageNumber)
+    ?? page.getTextContent({ disableNormalization: true, includeMarkedContent: true });
   // Forgetting a failure lets a later render try again, since the cause may have been a passing network problem.
   content.catch(() => cache.delete(page.pageNumber));
   cache.delete(page.pageNumber);
@@ -437,6 +465,7 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
       }
       return links;
     },
+    structure: () => page.getStructTree() as Promise<StructureNode | null>,
     async notes() {
       const [x0, , , y1] = page.view as [number, number, number, number];
       const annotations = await page.getAnnotations({ intent: "display" }) as {

@@ -13,6 +13,13 @@ async function seriousViolations(page: Page): Promise<string[]> {
     .map(({ id, help, nodes }) => `${id}: ${help} (${nodes.map(({ target }) => target.join(" ")).join(", ")})`);
 }
 
+test("viewer_ShouldHaveNoSeriousAccessibilityViolations_WhenShowingATaggedDocument", async ({ page }) => {
+  await openViewer(page, { initialZoom: 1 }, "tagged");
+  await expect(page.locator(".tb-pdf-structure")).toHaveCount(1);
+
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
 test("viewer_ShouldHaveNoSeriousAccessibilityViolations_WhenShowingPageWithRegions", async ({ page }) => {
   const viewer = await openViewer(page, { initialZoom: 1 });
   await viewer.host.evaluate((element: PdfViewerElement) => {

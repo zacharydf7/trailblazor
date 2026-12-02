@@ -48,13 +48,46 @@ function escape(text) {
   return text.replace(/[\\()]/g, (character) => `\\${character}`);
 }
 
-function content([title, lines], pageNumber) {
+/**
+ * A page's content stream and, when tagged, the tag of each part in the order of its marked content: the title is a
+ * first-level heading, a line after a blank one a second-level heading, and other lines paragraphs. The page number
+ * at the foot is an artifact, which isn't part of the structure.
+ */
+function content([title, lines], pageNumber, tagged) {
+  const tags = [];
+  const mark = (tag, text) => {
+    if (!tagged) {
+      return text;
+    }
+    tags.push(tag);
+    return `/${tag} << /MCID ${tags.length - 1} >> BDC ${text} EMC`;
+  };
+  const titleText = mark("H1", `BT /F2 22 Tf 72 710 Td (${escape(title)}) Tj ET`);
   const body = lines.map((line, index) => {
     const heading = line !== "" && lines[index - 1] === "";
-    return `BT /${heading ? "F2 14" : "F1 11"} Tf 72 ${660 - index * 22} Td (${escape(line)}) Tj ET`;
+    const text = `BT /${heading ? "F2 14" : "F1 11"} Tf 72 ${660 - index * 22} Td (${escape(line)}) Tj ET`;
+    return line === "" ? text : mark(heading ? "H2" : "P", text);
   });
-  return [`BT /F2 22 Tf 72 710 Td (${escape(title)}) Tj ET`, ...body,
-    `BT /F1 9 Tf 72 48 Td (Page ${pageNumber} of ${pages.length}) Tj ET`].join("\n");
+  const footer = `BT /F1 9 Tf 72 48 Td (Page ${pageNumber} of ${pages.length}) Tj ET`;
+  const stream = [titleText, ...body,
+    tagged ? `/Artifact BMC ${footer} EMC` : footer].join("\n");
+  return { stream, tags };
+}
+
+/**
+ * Adds the structure tree of the tagged pages, each page's parts in a Document in page order, and returns the catalog's
+ * entries for it. Each page's parent tree entry lists its parts in the order of their marked content.
+ */
+function addStructure(add, kids, pageTags) {
+  const root = add("");
+  const document = add("");
+  const parts = pageTags.map((tags, index) => tags.map((tag, mcid) =>
+    add(`<< /Type /StructElem /S /${tag} /P ${document} 0 R /Pg ${kids[index]} 0 R /K ${mcid} >>`)));
+  const refs = (ids) => ids.map((id) => `${id} 0 R`).join(" ");
+  add.set(document, `<< /Type /StructElem /S /Document /P ${root} 0 R /K [${refs(parts.flat())}] >>`);
+  const nums = parts.map((ids, index) => `${index} [${refs(ids)}]`).join(" ");
+  add.set(root, `<< /Type /StructTreeRoot /K ${document} 0 R /ParentTree << /Nums [${nums}] >> >>`);
+  return ` /MarkInfo << /Marked true >> /StructTreeRoot ${root} 0 R /Lang (en-US)`;
 }
 
 // The guide's outline: each page's sections, by their titles and the page each is on.
@@ -89,7 +122,10 @@ function addOutline(add, kids) {
   return root;
 }
 
-/** The guide as a PDF, encrypted when given an `encryption` from standardEncryption. */
+/**
+ * The guide as a PDF, encrypted when given an `encryption` from standardEncryption. The plain guide is tagged, so
+ * screen readers get its headings; the protected copy isn't, since its tags' strings would have to be encrypted.
+ */
 function buildGuide(encryption) {
   const objects = [];
   const add = (body) => objects.push(body) && objects.length;
@@ -100,13 +136,17 @@ function buildGuide(encryption) {
   const pageTree = add("");
   const regular = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
   const bold = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const tagged = encryption === undefined;
+  const pageTags = [];
   const kids = pages.map((page, index) => {
-    const stream = content(page, index + 1);
+    const { stream, tags } = content(page, index + 1, tagged);
+    pageTags.push(tags);
     // A stream is encrypted with a key made from its own object number.
     const data = encryption === undefined ? stream : encryption.encrypt(objects.length + 1, stream);
     const contents = add(`<< /Length ${Buffer.byteLength(data, "latin1")} >>\nstream\n${data}\nendstream`);
     return add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 612 792] /Contents ${contents} 0 R `
-      + `/Resources << /Font << /F1 ${regular} 0 R /F2 ${bold} 0 R >> >> >>`);
+      + `/Resources << /Font << /F1 ${regular} 0 R /F2 ${bold} 0 R >> >>`
+      + `${tagged ? ` /StructParents ${index}` : ""} >>`);
   });
   // Links hold no strings, so the protected copy needn't encrypt them.
   const links = contentsLinks.map(({ line, page }) => {
@@ -126,7 +166,8 @@ function buildGuide(encryption) {
     objects[notePage - 1] = objects[notePage - 1].replace(/ >>$/, ` /Annots [${note} 0 R] >>`);
   }
   const outline = encryption === undefined ? ` /Outlines ${addOutline(add, kids)} 0 R` : "";
-  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R${outline} >>`;
+  const structure = tagged ? addStructure(add, kids, pageTags) : "";
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R${outline}${structure} >>`;
   objects[pageTree - 1] = `<< /Type /Pages /Kids [${kids.map((id) => `${id} 0 R`).join(" ")}] /Count ${kids.length} >>`;
   const encrypt = encryption === undefined ? ""
     : ` /Encrypt ${add(encryption.dictionary)} 0 R /ID [${encryption.id} ${encryption.id}]`;

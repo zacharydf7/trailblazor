@@ -1,7 +1,7 @@
 import { canvasBytes, canvasSize, fitsOneCanvas, maximumCanvasPixels } from "./canvas-budget.js";
 import type { ViewerLabels } from "./labels.js";
 import { formatLabel } from "./labels.js";
-import type { EnginePage, PageLink, PageNote, RenderHandle, TextRender } from "./engine.js";
+import type { EnginePage, PageLink, PageNote, RenderHandle, StructureNode, TextRender } from "./engine.js";
 import { RenderCanceled } from "./engine.js";
 import type { PageGeometry, Rect, Rotation, Size } from "./geometry.js";
 import { displaySize, pageRectToPercent } from "./geometry.js";
@@ -14,6 +14,19 @@ import type { ToolPresentation } from "./tool.js";
 const maximumPixels = maximumCanvasPixels();
 /** Counts notes so each one's text gets a unique id for the note's `aria-describedby`. */
 let noteCount = 0;
+/** Counts pages, so each one's text runs get ids no other page's share. */
+let pageViewCount = 0;
+
+/**
+ * The roles of the tags assistive technology knows, as pdf.js's own viewer gives them. Other tags, such as Document,
+ * Sect or Span, only group what they hold.
+ */
+const tagRoles: Record<string, string> = {
+  P: "paragraph", H: "heading", H1: "heading", H2: "heading", H3: "heading", H4: "heading", H5: "heading",
+  H6: "heading", L: "list", LI: "listitem", Table: "table", THead: "rowgroup", TBody: "rowgroup", TFoot: "rowgroup",
+  TR: "row", TH: "columnheader", TD: "cell", Caption: "caption", Figure: "figure", BlockQuote: "blockquote",
+  Note: "note", Code: "code",
+};
 
 /** The bytes a page's canvas takes when the page is shown at a CSS size in the window `node` shows in. */
 export function canvasBytesAt(cssSize: Size, node: Node): number {
@@ -83,6 +96,8 @@ export class PageView {
   readonly #links: { element: HTMLAnchorElement; link: PageLink }[] = [];
   /** The page's notes, once read, each with its text and its rectangle in page units. */
   readonly #notes: { element: HTMLButtonElement; note: PageNote }[] = [];
+  /** Starts the ids of this page's text runs, which a tagged document's structure points to. */
+  readonly #runIdPrefix = `tb-pdf-run-${++pageViewCount}-`;
   /** Removes the notes' Escape listener from its window when the page is disposed or moves to another window. */
   #notesListener: AbortController | undefined;
   #labels: ViewerLabels;
@@ -517,9 +532,12 @@ export class PageView {
     container.className = "textLayer";
     const render = this.page.renderText(container, scale, viewRotation);
     this.#textRender = render;
-    render.done.then(() => {
+    render.done.then(() => this.#structureOf(container)).then((structure) => {
       if (render === this.#textRender) {
         this.regions.element.before(container);
+        if (structure !== undefined) {
+          container.after(structure);
+        }
         this.#textReady = true;
         this.#highlight();
         this.#setTextState("ready");
@@ -535,6 +553,42 @@ export class PageView {
         this.#listener.onRenderError(error);
       }
     });
+  }
+
+  /**
+   * Builds the element that gives a tagged document's headings, lists, tables and figures to assistive technology, or
+   * returns undefined for a page of a document without tags, whose text reads in the order the page draws it. Each
+   * part becomes an element with the tag's role that owns the part's text-layer runs through aria-owns, so the runs
+   * keep their place on the page.
+   */
+  async #structureOf(textLayer: HTMLElement): Promise<HTMLElement | undefined> {
+    // pdf.js names the runs after the document's objects, whose numbers another viewer's document can share.
+    for (const run of textLayer.querySelectorAll(".markedContent[id]")) {
+      run.id = this.#runIdPrefix + run.id;
+    }
+    let tree: StructureNode | null;
+    try {
+      tree = await this.page.structure();
+    } catch (error) {
+      if (!this.#disposed) {
+        this.#listener.onRenderError(error);
+      }
+      return undefined;
+    }
+    if (this.#disposed || tree === null) {
+      return undefined;
+    }
+    const runIds = new Set([...textLayer.querySelectorAll(".markedContent[id]")].map(({ id }) => id));
+    const root = structureElement(tree, {
+      idOf: (id) => runIds.has(this.#runIdPrefix + id) ? this.#runIdPrefix + id : undefined,
+      hide(ids) {
+        for (const id of ids) {
+          textLayer.querySelector(`#${CSS.escape(id)}`)!.setAttribute("aria-hidden", "true");
+        }
+      },
+    }, textLayer.ownerDocument);
+    root.classList.add("tb-pdf-structure");
+    return root;
   }
 
   /**
@@ -627,6 +681,66 @@ export class PageView {
       this.#listener.onCanvasesChanged();
     }
   }
+}
+
+/** The text layer's runs, as the structure finds them: idOf gives a run's id, or undefined for content without one. */
+interface Runs {
+  idOf(id: string): string | undefined;
+  /** Hides the runs from assistive technology, for a part that's read as its alternate text instead. */
+  hide(ids: string[]): void;
+}
+
+/**
+ * The element for a part of the structure, with its role, and the parts it holds as elements of their own. It owns the
+ * runs of its text that the text layer has.
+ */
+function structureElement(node: StructureNode, runs: Runs, owner: Document): HTMLElement {
+  const element = owner.createElement("div");
+  if (node.lang) {
+    element.lang = node.lang;
+  }
+  // A figure or formula with alternate text is read as that text, in place of the text it holds.
+  if (node.alt && (node.role === "Figure" || node.role === "Formula")) {
+    element.setAttribute("role", "img");
+    element.setAttribute("aria-label", node.alt);
+    runs.hide(runsOf(node, runs));
+    return element;
+  }
+  const role = node.role === "TH" && node.scope === "Row" ? "rowheader" : tagRoles[node.role];
+  if (role !== undefined) {
+    element.setAttribute("role", role);
+  }
+  const level = /^H([1-6])$/.exec(node.role)?.[1];
+  if (level !== undefined) {
+    element.setAttribute("aria-level", level);
+  }
+  if (node.rowSpan !== undefined) {
+    element.setAttribute("aria-rowspan", String(node.rowSpan));
+  }
+  if (node.colSpan !== undefined) {
+    element.setAttribute("aria-colspan", String(node.colSpan));
+  }
+  const owned: string[] = [];
+  for (const child of node.children) {
+    if ("role" in child) {
+      element.append(structureElement(child, runs, owner));
+    } else if (child.type === "content") {
+      const id = runs.idOf(child.id);
+      if (id !== undefined) {
+        owned.push(id);
+      }
+    }
+  }
+  if (owned.length > 0) {
+    element.setAttribute("aria-owns", owned.join(" "));
+  }
+  return element;
+}
+
+/** The ids of all the runs a part of the structure holds, its parts' included. */
+function runsOf(node: StructureNode, runs: Runs): string[] {
+  return node.children.flatMap((child) => "role" in child ? runsOf(child, runs)
+    : child.type === "content" ? [runs.idOf(child.id)].filter((id): id is string => id !== undefined) : []);
 }
 
 /** A detail canvas and the part of the page it draws. */

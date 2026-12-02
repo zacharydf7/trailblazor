@@ -54,8 +54,10 @@ throw an `InvalidOperationException` at once instead, so bring the page in first
 ## The document's text is in the page
 
 The viewer puts the document's text in the DOM as its text layer, so that users can select it. `GetByText` and
-`GetByRole` with a name can then match the PDF's words instead of your application's. Add `OutsideViewers()` when your
-application shows text that a document might also contain:
+`GetByRole` with a name can then match the PDF's words instead of your application's. A tagged document's headings,
+lists and tables are in the accessibility tree too, so a role alone, such as `GetByRole(AriaRole.Heading, new()
+{ Level = 1 })`, `AriaRole.Table` or `AriaRole.List`, can match them. Add `OutsideViewers()` when your application shows
+text, or has headings, lists or tables, that a document might also have:
 
 ```csharp
 await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync();
@@ -74,6 +76,9 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
   Space selects. `data-page-rect` changes at once, and .NET hears of it shortly after. `PressDeleteKeyAsync(id)` focuses
   a region and presses Delete. To draw from the keyboard, choose the draw tool, focus the viewer and press `D`, then
   arrow keys and `Enter`.
+- **Tagged documents.** A tagged PDF's headings, lists, tables and figures are in the accessibility tree, so find them
+  by role: `page.GetByRole(AriaRole.Heading, new() { Level = 1, Name = "Trail guide" })` or
+  `page.GetByRole(AriaRole.Rowheader, new() { Name = "Ridge" })`. Only mounted pages have them.
 - **Touch and pen.** Give the browser context `HasTouch = true`. `page.Touchscreen.TapAsync(x, y)` works as a click,
   so two taps draw a rectangle with the draw tool, and a tap on a selected region, then another on the page, moves it.
   Playwright has no finger drag, pinch or pen. In Chromium, a session from `page.Context.NewCDPSessionAsync(page)`

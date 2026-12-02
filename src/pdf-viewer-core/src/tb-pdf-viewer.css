@@ -78,6 +78,13 @@
     height: 100%;
   }
 
+  /* A tagged document's structure, for assistive technology only: its elements own the text layer's runs. */
+  .tb-pdf-structure {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
   /* Over part of the canvas, where the page in view is drawn sharper. Its position and size are set inline when it's
      drawn. */
   .tb-pdf-detail {
@@ -112,6 +119,11 @@
 
   .tb-pdf-page .textLayer[data-main-rotation="270"] {
     transform: rotate(270deg) translateX(-100%);
+  }
+
+  /* A marked-content wrapper only groups its runs, which are positioned against the layer itself. */
+  .tb-pdf-page .textLayer span.markedContent {
+    position: static;
   }
 
   .tb-pdf-page .textLayer :is(span, br) {

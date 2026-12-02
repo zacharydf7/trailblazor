@@ -56,6 +56,12 @@ A test named after a `*.spec.ts` or `*.test.ts` file comes from the script's own
 - [x] At high zoom, the part of a page in view stays sharp past the canvas size limit, with no blank canvas: the page's canvas stays within the limit, and a second canvas draws the part in view and a margin around it at the screen's pixel ratio. It's drawn as soon as the page is painted, and again when scrolling stops with the view outside it. `detail.spec.ts detail_ShouldDrawThePartInViewAtThePixelRatio_WhenThePageIsTooBigForOneSharpCanvas`, `detail.spec.ts detail_ShouldBeDrawnAgainWhereTheViewIs_WhenScrolledPastIt`, `detail.spec.ts detail_ShouldStay_WhenScrolledWithinItsMargin`, `detail.spec.ts detail_ShouldStay_WhenScrolledWithinItsMarginAtThePagesFractionalEdge`, `detail.spec.ts viewer_ShouldStayBusyUntilThePartInViewIsSharp_WhenAPageTooBigForOneSharpCanvasIsPainted`, `detail.spec.ts detail_ShouldCountInTheCanvasBytes_WhenDrawn`, `detail.spec.ts detail_ShouldNotBeDrawn_WhenThePageFitsOneSharpCanvas`, `detail.spec.ts detail_ShouldGoAwayAtOnce_WhenTheZoomChanges`
 - [ ] Touch, pen and pinch on a real phone and tablet. UNCONFIRMED #332
 
+## Screen readers
+
+- [x] A tagged document's headings, paragraphs, lists, tables and figures reach the browser's accessibility tree with their roles: a heading with its level, a table with its row headers and spanning cells, and a figure or formula named by its alternate text, with its own text hidden. The tagged text keeps its place on the page. With two viewers on a page, each structure points only to its own viewer's text. `structure.spec.ts structure_ShouldGiveTheTagsTheirRolesAndTheirText_WhenTheDocumentIsTagged`, `structure.spec.ts taggedText_ShouldStayWhereThePageDrawsIt_WhenTheDocumentIsTagged`, `structure.spec.ts structure_ShouldBeThere_WhenThePagesTextIsReady`, `structure.spec.ts structure_ShouldBeFoundByRole_WhenATestUsesPlaywrightsRoleLocators`, `accessibility.spec.ts viewer_ShouldHaveNoSeriousAccessibilityViolations_WhenShowingATaggedDocument`, `structure.spec.ts structure_ShouldReachTheBrowsersAccessibilityTree_WhenTheDocumentIsTagged`, `structure.spec.ts structure_ShouldPointOnlyToItsOwnViewersText_WhenTwoViewersShowTheSameDocument`
+- [x] A document without tags gets no structure. `structure.spec.ts structure_ShouldBeAbsent_WhenTheDocumentIsntTagged`
+- [ ] A tagged document's headings, lists and tables read correctly in NVDA and JAWS in Chrome and Edge, and in VoiceOver in Safari. UNCONFIRMED #777
+
 ## Focus
 
 - [x] The password prompt's field takes focus when the prompt opens, and the dialog is named by its title. `TbPdfViewerEndToEndTests.ProtectedDocument_ShouldOpen_WhenItsPasswordIsTypedAndEnterPressed`, `TbPdfViewerPasswordTests.Prompt_ShouldAskForThePassword_WhenTheDocumentNeedsOne`
@@ -65,7 +71,6 @@ A test named after a `*.spec.ts` or `*.test.ts` file comes from the script's own
 - [x] Focusing a region that's partly out of view doesn't scroll the page. `dense-pages.spec.ts press_ShouldNotScrollPage_WhenFocusingPartlyVisibleRegion`
 - [x] Read-only keeps the user from selecting, drawing and editing, except regions marked editable, which become the tab stop. `interaction.spec.ts readOnly_ShouldIgnorePressAndDrag_WhenUserActsOnRegion`, `interaction.spec.ts readOnly_ShouldLeaveOnlyEditableRegionAsTabStop_WhenTurnedOn`
 - [x] axe finds no serious violations with regions, without them, zoomed, or with no document. `accessibility.spec.ts viewer_ShouldHaveNoSeriousAccessibilityViolations_WhenShowingPageWithRegions`, `accessibility.spec.ts viewer_ShouldHaveNoSeriousAccessibilityViolations_WhenNoDocumentIsOpen`
-- [ ] A tagged document's headings, lists and tables reach screen readers. #820
 
 ## Documents
 

@@ -18,12 +18,12 @@ translated app finds pages by their translated names.
 The viewer lays pages out in one of two ways, which the `layout` option sets and `data-layout` reports:
 
 - **Continuous**, the default. Every page has a `.tb-pdf-page` element, in one column the user scrolls through, but only
-  the pages near the view are *mounted*: they hold the page's canvas, its text layer and its regions. The others are
-  empty placeholders of the page's size, with `data-mounted="false"`. A page's size is known once it has been loaded;
-  until then a placeholder takes the size of the page the viewer opened or switched layout on. The current page
-  follows the scrolling: it stays current while all of it is in view, and otherwise the page that takes up most of
-  the view becomes current. A viewer that's hidden, such as in an inactive tab, keeps its place in the document, and
-  a page turned to meanwhile is at the top of the view once it's shown again.
+  the pages near the view are *mounted*: they hold the page's canvas, its text layer, its structure and its regions.
+  The others are empty placeholders of the page's size, with `data-mounted="false"`. A page's size is known once it
+  has been loaded; until then a placeholder takes the size of the page the viewer opened or switched layout on. The
+  current page follows the scrolling: it stays current while all of it is in view, and otherwise the page that takes
+  up most of the view becomes current. A viewer that's hidden, such as in an inactive tab, keeps its place in the
+  document, and a page turned to meanwhile is at the top of the view once it's shown again.
 - **Single page**. Only the current page has an element, and it's always mounted. The viewer turns pages only when asked
   to, with `goToPage`.
 
@@ -92,6 +92,21 @@ A page counts as ready when `data-page-state` is `rendered` and `data-text-state
 canvas stays visible, stretched, until the new one is ready. Only then does `data-render-scale` change, so check it if
 your test depends on sharp pixels. At a zoom too big for one sharp canvas, the part in view is sharp once its
 `.tb-pdf-detail` is drawn: `data-busy` stays present until then, except right after a scroll, before the 150 ms rest.
+
+## Structure: `.tb-pdf-structure`
+
+A tagged document's mounted pages each get a `.tb-pdf-structure` element by the time `data-text-state` is `ready`. It
+holds an element for each part of the page's structure, with its role: `heading`, with `aria-level` for H1 to H6;
+`paragraph`; `list` and `listitem`; `table`, `row`, `columnheader`, `rowheader` for a cell that heads its row, and
+`cell`; `img`, named by a figure's or formula's alternate text; and others, such as `rowgroup` and `caption`. A cell or
+header that spans more than one row or column has `aria-rowspan` or `aria-colspan`.
+
+pdf.js wraps each marked-content sequence of a page's text, in any PDF, in a `span.markedContent` in the text layer.
+A tagged sequence's span has an id that starts with `tb-pdf-run-` and a number no other page shares, and the part of
+the structure it belongs to owns it with `aria-owns`. The spans of a figure or formula with alternate text have
+`aria-hidden` instead, so only that text is read. A document without tags gets no structure. Assert on the
+accessibility tree, such as Playwright's `GetByRole(AriaRole.Heading, new() { Level = 1 })`, or on these roles, not on
+where the elements sit in the DOM.
 
 ## Region: `[data-region-id]`
 

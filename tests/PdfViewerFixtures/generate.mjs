@@ -66,6 +66,11 @@ const fixtures = {
       page(letter, { fontName: "F2" }),
     ],
   },
+  // A tagged page: the heading "Trail guide"; a paragraph; a list of two items; a table with a header row, two rows
+  // that one cell, Ridge, heads across both, and a row of one cell across both columns; the figure "Trail map", which
+  // is the page's red ink; and the formula "x squared plus one", which is text. Each tagged part is its own marked
+  // content.
+  tagged: [page(letter, { tagged: true })],
   // Japanese text in a font that isn't embedded, so reading it takes pdf.js's CMap files. The glyphs come from whatever
   // font the browser falls back to, so only the text layer is predictable.
   "cjk-cmap": { font: "cjk", pages: [page(letter)] },
@@ -192,6 +197,7 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
       links && index === 0
         && `/Annots [${Array.from({ length: 9 }, (_, link) => `${firstAnnotationId + link} 0 R`).join(" ")}]`,
       notes && `/Annots [${[0, 2, 3, 5, 6, 7, 9].map((offset) => `${firstAnnotationId + offset} 0 R`).join(" ")}]`,
+      definition.tagged && "/StructParents 0",
     ].filter(Boolean);
     return add(`<< /Type /Page /Parent ${pagesId} 0 R ${attributes.join(" ")} ` +
       `/Resources << /Font ${fonts[font].resources ? `${fontId} 0 R` : `<< /F1 ${fontId} 0 R >>`} ` +
@@ -232,6 +238,7 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
     add.set(graphicsStatesId, "<< /Multiply << /BM /Multiply >> " +
       `/FirstHalf << /SMask << /S /Luminosity /G ${mask} 0 R >> >> >>`);
   }
+  const structure = pages.some(({ tagged }) => tagged) ? addStructure(add, pageIds[0]) : "";
   const encryptId = encryption && add(encryption.dictionary);
   const acroForm = annotationsOnPage ? ` /AcroForm << /Fields [${firstAnnotationId} 0 R] >>` : "";
   const names = links ? ` /Names << /Dests << /Names [(first) [${pageIds[0]} 0 R /Fit]] >> >>` : "";
@@ -250,7 +257,8 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
   }
   // One numbering style for the whole document, starting at its first page.
   const labels = pageLabels ? ` /PageLabels << /Nums [0 << /S ${pageLabels} >>] >>` : "";
-  objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R${acroForm}${labels}${names}${outlines} >>`;
+  objects[catalogId - 1] =
+    `<< /Type /Catalog /Pages ${pagesId} 0 R${acroForm}${labels}${names}${outlines}${structure} >>`;
   objects[pagesId - 1] = `<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] >>`;
 
   let output = "%PDF-1.7\n";
@@ -266,6 +274,49 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
   output += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R${encrypt} >>\n`;
   output += `startxref\n${xrefOffset}\n%%EOF\n`;
   return Buffer.from(output, "latin1");
+}
+
+/**
+ * Adds the tagged page's structure tree, whose parts hold the page's marked content by number, in taggedContent's
+ * order, and returns the catalog's entries for it.
+ */
+function addStructure(add, pageId) {
+  const ref = (id) => `${id} 0 R`;
+  const [root, document, list, table, headerRow, row, nextRow, lastRow] =
+    Array.from({ length: 8 }, () => add(""));
+  const leaf = (role, mcid, parent, extra = "") =>
+    add(`<< /Type /StructElem /S /${role} /P ${ref(parent)} /Pg ${ref(pageId)} /K ${mcid}${extra} >>`);
+  const leaves = [leaf("H1", 0, document), leaf("P", 1, document), leaf("LI", 2, list), leaf("LI", 3, list),
+    leaf("TH", 4, headerRow), leaf("TH", 5, headerRow),
+    leaf("TH", 6, row, " /A << /O /Table /Scope /Row /RowSpan 2 >>"),
+    leaf("TD", 7, row), leaf("Figure", 8, document, " /Alt (Trail map)"),
+    leaf("Formula", 9, document, " /Alt (x squared plus one)"),
+    leaf("TD", 10, lastRow, " /A << /O /Table /ColSpan 2 >>"), leaf("TD", 11, nextRow)];
+  const group = (id, role, parent, kids) =>
+    add.set(id, `<< /Type /StructElem /S /${role} /P ${ref(parent)} /K [${kids.map(ref).join(" ")}] >>`);
+  group(document, "Document", root, [leaves[0], leaves[1], list, table, leaves[8], leaves[9]]);
+  group(list, "L", document, leaves.slice(2, 4));
+  group(table, "Table", document, [headerRow, row, nextRow, lastRow]);
+  group(headerRow, "TR", table, leaves.slice(4, 6));
+  group(row, "TR", table, leaves.slice(6, 8));
+  group(nextRow, "TR", table, [leaves[11]]);
+  group(lastRow, "TR", table, [leaves[10]]);
+  const parentTree = `<< /Nums [0 [${leaves.map(ref).join(" ")}]] >>`;
+  add.set(root, `<< /Type /StructTreeRoot /K ${ref(document)} /ParentTree ${parentTree} >>`);
+  return ` /MarkInfo << /Marked true >> /StructTreeRoot ${ref(root)} /Lang (en-US)`;
+}
+
+/** The tagged page's content: each part as marked content numbered in the order addStructure gives the parts. */
+function taggedContent(left, top, { x, y, width, height }) {
+  const text = (role, mcid, size, textX, baseline, words) =>
+    `/${role} << /MCID ${mcid} >> BDC BT /F1 ${size} Tf ${left + textX} ${top - baseline} Td (${words}) Tj ET EMC\n`;
+  return text("H1", 0, 24, 72, 60, "Trail guide") + text("P", 1, 12, 72, 90, "Pack water and a map.")
+    + text("LI", 2, 12, 90, 115, "Map") + text("LI", 3, 12, 90, 132, "Compass")
+    + text("TH", 4, 12, 330, 60, "Trail") + text("TH", 5, 12, 430, 60, "Miles")
+    + text("TH", 6, 12, 330, 80, "Ridge") + text("TD", 7, 12, 430, 80, "4")
+    + `/Figure << /MCID 8 >> BDC 1 0 0 rg ${left + x} ${top - y - height} ${width} ${height} re f EMC\n0 0 0 rg `
+    + text("Formula", 9, 12, 400, 200, "x2+1") + text("TD", 10, 12, 330, 120, "All trails")
+    + text("TD", 11, 12, 430, 100, "6");
 }
 
 /** Adds an annotation and its appearance stream, a solid block of the given color, as two consecutive objects. */
@@ -284,6 +335,9 @@ function pageContent(definition, pageNumber, font) {
   const { x, y, width, height } = definition.ink;
   const bottom = top - y - height;
   const fontName = definition.fontName ?? "F1";
+  if (definition.tagged) {
+    return taggedContent(left, top, definition.ink);
+  }
   if (definition.text !== undefined) {
     // The text is the page's ink: red, and sized so that glyphs three quarters of an em tall fill the ink's height.
     const state = definition.graphicsState ? `/${definition.graphicsState} gs ` : "";
