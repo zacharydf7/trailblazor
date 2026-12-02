@@ -25,9 +25,16 @@
     <TrimmerRootAssembly Include="Trailblazor.Localization" />
   </ItemGroup>
 
-  <!-- The icon pack is large, so it loads with the pages that draw its icons (App.razor). -->
+  <!-- The icons guide finds icons by reflection, so trimming keeps the icon packs whole too. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Trailblazor.Icons.Material" />
+    <TrimmerRootAssembly Include="Trailblazor.Icons.Tabler" />
+  </ItemGroup>
+
+  <!-- The icon packs are large, so they load with the pages that draw their icons (App.razor). -->
   <ItemGroup>
     <BlazorWebAssemblyLazyLoad Include="Trailblazor.Icons.Material.wasm" />
+    <BlazorWebAssemblyLazyLoad Include="Trailblazor.Icons.Tabler.wasm" />
   </ItemGroup>
 
   <!-- The logo lives once, in the repository's assets; the site serves it from its own root. -->

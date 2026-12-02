@@ -41,9 +41,10 @@ jobs:
 
       - run: dotnet restore
       - run: dotnet build --configuration Release --no-restore
-      # dotnet pack runs on every project under src and skips the ones that aren't packages.
+      # dotnet pack runs on every project under src, plus the icon generator (a dotnet tool), and skips the ones
+      # that aren't packages.
       - run: >-
-          for project in src/*/*.csproj; do
+          for project in src/*/*.csproj tools/Trailblazor.Icons.Generator/*.csproj; do
           dotnet pack "$project" --configuration Release --no-build --output packages;
           done
       - uses: actions/upload-artifact@v4

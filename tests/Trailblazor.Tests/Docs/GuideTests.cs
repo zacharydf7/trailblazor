@@ -262,6 +262,23 @@ public class GuideTests : DocsTest
     }
 
     [Fact]
+    public async Task IconsGuide_ShouldShowAndCopyTablerIcons_WhenThatSetIsChosen()
+    {
+        var root = Render<TbRoot>();
+        var cut = PageAt("guides/icons");
+
+        await cut.Tb().Select("Icon set").ChooseAsync("Tabler Icons");
+        Input(cut.Find(".docs-article"), "Icon name").Input("a-b-2");
+        var icons = cut.FindAll("[role=list][aria-label='Matching icons'] button");
+        Assert.Equal(["AB2"], Texts(icons));
+        icons[0].Click();
+
+        Assert.Equal("Outline", cut.Tb().Select("Style").Text);
+        Assert.Equal(["TablerIcons.Outline.AB2"], Browser.Copied);
+        root.WaitForAssertion(() => Assert.Contains("Copied TablerIcons.Outline.AB2", root.Markup));
+    }
+
+    [Fact]
     public void IconsGuide_ShouldLeaveOutTheOlderMaterialIconsNames_WhenSearched()
     {
         var cut = PageAt("guides/icons");

@@ -40,8 +40,8 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EnablePackageValidation>true</EnablePackageValidation>
     <!-- What ships, built in CI, maps its source paths, so they don't depend on the runner; tests keep their real
-         paths. It's set here, by folder, since the compiler's targets read it before a project's IsPackable is
-         known. -->
+         paths. It's set here for the packages under src, by folder, since the compiler's targets read it before a
+         project's IsPackable is known. The icon generator, which ships as a dotnet tool, sets it in its project. -->
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true' And
         $(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src'))">true</ContinuousIntegrationBuild>
   </PropertyGroup>

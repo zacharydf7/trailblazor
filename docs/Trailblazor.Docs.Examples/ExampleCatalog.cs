@@ -3946,8 +3946,9 @@ public static class ExampleCatalog
                 new("meaning", "Meaning", "`Label` names an icon that means something no text next to it says. `Tone` "
                     + "colors it by meaning, with the same text colors as `TbText`.",
                     typeof(IconMeaningExample)),
-                new("icon-sets", "Icon sets", "`Icon` takes an icon from any set, such as "
-                    + "`Trailblazor.Icons.Material`. The [icons guide](guides/icons) covers them.",
+                new("icon-sets", "Icon sets", "`Icon` takes an icon from any set, such as Material Symbols from "
+                    + "`Trailblazor.Icons.Material` or Tabler Icons from `Trailblazor.Icons.Tabler`. The "
+                    + "[icons guide](guides/icons) covers them.",
                     typeof(IconSetExample)),
                 new("font-icons", "Font and class icons", "`Icon.FromClass` takes an icon font's classes, such as "
                     + "Font Awesome's `fa-solid fa-user`, and `Icon.FromLigature` a font's word and class, such as "

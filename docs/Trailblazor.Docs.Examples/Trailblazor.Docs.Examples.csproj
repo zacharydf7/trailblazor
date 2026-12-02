@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Trailblazor\Trailblazor.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.Icons.Material\Trailblazor.Icons.Material.csproj" />
+    <ProjectReference Include="..\..\src\Trailblazor.Icons.Tabler\Trailblazor.Icons.Tabler.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.Localization\Trailblazor.Localization.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.PdfViewer\Trailblazor.PdfViewer.csproj" />
   </ItemGroup>

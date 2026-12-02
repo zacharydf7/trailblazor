@@ -68,14 +68,26 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task IconPack_ShouldLoadOnlyWithThePagesThatDrawIt_WhenNavigating(string browser)
+    public async Task IconsGuide_ShouldFindEveryIconOfAPack_WhenTheSiteIsTrimmed(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "guides/icons");
+
+        await page.Tb().Select("Icon set").ChooseAsync("Tabler Icons");
+        await page.Tb().TextField("Icon name").EnterAsync("arrow");
+
+        await Expect(page.Locator(".docs-example [role=status]")).ToHaveTextAsync(
+            new Regex(@"^\d{3,} icons match; the first 60 are shown\.$"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task IconPacks_ShouldLoadOnlyWithThePagesThatDrawThem_WhenNavigating(string browser)
     {
         await using var context = await Fixture.NewContextAsync(browser);
         var page = await context.NewPageAsync();
         var loads = new List<string>();
         page.Request += (_, request) =>
         {
-            if (request.Url.Contains("Trailblazor.Icons.Material", StringComparison.Ordinal))
+            if (request.Url.Contains("Trailblazor.Icons.", StringComparison.Ordinal))
             {
                 loads.Add(request.Url);
             }
@@ -88,7 +100,9 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.GetByRole(AriaRole.Link, new() { Name = "Icon", Exact = true }).First.ClickAsync();
 
         await Expect(page.GetByRole(AriaRole.Img, new() { Name = "Hiking" })).ToBeVisibleAsync();
-        Assert.NotEmpty(loads);
+        await Expect(page.GetByRole(AriaRole.Img, new() { Name = "Map" })).ToBeVisibleAsync();
+        Assert.Contains(loads, load => load.Contains("Trailblazor.Icons.Material", StringComparison.Ordinal));
+        Assert.Contains(loads, load => load.Contains("Trailblazor.Icons.Tabler", StringComparison.Ordinal));
     }
 
     public static TheoryData<string, string, string> PagesInBothThemes => new(

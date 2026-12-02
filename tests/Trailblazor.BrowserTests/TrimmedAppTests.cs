@@ -43,6 +43,16 @@ public class TrimmedAppTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Icon_ShouldDrawItsTablerOutlines_WhenTheAppIsFullyTrimmed(string browser)
+    {
+        var page = await OpenTrimmedAppAsync(browser);
+
+        var icon = page.GetByRole(AriaRole.Img, new() { Name = "Map" });
+
+        await Expect(icon.Locator("g[stroke=currentColor] > path")).ToHaveCountAsync(3);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PropertyGrid_ShouldShowANestedObjectsProperties_WhenTheAppIsFullyTrimmed(string browser)
     {
         var page = await OpenTrimmedAppAsync(browser);

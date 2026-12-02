@@ -1,8 +1,9 @@
 # Trailblazor
 
 A Blazor UI component library for .NET 10: accessible by default, styled with design tokens and cascade layers, and
-built on the browser's native `<dialog>` and Popover API. It's MIT-licensed, apart from the pdf.js files that
-Trailblazor.PdfViewer bundles, which are Apache 2.0 with BSD, MIT and CC0 parts.
+built on the browser's native `<dialog>` and Popover API. It's MIT-licensed, apart from the Material Symbols paths in
+Trailblazor.Icons.Material, which are Apache 2.0, and the pdf.js files that Trailblazor.PdfViewer bundles, which are
+Apache 2.0 with BSD, MIT and CC0 parts.
 
 The packages ship together, at one version:
 
@@ -13,6 +14,9 @@ The packages ship together, at one version:
 - **Trailblazor.Testing.Server**: a test clock for the app's server, so Playwright tests of an app running in its own
   process can move its timers.
 - **Trailblazor.Icons.Material**: Material Symbols for `TbIcon`.
+- **Trailblazor.Icons.Tabler**: Tabler Icons for `TbIcon`, outline and filled.
+- **Trailblazor.Icons.Generator**: `trailblazor-icons`, a dotnet tool that turns a folder of SVG files into a class of
+  icons for `TbIcon`.
 - **Trailblazor.Localization**: German, French, Spanish, Dutch, Polish, Italian, Portuguese, Japanese and Simplified
   Chinese text for the components' built-in strings, with plural rules, set up with `AddTrailblazorLocalization()`.
 - **Trailblazor.Templates**: `dotnet new trailblazor-app`, a Blazor Web App set up with Trailblazor, with optional tests

@@ -2,6 +2,7 @@
 @using System.ComponentModel
 @using System.Reflection
 @using Trailblazor.Icons.Material
+@using Trailblazor.Icons.Tabler
 @inject IBrowserService Browser
 @inject IToastService Toasts
 
@@ -19,8 +20,10 @@
     <Header>
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Icons</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
-            <code>TbIcon</code> draws any SVG icon, or an icon from an icon font. The <code>Trailblazor.Icons.Material</code>
-            package adds Google's Material Symbols, more than 3,900 of them in six styles, as values you pass to it.
+            <code>TbIcon</code> draws any SVG icon, or an icon from an icon font. Two packages add ready-made sets as
+            values you pass to it: <code>Trailblazor.Icons.Material</code> has Google's Material Symbols, more than
+            3,900 of them in six styles, and <code>Trailblazor.Icons.Tabler</code> has Tabler Icons, more than 5,500
+            outline icons and 1,300 filled ones.
         </TbText>
     </Header>
     <ChildContent>
@@ -30,8 +33,14 @@
                 <TbStack Row Gap="3" Wrap>
                     <TbTextField Label="Icon name" @bind-Value="_query" Type="TextFieldType.Search" UpdateOnInput
                                  Placeholder="hiking, map, star" />
+                    <TbSelect Label="Icon set" @bind-Value="_pack" @bind-Value:after="() => _style = _pack.Styles[0]">
+                        @foreach (var pack in Packs)
+                        {
+                            <TbOption Value="pack">@pack.Name</TbOption>
+                        }
+                    </TbSelect>
                     <TbSelect Label="Style" @bind-Value="_style">
-                        @foreach (var style in Styles)
+                        @foreach (var style in _pack.Styles)
                         {
                             <TbOption Value="style">@style.Name</TbOption>
                         }
@@ -57,14 +66,19 @@
         <DocsHeading Id="use-one" Text="Use one" Class="docs-section" />
         <ol>
             <li>
-                Add the <code>Trailblazor.Icons.Material</code> package once it's available to install. Trailblazor is
-                still in development.
+                Add the <code>Trailblazor.Icons.Material</code> or <code>Trailblazor.Icons.Tabler</code> package once
+                it's available to install. Trailblazor is still in development.
             </li>
-            <li>Pass a symbol to <code>TbIcon</code>, or to any component that takes an icon.</li>
+            <li>Pass an icon to <code>TbIcon</code>, or to any component that takes an icon.</li>
         </ol>
-        <CodeBlock Label="A page" Code="@Usage" />
+        <CodeBlock Label="A page with Material Symbols" Code="@MaterialUsage" />
+        <CodeBlock Label="A page with Tabler Icons" Code="@TablerUsage" />
+        <TbText>
+            The two sets draw differently: Material Symbols are filled shapes, even in the outlined styles, and Tabler
+            Icons are drawn with lines. Use one set across an app so its icons look alike.
+        </TbText>
 
-        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Names and styles</TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Material Symbols names and styles</TbText>
         <ul>
             <li>
                 Names follow the symbols' own, as Google's <a href="https://fonts.google.com/icons">Material
@@ -85,6 +99,19 @@
             </li>
         </ul>
 
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">Tabler Icons names and styles</TbText>
+        <ul>
+            <li>
+                Names follow the icons' own, as the <a href="https://tabler.io/icons">Tabler Icons</a> site lists them:
+                <code>arrow-left</code> is <code>TablerIcons.Outline.ArrowLeft</code>.
+            </li>
+            <li>
+                <code>Outline</code> has every icon, drawn with 2-unit lines in the text's color. <code>Filled</code>
+                has only the icons Tabler also draws filled, under the same names, such as
+                <code>TablerIcons.Filled.Heart</code>.
+            </li>
+        </ul>
+
         <DocsHeading Id="your-own-icons" Text="Your own icons" Class="docs-section" />
         <TbText>
             An <code>Icon</code> holds the markup that goes inside an <code>&lt;svg&gt;</code>, plus its view box, so
@@ -95,6 +122,34 @@
         <DocsCallout Tone="Tone.Warning" Title="Never build an icon from user input">
             The markup is rendered as is, so build it in code.
         </DocsCallout>
+
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">A folder of SVG files</TbText>
+        <TbText>
+            The <code>Trailblazor.Icons.Generator</code> dotnet tool writes a class like the <code>Icons.cs</code>
+            one above from a folder of SVG files, with an icon for each file. Once it's available, install it and run
+            it as below, then run <code>dotnet trailblazor-icons</code> again whenever the folder changes.
+        </TbText>
+        <CodeBlock Label="A terminal, in the app's folder" Code="@Tool" />
+        <ul>
+            <li>
+                The first <code>dotnet tool install</code> in a repository adds a tool manifest,
+                <code>.config/dotnet-tools.json</code>. Commit it so the tool's version stays with the code; after
+                cloning, <code>dotnet tool restore</code> installs that version.
+            </li>
+            <li>
+                Each icon is named after its file: <code>arrow-right.svg</code> is <code>AppIcons.ArrowRight</code>,
+                and a name that starts with a digit gets an underscore.
+            </li>
+            <li>
+                <code>--view-box</code> gives the view box of a file whose <code>&lt;svg&gt;</code> has none.
+                <code>--stroke</code> draws a file whose <code>&lt;svg&gt;</code> sets no fill or stroke as lines of
+                that width.
+            </li>
+            <li>
+                The tool stops with a message for a file that isn't SVG, for two files that would get the same name,
+                and for a name the class can't have, such as <code>ToString</code>.
+            </li>
+        </ul>
 
         <DocsHeading Id="font-icons" Text="Font and class icons" Class="docs-section" />
         <TbText>
@@ -126,10 +181,11 @@
         <DocsHeading Id="size-and-license" Text="Size and license" Class="docs-section" />
         <ul>
             <li>
-                Each icon is its own property and the package is marked trimmable, so a WebAssembly app published with
-                trimming can leave out the icons it never uses. The package is also AOT-compatible.
+                Each icon is its own property and both packages are marked trimmable, so a WebAssembly app published
+                with trimming can leave out the icons it never uses. The packages are also AOT-compatible.
             </li>
-            <li>The paths are Google's, under the Apache License 2.0; the package carries the notice.</li>
+            <li>Material Symbols' paths are Google's, under the Apache License 2.0; the package carries the notice.</li>
+            <li>Tabler Icons are under the MIT license; the package carries the notice.</li>
         </ul>
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
@@ -143,14 +199,21 @@
 
 @code {
     private const int MaxShown = 60;
-    private static readonly Type[] Styles = typeof(MaterialSymbols).GetNestedTypes();
+    private static readonly IconPack[] Packs =
+    [
+        new("Material Symbols", typeof(MaterialSymbols).GetNestedTypes()),
+        new("Tabler Icons", [typeof(TablerIcons.Outline), typeof(TablerIcons.Filled)]),
+    ];
+
     private string? _query;
-    private Type _style = typeof(MaterialSymbols.Outlined);
+    private IconPack _pack = Packs[0];
+    private Type _style = Packs[0].Styles[0];
 
     private IEnumerable<PropertyInfo> Matches => _style.GetProperties(BindingFlags.Public | BindingFlags.Static)
         .Where(icon => icon.GetCustomAttribute<EditorBrowsableAttribute>()?.State != EditorBrowsableState.Never)
         .Where(icon => string.IsNullOrWhiteSpace(_query)
-            || icon.Name.Contains(_query.Replace(" ", "").Replace("_", ""), StringComparison.OrdinalIgnoreCase));
+            || icon.Name.Contains(_query.Replace(" ", "").Replace("_", "").Replace("-", ""),
+                StringComparison.OrdinalIgnoreCase));
 
     private IEnumerable<PropertyInfo> Shown => Matches.Take(MaxShown);
 
@@ -167,17 +230,30 @@
 
     private async Task CopyAsync(string name)
     {
-        var code = $"MaterialSymbols.{_style.Name}.{name}";
+        var code = $"{_style.DeclaringType!.Name}.{_style.Name}.{name}";
         var copied = await Browser.CopyTextAsync(code);
         Toasts.Show(copied ? $"Copied {code}" : $"Couldn't copy {code}", copied ? Tone.Success : Tone.Danger);
     }
 
-    private const string Usage = """
+    private const string MaterialUsage = """
         @using Trailblazor.Icons.Material
 
         <TbIcon Icon="MaterialSymbols.Outlined.Hiking" />
         <TbIconButton Icon="MaterialSymbols.RoundedFilled.Star"
                       AriaLabel="Add to favorites" />
+        """;
+
+    private const string TablerUsage = """
+        @using Trailblazor.Icons.Tabler
+
+        <TbIcon Icon="TablerIcons.Outline.Map" />
+        <TbIconButton Icon="TablerIcons.Filled.Heart"
+                      AriaLabel="Like" />
+        """;
+
+    private const string Tool = """
+        dotnet tool install Trailblazor.Icons.Generator
+        dotnet trailblazor-icons svg Icons/Svg Icons/AppIcons.g.cs --class AppIcons --namespace MyApp.Icons
         """;
 
     private const string Fonts = """
@@ -207,4 +283,6 @@
                 + "<path d=\"M5 12h14\" /></svg>");
         }
         """;
+
+    private sealed record IconPack(string Name, Type[] Styles);
 }

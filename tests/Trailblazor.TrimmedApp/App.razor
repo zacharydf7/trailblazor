@@ -8,8 +8,9 @@
 <TbNumberField @bind-Value="_length" Label="Length in miles" />
 <output data-testid="length">@_length</output>
 
-@* An icon from the Material Symbols package, so the trimmed build takes in that package too. *@
+@* An icon from each icon package, so the trimmed build takes in those packages too. *@
 <TbIcon Icon="MaterialSymbols.Outlined.Hiking" Label="Hiking" />
+<TbIcon Icon="TablerIcons.Outline.Map" Label="Map" />
 
 @* A grid given source-generated JSON for its rows, so the trimmed build takes in that path. The app doesn't
    prerender, so nothing is kept. *@

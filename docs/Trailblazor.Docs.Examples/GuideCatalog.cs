@@ -58,7 +58,8 @@ public static class GuideCatalog
                 typeof(RichTextTableCell), typeof(RichTextSchema), typeof(RichTextMark), typeof(RichTextBlock),
             ],
         },
-        new("guides/icons", "Icons", "Draw Material Symbols or your own SVG icons, and find the one you need."),
+        new("guides/icons", "Icons",
+            "Draw Material Symbols, Tabler Icons or your own SVG icons, and find the one you need."),
         new("guides/localization", "Localization",
             "Change the words components say and show, or translate them all for each user's culture.")
         {

@@ -2,10 +2,32 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>trailblazor-icons</ToolCommandName>
+    <Description>A dotnet tool that turns a folder of SVG files into a C# class of icons for Trailblazor's TbIcon.</Description>
+    <PackageTags>blazor;icons;svg;dotnet-tool</PackageTags>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Trailblazor\Trailblazor.csproj" />
   </ItemGroup>
+
+  <!-- A tool package can't be referenced, so it has no API to track. -->
+  <ItemGroup>
+    <AdditionalFiles Remove="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+    <InternalsVisibleTo Include="Trailblazor.Tests" />
+  </ItemGroup>
+
+  <!-- Trailblazor's output includes the Trailblazor.Tokens launcher, which its build runs to make the design tokens;
+       this tool doesn't need it. -->
+  <Target Name="LeaveOutTheTokensTool" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="$([System.String]::Copy('%(RelativePath)').StartsWith('Trailblazor.Tokens.'))" />
+    </ItemGroup>
+  </Target>
 
 </Project>

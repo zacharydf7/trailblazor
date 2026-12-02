@@ -13,10 +13,16 @@ internal static class Dotnet
 
     public static string RepositoryRoot { get; } = FindRoot();
 
-    public static async Task<string> RunAsync(params string[] arguments)
+    public static Task<string> RunAsync(params string[] arguments) =>
+        StartAsync([.. arguments, "--configuration", Configuration, "--disable-build-servers"]);
+
+    // Runs a built app, such as a packed tool, with only its own arguments.
+    public static Task<string> ExecAsync(string assembly, params string[] arguments) =>
+        StartAsync(["exec", assembly, .. arguments]);
+
+    private static async Task<string> StartAsync(string[] arguments)
     {
-        var start = new ProcessStartInfo("dotnet", [.. arguments, "--configuration", Configuration,
-            "--disable-build-servers"])
+        var start = new ProcessStartInfo("dotnet", arguments)
         {
             RedirectStandardOutput = true,
         };

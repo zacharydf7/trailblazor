@@ -2,15 +2,20 @@ using System.Text.RegularExpressions;
 using Trailblazor;
 using Trailblazor.Icons.Generator;
 
-// Writes a static class of icons from a folder of SVG files, or Trailblazor.Icons.Material's classes from an unpacked
-// @material-symbols/svg-400 npm package and the older names in the output folder's MaterialIconsNames.txt:
+// Writes a static class of icons from a folder of SVG files, Trailblazor.Icons.Material's classes from an unpacked
+// @material-symbols/svg-400 npm package and the older names in the output folder's MaterialIconsNames.txt, or
+// Trailblazor.Icons.Tabler's classes from an unpacked @tabler/icons npm package:
 // dotnet run --project tools/Trailblazor.Icons.Generator -- svg <folder> <output file> --class AppIcons --namespace App
 // dotnet run --project tools/Trailblazor.Icons.Generator -- material <package folder> src/Trailblazor.Icons.Material
+// dotnet run --project tools/Trailblazor.Icons.Generator -- tabler <package folder> src/Trailblazor.Icons.Tabler
 const string Usage = """
     Usage:
       svg <folder of SVG files> <output .cs file> --class <name> --namespace <namespace> [--view-box "<box>"]
           [--stroke <width>]
+
+    For regenerating Trailblazor's own icon packages:
       material <unpacked @material-symbols/svg-400 package folder> <output folder>
+      tabler <unpacked @tabler/icons package folder> <output folder>
     """;
 
 try
@@ -28,6 +33,9 @@ try
             return 0;
         case ["material", var package, var output]:
             WriteMaterial(package, output);
+            return 0;
+        case ["tabler", var package, var output]:
+            WriteTabler(package, output);
             return 0;
         default:
             Console.Error.WriteLine(Usage);
@@ -63,8 +71,7 @@ static Dictionary<string, string>? Options(string[] options)
 
 static void WriteMaterial(string package, string output)
 {
-    var version = Regex.Match(File.ReadAllText(Path.Combine(package, "package.json")), "\"version\": \"([^\"]+)\"")
-        .Groups[1].Value;
+    var version = PackageVersion(package);
     var renames = File.ReadLines(Path.Combine(output, "MaterialIconsNames.txt"))
         .Where(line => line.Length > 0 && !line.StartsWith('#'))
         .Select(line => line.Split(' ') is [var old, var symbol, .. var marks]
@@ -143,3 +150,33 @@ static string MaterialPath(string file)
 
     return icon.Svg;
 }
+
+static void WriteTabler(string package, string output)
+{
+    var version = PackageVersion(package);
+    foreach (var (style, summary) in new[] { ("Outline", "Tabler Icons' outline icons, drawn with 2-unit strokes."),
+        ("Filled", "Tabler Icons' filled icons.") })
+    {
+        var folder = Path.Combine(package, "icons", style.ToLowerInvariant());
+        var properties = IconSet.Read(folder).Select(icon =>
+            KeyValuePair.Create(icon.Key, $"new({IconSet.Literal(TablerSvg($"{style}.{icon.Key}", icon.Value))})"));
+        File.WriteAllText(Path.Combine(output, $"TablerIcons.{style}.g.cs"), IconSet.Source($"@tabler/icons {version}",
+            "Trailblazor.Icons.Tabler", "TablerIcons", style, summary, properties));
+    }
+}
+
+// Every Tabler icon is on the 24-unit grid, Icon's default, and starts with a transparent square that only keeps its
+// bounds in design tools, so it's left out.
+static string TablerSvg(string name, Icon icon)
+{
+    const string Bounds = "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />";
+    if (icon.ViewBox != "0 0 24 24" || !icon.Svg.Contains(Bounds, StringComparison.Ordinal))
+    {
+        throw new InvalidOperationException($"{name} isn't on Tabler's 24-unit grid or lacks its bounding square.");
+    }
+
+    return icon.Svg.Replace(Bounds, "", StringComparison.Ordinal);
+}
+
+static string PackageVersion(string package) =>
+    Regex.Match(File.ReadAllText(Path.Combine(package, "package.json")), "\"version\": \"([^\"]+)\"").Groups[1].Value;

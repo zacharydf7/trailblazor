@@ -9,7 +9,7 @@
 </Router>
 
 @code {
-    // The components whose examples draw the pack's icons.
+    // The components whose examples draw the packs' icons.
     private static readonly string[] IconComponents = ["icon", "icon-button"];
     private bool _iconsLoaded;
 
@@ -22,7 +22,7 @@
             component => path.Equals($"components/{component}", StringComparison.OrdinalIgnoreCase)
                 || path.StartsWith($"preview/{component}/", StringComparison.OrdinalIgnoreCase))))
         {
-            await Assemblies.LoadAssembliesAsync(["Trailblazor.Icons.Material.wasm"]);
+            await Assemblies.LoadAssembliesAsync(["Trailblazor.Icons.Material.wasm", "Trailblazor.Icons.Tabler.wasm"]);
             _iconsLoaded = true;
         }
     }

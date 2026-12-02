@@ -37,6 +37,7 @@ src/
   Trailblazor.Primitives/    headless behaviors (focus scope, dismissable layer, anchored positioning)
   Trailblazor.Analyzers/     build warnings for accessibility and usage mistakes
   Trailblazor.Icons.Material/  Google's Material Symbols as icons for TbIcon (paths under Apache 2.0)
+  Trailblazor.Icons.Tabler/  Tabler Icons' outline and filled icons for TbIcon (MIT)
   Trailblazor.Localization/  translations of the built-in strings and CLDR plural rules: AddTrailblazorLocalization()
   Trailblazor.PdfViewer/     TbPdfViewer, a side package with pdf.js (Apache 2.0) and its built script
   Trailblazor.PdfViewer.Server/  the endpoint that serves PdfSource.FromStream documents: MapPdfViewerStreams()
@@ -48,7 +49,8 @@ src/
   Trailblazor.Testing.Server/  a test clock an app maps, so Playwright tests can move its server's timers
   Trailblazor.Templates/     dotnet new trailblazor-app, a Blazor Web App set up with Trailblazor
 docs/Trailblazor.Docs/       WebAssembly docs site
-tools/Trailblazor.Icons.Generator/  writes an icon class from a folder of SVG files, and the Material pack's classes
+tools/Trailblazor.Icons.Generator/  the trailblazor-icons dotnet tool: an icon class from a folder of SVG files, and
+                             the Material and Tabler packs' classes
 tests/
   Trailblazor.Tests/         bUnit unit tests
   Trailblazor.Testing.Server.Tests/  unit tests of the test clock, in their own project since they need ASP.NET Core

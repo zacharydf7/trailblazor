@@ -48,6 +48,36 @@ public partial class BuildTests
         }
     }
 
+    [Fact]
+    public async Task Package_ShouldBeAToolThatWritesAnIconClass_WhenTheGeneratorIsPacked()
+    {
+        var folder = Directory.CreateTempSubdirectory("trailblazor-icons-tool-");
+        try
+        {
+            var generator = Path.Combine(Dotnet.RepositoryRoot, "tools", "Trailblazor.Icons.Generator",
+                "Trailblazor.Icons.Generator.csproj");
+            await Dotnet.RunAsync("pack", generator, "--no-build", "--output", folder.FullName);
+            var package = Path.Combine(folder.FullName, "package");
+            ZipFile.ExtractToDirectory(Assert.Single(Directory.GetFiles(folder.FullName, "*.nupkg")), package);
+            var tool = Path.Combine(package, "tools", "net10.0", "any");
+            Assert.Contains("<Command Name=\"trailblazor-icons\" EntryPoint=\"Trailblazor.Icons.Generator.dll\"",
+                File.ReadAllText(Path.Combine(tool, "DotnetToolSettings.xml")), StringComparison.Ordinal);
+
+            var icons = Directory.CreateDirectory(Path.Combine(folder.FullName, "icons")).FullName;
+            File.WriteAllText(Path.Combine(icons, "arrow-right.svg"), "<svg><path d=\"M5 12h14\"/></svg>");
+            var output = Path.Combine(folder.FullName, "AppIcons.cs");
+            await Dotnet.ExecAsync(Path.Combine(tool, "Trailblazor.Icons.Generator.dll"), "svg", icons, output,
+                "--class", "AppIcons", "--namespace", "App");
+
+            Assert.Contains("    public static Icon ArrowRight => new(\"<path d=\\\"M5 12h14\\\" />\", \"0 0 24 24\");",
+                File.ReadAllText(output), StringComparison.Ordinal);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     [GeneratedRegex(@"Mistakes\.razor\(\d+,\d+\): \w+ TB\d+")]
     private static partial Regex Reported();
 }
