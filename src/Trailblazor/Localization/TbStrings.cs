@@ -1250,6 +1250,11 @@ public static class TbStrings
     /// <see cref="ITbLocalizer.Plural"/>, with <see cref="RatingStar"/> as its one-form.</summary>
     public const string RatingStars = "Rating.Stars";
 
+    /// <summary>"Rated {0} out of {1}": names a rating display's stars for screen readers. <c>{0}</c> is the value,
+    /// rounded to a tenth in the current culture, and <c>{1}</c> the number of stars, as in "Rated 4.3 out of 5".
+    /// </summary>
+    public const string RatingDisplayRated = "RatingDisplay.Rated";
+
     /// <summary>"Undo": the signature pad's button that takes back the last stroke.</summary>
     public const string SignaturePadUndo = "SignaturePad.Undo";
 
@@ -3074,6 +3079,7 @@ public static class TbStrings
         [RangeSliderEnd] = "Maximum",
         [RatingStar] = "1 star",
         [RatingStars] = "{0} stars",
+        [RatingDisplayRated] = "Rated {0} out of {1}",
         [SignaturePadUndo] = "Undo",
         [SignaturePadClear] = "Clear",
         [SignaturePadTypeName] = "Type your name",

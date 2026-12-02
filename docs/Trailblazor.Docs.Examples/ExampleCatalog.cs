@@ -2548,6 +2548,136 @@ public static class ExampleCatalog
                     + "recorded.",
             ],
         },
+        new("rating-display", "Rating display", ExampleCategory.Content,
+            "Stars that show a rating people can't change, such as a trail's average of 4.3 out of 5, with the last "
+                + "star filled partly.")
+        {
+            WhenToUse =
+            [
+                "Use it to show an average rating at a glance, such as on a product's page or in a list of trails.",
+                "Use it with `ShowValue` and the number of reviews in `End` where people compare ratings.",
+            ],
+            WhenNotToUse =
+            [
+                "For a rating people choose, use a [rating](components/rating).",
+                "In a form, for a rating people can't change now, such as one already sent, use a "
+                    + "[rating](components/rating) with `ReadOnly`, which keeps its label and posts its value.",
+                "For a figure with its change against an earlier period, use a [statistic](components/statistic).",
+                "For a value between two ends that isn't a score, use a [linear gauge](components/linear-gauge).",
+            ],
+            Related = ["rating", "statistic", "card", "linear-gauge"],
+            Sections =
+            [
+                new("basic", "Rating display", "`Value` is the rating, a `double` from 0 to `Max`, which is 5 unless "
+                    + "you set it. Whole stars are filled, the next star is filled for the value's fraction and the "
+                    + "rest are outlines, so 4.3 shows four stars and a third of the fifth. Screen readers hear one "
+                    + "image, \"Rated 4.3 out of 5\".", typeof(RatingDisplayExample)),
+                new("rounding", "Rounding", "The value is rounded to the nearest tenth, with halves rounded up, so "
+                    + "3.75 shows as 3.8, 4.25 as 4.3 and 4.96 as 5. `ShowValue` writes the rounded value after the "
+                    + "stars with one decimal.", typeof(RatingDisplayRoundingExample)),
+                new("count", "Value and count", "`End` holds content after the stars and the value, such as the "
+                    + "number of reviews. Screen readers read it after the image, and skip the shown value, since "
+                    + "the image's name says it.", typeof(RatingDisplayCountExample)),
+                new("states", "Scale, look and size", "`Max` sets how many stars there are, `Icon` their shape, "
+                    + "`Tone` their color and `Size` how big they are, as on the [rating](components/rating). "
+                    + "`ImageLabel` words the name from the rounded value, here to say the marks count difficulty.",
+                    typeof(RatingDisplayStatesExample)),
+                new("review", "In a review", "A trail's average and number of reviews, with a "
+                    + "[rating](components/rating) to add your own. Posting it adds it to the average and the number "
+                    + "of reviews, and the stars show the new average.", typeof(RatingDisplayReviewExample)),
+                new("empty", "No ratings yet", "With nothing to average, show text such as \"No reviews yet\" in "
+                    + "place of the stars, as the North spur does here.", typeof(RatingDisplayEmptyExample)),
+            ],
+            Api = [typeof(TbRatingDisplay)],
+            Anatomy = """
+                <TbRatingDisplay Value="…" ShowValue>
+                    <End>…</End>
+                </TbRatingDisplay>
+                """,
+            NoPattern = "A rating display only shows a value, so no widget pattern fits; it is one image named with "
+                + "its value.",
+            Labeling =
+            [
+                "The stars are one image named \"Rated 4.3 out of 5\", from the `RatingDisplay.Rated` string "
+                    + "(\"Rated {0} out of {1}\"), where `{0}` is the value rounded to a tenth in the current culture "
+                    + "and `{1}` is `Max`.",
+                "`ImageLabel` words the name from the value rounded to a tenth, the same value the stars show, "
+                    + "such as `value => $\"Difficulty {value} out of 4\"`.",
+                "Content in `End` is read after the image, so it needs no name of its own.",
+            ],
+            Announcements =
+            [
+                "Screen readers read the image's name when they reach it, then the `End` content, such as \"Rated "
+                    + "4.3 out of 5, image, (128 reviews)\". The value `ShowValue` shows isn't read, since the name "
+                    + "says it.",
+                "A new value isn't announced: screen readers read the image when they reach it.",
+            ],
+            Accessibility =
+            [
+                "The stars are a `span` with `role=\"img\"`, so screen readers hear one image rather than a star at "
+                    + "a time.",
+                "It can't be focused and handles no keys, since it has nothing to operate.",
+                "Filled stars are solid and the rest are outlines, so it doesn't rely on color. The gold turns darker "
+                    + "on a light page to keep 3:1 contrast with the background, as on the rating.",
+                "In forced-colors mode, such as Windows high contrast, filled stars and the filled part take the "
+                    + "system's highlight, and the other stars, including the outline of the part-filled one, take "
+                    + "the text color, so a part-filled star still reads.",
+            ],
+            AppDuties =
+            [
+                "Say what was rated nearby, such as in a heading with the product's name.",
+                "Show text such as \"No reviews yet\" in place of the stars when there is nothing to average.",
+            ],
+            Modes = new(ModeSupport.Full, ModeSupport.Full),
+            BeforeInteractive =
+            [
+                PlainHtml,
+            ],
+            Notes =
+            [
+                new("An average of no ratings, such as `sum / (double)count` with a count of 0, is NaN. NaN shows "
+                    + "as empty stars named \"Rated 0 out of 5\", which says the item was rated 0. Show text such as "
+                    + "\"No reviews yet\" instead, as the No ratings yet section does.") { Pitfall = true },
+                new("The stars, the name and `ShowValue` all use the value rounded to a tenth, as averages are "
+                    + "usually written."),
+                new("For half stars, round the value to a half before passing it: "
+                    + "`Math.Round(average * 2, MidpointRounding.AwayFromZero) / 2`."),
+                new("A value below 0 shows as 0, and one above `Max` as `Max`."),
+                new("A part-filled star measures its fraction across the area the icon draws in, inside the 2-unit "
+                    + "margin most 24-unit icons keep, so 4.1 shows a sliver and 4.9 nearly a whole star."),
+                new("In right-to-left text the stars run from the right, and a part-filled star fills from its "
+                    + "right edge."),
+            ],
+            Target = new("img", "Rated 4.3 out of 5"),
+            Blocks = ["tb-rating-display"],
+            DataParts =
+            [
+                new("stars", "The row of stars, the image screen readers hear."),
+                new("star", "One star."),
+                new("fill", "The filled part of a part-filled star."),
+                new("value", "The value `ShowValue` shows."),
+                new("end", "The `End` content."),
+            ],
+            Scenario = new("review", "it gives the ridge loop five stars, posts the rating, and reads the new average "
+                + "and number of reviews."),
+            TestingTips =
+            [
+                "`RatingDisplay()` finds the only rating display in the scope, and in bUnit throws when there are "
+                    + "several. `Within` in bUnit, or a scoped page in Playwright, tells several apart.",
+                "`Value` (`ValueAsync()` in Playwright) reads the value the stars show, rounded and kept between 0 "
+                    + "and `Max`, such as 4.3, and `Max` (`MaxAsync()`) how many stars there are.",
+                "`Text` (`TextAsync()` in Playwright) reads what shows after the stars, such as \"4.3 (128 "
+                    + "reviews)\".",
+                "By hand, the stars are an `img` named \"Rated 4.3 out of 5\", and the root's `data-value` holds the "
+                    + "value with a dot for its decimals in every culture.",
+            ],
+            Telemetry =
+            [
+                "With a `TelemetryName`, such as `\"trail-rating\"`, it counts `trailblazor.control.shown` as it "
+                    + "first renders. Nothing about it can be used, so it counts nothing else. What it shows is never "
+                    + "recorded.",
+            ],
+        },
         new("carousel", "Carousel", ExampleCategory.Content,
             "Slides shown one at a time or a few side by side, such as featured trails or photos, with buttons and "
                 + "swipes to move between them.")
@@ -11515,8 +11645,10 @@ public static class ExampleCatalog
             [
                 "For choices that aren't more or less of one thing, use a [radio group](components/radio-group).",
                 "For a number on a long scale, use a [slider](components/slider).",
+                "To show an average, such as 4.3 out of 5, use a [rating display](components/rating-display), "
+                    + "which fills stars partly and can't be focused.",
             ],
-            Related = ["radio-group", "slider"],
+            Related = ["rating-display", "radio-group", "slider"],
             Pattern = new("radio group", "https://www.w3.org/WAI/ARIA/apg/patterns/radio/"),
             RightToLeftKeys = "Left chooses the next star and Right the previous one, except in Safari, which doesn't "
                 + "swap them.",

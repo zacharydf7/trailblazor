@@ -39,6 +39,7 @@ public static class AccessibilityStatusCatalog
         new("gauge", None, Tested, Tested),
         new("linear-gauge", None, Tested, Tested),
         new("statistic", None, Tested, Tested),
+        new("rating-display", None, Tested, None),
         new("carousel", Tested, Tested, Tested),
         new("virtual-list", Tested, None, None),
         new("chat", Tested, Tested, None),

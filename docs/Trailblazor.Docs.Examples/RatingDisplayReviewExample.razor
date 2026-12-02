@@ -1,0 +1,28 @@
+<TbCard>
+    <TbStack Gap="3">
+        <TbText As="TextElement.H3" TextStyle="TextStyle.Title">Ridge loop</TbText>
+        <TbRatingDisplay Value="_ratings.Average()" ShowValue>
+            <End>(@_ratings.Count reviews)</End>
+        </TbRatingDisplay>
+        <TbRating Label="Your rating" @bind-Value="_mine" ReadOnly="_posted" />
+        <TbStack Row>
+            <TbButton Disabled="_mine == 0 || _posted" OnClick="Post"
+                      DisabledReason="@(_posted ? "You've rated this trail." : "Choose a rating first.")">
+                Post rating
+            </TbButton>
+        </TbStack>
+        <TbText role="status">@(_posted ? "Thanks for rating the ridge loop." : null)</TbText>
+    </TbStack>
+</TbCard>
+
+@code {
+    private readonly List<int> _ratings = [5, 5, 5, 4, 4, 3];
+    private int _mine;
+    private bool _posted;
+
+    private void Post()
+    {
+        _ratings.Add(_mine);
+        _posted = true;
+    }
+}

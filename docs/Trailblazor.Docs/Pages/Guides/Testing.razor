@@ -594,6 +594,14 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>RatingDisplay().Value</code></th>
+                        <td>
+                            The rating the stars show, rounded to a tenth, such as 4.3. <code>Max</code> reads how
+                            many stars there are and <code>Text</code> what shows after them, such as "4.3 (128
+                            reviews)". <code>Within</code> tells several apart.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>AsyncContent(label).WaitUntilLoadedAsync()</code></th>
                         <td>
                             Waits until no load is running and the first one has finished. <code>State</code> reads
@@ -2630,6 +2638,9 @@
         new("Statistic", "Its Label", "`Statistic(label).ValueAsync()` reads the value as it shows, or an empty "
             + "string without a value, which shows a dash. `DeltaAsync()` reads the change as screen readers hear it, "
             + "and `IsBusyAsync()` whether it's loading."),
+        new("Rating display", "None; scope the page to tell several apart", "`RatingDisplay().ValueAsync()` reads "
+            + "the rating the stars show, rounded to a tenth. `MaxAsync()` reads how many stars there are and "
+            + "`TextAsync()` what shows after them."),
         new("Async content", "Its Label, or none for the only one", "`AsyncContent(label).WaitUntilLoadedAsync()` "
             + "waits until no load is running and the first one has finished. `StateAsync()` reads what it shows, "
             + "`IsBusyAsync()` whether it's loading, and `RetryAsync()` presses Retry after a failure and waits for "

@@ -1274,6 +1274,9 @@
   <data name="Rating.Stars" xml:space="preserve">
     <value>{0} étoiles</value>
   </data>
+  <data name="RatingDisplay.Rated" xml:space="preserve">
+    <value>Noté {0} sur {1}</value>
+  </data>
   <data name="Rating.Stars#one" xml:space="preserve">
     <value>{0} étoile</value>
   </data>

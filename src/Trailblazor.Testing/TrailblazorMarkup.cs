@@ -950,13 +950,17 @@ public sealed class TrailblazorMarkup
     {
         var lists = _findAll(".tb-description-list");
         return Only([.. lists.Where(list => !lists.Any(outer => outer != list && outer.Contains(list)))],
-            "description list", null);
+            "description list", null, takesName: false);
     });
 
     /// <summary>The <c>TbStatistic</c> with this <c>Label</c>, such as "Revenue".</summary>
     public TbStatisticDriver Statistic(string label) => new(() => Only([.. _findAll(".tb-statistic").Where(statistic =>
         Notices.Collapsed(statistic.QuerySelector(":scope > [data-part=label]")!.TextContent) == label)],
         "statistic", label));
+
+    /// <summary>The only <c>TbRatingDisplay</c> in the scope; <see cref="Within"/> tells several apart.</summary>
+    public TbRatingDisplayDriver RatingDisplay() =>
+        new(() => Only([.. _findAll(".tb-rating-display")], "rating display", null, takesName: false));
 
     /// <summary>The <c>TbValidationSummary</c> in the scope, which shows only while its form has messages.</summary>
     public TbValidationSummaryDriver ValidationSummary() => new(() => _findAll(".tb-validation-summary"));
@@ -1014,15 +1018,17 @@ public sealed class TrailblazorMarkup
             || ribbon.QuerySelector(":scope > .tb-tabs > [role=tablist]")?.GetAttribute("aria-label") == name)
         .ToList(), "ribbon", name), _findAll, _scripts);
 
-    private static IElement Only(List<IElement> found, string kind, string? name) => found.Count switch
-    {
-        1 => found[0],
-        0 => throw new InvalidOperationException(name is null ? $"No {kind} is in the markup."
-            : $"No {kind} is named \"{name}\"."),
-        _ => throw new InvalidOperationException(name is null
-            ? $"Expected one {kind}, found {found.Count}; name the one to use."
-            : $"{found.Count} {kind}s are named \"{name}\"."),
-    };
+    // A helper that takes no name, such as DescriptionList(), points at Within to pick one of several.
+    private static IElement Only(List<IElement> found, string kind, string? name, bool takesName = true) =>
+        found.Count switch
+        {
+            1 => found[0],
+            0 => throw new InvalidOperationException(name is null ? $"No {kind} is in the markup."
+                : $"No {kind} is named \"{name}\"."),
+            _ => throw new InvalidOperationException(name is not null ? $"{found.Count} {kind}s are named \"{name}\"."
+                : takesName ? $"Expected one {kind}, found {found.Count}; name the one to use."
+                : $"Expected one {kind}, found {found.Count}; scope it with Within to pick one."),
+        };
 
     /// <summary>The <c>TbTooltip</c> around the button or link with this accessible name.</summary>
     public TbTooltipDriver Tooltip(string trigger) => new(() =>
@@ -1047,7 +1053,7 @@ public sealed class TrailblazorMarkup
 
     /// <summary>The open <c>TbHotkeysHelp</c>.</summary>
     public TbHotkeysHelpDriver HotkeysHelp() =>
-        new(() => Only(_findAll("dialog.tb-hotkeys-help").ToList(), "open hotkeys help", null));
+        new(() => Only(_findAll("dialog.tb-hotkeys-help").ToList(), "open hotkeys help", null, takesName: false));
 
     /// <summary>The <c>TbMenubar</c> with this <c>AriaLabel</c>, or the only one in the markup when no name is given.
     /// </summary>
@@ -3505,6 +3511,30 @@ public sealed class TbStatisticDriver
 
     /// <summary>Whether it is loading, which shows skeletons in place of the value and the change.</summary>
     public bool IsBusy => _find().GetAttribute("aria-busy") == "true";
+}
+
+/// <summary>A <c>TbRatingDisplay</c>: stars that show a rating, such as 4.3 out of 5.</summary>
+public sealed class TbRatingDisplayDriver
+{
+    private readonly Func<IElement> _find;
+
+    internal TbRatingDisplayDriver(Func<IElement> find) => _find = find;
+
+    /// <summary>The rating display.</summary>
+    public IElement Element => _find();
+
+    /// <summary>The rating the stars show, rounded to a tenth and kept between 0 and <see cref="Max"/>, such as 4.3.
+    /// </summary>
+    public double Value => double.Parse(_find().GetAttribute("data-value")!, CultureInfo.InvariantCulture);
+
+    /// <summary>How many stars there are.</summary>
+    public int Max => _find().QuerySelectorAll("[data-part=star]").Length;
+
+    /// <summary>What shows after the stars, the value and the <c>End</c> content a space apart, such as
+    /// "4.3 (128 reviews)", or an empty string without either.</summary>
+    public string Text => string.Join(' ', _find().Children
+        .Where(part => part.GetAttribute("data-part") is "value" or "end")
+        .Select(part => Notices.Collapsed(part.TextContent)).Where(text => text.Length > 0));
 }
 
 /// <summary>A <c>TbAsyncContent</c>, found by its <c>Label</c>.</summary>

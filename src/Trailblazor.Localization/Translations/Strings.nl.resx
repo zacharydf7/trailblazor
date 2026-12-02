@@ -1151,6 +1151,9 @@
   <data name="Rating.Stars" xml:space="preserve">
     <value>{0} sterren</value>
   </data>
+  <data name="RatingDisplay.Rated" xml:space="preserve">
+    <value>Beoordeeld met {0} van {1}</value>
+  </data>
   <data name="SignaturePad.Undo" xml:space="preserve">
     <value>Ongedaan maken</value>
   </data>

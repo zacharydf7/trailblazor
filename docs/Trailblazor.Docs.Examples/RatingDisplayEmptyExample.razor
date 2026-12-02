@@ -1,0 +1,29 @@
+<TbStack Gap="2">
+    @foreach (var trail in Trails)
+    {
+        <TbStack Row Gap="2" Align="Align.Center">
+            <TbText>@trail.Name</TbText>
+            @if (trail.Ratings.Length == 0)
+            {
+                <TbText>No reviews yet</TbText>
+            }
+            else
+            {
+                <TbRatingDisplay Value="trail.Ratings.Average()" Size="Size.Small" ShowValue>
+                    <End>(@trail.Ratings.Length reviews)</End>
+                </TbRatingDisplay>
+            }
+        </TbStack>
+    }
+</TbStack>
+
+@code {
+    private static readonly Trail[] Trails =
+    [
+        new("Ridge loop", [5, 5, 5, 4, 4, 3]),
+        new("Lake path", [4, 4, 3]),
+        new("North spur", []),
+    ];
+
+    private sealed record Trail(string Name, int[] Ratings);
+}

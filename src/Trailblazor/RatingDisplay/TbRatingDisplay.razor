@@ -1,0 +1,36 @@
+@namespace Trailblazor
+@using System.Globalization
+@inherits TbComponentBase
+
+@* The stars are one image named with the value; the shown value repeats it, so only End is read after it. *@
+<span @attributes="AdditionalAttributes" data-value="@Shown.ToString(CultureInfo.InvariantCulture)" style="@Style"
+      class="@ClassNames.Join("tb-rating-display", ClassNames.Modifier("tb-rating-display", Tone),
+                 ClassNames.Modifier("tb-rating-display", Size), Class)">
+    <span role="img" aria-label="@Name" data-part="stars" class="tb-rating-display__stars">
+        @for (var star = 1; star <= Max; star++)
+        {
+            var tenths = TenthsOf(star);
+            <span data-part="star" style="@FillStyle(tenths)"
+                  class="@ClassNames.Join("tb-rating-display__star",
+                             tenths == 10 ? "tb-rating-display__star--full" : null)">
+                <TbIcon Icon="@(Icon ?? BuiltInIcons.Star)" class="tb-rating-display__icon" />
+                @if (tenths is > 0 and < 10)
+                {
+                    <span data-part="fill" class="tb-rating-display__fill">
+                        <TbIcon Icon="@(Icon ?? BuiltInIcons.Star)" class="tb-rating-display__icon" />
+                    </span>
+                }
+            </span>
+        }
+    </span>
+    @if (ShowValue)
+    {
+        <span aria-hidden="true" data-part="value" class="tb-rating-display__value">
+            @Shown.ToString("0.0", CultureInfo.CurrentCulture)
+        </span>
+    }
+    @if (End is not null)
+    {
+        <span data-part="end" class="tb-rating-display__end">@End</span>
+    }
+</span>

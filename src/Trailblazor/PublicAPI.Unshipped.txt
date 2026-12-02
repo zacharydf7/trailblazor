@@ -10004,3 +10004,27 @@ override Trailblazor.TbStatistic.OnParametersSet() -> void
 static Trailblazor.StatisticLabels.operator !=(Trailblazor.StatisticLabels? left, Trailblazor.StatisticLabels? right) -> bool
 static Trailblazor.StatisticLabels.operator ==(Trailblazor.StatisticLabels? left, Trailblazor.StatisticLabels? right) -> bool
 ~override Trailblazor.TbStatistic.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Trailblazor.TbRatingDisplay
+Trailblazor.TbRatingDisplay.TbRatingDisplay() -> void
+Trailblazor.TbRatingDisplay.ImageLabel.get -> System.Func<double, string!>?
+Trailblazor.TbRatingDisplay.ImageLabel.set -> void
+Trailblazor.TbRatingDisplay.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbRatingDisplay.End.set -> void
+Trailblazor.TbRatingDisplay.Icon.get -> Trailblazor.Icon?
+Trailblazor.TbRatingDisplay.Icon.set -> void
+Trailblazor.TbRatingDisplay.Max.get -> int
+Trailblazor.TbRatingDisplay.Max.set -> void
+Trailblazor.TbRatingDisplay.ShowValue.get -> bool
+Trailblazor.TbRatingDisplay.ShowValue.set -> void
+Trailblazor.TbRatingDisplay.Size.get -> Trailblazor.Size
+Trailblazor.TbRatingDisplay.Size.set -> void
+Trailblazor.TbRatingDisplay.TelemetryName.get -> string?
+Trailblazor.TbRatingDisplay.TelemetryName.set -> void
+Trailblazor.TbRatingDisplay.Tone.get -> Trailblazor.Tone
+Trailblazor.TbRatingDisplay.Tone.set -> void
+Trailblazor.TbRatingDisplay.Value.get -> double
+Trailblazor.TbRatingDisplay.Value.set -> void
+const Trailblazor.TbStrings.RatingDisplayRated = "RatingDisplay.Rated" -> string!
+override Trailblazor.TbRatingDisplay.OnAfterRender(bool firstRender) -> void
+override Trailblazor.TbRatingDisplay.OnParametersSet() -> void
+~override Trailblazor.TbRatingDisplay.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

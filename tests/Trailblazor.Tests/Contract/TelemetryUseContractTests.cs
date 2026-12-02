@@ -34,7 +34,7 @@ public class TelemetryUseContractTests : BunitContext
         [typeof(TbEmptyState)] = "it only shows a message, and its actions are the app's own buttons",
         [typeof(TbGauge)] = Shows, [typeof(TbLinearGauge)] = Shows, [typeof(TbImage)] = Shows,
         [typeof(TbProgress)] = Shows, [typeof(TbTable)] = Shows, [typeof(TbTimeline)] = Shows,
-        [typeof(TbStatistic)] = Shows,
+        [typeof(TbStatistic)] = Shows, [typeof(TbRatingDisplay)] = Shows,
         [typeof(TbWatermark)] = Shows,
         [typeof(TbVirtualList<string>)] = "it shows the app's items, which count themselves, and counts its loads; "
             + "TbVirtualListTests checks them",

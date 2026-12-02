@@ -7802,10 +7802,15 @@
         max-inline-size: none;
     }
 
-    .tb-rating {
+    /* A rating display shares the rating's tones and sizes. */
+    .tb-rating,
+    .tb-rating-display {
         --_tb-rating-on: var(--tb-color-primary);
         --_tb-rating-off: var(--tb-border-strong);
         --_tb-rating-size: 1.5rem;
+    }
+
+    .tb-rating {
         min-width: 0;
         margin: 0;
         padding: 0;
@@ -7813,35 +7818,43 @@
     }
 
     /* Gold falls short of 3:1 on a light page, so chosen stars use the darker warning text color there. */
-    .tb-rating--warning {
+    .tb-rating--warning,
+    .tb-rating-display--warning {
         --_tb-rating-on: var(--_tb-color-warning-mark);
     }
 
-    .tb-rating--success {
+    .tb-rating--success,
+    .tb-rating-display--success {
         --_tb-rating-on: var(--tb-color-success);
     }
 
-    .tb-rating--danger {
+    .tb-rating--danger,
+    .tb-rating-display--danger {
         --_tb-rating-on: var(--tb-color-danger);
     }
 
-    .tb-rating--info {
+    .tb-rating--info,
+    .tb-rating-display--info {
         --_tb-rating-on: var(--tb-color-info);
     }
 
-    .tb-rating--secondary {
+    .tb-rating--secondary,
+    .tb-rating-display--secondary {
         --_tb-rating-on: var(--tb-color-secondary);
     }
 
-    .tb-rating--neutral {
+    .tb-rating--neutral,
+    .tb-rating-display--neutral {
         --_tb-rating-on: var(--tb-color-text);
     }
 
-    .tb-rating--small {
+    .tb-rating--small,
+    .tb-rating-display--small {
         --_tb-rating-size: 1.25rem;
     }
 
-    .tb-rating--large {
+    .tb-rating--large,
+    .tb-rating-display--large {
         --_tb-rating-size: 2rem;
     }
 
@@ -7869,7 +7882,8 @@
     }
 
     /* A star not chosen is an outline, so the rating doesn't rely on color alone. */
-    .tb-rating .tb-rating__icon {
+    .tb-rating .tb-rating__icon,
+    .tb-rating-display .tb-rating-display__icon {
         width: var(--_tb-rating-size);
         height: var(--_tb-rating-size);
         fill: none;
@@ -7945,10 +7959,61 @@
 
     /* Forced colors drop the stars' colors, so chosen ones take the highlight and the rest the text color. */
     @media (forced-colors: active) {
-        .tb-rating {
+        .tb-rating,
+        .tb-rating-display {
             --_tb-rating-on: Highlight;
             --_tb-rating-off: CanvasText;
         }
+    }
+
+    /* A rating display is one image of stars, with its value and End after it, and sits in a line of text. */
+    .tb-rating-display {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--tb-space-2);
+        vertical-align: middle;
+    }
+
+    .tb-rating-display__stars {
+        display: inline-flex;
+        gap: var(--tb-space-1);
+    }
+
+    .tb-rating-display__star {
+        position: relative;
+        display: inline-flex;
+        color: var(--_tb-rating-off);
+    }
+
+    .tb-rating-display__star--full,
+    .tb-rating-display__fill {
+        color: var(--_tb-rating-on);
+    }
+
+    .tb-rating-display__star--full .tb-rating-display__icon,
+    .tb-rating-display__fill .tb-rating-display__icon {
+        flex-shrink: 0;
+        fill: currentColor;
+    }
+
+    /* The fill begins at the inline start, so it grows from the right in right-to-left text. Icons draw inside a 2-unit
+       margin of their 24-unit box, so the width is that margin plus the fraction of the 20 units inside it. */
+    .tb-rating-display__fill {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        display: flex;
+        inline-size: calc(var(--_tb-rating-size) * (1 + 10 * var(--_tb-rating-display-fill)) / 12);
+        overflow: hidden;
+    }
+
+    .tb-rating-display__value {
+        font-weight: var(--tb-font-weight-semibold);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tb-rating-display__end {
+        color: var(--tb-color-text-muted);
     }
 
     .tb-select__trigger {

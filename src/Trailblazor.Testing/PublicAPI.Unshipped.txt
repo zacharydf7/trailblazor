@@ -937,3 +937,9 @@ Trailblazor.Testing.TbStatisticDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbStatisticDriver.IsBusy.get -> bool
 Trailblazor.Testing.TbStatisticDriver.Value.get -> string!
 Trailblazor.Testing.TrailblazorMarkup.Statistic(string! label) -> Trailblazor.Testing.TbStatisticDriver!
+Trailblazor.Testing.TbRatingDisplayDriver
+Trailblazor.Testing.TbRatingDisplayDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbRatingDisplayDriver.Max.get -> int
+Trailblazor.Testing.TbRatingDisplayDriver.Text.get -> string!
+Trailblazor.Testing.TbRatingDisplayDriver.Value.get -> double
+Trailblazor.Testing.TrailblazorMarkup.RatingDisplay() -> Trailblazor.Testing.TbRatingDisplayDriver!

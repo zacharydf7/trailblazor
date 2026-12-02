@@ -931,3 +931,10 @@ Trailblazor.Testing.Playwright.TbStatisticLocator.IsBusyAsync() -> System.Thread
 Trailblazor.Testing.Playwright.TbStatisticLocator.TbStatisticLocator(Microsoft.Playwright.ILocator! scope, string! label) -> void
 Trailblazor.Testing.Playwright.TbStatisticLocator.ValueAsync() -> System.Threading.Tasks.Task<string!>!
 Trailblazor.Testing.Playwright.TrailblazorPage.Statistic(string! label) -> Trailblazor.Testing.Playwright.TbStatisticLocator!
+Trailblazor.Testing.Playwright.TbRatingDisplayLocator
+Trailblazor.Testing.Playwright.TbRatingDisplayLocator.Element.get -> Microsoft.Playwright.ILocator!
+Trailblazor.Testing.Playwright.TbRatingDisplayLocator.MaxAsync() -> System.Threading.Tasks.Task<int>!
+Trailblazor.Testing.Playwright.TbRatingDisplayLocator.TbRatingDisplayLocator(Microsoft.Playwright.ILocator! scope) -> void
+Trailblazor.Testing.Playwright.TbRatingDisplayLocator.TextAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbRatingDisplayLocator.ValueAsync() -> System.Threading.Tasks.Task<double>!
+Trailblazor.Testing.Playwright.TrailblazorPage.RatingDisplay() -> Trailblazor.Testing.Playwright.TbRatingDisplayLocator!

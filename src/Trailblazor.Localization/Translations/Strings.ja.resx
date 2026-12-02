@@ -1148,6 +1148,9 @@
   <data name="Rating.Stars" xml:space="preserve">
     <value>星{0}個</value>
   </data>
+  <data name="RatingDisplay.Rated" xml:space="preserve">
+    <value>{1}点中{0}点の評価</value>
+  </data>
   <data name="SignaturePad.Undo" xml:space="preserve">
     <value>元に戻す</value>
   </data>

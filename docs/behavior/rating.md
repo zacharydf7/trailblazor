@@ -38,5 +38,5 @@ Familiar apps: the star rating of a shop's review form, and of an app store
 
 ## Not applicable
 
-- Half stars, and showing an average such as 4.3: a rating is a choice of whole stars; show an average as text.
+- Half stars, and showing an average such as 4.3: a rating is a choice of whole stars; show an average with a [rating display](rating-display.md), which fills stars partly.
 - Taking the rating back with a key other than Space: Space on the chosen star does it with `Clearable`.

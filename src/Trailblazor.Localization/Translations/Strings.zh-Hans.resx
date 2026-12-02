@@ -1148,6 +1148,9 @@
   <data name="Rating.Stars" xml:space="preserve">
     <value>{0} 颗星</value>
   </data>
+  <data name="RatingDisplay.Rated" xml:space="preserve">
+    <value>评分 {0}，满分 {1}</value>
+  </data>
   <data name="SignaturePad.Undo" xml:space="preserve">
     <value>撤消</value>
   </data>
