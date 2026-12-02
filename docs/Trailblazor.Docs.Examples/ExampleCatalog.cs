@@ -7892,6 +7892,130 @@ public static class ExampleCatalog
             Target = null,
             Blocks = ["tb-container"],
         },
+        new("hide", "Hide", ExampleCategory.Layout,
+            "Hides content below or from a breakpoint with the stylesheet alone, or renders different content "
+                + "depending on whether a media query matches.")
+        {
+            FullWidth = true,
+            WhenToUse =
+            [
+                "Use `TbHide` to show different content on a phone than on a wide window, such as a button that "
+                    + "calls in place of a phone number. The stylesheet decides, so the right content shows before the "
+                    + "page is interactive too.",
+                "Use `TbMediaQuery` when only one version should render, such as either cards or a big table; for "
+                    + "a media query other than the window's width, such as `(orientation: portrait)`; or to know in "
+                    + "C# whether it matches.",
+            ],
+            WhenNotToUse =
+            [
+                "To hide one element, such as a list item or a table row, put a `tb-hide-*` class on it, as the "
+                    + "[spacing guide](guides/spacing#hide-by-breakpoint) shows. The `div` that `TbHide` adds doesn't "
+                    + "belong in a list or a table, or inside a sentence or a paragraph; there, put the class on a "
+                    + "`span`.",
+                "For a table whose rows turn into cards in a narrow box, use the [table](components/table)'s "
+                    + "`StackBelow`, which follows the box's width rather than the window's.",
+                "A [toolbar](components/toolbar) moves the buttons it has no room for into a menu by itself.",
+                "For a column that turns into a row, use the [stack](components/stack)'s `RowFrom`, and for columns "
+                    + "that change with the width, a [grid](components/grid).",
+            ],
+            Related = ["table", "toolbar", "stack", "grid", "app-shell"],
+            Sections =
+            [
+                new("below-and-from", "Below and from a breakpoint", "`Below` hides the content while the window is "
+                    + "narrower than a breakpoint, and `From` hides it from that width up. The widths are the "
+                    + "`--tb-breakpoint-*` tokens' defaults: `Sm` 640px, `Md` 768px, `Lg` 1024px and `Xl` 1280px. "
+                    + "Here a phone gets a button that calls and a wider window the number. Narrow the window below "
+                    + "768px to see them swap.", typeof(HideExample)),
+                new("between", "Between two breakpoints", "With both, the content shows only between the two: "
+                    + "`Below=\"Breakpoint.Sm\" From=\"Breakpoint.Lg\"` shows it from 640px up to 1023px. Resize the "
+                    + "window to see each line give way to the next.", typeof(HideBetweenExample)),
+                new("buttons-to-menu", "Buttons that turn into a menu", "A wide window gets the actions as buttons "
+                    + "and a phone gets one Actions menu. `TbHide` draws no box, so the buttons still lay out as "
+                    + "items of the stack's row, with its gap between them.", typeof(HideMenuExample)),
+                new("media-query", "Media query", "`TbMediaQuery` renders its `ChildContent` while it matches and its "
+                    + "`NotMatchedContent` while it doesn't, and leaves the other out, so a phone gets the cards "
+                    + "without the table's markup. `Below` and `From` use the same widths as on `TbHide`, but here "
+                    + "they say where `ChildContent` shows, not where it hides. Only the browser knows the width, so "
+                    + "`InitialMatches=\"false\"` renders the table until the page is interactive; without it, neither "
+                    + "renders until then.", typeof(MediaQueryExample)),
+                new("query", "Any media query", "`Query` takes any CSS media query, such as `(hover: none)`, "
+                    + "`(pointer: coarse)` or `(prefers-reduced-motion: reduce)`. Here a hint shows while the window "
+                    + "is taller than it is wide; make it narrow and tall to see it. `NotMatchedContent` is optional.",
+                    typeof(MediaQueryFeatureExample)),
+                new("bind", "Reading it in C#", "`@bind-Matches` keeps a field in step with the query, so you can "
+                    + "set a parameter that no CSS class can change, such as the tabs' `Vertical`. A media query with "
+                    + "no content renders nothing. `MatchesChanged` is raised with the browser's first answer and "
+                    + "with each change after it.", typeof(MediaQueryBindExample)),
+            ],
+            Api = [typeof(TbHide), typeof(TbMediaQuery)],
+            Accessibility =
+            [
+                "`TbHide` renders a `div` with `display: contents`, which has no role and no box, so its content "
+                    + "keeps its own roles.",
+                "Hidden content has `display: none`, which takes it out of the tab order and out of what screen "
+                    + "readers read.",
+                "`TbMediaQuery` renders no element of its own, only the content that matches.",
+            ],
+            AppDuties =
+            [
+                "Give each version the same information and the same actions, so people on a phone miss nothing.",
+                "Screen readers and the keyboard follow the order in the markup, so keep each version's order the "
+                    + "same as its order on screen.",
+            ],
+            Modes = new(ModeSupport.Partial, ModeSupport.Partial),
+            BeforeInteractive =
+            [
+                "`TbHide` is plain HTML and CSS, so the right content shows before the page is interactive, with no "
+                    + "flash of the other.",
+                "`TbMediaQuery` can't know whether its query matches until the page is interactive. Until then it "
+                    + "renders `ChildContent` with `InitialMatches=\"true\"`, `NotMatchedContent` with `false`, and "
+                    + "nothing without it. A static page stays that way.",
+            ],
+            Notes =
+            [
+                new("Content that `TbHide` hides still renders and reaches the browser, with any data it loads. For "
+                    + "content too heavy to send twice, use `TbMediaQuery`, which renders only one version.")
+                {
+                    Pitfall = true,
+                },
+                new("Both follow the window's width, not the width of the box they sit in. Media queries can't read "
+                    + "custom properties, so changing a `--tb-breakpoint-*` token doesn't move them."),
+                new("When `TbMediaQuery` switches, the content it leaves out is disposed and the other renders anew, "
+                    + "so what someone typed there is lost. Keep that state in the page, or use `TbHide`, which keeps "
+                    + "both."),
+                new("`TbHide` draws no box, so `Style` that sizes or spaces it does nothing; style its content "
+                    + "instead."),
+                new("`From=\"Breakpoint.Xs\"` hides the content at every width, so `TbHide` leaves it out, and "
+                    + "`Below=\"Breakpoint.Xs\"` hides nothing."),
+                new("In a [dock panel](components/dock-manager) popped out to a browser window of its own, `TbHide` "
+                    + "follows that window's width, but `TbMediaQuery` asks the app's main window."),
+            ],
+            Target = null,
+            Blocks = ["tb-hide"],
+            Scenario = new("media-query", "it narrows the window to a phone's width and reads the trails from their "
+                + "cards.")
+            {
+                WithoutHelpers = true,
+            },
+            TestingTips =
+            [
+                "bUnit has no stylesheet, so a test there finds both versions that `TbHide` wraps. Check which one "
+                    + "shows in Playwright, after `page.SetViewportSizeAsync`.",
+                "In bUnit, `TbMediaQuery` asks `FakeBrowserService`. With `Below` or `From`, call "
+                    + "`ResizeAsync(width, height)`; the viewport is 1280 by 720 until then.",
+                "With a `Query`, call `SetMediaQueryAsync(query, matches)` with the same text. A query doesn't match "
+                    + "until set.",
+                "Call `ResizeAsync` and `SetMediaQueryAsync` through the rendered component's `InvokeAsync`, since "
+                    + "the media query re-renders as they report.",
+                "In Playwright, `page.SetViewportSizeAsync` resizes the window, and `page.EmulateMediaAsync` sets "
+                    + "media features such as `ReducedMotion` and `ColorScheme`.",
+            ],
+            Telemetry =
+            [
+                "Neither counts anything, since each only picks which content shows. Give that content a "
+                    + "`TelemetryName` to count it.",
+            ],
+        },
         new("app-shell", "App shell", ExampleCategory.Layout,
             "An app's frame: an app bar, navigation that sits beside the page or in the app bar and opens in a "
                 + "drawer on a narrow window, an optional panel at the end, and the page itself.")
@@ -20257,8 +20381,8 @@ public static class ExampleCatalog
                 new("Under Cards on a phone, the markup a `tb-hide-*` class hides is hidden from screen readers too, "
                     + "so they read only the table or only the cards."),
                 new("Under Cards on a phone, the page holds both the table and the cards, whichever shows. For markup "
-                    + "too heavy to send twice, choose one in C# with `IBrowserService.ObserveBreakpointAsync` once "
-                    + "the page is interactive, as the [browser guide](guides/browser#viewport-and-breakpoints) shows."),
+                    + "too heavy to send twice, render only one with a [media query](components/hide#media-query) "
+                    + "once the page is interactive."),
             ],
             Target = new("table", "Opening hours"),
             Blocks = ["tb-table"],

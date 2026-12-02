@@ -74,6 +74,7 @@ public static class AccessibilityStatusCatalog
         new("splitter", Tested, Tested, Tested),
         new("viewport", Tested, Tested, None),
         new("container", None, None, None),
+        new("hide", None, None, None),
         new("app-shell", Tested, Tested, Tested),
         new("alert", None, Tested, None),
         new("banner", None, Tested, None),

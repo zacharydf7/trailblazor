@@ -110,6 +110,9 @@ public class DriverParityTests
         ["TbPaletteStyle"] = NotInteractive, ["TbProgress"] = NotInteractive, ["TbQrCode"] = NotInteractive, ["TbRoot"] = NotInteractive,
         ["TbSkeleton"] = NotInteractive,
         ["TbSpacer"] = NotInteractive, ["TbSparkline"] = NotInteractive, ["TbStack"] = NotInteractive,
+        ["TbHide"] = NotInteractive,
+        ["TbMediaQuery"] = "its content is the app's own, found as on any page, and a bUnit test sets what the "
+            + "browser answers on FakeBrowserService",
         ["TbStyles"] = NotInteractive, ["TbSurface"] = NotInteractive,
         ["TbTable"] = NotInteractive,
         ["TbHighlight"] = NotInteractive,

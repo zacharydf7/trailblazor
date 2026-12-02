@@ -343,11 +343,18 @@
                     <tr>
                         <th scope="row">A component that shows content only at some window widths</th>
                         <td>
-                            No direct equivalent. The <a href="guides/spacing#hide-by-breakpoint"><code>tb-hide-*</code>
-                            classes</a> hide content by breakpoint with no script, and
+                            <a href="components/hide"><code>TbHide</code></a>, which hides content by breakpoint with no
+                            script, as the <a href="guides/spacing#hide-by-breakpoint"><code>tb-hide-*</code>
+                            classes</a> do on an element of your own
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A media query component</th>
+                        <td>
+                            <a href="components/hide#media-query"><code>TbMediaQuery</code></a>, which reports whether
+                            the query matches and renders content for either answer. In C#,
                             <a href="guides/browser"><code>IBrowserService</code></a>'s
-                            <code>ObserveBreakpointAsync</code> and <code>ObserveMediaQueryAsync</code> report the
-                            breakpoint, or whether a media query matches, as it changes.
+                            <code>ObserveMediaQueryAsync</code> and <code>ObserveBreakpointAsync</code> report changes.
                         </td>
                     </tr>
                     <tr>
@@ -771,6 +778,21 @@
                         <td>
                             <code>Span</code>, <code>SpanSm</code>, <code>SpanMd</code>, <code>SpanLg</code> and
                             <code>SpanXl</code>, out of 12 columns
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A breakpoint and an invert flag on a component that hides content</th>
+                        <td>
+                            <code>Below</code> or <code>From</code> on <code>TbHide</code>, which hide the content
+                            below or from that breakpoint; give both to show it only between them
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A media query's <code>Media</code> setting and change event</th>
+                        <td>
+                            <code>Query</code> on <code>TbMediaQuery</code>, and <code>@@bind-Matches</code> or
+                            <code>MatchesChanged</code>, raised with the first answer and each change;
+                            <code>Below</code> and <code>From</code> stand in for a query on the window's width
                         </td>
                     </tr>
                 </tbody>

@@ -204,9 +204,12 @@
             </li>
             <li>
                 What they hide is hidden from screen readers too, but it still renders and reaches the browser. For
-                markup too heavy to send twice, pick which one to render in C# with
-                <a href="guides/browser#viewport-and-breakpoints"><code>ObserveBreakpointAsync</code></a> once the page
-                is interactive.
+                markup too heavy to send twice, render only one with a
+                <a href="components/hide#media-query"><code>TbMediaQuery</code></a> once the page is interactive.
+            </li>
+            <li>
+                <a href="components/hide"><code>TbHide</code></a> wraps content in the same classes, with
+                <code>Below</code> and <code>From</code> taking a <code>Breakpoint</code>.
             </li>
         </ul>
         <CodeBlock Label="A table on a wide window and cards on a phone" Code="@Hide" />
@@ -239,6 +242,10 @@
             </li>
             <li>
                 <a href="guides/theming#tokens">Change tokens</a>: how to change the <code>--tb-space-*</code> scale.
+            </li>
+            <li>
+                <a href="components/hide">Hide</a>: <code>TbHide</code> and <code>TbMediaQuery</code>, which show
+                content by breakpoint or media query.
             </li>
             <li>
                 <a href="guides/browser#viewport-and-breakpoints">Browser</a>: choose markup in C# by breakpoint or

@@ -20,7 +20,8 @@ public class ComponentContractTests : BunitContext
     // TbDescriptionItem only inside a TbDescriptionList, TbLineSeries, TbAreaSeries, TbScatterSeries,
     // TbBarSeries, TbXAxis, TbYAxis, TbReferenceLine and TbReferenceBand only inside a TbChart, and TbGaugeRange
     // only inside a TbGauge or a TbLinearGauge.
-    // TbHotkeyEntry renders nothing at all, and TbLeaveGuard only Blazor's NavigationLock.
+    // TbHotkeyEntry renders nothing at all, TbLeaveGuard only Blazor's NavigationLock, and TbMediaQuery only the
+    // app's content.
     internal static readonly Type[] NotRenderedAlone =
     [
         typeof(TbRoot), typeof(TbStyles), typeof(TbThemeHead), typeof(TbPaletteStyle), typeof(TbInteractiveMark),
@@ -36,7 +37,7 @@ public class ComponentContractTests : BunitContext
         typeof(TbBarSeries<>), typeof(TbXAxis), typeof(TbYAxis), typeof(TbAreaSeries<>),
         typeof(TbScatterSeries<>), typeof(TbGaugeRange), typeof(TbReferenceLine), typeof(TbReferenceBand),
         typeof(TbHotkeyEntry),
-        typeof(TbLeaveGuard),
+        typeof(TbLeaveGuard), typeof(TbMediaQuery),
     ];
 
     // Generic components, such as fields, are checked with string as their type argument unless listed here.
@@ -54,7 +55,7 @@ public class ComponentContractTests : BunitContext
     // tooltip, a progress, a toggle group, an avatar, a kbd, a virtual list, a tab, a column and a watermark get the
     // label, text, name, keys, items or title they need when they are given none. A hotkey's sample keys are a
     // character key, which it must allow, and a property grid gets an empty Fields list in place of a model. A chart
-    // series gets a Name, which it needs unless it has a SplitBy.
+    // series gets a Name, which it needs unless it has a SplitBy, and a media query gets the query it needs.
     internal static readonly Dictionary<Type, (string Name, object Value)> Setup = new()
     {
         [typeof(TbOverlay)] = (nameof(TbOverlay.Open), true),
@@ -90,6 +91,7 @@ public class ComponentContractTests : BunitContext
         [typeof(TbColumn<string>)] = (nameof(TbColumn<string>.Title), "Sample"),
         [typeof(TbModelField)] = (nameof(TbModelField.Name), nameof(string.Length)),
         [typeof(TbWatermark)] = (nameof(TbWatermark.Text), "Sample"),
+        [typeof(TbMediaQuery)] = (nameof(TbMediaQuery.Query), "(hover: none)"),
     };
 
     public ComponentContractTests()

@@ -3379,6 +3379,11 @@
         flex: 1 1 auto;
     }
 
+    /* No box of its own, so its content still lays out as items of a stack, grid or toolbar; tb-hide-* hides it. */
+    .tb-hide {
+        display: contents;
+    }
+
     /* Each field with a box spans the row's five lines (label, box, helper, error, count) through a subgrid, so the
        boxes share a line and other items sit on it. The spacing moves from gaps to margins, so a line a field leaves
        empty takes no space. */

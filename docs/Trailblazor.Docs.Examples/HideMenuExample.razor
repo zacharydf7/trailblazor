@@ -1,0 +1,22 @@
+<TbStack Row Gap="2" Align="Align.Center">
+    <TbText TextStyle="TextStyle.Title">Pine Hollow loop</TbText>
+    <TbSpacer />
+    @* From 768px the actions are buttons in the row; below it they move into one menu. *@
+    <TbHide Below="Breakpoint.Md">
+        <TbButton Variant="Variant.Outlined" OnClick="@(() => _last = "Edit")">Edit</TbButton>
+        <TbButton Variant="Variant.Outlined" OnClick="@(() => _last = "Share")">Share</TbButton>
+        <TbButton Variant="Variant.Outlined" OnClick="@(() => _last = "Export")">Export</TbButton>
+    </TbHide>
+    <TbHide From="Breakpoint.Md">
+        <TbMenu Label="Actions">
+            <TbMenuItem OnClick="@(() => _last = "Edit")">Edit</TbMenuItem>
+            <TbMenuItem OnClick="@(() => _last = "Share")">Share</TbMenuItem>
+            <TbMenuItem OnClick="@(() => _last = "Export")">Export</TbMenuItem>
+        </TbMenu>
+    </TbHide>
+</TbStack>
+<output aria-label="Last action">@_last</output>
+
+@code {
+    private string _last = "";
+}

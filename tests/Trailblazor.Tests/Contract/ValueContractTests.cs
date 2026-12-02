@@ -10,7 +10,7 @@ namespace Trailblazor.Tests.Contract;
 public class ValueContractTests : BunitContext
 {
     // Pairs that only report state, which the parent never sets.
-    private static readonly HashSet<string> ReportOnly = ["TbForm.Errors", "TbForm.IsValid"];
+    private static readonly HashSet<string> ReportOnly = ["TbForm.Errors", "TbForm.IsValid", "TbMediaQuery.Matches"];
 
     // Pairs of components that only render inside their parent, whose own tests set them there.
     private static readonly HashSet<string> InsideParent =

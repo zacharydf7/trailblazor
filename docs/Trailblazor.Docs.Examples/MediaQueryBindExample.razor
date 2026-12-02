@@ -1,0 +1,18 @@
+@* Tabs run down the side from 768px and across the top below it. *@
+<TbMediaQuery From="Breakpoint.Md" @bind-Matches="_wide" />
+<TbTabs AriaLabel="Trail settings" Vertical="_wide" @bind-ActiveKey="_setting">
+    <TbTab Key="route" Text="Route" Icon="ExampleIcons.Trail">
+        <TbText>Loop, 6.2 miles, starting at the north lot.</TbText>
+    </TbTab>
+    <TbTab Key="alerts" Text="Alerts" Icon="ExampleIcons.Bell">
+        <TbText>Tell me about closures and fire danger.</TbText>
+    </TbTab>
+    <TbTab Key="filters" Text="Filters" Icon="ExampleIcons.Filter">
+        <TbText>Dogs allowed, no bikes.</TbText>
+    </TbTab>
+</TbTabs>
+
+@code {
+    private bool _wide;
+    private string? _setting = "route";
+}

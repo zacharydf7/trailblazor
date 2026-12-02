@@ -1,0 +1,30 @@
+@page "/hide"
+
+<TbStack Row Gap="4" Align="Align.Start">
+    <button>Always</button>
+    <TbHide Below="Breakpoint.Md">
+        <button>From md</button>
+        <button>Also from md</button>
+    </TbHide>
+    <TbHide From="Breakpoint.Md">
+        <button>Below md</button>
+    </TbHide>
+    <TbHide Below="Breakpoint.Sm" From="Breakpoint.Lg">
+        <button>Sm to lg</button>
+    </TbHide>
+</TbStack>
+
+<TbMediaQuery Below="Breakpoint.Md" @bind-Matches="_narrow">
+    <ChildContent><p>Narrow content</p></ChildContent>
+    <NotMatchedContent><p>Wide content</p></NotMatchedContent>
+</TbMediaQuery>
+<output data-testid="narrow">@_narrow</output>
+
+<TbMediaQuery Query="(prefers-reduced-motion: reduce)" InitialMatches="false">
+    <ChildContent><p>Still map</p></ChildContent>
+    <NotMatchedContent><p>Moving map</p></NotMatchedContent>
+</TbMediaQuery>
+
+@code {
+    private bool _narrow;
+}

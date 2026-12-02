@@ -142,14 +142,17 @@
                 so a test gets the failure from the call that reported the viewport.
             </li>
         </ul>
-        <TbText>When the table and the cards are too heavy to send both, choose one in C#:</TbText>
+        <TbText>To choose the markup in C# yourself:</TbText>
         <CodeBlock Label="Following the breakpoint" Code="@Observe" />
         <CodeBlock Label="Following a media query" Code="@ObserveQuery" />
-        <DocsCallout Title="Prefer CSS for layout">
-            To show or hide markup by breakpoint, such as a table that becomes a list of cards on a phone, use the
+        <DocsCallout Title="Prefer the components">
+            To show or hide markup by breakpoint, such as a table that becomes a list of cards on a phone, use
+            <a href="components/hide"><code>TbHide</code></a> or the
             <a href="guides/spacing#hide-by-breakpoint"><code>tb-hide-*</code> classes</a>: they need no script, so the
-            right markup shows before the page is interactive. Reach for the observers when the markup is too heavy to
-            send twice, or when C# must know.
+            right markup shows before the page is interactive. When the markup is too heavy to send twice, a
+            <a href="components/hide#media-query"><code>TbMediaQuery</code></a> renders only what matches, observes
+            for you and stops observing when it's removed. Reach for the observers when C# must know and no
+            component fits.
         </DocsCallout>
 
         <DocsHeading Id="testing" Text="Testing" Class="docs-section" />

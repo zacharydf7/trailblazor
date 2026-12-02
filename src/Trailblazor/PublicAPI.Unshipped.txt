@@ -10113,3 +10113,30 @@ override Trailblazor.TbMultiCalendar<TDate>.OnParametersSet() -> void
 override Trailblazor.TbRangeCalendar<TDate>.OnParametersSet() -> void
 ~override Trailblazor.TbCalendarBase<TDate, TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 const Trailblazor.TbStrings.CalendarRangeCanceled = "Calendar.RangeCanceled" -> string!
+Trailblazor.TbHide
+Trailblazor.TbHide.Below.get -> Trailblazor.Breakpoint?
+Trailblazor.TbHide.Below.set -> void
+Trailblazor.TbHide.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbHide.ChildContent.set -> void
+Trailblazor.TbHide.From.get -> Trailblazor.Breakpoint?
+Trailblazor.TbHide.From.set -> void
+Trailblazor.TbHide.TbHide() -> void
+Trailblazor.TbMediaQuery
+Trailblazor.TbMediaQuery.Below.get -> Trailblazor.Breakpoint?
+Trailblazor.TbMediaQuery.Below.set -> void
+Trailblazor.TbMediaQuery.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbMediaQuery.ChildContent.set -> void
+Trailblazor.TbMediaQuery.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbMediaQuery.From.get -> Trailblazor.Breakpoint?
+Trailblazor.TbMediaQuery.From.set -> void
+Trailblazor.TbMediaQuery.InitialMatches.get -> bool?
+Trailblazor.TbMediaQuery.InitialMatches.set -> void
+Trailblazor.TbMediaQuery.Matches.get -> bool
+Trailblazor.TbMediaQuery.Matches.set -> void
+Trailblazor.TbMediaQuery.MatchesChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Trailblazor.TbMediaQuery.MatchesChanged.set -> void
+Trailblazor.TbMediaQuery.NotMatchedContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbMediaQuery.NotMatchedContent.set -> void
+Trailblazor.TbMediaQuery.Query.get -> string?
+Trailblazor.TbMediaQuery.Query.set -> void
+Trailblazor.TbMediaQuery.TbMediaQuery() -> void
