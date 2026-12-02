@@ -111,11 +111,7 @@ public class DocsPageLoadTests(BrowserFixture fixture) : BrowserTest(fixture)
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ProgressBar_ShouldStayHidden_WhenALinkGoesToASectionOfThePage(string browser)
     {
-        // Reached from the nav: a page opened directly gains a trailing slash in its address, so its first section link
-        // would count as another page.
-        var page = await OpenDocsAsync(browser, "components/link", everyDemo: false);
-        await page.Locator("#docs-nav").GetByRole(AriaRole.Link, new() { Name = "Button", Exact = true }).ClickAsync();
-        await Expect(page.Locator(".docs-main h1")).ToHaveTextAsync("Button");
+        var page = await OpenDocsAsync(browser, "components/button", everyDemo: false);
         await page.EvaluateAsync(RecordProgress);
 
         await page.Locator(".docs-article__rail").GetByRole(AriaRole.Link, new() { Name = "Accessibility" })

@@ -203,7 +203,7 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await primary.PressAsync("Enter");
 
         await Expect(save).Not.ToHaveCSSAsync("background-color", before);
-        await Expect(page).ToHaveURLAsync(new Regex(@"/guides/theme-studio/?\?pr=b91c1c$"));
+        await Expect(page).ToHaveURLAsync(new Regex(@"/guides/theme-studio\?pr=b91c1c$"));
         Assert.Equal(site, await page.Locator("#main").EvaluateAsync<string>(SitePrimary));
         var after = await save.EvaluateAsync<string>(Background);
         await page.ReloadAsync();
@@ -439,14 +439,14 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Bookings", Level = 3 })).ToBeVisibleAsync();
         await huts.ClickAsync();
 
-        await Expect(page).ToHaveURLAsync(new Regex(@"/recipes/dashboard/?\?view=huts$"));
+        await Expect(page).ToHaveURLAsync(new Regex(@"/recipes/dashboard\?view=huts$"));
         await Expect(huts).ToHaveAttributeAsync("aria-current", "page");
         await Expect(bookings).Not.ToHaveAttributeAsync("aria-current", "page");
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Huts", Level = 3 })).ToBeVisibleAsync();
     }
 
-    // The demo's links change only the query: a path change, such as the trailing slash GitHub Pages adds, makes Blazor
-    // scroll to the top, and with fragment-only links the second click wouldn't reach the demo.
+    // The demo's links change only the query: a path change makes Blazor scroll to the top, and with fragment-only
+    // links the second click wouldn't reach the demo.
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task NavRowExample_ShouldMarkEachViewAndKeepThePagesPlace_WhenItsLinksAreFollowed(string browser)
     {
@@ -881,6 +881,52 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
             await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         await Expect(page.Locator(".docs-main h1").First).ToHaveTextAsync("Tree view");
         await Expect(page).ToHaveTitleAsync("Tree view · Trailblazor");
+    }
+
+    // The site's links have no trailing slash, so with one left in the address, Blazor took a link to a section of the
+    // page for another page and scrolled to the top.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SectionLink_ShouldJumpToTheSectionWithoutScrollingToTheTop_WhenThePageOpensWithATrailingSlash(
+        string browser)
+    {
+        // The section's heading sits at the top of the view, where a link to it scrolls.
+        const string AtTheTop = """
+            () => {
+                const heading = document.getElementById('moving-focus');
+                const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+                    + parseFloat(getComputedStyle(heading).scrollMarginBlockStart);
+                return Math.abs(heading.getBoundingClientRect().top - offset) < 2;
+            }
+            """;
+        var page = await OpenDocsAsync(browser, "components/link/");
+        var link = page.GetByRole(AriaRole.Link, new() { Name = "Trail map" });
+        await link.ScrollIntoViewIfNeededAsync();
+        // A link to another page starts the progress bar, so a bar that never starts shows the link stayed on the page.
+        await page.EvaluateAsync("""
+            () => {
+                window.scrolls = [];
+                addEventListener('scroll', () => scrolls.push(scrollY));
+                window.loading = false;
+                new MutationObserver(() => window.loading ||= 'loading' in document.documentElement.dataset)
+                    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-loading'] });
+            }
+            """);
+
+        await link.ClickAsync();
+
+        await Expect(page).ToHaveURLAsync(new Regex("/components/link#moving-focus$"));
+        await page.WaitForFunctionAsync(AtTheTop);
+        Assert.DoesNotContain(0, await page.EvaluateAsync<double[]>("() => window.scrolls"));
+        Assert.False(await page.EvaluateAsync<bool>("() => window.loading"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DeepLink_ShouldOpenAtTheSectionWithItsDemo_WhenItHasATrailingSlashAndAFragment(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "components/link/#moving-focus", everyDemo: false);
+
+        await Expect(page).ToHaveURLAsync(new Regex("/components/link#moving-focus$"));
+        await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Trail map" })).ToBeInViewportAsync();
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

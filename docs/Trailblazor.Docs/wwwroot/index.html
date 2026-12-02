@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Trailblazor</title>
     <base href="/" />
+    <!-- Pages serves a page at its address with a trailing slash, which the site's links leave out, so the slash goes
+         before the app reads the address; otherwise the first link to a section counts as another page. -->
+    <script>
+        if (location.pathname.length > new URL(document.baseURI).pathname.length && location.pathname.endsWith('/')) {
+            history.replaceState(history.state, '', location.pathname.slice(0, -1) + location.search + location.hash);
+        }
+    </script>
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="icon" href="icon-32.png" sizes="32x32" type="image/png" />
     <link rel="preload" id="webassembly" />
