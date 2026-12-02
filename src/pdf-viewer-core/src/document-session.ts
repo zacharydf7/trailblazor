@@ -109,6 +109,11 @@ export class DocumentSession {
     return final === undefined ? viewingRotation : normalizeRotation(final - ownRotation);
   }
 
+  /** Moves the document's fonts to the window a viewer moved to. */
+  useDocument(ownerDocument: Document): void {
+    this.#document.useDocument(ownerDocument);
+  }
+
   destroy(): Promise<void> {
     return this.#document.destroy();
   }

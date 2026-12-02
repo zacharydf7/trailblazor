@@ -496,6 +496,8 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
   one updates it, `testing.md` where the kit changes, and the CHANGELOG.
 - `TRAILBLAZOR_RENDER_MODE=webassembly` or `auto` runs the viewer's test host page in that mode, as CI's weekly legs
   do. A test that needs the server skips itself with `Assert.SkipUnless(TestHostFixture.OnServer, ...)`.
+- The viewer's suite doesn't read `TRAILBLAZOR_POPPED`. A test that needs a dock panel's window opens the test host's
+  `/popped` page, which takes the same query options as `/` and holds the viewer in a panel that can pop out.
 - `TRAILBLAZOR_CSP=strict` sends the library's strict policy plus `worker-src 'self'`. CI's weekly run uses it in
   Chromium, where `PolicyWatch` fails a test on any violation.
 - The viewer counts itself with a `TelemetryName`, and `BehaviorChecklistTests` checks its checklist,
@@ -505,9 +507,7 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
   internals. `TbPdfViewerFailureTests` checks that each notification from the script hands the app's failure to the
   renderer. `ScriptWindowsTests` checks that the script asks its element for its window, through `windowOf` in
   `windows.ts`, and `KitParityTests` that each member of one testing kit has its twin in the other or a reason it has
-  none. Until
-  #916, a viewer moved into a dock panel's window of its own isn't supported: its resize observer stays with the window
-  it started in, and pdf.js loads a document's fonts into the page's document.
+  none.
 
 ## Releasing
 

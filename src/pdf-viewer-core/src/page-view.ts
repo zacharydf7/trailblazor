@@ -76,8 +76,8 @@ export class PageView {
   readonly #links: { element: HTMLAnchorElement; link: PageLink }[] = [];
   /** The page's notes, once read, each with its text and its rectangle in page units. */
   readonly #notes: { element: HTMLButtonElement; note: PageNote }[] = [];
-  /** Removes the notes' Escape listener from the window when the page is disposed. */
-  readonly #notesListener = new AbortController();
+  /** Removes the notes' Escape listener from its window when the page is disposed or moves to another window. */
+  #notesListener: AbortController | undefined;
   #labels: ViewerLabels;
   #disposed = false;
 
@@ -255,7 +255,7 @@ export class PageView {
   /** Empties the page's element, leaving it as a placeholder of the same size, and lets go of the page. */
   dispose(): void {
     this.#disposed = true;
-    this.#notesListener.abort();
+    this.#notesListener?.abort();
     this.#cancelCanvasRender();
     releaseCanvas(this.#canvas);
     this.#canvas = undefined;
@@ -382,9 +382,24 @@ export class PageView {
     }
     this.#placeNotes();
     this.regions.element.before(layer);
-    // Escape hides the text of the notes the pointer or focus is on, wherever focus is, since the pointer may be what
-    // shows it. A note pressed open and then left stays open. A key pressed on a note whose text shows is used up, so
-    // a dialog around the viewer stays open.
+    this.#listenForNoteKeys();
+  }
+
+  /** Moves the notes' Escape listener to the window the page shows in now, after the viewer moved there. */
+  followWindow(): void {
+    if (this.#notesListener !== undefined) {
+      this.#listenForNoteKeys();
+    }
+  }
+
+  /**
+   * Escape hides the text of the notes the pointer or focus is on, wherever focus is, since the pointer may be what
+   * shows it. A note pressed open and then left stays open. A key pressed on a note whose text shows is used up, so a
+   * dialog around the viewer stays open.
+   */
+  #listenForNoteKeys(): void {
+    this.#notesListener?.abort();
+    this.#notesListener = new AbortController();
     windowOf(this.element).addEventListener("keydown", (event) => {
       if (event.key !== "Escape") {
         return;

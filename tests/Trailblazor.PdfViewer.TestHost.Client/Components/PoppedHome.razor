@@ -1,0 +1,12 @@
+@page "/popped"
+@using Trailblazor
+
+@* The test host's page inside a dock panel that can show in a browser window of its own, as an app's viewer can. It
+   takes the same query options, which reach Home as they do on its own page. *@
+<div style="block-size: 100vh">
+    <TbDockManager AriaLabel="Popped host" AllowPopOut>
+        <TbDockPanel Id="viewer" Title="Viewer" Closable="false">
+            <Home />
+        </TbDockPanel>
+    </TbDockManager>
+</div>

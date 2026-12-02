@@ -53,6 +53,19 @@ const fixtures = {
     font: "type3",
     pages: [page(letter, { ink: { x: 100, y: 150, width: 150, height: 30 }, text: "ABBA" })],
   },
+  // Red text in a TrueType font embedded in the document, whose glyphs are the Type 3 font's shapes, so their ink is
+  // known by construction. pdf.js draws the blended second page and the masked third, whose soft mask hides all but
+  // the first two glyphs, on canvases of its own. The last page's text is in Courier, which isn't embedded, so that
+  // font is loaded only once the page is drawn.
+  "embedded-font": {
+    font: "embedded",
+    pages: [
+      page(letter, { ink: { x: 100, y: 150, width: 150, height: 30 }, text: "ABBA" }),
+      page(letter, { ink: { x: 100, y: 150, width: 150, height: 30 }, text: "ABBA", graphicsState: "Multiply" }),
+      page(letter, { ink: { x: 100, y: 150, width: 70, height: 30 }, text: "ABBA", graphicsState: "FirstHalf" }),
+      page(letter, { fontName: "F2" }),
+    ],
+  },
   // Japanese text in a font that isn't embedded, so reading it takes pdf.js's CMap files. The glyphs come from whatever
   // font the browser falls back to, so only the text layer is predictable.
   "cjk-cmap": { font: "cjk", pages: [page(letter)] },
@@ -117,6 +130,21 @@ const fonts = {
   courier: {
     object: () => "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
   },
+  // Its object is the page's font dictionary: F1 is the embedded TrueType font, and F2 is Courier.
+  embedded: {
+    text: () => "(ABBA)",
+    resources: true,
+    object(add) {
+      const data = trueTypeFont();
+      const file = add.stream(`/Length1 ${data.length}`, data.toString("latin1"));
+      const descriptor = add("<< /Type /FontDescriptor /FontName /Trailmark /Flags 32 /FontBBox [0 0 750 750] " +
+        `/ItalicAngle 0 /Ascent 750 /Descent 0 /CapHeight 750 /StemV 80 /FontFile2 ${file} 0 R >>`);
+      const trailmark = add("<< /Type /Font /Subtype /TrueType /BaseFont /Trailmark /FirstChar 65 /LastChar 66 " +
+        `/Widths [1000 1000] /Encoding /WinAnsiEncoding /FontDescriptor ${descriptor} 0 R >>`);
+      const courier = add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>");
+      return `<< /F1 ${trailmark} 0 R /F2 ${courier} 0 R >>`;
+    },
+  },
   cjk: {
     // "Nihongo", the word for the Japanese language, as UTF-16 code units for the UniJIS-UTF16-H CMap.
     text: () => "<65E5672C8A9E>",
@@ -145,10 +173,13 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
   const catalogId = add("");
   const pagesId = add("");
   const fontId = add("");
+  // The graphics states that pages pick with `graphicsState`, if any page does.
+  const graphicsStatesId = pages.some(({ graphicsState }) => graphicsState) ? add("") : undefined;
   // Page dictionaries sit together, ahead of the content. pdf.js visits every page in the tree when opening a document,
   // so scattering them would make it fetch the whole file, however few pages are displayed.
-  const contentIds = pages.map((_, index) => 4 + pages.length + index);
-  const firstAnnotationId = 4 + pages.length * 2;
+  const firstPageId = objects.length + 1;
+  const contentIds = pages.map((_, index) => firstPageId + pages.length + index);
+  const firstAnnotationId = firstPageId + pages.length * 2;
   const annotationsOnPage = pages.some(({ annotated }) => annotated);
   const pageIds = pages.map((definition, index) => {
     const contentId = contentIds[index];
@@ -163,7 +194,8 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
       notes && `/Annots [${[0, 2, 3, 5, 6, 7, 9].map((offset) => `${firstAnnotationId + offset} 0 R`).join(" ")}]`,
     ].filter(Boolean);
     return add(`<< /Type /Page /Parent ${pagesId} 0 R ${attributes.join(" ")} ` +
-      `/Resources << /Font ${fonts[font].resources ? `${fontId} 0 R` : `<< /F1 ${fontId} 0 R >>`} >> ` +
+      `/Resources << /Font ${fonts[font].resources ? `${fontId} 0 R` : `<< /F1 ${fontId} 0 R >>`} ` +
+      `${graphicsStatesId ? `/ExtGState ${graphicsStatesId} 0 R ` : ""}>> ` +
       `/Contents ${contentId} 0 R >>`);
   });
   pages.forEach((definition, index) => add.stream("", pageContent(definition, index + 1, fonts[font])));
@@ -193,6 +225,13 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
     add(`<< /Type /Annot /Subtype /Link /Rect [100 720 250 735] /Border [0 0 0] /Dest [${pageIds[0]} 0 R /Fit] >>`);
   }
   add.set(fontId, fonts[font].object(add));
+  if (graphicsStatesId) {
+    // A luminosity mask, white over x 100 to 170 and black elsewhere, which shows only that part of what's drawn.
+    const mask = add.stream("/Type /XObject /Subtype /Form /BBox [0 0 612 792] " +
+      "/Group << /S /Transparency /CS /DeviceRGB >>", "0 g 0 0 612 792 re f 1 g 100 0 70 792 re f");
+    add.set(graphicsStatesId, "<< /Multiply << /BM /Multiply >> " +
+      `/FirstHalf << /SMask << /S /Luminosity /G ${mask} 0 R >> >> >>`);
+  }
   const encryptId = encryption && add(encryption.dictionary);
   const acroForm = annotationsOnPage ? ` /AcroForm << /Fields [${firstAnnotationId} 0 R] >>` : "";
   const names = links ? ` /Names << /Dests << /Names [(first) [${pageIds[0]} 0 R /Fit]] >> >>` : "";
@@ -244,9 +283,11 @@ function pageContent(definition, pageNumber, font) {
   const [left, , , top] = definition.crop ?? definition.media;
   const { x, y, width, height } = definition.ink;
   const bottom = top - y - height;
+  const fontName = definition.fontName ?? "F1";
   if (definition.text !== undefined) {
     // The text is the page's ink: red, and sized so that glyphs three quarters of an em tall fill the ink's height.
-    return `1 0 0 rg BT /F1 ${height / 0.75} Tf ${left + x} ${bottom} Td (${definition.text}) Tj ET`;
+    const state = definition.graphicsState ? `/${definition.graphicsState} gs ` : "";
+    return `${state}1 0 0 rg BT /${fontName} ${height / 0.75} Tf ${left + x} ${bottom} Td (${definition.text}) Tj ET`;
   }
   if (definition.lines !== undefined) {
     return `1 0 0 rg ${left + x} ${bottom} ${width} ${height} re f\n0 0 0 rg` + definition.lines
@@ -255,9 +296,69 @@ function pageContent(definition, pageNumber, font) {
   const textBaseline = top - y - height - 40;
   const filler = definition.filler ? `% ${"x".repeat(definition.filler)}\n` : "";
   return `${filler}1 0 0 rg ${left + x} ${bottom} ${width} ${height} re f\n` +
-    `0 0 0 rg BT /F1 18 Tf ${left + x} ${textBaseline} Td ${font.text(pageNumber)} Tj ET` +
+    `0 0 0 rg BT /${fontName} 18 Tf ${left + x} ${textBaseline} Td ${font.text(pageNumber)} Tj ET` +
     (font.moreLines?.(left + x, textBaseline) ?? "") +
     (definition.denseText ? denseText(left, top) : "");
+}
+/**
+ * A TrueType font whose A is a square and B a triangle, each three quarters of an em wide and tall on an advance of a
+ * whole em, as the Type 3 font's are. It has only the tables pdf.js needs; pdf.js makes up the rest.
+ */
+function trueTypeFont() {
+  const u16 = (...values) => {
+    const buffer = Buffer.alloc(values.length * 2);
+    values.forEach((value, index) => buffer.writeUInt16BE(value & 0xffff, index * 2));
+    return buffer;
+  };
+  const u32 = (value) => {
+    const buffer = Buffer.alloc(4);
+    buffer.writeUInt32BE(value >>> 0);
+    return buffer;
+  };
+  const deltas = (values) => values.map((value, index) => value - (values[index - 1] ?? 0));
+  // One contour of on-curve points only, each coordinate a 16-bit step from the one before.
+  const glyph = (points) => {
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    return Buffer.concat([u16(1, 0, 0, Math.max(...xs), Math.max(...ys), points.length - 1, 0),
+      Buffer.alloc(points.length, 1), u16(...deltas(xs)), u16(...deltas(ys))]);
+  };
+  // Glyph 0 is the empty .notdef. Each glyph is padded to an even length, since the short loca format halves offsets.
+  const square = glyph([[0, 0], [750, 0], [750, 750], [0, 750]]);
+  const triangle = glyph([[0, 0], [750, 0], [375, 750]]);
+  const glyphs = [Buffer.alloc(0), square, triangle]
+    .map((data) => data.length % 2 === 0 ? data : Buffer.concat([data, Buffer.alloc(1)]));
+  let end = 0;
+  const tables = {
+    // A format 4 subtable for Windows Unicode: one segment maps A and B to glyphs 1 and 2, and a last one closes it.
+    cmap: Buffer.concat([u16(0, 1, 3, 1), u32(12), u16(4, 32, 0, 4, 4, 1, 0, 0x42, 0xffff, 0, 0x41, 0xffff, 1 - 0x41, 1,
+      0, 0)]),
+    glyf: Buffer.concat(glyphs),
+    head: Buffer.concat([u32(0x10000), u32(0x10000), u32(0), u32(0x5f0f3cf5), u16(3, 1000), Buffer.alloc(16),
+      u16(0, 0, 750, 750, 0, 8, 2, 0, 0)]),
+    hhea: Buffer.concat([u32(0x10000), u16(750, 0, 0, 1000, 0, 0, 750, 1, 0, 0, 0, 0, 0, 0, 0, glyphs.length)]),
+    hmtx: u16(...glyphs.flatMap(() => [1000, 0])),
+    loca: u16(0, ...glyphs.map((data) => (end += data.length) / 2)),
+    maxp: Buffer.concat([u32(0x10000), u16(glyphs.length, 4, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0)]),
+  };
+  const tags = Object.keys(tables).sort();
+  let position = 12 + tags.length * 16;
+  const records = [];
+  const bodies = [];
+  for (const tag of tags) {
+    const data = tables[tag];
+    const padded = Buffer.concat([data, Buffer.alloc((4 - data.length % 4) % 4)]);
+    let checksum = 0;
+    for (let offset = 0; offset < padded.length; offset += 4) {
+      checksum = (checksum + padded.readUInt32BE(offset)) >>> 0;
+    }
+    records.push(Buffer.from(tag, "latin1"), u32(checksum), u32(position), u32(data.length));
+    bodies.push(padded);
+    position += padded.length;
+  }
+  const searchRange = 16 * 2 ** Math.floor(Math.log2(tags.length));
+  return Buffer.concat([u32(0x10000), u16(tags.length, searchRange, Math.log2(searchRange / 16),
+    tags.length * 16 - searchRange), ...records, ...bodies]);
 }
 
 /** 3,000 short runs in the lower part of the page, far enough apart that pdf.js keeps each as its own text item. */

@@ -72,6 +72,10 @@ export class PdfViewerElement extends HTMLElement {
   /** Exists once the element is connected, as the viewport does. */
   #controller: InteractionController | undefined;
   #resizeObserver: ResizeObserver | undefined;
+  /**
+   * The window the resize observer belongs to. An observer from one window hears nothing of an element in another.
+   */
+  #observedWindow: Window | undefined;
   #session: DocumentSession | undefined;
   /** The mounted pages. The single-page layout mounts only the page it shows. */
   readonly #views = new Map<number, PageView>();
@@ -153,6 +157,7 @@ export class PdfViewerElement extends HTMLElement {
       // Coming back after a teardown, which let go of the keyboard scope and stopped listening for outside presses.
       this.#controller!.keyboardScope = this.#keyboardScope;
       this.#listenForOutsidePresses();
+      this.#followWindow();
       return;
     }
     this.classList.add("tb-pdf-viewer");
@@ -180,8 +185,7 @@ export class PdfViewerElement extends HTMLElement {
     this.#announcer.className = "tb-pdf-announcer";
     this.#announcer.setAttribute("aria-live", "polite");
     this.append(this.#viewport, this.#announcer);
-    this.#resizeObserver = new (windowOf(this).ResizeObserver)(() => this.#onResize());
-    this.#resizeObserver.observe(this.#viewport);
+    this.#followWindow();
     // Not passive, because it has to stop the browser from zooming the whole page.
     this.#viewport.addEventListener("wheel", (event) => this.#onWheel(event), { passive: false });
     this.#viewport.addEventListener("scroll", () => this.#onScroll(), { passive: true });
@@ -327,7 +331,7 @@ export class PdfViewerElement extends HTMLElement {
         return;
       }
       await loadStyles();
-      opened = await openDocument(source, this.ownerDocument.baseURI,
+      opened = await openDocument(source, this.ownerDocument,
         this.#passwordProvider && this.#askPassword(this.#passwordProvider));
     } catch (error) {
       if (attempt === this.#openAttempt) {
@@ -340,6 +344,8 @@ export class PdfViewerElement extends HTMLElement {
       return;
     }
     const session = this.#session = new DocumentSession(opened);
+    // The viewer may have moved to another window while the document opened.
+    session.useDocument(this.ownerDocument);
     this.dataset.pageCount = String(session.pageCount);
     const previousPage = this.#pageNumber;
     const firstPage = clampPage(this.#requestedPage ?? initialPage, session.pageCount);
@@ -570,7 +576,7 @@ export class PdfViewerElement extends HTMLElement {
     const key = `${pageNumber} ${width}`;
     let thumbnail = this.#thumbnails.get(key);
     if (thumbnail === undefined) {
-      thumbnail = drawThumbnail(session, pageNumber, width, this.#options.hideFormFields);
+      thumbnail = drawThumbnail(this.ownerDocument, session, pageNumber, width, this.#options.hideFormFields);
       this.#thumbnails.set(key, thumbnail);
       // A failure isn't kept, so asking again tries again.
       thumbnail.catch(() => {
@@ -598,6 +604,26 @@ export class PdfViewerElement extends HTMLElement {
     link.remove();
     // Revoke once the click has been handled; revoking right away can cancel the download in some browsers.
     setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  /**
+   * Watches the viewer's size from the window it shows in, unless it already does. After a move to another window, as
+   * when a dock panel pops the viewer out, it also moves the document's fonts and the notes' Escape listeners there,
+   * and the new observer's first report lays the viewer out for that window's size.
+   */
+  #followWindow(): void {
+    const view = windowOf(this);
+    if (view === this.#observedWindow) {
+      return;
+    }
+    this.#observedWindow = view;
+    this.#resizeObserver?.disconnect();
+    this.#resizeObserver = new view.ResizeObserver(() => this.#onResize());
+    this.#resizeObserver.observe(this.#viewport!);
+    this.#session?.useDocument(this.ownerDocument);
+    for (const page of this.#views.values()) {
+      page.followWindow();
+    }
   }
 
   /**
@@ -1730,11 +1756,14 @@ function nameOf(source: DocumentSource, baseUri: string): string {
   return name === "" ? "document.pdf" : /\.pdf$/i.test(name) ? name : `${name}.pdf`;
 }
 
-/** Draws a page at a width, sharp at the screen's pixel ratio, and returns it as an object URL. */
-async function drawThumbnail(session: DocumentSession, pageNumber: number, width: number, hideFormFields: boolean,
-): Promise<string> {
+/**
+ * Draws a page at a width, sharp at the screen's pixel ratio, and returns it as an object URL. The canvas is made in
+ * the viewer's document, so the ratio is that of the viewer's window.
+ */
+async function drawThumbnail(owner: Document, session: DocumentSession, pageNumber: number, width: number,
+  hideFormFields: boolean): Promise<string> {
   const page = await session.getPage(pageNumber);
-  const canvas = document.createElement("canvas");
+  const canvas = owner.createElement("canvas");
   try {
     // The page's own rotation only: neither the viewing rotation nor one set for this page alone.
     const scale = width / page.cssSize(1, 0).width;

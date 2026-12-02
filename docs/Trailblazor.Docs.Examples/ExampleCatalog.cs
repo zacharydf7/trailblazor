@@ -3511,6 +3511,9 @@ public static class ExampleCatalog
                 new("A note's text shows in a box up to 18em wide inside its page, which clips what doesn't fit, so a "
                     + "long note near an edge, or at a small zoom, can be cut off. The icon the viewer draws for a "
                     + "sticky note the document doesn't draw shows on screen only, not in print or in thumbnails."),
+                new("When a `TbDockManager` with `AllowPopOut` opens the viewer's panel in a browser window of its "
+                    + "own, the viewer keeps working there: it fits that window's size, and the document's fonts "
+                    + "come along."),
                 new("Fonts a PDF names but doesn't embed, such as Helvetica, are drawn in the fonts on the user's "
                     + "device, so their width can differ a little from the original."),
                 new("Phones and touch are best effort: pinch zoom, and drawing, moving and resizing regions by touch "
@@ -3560,8 +3563,9 @@ public static class ExampleCatalog
                 "`Tb().Dialog(\"Password needed\")` reaches the prompt in both kits. In a browser test, answer it "
                     + "before `WaitForReadyAsync()`, which waits until the document opens.",
                 "A print shows as a `PrintAsync` entry in `FakePdfViewer.Commands`. A browser test can't drive the "
-                    + "print dialog, so replace `window.print` with a function that records what's in "
-                    + "`.tb-pdf-print`, which holds the page images that get printed.",
+                    + "print dialog, so replace `print` on the viewer's window (a dock panel's window when popped "
+                    + "out) with a function that records what's in `.tb-pdf-print`, which holds the page images that "
+                    + "get printed.",
                 "`FakePdfViewer.Outline` sets the outline the side panel shows in bUnit, and a thumbnail's address "
                     + "there is `fake-thumbnail:{page}:{width}`.",
                 "`Tb().Tabs(\"Pages and outline\")` and `Tb().Tree(\"Outline\")` reach the side panel in both kits. "

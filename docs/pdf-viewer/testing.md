@@ -92,6 +92,11 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
   `var prompt = page.Tb().Dialog("Password needed");`,
   `await prompt.Element.Tb().TextField("Password").EnterAsync("secret");` and `await prompt.ChooseAsync("Open");`,
   then wait.
+- **Dock panel windows.** When your application's `TbDockManager` has `AllowPopOut`, pop the viewer's panel out as a
+  user would, with `Trailblazor.Testing.Playwright`:
+  `var window = (await page.Tb().Dock("Documents").PopOutAsync("Viewer")).Page;`. Then make a
+  `new TbPdfViewerLocator(window)` and call its `WaitForReadyAsync`. Press keys, resize the viewport and replace `print`
+  in that window, not in the page that opened it.
 - **Search.** Start it as your application does, through its own controls and `PdfViewerController.SearchAsync`,
   inside `RunAndWaitForSearchAsync`, which returns the result once the viewer has reported it. Then assert on
   `viewer.CurrentMatch` if you need the highlight. The viewer turns or scrolls to the current match even when it's on a

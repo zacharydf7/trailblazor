@@ -35,7 +35,7 @@ export async function printPages(host: Element, pageCount: number,
           const { width, height } = page.cssSize(1, rotation);
           sheet.replaceSync(`@page { size: ${width}pt ${height}pt; margin: 0; }`);
         }
-        urls.push(await drawPage(page, rotation, signal));
+        urls.push(await drawPage(owner, page, rotation, signal));
       } finally {
         page.release();
       }
@@ -64,8 +64,9 @@ export async function printPages(host: Element, pageCount: number,
   }
 }
 
-async function drawPage(page: EnginePage, rotation: Rotation, signal: AbortSignal): Promise<string> {
-  const canvas = document.createElement("canvas");
+/** Draws a page on a canvas made in the viewer's document, where the print layout is built. */
+async function drawPage(owner: Document, page: EnginePage, rotation: Rotation, signal: AbortSignal): Promise<string> {
+  const canvas = owner.createElement("canvas");
   const render = page.renderPrint(canvas, printResolution / 72, rotation);
   signal.addEventListener("abort", render.cancel, { once: true });
   try {

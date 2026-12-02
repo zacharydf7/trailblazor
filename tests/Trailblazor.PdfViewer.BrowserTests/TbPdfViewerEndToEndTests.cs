@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Text;
 using Microsoft.Playwright;
 using Trailblazor.PdfViewer.Testing.Playwright;
+using Trailblazor.Testing.Playwright;
 using static Microsoft.Playwright.Assertions;
 
 namespace Trailblazor.PdfViewer.BrowserTests;
@@ -189,6 +190,43 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         var download = await _page.RunAndWaitForDownloadAsync(() => _page.Keyboard.PressAsync("ControlOrMeta+s"));
 
         Assert.Equal("letter.pdf", download.SuggestedFilename);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Viewer_ShouldTurnFitAndPrintInADockPanelsWindow_WhenThePanelIsPoppedOut(string browser)
+    {
+        await StartAsync(browser);
+        await _page.GotoAsync("/popped?doc=documents/letter.pdf&page=1");
+        await _viewer.WaitForReadyAsync(1);
+
+        var window = (await _page.Tb().Dock("Popped host").PopOutAsync("Viewer")).Page;
+        var viewer = new TbPdfViewerLocator(window);
+        await viewer.WaitForReadyAsync(1);
+        await window.SetViewportSizeAsync(600, 800);
+        await window.Locator(".tb-pdf-viewport").FocusAsync();
+        await window.Keyboard.PressAsync("n");
+        await viewer.WaitForReadyAsync(2);
+        var width = (await viewer.Page(2).BoundingBoxAsync())!.Width;
+        await window.SetViewportSizeAsync(1000, 800);
+
+        // The page fits the window's new width, which only a size watcher in that window hears of.
+        var wider = (width + 200).ToString(CultureInfo.InvariantCulture);
+        await window.WaitForFunctionAsync(
+            $"() => document.querySelectorAll('.tb-pdf-page')[1].getBoundingClientRect().width > {wider}");
+
+        // The print dialog can't be driven, so a stand-in in each window records the pages print would show.
+        foreach (var target in new[] { _page, window })
+        {
+            await target.EvaluateAsync("""
+                () => window.print = () => window.printedPages =
+                    [...document.querySelectorAll('.tb-pdf-print__page img')].filter(image => image.naturalWidth > 0)
+                        .length
+                """);
+        }
+        await window.Keyboard.PressAsync("ControlOrMeta+p");
+        await window.WaitForFunctionAsync("() => window.printedPages !== undefined");
+        Assert.Equal(3, await window.EvaluateAsync<int>("() => window.printedPages"));
+        Assert.False(await _page.EvaluateAsync<bool>("() => window.printedPages !== undefined"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

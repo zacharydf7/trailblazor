@@ -251,10 +251,12 @@ reverse: it turns a viewport position, such as a corner of an element's bounding
 
 ## Printing: `.tb-pdf-print`
 
-While a print is being prepared and its dialog is open, the viewer appends `.tb-pdf-print` to the page's `body`, outside
-`<tb-pdf-viewer>`, and the page's root element has `data-tb-pdf-printing`. It holds one `.tb-pdf-print__page` for each
-page, each with an `img` of the page as displayed, and only print shows it. Both go once the dialog closes. A browser
-test can't drive the dialog, so replace `window.print` with a function that reads them.
+While a print is being prepared and its dialog is open, the viewer appends `.tb-pdf-print` to the `body` of the
+document it's in, outside `<tb-pdf-viewer>`, and that document's root element has `data-tb-pdf-printing`. That's the
+page's own document, or a dock panel's window when the viewer's panel is popped out. `.tb-pdf-print` holds one
+`.tb-pdf-print__page` for each page, each with an `img` of the page as displayed, and only print shows it. Both go once
+the dialog closes. A browser test can't drive the dialog, so replace that window's `print` with a function that reads
+them.
 
 ## Events
 

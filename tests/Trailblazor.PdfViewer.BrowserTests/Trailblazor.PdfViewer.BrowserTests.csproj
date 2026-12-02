@@ -17,6 +17,8 @@
     <ProjectReference Include="..\Trailblazor.PdfViewer.TestHost\Trailblazor.PdfViewer.TestHost.csproj"
                       ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\src\Trailblazor.PdfViewer.Testing.Playwright\Trailblazor.PdfViewer.Testing.Playwright.csproj" />
+    <!-- The core kit pops the test host's dock panel out into a window of its own. -->
+    <ProjectReference Include="..\..\src\Trailblazor.Testing.Playwright\Trailblazor.Testing.Playwright.csproj" />
     <Compile Include="..\PdfViewerContract\*.cs" Link="Contract\%(Filename)%(Extension)" />
     <!-- The browser list the library's own browser tests read from TRAILBLAZOR_BROWSERS. -->
     <Compile Include="..\Trailblazor.BrowserTests\AllBrowsers.cs" Link="AllBrowsers.cs" />

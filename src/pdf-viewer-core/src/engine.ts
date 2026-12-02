@@ -10,6 +10,19 @@ import { windowOf } from "./windows.js";
 
 type PdfJs = typeof import("pdfjs-dist");
 
+/** The parts of pdf.js's document transport that hold the document a viewer is in, which pdf.js doesn't expose. */
+interface Transport {
+  fontLoader: { _document: Document };
+  canvasFactory: { _document: Document };
+  filterFactory: FilterFactory;
+}
+
+/** pdf.js's maker of SVG filters, which it adds to its document's body. */
+interface FilterFactory {
+  constructor: new (options: { docId: string; ownerDocument: Document }) => FilterFactory;
+  destroy(): void;
+}
+
 export type DocumentSource =
   | { kind: "url"; url: string; headers?: Record<string, string>; withCredentials?: boolean; fileName?: string | null }
   | { kind: "data"; data: Uint8Array }
@@ -121,6 +134,13 @@ export interface EngineDocument {
   getData(): Promise<Uint8Array>;
   /** The document's outline, empty if it has none. An entry whose destination isn't a page has a null page. */
   getOutline(): Promise<OutlineItem[]>;
+  /**
+   * For a viewer that moved to another window, moves the fonts loaded for the document to that window's document and
+   * loads later ones there, since a canvas draws only with the fonts of its own window. The scratch canvases and SVG
+   * filters
+   * pdf.js draws some pages with are made there from then on too.
+   */
+  useDocument(ownerDocument: Document): void;
   destroy(): Promise<void>;
 }
 
@@ -148,13 +168,14 @@ function loadPdfJs(): Promise<PdfJs> {
 export type PasswordProvider = (incorrect: boolean) => Promise<string | null>;
 
 /**
- * Opens a document. A relative URL is relative to `baseUri`, the base of the page the viewer is on, as a link's is.
- * One that needs a password asks `askPassword`, or fails with password-required without it.
+ * Opens a document for a viewer in `ownerDocument`, which its fonts load into. A relative URL is relative to that
+ * document's base, as a link's is. One that needs a password asks `askPassword`, or fails with password-required
+ * without it.
  */
-export async function openDocument(source: DocumentSource, baseUri: string, askPassword?: PasswordProvider)
+export async function openDocument(source: DocumentSource, ownerDocument: Document, askPassword?: PasswordProvider)
   : Promise<EngineDocument> {
   const pdfJs = await loadPdfJs();
-  const url = source.kind === "url" ? new URL(source.url, baseUri) : undefined;
+  const url = source.kind === "url" ? new URL(source.url, ownerDocument.baseURI) : undefined;
   const location = source.kind === "url"
     ? { url: url!.href, httpHeaders: source.headers, withCredentials: source.withCredentials }
     : { data: source.kind === "file" ? new Uint8Array(await source.file.arrayBuffer()) : source.data };
@@ -163,6 +184,7 @@ export async function openDocument(source: DocumentSource, baseUri: string, askP
     // Fetch only what the visible page needs when the server supports range requests.
     disableAutoFetch: true,
     disableStream: true,
+    ownerDocument,
     // The standard fonts don't ship, so text in one a PDF doesn't embed uses the fonts on the user's device. pdf.js
     // still asks for Symbol and ZapfDingbats, which aren't there either, and then falls back the same way.
     useSystemFonts: true,
@@ -238,6 +260,27 @@ export async function openDocument(source: DocumentSource, baseUri: string, askP
         items: await read(entry.items),
       })));
       return read((await document.getOutline() ?? []) as Entry[]);
+    },
+    useDocument(target) {
+      const transport = (task as unknown as { _transport?: Transport })._transport;
+      const loader = transport?.fontLoader;
+      if (transport === undefined || loader === undefined || loader._document === target) {
+        return;
+      }
+      // pdf.js names this document's fonts g_<docId>_f<n>, and the system fonts it loads for it g_<docId>_s<n>.
+      const prefix = `g_${task.docId}_`;
+      for (const face of [...loader._document.fonts]) {
+        if (face.family.replace(/"/g, "").startsWith(prefix)) {
+          target.fonts.add(face);
+          loader._document.fonts.delete(face);
+        }
+      }
+      loader._document = target;
+      transport.canvasFactory._document = target;
+      // The filters are in the old document's body, where a canvas in the new one can't find them, so they start over.
+      const filters = transport.filterFactory;
+      transport.filterFactory = new filters.constructor({ docId: task.docId, ownerDocument: target });
+      filters.destroy();
     },
     destroy: () => task.destroy(),
   };
