@@ -332,7 +332,8 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         await dialog.GetByLabel("Password").FillAsync("wrong");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Open" }).ClickAsync();
 
-        await Expect(dialog.GetByText("That password isn't right.")).ToBeVisibleAsync();
+        // In the form, since the announcer also says it, for a moment, in a hidden paragraph.
+        await Expect(dialog.Locator("form").GetByText("That password isn't right.")).ToBeVisibleAsync();
         await dialog.GetByLabel("Password").FillAsync("user");
         await dialog.GetByRole(AriaRole.Button, new() { Name = "Open" }).ClickAsync();
         await _viewer.WaitForReadyAsync(1);
