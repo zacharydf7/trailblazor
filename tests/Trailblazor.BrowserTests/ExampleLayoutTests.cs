@@ -108,7 +108,8 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
     // A frame overflows when its content is wider than it, and an element cuts off what it holds when it hides its
     // overflow and has more than fits. Text cut short with an ellipsis or a line clamp is cut on purpose, and a box a
     // pixel or two across is a visually hidden label, which is meant to clip. So is a child that an endless animation
-    // slides through its box, such as an indeterminate progress bar's indicator.
+    // slides through its box, such as an indeterminate progress bar's indicator, and a rating display's part-filled
+    // star, whose fill shows only part of the star it holds.
     private const string Problems = """
         () => {
             const hides = value => value === 'hidden' || value === 'clip';
@@ -131,7 +132,7 @@ public class ExampleLayoutTests(BrowserFixture fixture) : BrowserTest(fixture)
                     if (!shown(element) || element.clientWidth <= 2 || element.clientHeight <= 2) continue;
                     const style = getComputedStyle(element);
                     if (style.textOverflow === 'ellipsis' || (style.webkitLineClamp ?? 'none') !== 'none') continue;
-                    if ([...element.children].some(moving)) continue;
+                    if ([...element.children].some(moving) || element.matches('.tb-rating-display__fill')) continue;
                     const wide = hides(style.overflowX) && element.scrollWidth > element.clientWidth + 1;
                     const tall = hides(style.overflowY) && element.scrollHeight > element.clientHeight + 1;
                     if (wide || tall) {

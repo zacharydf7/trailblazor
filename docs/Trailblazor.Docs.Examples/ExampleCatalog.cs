@@ -2648,7 +2648,8 @@ public static class ExampleCatalog
                 new("In right-to-left text the stars run from the right, and a part-filled star fills from its "
                     + "right edge."),
             ],
-            Target = new("img", "Rated 4.3 out of 5"),
+            // Several examples show 4.3, so the target is the one display out of 10.
+            Target = new("img", "Rated 7.5 out of 10"),
             Blocks = ["tb-rating-display"],
             DataParts =
             [
