@@ -3383,7 +3383,7 @@ public static class ExampleCatalog
                     + "`--tb-pdf-current-match-*` highlights. A region takes `CssClass` and `Style`, and drawn regions "
                     + "take `PdfDrawDefaults.Style`."),
             ],
-            Target = new("region", "PDF viewer"),
+            Target = new("region", "Trail guide"),
             Blocks = ["tb-pdf-viewer", "tb-pdf-toolbar"],
             Scenario = new("regions", "it chooses the draw tool, draws a box on the first page and checks that the "
                 + "app keeps it. Its bUnit test draws through the fake viewer, which stands in for the browser's."),

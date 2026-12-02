@@ -1,3 +1,8 @@
 @using Trailblazor.PdfViewer
 
-<TbPdfViewer Source="ExampleDocuments.TrailGuide" style="height: 480px" />
+<TbPdfViewer Source="ExampleDocuments.TrailGuide" Labels="GuideLabels" style="height: 480px" />
+
+@code {
+    // Named for its document, as a page with more than one viewer should be.
+    private static readonly PdfViewerLabels GuideLabels = new() { Viewer = "Trail guide" };
+}
