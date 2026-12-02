@@ -1,7 +1,7 @@
 import type { BudgetedPage } from "./canvas-budget.js";
 import { pagesToEvict } from "./canvas-budget.js";
 import { DocumentSession } from "./document-session.js";
-import type { DocumentSource, EngineDocument, EnginePage } from "./engine.js";
+import type { DocumentSource, EngineDocument, EnginePage, PasswordProvider } from "./engine.js";
 import { DocumentError, openDocument } from "./engine.js";
 import type { PageInfo, TbPdfEventMap } from "./events.js";
 import { errorMessage } from "./events.js";
@@ -108,6 +108,10 @@ export class PdfViewerElement extends HTMLElement {
   #reportedZoom: string | undefined;
   /** The file name a download of the document takes unless it's given one. */
   #sourceName = "document.pdf";
+  /** Asks for a document's password, or undefined to fail a document that needs one. */
+  #passwordProvider: PasswordProvider | undefined;
+  /** Gives up a password question that's waiting, when its document is replaced or closed. */
+  #cancelPassword: (() => void) | undefined;
   /** The print being prepared, which a second print call waits for instead of starting another. */
   #printing: Promise<void> | undefined;
   /** Stops the print being prepared, when its document closes. */
@@ -300,6 +304,7 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   async #open(source: DocumentSource, initialPage: number): Promise<void> {
+    this.#cancelPassword?.();
     const attempt = this.#openAttempt = {};
     // Set first, so a test waiting for "ready" can't be satisfied by the previous document.
     this.#setDocumentState("loading");
@@ -316,7 +321,7 @@ export class PdfViewerElement extends HTMLElement {
         return;
       }
       await loadStyles();
-      opened = await openDocument(source);
+      opened = await openDocument(source, this.#passwordProvider && this.#askPassword(this.#passwordProvider));
     } catch (error) {
       if (attempt === this.#openAttempt) {
         this.#fail(error);
@@ -350,7 +355,17 @@ export class PdfViewerElement extends HTMLElement {
     }
   }
 
+  /**
+   * Sets what asks for a document's password, such as a prompt, or undefined to fail a document that needs one with
+   * password-required. It's told whether the last password was wrong, and resolves to the next one, or null to give
+   * up. A question still waiting when the document is replaced or closed is given up.
+   */
+  setPasswordProvider(provider: PasswordProvider | undefined): void {
+    this.#passwordProvider = provider;
+  }
+
   async close(): Promise<void> {
+    this.#cancelPassword?.();
     this.#openAttempt = {};
     this.#opening = undefined;
     this.#setDocumentState("idle");
@@ -475,6 +490,16 @@ export class PdfViewerElement extends HTMLElement {
       await this.goToPage(region.page);
     }
     this.#viewShowing(id)?.regions.scrollIntoView(id);
+  }
+
+  /** Wraps a provider so that replacing or closing the document gives up the question it's waiting on. */
+  #askPassword(provider: PasswordProvider): PasswordProvider {
+    return (incorrect) => new Promise((resolve, reject) => {
+      this.#cancelPassword = () => resolve(null);
+      provider(incorrect).then(resolve, reject);
+    }).finally(() => {
+      this.#cancelPassword = undefined;
+    }) as Promise<string | null>;
   }
 
   /** Sets the zoom. A number that isn't finite is ignored, since there's no page size it could produce. */

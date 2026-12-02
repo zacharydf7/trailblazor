@@ -82,6 +82,22 @@ public sealed class PdfViewerController
         RunAsync(backend => backend.PrintAsync(cancellationToken), cancellationToken);
 
     /// <summary>
+    /// Tries a password for the document waiting for one, as <see cref="TbPdfViewer.OnPasswordRequired"/> reports. A
+    /// wrong one raises that event again, with <see cref="PasswordRequiredArgs.Incorrect"/> set.
+    /// </summary>
+    public Task SubmitPasswordAsync(string password)
+    {
+        ArgumentNullException.ThrowIfNull(password);
+        return SendAsync(backend => backend.SubmitPasswordAsync(password));
+    }
+
+    /// <summary>
+    /// Gives up the document waiting for a password, which then fails with
+    /// <see cref="PdfErrorCode.PasswordRequired"/> through <see cref="TbPdfViewer.OnError"/>.
+    /// </summary>
+    public Task CancelPasswordAsync() => SendAsync(backend => backend.CancelPasswordAsync());
+
+    /// <summary>
     /// Sets the viewing rotation, <see cref="PageRotation.None"/>, <see cref="PageRotation.Clockwise90"/>,
     /// <see cref="PageRotation.Rotate180"/> or <see cref="PageRotation.Clockwise270"/>, which is added to any rotation the
     /// page already has.

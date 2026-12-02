@@ -76,3 +76,4 @@ Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateDragRegionByAsync(string! id
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateWheelZoomAsync() -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.FitZoom.get -> double
 Trailblazor.PdfViewer.Testing.FakePdfViewer.FitZoom.set -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulatePasswordRequiredAsync(bool incorrect = false) -> System.Threading.Tasks.Task!

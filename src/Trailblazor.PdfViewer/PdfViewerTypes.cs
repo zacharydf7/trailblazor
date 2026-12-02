@@ -524,6 +524,10 @@ public sealed record DeleteRequestedArgs(PdfRegion Region);
 /// </summary>
 public sealed record SelectionChangedArgs(long Sequence, ChangeOrigin Origin, string? PrimaryId, int Count);
 
+/// <summary>A document needs a password to open, and the viewer waits for one.</summary>
+/// <param name="Incorrect">Whether the password tried last was wrong.</param>
+public sealed record PasswordRequiredArgs(bool Incorrect);
+
 /// <summary>The zoom the viewer shows changed.</summary>
 /// <param name="Zoom">The zoom, where 1 is 100%.</param>
 /// <param name="Mode">The fit mode that worked the zoom out, or null for a zoom set as a number.</param>
@@ -551,10 +555,13 @@ public enum PdfErrorCode
     /// </summary>
     [JsonStringEnumMemberName("network")] Network,
 
-    /// <summary>The document is encrypted and needs a password to open.</summary>
+    /// <summary>
+    /// The document is encrypted and no password was given: the user gave up the prompt, or nothing asks for one.
+    /// </summary>
     [JsonStringEnumMemberName("password-required")] PasswordRequired,
 
-    /// <summary>The password given for an encrypted document is wrong.</summary>
+    /// <summary>The password given for an encrypted document is wrong. The viewer doesn't raise it, since it asks
+    /// again instead.</summary>
     [JsonStringEnumMemberName("password-incorrect")] PasswordIncorrect,
 
     /// <summary>A page couldn't be loaded. The document stays open.</summary>

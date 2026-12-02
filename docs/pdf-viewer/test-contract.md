@@ -266,6 +266,10 @@ selection, so it tells which of two events is newer.
 - **Wait for the tool.** On Blazor Server, a button that switches tools goes through the circuit, so a drag that starts
   at once can begin with the old tool. Wait for `data-tool` to show the new value first, and `data-tool-kind` when draw
   tools differ only in kind. The same goes for `ReadOnly` and `data-readonly`.
+- **Wait for the password.** A document waiting for its password stays `data-document-state="loading"` until the
+  provider set with `setPasswordProvider(incorrect => Promise<string | null>)` answers. `null` gives up, with
+  `password-required`, and with no provider the document fails at once. The viewer itself never reports
+  `password-incorrect`: it asks again.
 - **Wait for the search to change.** A search or a move started through the circuit hasn't reached the viewer at
   once, and `data-search-state` can still show the previous search as `ready`. Wait for `data-search-changes` to change
   before reading the result.

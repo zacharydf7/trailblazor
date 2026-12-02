@@ -106,7 +106,14 @@ function loadPdfJs(): Promise<PdfJs> {
   return pdfJsPromise;
 }
 
-export async function openDocument(source: DocumentSource): Promise<EngineDocument> {
+/**
+ * Asks for a document's password, told whether the last one tried was wrong, and resolves to the next one to try, or
+ * to null to give up.
+ */
+export type PasswordProvider = (incorrect: boolean) => Promise<string | null>;
+
+/** Opens a document. One that needs a password asks `askPassword`, or fails with password-required without it. */
+export async function openDocument(source: DocumentSource, askPassword?: PasswordProvider): Promise<EngineDocument> {
   const pdfJs = await loadPdfJs();
   // A relative URL is relative to the document's base, as a link's is, rather than to the page's own address.
   const url = source.kind === "url" ? new URL(source.url, globalThis.document.baseURI) : undefined;
@@ -136,6 +143,23 @@ export async function openDocument(source: DocumentSource): Promise<EngineDocume
   task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
     progress = { loaded, total };
   };
+  // pdf.js keeps its loading task while it waits for a password, so a retry doesn't fetch the file again.
+  let gaveUp = false;
+  if (askPassword !== undefined) {
+    task.onPassword = (tryPassword: (password: string) => void, reason: number) => {
+      askPassword(reason === pdfJs.PasswordResponses.INCORRECT_PASSWORD).then((password) => {
+        if (password === null) {
+          gaveUp = true;
+          void task.destroy();
+        } else {
+          tryPassword(password);
+        }
+      }, () => {
+        gaveUp = true;
+        void task.destroy();
+      });
+    };
+  }
   let document: PDFDocumentProxy;
   let pageLabels: readonly string[] | null;
   try {
@@ -144,7 +168,8 @@ export async function openDocument(source: DocumentSource): Promise<EngineDocume
     pageLabels = Object.freeze(await document.getPageLabels());
   } catch (error) {
     await task.destroy();
-    throw toDocumentError(pdfJs, error, source);
+    throw gaveUp ? new DocumentError("password-required", "No password was given for the document.")
+      : toDocumentError(pdfJs, error, source);
   }
 
   const textCache = new Map<number, Promise<TextContent>>();

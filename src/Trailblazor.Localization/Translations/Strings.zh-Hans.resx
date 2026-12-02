@@ -1013,6 +1013,21 @@
   <data name="PdfViewer.Print" xml:space="preserve">
     <value>打印</value>
   </data>
+  <data name="PdfViewer.PasswordTitle" xml:space="preserve">
+    <value>需要密码</value>
+  </data>
+  <data name="PdfViewer.PasswordDescription" xml:space="preserve">
+    <value>此文档受保护。请输入密码以打开它。</value>
+  </data>
+  <data name="PdfViewer.Password" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="PdfViewer.PasswordIncorrect" xml:space="preserve">
+    <value>密码不正确。</value>
+  </data>
+  <data name="PdfViewer.PasswordSubmit" xml:space="preserve">
+    <value>打开</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>匹配</value>
   </data>

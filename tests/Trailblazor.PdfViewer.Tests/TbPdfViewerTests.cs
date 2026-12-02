@@ -962,7 +962,7 @@ public class TbPdfViewerTests : BunitContext
         Render<TbPdfViewer>(parameters =>
             parameters.Add(component => component.OnSelectionChanged, (SelectionChangedArgs _) => { }));
 
-        Assert.Equal(new ViewerSubscriptions(false, Selection: true, false, false, false), AttachArgument(3));
+        Assert.Equal(new ViewerSubscriptions(false, Selection: true, false, false, false, Password: true), AttachArgument(3));
     }
 
     [Fact]
@@ -1110,7 +1110,7 @@ public class TbPdfViewerTests : BunitContext
 
         var call = Assert.Single(Commands);
         Assert.Equal("subscribe", call.Identifier);
-        Assert.Equal(new ViewerSubscriptions(Regions: true, false, false, false, false), call.Arguments[0]);
+        Assert.Equal(new ViewerSubscriptions(Regions: true, false, false, false, false, Password: true), call.Arguments[0]);
         Assert.Equal([drawn], received!.Added);
     }
 
@@ -1616,7 +1616,7 @@ public class TbPdfViewerTests : BunitContext
         Render<TbPdfViewer>(parameters =>
             parameters.Add(component => component.OnRegionDrawn, (RegionDrawnArgs _) => { }));
 
-        Assert.Equal(new ViewerSubscriptions(false, false, Drawn: true, false, false), AttachArgument(3));
+        Assert.Equal(new ViewerSubscriptions(false, false, Drawn: true, false, false, Password: true), AttachArgument(3));
     }
 
     [Fact]
@@ -1859,7 +1859,7 @@ public class TbPdfViewerTests : BunitContext
             parameters.Add(component => component.OnDeleteRequested, (DeleteRequestedArgs _) => { }));
 
         var expected = new ViewerSubscriptions(Regions: false, Selection: false, Drawn: false, DeleteRequested: true,
-            WheelZoom: false);
+            WheelZoom: false, Password: true);
         Assert.Equal(expected, AttachArgument(3));
     }
 
@@ -2135,6 +2135,6 @@ public class TbPdfViewerTests : BunitContext
         Render<TbPdfViewer>(parameters =>
             parameters.Add(component => component.SelectedRegionIdChanged, (string? _) => { }));
 
-        Assert.Equal(new ViewerSubscriptions(false, Selection: true, false, false, false), AttachArgument(3));
+        Assert.Equal(new ViewerSubscriptions(false, Selection: true, false, false, false, Password: true), AttachArgument(3));
     }
 }

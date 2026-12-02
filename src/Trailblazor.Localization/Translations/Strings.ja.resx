@@ -1013,6 +1013,21 @@
   <data name="PdfViewer.Print" xml:space="preserve">
     <value>印刷</value>
   </data>
+  <data name="PdfViewer.PasswordTitle" xml:space="preserve">
+    <value>パスワードが必要です</value>
+  </data>
+  <data name="PdfViewer.PasswordDescription" xml:space="preserve">
+    <value>この文書は保護されています。開くにはパスワードを入力してください。</value>
+  </data>
+  <data name="PdfViewer.Password" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="PdfViewer.PasswordIncorrect" xml:space="preserve">
+    <value>パスワードが正しくありません。</value>
+  </data>
+  <data name="PdfViewer.PasswordSubmit" xml:space="preserve">
+    <value>開く</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>一致条件</value>
   </data>

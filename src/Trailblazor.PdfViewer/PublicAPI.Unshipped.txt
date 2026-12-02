@@ -563,3 +563,33 @@ Trailblazor.PdfViewer.PdfViewerShortcuts.Print.get -> string?
 Trailblazor.PdfViewer.PdfViewerShortcuts.Print.init -> void
 Trailblazor.PdfViewer.TbPdfViewer.ShowPrint.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowPrint.set -> void
+Trailblazor.PdfViewer.PasswordRequiredArgs
+Trailblazor.PdfViewer.PasswordRequiredArgs.Incorrect.get -> bool
+Trailblazor.PdfViewer.PasswordRequiredArgs.Incorrect.init -> void
+Trailblazor.PdfViewer.PasswordRequiredArgs.PasswordRequiredArgs(bool Incorrect) -> void
+Trailblazor.PdfViewer.PdfViewerController.CancelPasswordAsync() -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerController.SubmitPasswordAsync(string! password) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerLabels.Password.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Password.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.PasswordCancel.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.PasswordCancel.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.PasswordDescription.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.PasswordDescription.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.PasswordIncorrect.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.PasswordIncorrect.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.PasswordSubmit.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.PasswordSubmit.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.PasswordTitle.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.PasswordTitle.init -> void
+Trailblazor.PdfViewer.TbPdfViewer.OnPasswordRequired.get -> Microsoft.AspNetCore.Components.EventCallback<Trailblazor.PdfViewer.PasswordRequiredArgs!>
+Trailblazor.PdfViewer.TbPdfViewer.OnPasswordRequired.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.ShowPasswordPrompt.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ShowPasswordPrompt.set -> void
+Trailblazor.PdfViewer.PasswordRequiredArgs.<Clone>$() -> Trailblazor.PdfViewer.PasswordRequiredArgs!
+Trailblazor.PdfViewer.PasswordRequiredArgs.Deconstruct(out bool Incorrect) -> void
+Trailblazor.PdfViewer.PasswordRequiredArgs.Equals(Trailblazor.PdfViewer.PasswordRequiredArgs? other) -> bool
+override Trailblazor.PdfViewer.PasswordRequiredArgs.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PasswordRequiredArgs.GetHashCode() -> int
+override Trailblazor.PdfViewer.PasswordRequiredArgs.ToString() -> string!
+static Trailblazor.PdfViewer.PasswordRequiredArgs.operator !=(Trailblazor.PdfViewer.PasswordRequiredArgs? left, Trailblazor.PdfViewer.PasswordRequiredArgs? right) -> bool
+static Trailblazor.PdfViewer.PasswordRequiredArgs.operator ==(Trailblazor.PdfViewer.PasswordRequiredArgs? left, Trailblazor.PdfViewer.PasswordRequiredArgs? right) -> bool

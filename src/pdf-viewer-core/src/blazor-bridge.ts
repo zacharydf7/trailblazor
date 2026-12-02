@@ -29,6 +29,8 @@ export interface ViewerSubscriptions {
   deleteRequested: boolean;
   /** Whether .NET counts each zoom the user makes with Ctrl and the wheel. */
   wheelZoom: boolean;
+  /** Whether .NET asks for a document's password. Without that, a document that needs one fails. */
+  password: boolean;
 }
 
 /**
@@ -44,6 +46,8 @@ interface ChangesNotification {
 /** The .NET side of a viewer. Only state and commands pass through, except when .NET asks for the document's bytes. */
 export class ViewerBridge {
   readonly #host: PdfViewerElement;
+  /** Answers the password question .NET is showing, once the user does. */
+  #passwordAnswer: ((password: string | null) => void) | undefined;
   readonly #dotNet: DotNetReference;
   readonly #abort = new AbortController();
   #subscriptions: ViewerSubscriptions;
@@ -56,6 +60,7 @@ export class ViewerBridge {
     this.#host = host;
     this.#dotNet = dotNet;
     this.#subscriptions = subscriptions;
+    this.#providePasswords(subscriptions.password);
     const { signal } = this.#abort;
     // Each event's detail goes to .NET unchanged, as the one argument of the method named here.
     const forward = (type: keyof TbPdfEventMap, method: string) =>
@@ -107,7 +112,14 @@ export class ViewerBridge {
 
   subscribe = (subscriptions: ViewerSubscriptions): void => {
     this.#subscriptions = subscriptions;
+    this.#providePasswords(subscriptions.password);
   };
+
+  /** Tries a password for the document that asked for one. */
+  submitPassword = (password: string): void => this.#answerPassword(password);
+
+  /** Gives up the document that asked for a password, which then fails with password-required. */
+  cancelPassword = (): void => this.#answerPassword(null);
 
   /** Applies options at once, without ending a gesture in progress. */
   configure = (options: ViewerOptions): void => this.#host.configure(options);
@@ -202,6 +214,7 @@ export class ViewerBridge {
 
   /** Discards the drafts .NET was still deciding on, since nothing will answer for them now. */
   dispose(): void {
+    this.#providePasswords(false);
     this.#abort.abort();
     this.#pending = undefined;
     for (const id of this.#heldDrafts) {
@@ -248,6 +261,38 @@ export class ViewerBridge {
   /** Commands aren't awaited by .NET, so a command that fails has to report itself. */
   #run(command: Promise<unknown>): void {
     command.catch((error: unknown) => this.#reportFailure(error));
+  }
+
+  /** Answers the password question that's waiting, if there is one. */
+  #answerPassword(password: string | null): void {
+    const answer = this.#passwordAnswer;
+    this.#passwordAnswer = undefined;
+    answer?.(password);
+  }
+
+  /** Has the element ask .NET for passwords, or stop asking and give up a question that's waiting. */
+  #providePasswords(on: boolean): void {
+    if (!on) {
+      this.#answerPassword(null);
+      this.#host.setPasswordProvider(undefined);
+      return;
+    }
+    this.#host.setPasswordProvider((incorrect) => new Promise((resolve) => {
+      this.#answerPassword(null);
+      // .NET may have stopped asking since this document started opening.
+      if (!this.#subscriptions.password) {
+        resolve(null);
+        return;
+      }
+      this.#passwordAnswer = resolve;
+      // A question .NET never got, or whose handler failed, is given up, so the document fails rather than waits.
+      this.#dotNet.invokeMethodAsync("NotifyPasswordRequired", { incorrect }).catch((error: unknown) => {
+        console.warn("The viewer's NotifyPasswordRequired notification failed.", error);
+        if (this.#passwordAnswer === resolve) {
+          this.#answerPassword(null);
+        }
+      });
+    }));
   }
 
   /** Reports a command that failed, as tb-pdf-error with the code command. */

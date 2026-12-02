@@ -30,6 +30,8 @@ public partial class TbPdfViewer
     private PdfSource? _chosenSource;
     private PdfSource? _lastSource;
     private ElementReference _openInput;
+    private PasswordRequiredArgs? _passwordPrompt;
+    private string _password = "";
     private PdfViewerOptions? _sentOptions;
     private ViewerLabelTexts? _sentLabels;
     private ViewerSubscriptions _sentSubscriptions;
@@ -128,6 +130,13 @@ public partial class TbPdfViewer
     /// browsers' own PDF viewers. With it off, <see cref="PdfViewerController.PrintAsync"/> still works.
     /// </summary>
     [Parameter] public bool ShowPrint { get; set; } = true;
+
+    /// <summary>
+    /// Whether the viewer asks for the password of a document that needs one, in a dialog. On by default. With it off
+    /// and no <see cref="OnPasswordRequired"/> handler, such a document fails with
+    /// <see cref="PdfErrorCode.PasswordRequired"/>.
+    /// </summary>
+    [Parameter] public bool ShowPasswordPrompt { get; set; } = true;
 
     /// <summary>
     /// Whether the viewer offers to open a PDF from the user's device, with a toolbar button and its shortcut. The file
@@ -257,6 +266,13 @@ public partial class TbPdfViewer
     [Parameter] public EventCallback<ZoomChangedArgs> OnZoomChanged { get; set; }
 
     /// <summary>
+    /// Raised when a document needs a password, and again after a wrong one. The viewer waits for
+    /// <see cref="PdfViewerController.SubmitPasswordAsync"/> or <see cref="PdfViewerController.CancelPasswordAsync"/>.
+    /// With <see cref="ShowPasswordPrompt"/> off, a handler is how an app asks in its own way.
+    /// </summary>
+    [Parameter] public EventCallback<PasswordRequiredArgs> OnPasswordRequired { get; set; }
+
+    /// <summary>
     /// A label this viewer is counted under, such as <c>"statement-viewer"</c>, through the <c>Trailblazor</c> meter:
     /// in <c>trailblazor.control.shown</c> when it first renders, and in <c>trailblazor.control.used</c> for each
     /// document it opens (<c>open</c>), each page change (<c>page</c>), each zoom from its toolbar or with Ctrl and the
@@ -300,7 +316,7 @@ public partial class TbPdfViewer
     private ViewerSubscriptions CurrentSubscriptions =>
         new(OnRegionsChanged.HasDelegate || Regions is not null || TelemetryName is not null,
             OnSelectionChanged.HasDelegate || SelectedRegionIdChanged.HasDelegate, OnRegionDrawn.HasDelegate,
-            OnDeleteRequested.HasDelegate, TelemetryName is not null);
+            OnDeleteRequested.HasDelegate, TelemetryName is not null, ShowPasswordPrompt || OnPasswordRequired.HasDelegate);
 
     /// <inheritdoc />
     protected override async Task OnParametersSetAsync()
@@ -431,6 +447,7 @@ public partial class TbPdfViewer
         if (!_disposed && (shown is null ? _openedSource is not null : !shown.Equals(_openedSource)))
         {
             _openedSource = shown;
+            _passwordPrompt = null;
             // Opening or closing ends the document on display at once, so there's nothing to wait for. It also clears
             // the browser's regions and selection, so whatever the list holds is sent again for the next document, and
             // so is the selected region.
@@ -505,6 +522,38 @@ public partial class TbPdfViewer
     }
 
     internal void HandleWheelZoom() => Telemetry.Used(TelemetryName, "zoom");
+
+    internal async Task HandlePasswordRequiredAsync(PasswordRequiredArgs args)
+    {
+        _passwordPrompt = ShowPasswordPrompt ? args : null;
+        _password = "";
+        // Shown first, so a handler that takes a while doesn't hold the prompt back.
+        StateHasChanged();
+        await OnPasswordRequired.InvokeAsync(args);
+    }
+
+    private async Task SubmitPasswordAsync()
+    {
+        _passwordPrompt = null;
+        await ActiveController.SubmitPasswordAsync(_password);
+        _password = "";
+    }
+
+    private async Task CancelPasswordAsync()
+    {
+        _passwordPrompt = null;
+        _password = "";
+        await ActiveController.CancelPasswordAsync();
+    }
+
+    // Escape and the backdrop give up the prompt, as Cancel does.
+    private async Task PasswordPromptOpenChanged(bool open)
+    {
+        if (!open && _passwordPrompt is not null)
+        {
+            await CancelPasswordAsync();
+        }
+    }
 
     internal async Task HandleZoomChangedAsync(ZoomChangedArgs args)
     {
@@ -789,6 +838,8 @@ public partial class TbPdfViewer
 
     internal async Task HandleDocumentLoadedAsync(DocumentLoadedNotification notification)
     {
+        // The password may have come from the app's own code rather than the prompt.
+        _passwordPrompt = null;
         _awaitingDocument = false;
         _load?.Finish("succeeded");
         _load = null;
@@ -824,6 +875,7 @@ public partial class TbPdfViewer
     {
         if (error.DocumentClosed)
         {
+            _passwordPrompt = null;
             ActiveController.SetState(0, 0);
             var code = JsonSerializer.Serialize(error.Code).Trim('"');
             _load?.FailedWithCode(code);

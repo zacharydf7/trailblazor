@@ -1,9 +1,11 @@
-// Writes the sample PDF the PDF viewer examples show. Run with: node docs/Trailblazor.Docs.Examples/Samples/generate.mjs
+// Writes the sample PDFs the PDF viewer examples show: the trail guide, and a copy of it protected with the password
+// "ridge". Run with: node docs/Trailblazor.Docs.Examples/Samples/generate.mjs
 import { writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { standardEncryption } from "../../../tests/PdfViewerFixtures/standard-encryption.mjs";
 
-const output = join(dirname(fileURLToPath(import.meta.url)), "..", "wwwroot", "trail-guide.pdf");
+const outputDirectory = join(dirname(fileURLToPath(import.meta.url)), "..", "wwwroot");
 
 const pages = [
   ["Ridge Trail Guide", [
@@ -46,29 +48,40 @@ function content([title, lines], pageNumber) {
     `BT /F1 9 Tf 72 48 Td (Page ${pageNumber} of ${pages.length}) Tj ET`].join("\n");
 }
 
-const objects = [];
-const add = (body) => objects.push(body) && objects.length;
-const catalog = add("");
-const pageTree = add("");
-const regular = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
-const bold = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
-const kids = pages.map((page, index) => {
-  const stream = content(page, index + 1);
-  const contents = add(`<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`);
-  return add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 612 792] /Contents ${contents} 0 R `
-    + `/Resources << /Font << /F1 ${regular} 0 R /F2 ${bold} 0 R >> >> >>`);
-});
-objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R >>`;
-objects[pageTree - 1] = `<< /Type /Pages /Kids [${kids.map((id) => `${id} 0 R`).join(" ")}] /Count ${kids.length} >>`;
+/** The guide as a PDF, encrypted when given an `encryption` from standardEncryption. */
+function buildGuide(encryption) {
+  const objects = [];
+  const add = (body) => objects.push(body) && objects.length;
+  const catalog = add("");
+  const pageTree = add("");
+  const regular = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const bold = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const kids = pages.map((page, index) => {
+    const stream = content(page, index + 1);
+    // A stream is encrypted with a key made from its own object number.
+    const data = encryption === undefined ? stream : encryption.encrypt(objects.length + 1, stream);
+    const contents = add(`<< /Length ${Buffer.byteLength(data, "latin1")} >>\nstream\n${data}\nendstream`);
+    return add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 612 792] /Contents ${contents} 0 R `
+      + `/Resources << /Font << /F1 ${regular} 0 R /F2 ${bold} 0 R >> >> >>`);
+  });
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R >>`;
+  objects[pageTree - 1] = `<< /Type /Pages /Kids [${kids.map((id) => `${id} 0 R`).join(" ")}] /Count ${kids.length} >>`;
+  const encrypt = encryption === undefined ? ""
+    : ` /Encrypt ${add(encryption.dictionary)} 0 R /ID [${encryption.id} ${encryption.id}]`;
 
-let pdf = "%PDF-1.7\n";
-const offsets = objects.map((body, index) => {
-  const offset = Buffer.byteLength(pdf);
-  pdf += `${index + 1} 0 obj\n${body}\nendobj\n`;
-  return offset;
-});
-const xref = Buffer.byteLength(pdf);
-pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
-  + offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("")
-  + `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-await writeFile(output, pdf, "latin1");
+  let pdf = "%PDF-1.7\n";
+  const offsets = objects.map((body, index) => {
+    const offset = Buffer.byteLength(pdf);
+    pdf += `${index + 1} 0 obj\n${body}\nendobj\n`;
+    return offset;
+  });
+  const xref = Buffer.byteLength(pdf);
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+    + offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("")
+    + `trailer\n<< /Size ${objects.length + 1} /Root ${catalog} 0 R${encrypt} >>\nstartxref\n${xref}\n%%EOF\n`;
+  return pdf;
+}
+
+await writeFile(join(outputDirectory, "trail-guide.pdf"), buildGuide(), "latin1");
+await writeFile(join(outputDirectory, "protected-trail-guide.pdf"),
+  buildGuide(standardEncryption("ridge-owner", "ridge")), "latin1");

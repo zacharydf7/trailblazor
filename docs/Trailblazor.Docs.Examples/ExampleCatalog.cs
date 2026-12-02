@@ -3247,16 +3247,35 @@ public static class ExampleCatalog
                     + "`PdfErrorCode` such as `Network` or `InvalidPdf`. The viewer then shows no page and announces "
                     + "nothing itself, so say what happened, as this example does for a file that isn't there.",
                     typeof(PdfViewerErrorExample)),
+                new("password", "Password-protected documents", "A document that needs a password opens a prompt "
+                    + "that asks for it. The button opens a copy of the trail guide whose password is \"ridge\".\n\n"
+                    + "- The viewer keeps what it has fetched while the prompt waits, so trying another password "
+                    + "doesn't download the document again.\n"
+                    + "- A wrong password says so, and the prompt asks again.\n"
+                    + "- Cancel, Escape, the close button or a click outside the dialog gives up, and `OnError` "
+                    + "reports `PasswordRequired`.\n"
+                    + "- The document is decrypted in the browser, so the password goes there. On Blazor Server it "
+                    + "crosses the circuit as the user types it and again on its way to the browser, as typed text "
+                    + "does.",
+                    typeof(PdfViewerPasswordExample)),
+                new("own-password", "Asking in your own way", "Set `ShowPasswordPrompt=\"false\"` and handle "
+                    + "`OnPasswordRequired` to ask in your own way, here a field above the viewer. Answer with "
+                    + "`PdfViewerController.SubmitPasswordAsync` or `CancelPasswordAsync`. "
+                    + "`PasswordRequiredArgs.Incorrect` says when the last password was wrong. With the prompt off "
+                    + "and no handler, the document fails with `PasswordRequired`.",
+                    typeof(PdfViewerOwnPasswordExample)),
             ],
             Api = [typeof(TbPdfViewer), typeof(PdfViewerController), typeof(PdfSource), typeof(PdfViewerOptions),
                 typeof(PdfViewerShortcuts), typeof(PdfViewerLabels), typeof(PdfRegion), typeof(PdfRegionStyle),
                 typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(RegionsChangedArgs),
-                typeof(ZoomChangedArgs), typeof(PdfError)],
+                typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfError)],
             Anatomy = """
                 <div class="tb-pdf-root">                         the component's element, which takes class and style
                     <div class="tb-pdf-toolbar" role="toolbar">   unless ShowToolbar is false
                         page buttons, the page field, zoom buttons and menu, rotate, open, download and print
                     <input type="file" data-part="open-input" hidden>   with ShowOpen
+                    <dialog data-part="dialog"> "Password needed"  while a document waits for its password
+                        <form data-part="password">                the field, Cancel and Open
                     <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
                         <div class="tb-pdf-viewport">              the scrolling area, a tab stop
                             <div class="tb-pdf-page" role="group" data-page-number="3" data-mounted="true">
@@ -3299,6 +3318,8 @@ public static class ExampleCatalog
                     { When = "With `ShowDownload` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
                 new(["Ctrl+P"], "Prints the document, instead of the browser printing the whole page.")
                     { When = "With `ShowPrint` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
+                new(["Enter"], "Tries the password.") { When = "In the password prompt" },
+                new(["Escape"], "Gives up the document, as Cancel does.") { When = "In the password prompt" },
             ],
             RightToLeftKeys = "The arrow keys don't swap in a right-to-left page, since the document area stays left "
                 + "to right.",
@@ -3309,6 +3330,8 @@ public static class ExampleCatalog
                     + "}\"`.",
                 "A region is named by its `Label`, or else \"Region 2 on page 3\". Give regions labels that say what "
                     + "they mark.",
+                "The password prompt is a dialog named \"Password needed\", with a field named \"Password\" that "
+                    + "takes focus when it opens. A wrong password shows as the field's error.",
                 "In the toolbar, the page field is named \"Page\" and the zoom menu \"Zoom\", and each button by "
                     + "what it does, such as \"Next page\".",
                 "`Labels` changes every word the viewer shows and says. Any it leaves null come from the app's text "
@@ -3321,6 +3344,9 @@ public static class ExampleCatalog
                 "It also announces a search's result, such as \"4 of 17\" or \"No matches\", and where a key moved "
                     + "or resized a region.",
                 "Nothing is announced when a document can't open; the app says so, from `OnError`.",
+                "When a document needs a password, the prompt opens as a dialog, and its title and description are "
+                    + "read with the focused field. After a wrong password, the field reads as invalid with its "
+                    + "message.",
             ],
             Accessibility =
             [
@@ -3342,6 +3368,8 @@ public static class ExampleCatalog
                     + "nothing itself.",
                 "An untagged or scanned PDF can't be made accessible by any viewer: offer the content another way "
                     + "too when it matters.",
+                "With `ShowPasswordPrompt` off, your own prompt must label its field, move focus to it, and say when "
+                    + "`PasswordRequiredArgs.Incorrect` is set.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -3369,7 +3397,6 @@ public static class ExampleCatalog
                 new("On Blazor Server, `PdfSource.FromStream` opens a document your server reads, through the "
                     + "`Trailblazor.PdfViewer.Server` package's `AddPdfViewerStreams()` and `MapPdfViewerStreams()`. "
                     + "Add authorization to the endpoint as you would for any file."),
-                new("A document that needs a password doesn't open; `OnError` reports `PasswordRequired`."),
                 new("Fonts a PDF names but doesn't embed, such as Helvetica, are drawn in the fonts on the user's "
                     + "device, so their width can differ a little from the original."),
                 new("Phones and touch are best effort: pinch zoom, and drawing, moving and resizing regions by touch "
@@ -3394,6 +3421,7 @@ public static class ExampleCatalog
                     + "open."),
                 new("zoom", "The toolbar's zoom menu."),
                 new("open-input", "The hidden file input the Open button clicks, with `ShowOpen`."),
+                new("password", "The password prompt's form, inside its dialog."),
             ],
             TestingTips =
             [
@@ -3409,6 +3437,10 @@ public static class ExampleCatalog
                 "In bUnit, a download shows as a `DownloadAsync` entry in `FakePdfViewer.Commands`; in Playwright, "
                     + "wait for the browser's download event. A shortcut acts only while focus is in the viewer, so "
                     + "focus it before pressing keys.",
+                "`FakePdfViewer.SimulatePasswordRequiredAsync` asks for a password as a protected file does, and "
+                    + "`Commands` records the answer, `SubmitPasswordAsync` or `CancelPasswordAsync`.",
+                "`Tb().Dialog(\"Password needed\")` reaches the prompt in both kits. In a browser test, answer it "
+                    + "before `WaitForReadyAsync()`, which waits until the document opens.",
                 "A print shows as a `PrintAsync` entry in `FakePdfViewer.Commands`. A browser test can't drive the "
                     + "print dialog, so replace `window.print` with a function that records what's in "
                     + "`.tb-pdf-print`, which holds the page images that get printed.",
@@ -3424,7 +3456,8 @@ public static class ExampleCatalog
                     + "region the user draws (`draw`), moves (`move`), resizes (`resize`) or deletes (`delete`).",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "
-                    + "Nothing in a document, and no URL, is recorded.",
+                    + "The load's time includes any wait for a password, and a password that's given up counts as "
+                    + "failed with `password-required`. Nothing in a document, no URL and no password is recorded.",
             ],
         },
         new("watermark", "Watermark", ExampleCategory.Content,

@@ -1108,6 +1108,21 @@ public static class TbStrings
     /// <summary>"Print": names a PDF viewer's button that prints its document.</summary>
     public const string PdfViewerPrint = "PdfViewer.Print";
 
+    /// <summary>"Password needed": titles a PDF viewer's password prompt.</summary>
+    public const string PdfViewerPasswordTitle = "PdfViewer.PasswordTitle";
+
+    /// <summary>"This document is protected. Enter its password to open it.": explains a PDF viewer's password prompt.</summary>
+    public const string PdfViewerPasswordDescription = "PdfViewer.PasswordDescription";
+
+    /// <summary>"Password": names a PDF viewer's password field.</summary>
+    public const string PdfViewerPassword = "PdfViewer.Password";
+
+    /// <summary>"That password isn't right.": tells the user a PDF viewer's password prompt got a wrong password.</summary>
+    public const string PdfViewerPasswordIncorrect = "PdfViewer.PasswordIncorrect";
+
+    /// <summary>"Open": names a PDF viewer's button that tries a password.</summary>
+    public const string PdfViewerPasswordSubmit = "PdfViewer.PasswordSubmit";
+
     /// <summary>"Match": names a query builder group's list that picks whether an item must meet all of its conditions or any of them.</summary>
     public const string QueryBuilderMatch = "QueryBuilder.Match";
 
@@ -2971,6 +2986,11 @@ public static class TbStrings
         [PdfViewerOpen] = "Open a PDF",
         [PdfViewerDownload] = "Download",
         [PdfViewerPrint] = "Print",
+        [PdfViewerPasswordTitle] = "Password needed",
+        [PdfViewerPasswordDescription] = "This document is protected. Enter its password to open it.",
+        [PdfViewerPassword] = "Password",
+        [PdfViewerPasswordIncorrect] = "That password isn't right.",
+        [PdfViewerPasswordSubmit] = "Open",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
         [RatingStar] = "1 star",

@@ -252,6 +252,37 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ProtectedDocument_ShouldOpen_WhenItsPasswordIsTypedAndEnterPressed(string browser)
+    {
+        await StartAsync(browser);
+        await _page.GotoAsync("/?doc=documents/encrypted-user.pdf");
+
+        var password = _page.GetByRole(AriaRole.Dialog, new() { Name = "Password needed" }).GetByLabel("Password");
+        await Expect(password).ToBeFocusedAsync();
+        await password.FillAsync("user");
+        await password.PressAsync("Enter");
+
+        await _viewer.WaitForReadyAsync(1);
+        await Expect(_page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ProtectedDocument_ShouldSayThePasswordIsWrong_WhenAWrongOneIsTried(string browser)
+    {
+        await StartAsync(browser);
+        await _page.GotoAsync("/?doc=documents/encrypted-user.pdf");
+        var dialog = _page.GetByRole(AriaRole.Dialog, new() { Name = "Password needed" });
+
+        await dialog.GetByLabel("Password").FillAsync("wrong");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Open" }).ClickAsync();
+
+        await Expect(dialog.GetByText("That password isn't right.")).ToBeVisibleAsync();
+        await dialog.GetByLabel("Password").FillAsync("user");
+        await dialog.GetByRole(AriaRole.Button, new() { Name = "Open" }).ClickAsync();
+        await _viewer.WaitForReadyAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ToolbarOpen_ShouldShowTheChosenFile_WhenOneIsPicked(string browser)
     {
         await StartAsync(browser);

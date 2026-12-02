@@ -9,7 +9,8 @@ type RecordingWindow = Window & { dotNetCalls: unknown[][]; bridge: ViewerBridge
 
 /** Attaches a bridge that records every call it makes to .NET, and returns a way to read them back. */
 async function attachRecording(viewer: Viewer,
-  subscriptions: { regions: boolean; selection: boolean; deleteRequested?: boolean; wheelZoom?: boolean }) {
+  subscriptions: { regions: boolean; selection: boolean; deleteRequested?: boolean; wheelZoom?: boolean;
+    password?: boolean }) {
   await viewer.host.evaluate(async (element: PdfViewerElement, flags) => {
     const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
     const recorder = window as unknown as RecordingWindow;
@@ -17,7 +18,8 @@ async function attachRecording(viewer: Viewer,
     const dotNet = {
       invokeMethodAsync: (...call: unknown[]) => { recorder.dotNetCalls.push(call); return Promise.resolve(); },
     };
-    recorder.bridge = attach(element, dotNet, {}, { drawn: false, deleteRequested: false, wheelZoom: false, ...flags });
+    recorder.bridge = attach(element, dotNet, {}, { drawn: false, deleteRequested: false,
+      wheelZoom: false, password: false, ...flags });
   }, subscriptions);
   return () => viewer.page.evaluate(() => (window as unknown as RecordingWindow).dotNetCalls);
 }
@@ -553,7 +555,8 @@ test.describe("Blazor bridge", () => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       const calls: unknown[][] = [];
       const dotNet = { invokeMethodAsync: (...call: unknown[]) => { calls.push(call); return Promise.resolve(); } };
-      attach(element, dotNet, {}, { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false });
+      attach(element, dotNet, {}, { regions: false, selection: false, drawn: false, deleteRequested: false,
+        wheelZoom: false, password: false });
       await element.open({ kind: "url", url }, 7);
       return calls.filter(([method]) => method === "NotifyDocumentLoaded");
     }, fixtureUrl("page-labels"));
@@ -626,7 +629,7 @@ test.describe("Blazor bridge", () => {
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       const bridge = attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: true, selection: true, drawn: false, deleteRequested: false, wheelZoom: false });
+        { regions: true, selection: true, drawn: false, deleteRequested: false, wheelZoom: false, password: false });
       bridge.open({ kind: "file-input", input: document.createElement("input") }, 1);
     });
 
@@ -640,7 +643,8 @@ test.describe("Blazor bridge", () => {
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: true, selection: true, drawn: false, deleteRequested: false, wheelZoom: false }).zoomBy(1.25);
+        { regions: true, selection: true, drawn: false, deleteRequested: false,
+          wheelZoom: false, password: false }).zoomBy(1.25);
     });
     await viewer.open("letter");
 
@@ -654,7 +658,8 @@ test.describe("Blazor bridge", () => {
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: true, selection: true, drawn: false, deleteRequested: false, wheelZoom: false }).setRotation(45);
+        { regions: true, selection: true, drawn: false, deleteRequested: false,
+          wheelZoom: false, password: false }).setRotation(45);
     });
 
     await expect.poll(errors).toHaveLength(1);
@@ -669,7 +674,7 @@ test.describe("Blazor bridge commands", () => {
     const state = await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       const bridge = attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false });
+        { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false, password: false });
       await bridge.goToPage(2);
       return element.querySelector<HTMLElement>(".tb-pdf-page")!.dataset;
     });
@@ -687,7 +692,8 @@ test.describe("Blazor bridge commands", () => {
     const before = await calls();
     await page.evaluate(() => {
       (window as unknown as RecordingWindow).bridge
-        .subscribe({ regions: true, selection: false, drawn: false, deleteRequested: false, wheelZoom: false });
+        .subscribe({ regions: true, selection: false, drawn: false, deleteRequested: false,
+          wheelZoom: false, password: false });
     });
     await viewer.drag({ x: from.x + 10, y: from.y }, { x: from.x + 20, y: from.y });
 
@@ -701,7 +707,7 @@ test.describe("Blazor bridge commands", () => {
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false })
+        { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false, password: false })
         .rotateBy(90);
     });
 
@@ -714,7 +720,7 @@ test.describe("Blazor bridge commands", () => {
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
       attach(element, { invokeMethodAsync: () => Promise.resolve() }, {},
-        { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false })
+        { regions: false, selection: false, drawn: false, deleteRequested: false, wheelZoom: false, password: false })
         .configure({ regionHitArea: "border" });
     });
 
@@ -743,7 +749,7 @@ async function attachWaitingOnDrawnHandler(viewer: Viewer) {
       },
     };
     waiting.bridge = attach(element, dotNet, {},
-      { regions: true, selection: false, drawn: true, deleteRequested: false, wheelZoom: false });
+      { regions: true, selection: false, drawn: true, deleteRequested: false, wheelZoom: false, password: false });
   });
   return () => viewer.page.evaluate(() => (window as unknown as WaitingWindow).dotNetCalls);
 }
@@ -872,6 +878,76 @@ test.describe("wheel zoom that .NET counts", () => {
       expect(wheelCalls).toEqual(wheelZoom ? ["NotifyWheelZoom"] : []);
     });
   }
+
+  test("password_ShouldAskDotNetAndOpenWithItsAnswer_WhenADocumentNeedsOne", async ({ page }) => {
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    const calls = await attachRecording(viewer, { regions: false, selection: false, password: true });
+
+    await viewer.host.evaluate((element: PdfViewerElement, url) => void element.open({ kind: "url", url }),
+      fixtureUrl("encrypted-user"));
+    await expect.poll(calls).toContainEqual(["NotifyPasswordRequired", { incorrect: false }]);
+    await page.evaluate(() => (window as unknown as RecordingWindow).bridge.submitPassword("user"));
+
+    await expect(viewer.host).toHaveAttribute("data-document-state", "ready");
+  });
+
+  test("password_ShouldFailTheDocument_WhenTheQuestionNeverReachesDotNet", async ({ page }) => {
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    await viewer.host.evaluate(async (element: PdfViewerElement) => {
+      const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
+      // As when the app's OnPasswordRequired handler throws.
+      const dotNet = {
+        invokeMethodAsync: (method: unknown) =>
+          method === "NotifyPasswordRequired" ? Promise.reject(new Error("The handler failed.")) : Promise.resolve(),
+      };
+      attach(element, dotNet, {}, { regions: false, selection: false, drawn: false, deleteRequested: false,
+        wheelZoom: false, password: true });
+    });
+
+    await viewer.host.evaluate((element: PdfViewerElement, url) => void element.open({ kind: "url", url }),
+      fixtureUrl("encrypted-user"));
+
+    await expect(viewer.host).toHaveAttribute("data-error-code", "password-required");
+  });
+
+  test("password_ShouldFailTheDocumentWithoutAsking_WhenDotNetStopsAskingWhileItOpens", async ({ page }) => {
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    const calls = await attachRecording(viewer, { regions: false, selection: false, password: true });
+    // Held back, so .NET stops asking after the open has started and before the document asks for its password.
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => release = resolve);
+    await page.route("**/encrypted-user.pdf", async (route) => {
+      await released;
+      await route.continue();
+    });
+    const requested = page.waitForRequest("**/encrypted-user.pdf");
+
+    await viewer.host.evaluate((element: PdfViewerElement, url) => void element.open({ kind: "url", url }),
+      fixtureUrl("encrypted-user"));
+    await requested;
+    await page.evaluate(() => (window as unknown as RecordingWindow).bridge.subscribe({ regions: false,
+      selection: false, drawn: false, deleteRequested: false, wheelZoom: false, password: false }));
+    release();
+
+    await expect(viewer.host).toHaveAttribute("data-error-code", "password-required");
+    expect((await calls()).map(([method]) => method)).not.toContain("NotifyPasswordRequired");
+  });
+
+  test("password_ShouldFailTheDocument_WhenDotNetCancels", async ({ page }) => {
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    const calls = await attachRecording(viewer, { regions: false, selection: false, password: true });
+
+    await viewer.host.evaluate((element: PdfViewerElement, url) => void element.open({ kind: "url", url }),
+      fixtureUrl("encrypted-user"));
+    await expect.poll(calls).toContainEqual(["NotifyPasswordRequired", { incorrect: false }]);
+    await page.evaluate(() => (window as unknown as RecordingWindow).bridge.cancelPassword());
+
+    await expect(viewer.host).toHaveAttribute("data-error-code", "password-required");
+  });
 
   test("print_ShouldResolveAndReportTheFailure_WhenItFails", async ({ page }) => {
     const viewer = new Viewer(page);

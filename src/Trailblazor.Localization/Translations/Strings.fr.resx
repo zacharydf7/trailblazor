@@ -1139,6 +1139,21 @@
   <data name="PdfViewer.Print" xml:space="preserve">
     <value>Imprimer</value>
   </data>
+  <data name="PdfViewer.PasswordTitle" xml:space="preserve">
+    <value>Mot de passe requis</value>
+  </data>
+  <data name="PdfViewer.PasswordDescription" xml:space="preserve">
+    <value>Ce document est protégé. Saisissez son mot de passe pour l'ouvrir.</value>
+  </data>
+  <data name="PdfViewer.Password" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="PdfViewer.PasswordIncorrect" xml:space="preserve">
+    <value>Ce mot de passe est incorrect.</value>
+  </data>
+  <data name="PdfViewer.PasswordSubmit" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Correspondance</value>
   </data>

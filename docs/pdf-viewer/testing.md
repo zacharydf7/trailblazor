@@ -83,6 +83,10 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
 - **Opening another document.** Until the new document starts loading, the old one still counts as open, so first wait
   on something only the new document has, such as its `data-page-count`, or else pass `WaitForReadyAsync` a page the
   old document doesn't have mounted.
+- **Protected documents.** `WaitForReadyAsync` waits until the document opens, so answer the prompt first:
+  `var prompt = page.Tb().Dialog("Password needed");`,
+  `await prompt.Element.Tb().TextField("Password").EnterAsync("secret");` and `await prompt.ChooseAsync("Open");`,
+  then wait.
 - **Search.** Start it as your application does, through its own controls and `PdfViewerController.SearchAsync`,
   inside `RunAndWaitForSearchAsync`, which returns the result once the viewer has reported it. Then assert on
   `viewer.CurrentMatch` if you need the highlight. The viewer turns or scrolls to the current match even when it's on a
@@ -131,6 +135,10 @@ Assert.Single(page.Instance.Regions);
   and what the toolbar asked for, such as `DownloadAsync`, `PrintAsync` and `ChooseFile`.
 - **Zoom.** The controller's zoom methods change the fake's zoom, between 10% and 1000%, and report it through
   `OnZoomChanged` and `PdfViewerController.Zoom`. A fit mode works out to `FitZoom`, 1 unless a test sets another.
+- **Passwords.** `SimulatePasswordRequiredAsync` asks for the opening document's password, as a protected file does,
+  and passing `true` says the last one was wrong. `Commands` records the component's answer, `SubmitPasswordAsync`
+  with the password or `CancelPasswordAsync`. Finish with `LoadDocumentAsync`, or
+  `FailDocumentAsync(PdfErrorCode.PasswordRequired)` for a password that's given up.
 - **Pages.** `Pages` lists the page groups the viewer has, each with its accessible name, such as "Page 3 of 12", and
   whether it's mounted. In the continuous layout, the fake counts the current page and the pages on either side of it
   as mounted, and the user can act only on regions there. The fake's `SimulateScrollToPageAsync` scrolls another page

@@ -107,6 +107,30 @@ public sealed record PdfViewerLabels
     /// <summary>Names the button that prints the document. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerPrint"/>.</summary>
     public string? Print { get; init; }
+
+    /// <summary>Titles the password prompt. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPasswordTitle"/>.</summary>
+    public string? PasswordTitle { get; init; }
+
+    /// <summary>Explains the password prompt. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPasswordDescription"/>.</summary>
+    public string? PasswordDescription { get; init; }
+
+    /// <summary>Names the password field. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPassword"/>.</summary>
+    public string? Password { get; init; }
+
+    /// <summary>Says the password was wrong. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPasswordIncorrect"/>.</summary>
+    public string? PasswordIncorrect { get; init; }
+
+    /// <summary>Names the button that tries the password. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPasswordSubmit"/>.</summary>
+    public string? PasswordSubmit { get; init; }
+
+    /// <summary>Names the button that gives up the password prompt. Leave it null for the app's text for
+    /// <see cref="TbStrings.DialogCancel"/>.</summary>
+    public string? PasswordCancel { get; init; }
 }
 
 /// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>

@@ -1016,6 +1016,21 @@
   <data name="PdfViewer.Print" xml:space="preserve">
     <value>Afdrukken</value>
   </data>
+  <data name="PdfViewer.PasswordTitle" xml:space="preserve">
+    <value>Wachtwoord vereist</value>
+  </data>
+  <data name="PdfViewer.PasswordDescription" xml:space="preserve">
+    <value>Dit document is beveiligd. Voer het wachtwoord in om het te openen.</value>
+  </data>
+  <data name="PdfViewer.Password" xml:space="preserve">
+    <value>Wachtwoord</value>
+  </data>
+  <data name="PdfViewer.PasswordIncorrect" xml:space="preserve">
+    <value>Dat wachtwoord klopt niet.</value>
+  </data>
+  <data name="PdfViewer.PasswordSubmit" xml:space="preserve">
+    <value>Openen</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Overeenkomst</value>
   </data>

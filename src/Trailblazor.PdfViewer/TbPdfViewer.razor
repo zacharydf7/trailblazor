@@ -83,6 +83,27 @@
                       Disabled="@(shortcut.NeedsDocument && !ActiveController.IsDocumentOpen)" OnPress="shortcut.Run" />
         }
     }
+    @if (_passwordPrompt is { } prompt)
+    {
+        <TbDialog Open OpenChanged="PasswordPromptOpenChanged" Size="DialogSize.Small"
+                  Title="@Text(Labels.PasswordTitle, TbStrings.PdfViewerPasswordTitle)">
+            <form class="tb-pdf-password" data-part="password" @onsubmit="SubmitPasswordAsync"
+                  @onsubmit:preventDefault>
+                <TbDialogDescription>@Text(Labels.PasswordDescription, TbStrings.PdfViewerPasswordDescription)</TbDialogDescription>
+                <TbTextField Label="@Text(Labels.Password, TbStrings.PdfViewerPassword)" Type="TextFieldType.Password"
+                             @bind-Value="_password" UpdateOnInput AutoFocus
+                             Error="@(prompt.Incorrect ? Text(Labels.PasswordIncorrect, TbStrings.PdfViewerPasswordIncorrect) : null)" />
+                <TbDialogActions>
+                    <TbButton Variant="Variant.Outlined" OnClick="CancelPasswordAsync">
+                        @Text(Labels.PasswordCancel, TbStrings.DialogCancel)
+                    </TbButton>
+                    <TbButton Type="ButtonType.Submit">
+                        @Text(Labels.PasswordSubmit, TbStrings.PdfViewerPasswordSubmit)
+                    </TbButton>
+                </TbDialogActions>
+            </form>
+        </TbDialog>
+    }
     @* Blazor renders only this empty element. Everything inside it belongs to the viewer's JavaScript. *@
     <tb-pdf-viewer @ref="_host"></tb-pdf-viewer>
 </div>

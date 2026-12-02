@@ -422,8 +422,8 @@ public sealed partial class FakePdfViewer : IViewerBackend
     });
 
     /// <summary>
-    /// Reports a zoom with Ctrl and the wheel, as the browser does once the wheel rests. The fake keeps no zoom of its
-    /// own, so this only tells the component, which counts it under a <c>TelemetryName</c>. Throws while
+    /// Reports a zoom with Ctrl and the wheel, as the browser does once the wheel rests. It only tells the component,
+    /// which counts it under a <c>TelemetryName</c>, and leaves the fake's zoom as it is. Throws while
     /// <see cref="PdfViewerOptions.WheelZoom"/> is off, since the wheel then doesn't zoom.
     /// </summary>
     public Task SimulateWheelZoomAsync() => ActAsync(notifications =>
@@ -438,6 +438,25 @@ public sealed partial class FakePdfViewer : IViewerBackend
             notifications.NotifyWheelZoom();
         }
         return Task.CompletedTask;
+    });
+
+    /// <summary>
+    /// Asks for the opening document's password, as the browser does for a protected file, and completes when the
+    /// component has handled that. Pass true for a password that was wrong. The component answers through
+    /// <see cref="PdfViewerController.SubmitPasswordAsync"/> or <see cref="PdfViewerController.CancelPasswordAsync"/>,
+    /// which <see cref="Commands"/> records. Throws when the component has no prompt and no
+    /// <c>OnPasswordRequired</c> handler, since the browser then fails such a document without asking; simulate that
+    /// with <see cref="FailDocumentAsync"/> instead.
+    /// </summary>
+    public Task SimulatePasswordRequiredAsync(bool incorrect = false) => ActAsync(async notifications =>
+    {
+        RequireOpening();
+        if (!_subscriptions.Password)
+        {
+            throw new InvalidOperationException("The component doesn't ask for passwords: it has no password prompt "
+                + "and no OnPasswordRequired handler.");
+        }
+        await notifications.NotifyPasswordRequired(new PasswordRequiredArgs(incorrect));
     });
 
     /// <summary>
@@ -543,6 +562,11 @@ public sealed partial class FakePdfViewer : IViewerBackend
         Record(nameof(PdfViewerController.DownloadAsync), fileName);
 
     Task IViewerBackend.PrintAsync(CancellationToken cancellationToken) => Record(nameof(PdfViewerController.PrintAsync));
+
+    Task IViewerBackend.SubmitPasswordAsync(string password) =>
+        Record(nameof(PdfViewerController.SubmitPasswordAsync), password);
+
+    Task IViewerBackend.CancelPasswordAsync() => Record(nameof(PdfViewerController.CancelPasswordAsync));
 
     Task IViewerBackend.ChooseFileAsync(ElementReference input) => Record("ChooseFile");
 
