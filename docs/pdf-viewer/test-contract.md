@@ -228,7 +228,9 @@ those drawn. Closing the document discards its drafts.
 
 The rectangle that follows the pointer during a draw is `.tb-pdf-draft[data-draft="true"]`. It has no ID, and it's gone
 when the pointer is released. `startKeyboardDraw()` on the element shows the same rectangle for drawing from the
-keyboard, and returns whether it started; it's gone once Enter keeps it or the drawing is canceled.
+keyboard, and returns whether it started; it's gone once Enter keeps it or the drawing is canceled. After a click
+with the draw tool, it shows from that click's point to the pointer until a second click draws it or Escape lets it
+go.
 
 ## Page space
 
@@ -265,7 +267,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 | `tb-pdf-page-change` | `{ page }`, when the current page changes, whether a page turn or the user's scrolling changed it |
 | `tb-pdf-region-drawn` | `{ region }`, the region the user finished drawing, with the draw tool's defaults applied. It's raised before the region is added, and it can be canceled. Unless a listener calls `preventDefault()`, the region is added at once and `tb-pdf-regions-changed` follows. A listener that cancels it keeps the region as a draft, and commits or discards it later |
 | `tb-pdf-delete-requested` | `{ region }`, the region the user pressed Delete on. It can be canceled. Unless a listener calls `preventDefault()`, the region is removed at once and `tb-pdf-regions-changed` follows. A listener that cancels it decides for itself, and removes the region if it agrees. The Blazor component cancels it whenever `OnDeleteRequested` has a handler. A locked region raises nothing |
-| `tb-pdf-regions-changed` | `{ sequence, origin, added, updated, removed }`, where `origin` is `user` or `api`. One event reports one change, however many regions it touched. `added` and `removed` list regions, the removed ones as they were. `updated` lists `{ region, previous, gesture }`, where `previous` is the region before the change. `gesture` is set when the user changed the rectangle: `move` for dragging the region, `resize` for dragging a handle or a run of arrow keys with the move modifier and Shift, `nudge` for a run of arrow keys with the move modifier or a call to `moveRegionBy` |
+| `tb-pdf-regions-changed` | `{ sequence, origin, added, updated, removed }`, where `origin` is `user` or `api`. One event reports one change, however many regions it touched. `added` and `removed` list regions, the removed ones as they were. `updated` lists `{ region, previous, gesture }`, where `previous` is the region before the change. `gesture` is set when the user changed the rectangle: `move` for dragging the region or putting it down with a click, `resize` for dragging a handle, putting one down with a click, or a run of arrow keys with the move modifier and Shift, `nudge` for a run of arrow keys with the move modifier or a call to `moveRegionBy` |
 | `tb-pdf-selection-change` | `{ sequence, origin, ids, primaryId }`. `ids` has every selected region in the order selected, and `primaryId` is the last of them, or `null` |
 | `tb-pdf-search-change` | `{ query, index, total, page }`, when a search has counted its matches, after each move to the next or previous match, even when there's one match or none, and when the search ends, with an empty `query`, `0` for `index` and `total`, and a `null` `page` |
 | `tb-pdf-wheel-zoom` | `{ zoom }`, once a zoom with Ctrl and the wheel has rested for 300 ms, with the zoom it ended at |
@@ -277,6 +279,11 @@ selection, so it tells which of two events is newer.
 
 ## Writing tests
 
+- **Clicks pick things up.** A click without a drag, which may move up to 2 page units, on a selected region or one of
+  its handles picks it up, and with the draw tool a click on the page sets a rectangle's first corner. What it picked
+  up follows the pointer, but `data-page-rect` stays as it was and no event is raised until the release of the next
+  press on the same page puts it down. Escape, a press outside the pages, on another page or, for a carried region, on
+  another region, a turn of the pages, or a key the viewer acts on lets it go.
 - **Don't retry.** The viewer's own suites run without test-level retries, and yours can too if they wait on the
   attributes above.
 - **Bring a page in before acting on it.** In the continuous layout, a page far from the view has no canvas, text or
@@ -297,7 +304,7 @@ selection, so it tells which of two events is newer.
 - **Use the real mouse.** Don't use Playwright's `force: true`. A click that can't reach a region is a real defect.
 - **Press an edge when regions use the border hit area.** The center of an unselected region doesn't catch the pointer,
   so Playwright's `click()` on its locator reports it as covered. Press near its edge, or, with the select tool, select
-  it first.
+  it first. A further click on a selected region picks it up, though; see Clicks pick things up, above.
 - **Read positions from the page.** Don't hard-code pixel coordinates, because they break at the first change of page
   size, zoom or viewport. For .NET, `Trailblazor.PdfViewer.Testing.Playwright` does this for you; see the [testing
   guide](testing.md).

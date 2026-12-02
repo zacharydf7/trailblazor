@@ -9941,3 +9941,4 @@ const Trailblazor.TbStrings.PdfViewerKeyboardDraw = "PdfViewer.KeyboardDraw" -> 
 const Trailblazor.TbStrings.PdfViewerNewRegion = "PdfViewer.NewRegion" -> string!
 const Trailblazor.TbStrings.PdfViewerKeyboardDrawCanceled = "PdfViewer.KeyboardDrawCanceled" -> string!
 const Trailblazor.TbStrings.PdfViewerKeyboardDrawKept = "PdfViewer.KeyboardDrawKept" -> string!
+const Trailblazor.TbStrings.PdfViewerPlacing = "PdfViewer.Placing" -> string!

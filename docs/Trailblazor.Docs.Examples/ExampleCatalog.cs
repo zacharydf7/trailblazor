@@ -3159,6 +3159,9 @@ public static class ExampleCatalog
                     + "gesture ends.\n"
                     + "- `@bind-SelectedRegionId` follows the selection.\n"
                     + "- `PdfViewerController.SetToolAsync` switches between selecting and drawing.\n"
+                    + "- Without dragging, click a selected region, or one of its handles, and then click where it "
+                    + "goes: the spot you clicked on it moves to where you click next. With the draw tool, click "
+                    + "one corner and then the opposite one. A double-click on a region that isn't selected picks it up too.\n"
                     + "- With the draw tool chosen, D in the viewer, or `PdfViewerController.StartKeyboardDrawAsync`, "
                     + "draws from the keyboard: a rectangle appears in the middle of the page's visible part, arrow "
                     + "keys move it, Shift with them resizes it, and Enter keeps it as a drawn region.\n"
@@ -3364,8 +3367,8 @@ public static class ExampleCatalog
                     { When = "With KeyboardEditing on, as by default" },
                 new(["Delete"], "Deletes the focused region, or asks the app through `OnDeleteRequested`.")
                     { When = "With KeyboardEditing on, as by default" },
-                new(["Escape"], "Clears the selection, or cancels a drag or a drawing.")
-                    { When = "With KeyboardEditing on, as by default" },
+                new(["Escape"], "Clears the selection.") { When = "With KeyboardEditing on, as by default" },
+                new(["Escape"], "Cancels a drag or a drawing, or lets go of what a click picked up."),
                 new(["Ctrl+Wheel"], "Zooms around the pointer, unless `WheelZoom` is off."),
                 new(["N", "P"], "Goes to the next or previous page. These and the shortcuts below are defaults that "
                     + "`Shortcuts` can change; see Keyboard shortcuts.")
@@ -3427,6 +3430,9 @@ public static class ExampleCatalog
                     + "on it.",
                 "It also announces a search's result, such as \"4 of 17\" or \"No matches\", and where a key moved "
                     + "or resized a region.",
+                "A click that picks up a region, a handle or a rectangle's first corner announces \"Click where it "
+                    + "goes, or press Escape to cancel.\" Putting it down, and letting it go, announce nothing. "
+                    + "`Labels.Placing` rewords it.",
                 "Drawing from the keyboard announces how to draw, such as \"Drawing a region on page 1. Arrow keys "
                     + "move it ...\", then where each key moved or resized the \"New region\", and at the end "
                     + "\"Region drawn\" or \"Drawing canceled\". `Labels.KeyboardDraw`, `NewRegion`, "
@@ -3447,8 +3453,11 @@ public static class ExampleCatalog
                     + "selection in `aria-selected`.",
                 "Regions can be drawn from the keyboard: with the draw tool chosen, D or `StartKeyboardDrawAsync` "
                     + "places a rectangle in the middle of the current page's visible part, the arrow keys move and "
-                    + "resize it, and each step is announced. Drawing, moving and resizing all have keyboard "
-                    + "alternatives, but none has the single-pointer alternative that WCAG 2.5.7 asks for (#917).",
+                    + "resize it, and each step is announced.",
+                "Drawing, moving and resizing each work with single clicks too, as WCAG 2.5.7 asks: with the draw "
+                    + "tool, click one corner and then the other; click a selected region, or one of its handles, then "
+                    + "click where it goes. The click that picks something up is announced, and Escape, or a press "
+                    + "outside the pages, lets it go.",
                 "A document's links are real links, which screen readers list and Tab reaches, with a focus ring.",
                 "A note's text shows on hover or focus, stays while the pointer moves onto it, and hides with "
                     + "Escape (WCAG 1.4.13). Pressing the note keeps its text open, for touch screens.",
@@ -3560,6 +3569,9 @@ public static class ExampleCatalog
                 "When your handler throws, such as an `OnDocumentLoaded` that fails, the fake's call throws that "
                     + "exception, so the test fails where it made the call. In the browser, it goes to the nearest "
                     + "`ErrorBoundary`.",
+                "In a browser, a click on a selected region, or on a handle, picks it up, the next click on the page "
+                    + "puts it down, and Escape lets it go. The bUnit fake doesn't model this, so use `SimulateEditAsync` "
+                    + "there.",
                 "In bUnit, D or `StartKeyboardDrawAsync` adds a `StartKeyboardDrawAsync` entry to "
                     + "`FakePdfViewer.Commands` and draws nothing; use `SimulateDrawAsync` for the drawn region.",
                 "In a browser test, draw from the keyboard by focusing the viewer and pressing D, then arrow keys "

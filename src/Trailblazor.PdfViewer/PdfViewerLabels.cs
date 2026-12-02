@@ -184,9 +184,15 @@ public sealed record PdfViewerLabels
     /// <summary>Announces that a region drawn from the keyboard was kept. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerKeyboardDrawKept"/>.</summary>
     public string? KeyboardDrawKept { get; init; }
+
+    /// <summary>Announces that a click picked up a region, one of its handles or a rectangle's first corner, to put
+    /// down with the next click. Leave it null for the app's text for <see cref="TbStrings.PdfViewerPlacing"/>.
+    /// </summary>
+    public string? Placing { get; init; }
 }
 
 /// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>
 internal sealed record ViewerLabelTexts(string Viewer, string Page, string Regions, string Region, string RegionMoved,
     string RegionResized, string SearchResult, string NoMatches, string Link, string PageLink, string Note,
-    string NoteBy, string KeyboardDraw, string NewRegion, string KeyboardDrawCanceled, string KeyboardDrawKept);
+    string NoteBy, string KeyboardDraw, string NewRegion, string KeyboardDrawCanceled, string KeyboardDrawKept,
+    string Placing);

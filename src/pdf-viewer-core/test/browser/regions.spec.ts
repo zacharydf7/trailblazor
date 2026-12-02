@@ -48,14 +48,16 @@ test.describe("drawing", () => {
     expect((await events()).map(({ origin }) => origin)).toEqual(["user"]);
   });
 
-  test("drawRect_ShouldIgnoreClick_WhenPointerDoesNotMoveFarEnough", async ({ page }) => {
+  test("drawRect_ShouldDrawNothing_WhenPointerDoesNotMoveFarEnough", async ({ page }) => {
     const viewer = await openViewer(page);
     await viewer.setTool("draw-rect");
     const point = await viewer.pagePoint(0.5, 0.5);
 
     await viewer.drag(point, point);
 
-    await expect(page.locator("[data-region-id]")).toHaveCount(0);
+    // The click's point is the first corner of a rectangle drawn with clicks, which Escape lets go.
+    await expect(page.locator("[data-region-id], [data-draft-id]")).toHaveCount(0);
+    await page.keyboard.press("Escape");
     await expect(page.locator("[data-draft]")).toHaveCount(0);
   });
 

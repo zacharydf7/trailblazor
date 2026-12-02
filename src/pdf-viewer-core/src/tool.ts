@@ -119,6 +119,17 @@ export interface Tool {
   pointerUp(input: PointerInput): void;
   /** Ends any gesture without changing anything. Returns whether one was under way. */
   cancel(): boolean;
+  /**
+   * Whether a click without a drag left something carried, for users who can't drag: a region or handle to place, or
+   * a rectangle's first corner. The pointer's moves then go to pointerMove without a press, and the release of the
+   * next press on the same page puts it down.
+   */
+  readonly carrying?: boolean;
+  /**
+   * Drops the press under way, as when the browser takes the pointer to scroll, and keeps what a click carries.
+   * Returns whether something is still carried; when nothing was, the controller cancels the gesture as usual.
+   */
+  cancelPress?(): boolean;
   /** Called when a region takes focus. */
   focus?(id: string): void;
   /**
@@ -131,6 +142,9 @@ export interface Tool {
   /** Ends a run of keys that moved or resized a region, which the store then gets as one change. */
   endKeyEdit?(): void;
 }
+
+/** How far, in page units each way, a press can move and still count as a click, as a wobbling hand or a tap does. */
+export const clickTolerance = 2;
 
 /** The smallest width and height a resize leaves, in page units. */
 export const minimumResizeSize = 1;

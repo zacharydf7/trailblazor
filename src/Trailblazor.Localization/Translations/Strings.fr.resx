@@ -1193,6 +1193,9 @@
   <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
     <value>Zone dessinée</value>
   </data>
+  <data name="PdfViewer.Placing" xml:space="preserve">
+    <value>Cliquez là où il doit aller, ou appuyez sur Échap pour annuler.</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Correspondance</value>
   </data>

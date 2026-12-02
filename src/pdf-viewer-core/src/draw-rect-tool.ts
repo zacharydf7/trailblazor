@@ -7,10 +7,15 @@ import type { RegionStore } from "./region-store.js";
 import { SelectTool } from "./select-tool.js";
 import type { DrawDefaults, RegionKeyPress, PointerInput, PointerPress, Preview, PressResult, Tool, ToolContext,
   ToolPresentation } from "./tool.js";
-import { finalRect } from "./tool.js";
+import { clickTolerance, finalRect } from "./tool.js";
 
 /** The smallest width and height a drawn rectangle can have, in page units, so a click doesn't make one. */
-const minimumDrawSize = 2;
+const minimumDrawSize = clickTolerance;
+
+/** Whether a rectangle is too small to draw, as a click's is. */
+function tooSmall({ width, height }: Rect): boolean {
+  return width < minimumDrawSize || height < minimumDrawSize;
+}
 
 /** What a key did to a rectangle drawn from the keyboard. */
 export type KeyDrawStep = "moved" | "resized" | "kept" | "canceled";
@@ -32,7 +37,11 @@ export class DrawRectTool implements Tool {
   readonly #keys: KeyEditor;
   /** Handles presses on regions. */
   readonly #select: SelectTool;
-  #draw: { page: number; start: Point; current: Point } | undefined;
+  /**
+   * A rectangle being drawn by a drag or, for users who can't drag, from the first corner a click left (carried is
+   * true). While the next press is under way, that corner is kept in corner.
+   */
+  #draw: { page: number; start: Point; current: Point; carried: boolean; corner?: Point } | undefined;
   /** A rectangle drawn from the keyboard, until Enter keeps it or it's canceled. */
   #keyDraw: { page: number; rect: Rect } | undefined;
 
@@ -51,15 +60,32 @@ export class DrawRectTool implements Tool {
     return { pointer: drawOverRegions ? "page" : "regions-and-page", focusable: true, handles: false, readOnly: false };
   }
 
+  get carrying(): boolean {
+    return this.#draw?.carried === true || this.#draw?.corner !== undefined || this.#select.carrying;
+  }
+
   pointerDown(input: PointerPress): PressResult {
-    if (input.target !== undefined && !this.#context.options.drawOverRegions) {
+    const corner = this.#draw?.carried ? this.#draw.start : undefined;
+    if (corner === undefined
+      && ((input.target !== undefined && !this.#context.options.drawOverRegions) || this.#select.carrying)) {
       return this.#select.pointerDown(input);
     }
     const { page, geometry, point } = input;
     const start = clampPoint(geometry, point);
-    this.#draw = { page, start, current: start };
+    // After a click, a press that ends as a click puts the opposite corner there, and one that drags draws its own.
+    this.#draw = { page, start, current: start, carried: false, corner };
     this.#showDraft();
     return { gesture: true };
+  }
+
+  cancelPress(): boolean {
+    const corner = this.#draw?.corner;
+    if (corner === undefined) {
+      return this.#select.cancelPress();
+    }
+    this.#draw = { page: this.#draw!.page, start: corner, current: corner, carried: true };
+    this.#showDraft();
+    return true;
   }
 
   pointerMove(input: PointerInput): void {
@@ -77,16 +103,20 @@ export class DrawRectTool implements Tool {
       this.#select.pointerUp(input);
       return;
     }
-    const { geometry, point } = input;
-    this.#draw = undefined;
-    this.#show(undefined);
-    const rect = rectFromCorners(draw.start, clampPoint(geometry, point));
-    if (rect.width < minimumDrawSize || rect.height < minimumDrawSize) {
+    const end = clampPoint(input.geometry, input.point);
+    if (draw.corner === undefined && tooSmall(rectFromCorners(draw.start, end))) {
+      // A click clears the selection, and leaves its point as the first corner for the next click.
       this.#store.select([], "user");
+      draw.carried = true;
       return;
     }
-    const final = finalRect(geometry, rect, this.#context.options.roundCoordinates);
-    this.#store.addDraft({ id: newRegionId(), page: draw.page, rect: final, ...this.#defaults });
+    this.#draw = undefined;
+    this.#show(undefined);
+    const rect = this.#pressRect(draw, end);
+    if (!tooSmall(rect)) {
+      const final = finalRect(input.geometry, rect, this.#context.options.roundCoordinates);
+      this.#store.addDraft({ id: newRegionId(), page: draw.page, rect: final, ...this.#defaults });
+    }
   }
 
   cancel(): boolean {
@@ -114,7 +144,8 @@ export class DrawRectTool implements Tool {
   /**
    * A key while drawing from the keyboard. Arrow keys move the rectangle as they move a region with the move modifier
    * held, whether keyboard editing is on or not, and Shift with them resizes it. Enter keeps it, as releasing the
-   * pointer keeps a drawn one, and Escape cancels it. Returns what the key did, with the rectangle, or undefined for any other key.
+   * pointer keeps a drawn one, and Escape cancels it. Returns what the key did, with the rectangle, or undefined for
+   * any other key.
    */
   keyDrawKey(press: KeyPress, geometry: PageGeometry): { step: KeyDrawStep; rect: Rect } | undefined {
     const draw = this.#keyDraw;
@@ -158,9 +189,16 @@ export class DrawRectTool implements Tool {
     this.#keys.regionsChanged();
   }
 
+  /** Shows the rectangle from the first corner a click left, if any, until the press drags; then the drag's. */
   #showDraft(): void {
-    const { page, start, current } = this.#draw!;
-    this.#show({ kind: "draft", page, rect: rectFromCorners(start, current), defaults: this.#defaults });
+    const draw = this.#draw!;
+    this.#show({ kind: "draft", page: draw.page, rect: this.#pressRect(draw, draw.current), defaults: this.#defaults });
+  }
+
+  /** The rectangle a press makes: from the first corner a click left while the press is a click, else its own. */
+  #pressRect({ start, corner }: { start: Point; corner?: Point }, point: Point): Rect {
+    const dragged = rectFromCorners(start, point);
+    return corner !== undefined && tooSmall(dragged) ? rectFromCorners(corner, point) : dragged;
   }
 
   #showKeyDraft(): void {

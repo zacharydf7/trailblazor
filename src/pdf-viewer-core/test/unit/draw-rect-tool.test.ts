@@ -80,7 +80,8 @@ describe("drawing", () => {
       tool.pointerUp(at(100 + width, 200 + height));
 
       expect(record.drafts).toEqual([]);
-      expect(record.shown.at(-1)).toBeUndefined();
+      // It's the first corner of a rectangle drawn with clicks.
+      expect(tool.carrying).toBe(true);
     });
 
   it("pointerUp_ShouldLeaveDraft_WhenRectangleIsExactlyTwoUnitsWideAndHigh", () => {
@@ -354,5 +355,59 @@ describe("keyboard", () => {
     tool.endKeyEdit();
 
     expect(record.updated).toEqual([]);
+  });
+});
+
+describe("drawing with clicks", () => {
+  /** A click: a press and a release at one point. */
+  function click(tool: DrawRectTool, x: number, y: number): void {
+    tool.pointerDown(press(x, y));
+    tool.pointerUp(at(x, y));
+  }
+
+  it("pointerUp_ShouldDrawFromTheFirstCorner_WhenTheOppositeCornerIsClicked", () => {
+    const { tool, record } = setup();
+
+    click(tool, 100, 200);
+    tool.pointerMove(at(300, 260));
+    const shownWhileCarried = record.shown.at(-1);
+    click(tool, 300, 260);
+
+    expect(shownWhileCarried).toMatchObject({ kind: "draft", rect: { x: 100, y: 200, width: 200, height: 60 } });
+    expect(record.drafts.map(({ rect }) => rect)).toEqual([{ x: 100, y: 200, width: 200, height: 60 }]);
+    expect(tool.carrying).toBe(false);
+  });
+
+  it("pointerUp_ShouldDrawTheDragsOwnRectangle_WhenThePressAfterAClickDrags", () => {
+    const { tool, record } = setup();
+
+    click(tool, 100, 200);
+    tool.pointerDown(press(400, 500));
+    tool.pointerMove(at(450, 560));
+    tool.pointerUp(at(450, 560));
+
+    expect(record.drafts.map(({ rect }) => rect)).toEqual([{ x: 400, y: 500, width: 50, height: 60 }]);
+  });
+
+  it("cancelPress_ShouldKeepTheFirstCorner_WhenThePressAfterAClickIsDropped", () => {
+    const { tool, record } = setup();
+    click(tool, 100, 200);
+    tool.pointerDown(press(300, 260));
+
+    expect(tool.cancelPress()).toBe(true);
+    click(tool, 200, 300);
+
+    expect(record.drafts.map(({ rect }) => rect)).toEqual([{ x: 100, y: 200, width: 100, height: 100 }]);
+  });
+
+  it("cancel_ShouldLetTheFirstCornerGo_WhenCalled", () => {
+    const { tool, record } = setup();
+    click(tool, 100, 200);
+
+    expect(tool.cancel()).toBe(true);
+    click(tool, 300, 260);
+
+    expect(record.drafts).toEqual([]);
+    expect(tool.carrying).toBe(true);
   });
 });

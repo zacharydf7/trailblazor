@@ -36,6 +36,10 @@ export class InteractionController {
   #scopeListener: AbortController | undefined;
   /** What removes the window listeners that end a run of keys that moved or resized a region. */
   #keyEditListener: AbortController | undefined;
+  /** What a click left carried: its page, and what removes the listeners that follow the pointer for it. */
+  #carry: { page: InteractivePage; listener: AbortController } | undefined;
+  /** Tells screen reader users that a click picked something up, to put down with the next press. */
+  readonly #announcePlacing: () => void;
   /** A rectangle drawn from the keyboard: its page, what removes its listeners, and what cancels it. */
   #keyDraw: { page: InteractivePage; listener: AbortController; cancel: () => void } | undefined;
 
@@ -44,15 +48,22 @@ export class InteractionController {
    * key calls announceEdit.
    */
   constructor(root: HTMLElement, store: RegionStore, options: ToolOptions,
-    { requestDelete, announceEdit }: Pick<ToolContext, "requestDelete" | "announceEdit">) {
+    { requestDelete, announceEdit, announcePlacing }: Pick<ToolContext, "requestDelete" | "announceEdit">
+      & { announcePlacing: () => void }) {
     this.#root = root;
+    this.#announcePlacing = announcePlacing;
     this.#context = { store, show: (preview) => this.#show(preview), options, requestDelete, announceEdit };
     root.addEventListener("pointerdown", (event) => this.#onPointerDown(event));
     root.addEventListener("pointermove", (event) => this.#onPointerMove(event));
     root.addEventListener("pointerup", (event) => this.#onPointerUp(event));
     root.addEventListener("pointercancel", (event) => {
       if (this.#gestureOf(event) !== undefined) {
-        this.#cancelGesture();
+        // The browser took the pointer, as for a scroll; a carried region or corner stays carried.
+        if (this.#tool?.cancelPress?.()) {
+          this.#endGesture();
+        } else {
+          this.#cancelGesture();
+        }
       }
     });
     root.addEventListener("keydown", (event) => this.#onKeyDown(event));
@@ -178,7 +189,7 @@ export class InteractionController {
 
   /** Stops taking input for a page, ending any gesture on it. */
   detach(page: InteractivePage): void {
-    if (this.#gesture?.page === page) {
+    if (this.#gesture?.page === page || this.#carry?.page === page) {
       this.#cancelGesture();
     }
     if (this.#keyDraw?.page === page) {
@@ -204,8 +215,15 @@ export class InteractionController {
     if (event.button !== 0 || tool === undefined || page === undefined) {
       return;
     }
+    // What a click carries is put down on its own page; a press on another page lets it go.
+    if (this.#carry !== undefined && this.#carry.page !== page) {
+      this.#cancelGesture();
+    }
     const target = page.regions.targetOf(event.target);
     const { gesture, focus } = tool.pointerDown({ ...this.#pointerInput(page, event), target });
+    if (!tool.carrying) {
+      this.#endCarry();
+    }
     if (gesture) {
       event.preventDefault();
       page.element.setPointerCapture(event.pointerId);
@@ -229,7 +247,49 @@ export class InteractionController {
     if (gesture !== undefined) {
       this.#endGesture();
       this.#tool!.pointerUp(this.#pointerInput(gesture.page, event));
+      if (!this.#tool!.carrying) {
+        this.#endCarry();
+      } else if (this.#carry === undefined) {
+        this.#startCarry(gesture.page);
+      }
     }
+  }
+
+  /**
+   * After a click picked something up, the pointer's moves show where it would go, with no button held, and the next
+   * press puts it there. Escape, or a press outside the viewer's pages, lets it go.
+   */
+  #startCarry(page: InteractivePage): void {
+    this.#endCarry();
+    const listener = new AbortController();
+    const { signal } = listener;
+    this.#carry = { page, listener };
+    // During the press that puts it down, the gesture already gets the moves.
+    this.#root.addEventListener("pointermove", (event) => {
+      if (this.#gesture === undefined) {
+        this.#tool?.pointerMove(this.#pointerInput(page, event));
+      }
+    }, { signal });
+    const view = windowOf(this.#root);
+    view.addEventListener("keydown", (event) => this.#onWindowKeyDown(event), { signal, capture: true });
+    view.addEventListener("pointerdown", (event) => {
+      if (this.#pageOf(event.target) === undefined) {
+        this.#cancelGesture();
+      }
+    }, { signal, capture: true });
+    this.#announcePlacing();
+  }
+
+  /** A key the viewer acts on lets go of what a click carries first, and then acts as it would. */
+  #letGoForKey(): void {
+    if (this.#carry !== undefined && this.#gesture === undefined) {
+      this.#cancelGesture();
+    }
+  }
+
+  #endCarry(): void {
+    this.#carry?.listener.abort();
+    this.#carry = undefined;
   }
 
   /**
@@ -263,6 +323,7 @@ export class InteractionController {
   /** Ends any gesture without changing anything, and returns whether one was under way. */
   #cancelGesture(): boolean {
     this.#endGesture();
+    this.#endCarry();
     return this.#tool?.cancel() ?? false;
   }
 
@@ -294,6 +355,7 @@ export class InteractionController {
     if (action === undefined) {
       return;
     }
+    this.#letGoForKey();
     if (action.kind === "focus") {
       page!.regions.moveFocus(target!.id, action.to);
     } else if (this.#tool?.keyDown?.({ id: target!.id, geometry: page!.regions.geometry, action })) {
@@ -328,6 +390,7 @@ export class InteractionController {
     if (action?.kind !== "edit" || page === undefined) {
       return;
     }
+    this.#letGoForKey();
     event.preventDefault();
     if (this.#tool?.keyDown?.({ id: id!, geometry: page.regions.geometry, action })) {
       this.#startKeyEdit(action.kind);
@@ -373,6 +436,7 @@ export class InteractionController {
   /** Ends any run of edit keys, and detaches from the keyboard scope, which can outlive the viewer. */
   dispose(): void {
     this.#endKeyEdit();
+    this.#endCarry();
     this.#endKeyDraw();
     this.keyboardScope = null;
   }

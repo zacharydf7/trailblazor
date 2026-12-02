@@ -607,3 +607,141 @@ describe("read-only viewer", () => {
     expect(record.updated[0]!.region.rect).toEqual({ ...rect, x: 101 });
   });
 });
+
+describe("clicks without a drag", () => {
+  /** A click: a press and a release at one point. */
+  function click(tool: SelectTool, press: PointerPress): void {
+    tool.pointerDown(press);
+    tool.pointerUp(press);
+  }
+
+  it("pointerUp_ShouldOnlySelect_WhenTheRegionWasNotSelected", () => {
+    const { tool, store } = setup();
+
+    click(tool, onRegion(150, 200));
+
+    expect(store.selectedIds).toEqual(["a"]);
+    expect(tool.carrying).toBe(false);
+  });
+
+  it("pointerUp_ShouldPutTheRegionDownAtTheNextRelease_WhenItWasSelectedAndClicked", () => {
+    const { tool, store, record } = setup();
+    store.select(["a"], "api");
+
+    click(tool, onRegion(150, 200));
+    tool.pointerMove(at(170, 240));
+    const shownWhileCarried = record.shown.at(-1);
+    tool.pointerDown({ ...at(250, 300), target: undefined });
+    tool.pointerUp(at(250, 300));
+
+    expect(shownWhileCarried).toEqual({ kind: "region", id: "a", rect: { ...rect, x: 120, y: 190 } });
+    expect(record.updated.map(({ gesture, region }) => [gesture, region.rect]))
+      .toEqual([["move", { ...rect, x: 200, y: 250 }]]);
+    expect(tool.carrying).toBe(false);
+  });
+
+  it("pointerUp_ShouldPutTheCornerDownAtTheNextRelease_WhenAHandleIsClicked", () => {
+    const { tool, store, record } = setup();
+    store.select(["a"], "api");
+
+    click(tool, onHandle("se", 300, 250));
+    tool.pointerDown({ ...at(350, 300), target: undefined });
+    tool.pointerUp(at(350, 300));
+
+    expect(record.updated.map(({ gesture, region }) => [gesture, region.rect]))
+      .toEqual([["resize", { ...rect, width: 250, height: 150 }]]);
+  });
+
+  it("pointerUp_ShouldPickNothingUp_WhenTheRegionIsLocked", () => {
+    const { tool, store } = setup({}, { locked: true });
+    store.select(["a"], "api");
+
+    click(tool, onRegion(150, 200));
+
+    expect(tool.carrying).toBe(false);
+  });
+
+  it("pointerUp_ShouldChangeNothing_WhenPutDownWhereItWasPickedUp", () => {
+    const { tool, store, record } = setup({ roundCoordinates: true }, { rect: { ...rect, x: 100.4 } });
+    store.select(["a"], "api");
+
+    click(tool, onRegion(150, 200));
+    click(tool, onRegion(150, 200));
+
+    expect(record.updated).toEqual([]);
+    expect(tool.carrying).toBe(false);
+  });
+
+  it("cancelPress_ShouldKeepTheRegionCarried_WhenThePressThatWouldPutItDownIsDropped", () => {
+    const { tool, store, record } = setup();
+    store.select(["a"], "api");
+    click(tool, onRegion(150, 200));
+    tool.pointerDown({ ...at(250, 300), target: undefined });
+
+    expect(tool.cancelPress()).toBe(true);
+    expect(tool.carrying).toBe(true);
+    expect(record.updated).toEqual([]);
+  });
+
+  it("pointerDown_ShouldLetGoAndSelectTheOther_WhenAnotherRegionIsPressedWhileOneIsCarried", () => {
+    const { tool, store, record } = setup();
+    store.add({ id: "b", page: 1, rect: { x: 400, y: 500, width: 50, height: 50 } }, "api");
+    store.select(["a"], "api");
+    click(tool, onRegion(150, 200));
+
+    tool.pointerDown({ ...at(420, 520), target: { kind: "region", id: "b" } });
+
+    expect(store.selectedIds).toEqual(["b"]);
+    expect(record.updated).toEqual([]);
+    expect(tool.carrying).toBe(false);
+  });
+
+  it("pointerUp_ShouldPickTheRegionUpAndChangeNothing_WhenTheClickWobblesWithinTheTolerance", () => {
+    const { tool, store, record } = setup();
+    store.select(["a"], "api");
+
+    tool.pointerDown(onRegion(150, 200));
+    tool.pointerMove(at(151.5, 198.5));
+    tool.pointerUp(at(151.5, 198.5));
+
+    expect(tool.carrying).toBe(true);
+    expect(record.updated).toEqual([]);
+    expect(record.shown.at(-1)).toBeUndefined();
+  });
+
+  it("pointerUp_ShouldMoveTheRegion_WhenTheDragGoesPastTheTolerance", () => {
+    const { tool, store, record } = setup();
+    store.select(["a"], "api");
+
+    tool.pointerDown(onRegion(150, 200));
+    tool.pointerUp(at(153, 200));
+
+    expect(tool.carrying).toBe(false);
+    expect(record.updated.map(({ region }) => region.rect)).toEqual([{ ...rect, x: 103 }]);
+  });
+
+  it("pointerMove_ShouldLetGo_WhenThePageTurnedSinceThePickUp", () => {
+    const { tool, store, record } = setup();
+    store.select(["a"], "api");
+    click(tool, onRegion(150, 200));
+
+    tool.pointerMove(at(170, 240, 90));
+    tool.pointerDown({ ...at(250, 300, 90), target: undefined });
+    tool.pointerUp(at(250, 300, 90));
+
+    expect(tool.carrying).toBe(false);
+    expect(record.updated).toEqual([]);
+  });
+
+  it("cancel_ShouldLetGoAndChangeNothing_WhenSomethingIsCarried", () => {
+    const { tool, store, record } = setup();
+    store.select(["a"], "api");
+    click(tool, onRegion(150, 200));
+    tool.pointerMove(at(170, 240));
+
+    expect(tool.cancel()).toBe(true);
+    expect(tool.carrying).toBe(false);
+    expect(record.shown.at(-1)).toBeUndefined();
+    expect(record.updated).toEqual([]);
+  });
+});

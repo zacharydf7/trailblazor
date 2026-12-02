@@ -326,7 +326,8 @@ public partial class TbPdfViewer
         Text(Labels.Note, TbStrings.PdfViewerNote), Text(Labels.NoteBy, TbStrings.PdfViewerNoteBy),
         Text(Labels.KeyboardDraw, TbStrings.PdfViewerKeyboardDraw), Text(Labels.NewRegion, TbStrings.PdfViewerNewRegion),
         Text(Labels.KeyboardDrawCanceled, TbStrings.PdfViewerKeyboardDrawCanceled),
-        Text(Labels.KeyboardDrawKept, TbStrings.PdfViewerKeyboardDrawKept));
+        Text(Labels.KeyboardDrawKept, TbStrings.PdfViewerKeyboardDrawKept),
+        Text(Labels.Placing, TbStrings.PdfViewerPlacing));
 
     private string Text(string? label, string key) => label ?? Localizer?[key] ?? TbStrings.English(key);
 

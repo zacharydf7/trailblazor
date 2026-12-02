@@ -1070,6 +1070,9 @@
   <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
     <value>Bereich gezeichnet</value>
   </data>
+  <data name="PdfViewer.Placing" xml:space="preserve">
+    <value>Klicken Sie dorthin, wo es hin soll, oder drücken Sie Escape zum Abbrechen.</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Übereinstimmung</value>
   </data>

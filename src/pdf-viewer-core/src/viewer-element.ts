@@ -194,6 +194,7 @@ export class PdfViewerElement extends HTMLElement {
     this.#controller = new InteractionController(this.#viewport, this.#store, toolOptions(this.#options), {
       requestDelete: (id) => this.#onDeleteRequested(id),
       announceEdit: (id, rect, resized) => this.#announceEdit(id, rect, resized),
+      announcePlacing: () => this.announce(this.#labels.placing),
     });
     this.#controller.keyboardScope = this.#keyboardScope;
     this.#listenForOutsidePresses();

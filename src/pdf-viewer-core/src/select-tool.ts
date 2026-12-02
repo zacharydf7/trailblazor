@@ -1,20 +1,27 @@
-import type { Point, Rect, ResizeHandle } from "./geometry.js";
+import type { Point, Rect, ResizeHandle, Rotation } from "./geometry.js";
 import { moveRect, pageToDisplay, resizeRectBy } from "./geometry.js";
 import { KeyEditor } from "./key-editor.js";
 import type { RegionStore } from "./region-store.js";
 import type { RegionKeyPress, PointerInput, PointerPress, Preview, PressResult, Tool, ToolContext, ToolPresentation }
   from "./tool.js";
-import { commitRect, isGone, minimumResizeSize, respondsToUser } from "./tool.js";
+import { clickTolerance, commitRect, isGone, minimumResizeSize, respondsToUser } from "./tool.js";
 
 interface DragBase {
   id: string;
   /** The region's page, or null for a region on every page, so the drag ends if that changes. */
   page: number | null;
-  /** Where the pointer was pressed, in display space. */
+  /** Where the pointer was pressed, in display space at this rotation, so a turn of the page ends the drag. */
   start: Point;
+  rotation: Rotation;
   original: Rect;
   rect: Rect;
   moved: boolean;
+  /** Whether a click without a drag picked it up, so the next press's release puts it down. */
+  carried: boolean;
+  /** Whether the press that will put it down is under way. */
+  placing: boolean;
+  /** Whether a click without a drag would pick it up: always for a handle, and for a region already selected. */
+  pickable: boolean;
 }
 
 type Drag = (DragBase & { kind: "move" }) | (DragBase & { kind: "resize"; handle: ResizeHandle });
@@ -22,7 +29,8 @@ type Drag = (DragBase & { kind: "move" }) | (DragBase & { kind: "resize"; handle
 /**
  * Selects regions, drags them to move them, drags their handles to resize them, and edits the focused region with the
  * keyboard. Pressing empty page area clears the selection. In a read-only viewer it does all that only for regions
- * marked editableWhenReadOnly, and an empty press leaves the selection alone.
+ * marked editableWhenReadOnly, and an empty press leaves the selection alone. For users who can't drag, a click on a
+ * handle, or on a region that was already selected, picks it up, and the next press puts it where it's pressed.
  */
 export class SelectTool implements Tool {
   readonly presentation: ToolPresentation;
@@ -43,12 +51,29 @@ export class SelectTool implements Tool {
     this.#keys = new KeyEditor(context, readOnly);
   }
 
-  /** Whether a drag is under way. */
+  /** Whether a drag is under way, or a region or handle is carried. */
   get dragging(): boolean {
     return this.#drag !== undefined;
   }
 
-  pointerDown({ geometry, point, target }: PointerPress): PressResult {
+  get carrying(): boolean {
+    return this.#drag?.carried === true;
+  }
+
+  pointerDown(input: PointerPress): PressResult {
+    const carried = this.#drag;
+    if (carried?.carried) {
+      // A press on another region, or on a page turned since, lets it go, and acts as a press does.
+      if ((carried.kind === "move" && input.target !== undefined && input.target.id !== carried.id)
+        || input.geometry.rotation !== carried.rotation) {
+        this.cancel();
+      } else {
+        carried.placing = true;
+        this.pointerMove(input);
+        return { gesture: true, focus: carried.id };
+      }
+    }
+    const { geometry, point, target } = input;
     if (target === undefined) {
       if (!this.#readOnly) {
         this.#store.select([], "user");
@@ -62,20 +87,26 @@ export class SelectTool implements Tool {
     const { id, page, rect } = region;
     const start = pageToDisplay(geometry, point);
     if (target.kind === "handle") {
-      this.#drag = { kind: "resize", handle: target.handle, id, page, start, original: rect, rect, moved: false };
+      this.#drag = { kind: "resize", handle: target.handle, id, page, start, rotation: geometry.rotation,
+        original: rect, rect, moved: false, carried: false, placing: false, pickable: true };
       return { gesture: true, focus: id };
     }
+    const wasSelected = this.#store.isSelected(id);
     this.#store.select([id], "user");
     if (region.locked) {
       return { gesture: false, focus: id };
     }
-    this.#drag = { kind: "move", id, page, start, original: rect, rect, moved: false };
+    // A click on a region that was already selected picks it up; the first click only selects it.
+    this.#drag = { kind: "move", id, page, start, rotation: geometry.rotation, original: rect, rect, moved: false,
+      carried: false, placing: false, pickable: wasSelected };
     return { gesture: true, focus: id };
   }
 
   pointerMove(input: PointerInput): void {
     const drag = this.#drag;
-    if (drag !== undefined) {
+    if (drag !== undefined && input.geometry.rotation !== drag.rotation) {
+      this.cancel();
+    } else if (drag !== undefined) {
       this.#follow(drag, input);
       if (drag.moved) {
         this.#show({ kind: "region", id: drag.id, rect: drag.rect });
@@ -88,8 +119,23 @@ export class SelectTool implements Tool {
     if (drag === undefined) {
       return;
     }
-    this.#drag = undefined;
+    if (input.geometry.rotation !== drag.rotation) {
+      this.cancel();
+      return;
+    }
     this.#follow(drag, input);
+    if (drag.pickable && !drag.placing && this.#isClick(drag, input)) {
+      // A click without a drag, even one that wobbles a little, picks the region or handle up, to put down with the
+      // next press.
+      drag.carried = true;
+      if (drag.moved) {
+        drag.moved = false;
+        drag.rect = drag.original;
+        this.#show(undefined);
+      }
+      return;
+    }
+    this.#drag = undefined;
     if (drag.moved) {
       // Cleared first, so listeners of the change see the region where the store has it.
       this.#show(undefined);
@@ -104,6 +150,15 @@ export class SelectTool implements Tool {
       this.#show(undefined);
     }
     return drag !== undefined;
+  }
+
+  cancelPress(): boolean {
+    const drag = this.#drag;
+    if (drag?.placing) {
+      drag.placing = false;
+      return true;
+    }
+    return false;
   }
 
   /**
@@ -153,6 +208,12 @@ export class SelectTool implements Tool {
 
   endKeyEdit(): void {
     this.#keys.end();
+  }
+
+  #isClick(drag: Drag, { geometry, point }: PointerInput): boolean {
+    const position = pageToDisplay(geometry, point);
+    return Math.abs(position.x - drag.start.x) <= clickTolerance
+      && Math.abs(position.y - drag.start.y) <= clickTolerance;
   }
 
   #follow(drag: Drag, { geometry, point }: PointerInput): void {

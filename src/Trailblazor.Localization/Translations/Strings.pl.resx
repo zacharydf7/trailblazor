@@ -1196,6 +1196,9 @@
   <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
     <value>Obszar narysowany</value>
   </data>
+  <data name="PdfViewer.Placing" xml:space="preserve">
+    <value>Kliknij tam, gdzie ma się znaleźć, lub naciśnij Escape, aby anulować.</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Dopasowanie</value>
   </data>

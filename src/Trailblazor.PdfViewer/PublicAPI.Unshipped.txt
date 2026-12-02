@@ -623,6 +623,8 @@ Trailblazor.PdfViewer.PdfViewerLabels.KeyboardDrawCanceled.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.KeyboardDrawCanceled.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.KeyboardDrawKept.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.KeyboardDrawKept.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Placing.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Placing.init -> void
 Trailblazor.PdfViewer.PdfViewerShortcuts.Draw.get -> string?
 Trailblazor.PdfViewer.PdfViewerShortcuts.Draw.init -> void
 Trailblazor.PdfViewer.PdfViewerController.StartKeyboardDrawAsync() -> System.Threading.Tasks.Task<bool>!

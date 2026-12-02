@@ -889,7 +889,8 @@ public class TbPdfViewerTests : BunitContext
             "Region {0} on page {1}", "{0} moved to {1}, {2}", "{0} resized to {1} by {2}", "{0} of {1}", "No matches",
             "Link to {0}", "Go to page {0}", "Note", "Note by {0}",
             "Drawing a region on page {0}. Arrow keys move it, Shift with arrow keys resizes it, Enter keeps it and "
-                + "Escape cancels.", "New region", "Drawing canceled", "Region drawn"),
+                + "Escape cancels.", "New region", "Drawing canceled", "Region drawn",
+            "Click where it goes, or press Escape to cancel."),
             sent);
     }
 

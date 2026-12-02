@@ -35,6 +35,8 @@ export interface ViewerLabels {
   keyboardDrawCanceled: string;
   /** Announces that a region drawn from the keyboard was kept. */
   keyboardDrawKept: string;
+  /** Announces that a click picked up a region, a handle or a rectangle's first corner, to put down with another. */
+  placing: string;
 }
 
 export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
@@ -55,6 +57,7 @@ export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
   newRegion: "New region",
   keyboardDrawCanceled: "Drawing canceled",
   keyboardDrawKept: "Region drawn",
+  placing: "Click where it goes, or press Escape to cancel.",
 });
 
 /** Fills a label's placeholders, leaving any it has no value for as they are. */

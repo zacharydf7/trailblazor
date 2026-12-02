@@ -423,12 +423,13 @@ public enum ChangeOrigin
 [JsonConverter(typeof(JsonStringEnumConverter<EditGesture>))]
 public enum EditGesture
 {
-    /// <summary>Dragging the region.</summary>
+    /// <summary>Dragging the region, or putting it down with a click after a click picked it up.</summary>
     [JsonStringEnumMemberName("move")] Move,
 
     /// <summary>
-    /// Dragging a handle, or arrow keys with the move modifier and Shift. The arrow keys pressed while the move
-    /// modifier stays down are one change, reported when it's released.
+    /// Dragging a handle, putting one down with a click after a click picked it up, or arrow keys with the move
+    /// modifier and Shift. The arrow keys pressed while the move modifier stays down are one change, reported when it's
+    /// released.
     /// </summary>
     [JsonStringEnumMemberName("resize")] Resize,
 

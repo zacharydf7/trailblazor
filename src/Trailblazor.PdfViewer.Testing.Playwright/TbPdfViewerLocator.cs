@@ -191,7 +191,8 @@ public sealed class TbPdfViewerLocator
     /// Clicks a region with the real mouse where it catches the pointer: at its center when that reaches it, as it
     /// does for a selected region with the select tool, and otherwise just inside its edge, clear of the resize
     /// handles, which also works with the border hit area. Throws at once if the region is on a page that isn't
-    /// mounted.
+    /// mounted. On a region that's already selected, the click picks it up, and the next click on the page moves it
+    /// there; press Escape to let it go.
     /// </summary>
     public async Task ClickRegionAsync(string id)
     {

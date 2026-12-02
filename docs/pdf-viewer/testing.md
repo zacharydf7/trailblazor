@@ -65,6 +65,10 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
 
 - **Selection.** `ClickRegionAsync(id)`, then assert on `viewer.Selected` or on what your application shows. Clicking
   an empty part of the page clears the selection.
+- **Clicks without a drag.** In the browser, a click on a region that's already selected, or on a handle, picks
+  it up, and the next click on the page puts it down, so a second `ClickRegionAsync(id)` followed by a page click
+  moves the region, since Playwright's `ClickAsync` doesn't move between press and release. Press Escape to let go of
+  what a click picked up. The bUnit fake doesn't model any of this.
 - **Keyboard.** Focus the region, then press keys: `await viewer.Region(id).FocusAsync();` and
   `await page.Keyboard.PressAsync("Alt+ArrowRight");` to move it. Arrow keys alone move focus between regions, and
   Space selects. `data-page-rect` changes at once, and .NET hears of it shortly after. `PressDeleteKeyAsync(id)` focuses
@@ -169,7 +173,9 @@ acting on its regions, since the turn may not have started when the next gesture
 | Draw a rectangle | `SimulateDrawAsync(rect)`, on the current page | `DrawAsync(rect, page)` |
 | Draw a rectangle from the keyboard | `Commands` records `StartKeyboardDrawAsync`; use `SimulateDrawAsync` for the region | Focus the viewer, then press `D`, arrow keys and `Enter` |
 | Click a region | `SimulateClickAsync(id)` | `ClickRegionAsync(id)` |
-| Click an empty part of the page | `SimulateClickAsync(null)` | An ordinary click on the page |
+| Click an empty part of the page | `SimulateClickAsync(null)` | An ordinary click on the page; with the draw tool it also sets a first corner, which Escape lets go |
+| Draw a rectangle with two clicks | `SimulateDrawAsync(rect)` | Two clicks on `Page(n)`, with a `Position` for each corner |
+| Move or resize a region with clicks | `SimulateEditAsync(id, rect, EditGesture.Move)` or `EditGesture.Resize` | `ClickRegionAsync(id)` on the selected region, or a click on its handle, `Host.Locator("[data-handle=se]")`, then a click on `Page(n)` with a `Position` |
 | Move a region by a distance | `SimulateDragRegionByAsync(id, x, y)` | `DragRegionByAsync(id, x, y)` |
 | Resize the selected region | `SimulateEditAsync(id, rect, EditGesture.Resize)` | `ResizeRegionAsync(id, rect)` |
 | Nudge a region with the keyboard | `SimulateEditAsync(id, rect, EditGesture.Nudge)` | Focus it, then press `Alt+Arrow` keys |

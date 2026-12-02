@@ -1067,6 +1067,9 @@
   <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
     <value>領域を描画しました</value>
   </data>
+  <data name="PdfViewer.Placing" xml:space="preserve">
+    <value>配置する場所をクリックするか、Escape キーでキャンセルします。</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>一致条件</value>
   </data>

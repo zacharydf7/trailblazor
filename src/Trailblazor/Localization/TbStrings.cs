@@ -1163,6 +1163,10 @@ public static class TbStrings
     /// <summary>"Region drawn": announces that a region drawn in a PDF viewer from the keyboard was kept.</summary>
     public const string PdfViewerKeyboardDrawKept = "PdfViewer.KeyboardDrawKept";
 
+    /// <summary>"Click where it goes, or press Escape to cancel.": announces that a click in a PDF viewer picked up a
+    /// region, a handle or a rectangle's first corner, to put down with the next click.</summary>
+    public const string PdfViewerPlacing = "PdfViewer.Placing";
+
     /// <summary>"Match": names a query builder group's list that picks whether an item must meet all of its conditions or any of them.</summary>
     public const string QueryBuilderMatch = "QueryBuilder.Match";
 
@@ -3045,6 +3049,7 @@ public static class TbStrings
         [PdfViewerNewRegion] = "New region",
         [PdfViewerKeyboardDrawCanceled] = "Drawing canceled",
         [PdfViewerKeyboardDrawKept] = "Region drawn",
+        [PdfViewerPlacing] = "Click where it goes, or press Escape to cancel.",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
         [RatingStar] = "1 star",

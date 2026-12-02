@@ -1067,6 +1067,9 @@
   <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
     <value>已绘制区域</value>
   </data>
+  <data name="PdfViewer.Placing" xml:space="preserve">
+    <value>单击要放置的位置，或按 Esc 取消。</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>匹配</value>
   </data>

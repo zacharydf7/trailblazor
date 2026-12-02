@@ -409,6 +409,28 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Region_ShouldMoveWhereClicked_WhenClickedAgainOnceSelectedAndThenThePageIsClicked(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+        await TestId("add-region").ClickAsync();
+        await Expect(TestId("last-change")).ToHaveTextAsync("Added Api code-1");
+        var before = await _viewer.PageRectAsync("code-1");
+        var box = (await _viewer.Region("code-1").BoundingBoxAsync())!;
+        var (x, y) = (box.X + box.Width / 2, box.Y + box.Height / 2);
+
+        // A click selects it, a second picks it up, and a click on the page puts it down 100 pixels to the right.
+        await _page.Mouse.ClickAsync(x, y);
+        await _page.Mouse.ClickAsync(x, y);
+        await _page.Mouse.ClickAsync(x + 100, y);
+
+        await Expect(TestId("last-change")).ToHaveTextAsync("Updated User code-1");
+        var after = await _viewer.PageRectAsync("code-1");
+        Assert.Equal(before.X + 100 * before.Width / box.Width, after.X, 1);
+        Assert.Equal(before.Y, after.Y, 1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task OnSelectionChanged_ShouldReportSelectionAndDeselection_WhenUserClicks(string browser)
     {
         await StartAsync(browser);
