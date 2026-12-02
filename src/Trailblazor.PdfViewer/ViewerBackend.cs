@@ -15,6 +15,7 @@ internal interface IViewerBackend : IAsyncDisposable
     Task SubscribeAsync(ViewerSubscriptions subscriptions);
 
     Task SetReadOnlyAsync(bool readOnly);
+    Task SetLabelsAsync(ViewerLabelTexts labels);
 
     Task SetLayoutAsync(PdfLayout layout);
 
@@ -142,6 +143,7 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     public Task SubscribeAsync(ViewerSubscriptions subscriptions) => SendAsync("subscribe", subscriptions);
 
     public Task SetReadOnlyAsync(bool readOnly) => SendAsync("setReadOnly", readOnly);
+    public Task SetLabelsAsync(ViewerLabelTexts labels) => SendAsync("setLabels", labels);
 
     public Task SetLayoutAsync(PdfLayout layout) => SendAsync("setLayout", layout);
 

@@ -1,0 +1,38 @@
+/**
+ * The words the viewer shows and says. Placeholders such as {0} are filled in as each one describes, so a translation
+ * can put them where its language needs them.
+ */
+export interface ViewerLabels {
+  /** Names the viewer, unless the application gives it aria-label or aria-labelledby. */
+  viewer: string;
+  /** Names a page and announces a change of page: {0} is its number and {1} the number of pages. */
+  page: string;
+  /** Names the list of regions on a page: {0} is the page's number. */
+  regions: string;
+  /** Names a region that has no label of its own: {0} is its number on its page and {1} the page's number. */
+  region: string;
+  /** Announces where a key moved a region: {0} is its name, and {1} and {2} its new x and y. */
+  regionMoved: string;
+  /** Announces what size a key resized a region to: {0} is its name, and {1} and {2} its new width and height. */
+  regionResized: string;
+  /** Announces a search's result: {0} is the current match's position and {1} the number of matches. */
+  searchResult: string;
+  /** Announces a search that found nothing. */
+  noMatches: string;
+}
+
+export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
+  viewer: "PDF viewer",
+  page: "Page {0} of {1}",
+  regions: "Regions on page {0}",
+  region: "Region {0} on page {1}",
+  regionMoved: "{0} moved to {1}, {2}",
+  regionResized: "{0} resized to {1} by {2}",
+  searchResult: "{0} of {1}",
+  noMatches: "No matches",
+});
+
+/** Fills a label's placeholders, leaving any it has no value for as they are. */
+export function formatLabel(label: string, ...values: readonly (string | number)[]): string {
+  return label.replace(/\{(\d+)\}/g, (placeholder, index: string) => String(values[Number(index)] ?? placeholder));
+}

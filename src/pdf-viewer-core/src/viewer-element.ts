@@ -11,7 +11,9 @@ import { InteractionController } from "./interaction-controller.js";
 import type { NewPageRegion, RegionBatch, RegionPatch, RegionsChanged, PageRegion, SelectionChanged }
   from "./region-store.js";
 import { checkAppDataKeys, RegionStore } from "./region-store.js";
-import { createPageElement, PageColumn } from "./page-column.js";
+import type { ViewerLabels } from "./labels.js";
+import { defaultLabels, formatLabel } from "./labels.js";
+import { createPageElement, namePage, PageColumn } from "./page-column.js";
 import type { PageDisplay } from "./page-view.js";
 import { canvasBytesAt, PageView } from "./page-view.js";
 import { RenderQueue } from "./render-queue.js";
@@ -69,6 +71,7 @@ export class PdfViewerElement extends HTMLElement {
   readonly #views = new Map<number, PageView>();
   /** The continuous layout's pages, once the document has opened in it. */
   #column: PageColumn | undefined;
+  #labels: ViewerLabels = defaultLabels;
   /** Pages being fetched to mount, each with the bytes its canvas is expected to take and its mounting and painting. */
   readonly #mounting = new Map<number, { bytes: number; done: Promise<void> }>();
   /** Pages that failed to load since they came near the view. They're fetched again only once they've left it. */
@@ -137,7 +140,7 @@ export class PdfViewerElement extends HTMLElement {
       this.setAttribute("role", "region");
     }
     if (!this.hasAttribute("aria-label") && !this.hasAttribute("aria-labelledby")) {
-      this.setAttribute("aria-label", "PDF viewer");
+      this.setAttribute("aria-label", this.#labels.viewer);
     }
     this.dataset.documentState = "idle";
     this.dataset.tool = this.#tool;
@@ -385,6 +388,29 @@ export class PdfViewerElement extends HTMLElement {
       });
     } else {
       announcer.textContent = message;
+    }
+  }
+
+  /** The words the viewer shows and says. */
+  get labels(): ViewerLabels {
+    return this.#labels;
+  }
+
+  /** Changes the words the viewer shows and says, at once. Those left out keep their English. */
+  set labels(labels: Partial<ViewerLabels>) {
+    const ownName = this.#labels.viewer;
+    this.#labels = Object.freeze({ ...defaultLabels, ...labels });
+    // Only the viewer's own name changes, never one the application gave it since.
+    if (!this.hasAttribute("aria-labelledby") && this.getAttribute("aria-label") === ownName) {
+      this.setAttribute("aria-label", this.#labels.viewer);
+    }
+    const pageCount = this.#session?.pageCount ?? 0;
+    this.#column?.relabel(this.#labels.page);
+    for (const view of this.#views.values()) {
+      if (this.#column === undefined) {
+        namePage(view.element, view.pageNumber, pageCount, this.#labels.page);
+      }
+      view.regions.labels = this.#labels;
     }
   }
 
@@ -677,7 +703,7 @@ export class PdfViewerElement extends HTMLElement {
     if (continuous) {
       // Pages whose size isn't known yet take the size of this one.
       this.#fallbackPage = pageNumber;
-      const column = this.#column = new PageColumn(this.#viewport!, session.pageCount);
+      const column = this.#column = new PageColumn(this.#viewport!, session.pageCount, this.#labels.page);
       this.#viewport!.replaceChildren(column.element);
       this.#mountView(column.pageElement(pageNumber), page);
       // Before the layout, which scrolls there, or once the viewer is laid out if it's hidden.
@@ -686,7 +712,7 @@ export class PdfViewerElement extends HTMLElement {
       await this.#arriveAt(pageNumber, previousPage);
       return;
     }
-    const element = createPageElement(pageNumber, session.pageCount);
+    const element = createPageElement(pageNumber, session.pageCount, this.#labels.page);
     this.#viewport!.replaceChildren(element);
     this.#mountView(element, page);
     // Another page starts at its top left, rather than where the last one was scrolled to. A new document already does,
@@ -758,7 +784,8 @@ export class PdfViewerElement extends HTMLElement {
   #pageChanged(pageNumber: number, scrolled = false): void {
     this.#emit("tb-pdf-page-change", { page: pageNumber });
     clearTimeout(this.#pageAnnouncement);
-    const announcePage = () => this.announce(`Page ${this.#pageNumber} of ${this.#session!.pageCount}`);
+    const announcePage = () => this.announce(formatLabel(this.#labels.page, this.#pageNumber,
+      this.#session!.pageCount));
     if (scrolled) {
       this.#pageAnnouncement = setTimeout(announcePage, pageAnnouncementDelay);
     } else {
@@ -785,7 +812,7 @@ export class PdfViewerElement extends HTMLElement {
     const pageNumber = Number(element.dataset.pageNumber);
     const geometry = this.#regionGeometry(page, session.viewRotation(page, pageNumber, this.#rotation));
     const view = new PageView(element, pageNumber, page, geometry, this.#store, this.#controller!.presentation,
-      pageNumber === this.#unassignedPage, {
+      pageNumber === this.#unassignedPage, this.#labels, {
         onRendered: (scale) => this.#emit("tb-pdf-page-rendered", { page: pageNumber, scale }),
         onRenderError: (error) => this.#emitError("render", error),
         onBusyChanged: () => this.#updateBusy(),
@@ -1346,7 +1373,7 @@ export class PdfViewerElement extends HTMLElement {
     this.dataset.searchTotal = String(result.total);
     this.#updateBusy();
     this.#emitSearchChange(result);
-    this.announce(describeResult(result));
+    this.announce(describeResult(result, this.#labels));
     return true;
   }
 
@@ -1461,8 +1488,8 @@ export class PdfViewerElement extends HTMLElement {
   #announceEdit(id: string, { x, y, width, height }: Rect, resized: boolean): void {
     const name = this.#viewShowing(id)?.regions.nameOf(id) ?? id;
     this.announce(resized
-      ? `${name} resized to ${formatNumber(width)} by ${formatNumber(height)}`
-      : `${name} moved to ${formatNumber(x)}, ${formatNumber(y)}`);
+      ? formatLabel(this.#labels.regionResized, name, formatNumber(width), formatNumber(height))
+      : formatLabel(this.#labels.regionMoved, name, formatNumber(x), formatNumber(y)));
   }
 
   /** Returns false if the event could be canceled and a listener canceled it. */

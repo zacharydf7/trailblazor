@@ -944,6 +944,60 @@
   <data name="Pagination.Last" xml:space="preserve">
     <value>Laatste pagina</value>
   </data>
+  <data name="PdfViewer.Label" xml:space="preserve">
+    <value>PDF-viewer</value>
+  </data>
+  <data name="PdfViewer.Toolbar" xml:space="preserve">
+    <value>Bediening van de PDF-viewer</value>
+  </data>
+  <data name="PdfViewer.PreviousPage" xml:space="preserve">
+    <value>Vorige pagina</value>
+  </data>
+  <data name="PdfViewer.NextPage" xml:space="preserve">
+    <value>Volgende pagina</value>
+  </data>
+  <data name="PdfViewer.PageOf" xml:space="preserve">
+    <value>Pagina {0} van {1}</value>
+  </data>
+  <data name="PdfViewer.NoDocument" xml:space="preserve">
+    <value>Geen document</value>
+  </data>
+  <data name="PdfViewer.ZoomOut" xml:space="preserve">
+    <value>Uitzoomen</value>
+  </data>
+  <data name="PdfViewer.ZoomIn" xml:space="preserve">
+    <value>Inzoomen</value>
+  </data>
+  <data name="PdfViewer.FitWidth" xml:space="preserve">
+    <value>Aanpassen aan breedte</value>
+  </data>
+  <data name="PdfViewer.FitPage" xml:space="preserve">
+    <value>Aanpassen aan pagina</value>
+  </data>
+  <data name="PdfViewer.Rotate" xml:space="preserve">
+    <value>Rechtsom draaien</value>
+  </data>
+  <data name="PdfViewer.OpenDocument" xml:space="preserve">
+    <value>PDF openen</value>
+  </data>
+  <data name="PdfViewer.Regions" xml:space="preserve">
+    <value>Gebieden op pagina {0}</value>
+  </data>
+  <data name="PdfViewer.Region" xml:space="preserve">
+    <value>Gebied {0} op pagina {1}</value>
+  </data>
+  <data name="PdfViewer.RegionMoved" xml:space="preserve">
+    <value>{0} verplaatst naar {1}, {2}</value>
+  </data>
+  <data name="PdfViewer.RegionResized" xml:space="preserve">
+    <value>Grootte van {0} gewijzigd naar {1} × {2}</value>
+  </data>
+  <data name="PdfViewer.SearchResult" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
+  <data name="PdfViewer.NoMatches" xml:space="preserve">
+    <value>Geen overeenkomsten</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Overeenkomst</value>
   </data>

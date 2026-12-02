@@ -1277,6 +1277,61 @@ test.describe("accessible names", () => {
 
     await expect(page.getByRole("region", { name: "Contract" })).toHaveCount(1);
   });
+
+  test("labels_ShouldRenameViewerPagesAndRegions_WhenChanged", async ({ page }) => {
+    const viewer = await openViewer(page);
+    await viewer.addRegion({ id: "a", page: 1, rect: start });
+
+    await viewer.host.evaluate((element: PdfViewerElement) => {
+      element.labels = { viewer: "Visionneuse", page: "Page {0} sur {1}", regions: "Zones de la page {0}",
+        region: "Zone {0} de la page {1}" };
+    });
+
+    await expect(page.getByRole("region", { name: "Visionneuse" })).toHaveCount(1);
+    await expect(page.getByRole("group", { name: "Page 2 sur 3", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("listbox", { name: "Zones de la page 1" })).toHaveCount(1);
+    await expect(page.getByRole("option", { name: "Zone 1 de la page 1" })).toHaveCount(1);
+  });
+
+  test("labels_ShouldNameNewPagesAndAnnounceTurns_WhenSetBeforeTheDocumentOpens", async ({ page }) => {
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    await viewer.host.evaluate((element: PdfViewerElement) => {
+      element.labels = { page: "Seite {0} von {1}" };
+    });
+    await viewer.open("letter");
+
+    await viewer.host.evaluate((element: PdfViewerElement) => element.goToPage(2));
+
+    await expect(page.getByRole("group", { name: "Seite 3 von 3" })).toHaveCount(1);
+    await expect(page.locator(".tb-pdf-announcer")).toHaveText("Seite 2 von 3");
+  });
+
+  test("labels_ShouldKeepApplicationsName_WhenItWasGivenAfterTheViewerConnected", async ({ page }) => {
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    await page.evaluate(() => {
+      const element = document.createElement("tb-pdf-viewer") as PdfViewerElement;
+      document.body.append(element);
+      element.setAttribute("aria-label", "Contract");
+      element.labels = { viewer: "Visionneuse" };
+    });
+
+    await expect(page.getByRole("region", { name: "Contract" })).toHaveCount(1);
+  });
+
+  test("labels_ShouldKeepApplicationsName_WhenChanged", async ({ page }) => {
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    await page.evaluate(() => {
+      const element = document.createElement("tb-pdf-viewer") as PdfViewerElement;
+      element.setAttribute("aria-label", "Contract");
+      document.body.append(element);
+      element.labels = { viewer: "Visionneuse" };
+    });
+
+    await expect(page.getByRole("region", { name: "Contract" })).toHaveCount(1);
+  });
 });
 
 test.describe("removing and replacing", () => {

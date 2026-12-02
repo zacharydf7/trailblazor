@@ -9,6 +9,10 @@ its place in the document, such as "Page 2 of 12", so `getByRole("region", { nam
 `getByRole("group", { name: "Page 2 of 12" })` find them. The viewer's scrolling area, `.tb-pdf-viewport`, is a tab
 stop, so keyboard users can scroll through the pages with the arrow keys.
 
+These names, and every other word the viewer shows or announces, are English by default. The element's `labels`
+property changes them at once, and `TbPdfViewer` sets it from its `Labels` and the app's text, so a test of a
+translated app finds pages by their translated names.
+
 ## Layouts
 
 The viewer lays pages out in one of two ways, which the `layout` option sets and `data-layout` reports:

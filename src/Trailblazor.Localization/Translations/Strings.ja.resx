@@ -941,6 +941,60 @@
   <data name="Pagination.Last" xml:space="preserve">
     <value>最後のページ</value>
   </data>
+  <data name="PdfViewer.Label" xml:space="preserve">
+    <value>PDF ビューアー</value>
+  </data>
+  <data name="PdfViewer.Toolbar" xml:space="preserve">
+    <value>PDF ビューアーのコントロール</value>
+  </data>
+  <data name="PdfViewer.PreviousPage" xml:space="preserve">
+    <value>前のページ</value>
+  </data>
+  <data name="PdfViewer.NextPage" xml:space="preserve">
+    <value>次のページ</value>
+  </data>
+  <data name="PdfViewer.PageOf" xml:space="preserve">
+    <value>{0} / {1} ページ</value>
+  </data>
+  <data name="PdfViewer.NoDocument" xml:space="preserve">
+    <value>ドキュメントがありません</value>
+  </data>
+  <data name="PdfViewer.ZoomOut" xml:space="preserve">
+    <value>ズームアウト</value>
+  </data>
+  <data name="PdfViewer.ZoomIn" xml:space="preserve">
+    <value>ズームイン</value>
+  </data>
+  <data name="PdfViewer.FitWidth" xml:space="preserve">
+    <value>幅に合わせる</value>
+  </data>
+  <data name="PdfViewer.FitPage" xml:space="preserve">
+    <value>ページに合わせる</value>
+  </data>
+  <data name="PdfViewer.Rotate" xml:space="preserve">
+    <value>時計回りに回転</value>
+  </data>
+  <data name="PdfViewer.OpenDocument" xml:space="preserve">
+    <value>PDF を開く</value>
+  </data>
+  <data name="PdfViewer.Regions" xml:space="preserve">
+    <value>{0} ページの領域</value>
+  </data>
+  <data name="PdfViewer.Region" xml:space="preserve">
+    <value>{1} ページの領域 {0}</value>
+  </data>
+  <data name="PdfViewer.RegionMoved" xml:space="preserve">
+    <value>{0} を {1}, {2} に移動</value>
+  </data>
+  <data name="PdfViewer.RegionResized" xml:space="preserve">
+    <value>{0} のサイズを {1} × {2} に変更</value>
+  </data>
+  <data name="PdfViewer.SearchResult" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="PdfViewer.NoMatches" xml:space="preserve">
+    <value>一致する項目はありません</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>一致条件</value>
   </data>

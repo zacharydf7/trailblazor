@@ -1007,6 +1007,60 @@
   <data name="Pagination.Last" xml:space="preserve">
     <value>Ultima pagina</value>
   </data>
+  <data name="PdfViewer.Label" xml:space="preserve">
+    <value>Visualizzatore PDF</value>
+  </data>
+  <data name="PdfViewer.Toolbar" xml:space="preserve">
+    <value>Controlli del visualizzatore PDF</value>
+  </data>
+  <data name="PdfViewer.PreviousPage" xml:space="preserve">
+    <value>Pagina precedente</value>
+  </data>
+  <data name="PdfViewer.NextPage" xml:space="preserve">
+    <value>Pagina successiva</value>
+  </data>
+  <data name="PdfViewer.PageOf" xml:space="preserve">
+    <value>Pagina {0} di {1}</value>
+  </data>
+  <data name="PdfViewer.NoDocument" xml:space="preserve">
+    <value>Nessun documento</value>
+  </data>
+  <data name="PdfViewer.ZoomOut" xml:space="preserve">
+    <value>Riduci lo zoom</value>
+  </data>
+  <data name="PdfViewer.ZoomIn" xml:space="preserve">
+    <value>Aumenta lo zoom</value>
+  </data>
+  <data name="PdfViewer.FitWidth" xml:space="preserve">
+    <value>Adatta alla larghezza</value>
+  </data>
+  <data name="PdfViewer.FitPage" xml:space="preserve">
+    <value>Adatta alla pagina</value>
+  </data>
+  <data name="PdfViewer.Rotate" xml:space="preserve">
+    <value>Ruota in senso orario</value>
+  </data>
+  <data name="PdfViewer.OpenDocument" xml:space="preserve">
+    <value>Apri il PDF</value>
+  </data>
+  <data name="PdfViewer.Regions" xml:space="preserve">
+    <value>Aree della pagina {0}</value>
+  </data>
+  <data name="PdfViewer.Region" xml:space="preserve">
+    <value>Area {0} della pagina {1}</value>
+  </data>
+  <data name="PdfViewer.RegionMoved" xml:space="preserve">
+    <value>{0}: nuova posizione {1}, {2}</value>
+  </data>
+  <data name="PdfViewer.RegionResized" xml:space="preserve">
+    <value>{0}: nuova dimensione {1} × {2}</value>
+  </data>
+  <data name="PdfViewer.SearchResult" xml:space="preserve">
+    <value>{0} di {1}</value>
+  </data>
+  <data name="PdfViewer.NoMatches" xml:space="preserve">
+    <value>Nessuna corrispondenza</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Corrispondenza</value>
   </data>

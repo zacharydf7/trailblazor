@@ -3,6 +3,8 @@ import { compareReadingOrder, pageRectToDisplay, pageRectToPercent } from "./geo
 import type { RegionStore, RegionStyle, PageRegion } from "./region-store.js";
 import type { DrawDefaults, PointerTarget, Preview, ToolPresentation } from "./tool.js";
 import { respondsToUser } from "./tool.js";
+import type { ViewerLabels } from "./labels.js";
+import { formatLabel } from "./labels.js";
 
 const handles: readonly ResizeHandle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 const appDataPrefix = "data-app-";
@@ -33,6 +35,7 @@ export class RegionView {
   readonly #store: RegionStore;
   #geometry: PageGeometry;
   #presentation: ToolPresentation;
+  #labels: ViewerLabels;
   /** Whether this page shows the regions that aren't tied to a page, which appear on the current page only. */
   #showsUnassigned: boolean;
   #shownSelection: readonly string[] = [];
@@ -55,8 +58,9 @@ export class RegionView {
   #lostFocusAt: { rect: Rect; focusOrder: number } | undefined;
 
   constructor(page: HTMLElement, pageNumber: number, geometry: PageGeometry, store: RegionStore,
-    presentation: ToolPresentation, showsUnassigned: boolean) {
+    presentation: ToolPresentation, showsUnassigned: boolean, labels: ViewerLabels) {
     this.#page = page;
+    this.#labels = labels;
     this.#pageNumber = pageNumber;
     this.#geometry = geometry;
     this.#store = store;
@@ -94,6 +98,16 @@ export class RegionView {
       this.#showsUnassigned = shows;
       this.sync();
     }
+  }
+
+  /** Names the regions and their list again, with new wording. */
+  set labels(labels: ViewerLabels) {
+    this.#labels = labels;
+    this.#appliedStates.clear();
+    if (this.#regionsElement.hasAttribute("role")) {
+      this.#regionsElement.setAttribute("aria-label", formatLabel(labels.regions, this.#pageNumber));
+    }
+    this.sync();
   }
 
   set presentation(presentation: ToolPresentation) {
@@ -294,7 +308,7 @@ export class RegionView {
     const hasRole = this.#regionsElement.hasAttribute("role");
     if (count > 0 && !hasRole) {
       this.#regionsElement.setAttribute("role", "listbox");
-      this.#regionsElement.setAttribute("aria-label", `Regions on page ${this.#pageNumber}`);
+      this.#regionsElement.setAttribute("aria-label", formatLabel(this.#labels.regions, this.#pageNumber));
     } else if (count === 0 && hasRole) {
       this.#regionsElement.removeAttribute("role");
       this.#regionsElement.removeAttribute("aria-label");
@@ -335,7 +349,7 @@ export class RegionView {
     element.dataset.selectable = String(region.selectable);
     element.dataset.editableWhenReadOnly = String(region.editableWhenReadOnly);
     element.dataset.focusOrder = String(region.focusOrder);
-    const label = region.label ?? `Region ${this.#numbers.get(region.id)} on page ${this.#pageNumber}`;
+    const label = region.label ?? formatLabel(this.#labels.region, this.#numbers.get(region.id)!, this.#pageNumber);
     element.setAttribute("aria-label", label);
     element.setAttribute("aria-selected", String(selected));
     element.tabIndex = focusable && region.id === this.#tabStop ? 0 : -1;

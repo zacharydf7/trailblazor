@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +27,7 @@ public partial class TbPdfViewer
     private PdfViewerController? _attachedController;
     private PdfSource? _openedSource;
     private PdfViewerOptions? _sentOptions;
+    private ViewerLabelTexts? _sentLabels;
     private ViewerSubscriptions _sentSubscriptions;
     /// <summary>The layout the browser has, which starts as the continuous one.</summary>
     private PdfLayout _sentLayout = PdfLayout.Continuous;
@@ -213,10 +215,28 @@ public partial class TbPdfViewer
     /// </summary>
     [Parameter] public string? TelemetryName { get; set; }
 
+    /// <summary>The words it shows and says, in place of the app's text for the <see cref="TbStrings"/> keys.
+    /// </summary>
+    [Parameter] public PdfViewerLabels Labels { get; set; } = new();
+
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     private ControlTelemetry Telemetry => field ??= new(Services, GetType());
+
+    // The viewer can render without AddTrailblazor, and then shows its English text.
+    private ITbLocalizer? Localizer => field ??= Services.GetService<ITbLocalizer>();
+
+    private ViewerLabelTexts ScriptLabels => new(Text(Labels.Viewer, TbStrings.PdfViewerLabel),
+        Text(Labels.PageOf, TbStrings.PdfViewerPageOf), Text(Labels.Regions, TbStrings.PdfViewerRegions),
+        Text(Labels.Region, TbStrings.PdfViewerRegion), Text(Labels.RegionMoved, TbStrings.PdfViewerRegionMoved),
+        Text(Labels.RegionResized, TbStrings.PdfViewerRegionResized),
+        Text(Labels.SearchResult, TbStrings.PdfViewerSearchResult), Text(Labels.NoMatches, TbStrings.PdfViewerNoMatches));
+
+    private string Text(string? label, string key) => label ?? Localizer?[key] ?? TbStrings.English(key);
+
+    private string PageOf(int page, int pageCount) =>
+        string.Format(CultureInfo.CurrentCulture, Text(Labels.PageOf, TbStrings.PdfViewerPageOf), page, pageCount);
 
     private PdfViewerController ActiveController => Controller ?? _ownController;
 
@@ -314,6 +334,11 @@ public partial class TbPdfViewer
     private async Task SendChangesCoreAsync(IViewerBackend backend)
     {
         NoteSelectionRequest();
+        if (!_disposed && ScriptLabels is var labels && labels != _sentLabels)
+        {
+            _sentLabels = labels;
+            await backend.SetLabelsAsync(labels);
+        }
         if (!_disposed && CurrentOptions != _sentOptions)
         {
             _sentOptions = CurrentOptions;

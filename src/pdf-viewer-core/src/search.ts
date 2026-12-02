@@ -1,4 +1,6 @@
 import type { TextRun } from "./engine.js";
+import type { ViewerLabels } from "./labels.js";
+import { defaultLabels, formatLabel } from "./labels.js";
 
 /** How a search matches text. */
 export interface SearchOptions {
@@ -24,8 +26,8 @@ export interface SearchResult {
 export const noSearch: SearchResult = Object.freeze({ query: "", index: 0, total: 0, page: null });
 
 /** What the viewer announces for a search result, such as "4 of 17". */
-export function describeResult({ index, total }: SearchResult): string {
-  return total === 0 ? "No matches" : `${index} of ${total}`;
+export function describeResult({ index, total }: SearchResult, labels: ViewerLabels = defaultLabels): string {
+  return total === 0 ? labels.noMatches : formatLabel(labels.searchResult, index, total);
 }
 
 /** The part of a match within one text run, as offsets into the run's own text, from start up to end. */

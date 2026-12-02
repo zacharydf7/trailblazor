@@ -1067,6 +1067,60 @@
   <data name="Pagination.Last" xml:space="preserve">
     <value>Dernière page</value>
   </data>
+  <data name="PdfViewer.Label" xml:space="preserve">
+    <value>Visionneuse PDF</value>
+  </data>
+  <data name="PdfViewer.Toolbar" xml:space="preserve">
+    <value>Commandes de la visionneuse PDF</value>
+  </data>
+  <data name="PdfViewer.PreviousPage" xml:space="preserve">
+    <value>Page précédente</value>
+  </data>
+  <data name="PdfViewer.NextPage" xml:space="preserve">
+    <value>Page suivante</value>
+  </data>
+  <data name="PdfViewer.PageOf" xml:space="preserve">
+    <value>Page {0} sur {1}</value>
+  </data>
+  <data name="PdfViewer.NoDocument" xml:space="preserve">
+    <value>Aucun document</value>
+  </data>
+  <data name="PdfViewer.ZoomOut" xml:space="preserve">
+    <value>Zoom arrière</value>
+  </data>
+  <data name="PdfViewer.ZoomIn" xml:space="preserve">
+    <value>Zoom avant</value>
+  </data>
+  <data name="PdfViewer.FitWidth" xml:space="preserve">
+    <value>Ajuster à la largeur</value>
+  </data>
+  <data name="PdfViewer.FitPage" xml:space="preserve">
+    <value>Ajuster à la page</value>
+  </data>
+  <data name="PdfViewer.Rotate" xml:space="preserve">
+    <value>Faire pivoter dans le sens horaire</value>
+  </data>
+  <data name="PdfViewer.OpenDocument" xml:space="preserve">
+    <value>Ouvrir le PDF</value>
+  </data>
+  <data name="PdfViewer.Regions" xml:space="preserve">
+    <value>Zones de la page {0}</value>
+  </data>
+  <data name="PdfViewer.Region" xml:space="preserve">
+    <value>Zone {0} de la page {1}</value>
+  </data>
+  <data name="PdfViewer.RegionMoved" xml:space="preserve">
+    <value>{0} : nouvelle position {1}, {2}</value>
+  </data>
+  <data name="PdfViewer.RegionResized" xml:space="preserve">
+    <value>{0} : nouvelle taille {1} × {2}</value>
+  </data>
+  <data name="PdfViewer.SearchResult" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
+  <data name="PdfViewer.NoMatches" xml:space="preserve">
+    <value>Aucun résultat</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Correspondance</value>
   </data>

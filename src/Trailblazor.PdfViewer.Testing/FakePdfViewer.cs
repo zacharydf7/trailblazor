@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
@@ -100,6 +101,9 @@ public sealed partial class FakePdfViewer : IViewerBackend
 
     /// <summary>The layout the component asked for.</summary>
     public PdfLayout Layout { get; private set; } = PdfLayout.Continuous;
+
+    // Names each page as the browser does, with the viewer's label for pages.
+    private string _pageLabel = TbStrings.English(TbStrings.PdfViewerPageOf);
 
     /// <summary>
     /// The pages the viewer has an element for: every page in the continuous layout, and only the current page in the
@@ -433,6 +437,8 @@ public sealed partial class FakePdfViewer : IViewerBackend
         Change(() => _subscriptions = subscriptions);
 
     Task IViewerBackend.SetReadOnlyAsync(bool readOnly) => Change(() => ReadOnly = readOnly);
+
+    Task IViewerBackend.SetLabelsAsync(ViewerLabelTexts labels) => Change(() => _pageLabel = labels.Page);
 
     Task IViewerBackend.SetLayoutAsync(PdfLayout layout) => Change(() => Layout = layout);
 
@@ -1041,7 +1047,8 @@ public sealed partial class FakePdfViewer : IViewerBackend
     private bool IsMounted(int page) =>
         Layout == PdfLayout.SinglePage ? page == _pageNumber : Math.Abs(page - _pageNumber) <= 1;
 
-    private FakePdfPage PageAt(int page) => new(page, $"Page {page} of {PageCount}", IsMounted(page));
+    private FakePdfPage PageAt(int page) =>
+        new(page, string.Format(CultureInfo.InvariantCulture, _pageLabel, page, PageCount), IsMounted(page));
 
     /// <summary>Whether a region on the current page catches a press at a point, with the fill hit area.</summary>
     private bool CatchesPress(PdfRegion target, double x, double y) =>

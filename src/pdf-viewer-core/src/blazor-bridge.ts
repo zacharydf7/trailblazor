@@ -5,6 +5,7 @@ import type { ChangeOrigin, RegionBatch, RegionUpdate, PageRegion } from "./regi
 import type { SearchOptions, SearchResult } from "./search.js";
 import type { DrawDefaults, ViewerTool } from "./tool.js";
 import type { PdfViewerElement } from "./viewer-element.js";
+import type { ViewerLabels } from "./labels.js";
 import type { PageLayout, ViewerOptions, ZoomSetting } from "./viewer-options.js";
 
 /** The part of Blazor's DotNetObjectReference this module needs. */
@@ -102,6 +103,11 @@ export class ViewerBridge {
 
   /** Applies options at once, without ending a gesture in progress. */
   configure = (options: ViewerOptions): void => this.#host.configure(options);
+
+  /** Changes the words the viewer shows and says. */
+  setLabels = (labels: Partial<ViewerLabels>): void => {
+    this.#host.labels = labels;
+  };
   /** Rebuilds the pages in another layout, keeping the current page. */
   setLayout = (layout: PageLayout): void => this.#host.configure({ layout });
 

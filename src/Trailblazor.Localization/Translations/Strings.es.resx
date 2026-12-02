@@ -1007,6 +1007,60 @@
   <data name="Pagination.Last" xml:space="preserve">
     <value>Última página</value>
   </data>
+  <data name="PdfViewer.Label" xml:space="preserve">
+    <value>Visor de PDF</value>
+  </data>
+  <data name="PdfViewer.Toolbar" xml:space="preserve">
+    <value>Controles del visor de PDF</value>
+  </data>
+  <data name="PdfViewer.PreviousPage" xml:space="preserve">
+    <value>Página anterior</value>
+  </data>
+  <data name="PdfViewer.NextPage" xml:space="preserve">
+    <value>Página siguiente</value>
+  </data>
+  <data name="PdfViewer.PageOf" xml:space="preserve">
+    <value>Página {0} de {1}</value>
+  </data>
+  <data name="PdfViewer.NoDocument" xml:space="preserve">
+    <value>Ningún documento</value>
+  </data>
+  <data name="PdfViewer.ZoomOut" xml:space="preserve">
+    <value>Alejar</value>
+  </data>
+  <data name="PdfViewer.ZoomIn" xml:space="preserve">
+    <value>Acercar</value>
+  </data>
+  <data name="PdfViewer.FitWidth" xml:space="preserve">
+    <value>Ajustar al ancho</value>
+  </data>
+  <data name="PdfViewer.FitPage" xml:space="preserve">
+    <value>Ajustar a la página</value>
+  </data>
+  <data name="PdfViewer.Rotate" xml:space="preserve">
+    <value>Girar en el sentido de las agujas del reloj</value>
+  </data>
+  <data name="PdfViewer.OpenDocument" xml:space="preserve">
+    <value>Abrir el PDF</value>
+  </data>
+  <data name="PdfViewer.Regions" xml:space="preserve">
+    <value>Regiones de la página {0}</value>
+  </data>
+  <data name="PdfViewer.Region" xml:space="preserve">
+    <value>Región {0} de la página {1}</value>
+  </data>
+  <data name="PdfViewer.RegionMoved" xml:space="preserve">
+    <value>{0}: nueva posición {1}, {2}</value>
+  </data>
+  <data name="PdfViewer.RegionResized" xml:space="preserve">
+    <value>{0}: nuevo tamaño {1} × {2}</value>
+  </data>
+  <data name="PdfViewer.SearchResult" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="PdfViewer.NoMatches" xml:space="preserve">
+    <value>No hay coincidencias</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Cumplir</value>
   </data>

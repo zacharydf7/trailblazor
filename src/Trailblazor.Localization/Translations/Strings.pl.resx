@@ -1070,6 +1070,60 @@
   <data name="Pagination.Last" xml:space="preserve">
     <value>Ostatnia strona</value>
   </data>
+  <data name="PdfViewer.Label" xml:space="preserve">
+    <value>Przeglądarka PDF</value>
+  </data>
+  <data name="PdfViewer.Toolbar" xml:space="preserve">
+    <value>Sterowanie przeglądarką PDF</value>
+  </data>
+  <data name="PdfViewer.PreviousPage" xml:space="preserve">
+    <value>Poprzednia strona</value>
+  </data>
+  <data name="PdfViewer.NextPage" xml:space="preserve">
+    <value>Następna strona</value>
+  </data>
+  <data name="PdfViewer.PageOf" xml:space="preserve">
+    <value>Strona {0} z {1}</value>
+  </data>
+  <data name="PdfViewer.NoDocument" xml:space="preserve">
+    <value>Brak dokumentu</value>
+  </data>
+  <data name="PdfViewer.ZoomOut" xml:space="preserve">
+    <value>Pomniejsz</value>
+  </data>
+  <data name="PdfViewer.ZoomIn" xml:space="preserve">
+    <value>Powiększ</value>
+  </data>
+  <data name="PdfViewer.FitWidth" xml:space="preserve">
+    <value>Dopasuj do szerokości</value>
+  </data>
+  <data name="PdfViewer.FitPage" xml:space="preserve">
+    <value>Dopasuj do strony</value>
+  </data>
+  <data name="PdfViewer.Rotate" xml:space="preserve">
+    <value>Obróć w prawo</value>
+  </data>
+  <data name="PdfViewer.OpenDocument" xml:space="preserve">
+    <value>Otwórz plik PDF</value>
+  </data>
+  <data name="PdfViewer.Regions" xml:space="preserve">
+    <value>Obszary na stronie {0}</value>
+  </data>
+  <data name="PdfViewer.Region" xml:space="preserve">
+    <value>Obszar {0} na stronie {1}</value>
+  </data>
+  <data name="PdfViewer.RegionMoved" xml:space="preserve">
+    <value>{0}: nowa pozycja {1}, {2}</value>
+  </data>
+  <data name="PdfViewer.RegionResized" xml:space="preserve">
+    <value>{0}: nowy rozmiar {1} × {2}</value>
+  </data>
+  <data name="PdfViewer.SearchResult" xml:space="preserve">
+    <value>{0} z {1}</value>
+  </data>
+  <data name="PdfViewer.NoMatches" xml:space="preserve">
+    <value>Brak dopasowań</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Dopasowanie</value>
   </data>

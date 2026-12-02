@@ -43,6 +43,8 @@ public class FakePdfViewerTests : BunitContext
 
         [Parameter] public PdfLayout Layout { get; set; }
 
+        [Parameter] public PdfViewerLabels Labels { get; set; } = new();
+
         public void Refresh() => StateHasChanged();
 
         protected override void BuildRenderTree(RenderTreeBuilder builder)
@@ -54,6 +56,7 @@ public class FakePdfViewerTests : BunitContext
             builder.AddComponentParameter(4, nameof(TbPdfViewer.Options), Options);
             builder.AddComponentParameter(5, nameof(TbPdfViewer.ReadOnly), ReadOnly);
             builder.AddComponentParameter(12, nameof(TbPdfViewer.Layout), Layout);
+            builder.AddComponentParameter(30, nameof(TbPdfViewer.Labels), Labels);
             builder.AddComponentParameter(6, nameof(TbPdfViewer.OnRegionsChanged),
                 EventCallback.Factory.Create<RegionsChangedArgs>(this, ApplyUserChanges));
             builder.AddComponentParameter(7, nameof(TbPdfViewer.OnSelectionChanged),
@@ -490,6 +493,14 @@ public class FakePdfViewerTests : BunitContext
         await page.Instance.Controller.GoToPageAsync(3, Xunit.TestContext.Current.CancellationToken);
 
         Assert.Equal([new FakePdfPage(3, "Page 3 of 3", true)], Viewer.Pages);
+    }
+
+    [Fact]
+    public async Task Pages_ShouldBeNamedWithThePageLabel_WhenTheAppGivesOne()
+    {
+        await OpenAsync(parameters => parameters.Add(page => page.Labels, new PdfViewerLabels { PageOf = "{0}/{1}" }));
+
+        Assert.Equal("1/3", Viewer.Pages[0].Name);
     }
 
     [Fact]

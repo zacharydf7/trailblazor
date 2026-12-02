@@ -1,14 +1,22 @@
 import type { Size } from "./geometry.js";
+import { formatLabel } from "./labels.js";
 
-/** A page's element: a group named for its place in the document, as screen readers announce it. */
-export function createPageElement(pageNumber: number, pageCount: number): HTMLElement {
+/**
+ * A page's element: a group named for its place in the document, as screen readers announce it. The label has the
+ * page's number for {0} and the number of pages for {1}.
+ */
+export function createPageElement(pageNumber: number, pageCount: number, label: string): HTMLElement {
   const element = document.createElement("div");
   element.className = "tb-pdf-page";
   element.dataset.pageNumber = String(pageNumber);
   element.dataset.mounted = "false";
   element.setAttribute("role", "group");
-  element.setAttribute("aria-label", `Page ${pageNumber} of ${pageCount}`);
+  namePage(element, pageNumber, pageCount, label);
   return element;
+}
+
+export function namePage(element: HTMLElement, pageNumber: number, pageCount: number, label: string): void {
+  element.setAttribute("aria-label", formatLabel(label, pageNumber, pageCount));
 }
 
 /**
@@ -54,17 +62,22 @@ export class PageColumn {
   #unplaced = true;
 
   /** The pages have no size until the first layout. */
-  constructor(viewport: HTMLElement, pageCount: number) {
+  constructor(viewport: HTMLElement, pageCount: number, label: string) {
     this.#viewport = viewport;
     this.#sizes = new Array<Size | undefined>(pageCount).fill(undefined);
     this.element = document.createElement("div");
     this.element.className = "tb-pdf-pages";
-    this.#pages = Array.from({ length: pageCount }, (_, index) => createPageElement(index + 1, pageCount));
+    this.#pages = Array.from({ length: pageCount }, (_, index) => createPageElement(index + 1, pageCount, label));
     this.element.append(...this.#pages);
   }
 
   get pageCount(): number {
     return this.#pages.length;
+  }
+
+  /** Names every page again, with the page label's new wording. */
+  relabel(label: string): void {
+    this.#pages.forEach((page, index) => namePage(page, index + 1, this.#pages.length, label));
   }
 
   pageElement(pageNumber: number): HTMLElement {

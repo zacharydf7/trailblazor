@@ -1036,6 +1036,60 @@ public static class TbStrings
     /// <summary>"Last page": names the last-page button.</summary>
     public const string PaginationLast = "Pagination.Last";
 
+    /// <summary>"PDF viewer": names a PDF viewer for screen readers, unless the app names it.</summary>
+    public const string PdfViewerLabel = "PdfViewer.Label";
+
+    /// <summary>"PDF viewer controls": names a PDF viewer's toolbar.</summary>
+    public const string PdfViewerToolbar = "PdfViewer.Toolbar";
+
+    /// <summary>"Previous page": names a PDF viewer's previous-page button.</summary>
+    public const string PdfViewerPreviousPage = "PdfViewer.PreviousPage";
+
+    /// <summary>"Next page": names a PDF viewer's next-page button.</summary>
+    public const string PdfViewerNextPage = "PdfViewer.NextPage";
+
+    /// <summary>"Page {0} of {1}": names a PDF viewer's page, shows the current page in its toolbar and announces a change of page; {0} is the page's number and {1} the number of pages.</summary>
+    public const string PdfViewerPageOf = "PdfViewer.PageOf";
+
+    /// <summary>"No document": shown in a PDF viewer's toolbar while no document is open.</summary>
+    public const string PdfViewerNoDocument = "PdfViewer.NoDocument";
+
+    /// <summary>"Zoom out": names a PDF viewer's zoom-out button.</summary>
+    public const string PdfViewerZoomOut = "PdfViewer.ZoomOut";
+
+    /// <summary>"Zoom in": names a PDF viewer's zoom-in button.</summary>
+    public const string PdfViewerZoomIn = "PdfViewer.ZoomIn";
+
+    /// <summary>"Fit width": the PDF viewer button that fits the page's width to the view.</summary>
+    public const string PdfViewerFitWidth = "PdfViewer.FitWidth";
+
+    /// <summary>"Fit page": the PDF viewer button that fits the whole page in the view.</summary>
+    public const string PdfViewerFitPage = "PdfViewer.FitPage";
+
+    /// <summary>"Rotate clockwise": names a PDF viewer's button that turns the pages clockwise.</summary>
+    public const string PdfViewerRotate = "PdfViewer.Rotate";
+
+    /// <summary>"Open the PDF": the link a PDF viewer shows on a static or prerendering page, to its document.</summary>
+    public const string PdfViewerOpenDocument = "PdfViewer.OpenDocument";
+
+    /// <summary>"Regions on page {0}": names the list of regions on a PDF viewer's page; {0} is the page's number.</summary>
+    public const string PdfViewerRegions = "PdfViewer.Regions";
+
+    /// <summary>"Region {0} on page {1}": names a PDF viewer's region that has no label of its own; {0} is its number on its page and {1} the page's number.</summary>
+    public const string PdfViewerRegion = "PdfViewer.Region";
+
+    /// <summary>"{0} moved to {1}, {2}": announces where a key moved a PDF viewer's region; {0} is its name, and {1} and {2} its new x and y.</summary>
+    public const string PdfViewerRegionMoved = "PdfViewer.RegionMoved";
+
+    /// <summary>"{0} resized to {1} by {2}": announces what size a key resized a PDF viewer's region to; {0} is its name, and {1} and {2} its new width and height.</summary>
+    public const string PdfViewerRegionResized = "PdfViewer.RegionResized";
+
+    /// <summary>"{0} of {1}": announces a PDF viewer's search result; {0} is the current match's position and {1} the number of matches.</summary>
+    public const string PdfViewerSearchResult = "PdfViewer.SearchResult";
+
+    /// <summary>"No matches": announces a PDF viewer's search that found nothing.</summary>
+    public const string PdfViewerNoMatches = "PdfViewer.NoMatches";
+
     /// <summary>"Match": names a query builder group's list that picks whether an item must meet all of its conditions or any of them.</summary>
     public const string QueryBuilderMatch = "QueryBuilder.Match";
 
@@ -2875,6 +2929,24 @@ public static class TbStrings
         [PaginationNext] = "Next page",
         [PaginationFirst] = "First page",
         [PaginationLast] = "Last page",
+        [PdfViewerLabel] = "PDF viewer",
+        [PdfViewerToolbar] = "PDF viewer controls",
+        [PdfViewerPreviousPage] = "Previous page",
+        [PdfViewerNextPage] = "Next page",
+        [PdfViewerPageOf] = "Page {0} of {1}",
+        [PdfViewerNoDocument] = "No document",
+        [PdfViewerZoomOut] = "Zoom out",
+        [PdfViewerZoomIn] = "Zoom in",
+        [PdfViewerFitWidth] = "Fit width",
+        [PdfViewerFitPage] = "Fit page",
+        [PdfViewerRotate] = "Rotate clockwise",
+        [PdfViewerOpenDocument] = "Open the PDF",
+        [PdfViewerRegions] = "Regions on page {0}",
+        [PdfViewerRegion] = "Region {0} on page {1}",
+        [PdfViewerRegionMoved] = "{0} moved to {1}, {2}",
+        [PdfViewerRegionResized] = "{0} resized to {1} by {2}",
+        [PdfViewerSearchResult] = "{0} of {1}",
+        [PdfViewerNoMatches] = "No matches",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
         [RatingStar] = "1 star",

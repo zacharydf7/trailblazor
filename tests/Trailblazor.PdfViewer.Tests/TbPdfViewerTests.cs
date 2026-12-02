@@ -66,6 +66,11 @@ public class TbPdfViewerTests : BunitContext
 
         public async ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
         {
+            // The labels every viewer sends once it attaches aren't what these tests check.
+            if (identifier == "setLabels")
+            {
+                return default!;
+            }
             Calls.Add(identifier);
             Arguments.Add(args ?? []);
             if (Held is { } held && held.Method == identifier)
@@ -162,7 +167,11 @@ public class TbPdfViewerTests : BunitContext
 
     private object? AttachArgument(int index) => Assert.Single(_module.Invocations["attach"]).Arguments[index];
 
-    private IEnumerable<string> BridgeCalls => _bridge.Invocations.Select(call => call.Identifier);
+    // The bridge's calls, leaving out the labels every viewer sends once it attaches.
+    private IEnumerable<JSRuntimeInvocation> Commands =>
+        _bridge.Invocations.Where(call => call.Identifier != "setLabels");
+
+    private IEnumerable<string> BridgeCalls => Commands.Select(call => call.Identifier);
 
     /// <summary>Every batch of regions sent to the browser, in order.</summary>
     private IEnumerable<RegionBatch> SentBatches => _bridge.Invocations
@@ -186,7 +195,7 @@ public class TbPdfViewerTests : BunitContext
             .Add(viewer => viewer.Source, "/a.pdf")
             .Add(viewer => viewer.InitialPage, 3));
 
-        var call = Assert.Single(_bridge.Invocations);
+        var call = Assert.Single(Commands);
         Assert.Equal("open", call.Identifier);
         Assert.Equal(3, call.Arguments[1]);
     }
@@ -284,7 +293,7 @@ public class TbPdfViewerTests : BunitContext
     {
         Render<TbPdfViewer>();
 
-        Assert.Empty(_bridge.Invocations);
+        Assert.Empty(Commands);
     }
 
     [Fact]
@@ -294,7 +303,7 @@ public class TbPdfViewerTests : BunitContext
 
         viewer.Render(parameters => parameters.Add(component => component.Source, "/a.pdf"));
 
-        Assert.Single(_bridge.Invocations);
+        Assert.Single(Commands);
     }
 
     [Fact]
@@ -468,7 +477,7 @@ public class TbPdfViewerTests : BunitContext
 
         await viewer.Find("[aria-label='Next page']").ClickAsync(new());
 
-        var call = Assert.Single(_bridge.Invocations);
+        var call = Assert.Single(Commands);
         Assert.Equal("goToPage", call.Identifier);
         Assert.Equal(2, call.Arguments[0]);
     }
@@ -481,7 +490,7 @@ public class TbPdfViewerTests : BunitContext
 
         await viewer.Find("[aria-label='Rotate clockwise']").ClickAsync(new());
 
-        var call = Assert.Single(_bridge.Invocations);
+        var call = Assert.Single(Commands);
         Assert.Equal("rotateBy", call.Identifier);
         Assert.Equal(90, call.Arguments[0]);
     }
@@ -671,7 +680,7 @@ public class TbPdfViewerTests : BunitContext
         await Assert.ThrowsAsync<ArgumentNullException>(() => controller.SearchAsync(null!,
             cancellationToken: Xunit.TestContext.Current.CancellationToken));
 
-        Assert.Empty(_bridge.Invocations);
+        Assert.Empty(Commands);
     }
 
     [Theory]
@@ -764,7 +773,7 @@ public class TbPdfViewerTests : BunitContext
 
         await controller.SelectRegionAsync(null);
 
-        var call = Assert.Single(_bridge.Invocations);
+        var call = Assert.Single(Commands);
         Assert.Equal("selectRegions", call.Identifier);
         Assert.Empty(Assert.IsAssignableFrom<IEnumerable<string>>(call.Arguments[0]));
     }
@@ -801,6 +810,55 @@ public class TbPdfViewerTests : BunitContext
         var viewer = Render<TbPdfViewer>();
 
         Assert.Equal("No document", viewer.Find(".tb-pdf-page-status").TextContent);
+    }
+
+    [Fact]
+    public async Task Toolbar_ShouldUseTheLabels_WhenGivenSome()
+    {
+        var labels = new PdfViewerLabels { PageOf = "Seite {0} von {1}", ZoomIn = "Größer", FitWidth = "Breite" };
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Labels, labels));
+
+        await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(5, 2)));
+
+        Assert.Equal("Seite 2 von 5", viewer.Find(".tb-pdf-page-status").TextContent);
+        Assert.Single(viewer.FindAll("[aria-label='Größer']"));
+        Assert.Contains(viewer.FindAll("button"), button => button.TextContent == "Breite");
+    }
+
+    [Fact]
+    public void Toolbar_ShouldUseTheAppsText_WhenALabelIsLeftNull()
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Strings[TbStrings.PdfViewerNoDocument] = "Rien");
+
+        var viewer = Render<TbPdfViewer>();
+
+        Assert.Equal("Rien", viewer.Find(".tb-pdf-page-status").TextContent);
+    }
+
+    [Fact]
+    public void TbPdfViewer_ShouldSendTheScriptItsLabels_WhenAttached()
+    {
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Labels,
+            new PdfViewerLabels { PageOf = "Seite {0} von {1}" }));
+
+        var sent = Assert.IsType<ViewerLabelTexts>(
+            Assert.Single(_bridge.Invocations, call => call.Identifier == "setLabels").Arguments[0]);
+        Assert.Equal(new ViewerLabelTexts("PDF viewer", "Seite {0} von {1}", "Regions on page {0}",
+            "Region {0} on page {1}", "{0} moved to {1}, {2}", "{0} resized to {1} by {2}", "{0} of {1}", "No matches"),
+            sent);
+    }
+
+    [Fact]
+    public void TbPdfViewer_ShouldSendTheLabelsAgain_WhenTheyChange()
+    {
+        var viewer = Render<TbPdfViewer>();
+
+        viewer.Render(parameters => parameters.Add(component => component.Labels,
+            new PdfViewerLabels { NoMatches = "Nichts gefunden" }));
+
+        var sent = _bridge.Invocations.Where(call => call.Identifier == "setLabels")
+            .Select(call => Assert.IsType<ViewerLabelTexts>(call.Arguments[0]).NoMatches);
+        Assert.Equal(["No matches", "Nichts gefunden"], sent);
     }
 
     [Fact]
@@ -845,7 +903,7 @@ public class TbPdfViewerTests : BunitContext
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => controller.SetRotationAsync((PageRotation)45));
 
-        Assert.Empty(_bridge.Invocations);
+        Assert.Empty(Commands);
     }
 
     [Fact]
@@ -857,7 +915,7 @@ public class TbPdfViewerTests : BunitContext
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
             () => controller.SetPageRotationAsync(1, (PageRotation)45));
 
-        Assert.Empty(_bridge.Invocations);
+        Assert.Empty(Commands);
     }
 
     [Fact]
@@ -869,7 +927,7 @@ public class TbPdfViewerTests : BunitContext
         await controller.SetPageRotationAsync(2, PageRotation.Clockwise270);
         await controller.SetPageRotationAsync(2, null);
 
-        Assert.Equal<object?>([270, null], _bridge.Invocations.Select(call => call.Arguments[1]));
+        Assert.Equal<object?>([270, null], Commands.Select(call => call.Arguments[1]));
     }
 
     [Theory]
@@ -910,7 +968,7 @@ public class TbPdfViewerTests : BunitContext
 
         await viewer.Instance.DisposeAsync();
 
-        Assert.Equal("dispose", Assert.Single(_bridge.Invocations).Identifier);
+        Assert.Equal("dispose", Assert.Single(Commands).Identifier);
     }
 
     [Fact]
@@ -1017,7 +1075,7 @@ public class TbPdfViewerTests : BunitContext
 
         viewer.Render(parameters => parameters.Add(component => component.Options, changed));
 
-        var call = Assert.Single(_bridge.Invocations);
+        var call = Assert.Single(Commands);
         Assert.Equal("configure", call.Identifier);
         Assert.Equal(changed, call.Arguments[0]);
     }
@@ -1027,11 +1085,12 @@ public class TbPdfViewerTests : BunitContext
     {
         var viewer = Render<TbPdfViewer>(parameters =>
             parameters.Add(component => component.Options, new PdfViewerOptions { WheelZoom = false }));
+        var sent = _bridge.Invocations.Count;
 
         viewer.Render(parameters =>
             parameters.Add(component => component.Options, new PdfViewerOptions { WheelZoom = false }));
 
-        Assert.Empty(_bridge.Invocations);
+        Assert.Equal(sent, _bridge.Invocations.Count);
     }
 
     [Fact]
@@ -1045,7 +1104,7 @@ public class TbPdfViewerTests : BunitContext
         var changes = new ChangesNotification(1, new RegionChanges([drawn], [], []), null);
         await viewer.InvokeAsync(() => Notifications.NotifyChanges(changes));
 
-        var call = Assert.Single(_bridge.Invocations);
+        var call = Assert.Single(Commands);
         Assert.Equal("subscribe", call.Identifier);
         Assert.Equal(new ViewerSubscriptions(Regions: true, false, false, false), call.Arguments[0]);
         Assert.Equal([drawn], received!.Added);
@@ -1079,7 +1138,7 @@ public class TbPdfViewerTests : BunitContext
         Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => turn);
-        Assert.Empty(_bridge.Invocations);
+        Assert.Empty(Commands);
     }
 
     [Fact]
@@ -1751,7 +1810,7 @@ public class TbPdfViewerTests : BunitContext
 
         await controller.CommitDraftAsync("drawn");
 
-        var call = Assert.Single(_bridge.Invocations);
+        var call = Assert.Single(Commands);
         Assert.Equal(("commitDraft", "drawn"), (call.Identifier, call.Arguments[0]));
     }
 
@@ -1763,7 +1822,7 @@ public class TbPdfViewerTests : BunitContext
 
         await controller.DiscardDraftAsync("drawn");
 
-        var call = Assert.Single(_bridge.Invocations);
+        var call = Assert.Single(Commands);
         Assert.Equal(("discardDraft", "drawn"), (call.Identifier, call.Arguments[0]));
     }
 
@@ -1772,7 +1831,7 @@ public class TbPdfViewerTests : BunitContext
     {
         Render<TbPdfViewer>(parameters => parameters.Add(component => component.ReadOnly, true));
 
-        var call = Assert.Single(_bridge.Invocations);
+        var call = Assert.Single(Commands);
         Assert.Equal(("setReadOnly", true), (call.Identifier, call.Arguments[0]));
     }
 
@@ -1784,7 +1843,7 @@ public class TbPdfViewerTests : BunitContext
         viewer.Render(parameters => parameters.Add(component => component.ReadOnly, true));
         viewer.Render(parameters => parameters.Add(component => component.ReadOnly, false));
 
-        Assert.Equal([true, false], _bridge.Invocations.Select(call => call.Arguments[0]));
+        Assert.Equal([true, false], Commands.Select(call => call.Arguments[0]));
         Assert.All(BridgeCalls, call => Assert.Equal("setReadOnly", call));
     }
 
@@ -1867,7 +1926,7 @@ public class TbPdfViewerTests : BunitContext
 
         await controller.MoveRegionByAsync("a", 10, -2.5);
 
-        var call = Assert.Single(_bridge.Invocations);
+        var call = Assert.Single(Commands);
         Assert.Equal("moveRegionBy", call.Identifier);
         Assert.Equal(["a", 10d, -2.5], call.Arguments);
     }

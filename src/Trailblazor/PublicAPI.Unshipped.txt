@@ -9898,3 +9898,21 @@ Trailblazor.ControlTelemetry.Used(string? telemetryName, string? action = null, 
 Trailblazor.TelemetryCall
 Trailblazor.TelemetryCall.FailedWithCode(string! errorType) -> void
 Trailblazor.TelemetryCall.Finish(string! outcome, int? items = null, System.Exception? failure = null) -> void
+const Trailblazor.TbStrings.PdfViewerLabel = "PdfViewer.Label" -> string!
+const Trailblazor.TbStrings.PdfViewerToolbar = "PdfViewer.Toolbar" -> string!
+const Trailblazor.TbStrings.PdfViewerPreviousPage = "PdfViewer.PreviousPage" -> string!
+const Trailblazor.TbStrings.PdfViewerNextPage = "PdfViewer.NextPage" -> string!
+const Trailblazor.TbStrings.PdfViewerPageOf = "PdfViewer.PageOf" -> string!
+const Trailblazor.TbStrings.PdfViewerNoDocument = "PdfViewer.NoDocument" -> string!
+const Trailblazor.TbStrings.PdfViewerZoomOut = "PdfViewer.ZoomOut" -> string!
+const Trailblazor.TbStrings.PdfViewerZoomIn = "PdfViewer.ZoomIn" -> string!
+const Trailblazor.TbStrings.PdfViewerFitWidth = "PdfViewer.FitWidth" -> string!
+const Trailblazor.TbStrings.PdfViewerFitPage = "PdfViewer.FitPage" -> string!
+const Trailblazor.TbStrings.PdfViewerRotate = "PdfViewer.Rotate" -> string!
+const Trailblazor.TbStrings.PdfViewerOpenDocument = "PdfViewer.OpenDocument" -> string!
+const Trailblazor.TbStrings.PdfViewerRegions = "PdfViewer.Regions" -> string!
+const Trailblazor.TbStrings.PdfViewerRegion = "PdfViewer.Region" -> string!
+const Trailblazor.TbStrings.PdfViewerRegionMoved = "PdfViewer.RegionMoved" -> string!
+const Trailblazor.TbStrings.PdfViewerRegionResized = "PdfViewer.RegionResized" -> string!
+const Trailblazor.TbStrings.PdfViewerSearchResult = "PdfViewer.SearchResult" -> string!
+const Trailblazor.TbStrings.PdfViewerNoMatches = "PdfViewer.NoMatches" -> string!

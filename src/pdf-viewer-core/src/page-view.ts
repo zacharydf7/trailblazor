@@ -1,4 +1,5 @@
 import { canvasBytes, canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
+import type { ViewerLabels } from "./labels.js";
 import type { EnginePage, RenderHandle, TextRender } from "./engine.js";
 import { RenderCanceled } from "./engine.js";
 import type { PageGeometry, Rotation, Size } from "./geometry.js";
@@ -71,13 +72,13 @@ export class PageView {
    * on it if it's the current page.
    */
   constructor(element: HTMLElement, pageNumber: number, page: EnginePage, geometry: PageGeometry, store: RegionStore,
-    presentation: ToolPresentation, current: boolean, listener: PageViewListener) {
+    presentation: ToolPresentation, current: boolean, labels: ViewerLabels, listener: PageViewListener) {
     this.pageNumber = pageNumber;
     this.page = page;
     this.#listener = listener;
     this.element = element;
     element.dataset.mounted = "true";
-    this.regions = new RegionView(element, pageNumber, geometry, store, presentation, current);
+    this.regions = new RegionView(element, pageNumber, geometry, store, presentation, current, labels);
   }
 
   /** Whether the page is rendering or extracting its text. */

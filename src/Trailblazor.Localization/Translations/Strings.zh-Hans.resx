@@ -941,6 +941,60 @@
   <data name="Pagination.Last" xml:space="preserve">
     <value>最后一页</value>
   </data>
+  <data name="PdfViewer.Label" xml:space="preserve">
+    <value>PDF 查看器</value>
+  </data>
+  <data name="PdfViewer.Toolbar" xml:space="preserve">
+    <value>PDF 查看器控件</value>
+  </data>
+  <data name="PdfViewer.PreviousPage" xml:space="preserve">
+    <value>上一页</value>
+  </data>
+  <data name="PdfViewer.NextPage" xml:space="preserve">
+    <value>下一页</value>
+  </data>
+  <data name="PdfViewer.PageOf" xml:space="preserve">
+    <value>第 {0} 页，共 {1} 页</value>
+  </data>
+  <data name="PdfViewer.NoDocument" xml:space="preserve">
+    <value>没有文档</value>
+  </data>
+  <data name="PdfViewer.ZoomOut" xml:space="preserve">
+    <value>缩小</value>
+  </data>
+  <data name="PdfViewer.ZoomIn" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="PdfViewer.FitWidth" xml:space="preserve">
+    <value>适合宽度</value>
+  </data>
+  <data name="PdfViewer.FitPage" xml:space="preserve">
+    <value>适合页面</value>
+  </data>
+  <data name="PdfViewer.Rotate" xml:space="preserve">
+    <value>顺时针旋转</value>
+  </data>
+  <data name="PdfViewer.OpenDocument" xml:space="preserve">
+    <value>打开 PDF</value>
+  </data>
+  <data name="PdfViewer.Regions" xml:space="preserve">
+    <value>第 {0} 页上的区域</value>
+  </data>
+  <data name="PdfViewer.Region" xml:space="preserve">
+    <value>第 {1} 页上的区域 {0}</value>
+  </data>
+  <data name="PdfViewer.RegionMoved" xml:space="preserve">
+    <value>{0} 已移动到 {1}, {2}</value>
+  </data>
+  <data name="PdfViewer.RegionResized" xml:space="preserve">
+    <value>{0} 的大小已调整为 {1} × {2}</value>
+  </data>
+  <data name="PdfViewer.SearchResult" xml:space="preserve">
+    <value>第 {0} 个，共 {1} 个</value>
+  </data>
+  <data name="PdfViewer.NoMatches" xml:space="preserve">
+    <value>无匹配项</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>匹配</value>
   </data>

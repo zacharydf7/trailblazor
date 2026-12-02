@@ -20,7 +20,7 @@ Scrolling through pages gets its own lines in part 2 of #814, and the toolbar wi
 - [x] Escape clears the selection, and during a drag or a drawing it puts the region back or discards the draft. `regions.spec.ts escapeKey_ShouldClearSelection_WhenRegionIsFocused`, `dense-pages.spec.ts escape_ShouldRestoreRegion_WhenPressedDuringMove`, `dense-pages.spec.ts escape_ShouldDiscardDraft_WhenPressedDuringDraw`
 - [x] With `KeyboardEditing` off, only the focus and selection keys work, and the others reach the app. `options.spec.ts keys_ShouldReachHostAndChangeNothing_WhenKeyboardEditingIsOff`, `keyboard-editing.test.ts keyAction_ShouldStillMoveFocusAndSelect_WhenKeyboardEditingIsOff`
 - [x] Keys the viewer doesn't use reach the app. `regions.spec.ts otherKeys_ShouldReachHost_WhenRegionIsFocused`
-- [ ] Drawing a new region with the keyboard, the alternative to dragging that WCAG 2.5.7 asks for. #205
+- [ ] Drawing a new region with the keyboard, the alternative to dragging that WCAG 2.5.7 asks for. #913
 
 ## Pointer
 
@@ -66,7 +66,7 @@ Scrolling through pages gets its own lines in part 2 of #814, and the toolbar wi
 - [x] On a static page, and while a page prerenders, it shows a link to a URL source's document instead of the viewer. `TbPdfViewerTests.TbPdfViewer_ShouldLinkToTheDocument_WhenThePageIsStatic`
 - [x] Under the strict Content Security Policy that `TRAILBLAZOR_CSP=strict` sends, which already allows `'wasm-unsafe-eval'`, plus `worker-src 'self'`, it runs its worker and causes no violation, which Chromium checks for every test of `TbPdfViewerEndToEndTests` through `PolicyWatch`. `TbPdfViewerEndToEndTests.TbPdfViewer_ShouldRenderDocumentWithoutErrors_WhenGivenUrlSource`
 - [ ] The browser suite passes in the WebAssembly and Auto render modes. #814
-- [ ] The viewer's text and announcements, and the fallback link, can be translated through `Labels`. #814
+- [x] The viewer's text and announcements, and the fallback link, can be translated through `Labels`, or else through the app's text for `TbStrings`. `TbPdfViewerTests.Toolbar_ShouldUseTheLabels_WhenGivenSome`, `TbPdfViewerTests.Toolbar_ShouldUseTheAppsText_WhenALabelIsLeftNull`, `regions.spec.ts labels_ShouldRenameViewerPagesAndRegions_WhenChanged`, `regions.spec.ts labels_ShouldNameNewPagesAndAnnounceTurns_WhenSetBeforeTheDocumentOpens`
 
 ## Telemetry
 

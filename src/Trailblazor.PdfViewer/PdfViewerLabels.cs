@@ -1,0 +1,90 @@
+namespace Trailblazor.PdfViewer;
+
+/// <summary>
+/// The words a <see cref="TbPdfViewer"/> shows and says, as whole sentences, since putting a number into a sentence
+/// doesn't work in every language. Each one left null uses the app's text for its <see cref="TbStrings"/> key, which
+/// Trailblazor.Localization translates. Placeholders such as <c>{0}</c> are filled in as each one describes.
+/// </summary>
+public sealed record PdfViewerLabels
+{
+    /// <summary>Names the viewer for screen readers, unless the app gives it <c>aria-label</c> or
+    /// <c>aria-labelledby</c>. Leave it null for the app's text for <see cref="TbStrings.PdfViewerLabel"/>.</summary>
+    public string? Viewer { get; init; }
+
+    /// <summary>Names the toolbar. Leave it null for the app's text for <see cref="TbStrings.PdfViewerToolbar"/>.
+    /// </summary>
+    public string? Toolbar { get; init; }
+
+    /// <summary>Names the previous-page button. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPreviousPage"/>.</summary>
+    public string? PreviousPage { get; init; }
+
+    /// <summary>Names the next-page button. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerNextPage"/>.</summary>
+    public string? NextPage { get; init; }
+
+    /// <summary>Names each page, shows the current page in the toolbar and announces a change of page, such as
+    /// "Page {0} of {1}": {0} is the page's number and {1} the number of pages. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPageOf"/>.</summary>
+    public string? PageOf { get; init; }
+
+    /// <summary>Shown in the toolbar while no document is open. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerNoDocument"/>.</summary>
+    public string? NoDocument { get; init; }
+
+    /// <summary>Names the zoom-out button. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerZoomOut"/>.</summary>
+    public string? ZoomOut { get; init; }
+
+    /// <summary>Names the zoom-in button. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerZoomIn"/>.</summary>
+    public string? ZoomIn { get; init; }
+
+    /// <summary>The button that fits the page's width to the view. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerFitWidth"/>.</summary>
+    public string? FitWidth { get; init; }
+
+    /// <summary>The button that fits the whole page in the view. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerFitPage"/>.</summary>
+    public string? FitPage { get; init; }
+
+    /// <summary>Names the button that turns the pages clockwise. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerRotate"/>.</summary>
+    public string? Rotate { get; init; }
+
+    /// <summary>The link to the document on a static or prerendering page. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerOpenDocument"/>.</summary>
+    public string? OpenDocument { get; init; }
+
+    /// <summary>Names the list of regions on a page, such as "Regions on page {0}": {0} is the page's number. Leave it
+    /// null for the app's text for <see cref="TbStrings.PdfViewerRegions"/>.</summary>
+    public string? Regions { get; init; }
+
+    /// <summary>Names a region that has no <see cref="PdfRegion.Label"/>, such as "Region {0} on page {1}": {0} is its
+    /// number on its page and {1} the page's number. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerRegion"/>.</summary>
+    public string? Region { get; init; }
+
+    /// <summary>Announces where a key moved a region, such as "{0} moved to {1}, {2}": {0} is its name, and {1} and
+    /// {2} its new x and y. Leave it null for the app's text for <see cref="TbStrings.PdfViewerRegionMoved"/>.
+    /// </summary>
+    public string? RegionMoved { get; init; }
+
+    /// <summary>Announces what size a key resized a region to, such as "{0} resized to {1} by {2}": {0} is its name,
+    /// and {1} and {2} its new width and height. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerRegionResized"/>.</summary>
+    public string? RegionResized { get; init; }
+
+    /// <summary>Announces a search's result, such as "{0} of {1}": {0} is the current match's position and {1} the
+    /// number of matches. Leave it null for the app's text for <see cref="TbStrings.PdfViewerSearchResult"/>.
+    /// </summary>
+    public string? SearchResult { get; init; }
+
+    /// <summary>Announces a search that found nothing. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerNoMatches"/>.</summary>
+    public string? NoMatches { get; init; }
+}
+
+/// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>
+internal sealed record ViewerLabelTexts(string Viewer, string Page, string Regions, string Region, string RegionMoved,
+    string RegionResized, string SearchResult, string NoMatches);
