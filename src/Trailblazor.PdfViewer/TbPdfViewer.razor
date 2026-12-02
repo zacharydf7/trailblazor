@@ -4,7 +4,8 @@
     @if (!RendererInfo.IsInteractive && Source?.LinkUrl is { } link)
     {
         @* A static or prerendering page runs none of the viewer's script, so it links to the document instead. *@
-        <a class="tb-pdf-fallback" data-part="fallback" href="@link" type="application/pdf">@Text(Labels.OpenDocument, TbStrings.PdfViewerOpenDocument)</a>
+        <a class="tb-pdf-fallback" data-part="fallback" href="@link"
+           type="application/pdf">@Text(Labels.OpenDocument, TbStrings.PdfViewerOpenDocument)</a>
     }
     @if (ShowToolbar && RendererInfo.IsInteractive)
     {
@@ -15,7 +16,9 @@
         <div class="tb-pdf-toolbar" role="toolbar" aria-label="@Text(Labels.Toolbar, TbStrings.PdfViewerToolbar)">
             <button type="button" aria-label="@Text(Labels.PreviousPage, TbStrings.PdfViewerPreviousPage)"
                     disabled="@(controller.CurrentPage <= 1)"
-                    @onclick="() => controller.GoToPageAsync(controller.CurrentPage - 1)">&#8249;</button>
+                    @onclick="() => controller.GoToPageAsync(controller.CurrentPage - 1)">
+                <span class="tb-pdf-toolbar__arrow" aria-hidden="true">&#8249;</span>
+            </button>
             @* Not a live region: the viewer itself announces each page change. *@
             <span class="tb-pdf-page-status">
                 @(noDocument ? Text(Labels.NoDocument, TbStrings.PdfViewerNoDocument)
@@ -23,7 +26,9 @@
             </span>
             <button type="button" aria-label="@Text(Labels.NextPage, TbStrings.PdfViewerNextPage)"
                     disabled="@(controller.CurrentPage >= controller.PageCount)"
-                    @onclick="() => controller.GoToPageAsync(controller.CurrentPage + 1)">&#8250;</button>
+                    @onclick="() => controller.GoToPageAsync(controller.CurrentPage + 1)">
+                <span class="tb-pdf-toolbar__arrow" aria-hidden="true">&#8250;</span>
+            </button>
             <button type="button" aria-label="@Text(Labels.ZoomOut, TbStrings.PdfViewerZoomOut)" disabled="@noDocument"
                     @onclick="() => CountZoom(controller.ZoomByAsync(1 / ZoomStep))">&#8722;</button>
             <button type="button" aria-label="@Text(Labels.ZoomIn, TbStrings.PdfViewerZoomIn)" disabled="@noDocument"

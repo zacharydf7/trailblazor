@@ -127,6 +127,18 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToolbarArrows_ShouldTurnAround_WhenThePageIsRightToLeft(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+
+        await _page.EvaluateAsync("() => document.documentElement.dir = 'rtl'");
+
+        await Expect(_page.Locator(".tb-pdf-toolbar__arrow").First)
+            .ToHaveCSSAsync("transform", "matrix(-1, 0, 0, 1, 0, 0)");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task DrawTool_ShouldCreateDomRegionAndNotifyDotNet_WhenDraggedWithRealMouse(string browser)
     {
         await StartAsync(browser);

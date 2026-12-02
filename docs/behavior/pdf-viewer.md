@@ -78,7 +78,7 @@ Scrolling through pages gets its own lines in part 2 of #814, and the toolbar wi
 
 - [x] The viewer links its own stylesheet when its first document opens; until then its element is empty. `viewer-element.ts`
 - [x] In forced colors, regions stay distinguishable. `forced-colors.spec.ts regions_ShouldStayDistinguishable_WhenHighContrastModeIsOn`
-- [ ] Theme tokens, a dark theme in which the page stays paper while the viewer's own parts follow, and right-to-left layouts. #814
+- [x] Theme tokens, a dark theme in which the page stays paper while the viewer's own parts follow, and right-to-left layouts, where the document area stays left to right and the toolbar's page arrows turn around. `theme.spec.ts background_ShouldFollowTheThemesSunkenSurface_WhenTrailblazorsTokensAreLoaded`, `theme.spec.ts page_ShouldStayWhitePaper_WhenThePageIsDark`, `theme.spec.ts drawRect_ShouldCreateRegionWhereDragged_WhenThePageIsRightToLeft`, `TbPdfViewerEndToEndTests.ToolbarArrows_ShouldTurnAround_WhenThePageIsRightToLeft`
 
 ## Not applicable
 

@@ -1,356 +1,385 @@
-.tb-pdf-viewer {
-  display: block;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  /* The viewport is absolutely positioned, so a parent with no set height would otherwise leave nothing to see. */
-  min-height: var(--tb-pdf-viewer-min-height, 300px);
-  overflow: hidden;
-  background: var(--tb-pdf-viewer-background, #525659);
-}
+/* The library's layer order, so the viewer's styles sit in its components layer whichever stylesheet loads first. */
+@layer tb.reset, tb.tokens, tb.themes, tb.components, tb.utilities;
 
-/* Read by screen readers, but not shown. */
-.tb-pdf-announcer {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+@layer tb.components {
+  /*
+    The area around the pages follows the app's theme through Trailblazor's tokens, and the pages stay white paper in
+    either theme, as in a printed document. A PDF's pages are fixed shapes, so the document area stays left to right in
+    a right-to-left page; only the toolbar follows the page's direction.
+  */
+  .tb-pdf-viewer {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    /* The viewport is absolutely positioned, so a parent with no set height would otherwise leave nothing to see. */
+    min-height: var(--tb-pdf-viewer-min-height, 300px);
+    overflow: hidden;
+    direction: ltr;
+    background: var(--tb-pdf-viewer-background, var(--tb-color-surface-sunken, #525659));
+  }
 
-/* The stable gutter stops a scrollbar from changing the available width, which would refit the page in a loop. */
-.tb-pdf-viewport {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  overflow: auto;
-  scrollbar-gutter: stable;
-}
+  /* Read by screen readers, but not shown. */
+  .tb-pdf-announcer {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
-/*
-  Automatic margins center the page, or the continuous layout's column of pages, and unlike align-items they keep all
-  of it reachable when it overflows. The viewer keeps the view in place itself when a page above it changes size, the
-  same way in every browser, so the browser's scroll anchoring stays out of it.
-*/
-.tb-pdf-pages {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin: auto;
-  overflow-anchor: none;
-}
+  /* The stable gutter stops a scrollbar from changing the available width, which would refit the page in a loop. */
+  .tb-pdf-viewport {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
 
-.tb-pdf-page {
-  --scale-round-x: 1px;
-  --scale-round-y: 1px;
-  position: relative;
-  flex: none;
-  margin: auto;
-  overflow: hidden;
-  background: #fff;
-}
+  /*
+    Automatic margins center the page, or the continuous layout's column of pages, and unlike align-items they keep all
+    of it reachable when it overflows. The viewer keeps the view in place itself when a page above it changes size, the
+    same way in every browser, so the browser's scroll anchoring stays out of it.
+  */
+  .tb-pdf-pages {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: auto;
+    overflow-anchor: none;
+  }
 
-.tb-pdf-pages > .tb-pdf-page {
-  margin: 0;
-}
+  .tb-pdf-page {
+    --scale-round-x: 1px;
+    --scale-round-y: 1px;
+    position: relative;
+    flex: none;
+    margin: auto;
+    overflow: hidden;
+    color-scheme: light;
+    background: #fff;
+    box-shadow: var(--tb-pdf-page-shadow, 0 1px 3px rgb(0 0 0 / 0.3));
+  }
 
-.tb-pdf-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
+  .tb-pdf-pages > .tb-pdf-page {
+    margin: 0;
+  }
 
-/* Text layer, laid out by pdf.js. The rules it depends on are repeated here so the stock viewer CSS isn't needed. */
-.tb-pdf-page .textLayer {
-  position: absolute;
-  inset: 0;
-  overflow: clip;
-  text-align: initial;
-  line-height: 1;
-  letter-spacing: normal;
-  word-spacing: normal;
-  text-size-adjust: none;
-  forced-color-adjust: none;
-  transform-origin: 0 0;
-  z-index: 0;
-  --min-font-size: 1;
-  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
-  --min-font-size-inv: calc(1 / var(--min-font-size));
-}
+  .tb-pdf-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
 
-.tb-pdf-page .textLayer[data-main-rotation="90"] {
-  transform: rotate(90deg) translateY(-100%);
-}
+  /* Text layer, laid out by pdf.js. The rules it depends on are repeated here so the stock viewer CSS isn't needed. */
+  .tb-pdf-page .textLayer {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    text-align: initial;
+    line-height: 1;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-size-adjust: none;
+    forced-color-adjust: none;
+    transform-origin: 0 0;
+    z-index: 0;
+    --min-font-size: 1;
+    --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+    --min-font-size-inv: calc(1 / var(--min-font-size));
+  }
 
-.tb-pdf-page .textLayer[data-main-rotation="180"] {
-  transform: rotate(180deg) translate(-100%, -100%);
-}
+  .tb-pdf-page .textLayer[data-main-rotation="90"] {
+    transform: rotate(90deg) translateY(-100%);
+  }
 
-.tb-pdf-page .textLayer[data-main-rotation="270"] {
-  transform: rotate(270deg) translateX(-100%);
-}
+  .tb-pdf-page .textLayer[data-main-rotation="180"] {
+    transform: rotate(180deg) translate(-100%, -100%);
+  }
 
-.tb-pdf-page .textLayer :is(span, br) {
-  position: absolute;
-  color: transparent;
-  white-space: pre;
-  cursor: text;
-  transform-origin: 0% 0%;
-  user-select: text;
-}
+  .tb-pdf-page .textLayer[data-main-rotation="270"] {
+    transform: rotate(270deg) translateX(-100%);
+  }
 
-.tb-pdf-page .textLayer > :not(.markedContent),
-.tb-pdf-page .textLayer .markedContent span:not(.markedContent) {
-  z-index: 1;
-  --font-height: 0;
-  font-size: calc(var(--text-scale-factor) * var(--font-height));
-  --scale-x: 1;
-  --rotate: 0deg;
-  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
-}
+  .tb-pdf-page .textLayer :is(span, br) {
+    position: absolute;
+    color: transparent;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+    -webkit-user-select: text;
+    user-select: text;
+  }
 
-.tb-pdf-page .textLayer ::selection {
-  background: rgb(0 0 255 / 0.25);
-  color: transparent;
-}
+  .tb-pdf-page .textLayer > :not(.markedContent),
+  .tb-pdf-page .textLayer .markedContent span:not(.markedContent) {
+    z-index: 1;
+    --font-height: 0;
+    font-size: calc(var(--text-scale-factor) * var(--font-height));
+    --scale-x: 1;
+    --rotate: 0deg;
+    transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+  }
 
-/* Search matches. The current one also has an outline, so it stands out without relying on color. */
-.tb-pdf-page .textLayer .tb-pdf-match {
-  background: var(--tb-pdf-match-color, rgb(255 204 0 / 0.45));
-  color: transparent;
-}
+  .tb-pdf-page .textLayer ::selection {
+    background: rgb(0 0 255 / 0.25);
+    color: transparent;
+  }
 
-.tb-pdf-page .textLayer .tb-pdf-match[data-current] {
-  background: var(--tb-pdf-current-match-color, rgb(255 128 0 / 0.55));
-  outline: 2px solid var(--tb-pdf-current-match-outline, #b34700);
-}
-
-@media (forced-colors: active) {
-  /* Forced colors replace the highlight's color, so every match gets an outline. */
+  /* Search matches. The current one also has an outline, so it stands out without relying on color. */
+  /* The page's own glyphs show through, so a reset's styles for mark, such as Bootstrap's, mustn't draw text. */
   .tb-pdf-page .textLayer .tb-pdf-match {
-    outline: 1px solid CanvasText;
+    padding: 0;
+    background: var(--tb-pdf-match-color, rgb(255 204 0 / 0.45));
+    color: transparent !important;
   }
 
   .tb-pdf-page .textLayer .tb-pdf-match[data-current] {
-    outline: 2px solid Highlight;
+    background: var(--tb-pdf-current-match-color, rgb(255 128 0 / 0.55));
+    outline: 2px solid var(--tb-pdf-current-match-outline, #b34700);
   }
-}
 
-/* Regions. The layer lets pointers through to the text, and only regions and handles catch them. */
-.tb-pdf-region-layer,
-.tb-pdf-regions,
-.tb-pdf-handles {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
+  @media (forced-colors: active) {
+    /* Forced colors replace the highlight's color, so every match gets an outline. */
+    .tb-pdf-page .textLayer .tb-pdf-match {
+      outline: 1px solid CanvasText;
+    }
 
-.tb-pdf-region-layer {
-  z-index: 1;
-}
+    .tb-pdf-page .textLayer .tb-pdf-match[data-current] {
+      outline: 2px solid Highlight;
+    }
+  }
 
-.tb-pdf-region-layer[data-pointer="page"],
-.tb-pdf-region-layer[data-pointer="regions-and-page"] {
-  pointer-events: auto;
-  cursor: crosshair;
-}
+  /* Regions. The layer lets pointers through to the text, and only regions and handles catch them. */
+  .tb-pdf-region-layer,
+  .tb-pdf-regions,
+  .tb-pdf-handles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
 
-.tb-pdf-region,
-.tb-pdf-draft {
-  position: absolute;
-  box-sizing: border-box;
-}
+  .tb-pdf-region-layer {
+    z-index: 1;
+  }
 
-/* The border is drawn inside the rectangle, so its outer edge is the rectangle's edge. */
-.tb-pdf-region {
-  border: var(--tb-pdf-region-border-width, 2px) var(--tb-pdf-region-border-style, solid)
-    var(--tb-pdf-region-color, #1565c0);
-  background: var(--tb-pdf-region-fill, transparent);
-  pointer-events: auto;
-  cursor: move;
-}
+  .tb-pdf-region-layer[data-pointer="page"],
+  .tb-pdf-region-layer[data-pointer="regions-and-page"] {
+    pointer-events: auto;
+    cursor: crosshair;
+  }
 
-/* Keeps a hidden region hidden even when the application's own classes set display. */
-.tb-pdf-region[hidden] {
-  display: none;
-}
+  .tb-pdf-region,
+  .tb-pdf-draft {
+    position: absolute;
+    box-sizing: border-box;
+  }
 
-.tb-pdf-region[data-locked="true"] {
-  cursor: default;
-}
+  /* The border is drawn inside the rectangle, so its outer edge is the rectangle's edge. */
+  .tb-pdf-region {
+    border: var(--tb-pdf-region-border-width, 2px) var(--tb-pdf-region-border-style, solid)
+      var(--tb-pdf-region-color, #1565c0);
+    background: var(--tb-pdf-region-fill, transparent);
+    pointer-events: auto;
+    cursor: move;
+  }
 
-.tb-pdf-region[data-selectable="false"],
-.tb-pdf-viewer[data-readonly="true"] .tb-pdf-region[data-editable-when-read-only="false"],
-.tb-pdf-region-layer:is([data-pointer="page"], [data-pointer="none"]) .tb-pdf-region {
-  pointer-events: none;
-}
+  /* Keeps a hidden region hidden even when the application's own classes set display. */
+  .tb-pdf-region[hidden] {
+    display: none;
+  }
 
-/* An application can restyle the selection with these variables alone, on the viewer or any element around it. */
-.tb-pdf-region[aria-selected="true"] {
-  outline: var(--tb-pdf-selection-width, 2px) var(--tb-pdf-selection-style, dashed)
-    var(--tb-pdf-selection-color, var(--tb-pdf-region-color, #1565c0));
-  outline-offset: var(--tb-pdf-selection-offset, 2px);
-}
+  .tb-pdf-region[data-locked="true"] {
+    cursor: default;
+  }
 
-.tb-pdf-region:focus-visible {
-  outline: 3px solid CanvasText;
-  outline-offset: 2px;
-}
+  .tb-pdf-region[data-selectable="false"],
+  .tb-pdf-viewer[data-readonly="true"] .tb-pdf-region[data-editable-when-read-only="false"],
+  .tb-pdf-region-layer:is([data-pointer="page"], [data-pointer="none"]) .tb-pdf-region {
+    pointer-events: none;
+  }
 
-/* Focus would otherwise hide the selection, so a focused, selected region gets a double ring. */
-.tb-pdf-region[aria-selected="true"]:focus-visible {
-  outline-width: 5px;
-  outline-style: double;
-}
-
-/*
-  High contrast modes give every border and outline the same system color. The selection's ring takes the highlight
-  color there, so it differs from focus in color as well as in shape.
-*/
-@media (forced-colors: active) {
+  /* An application can restyle the selection with these variables alone, on the viewer or any element around it. */
   .tb-pdf-region[aria-selected="true"] {
-    outline-color: Highlight;
+    outline: var(--tb-pdf-selection-width, 2px) var(--tb-pdf-selection-style, dashed)
+      var(--tb-pdf-selection-color, var(--tb-pdf-region-color, #1565c0));
+    outline-offset: var(--tb-pdf-selection-offset, 2px);
   }
-}
 
-/* Drawn inside, because the viewport fills the viewer and the viewer clips anything outside it. */
-.tb-pdf-viewport:focus-visible {
-  outline: 3px solid CanvasText;
-  outline-offset: -3px;
-}
+  .tb-pdf-region:focus-visible {
+    outline: 3px solid CanvasText;
+    outline-offset: 2px;
+  }
 
-/*
-  A page takes focus when its last region is deleted. Its ring is drawn inside too, because the viewport clips a page
-  that fills it, and on an overlay above the region layer, which would otherwise cover it.
-*/
-.tb-pdf-page:focus-visible::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  outline: 3px solid CanvasText;
-  outline-offset: -3px;
-  pointer-events: none;
-}
+  /* Focus would otherwise hide the selection, so a focused, selected region gets a double ring. */
+  .tb-pdf-region[aria-selected="true"]:focus-visible {
+    outline-width: 5px;
+    outline-style: double;
+  }
 
-/*
-  In the border hit area, the region itself ignores the pointer and a slightly larger ring catches it instead. A
-  pseudo-element counts as its region for events, and a clip-path can change where the ring catches the pointer without
-  changing how the region looks. Container queries let very small regions catch it everywhere without any per-region work
-  on zoom.
-*/
-.tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region {
-  container-type: size;
-  pointer-events: none;
-}
+  /*
+    High contrast modes give every border and outline the same system color. The selection's ring takes the highlight
+    color there, so it differs from focus in color as well as in shape.
+  */
+  @media (forced-colors: active) {
+    .tb-pdf-region[aria-selected="true"] {
+      outline-color: Highlight;
+    }
+  }
 
-.tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region::before {
-  --band: 8px;
-  content: "";
-  position: absolute;
-  inset: calc(-4px - var(--tb-pdf-region-border-width, 2px));
-  pointer-events: auto;
-  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--band) var(--band), var(--band) calc(100% - var(--band)),
-    calc(100% - var(--band)) calc(100% - var(--band)), calc(100% - var(--band)) var(--band), var(--band) var(--band));
-}
+  /* Drawn inside, because the viewport fills the viewer and the viewer clips anything outside it. */
+  .tb-pdf-viewport:focus-visible {
+    outline: 3px solid CanvasText;
+    outline-offset: -3px;
+  }
 
-/*
-  Except with the draw tool, a selected region catches the pointer everywhere so it can be dragged from inside. With the
-  draw tool, a press inside it starts a draw instead, so boxes can be nested.
-*/
-.tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region-layer:not([data-pointer="regions-and-page"])
-  .tb-pdf-region[aria-selected="true"]::before {
-  clip-path: none;
-}
+  /*
+    A page takes focus when its last region is deleted. Its ring is drawn inside too, because the viewport clips a page
+    that fills it, and on an overlay above the region layer, which would otherwise cover it.
+  */
+  .tb-pdf-page:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    outline: 3px solid CanvasText;
+    outline-offset: -3px;
+    pointer-events: none;
+  }
 
-/*
-  With the draw tool, a press right outside a region starts a draw, so the ring stops at the region's edge. Its band
-  narrows by the same 4px, so it reaches as far inside the region as the select tool's ring does.
-*/
-.tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region-layer[data-pointer="regions-and-page"]
-  .tb-pdf-region::before {
-  --band: 4px;
-  inset: calc(-1 * var(--tb-pdf-region-border-width, 2px));
-}
+  /*
+    In the border hit area, the region itself ignores the pointer and a slightly larger ring catches it instead. A
+    pseudo-element counts as its region for events, and a clip-path can change where the ring catches the pointer
+    without changing how the region looks. Container queries let very small regions catch it everywhere without any
+    per-region work on zoom.
+  */
+  .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region {
+    container-type: size;
+    pointer-events: none;
+  }
 
-@container (max-width: 28px) or (max-height: 28px) {
   .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region::before {
+    --band: 8px;
+    content: "";
+    position: absolute;
+    inset: calc(-4px - var(--tb-pdf-region-border-width, 2px));
+    pointer-events: auto;
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--band) var(--band),
+      var(--band) calc(100% - var(--band)), calc(100% - var(--band)) calc(100% - var(--band)),
+      calc(100% - var(--band)) var(--band), var(--band) var(--band));
+  }
+
+  /*
+    Except with the draw tool, a selected region catches the pointer everywhere so it can be dragged from inside. With
+    the draw tool, a press inside it starts a draw instead, so boxes can be nested.
+  */
+  .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region-layer:not([data-pointer="regions-and-page"])
+    .tb-pdf-region[aria-selected="true"]::before {
     clip-path: none;
   }
-}
 
-.tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region[data-selectable="false"]::before,
-.tb-pdf-viewer[data-readonly="true"] .tb-pdf-region[data-editable-when-read-only="false"]::before,
-.tb-pdf-region-layer:is([data-pointer="page"], [data-pointer="none"]) .tb-pdf-region::before {
-  pointer-events: none;
-}
+  /*
+    With the draw tool, a press right outside a region starts a draw, so the ring stops at the region's edge. Its band
+    narrows by the same 4px, so it reaches as far inside the region as the select tool's ring does.
+  */
+  .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region-layer[data-pointer="regions-and-page"]
+    .tb-pdf-region::before {
+    --band: 4px;
+    inset: calc(-1 * var(--tb-pdf-region-border-width, 2px));
+  }
 
-/* A draft is dashed, in the color and width its region will have. It ignores the pointer, which reaches what's under
-   it. */
-.tb-pdf-draft {
-  border: var(--tb-pdf-region-border-width, 2px) dashed var(--tb-pdf-region-color, #1565c0);
-  pointer-events: none;
-}
+  @container (max-width: 28px) or (max-height: 28px) {
+    .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region::before {
+      clip-path: none;
+    }
+  }
 
-/* The target is 24 by 24 CSS pixels, which meets WCAG 2.5.8, and only its center is painted. */
-.tb-pdf-handle {
-  position: absolute;
-  box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  margin: -12px 0 0 -12px;
-  pointer-events: auto;
-}
+  .tb-pdf-viewer[data-region-hit-area="border"] .tb-pdf-region[data-selectable="false"]::before,
+  .tb-pdf-viewer[data-readonly="true"] .tb-pdf-region[data-editable-when-read-only="false"]::before,
+  .tb-pdf-region-layer:is([data-pointer="page"], [data-pointer="none"]) .tb-pdf-region::before {
+    pointer-events: none;
+  }
 
-.tb-pdf-handle::after {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border: 2px solid #1565c0;
-  background: #fff;
-}
+  /* A draft is dashed, in the color and width its region will have. It ignores the pointer, which reaches what's under
+     it. */
+  .tb-pdf-draft {
+    border: var(--tb-pdf-region-border-width, 2px) dashed var(--tb-pdf-region-color, #1565c0);
+    pointer-events: none;
+  }
 
-.tb-pdf-handle[data-handle="nw"],
-.tb-pdf-handle[data-handle="se"] {
-  cursor: nwse-resize;
-}
+  /* The target is 24 by 24 CSS pixels, which meets WCAG 2.5.8, and only its center is painted. */
+  .tb-pdf-handle {
+    position: absolute;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    pointer-events: auto;
+  }
 
-.tb-pdf-handle[data-handle="ne"],
-.tb-pdf-handle[data-handle="sw"] {
-  cursor: nesw-resize;
-}
+  .tb-pdf-handle::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 2px solid #1565c0;
+    background: #fff;
+  }
 
-.tb-pdf-handle[data-handle="n"],
-.tb-pdf-handle[data-handle="s"] {
-  cursor: ns-resize;
-}
+  .tb-pdf-handle[data-handle="nw"],
+  .tb-pdf-handle[data-handle="se"] {
+    cursor: nwse-resize;
+  }
 
-.tb-pdf-handle[data-handle="e"],
-.tb-pdf-handle[data-handle="w"] {
-  cursor: ew-resize;
-}
+  .tb-pdf-handle[data-handle="ne"],
+  .tb-pdf-handle[data-handle="sw"] {
+    cursor: nesw-resize;
+  }
 
-/* Blazor toolbar */
-.tb-pdf-root {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
+  .tb-pdf-handle[data-handle="n"],
+  .tb-pdf-handle[data-handle="s"] {
+    cursor: ns-resize;
+  }
 
-.tb-pdf-root > .tb-pdf-viewer {
-  flex: 1 1 auto;
-}
+  .tb-pdf-handle[data-handle="e"],
+  .tb-pdf-handle[data-handle="w"] {
+    cursor: ew-resize;
+  }
 
-.tb-pdf-toolbar {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
+  /* Blazor toolbar */
+  .tb-pdf-root {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .tb-pdf-root > .tb-pdf-viewer {
+    flex: 1 1 auto;
+  }
+
+  .tb-pdf-toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-bottom: 1px solid var(--tb-border-subtle, transparent);
+    background: var(--tb-color-surface, transparent);
+    color: var(--tb-color-text, inherit);
+  }
+
+  /* The page arrows point the way the pages go, so they turn around in a right-to-left page. */
+  .tb-pdf-toolbar__arrow {
+    display: inline-block;
+  }
+
+  .tb-pdf-toolbar:dir(rtl) .tb-pdf-toolbar__arrow {
+    transform: scaleX(-1);
+  }
 }
