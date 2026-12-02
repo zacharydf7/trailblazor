@@ -144,13 +144,15 @@ jobs:
   # The PDF viewer's script is TypeScript, which esbuild builds into Trailblazor.PdfViewer's wwwroot, with pdf.js's files
   # and the notices. That output is committed, so building the package needs no Node. This job checks that a fresh build
   # from the pinned pdf.js matches it, then runs the script's own suites: Vitest, and Playwright Test in Chromium, with
-  # Firefox and WebKit too once a week and on a run started by hand. The performance project's budgets are set for a
-  # developer machine, so CI leaves it out; run it with npm run test:performance.
+  # Firefox and WebKit too once a week and on a run started by hand. With PDF_GOLDENS set, Playwright Test includes the
+  # render goldens, which the PDF viewer goldens workflow makes on this runner. The performance project's budgets are
+  # set for a developer machine, so CI leaves it out; run it with npm run test:performance.
   pdf-viewer-script:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
       ALL_BROWSERS: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+      # PDF_GOLDENS: "true" turns the render goldens on, once they're committed (#822).
     defaults:
       run:
         working-directory: src/pdf-viewer-core
@@ -177,6 +179,10 @@ jobs:
       - run: >-
           npx playwright test --reporter=list,html --project=chromium --project=chromium-dpr2 --project=forced-colors
           ${{ env.ALL_BROWSERS == 'true' && '--project=firefox --project=webkit' || '' }}
+      # Once a week, and on a run started by hand, fails on a published advisory for pdf.js, the script's one runtime
+      # dependency. The build and test tools, and pdf.js's optional packages for Node, are left out, since none ship.
+      - if: ${{ !cancelled() && env.ALL_BROWSERS == 'true' }}
+        run: npm audit --omit=dev --omit=optional
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

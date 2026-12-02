@@ -1,0 +1,224 @@
+name: pdf.js update
+
+# Once a month, looks for a pdf.js release newer than the one the PDF viewer pins. When there is one, it builds the
+# viewer with it, runs the viewer's script suites and render goldens in all three browsers, and opens an issue with the
+# results and a patch that makes the update. It never pushes: a person reviews the changed pages and commits the patch.
+# docs/pdf-viewer/pdfjs-updates.md describes the routine.
+on:
+  schedule:
+    - cron: "0 7 3 * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The pdf.js version to try, such as 6.6.120. Empty tries the latest release.
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdfjs-update
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      pinned: ${{ steps.versions.outputs.pinned }}
+      version: ${{ steps.versions.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: versions
+        working-directory: src/pdf-viewer-core
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          pinned="$(node -p "require('./package.json').dependencies['pdfjs-dist']")"
+          version="${REQUESTED:-$(npm view pdfjs-dist version)}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The version to try isn't a release number such as 6.6.120."
+            exit 1
+          fi
+          echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$version" = "$pinned" ]; then
+            echo "The viewer already pins pdf.js $pinned." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # Runs the new release's code, so it gets no permission beyond reading the repository.
+  try:
+    needs: check
+    if: ${{ needs.check.outputs.version != needs.check.outputs.pinned }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PINNED: ${{ needs.check.outputs.pinned }}
+      VERSION: ${{ needs.check.outputs.version }}
+      PDF_GOLDENS: "true"
+    defaults:
+      run:
+        working-directory: src/pdf-viewer-core
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # MinVer computes the version from tags and history
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/pdf-viewer-core/package-lock.json
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --save-exact --no-audit --no-fund "pdfjs-dist@$VERSION"
+      # The build refuses any pdf.js but the one it names, so it names the new one.
+      - run: sed -i "s/^const pdfJsVersion = \".*\";$/const pdfJsVersion = \"$VERSION\";/" scripts/build.mjs
+      # Each check below runs even when one before it fails, so the issue reports all of them.
+      - id: build
+        continue-on-error: true
+        run: npm run build
+      - id: typecheck
+        continue-on-error: true
+        run: npm run typecheck
+      - id: unit
+        continue-on-error: true
+        run: npm test
+      - if: ${{ steps.build.outcome == 'success' }}
+        run: npx playwright install --with-deps chromium firefox webkit
+      - id: browser
+        if: ${{ steps.build.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx playwright test --reporter=list,html --project=chromium --project=chromium-dpr2 --project=forced-colors
+          --project=firefox --project=webkit
+      # New goldens for the pages that changed, for the patch. Their own output folder keeps the first run's diffs.
+      - if: ${{ steps.build.outcome == 'success' }}
+        continue-on-error: true
+        run: >-
+          npx playwright test render-goldens --project=chromium --project=firefox --project=webkit
+          --update-snapshots=changed --output="$RUNNER_TEMP/golden-update"
+      # The .NET suites use the script the build just wrote into Trailblazor.PdfViewer's wwwroot.
+      - id: dotnet
+        if: ${{ steps.build.outcome == 'success' }}
+        continue-on-error: true
+        working-directory: .
+        env:
+          TRAILBLAZOR_BROWSERS: chromium
+        run: |
+          dotnet build tests/Trailblazor.PdfViewer.Tests --configuration Release
+          dotnet build tests/Trailblazor.PdfViewer.BrowserTests --configuration Release
+          pwsh tests/Trailblazor.PdfViewer.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+          status=0
+          dotnet test --configuration Release --no-build --project tests/Trailblazor.PdfViewer.Tests || status=1
+          dotnet test --configuration Release --no-build --project tests/Trailblazor.PdfViewer.BrowserTests || status=1
+          exit "$status"
+      - name: Write the patch and the report
+        working-directory: .
+        env:
+          BUILD: ${{ steps.build.outcome }}
+          TYPECHECK: ${{ steps.typecheck.outcome }}
+          UNIT: ${{ steps.unit.outcome }}
+          BROWSER: ${{ steps.browser.outcome }}
+          DOTNET: ${{ steps.dotnet.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/pdfjs-update"
+          for folder in src/pdf-viewer-core/playwright-report src/pdf-viewer-core/test-results; do
+            if [ -d "$folder" ]; then cp -r "$folder" "$RUNNER_TEMP/pdfjs-update/"; fi
+          done
+          git add -A -- src/pdf-viewer-core src/Trailblazor.PdfViewer
+          # A missing golden made here would come from the release on trial, so it stays out of the patch.
+          added="$(git diff --cached --name-only --diff-filter=A -- '*.png')"
+          echo "$added" | xargs -r git reset -q --
+          git diff --cached --binary > "$RUNNER_TEMP/pdfjs-update/pdfjs-update.patch"
+          changed="$(git diff --cached --name-only --diff-filter=M -- '*.png' | sed 's|.*/|- |')"
+          guide="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/pdf-viewer/pdfjs-updates.md"
+          result() {
+            case "$1" in success) echo "passed" ;; failure) echo "**failed**" ;; *) echo "didn't run" ;; esac
+          }
+          {
+            echo "pdf.js $VERSION is out, and the PDF viewer pins $PINNED. Its"
+            echo "[release notes](https://github.com/mozilla/pdf.js/releases/tag/v$VERSION) list what changed, and"
+            echo "[this run]($RUN_URL)'s \`pdfjs-update\` artifact holds the patch and the Playwright report."
+            echo
+            echo "| Check | Result |"
+            echo "|---|---|"
+            echo "| Build, with the notices guard | $(result "$BUILD") |"
+            echo "| Type check | $(result "$TYPECHECK") |"
+            echo "| Vitest | $(result "$UNIT") |"
+            echo "| Playwright Test, all three browsers, with the render goldens | $(result "$BROWSER") |"
+            echo "| The viewer's .NET suites, Chromium | $(result "$DOTNET") |"
+            echo
+            echo "Goldens that changed:"
+            echo "${changed:-- none}"
+            if [ -n "$added" ]; then
+              echo
+              echo "Goldens that were missing, left out of the patch. Make them with the PDF viewer goldens workflow"
+              echo "on the pinned release, and commit them, before taking this update:"
+              echo "$added" | sed 's|.*/|- |'
+            fi
+            echo
+            echo "The patch comes from a job that ran a release nobody has reviewed yet. From the repository root,"
+            echo "download it and list what it touches:"
+            echo
+            echo '```shell'
+            echo "gh run download $RUN_ID --name pdfjs-update --dir pdfjs-update"
+            echo "git apply --stat pdfjs-update/pdfjs-update.patch"
+            echo '```'
+            echo
+            echo "Apply it only if it touches nothing but:"
+            echo
+            echo "- \`package.json\`, \`package-lock.json\` and \`scripts/build.mjs\` in \`src/pdf-viewer-core\`;"
+            echo "- files under \`src/Trailblazor.PdfViewer/\`;"
+            echo "- the render goldens in \`src/pdf-viewer-core/test/browser/render-goldens.spec.ts-snapshots/\`."
+            echo
+            echo '```shell'
+            echo "git apply --binary pdfjs-update/pdfjs-update.patch"
+            echo '```'
+            echo
+            echo "Then follow [Taking the update]($guide#taking-the-update)."
+          } > "$RUNNER_TEMP/pdfjs-update/report.md"
+          cat "$RUNNER_TEMP/pdfjs-update/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdfjs-update
+          path: ${{ runner.temp }}/pdfjs-update/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdfjs-update-report
+          path: ${{ runner.temp }}/pdfjs-update/report.md
+          if-no-files-found: error
+
+  # Opens the issue, or comments on the open one for the same release, from the report alone.
+  report:
+    needs: [check, try]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pdfjs-update-report
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          title="Update pdf.js to $VERSION"
+          number="$(gh issue list --state open --search "in:title \"$title\"" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file report.md
+          else
+            gh issue create --title "$title" --body-file report.md
+          fi

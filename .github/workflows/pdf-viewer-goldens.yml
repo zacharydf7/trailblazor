@@ -1,0 +1,45 @@
+name: PDF viewer goldens
+
+# Makes the PDF viewer's render goldens on the runner CI compares them on, in all three browsers, checks that they hold
+# over three more runs, and publishes them as an artifact for a person to look through and commit. It writes nothing to
+# the repository. docs/pdf-viewer/pdfjs-updates.md says when and how to use it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  goldens:
+    # The same runner image as CI's pdf-viewer-script job, since the browsers' fonts and rasterizers come with it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PDF_GOLDENS: "true"
+    defaults:
+      run:
+        working-directory: src/pdf-viewer-core
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/pdf-viewer-core/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      # Starting empty leaves no golden behind for a page that's gone.
+      - run: rm -rf test/browser/render-goldens.spec.ts-snapshots
+      - run: >-
+          npx playwright test render-goldens --project=chromium --project=firefox --project=webkit
+          --update-snapshots=all
+      - run: >-
+          npx playwright test render-goldens --project=chromium --project=firefox --project=webkit --repeat-each=3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf-viewer-goldens
+          path: src/pdf-viewer-core/test/browser/render-goldens.spec.ts-snapshots/
+          if-no-files-found: error

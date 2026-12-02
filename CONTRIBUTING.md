@@ -451,6 +451,13 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
 - pdf.js is pinned to one exact version in `package.json`, and `package-lock.json` holds its hash. The build refuses
   any other version, and fails if a file it ships isn't in the notices or its license looks copyleft. pdf.js's
   standard fonts, sandbox and QuickJS never ship.
+- The browser suite has render goldens for the fixtures' pages, one per browser. They must come from CI's Ubuntu 24.04
+  runner, so they run only on CI, in jobs that set `PDF_GOLDENS`. The line that sets it in the `pdf-viewer-script` job
+  stays commented out until the goldens are committed. A change that alters how pages look takes new goldens from the
+  **PDF viewer goldens** workflow, run on its branch.
+- The **pdf.js update** workflow tries the latest pdf.js release once a month and opens an issue with the results and a
+  patch, and CI's weekly run fails on an advisory for pdf.js. `docs/pdf-viewer/pdfjs-updates.md` covers the goldens,
+  their tolerances and how to take an update.
 - `npm run fixtures` writes the PDFs in `tests/PdfViewerFixtures` and their `manifest.json`.
 - Both of the viewer's browser suites, Playwright Test in `src/pdf-viewer-core` and
   `tests/Trailblazor.PdfViewer.BrowserTests`, run without retries, and CI's `rerun-failed.sh` leaves them alone.
