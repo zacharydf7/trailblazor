@@ -361,7 +361,8 @@ public sealed class TbPdfViewerToolbarTests : BunitContext
         viewer.Render(parameters => parameters.Add(component => component.Controller, second));
 
         Assert.Equal((2.0, null), (second.Zoom, second.ZoomMode));
-        Assert.Equal("200%", viewer.Tb().Select("Zoom").Text);
+        // The machine's culture decides whether a space comes before the percent sign.
+        Assert.Matches(@"^200\s?%$", viewer.Tb().Select("Zoom").Text);
     }
 
     [Fact]

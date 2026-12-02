@@ -225,12 +225,13 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         var zoom = _page.GetByRole(AriaRole.Combobox, new() { Name = "Zoom", Exact = true });
         await Expect(zoom).ToHaveTextAsync("Fit width");
 
+        // The host's culture decides whether a space comes before a percent sign.
         await zoom.ClickAsync();
-        await _page.GetByRole(AriaRole.Option, new() { Name = "150%", Exact = true }).ClickAsync();
+        await _page.GetByRole(AriaRole.Option, new() { NameRegex = new Regex(@"^150\s?%$") }).ClickAsync();
         await Expect(_page.Locator("tb-pdf-viewer")).ToHaveAttributeAsync("data-zoom", "1.5");
         await _page.GetByRole(AriaRole.Button, new() { Name = "Zoom in" }).ClickAsync();
 
-        await Expect(zoom).ToHaveTextAsync("188%");
+        await Expect(zoom).ToHaveTextAsync(new Regex(@"^188\s?%$"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
