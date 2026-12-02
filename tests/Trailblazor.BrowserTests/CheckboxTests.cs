@@ -188,7 +188,7 @@ public class CheckboxTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         var opened = await page.RunAndWaitForPopupAsync(
             () => page.GetByRole(AriaRole.Link, new() { Name = "quiet hours" }).ClickAsync());
-        await Expect(opened).ToHaveURLAsync(new Regex("guides/accessibility$"));
+        await Expect(opened).ToHaveURLAsync(new Regex("/components/switch#rich-content$"));
         await Expect(quiet).Not.ToBeCheckedAsync();
         // The middle of this label can be the link, so the click stays on the text before it.
         await page.GetByText("Follow the").ClickAsync(new() { Position = new() { X = 2, Y = 8 } });

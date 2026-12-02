@@ -37,8 +37,8 @@ public class LayoutExampleTests : DocsTest
     {
         var cut = Render<StackElementExample>();
 
-        Assert.Equal("Layout pages", cut.Find("nav").GetAttribute("aria-label"));
-        Assert.Equal(["components/stack", "components/grid", "components/spacer"],
+        Assert.Equal("Trail log", cut.Find("nav").GetAttribute("aria-label"));
+        Assert.Equal(["components/stack#element", "components/stack#element", "components/stack#element"],
             cut.FindAll("ul > li a").Select(link => link.GetAttribute("href")));
     }
 

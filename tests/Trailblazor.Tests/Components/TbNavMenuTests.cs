@@ -1,5 +1,6 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
@@ -63,6 +64,66 @@ public class TbNavMenuTests : BunitContext
         Navigation.NavigateTo("trails");
 
         cut.WaitForAssertion(() => Assert.Equal("Trails", CurrentLink(cut)));
+    }
+
+    private IRenderedComponent<TbNavMenu> RenderViews(bool? list, bool? map) =>
+        Render<TbNavMenu>(parameters => parameters.AddChildContent(Views(list, map)));
+
+    // Views an app picks by query share one path, which matching alone would mark on every link.
+    private static RenderFragment Views(bool? list, bool? map) => builder =>
+    {
+        AddView(builder, 0, "List", list);
+        AddView(builder, 10, "Map", map);
+    };
+
+    private static void AddView(RenderTreeBuilder builder, int sequence, string view, bool? current)
+    {
+        builder.OpenComponent<TbNavLink>(sequence);
+        builder.AddAttribute(sequence + 1, nameof(TbNavLink.Href), $"trails?view={view.ToLowerInvariant()}");
+        builder.AddAttribute(sequence + 2, nameof(TbNavLink.Current), current);
+        builder.AddAttribute(sequence + 3, nameof(TbNavLink.ChildContent),
+            (RenderFragment)(text => text.AddContent(0, view)));
+        builder.CloseComponent();
+    }
+
+    [Fact]
+    public void Current_ShouldMarkTheLink_WhenTrueOnAnAddressItDoesNotMatch()
+    {
+        Navigation.NavigateTo("settings");
+
+        var cut = RenderViews(list: false, map: true);
+
+        Assert.Equal("Map", CurrentLink(cut));
+    }
+
+    [Fact]
+    public void Current_ShouldLeaveTheLinkUnmarked_WhenFalseOnAnAddressItMatches()
+    {
+        Navigation.NavigateTo("trails?view=map");
+
+        var cut = RenderViews(list: false, map: false);
+
+        Assert.Null(CurrentLink(cut));
+    }
+
+    [Fact]
+    public void Current_ShouldMatchTheAddress_WhenNull()
+    {
+        Navigation.NavigateTo("trails?view=map");
+
+        var cut = RenderViews(list: false, map: null);
+
+        Assert.Equal("Map", CurrentLink(cut));
+    }
+
+    [Fact]
+    public void Current_ShouldMoveTheMark_WhenTheAppChangesIt()
+    {
+        var cut = RenderViews(list: true, map: false);
+
+        cut.Render(parameters => parameters.AddChildContent(Views(list: false, map: true)));
+
+        Assert.Equal("Map", CurrentLink(cut));
     }
 
     [Fact]

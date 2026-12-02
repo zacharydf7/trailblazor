@@ -22,6 +22,7 @@ public class BreadcrumbsScenarioTests : BunitContext
         // FollowAsync clicks an item's link; bUnit's NavigationManager goes to its address.
         await trail.FollowAsync("Guides");
 
-        Assert.Equal("http://localhost/guides/getting-started", Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.Equal("http://localhost/components/breadcrumbs#basic",
+            Services.GetRequiredService<NavigationManager>().Uri);
     }
 }

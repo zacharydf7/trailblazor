@@ -99,8 +99,8 @@ public class ListTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await OpenAsync(browser, "/examples/list");
 
-        await page.Tb().List("Component pages").ClickAsync("Table");
+        await page.Tb().List("Trails").ClickAsync("Lake shore");
 
-        await Expect(page).ToHaveURLAsync(new Regex("/components/table$"));
+        await Expect(page).ToHaveURLAsync(new Regex("/components/list#links$"));
     }
 }

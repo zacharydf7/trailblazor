@@ -17,6 +17,6 @@ public class BreadcrumbsScenarioTests(BrowserFixture fixture) : BrowserTest(fixt
         // FollowAsync clicks an item's link, and the browser goes to its address.
         await trail.FollowAsync("Guides");
 
-        await Expect(page).ToHaveURLAsync(new Regex("/guides/getting-started$"));
+        await Expect(page).ToHaveURLAsync(new Regex("/components/breadcrumbs#basic$"));
     }
 }

@@ -60,7 +60,7 @@ public class CheckboxGroupTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         var opened = await page.RunAndWaitForPopupAsync(
             () => page.GetByRole(AriaRole.Link, new() { Name = "trail rules" }).ClickAsync());
-        await Expect(opened).ToHaveURLAsync(new Regex("guides/forms$"));
+        await Expect(opened).ToHaveURLAsync(new Regex("/components/checkbox#rich-content$"));
         await Expect(agree).Not.ToBeCheckedAsync();
         await page.GetByText("I agree to the").ClickAsync();
 

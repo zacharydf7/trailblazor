@@ -1,3 +1,5 @@
+@inject NavigationManager Navigation
+
 @* Framed and given a height, so the shell fits on this page; in an app it fills the window. *@
 <div style="block-size: 24rem; overflow: auto; border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
     <TbAppShell Style="--tb-app-shell-height: 24rem" DrawerBelow="Breakpoint.Lg" Labels="_labels">
@@ -6,14 +8,17 @@
         </Header>
         <Navigation>
             <TbNavMenu>
-                <TbNavLink Href="components/app-shell" Icon="ExampleIcons.Trail">Trips</TbNavLink>
-                <TbNavLink Href="components/card" Icon="ExampleIcons.Folder">Saved trails</TbNavLink>
-                <TbNavLink Href="components/drawer" Icon="ExampleIcons.Search">Find a trail</TbNavLink>
+                <TbNavLink Href="@Navigation.GetUriWithQueryParameter("below", "trips")"
+                           Current="@(Page == "Trips")" Icon="ExampleIcons.Trail">Trips</TbNavLink>
+                <TbNavLink Href="@Navigation.GetUriWithQueryParameter("below", "saved")"
+                           Current="@(Page == "Saved trails")" Icon="ExampleIcons.Folder">Saved trails</TbNavLink>
+                <TbNavLink Href="@Navigation.GetUriWithQueryParameter("below", "find")"
+                           Current="@(Page == "Find a trail")" Icon="ExampleIcons.Search">Find a trail</TbNavLink>
             </TbNavMenu>
         </Navigation>
         <ChildContent>
             <TbStack Gap="3" class="tb-p-4">
-                <TbText TextStyle="TextStyle.Title">Trips</TbText>
+                <TbText TextStyle="TextStyle.Title">@Page</TbText>
                 <TbText>On a window narrower than 1024px, the menu button opens the navigation in a drawer.</TbText>
             </TbStack>
         </ChildContent>
@@ -22,4 +27,15 @@
 
 @code {
     private readonly AppShellLabels _labels = new() { Navigation = "Trail log" };
+
+    // In an app each link goes to a page of its own; here each one picks a view of this demo by the address's query.
+    [SupplyParameterFromQuery(Name = "below")]
+    private string? Below { get; set; }
+
+    private string Page => Below switch
+    {
+        "saved" => "Saved trails",
+        "find" => "Find a trail",
+        _ => "Trips",
+    };
 }

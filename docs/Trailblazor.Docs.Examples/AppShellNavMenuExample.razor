@@ -1,15 +1,33 @@
-@using Microsoft.AspNetCore.Components.Routing
+@inject NavigationManager Navigation
 
 <nav aria-label="Account" style="max-inline-size: 18rem">
     <TbNavMenu>
-        <TbNavLink Href="" Match="NavLinkMatch.All" Icon="ExampleIcons.Trail">Home</TbNavLink>
-        <TbNavLink Href="components/badge" Icon="ExampleIcons.Bell">
+        <TbNavLink Href="@Navigation.GetUriWithQueryParameter("menu", "home")"
+                   Current="@(Page == "Home")" Icon="ExampleIcons.Trail">Home</TbNavLink>
+        <TbNavLink Href="@Navigation.GetUriWithQueryParameter("menu", "messages")"
+                   Current="@(Page == "Messages")" Icon="ExampleIcons.Bell">
             <ChildContent>Messages</ChildContent>
             <End><TbBadge Count="3" Tone="Tone.Neutral" Label="3 new" /></End>
         </TbNavLink>
         <TbNavGroup Text="Settings" Icon="ExampleIcons.Gear">
-            <TbNavLink Href="components/text-field">Profile</TbNavLink>
-            <TbNavLink Href="components/switch">Notifications</TbNavLink>
+            <TbNavLink Href="@Navigation.GetUriWithQueryParameter("menu", "profile")"
+                       Current="@(Page == "Profile")">Profile</TbNavLink>
+            <TbNavLink Href="@Navigation.GetUriWithQueryParameter("menu", "notifications")"
+                       Current="@(Page == "Notifications")">Notifications</TbNavLink>
         </TbNavGroup>
     </TbNavMenu>
 </nav>
+
+@code {
+    // In an app each link goes to a page of its own; here each one picks a view of this demo by the address's query.
+    [SupplyParameterFromQuery(Name = "menu")]
+    private string? Menu { get; set; }
+
+    private string Page => Menu switch
+    {
+        "messages" => "Messages",
+        "profile" => "Profile",
+        "notifications" => "Notifications",
+        _ => "Home",
+    };
+}

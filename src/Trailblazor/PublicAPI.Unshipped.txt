@@ -8988,6 +8988,8 @@ static Trailblazor.LeaveGuardLabels.operator ==(Trailblazor.LeaveGuardLabels? le
 ~override Trailblazor.TbLeaveGuard.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 Trailblazor.TbNavGroup.Disabled.get -> bool
 Trailblazor.TbNavGroup.Disabled.set -> void
+Trailblazor.TbNavLink.Current.get -> bool?
+Trailblazor.TbNavLink.Current.set -> void
 Trailblazor.TbNavLink.Disabled.get -> bool
 Trailblazor.TbNavLink.Disabled.set -> void
 Trailblazor.TbNavLink.ForceLoad.get -> bool

@@ -1,3 +1,5 @@
+@inject NavigationManager Navigation
+
 @* Framed and given a height, so the shell fits on this page; in an app it fills the window. *@
 <div style="block-size: 24rem; overflow: auto; border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
     <TbAppShell Style="--tb-app-shell-height: 24rem" NavigationPosition="NavigationPosition.Top" Labels="_labels">
@@ -6,22 +8,27 @@
         </Header>
         <Navigation>
             <TbNavMenu>
-                <TbNavLink Href="components/card">Saved</TbNavLink>
+                <TbNavLink Href="@Navigation.GetUriWithQueryParameter("top", "saved")"
+                           Current="@(Page == "Saved")">Saved</TbNavLink>
                 <TbNavGroup Text="Trips">
-                    <TbNavLink Href="components/app-shell">Upcoming</TbNavLink>
-                    <TbNavLink Href="components/calendar">Calendar</TbNavLink>
+                    <TbNavLink Href="@Navigation.GetUriWithQueryParameter("top", "upcoming")"
+                               Current="@(Page == "Upcoming")">Upcoming</TbNavLink>
+                    <TbNavLink Href="@Navigation.GetUriWithQueryParameter("top", "calendar")"
+                               Current="@(Page == "Calendar")">Calendar</TbNavLink>
                 </TbNavGroup>
                 <TbNavGroup Text="Explore">
-                    <TbNavLink Href="components/drawer">Find a trail</TbNavLink>
-                    <TbNavLink Href="components/breadcrumbs">Regions</TbNavLink>
+                    <TbNavLink Href="@Navigation.GetUriWithQueryParameter("top", "find")"
+                               Current="@(Page == "Find a trail")">Find a trail</TbNavLink>
+                    <TbNavLink Href="@Navigation.GetUriWithQueryParameter("top", "regions")"
+                               Current="@(Page == "Regions")">Regions</TbNavLink>
                 </TbNavGroup>
             </TbNavMenu>
         </Navigation>
         <ChildContent>
             <TbStack Gap="3" class="tb-p-4">
-                <TbText TextStyle="TextStyle.Title">Upcoming trips</TbText>
-                <TbText>Trips is marked, since it holds this page. On a window narrower than 768px, the menu button
-                    opens the navigation in a drawer.</TbText>
+                <TbText TextStyle="TextStyle.Title">@Page</TbText>
+                <TbText>A group is marked when it holds the current page, as Trips is for Upcoming. On a window narrower
+                    than 768px, the menu button opens the navigation in a drawer.</TbText>
             </TbStack>
         </ChildContent>
     </TbAppShell>
@@ -29,4 +36,17 @@
 
 @code {
     private readonly AppShellLabels _labels = new() { Navigation = "Trail log sections" };
+
+    // In an app each link goes to a page of its own; here each one picks a view of this demo by the address's query.
+    [SupplyParameterFromQuery(Name = "top")]
+    private string? Top { get; set; }
+
+    private string Page => Top switch
+    {
+        "saved" => "Saved",
+        "calendar" => "Calendar",
+        "find" => "Find a trail",
+        "regions" => "Regions",
+        _ => "Upcoming",
+    };
 }

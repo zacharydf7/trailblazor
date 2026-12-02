@@ -412,6 +412,62 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.Equal(body.Width, code.Width, 1);
     }
 
+    // The demo's links pick its views by the address's query, so following them stays on this page.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DashboardRecipe_ShouldShowTheViewEachLinkPicks_WhenItsLinksAreFollowed(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "recipes/dashboard");
+        var bookings = page.GetByRole(AriaRole.Link, new() { Name = "Bookings" });
+        var huts = page.GetByRole(AriaRole.Link, new() { Name = "Huts" });
+
+        await bookings.ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Bookings", Level = 3 })).ToBeVisibleAsync();
+        await huts.ClickAsync();
+
+        await Expect(page).ToHaveURLAsync(new Regex(@"/recipes/dashboard/?\?view=huts$"));
+        await Expect(huts).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(bookings).Not.ToHaveAttributeAsync("aria-current", "page");
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Huts", Level = 3 })).ToBeVisibleAsync();
+    }
+
+    // The demo's links change only the query: a path change, such as the trailing slash GitHub Pages adds, makes Blazor
+    // scroll to the top, and with fragment-only links the second click wouldn't reach the demo.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NavRowExample_ShouldMarkEachViewAndKeepThePagesPlace_WhenItsLinksAreFollowed(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "components/app-shell");
+        var row = page.GetByRole(AriaRole.Navigation, new() { Name = "Trip" });
+        var notes = row.GetByRole(AriaRole.Link, new() { Name = "Notes" });
+        var plan = row.GetByRole(AriaRole.Link, new() { Name = "Plan" });
+        await notes.ScrollIntoViewIfNeededAsync();
+        var place = await page.EvaluateAsync<double>("() => window.scrollY");
+
+        await notes.ClickAsync();
+        await Expect(notes).ToHaveAttributeAsync("aria-current", "page");
+        await plan.ClickAsync();
+
+        await Expect(plan).ToHaveAttributeAsync("aria-current", "page");
+        Assert.Equal(place, await page.EvaluateAsync<double>("() => window.scrollY"));
+    }
+
+    // The demo's links keep the address's fragment, which Blazor scrolls to after a navigation.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task NavRowExample_ShouldKeepThePagesPlace_WhenTheAddressNamesASection(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "components/app-shell#top-navigation");
+        await Expect(page.Locator("#top-navigation")).ToBeInViewportAsync();
+        var notes = page.GetByRole(AriaRole.Navigation, new() { Name = "Trip" })
+            .GetByRole(AriaRole.Link, new() { Name = "Notes" });
+        await Expect(notes).ToHaveAttributeAsync("href", new Regex("#top-navigation$"));
+        await notes.ScrollIntoViewIfNeededAsync();
+        var place = await page.EvaluateAsync<double>("() => window.scrollY");
+
+        await notes.ClickAsync();
+
+        await Expect(notes).ToHaveAttributeAsync("aria-current", "page");
+        Assert.Equal(place, await page.EvaluateAsync<double>("() => window.scrollY"));
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task DeleteRecipe_ShouldMoveFocusToTheList_WhenADeleteIsConfirmed(string browser)
     {

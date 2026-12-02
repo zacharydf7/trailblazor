@@ -44,7 +44,7 @@ public class ButtonExampleTests : DocsTest
     {
         var cut = Render<ButtonLinkExample>();
 
-        Assert.Equal("guides/theming", cut.Find("a").GetAttribute("href"));
+        Assert.Equal("components/button#links", cut.Find("a").GetAttribute("href"));
     }
 
     [Fact]

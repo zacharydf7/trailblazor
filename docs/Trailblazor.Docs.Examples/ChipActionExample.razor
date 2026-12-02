@@ -1,10 +1,10 @@
 <TbStack Gap="2" Align="Align.Start">
     <TbStack Row Gap="2" Align="Align.Center" Wrap>
-        <TbChip Text="Theming guide" Href="guides/theming" Tone="Tone.Primary" />
+        <TbChip Text="Trail rules" Href="components/chip#actions" Tone="Tone.Primary" />
         <TbChip Text="Open the filters" OnClick="() => _opened++" />
         @if (_recentShown)
         {
-            <TbChip Text="Recently viewed" Href="guides/palettes" Size="Size.Small"
+            <TbChip Text="Recently viewed" Href="components/chip#actions" Size="Size.Small"
                     OnRemove="() => _recentShown = false" />
         }
     </TbStack>

@@ -1,19 +1,30 @@
-@* The page's first palette has Ctrl+K, so this one opens from its button alone. *@
+@inject NavigationManager Navigation
+
+@* The page's first palette has Ctrl+K, so this one opens from its button alone. In an app each command goes to a page
+   of its own; here each one opens this page with its name in the address's query. *@
 <TbButton Variant="Variant.Outlined" OnClick="() => _open = true">Go to a page</TbButton>
 <TbCommandPalette TItem="Page" Items="Pages" @bind-Open="_open" Shortcut="@null" Label="Go to a page"
                   Placeholder="Search the components" ItemText="page => page.Title"
-                  ItemDescription="page => page.Summary" ItemHref="page => page.Href" />
+                  ItemDescription="page => page.Summary" ItemHref="Href" />
+<TbText class="tb-mt-3">@(Opened is null ? "No page opened yet." : $"Opened {Opened.Title}.")</TbText>
 
 @code {
     private static readonly Page[] Pages =
     [
-        new("Dialog", "A window over the page for a focused task", "components/dialog"),
-        new("Drawer", "A panel that slides in from an edge", "components/drawer"),
-        new("Kbd", "Keys to press, set as keycaps", "components/kbd"),
-        new("Toast", "A short message that comes and goes", "components/toast"),
+        new("Dialog", "A window over the page for a focused task", "dialog"),
+        new("Drawer", "A panel that slides in from an edge", "drawer"),
+        new("Kbd", "Keys to press, set as keycaps", "kbd"),
+        new("Toast", "A short message that comes and goes", "toast"),
     ];
 
     private bool _open;
 
-    private sealed record Page(string Title, string Summary, string Href);
+    [SupplyParameterFromQuery(Name = "opened")]
+    private string? OpenedName { get; set; }
+
+    private Page? Opened => Pages.FirstOrDefault(page => page.Name == OpenedName);
+
+    private string Href(Page page) => Navigation.GetUriWithQueryParameter("opened", page.Name);
+
+    private sealed record Page(string Title, string Summary, string Name);
 }

@@ -260,12 +260,7 @@ public partial class ExampleCatalogTests
     // The example components a guide or recipe page shows the source of, which it names as typeof(RecipeEditExample).
     private static IEnumerable<string> GuideSources()
     {
-        var assembly = typeof(Example).Assembly;
-        var pages = assembly.GetManifestResourceNames().Where(name => name.StartsWith("Guides/")).Select(name =>
-        {
-            using var reader = new StreamReader(assembly.GetManifestResourceStream(name)!);
-            return reader.ReadToEnd();
-        });
+        var pages = GuidePages.Sources();
         var shown = ExampleCatalog.All.SelectMany(example => example.Sources).Select(source => source.File).ToHashSet();
 
         return pages.SelectMany(page => Regex.Matches(page, @"ExampleSource\.Of\(typeof\((\w+)\)\)"))

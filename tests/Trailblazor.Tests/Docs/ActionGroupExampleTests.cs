@@ -13,8 +13,8 @@ public class ActionGroupExampleTests : DocsTest
 
         var link = cut.Find("a");
 
-        Assert.Equal("guides/theming", link.GetAttribute("href"));
-        Assert.Equal("Open the theming guide", link.GetAttribute("aria-label"));
+        Assert.Equal("components/icon-button#links", link.GetAttribute("href"));
+        Assert.Equal("Read the trail rules", link.GetAttribute("aria-label"));
     }
 
     [Fact]

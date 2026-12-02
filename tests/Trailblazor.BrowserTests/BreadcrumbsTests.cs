@@ -19,7 +19,7 @@ public class BreadcrumbsTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal(["Home", "Guides", "Right-to-left"], items);
         Assert.Equal("Right-to-left", current);
-        await Expect(page).ToHaveURLAsync(new Regex("/guides/getting-started$"));
+        await Expect(page).ToHaveURLAsync(new Regex("/components/breadcrumbs#basic$"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

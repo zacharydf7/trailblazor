@@ -484,7 +484,7 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         ("menu", "More options", "menu", "More options"),
         ("menu", "View", "menu", "View"),
         ("menu", "Filters", "menu", "Filters"),
-        ("menu", "Guides", "menu", "Guides"),
+        ("menu", "Help", "menu", "Help"),
         ("menu", "RB account", "menu", "RB account"),
         ("menu", "Trail tools", "menu", "Trail tools"),
         ("menu", "Opens above", "menu", "Opens above"),

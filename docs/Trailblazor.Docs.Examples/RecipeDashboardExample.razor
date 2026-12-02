@@ -1,3 +1,5 @@
+@inject NavigationManager Navigation
+
 @* Framed and given a height, so the shell fits on this page; in an app it fills the window. *@
 <div style="block-size: 44rem; overflow: auto; border: 1px solid var(--tb-border-subtle); border-radius: var(--tb-radius-md)">
     <TbAppShell Style="--tb-app-shell-height: 44rem">
@@ -11,47 +13,60 @@
         </Header>
         <Navigation>
             <TbNavMenu>
-                <TbNavLink Href="recipes/dashboard" Icon="ExampleIcons.Trail">Overview</TbNavLink>
-                <TbNavLink Href="components/data-grid" Icon="ExampleIcons.Folder">Bookings</TbNavLink>
-                <TbNavLink Href="components/card" Icon="ExampleIcons.Gear">Huts</TbNavLink>
+                <TbNavLink Href="@Navigation.GetUriWithQueryParameter("view", "overview")"
+                           Current="@(Page == "Overview")" Icon="ExampleIcons.Trail">Overview</TbNavLink>
+                <TbNavLink Href="@Navigation.GetUriWithQueryParameter("view", "bookings")"
+                           Current="@(Page == "Bookings")" Icon="ExampleIcons.Folder">Bookings</TbNavLink>
+                <TbNavLink Href="@Navigation.GetUriWithQueryParameter("view", "huts")"
+                           Current="@(Page == "Huts")" Icon="ExampleIcons.Gear">Huts</TbNavLink>
             </TbNavMenu>
         </Navigation>
         <ChildContent>
-            <TbStack Gap="4" class="tb-p-4">
-                <TbStack Row Wrap Gap="3" Align="Align.Center" Justify="Justify.SpaceBetween">
-                    <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Overview</TbText>
-                    <TbToggleGroup @bind-Value="_nights" AriaLabel="Period">
-                        <TbToggleItem Value="7" Text="7 nights" />
-                        <TbToggleItem Value="30" Text="30 nights" />
-                    </TbToggleGroup>
-                </TbStack>
-                <TbAsyncContent Label="the bookings" Load="LoadAsync" LoadKey="_nights">
-                    <TbStack Gap="4">
-                        <TbMasonry MinColumnWidth="10rem">
-                            @foreach (var figure in _figures)
-                            {
-                                <TbCard Title="@figure.Name" HeadingLevel="4">
-                                    <TbText TextStyle="TextStyle.Headline">@figure.Value</TbText>
-                                    <TbText TextStyle="TextStyle.Caption">@figure.Note</TbText>
-                                </TbCard>
-                            }
-                        </TbMasonry>
-                        <TbMasonry MinColumnWidth="18rem">
-                            <TbCard Title="Beds booked each night" HeadingLevel="4">
-                                <TbChart Items="_shown" X="night => night.Date" AriaLabel="Beds booked each night"
-                                         Height="12rem">
-                                    <TbXAxis Format="MMM d" />
-                                    <TbBarSeries Name="Beds booked" Value="night => night.Beds" />
-                                </TbChart>
-                            </TbCard>
-                            <TbCard Title="Beds booked by hut" HeadingLevel="4">
-                                <TbPieChart Items="_huts" Label="hut => hut.Name" Value="hut => hut.Beds" Donut
-                                            AriaLabel="Beds booked by hut" Diameter="10rem" />
-                            </TbCard>
-                        </TbMasonry>
+            @if (Page == "Overview")
+            {
+                <TbStack Gap="4" class="tb-p-4">
+                    <TbStack Row Wrap Gap="3" Align="Align.Center" Justify="Justify.SpaceBetween">
+                        <TbText TextStyle="TextStyle.Title" As="TextElement.H3">Overview</TbText>
+                        <TbToggleGroup @bind-Value="_nights" AriaLabel="Period">
+                            <TbToggleItem Value="7" Text="7 nights" />
+                            <TbToggleItem Value="30" Text="30 nights" />
+                        </TbToggleGroup>
                     </TbStack>
-                </TbAsyncContent>
-            </TbStack>
+                    <TbAsyncContent Label="the bookings" Load="LoadAsync" LoadKey="_nights">
+                        <TbStack Gap="4">
+                            <TbMasonry MinColumnWidth="10rem">
+                                @foreach (var figure in _figures)
+                                {
+                                    <TbCard Title="@figure.Name" HeadingLevel="4">
+                                        <TbText TextStyle="TextStyle.Headline">@figure.Value</TbText>
+                                        <TbText TextStyle="TextStyle.Caption">@figure.Note</TbText>
+                                    </TbCard>
+                                }
+                            </TbMasonry>
+                            <TbMasonry MinColumnWidth="18rem">
+                                <TbCard Title="Beds booked each night" HeadingLevel="4">
+                                    <TbChart Items="_shown" X="night => night.Date" AriaLabel="Beds booked each night"
+                                             Height="12rem">
+                                        <TbXAxis Format="MMM d" />
+                                        <TbBarSeries Name="Beds booked" Value="night => night.Beds" />
+                                    </TbChart>
+                                </TbCard>
+                                <TbCard Title="Beds booked by hut" HeadingLevel="4">
+                                    <TbPieChart Items="_huts" Label="hut => hut.Name" Value="hut => hut.Beds" Donut
+                                                AriaLabel="Beds booked by hut" Diameter="10rem" />
+                                </TbCard>
+                            </TbMasonry>
+                        </TbStack>
+                    </TbAsyncContent>
+                </TbStack>
+            }
+            else
+            {
+                <TbStack Gap="3" class="tb-p-4">
+                    <TbText TextStyle="TextStyle.Title" As="TextElement.H3">@Page</TbText>
+                    <TbText>The app's @Page.ToLowerInvariant() page goes here.</TbText>
+                </TbStack>
+            }
         </ChildContent>
     </TbAppShell>
 </div>
@@ -96,6 +111,17 @@
             new("Summit hut", shown.Sum(night => night.Summit)),
         ];
     }
+
+    // In an app each link goes to a page of its own; here each one picks a view of this demo by the address's query.
+    [SupplyParameterFromQuery(Name = "view")]
+    private string? View { get; set; }
+
+    private string Page => View switch
+    {
+        "bookings" => "Bookings",
+        "huts" => "Huts",
+        _ => "Overview",
+    };
 
     private static string Change(int now, int before, int nights)
     {

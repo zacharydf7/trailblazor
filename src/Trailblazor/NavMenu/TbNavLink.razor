@@ -58,6 +58,11 @@
     [Parameter]
     public NavLinkMatch Match { get; set; } = NavLinkMatch.Prefix;
 
+    /// <summary>Whether the link is the current page, in place of matching the address, such as for views an app picks
+    /// by query or state. Leave it null to match the address with <see cref="Match"/>.</summary>
+    [Parameter]
+    public bool? Current { get; set; }
+
     /// <summary>Opens the address in a new tab, and tells screen reader users that it does.</summary>
     [Parameter]
     public bool NewTab { get; set; }
@@ -119,7 +124,8 @@
     private void Update()
     {
         var wasCurrent = _current;
-        _current = !Disabled && IsCurrent(Navigation.Uri, Navigation.ToAbsoluteUri(Href).AbsoluteUri, Match);
+        _current = !Disabled
+            && (Current ?? IsCurrent(Navigation.Uri, Navigation.ToAbsoluteUri(Href).AbsoluteUri, Match));
         if (_current != wasCurrent)
         {
             Group?.SetCurrent(this, _current);

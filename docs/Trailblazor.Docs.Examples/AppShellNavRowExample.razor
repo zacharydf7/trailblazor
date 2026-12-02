@@ -1,10 +1,30 @@
+@inject NavigationManager Navigation
+
 <nav aria-label="Trip">
     <TbNavMenu Row>
-        <TbNavLink Href="components/card">Plan</TbNavLink>
+        <TbNavLink Href="@Navigation.GetUriWithQueryParameter("row", "plan")"
+                   Current="@(Page == "Plan")">Plan</TbNavLink>
         <TbNavGroup Text="Gear">
-            <TbNavLink Href="components/checkbox">Packing list</TbNavLink>
-            <TbNavLink Href="components/data-grid">Rentals</TbNavLink>
+            <TbNavLink Href="@Navigation.GetUriWithQueryParameter("row", "packing")"
+                       Current="@(Page == "Packing list")">Packing list</TbNavLink>
+            <TbNavLink Href="@Navigation.GetUriWithQueryParameter("row", "rentals")"
+                       Current="@(Page == "Rentals")">Rentals</TbNavLink>
         </TbNavGroup>
-        <TbNavLink Href="components/chat">Notes</TbNavLink>
+        <TbNavLink Href="@Navigation.GetUriWithQueryParameter("row", "notes")"
+                   Current="@(Page == "Notes")">Notes</TbNavLink>
     </TbNavMenu>
 </nav>
+
+@code {
+    // In an app each link goes to a page of its own; here each one picks a view of this demo by the address's query.
+    [SupplyParameterFromQuery(Name = "row")]
+    private string? Row { get; set; }
+
+    private string Page => Row switch
+    {
+        "packing" => "Packing list",
+        "rentals" => "Rentals",
+        "notes" => "Notes",
+        _ => "Plan",
+    };
+}

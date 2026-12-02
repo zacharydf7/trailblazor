@@ -23,6 +23,6 @@ public class AppShellScenarioTests : BunitContext
 
         Assert.True(account.IsExpanded("Settings"));
         Assert.Equal("Profile", account.Current);
-        Assert.Equal("http://localhost/components/text-field", Services.GetRequiredService<NavigationManager>().Uri);
+        Assert.Equal("http://localhost/?menu=profile", Services.GetRequiredService<NavigationManager>().Uri);
     }
 }

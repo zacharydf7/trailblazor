@@ -7661,15 +7661,18 @@ public static class ExampleCatalog
                     + "same `Navigation` into the `TbAppBar`, after its title, where the `TbNavMenu` lays its links in "
                     + "a row. Each `TbNavGroup` opens its links in a popup below its button, and only one is open at a "
                     + "time; Escape, a click elsewhere, focus leaving the group or following a link closes it. A group "
-                    + "holding the current page stays closed, and its button is marked instead, as Trips is here. On a "
-                    + "window narrower than `DrawerBelow`, the navigation opens in a drawer from the menu button as a "
-                    + "column, as it does from beside the page, and `BottomNavigation` still shows there.",
+                    + "holding the current page stays closed, and its button is marked instead, as Trips is while "
+                    + "Upcoming or Calendar is shown. On a window narrower than `DrawerBelow`, the navigation opens in a "
+                    + "drawer from the menu button as a column, as it does from beside the page, and `BottomNavigation` "
+                    + "still shows there.",
                     typeof(AppShellTopNavigationExample)),
                 new("nav-menu", "Nav menu", "Each `TbNavLink` is marked as the current page when the address matches "
                     + "it, the same way Blazor's `NavLink` matches: under its address by default, or exactly with "
-                    + "`Match=\"NavLinkMatch.All\"`, as the home page needs. `End` holds a badge or a count. A "
-                    + "`TbNavGroup` opens and closes its links, and opens by itself when it holds the current page, "
-                    + "except at the top of a row. On its own, put the menu in a `nav` with an `aria-label`.",
+                    + "`Match=\"NavLinkMatch.All\"`, as the home page needs. `Current` decides instead, for views an "
+                    + "app picks by query or state; here each link picks a view of this demo. `End` holds a badge or "
+                    + "a count. A `TbNavGroup` opens and closes its links, and opens by itself when it holds the "
+                    + "current page, except at the top of a row. On its own, put the menu in a `nav` with an "
+                    + "`aria-label`.",
                     typeof(AppShellNavMenuExample)),
                 new("nav-row", "Nav menu in a row", "`Row` lays a `TbNavMenu` in a row, such as across the top of a "
                     + "page, and opens each group's links in a popup below its button, as the app bar's navigation "
@@ -15510,7 +15513,8 @@ public static class ExampleCatalog
                     + "`ItemShortcut` shows the keys that run it elsewhere. `OnChoose` runs once the palette has "
                     + "closed.", typeof(CommandPaletteExample)),
                 new("pages", "Go to a page", "`ItemHref` goes to the command's page once `OnChoose` has run, and "
-                    + "`ItemDescription` adds a line under its name. A second palette on a page needs its own "
+                    + "`ItemDescription` adds a line under its name. Here each command opens this page with its name "
+                    + "in the query, and the line below says which. A second palette on a page needs its own "
                     + "`Shortcut`, or none, as here.", typeof(CommandPalettePagesExample)),
                 new("own-rows", "Your own rows", "`ItemTemplate` draws each command in place of its icon, name, "
                     + "description and shortcut, here each ranger with an avatar and a station. The search still "
@@ -20311,7 +20315,7 @@ public static class ExampleCatalog
                 "A link with an `Href` already works. `OnClick` starts working once the page is interactive.",
                 InlineClickNote,
             ],
-            Target = new("link", "theming guide"),
+            Target = new("link", "trail rules"),
             Blocks = ["tb-link"],
             Scenario = new("button", "it clicks a link that runs the app's handler and checks that the batch ID "
                 + "shows."),

@@ -125,7 +125,7 @@ public class LinkTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Link_ShouldStayUnderlinedAndShowAFocusRing_WhenFocused(string browser)
     {
         var page = await OpenAsync(browser, "/examples/link");
-        var link = page.GetByRole(AriaRole.Link, new() { Name = "theming guide" });
+        var link = page.GetByRole(AriaRole.Link, new() { Name = "trail rules" });
 
         // WebKit leaves links out of the Tab order by default, so the link is focused directly.
         await link.FocusAsync();

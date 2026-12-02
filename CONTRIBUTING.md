@@ -221,6 +221,8 @@ mark it "n/a" with a reason (a layout component has no keys, for example). Some 
 - [ ] Example code is what a reader should copy: no `data-testid`, no outputs only tests read, layout through `TbStack`,
       `TbGrid` or `tb-*` classes rather than inline styles, and every field labeled. Labels and messages are realistic.
 - [ ] Text that refers to a demo names its section.
+- [ ] Nothing inside an example takes the reader to another docs page: its links stay on its own page, and
+      cross-references go in the page's prose.
 
 ### API
 

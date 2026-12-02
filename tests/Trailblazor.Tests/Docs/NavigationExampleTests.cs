@@ -1,11 +1,12 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.Docs.Examples;
 using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Docs;
 
-// The tabs, accordion and pagination pages' examples, as the docs show them.
+// The tabs, accordion, pagination and command palette pages' examples, as the docs show them.
 public class NavigationExampleTests : DocsTest
 {
     [Fact]
@@ -126,5 +127,17 @@ public class NavigationExampleTests : DocsTest
         var cut = Render<PaginationLabelsExample>();
 
         Assert.NotNull(cut.Find("button[aria-label='Page suivante']"));
+    }
+
+    [Fact]
+    public async Task CommandPalettePagesExample_ShouldSayWhichPageItOpened_WhenACommandIsChosen()
+    {
+        var cut = Render<CommandPalettePagesExample>();
+
+        await Button(cut, "Go to a page").ClickAsync(new());
+        await cut.Tb().CommandPalette("Go to a page").ChooseAsync("Drawer");
+
+        Assert.Equal("http://localhost/?opened=drawer", Services.GetRequiredService<NavigationManager>().Uri);
+        cut.WaitForAssertion(() => Assert.Equal("Opened Drawer.", cut.Find("p.tb-mt-3").TextContent.Trim()));
     }
 }

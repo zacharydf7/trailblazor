@@ -1,12 +1,14 @@
 @using Microsoft.AspNetCore.Components.Routing
 
-@* Reports and Admin stay in their places, so people learn they exist, but can't be followed or opened. *@
+@* Reports and Admin stay in their places, so people learn they exist, but can't be followed or opened. In an app each
+   link goes to a page of its own; here Home is this page, and Users, which would match it too, sets `Current` to false
+   to stay unmarked. *@
 <nav aria-label="Workspace" style="max-inline-size: 18rem">
     <TbNavMenu>
-        <TbNavLink Href="" Match="NavLinkMatch.All" Icon="ExampleIcons.Trail">Home</TbNavLink>
-        <TbNavLink Href="components/data-grid" Disabled>Reports</TbNavLink>
+        <TbNavLink Href="components/app-shell" Match="NavLinkMatch.All" Icon="ExampleIcons.Trail">Home</TbNavLink>
+        <TbNavLink Href="components/app-shell#disabled-links" Disabled>Reports</TbNavLink>
         <TbNavGroup Text="Admin" Icon="ExampleIcons.Gear" Disabled>
-            <TbNavLink Href="components/table">Users</TbNavLink>
+            <TbNavLink Href="components/app-shell#disabled-links" Current="false">Users</TbNavLink>
         </TbNavGroup>
     </TbNavMenu>
 </nav>

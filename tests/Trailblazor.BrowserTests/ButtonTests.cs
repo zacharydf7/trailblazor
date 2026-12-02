@@ -380,14 +380,14 @@ public class ButtonTests(BrowserFixture fixture) : BrowserTest(fixture)
     public async Task Button_ShouldNavigateAndShowItsHover_WhenItIsALink(string browser)
     {
         var page = await OpenAsync(browser, "/examples/button");
-        var link = page.GetByRole(AriaRole.Link, new() { Name = "Read the theming guide" });
+        var link = page.GetByRole(AriaRole.Link, new() { Name = "Read the trail rules" });
         var resting = await link.EvaluateAsync<string>("link => getComputedStyle(link).backgroundColor");
 
         await link.HoverAsync();
         await Expect(link).Not.ToHaveCSSAsync("background-color", resting);
         await link.ClickAsync();
 
-        await Expect(page).ToHaveURLAsync(new Regex("/guides/theming$"));
+        await Expect(page).ToHaveURLAsync(new Regex("/components/button#links$"));
     }
 
     public static TheoryData<string, string> InertButtons => new(
