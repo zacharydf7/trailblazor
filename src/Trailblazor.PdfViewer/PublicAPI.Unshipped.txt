@@ -556,3 +556,10 @@ static Trailblazor.PdfViewer.ZoomChangedArgs.operator !=(Trailblazor.PdfViewer.Z
 static Trailblazor.PdfViewer.ZoomChangedArgs.operator ==(Trailblazor.PdfViewer.ZoomChangedArgs? left, Trailblazor.PdfViewer.ZoomChangedArgs? right) -> bool
 Trailblazor.PdfViewer.TbPdfViewer.DownloadFileName.get -> string?
 Trailblazor.PdfViewer.TbPdfViewer.DownloadFileName.set -> void
+Trailblazor.PdfViewer.PdfViewerController.PrintAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.PdfViewerLabels.Print.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Print.init -> void
+Trailblazor.PdfViewer.PdfViewerShortcuts.Print.get -> string?
+Trailblazor.PdfViewer.PdfViewerShortcuts.Print.init -> void
+Trailblazor.PdfViewer.TbPdfViewer.ShowPrint.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ShowPrint.set -> void

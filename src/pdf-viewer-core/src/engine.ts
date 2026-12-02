@@ -2,7 +2,7 @@
 
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { TextContent } from "pdfjs-dist/types/src/display/api.js";
-import { canvasSize } from "./canvas-budget.js";
+import { canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
 import type { PageGeometry, Rotation } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
 import { UseCounter } from "./use-counter.js";
@@ -61,7 +61,10 @@ export interface EnginePage {
   /** CSS scale that text layer styles multiply by, which includes the page's UserUnit. */
   totalScale(scale: number): number;
   renderCanvas(canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, options: CanvasOptions): RenderHandle;
-  /** Draws the page for printing, one canvas pixel to a unit of scale, with what the document marks for print. */
+  /**
+   * Draws the page for printing, one canvas pixel to a unit of scale, or fewer for a page too big for one canvas, with the
+   * annotations and form values the document marks for print.
+   */
   renderPrint(canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation): RenderHandle;
   /** Lays out selectable text. Extraction can take seconds on some documents, so its result is cached per page. */
   renderText(container: HTMLElement, scale: number, viewRotation: Rotation): TextRender;
@@ -178,6 +181,12 @@ function cachedTextContent(page: PDFPageProxy, cache: Map<number, Promise<TextCo
 
 function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promise<TextContent>>,
   release: () => void): EnginePage {
+  const handle = (task: ReturnType<PDFPageProxy["render"]>): RenderHandle => ({
+    done: task.promise.catch((error: unknown) => {
+      throw error instanceof pdfJs.RenderingCancelledException ? new RenderCanceled() : error;
+    }),
+    cancel: () => task.cancel(),
+  });
   const viewport = (scale: number, viewRotation: Rotation) =>
     page.getViewport({ scale, rotation: normalizeRotation(page.rotate + viewRotation) });
   // The layer is laid out unrotated, and tb-pdf-viewer.css rotates it from the attribute pdf.js sets.
@@ -198,32 +207,26 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
       const size = canvasSize(target, window.devicePixelRatio || 1, maximumPixels);
       canvas.width = size.width;
       canvas.height = size.height;
-      const task = page.render({
+      return handle(page.render({
         canvas,
         viewport: target,
         transform: [canvas.width / target.width, 0, 0, canvas.height / target.height, 0, 0],
         // This mode expects form fields to be drawn by a separate layer, and without one they simply don't appear.
         annotationMode: hideFormFields ? pdfJs.AnnotationMode.ENABLE_FORMS : pdfJs.AnnotationMode.ENABLE,
-      });
-      return {
-        done: task.promise.catch((error: unknown) => {
-          throw error instanceof pdfJs.RenderingCancelledException ? new RenderCanceled() : error;
-        }),
-        cancel: () => task.cancel(),
-      };
+      }));
     },
     renderPrint(canvas, scale, viewRotation) {
       const target = viewport(scale, viewRotation);
-      canvas.width = Math.floor(target.width);
-      canvas.height = Math.floor(target.height);
-      const task = page.render({ canvas, viewport: target, intent: "print",
-        annotationMode: pdfJs.AnnotationMode.ENABLE_STORAGE });
-      return {
-        done: task.promise.catch((error: unknown) => {
-          throw error instanceof pdfJs.RenderingCancelledException ? new RenderCanceled() : error;
-        }),
-        cancel: () => task.cancel(),
-      };
+      const size = canvasSize(target, 1, maximumCanvasPixels());
+      canvas.width = size.width;
+      canvas.height = size.height;
+      return handle(page.render({
+        canvas,
+        viewport: target,
+        transform: [canvas.width / target.width, 0, 0, canvas.height / target.height, 0, 0],
+        intent: "print",
+        annotationMode: pdfJs.AnnotationMode.ENABLE_STORAGE,
+      }));
     },
     renderText(container, scale, viewRotation) {
       let layer: InstanceType<PdfJs["TextLayer"]> | undefined;

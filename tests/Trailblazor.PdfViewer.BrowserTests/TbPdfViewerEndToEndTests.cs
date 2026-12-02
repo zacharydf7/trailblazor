@@ -234,6 +234,24 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ToolbarPrint_ShouldPrintEveryPageOfARangeLoadedFile_WhenClicked(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/range-large.pdf");
+        // The print dialog can't be driven, so a stand-in records what print would show.
+        await _page.EvaluateAsync("""
+            () => window.print = () => window.printedPages = [...document.querySelectorAll('.tb-pdf-print__page img')]
+                .filter(image => image.naturalWidth > 0).length
+            """);
+
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Print" }).ClickAsync();
+
+        await _page.WaitForFunctionAsync("() => window.printedPages !== undefined");
+        Assert.Equal(40, await _page.EvaluateAsync<int>("() => window.printedPages"));
+        await Expect(_page.Locator(".tb-pdf-print")).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ToolbarOpen_ShouldShowTheChosenFile_WhenOneIsPicked(string browser)
     {
         await StartAsync(browser);

@@ -243,6 +243,37 @@ public sealed class TbPdfViewerToolbarTests : BunitContext
     }
 
     [Fact]
+    public async Task PrintButton_ShouldPrintTheDocument_WhenClicked()
+    {
+        var viewer = RenderViewer();
+        await Viewer.LoadDocumentAsync(pageCount: 3);
+
+        await Button(viewer, "Print")!.ClickAsync(new MouseEventArgs());
+        await viewer.Tb().Hotkey("Mod+P").PressAsync();
+
+        Assert.Equal(2, Viewer.Commands.Count(command => command.Name == nameof(PdfViewerController.PrintAsync)));
+    }
+
+    [Fact]
+    public async Task Toolbar_ShouldLeaveOutPrint_WhenShowPrintIsOff()
+    {
+        var viewer = RenderViewer(parameters => parameters.Add(component => component.ShowPrint, false));
+        await Viewer.LoadDocumentAsync(pageCount: 3);
+
+        Assert.Null(Button(viewer, "Print"));
+        Assert.False(HasHotkey(viewer, "Mod+P"));
+    }
+
+    [Fact]
+    public void PrintButton_ShouldBeDisabled_WhenNoDocumentIsOpen()
+    {
+        var viewer = RenderViewer();
+
+        Assert.True(Button(viewer, "Print")!.HasAttribute("disabled"));
+        Assert.True(viewer.Tb().Hotkey("Mod+P").Element.HasAttribute("data-disabled"));
+    }
+
+    [Fact]
     public async Task PageField_ShouldGoToThePage_WhenOneIsTyped()
     {
         var controller = new PdfViewerController();

@@ -150,6 +150,10 @@ they run by version. The docs site's Upgrading page is built from both.
 
 ### Markup and behavior
 
+#### 2026-12-02
+
+- `TbPdfViewer` prints (#817). A Print button, on by default (`ShowPrint`), Mod+P while focus is in the viewer, and `PdfViewerController.PrintAsync` all print it. Each draws every page as an image into a `.tb-pdf-print` container appended to the page's body, which appears only in print, and removes the container once the dialog closes. While it prints, the page's root element has `data-tb-pdf-printing`, and while a document is open, Mod+P no longer reaches the browser from the viewer. It counts `print` in `trailblazor.control.used` for a `TelemetryName`, and `FakePdfViewer.Commands` records `PrintAsync`.
+
 #### 2026-12-01
 
 - `TbPdfViewer`'s toolbar is rebuilt (#816). The page status "Page 2 of 3" is now a page field named "Page" followed by "of 3" in `.tb-pdf-page-status`, and the Fit width and Fit page buttons are now choices in a zoom menu named "Zoom", beside preset levels from 50% to 400%. The toolbar is a `TbToolbar`, one tab stop whose arrow keys move between its controls. A Download button is on by default (`ShowDownload`), and `ShowOpen` adds one that opens a PDF from the user's device. Keyboard shortcuts, such as N for the next page and Ctrl+S to download, act while focus is in the viewer, so those keys no longer reach the app from there; `Shortcuts` changes or turns off each one. Since the toolbar is built from Trailblazor's own components, the viewer now needs `AddTrailblazor()` and `<TbStyles />`, as they do. `PdfViewerLabels.PageOf` no longer sets the toolbar's text; `Page` and `PageCount` do. The viewer element raises `tb-pdf-zoom-change` with each new zoom, and `FakePdfViewer`'s zoom methods now change its zoom and report it, with fit modes working out to `FitZoom`.

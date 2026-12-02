@@ -3143,8 +3143,8 @@ public static class ExampleCatalog
             Sections =
             [
                 new("reading", "Reading a document", "Give `Source` a URL and the viewer shows the document: every "
-                    + "page in one scrolling column, with a toolbar for pages, zoom, rotation and downloading. Only the "
-                    + "pages near the view are drawn, so a long document scrolls smoothly.\n\n"
+                    + "page in one scrolling column, with a toolbar for pages, zoom, rotation, downloading and printing. "
+                    + "Only the pages near the view are drawn, so a long document scrolls smoothly.\n\n"
                     + "- The viewer fills its container, so give it or its container a height; without one it's 300 "
                     + "pixels tall.\n"
                     + "- A relative URL resolves against the page's base address, as a link's does.\n"
@@ -3176,15 +3176,17 @@ public static class ExampleCatalog
                     + "Case is ignored unless `PdfSearchOptions.CaseSensitive` is set, and `WholeWord` skips matches "
                     + "inside longer words. A page's text is read only once a search needs it.",
                     typeof(PdfViewerSearchExample)),
-                new("features", "Choosing features", "These parameters choose the toolbar's features. `ShowDownload` "
-                    + "and `ShowOpen` also turn their keyboard shortcuts on and off, while hiding the toolbar leaves "
-                    + "every shortcut working. The controller's methods still work with a feature off.\n\n"
+                new("features", "Choosing features", "These parameters choose the toolbar's features. `ShowDownload`, "
+                    + "`ShowOpen` and `ShowPrint` also turn their keyboard shortcuts on and off, while hiding the "
+                    + "toolbar leaves every shortcut working. The controller's methods still work with a feature off."
+                    + "\n\n"
                     + "| Parameter | Default | What it offers |\n"
                     + "| `ShowToolbar` | On | The toolbar itself: page buttons and field, zoom and rotation. |\n"
                     + "| `ShowDownload` | On | A button that downloads the document under its file name, as "
                     + "browsers' own PDF viewers do. `DownloadFileName` names the app's document. |\n"
                     + "| `ShowOpen` | Off | A button that opens a PDF from the user's device, shown until `Source` "
-                    + "changes. The browser reads the file, so its bytes never cross the circuit. |\n\n"
+                    + "changes. The browser reads the file, so its bytes never cross the circuit. |\n"
+                    + "| `ShowPrint` | On | A button that prints the document; see Printing. |\n\n"
                     + "The zoom menu offers fit width, fit page and preset levels from 50% to 400%, and shows any other "
                     + "zoom, such as one from Ctrl and the wheel, as it is.",
                     typeof(PdfViewerFeaturesExample)),
@@ -3200,7 +3202,8 @@ public static class ExampleCatalog
                     + "| Fit width | `FitWidth` | Mod+\\ |\n"
                     + "| Rotate clockwise | `Rotate` | Mod+] |\n"
                     + "| Open a PDF, with `ShowOpen` | `Open` | Mod+O |\n"
-                    + "| Download, with `ShowDownload` | `Download` | Mod+S |\n\n"
+                    + "| Download, with `ShowDownload` | `Download` | Mod+S |\n"
+                    + "| Print, with `ShowPrint` | `Print` | Mod+P |\n\n"
                     + "Change one with `Shortcuts=\"PdfViewerShortcuts.Default with { Download = \\\"Mod+Shift+S\\\" "
                     + "}\"`, or set it to null to turn it off. A key `TbHotkey` can't read, or one key for two "
                     + "actions, throws an `ArgumentException` that names the properties. A `TbHotkeysHelp` lists the "
@@ -3208,6 +3211,23 @@ public static class ExampleCatalog
                     + "The example below turns N and P off and moves Download to Mod+Shift+S. Its Viewer shortcuts "
                     + "button opens a `TbHotkeysHelp` with the rest.",
                     typeof(PdfViewerShortcutsExample)),
+                new("printing", "Printing", "The toolbar's Print button, Mod+P, or `PdfViewerController.PrintAsync` "
+                    + "prints the document through the browser's print dialog, with nothing else on the page. "
+                    + "`PrintAsync` completes once the dialog closes.\n\n"
+                    + "- Each page prints as it's displayed, rotation included, scaled to the paper. The first page's "
+                    + "size and orientation set the paper's.\n"
+                    + "- The viewer draws every page first, as an image at up to 150 pixels per inch, and holds those "
+                    + "images until the dialog closes. While it does, the Print button shows that it's busy, by "
+                    + "default.\n"
+                    + "- A document loaded in ranges fetches every part it hasn't yet, so printing a long one costs the "
+                    + "whole download, and the time and memory to draw each page: seconds for tens of pages, much "
+                    + "longer for hundreds.\n"
+                    + "- Closing or replacing the document stops a print being prepared.\n"
+                    + "- Printing doesn't need the browser's own PDF viewer, so it works where that's turned off.\n"
+                    + "- Text prints as part of each page's image, so if the user saves the printout as a PDF, its text "
+                    + "can't be selected.\n"
+                    + "- A failure, such as a part of a range-loaded document that won't download, goes to `OnError`.",
+                    typeof(PdfViewerPrintExample)),
                 new("own-toolbar", "Your own toolbar", "`ShowToolbar=\"false\"` hides the viewer's toolbar, and "
                     + "its keyboard shortcuts still work. So do the controller's methods, such as `GoToPageAsync`, "
                     + "`SetZoomAsync` and `DownloadAsync`. `OnDocumentLoaded` and `OnPageChanged` give the page count "
@@ -3235,7 +3255,7 @@ public static class ExampleCatalog
             Anatomy = """
                 <div class="tb-pdf-root">                         the component's element, which takes class and style
                     <div class="tb-pdf-toolbar" role="toolbar">   unless ShowToolbar is false
-                        page buttons, the page field, zoom buttons and menu, rotate, open and download
+                        page buttons, the page field, zoom buttons and menu, rotate, open, download and print
                     <input type="file" data-part="open-input" hidden>   with ShowOpen
                     <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
                         <div class="tb-pdf-viewport">              the scrolling area, a tab stop
@@ -3277,6 +3297,8 @@ public static class ExampleCatalog
                     { When = "With `ShowOpen` on and focus in the viewer; ⌘ on Apple devices" },
                 new(["Ctrl+S"], "Downloads the document.")
                     { When = "With `ShowDownload` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
+                new(["Ctrl+P"], "Prints the document, instead of the browser printing the whole page.")
+                    { When = "With `ShowPrint` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
             ],
             RightToLeftKeys = "The arrow keys don't swap in a right-to-left page, since the document area stays left "
                 + "to right.",
@@ -3342,7 +3364,8 @@ public static class ExampleCatalog
                     + "`Content-Encoding`. Without them, a large document loads whole, and the viewer logs a warning "
                     + "that says what to change.") { Pitfall = true },
                 new("A strict Content Security Policy needs `worker-src 'self'` and `'wasm-unsafe-eval'` for the "
-                    + "viewer's worker and image decoders."),
+                    + "viewer's worker and image decoders, and `img-src blob:` for printing, which shows each page as "
+                    + "a `blob:` image."),
                 new("On Blazor Server, `PdfSource.FromStream` opens a document your server reads, through the "
                     + "`Trailblazor.PdfViewer.Server` package's `AddPdfViewerStreams()` and `MapPdfViewerStreams()`. "
                     + "Add authorization to the endpoint as you would for any file."),
@@ -3386,6 +3409,9 @@ public static class ExampleCatalog
                 "In bUnit, a download shows as a `DownloadAsync` entry in `FakePdfViewer.Commands`; in Playwright, "
                     + "wait for the browser's download event. A shortcut acts only while focus is in the viewer, so "
                     + "focus it before pressing keys.",
+                "A print shows as a `PrintAsync` entry in `FakePdfViewer.Commands`. A browser test can't drive the "
+                    + "print dialog, so replace `window.print` with a function that records what's in "
+                    + "`.tb-pdf-print`, which holds the page images that get printed.",
                 "Both kits work through the viewer's test contract, `data-*` attributes such as "
                     + "`data-document-state` and `data-region-id` that ship in production, so tests need no timers.",
             ],
@@ -3394,8 +3420,8 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"statement-viewer\"`, it counts `trailblazor.control.shown` once, "
                     + "and `trailblazor.control.used` for each document it opens (`open`), page change (`page`), "
                     + "zoom from the toolbar, a shortcut or Ctrl+wheel (`zoom`, once a wheel gesture rests, trackpad "
-                    + "pinches included), download from the toolbar or its shortcut (`download`) and region the user "
-                    + "draws (`draw`), moves (`move`), resizes (`resize`) or deletes (`delete`).",
+                    + "pinches included), download or print from the toolbar or a shortcut (`download`, `print`) and "
+                    + "region the user draws (`draw`), moves (`move`), resizes (`resize`) or deletes (`delete`).",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "
                     + "Nothing in a document, and no URL, is recorded.",

@@ -1013,6 +1013,9 @@
   <data name="PdfViewer.Download" xml:space="preserve">
     <value>Herunterladen</value>
   </data>
+  <data name="PdfViewer.Print" xml:space="preserve">
+    <value>Drucken</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Übereinstimmung</value>
   </data>

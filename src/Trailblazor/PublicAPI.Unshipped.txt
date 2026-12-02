@@ -9922,3 +9922,4 @@ const Trailblazor.TbStrings.PdfViewerPageCount = "PdfViewer.PageCount" -> string
 const Trailblazor.TbStrings.PdfViewerZoom = "PdfViewer.Zoom" -> string!
 const Trailblazor.TbStrings.PdfViewerOpen = "PdfViewer.Open" -> string!
 const Trailblazor.TbStrings.PdfViewerDownload = "PdfViewer.Download" -> string!
+const Trailblazor.TbStrings.PdfViewerPrint = "PdfViewer.Print" -> string!

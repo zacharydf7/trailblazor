@@ -57,6 +57,7 @@ internal interface IViewerBackend : IAsyncDisposable
     Task SetToolAsync(PdfTool tool, PdfDrawDefaults? drawDefaults);
 
     Task DownloadAsync(string? fileName);
+    Task PrintAsync(CancellationToken cancellationToken);
     Task ChooseFileAsync(ElementReference input);
     Task CopyDocumentToAsync(Stream destination, long maximumSize, CancellationToken cancellationToken);
 
@@ -167,6 +168,10 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
 
     public Task SetZoomAsync(PdfZoomMode mode) => SendAsync("setZoom", mode);
     public Task DownloadAsync(string? fileName) => SendAsync("download", fileName);
+
+    // Passing a token turns off the default interop timeout, since a print dialog can stay open for minutes.
+    public Task PrintAsync(CancellationToken cancellationToken) =>
+        bridge.InvokeVoidAsync("print", cancellationToken).AsTask();
     public Task ChooseFileAsync(ElementReference input) => SendAsync("chooseFile", input);
 
     public Task ZoomByAsync(double factor) => SendAsync("zoomBy", factor);

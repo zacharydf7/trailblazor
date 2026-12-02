@@ -128,7 +128,7 @@ Assert.Single(page.Instance.Regions);
   never calls its function.
 - **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `CurrentPage` and `SearchResult`
   show what the viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes,
-  and what the toolbar asked for, such as `DownloadAsync` and `ChooseFile`.
+  and what the toolbar asked for, such as `DownloadAsync`, `PrintAsync` and `ChooseFile`.
 - **Zoom.** The controller's zoom methods change the fake's zoom, between 10% and 1000%, and report it through
   `OnZoomChanged` and `PdfViewerController.Zoom`. A fit mode works out to `FitZoom`, 1 unless a test sets another.
 - **Pages.** `Pages` lists the page groups the viewer has, each with its accessible name, such as "Page 3 of 12", and

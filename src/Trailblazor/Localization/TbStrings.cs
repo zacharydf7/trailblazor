@@ -1105,6 +1105,9 @@ public static class TbStrings
     /// <summary>"Download": names a PDF viewer's button that downloads its document.</summary>
     public const string PdfViewerDownload = "PdfViewer.Download";
 
+    /// <summary>"Print": names a PDF viewer's button that prints its document.</summary>
+    public const string PdfViewerPrint = "PdfViewer.Print";
+
     /// <summary>"Match": names a query builder group's list that picks whether an item must meet all of its conditions or any of them.</summary>
     public const string QueryBuilderMatch = "QueryBuilder.Match";
 
@@ -2967,6 +2970,7 @@ public static class TbStrings
         [PdfViewerZoom] = "Zoom",
         [PdfViewerOpen] = "Open a PDF",
         [PdfViewerDownload] = "Download",
+        [PdfViewerPrint] = "Print",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
         [RatingStar] = "1 star",

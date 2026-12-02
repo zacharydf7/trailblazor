@@ -124,6 +124,12 @@ public partial class TbPdfViewer
     [Parameter] public string? DownloadFileName { get; set; }
 
     /// <summary>
+    /// Whether the viewer offers to print the document, with a toolbar button and its shortcut. On by default, as in
+    /// browsers' own PDF viewers. With it off, <see cref="PdfViewerController.PrintAsync"/> still works.
+    /// </summary>
+    [Parameter] public bool ShowPrint { get; set; } = true;
+
+    /// <summary>
     /// Whether the viewer offers to open a PDF from the user's device, with a toolbar button and its shortcut. The file
     /// replaces the document on display until <see cref="Source"/> changes. Off by default, since most apps choose the
     /// document.
@@ -550,6 +556,12 @@ public partial class TbPdfViewer
         await ActiveController.DownloadAsync(_chosenSource is null ? DownloadFileName : null);
     }
 
+    private async Task PrintAsync()
+    {
+        Telemetry.Used(TelemetryName, "print");
+        await ActiveController.PrintAsync();
+    }
+
     private Task ChooseFileAsync() => _backend?.ChooseFileAsync(_openInput) ?? Task.CompletedTask;
 
     private async Task OpenChosenFile()
@@ -585,6 +597,8 @@ public partial class TbPdfViewer
                     ChooseFileAsync, ShowOpen, false),
                 (nameof(PdfViewerShortcuts.Download), Shortcuts.Download,
                     Text(Labels.Download, TbStrings.PdfViewerDownload), DownloadAsync, ShowDownload, true),
+                (nameof(PdfViewerShortcuts.Print), Shortcuts.Print, Text(Labels.Print, TbStrings.PdfViewerPrint),
+                    PrintAsync, ShowPrint, true),
             };
             return all.Where(shortcut => shortcut.On && shortcut.Keys is not null).Select(shortcut =>
                 (shortcut.Name, shortcut.Keys!, shortcut.Description, shortcut.Run, shortcut.NeedsDocument));

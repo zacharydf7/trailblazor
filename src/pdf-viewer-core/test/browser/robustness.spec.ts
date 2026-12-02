@@ -873,6 +873,17 @@ test.describe("wheel zoom that .NET counts", () => {
     });
   }
 
+  test("print_ShouldResolveAndReportTheFailure_WhenItFails", async ({ page }) => {
+    const viewer = new Viewer(page);
+    await viewer.goto();
+    await attachRecording(viewer, { regions: false, selection: false });
+    const errors = await viewer.recordEvents("tb-pdf-error");
+
+    await page.evaluate(() => (window as unknown as RecordingWindow).bridge.print());
+
+    expect(await errors()).toEqual([{ code: "command", message: "No document is open.", documentFailed: false }]);
+  });
+
   test("setZoom_ShouldTellDotNetTheNewZoom_WhenItChanges", async ({ page }) => {
     const viewer = await openViewer(page, { initialZoom: 1 });
     const calls = await attachRecording(viewer, { regions: false, selection: false });

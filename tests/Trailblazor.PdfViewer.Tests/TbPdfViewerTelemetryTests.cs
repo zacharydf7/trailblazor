@@ -93,6 +93,18 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
     }
 
     [Fact]
+    public async Task Telemetry_ShouldCountAPrint_WhenTheToolbarPrints()
+    {
+        using var used = Collect<long>("trailblazor.control.used");
+        var viewer = RenderViewer("print-viewer", new PdfViewerController());
+        await Viewer.LoadDocumentAsync(pageCount: 1);
+
+        await ClickAsync(viewer, "Print");
+
+        Assert.Equal(["open", "print"], Actions(used));
+    }
+
+    [Fact]
     public async Task Telemetry_ShouldCountEachDrawAndDeleteOnce_WhenHandlersDecide()
     {
         using var used = Collect<long>("trailblazor.control.used");

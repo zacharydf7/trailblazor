@@ -103,6 +103,10 @@ public sealed record PdfViewerLabels
     /// <summary>Names the button that downloads the document. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerDownload"/>.</summary>
     public string? Download { get; init; }
+
+    /// <summary>Names the button that prints the document. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPrint"/>.</summary>
+    public string? Print { get; init; }
 }
 
 /// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>

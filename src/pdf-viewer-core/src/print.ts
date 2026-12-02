@@ -12,7 +12,7 @@ export interface PrintPage {
 
 /**
  * Prints a document through the browser's print dialog. Each page is drawn to an image at print resolution, in a
- * container that only print shows, and all of it is removed once the dialog closes. Pages a range-loaded document hasn't
+ * container that appears only in print, and all of it is removed once the dialog closes. Pages a range-loaded document hasn't
  * fetched are fetched first. Rejects with the signal's reason, without printing, once the signal aborts.
  */
 export async function printPages(pageCount: number, getPage: (pageNumber: number) => Promise<PrintPage>,
@@ -48,8 +48,7 @@ export async function printPages(pageCount: number, getPage: (pageNumber: number
     await unlessAborted(Promise.all([...root.querySelectorAll("img")].map((image) => image.decode())), signal);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     document.documentElement.dataset.tbPdfPrinting = "";
-    // Browsers wait for the dialog to close before print returns.
-    window.print();
+    await printAndWait(signal);
   } finally {
     delete document.documentElement.dataset.tbPdfPrinting;
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter((adopted) => adopted !== sheet);
@@ -76,6 +75,34 @@ async function drawPage(page: EnginePage, rotation: Rotation, signal: AbortSigna
     // Frees the canvas's memory at once, rather than when it's collected.
     canvas.width = 0;
     canvas.height = 0;
+  }
+}
+
+/**
+ * Opens the print dialog and resolves once it closes. Most browsers wait in print until then, but some, such as Safari
+ * on iOS, return with the dialog still open, which beforeprint without afterprint shows.
+ */
+async function printAndWait(signal: AbortSignal): Promise<void> {
+  let open = false;
+  const controller = new AbortController();
+  const closed = new Promise<void>((resolve) => {
+    window.addEventListener("afterprint", () => {
+      open = false;
+      resolve();
+    }, { signal: controller.signal });
+    // The page getting focus back also ends the wait, in case a browser never sends afterprint.
+    window.addEventListener("focus", () => resolve(), { signal: controller.signal });
+  });
+  window.addEventListener("beforeprint", () => {
+    open = true;
+  }, { signal: controller.signal });
+  try {
+    window.print();
+    if (open) {
+      await unlessAborted(closed, signal);
+    }
+  } finally {
+    controller.abort();
   }
 }
 

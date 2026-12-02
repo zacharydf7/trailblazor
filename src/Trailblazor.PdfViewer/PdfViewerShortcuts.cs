@@ -8,7 +8,7 @@ namespace Trailblazor.PdfViewer;
 public sealed record PdfViewerShortcuts
 {
     /// <summary>The defaults: N and P for pages, Mod with plus, minus and backslash for zoom, Mod+] to rotate, Mod+O
-    /// to open and Mod+S to download. They act only while a document is open, except Open.</summary>
+    /// to open, Mod+S to download and Mod+P to print. They act only while a document is open, except Open.</summary>
     public static PdfViewerShortcuts Default { get; } = new();
 
     /// <summary>Goes to the next page. <c>"N"</c> by default.</summary>
@@ -37,4 +37,8 @@ public sealed record PdfViewerShortcuts
     /// <summary>Downloads the document, while <see cref="TbPdfViewer.ShowDownload"/> is on. <c>"Mod+S"</c> by
     /// default.</summary>
     public string? Download { get; init; } = "Mod+S";
+
+    /// <summary>Prints the document, while <see cref="TbPdfViewer.ShowPrint"/> is on. <c>"Mod+P"</c> by default, which
+    /// the browser would otherwise take to print the whole page.</summary>
+    public string? Print { get; init; } = "Mod+P";
 }

@@ -72,6 +72,16 @@ public sealed class PdfViewerController
     public Task DownloadAsync(string? fileName = null) => SendAsync(backend => backend.DownloadAsync(fileName));
 
     /// <summary>
+    /// Prints the document through the browser's print dialog, each page as it's displayed, and completes once the
+    /// dialog closes. Every page is drawn first, at up to 150 pixels per inch, so a range-loaded document fetches the
+    /// parts it hasn't yet, and a long document takes a while and holds an image of each page until the dialog closes.
+    /// Closing the document stops a print being prepared. Canceling stops the wait, not the print. Failures are
+    /// reported through <see cref="TbPdfViewer.OnError"/>.
+    /// </summary>
+    public Task PrintAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.PrintAsync(cancellationToken), cancellationToken);
+
+    /// <summary>
     /// Sets the viewing rotation, <see cref="PageRotation.None"/>, <see cref="PageRotation.Clockwise90"/>,
     /// <see cref="PageRotation.Rotate180"/> or <see cref="PageRotation.Clockwise270"/>, which is added to any rotation the
     /// page already has.

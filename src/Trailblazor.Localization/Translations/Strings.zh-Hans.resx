@@ -1010,6 +1010,9 @@
   <data name="PdfViewer.Download" xml:space="preserve">
     <value>下载</value>
   </data>
+  <data name="PdfViewer.Print" xml:space="preserve">
+    <value>打印</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>匹配</value>
   </data>

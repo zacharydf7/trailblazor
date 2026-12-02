@@ -542,6 +542,8 @@ public sealed partial class FakePdfViewer : IViewerBackend
     Task IViewerBackend.DownloadAsync(string? fileName) =>
         Record(nameof(PdfViewerController.DownloadAsync), fileName);
 
+    Task IViewerBackend.PrintAsync(CancellationToken cancellationToken) => Record(nameof(PdfViewerController.PrintAsync));
+
     Task IViewerBackend.ChooseFileAsync(ElementReference input) => Record("ChooseFile");
 
     // As in the browser, there's nothing to multiply until a page has been sized.

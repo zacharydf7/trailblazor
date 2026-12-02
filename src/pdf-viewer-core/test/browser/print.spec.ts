@@ -117,6 +117,25 @@ test("print_ShouldStopWithoutPrinting_WhenTheDocumentClosesWhilePreparing", asyn
   await expect(page.locator(".tb-pdf-print")).toHaveCount(0);
 });
 
+test("print_ShouldWaitForTheDialog_WhenPrintReturnsBeforeItCloses", async ({ page }) => {
+  const viewer = await openViewer(page, { initialZoom: 1 });
+  // As on iOS: print returns at once, and the dialog closes later.
+  await page.evaluate(() => {
+    window.print = () => {
+      window.dispatchEvent(new Event("beforeprint"));
+      setTimeout(() => {
+        Object.assign(window, { imagesAtClose: document.querySelectorAll(".tb-pdf-print__page img").length });
+        window.dispatchEvent(new Event("afterprint"));
+      }, 200);
+    };
+  });
+
+  await print(viewer);
+
+  expect(await page.evaluate(() => (window as unknown as { imagesAtClose: number }).imagesAtClose)).toBe(3);
+  await expect(page.locator(".tb-pdf-print")).toHaveCount(0);
+});
+
 test("print_ShouldReject_WhenNoDocumentIsOpen", async ({ page }) => {
   const viewer = new Viewer(page);
   await viewer.goto();

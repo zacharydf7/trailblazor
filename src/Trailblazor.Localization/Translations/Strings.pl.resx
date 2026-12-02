@@ -1139,6 +1139,9 @@
   <data name="PdfViewer.Download" xml:space="preserve">
     <value>Pobierz</value>
   </data>
+  <data name="PdfViewer.Print" xml:space="preserve">
+    <value>Drukuj</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Dopasowanie</value>
   </data>

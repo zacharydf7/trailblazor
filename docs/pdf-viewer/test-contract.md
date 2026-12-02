@@ -228,6 +228,13 @@ point on a mounted page is in the browser viewport, as `clientX` and `clientY` w
 page that isn't mounted. Use it to aim the real mouse at page coordinates. `clientToPage(page, { x, y })` does the
 reverse: it turns a viewport position, such as a corner of an element's bounding box, into the coordinates regions use.
 
+## Printing: `.tb-pdf-print`
+
+While a print is being prepared and its dialog is open, the viewer appends `.tb-pdf-print` to the page's `body`, outside
+`<tb-pdf-viewer>`, and the page's root element has `data-tb-pdf-printing`. It holds one `.tb-pdf-print__page` for each
+page, each with an `img` of the page as displayed, and only print shows it. Both go once the dialog closes. A browser
+test can't drive the dialog, so replace `window.print` with a function that reads them.
+
 ## Events
 
 These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.

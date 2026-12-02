@@ -1,0 +1,11 @@
+@using Trailblazor.PdfViewer
+
+<TbStack Gap="2">
+    @* By default, the button stays busy until the print dialog closes, since PrintAsync completes then. *@
+    <TbButton Variant="Variant.Outlined" OnClick="() => _viewer.PrintAsync()">Print the trail guide</TbButton>
+    <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" ShowToolbar="false" style="height: 480px" />
+</TbStack>
+
+@code {
+    private readonly PdfViewerController _viewer = new();
+}

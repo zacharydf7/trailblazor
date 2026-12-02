@@ -145,8 +145,8 @@ export class ViewerBridge {
   close = (): void => this.#run(this.#host.close());
   /** Resolves once the page is shown, or the turn has failed or been replaced by another, so .NET can await it. */
   goToPage = (page: number): Promise<void> => this.#host.goToPage(page);
-  /** Resolves once the print dialog closes, so .NET can await the whole print. */
-  print = (): Promise<void> => this.#host.print();
+  /** Resolves once the print dialog closes, so .NET can await the whole print. A failure goes to tb-pdf-error. */
+  print = (): Promise<void> => this.#host.print().catch((error: unknown) => this.#reportFailure(error));
   /** Resolves once the region is in view, turning to its page first if it isn't displayed. */
   scrollRegionIntoView = (id: string): Promise<void> => this.#host.scrollRegionIntoView(id);
   announce = (message: string): void => this.#host.announce(message);
@@ -247,11 +247,14 @@ export class ViewerBridge {
 
   /** Commands aren't awaited by .NET, so a command that fails has to report itself. */
   #run(command: Promise<unknown>): void {
-    command.catch((error: unknown) => {
-      const detail: TbPdfEventMap["tb-pdf-error"] =
-        { code: "command", message: errorMessage(error), documentFailed: false };
-      this.#host.dispatchEvent(new CustomEvent("tb-pdf-error", { detail, bubbles: true }));
-    });
+    command.catch((error: unknown) => this.#reportFailure(error));
+  }
+
+  /** Reports a command that failed, as tb-pdf-error with the code command. */
+  #reportFailure(error: unknown): void {
+    const detail: TbPdfEventMap["tb-pdf-error"] =
+      { code: "command", message: errorMessage(error), documentFailed: false };
+    this.#host.dispatchEvent(new CustomEvent("tb-pdf-error", { detail, bubbles: true }));
   }
 
   /** Resolves once .NET has finished handling the notification, whether or not that worked. */

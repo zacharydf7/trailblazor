@@ -47,7 +47,7 @@
             <TbToolbarSeparator />
             <TbToolbarButton AriaLabel="@Text(Labels.Rotate, TbStrings.PdfViewerRotate)" Icon="PdfViewerIcons.Rotate"
                              Size="Size.Small" Disabled="@noDocument" OnClick="RotateAsync" />
-            @if (ShowOpen || ShowDownload)
+            @if (ShowOpen || ShowDownload || ShowPrint)
             {
                 <TbToolbarSeparator />
             }
@@ -61,6 +61,11 @@
                 <TbToolbarButton AriaLabel="@Text(Labels.Download, TbStrings.PdfViewerDownload)"
                                  Icon="PdfViewerIcons.Download" Size="Size.Small" Disabled="@noDocument"
                                  OnClick="DownloadAsync" />
+            }
+            @if (ShowPrint)
+            {
+                <TbToolbarButton AriaLabel="@Text(Labels.Print, TbStrings.PdfViewerPrint)" Icon="PdfViewerIcons.Print"
+                                 Size="Size.Small" Disabled="@noDocument" OnClick="PrintAsync" />
             }
         </TbToolbar>
     }

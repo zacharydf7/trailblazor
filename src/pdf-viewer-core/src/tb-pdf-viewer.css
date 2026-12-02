@@ -394,7 +394,7 @@
     inline-size: 8.5em;
   }
 
-  /* While a viewer prints, print shows only its page images, one to a sheet of paper, and the screen never shows them. */
+  /* While a viewer prints, the printout has only its page images, one to a sheet; the screen never shows them. */
   .tb-pdf-print {
     display: none;
   }
