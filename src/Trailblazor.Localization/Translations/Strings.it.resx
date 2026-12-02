@@ -1094,6 +1094,12 @@
   <data name="PdfViewer.PasswordSubmit" xml:space="preserve">
     <value>Apri</value>
   </data>
+  <data name="PdfViewer.Link" xml:space="preserve">
+    <value>Link a {0}</value>
+  </data>
+  <data name="PdfViewer.PageLink" xml:space="preserve">
+    <value>Vai alla pagina {0}</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Corrispondenza</value>
   </data>

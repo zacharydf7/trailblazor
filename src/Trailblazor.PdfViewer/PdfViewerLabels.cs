@@ -131,8 +131,16 @@ public sealed record PdfViewerLabels
     /// <summary>Names the button that gives up the password prompt. Leave it null for the app's text for
     /// <see cref="TbStrings.DialogCancel"/>.</summary>
     public string? PasswordCancel { get; init; }
+
+    /// <summary>Names a link in the document to a web page, such as "Link to {0}": {0} is its address. Leave it null
+    /// for the app's text for <see cref="TbStrings.PdfViewerLink"/>.</summary>
+    public string? Link { get; init; }
+
+    /// <summary>Names a link in the document to another of its pages, such as "Go to page {0}": {0} is the page's
+    /// number. Leave it null for the app's text for <see cref="TbStrings.PdfViewerPageLink"/>.</summary>
+    public string? PageLink { get; init; }
 }
 
 /// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>
 internal sealed record ViewerLabelTexts(string Viewer, string Page, string Regions, string Region, string RegionMoved,
-    string RegionResized, string SearchResult, string NoMatches);
+    string RegionResized, string SearchResult, string NoMatches, string Link, string PageLink);

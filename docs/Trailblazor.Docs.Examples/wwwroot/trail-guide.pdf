@@ -12,7 +12,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 781 >>
+<< /Length 966 >>
 stream
 BT /F2 22 Tf 72 710 Td (Ridge Trail Guide) Tj ET
 BT /F1 11 Tf 72 660 Td (The Ridge Trail climbs 600 meters in its first two kilometers, then follows the ridge to the lookout.) Tj ET
@@ -22,11 +22,15 @@ BT /F2 14 Tf 72 594 Td (Before you go) Tj ET
 BT /F1 11 Tf 72 572 Td (Bring two liters of water for each person. The spring at the halfway mark runs dry by August.) Tj ET
 BT /F1 11 Tf 72 550 Td (Check the forecast the evening before. Lightning reaches the open ridge before it reaches the valley.) Tj ET
 BT /F1 11 Tf 72 528 Td (Tell someone where you are going and when you expect to be back.) Tj ET
+BT /F1 11 Tf 72 506 Td () Tj ET
+BT /F2 14 Tf 72 484 Td (In this guide) Tj ET
+BT /F1 11 Tf 72 462 Td (Trail sections, page 2) Tj ET
+BT /F1 11 Tf 72 440 Td (At the lookout, page 3) Tj ET
 BT /F1 9 Tf 72 48 Td (Page 1 of 3) Tj ET
 endstream
 endobj
 6 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Annots [11 0 R 12 0 R] >>
 endobj
 7 0 obj
 << /Length 570 >>
@@ -60,21 +64,29 @@ endobj
 10 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 9 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
 endobj
+11 0 obj
+<< /Type /Annot /Subtype /Link /Rect [72 458 212 474] /Border [0 0 0] /Dest [8 0 R /Fit] >>
+endobj
+12 0 obj
+<< /Type /Annot /Subtype /Link /Rect [72 436 212 452] /Border [0 0 0] /Dest [10 0 R /Fit] >>
+endobj
 xref
-0 11
+0 13
 0000000000 65535 f 
 0000000009 00000 n 
 0000000058 00000 n 
 0000000128 00000 n 
 0000000225 00000 n 
 0000000327 00000 n 
-0000001159 00000 n 
-0000001295 00000 n 
-0000001916 00000 n 
-0000002052 00000 n 
-0000002702 00000 n 
+0000001344 00000 n 
+0000001504 00000 n 
+0000002125 00000 n 
+0000002261 00000 n 
+0000002911 00000 n 
+0000003048 00000 n 
+0000003156 00000 n 
 trailer
-<< /Size 11 /Root 1 0 R >>
+<< /Size 13 /Root 1 0 R >>
 startxref
-2839
+3265
 %%EOF

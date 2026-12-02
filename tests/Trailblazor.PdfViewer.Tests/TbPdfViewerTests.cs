@@ -847,7 +847,8 @@ public class TbPdfViewerTests : BunitContext
         var sent = Assert.IsType<ViewerLabelTexts>(
             Assert.Single(_bridge.Invocations, call => call.Identifier == "setLabels").Arguments[0]);
         Assert.Equal(new ViewerLabelTexts("PDF viewer", "Seite {0} von {1}", "Regions on page {0}",
-            "Region {0} on page {1}", "{0} moved to {1}, {2}", "{0} resized to {1} by {2}", "{0} of {1}", "No matches"),
+            "Region {0} on page {1}", "{0} moved to {1}, {2}", "{0} resized to {1} by {2}", "{0} of {1}", "No matches",
+            "Link to {0}", "Go to page {0}"),
             sent);
     }
 

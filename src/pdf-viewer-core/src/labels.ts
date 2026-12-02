@@ -19,6 +19,10 @@ export interface ViewerLabels {
   searchResult: string;
   /** Announces a search that found nothing. */
   noMatches: string;
+  /** Names a link to a web page: {0} is its address. */
+  link: string;
+  /** Names a link to a page of the document: {0} is the page's number. */
+  pageLink: string;
 }
 
 export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
@@ -30,6 +34,8 @@ export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
   regionResized: "{0} resized to {1} by {2}",
   searchResult: "{0} of {1}",
   noMatches: "No matches",
+  link: "Link to {0}",
+  pageLink: "Go to page {0}",
 });
 
 /** Fills a label's placeholders, leaving any it has no value for as they are. */

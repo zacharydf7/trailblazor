@@ -155,6 +155,25 @@
     }
   }
 
+  /* Links lie over the text, and under regions, so a region drawn over a link still takes the pointer. */
+  .tb-pdf-links {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .tb-pdf-link {
+    position: absolute;
+    pointer-events: auto;
+    border-radius: 2px;
+  }
+
+  .tb-pdf-link:focus-visible {
+    outline: var(--tb-focus-ring-width, 2px) solid var(--tb-focus-ring-color, CanvasText);
+    outline-offset: 1px;
+  }
+
   /* Regions. The layer lets pointers through to the text, and only regions and handles catch them. */
   .tb-pdf-region-layer,
   .tb-pdf-regions,

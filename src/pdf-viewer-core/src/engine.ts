@@ -3,7 +3,7 @@
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { TextContent } from "pdfjs-dist/types/src/display/api.js";
 import { canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
-import type { PageGeometry, Rotation } from "./geometry.js";
+import type { PageGeometry, Rect, Rotation } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
 import { UseCounter } from "./use-counter.js";
 
@@ -45,6 +45,12 @@ export interface TextRun {
   endsLine: boolean;
 }
 
+/**
+ * A link on a page: its rectangle in the page's own units from its top-left corner, unrotated, whatever coordinates
+ * regions use, and either a web address or a page of the same document.
+ */
+export type PageLink = { rect: Rect } & ({ url: string } | { page: number });
+
 export class RenderCanceled extends Error {}
 
 export interface CanvasOptions {
@@ -70,6 +76,8 @@ export interface EnginePage {
   renderText(container: HTMLElement, scale: number, viewRotation: Rotation): TextRender;
   /** The page's text runs, in the order the text layer lays them out. */
   textRuns(): Promise<TextRun[]>;
+  /** The page's links that go somewhere: a web address pdf.js considers safe, or a page that exists. */
+  links(): Promise<PageLink[]>;
   /** Lets go of the page. Its resources are freed once everything that got this page has let go. */
   release(): void;
 }
@@ -184,7 +192,8 @@ export async function openDocument(source: DocumentSource, askPassword?: Passwor
     loadedWholeSize: loadedWhole ? progress.total : null,
     async getPage(pageNumber) {
       const page = await document.getPage(pageNumber);
-      return wrapPage(pdfJs, page, textCache, pageUsers.acquire(pageNumber, () => page.cleanup()));
+      return wrapPage(pdfJs, page, textCache, pageUsers.acquire(pageNumber, () => page.cleanup()),
+        (destination) => pageOf(document, destination), document.numPages);
     },
     getData: () => document.getData(),
     destroy: () => task.destroy(),
@@ -204,8 +213,24 @@ function cachedTextContent(page: PDFPageProxy, cache: Map<number, Promise<TextCo
   return content;
 }
 
+/** The page number a link's destination goes to, or null when it names no page the document has. */
+async function pageOf(document: PDFDocumentProxy, destination: unknown): Promise<number | null> {
+  try {
+    const explicit = typeof destination === "string" ? await document.getDestination(destination) : destination;
+    const target = Array.isArray(explicit) ? explicit[0] : undefined;
+    if (typeof target === "number") {
+      return Number.isInteger(target) ? target + 1 : null;
+    }
+    return target !== null && typeof target === "object" ? await document.getPageIndex(target) + 1 : null;
+  } catch {
+    // A destination that points at nothing is a broken link, so it isn't shown.
+    return null;
+  }
+}
+
 function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promise<TextContent>>,
-  release: () => void): EnginePage {
+  release: () => void, resolveDestination: (destination: unknown) => Promise<number | null>, pageCount: number,
+): EnginePage {
   const handle = (task: ReturnType<PDFPageProxy["render"]>): RenderHandle => ({
     done: task.promise.catch((error: unknown) => {
       throw error instanceof pdfJs.RenderingCancelledException ? new RenderCanceled() : error;
@@ -284,6 +309,33 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
       // Searching a whole document would push the pages on screen out of the cache, so this only reads from it.
       const content = await (textCache.get(page.pageNumber) ?? page.getTextContent({ disableNormalization: true }));
       return content.items.flatMap((item) => "str" in item ? [{ text: item.str, endsLine: item.hasEOL }] : []);
+    },
+    async links() {
+      const [x0, , , y1] = page.view as [number, number, number, number];
+      const annotations = await page.getAnnotations({ intent: "display" }) as {
+        subtype: string; rect: [number, number, number, number]; url?: string; dest?: unknown; action?: string;
+      }[];
+      // The named actions that turn pages, as a link button in a slide deck or form uses them.
+      const named: Record<string, number> = {
+        FirstPage: 1, LastPage: pageCount, NextPage: page.pageNumber + 1, PrevPage: page.pageNumber - 1,
+      };
+      const links: PageLink[] = [];
+      for (const { subtype, rect: [left, bottom, right, top], url, dest, action } of annotations) {
+        if (subtype !== "Link") {
+          continue;
+        }
+        const rect = { x: left - x0, y: y1 - top, width: right - left, height: top - bottom };
+        if (url !== undefined) {
+          links.push({ rect, url });
+          continue;
+        }
+        const target = action !== undefined ? named[action]
+          : dest !== undefined ? await resolveDestination(dest) : null;
+        if (target !== undefined && target !== null && target >= 1 && target <= pageCount) {
+          links.push({ rect, page: target });
+        }
+      }
+      return links;
     },
     release,
   };

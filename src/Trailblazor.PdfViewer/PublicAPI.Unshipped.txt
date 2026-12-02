@@ -593,3 +593,7 @@ override Trailblazor.PdfViewer.PasswordRequiredArgs.GetHashCode() -> int
 override Trailblazor.PdfViewer.PasswordRequiredArgs.ToString() -> string!
 static Trailblazor.PdfViewer.PasswordRequiredArgs.operator !=(Trailblazor.PdfViewer.PasswordRequiredArgs? left, Trailblazor.PdfViewer.PasswordRequiredArgs? right) -> bool
 static Trailblazor.PdfViewer.PasswordRequiredArgs.operator ==(Trailblazor.PdfViewer.PasswordRequiredArgs? left, Trailblazor.PdfViewer.PasswordRequiredArgs? right) -> bool
+Trailblazor.PdfViewer.PdfViewerLabels.Link.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Link.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.PageLink.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.PageLink.init -> void

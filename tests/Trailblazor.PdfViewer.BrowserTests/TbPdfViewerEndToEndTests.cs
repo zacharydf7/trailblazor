@@ -253,6 +253,31 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PageLink_ShouldGoToItsPage_WhenClicked(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/links.pdf");
+
+        await _page.GetByRole(AriaRole.Link, new() { Name = "Go to page 2" }).First.ClickAsync();
+
+        await _viewer.WaitForReadyAsync(2);
+        await ExpectToolbarPageAsync(2, 2);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task WebLink_ShouldOpenInANewTab_WhenClicked(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/links.pdf");
+        await _page.Context.RouteAsync("https://example.com/**", route => route.FulfillAsync(new() { Body = "Trails" }));
+
+        var popup = await _page.RunAndWaitForPopupAsync(() =>
+            _page.GetByRole(AriaRole.Link, new() { Name = "Link to https://example.com/trails" }).ClickAsync());
+
+        Assert.Equal("https://example.com/trails", popup.Url);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ProtectedDocument_ShouldOpen_WhenItsPasswordIsTypedAndEnterPressed(string browser)
     {
         await StartAsync(browser);

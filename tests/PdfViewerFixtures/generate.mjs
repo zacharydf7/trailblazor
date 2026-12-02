@@ -30,6 +30,10 @@ const fixtures = {
   "user-unit": [page([0, 0, 400, 500], { userUnit: 2 })],
   // A green form field and a blue square annotation, both with appearance streams.
   annotations: [page(letter, { annotated: true })],
+  // The first page's links, top to bottom: a web page, the second page, the first page by a named destination, then
+  // four that go nowhere (a page past the end, a missing name, a script and a font), the last page by a named action,
+  // and the page before the first, which isn't there. pdf.js draws no ink for a link.
+  links: { links: true, pages: [page(letter), page(letter)] },
   // Long enough for pdf.js to use range requests, and with filler so that loading one page fetches little of it.
   "range-large": Array.from({ length: 40 }, () => page(letter, { filler: 12_000 })),
   // Long enough that the continuous layout can mount only a few of its pages, and a canvas budget has to give some up.
@@ -120,7 +124,7 @@ const fonts = {
   },
 };
 
-function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageLabels }) {
+function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageLabels, links }) {
   const objects = [];
   const encryption = ownerPassword === undefined ? undefined : standardEncryption(ownerPassword, userPassword);
   const add = (body) => objects.push(body) && objects.length;
@@ -147,6 +151,8 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
       definition.rotate && `/Rotate ${definition.rotate}`,
       definition.userUnit && `/UserUnit ${definition.userUnit}`,
       definition.annotated && `/Annots [${firstAnnotationId} 0 R ${firstAnnotationId + 2} 0 R]`,
+      links && index === 0
+        && `/Annots [${Array.from({ length: 9 }, (_, link) => `${firstAnnotationId + link} 0 R`).join(" ")}]`,
     ].filter(Boolean);
     return add(`<< /Type /Page /Parent ${pagesId} 0 R ${attributes.join(" ")} ` +
       `/Resources << /Font ${fonts[font].resources ? `${fontId} 0 R` : `<< /F1 ${fontId} 0 R >>`} >> ` +
@@ -157,12 +163,20 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
     addAnnotation(add, "/Subtype /Widget /FT /Tx /T (field)", [100, 500, 200, 550], "0 1 0 rg");
     addAnnotation(add, "/Subtype /Square", [300, 500, 400, 550], "0 0 1 rg");
   }
+  if (links) {
+    const targets = ["/A << /S /URI /URI (https://example.com/trails) >>", `/Dest [${pageIds[1]} 0 R /Fit]`,
+      "/Dest (first)", "/Dest [99 /Fit]", "/Dest (nowhere)", "/A << /S /URI /URI (javascript:alert\\(1\\)) >>",
+      `/Dest [${fontId} 0 R /Fit]`, "/A << /S /Named /N /LastPage >>", "/A << /S /Named /N /PrevPage >>"];
+    targets.forEach((target, index) => add(`<< /Type /Annot /Subtype /Link /Rect [72 ${692 - index * 40} 272 `
+      + `${712 - index * 40}] /Border [0 0 0] ${target} >>`));
+  }
   add.set(fontId, fonts[font].object(add));
   const encryptId = encryption && add(encryption.dictionary);
   const acroForm = annotationsOnPage ? ` /AcroForm << /Fields [${firstAnnotationId} 0 R] >>` : "";
+  const names = links ? ` /Names << /Dests << /Names [(first) [${pageIds[0]} 0 R /Fit]] >> >>` : "";
   // One numbering style for the whole document, starting at its first page.
   const labels = pageLabels ? ` /PageLabels << /Nums [0 << /S ${pageLabels} >>] >>` : "";
-  objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R${acroForm}${labels} >>`;
+  objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R${acroForm}${labels}${names} >>`;
   objects[pagesId - 1] = `<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] >>`;
 
   let output = "%PDF-1.7\n";

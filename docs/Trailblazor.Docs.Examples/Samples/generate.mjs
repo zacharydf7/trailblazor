@@ -16,6 +16,10 @@ const pages = [
     "Bring two liters of water for each person. The spring at the halfway mark runs dry by August.",
     "Check the forecast the evening before. Lightning reaches the open ridge before it reaches the valley.",
     "Tell someone where you are going and when you expect to be back.",
+    "",
+    "In this guide",
+    "Trail sections, page 2",
+    "At the lookout, page 3",
   ]],
   ["Trail sections", [
     "Trailhead to the switchbacks: 1.2 km, steady climb through pine forest.",
@@ -34,6 +38,9 @@ const pages = [
     "Most falls happen on the way down, on the switchbacks, when people are tired.",
   ]],
 ];
+
+// The first page's contents lines link to their pages: each is the line's index on that page and the page it goes to.
+const contentsLinks = [{ line: 9, page: 2 }, { line: 10, page: 3 }];
 
 function escape(text) {
   return text.replace(/[\\()]/g, (character) => `\\${character}`);
@@ -64,6 +71,14 @@ function buildGuide(encryption) {
     return add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 612 792] /Contents ${contents} 0 R `
       + `/Resources << /Font << /F1 ${regular} 0 R /F2 ${bold} 0 R >> >> >>`);
   });
+  // Links hold no strings, so the protected copy needn't encrypt them.
+  const links = contentsLinks.map(({ line, page }) => {
+    const baseline = 660 - line * 22;
+    return add(`<< /Type /Annot /Subtype /Link /Rect [72 ${baseline - 4} 212 ${baseline + 12}] /Border [0 0 0] `
+      + `/Dest [${kids[page - 1]} 0 R /Fit] >>`);
+  });
+  const annots = links.map((id) => `${id} 0 R`).join(" ");
+  objects[kids[0] - 1] = objects[kids[0] - 1].replace(/ >>$/, ` /Annots [${annots}] >>`);
   objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R >>`;
   objects[pageTree - 1] = `<< /Type /Pages /Kids [${kids.map((id) => `${id} 0 R`).join(" ")}] /Count ${kids.length} >>`;
   const encrypt = encryption === undefined ? ""

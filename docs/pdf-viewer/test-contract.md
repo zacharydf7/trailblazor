@@ -182,6 +182,13 @@ mounted later gets its marks once its text is ready. `--tb-pdf-match-color`, `--
 `--tb-pdf-current-match-outline` restyle them. The current match also has an outline, so it doesn't rely on color
 alone. In forced colors every match is outlined, and the current one in `Highlight`.
 
+## Link: `.tb-pdf-link`
+
+A page's links are `a` elements in its `.tb-pdf-links` layer, positioned in percent of the page, and only a page with
+links has the layer. A link to a web address has its `href`, `target="_blank"` and `data-link-url`. A link to another
+page has `data-link-page` with the page's number, and choosing it turns to that page. Find one by its role and name,
+such as `getByRole("link", { name: "Go to page 2" })`.
+
 ## Draft: `[data-draft-id]`
 
 A drawn region becomes a draft when a `tb-pdf-region-drawn` listener cancels the event, and stays one until something

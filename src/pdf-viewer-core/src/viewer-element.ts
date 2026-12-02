@@ -438,7 +438,7 @@ export class PdfViewerElement extends HTMLElement {
       if (this.#column === undefined) {
         namePage(view.element, view.pageNumber, pageCount, this.#labels.page);
       }
-      view.regions.labels = this.#labels;
+      view.labels = this.#labels;
     }
   }
 
@@ -490,6 +490,15 @@ export class PdfViewerElement extends HTMLElement {
       await this.goToPage(region.page);
     }
     this.#viewShowing(id)?.regions.scrollIntoView(id);
+  }
+
+  /**
+   * Turns to a link's page and puts focus on the scrolling area, since turning can remove the link that had it and a
+   * keyboard user would otherwise start again from the top of the page.
+   */
+  async #followLink(page: number): Promise<void> {
+    await this.goToPage(page);
+    this.#viewport?.focus({ preventScroll: true });
   }
 
   /** Wraps a provider so that replacing or closing the document gives up the question it's waiting on. */
@@ -904,6 +913,7 @@ export class PdfViewerElement extends HTMLElement {
         onRenderError: (error) => this.#emitError("render", error),
         onBusyChanged: () => this.#updateBusy(),
         onCanvasesChanged: () => this.#updateCanvasBytes(),
+        onLinkToPage: (target) => void this.#followLink(target),
       });
     this.#views.set(pageNumber, view);
     this.#controller!.attach(view);

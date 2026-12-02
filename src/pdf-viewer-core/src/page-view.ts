@@ -1,9 +1,10 @@
 import { canvasBytes, canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
 import type { ViewerLabels } from "./labels.js";
-import type { EnginePage, RenderHandle, TextRender } from "./engine.js";
+import { formatLabel } from "./labels.js";
+import type { EnginePage, PageLink, RenderHandle, TextRender } from "./engine.js";
 import { RenderCanceled } from "./engine.js";
 import type { PageGeometry, Rotation, Size } from "./geometry.js";
-import { displaySize } from "./geometry.js";
+import { displaySize, pageRectToPercent } from "./geometry.js";
 import type { RegionStore } from "./region-store.js";
 import { RegionView } from "./region-view.js";
 import type { PageMatch } from "./search.js";
@@ -37,6 +38,8 @@ export interface PageViewListener {
   onRenderError(error: unknown): void;
   /** The page started or stopped rendering or extracting its text. */
   onBusyChanged(): void;
+  /** The user followed a link to another page of the document. */
+  onLinkToPage(page: number): void;
   /** The page's canvases changed, and so did the bytes they hold. */
   onCanvasesChanged(): void;
 }
@@ -66,6 +69,10 @@ export class PageView {
   #matches: readonly PageMatch[] = [];
   /** The text layer's elements that hold highlights. */
   readonly #highlighted = new Set<HTMLElement>();
+  /** The page's links, once read, each with where it goes and its rectangle in page units. */
+  readonly #links: { element: HTMLAnchorElement; link: PageLink }[] = [];
+  #labels: ViewerLabels;
+  #disposed = false;
 
   /**
    * Fills the page's element, which stays in place once the view is disposed. Regions that aren't tied to a page show
@@ -77,8 +84,19 @@ export class PageView {
     this.page = page;
     this.#listener = listener;
     this.element = element;
+    this.#labels = labels;
     element.dataset.mounted = "true";
     this.regions = new RegionView(element, pageNumber, geometry, store, presentation, current, labels);
+    void this.#showLinks();
+  }
+
+  /** Names the page's regions and links again, with new wording. */
+  set labels(labels: ViewerLabels) {
+    this.#labels = labels;
+    this.regions.labels = labels;
+    for (const { element, link } of this.#links) {
+      this.#nameLink(element, link);
+    }
   }
 
   /** Whether the page is rendering or extracting its text. */
@@ -149,6 +167,7 @@ export class PageView {
     element.dataset.pageWidth = String(geometry.width);
     element.dataset.pageHeight = String(geometry.height);
     this.regions.geometry = geometry;
+    this.#placeLinks();
     if (this.#textReady) {
       this.#textRender!.update(scale, viewRotation);
     }
@@ -222,6 +241,7 @@ export class PageView {
 
   /** Empties the page's element, leaving it as a placeholder of the same size, and lets go of the page. */
   dispose(): void {
+    this.#disposed = true;
     this.#cancelCanvasRender();
     releaseCanvas(this.#canvas);
     this.#canvas = undefined;
@@ -238,6 +258,72 @@ export class PageView {
     }
     element.dataset.mounted = "false";
     this.page.release();
+  }
+
+  /**
+   * Lays the page's links over it as real links, above its text and below its regions, so a link is followed with a
+   * click or the keyboard and a region drawn over one still wins. A page whose links can't be read has none.
+   */
+  async #showLinks(): Promise<void> {
+    let links: PageLink[];
+    try {
+      links = await this.page.links();
+    } catch (error) {
+      if (!this.#disposed) {
+        this.#listener.onRenderError(error);
+      }
+      return;
+    }
+    if (this.#disposed || links.length === 0) {
+      return;
+    }
+    const layer = document.createElement("div");
+    layer.className = "tb-pdf-links";
+    for (const link of links) {
+      const element = document.createElement("a");
+      element.className = "tb-pdf-link";
+      if ("url" in link) {
+        element.href = link.url;
+        element.target = "_blank";
+        element.rel = "noopener noreferrer";
+        element.dataset.linkUrl = link.url;
+      } else {
+        element.href = "#";
+        element.dataset.linkPage = String(link.page);
+        element.addEventListener("click", (event) => {
+          event.preventDefault();
+          this.#listener.onLinkToPage(link.page);
+        });
+      }
+      this.#nameLink(element, link);
+      this.#links.push({ element, link });
+      layer.append(element);
+    }
+    this.#placeLinks();
+    this.regions.element.before(layer);
+  }
+
+  #nameLink(element: HTMLAnchorElement, link: PageLink): void {
+    element.setAttribute("aria-label", "url" in link ? formatLabel(this.#labels.link, link.url)
+      : formatLabel(this.#labels.pageLink, link.page));
+  }
+
+  /**
+   * Positions the links in percent of the page, so they follow a zoom without being moved. They're placed in the page's
+   * own units and rotation, whatever coordinates regions use.
+   */
+  #placeLinks(): void {
+    if (this.#display === undefined) {
+      return;
+    }
+    const geometry = this.page.geometry(this.#display.viewRotation);
+    for (const { element, link } of this.#links) {
+      const percent = pageRectToPercent(geometry, link.rect);
+      element.style.left = `${percent.x}%`;
+      element.style.top = `${percent.y}%`;
+      element.style.width = `${percent.width}%`;
+      element.style.height = `${percent.height}%`;
+    }
   }
 
   /**

@@ -1028,6 +1028,12 @@
   <data name="PdfViewer.PasswordSubmit" xml:space="preserve">
     <value>開く</value>
   </data>
+  <data name="PdfViewer.Link" xml:space="preserve">
+    <value>{0} へのリンク</value>
+  </data>
+  <data name="PdfViewer.PageLink" xml:space="preserve">
+    <value>{0} ページへ移動</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>一致条件</value>
   </data>

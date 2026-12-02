@@ -1123,6 +1123,12 @@ public static class TbStrings
     /// <summary>"Open": names a PDF viewer's button that tries a password.</summary>
     public const string PdfViewerPasswordSubmit = "PdfViewer.PasswordSubmit";
 
+    /// <summary>"Link to {0}": names a link in a PDF to a web page; {0} is its address.</summary>
+    public const string PdfViewerLink = "PdfViewer.Link";
+
+    /// <summary>"Go to page {0}": names a link in a PDF to another of its pages; {0} is the page's number.</summary>
+    public const string PdfViewerPageLink = "PdfViewer.PageLink";
+
     /// <summary>"Match": names a query builder group's list that picks whether an item must meet all of its conditions or any of them.</summary>
     public const string QueryBuilderMatch = "QueryBuilder.Match";
 
@@ -2991,6 +2997,8 @@ public static class TbStrings
         [PdfViewerPassword] = "Password",
         [PdfViewerPasswordIncorrect] = "That password isn't right.",
         [PdfViewerPasswordSubmit] = "Open",
+        [PdfViewerLink] = "Link to {0}",
+        [PdfViewerPageLink] = "Go to page {0}",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
         [RatingStar] = "1 star",

@@ -3176,6 +3176,19 @@ public static class ExampleCatalog
                     + "Case is ignored unless `PdfSearchOptions.CaseSensitive` is set, and `WholeWord` skips matches "
                     + "inside longer words. A page's text is read only once a search needs it.",
                     typeof(PdfViewerSearchExample)),
+                new("links", "Links", "The document's links are real links over its pages. Choose \"Trail sections, "
+                    + "page 2\" in this guide to go to its page.\n\n"
+                    + "- A link to another page goes there, and so does one that names a page or a page-turning "
+                    + "action, such as the last page. One to a web address opens in a new tab, with no access to the "
+                    + "app's page.\n"
+                    + "- Only http, https, ftp, mailto and tel addresses become links. A link to another file, a "
+                    + "script, or a page the document doesn't have isn't shown at all.\n"
+                    + "- Each link is a tab stop, in the order the document lists them, before the page's regions. In "
+                    + "Safari, Tab reaches links only with its \"Press Tab to highlight each item\" setting, or with "
+                    + "Option+Tab.\n"
+                    + "- A region drawn over a link takes the pointer, and while the draw tool is on, the page takes "
+                    + "it, so links answer only to the keyboard.",
+                    typeof(PdfViewerLinksExample)),
                 new("features", "Choosing features", "These parameters choose the toolbar's features. `ShowDownload`, "
                     + "`ShowOpen` and `ShowPrint` also turn their keyboard shortcuts on and off, while hiding the "
                     + "toolbar leaves every shortcut working. The controller's methods still work with a feature off."
@@ -3280,15 +3293,19 @@ public static class ExampleCatalog
                         <div class="tb-pdf-viewport">              the scrolling area, a tab stop
                             <div class="tb-pdf-page" role="group" data-page-number="3" data-mounted="true">
                                 <canvas>, the text layer
+                                <div class="tb-pdf-links">         the page's links, one tab stop each
+                                    <a class="tb-pdf-link" data-link-page="2" aria-label="Go to page 2">
                                 <div role="listbox">               the page's regions, one tab stop
                                     <div role="option" data-region-id="water" data-page-rect="66,202,470,24">
                                 <div data-handle="nw" data-handle-for="water">   the selected region's handles
                 """,
             Keyboard =
             [
-                new(["Tab"], "Reaches the toolbar, then the scrolling area, then each page's regions as one stop. The "
-                    + "toolbar is one stop: Left and Right move between its controls, and Home and End go to the first "
-                    + "or last."),
+                new(["Tab"], "Reaches the toolbar, then the scrolling area, then each link on a page in turn and its "
+                    + "regions as one stop. The toolbar is one stop: Left and Right move between its controls, and "
+                    + "Home and End go to the first or last."),
+                new(["Enter"], "Follows the focused link: to its page, or to a web address in a new tab.")
+                    { When = "On a link in the document" },
                 new(["Arrow keys"], "In the scrolling area, scrolls. On a region, moves focus to the next or previous "
                     + "region without selecting it."),
                 new(["Home", "End"], "Moves focus to a page's first or last region."),
@@ -3332,6 +3349,8 @@ public static class ExampleCatalog
                     + "they mark.",
                 "The password prompt is a dialog named \"Password needed\", with a field named \"Password\" that "
                     + "takes focus when it opens. A wrong password shows as the field's error.",
+                "A link in the document is named for where it goes, such as \"Go to page 2\" or \"Link to "
+                    + "https://example.com\". A description the PDF gives a link isn't used.",
                 "In the toolbar, the page field is named \"Page\" and the zoom menu \"Zoom\", and each button by "
                     + "what it does, such as \"Next page\".",
                 "`Labels` changes every word the viewer shows and says. Any it leaves null come from the app's text "
@@ -3358,7 +3377,9 @@ public static class ExampleCatalog
                     + "selection in `aria-selected`.",
                 "Drawing a new region needs a pointer; there is no keyboard way to draw one. Moving and resizing have "
                     + "keyboard alternatives, but no single-pointer one.",
-                "In forced colors, regions, handles and search highlights keep visible outlines in system colors.",
+                "A document's links are real links, which screen readers list and Tab reaches, with a focus ring.",
+                "In forced colors, regions, handles and search highlights keep visible outlines in system colors, "
+                    + "and links keep their focus rings.",
             ],
             AppDuties =
             [
@@ -3397,6 +3418,9 @@ public static class ExampleCatalog
                 new("On Blazor Server, `PdfSource.FromStream` opens a document your server reads, through the "
                     + "`Trailblazor.PdfViewer.Server` package's `AddPdfViewerStreams()` and `MapPdfViewerStreams()`. "
                     + "Add authorization to the endpoint as you would for any file."),
+                new("Annotations the document already has, such as highlights, shapes and form fields, show as it "
+                    + "draws them, read only, and `PdfViewerOptions.HideFormFields` leaves form fields unpainted. A "
+                    + "note's text, which a PDF reader shows in a popup, doesn't show (#915)."),
                 new("Fonts a PDF names but doesn't embed, such as Helvetica, are drawn in the fonts on the user's "
                     + "device, so their width can differ a little from the original."),
                 new("Phones and touch are best effort: pinch zoom, and drawing, moving and resizing regions by touch "
@@ -3444,6 +3468,8 @@ public static class ExampleCatalog
                 "A print shows as a `PrintAsync` entry in `FakePdfViewer.Commands`. A browser test can't drive the "
                     + "print dialog, so replace `window.print` with a function that records what's in "
                     + "`.tb-pdf-print`, which holds the page images that get printed.",
+                "In a browser test, find a link in the document by role and name, such as `GetByRole(AriaRole.Link, "
+                    + "new() { Name = \"Go to page 2\" })`. The fake viewer has no links, so bUnit can't follow one.",
                 "Both kits work through the viewer's test contract, `data-*` attributes such as "
                     + "`data-document-state` and `data-region-id` that ship in production, so tests need no timers.",
             ],

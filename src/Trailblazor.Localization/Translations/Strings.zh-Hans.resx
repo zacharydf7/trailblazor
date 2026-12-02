@@ -1028,6 +1028,12 @@
   <data name="PdfViewer.PasswordSubmit" xml:space="preserve">
     <value>打开</value>
   </data>
+  <data name="PdfViewer.Link" xml:space="preserve">
+    <value>指向 {0} 的链接</value>
+  </data>
+  <data name="PdfViewer.PageLink" xml:space="preserve">
+    <value>转到第 {0} 页</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>匹配</value>
   </data>
