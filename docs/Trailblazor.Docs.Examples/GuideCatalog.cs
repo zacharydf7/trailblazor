@@ -8,6 +8,9 @@ public sealed record Guide(string Path, string Title, string Summary)
 
     /// <summary>Whether it's a recipe, which the site lists apart from the guides.</summary>
     public bool IsRecipe => Path.StartsWith("recipes/", StringComparison.Ordinal);
+
+    /// <summary>The live demo a recipe shows, with its code behind Show code.</summary>
+    public ExampleSection? Demo { get; init; }
 }
 
 // The docs site's guides, in the order it lists them.
@@ -105,22 +108,52 @@ public static class GuideCatalog
                 typeof(TelemetryCatalogEntryAttribute), typeof(ControlTelemetry), typeof(TelemetryCall)],
         },
         new("recipes/filter-and-grid", "A filter bar with a data grid",
-            "Narrow a long list from a server, with fields above a grid that loads a page at a time."),
+            "Narrow a long list from a server, with fields above a grid that loads a page at a time.")
+        {
+            Demo = Demo(typeof(RecipeFilterGridExample)),
+        },
         new("recipes/grid-from-database", "A data grid from a database",
             "Turn what a grid asks for into an EF Core query, and reload the grid after the data changes."),
         new("recipes/edit-in-dialog", "Edit in a dialog",
-            "Open a form in a dialog from a row, and save what comes back."),
+            "Open a form in a dialog from a row, and save what comes back.")
+        {
+            Demo = Demo(typeof(RecipeEditExample), typeof(RecipeEditDialog)),
+        },
         new("recipes/confirm-and-delete", "Confirm and delete",
-            "Ask before deleting, offer an undo, and keep focus somewhere useful afterward."),
-        new("recipes/settings-page", "A settings page", "Split a long form into tabs that save together."),
-        new("recipes/master-detail", "Master and detail", "Pick an item from a tree and read about it beside the tree."),
+            "Ask before deleting, offer an undo, and keep focus somewhere useful afterward.")
+        {
+            Demo = Demo(typeof(RecipeDeleteExample)),
+        },
+        new("recipes/settings-page", "A settings page", "Split a long form into tabs that save together.")
+        {
+            Demo = Demo(typeof(RecipeSettingsExample)),
+        },
+        new("recipes/master-detail", "Master and detail", "Pick an item from a tree and read about it beside the tree.")
+        {
+            Demo = Demo(typeof(RecipeMasterDetailExample)),
+        },
         new("recipes/file-import", "Import a file",
-            "Read a CSV file the user chooses, with progress, skipped lines and the rows in a data grid."),
+            "Read a CSV file the user chooses, with progress, skipped lines and the rows in a data grid.")
+        {
+            Demo = Demo(typeof(RecipeFileImportExample)),
+        },
         new("recipes/wizard", "A booking wizard",
-            "Take a booking in steps, check each step's answers, review them, and book on Finish."),
+            "Take a booking in steps, check each step's answers, review them, and book on Finish.")
+        {
+            Demo = Demo(typeof(RecipeWizardExample)),
+        },
         new("recipes/dashboard", "A dashboard",
-            "Show a period's figures and charts in cards inside the app shell, and reload them for another period."),
+            "Show a period's figures and charts in cards inside the app shell, and reload them for another period.")
+        {
+            Demo = Demo(typeof(RecipeDashboardExample)),
+        },
         new("recipes/sign-up", "A sign-up form",
-            "Collect a few required answers, check them, and confirm what happened."),
+            "Collect a few required answers, check them, and confirm what happened.")
+        {
+            Demo = Demo(typeof(FormExample)),
+        },
     ];
+
+    private static ExampleSection Demo(Type component, params Type[] parts) =>
+        new("try-it", "Try it", "", component, parts);
 }

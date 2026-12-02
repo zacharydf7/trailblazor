@@ -16,7 +16,7 @@
     </Header>
     <ChildContent>
         <DocsHeading Id="try-it" Text="Try it" Class="docs-section" />
-        <ExampleFrame Section="Demo" FullWidth />
+        <RecipeDemo Page="GetType()" />
 
         <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
         <ul>
@@ -50,7 +50,3 @@
         <GuideFooter Page="GetType()" />
     </ChildContent>
 </DocsArticle>
-
-@code {
-    private static readonly ExampleSection Demo = new("try-it", "Try it", "", typeof(RecipeDeleteExample));
-}

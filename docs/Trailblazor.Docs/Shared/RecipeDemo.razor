@@ -1,0 +1,14 @@
+@using System.Reflection
+@using Trailblazor.Docs.Examples
+
+@* The recipe's live demo, framed as on a component's page; it fills the frame, as a recipe's screen would. *@
+<ExampleFrame Section="Demo" FullWidth />
+
+@code {
+    /// <summary>The recipe's page component, whose route names its entry in the guide catalog.</summary>
+    [Parameter, EditorRequired]
+    public Type Page { get; set; } = null!;
+
+    private ExampleSection Demo => GuideCatalog.All
+        .Single(guide => guide.Path == Page.GetCustomAttribute<RouteAttribute>()!.Template.TrimStart('/')).Demo!;
+}

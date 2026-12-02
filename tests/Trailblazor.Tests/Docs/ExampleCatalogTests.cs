@@ -257,15 +257,17 @@ public partial class ExampleCatalogTests
         Assert.Equal(embedded.Order(), shown.Order());
     }
 
-    // The example components a guide or recipe page shows the source of, which it names as typeof(RecipeEditExample).
+    // The example components a recipe's demo or a guide page shows the source of, which a guide names as
+    // typeof(FormExample).
     private static IEnumerable<string> GuideSources()
     {
         var pages = GuidePages.Sources();
         var shown = ExampleCatalog.All.SelectMany(example => example.Sources).Select(source => source.File).ToHashSet();
+        var demos = GuideCatalog.All.SelectMany(guide => guide.Demo?.Sources ?? []).Select(source => source.File);
 
         return pages.SelectMany(page => Regex.Matches(page, @"ExampleSource\.Of\(typeof\((\w+)\)\)"))
-            .Select(match => $"{match.Groups[1].Value}.razor").Distinct().Where(file => !shown.Contains(file))
-            .Select(file => $"Source/{file}");
+            .Select(match => $"{match.Groups[1].Value}.razor").Concat(demos).Distinct()
+            .Where(file => !shown.Contains(file)).Select(file => $"Source/{file}");
     }
 
     // TbRoot's live regions, which the testing guide names rather than a component's page.

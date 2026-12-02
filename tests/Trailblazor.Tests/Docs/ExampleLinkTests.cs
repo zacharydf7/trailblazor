@@ -57,8 +57,8 @@ public partial class ExampleLinkTests : DocsTest
         Assert.Empty(away);
     }
 
-    // The pages that show each file: a component's page for its examples' files, and a guide or recipe for the files it
-    // names as typeof(RecipeEditExample) or OfRecipeFile("HikeLog.razor").
+    // The pages that show each file: a component's page for its examples' files, a recipe for its demo's files, and a
+    // guide or recipe for the files it names as typeof(FormExample) or OfRecipeFile("HikeLog.razor").
     private static ILookup<string, string> PagesShowing()
     {
         var shown = GuidePages.Sources().SelectMany(page => GuideFile().Matches(page).Select(match => (
@@ -67,6 +67,8 @@ public partial class ExampleLinkTests : DocsTest
 
         return ExampleCatalog.All.SelectMany(example => example.Sources.Select(source =>
                 (source.File, Page: $"components/{example.Name}")))
+            .Concat(GuideCatalog.All.SelectMany(guide => (guide.Demo?.Sources ?? []).Select(source =>
+                (source.File, Page: guide.Path))))
             .Concat(shown).ToLookup(each => each.File, each => each.Page);
     }
 

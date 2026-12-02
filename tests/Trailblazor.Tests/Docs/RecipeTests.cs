@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Trailblazor.Docs.Examples;
 using Trailblazor.Docs.Recipes;
+using Trailblazor.Docs.Shared;
 using Trailblazor.Docs.Layout;
 
 namespace Trailblazor.Tests.Docs;
@@ -43,6 +44,9 @@ public class RecipeTests : DocsTest
         Assert.All(cut.FindAll(".docs-example"), demo => Assert.Contains("docs-example--frame", demo.ClassList));
         Assert.All(cut.FindAll(".docs-example__code"), code => Assert.True(code.HasAttribute("hidden")));
         Assert.Empty(loose.Intersect(framed));
+        // The page shows the demo the catalog lists for it, which the source checks rely on.
+        Assert.Equal(GuideCatalog.All.Single(guide => guide.Path == path).Demo is { } demo ? [demo] : [],
+            cut.FindComponents<ExampleFrame>().Select(frame => frame.Instance.Section));
         // A recipe's demo has no preview page of its own.
         Assert.Empty(cut.FindAll(".docs-example__alone"));
     }
