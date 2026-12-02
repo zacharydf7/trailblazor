@@ -3330,6 +3330,7 @@ public static class ExampleCatalog
                             <div class="tb-pdf-viewport">              the scrolling area, a tab stop
                                 <div class="tb-pdf-page" role="group" data-page-number="3" data-mounted="true">
                                     <canvas>, the text layer
+                                    <canvas class="tb-pdf-detail">     the part in view, sharper, at high zoom
                                     <div class="tb-pdf-links">         the page's links, one tab stop each
                                         <a class="tb-pdf-link" data-link-page="2" aria-label="Go to page 2">
                                     <div class="tb-pdf-notes">         the page's notes, one tab stop each
@@ -3524,6 +3525,8 @@ public static class ExampleCatalog
                     + "Where there's nothing to draw or drag, a finger scrolls the pages, and two fingers pinch to "
                     + "zoom them around the point between them."),
                 new("Touch and pen are tested with browser emulation, not on real phones and tablets."),
+                new("At high zoom, a page too big for one sharp canvas shows slightly soft while it scrolls; the part in "
+                    + "view sharpens once scrolling stops."),
                 new("The area around the pages and the toolbar follow the app's theme, dark mode included, while the "
                     + "pages stay white paper. In a right-to-left page, the toolbar follows the page's direction and "
                     + "the document area stays left to right, since a PDF's pages are fixed shapes."),

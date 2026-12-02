@@ -20,6 +20,14 @@ export function canvasSize(cssSize: Size, pixelRatio: number, maximumPixels: num
   return { width: Math.floor(cssSize.width * ratio), height: Math.floor(cssSize.height * ratio) };
 }
 
+/**
+ * Whether a page of this CSS size fits one canvas at the full pixel ratio, in which case canvasSize doesn't scale it
+ * down.
+ */
+export function fitsOneCanvas(cssSize: Size, pixelRatio: number, maximumPixels: number): boolean {
+  return cssSize.width * cssSize.height * pixelRatio ** 2 <= maximumPixels;
+}
+
 export function canvasBytes({ width, height }: Size): number {
   return width * height * bytesPerPixel;
 }

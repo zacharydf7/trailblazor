@@ -78,6 +78,12 @@
     height: 100%;
   }
 
+  /* Over part of the canvas, where the page in view is drawn sharper. Its position and size are set inline when it's
+     drawn. */
+  .tb-pdf-detail {
+    position: absolute;
+  }
+
   /* Text layer, laid out by pdf.js. The rules it depends on are repeated here so the stock viewer CSS isn't needed. */
   .tb-pdf-page .textLayer {
     position: absolute;

@@ -97,6 +97,12 @@ export interface EnginePage {
   totalScale(scale: number): number;
   renderCanvas(canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, options: CanvasOptions): RenderHandle;
   /**
+   * Draws part of the page, given in CSS pixels of the page shown at this scale and rotation, sharp at the screen's
+   * pixel ratio unless that's too big.
+   */
+  renderArea(canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, area: Rect, options: CanvasOptions)
+    : RenderHandle;
+  /**
    * Draws the page for printing, one canvas pixel to a unit of scale, or fewer for a page too big for one canvas, with the
    * annotations and form values the document marks for print.
    */
@@ -327,6 +333,22 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
     page.getViewport({ scale, rotation: normalizeRotation(page.rotate + viewRotation) });
   // The layer is laid out unrotated, and tb-pdf-viewer.css rotates it from the attribute pdf.js sets.
   const textViewport = (scale: number, viewRotation: Rotation) => viewport(scale, viewRotation).clone({ dontFlip: true });
+  const renderArea = (canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, area: Rect,
+    { maximumPixels, hideFormFields }: CanvasOptions) => {
+    const size = canvasSize(area, windowOf(canvas).devicePixelRatio || 1, maximumPixels);
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const ratioX = canvas.width / area.width;
+    const ratioY = canvas.height / area.height;
+    return handle(page.render({
+      canvas,
+      viewport: viewport(scale, viewRotation),
+      // Moves the area to the canvas's corner; pdf.js draws the rest of the page off the canvas.
+      transform: [ratioX, 0, 0, ratioY, -area.x * ratioX, -area.y * ratioY],
+      // This mode expects form fields to be drawn by a separate layer, and without one they simply don't appear.
+      annotationMode: hideFormFields ? pdfJs.AnnotationMode.ENABLE_FORMS : pdfJs.AnnotationMode.ENABLE,
+    }));
+  };
 
   return {
     geometry(viewRotation) {
@@ -338,18 +360,10 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
       return { width, height };
     },
     totalScale: (scale) => scale * page.userUnit,
-    renderCanvas(canvas, scale, viewRotation, { maximumPixels, hideFormFields }) {
-      const target = viewport(scale, viewRotation);
-      const size = canvasSize(target, windowOf(canvas).devicePixelRatio || 1, maximumPixels);
-      canvas.width = size.width;
-      canvas.height = size.height;
-      return handle(page.render({
-        canvas,
-        viewport: target,
-        transform: [canvas.width / target.width, 0, 0, canvas.height / target.height, 0, 0],
-        // This mode expects form fields to be drawn by a separate layer, and without one they simply don't appear.
-        annotationMode: hideFormFields ? pdfJs.AnnotationMode.ENABLE_FORMS : pdfJs.AnnotationMode.ENABLE,
-      }));
+    renderArea,
+    renderCanvas(canvas, scale, viewRotation, options) {
+      const { width, height } = viewport(scale, viewRotation);
+      return renderArea(canvas, scale, viewRotation, { x: 0, y: 0, width, height }, options);
     },
     renderPrint(canvas, scale, viewRotation) {
       const target = viewport(scale, viewRotation);

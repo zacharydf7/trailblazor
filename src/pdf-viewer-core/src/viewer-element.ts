@@ -35,6 +35,8 @@ const wheelZoomRest = 300;
 const wheelZoomRate = 0.002;
 /** How far the gap between two fingers has to change, in CSS pixels, before they zoom rather than only scroll. */
 const pinchSlop = 20;
+/** How long scrolling has to rest, in milliseconds, before the pages in view are drawn sharper. */
+const detailRest = 150;
 const stylesUrl = new URL("./tb-pdf-viewer.css", import.meta.url).href;
 let stylesLoaded: Promise<void> | undefined;
 
@@ -102,6 +104,8 @@ export class PdfViewerElement extends HTMLElement {
   /** The timer that announces a page scrolled to, once scrolling has stopped on it. */
   #pageAnnouncement: ReturnType<typeof setTimeout> | undefined;
   #wheelZoomEnd: ReturnType<typeof setTimeout> | undefined;
+  /** Waits for scrolling to rest before the pages in view are drawn sharper where their canvases couldn't be. */
+  #detailWait: ReturnType<typeof setTimeout> | undefined;
   /**
    * A pinch under way: the page it started on, the point between the fingers as fractions of that page, the zoom when
    * it started, the gap between the fingers that zoom is measured against, and whether it has started zooming.
@@ -1034,7 +1038,11 @@ export class PdfViewerElement extends HTMLElement {
     const geometry = this.#regionGeometry(page, session.viewRotation(page, pageNumber, this.#rotation));
     const view = new PageView(element, pageNumber, page, geometry, this.#store, this.#controller!.presentation,
       pageNumber === this.#unassignedPage, this.#labels, {
-        onRendered: (scale) => this.#emit("tb-pdf-page-rendered", { page: pageNumber, scale }),
+        onRendered: (scale) => {
+          this.#emit("tb-pdf-page-rendered", { page: pageNumber, scale });
+          // At once, so the viewer stays busy until the page is sharp.
+          this.#showDetails();
+        },
         onRenderError: (error) => this.#emitError("render", error),
         onBusyChanged: () => this.#updateBusy(),
         onCanvasesChanged: () => this.#updateCanvasBytes(),
@@ -1402,9 +1410,31 @@ export class PdfViewerElement extends HTMLElement {
     } else {
       this.#updateMounts();
     }
+    this.#showDetailsLater();
+  }
+
+  /** Once scrolling has rested, gives the pages the parts of them in view, as #showDetails does. */
+  #showDetailsLater(): void {
+    clearTimeout(this.#detailWait);
+    this.#detailWait = setTimeout(() => this.#showDetails(), detailRest);
+  }
+
+  /** Gives each mounted page the part of it in view, for a sharper canvas there. */
+  #showDetails(): void {
+    const view = this.#viewport!.getBoundingClientRect();
+    for (const page of this.#views.values()) {
+      const box = page.element.getBoundingClientRect();
+      const left = Math.max(view.left, box.left);
+      const top = Math.max(view.top, box.top);
+      const right = Math.min(view.right, box.right);
+      const bottom = Math.min(view.bottom, box.bottom);
+      void page.showDetail(right > left && bottom > top
+        ? { x: left - box.left, y: top - box.top, width: right - left, height: bottom - top } : undefined);
+    }
   }
 
   #onScroll(): void {
+    this.#showDetailsLater();
     if (this.#column !== undefined && this.#scrollFrame === undefined) {
       this.#scrollFrame = windowOf(this).requestAnimationFrame(() => this.#onScrollFrame());
     }
@@ -1706,6 +1736,7 @@ export class PdfViewerElement extends HTMLElement {
     this.#endSearch();
     clearTimeout(this.#pageAnnouncement);
     clearTimeout(this.#wheelZoomEnd);
+    clearTimeout(this.#detailWait);
     this.#pinch = undefined;
     if (this.#scrollFrame !== undefined) {
       windowOf(this).cancelAnimationFrame(this.#scrollFrame);

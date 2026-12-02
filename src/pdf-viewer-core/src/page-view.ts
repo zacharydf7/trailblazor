@@ -1,4 +1,4 @@
-import { canvasBytes, canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
+import { canvasBytes, canvasSize, fitsOneCanvas, maximumCanvasPixels } from "./canvas-budget.js";
 import type { ViewerLabels } from "./labels.js";
 import { formatLabel } from "./labels.js";
 import type { EnginePage, PageLink, PageNote, RenderHandle, TextRender } from "./engine.js";
@@ -64,6 +64,13 @@ export class PageView {
   #canvas: HTMLCanvasElement | undefined;
   /** The render whose canvas will be shown. A render that finds another here has been replaced or canceled. */
   #canvasRender: { handle: RenderHandle; canvas: HTMLCanvasElement } | undefined;
+  /**
+   * A sharper canvas over part of the page, for a page whose own canvas can't be sharp, and that part in CSS pixels of
+   * the page as painted.
+   */
+  #detail: Detail | undefined;
+  /** The render whose canvas will be the detail, like #canvasRender. */
+  #detailRender: Detail & { handle: RenderHandle } | undefined;
   #textRender: TextRender | undefined;
   #textReady = false;
   #pageState: PageState | undefined;
@@ -110,9 +117,9 @@ export class PageView {
     }
   }
 
-  /** Whether the page is rendering or extracting its text. */
+  /** Whether the page is rendering, drawing its detail canvas or extracting its text. */
   get busy(): boolean {
-    return this.#pageState === "rendering" || this.#textState === "pending";
+    return this.#pageState === "rendering" || this.#textState === "pending" || this.#detailRender !== undefined;
   }
 
   /** Whether the canvas shows the page as it's displayed now. */
@@ -125,10 +132,10 @@ export class PageView {
     return this.#pageState === "error";
   }
 
-  /** The bytes held by the canvas on show and by the one being painted. */
+  /** The bytes held by the canvases on show and by those being painted. */
   get canvasBytes(): number {
-    return (this.#canvas === undefined ? 0 : canvasBytes(this.#canvas))
-      + (this.#canvasRender === undefined ? 0 : canvasBytes(this.#canvasRender.canvas));
+    return [this.#canvas, this.#canvasRender?.canvas, this.#detail?.canvas, this.#detailRender?.canvas]
+      .reduce((total, canvas) => total + (canvas === undefined ? 0 : canvasBytes(canvas)), 0);
   }
 
   /** The bytes the next painting's canvas will hold. */
@@ -165,6 +172,7 @@ export class PageView {
       return;
     }
     this.#cancelCanvasRender();
+    this.#clearDetail();
     this.#display = display;
     const { element, page } = this;
     const { scale, viewRotation, geometry } = display;
@@ -229,6 +237,58 @@ export class PageView {
     }
   }
 
+  /**
+   * Draws the part of the page in view, given in CSS pixels of the page, at the screen's pixel ratio when the page's
+   * canvas couldn't be that sharp because of the canvas size limit. A margin around it is drawn too, and the part is
+   * drawn again once the view moves past it. Passing undefined, for a page out of view, removes the detail.
+   */
+  async showDetail(visible: Rect | undefined): Promise<void> {
+    const display = this.#paintedDisplay;
+    if (visible === undefined || display === undefined || this.#canvas === undefined || display !== this.#display) {
+      this.#clearDetail();
+      return;
+    }
+    const size = this.page.cssSize(display.scale, display.viewRotation);
+    if (fitsOneCanvas(size, windowOf(this.element).devicePixelRatio || 1, maximumPixels)) {
+      this.#clearDetail();
+      return;
+    }
+    const covering = this.#detailRender ?? this.#detail;
+    if (covering !== undefined && contains(covering.area, visible)) {
+      return;
+    }
+    this.#cancelDetailRender();
+    const detail = this.element.ownerDocument.createElement("canvas");
+    detail.className = "tb-pdf-detail";
+    detail.setAttribute("role", "presentation");
+    // The page's size as displayed, which may be fractional, as the part in view is.
+    const area = around(visible, Math.ceil(size.width), Math.ceil(size.height));
+    const handle = this.page.renderArea(detail, display.scale, display.viewRotation, area,
+      { maximumPixels, hideFormFields: display.hideFormFields });
+    const render = this.#detailRender = { canvas: detail, area, handle };
+    this.#listener.onCanvasesChanged();
+    this.#listener.onBusyChanged();
+    try {
+      await handle.done;
+    } catch (error) {
+      if (!(error instanceof RenderCanceled) && render === this.#detailRender) {
+        this.#cancelDetailRender();
+        this.#listener.onRenderError(error);
+      }
+      return;
+    }
+    if (render === this.#detailRender) {
+      this.#detailRender = undefined;
+      releaseCanvas(this.#detail?.canvas);
+      Object.assign(detail.style, { left: `${area.x}px`, top: `${area.y}px`, width: `${area.width}px`,
+        height: `${area.height}px` });
+      this.#canvas!.after(detail);
+      this.#detail = { canvas: detail, area };
+      this.#listener.onCanvasesChanged();
+      this.#listener.onBusyChanged();
+    }
+  }
+
   /** Resolves once the text layer is ready, or once laying it out has failed or been canceled. */
   async whenTextSettled(): Promise<void> {
     await this.#textRender?.done.catch(() => {});
@@ -257,6 +317,7 @@ export class PageView {
     this.#disposed = true;
     this.#notesListener?.abort();
     this.#cancelCanvasRender();
+    this.#clearDetail();
     releaseCanvas(this.#canvas);
     this.#canvas = undefined;
     this.#textRender?.cancel();
@@ -537,6 +598,26 @@ export class PageView {
     this.#listener.onBusyChanged();
   }
 
+  #cancelDetailRender(): void {
+    const render = this.#detailRender;
+    if (render !== undefined) {
+      this.#detailRender = undefined;
+      render.handle.cancel();
+      releaseCanvas(render.canvas);
+      this.#listener.onCanvasesChanged();
+      this.#listener.onBusyChanged();
+    }
+  }
+
+  #clearDetail(): void {
+    this.#cancelDetailRender();
+    if (this.#detail !== undefined) {
+      releaseCanvas(this.#detail.canvas);
+      this.#detail = undefined;
+      this.#listener.onCanvasesChanged();
+    }
+  }
+
   #cancelCanvasRender(): void {
     const render = this.#canvasRender;
     if (render !== undefined) {
@@ -546,6 +627,26 @@ export class PageView {
       this.#listener.onCanvasesChanged();
     }
   }
+}
+
+/** A detail canvas and the part of the page it draws. */
+interface Detail {
+  canvas: HTMLCanvasElement;
+  area: Rect;
+}
+
+/** The part of the page a detail draws for what's in view: that, and a quarter of its size more on each side. */
+function around(visible: Rect, pageWidth: number, pageHeight: number): Rect {
+  const x = Math.max(0, Math.floor(visible.x - visible.width / 4));
+  const y = Math.max(0, Math.floor(visible.y - visible.height / 4));
+  const right = Math.min(pageWidth, Math.ceil(visible.x + visible.width * 1.25));
+  const bottom = Math.min(pageHeight, Math.ceil(visible.y + visible.height * 1.25));
+  return { x, y, width: right - x, height: bottom - y };
+}
+
+function contains(outer: Rect, inner: Rect): boolean {
+  return inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.width <= outer.x + outer.width
+    && inner.y + inner.height <= outer.y + outer.height;
 }
 
 function sameGeometry(first: PageGeometry, second: PageGeometry): boolean {

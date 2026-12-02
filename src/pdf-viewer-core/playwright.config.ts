@@ -5,7 +5,7 @@ const performanceTests = "performance.spec.ts";
 const forcedColorsTests = "forced-colors.spec.ts";
 const ignored = [performanceTests, forcedColorsTests];
 // Canvas size, ink bounds and handle hit areas depend on the device pixel ratio.
-const highDensityTests = ["coordinates.spec.ts", "regions.spec.ts", "interaction.spec.ts"];
+const highDensityTests = ["coordinates.spec.ts", "regions.spec.ts", "interaction.spec.ts", "detail.spec.ts"];
 
 export default defineConfig({
   testDir: "test/browser",

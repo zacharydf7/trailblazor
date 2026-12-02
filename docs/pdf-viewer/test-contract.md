@@ -35,7 +35,10 @@ In the continuous layout, pages out of view keep their canvases only while all t
 option, a number of bytes counting four a pixel, and the farthest are unmounted first. Pages in view always get one, so
 a few large pages at a high zoom can take more. A page holding focus, such as one with a focused region, stays mounted
 however far it scrolls. One canvas never has more than about 33 million pixels, or 16.7 million on iPhone and iPad,
-beyond which browsers draw a blank canvas; the page is painted less sharply instead.
+beyond which browsers draw a blank canvas. A page too big for that is painted less sharply, and a `.tb-pdf-detail`
+canvas draws the part in view and a margin around it at the screen's pixel ratio. It's drawn as soon as the page is
+painted, and again once scrolling has rested for 150 ms with the view outside it. It's removed when the zoom or rotation
+changes. `data-canvas-bytes` counts it, and `data-busy` is present while it's being drawn.
 
 ## Static and prerendered pages
 
@@ -54,7 +57,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-layout` | `continuous` or `single-page` |
 | `data-canvas-bytes` | The bytes the pages' canvases hold, at four a pixel, including a canvas being painted |
 | `data-zoom` | The zoom being displayed or rendered, with 1 meaning 100%. Absent until a page has been sized. The element's `zoom` property gives the same number |
-| `data-busy` | Present while a document is loading, a page turn is under way, a page is being fetched to mount, a mounted page is rendering or extracting its text, or a search is reading the pages, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
+| `data-busy` | Present while a document is loading, a page turn is under way, a page is being fetched to mount, a mounted page is rendering, drawing its part in view sharper or extracting its text, or a search is reading the pages, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
 | `data-tool` | `select`, `draw-rect`, `none`. Unless the `drawOverRegions` option is on, `draw-rect` treats regions as `select` does: a press on a region selects it and a drag moves it. Only a press elsewhere on the page draws. `draw-rect` shows no resize handles |
 | `data-tool-kind` | The kind the draw tool gives its regions. Present only while the draw tool is chosen with a kind |
 | `data-readonly` | `true` while the user is kept from selecting, drawing and editing regions, otherwise `false`. `data-tool` keeps showing the chosen tool meanwhile |
@@ -87,7 +90,8 @@ while `data-text-state` is still `pending`. Zooming or rotating a finished page 
 
 A page counts as ready when `data-page-state` is `rendered` and `data-text-state` is `ready`. During a zoom the old
 canvas stays visible, stretched, until the new one is ready. Only then does `data-render-scale` change, so check it if
-your test depends on sharp pixels.
+your test depends on sharp pixels. At a zoom too big for one sharp canvas, the part in view is sharp once its
+`.tb-pdf-detail` is drawn: `data-busy` stays present until then, except right after a scroll, before the 150 ms rest.
 
 ## Region: `[data-region-id]`
 
@@ -282,6 +286,8 @@ selection, so it tells which of two events is newer.
 
 ## Writing tests
 
+- **Sharp pixels at high zoom.** For a screenshot of a page too big for one sharp canvas, wait for `.tb-pdf-detail` and
+  for `data-busy` to clear. After scrolling, wait out the 150 ms rest first, or wait for the detail to move.
 - **Clicks pick things up.** A click without a drag, which may move up to 2 page units, on a selected region or one of
   its handles picks it up, and with the draw tool a click on the page sets a rectangle's first corner. What it picked
   up follows the pointer, but `data-page-rect` stays as it was and no event is raised until the release of the next

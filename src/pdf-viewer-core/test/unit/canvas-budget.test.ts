@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BudgetedPage } from "../../src/canvas-budget.js";
-import { canvasBytes, canvasSize, pagesToEvict } from "../../src/canvas-budget.js";
+import { canvasBytes, canvasSize, fitsOneCanvas, pagesToEvict } from "../../src/canvas-budget.js";
 
 const megabyte = 1024 * 1024;
 
@@ -14,6 +14,15 @@ describe("canvasSize", () => {
 
     expect(size.width * size.height).toBeLessThanOrEqual(2 ** 24);
     expect(size.width / size.height).toBeCloseTo(6120 / 7920, 3);
+  });
+
+  it("fitsOneCanvas_ShouldBeTrue_WhenAFractionalPageAtAHighPixelRatioIsWithinTheLimit", () => {
+    // A phone at a pixel ratio of 3, with the page fitted to a width that isn't a whole number of pixels.
+    expect(fitsOneCanvas({ width: 612.55, height: 792.71 }, 3, 2 ** 24)).toBe(true);
+  });
+
+  it("fitsOneCanvas_ShouldBeFalse_WhenThePageWouldPassTheLimit", () => {
+    expect(fitsOneCanvas({ width: 6120, height: 7920 }, 1, 2 ** 25)).toBe(false);
   });
 
   it("canvasBytes_ShouldCountFourBytesAPixel_WhenCalled", () => {
