@@ -137,6 +137,31 @@ do, and the focus events to Notes. Catalog text shows text between backticks as 
 links to a component's page, or `[text](guides/name)` to a guide's; a test checks that every such link, and every
 `Related` name, reaches a page in the catalogs.
 
+Catalog text can also hold paragraphs, bullet lists and tables, marked by line inside the C# string:
+
+- `\n\n`, a blank line, starts a new paragraph; a single `\n` between text lines is only a space.
+- A line that starts with `- ` is a bullet. A lead-in line such as `From code:` can sit right above the list. Each
+  bullet is one line, and lists don't nest.
+- A line that starts with `|` is a table row, with its cells between pipes. The first row heads the table, and there is
+  no `| --- |` line under it. Every row has as many cells as the first, and a test checks that. A pipe inside
+  backticks is part of the code.
+- Code in backticks and links work inside all of them.
+
+```csharp
+new("pop-out", "Browser windows", "`AllowPopOut` adds Open in new window to each panel's menus.\n\n"
+    + "| When | What happens |\n"
+    + "| The panel's browser window closes | The panel comes back to where it was. |\n"
+    + "| The browser refuses to open the window | The panel stays where it was. |\n\n"
+    + "From code:\n"
+    + "- `PoppedOut` lists the panels that are away.\n"
+    + "- `ReturnAsync` brings a panel back.",
+    typeof(DockManagerPopOutExample)),
+```
+
+A section's text and each item of a page's lists, such as a note or a tip, can hold structure. The summary,
+`NoPattern`, `RightToLeftKeys`, a keyboard row's action and `When`, a scenario's sentence and a part's description
+can't: they render inside a sentence or as plain text, so a test keeps each on one line.
+
 ### The test a page shows
 
 A component page's Testing section shows a whole test of one of the page's examples, in bUnit and in Playwright when
@@ -233,6 +258,13 @@ mark it "n/a" with a reason (a layout component has no keys, for example). Some 
 ### Writing
 
 - [ ] American English, short sentences, one idea per note, and no bullet longer than about four lines.
+- [ ] A section or note leads with one or two sentences that say what most readers need.
+- [ ] A paragraph keeps to about 80 words. Separate behaviors are bullets, one fact each, and edge cases go into a
+      "Details:" list or a section of their own.
+- [ ] Facts that share a shape, such as "when X happens, the component does Y", are a table.
+- [ ] Completeness goes into structure, never into a longer paragraph. `CatalogTextTests` fails on a new paragraph,
+      bullet or table cell over 120 words. Its `TooLongToday` list counts the older ones for each page section, and
+      those counts only go down: when you split one, lower its count, and remove the entry at 0.
 - [ ] Terms, section names and order match the other component pages; no time-bound wording ("for now", "currently").
 - [ ] Every statement matches the code: parameter names, defaults, keys and announcements were checked against the
       component and its tests, and every demo and link works on a phone at 390 px and in both themes.

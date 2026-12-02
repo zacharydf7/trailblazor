@@ -162,6 +162,19 @@ public class DocsSearchTests
     }
 
     [Fact]
+    public void Find_ShouldShowTheWordsOfAListOrTableWithoutTheirMarkup_WhenTheSectionHasThem()
+    {
+        var snippets = DocsSearch.Find("ReturnAsync").Where(result => result.Section == "Browser windows")
+            .Select(result => result.Snippet).ToList();
+        var table = Assert.Single(DocsSearch.Find("circuit"), result => result.Section == "Browser windows").Snippet;
+
+        Assert.Contains("ReturnAsync brings a panel back.", Assert.Single(snippets));
+        Assert.Contains("The server no longer has the page's circuit, and the page comes back on a new one The", table);
+        Assert.All<string>([.. snippets, table], snippet => Assert.DoesNotContain('\n', snippet));
+        Assert.DoesNotContain('|', table);
+    }
+
+    [Fact]
     public void Find_ShouldLeaveOutTheSectionsAPageDoesntShow_WhenTheirHeadingMatches()
     {
         var notes = DocsSearch.Find("limitations").Where(result => result.Section == "Notes and limitations").ToList();

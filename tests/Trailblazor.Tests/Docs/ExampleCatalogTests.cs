@@ -59,6 +59,18 @@ public partial class ExampleCatalogTests
                 || GuideCatalog.All.Any(guide => guide.Path == path), $"{path} isn't a page the site has."));
     }
 
+    // These show inside a paragraph or as plain text, so they can't hold a list, a table or a second paragraph.
+    [Theory, MemberData(nameof(Names))]
+    public void Example_ShouldKeepTextShownInAParagraphOnOneLine_WhenInTheCatalog(string name)
+    {
+        var example = ExampleCatalog.Find(name)!;
+        IEnumerable<string?> texts = [example.Summary, example.NoPattern, example.RightToLeftKeys,
+            .. example.Keyboard.SelectMany(row => new[] { row.Action, row.When }), example.Scenario?.Checks,
+            .. example.DataParts.Select(part => part.Description)];
+
+        Assert.All(texts.OfType<string>(), text => Assert.DoesNotContain('\n', text));
+    }
+
     [Theory, MemberData(nameof(Names))]
     public void Example_ShouldLinkAnAuthoringPracticesPattern_WhenItNamesOne(string name)
     {

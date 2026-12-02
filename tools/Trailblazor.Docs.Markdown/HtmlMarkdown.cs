@@ -74,7 +74,7 @@ public static partial class HtmlMarkdown
                     .Append("\n\n");
                 break;
             case "UL" or "OL":
-                List(element, markdown, "");
+                List(element, markdown);
                 markdown.Append('\n');
                 break;
             case "TABLE":
@@ -100,19 +100,59 @@ public static partial class HtmlMarkdown
         }
     }
 
-    private static void List(IElement list, StringBuilder markdown, string indent)
+    // An item's first block follows its marker and the rest are indented under it: a nested list on the next line, and
+    // a paragraph or table after a blank line, which Markdown needs to keep it in the item.
+    private static void List(IElement list, StringBuilder markdown)
     {
         var number = 1;
         foreach (var item in list.Children.Where(child => child.TagName == "LI" && !child.Matches(Skipped)))
         {
             var marker = list.TagName == "OL" ? $"{number++}." : "-";
-            var text = Text(item.ChildNodes.Where(node => node is not IElement { TagName: "UL" or "OL" }));
-            markdown.Append(indent).Append(marker).Append(' ').Append(text).Append('\n');
-            foreach (var nested in item.Children.Where(child => child.TagName is "UL" or "OL"))
+            var text = new StringBuilder();
+            foreach (var (block, isList) in ItemBlocks(item))
             {
-                List(nested, markdown, indent + "  ");
+                text.Append(text.Length == 0 ? "" : isList ? "\n" : "\n\n").Append(block);
+            }
+
+            markdown.Append(marker).Append(' ').AppendJoin('\n', text.ToString().Split('\n')
+                .Select((line, index) => index == 0 || line.Length == 0 ? line : $"  {line}")).Append('\n');
+        }
+    }
+
+    // Each run of text and inline elements is a paragraph, and each other element a block of its own.
+    private static List<(string Markdown, bool IsList)> ItemBlocks(IElement item)
+    {
+        var blocks = new List<(string Markdown, bool IsList)>();
+        var run = new List<INode>();
+        void Add(StringBuilder block, bool isList)
+        {
+            if (block.ToString().Trim('\n') is { Length: > 0 } markdown)
+            {
+                blocks.Add((markdown, isList));
             }
         }
+
+        foreach (var node in item.ChildNodes)
+        {
+            if (node is IElement element && !Inline.Contains(element.TagName))
+            {
+                var paragraph = new StringBuilder();
+                Paragraph(run, paragraph);
+                Add(paragraph, false);
+                var block = new StringBuilder();
+                Block(element, block);
+                Add(block, element.TagName is "UL" or "OL");
+            }
+            else
+            {
+                run.Add(node);
+            }
+        }
+
+        var last = new StringBuilder();
+        Paragraph(run, last);
+        Add(last, false);
+        return blocks;
     }
 
     private static void Table(IElement table, StringBuilder markdown)
@@ -169,7 +209,7 @@ public static partial class HtmlMarkdown
         IElement { TagName: "STRONG" or "B" } strong => $"**{Text(strong.ChildNodes)}**",
         IElement { TagName: "EM" or "I" } emphasis => $"*{Text(emphasis.ChildNodes)}*",
         IElement { TagName: "IMG" } image => image.GetAttribute("alt") ?? "",
-        // A list inside a table cell or a list item reads as one line.
+        // A list inside a table cell reads as one line.
         IElement { TagName: "UL" or "OL" } list =>
             $" {string.Join("; ", list.Children.Select(item => Text(item.ChildNodes)))} ",
         IElement element => $" {string.Concat(element.ChildNodes.Select(InlineText))} ",

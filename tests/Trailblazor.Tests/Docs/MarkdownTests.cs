@@ -85,6 +85,18 @@ public class MarkdownTests
         Assert.Contains("\n**SelectExample.razor**\n\n```razor\n<TbStack Gap=\"2\"", markdown);
     }
 
+    [Fact]
+    public async Task ComponentMarkdown_ShouldWriteASectionsParagraphsListsAndTablesAsMarkdown_WhenGenerated()
+    {
+        var markdown = await MarkdownOf("components/dock-manager");
+
+        Assert.Contains("still rendered by this page.\n\nA panel whose own `AllowPopOut` is false", markdown);
+        Assert.Contains("\nFrom code:\n\n- `PoppedOut` lists the panels that are away", markdown);
+        Assert.Contains("\n- `ReturnAsync` brings a panel back.\n", markdown);
+        Assert.Contains("\n| When | What happens |\n| --- | --- |\n| The panel's browser window closes, or its Return "
+            + "to the dock button is pressed | The panel comes back to where it was. |\n", markdown);
+    }
+
     [Theory, MemberData(nameof(Guides))]
     public async Task GuideMarkdown_ShouldIncludeEachSectionsHeading_WhenGenerated(string path)
     {
@@ -202,5 +214,39 @@ public class MarkdownTests
             2. Two
 
             """.ReplaceLineEndings("\n"), markdown);
+    }
+
+    // As DocsText renders a note of "Lead:\n- `a`\n- b\n\nAfter." and one plain note.
+    [Fact]
+    public void Convert_ShouldKeepANotesParagraphsAndListInTheItem_WhenTheNoteHasThem()
+    {
+        const string html = """
+            <div class="docs-article__body"><ul class="docs-notes">
+                <li><p class="tb-text">Lead:</p><ul class="docs-list"><li><code>a</code></li><li>b</li></ul>
+                    <p class="tb-text">After.</p></li>
+                <li>Second note.</li>
+            </ul></div>
+            """;
+
+        var markdown = HtmlMarkdown.Convert(html);
+
+        Assert.Equal("- Lead:\n  - `a`\n  - b\n\n  After.\n- Second note.\n", markdown);
+    }
+
+    // As DocsText renders a note of "Keys:\n| Key | Does |\n| `Esc` | Closes it. |".
+    [Fact]
+    public void Convert_ShouldIndentANotesTableUnderItsLead_WhenTheNoteHasOne()
+    {
+        const string html = """
+            <div class="docs-article__body"><ul class="docs-notes"><li><p class="tb-text">Keys:</p>
+                <div class="docs-api docs-text-table"><table><thead><tr><th scope="col">Key</th>
+                <th scope="col">Does</th></tr></thead>
+                <tbody><tr><td><code>Esc</code></td><td>Closes it.</td></tr></tbody></table></div>
+            </li></ul></div>
+            """;
+
+        var markdown = HtmlMarkdown.Convert(html);
+
+        Assert.Equal("- Keys:\n\n  | Key | Does |\n  | --- | --- |\n  | `Esc` | Closes it. |\n", markdown);
     }
 }

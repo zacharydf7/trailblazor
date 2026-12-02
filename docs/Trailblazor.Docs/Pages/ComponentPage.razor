@@ -39,7 +39,7 @@
             @foreach (var section in example.Sections)
             {
                 <DocsHeading Id="@section.Id" Text="@section.Title" Class="docs-section" />
-                <TbText>@DocsText.Render(section.Description)</TbText>
+                @DocsText.Blocks(section.Description)
                 <ExampleFrame Name="@example.Name" Section="section" FullWidth="example.FullWidth" />
             }
 

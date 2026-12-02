@@ -95,7 +95,8 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
         from path in GuideCatalog.All.Where(guide => guide.IsRecipe).Select(guide => guide.Path).Concat(new[]
         {
             "", "components/dialog", "components/form", "components/select", "components/tree-view",
-            "components/data-grid/api", "preview/tree-view/many-rows", "guides/getting-started", "guides/forms",
+            "components/dock-manager", "components/data-grid/api", "preview/tree-view/many-rows",
+            "guides/getting-started", "guides/forms",
             "guides/accessibility", "guides/wrapping", "guides/theming", "guides/palettes", "guides/theme-studio",
             "guides/security",
             "guides/spacing", "guides/browser", "guides/testing", "guides/migrating-tests",

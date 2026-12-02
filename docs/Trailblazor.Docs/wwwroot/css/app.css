@@ -927,6 +927,39 @@ code {
     margin-block-start: var(--tb-space-4);
 }
 
+/* Catalog text's own paragraphs, lists and tables, in a section, a note or a table cell. */
+.docs-list {
+    margin: 0;
+    padding-inline-start: var(--tb-space-5);
+    line-height: 1.65;
+}
+
+.docs-list > li + li {
+    margin-block-start: var(--tb-space-1);
+}
+
+/* Under :where, so a guide's own spacing, which is more specific, still wins. */
+:where(.docs-article__body, .docs-article__body > .tb-alert .tb-alert__message, .docs-notes > li, .docs-api td)
+    > :is(p.tb-text, .docs-list, .docs-text-table) + :is(p.tb-text, .docs-list, .docs-text-table) {
+    margin-block-start: var(--tb-space-3);
+}
+
+/* Catalog text's tables hold sentences, so their cells wrap on a phone rather than scroll. */
+.docs-text-table :is(th, td) {
+    overflow-wrap: anywhere;
+}
+
+/* On a phone, sizing columns by their text squeezes the shorter one to a word a line, so they share the width. */
+@media (max-width: 40rem) {
+    .docs-text-table table {
+        table-layout: fixed;
+    }
+
+    .docs-text-table :is(th, td) {
+        padding-inline: var(--tb-space-3);
+    }
+}
+
 /* The line under a test's code that says where it comes from. */
 .docs-test-setup {
     margin-block-start: var(--tb-space-2);

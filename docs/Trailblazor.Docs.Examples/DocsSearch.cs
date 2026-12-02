@@ -179,11 +179,13 @@ public static class DocsSearch
         }));
     }
 
-    // Catalog text marks code with backticks and links as [text](path); search reads only the words.
+    // Catalog text marks code with backticks, links as [text](path), and lists and tables by line; search reads only
+    // the words.
     private static string Plain(IEnumerable<string> notes) => Plain(string.Join(' ', notes));
 
-    private static string Plain(string text) => CatalogMarkup.Pattern().Replace(text, match =>
-        match.Groups["link"].Success ? match.Groups["link"].Value : match.Groups["code"].Value);
+    private static string Plain(string text) => CatalogMarkup.Pattern().Replace(
+        string.Join(' ', CatalogMarkup.Blocks(text).SelectMany(block => block.Texts)), match =>
+            match.Groups["link"].Success ? match.Groups["link"].Value : match.Groups["code"].Value);
 
     private sealed record Page(string Title, string Path)
     {
