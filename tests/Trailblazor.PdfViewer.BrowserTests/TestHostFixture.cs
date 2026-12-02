@@ -16,6 +16,10 @@ public sealed class TestHostFixture : IAsyncLifetime
 
     public string BaseUrl { get; private set; } = "";
 
+    /// <summary>Whether the page runs on the server, as it does unless TRAILBLAZOR_RENDER_MODE says otherwise.</summary>
+    public static bool OnServer { get; } =
+        Environment.GetEnvironmentVariable("TRAILBLAZOR_RENDER_MODE") is not ("webassembly" or "auto");
+
     /// <summary>
     /// One of the browsers <see cref="AllBrowsers"/> names, launched the first time a test asks for it.
     /// </summary>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!-- The test host's page, which runs on the server or in WebAssembly as TRAILBLAZOR_RENDER_MODE says. -->
+  <PropertyGroup>
+    <RootNamespace>Trailblazor.PdfViewer.TestHost</RootNamespace>
+    <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
+    <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Trailblazor.PdfViewer\Trailblazor.PdfViewer.csproj" />
+  </ItemGroup>
+
+</Project>

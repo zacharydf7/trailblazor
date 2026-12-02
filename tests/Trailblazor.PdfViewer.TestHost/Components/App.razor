@@ -6,10 +6,21 @@
     <base href="/" />
     <title>PDF viewer test host</title>
     <link rel="stylesheet" href="@Assets["app.css"]" />
-    <HeadOutlet @rendermode="InteractiveServer" />
+    <HeadOutlet @rendermode="PageRenderMode" />
 </head>
 <body>
-    <Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <Routes @rendermode="PageRenderMode" />
     <script src="_framework/blazor.web.js"></script>
 </body>
 </html>
+
+@code {
+    // TRAILBLAZOR_RENDER_MODE=webassembly or auto runs the page that way, as the browser tests' CI legs do.
+    private static readonly IComponentRenderMode PageRenderMode =
+        Environment.GetEnvironmentVariable("TRAILBLAZOR_RENDER_MODE") switch
+        {
+            "webassembly" => new InteractiveWebAssemblyRenderMode(prerender: false),
+            "auto" => new InteractiveAutoRenderMode(prerender: false),
+            _ => new InteractiveServerRenderMode(prerender: false),
+        };
+}

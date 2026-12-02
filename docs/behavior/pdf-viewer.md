@@ -65,7 +65,7 @@ Scrolling through pages gets its own lines in part 2 of #814, and the toolbar wi
 
 - [x] On a static page, and while a page prerenders, it shows a link to a URL source's document instead of the viewer. `TbPdfViewerTests.TbPdfViewer_ShouldLinkToTheDocument_WhenThePageIsStatic`
 - [x] Under the strict Content Security Policy that `TRAILBLAZOR_CSP=strict` sends, which already allows `'wasm-unsafe-eval'`, plus `worker-src 'self'`, it runs its worker and causes no violation, which Chromium checks for every test of `TbPdfViewerEndToEndTests` through `PolicyWatch`. `TbPdfViewerEndToEndTests.TbPdfViewer_ShouldRenderDocumentWithoutErrors_WhenGivenUrlSource`
-- [ ] The browser suite passes in the WebAssembly and Auto render modes. #814
+- [x] The browser suite passes in the WebAssembly and Auto render modes, which CI's weekly legs run. `TbPdfViewerEndToEndTests.TestHost_ShouldRunThePageInTheChosenRenderMode_WhenStarted`
 - [x] The viewer's text and announcements, and the fallback link, can be translated through `Labels`, or else through the app's text for `TbStrings`. `TbPdfViewerTests.Toolbar_ShouldUseTheLabels_WhenGivenSome`, `TbPdfViewerTests.Toolbar_ShouldUseTheAppsText_WhenALabelIsLeftNull`, `regions.spec.ts labels_ShouldRenameViewerPagesAndRegions_WhenChanged`, `regions.spec.ts labels_ShouldNameNewPagesAndAnnounceTurns_WhenSetBeforeTheDocumentOpens`
 
 ## Telemetry

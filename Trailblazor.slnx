@@ -33,6 +33,7 @@
     <Project Path="tests/Trailblazor.BrowserTests/Trailblazor.BrowserTests.csproj" />
     <Project Path="tests/Trailblazor.PdfViewer.BrowserTests/Trailblazor.PdfViewer.BrowserTests.csproj" />
     <Project Path="tests/Trailblazor.PdfViewer.TestHost/Trailblazor.PdfViewer.TestHost.csproj" />
+    <Project Path="tests/Trailblazor.PdfViewer.TestHost.Client/Trailblazor.PdfViewer.TestHost.Client.csproj" />
     <Project Path="tests/Trailblazor.PdfViewer.Tests/Trailblazor.PdfViewer.Tests.csproj" />
     <Project Path="tests/Trailblazor.PlaywrightFloorTests/Trailblazor.PlaywrightFloorTests.csproj" />
     <Project Path="tests/Trailblazor.Testing.Server.Tests/Trailblazor.Testing.Server.Tests.csproj" />

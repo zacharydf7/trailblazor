@@ -494,6 +494,8 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
   `tests/Trailblazor.PdfViewer.BrowserTests`, run without retries, and CI's `rerun-failed.sh` leaves them alone.
 - The DOM hooks, element methods and events are the test contract in `docs/pdf-viewer/test-contract.md`; a change to
   one updates it, `testing.md` where the kit changes, and the CHANGELOG.
+- `TRAILBLAZOR_RENDER_MODE=webassembly` or `auto` runs the viewer's test host page in that mode, as CI's weekly legs
+  do. A test that needs the server skips itself with `Assert.SkipUnless(TestHostFixture.OnServer, ...)`.
 - `TRAILBLAZOR_CSP=strict` sends the library's strict policy plus `worker-src 'self'`. CI's weekly run uses it in
   Chromium, where `PolicyWatch` fails a test on any violation.
 - The viewer counts itself with a `TelemetryName`, and `BehaviorChecklistTests` checks its checklist,

@@ -240,11 +240,21 @@ jobs:
       - run: >-
           bash tests/Trailblazor.BrowserTests/rerun-failed.sh
           dotnet test --configuration Release --no-build --project tests/Trailblazor.BrowserTests
+      # The PDF viewer's browser tests run in the other two render modes too, without retries, as on every push.
+      - if: ${{ !cancelled() && matrix.mode != '' }}
+        timeout-minutes: 30
+        run: dotnet test --configuration Release --no-build --project tests/Trailblazor.PdfViewer.BrowserTests
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: hang-logs-${{ matrix.leg }}
           path: TestResults/*_hang.log
+          if-no-files-found: ignore
+      - if: failure() && matrix.mode != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-viewer-test-host-log-${{ matrix.leg }}
+          path: tests/Trailblazor.PdfViewer.BrowserTests/bin/Release/net10.0/test-host.log
           if-no-files-found: ignore
 
   # The testing packages promise the lowest versions in Directory.Packages.props, so the bUnit tests run against them.

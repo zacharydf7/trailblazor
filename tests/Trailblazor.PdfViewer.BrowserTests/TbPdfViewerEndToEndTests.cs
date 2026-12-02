@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Text;
 using Microsoft.Playwright;
 using Trailblazor.PdfViewer.Testing.Playwright;
@@ -75,6 +76,23 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     {
         await TestId("tool-select").ClickAsync();
         await _viewer.WaitForToolAsync(PdfTool.Select);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TestHost_ShouldRunThePageInTheChosenRenderMode_WhenStarted(string browser)
+    {
+        await StartAsync(browser);
+
+        await OpenAsync();
+
+        // Auto picks the server while the WebAssembly files aren't cached, as in each test's new browser context.
+        var expected = Environment.GetEnvironmentVariable("TRAILBLAZOR_RENDER_MODE") switch
+        {
+            "webassembly" => "WebAssembly",
+            "auto" => "Server|WebAssembly",
+            _ => "Server",
+        };
+        await Expect(_page.Locator(".sample")).ToHaveAttributeAsync("data-renderer", new Regex($"^({expected})$"));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -214,6 +232,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Circuit_ShouldCarryNoPdfBytes_WhenOpeningLocalFile(string browser)
     {
+        Assert.SkipUnless(TestHostFixture.OnServer, "It checks the Blazor Server circuit.");
         await StartAsync(browser);
         var path = Path.Combine(DocumentsDirectory, "range-large.pdf");
         var circuitBytes = 0L;
@@ -269,6 +288,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task StreamSource_ShouldLoadInRangesWithNoPdfBytesOnTheCircuit_WhenServedByTheEndpoint(string browser)
     {
+        Assert.SkipUnless(TestHostFixture.OnServer, "It checks the Blazor Server circuit.");
         await StartAsync(browser);
         var statuses = new List<int>();
         var transferred = 0L;
@@ -335,6 +355,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Viewer_ShouldKeepWorking_WhenCircuitIsLost(string browser)
     {
+        Assert.SkipUnless(TestHostFixture.OnServer, "It checks the Blazor Server circuit.");
         await StartAsync(browser);
         await OpenAsync();
         await TestId("add-region").ClickAsync();
@@ -461,6 +482,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task DrawTool_ShouldDiscardDrawnRegion_WhenCircuitIsLostAndHandlerCannotBeAsked(string browser)
     {
+        Assert.SkipUnless(TestHostFixture.OnServer, "It checks the Blazor Server circuit.");
         await StartAsync(browser);
         await _page.GotoAsync("/?doc=documents/letter.pdf&confirmDraw=true");
         await _viewer.WaitForReadyAsync();

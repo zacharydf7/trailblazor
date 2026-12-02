@@ -3,6 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Trailblazor.PdfViewer\Trailblazor.PdfViewer.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.PdfViewer.Server\Trailblazor.PdfViewer.Server.csproj" />
+    <ProjectReference Include="..\Trailblazor.PdfViewer.TestHost.Client\Trailblazor.PdfViewer.TestHost.Client.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
     <!-- The strict policy the library's own browser tests send; the viewer's tests add worker-src 'self' to it. -->
     <Compile Include="..\..\docs\Trailblazor.Docs.Examples\ContentSecurityPolicy.cs" Link="ContentSecurityPolicy.cs" />
     <None Include="..\PdfViewerFixtures\*.pdf" Link="documents\%(Filename)%(Extension)"
