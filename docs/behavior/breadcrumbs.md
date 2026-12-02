@@ -21,6 +21,7 @@ Familiar apps: the folder trail above a file list, and the category trail on a s
 ## Touch
 
 - [x] Tapping does what clicking does, and nothing depends on hover. `TbBreadcrumb.razor`
+- [x] Each link is at least 24px tall and wide, the target WCAG 2.5.8 asks for, even a short one such as Home, at any density. `trailblazor.css`, `AxeTests.Example_ShouldHaveNoAccessibilityViolations_WhenTheDensityIsCompact`
 
 ## Focus
 

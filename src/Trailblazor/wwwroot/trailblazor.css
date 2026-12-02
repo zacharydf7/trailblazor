@@ -1321,6 +1321,12 @@
         gap: var(--tb-space-1);
     }
 
+    /* A short crumb such as Home still makes the 24px target WCAG 2.5.8 asks for, at any density. */
+    .tb-breadcrumbs__link {
+        min-block-size: 24px;
+        min-inline-size: 24px;
+    }
+
     .tb-breadcrumbs__item--current {
         color: var(--tb-color-text);
         font-weight: var(--tb-font-weight-semibold);
