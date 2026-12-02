@@ -280,8 +280,9 @@ public partial class TbPdfViewer
     [Parameter] public EventCallback<PdfSearchResult> OnSearchChanged { get; set; }
 
     /// <summary>
-    /// Raised when the zoom the viewer shows changes, whether from the toolbar, a shortcut, Ctrl and the wheel, your
-    /// code, or a fit mode adjusting to the viewer's size. <see cref="PdfViewerController.Zoom"/> follows it too.
+    /// Raised when the zoom the viewer shows changes, whether from the toolbar, a shortcut, Ctrl and the wheel, a
+    /// pinch, your code, or a fit mode adjusting to the viewer's size. <see cref="PdfViewerController.Zoom"/> follows
+    /// it too.
     /// </summary>
     [Parameter] public EventCallback<ZoomChangedArgs> OnZoomChanged { get; set; }
 
@@ -295,8 +296,8 @@ public partial class TbPdfViewer
     /// <summary>
     /// A label this viewer is counted under, such as <c>"statement-viewer"</c>, through the <c>Trailblazor</c> meter:
     /// in <c>trailblazor.control.shown</c> when it first renders, and in <c>trailblazor.control.used</c> for each
-    /// document it opens (<c>open</c>), each page change (<c>page</c>), each zoom from its toolbar or with Ctrl and the
-    /// wheel (<c>zoom</c>), and each region the user draws (<c>draw</c>), moves (<c>move</c>), resizes
+    /// document it opens (<c>open</c>), each page change (<c>page</c>), each zoom from its toolbar, with Ctrl and the
+    /// wheel or by a pinch (<c>zoom</c>), and each region the user draws (<c>draw</c>), moves (<c>move</c>), resizes
     /// (<c>resize</c>) or deletes (<c>delete</c>). Each document's load is timed in <c>trailblazor.load.duration</c> and runs in a
     /// <c>TbPdfViewer load</c> span from the <c>Trailblazor</c> source, and a document that can't open is counted in
     /// <c>trailblazor.control.failed</c>, with its <see cref="PdfErrorCode"/> as <c>error.type</c>, such as

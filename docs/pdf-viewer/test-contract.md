@@ -59,6 +59,7 @@ document. A file input, stream or other URL source, such as a `data:` URL, shows
 | `data-tool-kind` | The kind the draw tool gives its regions. Present only while the draw tool is chosen with a kind |
 | `data-readonly` | `true` while the user is kept from selecting, drawing and editing regions, otherwise `false`. `data-tool` keeps showing the chosen tool meanwhile |
 | `data-region-hit-area` | `fill`, or `border` when only an unselected region's edges catch the pointer |
+| `data-wheel-zoom` | `true` while Ctrl+wheel and pinches zoom the pages, `false` while they're left to the browser |
 | `data-selected-region` | ID of the selected region, or empty. With several selected, the one selected last |
 | `data-last-change` | Sequence number of the latest region change |
 | `data-search-state` | `pending` while a search is reading the pages, `ready` once it has counted its matches and shown the current one, and absent while there's no search |
@@ -272,7 +273,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 | `tb-pdf-regions-changed` | `{ sequence, origin, added, updated, removed }`, where `origin` is `user` or `api`. One event reports one change, however many regions it touched. `added` and `removed` list regions, the removed ones as they were. `updated` lists `{ region, previous, gesture }`, where `previous` is the region before the change. `gesture` is set when the user changed the rectangle: `move` for dragging the region or putting it down with a click, `resize` for dragging a handle, putting one down with a click, or a run of arrow keys with the move modifier and Shift, `nudge` for a run of arrow keys with the move modifier or a call to `moveRegionBy` |
 | `tb-pdf-selection-change` | `{ sequence, origin, ids, primaryId }`. `ids` has every selected region in the order selected, and `primaryId` is the last of them, or `null` |
 | `tb-pdf-search-change` | `{ query, index, total, page }`, when a search has counted its matches, after each move to the next or previous match, even when there's one match or none, and when the search ends, with an empty `query`, `0` for `index` and `total`, and a `null` `page` |
-| `tb-pdf-wheel-zoom` | `{ zoom }`, once a zoom with Ctrl and the wheel has rested for 300 ms, with the zoom it ended at |
+| `tb-pdf-wheel-zoom` | `{ zoom }`, once a zoom with Ctrl and the wheel has rested for 300 ms, or a two-finger pinch that zoomed has ended, with the zoom it ended at |
 | `tb-pdf-zoom-change` | `{ zoom, mode }`, when the zoom shown changes, whether set as a number, by a fit mode, or by the viewer's size changing under a fit mode. `mode` is `fit-width`, `fit-page` or `null` |
 | `tb-pdf-error` | `{ code, message, documentFailed }`, where `code` is one of the `data-error-code` values when `documentFailed` is true. Otherwise it's `page` or `render` for a page that failed, or `command` for a rejected command from .NET. For a URL source, `network` also covers any other error from pdf.js, because it reports a refused connection as a generic error |
 

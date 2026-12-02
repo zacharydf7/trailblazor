@@ -74,6 +74,12 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
   Space selects. `data-page-rect` changes at once, and .NET hears of it shortly after. `PressDeleteKeyAsync(id)` focuses
   a region and presses Delete. To draw from the keyboard, choose the draw tool, focus the viewer and press `D`, then
   arrow keys and `Enter`.
+- **Touch and pen.** Give the browser context `HasTouch = true`. `page.Touchscreen.TapAsync(x, y)` works as a click,
+  so two taps draw a rectangle with the draw tool, and a tap on a selected region, then another on the page, moves it.
+  Playwright has no finger drag, pinch or pen. In Chromium, a session from `page.Context.NewCDPSessionAsync(page)`
+  sends finger drags and pinches with `Input.dispatchTouchEvent`, and a pen with `Input.dispatchMouseEvent` and
+  `pointerType: "pen"`. A touch context makes the pointer coarse, so handles are 44 pixels and reach outward from the
+  region, which shows in screenshots.
 - **Long documents.** In the continuous layout, the default, only the pages near the view are mounted, with their
   canvas, text and regions; the rest are placeholders (`data-mounted="false"`). Before acting on a page far from the
   view, bring it in as a user would: through your application's own controls, the toolbar's Next page button, or

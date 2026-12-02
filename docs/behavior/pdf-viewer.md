@@ -49,7 +49,12 @@ A test named after a `*.spec.ts` or `*.test.ts` file comes from the script's own
 
 ## Touch
 
-- [ ] Pinch zoom, and drawing, moving and resizing regions by touch or pen, verified on devices. #821
+- [x] A finger or pen draws, moves and resizes regions as the mouse does, and a tap works as a click. Where there's nothing to draw or drag, a finger scrolls the pages. `touch.spec.ts tap_ShouldDrawARegion_WhenTheDrawToolIsChosenAndTwoCornersAreTapped`, `touch.spec.ts tap_ShouldMoveARegion_WhenTheRegionIsTappedTwiceAndThenThePage`, `touch.spec.ts touchDrag_ShouldDrawARegion_WhenTheDrawToolIsChosen`, `touch.spec.ts touchDrag_ShouldMoveARegion_WhenTheRegionIsDragged`, `touch.spec.ts touchDrag_ShouldResizeARegion_WhenAHandleIsDragged`, `touch.spec.ts penDrag_ShouldDrawARegion_WhenTheDrawToolIsChosen`, `touch.spec.ts touchAction_ShouldLeaveScrollingToFingersOnlyWhereNothingIsDrawnOrDragged_WhenChecked`
+- [x] Two fingers pinch to zoom the pages around the point between them, rather than the browser zooming the whole page, and scroll as they move together; a small change in the gap between them only scrolls. A pinch that zoomed is reported once one of its fingers lifts, as a wheel gesture is once it rests. With `WheelZoom` off, the pinch is left to the browser. `touch.spec.ts pinch_ShouldZoomAndKeepThePointBetweenTheFingers_WhenTheFingersSpread`, `touch.spec.ts pinch_ShouldScrollWithTheFingersAndReportNoZoom_WhenTheyMoveTogether`, `touch.spec.ts pinch_ShouldReportOneZoom_WhenTheFingersLift`, `touch.spec.ts pinch_ShouldBeLeftToTheBrowser_WhenWheelZoomIsOff`, `touch.spec.ts pinch_ShouldCancelTheRectangleAFingerStarted_WhenASecondFingerLands`, `touch.spec.ts touchPinch_ShouldZoomThePagesAndNotThePage_WhenTwoFingersSpread`
+- [x] A second finger starts a pinch, which cancels what the first was drawing, moving or resizing; a region or corner a click picked up stays picked up. Another pointer's own moves and lifts never move or finish it. `touch.spec.ts pinch_ShouldCancelTheRectangleAFingerStarted_WhenASecondFingerLands`, `touch.spec.ts secondPointer_ShouldNeitherMoveNorEndTheRectangle_WhenItMovesAndLifts`
+- [x] On a device whose main pointer is coarse, such as a phone or tablet, handles are 44 by 44 pixels but reach only 12 pixels into the region, so a small region can still be dragged by its middle. `touch.spec.ts handle_ShouldBeAFingertipTargetOnTheRegionsEdge_WhenThePointerIsCoarse`, `touch.spec.ts smallRegion_ShouldStillBeGrabbedInTheMiddle_WhenSelectedWithACoarsePointer`
+- [ ] At high zoom, the part of a page in view stays sharp past the canvas size limit, with no blank canvas. #821
+- [ ] Touch, pen and pinch on a real phone and tablet. UNCONFIRMED #332
 
 ## Focus
 

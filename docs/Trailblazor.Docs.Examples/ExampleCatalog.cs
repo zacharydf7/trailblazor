@@ -3369,7 +3369,8 @@ public static class ExampleCatalog
                     { When = "With KeyboardEditing on, as by default" },
                 new(["Escape"], "Clears the selection.") { When = "With KeyboardEditing on, as by default" },
                 new(["Escape"], "Cancels a drag or a drawing, or lets go of what a click picked up."),
-                new(["Ctrl+Wheel"], "Zooms around the pointer, unless `WheelZoom` is off."),
+                new(["Ctrl+Wheel"], "Zooms around the pointer, unless `WheelZoom` is off. Two fingers pinching on a "
+                    + "touch screen zoom the same way."),
                 new(["N", "P"], "Goes to the next or previous page. These and the shortcuts below are defaults that "
                     + "`Shortcuts` can change; see Keyboard shortcuts.")
                     { When = "With focus in the viewer, outside a text field" },
@@ -3442,6 +3443,9 @@ public static class ExampleCatalog
                 "When a document needs a password, the prompt opens as a dialog, and its title and description are "
                     + "read with the focused field. After a wrong password, the field reads as invalid with its "
                     + "message.",
+                "On a device whose main pointer is coarse, such as a phone or tablet, each handle is a 44 by 44 pixel "
+                    + "target. A pinch over the pages zooms the document, not the browser page; with `WheelZoom` off, "
+                    + "the pinch is left to the browser, for users who rely on zooming the whole page.",
             ],
             Accessibility =
             [
@@ -3516,8 +3520,10 @@ public static class ExampleCatalog
                     + "come along."),
                 new("Fonts a PDF names but doesn't embed, such as Helvetica, are drawn in the fonts on the user's "
                     + "device, so their width can differ a little from the original."),
-                new("Phones and touch are best effort: pinch zoom, and drawing, moving and resizing regions by touch "
-                    + "or pen, aren't verified on devices yet."),
+                new("A finger or pen draws, moves and resizes regions as the mouse does, and a tap works as a click. "
+                    + "Where there's nothing to draw or drag, a finger scrolls the pages, and two fingers pinch to "
+                    + "zoom them around the point between them."),
+                new("Touch and pen are tested with browser emulation, not on real phones and tablets."),
                 new("The area around the pages and the toolbar follow the app's theme, dark mode included, while the "
                     + "pages stay white paper. In a right-to-left page, the toolbar follows the page's direction and "
                     + "the document area stays left to right, since a PDF's pages are fixed shapes."),
@@ -3550,6 +3556,9 @@ public static class ExampleCatalog
                     + "browser's place, which your test drives as a user would, such as drawing a region.",
                 "Install `Trailblazor.PdfViewer.Testing.Playwright` for browser tests: `TbPdfViewerLocator` draws "
                     + "with the real mouse and reads regions in page units.",
+                "To test touch in a browser, give the context `HasTouch = true`: `Touchscreen.TapAsync` works as a "
+                    + "click, and finger drags and pinches need a Chromium debugging protocol session "
+                    + "(`Input.dispatchTouchEvent`).",
                 "`WaitForReadyAsync()` waits until the document is open and the current page is drawn and has its "
                     + "text. Without the helper, wait for `data-document-state=\"ready\"` and the page's "
                     + "`data-page-state=\"rendered\"`.",
@@ -3591,8 +3600,9 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"statement-viewer\"`, it counts `trailblazor.control.shown` once, "
                     + "and `trailblazor.control.used` for each document it opens (`open`), page change (`page`), "
-                    + "zoom from the toolbar, a shortcut or Ctrl+wheel (`zoom`, once a wheel gesture rests, trackpad "
-                    + "pinches included), download or print from the toolbar or a shortcut (`download`, `print`), "
+                    + "zoom from the toolbar, a shortcut, Ctrl+wheel or a pinch (`zoom`, once a wheel gesture rests, "
+                    + "trackpad pinches included, or once one of a touch pinch's fingers lifts), download or print "
+                    + "from the toolbar or a shortcut (`download`, `print`), "
                     + "time the side panel opens from the toolbar (`side-panel`) and region the user draws (`draw`), "
                     + "moves (`move`), resizes (`resize`) or deletes (`delete`).",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "

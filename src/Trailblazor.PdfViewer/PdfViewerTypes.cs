@@ -398,7 +398,7 @@ public sealed record PdfViewerOptions
     /// </summary>
     public bool ClearSelectionOnOutsidePress { get; init; }
 
-    /// <summary>Whether Ctrl+wheel and pinch gestures zoom.</summary>
+    /// <summary>Whether Ctrl+wheel, a trackpad pinch and a two-finger pinch on a touch screen zoom the pages.</summary>
     public bool WheelZoom { get; init; } = true;
 
     /// <summary>What region rectangles are measured against.</summary>

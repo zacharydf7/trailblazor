@@ -184,10 +184,14 @@ test("carried_ShouldStayCarried_WhenTheBrowserTakesThePressThatWouldPutItDown", 
   await click(page, { x: pageBox.x + 150, y: pageBox.y + 125 });
   await click(page, { x: pageBox.x + 150, y: pageBox.y + 125 });
 
-  // As when a touch press turns into a scroll.
+  // As when a touch press turns into a scroll. The cancel is for the mouse's own pointer, whose ID differs by browser.
+  await page.evaluate(() => addEventListener("pointerdown", (event) => {
+    Object.assign(window, { pressId: event.pointerId });
+  }, { once: true, capture: true }));
   await page.mouse.move(pageBox.x + 300, pageBox.y + 300);
   await page.mouse.down();
-  await viewer.pageElement(1).dispatchEvent("pointercancel", { pointerId: 1, isPrimary: true });
+  const pointerId = await page.evaluate(() => (window as unknown as { pressId: number }).pressId);
+  await viewer.pageElement(1).dispatchEvent("pointercancel", { pointerId, isPrimary: true });
   await page.mouse.up();
   expect(await updated()).toHaveLength(0);
   await click(page, { x: pageBox.x + 350, y: pageBox.y + 425 });

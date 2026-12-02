@@ -36,6 +36,8 @@
     display: flex;
     overflow: auto;
     scrollbar-gutter: stable;
+    /* One finger scrolls. The viewer handles a two-finger pinch itself, so it zooms the pages, not the browser page. */
+    touch-action: pan-x pan-y;
   }
 
   /*
@@ -276,6 +278,27 @@
     cursor: crosshair;
   }
 
+  /*
+    A finger or pen on the page while drawing, on a region that can move, or on a handle draws or drags rather than
+    scrolls.
+  */
+  .tb-pdf-region-layer[data-pointer="page"],
+  .tb-pdf-region-layer[data-pointer="regions-and-page"],
+  .tb-pdf-region[data-locked="false"],
+  .tb-pdf-handle {
+    touch-action: none;
+  }
+
+  /* With the viewer's own zoom off, two fingers zoom the browser page instead. */
+  .tb-pdf-viewer[data-wheel-zoom="false"] .tb-pdf-viewport {
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+
+  .tb-pdf-viewer[data-wheel-zoom="false"] :is(.tb-pdf-region-layer[data-pointer="page"],
+    .tb-pdf-region-layer[data-pointer="regions-and-page"], .tb-pdf-region[data-locked="false"], .tb-pdf-handle) {
+    touch-action: pinch-zoom;
+  }
+
   .tb-pdf-region,
   .tb-pdf-draft {
     position: absolute;
@@ -430,6 +453,45 @@
     inset: 7px;
     border: 2px solid #1565c0;
     background: #fff;
+  }
+
+  /*
+    A fingertip needs a larger target: 44 by 44. It reaches 12px into the region, as the mouse's does, and the rest
+    outward, so a small region keeps room to be dragged. The painted square stays on the region's edge.
+  */
+  @media (pointer: coarse) {
+    .tb-pdf-handle {
+      --tb-pdf-handle-x: 22px;
+      --tb-pdf-handle-y: 22px;
+      width: 44px;
+      height: 44px;
+      margin: calc(-1 * var(--tb-pdf-handle-y)) 0 0 calc(-1 * var(--tb-pdf-handle-x));
+    }
+
+    .tb-pdf-handle[data-handle^="n"] {
+      --tb-pdf-handle-y: 32px;
+    }
+
+    .tb-pdf-handle[data-handle^="s"] {
+      --tb-pdf-handle-y: 12px;
+    }
+
+    .tb-pdf-handle[data-handle$="w"] {
+      --tb-pdf-handle-x: 32px;
+    }
+
+    .tb-pdf-handle[data-handle$="e"] {
+      --tb-pdf-handle-x: 12px;
+    }
+
+    .tb-pdf-handle::after {
+      inset: auto;
+      left: calc(var(--tb-pdf-handle-x) - 5px);
+      top: calc(var(--tb-pdf-handle-y) - 5px);
+      width: 10px;
+      height: 10px;
+      box-sizing: border-box;
+    }
   }
 
   .tb-pdf-handle[data-handle="nw"],

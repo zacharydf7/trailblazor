@@ -30,8 +30,11 @@ export class InteractionController {
   readonly #pages = new Set<InteractivePage>();
   readonly #context: ToolContext & { options: ToolOptions };
   #tool: Tool | undefined;
-  /** The page a gesture's positions are measured against, and what removes the gesture's window listener. */
-  #gesture: { page: InteractivePage; listener: AbortController } | undefined;
+  /**
+   * The page a gesture's positions are measured against, the pointer making it, and what removes the gesture's window
+   * listener.
+   */
+  #gesture: { page: InteractivePage; pointerId: number; listener: AbortController } | undefined;
   /** What removes the listener on the keyboard scope. */
   #scopeListener: AbortController | undefined;
   /** What removes the window listeners that end a run of keys that moved or resized a region. */
@@ -57,17 +60,28 @@ export class InteractionController {
     root.addEventListener("pointermove", (event) => this.#onPointerMove(event));
     root.addEventListener("pointerup", (event) => this.#onPointerUp(event));
     root.addEventListener("pointercancel", (event) => {
+      // The browser took the pointer, as for a scroll.
       if (this.#gestureOf(event) !== undefined) {
-        // The browser took the pointer, as for a scroll; a carried region or corner stays carried.
-        if (this.#tool?.cancelPress?.()) {
-          this.#endGesture();
-        } else {
-          this.#cancelGesture();
-        }
+        this.cancelPress();
       }
     });
     root.addEventListener("keydown", (event) => this.#onKeyDown(event));
     root.addEventListener("focusin", (event) => this.#onFocusIn(event));
+  }
+
+  /**
+   * Cancels a press under way, as when the browser takes the pointer or a second finger starts a pinch. A region or
+   * corner a click picked up stays picked up.
+   */
+  cancelPress(): void {
+    if (this.#gesture === undefined) {
+      return;
+    }
+    if (this.#tool?.cancelPress?.()) {
+      this.#endGesture();
+    } else {
+      this.#cancelGesture();
+    }
   }
 
   /** How regions and the page respond to the active tool. */
@@ -212,7 +226,8 @@ export class InteractionController {
   #onPointerDown(event: PointerEvent): void {
     const tool = this.#tool;
     const page = this.#pageOf(event.target);
-    if (event.button !== 0 || tool === undefined || page === undefined) {
+    // A second finger on the screen isn't the primary pointer, and starts nothing.
+    if (event.button !== 0 || !event.isPrimary || tool === undefined || page === undefined) {
       return;
     }
     // What a click carries is put down on its own page; a press on another page lets it go.
@@ -227,7 +242,7 @@ export class InteractionController {
     if (gesture) {
       event.preventDefault();
       page.element.setPointerCapture(event.pointerId);
-      this.#startGesture(page);
+      this.#startGesture(page, event.pointerId);
     }
     // Starting a gesture prevents the browser's default, including moving focus, so arrow keys need this after a click.
     if (focus !== undefined) {
@@ -293,12 +308,12 @@ export class InteractionController {
   }
 
   /**
-   * The gesture under way, if the event belongs to it. The captured pointer's events target the gesture's page, while
-   * another pointer elsewhere in the viewport, such as a second finger, mustn't move or end it.
+   * The gesture under way, if the event is from the pointer making it. Another pointer, such as a second finger,
+   * mustn't move or end it.
    */
-  #gestureOf(event: Event): { page: InteractivePage } | undefined {
+  #gestureOf(event: PointerEvent): { page: InteractivePage } | undefined {
     const gesture = this.#gesture;
-    return gesture?.page.element.contains(event.target as Node) ? gesture : undefined;
+    return gesture?.pointerId === event.pointerId ? gesture : undefined;
   }
 
   /**
@@ -306,13 +321,13 @@ export class InteractionController {
    * focus inside the viewer, and in the capture phase so that canceling a gesture comes before anything a focused
    * region or the application does with the same key.
    */
-  #startGesture(page: InteractivePage): void {
+  #startGesture(page: InteractivePage, pointerId: number): void {
     this.#endGesture();
     const listener = new AbortController();
     const { signal } = listener;
     windowOf(this.#root).addEventListener("keydown", (event) => this.#onWindowKeyDown(event),
       { signal, capture: true });
-    this.#gesture = { page, listener };
+    this.#gesture = { page, pointerId, listener };
   }
 
   #endGesture(): void {

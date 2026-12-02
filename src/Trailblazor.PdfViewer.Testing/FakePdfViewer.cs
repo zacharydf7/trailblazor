@@ -428,9 +428,10 @@ public sealed partial class FakePdfViewer : IViewerBackend
     });
 
     /// <summary>
-    /// Reports a zoom with Ctrl and the wheel, as the browser does once the wheel rests. It only tells the component,
-    /// which counts it under a <c>TelemetryName</c>, and leaves the fake's zoom as it is. Throws while
-    /// <see cref="PdfViewerOptions.WheelZoom"/> is off, since the wheel then doesn't zoom.
+    /// Reports a zoom with Ctrl and the wheel or a pinch, as the browser does once the wheel rests or a pinch that
+    /// zoomed ends. It only tells the component, which counts it under a <c>TelemetryName</c>, and leaves the fake's
+    /// zoom as it is. Throws while <see cref="PdfViewerOptions.WheelZoom"/> is off, since neither the wheel nor a pinch
+    /// zooms then.
     /// </summary>
     public Task SimulateWheelZoomAsync() => ActAsync(notifications =>
     {

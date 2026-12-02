@@ -33,6 +33,8 @@ const pageAnnouncementDelay = 250;
 const wheelZoomRest = 300;
 /** How fast Ctrl+wheel zooms, as a power of the wheel distance. A wheel notch of 100 changes zoom by about 22%. */
 const wheelZoomRate = 0.002;
+/** How far the gap between two fingers has to change, in CSS pixels, before they zoom rather than only scroll. */
+const pinchSlop = 20;
 const stylesUrl = new URL("./tb-pdf-viewer.css", import.meta.url).href;
 let stylesLoaded: Promise<void> | undefined;
 
@@ -100,6 +102,12 @@ export class PdfViewerElement extends HTMLElement {
   /** The timer that announces a page scrolled to, once scrolling has stopped on it. */
   #pageAnnouncement: ReturnType<typeof setTimeout> | undefined;
   #wheelZoomEnd: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * A pinch under way: the page it started on, the point between the fingers as fractions of that page, the zoom when
+   * it started, the gap between the fingers that zoom is measured against, and whether it has started zooming.
+   */
+  #pinch: { element: HTMLElement; fractionX: number; fractionY: number; zoom: number; distance: number;
+    zooming: boolean } | undefined;
   /** Stands for the latest open() or close(). An open that finds another here has been replaced. */
   #openAttempt = {};
   /** The latest open(), so commands sent while its document loads can wait for it. close() forgets it. */
@@ -172,6 +180,7 @@ export class PdfViewerElement extends HTMLElement {
     this.dataset.tool = this.#tool;
     this.dataset.readonly = String(this.#readOnly);
     this.dataset.regionHitArea = this.#options.regionHitArea;
+    this.dataset.wheelZoom = String(this.#options.wheelZoom);
     this.dataset.selectedRegion = "";
     this.dataset.lastChange = "0";
     this.dataset.searchChanges = "0";
@@ -188,6 +197,10 @@ export class PdfViewerElement extends HTMLElement {
     this.#followWindow();
     // Not passive, because it has to stop the browser from zooming the whole page.
     this.#viewport.addEventListener("wheel", (event) => this.#onWheel(event), { passive: false });
+    // Not passive either, so that a pinch can stop the browser from scrolling or zooming the page.
+    for (const type of ["touchstart", "touchmove", "touchend", "touchcancel"] as const) {
+      this.#viewport.addEventListener(type, (event) => this.#onTouch(event), { passive: false });
+    }
     this.#viewport.addEventListener("scroll", () => this.#onScroll(), { passive: true });
     // Once focus has settled elsewhere, the regions not tied to a page can follow the current page again.
     this.#viewport.addEventListener("focusout", () => setTimeout(() => {
@@ -218,6 +231,7 @@ export class PdfViewerElement extends HTMLElement {
       this.#zoom = after.initialZoom;
     }
     this.dataset.regionHitArea = after.regionHitArea;
+    this.dataset.wheelZoom = String(after.wheelZoom);
     this.dataset.layout = after.layout;
     if (this.#controller !== undefined) {
       this.#controller.options = toolOptions(after);
@@ -1434,18 +1448,62 @@ export class PdfViewerElement extends HTMLElement {
     if (this.#scale === undefined) {
       return;
     }
-    const before = element.getBoundingClientRect();
-    const fractionX = (event.clientX - before.left) / before.width;
-    const fractionY = (event.clientY - before.top) / before.height;
-
-    void this.setZoom(this.#scale * Math.exp(-event.deltaY * wheelZoomRate));
+    const { x, y } = fractionsOf(element, event.clientX, event.clientY);
+    const zoom = this.#scale * Math.exp(-event.deltaY * wheelZoomRate);
+    this.#zoomHolding(element, x, y, event.clientX, event.clientY, zoom);
     // One turn of the wheel sends many events, so a gesture is reported once, when the wheel rests.
     clearTimeout(this.#wheelZoomEnd);
     this.#wheelZoomEnd = setTimeout(() => this.#emit("tb-pdf-wheel-zoom", { zoom: this.#scale! }), wheelZoomRest);
+  }
 
+  /**
+   * Two fingers zoom by pinching, around the point between them, and scroll as that point moves, so what they touched
+   * stays under them. A pinch ends once the screen no longer has exactly two fingers on it, and if it zoomed, it's
+   * reported as the wheel's zoom is; two fingers on it again start a new pinch.
+   */
+  #onTouch(event: TouchEvent): void {
+    const [first, second] = event.touches;
+    if (event.touches.length !== 2 || !this.#options.wheelZoom || this.#scale === undefined) {
+      // Only a pinch that zoomed is reported, not one whose fingers only scrolled.
+      if (this.#pinch !== undefined && this.#scale !== undefined && this.#scale !== this.#pinch.zoom) {
+        this.#emit("tb-pdf-wheel-zoom", { zoom: this.#scale });
+      }
+      this.#pinch = undefined;
+      return;
+    }
+    event.preventDefault();
+    const x = (first!.clientX + second!.clientX) / 2;
+    const y = (first!.clientY + second!.clientY) / 2;
+    const distance = Math.hypot(first!.clientX - second!.clientX, first!.clientY - second!.clientY);
+    if (this.#pinch === undefined || event.type === "touchstart") {
+      const element = this.#pageAt(first!.target) ?? this.#views.get(this.#pageNumber)?.element;
+      if (element !== undefined && distance > 0) {
+        // A press the first finger started gives way to the pinch.
+        this.#controller?.cancelPress();
+        const fractions = fractionsOf(element, x, y);
+        this.#pinch = { element, fractionX: fractions.x, fractionY: fractions.y, zoom: this.#scale, distance,
+          zooming: false };
+      }
+      return;
+    }
+    const pinch = this.#pinch;
+    // Fingers never keep quite the same gap, so a change under `pinchSlop` only scrolls. Past it, zoom is measured
+    // from the slop's edge, so it doesn't jump.
+    if (!pinch.zooming && Math.abs(distance - pinch.distance) > pinchSlop) {
+      pinch.zooming = true;
+      pinch.distance += Math.sign(distance - pinch.distance) * pinchSlop;
+    }
+    const zoom = pinch.zooming ? pinch.zoom * distance / pinch.distance : pinch.zoom;
+    this.#zoomHolding(pinch.element, pinch.fractionX, pinch.fractionY, x, y, zoom);
+  }
+
+  /** Zooms, then scrolls so that the point of the page at the fractions of its size comes to the client position. */
+  #zoomHolding(element: HTMLElement, fractionX: number, fractionY: number, clientX: number, clientY: number,
+    zoom: number): void {
+    void this.setZoom(zoom);
     const after = element.getBoundingClientRect();
-    this.#viewport!.scrollLeft += after.left + fractionX * after.width - event.clientX;
-    this.#viewport!.scrollTop += after.top + fractionY * after.height - event.clientY;
+    this.#viewport!.scrollLeft += after.left + fractionX * after.width - clientX;
+    this.#viewport!.scrollTop += after.top + fractionY * after.height - clientY;
   }
 
   /** Brings the mounted pages up to date before listeners hear of the change. */
@@ -1648,6 +1706,7 @@ export class PdfViewerElement extends HTMLElement {
     this.#endSearch();
     clearTimeout(this.#pageAnnouncement);
     clearTimeout(this.#wheelZoomEnd);
+    this.#pinch = undefined;
     if (this.#scrollFrame !== undefined) {
       windowOf(this).cancelAnimationFrame(this.#scrollFrame);
       this.#scrollFrame = undefined;
@@ -1733,6 +1792,12 @@ function toolOptions({ keyboardEditing, keyboardStep, keyboardLargeStep, keyboar
 /** A coordinate as a screen reader should read it: to one decimal place at most. */
 function formatNumber(value: number): string {
   return String(Math.round(value * 10) / 10);
+}
+
+/** Where a client position is on an element, as fractions of its width and height. */
+function fractionsOf(element: Element, clientX: number, clientY: number): { x: number; y: number } {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return { x: (clientX - left) / width, y: (clientY - top) / height };
 }
 
 function clampPage(page: number, pageCount: number): number {
