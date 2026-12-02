@@ -142,6 +142,9 @@
 
     [SupplyParameterFromQuery] public string? Doc { get; set; }
 
+    /// <summary>A fixture to open as a stream source, which the server reads and the browser fetches in ranges.</summary>
+    [SupplyParameterFromQuery(Name = "stream")] public string? StreamedDoc { get; set; }
+
     [SupplyParameterFromQuery] public int? Page { get; set; }
 
     [SupplyParameterFromQuery] public bool Headless { get; set; }
@@ -208,7 +211,9 @@
 
     protected override void OnParametersSet()
     {
-        _source = Doc is null ? null : PdfSource.FromUrl($"/{Doc}");
+        _source = StreamedDoc is not null ? PdfSource.FromStream(_ => Task.FromResult<Stream>(File.OpenRead(
+                Path.Combine(AppContext.BaseDirectory, "documents", Path.GetFileName(StreamedDoc)))))
+            : Doc is null ? null : PdfSource.FromUrl($"/{Doc}");
         _options = _options with
         {
             InitialZoom = Headless ? PdfZoomMode.FitPage : PdfZoomMode.FitWidth,

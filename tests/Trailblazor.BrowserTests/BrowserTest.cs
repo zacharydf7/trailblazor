@@ -455,37 +455,18 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         }
     }
 
-    // Chromium keeps a page's policy issues, including those from before the session attached, and sends them all on
-    // Audits.enable; they outlast a reload and the document.open() that clears a dock panel's window. A popup that
-    // closes before its session attaches has nothing to report.
-    private async Task WatchForViolationsAsync(IBrowserContext context, IPage page)
-    {
-        try
+    private Task WatchForViolationsAsync(IBrowserContext context, IPage page) =>
+        PolicyIssueWatch.WatchAsync(context, page, added =>
         {
-            var session = await context.NewCDPSessionAsync(page);
-            session.Event("Audits.issueAdded").OnEvent += (_, issue) =>
+            lock (_violations)
             {
-                if (issue is not { } added || added.GetProperty("issue").GetProperty("code").GetString()
-                    != "ContentSecurityPolicyIssue")
+                _issues.Add(added.GetRawText());
+                if (LibraryViolation(added) is { } violation)
                 {
-                    return;
+                    _violations.Add(violation);
                 }
-
-                lock (_violations)
-                {
-                    _issues.Add(added.GetRawText());
-                    if (LibraryViolation(added) is { } violation)
-                    {
-                        _violations.Add(violation);
-                    }
-                }
-            };
-            await session.SendAsync("Audits.enable");
-        }
-        catch (PlaywrightException) when (page.IsClosed)
-        {
-        }
-    }
+            }
+        });
 
     // A policy issue the library's scripts caused, leaving out the rich text editor's: it parses pasted HTML in an
     // inert document, whose handlers and styles Chromium still reports, so its writes into the page go unchecked

@@ -11,6 +11,7 @@ namespace Trailblazor.PdfViewer.BrowserTests;
 [Collection(TestHostCollection.Name)]
 public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposable
 {
+    private readonly PolicyWatch _policy = new();
     private IBrowserContext? _context;
     private IPage _page = default!;
     private TbPdfViewerLocator _viewer = default!;
@@ -20,6 +21,7 @@ public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposa
         var viewport = new ViewportSize { Width = 1280, Height = 900 };
         var engine = await app.BrowserAsync(browser);
         _context = await engine.NewContextAsync(new() { BaseURL = app.BaseUrl, ViewportSize = viewport });
+        _policy.Watch(_context, browser);
         _page = await _context.NewPageAsync();
         _viewer = new TbPdfViewerLocator(_page);
     }
@@ -30,6 +32,7 @@ public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposa
         {
             await _context.DisposeAsync();
         }
+        await _policy.AssertNoneAsync();
     }
 
     public static TheoryData<string, string, bool> RotatedPagesInEitherCoordinates =>

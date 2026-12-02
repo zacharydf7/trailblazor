@@ -1,6 +1,9 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Trailblazor.Docs.Examples;
+using Trailblazor.PdfViewer.Server;
 using Trailblazor.PdfViewer.TestHost.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,8 +18,21 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     };
 });
 builder.Services.AddAuthorization();
+builder.Services.AddPdfViewerStreams();
 
 var app = builder.Build();
+
+// TRAILBLAZOR_CSP=strict sends the strict Content Security Policy of the library's own browser tests, with a new nonce
+// for each response, plus worker-src 'self', the only directive the viewer needs added.
+if (Environment.GetEnvironmentVariable("TRAILBLAZOR_CSP") == "strict")
+{
+    app.Use((context, next) =>
+    {
+        var nonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
+        context.Response.Headers.ContentSecurityPolicy = $"{ContentSecurityPolicy.For(nonce)}; worker-src 'self'";
+        return next();
+    });
+}
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -32,6 +48,7 @@ IResult ServeDocument(string name)
 }
 
 app.MapGet("/documents/{name}", ServeDocument);
+app.MapPdfViewerStreams();
 
 // Shows that the browser's own requests carry the user's cookie, so authorization works as it does on any endpoint.
 app.MapGet("/secure-documents/{name}", ServeDocument).RequireAuthorization();

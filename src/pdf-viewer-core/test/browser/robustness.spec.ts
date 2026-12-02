@@ -558,7 +558,7 @@ test.describe("Blazor bridge", () => {
       return calls.filter(([method]) => method === "NotifyDocumentLoaded");
     }, fixtureUrl("page-labels"));
 
-    expect(loaded).toEqual([["NotifyDocumentLoaded", { pageCount: 3, page: 3 }]]);
+    expect(loaded).toEqual([["NotifyDocumentLoaded", { pageCount: 3, page: 3, loadedWholeSize: null }]]);
   });
 
   test("selectionChange_ShouldReachDotNetAsCountWithoutIds_WhenSeveralAreSelected", async ({ page }) => {

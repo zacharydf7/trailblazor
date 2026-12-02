@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Trailblazor.PdfViewer.Testing;
 
@@ -36,12 +37,14 @@ public static class FakePdfViewerServiceCollectionExtensions
 {
     /// <summary>
     /// Makes every <see cref="TbPdfViewer"/> rendered with these services use a fake instead of the browser. Register
-    /// it before rendering, for example on a bUnit context's <c>Services</c>.
+    /// it before rendering, for example on a bUnit context's <c>Services</c>. A viewer opens a
+    /// <see cref="PdfSource.FromStream"/> source as if the server's endpoint were set up.
     /// </summary>
     public static FakePdfViewers AddFakePdfViewers(this IServiceCollection services)
     {
         var viewers = new FakePdfViewers();
         services.AddSingleton(viewers);
+        services.TryAddSingleton<PdfStreamRegistry>();
         services.AddSingleton<IViewerBackendFactory>(new FakeViewerBackendFactory(viewers));
         return viewers;
     }

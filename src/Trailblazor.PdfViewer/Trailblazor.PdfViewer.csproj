@@ -22,12 +22,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Trailblazor\Trailblazor.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Trailblazor.PdfViewer.Tests" />
     <InternalsVisibleTo Include="Trailblazor.PdfViewer.Testing" />
+    <InternalsVisibleTo Include="Trailblazor.PdfViewer.Server" />
   </ItemGroup>
 
 </Project>

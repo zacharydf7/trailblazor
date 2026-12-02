@@ -60,8 +60,8 @@ export class ViewerBridge {
 
     // This one goes without its page labels, which in a long document could exceed the hub's message size limit. .NET
     // asks for a page's label with getPageInfo. It carries the page shown first, so .NET needn't work it out.
-    host.addEventListener("tb-pdf-document-loaded", ({ detail }) =>
-      this.#notify("NotifyDocumentLoaded", { pageCount: detail.pageCount, page: host.currentPage }), { signal });
+    host.addEventListener("tb-pdf-document-loaded", ({ detail: { pageCount, loadedWholeSize } }) =>
+      this.#notify("NotifyDocumentLoaded", { pageCount, page: host.currentPage, loadedWholeSize }), { signal });
     forward("tb-pdf-page-change", "NotifyPageChanged");
     forward("tb-pdf-error", "NotifyError");
     forward("tb-pdf-search-change", "NotifySearchChanged");

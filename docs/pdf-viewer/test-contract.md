@@ -33,6 +33,12 @@ a few large pages at a high zoom can take more. A page holding focus, such as on
 however far it scrolls. One canvas never has more than about 33 million pixels, or 16.7 million on iPhone and iPad,
 beyond which browsers draw a blank canvas; the page is painted less sharply instead.
 
+## Static and prerendered pages
+
+Until a Blazor page is interactive, `TbPdfViewer` renders no toolbar and leaves `<tb-pdf-viewer>` empty. For a relative
+or http(s) URL source, it shows `a.tb-pdf-fallback[data-part="fallback"]`, "Open the PDF", which links to the
+document. A file input, stream or other URL source, such as a `data:` URL, shows no link.
+
 ## Viewer: `tb-pdf-viewer`
 
 | Attribute | Values |
@@ -224,7 +230,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 
 | Event | Detail |
 |---|---|
-| `tb-pdf-document-loaded` | `{ pageCount, pageLabels }`, where `pageLabels` has each page's label in page order, or is `null` if the document defines none |
+| `tb-pdf-document-loaded` | `{ pageCount, pageLabels, loadedWholeSize }`, where `pageLabels` has each page's label in page order, or is `null` if the document defines none. `loadedWholeSize` is the size in bytes of a document over 256 KB from an http or https URL that loaded whole because the server didn't offer range requests; otherwise it's `null` |
 | `tb-pdf-page-rendered` | `{ page, scale }` |
 | `tb-pdf-page-change` | `{ page }`, when the current page changes, whether a page turn or the user's scrolling changed it |
 | `tb-pdf-region-drawn` | `{ region }`, the region the user finished drawing, with the draw tool's defaults applied. It's raised before the region is added, and it can be canceled. Unless a listener calls `preventDefault()`, the region is added at once and `tb-pdf-regions-changed` follows. A listener that cancels it keeps the region as a draft, and commits or discards it later |

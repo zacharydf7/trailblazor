@@ -10,7 +10,8 @@ with no behavior of its own, such as a layout helper, still has a file that says
 
 ## Format
 
-Name the file after the component's catalog name, such as `tree-view.md`.
+Name the file after the component's catalog name, such as `tree-view.md`, or for a component still on the roadmap,
+after its title there, such as `pdf-viewer.md`.
 
 ```markdown
 # Tree view
@@ -37,7 +38,8 @@ Familiar apps: File Explorer, VS Code's file tree
 - Context menus: the tree has no menu of its own, and an app can attach one through a row's template or attributes.
 ```
 
-- `[x]` means the component does it. Name a test that shows it, or the source file when only the code shows it.
+- `[x]` means the component does it. Name a test that shows it, or the source file when only the code shows it. A test
+  in the PDF viewer script's own suites goes with its file: `regions.spec.ts region_ShouldBecomeSelected_WhenClicked`.
 - `[ ]` means it doesn't, and links the issue that tracks the gap.
 - `[ ]` with `UNCONFIRMED` means reading the code couldn't settle it: it needs a browser run or a real touch device.
   #332 lists these items. Tick one or link an issue once someone has tried it.

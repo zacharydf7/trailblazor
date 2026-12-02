@@ -51,6 +51,26 @@ public class PdfSourceTests
         Assert.False(PdfSource.FromUrl("/a.pdf").Equals(PdfSource.FromFileInput(new ElementReference("input"))));
 
     [Fact]
+    public void Equals_ShouldBeFalse_WhenStreamSourcesComeFromSeparateCalls()
+    {
+        Func<CancellationToken, Task<Stream>> open = _ => Task.FromResult<Stream>(new MemoryStream());
+
+        Assert.NotEqual(PdfSource.FromStream(open), PdfSource.FromStream(open));
+    }
+
+    [Fact]
+    public void Equals_ShouldBeTrue_WhenComparingStreamSourceToWhereItIsServed()
+    {
+        var source = PdfSource.FromStream(_ => Task.FromResult<Stream>(new MemoryStream()));
+
+        Assert.Equal(source, source.ServedFrom("http://localhost/_trailblazor/pdf-viewer/streams/1"));
+    }
+
+    [Fact]
+    public void FromStream_ShouldThrow_WhenGivenNoFunction() =>
+        Assert.Throws<ArgumentNullException>(() => PdfSource.FromStream(null!));
+
+    [Fact]
     public void ImplicitConversion_ShouldCreateUrlSource_WhenGivenString()
     {
         PdfSource? source = "/a.pdf";

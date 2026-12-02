@@ -93,6 +93,7 @@ same rules as the real viewer, so your component gets the same events, in the sa
 numbers. You can test how it reacts to the user without a browser or JavaScript mocks.
 
 ```csharp
+this.AddTrailblazor();                            // Trailblazor.Testing's setup, with an interactive renderer
 var viewers = Services.AddFakePdfViewers();      // before rendering
 var page = Render<RegionEditor>();
 await viewers.Viewer.LoadDocumentAsync(pageCount: 3);
@@ -102,6 +103,8 @@ await viewers.Viewer.SimulateDrawAsync(new PageRect(100, 150, 200, 40));
 Assert.Single(page.Instance.Regions);
 ```
 
+- **Setup.** The viewer asks bUnit's renderer whether the page is interactive, and shows only a link to the document
+  when it isn't. `AddTrailblazor()` makes the renderer interactive; without it, call bUnit's `SetRendererInfo`.
 - **Opening.** A document doesn't open by itself. After your component sets a source, call `LoadDocumentAsync`, or
   `FailDocumentAsync` to test how it handles a document that can't open. `ReportErrorAsync` reports an error that
   leaves the document open, such as a page that couldn't be painted.
@@ -116,6 +119,8 @@ Assert.Single(page.Instance.Regions);
 - **Search.** Set `PageText`, one string per page, and the controller's `SearchAsync`, `NextMatchAsync`,
   `PreviousMatchAsync` and `ClearSearchAsync` match it as the browser does, with the same results and
   `OnSearchChanged` events. Moving to a match on a page that isn't mounted makes that page current.
+- **Stream sources.** A `PdfSource.FromStream` source opens as if the server's endpoint were set up, and the fake
+  never calls its function.
 - **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `CurrentPage` and `SearchResult`
   show what the viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes.
 - **Pages.** `Pages` lists the page groups the viewer has, each with its accessible name, such as "Page 3 of 12", and

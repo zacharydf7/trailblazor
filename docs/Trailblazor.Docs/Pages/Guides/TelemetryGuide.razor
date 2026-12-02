@@ -22,6 +22,7 @@
         <TbTableOfContentsItem TargetId="interaction-times" Text="Interaction times" />
         <TbTableOfContentsItem TargetId="render-modes" Text="Render modes" />
         <TbTableOfContentsItem TargetId="reading-the-counts" Text="Reading the counts" />
+        <TbTableOfContentsItem TargetId="your-own-components" Text="Your own components" />
         <TbTableOfContentsItem TargetId="testing" Text="Testing" />
         <TbTableOfContentsItem TargetId="cost-and-turning-it-off" Text="Cost and turning it off" />
         <TbTableOfContentsItem TargetId="log-events" Text="Log events" />
@@ -365,7 +366,8 @@
             one thing, and failures, load times, handler times and interaction times carry it to say what failed or
             was timed. A failure, a load time or a handler time whose call threw adds <code>error.type</code>, the
             exception's full type name, such as <code>System.TimeoutException</code>, as OpenTelemetry's own duration
-            metrics do, so a dashboard can tell timeouts from authorization errors. Interaction times also carry
+            metrics do, so a dashboard can tell timeouts from authorization errors. A failure without an exception
+            can give a short code there instead, such as <code>network</code> for a PDF that couldn't be fetched. Interaction times also carry
             <code>trailblazor.render_mode</code>, where the components ran: <code>server</code>,
             <code>webassembly</code> or <code>webview</code>. The table shows each instrument's tags.
         </TbText>
@@ -552,8 +554,8 @@
                 most the field's limit.
             </li>
             <li>
-                A call that failed has the error status and <code>error.type</code>, the exception's full type name,
-                as its time and its count in <code>trailblazor.control.failed</code> do. Its message is left out,
+                A call that failed has the error status and <code>error.type</code>, the exception's full type name
+                or a failure's code, as its time and its count in <code>trailblazor.control.failed</code> do. Its message is left out,
                 since it can hold your data.
             </li>
             <li>A control without a <code>TelemetryName</code> starts no span, as it counts nothing.</li>
@@ -814,6 +816,22 @@
         </TbText>
         <CodeBlock Label="Never shown, in PromQL" Code="@NeverShown" Language="CodeLanguage.Plain" />
 
+        <DocsHeading Id="your-own-components" Text="Your own components" Class="docs-section" />
+        <TbText>
+            A component of your own, or of a package built on Trailblazor, counts through the same meter with
+            <code>ControlTelemetry</code>, and your filters, tags and settings apply to it as to Trailblazor's.
+        </TbText>
+        <ul>
+            <li>Create one for each component instance, from its services and its type.</li>
+            <li>Call <code>Rendered</code> from <code>OnAfterRender</code>, so it counts shown once it's
+                interactive.</li>
+            <li>Call <code>Used</code> for each use, with an action when it does more than one thing.</li>
+            <li>Call <code>Failed</code> with an exception, or <code>FailedWithCode</code> with a short code, for a
+                failure.</li>
+            <li>Wrap a load in <code>StartCall</code>, and finish it with how it went.</li>
+        </ul>
+        <CodeBlock Label="A component of your own" Code="@OwnComponent" />
+
         <DocsHeading Id="testing" Text="Testing" Class="docs-section" />
         <TbText>
             Check what a page reports in bUnit with <code>this.CollectTelemetry()</code> from
@@ -856,7 +874,8 @@
             Each message Trailblazor writes to the app's log has an event ID and name, so an app can filter on it or
             alert on it, as it can on ASP.NET Core's own. The IDs run from @TelemetryCatalog.FirstLogEventId to
             @TelemetryCatalog.LastLogEventId, which ASP.NET Core and Entity Framework Core don't use, in blocks of a
-            hundred, one to each area, such as 47100 to 47199 for the data grid. Each ID is unique, never changes once
+            hundred, one to each area, such as 47100 to 47199 for the data grid. Side packages count down from
+            49999, such as 49900 for the PDF viewer. Each ID is unique, never changes once
             released, and isn't used again once retired. The text of a message can change in a minor release, so match
             on the ID rather than the words. Each log's category is the class that writes it, such as
             <code>Trailblazor.TbDataGrid</code>.
@@ -890,6 +909,8 @@
         <ApiTable Type="typeof(ITelemetryTags)" />
         <ApiTable Type="typeof(ITelemetryFilter)" />
         <ApiTable Type="typeof(TelemetryCatalogEntryAttribute)" />
+        <ApiTable Type="typeof(ControlTelemetry)" />
+        <ApiTable Type="typeof(TelemetryCall)" />
 
         <DocsHeading Id="related" Text="Related" Class="docs-section" />
         <ul>
@@ -1092,6 +1113,37 @@
         // TelemetryName="@(pdf ? "export-pdf" : "export-csv")", so list each name it takes.
         [assembly: TelemetryCatalogEntry("export-csv", "TbButton")]
         [assembly: TelemetryCatalogEntry("export-pdf", "TbButton")]
+        """;
+
+    private const string OwnComponent = """
+        @inject IServiceProvider Services
+        @inject RateService Rates
+
+        <button type="button" @onclick="RefreshAsync">Refresh rates</button>
+
+        @code {
+            [Parameter] public string? TelemetryName { get; set; }
+
+            private ControlTelemetry Telemetry => field ??= new(Services, GetType());
+
+            protected override void OnAfterRender(bool firstRender) => Telemetry.Rendered(TelemetryName);
+
+            private async Task RefreshAsync()
+            {
+                Telemetry.Used(TelemetryName);
+                var call = Telemetry.StartCall(TelemetryName, "load");
+                try
+                {
+                    await Rates.LoadAsync();
+                    call?.Finish("succeeded");
+                }
+                catch (Exception exception)
+                {
+                    call?.Finish("failed", failure: exception);
+                    Telemetry.Failed(TelemetryName, "load", exception);
+                }
+            }
+        }
         """;
 
     private const string NeverShown = """

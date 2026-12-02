@@ -12,7 +12,9 @@ public sealed class PdfSource : IEquatable<PdfSource>
     private readonly IReadOnlyDictionary<string, string>? _headers;
     private readonly bool _withCredentials;
     private readonly ElementReference? _fileInput;
-    private readonly Guid _fileSelection;
+    private readonly Func<CancellationToken, Task<Stream>>? _openStream;
+    /// <summary>Tells one file selection or stream source from another, since nothing else about them can.</summary>
+    private readonly Guid _selection;
 
     private PdfSource(string url, IReadOnlyDictionary<string, string>? headers, bool withCredentials)
     {
@@ -24,7 +26,14 @@ public sealed class PdfSource : IEquatable<PdfSource>
     private PdfSource(ElementReference fileInput)
     {
         _fileInput = fileInput;
-        _fileSelection = Guid.NewGuid();
+        _selection = Guid.NewGuid();
+    }
+
+    private PdfSource(Func<CancellationToken, Task<Stream>> openStream, string? url, Guid selection)
+    {
+        _openStream = openStream;
+        _url = url;
+        _selection = selection;
     }
 
     /// <summary>A URL the browser fetches, with optional request headers and cross-origin credentials.</summary>
@@ -42,10 +51,51 @@ public sealed class PdfSource : IEquatable<PdfSource>
     public static PdfSource FromFileInput(ElementReference fileInput) => new(fileInput);
 
     /// <summary>
+    /// A document the server reads, such as a file in storage or a row in a database, for a viewer rendered on the
+    /// server. The browser fetches it from the endpoint that <c>MapPdfViewerStreams</c> in
+    /// <c>Trailblazor.PdfViewer.Server</c> maps, with range requests, so no PDF bytes cross the circuit. Each call
+    /// counts as a new source, so create one when the document changes rather than during rendering.
+    /// <paramref name="openStream"/> runs once for each request the browser makes, often several at once, inside
+    /// that HTTP request rather than in your component's circuit, so it can't use the component's scoped services.
+    /// Return a new stream each time, which is disposed after the response. One that can seek, such as a <see cref="FileStream"/>,
+    /// lets the browser fetch only the parts it needs.
+    /// </summary>
+    public static PdfSource FromStream(Func<CancellationToken, Task<Stream>> openStream)
+    {
+        ArgumentNullException.ThrowIfNull(openStream);
+        return new(openStream, null, Guid.NewGuid());
+    }
+
+    /// <summary>
     /// Lets a URL be used directly as a source. A null or empty URL gives no source, so a bound URL that hasn't been
     /// set yet leaves the viewer empty.
     /// </summary>
     public static implicit operator PdfSource?(string? url) => string.IsNullOrEmpty(url) ? null : FromUrl(url);
+
+    /// <summary>The function that opens a stream source's document, or null for any other source.</summary>
+    internal Func<CancellationToken, Task<Stream>>? OpenStream => _openStream;
+
+    /// <summary>
+    /// The URL a link to the document can use, which only a relative or http(s) URL source has. A data: URL would put the
+    /// whole document in the page.
+    /// </summary>
+    internal string? LinkUrl => _fileInput is null && _openStream is null && IsWebUrl(_url!) ? _url : null;
+
+    /// <summary>
+    /// A web URL source as a log may name it: without its query and fragment, which can hold a token.
+    /// </summary>
+    internal string LogName => _url!.Split('?', '#')[0];
+
+    private static bool IsWebUrl(string url)
+    {
+        var colon = url.IndexOf(':');
+        return colon < 0 || url.AsSpan(0, colon).IndexOfAny('/', '?', '#') >= 0
+            || url.StartsWith("http:", StringComparison.OrdinalIgnoreCase)
+            || url.StartsWith("https:", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>This stream source, served from <paramref name="url"/>, which equals the source it came from.</summary>
+    internal PdfSource ServedFrom(string url) => new(_openStream!, url, _selection);
 
     public bool Equals(PdfSource? other)
     {
@@ -53,9 +103,9 @@ public sealed class PdfSource : IEquatable<PdfSource>
         {
             return false;
         }
-        if (_fileInput is not null || other._fileInput is not null)
+        if (_selection != Guid.Empty || other._selection != Guid.Empty)
         {
-            return _fileSelection == other._fileSelection;
+            return _selection == other._selection;
         }
         return _url == other._url && _withCredentials == other._withCredentials
             && HeadersEqual(_headers, other._headers);
@@ -64,12 +114,20 @@ public sealed class PdfSource : IEquatable<PdfSource>
     public override bool Equals(object? obj) => Equals(obj as PdfSource);
 
     public override int GetHashCode() =>
-        _fileInput is null ? HashCode.Combine(_url, _withCredentials) : _fileSelection.GetHashCode();
+        _selection == Guid.Empty ? HashCode.Combine(_url, _withCredentials) : _selection.GetHashCode();
 
-    /// <summary>The shape the viewer's JavaScript expects.</summary>
+    /// <summary>
+    /// The shape the viewer's JavaScript expects. A stream source has to be served first, which gives it its URL.
+    /// </summary>
     internal object ToInterop() => _fileInput is { } input
         ? new { kind = "file-input", input }
-        : new { kind = "url", url = _url, headers = _headers, withCredentials = _withCredentials };
+        : new
+        {
+            kind = "url",
+            url = _url ?? throw new InvalidOperationException("A stream source opens only through TbPdfViewer."),
+            headers = _headers,
+            withCredentials = _withCredentials,
+        };
 
     private static bool HeadersEqual(IReadOnlyDictionary<string, string>? left,
         IReadOnlyDictionary<string, string>? right)

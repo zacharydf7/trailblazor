@@ -9888,3 +9888,13 @@ Trailblazor.TbCollapse.Expanded.get -> bool
 Trailblazor.TbCollapse.Expanded.set -> void
 override Trailblazor.TbCollapse.OnParametersSet() -> void
 ~override Trailblazor.TbCollapse.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Trailblazor.ControlTelemetry
+Trailblazor.ControlTelemetry.ControlTelemetry(System.IServiceProvider! services, System.Type! component) -> void
+Trailblazor.ControlTelemetry.Failed(string? telemetryName, string! action, System.Exception? exception = null) -> void
+Trailblazor.ControlTelemetry.FailedWithCode(string? telemetryName, string! action, string! errorType) -> void
+Trailblazor.ControlTelemetry.Rendered(string? telemetryName) -> void
+Trailblazor.ControlTelemetry.StartCall(string? telemetryName, string! action) -> Trailblazor.TelemetryCall?
+Trailblazor.ControlTelemetry.Used(string? telemetryName, string? action = null, string? input = null) -> void
+Trailblazor.TelemetryCall
+Trailblazor.TelemetryCall.FailedWithCode(string! errorType) -> void
+Trailblazor.TelemetryCall.Finish(string! outcome, int? items = null, System.Exception? failure = null) -> void

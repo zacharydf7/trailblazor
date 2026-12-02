@@ -13,6 +13,11 @@ export interface DocumentLoaded {
   pageCount: number;
   /** Each page's label, such as "iv" or "A-3", in page order, or null if the document defines none. */
   pageLabels: readonly string[] | null;
+  /**
+   * The size in bytes of a URL source that loaded whole, though it's large enough for range requests, because the
+   * server didn't offer them. Null otherwise.
+   */
+  loadedWholeSize: number | null;
 }
 
 export interface PageRendered {

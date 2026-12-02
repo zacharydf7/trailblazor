@@ -1,5 +1,8 @@
+using System.Diagnostics;
+using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
 namespace Trailblazor.PdfViewer;
@@ -66,11 +69,17 @@ public partial class TbPdfViewer
     private CancellationTokenSource _draftsDiscarded = new();
     /// <summary>The latest sending of changes, which may still be waiting on the browser.</summary>
     private Task _sendingChanges = Task.CompletedTask;
+    /// <summary>The document being opened, timed until the browser reports it open or failed.</summary>
+    private TelemetryCall? _load;
+    /// <summary>The ID the open stream source is served under, or null when the source isn't a stream.</summary>
+    private string? _servedStream;
     private bool _disposed;
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
 
     [Inject] private IServiceProvider Services { get; set; } = default!;
+
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
 
     /// <summary>The document to display. Setting an equivalent source doesn't reopen it.</summary>
     [Parameter] public PdfSource? Source { get; set; }
@@ -188,13 +197,26 @@ public partial class TbPdfViewer
     /// <summary>
     /// Raised when a search started with <see cref="PdfViewerController.SearchAsync"/> has found its matches, after each
     /// move to the next or previous match, even when there's one match or none, and when the search ends, which a new
-    /// document also does. An ended search's result has
-    /// an empty <see cref="PdfSearchResult.Query"/>.
+    /// document also does. An ended search's result has an empty <see cref="PdfSearchResult.Query"/>.
     /// </summary>
     [Parameter] public EventCallback<PdfSearchResult> OnSearchChanged { get; set; }
 
+    /// <summary>
+    /// A label this viewer is counted under, such as <c>"statement-viewer"</c>, through the <c>Trailblazor</c> meter:
+    /// in <c>trailblazor.control.shown</c> when it first renders, and in <c>trailblazor.control.used</c> for each
+    /// document it opens (<c>open</c>), each page change (<c>page</c>), each zoom from its toolbar (<c>zoom</c>), and
+    /// each region the user draws (<c>draw</c>), moves (<c>move</c>), resizes (<c>resize</c>) or deletes
+    /// (<c>delete</c>). Each document's load is timed in <c>trailblazor.load.duration</c> and runs in a
+    /// <c>TbPdfViewer load</c> span from the <c>Trailblazor</c> source, and a document that can't open is counted in
+    /// <c>trailblazor.control.failed</c>, with its <see cref="PdfErrorCode"/> as <c>error.type</c>, such as
+    /// <c>network</c>. Nothing in a document, and no URL, is recorded.
+    /// </summary>
+    [Parameter] public string? TelemetryName { get; set; }
+
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private ControlTelemetry Telemetry => field ??= new(Services, GetType());
 
     private PdfViewerController ActiveController => Controller ?? _ownController;
 
@@ -202,10 +224,10 @@ public partial class TbPdfViewer
 
     /// <summary>
     /// With <see cref="Regions"/> set, the user's changes are needed even without a handler, to know what the browser
-    /// has.
+    /// has, and with a <see cref="TelemetryName"/>, to count them.
     /// </summary>
     private ViewerSubscriptions CurrentSubscriptions =>
-        new(OnRegionsChanged.HasDelegate || Regions is not null,
+        new(OnRegionsChanged.HasDelegate || Regions is not null || TelemetryName is not null,
             OnSelectionChanged.HasDelegate || SelectedRegionIdChanged.HasDelegate, OnRegionDrawn.HasDelegate,
             OnDeleteRequested.HasDelegate);
 
@@ -217,6 +239,14 @@ public partial class TbPdfViewer
                 $"{nameof(PdfViewerOptions.KeyboardMoveModifier)} and " +
                 $"{nameof(PdfViewerOptions.KeyboardLargeStepModifier)} must be different keys, but both are " +
                 $"{CurrentOptions.KeyboardMoveModifier}.", nameof(Options));
+        }
+        if (Source?.OpenStream is not null && Services.GetService<PdfStreamRegistry>() is null)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(PdfSource)}.{nameof(PdfSource.FromStream)} needs the viewer's stream endpoint on the " +
+                "server: call AddPdfViewerStreams() on the services and MapPdfViewerStreams() on the app, from " +
+                "Trailblazor.PdfViewer.Server. A viewer that runs in the browser can't open a stream source, so give " +
+                $"it {nameof(PdfSource)}.{nameof(PdfSource.FromUrl)} instead.");
         }
         // Until the first render has attached, there's nothing to update, and attaching sends the latest parameters.
         if (_backend is null)
@@ -249,6 +279,7 @@ public partial class TbPdfViewer
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        Telemetry.Rendered(TelemetryName);
         if (!firstRender)
         {
             return;
@@ -325,13 +356,18 @@ public partial class TbPdfViewer
             _awaitingDocument = true;
             _draftsDiscarded.Cancel();
             _draftsDiscarded = new();
+            StopServingStream();
+            _load?.Finish("canceled");
+            _load = null;
             if (Source is null)
             {
                 await backend.CloseAsync();
             }
             else
             {
-                await backend.OpenAsync(Source, InitialPage);
+                Telemetry.Used(TelemetryName, "open");
+                StartLoad();
+                await backend.OpenAsync(Serve(Source), InitialPage);
             }
         }
         if (!_disposed && Regions is not null && TakeRegionChanges(Regions) is { } batch)
@@ -351,6 +387,40 @@ public partial class TbPdfViewer
                 await SelectedRegionIdChanged.InvokeAsync(null);
             }
         }
+    }
+
+    /// <summary>A stream source is served from the app's endpoint, and the browser fetches it from there.</summary>
+    private PdfSource Serve(PdfSource source)
+    {
+        if (source.OpenStream is not { } openStream)
+        {
+            return source;
+        }
+        _servedStream = Services.GetRequiredService<PdfStreamRegistry>().Add(openStream);
+        return source.ServedFrom(Navigation.ToAbsoluteUri(PdfStreamRegistry.Path + _servedStream).AbsoluteUri);
+    }
+
+    private void StopServingStream()
+    {
+        if (_servedStream is not null)
+        {
+            Services.GetRequiredService<PdfStreamRegistry>().Remove(_servedStream);
+            _servedStream = null;
+        }
+    }
+
+    private void StartLoad()
+    {
+        var current = Activity.Current;
+        _load = Telemetry.StartCall(TelemetryName, "load");
+        // The load's span lasts until the browser reports back, so the work after this isn't part of it.
+        Activity.Current = current;
+    }
+
+    private Task CountZoom(Task zooming)
+    {
+        Telemetry.Used(TelemetryName, "zoom");
+        return zooming;
     }
 
     /// <summary>
@@ -417,6 +487,7 @@ public partial class TbPdfViewer
             {
                 _knownRegions.Remove(region.Id);
             }
+            CountUses(changes);
             regionsHandled = RaiseAsync(OnRegionsChanged,
                 new RegionsChangedArgs(notification.Sequence, changes.Added, changes.Updated, changes.Removed));
         }
@@ -431,6 +502,34 @@ public partial class TbPdfViewer
                 OnSelectionChanged, new SelectionChangedArgs(notification.Sequence, origin, primaryId, count)));
         }
         return Task.WhenAll(regionsHandled, selectionHandled);
+    }
+
+    /// <summary>
+    /// A drawing or a Delete that a handler decides on is counted as it reaches the handler, so not again here.
+    /// </summary>
+    private void CountUses(RegionChanges changes)
+    {
+        if (!_sentSubscriptions.Drawn)
+        {
+            foreach (var _ in changes.Added)
+            {
+                Telemetry.Used(TelemetryName, "draw");
+            }
+        }
+        foreach (var update in changes.Updated)
+        {
+            if (update.Gesture is { } gesture)
+            {
+                Telemetry.Used(TelemetryName, gesture == EditGesture.Resize ? "resize" : "move");
+            }
+        }
+        if (!_sentSubscriptions.DeleteRequested)
+        {
+            foreach (var _ in changes.Removed)
+            {
+                Telemetry.Used(TelemetryName, "delete");
+            }
+        }
     }
 
     /// <summary>
@@ -451,6 +550,7 @@ public partial class TbPdfViewer
         {
             return;
         }
+        Telemetry.Used(TelemetryName, "draw");
         await OnRegionDrawn.InvokeAsync(new RegionDrawnArgs(notification.Region, _draftsDiscarded.Token));
         // When a button click lets the handler finish, as a dialog's does, the handler completes before the render
         // that sends its list. Yielding lets that render start, and waiting for what it sends means the kept region
@@ -460,12 +560,25 @@ public partial class TbPdfViewer
     }
 
     /// <summary>A request made on the previous document, or after the viewer was disposed, isn't passed on.</summary>
-    internal Task HandleDeleteRequestedAsync(DeleteRequestedArgs args) =>
-        _awaitingDocument || _disposed ? Task.CompletedTask : OnDeleteRequested.InvokeAsync(args);
+    internal Task HandleDeleteRequestedAsync(DeleteRequestedArgs args)
+    {
+        if (_awaitingDocument || _disposed)
+        {
+            return Task.CompletedTask;
+        }
+        Telemetry.Used(TelemetryName, "delete");
+        return OnDeleteRequested.InvokeAsync(args);
+    }
 
     internal async Task HandleDocumentLoadedAsync(DocumentLoadedNotification notification)
     {
         _awaitingDocument = false;
+        _load?.Finish("succeeded");
+        _load = null;
+        if (notification.LoadedWholeSize is { } size)
+        {
+            WarnLoadedWhole(size);
+        }
         ActiveController.SetState(notification.PageCount, notification.Page);
         await OnDocumentLoaded.InvokeAsync(new DocumentLoadedArgs(notification.PageCount));
         StateHasChanged();
@@ -473,6 +586,11 @@ public partial class TbPdfViewer
 
     internal async Task HandlePageChangedAsync(PageChangedArgs args)
     {
+        // A new document reports the page it opens on, which isn't a change of page.
+        if (args.Page != ActiveController.CurrentPage)
+        {
+            Telemetry.Used(TelemetryName, "page");
+        }
         ActiveController.SetState(ActiveController.PageCount, args.Page);
         await OnPageChanged.InvokeAsync(args.Page);
         StateHasChanged();
@@ -490,9 +608,30 @@ public partial class TbPdfViewer
         if (error.DocumentClosed)
         {
             ActiveController.SetState(0, 0);
+            var code = JsonSerializer.Serialize(error.Code).Trim('"');
+            _load?.FailedWithCode(code);
+            _load = null;
+            Telemetry.FailedWithCode(TelemetryName, "load", code);
         }
         await OnError.InvokeAsync(error);
         StateHasChanged();
+    }
+
+    /// <summary>
+    /// The browser loaded the whole of a large document because the server didn't offer range requests, which only the
+    /// developer can fix.
+    /// </summary>
+    private void WarnLoadedWhole(long size)
+    {
+        var logger = Services.GetService<ILogger<TbPdfViewer>>();
+        if (_openedSource?.OpenStream is not null)
+        {
+            logger?.StreamLoadedWhole(size);
+        }
+        else if (_openedSource is not null)
+        {
+            logger?.UrlLoadedWhole(_openedSource.LogName, size);
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -500,6 +639,9 @@ public partial class TbPdfViewer
         _disposed = true;
         _disposing.Cancel();
         _draftsDiscarded.Cancel();
+        StopServingStream();
+        _load?.Finish("canceled");
+        _load = null;
         _attachedController?.Detach(this);
         if (_backend is not null)
         {

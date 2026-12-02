@@ -11,7 +11,7 @@ function pageRotatedBy(own: Rotation): EnginePage {
   return { geometry } as EnginePage;
 }
 
-const session = () => new DocumentSession({ pageCount: 3, pageLabels: null } as EngineDocument);
+const session = () => new DocumentSession({ pageCount: 3, pageLabels: null, loadedWholeSize: null } as EngineDocument);
 
 it("viewRotation_ShouldBeViewingRotation_WhenPageHasNoRotationOfItsOwnSet", () => {
   expect(session().viewRotation(pageRotatedBy(90), 1, 180)).toBe(180);

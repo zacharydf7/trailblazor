@@ -28,7 +28,7 @@ public static class TelemetryCatalog
     // How a dialog, toast, form submit or load ended.
     public const string OutcomeTag = "trailblazor.outcome";
 
-    // The full type name of the exception a failed call or click handler threw.
+    // The full type name of the exception a failed call or click handler threw, or the code of a failure without one.
     public const string ErrorTypeTag = "error.type";
 
     // Where the components ran when a click was timed: server, webassembly or webview.
@@ -55,14 +55,16 @@ public static class TelemetryCatalog
             + "a virtual list's ItemsProvider or PageProvider throws, with the action load. A data grid's export "
             + "fails, in its DataProvider or while the file is built, such as when a column's field throws, with the "
             + "action export. An autocomplete's or a mention input's Search, or a rich text editor's MentionSearch, "
-            + "throws, with the action search. An async content region's Load throws, with the action load. A file "
+            + "throws, with the action search. An async content region's Load throws, with the action load. A PDF viewer's document can't open, with the "
+            + "action load. A file "
             + "upload's Upload or a rich text editor's UploadImage throws, with the action upload. An AI prompt's "
             + "Generate throws, with the action generate, a smart paste's Extract, with the action extract, or a "
             + "speech to text's Recognize, with the action recognize. A copy button's copy is refused by the "
             + "browser, with the action copy. A button's, icon button's, floating action button's or menu item's "
             + "OnClick throws, with the action click; the exception still reaches the app, and Blazor logs it. An "
             + "in-place editor's OnSave returns false or throws, with the action save. A failure that threw has "
-            + "error.type, the exception's full type name, never its message; a refused copy and an in-place "
+            + "error.type, the exception's full type name, never its message, and a PDF viewer's has its error code, "
+            + "such as network; a refused copy and an in-place "
             + "editor's OnSave that returns false have none. A load, a search or a click handler that was canceled "
             + "or replaced isn't counted. Each failure but a refused copy, an OnSave that returned false, a thrown "
             + "click handler or a virtual list's load is also logged as a warning, whether or not the control has a "
@@ -73,9 +75,10 @@ public static class TelemetryCatalog
             + "whether they succeeded or failed.",
             [.. CommonTags, ActionTag, OutcomeTag, ErrorTypeTag],
             "A control with a TelemetryName finishes a call it traces, with the seconds it took and the outcome "
-            + "succeeded or failed, and for a call that threw, error.type, the exception's full type name. The "
+            + "succeeded or failed, and for a call that threw, error.type, the exception's full type name, or for a PDF viewer's document "
+            + "that can't open, its error code. The "
             + "action is load for a data grid's DataProvider, a data grid's, tree view's or tree select's "
-            + "LoadChildren, a virtual list's ItemsProvider or PageProvider, and an async content region's Load; "
+            + "LoadChildren, a virtual list's ItemsProvider or PageProvider, an async content region's Load, and a PDF viewer's document, from opening it until it's ready; "
             + "search for an autocomplete's or a mention input's Search and a rich text editor's MentionSearch; "
             + "upload for a file upload's Upload and a rich text editor's UploadImage; generate for an AI prompt's "
             + "Generate, timed until its response has streamed; extract for a smart paste's Extract; and recognize "
@@ -165,10 +168,11 @@ public static class TelemetryCatalog
         new("confirm", "Confirm a popconfirm."),
         new("copy", "Copy: a copy button's text, a data grid's cells or an AI prompt's response. A copy the browser "
             + "refuses counts in trailblazor.control.failed."),
-        new("delete", "Delete a data grid's row, or mark it deleted in a grid that edits in batches."),
+        new("delete", "Delete a data grid's row, or mark it deleted in a grid that edits in batches, or delete a PDF "
+            + "viewer's region."),
         new("discard_changes", "Discard a data grid's batch of edits."),
         new("dock", "Dock a dock manager's floating or auto-hidden panel again."),
-        new("draw", "Draw a stroke on a signature pad."),
+        new("draw", "Draw a stroke on a signature pad, or a region on a PDF viewer's page."),
         new("draw_instead", "Switch a signature pad from typing back to drawing."),
         new("edit", "Start editing a data grid's row or an in-place editor."),
         new("enter_full_screen", "Open a signature pad's full-screen dialog."),
@@ -195,16 +199,16 @@ public static class TelemetryCatalog
         new("hide", "Hide a data grid's column or a chart's series."),
         new("ignore_busy", "Press a button that ignores the click because it is busy."),
         new("insert", "Insert an AI prompt's response, or use an insert divider."),
-        new("load", "A data grid's, tree view's, tree select's, virtual list's or async content's load: timed, "
-            + "traced, and counted when it fails."),
+        new("load", "A data grid's, tree view's, tree select's, virtual list's, async content's or PDF viewer's load: "
+            + "timed, traced, and counted when it fails."),
         new("maximize", "Maximize a dialog or a dock manager's panel group."),
         new("minimize", "Minimize a dialog."),
         new("move", "Move an item: a sortable's item, a kanban card, a tree item, a data grid's row, a transfer list's "
-            + "item or a dock manager's panel."),
+            + "item, a dock manager's panel or a PDF viewer's region."),
         new("move_window", "Move a dock manager's floating window."),
-        new("open", "Open an app shell's drawer or an inline AI prompt."),
+        new("open", "Open an app shell's drawer, an inline AI prompt or a PDF viewer's document."),
         new("open_detail", "Open a data grid row's detail."),
-        new("page", "Go to another page of a data grid or a pagination."),
+        new("page", "Go to another page of a data grid, a pagination or a PDF viewer's document."),
         new("paste", "Paste into a data grid, or press a smart paste."),
         new("pick", "Choose a carousel's slide from its picker."),
         new("pin", "Pin or unpin a data grid's column."),
@@ -220,7 +224,8 @@ public static class TelemetryCatalog
         new("remove", "Remove a chip, a tag, a chosen option or a query builder's condition or group."),
         new("rename", "Rename a tree item."),
         new("reorder", "Reorder a data grid's columns."),
-        new("resize", "Resize a data grid's column, a splitter's pane or a dock manager's panels."),
+        new("resize", "Resize a data grid's column, a splitter's pane, a dock manager's panels or a PDF viewer's "
+            + "region."),
         new("resize_auto_hidden", "Resize a dock manager's auto-hidden panel."),
         new("resize_window", "Resize a dock manager's floating window."),
         new("restore", "Restore a dialog, or a dock manager's panel groups after one filled the dock."),
@@ -250,7 +255,7 @@ public static class TelemetryCatalog
         new("undo_delete", "Restore a data grid's deleted row."),
         new("upload", "A file upload's Upload or a rich text editor's UploadImage: timed, traced, and counted when "
             + "it fails."),
-        new("zoom", "Zoom a chart, a viewport or a lightbox's image."),
+        new("zoom", "Zoom a chart, a viewport, a lightbox's image or a PDF viewer's pages."),
     ];
 
     // Whether a pointer or the keyboard made a choice.
@@ -317,5 +322,9 @@ public static class TelemetryCatalog
             + "clipboard."),
         new(47601, "SmartPasteFillFailed", "Warning", "A smart paste couldn't fill the form."),
         new(47700, "SpeechNotRecognized", "Warning", "A speech to text couldn't recognize a recording."),
+        new(49900, "UrlLoadedWhole", "Warning", "A PDF viewer loaded a large document from a URL whole, because the "
+            + "server didn't offer range requests."),
+        new(49901, "StreamLoadedWhole", "Warning", "A PDF viewer loaded a large stream source whole, because its "
+            + "stream can't seek."),
     ];
 }

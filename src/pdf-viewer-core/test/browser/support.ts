@@ -9,7 +9,7 @@ import type { Rect } from "../../src/geometry.js";
 import type { PdfViewerElement } from "../../src/viewer-element.js";
 import type { ViewerOptions, ZoomSetting } from "../../src/viewer-options.js";
 
-const fixturesDirectory =
+export const fixturesDirectory =
   join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "tests", "PdfViewerFixtures");
 
 export const manifest =

@@ -78,6 +78,7 @@ static Trailblazor.PdfViewer.PdfSearchOptions.operator ==(Trailblazor.PdfViewer.
 static Trailblazor.PdfViewer.PdfSearchResult.operator !=(Trailblazor.PdfViewer.PdfSearchResult? left, Trailblazor.PdfViewer.PdfSearchResult? right) -> bool
 static Trailblazor.PdfViewer.PdfSearchResult.operator ==(Trailblazor.PdfViewer.PdfSearchResult? left, Trailblazor.PdfViewer.PdfSearchResult? right) -> bool
 static Trailblazor.PdfViewer.PdfSource.FromFileInput(Microsoft.AspNetCore.Components.ElementReference fileInput) -> Trailblazor.PdfViewer.PdfSource!
+static Trailblazor.PdfViewer.PdfSource.FromStream(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.IO.Stream!>!>! openStream) -> Trailblazor.PdfViewer.PdfSource!
 static Trailblazor.PdfViewer.PdfSource.FromUrl(string! url, System.Collections.Generic.IReadOnlyDictionary<string!, string!>? headers = null, bool withCredentials = false) -> Trailblazor.PdfViewer.PdfSource!
 static Trailblazor.PdfViewer.PdfSource.implicit operator Trailblazor.PdfViewer.PdfSource?(string? url) -> Trailblazor.PdfViewer.PdfSource?
 static Trailblazor.PdfViewer.PdfViewerOptions.operator !=(Trailblazor.PdfViewer.PdfViewerOptions? left, Trailblazor.PdfViewer.PdfViewerOptions? right) -> bool
@@ -434,6 +435,8 @@ Trailblazor.PdfViewer.TbPdfViewer.ShowToolbar.get -> bool
 Trailblazor.PdfViewer.TbPdfViewer.ShowToolbar.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.Source.get -> Trailblazor.PdfViewer.PdfSource?
 Trailblazor.PdfViewer.TbPdfViewer.Source.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.TelemetryName.get -> string?
+Trailblazor.PdfViewer.TbPdfViewer.TelemetryName.set -> void
 Trailblazor.PdfViewer.TbPdfViewer.TbPdfViewer() -> void
 ~override Trailblazor.PdfViewer.PageRect.Equals(object obj) -> bool
 ~override Trailblazor.PdfViewer.PageRect.ToString() -> string

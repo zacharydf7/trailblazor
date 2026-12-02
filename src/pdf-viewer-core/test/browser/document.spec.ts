@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import type { PdfViewerElement } from "../../src/viewer-element.js";
-import { expectRectsClose, fixtureUrl, manifest, openViewer, Viewer } from "./support.js";
+import { expectRectsClose, fixturesDirectory, fixtureUrl, manifest, openViewer, Viewer } from "./support.js";
 
 test("open_ShouldUseRealWorkerAndReportPageCount_WhenGivenValidDocument", async ({ page }) => {
   const viewer = new Viewer(page);
@@ -11,7 +13,7 @@ test("open_ShouldUseRealWorkerAndReportPageCount_WhenGivenValidDocument", async 
   await viewer.open("letter");
 
   await expect(viewer.host).toHaveAttribute("data-page-count", "3");
-  expect(await events()).toEqual([{ pageCount: 3, pageLabels: null }]);
+  expect(await events()).toEqual([{ pageCount: 3, pageLabels: null, loadedWholeSize: null }]);
 });
 
 test("open_ShouldReportPageLabels_WhenDocumentDefinesThem", async ({ page }) => {
@@ -21,7 +23,7 @@ test("open_ShouldReportPageLabels_WhenDocumentDefinesThem", async ({ page }) => 
 
   await viewer.open("page-labels");
 
-  expect(await events()).toEqual([{ pageCount: 3, pageLabels: ["i", "ii", "iii"] }]);
+  expect(await events()).toEqual([{ pageCount: 3, pageLabels: ["i", "ii", "iii"], loadedWholeSize: null }]);
 });
 
 test("getPageInfo_ShouldReportUnrotatedSizeAndRotation_WhenPageIsNotDisplayed", async ({ page }) => {
@@ -140,6 +142,44 @@ test("open_ShouldUseRangeRequests_WhenServerSupportsThem", async ({ page }) => {
   expect(statuses).toContain(206);
 });
 
+test("open_ShouldReportNoWholeLoad_WhenServerOffersRanges", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+  const events = await viewer.recordEvents("tb-pdf-document-loaded");
+
+  await viewer.open("range-large");
+  await viewer.open("thousand-pages");
+
+  expect((await events()).map((event) => event.loadedWholeSize)).toEqual([null, null]);
+});
+
+test("open_ShouldReportNoWholeLoad_WhenSourceIsDataUrl", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+  const events = await viewer.recordEvents("tb-pdf-document-loaded");
+  const data = readFileSync(join(fixturesDirectory, "range-large.pdf")).toString("base64");
+
+  await viewer.host.evaluate((host: PdfViewerElement, url) => host.open({ kind: "url", url }),
+    `data:application/pdf;base64,${data}`);
+
+  await expect.poll(async () => (await events()).map((event) => event.loadedWholeSize)).toEqual([null]);
+});
+
+test("open_ShouldReportDocumentsSize_WhenServerOffersNoRanges", async ({ page }) => {
+  const viewer = new Viewer(page);
+  await viewer.goto();
+  const events = await viewer.recordEvents("tb-pdf-document-loaded");
+  await page.route("**/range-large.pdf", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), "accept-ranges": "none" } });
+  });
+
+  await viewer.open("range-large");
+
+  const size = statSync(join(fixturesDirectory, "range-large.pdf")).size;
+  expect((await events()).map((event) => event.loadedWholeSize)).toEqual([size]);
+});
+
 test("open_ShouldReportInvalidPdf_WhenGivenNonPdfData", async ({ page }) => {
   const viewer = new Viewer(page);
   await viewer.goto();
@@ -194,7 +234,7 @@ test("open_ShouldKeepOnlyLatestDocument_WhenCalledRapidly", async ({ page }) => 
   await expect(viewer.host).toHaveAttribute("data-page-count", "3");
   await expect(viewer.pageElement(1)).toHaveAttribute("data-page-width", "612");
   await viewer.waitForPage();
-  expect(await events()).toEqual([{ pageCount: 3, pageLabels: null }]);
+  expect(await events()).toEqual([{ pageCount: 3, pageLabels: null, loadedWholeSize: null }]);
 });
 
 test("open_ShouldStartAtFirstPageWithNoRegions_WhenReplacingDocumentWithShorterOne", async ({ page }) => {

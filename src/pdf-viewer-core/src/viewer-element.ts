@@ -322,7 +322,8 @@ export class PdfViewerElement extends HTMLElement {
     try {
       this.#setDocumentState("ready");
       const navigation = this.#navigation;
-      this.#emit("tb-pdf-document-loaded", { pageCount: session.pageCount, pageLabels: session.pageLabels });
+      this.#emit("tb-pdf-document-loaded",
+        { pageCount: session.pageCount, pageLabels: session.pageLabels, loadedWholeSize: session.loadedWholeSize });
       // A listener may already have navigated or closed the document, and that has to win.
       if (session === this.#session && navigation === this.#navigation) {
         await this.#showPage(session, firstPage, previousPage);

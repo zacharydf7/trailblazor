@@ -102,7 +102,7 @@ public static class GuideCatalog
             "See which features people use and which they never touch, in the dashboard you already have.")
         {
             Api = [typeof(TelemetrySettings), typeof(ITelemetryTags), typeof(ITelemetryFilter),
-                typeof(TelemetryCatalogEntryAttribute)],
+                typeof(TelemetryCatalogEntryAttribute), typeof(ControlTelemetry), typeof(TelemetryCall)],
         },
         new("recipes/filter-and-grid", "A filter bar with a data grid",
             "Narrow a long list from a server, with fields above a grid that loads a page at a time."),

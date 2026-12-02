@@ -17,9 +17,13 @@ public partial class BehaviorChecklistTests
     [Fact]
     public void BehaviorChecklists_ShouldMatchTheComponents_WhenCalled()
     {
-        var names = Checklists().Select(Path.GetFileNameWithoutExtension);
+        var names = Checklists().Select(Path.GetFileNameWithoutExtension).ToList();
+        var pages = ExampleCatalog.All.Select(example => example.Name).ToList();
+        // A checklist is written before its component is built, so a component still on the roadmap may have one.
+        var upcoming = UpcomingCatalog.All.Select(component => component.Title.ToLowerInvariant().Replace(' ', '-'));
 
-        Assert.Equal(ExampleCatalog.All.Select(example => example.Name).Order(), names.Order());
+        Assert.Empty(pages.Except(names));
+        Assert.Empty(names.Except(pages).Except(upcoming));
     }
 
     [Fact]
@@ -56,6 +60,20 @@ public partial class BehaviorChecklistTests
     }
 
     [Fact]
+    public void BehaviorChecklists_ShouldNameScriptTestsThatExist_WhenCalled()
+    {
+        var suites = Directory.GetFiles(Path.Combine(Repository.Root, "src", "pdf-viewer-core", "test"), "*.ts",
+            SearchOption.AllDirectories).ToDictionary(file => Path.GetFileName(file)!, File.ReadAllText);
+
+        var missing = Items("- [x]").SelectMany(item => NamedScriptTest().Matches(item.Line)
+            .Where(match => !suites.TryGetValue(match.Groups["file"].Value, out var text)
+                || !text.Contains($"(\"{match.Groups["name"].Value}\"", StringComparison.Ordinal))
+            .Select(match => $"{item.File}: {match.Value}"));
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
     public void BehaviorChecklists_ShouldNameSourceFilesThatExist_WhenCalled()
     {
         var names = Directory.GetFiles(Path.Combine(Repository.Root, "src"), "*", SearchOption.AllDirectories)
@@ -71,12 +89,16 @@ public partial class BehaviorChecklistTests
     [GeneratedRegex(@"(#\d+|UNCONFIRMED)\s*$")]
     private static partial Regex OpenItemReason();
 
-    [GeneratedRegex(@"`(\w+Tests?\.\w+|[\w.-]+\.(js|razor|cs|css))`$")]
+    [GeneratedRegex(@"`(\w+Tests?\.\w+|[\w.-]+\.(js|ts|razor|cs|css)|[\w-]+\.(spec|test)\.ts \w+)`$")]
     private static partial Regex NamedEvidenceAtTheEnd();
 
     [GeneratedRegex(@"`(?<class>\w+Tests?)\.(?<method>\w+)`")]
     private static partial Regex NamedTest();
 
-    [GeneratedRegex(@"`(?<file>[\w.-]+\.(?:js|razor|cs|css))`")]
+    [GeneratedRegex(@"`(?<file>[\w.-]+\.(?:js|ts|razor|cs|css))`")]
     private static partial Regex NamedSource();
+
+    // A test in the PDF viewer script's own suites, named with its file, such as `regions.spec.ts drawRect_...`.
+    [GeneratedRegex(@"`(?<file>[\w-]+\.(?:spec|test)\.ts) (?<name>\w+)`")]
+    private static partial Regex NamedScriptTest();
 }

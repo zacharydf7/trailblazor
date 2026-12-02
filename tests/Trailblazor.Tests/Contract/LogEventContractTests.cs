@@ -10,6 +10,9 @@ namespace Trailblazor.Tests.Contract;
 // the range the telemetry guide documents and listed in its table.
 public partial class LogEventContractTests
 {
+    // The PDF viewer's block, from 49900, is checked by its own tests, since its log class is internal to it.
+    private const int FirstPdfViewerLogEventId = 49900;
+
     private static readonly List<LoggerMessageAttribute> Messages = [.. typeof(TrailblazorLog)
         .GetMethods(BindingFlags.Public | BindingFlags.Static)
         .Select(method => method.GetCustomAttribute<LoggerMessageAttribute>()).OfType<LoggerMessageAttribute>()];
@@ -32,7 +35,8 @@ public partial class LogEventContractTests
             .Select(pair => (pair.Item1.EventId, pair.Item1.EventName ?? pair.Name, pair.Item1.Level.ToString()))
             .OrderBy(message => message.EventId);
 
-        Assert.Equal(TelemetryCatalog.LogEvents.Select(entry => (entry.Id, entry.Name, entry.Level)), methods);
+        Assert.Equal(TelemetryCatalog.LogEvents.Where(entry => entry.Id < FirstPdfViewerLogEventId)
+            .Select(entry => (entry.Id, entry.Name, entry.Level)), methods);
     }
 
     [Fact]

@@ -39,6 +39,7 @@ src/
   Trailblazor.Icons.Material/  Google's Material Symbols as icons for TbIcon (paths under Apache 2.0)
   Trailblazor.Localization/  translations of the built-in strings and CLDR plural rules: AddTrailblazorLocalization()
   Trailblazor.PdfViewer/     TbPdfViewer, a side package with pdf.js (Apache 2.0) and its built script
+  Trailblazor.PdfViewer.Server/  the endpoint that serves PdfSource.FromStream documents: MapPdfViewerStreams()
   Trailblazor.PdfViewer.Testing/  a fake PDF viewer for bUnit tests of apps that use TbPdfViewer
   Trailblazor.PdfViewer.Testing.Playwright/  Playwright helpers that drive TbPdfViewer through its test contract
   pdf-viewer-core/           the PDF viewer's TypeScript, built with esbuild into Trailblazor.PdfViewer

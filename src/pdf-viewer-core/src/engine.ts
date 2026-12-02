@@ -73,6 +73,11 @@ export interface EngineDocument {
   readonly pageCount: number;
   /** Each page's label in page order, or null if the document defines none. */
   readonly pageLabels: readonly string[] | null;
+  /**
+   * The size of an http or https URL source over 256 KB that loaded whole because the server didn't offer range
+   * requests. Null for any other source, and for one that loaded only what it needed.
+   */
+  readonly loadedWholeSize: number | null;
   getPage(pageNumber: number): Promise<EnginePage>;
   /** The original document's bytes. For a URL source, this fetches whatever hasn't been fetched yet. */
   getData(): Promise<Uint8Array>;
@@ -80,6 +85,11 @@ export interface EngineDocument {
 }
 
 const textCacheSize = 16;
+/**
+ * pdf.js fetches a document in 64 KB ranges, and opening one of four ranges or fewer can fetch them all, so only a larger
+ * document that loaded whole shows that the server offered no ranges.
+ */
+const smallestWholeLoadReported = 4 * 65536;
 const assetsUrl = new URL("./pdfjs/", import.meta.url).href;
 let pdfJsPromise: Promise<PdfJs> | undefined;
 
@@ -113,6 +123,12 @@ export async function openDocument(source: DocumentSource): Promise<EngineDocume
     standardFontDataUrl: `${assetsUrl}standard_fonts/`,
   });
 
+  // pdf.js reports progress with the document's whole size once it has all of it, which for a URL source loaded in
+  // ranges happens only after every part has been read.
+  let progress = { loaded: 0, total: 0 };
+  task.onProgress = ({ loaded, total }: { loaded: number; total: number }) => {
+    progress = { loaded, total };
+  };
   let document: PDFDocumentProxy;
   let pageLabels: readonly string[] | null;
   try {
@@ -127,9 +143,13 @@ export async function openDocument(source: DocumentSource): Promise<EngineDocume
   const textCache = new Map<number, Promise<TextContent>>();
   // pdf.js gives every caller the same object for a page, so freeing a page's resources has to wait for its last user.
   const pageUsers = new UseCounter<number>();
+  // Only a web server can offer ranges; a data: or blob: URL always loads whole.
+  const loadedWhole = source.kind === "url" && /^https?:$/.test(new URL(source.url, window.location.href).protocol)
+    && progress.total > smallestWholeLoadReported && progress.loaded >= progress.total;
   return {
     pageCount: document.numPages,
     pageLabels,
+    loadedWholeSize: loadedWhole ? progress.total : null,
     async getPage(pageNumber) {
       const page = await document.getPage(pageNumber);
       return wrapPage(pdfJs, page, textCache, pageUsers.acquire(pageNumber, () => page.cleanup()));

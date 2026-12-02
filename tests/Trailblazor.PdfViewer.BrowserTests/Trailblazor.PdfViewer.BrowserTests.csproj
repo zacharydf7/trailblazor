@@ -20,6 +20,7 @@
     <Compile Include="..\PdfViewerContract\*.cs" Link="Contract\%(Filename)%(Extension)" />
     <!-- The browser list the library's own browser tests read from TRAILBLAZOR_BROWSERS. -->
     <Compile Include="..\Trailblazor.BrowserTests\AllBrowsers.cs" Link="AllBrowsers.cs" />
+    <Compile Include="..\Trailblazor.BrowserTests\PolicyIssueWatch.cs" Link="PolicyIssueWatch.cs" />
     <None Include="..\PdfViewerFixtures\*.pdf" Link="documents\%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

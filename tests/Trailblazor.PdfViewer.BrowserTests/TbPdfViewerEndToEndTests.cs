@@ -12,6 +12,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     /// <summary>A rectangle inside the page of every fixture these tests open.</summary>
     private static readonly PageRect Drawn = new(120, 160, 180, 160);
     private readonly List<string> _consoleProblems = [];
+    private readonly PolicyWatch _policy = new();
     private IBrowserContext? _context;
     private IPage _page = default!;
     private TbPdfViewerLocator _viewer = default!;
@@ -21,9 +22,16 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         var viewport = new ViewportSize { Width = 1280, Height = 900 };
         var engine = await app.BrowserAsync(browser);
         _context = await engine.NewContextAsync(new() { BaseURL = app.BaseUrl, ViewportSize = viewport });
+        _policy.Watch(_context, browser);
         var page = await _context.NewPageAsync();
         page.Console += (_, message) =>
         {
+            // Under the strict policy, Firefox reports an inline style that Blazor's own script adds.
+            if (message.Text.Contains("Content-Security-Policy", StringComparison.Ordinal)
+                && message.Text.Contains("/_framework/blazor.web.js", StringComparison.Ordinal))
+            {
+                return;
+            }
             if (message.Type == "error" || message.Text.Contains("fake worker", StringComparison.Ordinal))
             {
                 _consoleProblems.Add(message.Text);
@@ -40,6 +48,7 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         {
             await _context.DisposeAsync();
         }
+        await _policy.AssertNoneAsync();
     }
 
     private async Task OpenAsync(string document = "documents/letter.pdf", int page = 1)
@@ -243,6 +252,50 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
         var fileSize = new FileInfo(Path.Combine(DocumentsDirectory, "range-large.pdf")).Length;
         var fetched = Interlocked.Read(ref transferred);
         Assert.True(fetched < fileSize, $"Fetched {fetched} of {fileSize} bytes for one page.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task StreamSource_ShouldLoadInRangesWithNoPdfBytesOnTheCircuit_WhenServedByTheEndpoint(string browser)
+    {
+        await StartAsync(browser);
+        var statuses = new List<int>();
+        var transferred = 0L;
+        _page.Response += (_, response) =>
+        {
+            if (response.Url.Contains("/_trailblazor/pdf-viewer/streams/", StringComparison.Ordinal))
+            {
+                statuses.Add(response.Status);
+                if (response.Headers.TryGetValue("content-length", out var length) && response.Status == 206)
+                {
+                    Interlocked.Add(ref transferred, long.Parse(length));
+                }
+            }
+        };
+        var circuitBytes = 0L;
+        var sawPdfHeader = false;
+        _page.WebSocket += (_, socket) =>
+        {
+            void Inspect(IWebSocketFrame frame)
+            {
+                var text = frame.Text ?? Encoding.Latin1.GetString(frame.Binary ?? []);
+                Interlocked.Add(ref circuitBytes, text.Length);
+                sawPdfHeader |= text.Contains("%PDF", StringComparison.Ordinal);
+            }
+            socket.FrameSent += (_, frame) => Inspect(frame);
+            socket.FrameReceived += (_, frame) => Inspect(frame);
+        };
+
+        await _page.GotoAsync("/?stream=range-large.pdf");
+        await _viewer.WaitForReadyAsync();
+
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-page-count", "40");
+        var fileSize = new FileInfo(Path.Combine(DocumentsDirectory, "range-large.pdf")).Length;
+        Assert.Contains(206, statuses);
+        var fetched = Interlocked.Read(ref transferred);
+        Assert.True(fetched < fileSize, $"Fetched {fetched} of {fileSize} bytes for one page.");
+        Assert.False(sawPdfHeader);
+        var carried = Interlocked.Read(ref circuitBytes);
+        Assert.True(carried < fileSize / 4, $"Circuit carried {carried} bytes.");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

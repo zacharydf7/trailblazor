@@ -3,7 +3,11 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using Microsoft.JSInterop;
+using Trailblazor.PdfViewer.Server;
+using Trailblazor.Testing;
 
 namespace Trailblazor.PdfViewer.Tests;
 
@@ -145,6 +149,7 @@ public class TbPdfViewerTests : BunitContext
     {
         // Strict mode fails any JavaScript call a test didn't plan for.
         JSInterop.Mode = JSRuntimeMode.Strict;
+        this.AddTrailblazor();
         _module = JSInterop.SetupModule(ModulePath);
         _bridge = _module.SetupModule("attach", _ => true);
         _bridge.SetupVoid(_ => true).SetVoidResult();
@@ -300,6 +305,130 @@ public class TbPdfViewerTests : BunitContext
         viewer.Render(parameters => parameters.Add(component => component.Source, "/b.pdf"));
 
         Assert.Equal(["open", "open"], BridgeCalls);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Server")]
+    public void TbPdfViewer_ShouldLinkToTheDocument_WhenThePageIsStatic(string? prerenderedFor)
+    {
+        SetRendererInfo(new RendererInfo(prerenderedFor ?? "Static", isInteractive: false));
+
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, "/files/a.pdf"));
+
+        var link = viewer.Find("a[data-part=fallback]");
+        Assert.Equal(("/files/a.pdf", "Open the PDF"), (link.GetAttribute("href"), link.TextContent));
+        Assert.Empty(viewer.FindAll("[role=toolbar]"));
+    }
+
+    [Fact]
+    public void TbPdfViewer_ShouldShowNoLink_WhenInteractive()
+    {
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, "/files/a.pdf"));
+
+        Assert.Empty(viewer.FindAll("[data-part=fallback]"));
+    }
+
+    [Theory]
+    [InlineData("https://example.com/a.pdf")]
+    [InlineData("a.pdf?name=b:c")]
+    public void TbPdfViewer_ShouldLinkToTheDocument_WhenTheStaticSourceIsAWebUrl(string url)
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, url));
+
+        Assert.Equal(url, viewer.Find("a[data-part=fallback]").GetAttribute("href"));
+    }
+
+    [Theory]
+    [InlineData("data:application/pdf;base64,JVBERi0xLjcK")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData(" javascript:alert(1)")]
+    public void TbPdfViewer_ShouldShowNoLink_WhenTheStaticSourceHasAnotherScheme(string url)
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, url));
+
+        Assert.Empty(viewer.FindAll("[data-part=fallback]"));
+    }
+
+    [Fact]
+    public void TbPdfViewer_ShouldShowNoLink_WhenTheStaticSourceIsALocalFile()
+    {
+        SetRendererInfo(new RendererInfo("Static", isInteractive: false));
+
+        var viewer = Render<TbPdfViewer>(parameters => parameters
+            .Add(component => component.Source, PdfSource.FromFileInput(new ElementReference("input"))));
+
+        Assert.Empty(viewer.FindAll("[data-part=fallback]"));
+    }
+
+    [Fact]
+    public void TbPdfViewer_ShouldThrowNamingTheEndpoint_WhenGivenAStreamSourceWithoutIt()
+    {
+        var source = PdfSource.FromStream(_ => Task.FromResult<Stream>(new MemoryStream()));
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, source)));
+
+        Assert.Contains("MapPdfViewerStreams", exception.Message);
+    }
+
+    [Fact]
+    public async Task DocumentLoaded_ShouldLogAWarningWithoutTheQuery_WhenTheBrowserLoadedTheWholeFile()
+    {
+        var logs = new FakeLogCollector();
+        Services.AddSingleton<ILogger<TbPdfViewer>>(new FakeLogger<TbPdfViewer>(logs));
+        var viewer = Render<TbPdfViewer>(parameters =>
+            parameters.Add(component => component.Source, "/files/a.pdf?token=secret"));
+
+        await viewer.InvokeAsync(() =>
+            Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(3, 1, LoadedWholeSize: 400_000)));
+
+        var warning = Assert.Single(logs.GetSnapshot());
+        Assert.Equal((LogLevel.Warning, 49900), (warning.Level, warning.Id.Id));
+        Assert.Contains("all 400000 bytes of /files/a.pdf before", warning.Message);
+        Assert.DoesNotContain("secret", warning.Message);
+    }
+
+    [Fact]
+    public async Task DocumentLoaded_ShouldLogThatTheStreamCantSeek_WhenAStreamSourceLoadedWhole()
+    {
+        var logs = new FakeLogCollector();
+        Services.AddSingleton<ILogger<TbPdfViewer>>(new FakeLogger<TbPdfViewer>(logs));
+        Services.AddPdfViewerStreams();
+        var source = PdfSource.FromStream(_ => Task.FromResult<Stream>(new MemoryStream()));
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, source));
+
+        await viewer.InvokeAsync(() =>
+            Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(3, 1, LoadedWholeSize: 400_000)));
+
+        var warning = Assert.Single(logs.GetSnapshot());
+        Assert.Equal(49901, warning.Id.Id);
+        Assert.Contains("can't seek", warning.Message);
+    }
+
+    [Fact]
+    public async Task DocumentLoaded_ShouldLogNothing_WhenTheBrowserLoadedInRanges()
+    {
+        var logs = new FakeLogCollector();
+        Services.AddSingleton<ILogger<TbPdfViewer>>(new FakeLogger<TbPdfViewer>(logs));
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, "/files/a.pdf"));
+
+        await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(3, 1)));
+
+        Assert.Empty(logs.GetSnapshot());
+    }
+
+    [Fact]
+    public void DocumentLoadedNotification_ShouldReadTheWholeFilesSize_WhenDeserializedFromBridgeNotification()
+    {
+        var notification = System.Text.Json.JsonSerializer.Deserialize<DocumentLoadedNotification>(
+            """{"pageCount":3,"page":1,"loadedWholeSize":400000}""", InteropJson);
+
+        Assert.Equal(new DocumentLoadedNotification(3, 1, 400_000), notification);
     }
 
     [Fact]

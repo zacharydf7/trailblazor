@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.JSInterop;
 using Trailblazor.PdfViewer.Testing;
+using Trailblazor.Testing;
 
 namespace Trailblazor.PdfViewer.Tests;
 
@@ -13,6 +14,7 @@ public class FakePdfViewerTests : BunitContext
 
     public FakePdfViewerTests()
     {
+        this.AddTrailblazor();
         _viewers = Services.AddFakePdfViewers();
     }
 

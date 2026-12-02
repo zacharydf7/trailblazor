@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Trailblazor.PdfViewer.Contract;
 using Trailblazor.PdfViewer.TestHost.Components;
 using Trailblazor.PdfViewer.Testing;
+using Trailblazor.Testing;
 
 namespace Trailblazor.PdfViewer.Tests;
 
@@ -20,6 +21,7 @@ public class ViewerContractTests : BunitContext, IViewerDriver
 
     public ViewerContractTests()
     {
+        this.AddTrailblazor();
         _viewers = Services.AddFakePdfViewers();
     }
 

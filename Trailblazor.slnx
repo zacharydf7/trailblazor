@@ -9,6 +9,7 @@
     <Project Path="src/Trailblazor.Icons.Material/Trailblazor.Icons.Material.csproj" />
     <Project Path="src/Trailblazor.Localization/Trailblazor.Localization.csproj" />
     <Project Path="src/Trailblazor.PdfViewer/Trailblazor.PdfViewer.csproj" />
+    <Project Path="src/Trailblazor.PdfViewer.Server/Trailblazor.PdfViewer.Server.csproj" />
     <Project Path="src/Trailblazor.PdfViewer.Testing/Trailblazor.PdfViewer.Testing.csproj" />
     <Project Path="src/Trailblazor.PdfViewer.Testing.Playwright/Trailblazor.PdfViewer.Testing.Playwright.csproj" />
     <Project Path="src/Trailblazor.Primitives/Trailblazor.Primitives.csproj" />

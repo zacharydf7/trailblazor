@@ -495,8 +495,12 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
   `tests/Trailblazor.PdfViewer.BrowserTests`, run without retries, and CI's `rerun-failed.sh` leaves them alone.
 - The DOM hooks, element methods and events are the test contract in `docs/pdf-viewer/test-contract.md`; a change to
   one updates it, `testing.md` where the kit changes, and the CHANGELOG.
-- Until #814, the viewer is outside the Definition of done's script, driver, telemetry and behavior-checklist rules
-  and their contract tests.
+- `TRAILBLAZOR_CSP=strict` sends the library's strict policy plus `worker-src 'self'`. CI's weekly run uses it in
+  Chromium, where `PolicyWatch` fails a test on any violation.
+- The viewer counts itself with a `TelemetryName`, and `BehaviorChecklistTests` checks its checklist,
+  `docs/behavior/pdf-viewer.md`. The telemetry contract tests don't scan the viewer, so its actions and log events go
+  into `TelemetryCatalog` by hand. Until #814 is done, it's outside the Definition of done's script and
+  driver rules and their contract tests.
 
 ## Releasing
 

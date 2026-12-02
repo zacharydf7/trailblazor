@@ -98,6 +98,16 @@ jobs:
         env:
           TRAILBLAZOR_BROWSERS: chromium
           TRAILBLAZOR_CSP: strict
+      # The PDF viewer's browser tests run under the same policy, plus the worker-src 'self' the viewer needs.
+      # Like their other runs, they have no retries.
+      - if: >-
+          ${{ !cancelled() && steps.tests.conclusion != 'skipped'
+          && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        timeout-minutes: 30
+        run: dotnet test --configuration Release --no-build --project tests/Trailblazor.PdfViewer.BrowserTests
+        env:
+          TRAILBLAZOR_BROWSERS: chromium
+          TRAILBLAZOR_CSP: strict
       # On a run started by hand, the example layout checks run again in Chromium and save a screenshot of every
       # component page, published for a person to look through. Each run's screenshots take a few hundred megabytes, so
       # pushes leave them out.

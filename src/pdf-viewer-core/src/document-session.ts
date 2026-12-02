@@ -26,6 +26,11 @@ export class DocumentSession {
     return this.#document.pageLabels;
   }
 
+  /** The size of a URL source that loaded whole because the server didn't offer range requests, or null. */
+  get loadedWholeSize(): number | null {
+    return this.#document.loadedWholeSize;
+  }
+
   async getPage(pageNumber: number): Promise<EnginePage> {
     const page = await this.#document.getPage(pageNumber);
     this.#shapes.set(pageNumber, { ...page.cssSize(1, 0), rotation: page.geometry(0).rotation });

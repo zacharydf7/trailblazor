@@ -60,8 +60,12 @@ internal sealed record RegionDrawnNotification(PdfRegion Region);
 /// </summary>
 internal sealed record RegionBatch(IReadOnlyList<PdfRegion> Upsert, IReadOnlyList<string> Remove, long BasedOn);
 
-/// <summary>The document opened. <paramref name="Page"/> is the page the viewer shows first.</summary>
-internal sealed record DocumentLoadedNotification(int PageCount, int Page);
+/// <summary>
+/// The document opened. <paramref name="Page"/> is the page the viewer shows first. <paramref name="LoadedWholeSize"/>
+/// is the size in bytes of a document from a URL that the browser loaded whole, though it's large enough for range
+/// requests, because the server didn't offer them; it's null otherwise.
+/// </summary>
+internal sealed record DocumentLoadedNotification(int PageCount, int Page, long? LoadedWholeSize = null);
 
 /// <summary>
 /// Which notifications .NET has handlers for. Each one sent costs a message over the circuit. With
