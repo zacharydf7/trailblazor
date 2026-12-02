@@ -12,8 +12,8 @@ flaw, and a run tries the latest pdf.js release once a month. This page is for t
 
 `src/pdf-viewer-core/test/browser/render-goldens.spec.ts` takes a screenshot of every page of the fixtures in
 `tests/PdfViewerFixtures` and compares it with that page's golden in `render-goldens.spec.ts-snapshots`, one per
-browser, named `<fixture>-<page>-<browser>-linux.png`. Only `range-large`'s first page has one, since its pages are
-alike, and `encrypted-user` has none, since it needs a password.
+browser, named `<fixture>-<page>-<browser>-linux.png`. Only the first page of `range-large` and of `thousand-pages`
+has one, since their pages are alike, and `encrypted-user` has none, since it needs a password.
 
 **Where they run.** In Playwright Test, and only where both `CI` and `PDF_GOLDENS` are set: the goldens come from CI's
 Ubuntu 24.04 runner, and other machines draw text with other fonts and rasterizers, so a local run skips them.
