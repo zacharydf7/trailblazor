@@ -1987,6 +1987,7 @@ public static class ExampleCatalog
                 "Use it beside a number to show how the number got there, such as hikers a day this week next to "
                     + "the week's total.",
                 "Use one in each row of a table to compare how several things changed.",
+                "Use one in a [statistic](components/statistic)'s `Trend` to show how a dashboard's figure got there.",
             ],
             WhenNotToUse =
             [
@@ -1995,7 +1996,7 @@ public static class ExampleCatalog
                 "For how far along one task is, use a [progress bar](components/progress).",
                 "Don't use it alone: without a number or a label beside it, a shape says little.",
             ],
-            Related = ["chart", "pie-chart", "progress", "table"],
+            Related = ["chart", "pie-chart", "statistic", "progress", "table"],
             Sections =
             [
                 new("basic", "Line", "`Values` are the numbers to draw, in order, of any number type. The line puts "
@@ -2092,14 +2093,14 @@ public static class ExampleCatalog
                 "For how far along a task is, use a [progress bar](components/progress).",
                 "For a value over time, use a [chart](components/chart) or a [sparkline](components/sparkline): a "
                     + "gauge shows only the value now.",
-                "For a number with no ends, show the number.",
+                "For a number with no ends, such as a count, use a [statistic](components/statistic).",
                 "To compare several values, use bars in one [chart](components/chart): they compare better than "
                     + "a row of gauges and take less room.",
                 "In a list, a table's cell or a narrow card, or to show a value against a target, use a "
                     + "[linear gauge](components/linear-gauge).",
                 "For a value people set, use a [slider](components/slider).",
             ],
-            Related = ["linear-gauge", "progress", "chart", "sparkline", "slider"],
+            Related = ["linear-gauge", "statistic", "progress", "chart", "sparkline", "slider"],
             Sections =
             [
                 new("basic", "Gauge", "`Value` is drawn along the dial from `Min` to `Max`, 0 and 100 unless you "
@@ -2388,6 +2389,162 @@ public static class ExampleCatalog
             [
                 "With a `TelemetryName`, such as `\"hut-beds\"`, it counts `trailblazor.control.shown` as it first "
                     + "renders. Nothing about it can be used, so it counts nothing else. What it shows is never "
+                    + "recorded.",
+            ],
+        },
+        new("statistic", "Statistic", ExampleCategory.Content,
+            "A headline number for a dashboard, with its label and how much it changed since an earlier period.")
+        {
+            FullWidth = true,
+            WhenToUse =
+            [
+                "Use it for the few numbers at the top of a dashboard or a report, such as hikers this month, each "
+                    + "with how it changed against the period before.",
+                "Use a row of them in cards or surfaces to compare figures at a glance.",
+            ],
+            WhenNotToUse =
+            [
+                "For one value between two ends, such as a tank's level, use a [gauge](components/gauge) or a "
+                    + "[linear gauge](components/linear-gauge).",
+                "For many values, or values people compare over time, use a [chart](components/chart) or a "
+                    + "[table](components/table).",
+                "For a record's details as terms and values, use a [description list](components/description-list).",
+                "For a count on a button or an icon, such as unread messages, use a [badge](components/badge).",
+            ],
+            Related = ["sparkline", "gauge", "card", "skeleton", "description-list"],
+            Sections =
+            [
+                new("basic", "Statistic", "`Label` says what the number is and `Value` is the number, written with "
+                    + "group separators and up to two decimals in the current culture. `Delta` is the change since "
+                    + "an earlier period: a fraction shown as a percent, so 0.12 shows as 12%, with an arrow up or "
+                    + "down. `DeltaLabel` says what it's measured against, and screen readers hear \"up 12% from "
+                    + "last month\".", typeof(StatisticExample)),
+                new("change", "Change and tone", "A rise is in the success tone and a fall in the danger tone. "
+                    + "`HigherIsBetter=\"false\"` swaps them for a figure people want lower, such as rescue calls. "
+                    + "`DeltaFormat` is a .NET number format for the change, such as `N0` for a change in the "
+                    + "value's own units. A change that its format writes as zero shows no arrow and is neutral, "
+                    + "and `DeltaTone` sets the tone itself, here neutral for the snow, which is neither good nor "
+                    + "bad.", typeof(StatisticChangeExample)),
+                new("format", "Format, culture and text", "`Format` is a .NET number format for the value, here "
+                    + "`C0` for whole dollars, and `Culture` the culture both formats write in, here US English "
+                    + "since permits are sold in dollars. `Text` shows text in place of a number, such as a time "
+                    + "that no number format writes. `#,0,K` writes the season's hikers in thousands, and their "
+                    + "long label wraps where the room runs out.", typeof(StatisticFormatExample)),
+                new("start-end", "Before and after the value", "`Start` and `End` hold content before and after "
+                    + "the value, such as an icon or a unit. They are smaller than the value and muted.",
+                    typeof(StatisticStartEndExample)),
+                new("trend", "Trend", "`Trend` holds a picture of how the value got here under the change, such as "
+                    + "a [sparkline](components/sparkline). Name the picture with its `AriaLabel` when its shape "
+                    + "says more than the change does.", typeof(StatisticTrendExample)),
+                new("loading", "Loading", "While `Loading`, skeletons stand in for the value, the change and the "
+                    + "trend, and the statistic keeps its height, so the page doesn't move when the data arrives. "
+                    + "The label stays, and a line for the change shows when there is a `Delta` or a `DeltaLabel`. "
+                    + "Turn the switch off to see the loaded figure.", typeof(StatisticLoadingExample)),
+                new("empty", "No value", "A null `Value`, or one that isn't finite, shows a dash, which screen "
+                    + "readers hear as \"Not set\", without `Start` and `End`. `Labels.NoValue` rewords it, as the "
+                    + "second statistic does.", typeof(StatisticEmptyExample)),
+                new("dashboard", "On a dashboard", "Three figures in outlined surfaces, each with a sparkline, for "
+                    + "the period the toggle group chooses. Fewer rescue calls is good news, so their fall is "
+                    + "green. The sparklines have no `AriaLabel`, since the change says which way each figure went.",
+                    typeof(StatisticDashboardExample)),
+            ],
+            Api = [typeof(TbStatistic), typeof(StatisticLabels)],
+            Anatomy = """
+                <TbStatistic Label="…" Value="…" Format="…" Delta="…" DeltaLabel="…">
+                    <Start>…</Start>
+                    <End>…</End>
+                    <Trend>…</Trend>
+                </TbStatistic>
+                """,
+            NoPattern = "A statistic is text that screen readers read in order, so no widget pattern fits; it is a "
+                + "description list with its label as the term.",
+            Labeling =
+            [
+                "The `Label` is the list's term, so screen readers hear it before the value and the change. It is "
+                    + "required, and a statistic without one throws when it renders.",
+                "Content in `Start` and `End` is read with the value, so give an icon there no name of its own "
+                    + "unless it adds meaning.",
+            ],
+            Announcements =
+            [
+                "In reading order: the label, then the value, then the change in words with its `DeltaLabel`, such "
+                    + "as \"Hikers this month, 12,480, up 12% from last month\". The arrow isn't read.",
+                "The words come from the `Statistic.Up` (\"up {0} {1}\"), `Statistic.Down` (\"down {0} {1}\") and "
+                    + "`Statistic.NoChange` (\"no change {1}\") strings, where `{0}` is the change and `{1}` the "
+                    + "`DeltaLabel`, so a language can put the label where it reads best. `Labels.Up`, `Labels.Down` "
+                    + "and `Labels.NoChange` reword them for one statistic.",
+                "Without a value, the dash is heard as \"Not set\" (`Value.Empty`, or `Labels.NoValue`).",
+                "While loading, \"Loading…\" (`Statistic.Loading`, or `Labels.Loading`) stands in for the value.",
+                "A change of value isn't announced: screen readers read the statistic when they reach it.",
+            ],
+            Accessibility =
+            [
+                "It renders a `dl` with the label in a `dt` and the value, the change and the trend in `dd`s, so "
+                    + "they have the `term` and `definition` roles.",
+                "It can't be focused and handles no keys, since it has nothing to operate.",
+                "The change's direction is in its arrow and in the words screen readers hear, never in its color "
+                    + "alone.",
+                "While loading, the statistic has `aria-busy`, and its skeletons pulse unless reduced motion is on.",
+                "In forced-colors mode, such as Windows high contrast, the change is in the system's text color, and "
+                    + "its arrow still says which way it went.",
+            ],
+            AppDuties =
+            [
+                "Give each statistic a `Label` that says what is counted and over what period, and a `DeltaLabel` "
+                    + "that says what the change is measured against.",
+                "Announce a change that people must not miss with an [alert](components/alert) or the "
+                    + "[announcer](guides/announcements).",
+            ],
+            Modes = new(ModeSupport.Full, ModeSupport.Full),
+            BeforeInteractive =
+            [
+                PlainHtml,
+            ],
+            Notes =
+            [
+                new("`Delta` is a fraction in the default `DeltaFormat`: pass 0.12 for 12%, not 12. Give a "
+                    + "`DeltaFormat` such as `N0` for a change in the value's units.") { Pitfall = true },
+                new("The change shows without its sign, since its arrow and its words say which way it went."),
+                new("A change too small for its format, such as 0.0004 shown as 0%, shows as no change, with no "
+                    + "arrow."),
+                new("A null or non-finite `Delta` shows no change line. A `DeltaLabel` alone shows nothing once "
+                    + "loaded."),
+                new("`Text` wins over `Value`, and `Format` and `Culture` don't apply to it."),
+                new("It draws no box of its own, so put it in a [card](components/card) or a "
+                    + "[surface](components/surface), and lay a row of them out with a [grid](components/grid)."),
+                new("A long value doesn't wrap within itself; keep tiles wide enough for the largest value, or write "
+                    + "it in thousands with a format such as `#,0,K`, as the Format, culture and text section "
+                    + "does."),
+            ],
+            Target = new("term") { Text = "Hikers this month" },
+            Blocks = ["tb-statistic"],
+            DataParts =
+            [
+                new("label", "The `dt` that holds the label."),
+                new("value", "The `dd` that holds the value, or a dash without one."),
+                new("start", "The content before the value."),
+                new("end", "The content after the value."),
+                new("delta", "The `dd` that holds the change, with `data-direction` set to `up`, `down` or `none`."),
+                new("delta-label", "The `DeltaLabel` after the change."),
+                new("trend", "The `dd` that holds the `Trend`."),
+            ],
+            Scenario = new("dashboard", "it chooses this year and reads the hikers' value and change."),
+            TestingTips =
+            [
+                "`Statistic(label)` finds a statistic by its `Label`. `Value` (`ValueAsync()` in Playwright) reads "
+                    + "the value as it shows, with `Start` and `End` joined to it by a space, such as \"42.2 km\", or "
+                    + "an empty string without a value, which shows a dash.",
+                "`Delta` (`DeltaAsync()` in Playwright) reads the change as screen readers hear it, such as \"up "
+                    + "12% from last month\". `Value` and `Delta` are both empty while it loads.",
+                "`IsBusy` (`IsBusyAsync()` in Playwright) says whether it is loading.",
+                "By hand, the label has the `term` role and the value the `definition` role, and "
+                    + "`[data-part=delta]` has `data-direction`. The change's shown text is hidden from screen "
+                    + "readers, so read the words, not the arrow.",
+            ],
+            Telemetry =
+            [
+                "With a `TelemetryName`, such as `\"monthly-hikers\"`, it counts `trailblazor.control.shown` as it "
+                    + "first renders. Nothing about it can be used, so it counts nothing else. What it shows is never "
                     + "recorded.",
             ],
         },

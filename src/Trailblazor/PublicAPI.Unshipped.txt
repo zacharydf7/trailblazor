@@ -9944,3 +9944,63 @@ const Trailblazor.TbStrings.PdfViewerNewRegion = "PdfViewer.NewRegion" -> string
 const Trailblazor.TbStrings.PdfViewerKeyboardDrawCanceled = "PdfViewer.KeyboardDrawCanceled" -> string!
 const Trailblazor.TbStrings.PdfViewerKeyboardDrawKept = "PdfViewer.KeyboardDrawKept" -> string!
 const Trailblazor.TbStrings.PdfViewerPlacing = "PdfViewer.Placing" -> string!
+Trailblazor.StatisticLabels
+Trailblazor.StatisticLabels.<Clone>$() -> Trailblazor.StatisticLabels!
+Trailblazor.StatisticLabels.Down.get -> string?
+Trailblazor.StatisticLabels.Down.init -> void
+Trailblazor.StatisticLabels.Equals(Trailblazor.StatisticLabels? other) -> bool
+Trailblazor.StatisticLabels.Loading.get -> string?
+Trailblazor.StatisticLabels.Loading.init -> void
+Trailblazor.StatisticLabels.NoChange.get -> string?
+Trailblazor.StatisticLabels.NoChange.init -> void
+Trailblazor.StatisticLabels.NoValue.get -> string?
+Trailblazor.StatisticLabels.NoValue.init -> void
+Trailblazor.StatisticLabels.StatisticLabels() -> void
+Trailblazor.StatisticLabels.Up.get -> string?
+Trailblazor.StatisticLabels.Up.init -> void
+Trailblazor.TbStatistic
+Trailblazor.TbStatistic.Culture.get -> System.Globalization.CultureInfo?
+Trailblazor.TbStatistic.Culture.set -> void
+Trailblazor.TbStatistic.Delta.get -> double?
+Trailblazor.TbStatistic.Delta.set -> void
+Trailblazor.TbStatistic.DeltaFormat.get -> string?
+Trailblazor.TbStatistic.DeltaFormat.set -> void
+Trailblazor.TbStatistic.DeltaLabel.get -> string?
+Trailblazor.TbStatistic.DeltaLabel.set -> void
+Trailblazor.TbStatistic.DeltaTone.get -> Trailblazor.Tone?
+Trailblazor.TbStatistic.DeltaTone.set -> void
+Trailblazor.TbStatistic.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbStatistic.End.set -> void
+Trailblazor.TbStatistic.Format.get -> string?
+Trailblazor.TbStatistic.Format.set -> void
+Trailblazor.TbStatistic.HigherIsBetter.get -> bool
+Trailblazor.TbStatistic.HigherIsBetter.set -> void
+Trailblazor.TbStatistic.Label.get -> string?
+Trailblazor.TbStatistic.Label.set -> void
+Trailblazor.TbStatistic.Labels.get -> Trailblazor.StatisticLabels!
+Trailblazor.TbStatistic.Labels.set -> void
+Trailblazor.TbStatistic.Loading.get -> bool
+Trailblazor.TbStatistic.Loading.set -> void
+Trailblazor.TbStatistic.Start.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbStatistic.Start.set -> void
+Trailblazor.TbStatistic.TbStatistic() -> void
+Trailblazor.TbStatistic.TelemetryName.get -> string?
+Trailblazor.TbStatistic.TelemetryName.set -> void
+Trailblazor.TbStatistic.Text.get -> string?
+Trailblazor.TbStatistic.Text.set -> void
+Trailblazor.TbStatistic.Trend.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbStatistic.Trend.set -> void
+Trailblazor.TbStatistic.Value.get -> double?
+Trailblazor.TbStatistic.Value.set -> void
+const Trailblazor.TbStrings.StatisticDown = "Statistic.Down" -> string!
+const Trailblazor.TbStrings.StatisticLoading = "Statistic.Loading" -> string!
+const Trailblazor.TbStrings.StatisticNoChange = "Statistic.NoChange" -> string!
+const Trailblazor.TbStrings.StatisticUp = "Statistic.Up" -> string!
+override Trailblazor.StatisticLabels.Equals(object? obj) -> bool
+override Trailblazor.StatisticLabels.GetHashCode() -> int
+override Trailblazor.StatisticLabels.ToString() -> string!
+override Trailblazor.TbStatistic.OnAfterRender(bool firstRender) -> void
+override Trailblazor.TbStatistic.OnParametersSet() -> void
+static Trailblazor.StatisticLabels.operator !=(Trailblazor.StatisticLabels? left, Trailblazor.StatisticLabels? right) -> bool
+static Trailblazor.StatisticLabels.operator ==(Trailblazor.StatisticLabels? left, Trailblazor.StatisticLabels? right) -> bool
+~override Trailblazor.TbStatistic.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

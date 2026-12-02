@@ -45,4 +45,7 @@ public static class ExampleIcons
     public static Icon ChevronDown { get; } = new("<path d=\"M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z\" />");
 
     public static Icon ChevronUp { get; } = new("<path d=\"M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z\" />");
+
+    public static Icon Star { get; } =
+        new("<path d=\"M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z\" />");
 }

@@ -1,0 +1,10 @@
+<TbStatistic Label="Hikers this week" Value="1284" Delta="0.09" DeltaLabel="from last week">
+    <Trend>
+        <TbSparkline Values="Days" Kind="SparklineKind.Area" Width="10rem" Height="2.5rem"
+                     AriaLabel="Hikers a day this week, rising to the weekend" />
+    </Trend>
+</TbStatistic>
+
+@code {
+    private static readonly int[] Days = [142, 128, 151, 139, 176, 262, 286];
+}

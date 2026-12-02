@@ -140,6 +140,22 @@ public static class TbStrings
     /// says without one and <c>{1}</c> the target's text, as in "72%, High, target 80%".</summary>
     public const string GaugeValueWithTarget = "Gauge.ValueWithTarget";
 
+    /// <summary>"up {0} {1}": what screen readers hear for a statistic's rise. <c>{0}</c> is the change's text and
+    /// <c>{1}</c> the statistic's DeltaLabel, which may be empty, as in "up 12% from last month".</summary>
+    public const string StatisticUp = "Statistic.Up";
+
+    /// <summary>"down {0} {1}": what screen readers hear for a statistic's fall. <c>{0}</c> is the change's text
+    /// without its sign and <c>{1}</c> the statistic's DeltaLabel, which may be empty, as in "down 3% from last
+    /// month".</summary>
+    public const string StatisticDown = "Statistic.Down";
+
+    /// <summary>"no change {1}": what screen readers hear for a statistic's change that is zero in its format.
+    /// <c>{1}</c> is the statistic's DeltaLabel, which may be empty, as in "no change from last month".</summary>
+    public const string StatisticNoChange = "Statistic.NoChange";
+
+    /// <summary>"Loading…": what screen readers hear in place of a statistic's value while it loads.</summary>
+    public const string StatisticLoading = "Statistic.Loading";
+
     /// <summary>"Message": names the box a chat's user types in.</summary>
     public const string ChatMessage = "Chat.Message";
 
@@ -2736,6 +2752,10 @@ public static class TbStrings
         [GaugeNoValue] = "No value",
         [GaugeValueInRange] = "{0}, {1}",
         [GaugeValueWithTarget] = "{0}, target {1}",
+        [StatisticUp] = "up {0} {1}",
+        [StatisticDown] = "down {0} {1}",
+        [StatisticNoChange] = "no change {1}",
+        [StatisticLoading] = "Loading…",
         [ChatMessage] = "Message",
         [ChatSend] = "Send",
         [ChatStop] = "Stop",

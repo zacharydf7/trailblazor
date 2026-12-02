@@ -430,6 +430,9 @@ public sealed class TrailblazorPage(ILocator scope)
     /// to tell several apart.</summary>
     public TbDescriptionListLocator DescriptionList() => new(scope);
 
+    /// <summary>The <c>TbStatistic</c> with this <c>Label</c>, such as "Revenue".</summary>
+    public TbStatisticLocator Statistic(string label) => new(scope, label);
+
     /// <summary>The <c>TbAsyncContent</c> with this <c>Label</c>, such as "groups", or the only one in the scope when
     /// no label is given.</summary>
     public TbAsyncContentLocator AsyncContent(string? label = null) => new(scope, label);

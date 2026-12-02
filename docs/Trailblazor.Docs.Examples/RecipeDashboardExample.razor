@@ -37,9 +37,14 @@
                             <TbMasonry MinColumnWidth="10rem">
                                 @foreach (var figure in _figures)
                                 {
-                                    <TbCard Title="@figure.Name" HeadingLevel="4">
-                                        <TbText TextStyle="TextStyle.Headline">@figure.Value</TbText>
-                                        <TbText TextStyle="TextStyle.Caption">@figure.Note</TbText>
+                                    <TbCard>
+                                        <TbStatistic Label="@figure.Name" Value="figure.Value" Format="@figure.Format"
+                                                     Text="@figure.Text" Delta="figure.Change" DeltaFormat="0%"
+                                                     DeltaLabel="@figure.Since" />
+                                        @if (figure.Note is not null)
+                                        {
+                                            <TbText TextStyle="TextStyle.Caption">@figure.Note</TbText>
+                                        }
                                     </TbCard>
                                 }
                             </TbMasonry>
@@ -100,10 +105,11 @@
         _shown = shown;
         _figures =
         [
-            new("Beds booked", beds.ToString("N0"), Change(beds, before, nights)),
-            new("Beds filled", (beds / (double)(BedsANight * nights)).ToString("P0"),
-                $"Of {BedsANight * nights:N0} beds on offer"),
-            new("Busiest night", busiest.Date.ToString("M"), $"{busiest.Beds} beds booked"),
+            new("Beds booked", beds, "N0")
+                { Change = (beds - before) / (double)before, Since = $"on the {nights} nights before" },
+            new("Beds filled", beds / (double)(BedsANight * nights), "0%")
+                { Note = $"Of {BedsANight * nights:N0} beds on offer" },
+            new("Busiest night", null, null) { Text = busiest.Date.ToString("M"), Note = $"{busiest.Beds} beds booked" },
         ];
         _huts =
         [
@@ -123,23 +129,21 @@
         _ => "Overview",
     };
 
-    private static string Change(int now, int before, int nights)
-    {
-        var change = (now - before) / (double)before;
-        return Math.Round(change, 2) switch
-        {
-            > 0 => $"Up {change:P0} on the {nights} nights before",
-            < 0 => $"Down {-change:P0} on the {nights} nights before",
-            _ => $"Level with the {nights} nights before",
-        };
-    }
-
     private sealed record Night(DateOnly Date, int Lower, int Ridge, int Summit)
     {
         public int Beds => Lower + Ridge + Summit;
     }
 
-    private sealed record Figure(string Name, string Value, string Note);
+    private sealed record Figure(string Name, double? Value, string? Format)
+    {
+        public string? Text { get; init; }
+
+        public double? Change { get; init; }
+
+        public string? Since { get; init; }
+
+        public string? Note { get; init; }
+    }
 
     private sealed record HutTotal(string Name, int Beds);
 }

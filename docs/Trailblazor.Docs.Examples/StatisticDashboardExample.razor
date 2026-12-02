@@ -1,0 +1,50 @@
+@using System.Globalization
+
+<TbStack Gap="4">
+    <TbToggleGroup @bind-Value="_period" AriaLabel="Period">
+        <TbToggleItem Value="@("month")" Text="This month" />
+        <TbToggleItem Value="@("year")" Text="This year" />
+    </TbToggleGroup>
+    <TbGrid Gap="3">
+        @foreach (var figure in _period == "month" ? Month : Year)
+        {
+            <TbGridItem SpanSm="6" SpanLg="4">
+                <TbSurface Outlined class="tb-p-4">
+                    @* The change says which way the figure went, so each sparkline is a picture screen readers skip. *@
+                    <TbStatistic Label="@figure.Label" Value="figure.Value" Format="@figure.Format" Culture="UsEnglish"
+                                 Delta="figure.Delta" DeltaLabel="@Since" HigherIsBetter="figure.HigherIsBetter">
+                        <Trend>
+                            <TbSparkline Values="figure.History" Kind="SparklineKind.Area" Width="8rem" Height="2rem" />
+                        </Trend>
+                    </TbStatistic>
+                </TbSurface>
+            </TbGridItem>
+        }
+    </TbGrid>
+</TbStack>
+
+@code {
+    // Permits are sold in dollars, whatever the reader's culture.
+    private static readonly CultureInfo UsEnglish = CultureInfo.GetCultureInfo("en-US");
+
+    private static readonly Figure[] Month =
+    [
+        new("Hikers", 12480, null, 0.12, true, [2610, 2840, 3150, 3880]),
+        new("Rescue calls", 23, null, -0.18, false, [8, 6, 5, 4]),
+        new("Permit sales", 18240, "C0", 0.054, true, [4100, 4380, 4620, 5140]),
+    ];
+
+    private static readonly Figure[] Year =
+    [
+        new("Hikers", 148213, null, 0.041, true, [9800, 10400, 13900, 15200, 14100, 12480]),
+        new("Rescue calls", 260, null, 0.06, false, [19, 24, 31, 28, 26, 23]),
+        new("Permit sales", 201560, "C0", -0.023, true, [15800, 16900, 19200, 18800, 17400, 18240]),
+    ];
+
+    private string _period = "month";
+
+    private string Since => _period == "month" ? "from last month" : "from last year";
+
+    private sealed record Figure(string Label, double Value, string? Format, double Delta, bool HigherIsBetter,
+        int[] History);
+}

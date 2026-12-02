@@ -1,0 +1,14 @@
+<TbStack Gap="4">
+    <TbSwitch Label="Loading" @bind-Value="_loading" />
+    <TbStatistic Label="Hikers this week" Value="1284" Delta="0.09" DeltaLabel="from last week" Loading="_loading">
+        <Trend>
+            <TbSparkline Values="Days" AriaLabel="Hikers a day this week, rising to the weekend" />
+        </Trend>
+    </TbStatistic>
+</TbStack>
+
+@code {
+    private static readonly int[] Days = [142, 128, 151, 139, 176, 262, 286];
+
+    private bool _loading = true;
+}

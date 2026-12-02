@@ -131,6 +131,18 @@
   <data name="Gauge.ValueWithTarget" xml:space="preserve">
     <value>{0}，目标 {1}</value>
   </data>
+  <data name="Statistic.Up" xml:space="preserve">
+    <value>{1}上升 {0}</value>
+  </data>
+  <data name="Statistic.Down" xml:space="preserve">
+    <value>{1}下降 {0}</value>
+  </data>
+  <data name="Statistic.NoChange" xml:space="preserve">
+    <value>{1}无变化</value>
+  </data>
+  <data name="Statistic.Loading" xml:space="preserve">
+    <value>正在加载…</value>
+  </data>
   <data name="Chat.Message" xml:space="preserve">
     <value>消息</value>
   </data>

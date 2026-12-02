@@ -924,3 +924,10 @@ Trailblazor.Testing.Playwright.TbKanbanLocator.MoveCardToListAsync(string! card,
 Trailblazor.Testing.Playwright.TbKanbanLocator.DragCardToListAsync(string! card, string! list, string? before = null) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTreeLocator.MoveToListAsync(string![]! row, string! list) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbTreeLocator.DragToListAsync(string![]! row, string! list, string? before = null) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbStatisticLocator
+Trailblazor.Testing.Playwright.TbStatisticLocator.DeltaAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbStatisticLocator.Element.get -> Microsoft.Playwright.ILocator!
+Trailblazor.Testing.Playwright.TbStatisticLocator.IsBusyAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.Playwright.TbStatisticLocator.TbStatisticLocator(Microsoft.Playwright.ILocator! scope, string! label) -> void
+Trailblazor.Testing.Playwright.TbStatisticLocator.ValueAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TrailblazorPage.Statistic(string! label) -> Trailblazor.Testing.Playwright.TbStatisticLocator!

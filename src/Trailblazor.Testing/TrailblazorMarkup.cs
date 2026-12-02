@@ -953,6 +953,11 @@ public sealed class TrailblazorMarkup
             "description list", null);
     });
 
+    /// <summary>The <c>TbStatistic</c> with this <c>Label</c>, such as "Revenue".</summary>
+    public TbStatisticDriver Statistic(string label) => new(() => Only([.. _findAll(".tb-statistic").Where(statistic =>
+        Notices.Collapsed(statistic.QuerySelector(":scope > [data-part=label]")!.TextContent) == label)],
+        "statistic", label));
+
     /// <summary>The <c>TbValidationSummary</c> in the scope, which shows only while its form has messages.</summary>
     public TbValidationSummaryDriver ValidationSummary() => new(() => _findAll(".tb-validation-summary"));
 
@@ -3474,6 +3479,32 @@ public sealed class TbDescriptionListDriver
     // The list's own pairs, not those of another list inside a value.
     private IEnumerable<IElement> Items() =>
         _find().QuerySelectorAll(":scope > [data-part=list] > [data-part=item]");
+}
+
+/// <summary>A <c>TbStatistic</c>: a label, its value and the change against an earlier period.</summary>
+public sealed class TbStatisticDriver
+{
+    private readonly Func<IElement> _find;
+
+    internal TbStatisticDriver(Func<IElement> find) => _find = find;
+
+    /// <summary>The statistic.</summary>
+    public IElement Element => _find();
+
+    /// <summary>The value as it shows, with what sits before and after it a space apart, such as "42.2 km", or an
+    /// empty string while there is no value, which shows a dash, or while it loads.</summary>
+    // The dash, a skeleton and the words screen readers hear in place of a value aren't shown text.
+    public string Value => string.Join(' ', _find().QuerySelector(":scope > [data-part=value]")!.Children
+        .Where(part => part.GetAttribute("aria-hidden") != "true" && !part.ClassList.Contains("tb-visually-hidden"))
+        .Select(part => Notices.Collapsed(part.TextContent)).Where(text => text.Length > 0));
+
+    /// <summary>The change as screen readers hear it, with its direction in words, such as "up 12% from last month",
+    /// or an empty string without a change or while it loads.</summary>
+    public string Delta => Notices.Collapsed(
+        _find().QuerySelector(":scope > [data-part=delta] > .tb-visually-hidden")?.TextContent ?? "");
+
+    /// <summary>Whether it is loading, which shows skeletons in place of the value and the change.</summary>
+    public bool IsBusy => _find().GetAttribute("aria-busy") == "true";
 }
 
 /// <summary>A <c>TbAsyncContent</c>, found by its <c>Label</c>.</summary>

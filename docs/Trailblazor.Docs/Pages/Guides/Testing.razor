@@ -585,6 +585,15 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>Statistic(label).Value</code></th>
+                        <td>
+                            The value as it shows, with its <code>Start</code> and <code>End</code>, or an empty
+                            string without a value, which shows a dash. <code>Delta</code> reads the change as screen
+                            readers hear it, such as "up 12% from last month", and <code>IsBusy</code> whether it's
+                            loading.
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>AsyncContent(label).WaitUntilLoadedAsync()</code></th>
                         <td>
                             Waits until no load is running and the first one has finished. <code>State</code> reads
@@ -2618,6 +2627,9 @@
         new("Description list", "None; scope the page to tell several apart",
             "`DescriptionList().ValueOfAsync(term)` reads a term's value as it shows, or an empty string for a blank "
             + "one. `TermsAsync()` lists the terms."),
+        new("Statistic", "Its Label", "`Statistic(label).ValueAsync()` reads the value as it shows, or an empty "
+            + "string without a value, which shows a dash. `DeltaAsync()` reads the change as screen readers hear it, "
+            + "and `IsBusyAsync()` whether it's loading."),
         new("Async content", "Its Label, or none for the only one", "`AsyncContent(label).WaitUntilLoadedAsync()` "
             + "waits until no load is running and the first one has finished. `StateAsync()` reads what it shows, "
             + "`IsBusyAsync()` whether it's loading, and `RetryAsync()` presses Retry after a failure and waits for "

@@ -36,8 +36,9 @@
                 so an old period's figures never replace the new one's.
             </li>
             <li>
-                The beds-booked note writes out the change from the period before, such as "Up 2% on the 30 nights
-                before", rather than showing an arrow or a color alone, so it reads the same to everyone.
+                Each figure is a <code>TbStatistic</code>. The beds booked show their change from the period before,
+                with an arrow when it rose or fell (choose 30 nights to see a rise), and screen readers hear it in
+                words, such as "up 2% on the 30 nights before", so it never rests on the arrow or the color alone.
             </li>
             <li>
                 <code>TbMasonry</code> fits as many columns of at least <code>MinColumnWidth</code> as its width
@@ -49,9 +50,9 @@
                 its chart is. Each chart also lists its values in a table for anyone who can't read the drawing.
             </li>
             <li>
-                The example's heading is an <code>h3</code> and its cards' titles are <code>h4</code>, to sit under
-                this page's Try it section. In an app, make the heading the <code>h1</code> and give the cards
-                <code>HeadingLevel="2"</code>.
+                The example's heading is an <code>h3</code> and its charts' card titles are <code>h4</code>, to sit
+                under this page's Try it section. In an app, make the heading the <code>h1</code> and give the chart
+                cards <code>HeadingLevel="2"</code>.
             </li>
         </ul>
 
@@ -62,6 +63,9 @@
             </li>
             <li>
                 <a href="components/async-content">Async content</a>: loading, empty and failed states.
+            </li>
+            <li>
+                <a href="components/statistic">Statistic</a>: each figure, with its change.
             </li>
             <li>
                 <a href="components/card">Card</a> and <a href="components/masonry">Masonry</a>: the figures' layout.

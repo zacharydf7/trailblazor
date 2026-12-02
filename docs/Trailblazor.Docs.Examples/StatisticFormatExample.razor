@@ -1,0 +1,14 @@
+@using System.Globalization
+
+<TbStack Row Wrap Gap="8">
+    <TbStatistic Label="Permit sales" Value="18240" Format="C0" Culture="UsEnglish" Delta="0.054"
+                 DeltaLabel="from last month" />
+    <TbStatistic Label="Average hike" Text="3 h 12 min" Delta="-0.02" DeltaLabel="from last month"
+                 HigherIsBetter="false" />
+    <TbStatistic Label="Hikers who reached the summit this season" Value="1284316" Format="#,0,K" />
+</TbStack>
+
+@code {
+    // Permits are sold in dollars, whatever the reader's culture.
+    private static readonly CultureInfo UsEnglish = CultureInfo.GetCultureInfo("en-US");
+}

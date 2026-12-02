@@ -11684,6 +11684,87 @@
         fill: var(--_tb-sparkline-color);
     }
 
+    /* A statistic is a label over a large number, then its change and its trend. It draws no box of its own, so it
+       sits in a card or a surface. */
+    .tb-statistic {
+        display: flex;
+        flex-direction: column;
+        gap: var(--tb-space-1);
+        margin: 0;
+        color: var(--tb-color-text);
+    }
+
+    .tb-statistic > dd {
+        margin: 0;
+    }
+
+    .tb-statistic__label {
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-statistic__value {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: var(--tb-space-1);
+        font-family: var(--tb-font-family-heading);
+        font-size: var(--tb-font-size-3xl);
+        font-weight: var(--tb-font-weight-semibold);
+        line-height: var(--tb-line-height-tight);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tb-statistic__start,
+    .tb-statistic__end {
+        display: inline-flex;
+        color: var(--tb-color-text-muted);
+        font-size: var(--tb-font-size-lg);
+        font-weight: var(--tb-font-weight-regular);
+    }
+
+    .tb-statistic__delta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: var(--tb-space-1);
+        font-size: var(--tb-font-size-sm);
+    }
+
+    .tb-statistic__change {
+        display: inline-flex;
+        align-items: center;
+        color: var(--_tb-statistic-tone);
+        font-weight: var(--tb-font-weight-semibold);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tb-statistic__delta--primary { --_tb-statistic-tone: var(--tb-color-primary-text); }
+    .tb-statistic__delta--secondary { --_tb-statistic-tone: var(--tb-color-secondary-text); }
+    .tb-statistic__delta--neutral { --_tb-statistic-tone: var(--tb-color-neutral-text); }
+    .tb-statistic__delta--success { --_tb-statistic-tone: var(--tb-color-success-text); }
+    .tb-statistic__delta--warning { --_tb-statistic-tone: var(--tb-color-warning-text); }
+    .tb-statistic__delta--danger { --_tb-statistic-tone: var(--tb-color-danger-text); }
+    .tb-statistic__delta--info { --_tb-statistic-tone: var(--tb-color-info-text); }
+
+    .tb-statistic__delta-label {
+        color: var(--tb-color-text-muted);
+    }
+
+    /* A skeleton's line takes the height of the line it stands in for, so the statistic keeps its height as it loads. */
+    .tb-statistic .tb-skeleton--text {
+        margin-block: calc((1lh - 1em) / 2);
+    }
+
+    .tb-statistic__trend {
+        margin-block-start: var(--tb-space-1);
+    }
+
+    /* A trend may fill the width, such as a sparkline 100% wide, which a region as wide as its content would shrink. */
+    .tb-statistic__trend > .tb-skeleton-region {
+        inline-size: auto;
+    }
+
     /* A gauge is a dial with its label under it. Its text scales with it, through its width as a container. */
     .tb-gauge {
         display: inline-flex;
@@ -11971,6 +12052,11 @@
 
         .tb-sparkline__bar {
             fill: CanvasText;
+        }
+
+        /* A statistic's change loses its tone and keeps its arrow in the text color. */
+        .tb-statistic__change {
+            color: CanvasText;
         }
     }
 }

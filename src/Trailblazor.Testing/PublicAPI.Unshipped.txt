@@ -931,3 +931,9 @@ Trailblazor.Testing.TbKanbanDriver.MoveCardToListAsync(string! card, string! lis
 Trailblazor.Testing.TbKanbanDriver.DragCardToListAsync(string! card, string! list, string? before = null) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.MoveToListAsync(string![]! row, string! list) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbTreeDriver.DragToListAsync(string![]! row, string! list, string? before = null) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbStatisticDriver
+Trailblazor.Testing.TbStatisticDriver.Delta.get -> string!
+Trailblazor.Testing.TbStatisticDriver.Element.get -> AngleSharp.Dom.IElement!
+Trailblazor.Testing.TbStatisticDriver.IsBusy.get -> bool
+Trailblazor.Testing.TbStatisticDriver.Value.get -> string!
+Trailblazor.Testing.TrailblazorMarkup.Statistic(string! label) -> Trailblazor.Testing.TbStatisticDriver!

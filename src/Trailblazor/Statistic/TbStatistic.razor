@@ -1,0 +1,58 @@
+@namespace Trailblazor
+@inherits TbComponentBase
+
+@{ var change = Loading ? null : ShownChange(); }
+<dl @attributes="AdditionalAttributes" aria-busy="@(Loading ? "true" : null)" style="@Style"
+    class="@ClassNames.Join("tb-statistic", Class)">
+    <dt data-part="label" class="tb-statistic__label">@Label</dt>
+    <dd data-part="value" class="tb-statistic__value">
+        @if (Loading)
+        {
+            <TbSkeleton Width="5ch" />
+            <span class="tb-visually-hidden">@(Labels.Loading ?? Localizer[TbStrings.StatisticLoading])</span>
+        }
+        else if (ShownValue is { } value)
+        {
+            @if (Start is not null)
+            {
+                <span data-part="start" class="tb-statistic__start">@Start</span>
+            }
+            <span class="tb-statistic__number">@value</span>
+            @if (End is not null)
+            {
+                <span data-part="end" class="tb-statistic__end">@End</span>
+            }
+        }
+        else
+        {
+            @EmptyValue.Of(Labels.NoValue ?? Localizer[TbStrings.EmptyValue])
+        }
+    </dd>
+    @if (Loading && (HasDelta || !string.IsNullOrWhiteSpace(DeltaLabel)))
+    {
+        <dd data-part="delta" class="tb-statistic__delta"><TbSkeleton Width="10ch" /></dd>
+    }
+    else if (change is not null)
+    {
+        @* Screen readers hear the direction in words, with the label, rather than an arrow. *@
+        <dd data-part="delta" data-direction="@change.Direction"
+            class="@ClassNames.Join("tb-statistic__delta", ClassNames.Modifier("tb-statistic__delta", change.Tone))">
+            <span aria-hidden="true" class="tb-statistic__change">
+                @if (change.Arrow is { } arrow)
+                {
+                    <TbIcon Icon="arrow" Size="Size.Small" />
+                }
+                @change.Text
+            </span>
+            @if (!string.IsNullOrWhiteSpace(DeltaLabel))
+            {
+                <span aria-hidden="true" data-part="delta-label" class="tb-statistic__delta-label">@DeltaLabel</span>
+            }
+            <span class="tb-visually-hidden">@change.Spoken</span>
+        </dd>
+    }
+    @if (Trend is not null)
+    {
+        <dd data-part="trend" class="tb-statistic__trend"><TbSkeleton Loading="Loading">@Trend</TbSkeleton></dd>
+    }
+</dl>
