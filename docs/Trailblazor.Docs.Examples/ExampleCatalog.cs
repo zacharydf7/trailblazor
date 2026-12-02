@@ -13578,16 +13578,20 @@ public static class ExampleCatalog
             ],
         },
         new("calendar", "Calendar", ExampleCategory.Inputs,
-            "Shows a month in place for choosing one date, with views of the year's months and the decade's years.")
+            "Shows a month in place for choosing one date, a range or several dates, with views of the year's months "
+                + "and the decade's years.")
         {
             WhenToUse =
             [
                 "Use it when there's room to show a month and seeing it helps someone choose, such as which days are "
                     + "free.",
+                "Use `TbRangeCalendar` for a range such as a stay or a trip, and `TbMultiCalendar` for days that "
+                    + "needn't be next to each other, such as shifts to volunteer for.",
             ],
             WhenNotToUse =
             [
-                "For a start and an end date, use a [date range picker](components/date-range-picker).",
+                "For a start and an end date in a form with little room, use a "
+                    + "[date range picker](components/date-range-picker), which opens its calendar from two boxes.",
                 "For a date people know by heart, such as a birthday, use a [text field](components/text-field) bound "
                     + "to a `DateOnly`.",
             ],
@@ -13602,6 +13606,21 @@ public static class ExampleCatalog
                     + "midnight. Click the title for the year's months, and again for the decade's years, to reach a "
                     + "distant date quickly.",
                     typeof(CalendarExample)),
+                new("range", "A range", "`TbRangeCalendar` binds a `DateRange<TDate>`, which changes only once the "
+                    + "end is picked.\n\n"
+                    + "- The first day picked starts the range, and the days up to the one under the pointer or focus "
+                    + "show the range it would make.\n"
+                    + "- The second day picked ends it. A day before the start starts the range again there, and the "
+                    + "start picked again makes a one-day range, unless `MinDays` is more than 1.\n"
+                    + "- Escape drops a start still waiting for its end, and the range from before stays.\n"
+                    + "- `MinDays` and `MaxDays` limit how many days it spans, counting both ends: once the start is "
+                    + "picked, ends outside them are unavailable and the rule is read out.",
+                    typeof(CalendarRangeExample)),
+                new("multiple", "Several dates", "`TbMultiCalendar` binds an `IReadOnlyList<TDate>`, in the order the "
+                    + "days were picked. Picking a day adds it, and picking it again takes it out. `MaxSelected` caps "
+                    + "how many it takes: at the limit, the other days are unavailable until one is taken out, and "
+                    + "screen readers hear that the limit is reached. A value your app sets, or a static form posts, "
+                    + "isn't held to it, so check the limit on the server too.", typeof(CalendarMultipleExample)),
                 new("min-and-max", "Dates that can't be chosen", "`Min` and `Max` set the earliest and latest dates, "
                     + "and `IsDateDisabled` returns true for a date that can't be chosen, such as a weekend. Focus can "
                     + "still reach those days, so a screen reader can say they're unavailable.",
@@ -13636,9 +13655,11 @@ public static class ExampleCatalog
                     + "of the tab order.", typeof(CalendarStatesExample)),
                 new("required", "Required", "`Required` shows a marker, and the grid is described as \"required\" to "
                     + "screen readers, since a grid can't carry `aria-required`. Once its form validates, a message "
-                    + "shows while no date is chosen.", typeof(CalendarRequiredExample)),
+                    + "shows while no date is chosen; a range calendar's shows while its range has no end, and a "
+                    + "multiple calendar's while it holds no date.", typeof(CalendarRequiredExample)),
             ],
-            Api = [typeof(TbCalendar<>), typeof(CalendarLabels), typeof(ChoiceClasses)],
+            Api = [typeof(TbCalendar<>), typeof(TbRangeCalendar<>), typeof(TbMultiCalendar<>), typeof(CalendarLabels),
+                typeof(ChoiceClasses)],
             Keyboard =
             [
                 new(["Left", "Right"], "Moves by a day, or by a month or year in the months and years views.")
@@ -13650,13 +13671,21 @@ public static class ExampleCatalog
                 new(["Shift+Page Up", "Shift+Page Down"], "Changes the year.") { When = "In the days view" },
                 new(["Enter", "Space"], "Picks the day, or opens the month or year; with `Pick`, picks the month "
                     + "or year.") { When = "In the grid" },
+                new(["Enter", "Space"], "Picks the start, and then the end; moving after the start shows the range "
+                    + "it would make.") { When = "In a `TbRangeCalendar`'s days" },
+                new(["Escape"], "Drops the start, and the range from before stays.")
+                    { When = "In a `TbRangeCalendar`'s grid, before the end is picked" },
+                new(["Enter", "Space"], "Adds the day, or takes it out if it's chosen.")
+                    { When = "In a `TbMultiCalendar`'s days" },
                 new(["Tab"], "Moves between the previous button, the title, the next button and the grid."),
             ],
             Labeling =
             [
                 "The calendar is a `group` named by the `Label`, and its `grid` is named by the label and the title, "
                     + "such as \"Hike date November 2026\".",
-                "Each day is named by its full date, and the chosen one adds \"selected\". What `DayTemplate` adds "
+                "Each day is named by its full date, and a chosen one adds \"selected\". In a range, the ends add "
+                    + "\"Start date\" and \"End date\" and the days between add \"in range\" in place of \"selected\" "
+                    + "(`Labels.Start`, `End` and `InRange`). What `DayTemplate` adds "
                     + "to a day describes it, which screen readers hear after the date. The title button is named by "
                     + "the title and what it shows next, such as \"November 2026, choose a month\".",
                 "With `ShowWeekNumbers`, the week numbers are row headers under a \"Wk\" column heading. Screen "
@@ -13666,15 +13695,27 @@ public static class ExampleCatalog
             Announcements =
             [
                 "The chosen day, or month or year with `Pick`, is `aria-selected` on its cell, and since focus is on "
-                    + "the button, the button's name ends in \"selected\" (`Labels.Selected`). Today is "
+                    + "the button, the button's name ends in \"selected\" (`Labels.Selected`), or in a range \"Start "
+                    + "date\", \"End date\" or \"in range\" in place of \"selected\". Today is "
                     + "`aria-current=\"date\"`, and days that can't be chosen are `aria-disabled`.",
                 "Moving to another month, year or decade reads out the new title.",
+                "In a range, picking the start says \"Now choose the end date.\", with `MinDays` and `MaxDays` as "
+                    + "rules such as \"The range must be at least 2 days long.\", and picking the end says the two "
+                    + "dates, as in \"Friday, June 5, 2026 to Monday, June 8, 2026\". Escape before the end says "
+                    + "\"New range canceled.\" (`Labels.RangeCanceled`).",
+                "In a multiple calendar, each pick says \"Friday, June 5, 2026 added\" or \"removed\", and the pick "
+                    + "that reaches `MaxSelected` adds \"You can choose up to 3.\"",
                 "A validation message that appears as someone picks a date is read out once, as on a "
                     + "[text field](components/text-field).",
             ],
             Accessibility =
             [
                 "In forced-colors mode, such as Windows high contrast, the chosen day takes the system's highlight, and today, or this month or year, is underlined.",
+                "In forced-colors mode, a range's days take the highlight, its ends with an outline as well, and the "
+                    + "range a picked start would make shows only a dashed outline, so it can't be taken for a chosen "
+                    + "one.",
+                "A range or multiple calendar's grid is `aria-multiselectable`, and each chosen day is "
+                    + "`aria-selected`.",
                 "A day's hover and selection fills fade in briefly; with reduced motion they change at once.",
             ],
             AppDuties =
@@ -13687,12 +13728,19 @@ public static class ExampleCatalog
                 new("`DayTemplate` renders inside the day's button, so keep it to text and images, with no links or "
                     + "buttons.") { Pitfall = true },
                 new("`@ref` the calendar and call `FocusAsync()` to move focus to its grid."),
+                new("A range calendar's value keeps the last whole range while a start waits for its end. Escape, a "
+                    + "form reset or a new value from your app drops that start."),
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
             [
                 "It shows the browser's own date box, so a static form still posts the date. That box always takes "
                     + "a day, even with `Pick`, and the day it posts is kept.",
+                "A `TbRangeCalendar` shows two date boxes, for its start and end, which post as `<name>.Start` and "
+                    + "`<name>.End`, so a `DateRange` in the form's model binds them. They post only when the field "
+                    + "has a name, from `@bind-Value` or `InputAttributes`.",
+                "A `TbMultiCalendar` lists its dates in a read-only box and posts them unchanged, since they can't "
+                    + "be picked until the page is interactive.",
             ],
             Ready = new("[role=grid]", "the grid"),
             Target = new("group", "Hike date"),
@@ -13700,7 +13748,8 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("label", "The calendar's label."),
-                new("control", "The box around the browser's date box, shown before the page is interactive."),
+                new("control", "The box around each date box, or a multiple calendar's read-only box, shown before "
+                    + "the page is interactive."),
                 new("previous", "The button that shows the month, year or decade before."),
                 new("title", "The title button, which shows the year's months and then the decade's years."),
                 new("next", "The button that shows the month, year or decade after."),
@@ -13711,7 +13760,9 @@ public static class ExampleCatalog
                 new("week", "A week's number, with `ShowWeekNumbers`."),
                 new("month", "One month, in the months view."),
                 new("year", "One year, in the years view."),
-                new("input", "The browser's date box."),
+                new("input", "The browser's date box, or a multiple calendar's read-only box of its dates."),
+                new("start-input", "A range calendar's date box for its start, before the page is interactive."),
+                new("end-input", "A range calendar's date box for its end, before the page is interactive."),
                 new("helper", "The help text under the calendar."),
                 new("error", "The validation message, shown while the value is invalid."),
             ],
@@ -13726,6 +13777,9 @@ public static class ExampleCatalog
                     + "the date the same way.",
                 "With `Pick`, both helpers stop at the month or the year, so `ChooseAsync(new(2027, 3, 15))` on a "
                     + "month calendar holds March 1, 2027.",
+                "On a `TbRangeCalendar`, `ChooseAsync(start, end)` picks both ends, and the Playwright one waits "
+                    + "until the range is taken. On a `TbMultiCalendar`, `ChooseAsync(date)` adds a date and "
+                    + "`UnchooseAsync(date)` takes one out.",
             ],
         },
         new("date-picker", "Date picker", ExampleCategory.Inputs,

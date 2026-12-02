@@ -1,0 +1,13 @@
+<TbStack Gap="2">
+    <TbMultiCalendar TDate="DateOnly" Label="Volunteer days" @bind-Value="_days" Min="_today" MaxSelected="3"
+                     HelperText="Choose up to 3 days. Pick a chosen day again to take it out." />
+    <output aria-label="Days chosen">
+        @(_days.Count == 0 ? "No days chosen yet." : string.Join("; ", _days.Select(day => day.ToString("D"))))
+    </output>
+</TbStack>
+
+@code {
+    private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+
+    private IReadOnlyList<DateOnly> _days = [];
+}

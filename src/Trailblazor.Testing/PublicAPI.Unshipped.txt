@@ -949,3 +949,5 @@ Trailblazor.Testing.TbDropZoneDriver.Element.get -> AngleSharp.Dom.IElement!
 Trailblazor.Testing.TbDropZoneDriver.Item.get -> string?
 Trailblazor.Testing.TbDropZoneDriver.MoveToListAsync(string! list) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TrailblazorMarkup.DropZone(string! label) -> Trailblazor.Testing.TbDropZoneDriver!
+Trailblazor.Testing.TbCalendarDriver.ChooseAsync(System.DateOnly start, System.DateOnly end) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbCalendarDriver.UnchooseAsync(System.DateOnly date) -> System.Threading.Tasks.Task!

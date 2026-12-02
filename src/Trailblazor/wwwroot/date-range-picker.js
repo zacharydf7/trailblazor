@@ -1,5 +1,5 @@
 import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
-import { browserToday, dayTarget, toDate, toIso } from './date-grid.js';
+import { browserToday, createRangePreview, dayTarget, toDate, toIso } from './date-grid.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 
 // The calendar's focus moves here among the days on show; the server is told, and shows another month when needed.
@@ -20,9 +20,8 @@ export function createDateRangePicker(panel, events) {
     let pressedTrigger = false;
     // The day focus last moved to; keys start here, since a render can reuse the focused button for another day.
     let intended = null;
-    // The day the pointer or focus last rested on, previewed again when the start arrives from the server.
-    let over = null;
     let standingIn = false;
+    const preview = createRangePreview(panel);
 
     const day = iso => panel.querySelector(`[data-part="day"][data-date="${iso}"]`);
     const focusDay = button => {
@@ -31,12 +30,6 @@ export function createDateRangePicker(panel, events) {
         button.focus();
     };
     const rtl = () => getComputedStyle(panel).direction === 'rtl';
-    const clearPreview = () =>
-        panel.querySelectorAll('[data-preview]').forEach(day => day.removeAttribute('data-preview'));
-    const dropPreview = () => {
-        over = null;
-        clearPreview();
-    };
 
     // Focus inside the calendar goes back to its button before the calendar hides: the browser would return it to
     // what had it at opening, and WebKit on Linux rings that even after a click. Focus that has left the calendar
@@ -68,7 +61,7 @@ export function createDateRangePicker(panel, events) {
             position?.dispose();
             position = null;
             intended = null;
-            dropPreview();
+            preview.drop();
         }
 
         callDotNet(events, 'OnToggle', open);
@@ -115,21 +108,6 @@ export function createDateRangePicker(panel, events) {
             panel.hidePopover();
         }
     };
-    // While only the start is picked, the days up to the one under the pointer or focus show as the range.
-    const previewTo = to => {
-        const anchor = panel.dataset.anchor;
-        over = to;
-        clearPreview();
-        if (!anchor || !to || to.dataset.date < anchor) {
-            return;
-        }
-
-        panel.querySelectorAll('[data-part="day"]').forEach(other => {
-            if (other.dataset.date > anchor && other.dataset.date <= to.dataset.date) {
-                other.dataset.preview = '';
-            }
-        });
-    };
     // A render can remove or reuse the focused button, or set the range's start, so focus and the preview are fixed.
     const renders = new MutationObserver(() => {
         const page = panel.ownerDocument;
@@ -146,12 +124,12 @@ export function createDateRangePicker(panel, events) {
             standingIn = false;
         }
 
-        previewTo(over);
+        preview.refresh();
     });
     renders.observe(panel, { subtree: true, childList: true, attributes: true,
         attributeFilter: ['data-date', 'data-anchor'] });
 
-    const onPreviewMove = event => previewTo(event.target.closest('[data-part="day"]'));
+    const onPreviewMove = event => preview.to(event.target.closest('[data-part="day"]'));
     const onFocusIn = event => {
         if (standingIn) {
             return;
@@ -159,7 +137,7 @@ export function createDateRangePicker(panel, events) {
 
         const focused = event.target.closest('[data-part="day"]');
         intended = focused?.dataset.date ?? intended;
-        previewTo(focused);
+        preview.to(focused);
     };
     // Safari doesn't focus a clicked button, so a click notes the picked day, or that focus left the days.
     const onClick = event => {
@@ -184,7 +162,7 @@ export function createDateRangePicker(panel, events) {
     panel.addEventListener('pointerover', onPreviewMove);
     panel.addEventListener('focusin', onFocusIn);
     panel.addEventListener('click', onClick);
-    panel.addEventListener('pointercancel', dropPreview);
+    panel.addEventListener('pointercancel', preview.drop);
     panel.addEventListener('pointerdown', onPointerDown);
     trigger.addEventListener('pointerdown', onTriggerPointerDown);
     // A calendar clicked open before this script attached missed its toggle, so it is replayed.
@@ -210,7 +188,7 @@ export function createDateRangePicker(panel, events) {
             panel.removeEventListener('pointerover', onPreviewMove);
             panel.removeEventListener('focusin', onFocusIn);
             panel.removeEventListener('click', onClick);
-            panel.removeEventListener('pointercancel', dropPreview);
+            panel.removeEventListener('pointercancel', preview.drop);
             panel.removeEventListener('pointerdown', onPointerDown);
             trigger.removeEventListener('pointerdown', onTriggerPointerDown);
         },

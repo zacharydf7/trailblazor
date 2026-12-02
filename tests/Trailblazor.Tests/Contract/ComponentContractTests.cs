@@ -45,6 +45,7 @@ public class ComponentContractTests : BunitContext
         [typeof(TbNumberField<>)] = typeof(int), [typeof(TbCheckbox<>)] = typeof(bool),
         [typeof(TbSlider<>)] = typeof(int), [typeof(TbRangeSlider<>)] = typeof(int),
         [typeof(TbDateRangePicker<>)] = typeof(DateOnly), [typeof(TbCalendar<>)] = typeof(DateOnly),
+        [typeof(TbRangeCalendar<>)] = typeof(DateOnly), [typeof(TbMultiCalendar<>)] = typeof(DateOnly),
         [typeof(TbDatePicker<>)] = typeof(DateOnly), [typeof(TbTimePicker<>)] = typeof(TimeOnly),
         [typeof(TbDateTimePicker<>)] = typeof(DateTime),
     };

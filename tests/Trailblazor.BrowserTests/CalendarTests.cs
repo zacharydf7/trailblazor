@@ -259,6 +259,191 @@ public class CalendarTests(BrowserFixture fixture) : BrowserTest(fixture)
         await page.Tb().Calendar("Hike date").ChooseAsync(new DateOnly(2026, 9, 14));
         await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
 
-        await Expect(page.GetByTestId("posted")).ToHaveTextAsync("2026-09-14");
+        await Expect(page.GetByTestId("posted"))
+            .ToHaveTextAsync("2026-09-14 2026-06-03/2026-06-05 2026-06-03,2026-06-10");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseAsync_ShouldThrowRatherThanWait_WhenAStaticCalendarIsGivenTheWrongNumberOfDates(
+        string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-calendar");
+
+        var oneDate = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => page.Tb().Calendar("Stay").ChooseAsync(new DateOnly(2026, 9, 14)));
+        var twoDates = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => page.Tb().Calendar("Hike date").ChooseAsync(new DateOnly(2026, 9, 14), new DateOnly(2026, 9, 18)));
+
+        var staticDates = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => page.Tb().Calendar("Volunteer days").UnchooseAsync(new DateOnly(2026, 6, 3)));
+        var notMultiple = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => page.Tb().Calendar("Hike date").UnchooseAsync(new DateOnly(2026, 6, 3)));
+
+        Assert.StartsWith("This calendar chooses a range", oneDate.Message);
+        Assert.StartsWith("This calendar doesn't choose a range", twoDates.Message);
+        Assert.StartsWith("This multiple calendar is static", staticDates.Message);
+        Assert.Equal("Only a multiple calendar can take a date out.", notMultiple.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseAsync_ShouldThrowRatherThanWait_WhenMinDaysRulesOutAOneDayRange(string browser)
+    {
+        var page = await OpenAsync(browser, "/calendar");
+
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => page.Tb().Calendar("Stay").ChooseAsync(new DateOnly(2026, 6, 8), new DateOnly(2026, 6, 8)));
+
+        Assert.Equal("The calendar can't choose 2026-06-08.", thrown.Message);
+        await Expect(Grid(page, "Stay")).ToHaveAttributeAsync("data-min-days", "2");
+        await Expect(page.GetByTestId("stay")).ToHaveTextAsync("2026-06-03/2026-06-05");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseAsync_ShouldPostTheRangeAndKeepTheDates_WhenTheRangeAndMultipleCalendarsAreStatic(
+        string browser)
+    {
+        var page = await OpenStaticAsync(browser, "/static-calendar");
+
+        await page.Tb().Calendar("Stay").ChooseAsync(new DateOnly(2026, 9, 14), new DateOnly(2026, 9, 18));
+        await page.GetByRole(AriaRole.Button, new() { Name = "Send" }).ClickAsync();
+
+        await Expect(page.GetByTestId("posted"))
+            .ToHaveTextAsync("2026-06-03 2026-09-14/2026-09-18 2026-06-03,2026-06-10");
+        await Expect(Calendar(page, "Volunteer days").GetByRole(AriaRole.Textbox))
+            .ToHaveValueAsync("6/3/2026, 6/10/2026");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RangeCalendar_ShouldPreviewAndThenPickTheRange_WhenEnterIsPressedOnTheStartAndTheEnd(
+        string browser)
+    {
+        var page = await OpenOnTheValueAsync(browser, "Stay");
+        await Expect(Cell(page, "Wednesday, June 3, 2026, Start date", "Stay")).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Grid(page, "Stay")).ToHaveAttributeAsync("data-anchor", "2026-06-10");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(Grid(page, "Stay").Locator("[data-preview]")).ToHaveCountAsync(2);
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByTestId("stay")).ToHaveTextAsync("2026-06-10/2026-06-12");
+        await Expect(Cell(page, "Friday, June 12, 2026, End date", "Stay")).ToBeFocusedAsync();
+        await Expect(Cell(page, "Thursday, June 11, 2026, in range", "Stay")).ToBeVisibleAsync();
+        await Expect(Grid(page, "Stay").Locator("[data-preview]")).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RangeCalendar_ShouldPreviewUnderThePointerAndRefuseAnEndPastMaxDays_WhenDaysAreClicked(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/calendar");
+        await Expect(Grid(page, "Stay")).ToHaveAttributeAsync("data-ready", "");
+
+        await Cell(page, "Monday, June 8, 2026", "Stay").ClickAsync();
+        await Expect(Grid(page, "Stay")).ToHaveAttributeAsync("data-anchor", "2026-06-08");
+        await Cell(page, "Thursday, June 11, 2026", "Stay").HoverAsync();
+        await Expect(Grid(page, "Stay").Locator("[data-preview]")).ToHaveCountAsync(3);
+        // An end past MaxDays is aria-disabled, which Playwright otherwise waits on.
+        await Cell(page, "Thursday, June 18, 2026", "Stay").ClickAsync(new() { Force = true });
+        await Expect(Grid(page, "Stay")).ToHaveAttributeAsync("data-anchor", "2026-06-08");
+        await Cell(page, "Thursday, June 11, 2026", "Stay").ClickAsync();
+
+        await Expect(page.GetByTestId("stay")).ToHaveTextAsync("2026-06-08/2026-06-11");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RangeCalendar_ShouldDropTheStartAndKeepEscapeFromThePage_WhenEscapeIsPressedBeforeTheEnd(
+        string browser)
+    {
+        var page = await OpenOnTheValueAsync(browser, "Stay");
+        await page.EvaluateAsync("""
+            () => {
+                window.escapes = 0;
+                document.addEventListener('keydown', event => window.escapes += event.key === 'Escape' ? 1 : 0);
+            }
+            """);
+
+        await page.Keyboard.PressAsync("ArrowDown");
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Grid(page, "Stay")).ToHaveAttributeAsync("data-anchor", "2026-06-10");
+        await page.Keyboard.PressAsync("ArrowRight");
+        await Expect(Grid(page, "Stay").Locator("[data-preview]")).ToHaveCountAsync(1);
+        await page.Keyboard.PressAsync("Escape");
+
+        // The range from before is marked again once the start is dropped.
+        await Expect(Cell(page, "Wednesday, June 3, 2026, Start date", "Stay")).ToBeVisibleAsync();
+        await Expect(Grid(page, "Stay").Locator("[data-preview]")).ToHaveCountAsync(0);
+        await Expect(Cell(page, "Thursday, June 11, 2026", "Stay")).ToBeFocusedAsync();
+        Assert.Equal(0, await page.EvaluateAsync<int>("() => window.escapes"));
+        await page.Keyboard.PressAsync("Escape");
+        Assert.Equal(1, await page.EvaluateAsync<int>("() => window.escapes"));
+        await Expect(page.GetByTestId("stay")).ToHaveTextAsync("2026-06-03/2026-06-05");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RangeCalendar_ShouldPreviewAndPickTowardTheLeft_WhenThePageIsRightToLeft(string browser)
+    {
+        var page = await OpenOnTheValueAsync(browser, "Right to left stay");
+        var grid = Grid(page, "Right to left stay");
+
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(grid).ToHaveAttributeAsync("data-anchor", "2026-06-03");
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await page.Keyboard.PressAsync("ArrowLeft");
+        await Expect(grid.Locator("[data-preview]")).ToHaveCountAsync(2);
+        var start = await grid.Locator("[data-date='2026-06-03']").BoundingBoxAsync();
+        var end = await grid.Locator("[data-date='2026-06-05']").BoundingBoxAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.GetByTestId("right-to-left-stay")).ToHaveTextAsync("2026-06-03/2026-06-05");
+        Assert.True(end!.X < start!.X, $"June 5 is at {end.X}, not left of June 3 at {start.X}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task MultiCalendar_ShouldAddAndTakeOutDays_WhenPickedWithTheKeysAndThePointer(string browser)
+    {
+        var page = await OpenOnTheValueAsync(browser, "Volunteer days");
+
+        await page.Keyboard.PressAsync("ArrowRight");
+        await page.Keyboard.PressAsync(" ");
+        await Expect(page.GetByTestId("days")).ToHaveTextAsync("2026-06-03,2026-06-04");
+        await Expect(Cell(page, "Thursday, June 4, 2026, selected", "Volunteer days")).ToBeFocusedAsync();
+        await Cell(page, "Wednesday, June 3, 2026, selected", "Volunteer days").ClickAsync();
+
+        await Expect(page.GetByTestId("days")).ToHaveTextAsync("2026-06-04");
+        await Expect(Grid(page, "Volunteer days").Locator("td[aria-selected=true]")).ToHaveCountAsync(1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RangeCalendar_ShouldDrawTheBandInTheSystemHighlightAndOutlineTheEnds_WhenColorsAreForced(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/calendar", new() { ForcedColors = ForcedColors.Active });
+
+        var styles = await Grid(page, "Stay").EvaluateAsync<string[]>("""
+            grid => ['2026-06-04', '2026-06-05', '2026-06-06'].flatMap(date => {
+                const day = getComputedStyle(grid.querySelector(`[data-date='${date}']`));
+                return [day.backgroundColor, day.outlineStyle];
+            })
+            """);
+
+        var highlight = await SystemColorAsync(page, "Highlight");
+        Assert.Equal([highlight, "none", highlight, "solid"], styles[..4]);
+        Assert.NotEqual(highlight, styles[4]);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ChooseAsync_ShouldPickARangeAndUnchooseADay_WhenUsedFromTheTestingHelpers(string browser)
+    {
+        var page = await OpenAsync(browser, "/calendar");
+
+        await page.Tb().Calendar("Stay").ChooseAsync(new DateOnly(2027, 12, 30), new DateOnly(2028, 1, 2));
+        await page.Tb().Calendar("Volunteer days").ChooseAsync(new DateOnly(2026, 9, 1));
+        await page.Tb().Calendar("Volunteer days").UnchooseAsync(new DateOnly(2026, 6, 3));
+
+        await Expect(page.GetByTestId("stay")).ToHaveTextAsync("2027-12-30/2028-01-02");
+        await Expect(page.GetByTestId("days")).ToHaveTextAsync("2026-09-01");
     }
 }

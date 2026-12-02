@@ -10621,7 +10621,9 @@
         width: calc(8 * (var(--tb-control-height) - 0.25rem) / 4);
     }
 
-    .tb-calendar__cell:hover:not([aria-disabled="true"], :disabled, .tb-calendar__cell--selected) {
+    /* Days in or previewing a range keep their own colors under the pointer. */
+    .tb-calendar__cell:hover:not([aria-disabled="true"], :disabled, .tb-calendar__cell--selected,
+        .tb-calendar__cell--in-range, [data-preview]) {
         background: var(--tb-color-hover);
     }
 
@@ -10637,6 +10639,14 @@
     .tb-calendar__cell--selected {
         background: var(--tb-color-primary);
         color: var(--tb-color-on-primary);
+    }
+
+    /* A range's days between its ends, and those a picked start previews, form a band from end to end. */
+    .tb-calendar__cell--in-range,
+    .tb-calendar__cell[data-preview] {
+        border-radius: 0;
+        background: var(--tb-color-primary-subtle);
+        color: var(--tb-color-primary-text);
     }
 
     .tb-calendar__cell[aria-disabled="true"],
@@ -10662,12 +10672,31 @@
         font-size: var(--tb-font-size-xs);
     }
 
-    /* Forced colors drop the backgrounds, so the chosen cell is drawn in the system's highlight colors. */
+    /* Forced colors drop the backgrounds, so chosen cells are drawn in the system's highlight colors, a range's ends
+       with an outline as well, and a preview only with a dashed outline, so it can't be taken for a chosen range. */
     @media (forced-colors: active) {
-        .tb-calendar__cell--selected {
+        .tb-calendar__cell--selected,
+        .tb-calendar__cell--in-range {
             forced-color-adjust: none;
             background: Highlight;
             color: HighlightText;
+        }
+
+        .tb-calendar__cell[data-preview] {
+            forced-color-adjust: none;
+            background: Canvas;
+            color: CanvasText;
+        }
+
+        /* A focused day keeps its focus ring instead. */
+        .tb-calendar__cell:is(.tb-calendar__cell--start, .tb-calendar__cell--end):not(:focus-visible) {
+            outline: 2px solid CanvasText;
+            outline-offset: -2px;
+        }
+
+        .tb-calendar__cell[data-preview]:not(:focus-visible) {
+            outline: 1px dashed Highlight;
+            outline-offset: -1px;
         }
 
         .tb-calendar__cell[aria-disabled="true"],

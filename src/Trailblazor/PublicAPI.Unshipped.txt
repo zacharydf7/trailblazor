@@ -81,11 +81,6 @@ override Trailblazor.GridAggregate.ToString() -> string!
 override Trailblazor.TagInputLabels.Equals(object? obj) -> bool
 override Trailblazor.TagInputLabels.GetHashCode() -> int
 override Trailblazor.TagInputLabels.ToString() -> string!
-override Trailblazor.TbCalendar<TDate>.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
-override Trailblazor.TbCalendar<TDate>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
-override Trailblazor.TbCalendar<TDate>.OnInitialized() -> void
-override Trailblazor.TbCalendar<TDate>.OnParametersSet() -> void
-override Trailblazor.TbCalendar<TDate>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Trailblazor.TbCarousel.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Trailblazor.TbCarousel.OnParametersSet() -> void
 override Trailblazor.TbCarouselSlide.OnInitialized() -> void
@@ -312,25 +307,6 @@ Trailblazor.TbBanner.Title.set -> void
 Trailblazor.TbBanner.Tone.get -> Trailblazor.Tone
 Trailblazor.TbBanner.Tone.set -> void
 Trailblazor.TbCalendar<TDate>
-Trailblazor.TbCalendar<TDate>.Classes.get -> Trailblazor.ChoiceClasses?
-Trailblazor.TbCalendar<TDate>.Classes.set -> void
-Trailblazor.TbCalendar<TDate>.Culture.get -> System.Globalization.CultureInfo?
-Trailblazor.TbCalendar<TDate>.Culture.set -> void
-Trailblazor.TbCalendar<TDate>.DayTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TDate>?
-Trailblazor.TbCalendar<TDate>.DayTemplate.set -> void
-Trailblazor.TbCalendar<TDate>.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Trailblazor.TbCalendar<TDate>.IsDateDisabled.get -> System.Func<TDate, bool>?
-Trailblazor.TbCalendar<TDate>.IsDateDisabled.set -> void
-Trailblazor.TbCalendar<TDate>.Labels.get -> Trailblazor.CalendarLabels!
-Trailblazor.TbCalendar<TDate>.Labels.set -> void
-Trailblazor.TbCalendar<TDate>.Max.get -> TDate?
-Trailblazor.TbCalendar<TDate>.Max.set -> void
-Trailblazor.TbCalendar<TDate>.Min.get -> TDate?
-Trailblazor.TbCalendar<TDate>.Min.set -> void
-Trailblazor.TbCalendar<TDate>.Month.get -> TDate?
-Trailblazor.TbCalendar<TDate>.Month.set -> void
-Trailblazor.TbCalendar<TDate>.MonthChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TDate?>
-Trailblazor.TbCalendar<TDate>.MonthChanged.set -> void
 Trailblazor.TbCalendar<TDate>.OnDayPicked.get -> Microsoft.AspNetCore.Components.EventCallback<TDate>
 Trailblazor.TbCalendar<TDate>.OnDayPicked.set -> void
 Trailblazor.TbCalendar<TDate>.TbCalendar() -> void
@@ -3520,7 +3496,6 @@ Trailblazor.Viewport.Width.init -> void
 ~override Trailblazor.TbButton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbButtonBase.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbButtonGroup.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
-~override Trailblazor.TbCalendar<TDate>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbCarousel.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbCarouselSlide.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 ~override Trailblazor.TbCheckbox<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
@@ -8230,8 +8205,6 @@ Trailblazor.DateRangePickerLabels.WeekNumber.get -> string?
 Trailblazor.DateRangePickerLabels.WeekNumber.init -> void
 Trailblazor.DateRangePickerLabels.WeekShort.get -> string?
 Trailblazor.DateRangePickerLabels.WeekShort.init -> void
-Trailblazor.TbCalendar<TDate>.ShowWeekNumbers.get -> bool
-Trailblazor.TbCalendar<TDate>.ShowWeekNumbers.set -> void
 Trailblazor.TbDatePicker<TDate>.ShowWeekNumbers.get -> bool
 Trailblazor.TbDatePicker<TDate>.ShowWeekNumbers.set -> void
 Trailblazor.TbDateRangePicker<TDate>.ShowWeekNumbers.get -> bool
@@ -9296,8 +9269,6 @@ Trailblazor.ChatLabels.Stop.init -> void
 Trailblazor.TbChat.OnStop.get -> Microsoft.AspNetCore.Components.EventCallback
 Trailblazor.TbChat.OnStop.set -> void
 const Trailblazor.TbStrings.ChatStop = "Chat.Stop" -> string!
-Trailblazor.TbCalendar<TDate>.FirstDayOfWeek.get -> System.DayOfWeek?
-Trailblazor.TbCalendar<TDate>.FirstDayOfWeek.set -> void
 Trailblazor.TbDatePicker<TDate>.FirstDayOfWeek.get -> System.DayOfWeek?
 Trailblazor.TbDatePicker<TDate>.FirstDayOfWeek.set -> void
 Trailblazor.TbDateRangePicker<TDate>.FirstDayOfWeek.get -> System.DayOfWeek?
@@ -10076,3 +10047,69 @@ override Trailblazor.DropZoneLabels.GetHashCode() -> int
 override Trailblazor.DropZoneLabels.ToString() -> string!
 static Trailblazor.DropZoneLabels.operator !=(Trailblazor.DropZoneLabels? left, Trailblazor.DropZoneLabels? right) -> bool
 static Trailblazor.DropZoneLabels.operator ==(Trailblazor.DropZoneLabels? left, Trailblazor.DropZoneLabels? right) -> bool
+Trailblazor.CalendarLabels.Added.get -> string?
+Trailblazor.CalendarLabels.Added.init -> void
+Trailblazor.CalendarLabels.ChooseEnd.get -> string?
+Trailblazor.CalendarLabels.ChooseEnd.init -> void
+Trailblazor.CalendarLabels.Chosen.get -> string?
+Trailblazor.CalendarLabels.Chosen.init -> void
+Trailblazor.CalendarLabels.End.get -> string?
+Trailblazor.CalendarLabels.End.init -> void
+Trailblazor.CalendarLabels.InRange.get -> string?
+Trailblazor.CalendarLabels.InRange.init -> void
+Trailblazor.CalendarLabels.LimitReached.get -> string?
+Trailblazor.CalendarLabels.LimitReached.init -> void
+Trailblazor.CalendarLabels.Removed.get -> string?
+Trailblazor.CalendarLabels.Removed.init -> void
+Trailblazor.CalendarLabels.Start.get -> string?
+Trailblazor.CalendarLabels.Start.init -> void
+Trailblazor.CalendarLabels.TooLong.get -> string?
+Trailblazor.CalendarLabels.TooLong.init -> void
+Trailblazor.CalendarLabels.RangeCanceled.get -> string?
+Trailblazor.CalendarLabels.RangeCanceled.init -> void
+Trailblazor.CalendarLabels.TooShort.get -> string?
+Trailblazor.CalendarLabels.TooShort.init -> void
+Trailblazor.TbCalendarBase<TDate, TValue>
+Trailblazor.TbCalendarBase<TDate, TValue>.Classes.get -> Trailblazor.ChoiceClasses?
+Trailblazor.TbCalendarBase<TDate, TValue>.Classes.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.Culture.get -> System.Globalization.CultureInfo?
+Trailblazor.TbCalendarBase<TDate, TValue>.Culture.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.DayTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TDate>?
+Trailblazor.TbCalendarBase<TDate, TValue>.DayTemplate.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Trailblazor.TbCalendarBase<TDate, TValue>.FirstDayOfWeek.get -> System.DayOfWeek?
+Trailblazor.TbCalendarBase<TDate, TValue>.FirstDayOfWeek.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.IsDateDisabled.get -> System.Func<TDate, bool>?
+Trailblazor.TbCalendarBase<TDate, TValue>.IsDateDisabled.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.Labels.get -> Trailblazor.CalendarLabels!
+Trailblazor.TbCalendarBase<TDate, TValue>.Labels.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.Max.get -> TDate?
+Trailblazor.TbCalendarBase<TDate, TValue>.Max.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.Min.get -> TDate?
+Trailblazor.TbCalendarBase<TDate, TValue>.Min.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.Month.get -> TDate?
+Trailblazor.TbCalendarBase<TDate, TValue>.Month.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.MonthChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TDate?>
+Trailblazor.TbCalendarBase<TDate, TValue>.MonthChanged.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.ShowWeekNumbers.get -> bool
+Trailblazor.TbCalendarBase<TDate, TValue>.ShowWeekNumbers.set -> void
+Trailblazor.TbCalendarBase<TDate, TValue>.TbCalendarBase() -> void
+Trailblazor.TbMultiCalendar<TDate>
+Trailblazor.TbMultiCalendar<TDate>.MaxSelected.get -> int?
+Trailblazor.TbMultiCalendar<TDate>.MaxSelected.set -> void
+Trailblazor.TbMultiCalendar<TDate>.TbMultiCalendar() -> void
+Trailblazor.TbRangeCalendar<TDate>
+Trailblazor.TbRangeCalendar<TDate>.MaxDays.get -> int?
+Trailblazor.TbRangeCalendar<TDate>.MaxDays.set -> void
+Trailblazor.TbRangeCalendar<TDate>.MinDays.get -> int?
+Trailblazor.TbRangeCalendar<TDate>.MinDays.set -> void
+Trailblazor.TbRangeCalendar<TDate>.TbRangeCalendar() -> void
+override Trailblazor.TbCalendarBase<TDate, TValue>.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
+override Trailblazor.TbCalendarBase<TDate, TValue>.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Trailblazor.TbCalendarBase<TDate, TValue>.OnInitialized() -> void
+override Trailblazor.TbCalendarBase<TDate, TValue>.OnParametersSet() -> void
+override Trailblazor.TbCalendarBase<TDate, TValue>.OnParametersSetAsync() -> System.Threading.Tasks.Task!
+override Trailblazor.TbMultiCalendar<TDate>.OnParametersSet() -> void
+override Trailblazor.TbRangeCalendar<TDate>.OnParametersSet() -> void
+~override Trailblazor.TbCalendarBase<TDate, TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+const Trailblazor.TbStrings.CalendarRangeCanceled = "Calendar.RangeCanceled" -> string!

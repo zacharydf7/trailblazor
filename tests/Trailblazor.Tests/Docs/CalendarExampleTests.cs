@@ -1,5 +1,6 @@
 using Bunit;
 using Trailblazor.Docs.Examples;
+using Trailblazor.Testing;
 
 namespace Trailblazor.Tests.Docs;
 
@@ -26,5 +27,32 @@ public class CalendarExampleTests : DocsTest
             grids[0].QuerySelectorAll("[data-part=week]").Select(week => week.TextContent.Trim()));
         Assert.Equal(["23", "24", "25", "26", "27"],
             grids[1].QuerySelectorAll("[data-part=week]").Select(week => week.TextContent.Trim()));
+    }
+
+    [Fact]
+    public async Task RangeExample_ShouldSayTheStaysLength_WhenAStartAndEndArePicked()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var cut = Render<CalendarRangeExample>();
+
+        await cut.Tb().Calendar("Cabin stay").ChooseAsync(today.AddDays(1), today.AddDays(3));
+
+        Assert.StartsWith("3 days, from", cut.Find("output").TextContent.Trim());
+    }
+
+    [Fact]
+    public async Task MultipleExample_ShouldTurnOffTheOtherDays_WhenThreeDaysAreChosen()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var cut = Render<CalendarMultipleExample>();
+        var calendar = cut.Tb().Calendar("Volunteer days");
+
+        foreach (var day in new[] { 1, 2, 3 })
+        {
+            await calendar.ChooseAsync(today.AddDays(day));
+        }
+
+        Assert.Equal(3, cut.Find("output").TextContent.Split(';').Length);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => calendar.ChooseAsync(today.AddDays(4)));
     }
 }

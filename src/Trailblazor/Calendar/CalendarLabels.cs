@@ -1,6 +1,7 @@
 namespace Trailblazor;
 
-/// <summary>The words a <see cref="TbCalendar{TDate}"/> says to screen readers.</summary>
+/// <summary>The words a <see cref="TbCalendar{TDate}"/>, <see cref="TbRangeCalendar{TDate}"/> or
+/// <see cref="TbMultiCalendar{TDate}"/> says to screen readers.</summary>
 public sealed record CalendarLabels
 {
     /// <summary>Names the button that shows the month before. Leave it null for the app's text for
@@ -50,4 +51,48 @@ public sealed record CalendarLabels
     /// <summary>Added to the name of the chosen day, month or year. Leave it null for the app's text for
     /// <see cref="TbStrings.CalendarSelected"/>.</summary>
     public string? Selected { get; init; }
+
+    /// <summary>Added to the name of a range calendar's start day. Leave it null for the app's text for
+    /// <see cref="TbStrings.DateRangePickerStart"/>.</summary>
+    public string? Start { get; init; }
+
+    /// <summary>Added to the name of a range calendar's end day. Leave it null for the app's text for
+    /// <see cref="TbStrings.DateRangePickerEnd"/>.</summary>
+    public string? End { get; init; }
+
+    /// <summary>Added to the name of each day between a range calendar's start and end. Leave it null for the app's
+    /// text for <see cref="TbStrings.DateRangePickerInRange"/>.</summary>
+    public string? InRange { get; init; }
+
+    /// <summary>Said once a range calendar's start is picked. Leave it null for the app's text for
+    /// <see cref="TbStrings.DateRangePickerChooseEnd"/>.</summary>
+    public string? ChooseEnd { get; init; }
+
+    /// <summary>Said once a range calendar's end is picked, with <c>{0}</c> and <c>{1}</c> for the two dates. Leave it
+    /// null for the app's text for <see cref="TbStrings.DateRangePickerChosen"/>.</summary>
+    public string? Chosen { get; init; }
+
+    /// <summary>Said once a range calendar's start is picked, with <c>{0}</c> for <c>MinDays</c>. Leave it null for
+    /// the app's text for <see cref="TbStrings.DateRangePickerTooShort"/>.</summary>
+    public string? TooShort { get; init; }
+
+    /// <summary>Said once a range calendar's start is picked, with <c>{0}</c> for <c>MaxDays</c>. Leave it null for
+    /// the app's text for <see cref="TbStrings.DateRangePickerTooLong"/>.</summary>
+    public string? TooLong { get; init; }
+
+    /// <summary>Said when Escape drops a range calendar's start before its end is picked. Leave it null for the app's
+    /// text for <see cref="TbStrings.CalendarRangeCanceled"/>.</summary>
+    public string? RangeCanceled { get; init; }
+
+    /// <summary>Said when a day is added to a multiple calendar, with <c>{0}</c> for the date. Leave it null for the
+    /// app's text for <see cref="TbStrings.MultiSelectAdded"/>.</summary>
+    public string? Added { get; init; }
+
+    /// <summary>Said when a day is taken out of a multiple calendar, with <c>{0}</c> for the date. Leave it null for
+    /// the app's text for <see cref="TbStrings.MultiSelectRemoved"/>.</summary>
+    public string? Removed { get; init; }
+
+    /// <summary>Said when a multiple calendar reaches its <c>MaxSelected</c>, with <c>{0}</c> for the limit. Leave it
+    /// null for the app's text for <see cref="TbStrings.MultiSelectLimitReached"/>.</summary>
+    public string? LimitReached { get; init; }
 }

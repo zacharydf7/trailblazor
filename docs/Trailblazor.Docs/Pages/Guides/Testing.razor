@@ -262,7 +262,12 @@
                     </tr>
                     <tr>
                         <th scope="row"><code>Calendar(label).ChooseAsync(date)</code></th>
-                        <td>Picks a date as a user would, through the calendar's years, months and days.</td>
+                        <td>
+                            Picks a date as a user would, through the calendar's years, months and days. On a range
+                            calendar, <code>ChooseAsync(start, end)</code> picks both ends. On a multiple calendar,
+                            <code>ChooseAsync(date)</code> adds a date and <code>UnchooseAsync(date)</code> takes one
+                            out.
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><code>SignaturePad(label).DrawAsync(points)</code></th>
@@ -2414,7 +2419,9 @@
         new("Transfer list", "Its label", "`TransferList(label).MoveAsync(items)` moves items to the chosen list, "
             + "`MoveBackAsync(items)` moves them back, and `ChosenAsync()` reads the chosen ones."),
         new("Calendar", "Its label", "`Calendar(label).ChooseAsync(date)` picks a date as a user would, through the "
-            + "calendar's years, months and days, and waits until the app's `ValueChanged` has run."),
+            + "calendar's years, months and days, and waits until the app's `ValueChanged` has run. On a range "
+            + "calendar, `ChooseAsync(start, end)` picks both ends; on a multiple calendar, `ChooseAsync(date)` adds a "
+            + "date and `UnchooseAsync(date)` takes one out."),
         new("Signature pad", "Its label", "`SignaturePad(label).DrawAsync(points)` drags the mouse through points in "
             + "the space the pad shows, 600 wide and as high as its `SpaceHeight` (200 by default), or as the "
             + "signature it was given, and waits until the pad has the stroke and the app's `ValueChanged` has run; `UndoAsync()`, `ClearAsync()` and `TypeNameAsync(name)` use its buttons and name field and "

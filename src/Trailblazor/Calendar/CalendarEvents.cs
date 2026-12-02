@@ -3,10 +3,10 @@ using Trailblazor.Primitives;
 
 namespace Trailblazor;
 
-// Hears the browser ask for a cell that isn't shown, and pick a cell the keys reached before it showed, so the public
-// calendar needn't expose [JSInvokable] methods.
+// Hears the browser ask for a cell that isn't shown, pick a cell the keys reached before it showed, and drop a range's
+// start with Escape, so the public calendar needn't expose [JSInvokable] methods.
 internal sealed class CalendarEvents(Func<Exception, Task> onException, Func<DateOnly, Task> onShowDate,
-    Func<DateOnly, Task> onPick)
+    Func<DateOnly, Task> onPick, Action onCancelRange)
     : ScriptListener(onException)
 {
     [JSInvokable]
@@ -14,4 +14,7 @@ internal sealed class CalendarEvents(Func<Exception, Task> onException, Func<Dat
 
     [JSInvokable]
     public Task OnPick(DateOnly date) => Run(() => onPick(date));
+
+    [JSInvokable]
+    public Task OnCancelRange() => Run(onCancelRange);
 }

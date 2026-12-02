@@ -1,4 +1,4 @@
-import { addMonths, browserToday, dayTarget, toDate, toIso } from './date-grid.js';
+import { addMonths, browserToday, createRangePreview, dayTarget, toDate, toIso } from './date-grid.js';
 import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
 
 // Months and years sit in rows of four.
@@ -50,6 +50,7 @@ export function createCalendar(grid, events) {
     let view = grid.dataset.view;
     // Changes when the server shows the chosen date again, such as when a date picker's popup closes.
     let showing = grid.dataset.shown;
+    const preview = createRangePreview(grid);
 
     const cell = iso => grid.querySelector(`[data-date="${iso}"]`);
     const current = () => grid.querySelector('[data-date][tabindex="0"]');
@@ -63,6 +64,14 @@ export function createCalendar(grid, events) {
     const onKeyDown = event => {
         const button = event.target.closest('[data-date]');
         if (!button || event.altKey || event.ctrlKey || event.metaKey) {
+            return;
+        }
+
+        // Escape drops a range's waiting start, and goes no further, so a dialog holding the calendar stays open.
+        if (event.key === 'Escape' && grid.dataset.anchor) {
+            event.preventDefault();
+            event.stopPropagation();
+            callDotNet(events, 'OnCancelRange');
             return;
         }
 
@@ -118,16 +127,21 @@ export function createCalendar(grid, events) {
             current()?.focus();
             standingIn = false;
         }
+
+        preview.refresh();
     });
-    renders.observe(grid, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-date', 'data-view', 'data-shown'] });
+    renders.observe(grid, { subtree: true, childList: true, attributes: true,
+        attributeFilter: ['data-date', 'data-view', 'data-shown', 'data-anchor'] });
 
     const onFocusIn = event => {
         const focused = event.target.closest('[data-date]');
         inGrid = Boolean(focused);
         if (!standingIn) {
             intended = focused?.dataset.date ?? intended;
+            preview.to(event.target.closest('[data-part="day"]'));
         }
     };
+    const onPreviewMove = event => preview.to(event.target.closest('[data-part="day"]'));
     const onFocusOut = event => {
         if (event.relatedTarget && !grid.contains(event.relatedTarget)) {
             inGrid = false;
@@ -159,6 +173,8 @@ export function createCalendar(grid, events) {
     grid.addEventListener('focusout', onFocusOut);
     grid.addEventListener('click', onClick);
     grid.addEventListener('pointerdown', onGridPointerDown);
+    grid.addEventListener('pointerover', onPreviewMove);
+    grid.addEventListener('pointerleave', preview.drop);
     document.addEventListener('pointerdown', onPointerDown, true);
 
     return {
@@ -170,6 +186,8 @@ export function createCalendar(grid, events) {
             grid.removeEventListener('focusout', onFocusOut);
             grid.removeEventListener('click', onClick);
             grid.removeEventListener('pointerdown', onGridPointerDown);
+            grid.removeEventListener('pointerover', onPreviewMove);
+            grid.removeEventListener('pointerleave', preview.drop);
             document.removeEventListener('pointerdown', onPointerDown, true);
         },
     };

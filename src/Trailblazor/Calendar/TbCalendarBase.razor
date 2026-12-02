@@ -1,6 +1,7 @@
 @namespace Trailblazor
 @typeparam TDate where TDate : struct
-@inherits TbFieldBase<TDate?>
+@typeparam TValue
+@inherits TbFieldBase<TValue>
 @using static Trailblazor.CalendarDates
 
 <div @attributes="RootAttributes" role="group" aria-labelledby="@(ShownLabel is null ? null : LabelId)" style="@Style"
@@ -37,7 +38,10 @@
         @RequiredDescription
         @* The grid stays one element across the views, since the script listens on it. *@
         <table @ref="_grid" @attributes="ControlAttributes" id="@InputId" role="grid" data-part="grid"
-               data-view="@_view.ToString().ToLowerInvariant()" data-pick="@PickMark(Pick)" data-shown="@_shown"
+               data-view="@_view.ToString().ToLowerInvariant()" data-pick="@PickMark(Unit)" data-shown="@_shown"
+               data-selection="@Selection" data-anchor="@(Anchor is { } anchor ? Iso(anchor) : null)"
+               data-min-days="@ShortestRange"
+               aria-multiselectable="@(Selection is null ? null : "true")"
                data-first-day="@((int)DateCulture.DateTimeFormat.FirstDayOfWeek)"
                data-ready="@(_handle is null ? null : "")"
                aria-labelledby="@(ShownLabel is null ? TitleId : $"{LabelId} {TitleId}")"
@@ -77,14 +81,13 @@
                             {
                                 @if (day is { } date)
                                 {
-                                    <td aria-selected="@(IsChosen(date, DayOf) ? "true" : null)">
+                                    <td aria-selected="@(Holds(date, DayOf) ? "true" : null)">
                                         <button type="button" data-part="day" data-date="@Iso(date)"
-                                                tabindex="@(date == _focus ? 0 : -1)"
-                                                aria-label="@NameChosen(DayName(date, DateCulture), date, DayOf)"
+                                                tabindex="@(date == _focus ? 0 : -1)" aria-label="@DayLabel(date)"
                                                 aria-describedby="@(DayTemplate is null ? null : DayContentId(date))"
-                                                aria-disabled="@(IsUnavailable(date) ? "true" : null)"
+                                                aria-disabled="@(IsDayUnavailable(date) ? "true" : null)"
                                                 aria-current="@(IsToday(date, DayOf) ? "date" : null)" disabled="@Disabled"
-                                                class="@CellClass(date, DayOf)" @onclick="_pick.For(date)">
+                                                class="@DayClass(date)" @onclick="_pick.For(date)">
                                             <span class="tb-calendar__number">@date.Day.ToString(DateCulture)</span>
                                             @if (DayTemplate is not null)
                                             {
@@ -114,7 +117,7 @@
                             @for (var column = 0; column < 4; column++)
                             {
                                 var month = new DateOnly(_focus.Year, row * 4 + column + 1, 1);
-                                <td aria-selected="@(IsChosen(month, FirstOfMonth) ? "true" : null)">
+                                <td aria-selected="@(Holds(month, FirstOfMonth) ? "true" : null)">
                                     <button type="button" data-part="month" data-date="@Iso(month)"
                                             tabindex="@(month.Month == _focus.Month ? 0 : -1)"
                                             aria-disabled="@(IsUnavailableMonth(month) ? "true" : null)"
@@ -148,7 +151,7 @@
                                 @if (year < DecadeStart + 10 && year is >= 1 and <= 9999)
                                 {
                                     var first = new DateOnly(year, 1, 1);
-                                    <td aria-selected="@(IsChosen(first, YearOf) ? "true" : null)">
+                                    <td aria-selected="@(Holds(first, YearOf) ? "true" : null)">
                                         <button type="button" data-part="year" data-date="@Iso(first)"
                                                 tabindex="@(year == _focus.Year ? 0 : -1)"
                                                 aria-label="@NameChosen(year.ToString(DateCulture), first, YearOf)"
@@ -173,17 +176,8 @@
     }
     else
     {
-        @* Without a circuit the calendar can't move or pick, so the browser's own date box stands in; data-static marks
-           a date box that no interactive calendar will replace. *@
-        <div data-part="control" class="tb-field__control">
-            <input @attributes="ControlAttributes" type="date" id="@InputId" name="@InputNameAttribute" data-part="input"
-                   data-static="@(AssignedRenderMode is null ? "" : null)"
-                   value="@(Chosen is { } chosen ? Iso(chosen) : null)" min="@(Min is { } min ? Iso(ToDate(min)) : null)"
-                   max="@(Max is { } max ? Iso(ToDate(max)) : null)" disabled="@Disabled" readonly="@ReadOnly"
-                   aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
-                   aria-describedby="@InputDescribedBy"
-                   class="@ClassNames.Join("tb-field__input", "tb-calendar__input", Classes?.Input)" />
-        </div>
+        @* Without a circuit the calendar can't move or pick, so the browser's own date boxes stand in. *@
+        @StaticControl
     }
     @Messages(Classes?.Helper, Classes?.Status, Classes?.Error)
 </div>
@@ -196,4 +190,52 @@
         </label>;
 
     private string DayContentId(DateOnly date) => $"{FieldId}-{Iso(date)}-content";
+
+    // The browser's own date box; data-static marks one that no interactive calendar will replace.
+    private protected RenderFragment DateBox(string id, string? name, DateOnly? value, string part,
+        string? labelledBy = null) =>
+        @<div data-part="control" class="tb-field__control">
+            <input @attributes="ControlAttributes" type="date" id="@id" name="@name" data-part="@part"
+                   data-static="@(AssignedRenderMode is null ? "" : null)"
+                   value="@(value is { } date ? Iso(date) : null)"
+                   min="@(Min is { } min ? Iso(ToDate(min)) : null)" max="@(Max is { } max ? Iso(ToDate(max)) : null)"
+                   disabled="@Disabled" readonly="@ReadOnly" aria-labelledby="@labelledBy"
+                   aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
+                   aria-describedby="@InputDescribedBy"
+                   class="@ClassNames.Join("tb-field__input", "tb-calendar__input", Classes?.Input)" />
+        </div>;
+
+    // A range's two date boxes, each named by the label and which end it holds.
+    private protected RenderFragment DateBoxes(DateOnly? start, DateOnly? end, string startName, string endName) =>
+        @<text>
+            <span id="@($"{InputId}-start-name")" hidden>@startName</span>
+            <span id="@($"{InputId}-end-name")" hidden>@endName</span>
+            @DateBox(InputId, NameOf("Start"), start, "start-input", BoxNames("start"))
+            @DateBox($"{InputId}-end", NameOf("End"), end, "end-input", BoxNames("end"))
+        </text>;
+
+    // Several dates can't be picked without the grid, so a read-only box lists them, and hidden inputs post them.
+    private protected RenderFragment ListedDates(IReadOnlyList<DateOnly> dates) =>
+        @<div data-part="control" class="tb-field__control">
+            @if (InputNameAttribute is { } name)
+            {
+                @foreach (var date in dates)
+                {
+                    <input type="hidden" name="@name" value="@Iso(date)" />
+                }
+            }
+            <input @attributes="ControlAttributes" name="@((string?)null)" type="text" id="@InputId" data-part="input"
+                   readonly data-static="@(AssignedRenderMode is null ? "" : null)" disabled="@Disabled"
+                   value="@string.Join($"{DateCulture.TextInfo.ListSeparator} ", dates.Select(ShortDate))"
+                   aria-required="@AriaRequired" aria-invalid="@(ShowsInvalid ? "true" : null)"
+                   aria-describedby="@InputDescribedBy"
+                   class="@ClassNames.Join("tb-field__input", "tb-calendar__input", Classes?.Input)" />
+        </div>;
+
+    private string ShortDate(DateOnly date) => date.ToString("d", DateCulture);
+
+    private string BoxNames(string end) =>
+        ShownLabel is null ? $"{InputId}-{end}-name" : $"{LabelId} {InputId}-{end}-name";
+
+    private string? NameOf(string part) => InputNameAttribute is null ? null : $"{InputNameAttribute}.{part}";
 }

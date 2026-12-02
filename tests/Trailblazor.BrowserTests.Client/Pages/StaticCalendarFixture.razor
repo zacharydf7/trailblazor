@@ -3,6 +3,8 @@
 
 <EditForm Model="Model" FormName="static-calendar" OnValidSubmit="Post">
     <TbCalendar TDate="DateOnly" Label="Hike date" @bind-Value="Model!.Date" />
+    <TbRangeCalendar TDate="DateOnly" Label="Stay" @bind-Value="Model!.Stay" />
+    <TbMultiCalendar TDate="DateOnly" Label="Volunteer days" @bind-Value="Model!.Days" />
     <TbButton Type="ButtonType.Submit">Send</TbButton>
 </EditForm>
 <output data-testid="posted">@_posted</output>
@@ -15,10 +17,16 @@
 
     protected override void OnInitialized() => Model ??= new();
 
-    private void Post() => _posted = $"{Model!.Date:yyyy-MM-dd}";
+    private void Post() => _posted = $"{Model!.Date:yyyy-MM-dd} "
+        + $"{Model.Stay.Start:yyyy-MM-dd}/{Model.Stay.End:yyyy-MM-dd} "
+        + string.Join(",", Model.Days.Select(day => day.ToString("yyyy-MM-dd")));
 
     private sealed class Hike
     {
         public DateOnly? Date { get; set; } = new DateOnly(2026, 6, 3);
+
+        public DateRange<DateOnly> Stay { get; set; } = new(new DateOnly(2026, 6, 3), new DateOnly(2026, 6, 5));
+
+        public IReadOnlyList<DateOnly> Days { get; set; } = [new DateOnly(2026, 6, 3), new DateOnly(2026, 6, 10)];
     }
 }

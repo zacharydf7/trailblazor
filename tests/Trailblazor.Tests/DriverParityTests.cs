@@ -20,7 +20,8 @@ public class DriverParityTests
     // The helper in both packages that finds each component.
     internal static readonly Dictionary<string, string> Helpers = new()
     {
-        ["TbAccordionItem"] = "AccordionItem", ["TbCalendar"] = "Calendar", ["TbCommandPalette"] = "CommandPalette",
+        ["TbAccordionItem"] = "AccordionItem", ["TbCalendar"] = "Calendar", ["TbRangeCalendar"] = "Calendar",
+        ["TbMultiCalendar"] = "Calendar", ["TbCommandPalette"] = "CommandPalette",
         ["TbContextMenu"] = "ContextMenu", ["TbDataGrid"] = "Grid", ["TbDatePicker"] = "DatePicker",
         ["TbDateRangePicker"] = "DateRangePicker", ["TbDateTimePicker"] = "DateTimePicker", ["TbHotkey"] = "Hotkey",
         ["TbListBox"] = "ListBox", ["TbMultiListBox"] = "ListBox", ["TbMenu"] = "Menu", ["TbCheckbox"] = "Checkbox",

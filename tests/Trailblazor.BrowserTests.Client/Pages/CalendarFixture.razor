@@ -11,8 +11,17 @@
     <output data-testid="report">@(_report?.ToString("yyyy-MM-dd") ?? "none")</output>
     <TbCalendar TDate="DateOnly" Label="First years" @bind-Value="_firstYears" Culture="_culture" />
     <TbCalendar TDate="DateOnly" Label="Last year" @bind-Value="_lastYear" Culture="_culture" />
+    <TbRangeCalendar TDate="DateOnly" Label="Stay" @bind-Value="_stay" Culture="_culture" MinDays="2" MaxDays="10" />
+    <output data-testid="stay">@($"{_stay.Start:yyyy-MM-dd}/{_stay.End:yyyy-MM-dd}")</output>
+    <TbMultiCalendar TDate="DateOnly" Label="Volunteer days" @bind-Value="_days" Culture="_culture" />
+    <output data-testid="days">@string.Join(",", _days.Select(day => day.ToString("yyyy-MM-dd")))</output>
     <div dir="rtl">
         <TbCalendar TDate="DateOnly" Label="Right to left" @bind-Value="_rightToLeft" Culture="_culture" />
+        <TbRangeCalendar TDate="DateOnly" Label="Right to left stay" @bind-Value="_rightToLeftStay"
+                         Culture="_culture" />
+        <output data-testid="right-to-left-stay">
+            @($"{_rightToLeftStay.Start:yyyy-MM-dd}/{_rightToLeftStay.End:yyyy-MM-dd}")
+        </output>
     </div>
 </TbStack>
 
@@ -20,7 +29,10 @@
     private readonly CultureInfo _culture = CultureInfo.GetCultureInfo("en-US");
     private DateOnly? _hike = new DateOnly(2026, 6, 3);
     private DateOnly? _rightToLeft = new DateOnly(2026, 6, 3);
+    private DateRange<DateOnly> _rightToLeftStay = new(new DateOnly(2026, 6, 3), new DateOnly(2026, 6, 4));
     private DateOnly? _report;
+    private DateRange<DateOnly> _stay = new(new DateOnly(2026, 6, 3), new DateOnly(2026, 6, 5));
+    private IReadOnlyList<DateOnly> _days = [new DateOnly(2026, 6, 3)];
     private DateOnly? _firstYears = new DateOnly(5, 3, 10);
     private DateOnly? _lastYear = new DateOnly(9999, 12, 20);
     private int _changes;

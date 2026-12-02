@@ -518,6 +518,10 @@ public static class TbStrings
     /// <summary>"selected": added to the name of the chosen day, month or year in a calendar.</summary>
     public const string CalendarSelected = "Calendar.Selected";
 
+    /// <summary>"New range canceled.": said when Escape drops a range calendar's start before its end is picked.
+    /// </summary>
+    public const string CalendarRangeCanceled = "Calendar.RangeCanceled";
+
     /// <summary>"Choose a date": names a date picker's button that opens the calendar, and the calendar.</summary>
     public const string DatePickerOpen = "DatePicker.Open";
 
@@ -2880,6 +2884,7 @@ public static class TbStrings
         [CalendarWeek] = "Week",
         [CalendarWeekNumber] = "Week {0}",
         [CalendarSelected] = "selected",
+        [CalendarRangeCanceled] = "New range canceled.",
         [DatePickerOpen] = "Choose a date",
         [DatePickerClear] = "Clear",
         [DatePickerBadDate] = "Enter the date as {0}.",

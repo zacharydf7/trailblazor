@@ -479,6 +479,9 @@
   <data name="Calendar.Selected" xml:space="preserve">
     <value>seleccionado</value>
   </data>
+  <data name="Calendar.RangeCanceled" xml:space="preserve">
+    <value>Nuevo intervalo cancelado.</value>
+  </data>
   <data name="DatePicker.Open" xml:space="preserve">
     <value>Elegir una fecha</value>
   </data>

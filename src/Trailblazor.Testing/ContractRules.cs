@@ -262,6 +262,8 @@ internal static class ContractRules
         _ when type == typeof(GridSelection) => (new GridSelection(new GridRequest(0, null, []), []),
             new GridSelection(new GridRequest(0, null, []), ["Pine"])),
         _ when type.IsAssignableFrom(typeof(string[])) => (new[] { "Pine" }, new[] { "Cedar" }),
+        _ when type.IsAssignableFrom(typeof(DateOnly[])) =>
+            (new[] { new DateOnly(2026, 6, 3) }, new[] { new DateOnly(2026, 7, 10) }),
         _ when type.IsAssignableFrom(typeof(Mention[])) => (new[] { new Mention("@", new MentionItem("Ana")) },
             new[] { new Mention("@", new MentionItem("Dan")) }),
         _ when type.IsAssignableFrom(typeof(GridSort[])) => (new[] { new GridSort("Name", SortDirection.Ascending) },

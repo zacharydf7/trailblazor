@@ -277,6 +277,7 @@ public partial class ExampleCatalogTests
     private static readonly Dictionary<string, string[]> NamedParts = new()
     {
         ["Announcer"] = ["polite", "assertive"],
+        ["Calendar"] = ["start-input", "end-input"],
         ["Charts"] = ["x-title", "y-title"],
         ["ColorPicker"] = ["hue", "saturation", "brightness", "alpha", "red", "green", "blue"],
         ["DataGrid"] = ["tree-cell", "merged-cell"],

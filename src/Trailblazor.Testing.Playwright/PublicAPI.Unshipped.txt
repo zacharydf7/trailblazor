@@ -945,3 +945,5 @@ Trailblazor.Testing.Playwright.TbDropZoneLocator.ItemAsync() -> System.Threading
 Trailblazor.Testing.Playwright.TbDropZoneLocator.MoveToListAsync(string! list) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbDropZoneLocator.TbDropZoneLocator(Microsoft.Playwright.ILocator! scope, string! label) -> void
 Trailblazor.Testing.Playwright.TrailblazorPage.DropZone(string! label) -> Trailblazor.Testing.Playwright.TbDropZoneLocator!
+Trailblazor.Testing.Playwright.TbCalendarLocator.ChooseAsync(System.DateOnly start, System.DateOnly end) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbCalendarLocator.UnchooseAsync(System.DateOnly date) -> System.Threading.Tasks.Task!

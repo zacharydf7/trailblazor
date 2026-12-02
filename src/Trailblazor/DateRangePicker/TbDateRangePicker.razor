@@ -166,12 +166,13 @@
                             {
                                 @if (day is { } date)
                                 {
-                                    <td aria-selected="@(IsSelected(date) ? "true" : null)">
+                                    <td aria-selected="@(Marks.IsSelected(date) ? "true" : null)">
                                         <button type="button" data-part="day" data-date="@Iso(date)"
                                                 tabindex="@(date == _focus ? 0 : -1)"
                                                 aria-label="@DayName(date)"
                                                 aria-describedby="@(DayTemplate is null ? null : DayContentId(date))"
-                                                aria-disabled="@(IsUnavailable(date) || OutsideLength(date) ? "true" : null)"
+                                                aria-disabled="@(IsUnavailable(date) || Marks.OutsideLength(date)
+                                                    ? "true" : null)"
                                                 aria-current="@(date == Today ? "date" : null)" class="@DayClass(date)"
                                                 @onclick="_pick.For(date)">
                                             @date.Day.ToString(DateCulture)

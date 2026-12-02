@@ -3,7 +3,8 @@ using Microsoft.Playwright;
 
 namespace Trailblazor.Testing.Playwright;
 
-/// <summary>A <c>TbCalendar</c>, found by its label or a locator.</summary>
+/// <summary>A <c>TbCalendar</c>, <c>TbRangeCalendar</c> or <c>TbMultiCalendar</c>, found by its label or a
+/// locator.</summary>
 public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFieldLocator
 {
     private protected override ILocator Control => Root;
@@ -13,23 +14,136 @@ public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFie
         .Locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' tb-calendar ')][1]")
         .And(scope.Locator(".tb-calendar"));
 
+    private const string TwoDates = "This calendar chooses a range, so give ChooseAsync its start and end.";
+
+    private const string OneDate = "This calendar doesn't choose a range, so give ChooseAsync one date.";
+
+    private const string StaticDates =
+        "This multiple calendar is static, so its dates can't change until the page is interactive.";
+
+    private const string OnlyMultiple = "Only a multiple calendar can take a date out.";
+
     private ILocator Grid => Root.Locator("[role=grid]");
 
     /// <summary>Picks this date as a user would, up to the years, over to its decade, then down through its year and
     /// month to the day, or with <c>Pick</c> to the month or the year, and waits until the calendar has taken it and
-    /// the app's <c>ValueChanged</c> has run. A statically rendered calendar gets it in the browser's own date box. A
-    /// read-only or disabled calendar throws, and so does a date it doesn't let the user choose.</summary>
+    /// the app's <c>ValueChanged</c> has run. A multiple calendar adds the date, and leaves one already chosen alone.
+    /// A statically rendered calendar gets it in the browser's own date box, except a multiple calendar, which throws
+    /// until the page is interactive. A range calendar throws, since it takes two dates, and so does a read-only or
+    /// disabled calendar, or a date it doesn't let the user choose.</summary>
     public async Task ChooseAsync(DateOnly date)
     {
         await FoundAsync();
-        var input = Root.Locator("input[data-static]");
+        if (await Root.Locator("input[data-static][data-part=start-input]").CountAsync() > 0)
+        {
+            throw new InvalidOperationException(TwoDates);
+        }
+
+        var input = Root.Locator("input[data-static][data-part=input]");
         if (await input.CountAsync() > 0)
         {
+            // A multiple calendar's static box only lists its dates.
+            if (await input.GetAttributeAsync("type") != "date")
+            {
+                throw new InvalidOperationException(StaticDates);
+            }
+
             await input.FillAsync(Iso(date));
             return;
         }
 
-        // A prerendered calendar is replaced once the page is interactive, so the calendar's script is waited for.
+        var selection = await UnlockedAsync();
+        if (selection == "range")
+        {
+            throw new InvalidOperationException(TwoDates);
+        }
+
+        var pick = await Grid.GetAttributeAsync("data-pick");
+        var (cell, iso) = await GoToAsync(date, pick);
+        if (selection != "multiple" || await Selected(iso).GetAttributeAsync("aria-selected") != "true")
+        {
+            await PickAsync(cell, iso);
+        }
+    }
+
+    /// <summary>Picks a range calendar's start and then its end, each as <see cref="ChooseAsync(DateOnly)"/> picks a
+    /// date, and waits until the calendar has taken the range and the app's <c>ValueChanged</c> has run. The end can
+    /// be the start, for a range of one day. A statically rendered calendar gets them in the browser's own date boxes.
+    /// It throws for a calendar that doesn't choose a range, an end before the start, a read-only or disabled
+    /// calendar, or a date the calendar doesn't let the user choose.</summary>
+    public async Task ChooseAsync(DateOnly start, DateOnly end)
+    {
+        if (end < start)
+        {
+            throw new ArgumentException("The end comes before the start, which would start the range again there.",
+                nameof(end));
+        }
+
+        await FoundAsync();
+        if (await Root.Locator("input[data-static]").CountAsync() > 0)
+        {
+            var startBox = Root.Locator("input[data-part=start-input]");
+            if (await startBox.CountAsync() == 0)
+            {
+                throw new InvalidOperationException(OneDate);
+            }
+
+            await startBox.FillAsync(Iso(start));
+            await Root.Locator("input[data-part=end-input]").FillAsync(Iso(end));
+            return;
+        }
+
+        if (await UnlockedAsync() != "range")
+        {
+            throw new InvalidOperationException(OneDate);
+        }
+
+        // The start picked again is refused when MinDays rules out a one-day range, so no commit would come.
+        if (start == end && int.TryParse(await Grid.GetAttributeAsync("data-min-days"), out var minDays) && minDays > 1)
+        {
+            throw new InvalidOperationException($"The calendar can't choose {Iso(end)}.");
+        }
+
+        var (first, startIso) = await GoToAsync(start, null);
+        await first.ClickAsync();
+        await Assertions.Expect(Grid).ToHaveAttributeAsync("data-anchor", startIso);
+        var (last, endIso) = await GoToAsync(end, null);
+        await PickAsync(last, endIso);
+    }
+
+    /// <summary>Takes this date out of a multiple calendar, as picking it again does, and waits until the app's
+    /// <c>ValueChanged</c> has run; a date that isn't chosen is left alone. A calendar that takes one date or a range
+    /// throws, and so does a read-only or disabled one, or a multiple calendar until the page is interactive.</summary>
+    public async Task UnchooseAsync(DateOnly date)
+    {
+        await FoundAsync();
+        if (await Root.Locator("input[data-static]").CountAsync() > 0)
+        {
+            throw new InvalidOperationException(
+                await Root.Locator("input[data-static][data-part=input][type=text]").CountAsync() > 0
+                    ? StaticDates : OnlyMultiple);
+        }
+
+        if (await UnlockedAsync() != "multiple")
+        {
+            throw new InvalidOperationException(OnlyMultiple);
+        }
+
+        var (cell, iso) = await GoToAsync(date, null);
+        if (await Selected(iso).GetAttributeAsync("aria-selected") == "true")
+        {
+            await Commit.WaitAsync(Root, async () =>
+            {
+                await cell.ClickAsync();
+                return true;
+            });
+            await Assertions.Expect(Selected(iso)).Not.ToHaveAttributeAsync("aria-selected", "true");
+        }
+    }
+
+    // A prerendered calendar is replaced once the page is interactive, so the calendar's script is waited for.
+    private async Task<string?> UnlockedAsync()
+    {
         await Assertions.Expect(Grid).ToHaveAttributeAsync("data-ready", "");
         if (await Grid.GetAttributeAsync("aria-readonly") == "true"
             || await Grid.GetAttributeAsync("aria-disabled") == "true")
@@ -37,6 +151,12 @@ public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFie
             throw new InvalidOperationException("This calendar is read-only or disabled, so it can't take a date.");
         }
 
+        return await Grid.GetAttributeAsync("data-selection");
+    }
+
+    // Goes up to the years and back down to the cell that holds the date: the day, or with Pick its month or year.
+    private async Task<(ILocator Cell, string Iso)> GoToAsync(DateOnly date, string? pick)
+    {
         foreach (var (from, to) in new[] { ("days", "months"), ("months", "years") })
         {
             if (await Grid.GetAttributeAsync("data-view") == from)
@@ -46,7 +166,8 @@ public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFie
             }
         }
 
-        var year = Grid.Locator($"[data-date='{date.Year:0000}-01-01']");
+        var firstOfYear = $"{date.Year:0000}-01-01";
+        var year = Grid.Locator($"[data-date='{firstOfYear}']");
         while (await year.CountAsync() == 0)
         {
             var first = Grid.Locator("[data-date]").First;
@@ -56,13 +177,10 @@ public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFie
             await Assertions.Expect(first).Not.ToHaveAttributeAsync("data-date", shown);
         }
 
-        // A calendar with Pick sets the value at the year or the month, and shows nothing deeper.
-        var pick = await Grid.GetAttributeAsync("data-pick");
         var offeredYear = await OfferedAsync(year, date);
         if (pick == "year")
         {
-            await PickAsync(offeredYear, $"{date.Year:0000}-01-01");
-            return;
+            return (offeredYear, firstOfYear);
         }
 
         await offeredYear.ClickAsync();
@@ -71,14 +189,15 @@ public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFie
         var month = await OfferedAsync(Grid.Locator($"[data-date='{firstDay}']"), date);
         if (pick == "month")
         {
-            await PickAsync(month, firstDay);
-            return;
+            return (month, firstDay);
         }
 
         await month.ClickAsync();
         await Assertions.Expect(Grid).ToHaveAttributeAsync("data-view", "days");
-        await PickAsync(await OfferedAsync(Grid.Locator($"[data-date='{Iso(date)}']"), date), Iso(date));
+        return (await OfferedAsync(Grid.Locator($"[data-date='{Iso(date)}']"), date), Iso(date));
     }
+
+    private ILocator Selected(string iso) => Grid.Locator($"td:has([data-date='{iso}'])");
 
     // Waits until the app has taken the pick and the calendar marks the cell chosen.
     private async Task PickAsync(ILocator cell, string iso)
@@ -88,8 +207,7 @@ public sealed class TbCalendarLocator(ILocator scope, ILocator calendar) : TbFie
             await cell.ClickAsync();
             return true;
         });
-        await Assertions.Expect(Grid.Locator($"td:has([data-date='{iso}'])"))
-            .ToHaveAttributeAsync("aria-selected", "true");
+        await Assertions.Expect(Selected(iso)).ToHaveAttributeAsync("aria-selected", "true");
     }
 
     // The calendar ignores a click on a year, month or day it doesn't offer, so the app would have nothing to answer.

@@ -36,3 +36,35 @@ export function dayTarget(key, shift, date, firstDayOfWeek) {
         default: return null;
     }
 }
+
+// While only a range's start is picked, which the container's data-anchor holds, the days after it up to the one under
+// the pointer or focus show as the range.
+export function createRangePreview(container) {
+    // The day the pointer or focus last rested on, previewed again when a render brings the start from the server.
+    let over = null;
+    const clear = () =>
+        container.querySelectorAll('[data-preview]').forEach(day => day.removeAttribute('data-preview'));
+    const to = day => {
+        const anchor = container.dataset.anchor;
+        over = day;
+        clear();
+        if (!anchor || !day || day.dataset.date < anchor) {
+            return;
+        }
+
+        container.querySelectorAll('[data-part="day"]').forEach(other => {
+            if (other.dataset.date > anchor && other.dataset.date <= day.dataset.date) {
+                other.dataset.preview = '';
+            }
+        });
+    };
+
+    return {
+        to,
+        refresh: () => to(over),
+        drop() {
+            over = null;
+            clear();
+        },
+    };
+}

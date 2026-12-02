@@ -1,0 +1,14 @@
+<TbStack Gap="2">
+    <TbRangeCalendar TDate="DateOnly" Label="Cabin stay" @bind-Value="_stay" Min="_today" MinDays="2" MaxDays="7"
+                     HelperText="Pick the first day, then the last. Stays run from 2 to 7 days." />
+    <output aria-label="Stay">
+        @(_stay is { Start: { } start, End: { } end }
+            ? $"{end.DayNumber - start.DayNumber + 1} days, from {start:D} to {end:D}." : "No stay chosen yet.")
+    </output>
+</TbStack>
+
+@code {
+    private static readonly DateOnly _today = DateOnly.FromDateTime(DateTime.Today);
+
+    private DateRange<DateOnly> _stay;
+}

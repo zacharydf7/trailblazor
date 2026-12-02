@@ -195,11 +195,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     protected override void OnParametersSet()
     {
         ThrowUnlessDate<TDate>(nameof(TbDateRangePicker<TDate>));
-        if (MinDays < 1 || MaxDays < 1 || MinDays > MaxDays)
-        {
-            throw new InvalidOperationException($"{nameof(TbDateRangePicker<TDate>)}'s {nameof(MinDays)} and "
-                + $"{nameof(MaxDays)} must be at least 1, with {nameof(MinDays)} no more than {nameof(MaxDays)}.");
-        }
+        RangeMarks.ThrowUnlessLengthsFit(nameof(TbDateRangePicker<TDate>), MinDays, MaxDays);
 
         base.OnParametersSet();
         // The typed dates go with their error, which a new range from the parent or a new binding clears.
@@ -340,30 +336,25 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         await MonthChanged.InvokeAsync(FromDate<TDate>(_firstMonth));
     }
 
-    // The first pick starts a range and the second ends it, unless it comes before the first, in which case it starts a
-    // new range.
     private async Task PickAsync(DateOnly day)
     {
         // The panel can't open while the field is disabled or read-only, but a pick that still arrives changes nothing.
-        if (Disabled || ReadOnly || IsUnavailable(day)
-            || (_anchor is { } picked && day >= picked && !FitsLength(picked, day)))
+        if (Disabled || ReadOnly || IsUnavailable(day) || Marks.Refuses(day))
         {
             return;
         }
 
         _focus = day;
-        if (_anchor is not { } start || day < start)
+        if (Marks.Starts(day))
         {
             _anchor = day;
-            Announcer.Polite(string.Join(" ",
-                new[] { ChooseEndLabel, MinDays is null ? null : TooShort, MaxDays is null ? null : TooLong }
-                    .OfType<string>()));
+            Announcer.Polite(Marks.StartedText(ChooseEndLabel, TooShort, TooLong));
             return;
         }
 
+        var start = _anchor!.Value;
         await CommitAsync(start, day);
-        Announcer.Polite(string.Format(DateCulture, ChosenLabel, start.ToString("D", DateCulture),
-            day.ToString("D", DateCulture)));
+        Announcer.Polite(RangeMarks.ChosenText(DateCulture, ChosenLabel, start, day));
         await CloseAsync();
     }
 
@@ -405,10 +396,10 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
             _endBad = true;
             endError = EndBeforeStartLabel;
         }
-        else if (!_startBad && !_endBad && start is { } from && end is { } to && !FitsLength(from, to))
+        else if (!_startBad && !_endBad && start is { } from && end is { } to && !Marks.Fits(from, to))
         {
             _endBad = true;
-            endError = Days(from, to) < MinDays ? TooShort : TooLong;
+            endError = RangeMarks.Days(from, to) < MinDays ? TooShort : TooLong;
         }
 
         if (_startBad || _endBad)
@@ -488,13 +479,7 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private bool IsUnavailable(DateOnly date) =>
         CalendarDates.IsUnavailable(date, Min, Max, IsDateDisabled);
 
-    // The start isn't marked, so it keeps its "Start date" name; PickAsync ignores picking it again.
-    private bool OutsideLength(DateOnly date) => _anchor is { } start && date > start && !FitsLength(start, date);
-
-    private bool FitsLength(DateOnly start, DateOnly end) =>
-        Days(start, end) >= (MinDays ?? 1) && Days(start, end) <= (MaxDays ?? int.MaxValue);
-
-    private static int Days(DateOnly start, DateOnly end) => end.DayNumber - start.DayNumber + 1;
+    private RangeMarks Marks => new(_anchor, StartDate, EndDate, MinDays, MaxDays);
 
     private string TooShort => string.Format(DateCulture,
         Labels.TooShort ?? Localizer.Plural(TbStrings.DateRangePickerTooShort, MinDays ?? 1), MinDays);
@@ -502,33 +487,12 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private string TooLong => string.Format(DateCulture,
         Labels.TooLong ?? Localizer.Plural(TbStrings.DateRangePickerTooLong, MaxDays ?? 1), MaxDays);
 
-    private bool IsSelected(DateOnly date) => _anchor is { } anchor ? date == anchor
-        : (StartDate, EndDate) switch
-        {
-            ({ } start, { } end) => date >= start && date <= end,
-            ({ } start, null) => date == start,
-            (null, { } end) => date == end,
-            _ => false,
-        };
-
-    private bool IsStart(DateOnly date) => date == (_anchor ?? StartDate);
-
-    private bool IsEnd(DateOnly date) => _anchor is null && date == EndDate;
-
-    // The ends of the range name which end they are, and the days between say they're in it, since focus is on the
-    // button and aria-selected on its cell.
-    private string DayName(DateOnly date)
-    {
-        var name = CalendarDates.DayName(date, DateCulture);
-        name = IsStart(date) ? $"{name}, {StartLabel}" : name;
-        name = IsEnd(date) ? $"{name}, {EndLabel}" : name;
-        return IsSelected(date) && !IsStart(date) && !IsEnd(date) ? $"{name}, {InRangeLabel}" : name;
-    }
+    private string DayName(DateOnly date) => Marks.DayName(date, DateCulture, StartLabel, EndLabel, InRangeLabel);
 
     private string DayClass(DateOnly date) => ClassNames.Join("tb-date-range__day",
-        IsSelected(date) ? "tb-date-range__day--selected" : null,
-        IsStart(date) ? "tb-date-range__day--start" : null,
-        IsEnd(date) ? "tb-date-range__day--end" : null,
+        Marks.IsSelected(date) ? "tb-date-range__day--selected" : null,
+        Marks.IsStart(date) ? "tb-date-range__day--start" : null,
+        Marks.IsEnd(date) ? "tb-date-range__day--end" : null,
         date == Today ? "tb-date-range__day--today" : null);
 
     private DateOnly Clamp(DateOnly date) => date < MinDate ? MinDate : date > MaxDate ? MaxDate : date;
