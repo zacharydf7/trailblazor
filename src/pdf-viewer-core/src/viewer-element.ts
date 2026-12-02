@@ -14,6 +14,7 @@ import { checkAppDataKeys, RegionStore } from "./region-store.js";
 import type { ViewerLabels } from "./labels.js";
 import { defaultLabels, formatLabel } from "./labels.js";
 import { createPageElement, namePage, PageColumn } from "./page-column.js";
+import { printPages } from "./print.js";
 import type { PageDisplay } from "./page-view.js";
 import { canvasBytesAt, PageView } from "./page-view.js";
 import { RenderQueue } from "./render-queue.js";
@@ -107,6 +108,10 @@ export class PdfViewerElement extends HTMLElement {
   #reportedZoom: string | undefined;
   /** The file name a download of the document takes unless it's given one. */
   #sourceName = "document.pdf";
+  /** The print being prepared, which a second print call waits for instead of starting another. */
+  #printing: Promise<void> | undefined;
+  /** Stops the print being prepared, when its document closes. */
+  #printStop: AbortController | undefined;
   /** The zoom being displayed or rendered, as a number: #zoom itself, or the scale a fit mode worked out to. */
   #scale: number | undefined;
   #rotation: Rotation = 0;
@@ -519,6 +524,37 @@ export class PdfViewerElement extends HTMLElement {
     link.remove();
     // Revoke once the click has been handled; revoking right away can cancel the download in some browsers.
     setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  /**
+   * Prints the document through the browser's print dialog, each page as it's displayed, rotation included, and
+   * resolves once the dialog closes. Every page is drawn first, so a range-loaded document fetches the parts it hasn't
+   * yet. A call while a print is being prepared gets that print, and closing the document stops it without printing.
+   */
+  print(): Promise<void> {
+    this.#printing ??= this.#print().finally(() => {
+      this.#printing = undefined;
+    });
+    return this.#printing;
+  }
+
+  async #print(): Promise<void> {
+    // Made before anything is awaited, so a close that comes first still stops this print.
+    const stop = this.#printStop = new AbortController();
+    try {
+      const session = await this.#requireSession();
+      await printPages(session.pageCount, async (pageNumber) => {
+        const page = await session.getPage(pageNumber);
+        return { page, rotation: session.viewRotation(page, pageNumber, this.#rotation) };
+      }, stop.signal);
+    } catch (error) {
+      // A document closed while its pages were being drawn ends the print, which is no failure.
+      if (!stop.signal.aborted) {
+        throw error;
+      }
+    } finally {
+      this.#printStop = undefined;
+    }
   }
 
   /** Throws for draw defaults the store would refuse, so the mistake surfaces here rather than when the user draws. */
@@ -1472,6 +1508,7 @@ export class PdfViewerElement extends HTMLElement {
     }
     this.#clearPages();
     this.#store.clear("api");
+    this.#printStop?.abort();
     const closing = this.#session;
     this.#session = undefined;
     this.#scale = undefined;

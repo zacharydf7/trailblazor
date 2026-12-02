@@ -145,6 +145,8 @@ export class ViewerBridge {
   close = (): void => this.#run(this.#host.close());
   /** Resolves once the page is shown, or the turn has failed or been replaced by another, so .NET can await it. */
   goToPage = (page: number): Promise<void> => this.#host.goToPage(page);
+  /** Resolves once the print dialog closes, so .NET can await the whole print. */
+  print = (): Promise<void> => this.#host.print();
   /** Resolves once the region is in view, turning to its page first if it isn't displayed. */
   scrollRegionIntoView = (id: string): Promise<void> => this.#host.scrollRegionIntoView(id);
   announce = (message: string): void => this.#host.announce(message);

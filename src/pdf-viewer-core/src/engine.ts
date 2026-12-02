@@ -61,6 +61,8 @@ export interface EnginePage {
   /** CSS scale that text layer styles multiply by, which includes the page's UserUnit. */
   totalScale(scale: number): number;
   renderCanvas(canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, options: CanvasOptions): RenderHandle;
+  /** Draws the page for printing, one canvas pixel to a unit of scale, with what the document marks for print. */
+  renderPrint(canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation): RenderHandle;
   /** Lays out selectable text. Extraction can take seconds on some documents, so its result is cached per page. */
   renderText(container: HTMLElement, scale: number, viewRotation: Rotation): TextRender;
   /** The page's text runs, in the order the text layer lays them out. */
@@ -203,6 +205,19 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
         // This mode expects form fields to be drawn by a separate layer, and without one they simply don't appear.
         annotationMode: hideFormFields ? pdfJs.AnnotationMode.ENABLE_FORMS : pdfJs.AnnotationMode.ENABLE,
       });
+      return {
+        done: task.promise.catch((error: unknown) => {
+          throw error instanceof pdfJs.RenderingCancelledException ? new RenderCanceled() : error;
+        }),
+        cancel: () => task.cancel(),
+      };
+    },
+    renderPrint(canvas, scale, viewRotation) {
+      const target = viewport(scale, viewRotation);
+      canvas.width = Math.floor(target.width);
+      canvas.height = Math.floor(target.height);
+      const task = page.render({ canvas, viewport: target, intent: "print",
+        annotationMode: pdfJs.AnnotationMode.ENABLE_STORAGE });
       return {
         done: task.promise.catch((error: unknown) => {
           throw error instanceof pdfJs.RenderingCancelledException ? new RenderCanceled() : error;
