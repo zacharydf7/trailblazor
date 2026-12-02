@@ -1,0 +1,10 @@
+@using System.Globalization
+
+<TbDurationField Label="Fahrzeit" @bind-Value="_drive" Culture="German"
+                 HelperText="Numbers in German, so an hour and a half is 1,5 h." />
+
+@code {
+    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
+
+    private TimeSpan _drive = new(1, 30, 0);
+}

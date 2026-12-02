@@ -5390,6 +5390,11 @@
         gap: var(--_tb-choice-gap, var(--tb-space-1)) var(--tb-space-4);
     }
 
+    /* Digits of equal width keep durations in a column, such as a timesheet's, lined up. */
+    .tb-duration-field .tb-field__input {
+        font-variant-numeric: tabular-nums;
+    }
+
     /* Each monospace character plus its letter-spacing fills a box; the gradient underlines each box. */
     .tb-code-field {
         --_tb-code-field-slot: 2.5rem;

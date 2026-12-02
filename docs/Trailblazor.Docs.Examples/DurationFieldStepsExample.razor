@@ -1,0 +1,14 @@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbDurationField Label="Time worked" @bind-Value="_worked" Step="TimeSpan.FromMinutes(15)"
+                     Min="TimeSpan.FromMinutes(15)" Max="TimeSpan.FromHours(12)"
+                     HelperText="From 15 min to 12 h, a quarter of an hour at a time." />
+    <output>Time worked value: @_worked</output>
+    <TbDurationField Label="Break" @bind-Value="_break" Step="TimeSpan.FromMinutes(5)"
+                     LargeStep="TimeSpan.FromMinutes(30)" Max="TimeSpan.FromHours(2)"
+                     HelperText="Five minutes at a time, or half an hour with Page Up and Page Down." />
+</TbStack>
+
+@code {
+    private TimeSpan _worked = new(7, 45, 0);
+    private TimeSpan _break = TimeSpan.FromMinutes(30);
+}

@@ -1,0 +1,9 @@
+@page "/duration-rounded"
+
+@* The box shows less than the field holds, so committing the shown text would round the duration. *@
+<TbDurationField Label="Lap" @bind-Value="_lap" />
+<output data-testid="lap">@_lap.ToString("c")</output>
+
+@code {
+    private TimeSpan _lap = new(1, 0, 40);
+}

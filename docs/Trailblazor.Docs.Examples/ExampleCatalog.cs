@@ -11124,8 +11124,10 @@ public static class ExampleCatalog
                     + "(components/text-field#mask) with a `Mask`.",
                 "For a value picked along a range, where the exact number matters less, use a [slider]"
                     + "(components/slider).",
+                "For a length of time, such as an estimate or time worked, use a [duration field]"
+                    + "(components/duration-field).",
             ],
-            Related = ["text-field", "slider", "form"],
+            Related = ["text-field", "slider", "duration-field", "form"],
             Pattern = new("spinbutton", "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/"),
             Sections =
             [
@@ -14067,10 +14069,11 @@ public static class ExampleCatalog
             ],
             WhenNotToUse =
             [
-                "For a length of time, such as a hike's duration, use a [number field](components/number-field).",
+                "For a length of time, such as a hike's duration, use a [duration field]"
+                    + "(components/duration-field).",
                 "For a day, use a [date picker](components/date-picker).",
             ],
-            Related = ["date-picker", "number-field", "form"],
+            Related = ["date-picker", "duration-field", "form"],
             Pattern = new("combobox", "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"),
             Sections =
             [
@@ -14161,6 +14164,174 @@ public static class ExampleCatalog
                 "`ChooseAsync(new TimeOnly(14, 30))` types the time in 24-hour form, which the box reads in every "
                     + "culture.",
                 "`ValueAsync()` or `Value` reads the time.",
+            ],
+        },
+        new("duration-field", "Duration field", ExampleCategory.Inputs,
+            "A labeled box for a length of time, such as an estimate or time worked, typed in words and stepped with "
+                + "the arrow keys.")
+        {
+            WhenToUse =
+            [
+                "Use it for a length of time: an estimate, time worked, a break or a lap time.",
+            ],
+            WhenNotToUse =
+            [
+                "For a time of day, such as a start time, use a [time picker](components/time-picker).",
+                "For an amount in one unit, such as a number of nights, use a [number field](components/number-field) "
+                    + "with the unit in its `End` slot.",
+            ],
+            Related = ["time-picker", "number-field", "form"],
+            Pattern = new("spinbutton", "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/"),
+            Sections =
+            [
+                new("try-it", "Try it", "Use the controls to see what each parameter does.",
+                    typeof(DurationFieldTryExample))
+                {
+                    Controls = new("<TbDurationField Label=\"Try this field\"{controls} @bind-Value=\"_duration\" />",
+                        ExampleControl.Choice(nameof(TbDurationField<TimeSpan>.Variant), FieldVariant.Outlined),
+                        ExampleControl.Choice(nameof(TbDurationField<TimeSpan>.Size), Size.Medium),
+                        ExampleControl.Switch(nameof(TbDurationField<TimeSpan>.ShowDays)),
+                        ExampleControl.Switch(nameof(TbDurationField<TimeSpan>.ShowSeconds)),
+                        ExampleControl.Switch(nameof(TbDurationField<TimeSpan>.Disabled)),
+                        ExampleControl.Switch(nameof(TbDurationField<TimeSpan>.ReadOnly))),
+                },
+                new("value", "Value", "`@bind-Value` holds a `TimeSpan`, which the field shows as `2 h 30 min`. It "
+                    + "reads:\n"
+                    + "- words in the app's language, such as `2 h 30 min`, `2 hours 30 minutes` or `90 min`;\n"
+                    + "- a bare number of hours, such as `1.5`, as a timesheet does;\n"
+                    + "- TimeSpan's own form in any language, such as `2:30`, or `1.02:30` for a day and two and a "
+                    + "half hours.",
+                    typeof(DurationFieldExample)),
+                new("limits-and-steps", "Limits and steps", "`Step` sets how far Up and Down move the duration, such "
+                    + "as 15 minutes, and `LargeStep` how far Page Up and Page Down do, as on Break.\n\n"
+                    + "- `Min` and `Max` set the limits, and the keys stop there.\n"
+                    + "- A typed duration outside the limits, or text that isn't a duration, shows a message and stays "
+                    + "in the field to be fixed, and the bound value doesn't change.\n"
+                    + "- From a duration off the step, a key lands on the next step, counted from `Min`.\n"
+                    + "- `Labels` rewords the messages, with `{0}` for the label and `{1}` for the limit, or for an "
+                    + "example in `Labels.NotADuration`, or `{1}` and `{2}` for both limits in `Labels.Range`.",
+                    typeof(DurationFieldStepsExample)),
+                new("values-set-by-code", "Values set by code", "`Min` and `Max` hold for a duration your code sets "
+                    + "too, such as one loaded from a saved timesheet: once the form validates, the field explains its "
+                    + "limits and the form doesn't submit.",
+                    typeof(DurationFieldCheckedExample)),
+                new("days-and-seconds", "Days and seconds", "`ShowDays` writes 24 hours or more with days, such as "
+                    + "`2 d 4 h`, and `ShowSeconds` writes and keeps seconds, such as `4 min 35 s`. Days can be typed "
+                    + "either way. Without `ShowSeconds`, a typed duration rounds to the nearest minute.",
+                    typeof(DurationFieldUnitsExample)),
+                new("empty-and-required", "Empty and required", "A `TimeSpan?` lets the field stay empty, which binds "
+                    + "as `null`. `Required` marks the field and, once it is edited or its form validates, shows a "
+                    + "message if it is empty. `RequiredMessage` replaces the default, which uses the label. A long "
+                    + "label wraps, as this one does.",
+                    typeof(DurationFieldEmptyExample)),
+                new("negative-durations", "Negative durations", "`Min` defaults to zero, so a negative duration shows "
+                    + "a message. A negative `Min`, or `Min=\"null\"`, allows one, typed with a minus sign, such as "
+                    + "`-30 min`.", typeof(DurationFieldNegativeExample)),
+                new("culture", "Culture", "`Culture` sets how typed numbers are read, here with German's decimal "
+                    + "comma, so `1,5 h` is an hour and a half. The unit words come from the app's strings, in the "
+                    + "app's language: the "
+                    + "[localization guide](guides/localization) shows how to translate or reword them.",
+                    typeof(DurationFieldCultureExample)),
+                new("timesheet", "In a timesheet", "A week's hours in a form, one field a day, each stepped by a "
+                    + "quarter of an hour, with the total the app adds up.", typeof(DurationFieldTimesheetExample)),
+                new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` stops typing and the arrow keys "
+                    + "from changing the duration. The field still posts with its form. `Disabled` takes it out of the "
+                    + "tab order and the post.",
+                    typeof(DurationFieldStatesExample)),
+            ],
+            Api = [typeof(TbDurationField<>), typeof(DurationFieldLabels), typeof(FieldClasses)],
+            Keyboard =
+            [
+                new(["Up", "Down"], "Steps the duration by `Step`, one minute unless it's set."),
+                new(["Page Up", "Page Down"], "Steps the duration by `LargeStep`. Unless it's set, that's the fewest "
+                    + "whole steps that make an hour or more, or ten steps for a `Step` of an hour or more."),
+                new(["Enter"], "Updates the value at once and submits the field's form."),
+            ],
+            Labeling =
+            [
+                "The `Label` names the field.",
+            ],
+            Announcements =
+            [
+                "Screen readers say the duration in words, such as \"2 hours 30 minutes\", when the field is focused "
+                    + "and each time the arrow keys change it.",
+                "A validation message that appears as someone edits the field is read out once, and a failed submit "
+                    + "reads none out, as on a [text field](components/text-field).",
+            ],
+            Accessibility =
+            [
+                "A text box acting as a `spinbutton`. It gives screen readers the duration in whole seconds as "
+                    + "`aria-valuenow`, `Min` and `Max` as `aria-valuemin` and `aria-valuemax`, and the duration in "
+                    + "words as `aria-valuetext`.",
+                "Helper text and validation messages are linked to the field with `aria-describedby`, an error sets "
+                    + "`aria-invalid`, and `Required` sets `aria-required`; the asterisk it adds is hidden from screen "
+                    + "readers.",
+                "Unlike the spinbutton pattern, Home and End move the caret in the box rather than setting the "
+                    + "duration to `Min` and `Max`, since the box holds typed text.",
+                "It has no step buttons: a pointer or touch user types the duration.",
+            ],
+            AppDuties =
+            [
+                "Give the unit words your users' language, through Trailblazor.Localization or your own strings, so "
+                    + "the field writes and reads durations the way they do.",
+            ],
+            Modes = new(ModeSupport.Partial, ModeSupport.Partial),
+            BeforeInteractive =
+            [
+                "Before the page is interactive it is a plain text box in TimeSpan's own form, such as `2:30`, or "
+                    + "`1.02:30` past 24 hours, which a static form posts and Blazor's form binding reads. The arrow "
+                    + "keys don't step it.",
+                "In a form that keeps the browser's checks, such as an `EditForm`, the box takes only that form, so "
+                    + "the browser stops a bare number such as `90`, which .NET would read as 90 days. A "
+                    + "[form](components/form) turns those checks off; see Notes.",
+                "A static form's post is checked against `Min` and `Max` on the server, as a typed duration is, "
+                    + "unless the field is read-only.",
+            ],
+            Notes =
+            [
+                new("A [form](components/form) turns the browser's own checks off, so on a static page a bare number "
+                    + "typed in its duration field posts as days. Set `Max` so the server refuses it.")
+                    { Pitfall = true },
+                new("What the user types stays as typed until they leave the field, press Enter or step it, and an "
+                    + "error waits until then too."),
+                new("The box shows a duration rounded to the nearest minute, or second with `ShowSeconds`. A "
+                    + "duration your code sets keeps its seconds until the user changes it."),
+                new("The unit words come from the app's strings, such as `TbStrings.DurationFieldHoursShort` "
+                    + "(`{0} h`) for what the field shows and `TbStrings.DurationFieldHourWords` "
+                    + "(`h|hr|hrs|hour|hours`) for what it reads, so they read the same in every duration field."),
+                new("Smart paste doesn't fill a duration field."),
+            ],
+            Ready = new("[data-part=input]", "the input"),
+            Target = new("spinbutton", "Estimate"),
+            Telemetry =
+            [
+                "Typed text counts one `change` when the field is left or Enter is pressed. Each step of the arrow "
+                    + "keys, or of Page Up and Page Down, counts one.",
+            ],
+            Blocks = ["tb-field", "tb-duration-field"],
+            DataParts =
+            [
+                .. FieldParts,
+                new("input", "The box the duration is typed in."),
+            ],
+            Scenario = new("timesheet", "it types Thursday's hours, steps Friday's up with the arrow keys, and checks "
+                + "the week's total and what the app says once the timesheet is submitted."),
+            TestingTips =
+            [
+                "In Playwright, `await page.Tb().DurationField(\"Estimate\").EnterAsync(\"2 h 30 min\")` from "
+                    + "`Trailblazor.Testing.Playwright` waits for the field's `data-ready`, types, leaves the field "
+                    + "and waits until the app has the duration.",
+                "Type `2:30` for a test that passes in any language, since the field reads TimeSpan's own form in "
+                    + "all of them.",
+                "In both packages, `StepAsync(2)` presses Up twice and `StepAsync(-2)` presses Down twice, stopping "
+                    + "at `Min` or `Max`.",
+                "`Text` (`TextAsync()` in Playwright) reads what the field shows, and `Value` (`ValueAsync()`) the "
+                    + "duration the field shows as a `TimeSpan?`, rounded to the units it writes (the minute, or the "
+                    + "second with `ShowSeconds`), or null while it's empty or holds text that isn't a duration.",
+                "For fields that share a label, pass a locator in Playwright, as "
+                    + "`DurationField(row.GetByLabel(\"Hours\"))`.",
+                "On a static page, Playwright's `EnterAsync` fills the box, which posts with its form, and bUnit's "
+                    + "throws, since nothing would read the text.",
             ],
         },
         new("date-time-picker", "Date-time picker", ExampleCategory.Inputs,

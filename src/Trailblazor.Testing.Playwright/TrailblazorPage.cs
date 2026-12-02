@@ -622,6 +622,15 @@ public sealed class TrailblazorPage(ILocator scope)
     /// labels, as <c>row.GetByLabel("Count")</c>, or one with an id, as <c>page.Locator("#count")</c>.</summary>
     public TbNumberFieldLocator NumberField(ILocator field) => new(scope, field);
 
+    /// <summary>The <c>TbDurationField</c> with this label.</summary>
+    public TbDurationFieldLocator DurationField(string label) =>
+        new(scope, scope.GetByLabel(FieldLabel.Matching(label))) { FoundBy = (scope, label) };
+
+    /// <summary>The <c>TbDurationField</c> this finds, inside the scope, such as one in a timesheet's row of fields
+    /// that share their labels, as <c>row.GetByLabel("Hours")</c>, or one with an id, as
+    /// <c>page.Locator("#worked")</c>.</summary>
+    public TbDurationFieldLocator DurationField(ILocator field) => new(scope, field);
+
     /// <summary>The <c>TbTagInput</c> with this label.</summary>
     public TbTagInputLocator TagInput(string label) => new(scope, scope.GetByLabel(FieldLabel.Matching(label)))
         { FoundBy = (scope, label) };

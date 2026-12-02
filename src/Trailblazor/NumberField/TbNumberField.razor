@@ -255,9 +255,8 @@
 
         // Letting go of a held button (a direction of 0) commits what the field showed.
         var from = _held ?? number ?? Min ?? 0;
-        // A large step smaller than Step moves by its own size: landing on the step first would move the value back.
-        var stepped = Math.Clamp(direction == 0 ? from : size < Step ? from + direction * size
-            : NextStep(from, direction) + direction * (size - Step), Lower, Upper);
+        var stepped = Math.Clamp(direction == 0 ? from : Steps.Take(from, direction, size, Step, Min ?? 0), Lower,
+            Upper);
         if (held)
         {
             _held = stepped;
@@ -266,20 +265,6 @@
 
         _held = null;
         return SetValueAsync(ToValue(stepped));
-    }
-
-    // Remainders and only the first step, since a step count, a later step or the distance from Min can overflow.
-    private decimal NextStep(decimal value, int direction)
-    {
-        var off = (value % Step - (Min ?? 0) % Step) % Step;
-        if (off == 0)
-        {
-            return value + direction * Step;
-        }
-
-        var next = direction > 0 ? value - off + (off > 0 ? Step : 0) : value - off - (off < 0 ? Step : 0);
-        // A step needs no more places than Step and Min have, so 1.5 goes to 2, not to 2.0.
-        return decimal.Round(next, Math.Max(Step.Scale, (Min ?? 0).Scale));
     }
 
     // number-field.js asks for these steps; letting go of a held button sends a direction of 0.

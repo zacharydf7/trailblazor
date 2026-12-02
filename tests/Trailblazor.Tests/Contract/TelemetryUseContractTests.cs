@@ -154,6 +154,7 @@ public class TelemetryUseContractTests : BunitContext
         [typeof(TbSlider<int>)] = new() { ["Label"] = "Distance" },
         [typeof(TbRangeSlider<int>)] = new() { ["Label"] = "Distance" },
         [typeof(TbTagInput)] = new() { ["Label"] = "Tags" },
+        [typeof(TbDurationField<TimeSpan>)] = new() { ["Label"] = "Estimate" },
         [typeof(TbMenu)] = new() { ["ChildContent"] = Child<TbMenuItem>(("ChildContent", Text("Export"))) },
         [typeof(TbSpeedDial)] = new()
         {
@@ -230,6 +231,8 @@ public class TelemetryUseContractTests : BunitContext
         [typeof(TbKanban<string>)] = (_, cut) => cut.Tb().Kanban().MoveToColumnAsync("Fix the bridge", "Done"),
         [typeof(TbSortable<string>)] = (_, cut) => cut.Tb().Sortable().MoveAsync("Archive", 1),
         [typeof(TbSplitter)] = (_, cut) => cut.Tb().Splitter("Resize Left").CollapseAsync(),
+        // Its controls are typed into with words that aren't a duration.
+        [typeof(TbDurationField<TimeSpan>)] = (_, cut) => cut.Tb().DurationField("Estimate").StepAsync(1),
     };
 
     public TelemetryUseContractTests()

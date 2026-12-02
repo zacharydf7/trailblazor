@@ -1,0 +1,9 @@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbDurationField Label="Estimate" @bind-Value="_estimate"
+                     HelperText="Type 2 h 30 min, 2:30, 90 min or 1.5 for an hour and a half." />
+    <output>Estimate value: @_estimate</output>
+</TbStack>
+
+@code {
+    private TimeSpan _estimate = new(2, 30, 0);
+}

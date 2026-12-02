@@ -1,0 +1,23 @@
+<TbForm @ref="_form" aria-label="Task" Style="max-inline-size: 24rem">
+    <TbStack Gap="4">
+        <TbDurationField Label="Time spent so far" @bind-Value="_spent" />
+        <output>Time spent value: @(_spent?.ToString() ?? "null")</output>
+        <TbDurationField Label="How much longer will the task take, including review?" @bind-Value="_left" Required
+                         RequiredMessage="Enter how long the task will take to finish." />
+    </TbStack>
+</TbForm>
+
+@code {
+    private TbForm _form = default!;
+    private TimeSpan? _spent;
+    private TimeSpan? _left;
+
+    // Only so this demo shows its message on load; a real form waits for a submit.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await _form.ValidateAsync();
+        }
+    }
+}

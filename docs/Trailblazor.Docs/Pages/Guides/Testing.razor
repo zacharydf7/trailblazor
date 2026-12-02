@@ -195,6 +195,16 @@
                         </td>
                     </tr>
                     <tr>
+                        <th scope="row"><code>DurationField(label).EnterAsync(text)</code></th>
+                        <td>
+                            Types a duration, such as "2 h 30 min", or "2:30", which the field reads in every
+                            language. <code>StepAsync(count)</code> presses Up that many times, or Down for a negative
+                            count, and stops at <code>Min</code> or <code>Max</code>. <code>Text</code> reads what the
+                            field shows, and <code>Value</code> the duration it shows as a <code>TimeSpan?</code>,
+                            rounded to the units it writes (the minute, or the second with <code>ShowSeconds</code>).
+                        </td>
+                    </tr>
+                    <tr>
                         <th scope="row"><code>Checkbox(label).CheckAsync()</code></th>
                         <td>
                             Checks it, and <code>UncheckAsync</code> unchecks it; <code>IsChecked</code> reads it, and
@@ -2402,6 +2412,10 @@
         new("Number field", "Its label", "`NumberField(label).EnterAsync(text)` types a number and waits until the "
             + "app has it, `TextAsync()` reads what the field shows, and `ValueAsync()` reads its number as a "
             + "`decimal?`, whatever culture shows it."),
+        new("Duration field", "Its label", "`DurationField(label).EnterAsync(text)` types a duration, such as "
+            + "\"2 h 30 min\" or \"2:30\", and waits until the app has it. `StepAsync(count)` presses Up or Down that "
+            + "many times, `TextAsync()` reads what the field shows, and `ValueAsync()` the duration it shows as a "
+            + "`TimeSpan?`, rounded to the units it writes (the minute, or the second with `ShowSeconds`)."),
         new("Slider", "Its label", "`Slider(label).SetAsync(value)` moves it and waits until the field has the value "
             + "and the app's `ValueChanged` and `OnValueCommitted` have run; `ValueAsync()` reads it."),
         new("Range slider", "Its label", "`RangeSlider(label).SetAsync(start, end)` moves both thumbs and waits until "

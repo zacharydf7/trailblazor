@@ -1,0 +1,7 @@
+@inherits ControlledExample
+
+<TbDurationField Label="Try this field" @bind-Value="_duration" @attributes="Values" Style="max-inline-size: 16rem" />
+
+@code {
+    private TimeSpan _duration = new(1, 26, 30, 0);
+}

@@ -236,6 +236,10 @@
                         <td><a href="components/number-field"><code>TbNumberField</code></a></td>
                     </tr>
                     <tr>
+                        <th scope="row">A time span picker, or a duration input</th>
+                        <td><a href="components/duration-field"><code>TbDurationField</code></a></td>
+                    </tr>
+                    <tr>
                         <th scope="row">A text area, or a multi-line text field</th>
                         <td>
                             <a href="components/text-field#several-lines"><code>TbTextField</code></a> with
@@ -462,6 +466,21 @@
                             Nothing: an attribute a component doesn't take, such as <code>id</code> or
                             <code>aria-describedby</code>, goes on its root element through
                             <code>AdditionalAttributes</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A step for each unit of a time span picker, such as a minutes step</th>
+                        <td>
+                            One <code>Step</code> for Up and Down, such as 15 minutes, and <code>LargeStep</code> for
+                            Page Up and Page Down
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">The unit texts of a time span picker, such as its hours text</th>
+                        <td>
+                            The app's strings, such as <code>TbStrings.DurationFieldHoursShort</code>, set in
+                            <code>TrailblazorOptions.Strings</code> or translated by
+                            <a href="guides/localization">Trailblazor.Localization</a>
                         </td>
                     </tr>
                     <tr>

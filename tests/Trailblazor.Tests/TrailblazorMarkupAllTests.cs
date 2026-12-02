@@ -32,6 +32,7 @@ public class TrailblazorMarkupAllTests : BunitContext
             [nameof(TbCheckboxDriver)] = "Checkbox, Switch", [nameof(TbCheckboxGroupDriver)] = "Checkbox group",
             [nameof(TbRadioGroupDriver)] = "Radio group", [nameof(TbRatingDriver)] = "Rating",
             [nameof(TbToggleGroupDriver)] = "unlabeled, unlabeled", [nameof(TbNumberFieldDriver)] = "Number",
+            [nameof(TbDurationFieldDriver)] = "Duration",
             [nameof(TbSliderDriver)] = "Slider", [nameof(TbRangeSliderDriver)] = "Range",
             [nameof(TbAutocompleteDriver)] = "Autocomplete", [nameof(TbMentionInputDriver)] = "Mention",
             [nameof(TbCascaderDriver)] = "Cascader", [nameof(TbColorPickerDriver)] = "Color",
@@ -252,7 +253,8 @@ public class TrailblazorMarkupAllTests : BunitContext
     [
         typeof(TbTextFieldDriver), typeof(TbSelectDriver), typeof(TbListBoxDriver), typeof(TbTransferListDriver),
         typeof(TbCheckboxDriver), typeof(TbCheckboxGroupDriver), typeof(TbRadioGroupDriver), typeof(TbRatingDriver),
-        typeof(TbToggleGroupDriver), typeof(TbNumberFieldDriver), typeof(TbSliderDriver), typeof(TbRangeSliderDriver),
+        typeof(TbToggleGroupDriver), typeof(TbNumberFieldDriver), typeof(TbDurationFieldDriver), typeof(TbSliderDriver),
+        typeof(TbRangeSliderDriver),
         typeof(TbAutocompleteDriver), typeof(TbMentionInputDriver), typeof(TbCascaderDriver),
         typeof(TbColorPickerDriver), typeof(TbFileUploadDriver), typeof(TbTagInputDriver), typeof(TbCalendarDriver),
         typeof(TbSignaturePadDriver), typeof(TbRichTextEditorDriver), typeof(TbMarkdownEditorDriver),
@@ -277,6 +279,7 @@ public class TrailblazorMarkupAllTests : BunitContext
         Field<TbToggleGroup<string>>(builder, "Toggle group");
         Field<TbMultiToggleGroup<string>>(builder, "Multi toggle group");
         Field<TbNumberField<int>>(builder, "Number");
+        Field<TbDurationField<TimeSpan>>(builder, "Duration");
         Field<TbSlider<int>>(builder, "Slider");
         Field<TbRangeSlider<int>>(builder, "Range");
         Field<TbAutocomplete<string>>(builder, "Autocomplete", ("Items", Towns));

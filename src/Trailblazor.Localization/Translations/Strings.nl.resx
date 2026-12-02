@@ -914,6 +914,66 @@
   <data name="NumberField.AtMost" xml:space="preserve">
     <value>{0} mag hoogstens {1} zijn.</value>
   </data>
+  <data name="DurationField.NotADuration" xml:space="preserve">
+    <value>{0} moet een duur zijn, bijvoorbeeld {1}.</value>
+  </data>
+  <data name="DurationField.Range" xml:space="preserve">
+    <value>{0} moet tussen {1} en {2} liggen.</value>
+  </data>
+  <data name="DurationField.AtLeast" xml:space="preserve">
+    <value>{0} moet minstens {1} zijn.</value>
+  </data>
+  <data name="DurationField.AtMost" xml:space="preserve">
+    <value>{0} mag hoogstens {1} zijn.</value>
+  </data>
+  <data name="DurationField.DaysShort" xml:space="preserve">
+    <value>{0} d</value>
+  </data>
+  <data name="DurationField.HoursShort" xml:space="preserve">
+    <value>{0} u</value>
+  </data>
+  <data name="DurationField.MinutesShort" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="DurationField.SecondsShort" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="DurationField.Days" xml:space="preserve">
+    <value>{0} dagen</value>
+  </data>
+  <data name="DurationField.DaysOne" xml:space="preserve">
+    <value>1 dag</value>
+  </data>
+  <data name="DurationField.Hours" xml:space="preserve">
+    <value>{0} uur</value>
+  </data>
+  <data name="DurationField.HoursOne" xml:space="preserve">
+    <value>1 uur</value>
+  </data>
+  <data name="DurationField.Minutes" xml:space="preserve">
+    <value>{0} minuten</value>
+  </data>
+  <data name="DurationField.MinutesOne" xml:space="preserve">
+    <value>1 minuut</value>
+  </data>
+  <data name="DurationField.Seconds" xml:space="preserve">
+    <value>{0} seconden</value>
+  </data>
+  <data name="DurationField.SecondsOne" xml:space="preserve">
+    <value>1 seconde</value>
+  </data>
+  <data name="DurationField.DayWords" xml:space="preserve">
+    <value>d|dag|dagen</value>
+  </data>
+  <data name="DurationField.HourWords" xml:space="preserve">
+    <value>u|h|uur|uren</value>
+  </data>
+  <data name="DurationField.MinuteWords" xml:space="preserve">
+    <value>m|min|minuut|minuten</value>
+  </data>
+  <data name="DurationField.SecondWords" xml:space="preserve">
+    <value>s|sec|seconde|seconden</value>
+  </data>
   <data name="MultiSelect.Removed" xml:space="preserve">
     <value>{0} verwijderd</value>
   </data>

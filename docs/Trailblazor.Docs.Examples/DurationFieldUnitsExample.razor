@@ -1,0 +1,11 @@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbDurationField Label="Bridge repair" @bind-Value="_estimate" ShowDays
+                     Step="TimeSpan.FromHours(1)" HelperText="Days past 24 hours, such as 2 d 4 h." />
+    <TbDurationField Label="Fastest lap" @bind-Value="_lap" ShowSeconds Step="TimeSpan.FromSeconds(1)"
+                     HelperText="Minutes and seconds, such as 4 min 35 s." />
+</TbStack>
+
+@code {
+    private TimeSpan _estimate = new(2, 4, 0, 0);
+    private TimeSpan _lap = new(0, 4, 35);
+}

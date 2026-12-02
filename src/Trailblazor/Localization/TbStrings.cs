@@ -1006,6 +1006,79 @@ public static class TbStrings
     /// <summary>"{0} must be at most {1}.": shown for a number above the maximum, {1}.</summary>
     public const string NumberFieldAtMost = "NumberField.AtMost";
 
+    /// <summary>"{0} must be a duration, such as {1}.": shown for text a duration field can't read; {0} is the field's
+    /// label and {1} an example written as the field writes durations.</summary>
+    public const string DurationFieldNotADuration = "DurationField.NotADuration";
+
+    /// <summary>"{0} must be from {1} to {2}.": shown for a duration out of range; {1} and {2} are the limits.
+    /// </summary>
+    public const string DurationFieldRange = "DurationField.Range";
+
+    /// <summary>"{0} must be at least {1}.": shown for a duration below the minimum, {1}.</summary>
+    public const string DurationFieldAtLeast = "DurationField.AtLeast";
+
+    /// <summary>"{0} must be at most {1}.": shown for a duration above the maximum, {1}.</summary>
+    public const string DurationFieldAtMost = "DurationField.AtMost";
+
+    /// <summary>"{0} d": a number of days as a duration field shows it; {0} is how many.</summary>
+    public const string DurationFieldDaysShort = "DurationField.DaysShort";
+
+    /// <summary>"{0} h": a number of hours as a duration field shows it; {0} is how many.</summary>
+    public const string DurationFieldHoursShort = "DurationField.HoursShort";
+
+    /// <summary>"{0} min": a number of minutes as a duration field shows it; {0} is how many.</summary>
+    public const string DurationFieldMinutesShort = "DurationField.MinutesShort";
+
+    /// <summary>"{0} s": a number of seconds as a duration field shows it; {0} is how many.</summary>
+    public const string DurationFieldSecondsShort = "DurationField.SecondsShort";
+
+    /// <summary>"{0} days": a number of days as a duration field says it to screen readers; {0} is how many. Asked for
+    /// through <see cref="ITbLocalizer.Plural"/>, with <see cref="DurationFieldDaysOne"/> as its one-form.</summary>
+    public const string DurationFieldDays = "DurationField.Days";
+
+    /// <summary>"1 day": the one-form of <see cref="DurationFieldDays"/>.</summary>
+    public const string DurationFieldDaysOne = "DurationField.DaysOne";
+
+    /// <summary>"{0} hours": a number of hours as a duration field says it to screen readers; {0} is how many. Asked
+    /// for through <see cref="ITbLocalizer.Plural"/>, with <see cref="DurationFieldHoursOne"/> as its one-form.
+    /// </summary>
+    public const string DurationFieldHours = "DurationField.Hours";
+
+    /// <summary>"1 hour": the one-form of <see cref="DurationFieldHours"/>.</summary>
+    public const string DurationFieldHoursOne = "DurationField.HoursOne";
+
+    /// <summary>"{0} minutes": a number of minutes as a duration field says it to screen readers; {0} is how many.
+    /// Asked for through <see cref="ITbLocalizer.Plural"/>, with <see cref="DurationFieldMinutesOne"/> as its
+    /// one-form.</summary>
+    public const string DurationFieldMinutes = "DurationField.Minutes";
+
+    /// <summary>"1 minute": the one-form of <see cref="DurationFieldMinutes"/>.</summary>
+    public const string DurationFieldMinutesOne = "DurationField.MinutesOne";
+
+    /// <summary>"{0} seconds": a number of seconds as a duration field says it to screen readers; {0} is how many.
+    /// Asked for through <see cref="ITbLocalizer.Plural"/>, with <see cref="DurationFieldSecondsOne"/> as its
+    /// one-form.</summary>
+    public const string DurationFieldSeconds = "DurationField.Seconds";
+
+    /// <summary>"1 second": the one-form of <see cref="DurationFieldSeconds"/>.</summary>
+    public const string DurationFieldSecondsOne = "DurationField.SecondsOne";
+
+    /// <summary>"d|day|days": the words a duration field reads as days after a number, separated by |, in any letter
+    /// case and with or without a period after them.</summary>
+    public const string DurationFieldDayWords = "DurationField.DayWords";
+
+    /// <summary>"h|hr|hrs|hour|hours": the words a duration field reads as hours, separated by |, as for
+    /// <see cref="DurationFieldDayWords"/>.</summary>
+    public const string DurationFieldHourWords = "DurationField.HourWords";
+
+    /// <summary>"m|min|mins|minute|minutes": the words a duration field reads as minutes, separated by |, as for
+    /// <see cref="DurationFieldDayWords"/>.</summary>
+    public const string DurationFieldMinuteWords = "DurationField.MinuteWords";
+
+    /// <summary>"s|sec|secs|second|seconds": the words a duration field reads as seconds, separated by |, as for
+    /// <see cref="DurationFieldDayWords"/>.</summary>
+    public const string DurationFieldSecondWords = "DurationField.SecondWords";
+
     /// <summary>"{0} removed": announced when a multi-select's chip is removed; {0} is its option.</summary>
     public const string MultiSelectRemoved = "MultiSelect.Removed";
 
@@ -2725,6 +2798,10 @@ public static class TbStrings
         [TimestampInYears] = TimestampInYearsOne,
         [CountdownSeconds] = CountdownSecondsOne,
         [CountdownMinutes] = CountdownMinutesOne,
+        [DurationFieldDays] = DurationFieldDaysOne,
+        [DurationFieldHours] = DurationFieldHoursOne,
+        [DurationFieldMinutes] = DurationFieldMinutesOne,
+        [DurationFieldSeconds] = DurationFieldSecondsOne,
     }.ToFrozenDictionary();
 
     private static readonly FrozenDictionary<string, string> EnglishText = new Dictionary<string, string>
@@ -3028,6 +3105,26 @@ public static class TbStrings
         [NumberFieldRange] = "{0} must be from {1} to {2}.",
         [NumberFieldAtLeast] = "{0} must be at least {1}.",
         [NumberFieldAtMost] = "{0} must be at most {1}.",
+        [DurationFieldNotADuration] = "{0} must be a duration, such as {1}.",
+        [DurationFieldRange] = "{0} must be from {1} to {2}.",
+        [DurationFieldAtLeast] = "{0} must be at least {1}.",
+        [DurationFieldAtMost] = "{0} must be at most {1}.",
+        [DurationFieldDaysShort] = "{0} d",
+        [DurationFieldHoursShort] = "{0} h",
+        [DurationFieldMinutesShort] = "{0} min",
+        [DurationFieldSecondsShort] = "{0} s",
+        [DurationFieldDays] = "{0} days",
+        [DurationFieldDaysOne] = "1 day",
+        [DurationFieldHours] = "{0} hours",
+        [DurationFieldHoursOne] = "1 hour",
+        [DurationFieldMinutes] = "{0} minutes",
+        [DurationFieldMinutesOne] = "1 minute",
+        [DurationFieldSeconds] = "{0} seconds",
+        [DurationFieldSecondsOne] = "1 second",
+        [DurationFieldDayWords] = "d|day|days",
+        [DurationFieldHourWords] = "h|hr|hrs|hour|hours",
+        [DurationFieldMinuteWords] = "m|min|mins|minute|minutes",
+        [DurationFieldSecondWords] = "s|sec|secs|second|seconds",
         [MultiSelectRemoved] = "{0} removed",
         [MultiSelectSelectAll] = "Select all",
         [MultiSelectLimitReached] = "You can choose up to {0}.",

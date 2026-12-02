@@ -1,0 +1,11 @@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbDurationField Label="Approved hours" @bind-Value="_approved" ReadOnly
+                     HelperText="Can't be changed, but posts with a form." />
+    <TbDurationField Label="Travel time" @bind-Value="_travel" Disabled
+                     HelperText="Can't be focused, and doesn't post." />
+</TbStack>
+
+@code {
+    private TimeSpan _approved = new(37, 30, 0);
+    private TimeSpan _travel = new(1, 15, 0);
+}

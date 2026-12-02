@@ -947,3 +947,11 @@ Trailblazor.Testing.Playwright.TbDropZoneLocator.TbDropZoneLocator(Microsoft.Pla
 Trailblazor.Testing.Playwright.TrailblazorPage.DropZone(string! label) -> Trailblazor.Testing.Playwright.TbDropZoneLocator!
 Trailblazor.Testing.Playwright.TbCalendarLocator.ChooseAsync(System.DateOnly start, System.DateOnly end) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.Playwright.TbCalendarLocator.UnchooseAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDurationFieldLocator
+Trailblazor.Testing.Playwright.TbDurationFieldLocator.EnterAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDurationFieldLocator.StepAsync(int count) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.Playwright.TbDurationFieldLocator.TbDurationFieldLocator(Microsoft.Playwright.ILocator! scope, Microsoft.Playwright.ILocator! field) -> void
+Trailblazor.Testing.Playwright.TbDurationFieldLocator.TextAsync() -> System.Threading.Tasks.Task<string!>!
+Trailblazor.Testing.Playwright.TbDurationFieldLocator.ValueAsync() -> System.Threading.Tasks.Task<System.TimeSpan?>!
+Trailblazor.Testing.Playwright.TrailblazorPage.DurationField(Microsoft.Playwright.ILocator! field) -> Trailblazor.Testing.Playwright.TbDurationFieldLocator!
+Trailblazor.Testing.Playwright.TrailblazorPage.DurationField(string! label) -> Trailblazor.Testing.Playwright.TbDurationFieldLocator!

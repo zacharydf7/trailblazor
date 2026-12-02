@@ -10140,3 +10140,67 @@ Trailblazor.TbMediaQuery.NotMatchedContent.set -> void
 Trailblazor.TbMediaQuery.Query.get -> string?
 Trailblazor.TbMediaQuery.Query.set -> void
 Trailblazor.TbMediaQuery.TbMediaQuery() -> void
+Trailblazor.DurationFieldLabels
+Trailblazor.DurationFieldLabels.<Clone>$() -> Trailblazor.DurationFieldLabels!
+Trailblazor.DurationFieldLabels.AtLeast.get -> string?
+Trailblazor.DurationFieldLabels.AtLeast.init -> void
+Trailblazor.DurationFieldLabels.AtMost.get -> string?
+Trailblazor.DurationFieldLabels.AtMost.init -> void
+Trailblazor.DurationFieldLabels.DurationFieldLabels() -> void
+Trailblazor.DurationFieldLabels.Equals(Trailblazor.DurationFieldLabels? other) -> bool
+Trailblazor.DurationFieldLabels.NotADuration.get -> string?
+Trailblazor.DurationFieldLabels.NotADuration.init -> void
+Trailblazor.DurationFieldLabels.Range.get -> string?
+Trailblazor.DurationFieldLabels.Range.init -> void
+Trailblazor.TbDurationField<TValue>
+Trailblazor.TbDurationField<TValue>.Classes.get -> Trailblazor.FieldClasses?
+Trailblazor.TbDurationField<TValue>.Classes.set -> void
+Trailblazor.TbDurationField<TValue>.Culture.get -> System.Globalization.CultureInfo?
+Trailblazor.TbDurationField<TValue>.Culture.set -> void
+Trailblazor.TbDurationField<TValue>.End.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbDurationField<TValue>.End.set -> void
+Trailblazor.TbDurationField<TValue>.Labels.get -> Trailblazor.DurationFieldLabels!
+Trailblazor.TbDurationField<TValue>.Labels.set -> void
+Trailblazor.TbDurationField<TValue>.LargeStep.get -> System.TimeSpan?
+Trailblazor.TbDurationField<TValue>.LargeStep.set -> void
+Trailblazor.TbDurationField<TValue>.Max.get -> System.TimeSpan?
+Trailblazor.TbDurationField<TValue>.Max.set -> void
+Trailblazor.TbDurationField<TValue>.Min.get -> System.TimeSpan?
+Trailblazor.TbDurationField<TValue>.Min.set -> void
+Trailblazor.TbDurationField<TValue>.ShowDays.get -> bool
+Trailblazor.TbDurationField<TValue>.ShowDays.set -> void
+Trailblazor.TbDurationField<TValue>.ShowSeconds.get -> bool
+Trailblazor.TbDurationField<TValue>.ShowSeconds.set -> void
+Trailblazor.TbDurationField<TValue>.Start.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Trailblazor.TbDurationField<TValue>.Start.set -> void
+Trailblazor.TbDurationField<TValue>.Step.get -> System.TimeSpan
+Trailblazor.TbDurationField<TValue>.Step.set -> void
+Trailblazor.TbDurationField<TValue>.TbDurationField() -> void
+const Trailblazor.TbStrings.DurationFieldAtLeast = "DurationField.AtLeast" -> string!
+const Trailblazor.TbStrings.DurationFieldAtMost = "DurationField.AtMost" -> string!
+const Trailblazor.TbStrings.DurationFieldDayWords = "DurationField.DayWords" -> string!
+const Trailblazor.TbStrings.DurationFieldDays = "DurationField.Days" -> string!
+const Trailblazor.TbStrings.DurationFieldDaysOne = "DurationField.DaysOne" -> string!
+const Trailblazor.TbStrings.DurationFieldDaysShort = "DurationField.DaysShort" -> string!
+const Trailblazor.TbStrings.DurationFieldHourWords = "DurationField.HourWords" -> string!
+const Trailblazor.TbStrings.DurationFieldHours = "DurationField.Hours" -> string!
+const Trailblazor.TbStrings.DurationFieldHoursOne = "DurationField.HoursOne" -> string!
+const Trailblazor.TbStrings.DurationFieldHoursShort = "DurationField.HoursShort" -> string!
+const Trailblazor.TbStrings.DurationFieldMinuteWords = "DurationField.MinuteWords" -> string!
+const Trailblazor.TbStrings.DurationFieldMinutes = "DurationField.Minutes" -> string!
+const Trailblazor.TbStrings.DurationFieldMinutesOne = "DurationField.MinutesOne" -> string!
+const Trailblazor.TbStrings.DurationFieldMinutesShort = "DurationField.MinutesShort" -> string!
+const Trailblazor.TbStrings.DurationFieldNotADuration = "DurationField.NotADuration" -> string!
+const Trailblazor.TbStrings.DurationFieldRange = "DurationField.Range" -> string!
+const Trailblazor.TbStrings.DurationFieldSecondWords = "DurationField.SecondWords" -> string!
+const Trailblazor.TbStrings.DurationFieldSeconds = "DurationField.Seconds" -> string!
+const Trailblazor.TbStrings.DurationFieldSecondsOne = "DurationField.SecondsOne" -> string!
+const Trailblazor.TbStrings.DurationFieldSecondsShort = "DurationField.SecondsShort" -> string!
+override Trailblazor.DurationFieldLabels.Equals(object? obj) -> bool
+override Trailblazor.DurationFieldLabels.GetHashCode() -> int
+override Trailblazor.DurationFieldLabels.ToString() -> string!
+override Trailblazor.TbDurationField<TValue>.FocusAsync(bool preventScroll = false) -> System.Threading.Tasks.ValueTask
+override Trailblazor.TbDurationField<TValue>.OnParametersSet() -> void
+static Trailblazor.DurationFieldLabels.operator !=(Trailblazor.DurationFieldLabels? left, Trailblazor.DurationFieldLabels? right) -> bool
+static Trailblazor.DurationFieldLabels.operator ==(Trailblazor.DurationFieldLabels? left, Trailblazor.DurationFieldLabels? right) -> bool
+~override Trailblazor.TbDurationField<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void

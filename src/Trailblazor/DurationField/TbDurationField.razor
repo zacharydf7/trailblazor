@@ -1,0 +1,226 @@
+@namespace Trailblazor
+@using System.Globalization
+@typeparam TValue
+@inherits TbBoxedFieldBase<TValue>
+
+@Layout(Classes, Input, Start, End)
+
+@code {
+    private static readonly TimeSpan Example = new(1, 30, 0);
+    private ElementReference _input;
+
+    /// <summary>Content before the input, usually an icon.</summary>
+    [Parameter]
+    public RenderFragment? Start { get; set; }
+
+    /// <summary>Content after the input, such as a button.</summary>
+    [Parameter]
+    public RenderFragment? End { get; set; }
+
+    /// <summary>Extra CSS classes for the field's inner parts.</summary>
+    [Parameter]
+    public FieldClasses? Classes { get; set; }
+
+    /// <summary>The shortest duration allowed. Defaults to zero, so a negative duration is an error; set a negative
+    /// <see cref="Min"/>, or null, to allow negative durations. The arrow keys stop here, and a shorter duration is an
+    /// error, whether typed, posted by a static form or set by code; one the user didn't type shows its error once the
+    /// form validates. A disabled or read-only field isn't checked, since the user can't change it.</summary>
+    [Parameter]
+    public TimeSpan? Min { get; set; } = TimeSpan.Zero;
+
+    /// <summary>The longest duration allowed, checked as <see cref="Min"/> is.</summary>
+    [Parameter]
+    public TimeSpan? Max { get; set; }
+
+    /// <summary>How far Up and Down move the duration, such as 15 minutes. It must be a whole number of minutes, or of
+    /// seconds with <see cref="ShowSeconds"/>. Defaults to one minute. From a duration off the step, they land on a
+    /// whole number of steps from <see cref="Min"/>, or from zero without one, as the number field's arrows do.
+    /// </summary>
+    [Parameter]
+    public TimeSpan Step { get; set; } = TimeSpan.FromMinutes(1);
+
+    /// <summary>How far Page Up and Page Down move the duration. It must be a whole number of minutes, or of seconds
+    /// with <see cref="ShowSeconds"/>. Defaults to the fewest whole steps that make an hour or more, such as an hour
+    /// for a 15-minute <see cref="Step"/> or 75 minutes for a 25-minute one, or to ten steps when <see cref="Step"/> is
+    /// an hour or longer.</summary>
+    [Parameter]
+    public TimeSpan? LargeStep { get; set; }
+
+    /// <summary>Writes a duration of 24 hours or more with days, such as <c>1 d 4 h</c>, instead of <c>28 h</c>. Days
+    /// can be typed either way.</summary>
+    [Parameter]
+    public bool ShowDays { get; set; }
+
+    /// <summary>Writes and keeps seconds, such as <c>1 min 30 s</c>. Without it, the field shows hours and minutes,
+    /// and a typed duration rounds to the nearest minute.</summary>
+    [Parameter]
+    public bool ShowSeconds { get; set; }
+
+    /// <summary>The culture the field reads typed numbers in, such as the comma in <c>1,5 h</c>, and writes a negative
+    /// sign in. Defaults to the current culture. The unit words come from the app's strings, in the app's language.
+    /// </summary>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
+
+    /// <summary>The field's messages. Each one left null uses the app's text.</summary>
+    [Parameter]
+    public DurationFieldLabels Labels { get; set; } = new();
+
+    /// <inheritdoc />
+    public override ValueTask FocusAsync(bool preventScroll = false) => _input.FocusAsync(preventScroll);
+
+    private DurationText Durations => new(Localizer, Culture ?? CultureInfo.CurrentCulture, ShowDays, ShowSeconds);
+
+    private TimeSpan? Duration => Value is null ? null : (TimeSpan)(object)Value;
+
+    private long Lower => (Min ?? TimeSpan.MinValue).Ticks;
+
+    private long Upper => (Max ?? TimeSpan.MaxValue).Ticks;
+
+    // Without a circuit the field is a text box in TimeSpan's own form, which Blazor's form binding reads.
+    private RenderFragment Input => builder =>
+    {
+        var interactive = RendererInfo.IsInteractive;
+        builder.OpenElement(0, "input");
+        builder.AddMultipleAttributes(1, ControlAttributes);
+        builder.AddAttribute(2, "data-part", "input");
+        builder.AddAttribute(3, "id", InputId);
+        builder.AddAttribute(4, "name", InputNameAttribute);
+        builder.AddAttribute(5, "type", "text");
+        builder.AddAttribute(6, "value", Text);
+        builder.AddAttribute(7, "autocomplete", "off");
+        builder.AddAttribute(8, "disabled", Disabled);
+        builder.AddAttribute(9, "readonly", ReadOnly);
+        builder.AddAttribute(10, "aria-required", AriaRequired);
+        builder.AddAttribute(11, "aria-invalid", ShowsInvalid ? "true" : null);
+        builder.AddAttribute(12, "aria-describedby", InputDescribedBy);
+        builder.AddAttribute(13, "class", ClassNames.Join("tb-field__input", Classes?.Input));
+        if (interactive)
+        {
+            var duration = HasParseError ? null : Duration;
+            builder.AddAttribute(14, "role", "spinbutton");
+            builder.AddAttribute(15, "aria-valuenow", Seconds(duration));
+            builder.AddAttribute(16, "aria-valuemin", Seconds(Min));
+            builder.AddAttribute(17, "aria-valuemax", Seconds(Max));
+            builder.AddAttribute(18, "aria-valuetext", duration is { } shown ? Durations.Say(shown) : Text);
+            // number-field.js commits typed text before an arrow steps; this is the text it compares with.
+            builder.AddAttribute(19, "data-text", Text);
+            builder.AddAttribute(20, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this,
+                change => SetTextAsync(change.Value as string)));
+            builder.SetUpdatesAttributeName("value");
+            builder.AddAttribute(21, "onkeydown",
+                EventCallback.Factory.Create<KeyboardEventArgs>(this, OnKeyDownAsync));
+            builder.AddAttribute(22, "ontbnumberstep",
+                EventCallback.Factory.Create<NumberStepEventArgs>(this, OnStepAsync));
+            builder.SetUpdatesAttributeName("value");
+            // Tests wait for data-ready before typing, since a prerendered field is replaced and loses the text.
+            builder.AddAttribute(23, "data-ready", "");
+        }
+        else
+        {
+            builder.AddAttribute(24, "pattern", Durations.InvariantPattern);
+            builder.AddAttribute(25, "title", NotADuration);
+            builder.AddAttribute(26, "data-static", AssignedRenderMode is null ? "" : null);
+        }
+
+        builder.AddElementReferenceCapture(27, element => _input = element);
+        builder.CloseElement();
+    };
+
+    private string NotADuration =>
+        FormatMessage(Labels.NotADuration ?? Localizer[TbStrings.DurationFieldNotADuration], Write(Example));
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if ((Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue)) != typeof(TimeSpan))
+        {
+            throw new InvalidOperationException(
+                $"{nameof(TbDurationField<TValue>)} binds a TimeSpan or a TimeSpan?, not {typeof(TValue).Name}.");
+        }
+
+        ThrowIfNotWholeUnits(nameof(Step), Step);
+        if (LargeStep is { } large)
+        {
+            ThrowIfNotWholeUnits(nameof(LargeStep), large);
+        }
+    }
+
+    private void ThrowIfNotWholeUnits(string name, TimeSpan size)
+    {
+        if (size <= TimeSpan.Zero || size.Ticks % Durations.Smallest.Ticks != 0)
+        {
+            throw new InvalidOperationException($"{name} must be a whole number of "
+                + (ShowSeconds ? "seconds" : $"minutes, or of seconds with {nameof(ShowSeconds)}") + $", not {size}.");
+        }
+    }
+
+    // A text box would move the caret on the arrows, so number-field.js holds the caret and the keys step instead.
+    private Task OnKeyDownAsync(KeyboardEventArgs e) => ReadOnly || e.IsComposing ? Task.CompletedTask : e.Key switch
+    {
+        "ArrowUp" => StepAsync(1, Step),
+        "ArrowDown" => StepAsync(-1, Step),
+        _ => Task.CompletedTask,
+    };
+
+    // number-field.js asks for these for Page Up and Page Down.
+    private Task OnStepAsync(NumberStepEventArgs e) => Disabled || ReadOnly || e.Direction == 0 ? Task.CompletedTask
+        : StepAsync(e.Direction, e.Large ? LargeSize : Step);
+
+    private TimeSpan LargeSize => LargeStep
+        ?? (Step < TimeSpan.FromHours(1) ? Step * Math.Ceiling(TimeSpan.FromHours(1) / Step) : Step * 10);
+
+    // An empty field steps from the minimum, or zero without one.
+    private Task StepAsync(int direction, TimeSpan size)
+    {
+        var from = (Duration ?? Min ?? TimeSpan.Zero).Ticks;
+        var stepped = Math.Clamp(Steps.Take(from, direction, size.Ticks, Step.Ticks, Min?.Ticks ?? 0), Lower, Upper);
+        return SetValueAsync((TValue)(object)TimeSpan.FromTicks((long)stepped));
+    }
+
+    private string Write(TimeSpan duration) =>
+        RendererInfo.IsInteractive ? Durations.Write(duration) : Durations.WriteInvariant(duration);
+
+    private protected override string? FormatValue(TValue? value) =>
+        value is null ? null : Write((TimeSpan)(object)value);
+
+    private protected override bool TryParse(string? text, out TValue? value, out string? error)
+    {
+        value = default;
+        if (string.IsNullOrWhiteSpace(text) && Nullable.GetUnderlyingType(typeof(TValue)) is not null)
+        {
+            error = null;
+            return true;
+        }
+
+        if (string.IsNullOrWhiteSpace(text) || !Durations.TryRead(text, out var duration))
+        {
+            error = NotADuration;
+            return false;
+        }
+
+        value = (TValue)(object)duration;
+        error = ValueError(value);
+        return error is null;
+    }
+
+    private protected override string? ValueError(TValue? value)
+    {
+        var duration = value is null ? (TimeSpan?)null : (TimeSpan)(object)value;
+        return (duration < Min, duration > Max) switch
+        {
+            (true, _) or (_, true) when Min is { } min && Max is { } max =>
+                FormatMessage(Labels.Range ?? Localizer[TbStrings.DurationFieldRange], Write(min), Write(max)),
+            (true, _) => FormatMessage(Labels.AtLeast ?? Localizer[TbStrings.DurationFieldAtLeast], Write(Min!.Value)),
+            (_, true) => FormatMessage(Labels.AtMost ?? Localizer[TbStrings.DurationFieldAtMost], Write(Max!.Value)),
+            _ => null,
+        };
+    }
+
+    private protected override string FieldModifiers => ClassNames.Join(base.FieldModifiers, "tb-duration-field");
+
+    // Whole seconds of what the field shows, since a screen reader's value is a number.
+    private string? Seconds(TimeSpan? duration) => duration is { } shown
+        ? ((long)Durations.Round(shown).TotalSeconds).ToString(CultureInfo.InvariantCulture) : null;
+}

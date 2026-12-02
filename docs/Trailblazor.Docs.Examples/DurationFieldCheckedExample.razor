@@ -1,0 +1,18 @@
+<TbForm @ref="_form" aria-label="Saved entry" Style="inline-size: 24rem; max-inline-size: 100%">
+    <TbDurationField Label="Hours logged" @bind-Value="_worked" Max="TimeSpan.FromHours(12)"
+                     HelperText="Loaded from a saved timesheet." />
+</TbForm>
+
+@code {
+    private TbForm _form = default!;
+    private TimeSpan _worked = new(14, 30, 0);
+
+    // Only so this demo shows its message on load; a real form waits for a submit.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await _form.ValidateAsync();
+        }
+    }
+}

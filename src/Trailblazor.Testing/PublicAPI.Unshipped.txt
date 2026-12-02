@@ -951,3 +951,9 @@ Trailblazor.Testing.TbDropZoneDriver.MoveToListAsync(string! list) -> System.Thr
 Trailblazor.Testing.TrailblazorMarkup.DropZone(string! label) -> Trailblazor.Testing.TbDropZoneDriver!
 Trailblazor.Testing.TbCalendarDriver.ChooseAsync(System.DateOnly start, System.DateOnly end) -> System.Threading.Tasks.Task!
 Trailblazor.Testing.TbCalendarDriver.UnchooseAsync(System.DateOnly date) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDurationFieldDriver
+Trailblazor.Testing.TbDurationFieldDriver.EnterAsync(string! text) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDurationFieldDriver.StepAsync(int count) -> System.Threading.Tasks.Task!
+Trailblazor.Testing.TbDurationFieldDriver.Text.get -> string?
+Trailblazor.Testing.TbDurationFieldDriver.Value.get -> System.TimeSpan?
+Trailblazor.Testing.TrailblazorMarkup.DurationField(string! label) -> Trailblazor.Testing.TbDurationFieldDriver!

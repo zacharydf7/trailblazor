@@ -1034,6 +1034,84 @@
   <data name="NumberField.AtMost" xml:space="preserve">
     <value>{0}: wartość może wynosić najwyżej {1}.</value>
   </data>
+  <data name="DurationField.NotADuration" xml:space="preserve">
+    <value>{0}: wartość musi być czasem trwania, na przykład {1}.</value>
+  </data>
+  <data name="DurationField.Range" xml:space="preserve">
+    <value>{0}: wartość musi mieścić się w zakresie od {1} do {2}.</value>
+  </data>
+  <data name="DurationField.AtLeast" xml:space="preserve">
+    <value>{0}: wartość musi wynosić co najmniej {1}.</value>
+  </data>
+  <data name="DurationField.AtMost" xml:space="preserve">
+    <value>{0}: wartość może wynosić najwyżej {1}.</value>
+  </data>
+  <data name="DurationField.DaysShort" xml:space="preserve">
+    <value>{0} d</value>
+  </data>
+  <data name="DurationField.HoursShort" xml:space="preserve">
+    <value>{0} godz.</value>
+  </data>
+  <data name="DurationField.MinutesShort" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="DurationField.SecondsShort" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="DurationField.Days" xml:space="preserve">
+    <value>{0} dni</value>
+  </data>
+  <data name="DurationField.DaysOne" xml:space="preserve">
+    <value>1 dzień</value>
+  </data>
+  <data name="DurationField.Hours" xml:space="preserve">
+    <value>{0} godzin</value>
+  </data>
+  <data name="DurationField.Hours#few" xml:space="preserve">
+    <value>{0} godziny</value>
+  </data>
+  <data name="DurationField.Hours#many" xml:space="preserve">
+    <value>{0} godzin</value>
+  </data>
+  <data name="DurationField.HoursOne" xml:space="preserve">
+    <value>1 godzina</value>
+  </data>
+  <data name="DurationField.Minutes" xml:space="preserve">
+    <value>{0} minut</value>
+  </data>
+  <data name="DurationField.Minutes#few" xml:space="preserve">
+    <value>{0} minuty</value>
+  </data>
+  <data name="DurationField.Minutes#many" xml:space="preserve">
+    <value>{0} minut</value>
+  </data>
+  <data name="DurationField.MinutesOne" xml:space="preserve">
+    <value>1 minuta</value>
+  </data>
+  <data name="DurationField.Seconds" xml:space="preserve">
+    <value>{0} sekund</value>
+  </data>
+  <data name="DurationField.Seconds#few" xml:space="preserve">
+    <value>{0} sekundy</value>
+  </data>
+  <data name="DurationField.Seconds#many" xml:space="preserve">
+    <value>{0} sekund</value>
+  </data>
+  <data name="DurationField.SecondsOne" xml:space="preserve">
+    <value>1 sekunda</value>
+  </data>
+  <data name="DurationField.DayWords" xml:space="preserve">
+    <value>d|dzień|dni|dnia</value>
+  </data>
+  <data name="DurationField.HourWords" xml:space="preserve">
+    <value>h|godz|godzina|godziny|godzin</value>
+  </data>
+  <data name="DurationField.MinuteWords" xml:space="preserve">
+    <value>m|min|minuta|minuty|minut</value>
+  </data>
+  <data name="DurationField.SecondWords" xml:space="preserve">
+    <value>s|sek|sekunda|sekundy|sekund</value>
+  </data>
   <data name="MultiSelect.Removed" xml:space="preserve">
     <value>Usunięto: {0}</value>
   </data>

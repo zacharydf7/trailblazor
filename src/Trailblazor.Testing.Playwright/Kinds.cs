@@ -30,8 +30,10 @@ internal static class Kinds
         [typeof(TbToggleGroupLocator)] = new(".tb-toggle-group[role=group]", null, null,
             (scope, found) => new TbToggleGroupLocator(scope, found)),
         [typeof(TbNumberFieldLocator)] = new("input[data-part=input][type=number], "
-            + "input[data-part=input][role=spinbutton]", "number field", "number fields",
+            + "input[data-part=input][role=spinbutton]:not(.tb-duration-field *)", "number field", "number fields",
             (scope, found) => new TbNumberFieldLocator(scope, found)),
+        [typeof(TbDurationFieldLocator)] = new(".tb-duration-field input[data-part=input]", "duration field",
+            "duration fields", (scope, found) => new TbDurationFieldLocator(scope, found)),
         [typeof(TbSliderLocator)] = new(".tb-slider input[type=range][data-part=input]", "slider", "sliders",
             (scope, found) => new TbSliderLocator(scope, found)),
         [typeof(TbRangeSliderLocator)] = new(".tb-slider--range", "range slider", "range sliders",

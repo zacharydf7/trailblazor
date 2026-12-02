@@ -1,0 +1,10 @@
+<TbStack Gap="4" Style="max-inline-size: 24rem">
+    <TbDurationField Label="Correction" @bind-Value="_correction" Min="TimeSpan.FromHours(-8)"
+                     Max="TimeSpan.FromHours(8)" Step="TimeSpan.FromMinutes(15)"
+                     HelperText="Take time off a day's entry with a minus sign, such as -30 min." />
+    <output>Correction value: @_correction</output>
+</TbStack>
+
+@code {
+    private TimeSpan _correction = TimeSpan.FromMinutes(-30);
+}

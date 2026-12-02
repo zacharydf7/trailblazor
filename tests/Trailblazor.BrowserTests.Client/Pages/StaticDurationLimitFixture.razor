@@ -1,0 +1,25 @@
+@page "/static-duration-limit"
+@attribute [ExcludeFromInteractiveRouting]
+
+@* A TbForm leaves validation to the server, so a duration past its limit reaches the post. *@
+<TbForm Model="Model" FormName="static-duration-limit" OnValidSubmit="Post">
+    <TbDurationField Label="Time worked" @bind-Value="Model!.Worked" Max="TimeSpan.FromHours(12)" />
+    <TbButton Type="ButtonType.Submit">Send</TbButton>
+</TbForm>
+<output data-testid="posted">@_posted</output>
+
+@code {
+    private string? _posted;
+
+    [SupplyParameterFromForm(FormName = "static-duration-limit")]
+    private Entry? Model { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private void Post() => _posted = Model!.Worked.ToString("c");
+
+    private sealed class Entry
+    {
+        public TimeSpan Worked { get; set; } = TimeSpan.FromHours(1);
+    }
+}

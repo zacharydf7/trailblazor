@@ -80,8 +80,8 @@ public class ForcedColorsTests(BrowserFixture fixture) : BrowserTest(fixture)
     [InlineData("rich-text-editor"), InlineData("markdown-editor"), InlineData("signature-pad")]
     [InlineData("tag-input"), InlineData("autocomplete")]
     [InlineData("cascader"), InlineData("file-upload"), InlineData("date-picker"), InlineData("time-picker")]
-    [InlineData("date-time-picker"), InlineData("transfer-list"), InlineData("property-grid")]
-    [InlineData("query-builder"), InlineData("in-place-editor")]
+    [InlineData("date-time-picker"), InlineData("duration-field"), InlineData("transfer-list")]
+    [InlineData("property-grid"), InlineData("query-builder"), InlineData("in-place-editor")]
     public async Task Example_ShouldBoxEachField_WhenColorsAreForced(string example)
     {
         var page = await OpenAsync("chromium", $"/examples/{example}", new() { ForcedColors = ForcedColors.Active });

@@ -1,0 +1,41 @@
+<TbForm aria-label="Timesheet" OnValidSubmit="Submit" Style="max-inline-size: 40rem">
+    <TbStack Gap="4">
+        <TbGrid Gap="3">
+            @foreach (var day in _days)
+            {
+                <TbGridItem SpanSm="6" SpanLg="4">
+                    <TbDurationField Label="@day.Name" @bind-Value="day.Worked" Step="TimeSpan.FromMinutes(15)"
+                                     Max="TimeSpan.FromHours(12)" />
+                </TbGridItem>
+            }
+        </TbGrid>
+        <output>Week total: @Written(Total)@(Total > TimeSpan.FromHours(40) ? ", with overtime" : "")</output>
+        <TbStack Row Wrap Gap="3" Align="Align.Center">
+            <TbButton Type="ButtonType.Submit">Submit timesheet</TbButton>
+            <output>@_submitted</output>
+        </TbStack>
+    </TbStack>
+</TbForm>
+
+@code {
+    private readonly Day[] _days =
+    [
+        new("Monday", new(8, 0, 0)), new("Tuesday", new(7, 30, 0)), new("Wednesday", new(8, 15, 0)),
+        new("Thursday", TimeSpan.Zero), new("Friday", TimeSpan.Zero),
+    ];
+
+    private string? _submitted;
+
+    private TimeSpan Total => _days.Aggregate(TimeSpan.Zero, (total, day) => total + day.Worked);
+
+    private static string Written(TimeSpan duration) => $"{(int)duration.TotalHours} h {duration.Minutes} min";
+
+    private void Submit() => _submitted = $"Submitted {Written(Total)}.";
+
+    private sealed class Day(string name, TimeSpan worked)
+    {
+        public string Name { get; } = name;
+
+        public TimeSpan Worked { get; set; } = worked;
+    }
+}

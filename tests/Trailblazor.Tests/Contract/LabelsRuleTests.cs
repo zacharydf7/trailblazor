@@ -30,6 +30,8 @@ public partial class LabelsRuleTests
         ["TextFieldCharactersLeft"] = "FieldCount takes each field's Labels.CharactersLeft as label",
     };
 
+    private const string Units = "the words for days, hours, minutes and seconds read the same in every duration field";
+
     // Strings every component words through the app's localizer alone, and why.
     private static readonly Dictionary<string, string> AppWide = new()
     {
@@ -39,6 +41,10 @@ public partial class LabelsRuleTests
         ["DateHintYear"] = "a date format's hint letters, such as YYYY, read the same everywhere",
         ["CountdownSeconds"] = "words for a number of seconds read the same in every countdown",
         ["CountdownMinutes"] = "words for a number of minutes read the same in every countdown",
+        ["DurationFieldDaysShort"] = Units, ["DurationFieldHoursShort"] = Units, ["DurationFieldMinutesShort"] = Units,
+        ["DurationFieldSecondsShort"] = Units, ["DurationFieldDays"] = Units, ["DurationFieldHours"] = Units,
+        ["DurationFieldMinutes"] = Units, ["DurationFieldSeconds"] = Units, ["DurationFieldDayWords"] = Units,
+        ["DurationFieldHourWords"] = Units, ["DurationFieldMinuteWords"] = Units, ["DurationFieldSecondWords"] = Units,
     };
 
     // Components with a Labels record that doesn't yet word every string, and why.
@@ -61,6 +67,7 @@ public partial class LabelsRuleTests
         ["Comparisons"] = ["TbDataGrid", "TbQueryBuilder"],
         ["FieldCount"] = ["TbTextField", "TbRichTextEditor"],
         ["RelativeTime"] = ["TbTimestamp"],
+        ["DurationText"] = ["TbDurationField"],
     };
 
     // Services outside any component, and base classes whose strings every subclass shares.
