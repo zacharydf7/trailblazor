@@ -323,7 +323,10 @@ public partial class TbPdfViewer
         Text(Labels.RegionResized, TbStrings.PdfViewerRegionResized),
         Text(Labels.SearchResult, TbStrings.PdfViewerSearchResult), Text(Labels.NoMatches, TbStrings.PdfViewerNoMatches),
         Text(Labels.Link, TbStrings.PdfViewerLink), Text(Labels.PageLink, TbStrings.PdfViewerPageLink),
-        Text(Labels.Note, TbStrings.PdfViewerNote), Text(Labels.NoteBy, TbStrings.PdfViewerNoteBy));
+        Text(Labels.Note, TbStrings.PdfViewerNote), Text(Labels.NoteBy, TbStrings.PdfViewerNoteBy),
+        Text(Labels.KeyboardDraw, TbStrings.PdfViewerKeyboardDraw), Text(Labels.NewRegion, TbStrings.PdfViewerNewRegion),
+        Text(Labels.KeyboardDrawCanceled, TbStrings.PdfViewerKeyboardDrawCanceled),
+        Text(Labels.KeyboardDrawKept, TbStrings.PdfViewerKeyboardDrawKept));
 
     private string Text(string? label, string key) => label ?? Localizer?[key] ?? TbStrings.English(key);
 
@@ -802,6 +805,8 @@ public partial class TbPdfViewer
                     Text(Labels.Download, TbStrings.PdfViewerDownload), DownloadAsync, ShowDownload, true),
                 (nameof(PdfViewerShortcuts.Print), Shortcuts.Print, Text(Labels.Print, TbStrings.PdfViewerPrint),
                     PrintAsync, ShowPrint, true),
+                (nameof(PdfViewerShortcuts.Draw), Shortcuts.Draw, Text(Labels.Draw, TbStrings.PdfViewerDraw),
+                    () => ActiveController.StartKeyboardDrawAsync(), !ReadOnly, true),
             };
             return all.Where(shortcut => shortcut.On && shortcut.Keys is not null).Select(shortcut =>
                 (shortcut.Name, shortcut.Keys!, shortcut.Description, shortcut.Run, shortcut.NeedsDocument));

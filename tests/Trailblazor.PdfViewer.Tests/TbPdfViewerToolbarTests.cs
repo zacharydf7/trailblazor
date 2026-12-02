@@ -169,6 +169,36 @@ public sealed class TbPdfViewerToolbarTests : BunitContext
     }
 
     [Fact]
+    public async Task DrawShortcut_ShouldStartDrawingFromTheKeyboard_WhenTheDrawToolIsChosen()
+    {
+        var controller = new PdfViewerController();
+        var viewer = RenderViewer(parameters => parameters.Add(component => component.Controller, controller));
+        await Viewer.LoadDocumentAsync();
+        await controller.SetToolAsync(PdfTool.DrawRectangle);
+
+        await viewer.Tb().Hotkey("D").PressAsync();
+
+        Assert.Equal(nameof(PdfViewerController.StartKeyboardDrawAsync), Viewer.Commands[^1].Name);
+    }
+
+    [Fact]
+    public async Task StartKeyboardDrawAsync_ShouldStartOnlyWithTheDrawTool_WhenTheViewerCanBeEdited()
+    {
+        var controller = new PdfViewerController();
+        var viewer = RenderViewer(parameters => parameters.Add(component => component.Controller, controller));
+        await Viewer.LoadDocumentAsync();
+
+        var withSelect = await controller.StartKeyboardDrawAsync();
+        await controller.SetToolAsync(PdfTool.DrawRectangle);
+        var withDraw = await controller.StartKeyboardDrawAsync();
+        viewer.Render(parameters => parameters.Add(component => component.ReadOnly, true));
+        var readOnly = await controller.StartKeyboardDrawAsync();
+
+        Assert.Equal((false, true, false), (withSelect, withDraw, readOnly));
+        Assert.Empty(viewer.FindAll("[data-part='hotkey'][data-keys='D']"));
+    }
+
+    [Fact]
     public void Shortcuts_ShouldWaitForADocument_WhenNoneIsOpen()
     {
         var viewer = RenderViewer(parameters => parameters.Add(component => component.ShowOpen, true));

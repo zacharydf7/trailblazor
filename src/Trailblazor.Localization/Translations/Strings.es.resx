@@ -1118,6 +1118,21 @@
   <data name="PdfViewer.NoteBy" xml:space="preserve">
     <value>Nota de {0}</value>
   </data>
+  <data name="PdfViewer.Draw" xml:space="preserve">
+    <value>Dibujar una región</value>
+  </data>
+  <data name="PdfViewer.KeyboardDraw" xml:space="preserve">
+    <value>Dibujando una región en la página {0}. Las flechas la mueven, Mayús con las flechas cambia su tamaño, Intro la conserva y Escape cancela.</value>
+  </data>
+  <data name="PdfViewer.NewRegion" xml:space="preserve">
+    <value>Región nueva</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawCanceled" xml:space="preserve">
+    <value>Dibujo cancelado</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
+    <value>Región dibujada</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Cumplir</value>
   </data>

@@ -1052,6 +1052,21 @@
   <data name="PdfViewer.NoteBy" xml:space="preserve">
     <value>{0} 的注释</value>
   </data>
+  <data name="PdfViewer.Draw" xml:space="preserve">
+    <value>绘制区域</value>
+  </data>
+  <data name="PdfViewer.KeyboardDraw" xml:space="preserve">
+    <value>正在第 {0} 页绘制区域。箭头键移动它，Shift 加箭头键调整大小，Enter 保留，Esc 取消。</value>
+  </data>
+  <data name="PdfViewer.NewRegion" xml:space="preserve">
+    <value>新区域</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawCanceled" xml:space="preserve">
+    <value>已取消绘制</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
+    <value>已绘制区域</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>匹配</value>
   </data>

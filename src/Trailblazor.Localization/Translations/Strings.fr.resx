@@ -1178,6 +1178,21 @@
   <data name="PdfViewer.NoteBy" xml:space="preserve">
     <value>Note de {0}</value>
   </data>
+  <data name="PdfViewer.Draw" xml:space="preserve">
+    <value>Dessiner une zone</value>
+  </data>
+  <data name="PdfViewer.KeyboardDraw" xml:space="preserve">
+    <value>Dessin d'une zone sur la page {0}. Les flèches la déplacent, Maj avec les flèches la redimensionne, Entrée la conserve et Échap annule.</value>
+  </data>
+  <data name="PdfViewer.NewRegion" xml:space="preserve">
+    <value>Nouvelle zone</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawCanceled" xml:space="preserve">
+    <value>Dessin annulé</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
+    <value>Zone dessinée</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Correspondance</value>
   </data>

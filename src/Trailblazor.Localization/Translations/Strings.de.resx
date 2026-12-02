@@ -1055,6 +1055,21 @@
   <data name="PdfViewer.NoteBy" xml:space="preserve">
     <value>Notiz von {0}</value>
   </data>
+  <data name="PdfViewer.Draw" xml:space="preserve">
+    <value>Bereich zeichnen</value>
+  </data>
+  <data name="PdfViewer.KeyboardDraw" xml:space="preserve">
+    <value>Bereich auf Seite {0} wird gezeichnet. Pfeiltasten verschieben ihn, Umschalt mit Pfeiltasten ändert seine Größe, Eingabe behält ihn und Escape bricht ab.</value>
+  </data>
+  <data name="PdfViewer.NewRegion" xml:space="preserve">
+    <value>Neuer Bereich</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawCanceled" xml:space="preserve">
+    <value>Zeichnen abgebrochen</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
+    <value>Bereich gezeichnet</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Übereinstimmung</value>
   </data>

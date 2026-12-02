@@ -227,7 +227,8 @@ Like a region, it appears only while its page is mounted.
 those drawn. Closing the document discards its drafts.
 
 The rectangle that follows the pointer during a draw is `.tb-pdf-draft[data-draft="true"]`. It has no ID, and it's gone
-when the pointer is released.
+when the pointer is released. `startKeyboardDraw()` on the element shows the same rectangle for drawing from the
+keyboard, and returns whether it started; it's gone once Enter keeps it or the drawing is canceled.
 
 ## Page space
 

@@ -1181,6 +1181,21 @@
   <data name="PdfViewer.NoteBy" xml:space="preserve">
     <value>Notatka autorstwa {0}</value>
   </data>
+  <data name="PdfViewer.Draw" xml:space="preserve">
+    <value>Narysuj obszar</value>
+  </data>
+  <data name="PdfViewer.KeyboardDraw" xml:space="preserve">
+    <value>Rysowanie obszaru na stronie {0}. Strzałki go przesuwają, Shift ze strzałkami zmienia jego rozmiar, Enter go zachowuje, a Escape anuluje.</value>
+  </data>
+  <data name="PdfViewer.NewRegion" xml:space="preserve">
+    <value>Nowy obszar</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawCanceled" xml:space="preserve">
+    <value>Rysowanie anulowane</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
+    <value>Obszar narysowany</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Dopasowanie</value>
   </data>

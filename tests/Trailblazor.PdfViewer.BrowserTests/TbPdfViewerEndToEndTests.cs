@@ -372,6 +372,29 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DrawShortcut_ShouldDrawARegion_WhenTheRectangleIsMovedAndKeptWithEnter(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync();
+        await ActivateDrawToolAsync();
+        await _page.Locator(".tb-pdf-viewport").FocusAsync();
+
+        await _page.Keyboard.PressAsync("d");
+        var placed = (await _page.Locator("[data-draft]").BoundingBoxAsync())!;
+        await _page.Keyboard.PressAsync("Control+ArrowRight");
+        await _page.Keyboard.PressAsync("Enter");
+
+        await Expect(_viewer.Regions()).ToHaveCountAsync(1);
+        var id = (await _viewer.Regions().GetAttributeAsync("data-region-id"))!;
+        await Expect(TestId("last-change")).ToHaveTextAsync($"Added User {id}");
+        // A quarter of letter.pdf's width and an eighth of its height, moved ten page units right.
+        var rect = await _viewer.PageRectAsync(id);
+        Assert.Equal((153, 99), (Math.Round(rect.Width), Math.Round(rect.Height)));
+        var kept = (await _viewer.Region(id).BoundingBoxAsync())!;
+        Assert.Equal(10, (kept.X - placed.X) * rect.Width / kept.Width, 1);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Region_ShouldReportUserOriginToDotNet_WhenDragged(string browser)
     {
         await StartAsync(browser);

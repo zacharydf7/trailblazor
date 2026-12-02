@@ -1147,6 +1147,22 @@ public static class TbStrings
     /// <summary>"Note by {0}": names a note in a PDF by its author; {0} is the author.</summary>
     public const string PdfViewerNoteBy = "PdfViewer.NoteBy";
 
+    /// <summary>"Draw a region": describes a PDF viewer's shortcut that starts drawing a region from the keyboard.</summary>
+    public const string PdfViewerDraw = "PdfViewer.Draw";
+
+    /// <summary>"Drawing a region on page {0}. ...": announces drawing a region in a PDF viewer from the keyboard, and
+    /// its keys; {0} is the page's number.</summary>
+    public const string PdfViewerKeyboardDraw = "PdfViewer.KeyboardDraw";
+
+    /// <summary>"New region": names the rectangle being drawn from the keyboard in a PDF viewer's announcements.</summary>
+    public const string PdfViewerNewRegion = "PdfViewer.NewRegion";
+
+    /// <summary>"Drawing canceled": announces that drawing a region in a PDF viewer from the keyboard was canceled.</summary>
+    public const string PdfViewerKeyboardDrawCanceled = "PdfViewer.KeyboardDrawCanceled";
+
+    /// <summary>"Region drawn": announces that a region drawn in a PDF viewer from the keyboard was kept.</summary>
+    public const string PdfViewerKeyboardDrawKept = "PdfViewer.KeyboardDrawKept";
+
     /// <summary>"Match": names a query builder group's list that picks whether an item must meet all of its conditions or any of them.</summary>
     public const string QueryBuilderMatch = "QueryBuilder.Match";
 
@@ -3023,6 +3039,12 @@ public static class TbStrings
         [PdfViewerNoOutline] = "This document has no outline.",
         [PdfViewerNote] = "Note",
         [PdfViewerNoteBy] = "Note by {0}",
+        [PdfViewerDraw] = "Draw a region",
+        [PdfViewerKeyboardDraw] = "Drawing a region on page {0}. Arrow keys move it, Shift with arrow keys resizes it, "
+            + "Enter keeps it and Escape cancels.",
+        [PdfViewerNewRegion] = "New region",
+        [PdfViewerKeyboardDrawCanceled] = "Drawing canceled",
+        [PdfViewerKeyboardDrawKept] = "Region drawn",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
         [RatingStar] = "1 star",

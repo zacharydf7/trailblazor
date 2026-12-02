@@ -60,6 +60,7 @@ internal interface IViewerBackend : IAsyncDisposable
 
     Task DownloadAsync(string? fileName);
     Task PrintAsync(CancellationToken cancellationToken);
+    Task<bool> StartKeyboardDrawAsync();
     Task SubmitPasswordAsync(string password);
     Task CancelPasswordAsync();
     Task ChooseFileAsync(ElementReference input);
@@ -176,6 +177,8 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
     // Passing a token turns off the default interop timeout, since a print dialog can stay open for minutes.
     public Task PrintAsync(CancellationToken cancellationToken) =>
         bridge.InvokeVoidAsync("print", cancellationToken).AsTask();
+
+    public Task<bool> StartKeyboardDrawAsync() => bridge.InvokeAsync<bool>("startKeyboardDraw").AsTask();
 
     public Task SubmitPasswordAsync(string password) => SendAsync("submitPassword", password);
 

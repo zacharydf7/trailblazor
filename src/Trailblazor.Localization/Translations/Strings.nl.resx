@@ -1055,6 +1055,21 @@
   <data name="PdfViewer.NoteBy" xml:space="preserve">
     <value>Notitie van {0}</value>
   </data>
+  <data name="PdfViewer.Draw" xml:space="preserve">
+    <value>Gebied tekenen</value>
+  </data>
+  <data name="PdfViewer.KeyboardDraw" xml:space="preserve">
+    <value>Gebied tekenen op pagina {0}. Pijltoetsen verplaatsen het, Shift met pijltoetsen wijzigt de grootte, Enter behoudt het en Escape annuleert.</value>
+  </data>
+  <data name="PdfViewer.NewRegion" xml:space="preserve">
+    <value>Nieuw gebied</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawCanceled" xml:space="preserve">
+    <value>Tekenen geannuleerd</value>
+  </data>
+  <data name="PdfViewer.KeyboardDrawKept" xml:space="preserve">
+    <value>Gebied getekend</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Overeenkomst</value>
   </data>

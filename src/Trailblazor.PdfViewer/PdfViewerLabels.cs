@@ -163,9 +163,30 @@ public sealed record PdfViewerLabels
     /// <summary>Names a note in the document by its author, such as "Note by {0}": {0} is the author. Leave it null for
     /// the app's text for <see cref="TbStrings.PdfViewerNoteBy"/>.</summary>
     public string? NoteBy { get; init; }
+
+    /// <summary>Describes the shortcut that starts drawing a region from the keyboard. Leave it null for the app's text
+    /// for <see cref="TbStrings.PdfViewerDraw"/>.</summary>
+    public string? Draw { get; init; }
+
+    /// <summary>Announces drawing a region from the keyboard and its keys, such as "Drawing a region on page {0}. ...":
+    /// {0} is the page's number. Leave it null for the app's text for <see cref="TbStrings.PdfViewerKeyboardDraw"/>.
+    /// </summary>
+    public string? KeyboardDraw { get; init; }
+
+    /// <summary>Names the rectangle being drawn from the keyboard in the announcements of where it moved or what size it
+    /// is. Leave it null for the app's text for <see cref="TbStrings.PdfViewerNewRegion"/>.</summary>
+    public string? NewRegion { get; init; }
+
+    /// <summary>Announces that drawing a region from the keyboard was canceled. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerKeyboardDrawCanceled"/>.</summary>
+    public string? KeyboardDrawCanceled { get; init; }
+
+    /// <summary>Announces that a region drawn from the keyboard was kept. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerKeyboardDrawKept"/>.</summary>
+    public string? KeyboardDrawKept { get; init; }
 }
 
 /// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>
 internal sealed record ViewerLabelTexts(string Viewer, string Page, string Regions, string Region, string RegionMoved,
     string RegionResized, string SearchResult, string NoMatches, string Link, string PageLink, string Note,
-    string NoteBy);
+    string NoteBy, string KeyboardDraw, string NewRegion, string KeyboardDrawCanceled, string KeyboardDrawKept);

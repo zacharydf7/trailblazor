@@ -27,6 +27,14 @@ export interface ViewerLabels {
   note: string;
   /** Names a note by its author: {0} is the author. */
   noteBy: string;
+  /** Announces drawing a region from the keyboard, and the keys for it: {0} is the page's number. */
+  keyboardDraw: string;
+  /** Names the rectangle being drawn from the keyboard, in the announcements of where it moved or what size it is. */
+  newRegion: string;
+  /** Announces that drawing a region from the keyboard was canceled. */
+  keyboardDrawCanceled: string;
+  /** Announces that a region drawn from the keyboard was kept. */
+  keyboardDrawKept: string;
 }
 
 export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
@@ -42,6 +50,11 @@ export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
   pageLink: "Go to page {0}",
   note: "Note",
   noteBy: "Note by {0}",
+  keyboardDraw: "Drawing a region on page {0}. Arrow keys move it, Shift with arrow keys resizes it, Enter keeps it "
+    + "and Escape cancels.",
+  newRegion: "New region",
+  keyboardDrawCanceled: "Drawing canceled",
+  keyboardDrawKept: "Region drawn",
 });
 
 /** Fills a label's placeholders, leaving any it has no value for as they are. */

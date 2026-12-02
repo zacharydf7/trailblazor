@@ -1,4 +1,6 @@
+import type { KeyDrawStep } from "./draw-rect-tool.js";
 import { DrawRectTool } from "./draw-rect-tool.js";
+import type { Rect } from "./geometry.js";
 import { fractionToPage } from "./geometry.js";
 import { keyAction } from "./keyboard-editing.js";
 import type { RegionStore } from "./region-store.js";
@@ -34,6 +36,8 @@ export class InteractionController {
   #scopeListener: AbortController | undefined;
   /** What removes the window listeners that end a run of keys that moved or resized a region. */
   #keyEditListener: AbortController | undefined;
+  /** A rectangle drawn from the keyboard: its page, what removes its listeners, and what cancels it. */
+  #keyDraw: { page: InteractivePage; listener: AbortController; cancel: () => void } | undefined;
 
   /**
    * A tool that wants a region deleted calls requestDelete with its id, and one that moved or resized a region with a
@@ -105,6 +109,7 @@ export class InteractionController {
    */
   setTool(tool: ViewerTool, drawDefaults: DrawDefaults, readOnly: boolean): void {
     this.#endKeyEdit();
+    this.#keyDraw?.cancel();
     this.#cancelGesture();
     const context = this.#context;
     this.#tool = readOnly ? new SelectTool(context, true)
@@ -116,6 +121,56 @@ export class InteractionController {
     }
   }
 
+  /**
+   * Starts drawing a rectangle from the keyboard on a page, at `rect`, if the draw tool is active, and returns whether
+   * it started. Until Enter keeps it or Escape cancels it, keys in the window go to it first. A press of the pointer, or
+   * focus leaving the viewport, cancels it. `onStep` hears what each key did.
+   */
+  startKeyDraw(page: InteractivePage, rect: Rect, onStep: (step: KeyDrawStep, rect: Rect) => void): boolean {
+    const tool = this.#tool;
+    if (!(tool instanceof DrawRectTool)) {
+      return false;
+    }
+    this.#endKeyEdit();
+    this.#endKeyDraw();
+    this.#cancelGesture();
+    tool.startKeyDraw(page.pageNumber, page.regions.geometry, rect);
+    const listener = new AbortController();
+    const { signal } = listener;
+    const cancel = () => {
+      this.#endKeyDraw();
+      if (tool.cancel()) {
+        onStep("canceled", rect);
+      }
+    };
+    this.#keyDraw = { page, listener, cancel };
+    windowOf(this.#root).addEventListener("keydown", (event) => {
+      // The page's geometry as it is now, since the page may have been rotated meanwhile.
+      const result = tool.keyDrawKey(event, page.regions.geometry);
+      if (result === undefined) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (result.step === "kept" || result.step === "canceled") {
+        this.#endKeyDraw();
+      }
+      onStep(result.step, result.rect);
+    }, { signal, capture: true });
+    windowOf(this.#root).addEventListener("pointerdown", cancel, { signal, capture: true });
+    this.#root.addEventListener("focusout", (event) => {
+      if (!this.#root.contains(event.relatedTarget as Node | null)) {
+        cancel();
+      }
+    }, { signal });
+    return true;
+  }
+
+  #endKeyDraw(): void {
+    this.#keyDraw?.listener.abort();
+    this.#keyDraw = undefined;
+  }
+
   /** Starts taking input for a page, which should already show the current presentation. */
   attach(page: InteractivePage): void {
     this.#pages.add(page);
@@ -125,6 +180,9 @@ export class InteractionController {
   detach(page: InteractivePage): void {
     if (this.#gesture?.page === page) {
       this.#cancelGesture();
+    }
+    if (this.#keyDraw?.page === page) {
+      this.#keyDraw.cancel();
     }
     this.#pages.delete(page);
   }
@@ -315,6 +373,7 @@ export class InteractionController {
   /** Ends any run of edit keys, and detaches from the keyboard scope, which can outlive the viewer. */
   dispose(): void {
     this.#endKeyEdit();
+    this.#endKeyDraw();
     this.keyboardScope = null;
   }
 

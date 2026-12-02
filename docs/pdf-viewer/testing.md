@@ -68,7 +68,8 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
 - **Keyboard.** Focus the region, then press keys: `await viewer.Region(id).FocusAsync();` and
   `await page.Keyboard.PressAsync("Alt+ArrowRight");` to move it. Arrow keys alone move focus between regions, and
   Space selects. `data-page-rect` changes at once, and .NET hears of it shortly after. `PressDeleteKeyAsync(id)` focuses
-  a region and presses Delete.
+  a region and presses Delete. To draw from the keyboard, choose the draw tool, focus the viewer and press `D`, then
+  arrow keys and `Enter`.
 - **Long documents.** In the continuous layout, the default, only the pages near the view are mounted, with their
   canvas, text and regions; the rest are placeholders (`data-mounted="false"`). Before acting on a page far from the
   view, bring it in as a user would: through your application's own controls, the toolbar's Next page button, or
@@ -135,7 +136,7 @@ Assert.Single(page.Instance.Regions);
   never calls its function.
 - **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `CurrentPage` and `SearchResult`
   show what the viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes,
-  and what the toolbar asked for, such as `DownloadAsync`, `PrintAsync` and `ChooseFile`.
+  and what the toolbar asked for, such as `DownloadAsync`, `PrintAsync`, `StartKeyboardDrawAsync` and `ChooseFile`.
 - **Outline and thumbnails.** `Outline`, empty unless a test sets one, is what `GetOutlineAsync` and the side panel
   show. `GetThumbnailUrlAsync` gives `fake-thumbnail:{page}:{width}`, which the panel's thumbnails show.
 - **Zoom.** The controller's zoom methods change the fake's zoom, between 10% and 1000%, and report it through
@@ -166,6 +167,7 @@ acting on its regions, since the turn may not have started when the next gesture
 | Gesture | bUnit fake | Playwright locator |
 |---|---|---|
 | Draw a rectangle | `SimulateDrawAsync(rect)`, on the current page | `DrawAsync(rect, page)` |
+| Draw a rectangle from the keyboard | `Commands` records `StartKeyboardDrawAsync`; use `SimulateDrawAsync` for the region | Focus the viewer, then press `D`, arrow keys and `Enter` |
 | Click a region | `SimulateClickAsync(id)` | `ClickRegionAsync(id)` |
 | Click an empty part of the page | `SimulateClickAsync(null)` | An ordinary click on the page |
 | Move a region by a distance | `SimulateDragRegionByAsync(id, x, y)` | `DragRegionByAsync(id, x, y)` |

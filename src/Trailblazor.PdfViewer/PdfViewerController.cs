@@ -82,6 +82,16 @@ public sealed class PdfViewerController
         RunAsync(backend => backend.PrintAsync(cancellationToken), cancellationToken);
 
     /// <summary>
+    /// Starts drawing a region from the keyboard, for users who can't drag, and completes with whether it started: only
+    /// with <see cref="PdfTool.DrawRectangle"/> chosen, a document open and the viewer not read-only. A rectangle shows
+    /// in the middle of the current page's visible part, with focus in the scrolling area. Arrow keys move it and
+    /// Shift with them resizes it; Enter keeps it, which raises <see cref="TbPdfViewer.OnRegionDrawn"/> as drawing with
+    /// the pointer does, and Escape cancels it. Unlike most commands, it doesn't wait for a document: with none open yet, it completes with false.
+    /// </summary>
+    public Task<bool> StartKeyboardDrawAsync() =>
+        RunAsync(backend => backend.StartKeyboardDrawAsync(), CancellationToken.None);
+
+    /// <summary>
     /// Tries a password for the document waiting for one, as <see cref="TbPdfViewer.OnPasswordRequired"/> reports. A
     /// wrong one raises that event again, with <see cref="PasswordRequiredArgs.Incorrect"/> set.
     /// </summary>

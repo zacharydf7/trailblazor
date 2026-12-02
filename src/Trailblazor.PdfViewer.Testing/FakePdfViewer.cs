@@ -565,6 +565,13 @@ public sealed partial class FakePdfViewer : IViewerBackend
 
     Task IViewerBackend.PrintAsync(CancellationToken cancellationToken) => Record(nameof(PdfViewerController.PrintAsync));
 
+    /// <summary>Starts only as the browser does: with the draw tool, a document open and the viewer not read-only.</summary>
+    async Task<bool> IViewerBackend.StartKeyboardDrawAsync()
+    {
+        await Record(nameof(PdfViewerController.StartKeyboardDrawAsync));
+        return IsDocumentOpen && Tool == PdfTool.DrawRectangle && !ReadOnly;
+    }
+
     Task IViewerBackend.SubmitPasswordAsync(string password) =>
         Record(nameof(PdfViewerController.SubmitPasswordAsync), password);
 

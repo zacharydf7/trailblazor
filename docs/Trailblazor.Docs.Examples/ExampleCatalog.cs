@@ -3159,6 +3159,9 @@ public static class ExampleCatalog
                     + "gesture ends.\n"
                     + "- `@bind-SelectedRegionId` follows the selection.\n"
                     + "- `PdfViewerController.SetToolAsync` switches between selecting and drawing.\n"
+                    + "- With the draw tool chosen, D in the viewer, or `PdfViewerController.StartKeyboardDrawAsync`, "
+                    + "draws from the keyboard: a rectangle appears in the middle of the page's visible part, arrow "
+                    + "keys move it, Shift with them resizes it, and Enter keeps it as a drawn region.\n"
                     + "- Rectangles are in page units from the page's top-left corner, at any zoom or rotation.",
                     typeof(PdfViewerRegionsExample)),
                 new("approving", "Approving drawn regions", "With an `OnRegionDrawn` handler, a region the user draws "
@@ -3240,7 +3243,9 @@ public static class ExampleCatalog
                     + "| Rotate clockwise | `Rotate` | Mod+] |\n"
                     + "| Open a PDF, with `ShowOpen` | `Open` | Mod+O |\n"
                     + "| Download, with `ShowDownload` | `Download` | Mod+S |\n"
-                    + "| Print, with `ShowPrint` | `Print` | Mod+P |\n\n"
+                    + "| Print, with `ShowPrint` | `Print` | Mod+P |\n"
+                    + "| Draw a region from the keyboard, unless `ReadOnly`; it acts only with the draw tool | `Draw` "
+                    + "| D |\n\n"
                     + "Change one with `Shortcuts=\"PdfViewerShortcuts.Default with { Download = \\\"Mod+Shift+S\\\" "
                     + "}\"`, or set it to null to turn it off. A key `TbHotkey` can't read, or one key for two "
                     + "actions, throws an `ArgumentException` that names the properties. A `TbHotkeysHelp` lists the "
@@ -3376,6 +3381,18 @@ public static class ExampleCatalog
                     { When = "With `ShowDownload` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
                 new(["Ctrl+P"], "Prints the document, instead of the browser printing the whole page.")
                     { When = "With `ShowPrint` on, as by default, and focus in the viewer; ⌘ on Apple devices" },
+                new(["D"], "Starts drawing a region from the keyboard, as `StartKeyboardDrawAsync` does.")
+                    { When = "With the draw tool chosen, the viewer not read-only, and focus in the viewer, outside a "
+                        + "text field" },
+                new(["Arrow keys"], "Moves the rectangle being drawn one page unit; with Ctrl, ten. "
+                    + "`KeyboardStep`, `KeyboardLargeStep` and `KeyboardLargeStepModifier` change them, as for "
+                    + "regions; the move modifier isn't needed.")
+                    { When = "While drawing from the keyboard" },
+                new(["Shift+Arrow keys"], "Resizes the rectangle being drawn.")
+                    { When = "While drawing from the keyboard" },
+                new(["Enter"], "Keeps the rectangle, as a drawn region.") { When = "While drawing from the keyboard" },
+                new(["Escape"], "Cancels the drawing, as a press of the pointer or focus leaving does.")
+                    { When = "While drawing from the keyboard" },
                 new(["Enter"], "Tries the password.") { When = "In the password prompt" },
                 new(["Escape"], "Gives up the document, as Cancel does.") { When = "In the password prompt" },
             ],
@@ -3410,6 +3427,10 @@ public static class ExampleCatalog
                     + "on it.",
                 "It also announces a search's result, such as \"4 of 17\" or \"No matches\", and where a key moved "
                     + "or resized a region.",
+                "Drawing from the keyboard announces how to draw, such as \"Drawing a region on page 1. Arrow keys "
+                    + "move it ...\", then where each key moved or resized the \"New region\", and at the end "
+                    + "\"Region drawn\" or \"Drawing canceled\". `Labels.KeyboardDraw`, `NewRegion`, "
+                    + "`KeyboardDrawKept` and `KeyboardDrawCanceled` reword them.",
                 "Nothing is announced when a document can't open; the app says so, from `OnError`.",
                 "On a note, screen readers read its name, such as \"Note by Trail crew\", then its text.",
                 "When a document needs a password, the prompt opens as a dialog, and its title and description are "
@@ -3424,8 +3445,10 @@ public static class ExampleCatalog
                 "A tagged PDF's headings, lists and tables don't reach screen readers as structure.",
                 "The regions on a page follow the listbox pattern: one tab stop, arrow keys between them, and the "
                     + "selection in `aria-selected`.",
-                "Drawing a new region needs a pointer; there is no keyboard way to draw one. Moving and resizing have "
-                    + "keyboard alternatives, but no single-pointer one.",
+                "Regions can be drawn from the keyboard: with the draw tool chosen, D or `StartKeyboardDrawAsync` "
+                    + "places a rectangle in the middle of the current page's visible part, the arrow keys move and "
+                    + "resize it, and each step is announced. Drawing, moving and resizing all have keyboard "
+                    + "alternatives, but none has the single-pointer alternative that WCAG 2.5.7 asks for (#917).",
                 "A document's links are real links, which screen readers list and Tab reaches, with a focus ring.",
                 "A note's text shows on hover or focus, stays while the pointer moves onto it, and hides with "
                     + "Escape (WCAG 1.4.13). Pressing the note keeps its text open, for touch screens.",
@@ -3537,6 +3560,10 @@ public static class ExampleCatalog
                 "When your handler throws, such as an `OnDocumentLoaded` that fails, the fake's call throws that "
                     + "exception, so the test fails where it made the call. In the browser, it goes to the nearest "
                     + "`ErrorBoundary`.",
+                "In bUnit, D or `StartKeyboardDrawAsync` adds a `StartKeyboardDrawAsync` entry to "
+                    + "`FakePdfViewer.Commands` and draws nothing; use `SimulateDrawAsync` for the drawn region.",
+                "In a browser test, draw from the keyboard by focusing the viewer and pressing D, then arrow keys "
+                    + "and Enter. The rectangle is `.tb-pdf-draft[data-draft]` until it's kept.",
                 "In a browser test, find a link in the document by role and name, such as `GetByRole(AriaRole.Link, "
                     + "new() { Name = \"Go to page 2\" })`. The fake viewer has no links, so bUnit can't follow one.",
                 "Find a note by role and name, such as `GetByRole(AriaRole.Button, new() { Name = \"Note by Trail "

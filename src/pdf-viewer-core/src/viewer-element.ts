@@ -6,7 +6,8 @@ import { DocumentError, openDocument } from "./engine.js";
 import type { PageInfo, TbPdfEventMap } from "./events.js";
 import { errorMessage } from "./events.js";
 import type { PageGeometry, Point, Rect, Rotation, Size } from "./geometry.js";
-import { displaySize, displayToPage, fitScale, moveRect, normalizeRotation, pageToDisplay } from "./geometry.js";
+import { displayRectToPage, displaySize, displayToPage, fitScale, moveRect, normalizeRotation, pageToDisplay }
+  from "./geometry.js";
 import { InteractionController } from "./interaction-controller.js";
 import type { NewPageRegion, RegionBatch, RegionPatch, RegionsChanged, PageRegion, SelectionChanged }
   from "./region-store.js";
@@ -596,6 +597,51 @@ export class PdfViewerElement extends HTMLElement {
     link.remove();
     // Revoke once the click has been handled; revoking right away can cancel the download in some browsers.
     setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  /**
+   * Starts drawing a region from the keyboard, for users who can't drag, and returns whether it started: only with the
+   * draw tool chosen, a document open and the viewer not read-only. A rectangle a quarter of the page wide and an
+   * eighth of it tall shows in the middle of the current page's visible part, and focus moves to the scrolling area.
+   * Arrow keys move it and Shift with them resizes it, with the large-step modifier taking the large step. Enter keeps
+   * it, which raises tb-pdf-region-drawn as drawing with the pointer does, and Escape, a press of the pointer or focus
+   * leaving the scrolling area cancels it. Each step is announced.
+   */
+  startKeyboardDraw(): boolean {
+    const view = this.#views.get(this.#pageNumber);
+    const viewport = this.#viewport;
+    if (this.#session === undefined || view === undefined || viewport === undefined || this.#readOnly
+      || this.#tool !== "draw-rect") {
+      return false;
+    }
+    const pageBounds = view.element.getBoundingClientRect();
+    const viewBounds = viewport.getBoundingClientRect();
+    const left = Math.max(pageBounds.left, viewBounds.left);
+    const right = Math.min(pageBounds.right, viewBounds.right);
+    const top = Math.max(pageBounds.top, viewBounds.top);
+    const bottom = Math.min(pageBounds.bottom, viewBounds.bottom);
+    const { geometry } = view.regions;
+    const size = displaySize(geometry);
+    const center = {
+      x: ((left + right) / 2 - pageBounds.left) / pageBounds.width * size.width,
+      y: ((top + bottom) / 2 - pageBounds.top) / pageBounds.height * size.height,
+    };
+    const width = size.width / 4;
+    const height = size.height / 8;
+    const rect = displayRectToPage(geometry, { x: center.x - width / 2, y: center.y - height / 2, width, height });
+    viewport.focus({ preventScroll: true });
+    const pageNumber = this.#pageNumber;
+    const started = this.#controller!.startKeyDraw(view, rect, (step, drawn) => {
+      if (step === "moved" || step === "resized") {
+        this.#announceRect(this.#labels.newRegion, drawn, step === "resized");
+      } else {
+        this.announce(step === "kept" ? this.#labels.keyboardDrawKept : this.#labels.keyboardDrawCanceled);
+      }
+    });
+    if (started) {
+      this.announce(formatLabel(this.#labels.keyboardDraw, pageNumber));
+    }
+    return started;
   }
 
   /**
@@ -1635,8 +1681,11 @@ export class PdfViewerElement extends HTMLElement {
    * Tells screen readers where a key moved a region, or what size it resized it to, in the coordinates the viewer is
    * set to use.
    */
-  #announceEdit(id: string, { x, y, width, height }: Rect, resized: boolean): void {
-    const name = this.#viewShowing(id)?.regions.nameOf(id) ?? id;
+  #announceEdit(id: string, rect: Rect, resized: boolean): void {
+    this.#announceRect(this.#viewShowing(id)?.regions.nameOf(id) ?? id, rect, resized);
+  }
+
+  #announceRect(name: string, { x, y, width, height }: Rect, resized: boolean): void {
     this.announce(resized
       ? formatLabel(this.#labels.regionResized, name, formatNumber(width), formatNumber(height))
       : formatLabel(this.#labels.regionMoved, name, formatNumber(x), formatNumber(y)));
