@@ -14,12 +14,12 @@ public sealed class TbPdfViewerFailureTests : BunitContext
 {
     private const string Thrown = "The app's handler failed.";
 
-    private readonly FakePdfViewers _viewers;
+    private readonly FakePdfViewer _viewer;
 
     public TbPdfViewerFailureTests()
     {
         this.AddTrailblazor();
-        _viewers = Services.AddFakePdfViewers();
+        _viewer = Services.AddFakePdfViewer();
     }
 
     public static TheoryData<string> Notifications => new(typeof(ViewerNotifications).GetMethods()
@@ -31,7 +31,7 @@ public sealed class TbPdfViewerFailureTests : BunitContext
         Render<TbPdfViewer>(parameters => parameters.Add(viewer => viewer.Source, "/trail.pdf")
             .Add(viewer => viewer.OnDocumentLoaded, (DocumentLoadedArgs args) => Fail(args)));
 
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => _viewers.Viewer.LoadDocumentAsync());
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => _viewer.LoadDocumentAsync());
 
         Assert.Equal(Thrown, failure.Message);
     }

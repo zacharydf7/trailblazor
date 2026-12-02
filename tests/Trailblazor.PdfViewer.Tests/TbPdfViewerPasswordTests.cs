@@ -6,15 +6,13 @@ namespace Trailblazor.PdfViewer.Tests;
 
 public sealed class TbPdfViewerPasswordTests : BunitContext
 {
-    private readonly FakePdfViewers _viewers;
-
     public TbPdfViewerPasswordTests()
     {
         this.AddTrailblazor();
-        _viewers = Services.AddFakePdfViewers();
+        Viewer = Services.AddFakePdfViewer();
     }
 
-    private FakePdfViewer Viewer => _viewers.Viewer;
+    private FakePdfViewer Viewer { get; }
 
     private IRenderedComponent<TbPdfViewer> RenderViewer(
         Action<ComponentParameterCollectionBuilder<TbPdfViewer>>? more = null) =>

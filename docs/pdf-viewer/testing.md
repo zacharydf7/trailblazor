@@ -124,17 +124,22 @@ numbers. You can test how it reacts to the user without a browser or JavaScript 
 
 ```csharp
 this.AddTrailblazor();                            // Trailblazor.Testing's setup, with an interactive renderer
-var viewers = Services.AddFakePdfViewers();      // before rendering
+var viewer = Services.AddFakePdfViewer();        // before rendering
 var page = Render<RegionEditor>();
-await viewers.Viewer.LoadDocumentAsync(pageCount: 3);
+await viewer.LoadDocumentAsync(pageCount: 3);
 
-await viewers.Viewer.SimulateDrawAsync(new PageRect(100, 150, 200, 40));
+await viewer.SimulateDrawAsync(new PageRect(100, 150, 200, 40));
 
 Assert.Single(page.Instance.Regions);
 ```
 
 - **Setup.** The viewer asks bUnit's renderer whether the page is interactive, and shows only a link to the document
   when it isn't. `AddTrailblazor()` makes the renderer interactive; without it, call bUnit's `SetRendererInfo`.
+- **One viewer or several.** `AddFakePdfViewer()` returns the fake for your test's one viewer and finds that viewer
+  each time you use it, so you can take it before rendering, but set `PageText`, `Outline` or `FitZoom` after it; a
+  viewer that renders again starts them over. It throws before any viewer has rendered, and when more than one is on
+  display. For a page with several, `AddFakePdfViewers()` returns the fakes, with `All` holding a fake for each viewer
+  that has rendered, in order, including any since disposed.
 - **Opening.** A document doesn't open by itself. After your component sets a source, call `LoadDocumentAsync`, or
   `FailDocumentAsync` to test how it handles a document that can't open. `ReportErrorAsync` reports an error that
   leaves the document open, such as a page that couldn't be painted.

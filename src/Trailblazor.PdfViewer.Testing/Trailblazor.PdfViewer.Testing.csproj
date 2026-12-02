@@ -10,4 +10,8 @@
     <ProjectReference Include="..\Trailblazor.PdfViewer\Trailblazor.PdfViewer.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Trailblazor.PdfViewer.Tests" />
+  </ItemGroup>
+
 </Project>

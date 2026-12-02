@@ -6,36 +6,8 @@ using Microsoft.JSInterop;
 
 namespace Trailblazor.PdfViewer.Testing;
 
-/// <summary>
-/// A command the application sent through <see cref="PdfViewerController"/>. <see cref="Name"/> is the controller
-/// method's name, such as <c>nameof(PdfViewerController.SetZoomAsync)</c>.
-/// </summary>
-public sealed record FakePdfCommand(string Name, IReadOnlyList<object?> Arguments);
-
-/// <summary>
-/// A page the viewer has an element for, a group whose accessible <see cref="Name"/> gives its place in the document,
-/// such as "Page 3 of 12". A mounted page has its canvas, text and regions in the DOM; one that isn't is a placeholder.
-/// </summary>
-public sealed record FakePdfPage(int Number, string Name, bool IsMounted);
-
-/// <summary>
-/// Stands in for the browser side of one <see cref="TbPdfViewer"/> in a component test, such as one written with bUnit.
-/// It keeps the viewer's regions, drafts, selection, tool and read-only state in memory and applies the same rules as
-/// the real viewer, so the component raises the same events, in the same order and with the same sequence numbers.
-/// </summary>
-/// <remarks>
-/// A document doesn't open by itself: after the component sends a source, call <see cref="LoadDocumentAsync"/> or
-/// <see cref="FailDocumentAsync"/>. The <c>Simulate</c> methods act as the user does and complete once the component
-/// has handled what they caused, including any handler that waits, such as on a dialog. They throw when the user
-/// couldn't do what they ask, such as moving a locked region or drawing while the viewer is read-only, so a test can't
-/// pass on something that can't happen. As in the browser, commands that name a region the viewer doesn't have, or
-/// that the viewer refuses, fail with a <see cref="JSException"/>, and commands that need a document wait for one that
-/// is opening. In the continuous layout, the fake counts the current page and the pages on either side of it as
-/// mounted, as the browser mounts the pages near the view, and a region the user acts on has to be on one of them.
-/// Searches match <see cref="PageText"/> as the browser matches a page's text, and moving to a match on a page that
-/// isn't mounted makes that page current.
-/// </remarks>
-public sealed partial class FakePdfViewer : IViewerBackend
+/// <summary>The state and rules behind a <see cref="FakePdfViewer"/>, the browser side of one viewer.</summary>
+internal sealed partial class FakeViewerBackend : IViewerBackend
 {
     private const double MinimumDrawSize = 2;
     private const double MinimumEditSize = 1;
@@ -76,7 +48,7 @@ public sealed partial class FakePdfViewer : IViewerBackend
     /// </summary>
     private Task _sent = Task.CompletedTask;
 
-    internal FakePdfViewer(ViewerNotifications notifications, PdfViewerOptions options,
+    internal FakeViewerBackend(ViewerNotifications notifications, PdfViewerOptions options,
         ViewerSubscriptions subscriptions)
     {
         _notifications = notifications;
@@ -87,78 +59,43 @@ public sealed partial class FakePdfViewer : IViewerBackend
 
     public PdfViewerOptions Options { get; private set; }
 
-    /// <summary>The source the component asked for, or null when it closed the document or never set one.</summary>
     public PdfSource? Source { get; private set; }
 
-    /// <summary>
-    /// Whether the component has sent a source that <see cref="LoadDocumentAsync"/> or
-    /// <see cref="FailDocumentAsync"/> hasn't answered yet.
-    /// </summary>
     public bool IsOpening => _opening;
 
     public bool IsDocumentOpen => PageCount > 0;
 
-    /// <summary>The open document's number of pages, or 0 when none is open.</summary>
     public int PageCount { get; private set; }
 
-    /// <summary>The current page, or 0 when no document is open.</summary>
     public int CurrentPage => IsDocumentOpen ? _pageNumber : 0;
 
-    /// <summary>The layout the component asked for.</summary>
     public PdfLayout Layout { get; private set; } = PdfLayout.Continuous;
 
     // Names each page as the browser does, with the viewer's label for pages.
     private string _pageLabel = TbStrings.English(TbStrings.PdfViewerPageOf);
 
-    /// <summary>
-    /// The pages the viewer has an element for: every page in the continuous layout, and only the current page in the
-    /// single-page layout. Empty while no document is open.
-    /// </summary>
     public IReadOnlyList<FakePdfPage> Pages => !IsDocumentOpen ? []
         : Layout == PdfLayout.SinglePage ? [PageAt(_pageNumber)]
         : [.. Enumerable.Range(1, PageCount).Select(PageAt)];
 
-    /// <summary>
-    /// The zoom a fit mode works out to, since the fake has no viewer size to fit the page to. 1 unless a test sets
-    /// another. A change is reported with the next zoom or the next document that opens.
-    /// </summary>
     public double FitZoom { get; set; } = 1;
 
-    /// <summary>
-    /// The outline <see cref="PdfViewerController.GetOutlineAsync"/> gives while a document is open, empty unless a test
-    /// sets one.
-    /// </summary>
     public IReadOnlyList<PdfOutlineItem> Outline { get; set; } = [];
 
-    /// <summary>The size of every page, in the coordinates regions use. US Letter unless a test sets another.</summary>
     public double PageWidth { get; set; } = 612;
 
-    /// <inheritdoc cref="PageWidth"/>
     public double PageHeight { get; set; } = 792;
 
-    /// <summary>
-    /// The bytes <see cref="PdfViewerController.CopyDocumentToAsync"/> copies while a document is open.
-    /// </summary>
     public byte[] DocumentBytes { get; set; } = [];
 
-    /// <summary>
-    /// The text of each page, in page order, which searches match. A page past the end of the list has no text. Join
-    /// lines with a line break, as the browser joins the runs of text it extracts.
-    /// </summary>
     public IReadOnlyList<string> PageText { get; set; } = [];
 
-    /// <summary>Where the search stands, or null when there's no search.</summary>
     public PdfSearchResult? SearchResult { get; private set; }
 
-    /// <summary>Every region, in the order added.</summary>
     public IReadOnlyList<PdfRegion> Regions => [.. _regions.Values];
 
-    /// <summary>
-    /// The regions the user has drawn that are still waiting on <see cref="TbPdfViewer.OnRegionDrawn"/>.
-    /// </summary>
     public IReadOnlyList<PdfRegion> Drafts => [.. _drafts.Values];
 
-    /// <summary>The selected regions' IDs, in the order selected.</summary>
     public IReadOnlyList<string> SelectedRegionIds => [.. _selected];
 
     public PdfTool Tool { get; private set; } = PdfTool.Select;
@@ -167,22 +104,13 @@ public sealed partial class FakePdfViewer : IViewerBackend
 
     public bool ReadOnly { get; private set; }
 
-    /// <summary>The element the component sent as <see cref="TbPdfViewer.KeyboardScope"/>, or null for none.</summary>
     public ElementReference? KeyboardScope { get; private set; }
 
-    /// <summary>
-    /// The commands the application sent through the controller, in the order the viewer received them.
-    /// </summary>
     public IReadOnlyList<FakePdfCommand> Commands => _commands;
 
     public bool IsDisposed { get; private set; }
 
-    /// <summary>
-    /// Finishes opening the document the component asked for, as the browser does once it has read it, and completes
-    /// when the component has handled that. It opens on the page the component asked for, or the one a page turn
-    /// asked for meanwhile.
-    /// </summary>
-    public Task LoadDocumentAsync(int pageCount = 1) => ActAsync(async notifications =>
+    public Task LoadDocumentAsync(int pageCount) => ActAsync(async notifications =>
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(pageCount, 1);
         RequireOpening();
@@ -199,9 +127,7 @@ public sealed partial class FakePdfViewer : IViewerBackend
         _opened.TrySetResult();
     });
 
-    /// <summary>Fails the document the component asked for, as the browser does when it can't open it.</summary>
-    public Task FailDocumentAsync(PdfErrorCode code = PdfErrorCode.InvalidPdf,
-        string message = "The document couldn't be opened.") => ActAsync(async notifications =>
+    public Task FailDocumentAsync(PdfErrorCode code, string message) => ActAsync(async notifications =>
     {
         RequireOpening();
         _opening = false;
@@ -209,24 +135,12 @@ public sealed partial class FakePdfViewer : IViewerBackend
         await notifications.NotifyError(new PdfError(code, message, DocumentClosed: true));
     });
 
-    /// <summary>
-    /// Reports an error that leaves the open document as it is, as the browser does when a page fails to load or paint.
-    /// </summary>
-    public Task ReportErrorAsync(PdfErrorCode code = PdfErrorCode.Render,
-        string message = "The page couldn't be painted.") => ActAsync(async notifications =>
+    public Task ReportErrorAsync(PdfErrorCode code, string message) => ActAsync(async notifications =>
     {
         RequireDocument();
         await notifications.NotifyError(new PdfError(code, message, DocumentClosed: false));
     });
 
-    /// <summary>
-    /// Draws a rectangle on the current page with the draw tool, and returns the new region's ID. With an
-    /// <see cref="TbPdfViewer.OnRegionDrawn"/> handler, the region stays a draft until the handler finishes, and this
-    /// completes after that. Unless <see cref="PdfViewerOptions.DrawOverRegions"/> is on, a draw can't start on an
-    /// region, because a press there selects it. The fake checks that only for
-    /// <see cref="PdfRegionHitArea.Fill"/>, because the band that catches the pointer with
-    /// <see cref="PdfRegionHitArea.Border"/> depends on the zoom.
-    /// </summary>
     public async Task<string> SimulateDrawAsync(PageRect rect)
     {
         string? id = null;
@@ -281,10 +195,6 @@ public sealed partial class FakePdfViewer : IViewerBackend
         return drawn.Id;
     }
 
-    /// <summary>
-    /// Clicks a region, which selects it, or empty page area when given null, which clears the selection unless the
-    /// viewer is read-only.
-    /// </summary>
     public Task SimulateClickAsync(string? id) => ActAsync(async notifications =>
     {
         RequireDocument();
@@ -308,10 +218,6 @@ public sealed partial class FakePdfViewer : IViewerBackend
         await SendPendingAsync(notifications);
     });
 
-    /// <summary>
-    /// Presses outside the viewer, which clears the selection while
-    /// <see cref="PdfViewerOptions.ClearSelectionOnOutsidePress"/> is on and the viewer isn't read-only.
-    /// </summary>
     public Task SimulatePressOutsideAsync() => ActAsync(async notifications =>
     {
         if (Options.ClearSelectionOnOutsidePress && !ReadOnly)
@@ -321,14 +227,6 @@ public sealed partial class FakePdfViewer : IViewerBackend
         await SendPendingAsync(notifications);
     });
 
-    /// <summary>
-    /// Changes a region's rectangle as the user does with a gesture. <see cref="EditGesture.Move"/> drags the region,
-    /// which selects it first. <see cref="EditGesture.Resize"/> drags a handle, which a region has only while it's
-    /// the one region selected. <see cref="EditGesture.Nudge"/> holds the move modifier and presses arrow keys, on the
-    /// focused region or in <see cref="KeyboardScope"/>. That selects the region unless it's selected already, and
-    /// needs keyboard editing on. The rectangle is the one the gesture ends with: on the page, at least one unit each
-    /// way, and for a move or nudge the same size as before.
-    /// </summary>
     public Task SimulateEditAsync(string id, PageRect rect, EditGesture gesture) => ActAsync(async notifications =>
     {
         RequireDocument();
@@ -379,11 +277,6 @@ public sealed partial class FakePdfViewer : IViewerBackend
         }
     });
 
-    /// <summary>
-    /// Drags a region by a distance in the coordinates regions use, as the locator's <c>DragRegionByAsync</c> does in
-    /// the browser. It's <see cref="SimulateEditAsync"/> with <see cref="EditGesture.Move"/> and the region's rectangle
-    /// shifted by that distance, stopping at the page's edges as the browser does.
-    /// </summary>
     public Task SimulateDragRegionByAsync(string id, double deltaX, double deltaY)
     {
         var rect = (_regions.GetValueOrDefault(id)
@@ -393,11 +286,6 @@ public sealed partial class FakePdfViewer : IViewerBackend
         return SimulateEditAsync(id, rect with { X = x, Y = y }, EditGesture.Move);
     }
 
-    /// <summary>
-    /// Focuses a region and presses Delete, which needs keyboard editing on. Focusing selects the region only with
-    /// <see cref="PdfViewerOptions.SelectOnFocus"/> on, and a locked region isn't deleted. With a
-    /// <see cref="TbPdfViewer.OnDeleteRequested"/> handler, the handler decides, and this completes once it has finished.
-    /// </summary>
     public Task SimulateDeleteKeyAsync(string id) => ActAsync(async notifications =>
     {
         RequireDocument();
@@ -427,12 +315,6 @@ public sealed partial class FakePdfViewer : IViewerBackend
         }
     });
 
-    /// <summary>
-    /// Reports a zoom with Ctrl and the wheel or a pinch, as the browser does once the wheel rests or a pinch that
-    /// zoomed ends. It only tells the component, which counts it under a <c>TelemetryName</c>, and leaves the fake's
-    /// zoom as it is. Throws while <see cref="PdfViewerOptions.WheelZoom"/> is off, since neither the wheel nor a pinch
-    /// zooms then.
-    /// </summary>
     public Task SimulateWheelZoomAsync() => ActAsync(notifications =>
     {
         RequireDocument();
@@ -443,15 +325,7 @@ public sealed partial class FakePdfViewer : IViewerBackend
         return _subscriptions.WheelZoom ? notifications.NotifyWheelZoom() : Task.CompletedTask;
     });
 
-    /// <summary>
-    /// Asks for the opening document's password, as the browser does for a protected file, and completes when the
-    /// component has handled that. Pass true for a password that was wrong. The component answers through
-    /// <see cref="PdfViewerController.SubmitPasswordAsync"/> or <see cref="PdfViewerController.CancelPasswordAsync"/>,
-    /// which <see cref="Commands"/> records. Throws when the component has no prompt and no
-    /// <c>OnPasswordRequired</c> handler, since the browser then fails such a document without asking; simulate that
-    /// with <see cref="FailDocumentAsync"/> instead.
-    /// </summary>
-    public Task SimulatePasswordRequiredAsync(bool incorrect = false) => ActAsync(async notifications =>
+    public Task SimulatePasswordRequiredAsync(bool incorrect) => ActAsync(async notifications =>
     {
         RequireOpening();
         if (!_subscriptions.Password)
@@ -462,11 +336,6 @@ public sealed partial class FakePdfViewer : IViewerBackend
         await notifications.NotifyPasswordRequired(new PasswordRequiredArgs(incorrect));
     });
 
-    /// <summary>
-    /// Scrolls the continuous layout until a page is the current one, as the user does, which mounts it and the pages
-    /// on either side of it. Throws in the single-page layout, where the user turns pages with the toolbar or the
-    /// application's own controls instead.
-    /// </summary>
     public Task SimulateScrollToPageAsync(int page) => ActAsync(async notifications =>
     {
         RequireDocument();
@@ -484,10 +353,6 @@ public sealed partial class FakePdfViewer : IViewerBackend
         }
     });
 
-    /// <summary>
-    /// Completes once the component has handled every notification sent so far, including those that the
-    /// application's own changes caused, such as a selection that a removed region ended.
-    /// </summary>
     public async Task SettleAsync()
     {
         Task sent;
@@ -1250,5 +1115,5 @@ public sealed partial class FakePdfViewer : IViewerBackend
         }
     }
 
-    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(IsDisposed, this);
+    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(IsDisposed, typeof(FakePdfViewer));
 }

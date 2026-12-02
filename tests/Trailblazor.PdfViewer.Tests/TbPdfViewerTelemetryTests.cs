@@ -15,14 +15,13 @@ namespace Trailblazor.PdfViewer.Tests;
 // no other test uses, and finds its spans by it.
 public sealed class TbPdfViewerTelemetryTests : BunitContext
 {
-    private readonly FakePdfViewers _viewers;
     private readonly ConcurrentQueue<Activity> _ended = new();
     private readonly ActivityListener _listener;
 
     public TbPdfViewerTelemetryTests()
     {
         this.AddTrailblazor();
-        _viewers = Services.AddFakePdfViewers();
+        Viewer = Services.AddFakePdfViewer();
         _listener = new()
         {
             ShouldListenTo = source => source.Name == "Trailblazor",
@@ -32,7 +31,7 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
         ActivitySource.AddActivityListener(_listener);
     }
 
-    private FakePdfViewer Viewer => _viewers.Viewer;
+    private FakePdfViewer Viewer { get; }
 
     private MetricCollector<T> Collect<T>(string instrument) where T : struct =>
         new(Services.GetRequiredService<IMeterFactory>(), "Trailblazor", instrument);

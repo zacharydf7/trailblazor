@@ -15,17 +15,16 @@ namespace Trailblazor.PdfViewer.Tests;
 /// </summary>
 public class ViewerContractTests : BunitContext, IViewerDriver
 {
-    private readonly FakePdfViewers _viewers;
     private IRenderedComponent<Home> _home = default!;
     private PdfLayout _layout;
 
     public ViewerContractTests()
     {
         this.AddTrailblazor();
-        _viewers = Services.AddFakePdfViewers();
+        Viewer = Services.AddFakePdfViewer();
     }
 
-    private FakePdfViewer Viewer => _viewers.Viewer;
+    private FakePdfViewer Viewer { get; }
 
     [Theory]
     [MemberData(nameof(ViewerContract.Cases), MemberType = typeof(ViewerContract))]

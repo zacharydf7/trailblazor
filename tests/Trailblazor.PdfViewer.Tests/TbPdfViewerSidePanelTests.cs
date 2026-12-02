@@ -15,15 +15,13 @@ public sealed class TbPdfViewerSidePanelTests : BunitContext
         new("Trail map", null, []),
     ];
 
-    private readonly FakePdfViewers _viewers;
-
     public TbPdfViewerSidePanelTests()
     {
         this.AddTrailblazor();
-        _viewers = Services.AddFakePdfViewers();
+        Viewer = Services.AddFakePdfViewer();
     }
 
-    private FakePdfViewer Viewer => _viewers.Viewer;
+    private FakePdfViewer Viewer { get; }
 
     private IRenderedComponent<TbPdfViewer> RenderViewer(
         Action<ComponentParameterCollectionBuilder<TbPdfViewer>>? more = null) =>

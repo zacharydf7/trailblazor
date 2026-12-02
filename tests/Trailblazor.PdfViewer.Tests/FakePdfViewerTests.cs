@@ -10,12 +10,11 @@ namespace Trailblazor.PdfViewer.Tests;
 public class FakePdfViewerTests : BunitContext
 {
     private static readonly PdfRegion Region = new("region", 1, new PageRect(50, 50, 150, 80));
-    private readonly FakePdfViewers _viewers;
 
     public FakePdfViewerTests()
     {
         this.AddTrailblazor();
-        _viewers = Services.AddFakePdfViewers();
+        Viewer = Services.AddFakePdfViewer();
     }
 
     /// <summary>
@@ -100,7 +99,7 @@ public class FakePdfViewerTests : BunitContext
         }
     }
 
-    private FakePdfViewer Viewer => _viewers.Viewer;
+    private FakePdfViewer Viewer { get; }
 
     /// <summary>Renders the page with its regions, then lets the fake finish opening a three-page document.</summary>
     private async Task<IRenderedComponent<ApplicationPage>> OpenAsync(
@@ -758,7 +757,7 @@ public class FakePdfViewerTests : BunitContext
         await Viewer.SimulateEditAsync("region", moved, EditGesture.Move);
 
         // The application hadn't heard of the move, at sequence 3, when it sent this batch.
-        await page.InvokeAsync(() => ((IViewerBackend)Viewer).ApplyRegionsAsync(new RegionBatch([Region], [], 1)));
+        await page.InvokeAsync(() => ((IViewerBackend)Viewer.Backend).ApplyRegionsAsync(new RegionBatch([Region], [], 1)));
 
         Assert.Equal(moved, Assert.Single(Viewer.Regions).Rect);
     }
@@ -769,7 +768,7 @@ public class FakePdfViewerTests : BunitContext
         var page = await OpenAsync(regions: Region);
         await Viewer.SimulateEditAsync("region", new PageRect(90, 70, 150, 80), EditGesture.Move);
 
-        await page.InvokeAsync(() => ((IViewerBackend)Viewer).ApplyRegionsAsync(new RegionBatch([Region], [], 3)));
+        await page.InvokeAsync(() => ((IViewerBackend)Viewer.Backend).ApplyRegionsAsync(new RegionBatch([Region], [], 3)));
 
         Assert.Equal(Region.Rect, Assert.Single(Viewer.Regions).Rect);
     }
@@ -1049,12 +1048,6 @@ public class FakePdfViewerTests : BunitContext
         var command = Assert.Single(Viewer.Commands);
         Assert.Equal(nameof(PdfViewerController.SearchAsync), command.Name);
         Assert.Equal(["total", options], command.Arguments);
-    }
-
-    [Fact]
-    public void Viewer_ShouldThrow_WhenNoViewerHasRendered()
-    {
-        Assert.Throws<InvalidOperationException>(() => _viewers.Viewer);
     }
 
     /// <summary>Compares the lists inside, which records compare by reference.</summary>

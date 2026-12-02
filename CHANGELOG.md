@@ -8,6 +8,10 @@ they run by version. The docs site's Upgrading page is built from both.
 
 ### Renamed and removed
 
+#### 2026-12-02
+
+- FakePdfViewers.Viewer → AddFakePdfViewer(), which returns the fake for a test's one viewer, or AddFakePdfViewers().All for a page with several
+
 #### 2026-11-30
 
 - The use of a TbCheckbox, TbSwitch, TbSelect, TbMultiSelect, TbListBox or TbMultiListBox that changes its value, which had no trailblazor.action → change, as every field's change is now counted
@@ -152,6 +156,7 @@ they run by version. The docs site's Upgrading page is built from both.
 
 #### 2026-12-02
 
+- `Trailblazor.PdfViewer.Testing` gains `AddFakePdfViewer()` (#918), which returns the fake for a test's one viewer, so a test calls `viewer.LoadDocumentAsync()` and reads `viewer.Tool` with no `viewers.Viewer` in between. The fake finds the viewer each time it's used, so it can be taken before rendering, and it throws when no viewer has rendered or more than one is on display. `AddFakePdfViewers()` stays for a page with several viewers, with a fake for each in `All`.
 - TbBreadcrumbs' links (`.tb-breadcrumbs__link`) are at least 24px tall and wide, the target WCAG 2.5.8 asks for, so a short crumb such as Home is big enough at any density and a trail is a few pixels taller.
 - `Trailblazor.Icons.Tabler` is a new package (#804) with Tabler Icons 3.55.0, which are MIT-licensed, for `TbIcon` and every component that takes an icon. `TablerIcons.Outline` has all 5,525 icons, drawn with 2-unit lines in a `<g>` with `fill="none"` and `stroke="currentColor"`, and `TablerIcons.Filled` has the 1,373 that Tabler also draws filled. Names follow Tabler's own, so `arrow-left` is `TablerIcons.Outline.ArrowLeft`. The package is trimmable and AOT-compatible, and carries Tabler's license in `THIRD-PARTY-NOTICES.md`.
 - `Trailblazor.Icons.Generator` publishes with Trailblazor's next release as a dotnet tool (#804). `dotnet tool install Trailblazor.Icons.Generator` adds the `trailblazor-icons` command, and `dotnet trailblazor-icons svg <folder> <file> --class AppIcons --namespace MyApp` writes a class with an icon for each SVG file in the folder. The header of each file it writes now says `Made by Trailblazor.Icons.Generator` rather than naming the tool's folder in the repository.

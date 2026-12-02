@@ -3876,8 +3876,11 @@ public static class ExampleCatalog
             ],
             TestingTips =
             [
-                "Install `Trailblazor.PdfViewer.Testing` for bUnit: `AddFakePdfViewers()` puts a fake viewer in the "
-                    + "browser's place, which your test drives as a user would, such as drawing a region.",
+                "Install `Trailblazor.PdfViewer.Testing` for bUnit: `Services.AddFakePdfViewer()` puts a fake viewer "
+                    + "in the browser's place and returns it, so your test can drive it as a user would, such as with "
+                    + "`SimulateDrawAsync`.",
+                "On a page with several viewers, `Services.AddFakePdfViewers()` returns them instead, with one for "
+                    + "each viewer in `All` once the page renders.",
                 "Install `Trailblazor.PdfViewer.Testing.Playwright` for browser tests: `TbPdfViewerLocator` draws "
                     + "with the real mouse and reads regions in page units.",
                 "In a browser test, find a tagged document's parts by role, such as `GetByRole(AriaRole.Heading, new() "

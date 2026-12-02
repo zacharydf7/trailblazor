@@ -19,12 +19,12 @@ public class PdfViewerStreamsTests : BunitContext
 {
     private static readonly byte[] Document = [.. Enumerable.Range(0, 1000).Select(index => (byte)index)];
 
-    private readonly FakePdfViewers _viewers;
+    private readonly FakePdfViewer _viewer;
 
     public PdfViewerStreamsTests()
     {
         this.AddTrailblazor();
-        _viewers = Services.AddFakePdfViewers();
+        _viewer = Services.AddFakePdfViewer();
     }
 
     private static Func<CancellationToken, Task<Stream>> OpenDocument =>
@@ -33,7 +33,7 @@ public class PdfViewerStreamsTests : BunitContext
     /// <summary>The URL the browser was given for the source the fake viewer opened.</summary>
     private string ServedUrl()
     {
-        var source = Assert.IsAssignableFrom<PdfSource>(_viewers.Viewer.Source);
+        var source = Assert.IsAssignableFrom<PdfSource>(_viewer.Source);
         return JsonSerializer.SerializeToElement(source.ToInterop()).GetProperty("url").GetString()!;
     }
 
@@ -46,7 +46,7 @@ public class PdfViewerStreamsTests : BunitContext
 
         Render<TbPdfViewer>(parameters => parameters.Add(viewer => viewer.Source, source));
 
-        Assert.Equal(source, _viewers.Viewer.Source);
+        Assert.Equal(source, _viewer.Source);
         var url = ServedUrl();
         Assert.StartsWith("http://localhost/_trailblazor/pdf-viewer/streams/", url);
         Assert.NotNull(Streams.Find(url.Split('/')[^1]));

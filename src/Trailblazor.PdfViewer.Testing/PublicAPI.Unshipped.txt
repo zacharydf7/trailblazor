@@ -5,6 +5,7 @@ override Trailblazor.PdfViewer.Testing.FakePdfCommand.ToString() -> string!
 override Trailblazor.PdfViewer.Testing.FakePdfPage.Equals(object? obj) -> bool
 override Trailblazor.PdfViewer.Testing.FakePdfPage.GetHashCode() -> int
 override Trailblazor.PdfViewer.Testing.FakePdfPage.ToString() -> string!
+static Trailblazor.PdfViewer.Testing.FakePdfViewerServiceCollectionExtensions.AddFakePdfViewer(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Trailblazor.PdfViewer.Testing.FakePdfViewer!
 static Trailblazor.PdfViewer.Testing.FakePdfViewerServiceCollectionExtensions.AddFakePdfViewers(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Trailblazor.PdfViewer.Testing.FakePdfViewers!
 static Trailblazor.PdfViewer.Testing.FakePdfCommand.operator !=(Trailblazor.PdfViewer.Testing.FakePdfCommand? left, Trailblazor.PdfViewer.Testing.FakePdfCommand? right) -> bool
 static Trailblazor.PdfViewer.Testing.FakePdfCommand.operator ==(Trailblazor.PdfViewer.Testing.FakePdfCommand? left, Trailblazor.PdfViewer.Testing.FakePdfCommand? right) -> bool
@@ -50,7 +51,6 @@ Trailblazor.PdfViewer.Testing.FakePdfViewer.Tool.get -> Trailblazor.PdfViewer.Pd
 Trailblazor.PdfViewer.Testing.FakePdfViewers
 Trailblazor.PdfViewer.Testing.FakePdfViewers.All.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.Testing.FakePdfViewer!>!
 Trailblazor.PdfViewer.Testing.FakePdfViewers.FakePdfViewers() -> void
-Trailblazor.PdfViewer.Testing.FakePdfViewers.Viewer.get -> Trailblazor.PdfViewer.Testing.FakePdfViewer!
 Trailblazor.PdfViewer.Testing.FakePdfViewerServiceCollectionExtensions
 Trailblazor.PdfViewer.Testing.FakePdfCommand
 Trailblazor.PdfViewer.Testing.FakePdfCommand.<Clone>$() -> Trailblazor.PdfViewer.Testing.FakePdfCommand!
