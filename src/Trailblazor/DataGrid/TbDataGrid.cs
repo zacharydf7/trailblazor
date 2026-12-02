@@ -2254,11 +2254,15 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         List<TItem> arranged;
-        List<GridLine> lines;
+        List<GridLine>? lines = null;
         if (!IsTree)
         {
             arranged = Arranged().ToList();
-            lines = Lines(arranged);
+            // Without groups each row is a line of its own, so a paged grid builds only its page's lines.
+            if (_pageSize is null || AppliedGroups.Any())
+            {
+                lines = Lines(arranged);
+            }
         }
         else
         {
@@ -2267,7 +2271,7 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
 
         _totals = TotalsOf(arranged);
         _matched = arranged.Count;
-        _total = lines.Count;
+        _total = lines?.Count ?? arranged.Count;
         // A virtualized row shows its place among the lines, which may have moved, so the rows draw again.
         if (Virtualize)
         {
@@ -2275,7 +2279,17 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
 
         _page = Math.Min(_page, PageCount);
-        ShowLines(_pageSize is { } size ? [.. lines.Skip((_page - 1) * size).Take(size)] : lines);
+        if (_pageSize is { } size)
+        {
+            var first = (_page - 1) * size;
+            ShowLines(lines is null
+                ? [.. arranged.Skip(first).Take(size).Select((row, at) => new GridLine(row, first + at))]
+                : [.. lines.Skip(first).Take(size)]);
+        }
+        else
+        {
+            ShowLines(lines ?? Lines(arranged));
+        }
         _arrangedFor = ArrangedFor(versions);
     }
 
@@ -2808,7 +2822,8 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
         }
     }
 
-    private IEnumerable<TItem> Arranged(bool filtered = true) => Sorted((Items ?? []).Where(Matcher(filtered)));
+    private IEnumerable<TItem> Arranged(bool filtered = true) => Sorted(filtered && Filtering
+        ? (Items ?? []).Where(Matcher(filtered)) : Items ?? []);
 
     // Each column's filters apply in order, each joined to those before it, and a row must meet every column's. The
     // search text must show in one of the shown filterable columns, and the row must match the query.
@@ -3477,12 +3492,23 @@ public partial class TbDataGrid<TItem> : IAsyncDisposable
     // save matches it by reference.
     private void TakeReloadedItems(List<TItem> rows)
     {
+        // Only rows the grid holds on to are looked up: the selection, the range's start, edits, deletes and history.
+        HashSet<object> held = [.. _rangeBase.Select(KeyOf), .. _selection.Keys, .. _changes.Keys.Select(key => key.Key),
+            .. _deleted.Keys, .. _history.Keys];
+        if (held.Count == 0)
+        {
+            return;
+        }
+
         // Without a data provider every item is known, including those on other pages, filtered out or under a closed
         // parent. Outside a tree their keys haven't been checked for clashes.
         var loaded = new Dictionary<object, TItem>();
         foreach (var item in IsTree ? _treeItems.Values : DataProvider is null ? Items ?? [] : [])
         {
-            loaded.TryAdd(KeyOf(item), item);
+            if (KeyOf(item) is var key && held.Contains(key))
+            {
+                loaded.TryAdd(key, item);
+            }
         }
 
         foreach (var row in rows)

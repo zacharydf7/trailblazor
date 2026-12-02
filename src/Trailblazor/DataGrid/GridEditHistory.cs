@@ -36,6 +36,8 @@ internal sealed class GridEditHistory<TItem>
         _undone.Clear();
     }
 
+    public IEnumerable<object> Keys => _done.Concat(_undone).SelectMany(step => step).Select(cell => cell.Key);
+
     // Rows that load again hold new items with the same keys, so each step takes its row's new item.
     public void TakeReloaded(IReadOnlyDictionary<object, TItem> loaded)
     {

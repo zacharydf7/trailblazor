@@ -39,11 +39,11 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
 
     // The labeled controls shown or used in this scope, by name, whose clicks the browser may time. The browser
     // could send any name, so only these are recorded, under the component the name was last seen on.
-    private readonly ConcurrentDictionary<string, string> _timed = new();
+    private readonly ConcurrentDictionary<string, Type> _timed = new();
 
     public void ControlShown(string telemetryName, Type component)
     {
-        Add(instruments.ControlsShown, 1, telemetryName, NameOf(component));
+        Add(instruments.ControlsShown, 1, telemetryName, component);
         Timed(telemetryName, component);
     }
 
@@ -54,7 +54,7 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     // choice says whether a pointer or the keyboard made it.
     public void ControlUsed(string telemetryName, Type component, string? action = null, string? input = null)
     {
-        Add(instruments.ControlsUsed, 1, telemetryName, NameOf(component), (ActionTag, action), (InputTag, input));
+        Add(instruments.ControlsUsed, 1, telemetryName, component, (ActionTag, action), (InputTag, input));
         TagBlazorSpan(telemetryName, component, action);
         Timed(telemetryName, component);
     }
@@ -62,7 +62,7 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     // The action says what failed, such as a load or a search, and error.type the exception's type when one was thrown,
     // or the failure's code.
     public void ControlFailed(string telemetryName, Type component, string action, string? errorType) =>
-        Add(instruments.ControlsFailed, 1, telemetryName, NameOf(component), (ActionTag, action),
+        Add(instruments.ControlsFailed, 1, telemetryName, component, (ActionTag, action),
             (ErrorTypeTag, errorType));
 
     // A handler that threw is also a failure, unless it was canceled, which Blazor ignores; a timed-out HTTP call
@@ -71,11 +71,11 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
         Exception? exception)
     {
         var errorType = exception?.GetType().FullName;
-        Add(instruments.HandlerDuration, took.TotalSeconds, telemetryName, NameOf(component), (ActionTag, action),
+        Add(instruments.HandlerDuration, took.TotalSeconds, telemetryName, component, (ActionTag, action),
             (ErrorTypeTag, errorType));
         if (exception is not null and not OperationCanceledException)
         {
-            Add(instruments.ControlsFailed, 1, telemetryName, NameOf(component), (ActionTag, action),
+            Add(instruments.ControlsFailed, 1, telemetryName, component, (ActionTag, action),
                 (ErrorTypeTag, errorType));
         }
     }
@@ -93,24 +93,24 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
 
     public void LoadFinished(string telemetryName, Type component, string action, string outcome, TimeSpan took,
         string? errorType) =>
-        Add(instruments.LoadDuration, took.TotalSeconds, telemetryName, NameOf(component), (ActionTag, action),
+        Add(instruments.LoadDuration, took.TotalSeconds, telemetryName, component, (ActionTag, action),
             (OutcomeTag, outcome), (ErrorTypeTag, errorType));
 
     public void DialogClosed(string telemetryName, Type component, string outcome, TimeSpan open)
     {
-        Add(instruments.DialogsClosed, 1, telemetryName, NameOf(component), (OutcomeTag, outcome));
-        Add(instruments.DialogDuration, open.TotalSeconds, telemetryName, NameOf(component), (OutcomeTag, outcome));
+        Add(instruments.DialogsClosed, 1, telemetryName, component, (OutcomeTag, outcome));
+        Add(instruments.DialogDuration, open.TotalSeconds, telemetryName, component, (OutcomeTag, outcome));
     }
 
     public void ToastClosed(string telemetryName, string outcome) =>
         Add(instruments.ToastsClosed, 1, telemetryName, ToastComponent, (OutcomeTag, outcome));
 
     public void FormSubmitted(string telemetryName, Type component, bool valid) =>
-        Add(instruments.FormsSubmitted, 1, telemetryName, NameOf(component),
+        Add(instruments.FormsSubmitted, 1, telemetryName, component,
             (OutcomeTag, valid ? "valid" : "invalid"));
 
     public void FieldInvalid(string telemetryName, Type component) =>
-        Add(instruments.FieldsInvalid, 1, telemetryName, NameOf(component));
+        Add(instruments.FieldsInvalid, 1, telemetryName, component);
 
     // A span around a call to the app's data, such as a grid's DataProvider, so the app's own database or HTTP spans
     // nest under it. Nothing is started when no one listens.
@@ -145,15 +145,31 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
         }
     }
 
-    // Nothing is built when no one listens, so an unwatched control costs a check.
+    // Nothing is built when no one listens, the component's name included, so an unwatched control costs a check.
+    private void Add<T>(Instrument<T> instrument, T value, string telemetryName, Type component,
+        params ReadOnlySpan<(string Key, string? Value)> extra) where T : struct
+    {
+        if (Listens(instrument, telemetryName, extra))
+        {
+            Record(instrument, value, telemetryName, NameOf(component), extra);
+        }
+    }
+
     private void Add<T>(Instrument<T> instrument, T value, string telemetryName, string component,
         params ReadOnlySpan<(string Key, string? Value)> extra) where T : struct
     {
-        if (!instrument.Enabled || !options.Value.Telemetry.Enabled || !Records(telemetryName, ActionOf(extra)))
+        if (Listens(instrument, telemetryName, extra))
         {
-            return;
+            Record(instrument, value, telemetryName, component, extra);
         }
+    }
 
+    private bool Listens(Instrument instrument, string telemetryName, ReadOnlySpan<(string Key, string? Value)> extra) =>
+        instrument.Enabled && options.Value.Telemetry.Enabled && Records(telemetryName, ActionOf(extra));
+
+    private void Record<T>(Instrument<T> instrument, T value, string telemetryName, string component,
+        ReadOnlySpan<(string Key, string? Value)> extra) where T : struct
+    {
         var tags = new TagList { { NameTag, telemetryName }, { ComponentTag, component } };
         foreach (var (key, tagValue) in extra)
         {
@@ -186,7 +202,7 @@ internal sealed class Telemetry(TelemetryInstruments instruments, IOptions<Trail
     {
         if (options.Value.Telemetry is { Enabled: true, TimeInteractions: true })
         {
-            _timed[telemetryName] = NameOf(component);
+            _timed[telemetryName] = component;
         }
     }
 
