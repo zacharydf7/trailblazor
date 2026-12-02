@@ -1046,6 +1046,12 @@
   <data name="PdfViewer.NoOutline" xml:space="preserve">
     <value>この文書にはアウトラインがありません。</value>
   </data>
+  <data name="PdfViewer.Note" xml:space="preserve">
+    <value>メモ</value>
+  </data>
+  <data name="PdfViewer.NoteBy" xml:space="preserve">
+    <value>{0} のメモ</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>一致条件</value>
   </data>

@@ -1,6 +1,6 @@
 %PDF-1.7
 1 0 obj
-<< /Type /Catalog /Pages 2 0 R /Outlines 13 0 R >>
+<< /Type /Catalog /Pages 2 0 R /Outlines 14 0 R >>
 endobj
 2 0 obj
 << /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
@@ -46,7 +46,7 @@ BT /F1 9 Tf 72 48 Td (Page 2 of 3) Tj ET
 endstream
 endobj
 8 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Annots [13 0 R] >>
 endobj
 9 0 obj
 << /Length 599 >>
@@ -71,31 +71,34 @@ endobj
 << /Type /Annot /Subtype /Link /Rect [72 436 212 452] /Border [0 0 0] /Dest [10 0 R /Fit] >>
 endobj
 13 0 obj
-<< /Type /Outlines /First 14 0 R /Last 16 0 R /Count 3 >>
+<< /Type /Annot /Subtype /Text /Rect [130 570 148 588] /F 4 /T (Trail crew) /Contents (The spring was dry on our last visit, in July.) >>
 endobj
 14 0 obj
-<< /Title (Ridge Trail Guide) /Parent 13 0 R /Next 15 0 R /First 17 0 R /Last 18 0 R /Count 2 /Dest [6 0 R /Fit] >>
+<< /Type /Outlines /First 15 0 R /Last 17 0 R /Count 3 >>
 endobj
 15 0 obj
-<< /Title (Trail sections) /Parent 13 0 R /Prev 14 0 R /Next 16 0 R /First 19 0 R /Last 19 0 R /Count 1 /Dest [8 0 R /Fit] >>
+<< /Title (Ridge Trail Guide) /Parent 14 0 R /Next 16 0 R /First 18 0 R /Last 19 0 R /Count 2 /Dest [6 0 R /Fit] >>
 endobj
 16 0 obj
-<< /Title (At the lookout) /Parent 13 0 R /Prev 15 0 R /First 20 0 R /Last 20 0 R /Count 1 /Dest [10 0 R /Fit] >>
+<< /Title (Trail sections) /Parent 14 0 R /Prev 15 0 R /Next 17 0 R /First 20 0 R /Last 20 0 R /Count 1 /Dest [8 0 R /Fit] >>
 endobj
 17 0 obj
-<< /Title (Before you go) /Parent 14 0 R /Next 18 0 R /Dest [6 0 R /Fit] >>
+<< /Title (At the lookout) /Parent 14 0 R /Prev 16 0 R /First 21 0 R /Last 21 0 R /Count 1 /Dest [10 0 R /Fit] >>
 endobj
 18 0 obj
-<< /Title (In this guide) /Parent 14 0 R /Prev 17 0 R /Dest [6 0 R /Fit] >>
+<< /Title (Before you go) /Parent 15 0 R /Next 19 0 R /Dest [6 0 R /Fit] >>
 endobj
 19 0 obj
-<< /Title (Water) /Parent 15 0 R  /Dest [8 0 R /Fit] >>
+<< /Title (In this guide) /Parent 15 0 R /Prev 18 0 R /Dest [6 0 R /Fit] >>
 endobj
 20 0 obj
-<< /Title (Coming down) /Parent 16 0 R  /Dest [10 0 R /Fit] >>
+<< /Title (Water) /Parent 16 0 R  /Dest [8 0 R /Fit] >>
+endobj
+21 0 obj
+<< /Title (Coming down) /Parent 17 0 R  /Dest [10 0 R /Fit] >>
 endobj
 xref
-0 21
+0 22
 0000000000 65535 f 
 0000000009 00000 n 
 0000000075 00000 n 
@@ -105,20 +108,21 @@ xref
 0000001361 00000 n 
 0000001521 00000 n 
 0000002142 00000 n 
-0000002278 00000 n 
-0000002928 00000 n 
-0000003065 00000 n 
-0000003173 00000 n 
-0000003282 00000 n 
-0000003356 00000 n 
-0000003488 00000 n 
-0000003630 00000 n 
-0000003760 00000 n 
-0000003852 00000 n 
-0000003944 00000 n 
-0000004016 00000 n 
+0000002295 00000 n 
+0000002945 00000 n 
+0000003082 00000 n 
+0000003190 00000 n 
+0000003299 00000 n 
+0000003453 00000 n 
+0000003527 00000 n 
+0000003659 00000 n 
+0000003801 00000 n 
+0000003931 00000 n 
+0000004023 00000 n 
+0000004115 00000 n 
+0000004187 00000 n 
 trailer
-<< /Size 21 /Root 1 0 R >>
+<< /Size 22 /Root 1 0 R >>
 startxref
-4095
+4266
 %%EOF

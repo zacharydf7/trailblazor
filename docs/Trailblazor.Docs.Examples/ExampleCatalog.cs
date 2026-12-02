@@ -3176,18 +3176,26 @@ public static class ExampleCatalog
                     + "Case is ignored unless `PdfSearchOptions.CaseSensitive` is set, and `WholeWord` skips matches "
                     + "inside longer words. A page's text is read only once a search needs it.",
                     typeof(PdfViewerSearchExample)),
-                new("links", "Links", "The document's links are real links over its pages. Choose \"Trail sections, "
-                    + "page 2\" in this guide to go to its page.\n\n"
+                new("links", "Links and notes", "The document's links are real links over its pages, and its notes "
+                    + "show their text. Choose \"Trail sections, page 2\" in this guide to go to its page, where the "
+                    + "trail crew's note beside Water shows its text when you point at it.\n\n"
                     + "- A link to another page goes there, and so does one that names a page or a page-turning "
                     + "action, such as the last page. One to a web address opens in a new tab, with no access to the "
                     + "app's page.\n"
                     + "- Only http, https, ftp, mailto and tel addresses become links. A link to another file, a "
                     + "script, or a page the document doesn't have isn't shown at all.\n"
-                    + "- Each link is a tab stop, in the order the document lists them, before the page's regions. In "
-                    + "Safari, Tab reaches links only with its \"Press Tab to highlight each item\" setting, or with "
-                    + "Option+Tab.\n"
-                    + "- A region drawn over a link takes the pointer, and while the draw tool is on, the page takes "
-                    + "it, so links answer only to the keyboard.",
+                    + "- Each link and then each note is a tab stop, in the order the document lists them, before the "
+                    + "page's regions. In Safari, Tab reaches them only with its \"Press Tab to highlight each item\" "
+                    + "setting, or with Option+Tab.\n"
+                    + "- A region drawn over a link or note takes the pointer, and while the draw tool is on, the page "
+                    + "takes it, so links and notes answer only to the keyboard. A note's text, while it shows, lies "
+                    + "above the regions.\n"
+                    + "- A note, such as a sticky note or a comment on a highlight, is a button over its mark. Its "
+                    + "text shows while the note is pointed at or focused.\n"
+                    + "- Pressing a note keeps its text open until it's pressed again. Escape hides the text of the "
+                    + "note the pointer or focus is on, wherever focus is.\n"
+                    + "- A comment on marked text catches the pointer over its first marked line, so the rest stays "
+                    + "selectable, and a sticky note the document doesn't draw gets a note icon.",
                     typeof(PdfViewerLinksExample)),
                 new("side-panel", "Pages and outline", "The toolbar's Pages and outline button opens a side panel "
                     + "beside the document, which this example opens from the start with `@bind-SidePanelOpen`.\n\n"
@@ -3316,6 +3324,9 @@ public static class ExampleCatalog
                                     <canvas>, the text layer
                                     <div class="tb-pdf-links">         the page's links, one tab stop each
                                         <a class="tb-pdf-link" data-link-page="2" aria-label="Go to page 2">
+                                    <div class="tb-pdf-notes">         the page's notes, one tab stop each
+                                        <button class="tb-pdf-note" aria-label="Note by Trail crew">
+                                            <span class="tb-pdf-note__text">   its text, shown on hover, focus or press
                                     <div role="listbox">               the page's regions, one tab stop
                                         <div role="option" data-region-id="water" data-page-rect="66,202,470,24">
                                     <div data-handle="nw" data-handle-for="water">   the selected region's handles
@@ -3323,12 +3334,17 @@ public static class ExampleCatalog
             Keyboard =
             [
                 new(["Tab"], "Reaches the toolbar, then the side panel while it's open (its tabs, then each "
-                    + "thumbnail shown or the outline tree), then the scrolling area, then each link on a page in turn "
-                    + "and its regions as one stop. The toolbar is one stop: Left and Right move between its controls, "
+                    + "thumbnail shown or the outline tree), then the scrolling area, then each link and note on a page "
+                    + "in turn and its regions as one stop. The toolbar is one stop: Left and Right move between its controls, "
                     + "and Home and End go to the first or last."),
                 new(["Page Down", "Page Up"], "Moves between thumbnails.") { When = "In the side panel's Pages tab" },
                 new(["Enter"], "Follows the focused link: to its page, or to a web address in a new tab.")
                     { When = "On a link in the document" },
+                new(["Enter", "Space"], "Keeps the note's text open after focus leaves it, or stops keeping it "
+                    + "open.")
+                    { When = "On a note in the document" },
+                new(["Escape"], "Hides the text of the note the pointer or focus is on, pressed open or not, until the "
+                    + "note is left.") { When = "While a note's text shows" },
                 new(["Enter", "Space"], "Goes to the focused thumbnail's or outline entry's page; the tabs and the "
                     + "outline tree take their usual keys.") { When = "In the side panel" },
                 new(["Arrow keys"], "In the scrolling area, scrolls. On a region, moves focus to the next or previous "
@@ -3376,6 +3392,8 @@ public static class ExampleCatalog
                     + "takes focus when it opens. A wrong password shows as the field's error.",
                 "A link in the document is named for where it goes, such as \"Go to page 2\" or \"Link to "
                     + "https://example.com\". A description the PDF gives a link isn't used.",
+                "A note is a button named for its author, such as \"Note by Trail crew\", or \"Note\" when it has "
+                    + "none, and its text is its description. `Labels.Note` and `NoteBy` rename them.",
                 "The side panel is named \"Pages and outline\", like the button that opens it, which says whether "
                     + "it's pressed. Each thumbnail is named for its page, such as \"Page 3 of 12\", and the "
                     + "current one has `aria-current=\"page\"`. Its tabs are named \"Pages\" and \"Outline\", and so "
@@ -3393,6 +3411,7 @@ public static class ExampleCatalog
                 "It also announces a search's result, such as \"4 of 17\" or \"No matches\", and where a key moved "
                     + "or resized a region.",
                 "Nothing is announced when a document can't open; the app says so, from `OnError`.",
+                "On a note, screen readers read its name, such as \"Note by Trail crew\", then its text.",
                 "When a document needs a password, the prompt opens as a dialog, and its title and description are "
                     + "read with the focused field. After a wrong password, the field reads as invalid with its "
                     + "message.",
@@ -3408,13 +3427,15 @@ public static class ExampleCatalog
                 "Drawing a new region needs a pointer; there is no keyboard way to draw one. Moving and resizing have "
                     + "keyboard alternatives, but no single-pointer one.",
                 "A document's links are real links, which screen readers list and Tab reaches, with a focus ring.",
+                "A note's text shows on hover or focus, stays while the pointer moves onto it, and hides with "
+                    + "Escape (WCAG 1.4.13). Pressing the note keeps its text open, for touch screens.",
                 "The side panel is a complementary landmark. Its Pages tab is a feed of thumbnail buttons, which "
                     + "Page Down and Page Up move between, and its Outline tab is a tree with the usual tree keys. The "
                     + "current thumbnail has an outline.",
                 "Widening the side panel needs a pointer. There's no keyboard or touch way, and its default width "
                     + "fits a thumbnail.",
                 "In forced colors, regions, handles and search highlights keep visible outlines in system colors, "
-                    + "and links keep their focus rings.",
+                    + "and links and notes keep their focus rings.",
             ],
             AppDuties =
             [
@@ -3454,8 +3475,10 @@ public static class ExampleCatalog
                     + "`Trailblazor.PdfViewer.Server` package's `AddPdfViewerStreams()` and `MapPdfViewerStreams()`. "
                     + "Add authorization to the endpoint as you would for any file."),
                 new("Annotations the document already has, such as highlights, shapes and form fields, show as it "
-                    + "draws them, read only, and `PdfViewerOptions.HideFormFields` leaves form fields unpainted. A "
-                    + "note's text, which a PDF reader shows in a popup, doesn't show (#915)."),
+                    + "draws them, read only, and `PdfViewerOptions.HideFormFields` leaves form fields unpainted."),
+                new("A note's text shows in a box up to 18em wide inside its page, which clips what doesn't fit, so a "
+                    + "long note near an edge, or at a small zoom, can be cut off. The icon the viewer draws for a "
+                    + "sticky note the document doesn't draw shows on screen only, not in print or in thumbnails."),
                 new("Fonts a PDF names but doesn't embed, such as Helvetica, are drawn in the fonts on the user's "
                     + "device, so their width can differ a little from the original."),
                 new("Phones and touch are best effort: pinch zoom, and drawing, moving and resizing regions by touch "
@@ -3465,7 +3488,8 @@ public static class ExampleCatalog
                     + "the document area stays left to right, since a PDF's pages are fixed shapes."),
                 new("To restyle one viewer, give it a `class` or `style`. Its own custom properties are "
                     + "`--tb-pdf-viewer-background`, `--tb-pdf-viewer-min-height`, `--tb-pdf-page-shadow`, the "
-                    + "`--tb-pdf-region-*` and `--tb-pdf-selection-*` sets, and the `--tb-pdf-match-color` and "
+                    + "`--tb-pdf-region-*` and `--tb-pdf-selection-*` sets, `--tb-pdf-note-color` and "
+                    + "`--tb-pdf-note-border` for a note's icon, and the `--tb-pdf-match-color` and "
                     + "`--tb-pdf-current-match-*` highlights. A region takes `CssClass` and `Style`, and drawn regions "
                     + "take `PdfDrawDefaults.Style`."),
             ],
@@ -3515,6 +3539,8 @@ public static class ExampleCatalog
                     + "`ErrorBoundary`.",
                 "In a browser test, find a link in the document by role and name, such as `GetByRole(AriaRole.Link, "
                     + "new() { Name = \"Go to page 2\" })`. The fake viewer has no links, so bUnit can't follow one.",
+                "Find a note by role and name, such as `GetByRole(AriaRole.Button, new() { Name = \"Note by Trail "
+                    + "crew\" })`, and its text with `ToHaveAccessibleDescriptionAsync`. The fake viewer has no notes.",
                 "Both kits work through the viewer's test contract, `data-*` attributes such as "
                     + "`data-document-state` and `data-region-id` that ship in production, so tests need no timers.",
             ],

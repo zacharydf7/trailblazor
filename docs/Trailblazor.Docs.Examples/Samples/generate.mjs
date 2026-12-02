@@ -41,6 +41,8 @@ const pages = [
 
 // The first page's contents lines link to their pages: each is the line's index on that page and the page it goes to.
 const contentsLinks = [{ line: 9, page: 2 }, { line: 10, page: 3 }];
+// A sticky note beside the second page's Water heading, which has no appearance, so the viewer draws its icon.
+const waterNote = { page: 2, line: 4, author: "Trail crew", text: "The spring was dry on our last visit, in July." };
 
 function escape(text) {
   return text.replace(/[\\()]/g, (character) => `\\${character}`);
@@ -114,7 +116,15 @@ function buildGuide(encryption) {
   });
   const annots = links.map((id) => `${id} 0 R`).join(" ");
   objects[kids[0] - 1] = objects[kids[0] - 1].replace(/ >>$/, ` /Annots [${annots}] >>`);
-  // The outline's titles are strings, which the protected copy would have to encrypt, so only the plain guide has one.
+  // The note's text and the outline's titles are strings, which the protected copy would have to encrypt, so only the
+  // plain guide has them.
+  if (encryption === undefined) {
+    const top = 660 - waterNote.line * 22 + 16;
+    const note = add(`<< /Type /Annot /Subtype /Text /Rect [130 ${top - 18} 148 ${top}] /F 4 `
+      + `/T (${escape(waterNote.author)}) /Contents (${escape(waterNote.text)}) >>`);
+    const notePage = kids[waterNote.page - 1];
+    objects[notePage - 1] = objects[notePage - 1].replace(/ >>$/, ` /Annots [${note} 0 R] >>`);
+  }
   const outline = encryption === undefined ? ` /Outlines ${addOutline(add, kids)} 0 R` : "";
   objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R${outline} >>`;
   objects[pageTree - 1] = `<< /Type /Pages /Kids [${kids.map((id) => `${id} 0 R`).join(" ")}] /Count ${kids.length} >>`;

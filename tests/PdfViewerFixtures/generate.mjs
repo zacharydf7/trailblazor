@@ -34,6 +34,11 @@ const fixtures = {
   // four that go nowhere (a page past the end, a missing name, a script and a font), the last page by a named action,
   // and the page before the first, which isn't there. pdf.js draws no ink for a link.
   links: { links: true, pages: [page(letter), page(letter)] },
+  // Notes, top to bottom: a yellow sticky note by Ranger Ana; one with no appearance or author and two lines of text,
+  // whose icon the viewer draws; a highlight over two lines, with a comment; and a blue square low on the page, with a
+  // comment.
+  // A sticky note with no text and a popup aren't notes, and a link to the page comes before them all.
+  notes: { notes: true, pages: [page(letter)] },
   // An outline: Chapter 1 (page 1) with Section 1.1 (page 2), Chapter 2 (page 3), and Trail map, a web address.
   outline: { outline: true, pages: [page(letter), page(letter), page(letter)] },
   // Long enough for pdf.js to use range requests, and with filler so that loading one page fetches little of it.
@@ -126,7 +131,7 @@ const fonts = {
   },
 };
 
-function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageLabels, links, outline }) {
+function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageLabels, links, outline, notes }) {
   const objects = [];
   const encryption = ownerPassword === undefined ? undefined : standardEncryption(ownerPassword, userPassword);
   const add = (body) => objects.push(body) && objects.length;
@@ -155,6 +160,7 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
       definition.annotated && `/Annots [${firstAnnotationId} 0 R ${firstAnnotationId + 2} 0 R]`,
       links && index === 0
         && `/Annots [${Array.from({ length: 9 }, (_, link) => `${firstAnnotationId + link} 0 R`).join(" ")}]`,
+      notes && `/Annots [${[0, 2, 3, 5, 6, 7, 9].map((offset) => `${firstAnnotationId + offset} 0 R`).join(" ")}]`,
     ].filter(Boolean);
     return add(`<< /Type /Page /Parent ${pagesId} 0 R ${attributes.join(" ")} ` +
       `/Resources << /Font ${fonts[font].resources ? `${fontId} 0 R` : `<< /F1 ${fontId} 0 R >>`} >> ` +
@@ -171,6 +177,20 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
       `/Dest [${fontId} 0 R /Fit]`, "/A << /S /Named /N /LastPage >>", "/A << /S /Named /N /PrevPage >>"];
     targets.forEach((target, index) => add(`<< /Type /Annot /Subtype /Link /Rect [72 ${692 - index * 40} 272 `
       + `${712 - index * 40}] /Border [0 0 0] ${target} >>`));
+  }
+  if (notes) {
+    // Each addAnnotation is two objects, the annotation and its appearance.
+    addAnnotation(add, "/Subtype /Text /Contents (Bring water.) /T (Ranger Ana)", [400, 650, 420, 670], "1 0.85 0 rg");
+    // Lines that end with a carriage return alone, as Acrobat writes them.
+    add("<< /Type /Annot /Subtype /Text /Rect [400 600 422 622] /F 4 "
+      + "/Contents (Trail closes at dusk.\\rGates lock at 8.) >>");
+    addAnnotation(add, "/Subtype /Square /Contents (Washed out) /T (Ranger Ana)", [100, 100, 200, 150], "0 0 1 rg");
+    add("<< /Type /Annot /Subtype /Text /Rect [400 550 422 572] /F 4 /Contents () >>");
+    add(`<< /Type /Annot /Subtype /Popup /Rect [430 600 530 650] /Parent ${firstAnnotationId + 2} 0 R >>`);
+    addAnnotation(add, "/Subtype /Highlight /Contents (Steep section.) "
+      + "/QuadPoints [100 240 300 240 100 225 300 225 100 215 200 215 100 200 200 200]", [100, 200, 300, 240],
+      "1 1 0 rg");
+    add(`<< /Type /Annot /Subtype /Link /Rect [100 720 250 735] /Border [0 0 0] /Dest [${pageIds[0]} 0 R /Fit] >>`);
   }
   add.set(fontId, fonts[font].object(add));
   const encryptId = encryption && add(encryption.dictionary);

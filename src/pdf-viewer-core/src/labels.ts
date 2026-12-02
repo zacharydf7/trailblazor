@@ -23,6 +23,10 @@ export interface ViewerLabels {
   link: string;
   /** Names a link to a page of the document: {0} is the page's number. */
   pageLink: string;
+  /** Names a note that has no author. */
+  note: string;
+  /** Names a note by its author: {0} is the author. */
+  noteBy: string;
 }
 
 export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
@@ -36,6 +40,8 @@ export const defaultLabels: Readonly<ViewerLabels> = Object.freeze({
   noMatches: "No matches",
   link: "Link to {0}",
   pageLink: "Go to page {0}",
+  note: "Note",
+  noteBy: "Note by {0}",
 });
 
 /** Fills a label's placeholders, leaving any it has no value for as they are. */

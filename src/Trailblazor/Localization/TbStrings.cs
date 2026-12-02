@@ -1141,6 +1141,12 @@ public static class TbStrings
     /// <summary>"This document has no outline.": says a PDF viewer's document has no outline to show.</summary>
     public const string PdfViewerNoOutline = "PdfViewer.NoOutline";
 
+    /// <summary>"Note": names a note in a PDF, such as a sticky note, that has no author.</summary>
+    public const string PdfViewerNote = "PdfViewer.Note";
+
+    /// <summary>"Note by {0}": names a note in a PDF by its author; {0} is the author.</summary>
+    public const string PdfViewerNoteBy = "PdfViewer.NoteBy";
+
     /// <summary>"Match": names a query builder group's list that picks whether an item must meet all of its conditions or any of them.</summary>
     public const string QueryBuilderMatch = "QueryBuilder.Match";
 
@@ -3015,6 +3021,8 @@ public static class TbStrings
         [PdfViewerPages] = "Pages",
         [PdfViewerOutline] = "Outline",
         [PdfViewerNoOutline] = "This document has no outline.",
+        [PdfViewerNote] = "Note",
+        [PdfViewerNoteBy] = "Note by {0}",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
         [RatingStar] = "1 star",

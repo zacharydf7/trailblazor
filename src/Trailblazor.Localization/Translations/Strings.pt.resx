@@ -1172,6 +1172,12 @@
   <data name="PdfViewer.NoOutline" xml:space="preserve">
     <value>Este documento não tem estrutura.</value>
   </data>
+  <data name="PdfViewer.Note" xml:space="preserve">
+    <value>Nota</value>
+  </data>
+  <data name="PdfViewer.NoteBy" xml:space="preserve">
+    <value>Nota de {0}</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Corresponder a</value>
   </data>

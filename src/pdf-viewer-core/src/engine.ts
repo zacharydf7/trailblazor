@@ -52,6 +52,21 @@ export interface TextRun {
  */
 export type PageLink = { rect: Rect } & ({ url: string } | { page: number });
 
+/**
+ * A note on a page: the text of an annotation other than a link, form field or popup, such as a sticky note or a
+ * comment on a highlight, and its author ("" when it has none). `icon` is true for a sticky note the document gives no
+ * appearance, which the page doesn't draw, so the viewer draws its icon. Its rectangle is in the same units as a link's.
+ */
+export interface PageNote {
+  rect: Rect;
+  text: string;
+  author: string;
+  icon: boolean;
+}
+
+/** Annotations whose text isn't a note: a link's, a form field's value, and a popup's, which shows its parent's. */
+const notNotes = new Set(["Link", "Widget", "Popup"]);
+
 export class RenderCanceled extends Error {}
 
 export interface CanvasOptions {
@@ -79,6 +94,8 @@ export interface EnginePage {
   textRuns(): Promise<TextRun[]>;
   /** The page's links that go somewhere: a web address pdf.js considers safe, or a page that exists. */
   links(): Promise<PageLink[]>;
+  /** The page's notes that have text. */
+  notes(): Promise<PageNote[]>;
   /** Lets go of the page. Its resources are freed once everything that got this page has let go. */
   release(): void;
 }
@@ -363,8 +380,37 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
       }
       return links;
     },
+    async notes() {
+      const [x0, , , y1] = page.view as [number, number, number, number];
+      const annotations = await page.getAnnotations({ intent: "display" }) as {
+        subtype: string; rect: [number, number, number, number]; contentsObj?: { str: string };
+        titleObj?: { str: string }; hasAppearance: boolean; quadPoints?: ArrayLike<number>;
+      }[];
+      return annotations.flatMap(({ subtype, rect, contentsObj, titleObj, hasAppearance, quadPoints }) => {
+        if (notNotes.has(subtype) || !contentsObj?.str.trim()) {
+          return [];
+        }
+        // A comment on marked text covers its first marked line only, so the rest of the text stays selectable.
+        const [left, bottom, right, top] = quadPoints !== undefined && quadPoints.length >= 8
+          ? firstQuad(quadPoints) : rect;
+        return [{
+          rect: { x: left - x0, y: y1 - top, width: right - left, height: top - bottom },
+          // PDF writers often end a line with a carriage return alone, which HTML doesn't break at.
+          text: contentsObj.str.replace(/\r\n?/g, "\n"),
+          author: titleObj?.str.trim() ?? "",
+          icon: subtype === "Text" && !hasAppearance,
+        }];
+      });
+    },
     release,
   };
+}
+
+/** The bounds of a markup annotation's first quadrilateral, as a rectangle's [left, bottom, right, top]. */
+function firstQuad(points: ArrayLike<number>): [number, number, number, number] {
+  const xs = [points[0]!, points[2]!, points[4]!, points[6]!];
+  const ys = [points[1]!, points[3]!, points[5]!, points[7]!];
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
 function toDocumentError(pdfJs: PdfJs, error: unknown, source: DocumentSource): DocumentError {

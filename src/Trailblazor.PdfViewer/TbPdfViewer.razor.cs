@@ -322,7 +322,8 @@ public partial class TbPdfViewer
         Text(Labels.Region, TbStrings.PdfViewerRegion), Text(Labels.RegionMoved, TbStrings.PdfViewerRegionMoved),
         Text(Labels.RegionResized, TbStrings.PdfViewerRegionResized),
         Text(Labels.SearchResult, TbStrings.PdfViewerSearchResult), Text(Labels.NoMatches, TbStrings.PdfViewerNoMatches),
-        Text(Labels.Link, TbStrings.PdfViewerLink), Text(Labels.PageLink, TbStrings.PdfViewerPageLink));
+        Text(Labels.Link, TbStrings.PdfViewerLink), Text(Labels.PageLink, TbStrings.PdfViewerPageLink),
+        Text(Labels.Note, TbStrings.PdfViewerNote), Text(Labels.NoteBy, TbStrings.PdfViewerNoteBy));
 
     private string Text(string? label, string key) => label ?? Localizer?[key] ?? TbStrings.English(key);
 

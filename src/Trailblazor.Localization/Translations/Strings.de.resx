@@ -1049,6 +1049,12 @@
   <data name="PdfViewer.NoOutline" xml:space="preserve">
     <value>Dieses Dokument hat keine Gliederung.</value>
   </data>
+  <data name="PdfViewer.Note" xml:space="preserve">
+    <value>Notiz</value>
+  </data>
+  <data name="PdfViewer.NoteBy" xml:space="preserve">
+    <value>Notiz von {0}</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Übereinstimmung</value>
   </data>

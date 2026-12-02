@@ -155,8 +155,17 @@ public sealed record PdfViewerLabels
     /// <summary>Says the document has no outline. Leave it null for the app's text for
     /// <see cref="TbStrings.PdfViewerNoOutline"/>.</summary>
     public string? NoOutline { get; init; }
+
+    /// <summary>Names a note in the document, such as a sticky note, that has no author. Leave it null for the app's
+    /// text for <see cref="TbStrings.PdfViewerNote"/>.</summary>
+    public string? Note { get; init; }
+
+    /// <summary>Names a note in the document by its author, such as "Note by {0}": {0} is the author. Leave it null for
+    /// the app's text for <see cref="TbStrings.PdfViewerNoteBy"/>.</summary>
+    public string? NoteBy { get; init; }
 }
 
 /// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>
 internal sealed record ViewerLabelTexts(string Viewer, string Page, string Regions, string Region, string RegionMoved,
-    string RegionResized, string SearchResult, string NoMatches, string Link, string PageLink);
+    string RegionResized, string SearchResult, string NoMatches, string Link, string PageLink, string Note,
+    string NoteBy);

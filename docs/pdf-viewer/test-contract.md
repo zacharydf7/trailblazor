@@ -189,6 +189,17 @@ links has the layer. A link to a web address has its `href`, `target="_blank"` a
 page has `data-link-page` with the page's number, and choosing it turns to that page. Find one by its role and name,
 such as `getByRole("link", { name: "Go to page 2" })`.
 
+## Note: `.tb-pdf-note`
+
+A page's notes are `button` elements in its `.tb-pdf-notes` layer, after its links, positioned in percent of the page,
+and only a page with notes has the layer. A comment on marked text covers its first marked line only. Each note holds its
+text in `.tb-pdf-note__text`, which is the note's description. The text shows on hover, on keyboard focus, or while the
+note has `data-open`, which pressing the note toggles. Escape, wherever focus is, removes `data-open` and sets
+`data-dismissed` on each note the pointer or focus is on, which hides its text until the pointer and focus have left it.
+`data-icon` marks a sticky note the document doesn't draw, whose icon the viewer draws. Every note has `data-text-left`
+and `data-text-above` when its text opens that way. Find one by its role and name, such as
+`getByRole("button", { name: "Note by Trail crew" })`.
+
 ## Draft: `[data-draft-id]`
 
 A drawn region becomes a draft when a `tb-pdf-region-drawn` listener cancels the event, and stays one until something

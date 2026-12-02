@@ -9934,3 +9934,5 @@ const Trailblazor.TbStrings.PdfViewerSidePanel = "PdfViewer.SidePanel" -> string
 const Trailblazor.TbStrings.PdfViewerPages = "PdfViewer.Pages" -> string!
 const Trailblazor.TbStrings.PdfViewerOutline = "PdfViewer.Outline" -> string!
 const Trailblazor.TbStrings.PdfViewerNoOutline = "PdfViewer.NoOutline" -> string!
+const Trailblazor.TbStrings.PdfViewerNote = "PdfViewer.Note" -> string!
+const Trailblazor.TbStrings.PdfViewerNoteBy = "PdfViewer.NoteBy" -> string!

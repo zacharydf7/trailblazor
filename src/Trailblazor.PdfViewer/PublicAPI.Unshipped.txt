@@ -609,6 +609,10 @@ Trailblazor.PdfViewer.PdfViewerController.GetOutlineAsync(System.Threading.Cance
 Trailblazor.PdfViewer.PdfViewerController.GetThumbnailUrlAsync(int page, int width, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
 Trailblazor.PdfViewer.PdfViewerLabels.NoOutline.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.NoOutline.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Note.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Note.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.NoteBy.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.NoteBy.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Outline.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Outline.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.Pages.get -> string?

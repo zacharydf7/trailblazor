@@ -169,9 +169,92 @@
     border-radius: 2px;
   }
 
-  .tb-pdf-link:focus-visible {
+  .tb-pdf-link:focus-visible,
+  .tb-pdf-note:focus-visible {
     outline: var(--tb-focus-ring-width, 2px) solid var(--tb-focus-ring-color, CanvasText);
     outline-offset: 1px;
+  }
+
+  /* Notes lie at the links' level, over the text and under regions. Each one's text opens toward the middle of the
+     page, which clips what overflows it. */
+  .tb-pdf-notes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .tb-pdf-note {
+    position: absolute;
+    pointer-events: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    font: inherit;
+    cursor: help;
+  }
+
+  /* A sticky note the document doesn't draw, which a PDF reader shows as a note icon. */
+  .tb-pdf-note[data-icon] {
+    border: 1px solid var(--tb-pdf-note-border, #8a6d00);
+    background: var(--tb-pdf-note-color, #ffd94a)
+      repeating-linear-gradient(transparent 0 28%, var(--tb-pdf-note-border, #8a6d00) 28% 34%) 20% 30% / 60% 50%
+      no-repeat;
+  }
+
+  .tb-pdf-note__text {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 1;
+    inline-size: max-content;
+    max-inline-size: 18em;
+    padding: 0.375em 0.5em;
+    border: 1px solid var(--tb-border-subtle, #8c8c8c);
+    border-radius: 4px;
+    background: var(--tb-color-surface, #fff);
+    color: var(--tb-color-text, #1a1a1a);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: start;
+    white-space: pre-wrap;
+    cursor: auto;
+  }
+
+  /* Fills the gap between the note and its text, so the pointer stays over the note on its way to the text. */
+  .tb-pdf-note__text::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    block-size: 5px;
+  }
+
+  .tb-pdf-note[data-text-above] > .tb-pdf-note__text::before {
+    top: 100%;
+    bottom: auto;
+  }
+
+  .tb-pdf-note[data-text-left] > .tb-pdf-note__text {
+    left: auto;
+    right: 0;
+  }
+
+  .tb-pdf-note[data-text-above] > .tb-pdf-note__text {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+
+  .tb-pdf-note:is(:hover, :focus-visible, [data-open]):not([data-dismissed]) > .tb-pdf-note__text {
+    display: block;
+  }
+
+  /* While a note's text shows, it lies above the regions. */
+  .tb-pdf-notes:has(> .tb-pdf-note:is(:hover, :focus-visible, [data-open]):not([data-dismissed])) {
+    z-index: 2;
   }
 
   /* Regions. The layer lets pointers through to the text, and only regions and handles catch them. */

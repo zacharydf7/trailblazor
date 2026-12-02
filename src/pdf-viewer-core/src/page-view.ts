@@ -1,9 +1,9 @@
 import { canvasBytes, canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
 import type { ViewerLabels } from "./labels.js";
 import { formatLabel } from "./labels.js";
-import type { EnginePage, PageLink, RenderHandle, TextRender } from "./engine.js";
+import type { EnginePage, PageLink, PageNote, RenderHandle, TextRender } from "./engine.js";
 import { RenderCanceled } from "./engine.js";
-import type { PageGeometry, Rotation, Size } from "./geometry.js";
+import type { PageGeometry, Rect, Rotation, Size } from "./geometry.js";
 import { displaySize, pageRectToPercent } from "./geometry.js";
 import type { RegionStore } from "./region-store.js";
 import { RegionView } from "./region-view.js";
@@ -12,6 +12,8 @@ import type { PageMatch } from "./search.js";
 import type { ToolPresentation } from "./tool.js";
 
 const maximumPixels = maximumCanvasPixels();
+/** Counts notes so each one's text gets a unique id for the note's `aria-describedby`. */
+let noteCount = 0;
 
 /** The bytes a page's canvas takes when the page is shown at a CSS size in the window `node` shows in. */
 export function canvasBytesAt(cssSize: Size, node: Node): number {
@@ -72,6 +74,10 @@ export class PageView {
   readonly #highlighted = new Set<HTMLElement>();
   /** The page's links, once read, each with where it goes and its rectangle in page units. */
   readonly #links: { element: HTMLAnchorElement; link: PageLink }[] = [];
+  /** The page's notes, once read, each with its text and its rectangle in page units. */
+  readonly #notes: { element: HTMLButtonElement; note: PageNote }[] = [];
+  /** Removes the notes' Escape listener from the window when the page is disposed. */
+  readonly #notesListener = new AbortController();
   #labels: ViewerLabels;
   #disposed = false;
 
@@ -89,14 +95,18 @@ export class PageView {
     element.dataset.mounted = "true";
     this.regions = new RegionView(element, pageNumber, geometry, store, presentation, current, labels);
     void this.#showLinks();
+    void this.#showNotes();
   }
 
-  /** Names the page's regions and links again, with new wording. */
+  /** Names the page's regions, links and notes again, with new wording. */
   set labels(labels: ViewerLabels) {
     this.#labels = labels;
     this.regions.labels = labels;
     for (const { element, link } of this.#links) {
       this.#nameLink(element, link);
+    }
+    for (const { element, note } of this.#notes) {
+      this.#nameNote(element, note);
     }
   }
 
@@ -169,6 +179,7 @@ export class PageView {
     element.dataset.pageHeight = String(geometry.height);
     this.regions.geometry = geometry;
     this.#placeLinks();
+    this.#placeNotes();
     if (this.#textReady) {
       this.#textRender!.update(scale, viewRotation);
     }
@@ -244,6 +255,7 @@ export class PageView {
   /** Empties the page's element, leaving it as a placeholder of the same size, and lets go of the page. */
   dispose(): void {
     this.#disposed = true;
+    this.#notesListener.abort();
     this.#cancelCanvasRender();
     releaseCanvas(this.#canvas);
     this.#canvas = undefined;
@@ -302,7 +314,8 @@ export class PageView {
       layer.append(element);
     }
     this.#placeLinks();
-    this.regions.element.before(layer);
+    // Before the notes, which may have been read first.
+    (this.element.querySelector(".tb-pdf-notes") ?? this.regions.element).before(layer);
   }
 
   #nameLink(element: HTMLAnchorElement, link: PageLink): void {
@@ -315,17 +328,106 @@ export class PageView {
    * own units and rotation, whatever coordinates regions use.
    */
   #placeLinks(): void {
-    if (this.#display === undefined) {
+    for (const { element, link } of this.#links) {
+      this.#placeOnPage(element, link.rect);
+    }
+  }
+
+  /**
+   * Lays the page's notes over it as buttons, with the links, each showing its text while it's hovered or focused, or
+   * once it's pressed, until it's pressed again or Escape hides it. Screen readers read the text as the note's
+   * description. A page whose notes can't be read has none.
+   */
+  async #showNotes(): Promise<void> {
+    let notes: PageNote[];
+    try {
+      notes = await this.page.notes();
+    } catch (error) {
+      if (!this.#disposed) {
+        this.#listener.onRenderError(error);
+      }
       return;
     }
-    const geometry = this.page.geometry(this.#display.viewRotation);
-    for (const { element, link } of this.#links) {
-      const percent = pageRectToPercent(geometry, link.rect);
-      element.style.left = `${percent.x}%`;
-      element.style.top = `${percent.y}%`;
-      element.style.width = `${percent.width}%`;
-      element.style.height = `${percent.height}%`;
+    if (this.#disposed || notes.length === 0) {
+      return;
     }
+    const layer = document.createElement("div");
+    layer.className = "tb-pdf-notes";
+    for (const note of notes) {
+      const element = document.createElement("button");
+      element.type = "button";
+      element.className = "tb-pdf-note";
+      element.toggleAttribute("data-icon", note.icon);
+      const text = document.createElement("span");
+      text.className = "tb-pdf-note__text";
+      text.id = `tb-pdf-note-${++noteCount}`;
+      text.textContent = note.text;
+      element.setAttribute("aria-describedby", text.id);
+      element.append(text);
+      element.addEventListener("click", () => {
+        element.toggleAttribute("data-open");
+        delete element.dataset.dismissed;
+      });
+      // Escape hides the text until the pointer and focus have both left the note.
+      const showAgain = () => {
+        if (!element.matches(":hover, :focus")) {
+          delete element.dataset.dismissed;
+        }
+      };
+      element.addEventListener("pointerleave", showAgain);
+      element.addEventListener("blur", showAgain);
+      this.#nameNote(element, note);
+      this.#notes.push({ element, note });
+      layer.append(element);
+    }
+    this.#placeNotes();
+    this.regions.element.before(layer);
+    // Escape hides the text of the notes the pointer or focus is on, wherever focus is, since the pointer may be what
+    // shows it. A note pressed open and then left stays open. A key pressed on a note whose text shows is used up, so
+    // a dialog around the viewer stays open.
+    windowOf(this.element).addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") {
+        return;
+      }
+      const current = this.#notes.filter(({ element }) => element.dataset.dismissed === undefined
+        && element.matches(":hover, :focus-visible, :focus[data-open]"));
+      for (const { element } of current) {
+        delete element.dataset.open;
+        element.dataset.dismissed = "";
+      }
+      if (current.some(({ element }) => element === event.target)) {
+        event.preventDefault();
+      }
+    }, { signal: this.#notesListener.signal, capture: true });
+  }
+
+  #nameNote(element: HTMLButtonElement, note: PageNote): void {
+    element.setAttribute("aria-label", note.author === "" ? this.#labels.note
+      : formatLabel(this.#labels.noteBy, note.author));
+  }
+
+  /** Positions the notes as the links, with each one's text opening toward the middle of the page. */
+  #placeNotes(): void {
+    for (const { element, note } of this.#notes) {
+      const percent = this.#placeOnPage(element, note.rect);
+      if (percent !== undefined) {
+        element.toggleAttribute("data-text-left", percent.x + percent.width / 2 > 50);
+        element.toggleAttribute("data-text-above", percent.y + percent.height / 2 > 50);
+      }
+    }
+  }
+
+  /** Places an element over a rectangle of the page, in percent of it, and returns where. */
+  #placeOnPage(element: HTMLElement, rect: Rect): Rect | undefined {
+    if (this.#display === undefined) {
+      return undefined;
+    }
+    const percent = pageRectToPercent(this.page.geometry(this.#display.viewRotation), rect);
+    element.style.left = `${percent.x}%`;
+    element.style.top = `${percent.y}%`;
+    element.style.width = `${percent.width}%`;
+    element.style.height = `${percent.height}%`;
+    return percent;
   }
 
   /**

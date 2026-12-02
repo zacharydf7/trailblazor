@@ -1049,6 +1049,12 @@
   <data name="PdfViewer.NoOutline" xml:space="preserve">
     <value>Dit document heeft geen overzicht.</value>
   </data>
+  <data name="PdfViewer.Note" xml:space="preserve">
+    <value>Notitie</value>
+  </data>
+  <data name="PdfViewer.NoteBy" xml:space="preserve">
+    <value>Notitie van {0}</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Overeenkomst</value>
   </data>

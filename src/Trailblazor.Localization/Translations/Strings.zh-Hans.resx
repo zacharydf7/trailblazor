@@ -1046,6 +1046,12 @@
   <data name="PdfViewer.NoOutline" xml:space="preserve">
     <value>此文档没有大纲。</value>
   </data>
+  <data name="PdfViewer.Note" xml:space="preserve">
+    <value>注释</value>
+  </data>
+  <data name="PdfViewer.NoteBy" xml:space="preserve">
+    <value>{0} 的注释</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>匹配</value>
   </data>

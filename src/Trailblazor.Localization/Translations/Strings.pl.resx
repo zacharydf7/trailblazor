@@ -1175,6 +1175,12 @@
   <data name="PdfViewer.NoOutline" xml:space="preserve">
     <value>Ten dokument nie ma konspektu.</value>
   </data>
+  <data name="PdfViewer.Note" xml:space="preserve">
+    <value>Notatka</value>
+  </data>
+  <data name="PdfViewer.NoteBy" xml:space="preserve">
+    <value>Notatka autorstwa {0}</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Dopasowanie</value>
   </data>
