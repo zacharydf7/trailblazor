@@ -26,7 +26,14 @@ public sealed class PdfViewerController
     public int CurrentPage { get; private set; }
 
     /// <summary>
-    /// Raised when <see cref="IsDocumentOpen"/>, <see cref="PageCount"/> or <see cref="CurrentPage"/> changes.
+    /// Where the search stands, as the viewer last reported it, or null when there's no search. A new document ends the
+    /// search.
+    /// </summary>
+    public PdfSearchResult? SearchResult { get; private set; }
+
+    /// <summary>
+    /// Raised when <see cref="IsDocumentOpen"/>, <see cref="PageCount"/>, <see cref="CurrentPage"/> or
+    /// <see cref="SearchResult"/> changes.
     /// </summary>
     public event Action? StateChanged;
 
@@ -134,6 +141,40 @@ public sealed class PdfViewerController
     public Task<IReadOnlyList<string>> GetSelectedRegionIdsAsync(CancellationToken cancellationToken = default) =>
         RunAsync(backend => backend.GetSelectedRegionIdsAsync(cancellationToken), cancellationToken);
 
+    /// <summary>
+    /// Searches every page for the text, then moves to the first match on or after the current page, or else the first
+    /// of all. The viewer turns or scrolls to it, highlights every match on the pages near the view, with the current
+    /// one drawn differently, and announces the result to screen readers, such as "4 of 17". Whitespace in the query
+    /// matches any run of whitespace, so a phrase can match across a line break, and an empty or blank query ends the
+    /// search. Completes with the result once the match is shown, which also goes to
+    /// <see cref="TbPdfViewer.OnSearchChanged"/>. A search that a newer one or <see cref="ClearSearchAsync"/> replaces
+    /// completes with the result of what replaced it. Fails if no document is open, and waits for one that is opening.
+    /// Canceling stops the wait, not the search.
+    /// </summary>
+    public Task<PdfSearchResult> SearchAsync(string query, PdfSearchOptions? options = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return RunAsync(backend => backend.SearchAsync(query, options, cancellationToken), cancellationToken);
+    }
+
+    /// <summary>
+    /// Moves to the next match, wrapping from the last back to the first, once any search under way has finished, and
+    /// completes with the result once the match is shown. Without a search, it does nothing and completes with an empty result.
+    /// Canceling stops the wait, not the move.
+    /// </summary>
+    public Task<PdfSearchResult> NextMatchAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.NextMatchAsync(cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// Moves to the previous match, wrapping from the first around to the last, as <see cref="NextMatchAsync"/> does.
+    /// </summary>
+    public Task<PdfSearchResult> PreviousMatchAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.PreviousMatchAsync(cancellationToken), cancellationToken);
+
+    /// <summary>Ends the search and removes its highlights.</summary>
+    public Task ClearSearchAsync() => SendAsync(backend => backend.ClearSearchAsync());
+
     internal Task ZoomByAsync(double factor) => SendAsync(backend => backend.ZoomByAsync(factor));
 
     internal Task RotateByAsync(int degrees) => SendAsync(backend => backend.RotateByAsync(degrees));
@@ -166,6 +207,7 @@ public sealed class PdfViewerController
             _viewer = null;
             _backend = null;
             SetState(0, 0);
+            SetSearchResult(null);
         }
     }
 
@@ -178,6 +220,21 @@ public sealed class PdfViewerController
         }
         PageCount = pageCount;
         CurrentPage = currentPage;
+        StateChanged?.Invoke();
+    }
+
+    /// <summary>
+    /// Records the search's result as the viewer reported it, raising <see cref="StateChanged"/> if it changed. An empty
+    /// query means there's no search.
+    /// </summary>
+    internal void SetSearchResult(PdfSearchResult? result)
+    {
+        result = result is { Query: "" } ? null : result;
+        if (result == SearchResult)
+        {
+            return;
+        }
+        SearchResult = result;
         StateChanged?.Invoke();
     }
 

@@ -34,7 +34,10 @@ await Expect(viewer.Regions("heading")).ToHaveCountAsync(1);
 | `WaitForPointerTargetAsync(target, x, y)` | Waits until a point is over an element, for a gesture the kit has no method for |
 | `RunAndWaitForChangeAsync(action)` | Runs an action and waits until the viewer has recorded a region change |
 | `TextRectAsync(text, page)` | Where a run of the document's own text is, for drawing around it |
-| `OutsideViewers()` | On any locator: leaves out matches inside a viewer |
+| `Matches`, `CurrentMatch` | Locators for the search's highlights on the mounted pages, and the current match's |
+| `RunAndWaitForSearchAsync(action)` | Runs an action that searches or moves between matches, waits until the viewer reports the outcome, and returns it |
+| `SearchResultAsync()` | Where the search stands, as a `PdfSearchResult`, or null without one. Waits while a search reads the pages, but not for one that hasn't reached the browser yet |
+| `OutsideViewers()` | On any locator: leaves out elements inside a viewer |
 
 Rectangles and distances are in the coordinates your regions use, page or display, so a test reads like the
 application code it checks and works at any zoom, rotation or viewport.
@@ -75,6 +78,10 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
 - **Opening another document.** Until the new document starts loading, the old one still counts as open, so first wait
   on something only the new document has, such as its `data-page-count`, or else pass `WaitForReadyAsync` a page the
   old document doesn't have mounted.
+- **Search.** Start it as your application does, through its own controls and `PdfViewerController.SearchAsync`,
+  inside `RunAndWaitForSearchAsync`, which returns the result once the viewer has reported it. Then assert on
+  `viewer.CurrentMatch` if you need the highlight. The viewer turns or scrolls to the current match even when it's on a
+  page far from the view, so its highlight can be found once the result is ready.
 - **Assertions on .NET state.** The DOM is right as soon as a gesture ends, and the change reaches .NET over the circuit
   slightly later. Use Playwright's retrying `Expect` on anything Razor renders from a viewer event.
 
@@ -106,8 +113,11 @@ Assert.Single(page.Instance.Regions);
   region, drawing while the viewer is read-only, or resizing a region that isn't the one selected.
 - **Commands.** As in the browser, a command that names a region the viewer doesn't have, or that the viewer refuses,
   fails with a `JSException`, and a command that needs a document waits for one that is opening.
-- **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout` and `CurrentPage` show what the
-  viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes.
+- **Search.** Set `PageText`, one string per page, and the controller's `SearchAsync`, `NextMatchAsync`,
+  `PreviousMatchAsync` and `ClearSearchAsync` match it as the browser does, with the same results and
+  `OnSearchChanged` events. Moving to a match on a page that isn't mounted makes that page current.
+- **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `CurrentPage` and `SearchResult`
+  show what the viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes.
 - **Pages.** `Pages` lists the page groups the viewer has, each with its accessible name, such as "Page 3 of 12", and
   whether it's mounted. In the continuous layout, the fake counts the current page and the pages on either side of it
   as mounted, and the user can act only on regions there. The fake's `SimulateScrollToPageAsync` scrolls another page

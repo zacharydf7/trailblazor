@@ -506,6 +506,128 @@ public class TbPdfViewerTests : BunitContext
     }
 
     [Fact]
+    public async Task SearchAsync_ShouldSendQueryAndOptionsAndReturnResult_WhenCalled()
+    {
+        var options = new PdfSearchOptions { CaseSensitive = true, WholeWord = true };
+        var expected = new PdfSearchResult("Total", 4, 17, 9);
+        _bridge.Setup<PdfSearchResult>("search", "Total", options).SetResult(expected);
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+
+        var result = await controller.SearchAsync("Total", options, Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldSendNullOptions_WhenNoneAreGiven()
+    {
+        var expected = new PdfSearchResult("total", 1, 2, 1);
+        _bridge.Setup<PdfSearchResult>("search", "total", null).SetResult(expected);
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+
+        var result = await controller.SearchAsync("total",
+            cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldThrowAndSendNothing_WhenQueryIsNull()
+    {
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+
+        await Assert.ThrowsAsync<ArgumentNullException>(() => controller.SearchAsync(null!,
+            cancellationToken: Xunit.TestContext.Current.CancellationToken));
+
+        Assert.Empty(_bridge.Invocations);
+    }
+
+    [Theory]
+    [InlineData("nextMatch")]
+    [InlineData("previousMatch")]
+    public async Task MatchStep_ShouldReturnWhatViewerReports_WhenCalled(string method)
+    {
+        var expected = new PdfSearchResult("total", 2, 3, 5);
+        _bridge.Setup<PdfSearchResult>(method).SetResult(expected);
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+        var token = Xunit.TestContext.Current.CancellationToken;
+
+        var result = method == "nextMatch"
+            ? await controller.NextMatchAsync(token)
+            : await controller.PreviousMatchAsync(token);
+
+        Assert.Equal(expected, result);
+    }
+
+    [Fact]
+    public async Task ClearSearchAsync_ShouldSendClearSearch_WhenCalled()
+    {
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+
+        await controller.ClearSearchAsync();
+
+        Assert.Equal(["clearSearch"], BridgeCalls);
+    }
+
+    [Fact]
+    public async Task OnSearchChanged_ShouldReceiveResultAndControllerShouldTrackIt_WhenBridgeNotifies()
+    {
+        var controller = new PdfViewerController();
+        var received = new List<PdfSearchResult>();
+        var changes = 0;
+        controller.StateChanged += () => changes++;
+        var viewer = Render<TbPdfViewer>(parameters => parameters
+            .Add(component => component.Controller, controller)
+            .Add(component => component.OnSearchChanged, received.Add));
+        var found = new PdfSearchResult("total", 4, 17, 9);
+
+        await viewer.InvokeAsync(() => Notifications.NotifySearchChanged(found));
+        var tracked = controller.SearchResult;
+        await viewer.InvokeAsync(() => Notifications.NotifySearchChanged(new PdfSearchResult("", 0, 0, null)));
+
+        Assert.Equal(found, tracked);
+        Assert.Null(controller.SearchResult);
+        Assert.Equal([found, new PdfSearchResult("", 0, 0, null)], received);
+        Assert.Equal(2, changes);
+    }
+
+    [Fact]
+    public async Task Controller_ShouldForgetSearch_WhenNewSourceIsOpening()
+    {
+        var controller = new PdfViewerController();
+        var viewer = Render<TbPdfViewer>(parameters => parameters
+            .Add(component => component.Controller, controller)
+            .Add(component => component.Source, "/a.pdf"));
+        await viewer.InvokeAsync(() => Notifications.NotifySearchChanged(new PdfSearchResult("total", 1, 1, 1)));
+
+        viewer.Render(parameters => parameters.Add(component => component.Source, "/b.pdf"));
+
+        Assert.Null(controller.SearchResult);
+    }
+
+    [Fact]
+    public void PdfSearchResult_ShouldReadNullPage_WhenDeserializedFromViewer()
+    {
+        var result = System.Text.Json.JsonSerializer.Deserialize<PdfSearchResult>(
+            """{"query":"","index":0,"total":0,"page":null}""", InteropJson);
+
+        Assert.Equal(new PdfSearchResult("", 0, 0, null), result);
+    }
+
+    [Fact]
+    public void PdfSearchOptions_ShouldSerializeAsViewerReadsThem_WhenSent()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(new PdfSearchOptions { WholeWord = true }, InteropJson);
+
+        Assert.Equal("""{"caseSensitive":false,"wholeWord":true}""", json);
+    }
+
+    [Fact]
     public async Task SelectRegionAsync_ShouldSendEmptySelection_WhenGivenNull()
     {
         var controller = new PdfViewerController();

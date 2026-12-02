@@ -1,6 +1,8 @@
 import type { EngineDocument, EnginePage } from "./engine.js";
 import type { Rotation, Size } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
+import type { SearchableText } from "./search.js";
+import { searchableText } from "./search.js";
 
 /** One open document and what the viewer remembers about it, all of which is discarded when the document closes. */
 export class DocumentSession {
@@ -8,6 +10,8 @@ export class DocumentSession {
   readonly #pageRotations = new Map<number, Rotation>();
   /** Each page fetched so far: its size at zoom 1 as it's displayed with no viewing rotation, and its own rotation. */
   readonly #shapes = new Map<number, Size & { rotation: Rotation }>();
+  /** Each page's text as searches read it, extracted the first time one asks. */
+  readonly #texts = new Map<number, Promise<SearchableText>>();
 
   constructor(document: EngineDocument) {
     this.#document = document;
@@ -39,6 +43,31 @@ export class DocumentSession {
     const { width, height, rotation } = shape;
     return this.#addedRotation(rotation, pageNumber, viewingRotation) % 180 === 0 ? { width, height }
       : { width: height, height: width };
+  }
+
+  /** A page's text, ready to search, which is extracted once and kept until the document closes. */
+  pageText(pageNumber: number): Promise<SearchableText> {
+    let text = this.#texts.get(pageNumber);
+    if (text === undefined) {
+      const extracted = text = this.#extractText(pageNumber);
+      this.#texts.set(pageNumber, extracted);
+      // Forgetting a failure lets a later search try again, since the cause may have been a passing network problem.
+      extracted.catch(() => {
+        if (this.#texts.get(pageNumber) === extracted) {
+          this.#texts.delete(pageNumber);
+        }
+      });
+    }
+    return text;
+  }
+
+  async #extractText(pageNumber: number): Promise<SearchableText> {
+    const page = await this.getPage(pageNumber);
+    try {
+      return searchableText(await page.textRuns());
+    } finally {
+      page.release();
+    }
   }
 
   /** The original document's bytes. For a URL source, this fetches whatever hasn't been fetched yet. */

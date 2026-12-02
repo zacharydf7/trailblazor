@@ -34,6 +34,15 @@ export interface RenderHandle {
 export interface TextRender extends RenderHandle {
   /** Moves a finished layer to a new zoom or rotation, which is far cheaper than laying out the text again. */
   update(scale: number, viewRotation: Rotation): void;
+  /** The layer's element for each of the page's text runs, in the order textRuns gives them, once it's done. */
+  readonly runElements: readonly HTMLElement[];
+}
+
+/** A run of a page's text, as the engine extracted it, in reading order. */
+export interface TextRun {
+  text: string;
+  /** Whether a line ends after the run. */
+  endsLine: boolean;
 }
 
 export class RenderCanceled extends Error {}
@@ -54,6 +63,8 @@ export interface EnginePage {
   renderCanvas(canvas: HTMLCanvasElement, scale: number, viewRotation: Rotation, options: CanvasOptions): RenderHandle;
   /** Lays out selectable text. Extraction can take seconds on some documents, so its result is cached per page. */
   renderText(container: HTMLElement, scale: number, viewRotation: Rotation): TextRender;
+  /** The page's text runs, in the order the text layer lays them out. */
+  textRuns(): Promise<TextRun[]>;
   /** Lets go of the page. Its resources are freed once everything that got this page has let go. */
   release(): void;
 }
@@ -199,7 +210,15 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
         update(newScale, newRotation) {
           layer?.update({ viewport: textViewport(newScale, newRotation) });
         },
+        get runElements() {
+          return layer?.textDivs ?? [];
+        },
       };
+    },
+    async textRuns() {
+      // Searching a whole document would push the pages on screen out of the cache, so this only reads from it.
+      const content = await (textCache.get(page.pageNumber) ?? page.getTextContent({ disableNormalization: true }));
+      return content.items.flatMap((item) => "str" in item ? [{ text: item.str, endsLine: item.hasEOL }] : []);
     },
     release,
   };

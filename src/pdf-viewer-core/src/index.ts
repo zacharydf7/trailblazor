@@ -11,6 +11,7 @@ export type { DeleteRequested, DocumentLoaded, RegionDrawn, PageChanged, PageInf
   ViewerErrorCode, ViewerErrorDetail } from "./events.js";
 export type { Point, Rect, Rotation } from "./geometry.js";
 export type { KeyModifier } from "./keyboard-editing.js";
+export type { SearchOptions, SearchResult } from "./search.js";
 export type { BorderStyle, ChangeOrigin, EditGesture, NewPageRegion, RegionBatch, RegionPatch, RegionsChanged,
   RegionStyle, RegionUpdate, PageRegion, SelectionChanged } from "./region-store.js";
 export type { DrawDefaults, ViewerTool } from "./tool.js";

@@ -118,6 +118,28 @@
   color: transparent;
 }
 
+/* Search matches. The current one also has an outline, so it stands out without relying on color. */
+.tb-pdf-page .textLayer .tb-pdf-match {
+  background: var(--tb-pdf-match-color, rgb(255 204 0 / 0.45));
+  color: transparent;
+}
+
+.tb-pdf-page .textLayer .tb-pdf-match[data-current] {
+  background: var(--tb-pdf-current-match-color, rgb(255 128 0 / 0.55));
+  outline: 2px solid var(--tb-pdf-current-match-outline, #b34700);
+}
+
+@media (forced-colors: active) {
+  /* Forced colors replace the highlight's color, so every match gets an outline. */
+  .tb-pdf-page .textLayer .tb-pdf-match {
+    outline: 1px solid CanvasText;
+  }
+
+  .tb-pdf-page .textLayer .tb-pdf-match[data-current] {
+    outline: 2px solid Highlight;
+  }
+}
+
 /* Regions. The layer lets pointers through to the text, and only regions and handles catch them. */
 .tb-pdf-region-layer,
 .tb-pdf-regions,

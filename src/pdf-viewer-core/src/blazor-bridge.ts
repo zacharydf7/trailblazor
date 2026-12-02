@@ -2,6 +2,7 @@ import type { DocumentSource } from "./engine.js";
 import type { RegionDrawn, PageInfo, TbPdfEventMap } from "./events.js";
 import { errorMessage } from "./events.js";
 import type { ChangeOrigin, RegionBatch, RegionUpdate, PageRegion } from "./region-store.js";
+import type { SearchOptions, SearchResult } from "./search.js";
 import type { DrawDefaults, ViewerTool } from "./tool.js";
 import type { PdfViewerElement } from "./viewer-element.js";
 import type { PageLayout, ViewerOptions, ZoomSetting } from "./viewer-options.js";
@@ -63,6 +64,7 @@ export class ViewerBridge {
       this.#notify("NotifyDocumentLoaded", { pageCount: detail.pageCount, page: host.currentPage }), { signal });
     forward("tb-pdf-page-change", "NotifyPageChanged");
     forward("tb-pdf-error", "NotifyError");
+    forward("tb-pdf-search-change", "NotifySearchChanged");
     host.addEventListener("tb-pdf-region-drawn", (event) => {
       if (this.#subscriptions.drawn) {
         event.preventDefault();
@@ -172,6 +174,12 @@ export class ViewerBridge {
   /** The selected ids as UTF-8 JSON, which .NET reads as a stream, so their number isn't limited by the hub. */
   getSelectedRegionIds = (): Uint8Array => new TextEncoder().encode(JSON.stringify(this.#host.selectedRegionIds));
   getPageInfo = (page: number): Promise<PageInfo> => this.#host.getPageInfo(page);
+  /** Resolves once every page has been searched and the first match is shown, so .NET can await the result. */
+  search = (query: string, options: SearchOptions | null): Promise<SearchResult> =>
+    this.#host.search(query, options ?? {});
+  nextMatch = (): Promise<SearchResult> => this.#host.nextMatch();
+  previousMatch = (): Promise<SearchResult> => this.#host.previousMatch();
+  clearSearch = (): void => this.#host.clearSearch();
 
   /** Discards the drafts .NET was still deciding on, since nothing will answer for them now. */
   dispose(): void {

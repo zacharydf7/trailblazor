@@ -44,13 +44,17 @@ beyond which browsers draw a blank canvas; the page is painted less sharply inst
 | `data-layout` | `continuous` or `single-page` |
 | `data-canvas-bytes` | The bytes the pages' canvases hold, at four a pixel, including a canvas being painted |
 | `data-zoom` | The zoom being displayed or rendered, with 1 meaning 100%. Absent until a page has been sized. The element's `zoom` property gives the same number |
-| `data-busy` | Present while a document is loading, a page turn is under way, a page is being fetched to mount, or a mounted page is rendering or extracting its text, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
+| `data-busy` | Present while a document is loading, a page turn is under way, a page is being fetched to mount, a mounted page is rendering or extracting its text, or a search is reading the pages, and absent once the viewer is idle. Style `tb-pdf-viewer[data-busy]` to show a loading indicator |
 | `data-tool` | `select`, `draw-rect`, `none`. Unless the `drawOverRegions` option is on, `draw-rect` treats regions as `select` does: a press on a region selects it and a drag moves it. Only a press elsewhere on the page draws. `draw-rect` shows no resize handles |
 | `data-tool-kind` | The kind the draw tool gives its regions. Present only while the draw tool is chosen with a kind |
 | `data-readonly` | `true` while the user is kept from selecting, drawing and editing regions, otherwise `false`. `data-tool` keeps showing the chosen tool meanwhile |
 | `data-region-hit-area` | `fill`, or `border` when only an unselected region's edges catch the pointer |
 | `data-selected-region` | ID of the selected region, or empty. With several selected, the one selected last |
 | `data-last-change` | Sequence number of the latest region change |
+| `data-search-state` | `pending` while a search is reading the pages, `ready` once it has counted its matches and shown the current one, and absent while there's no search |
+| `data-search-index` | The current match's position among all of them, counting from 1, or `0` when there are none. Present only while `data-search-state` is `ready` |
+| `data-search-total` | How many matches the whole document has. Present only while `data-search-state` is `ready` |
+| `data-search-changes` | How many `tb-pdf-search-change` events the viewer has raised, starting at `0` |
 
 ## Page: `.tb-pdf-page`
 
@@ -140,6 +144,34 @@ than an arrow or modifier key is pressed, the pointer is pressed, the window los
 changes. An arrow key that switches between moving and resizing, or that edits another region, ends the run and starts
 another.
 
+## Search: `[data-match-index]`
+
+`search(query, { caseSensitive, wholeWord })` on the element searches every page, mounted or not, and resolves to
+`{ query, index, total, page }` once it has moved to the first match on or after the current page, or else the first
+of all. `nextMatch()` and `previousMatch()` move on, wrapping around at either end, and resolve once the match is shown.
+`clearSearch()` ends the search.
+
+- **Announcements.** The viewer's polite live region announces each result, such as "4 of 17", or "No matches". When
+  the match is on another page, this announcement replaces that page's "Page 6 of 12".
+- **Matching.** Whitespace in the query matches any run of whitespace, so a phrase can match across a line break.
+  Compatibility characters such as the ligature "ﬁ" match their plain letters, and a letter followed by a combining
+  accent matches the accented letter. A word hyphenated across a line break doesn't match the word written whole.
+- **Ending.** `clearSearch()`, an empty or blank query, and another document each end the search.
+- **Replacing.** A search that a newer one replaces resolves with the newer one's result, and reports and announces
+  nothing of its own.
+- **State.** `searchResult` on the element gives the result while `data-search-state` is `ready`, and `null` otherwise.
+  `data-search-changes` counts the `tb-pdf-search-change` events, so a test can wait for the next one.
+- **Text.** A page's text is read only when a search first needs it, and kept until the document closes. A page whose
+  text can't be read raises `tb-pdf-error` with code `page` and counts as having no matches; a later search tries it
+  again.
+
+Each match is highlighted on mounted pages by `mark.tb-pdf-match` elements inside the text layer, with
+`data-match-index` set to its position, counting from 1. A match that spans runs of text has one mark per run. The
+current match's marks also have `data-current="true"`. Marks move with the text at any zoom or rotation, and a page
+mounted later gets its marks once its text is ready. `--tb-pdf-match-color`, `--tb-pdf-current-match-color` and
+`--tb-pdf-current-match-outline` restyle them. The current match also has an outline, so it doesn't rely on color
+alone. In forced colors every match is outlined, and the current one in `Highlight`.
+
 ## Draft: `[data-draft-id]`
 
 A drawn region becomes a draft when a `tb-pdf-region-drawn` listener cancels the event, and stays one until something
@@ -199,6 +231,7 @@ These are bubbling `CustomEvent`s on `<tb-pdf-viewer>`.
 | `tb-pdf-delete-requested` | `{ region }`, the region the user pressed Delete on. It can be canceled. Unless a listener calls `preventDefault()`, the region is removed at once and `tb-pdf-regions-changed` follows. A listener that cancels it decides for itself, and removes the region if it agrees. The Blazor component cancels it whenever `OnDeleteRequested` has a handler. A locked region raises nothing |
 | `tb-pdf-regions-changed` | `{ sequence, origin, added, updated, removed }`, where `origin` is `user` or `api`. One event reports one change, however many regions it touched. `added` and `removed` list regions, the removed ones as they were. `updated` lists `{ region, previous, gesture }`, where `previous` is the region before the change. `gesture` is set when the user changed the rectangle: `move` for dragging the region, `resize` for dragging a handle or a run of arrow keys with the move modifier and Shift, `nudge` for a run of arrow keys with the move modifier or a call to `moveRegionBy` |
 | `tb-pdf-selection-change` | `{ sequence, origin, ids, primaryId }`. `ids` has every selected region in the order selected, and `primaryId` is the last of them, or `null` |
+| `tb-pdf-search-change` | `{ query, index, total, page }`, when a search has counted its matches, after each move to the next or previous match, even when there's one match or none, and when the search ends, with an empty `query`, `0` for `index` and `total`, and a `null` `page` |
 | `tb-pdf-error` | `{ code, message, documentFailed }`, where `code` is one of the `data-error-code` values when `documentFailed` is true. Otherwise it's `page` or `render` for a page that failed, or `command` for a rejected command from .NET. For a URL source, `network` also covers any other error from pdf.js, because it reports a refused connection as a generic error |
 
 Region changes fire when a gesture finishes, never during a drag. `sequence` counts every change to regions and
@@ -214,6 +247,9 @@ selection, so it tells which of two events is newer.
 - **Wait for the tool.** On Blazor Server, a button that switches tools goes through the circuit, so a drag that starts
   at once can begin with the old tool. Wait for `data-tool` to show the new value first, and `data-tool-kind` when draw
   tools differ only in kind. The same goes for `ReadOnly` and `data-readonly`.
+- **Wait for the search to change.** A search or a move started through the circuit hasn't reached the viewer at
+  once, and `data-search-state` can still show the previous search as `ready`. Wait for `data-search-changes` to change
+  before reading the result.
 - **Use the real mouse.** Don't use Playwright's `force: true`. A click that can't reach a region is a real defect.
 - **Press an edge when regions use the border hit area.** The center of an unselected region doesn't catch the pointer,
   so Playwright's `click()` on its locator reports it as covered. Press near its edge, or, with the select tool, select

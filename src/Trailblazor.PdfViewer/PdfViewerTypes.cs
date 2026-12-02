@@ -422,6 +422,24 @@ public enum PageRotation
 /// </summary>
 public sealed record PageInfo(int Page, string? Label, double Width, double Height, PageRotation Rotation);
 
+/// <summary>How <see cref="PdfViewerController.SearchAsync"/> matches text.</summary>
+public sealed record PdfSearchOptions
+{
+    /// <summary>Whether case has to match, so "Total" doesn't match "total". Off by default.</summary>
+    public bool CaseSensitive { get; init; }
+
+    /// <summary>Whether a match has to be a whole word, so "cat" doesn't match "catalog". Off by default.</summary>
+    public bool WholeWord { get; init; }
+}
+
+/// <summary>
+/// Where a search stands. <paramref name="Query"/> is the text searched for, or empty when there's no search.
+/// <paramref name="Index"/> is the current match's position among all of them, counting from 1, or 0 when there's no
+/// match. <paramref name="Total"/> is how many matches the whole document has, and <paramref name="Page"/> is the
+/// current match's page, or null when there's no match.
+/// </summary>
+public sealed record PdfSearchResult(string Query, int Index, int Total, int? Page);
+
 /// <summary>
 /// A region the user changed. <paramref name="Previous"/> is the region as it was before, and
 /// <paramref name="Gesture"/> is set when the user changed its rectangle.

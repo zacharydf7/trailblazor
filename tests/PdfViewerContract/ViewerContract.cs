@@ -8,7 +8,7 @@ public interface IViewerDriver
 {
     /// <summary>
     /// Opens the three-page letter.pdf in the layout the scenario runs in, with extra query options such as
-    /// <c>confirmDraw=true</c>.
+    /// <c>confirmDraw=true</c>. Each page's text is "Page 1 sample text" and so on.
     /// </summary>
     Task OpenAsync(string options = "");
 
@@ -118,6 +118,20 @@ public static class ViewerContract
             await driver.ExpectTextAsync("selected-region", "code-1");
             await driver.ClickAsync("nudge-right");
             await driver.ExpectTextAsync("last-change", "Updated User code-1");
+        },
+        ["SearchStepsThroughMatchesAndWraps"] = async driver =>
+        {
+            await driver.OpenAsync();
+            await driver.ClickAsync("search-sample");
+            await driver.ExpectTextAsync("search-result", "1 of 3 on page 1");
+            await driver.ClickAsync("next-match");
+            await driver.ExpectTextAsync("search-result", "2 of 3 on page 2");
+            await driver.ClickAsync("previous-match");
+            await driver.ExpectTextAsync("search-result", "1 of 3 on page 1");
+            await driver.ClickAsync("previous-match");
+            await driver.ExpectTextAsync("search-result", "3 of 3 on page 3");
+            await driver.ClickAsync("clear-search");
+            await driver.ExpectTextAsync("search-result", "none");
         },
         ["BoundSelectionSelectsAddedRegion"] = async driver =>
         {

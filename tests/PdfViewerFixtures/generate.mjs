@@ -50,6 +50,18 @@ const fixtures = {
   // A line of text in each of the fourteen standard fonts, none embedded. The viewer ships no font files for them, so
   // the fonts on the user's device stand in.
   "standard-fonts": { font: "standard14", pages: [page(letter)] },
+  // Lines of Courier, 20 units high, whose characters are each 12 units wide, so a word's ink can be located from its
+  // place in the line. Each line is [x, baseline, text], measured from the page's top-left corner. "gamma" is on
+  // the first page twice and on the last page once.
+  search: {
+    font: "courier",
+    pages: [
+      page(letter, { lines: [[72, 100, "alpha beta gamma"], [72, 140, "Gamma rays"]] }),
+      page(letter, { lines: [[72, 100, "nothing here"]] }),
+      ...Array.from({ length: 3 }, () => page(letter, { lines: [[72, 100, "filler page"]] })),
+      page(letter, { lines: [[72, 700, "the last gamma"]] }),
+    ],
+  },
   // Opens without a password, but its streams still have to be decrypted.
   "encrypted-owner": { ownerPassword: "owner", userPassword: "", pages: [page(letter)] },
   "encrypted-user": { ownerPassword: "owner", userPassword: "user", pages: [page(letter)] },
@@ -90,6 +102,9 @@ const fonts = {
       `/F${index + 1} ${add(`<< /Type /Font /Subtype /Type1 /BaseFont /${name} >>`)} 0 R`).join(" ")} >>`,
     moreLines: (x, baseline) => standardFonts.slice(1).map(([, text], index) =>
       `\nBT /F${index + 2} 18 Tf ${x} ${baseline - 28 * (index + 1)} Td ${text} Tj ET`).join(""),
+  },
+  courier: {
+    object: () => "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>",
   },
   cjk: {
     // "Nihongo", the word for the Japanese language, as UTF-16 code units for the UniJIS-UTF16-H CMap.
@@ -183,6 +198,10 @@ function pageContent(definition, pageNumber, font) {
   if (definition.text !== undefined) {
     // The text is the page's ink: red, and sized so that glyphs three quarters of an em tall fill the ink's height.
     return `1 0 0 rg BT /F1 ${height / 0.75} Tf ${left + x} ${bottom} Td (${definition.text}) Tj ET`;
+  }
+  if (definition.lines !== undefined) {
+    return `1 0 0 rg ${left + x} ${bottom} ${width} ${height} re f\n0 0 0 rg` + definition.lines
+      .map(([lineX, baseline, text]) => `\nBT /F1 20 Tf ${left + lineX} ${top - baseline} Td (${text}) Tj ET`).join("");
   }
   const textBaseline = top - y - height - 40;
   const filler = definition.filler ? `% ${"x".repeat(definition.filler)}\n` : "";

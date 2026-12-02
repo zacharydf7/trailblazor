@@ -286,6 +286,50 @@ public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposa
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RunAndWaitForSearchAsync_ShouldReturnResultAndMatchesShouldFindHighlights_WhenSearchFinishes(
+        string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false);
+
+        var result = await _viewer.RunAndWaitForSearchAsync(() => _page.GetByTestId("search-sample").ClickAsync());
+
+        Assert.Equal(new PdfSearchResult("sample", 1, 3, 1), result);
+        Assert.Equal(result, await _viewer.SearchResultAsync());
+        await Expect(_viewer.CurrentMatch).ToHaveTextAsync("sample");
+        await Expect(_viewer.Page(1).Locator("[data-match-index][data-current]")).ToHaveCountAsync(1);
+        await Expect(_viewer.Matches.First).ToHaveTextAsync("sample");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RunAndWaitForSearchAsync_ShouldReturnNextResult_WhenActionMovesToNextMatch(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false);
+        await _viewer.RunAndWaitForSearchAsync(() => _page.GetByTestId("search-sample").ClickAsync());
+
+        var result = await _viewer.RunAndWaitForSearchAsync(() => _page.GetByTestId("next-match").ClickAsync());
+
+        Assert.NotNull(result);
+        Assert.Equal((2, 3), (result.Index, result.Total));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SearchResultAsync_ShouldReturnNull_WhenSearchIsCleared(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false);
+        await _page.GetByTestId("search-sample").ClickAsync();
+        await Expect(_page.GetByTestId("search-result")).ToHaveTextAsync("1 of 3 on page 1");
+
+        await _page.GetByTestId("clear-search").ClickAsync();
+        await Expect(_page.GetByTestId("search-result")).ToHaveTextAsync("none");
+
+        Assert.Null(await _viewer.SearchResultAsync());
+        await Expect(_viewer.Matches).ToHaveCountAsync(0);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task OutsideViewers_ShouldLeaveOutDocumentText_WhenTextIsInTextLayer(string browser)
     {
         await StartAsync(browser);

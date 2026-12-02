@@ -38,6 +38,7 @@ public class ViewerContractTests : BunitContext, IViewerDriver
         Services.GetRequiredService<NavigationManager>().NavigateTo(
             $"/?doc=documents/letter.pdf&{ViewerContract.LayoutOption(_layout)}&{options}");
         _home = Render<Home>();
+        Viewer.PageText = ["Page 1 sample text", "Page 2 sample text", "Page 3 sample text"];
         await Viewer.LoadDocumentAsync(pageCount: 3);
         Assert.Equal(_layout, Viewer.Layout);
     }

@@ -15,6 +15,8 @@ import { createPageElement, PageColumn } from "./page-column.js";
 import type { PageDisplay } from "./page-view.js";
 import { canvasBytesAt, PageView } from "./page-view.js";
 import { RenderQueue } from "./render-queue.js";
+import type { SearchOptions, SearchResult } from "./search.js";
+import { createMatcher, describeResult, DocumentSearch, findInPages, noSearch } from "./search.js";
 import type { DrawDefaults, ToolOptions, ViewerTool } from "./tool.js";
 import { commitRect } from "./tool.js";
 import type { ResolvedOptions, ViewerOptions, ZoomSetting } from "./viewer-options.js";
@@ -110,6 +112,17 @@ export class PdfViewerElement extends HTMLElement {
   #pendingAnnouncement: number | undefined;
   /** What removes the document's listener for presses outside the viewer. */
   #outsidePressListener: AbortController | undefined;
+  /** The latest search, once it has found its matches. */
+  #search: DocumentSearch | undefined;
+  /** Stops the latest search from reading further pages. */
+  #searchAbort: AbortController | undefined;
+  /** Searches and moves between matches, which run one at a time in the order asked for. */
+  #searchQueue: Promise<unknown> = Promise.resolve();
+  /** What the latest search resolves to, which is also what any search it replaced resolves to. */
+  #latestSearch: Promise<SearchResult> = Promise.resolve(noSearch);
+  /** The result the search attributes report. */
+  #searchResult: SearchResult | null = null;
+  #searchChanges = 0;
 
   connectedCallback(): void {
     if (this.#viewport !== undefined) {
@@ -132,6 +145,7 @@ export class PdfViewerElement extends HTMLElement {
     this.dataset.regionHitArea = this.#options.regionHitArea;
     this.dataset.selectedRegion = "";
     this.dataset.lastChange = "0";
+    this.dataset.searchChanges = "0";
     this.dataset.layout = this.#options.layout;
     this.dataset.canvasBytes = "0";
     this.#viewport = document.createElement("div");
@@ -371,6 +385,47 @@ export class PdfViewerElement extends HTMLElement {
     } else {
       announcer.textContent = message;
     }
+  }
+
+  /** The search's result, or null while there's no search or while one is still reading the pages. */
+  get searchResult(): SearchResult | null {
+    return this.#searchResult;
+  }
+
+  /**
+   * Searches every page for the text, then moves to the first match on or after the current page, or else the first
+   * of all, turning or scrolling to it and announcing the result. Resolves with the result once that's done. Whitespace
+   * in the query matches any run of whitespace, and an empty or blank query ends the search. A search that a newer one,
+   * clearSearch() or closing the document replaces resolves with what replaced it. Waits for a document that's opening,
+   * and rejects if none is open.
+   */
+  search(query: string, options: SearchOptions = {}): Promise<SearchResult> {
+    this.#searchAbort?.abort();
+    const abort = this.#searchAbort = new AbortController();
+    const result = this.#queueSearch(() => this.#runSearch(query, options, abort.signal))
+      .then((found) => found ?? this.#latestSearch);
+    this.#latestSearch = result;
+    return result;
+  }
+
+  /**
+   * Moves to the next match, wrapping from the last back to the first, once any search under way has finished.
+   * Resolves with the result once the match is shown.
+   */
+  nextMatch(): Promise<SearchResult> {
+    return this.#queueSearch(() => this.#step(1));
+  }
+
+  /** Moves to the previous match, wrapping from the first around to the last, as nextMatch() does. */
+  previousMatch(): Promise<SearchResult> {
+    return this.#queueSearch(() => this.#step(-1));
+  }
+
+  /** Ends the search at once, removing its highlights. */
+  clearSearch(): void {
+    this.#searchAbort?.abort();
+    this.#latestSearch = Promise.resolve(noSearch);
+    this.#endSearch();
   }
 
   /** Turns to a region's page if it isn't mounted, then scrolls only as far as it takes to show the region. */
@@ -737,6 +792,7 @@ export class PdfViewerElement extends HTMLElement {
       });
     this.#views.set(pageNumber, view);
     this.#controller!.attach(view);
+    view.showMatches(this.#search?.matchesOn(pageNumber) ?? []);
     return view;
   }
 
@@ -996,11 +1052,12 @@ export class PdfViewerElement extends HTMLElement {
   }
 
   /**
-   * Sets data-busy while a document is loading, a page turn is under way, or a page is being fetched to mount or is
-   * rendering or extracting its text, so it's absent exactly when the viewer is idle.
+   * Sets data-busy while a document is loading, a page turn is under way, a page is being fetched to mount or is
+   * rendering or extracting its text, or a search is reading the pages, so it's absent exactly when the viewer is idle.
    */
   #updateBusy(): void {
-    let busy = this.dataset.documentState === "loading" || this.#turns > 0 || this.#mounting.size > 0;
+    let busy = this.dataset.documentState === "loading" || this.#turns > 0 || this.#mounting.size > 0
+      || this.dataset.searchState === "pending";
     for (const view of this.#views.values()) {
       busy ||= view.busy;
     }
@@ -1098,12 +1155,17 @@ export class PdfViewerElement extends HTMLElement {
     }
   }
 
-  /**
-   * Catches up with scrolling once a frame: the current page becomes the one taking up most of the view, unless it's
-   * still all in view, and pages mount and unmount.
-   */
   #onScrollFrame(): void {
     this.#scrollFrame = undefined;
+    this.#followScroll(true);
+  }
+
+  /**
+   * Catches up with scrolling: the current page becomes the one taking up most of the view, unless it's still all in
+   * view, and pages mount and unmount. A page that becomes current is announced at once, or with announceLater, once
+   * scrolling has rested on it.
+   */
+  #followScroll(announceLater: boolean): void {
     const column = this.#column;
     // Scrolling that a hidden viewer resets isn't the user's.
     if (column === undefined || !column.place()) {
@@ -1115,7 +1177,7 @@ export class PdfViewerElement extends HTMLElement {
       const most = inView.reduce((first, other) => other.visibleHeight > first.visibleHeight ? other : first);
       if (most.page !== this.#pageNumber) {
         this.#setCurrentPage(most.page, true);
-        this.#pageChanged(most.page, true);
+        this.#pageChanged(most.page, announceLater);
       }
     }
     this.#updateMounts();
@@ -1213,8 +1275,133 @@ export class PdfViewerElement extends HTMLElement {
     }
   }
 
+  /** Runs searches and moves between matches one at a time, so each finds the one before it done. */
+  #queueSearch<Result>(work: () => Promise<Result>): Promise<Result> {
+    const run = this.#searchQueue.then(work);
+    this.#searchQueue = run.catch(() => {});
+    return run;
+  }
+
+  /** Resolves with undefined if the search is replaced or ended before it finishes. */
+  async #runSearch(query: string, options: SearchOptions, signal: AbortSignal): Promise<SearchResult | undefined> {
+    const matcher = createMatcher(query, options);
+    if (matcher === undefined) {
+      this.#endSearch();
+      return noSearch;
+    }
+    const session = await this.#requireSession();
+    if (signal.aborted) {
+      return undefined;
+    }
+    this.#resetSearch();
+    this.dataset.searchState = "pending";
+    this.#updateBusy();
+    const matches = await findInPages(session.pageCount, (page) => session.pageText(page), matcher, signal,
+      (error) => this.#emitError("page", error));
+    if (matches === undefined) {
+      return undefined;
+    }
+    const search = this.#search = new DocumentSearch(query, matches);
+    search.startAt(this.#pageNumber);
+    return await this.#showMatch(session, search, signal) ? this.#searchResult! : undefined;
+  }
+
+  async #step(by: 1 | -1): Promise<SearchResult> {
+    const search = this.#search;
+    const session = this.#session;
+    if (search !== undefined && session !== undefined) {
+      search.step(by);
+      await this.#showMatch(session, search);
+    }
+    return this.#searchResult ?? noSearch;
+  }
+
+  /**
+   * Highlights the matches on the mounted pages, then turns or scrolls to the current one, and reports and announces
+   * the result. Returns false if the search was ended or replaced meanwhile.
+   */
+  async #showMatch(session: DocumentSession, search: DocumentSearch, signal?: AbortSignal): Promise<boolean> {
+    this.#highlightMatches();
+    const match = search.current;
+    if (match !== undefined) {
+      if (!this.#views.has(match.page)) {
+        await this.goToPage(match.page);
+      }
+      if (search === this.#search) {
+        await this.#whenPainted(match.page);
+        await this.#views.get(match.page)?.whenTextSettled();
+      }
+      if (search !== this.#search || session !== this.#session || signal?.aborted) {
+        return false;
+      }
+      const mark = this.#views.get(match.page)?.element.querySelector(".tb-pdf-match[data-current]");
+      if (mark != null) {
+        this.#reveal(mark);
+      }
+    }
+    const result = this.#searchResult = search.result;
+    this.dataset.searchState = "ready";
+    this.dataset.searchIndex = String(result.index);
+    this.dataset.searchTotal = String(result.total);
+    this.#updateBusy();
+    this.#emitSearchChange(result);
+    this.announce(describeResult(result));
+    return true;
+  }
+
+  #emitSearchChange(result: SearchResult): void {
+    this.dataset.searchChanges = String(++this.#searchChanges);
+    this.#emit("tb-pdf-search-change", result);
+  }
+
+  #highlightMatches(): void {
+    for (const view of this.#views.values()) {
+      view.showMatches(this.#search?.matchesOn(view.pageNumber) ?? []);
+    }
+  }
+
+  /** Scrolls the viewport alone, leaving the application's page where it is, to center an element not all in view. */
+  #reveal(element: Element): void {
+    const viewport = this.#viewport!;
+    const view = viewport.getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    const right = view.left + viewport.clientWidth;
+    const bottom = view.top + viewport.clientHeight;
+    if (box.left < view.left || box.right > right) {
+      viewport.scrollLeft += (box.left + box.right - view.left - right) / 2;
+    }
+    if (box.top < view.top || box.bottom > bottom) {
+      viewport.scrollTop += (box.top + box.bottom - view.top - bottom) / 2;
+    }
+    // The page that becomes current is announced now, so the match's announcement replaces it rather than following it.
+    this.#followScroll(false);
+  }
+
+  /** Forgets the search and removes its highlights. Returns whether there was a search. */
+  #resetSearch(): boolean {
+    const searching = this.dataset.searchState !== undefined;
+    this.#search = undefined;
+    this.#searchResult = null;
+    delete this.dataset.searchState;
+    delete this.dataset.searchIndex;
+    delete this.dataset.searchTotal;
+    this.#highlightMatches();
+    this.#updateBusy();
+    return searching;
+  }
+
+  /** Ends the search, and tells listeners if there was one. */
+  #endSearch(): void {
+    if (this.#resetSearch()) {
+      this.#emitSearchChange(noSearch);
+    }
+  }
+
   async #closeDocument(): Promise<void> {
     this.#navigation = undefined;
+    this.#searchAbort?.abort();
+    this.#latestSearch = Promise.resolve(noSearch);
+    this.#endSearch();
     clearTimeout(this.#pageAnnouncement);
     if (this.#scrollFrame !== undefined) {
       cancelAnimationFrame(this.#scrollFrame);

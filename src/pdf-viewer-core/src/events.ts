@@ -1,6 +1,7 @@
 import type { DocumentErrorCode } from "./engine.js";
 import type { Rotation } from "./geometry.js";
 import type { RegionsChanged, PageRegion, SelectionChanged } from "./region-store.js";
+import type { SearchResult } from "./search.js";
 
 /**
  * Why the viewer failed. The document codes mean the document couldn't open and is now closed. "page" and "render"
@@ -66,6 +67,7 @@ export interface TbPdfEventMap {
   "tb-pdf-delete-requested": DeleteRequested;
   "tb-pdf-regions-changed": RegionsChanged;
   "tb-pdf-selection-change": SelectionChanged;
+  "tb-pdf-search-change": SearchResult;
   "tb-pdf-error": ViewerErrorDetail;
 }
 

@@ -70,6 +70,8 @@ public class FakePdfViewerTests : BunitContext
                 builder.AddComponentParameter(11, nameof(TbPdfViewer.OnDeleteRequested),
                     EventCallback.Factory.Create<DeleteRequestedArgs>(this, Events.Add));
             }
+            builder.AddComponentParameter(13, nameof(TbPdfViewer.OnSearchChanged),
+                EventCallback.Factory.Create<PdfSearchResult>(this, Events.Add));
             builder.CloseComponent();
         }
 
@@ -801,6 +803,208 @@ public class FakePdfViewerTests : BunitContext
         var command = Assert.Single(Viewer.Commands);
         Assert.Equal(nameof(PdfViewerController.AnnounceAsync), command.Name);
         Assert.Equal(["Heading moved back"], command.Arguments);
+    }
+
+    /// <summary>Opens a three-page document whose pages have the given text.</summary>
+    private async Task<IRenderedComponent<ApplicationPage>> OpenWithTextAsync(params string[] pageText)
+    {
+        var page = await RenderWithRegionsAsync();
+        Viewer.PageText = pageText;
+        await Viewer.LoadDocumentAsync(pageCount: 3);
+        page.Instance.Events.Clear();
+        return page;
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldCountMatchesOnEveryPageAndReportFirst_WhenGivenQuery()
+    {
+        var page = await OpenWithTextAsync("Total due", "nothing here", "total and TOTAL");
+
+        var result = await page.Instance.Controller.SearchAsync("total",
+            cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        var expected = new PdfSearchResult("total", 1, 3, 1);
+        Assert.Equal(expected, result);
+        Assert.Equal(expected, Viewer.SearchResult);
+        Assert.Equal(expected, page.Instance.Controller.SearchResult);
+        Assert.Equal([expected], page.Instance.Events);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldCountOnlyMatchingCaseAndTurnToFirstMatch_WhenCaseSensitiveIsOn()
+    {
+        var page = await OpenWithTextAsync("Total due", "nothing here", "total and TOTAL");
+
+        var result = await page.Instance.Controller.SearchAsync("total", new PdfSearchOptions { CaseSensitive = true },
+            Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(new PdfSearchResult("total", 1, 1, 3), result);
+        Assert.Equal(3, Viewer.CurrentPage);
+        Assert.Equal([3, result], page.Instance.Events);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldSkipPartsOfWords_WhenWholeWordIsOn()
+    {
+        var page = await OpenWithTextAsync("cat catalog concat", "", "(cat).");
+
+        var result = await page.Instance.Controller.SearchAsync("cat", new PdfSearchOptions { WholeWord = true },
+            Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, result.Total);
+    }
+
+    [Theory]
+    [InlineData("grand\ntotal", "grand total")]
+    [InlineData("\uFB01nd it", "find")]
+    [InlineData("cafe\u0301 au lait", "caf\u00E9")]
+    [InlineData("costs $5.00 (net)", "$5.00 (net)")]
+    public async Task SearchAsync_ShouldMatchAsBrowserDoes_WhenGivenTextAndQuery(string text, string query)
+    {
+        var page = await OpenWithTextAsync(text);
+
+        var result = await page.Instance.Controller.SearchAsync(query,
+            cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, result.Total);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldStartAtCurrentPage_WhenEarlierPagesHaveMatches()
+    {
+        var page = await OpenWithTextAsync("total", "total", "total");
+        await Viewer.SimulateScrollToPageAsync(2);
+
+        var result = await page.Instance.Controller.SearchAsync("total",
+            cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(new PdfSearchResult("total", 2, 3, 2), result);
+    }
+
+    [Fact]
+    public async Task NextMatchAsync_ShouldWrapToFirstMatch_WhenLastIsCurrent()
+    {
+        var page = await OpenWithTextAsync("total", "", "total");
+        var controller = page.Instance.Controller;
+        var token = Xunit.TestContext.Current.CancellationToken;
+        await controller.SearchAsync("total", cancellationToken: token);
+
+        var last = await controller.NextMatchAsync(token);
+        var first = await controller.NextMatchAsync(token);
+
+        Assert.Equal(new PdfSearchResult("total", 2, 2, 3), last);
+        Assert.Equal(new PdfSearchResult("total", 1, 2, 1), first);
+        Assert.Equal(1, Viewer.CurrentPage);
+    }
+
+    [Fact]
+    public async Task PreviousMatchAsync_ShouldWrapToLastMatchAndTurnToItsPage_WhenFirstIsCurrent()
+    {
+        var page = await OpenWithTextAsync("total", "", "total");
+        var controller = page.Instance.Controller;
+        await controller.SearchAsync("total", cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        var result = await controller.PreviousMatchAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(new PdfSearchResult("total", 2, 2, 3), result);
+        Assert.Equal(3, Viewer.CurrentPage);
+    }
+
+    [Fact]
+    public async Task NextMatchAsync_ShouldReturnEmptyResultAndReportNothing_WhenThereIsNoSearch()
+    {
+        var page = await OpenWithTextAsync("total");
+
+        var result = await page.Instance.Controller.NextMatchAsync(Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(new PdfSearchResult("", 0, 0, null), result);
+        Assert.Empty(page.Instance.Events);
+    }
+
+    [Fact]
+    public async Task ClearSearchAsync_ShouldReportEndedSearch_WhenThereIsOne()
+    {
+        var page = await OpenWithTextAsync("total");
+        var controller = page.Instance.Controller;
+        await controller.SearchAsync("total", cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        await controller.ClearSearchAsync();
+
+        Assert.Null(Viewer.SearchResult);
+        Assert.Null(controller.SearchResult);
+        Assert.Equal(new PdfSearchResult("", 0, 0, null), page.Instance.Events[^1]);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldEndSearch_WhenGivenOnlyWhitespace()
+    {
+        var page = await OpenWithTextAsync("total");
+        var controller = page.Instance.Controller;
+        await controller.SearchAsync("total", cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        var result = await controller.SearchAsync("  ", cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        Assert.Equal(new PdfSearchResult("", 0, 0, null), result);
+        Assert.Null(Viewer.SearchResult);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldWaitForDocument_WhenIssuedWhileOpening()
+    {
+        var page = await RenderWithRegionsAsync();
+        Viewer.PageText = ["total"];
+
+        var searching = page.Instance.Controller.SearchAsync("total",
+            cancellationToken: Xunit.TestContext.Current.CancellationToken);
+        var answeredBeforeLoad = searching.IsCompleted;
+        await Viewer.LoadDocumentAsync(pageCount: 3);
+
+        Assert.False(answeredBeforeLoad);
+        Assert.Equal(new PdfSearchResult("total", 1, 1, 1), await searching);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ShouldFail_WhenNoDocumentIsOpen()
+    {
+        var controller = new PdfViewerController();
+        Render<TbPdfViewer>(parameters => parameters.Add(component => component.Controller, controller));
+
+        await Assert.ThrowsAsync<JSException>(() =>
+            controller.SearchAsync("total", cancellationToken: Xunit.TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Search_ShouldEnd_WhenAnotherDocumentOpens()
+    {
+        var controller = new PdfViewerController();
+        var results = new List<PdfSearchResult>();
+        var viewer = Render<TbPdfViewer>(parameters => parameters
+            .Add(component => component.Controller, controller)
+            .Add(component => component.Source, "/a.pdf")
+            .Add(component => component.OnSearchChanged, results.Add));
+        Viewer.PageText = ["total"];
+        await Viewer.LoadDocumentAsync();
+        await controller.SearchAsync("total", cancellationToken: Xunit.TestContext.Current.CancellationToken);
+
+        viewer.Render(parameters => parameters.Add(component => component.Source, "/b.pdf"));
+        await Viewer.SettleAsync();
+
+        Assert.Null(Viewer.SearchResult);
+        Assert.Null(controller.SearchResult);
+        Assert.Equal(new PdfSearchResult("", 0, 0, null), results[^1]);
+    }
+
+    [Fact]
+    public async Task Commands_ShouldRecordSearch_WhenControllerSearches()
+    {
+        var page = await OpenWithTextAsync("total");
+        var options = new PdfSearchOptions { WholeWord = true };
+
+        await page.Instance.Controller.SearchAsync("total", options, Xunit.TestContext.Current.CancellationToken);
+
+        var command = Assert.Single(Viewer.Commands);
+        Assert.Equal(nameof(PdfViewerController.SearchAsync), command.Name);
+        Assert.Equal(["total", options], command.Arguments);
     }
 
     [Fact]

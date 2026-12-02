@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -30,11 +31,14 @@ public sealed record FakePdfPage(int Number, string Name, bool IsMounted);
 /// that the viewer refuses, fail with a <see cref="JSException"/>, and commands that need a document wait for one that
 /// is opening. In the continuous layout, the fake counts the current page and the pages on either side of it as
 /// mounted, as the browser mounts the pages near the view, and a region the user acts on has to be on one of them.
+/// Searches match <see cref="PageText"/> as the browser matches a page's text, and moving to a match on a page that
+/// isn't mounted makes that page current.
 /// </remarks>
 public sealed partial class FakePdfViewer : IViewerBackend
 {
     private const double MinimumDrawSize = 2;
     private const double MinimumEditSize = 1;
+    private static readonly PdfSearchResult NoSearch = new("", 0, 0, null);
 
     private readonly ViewerNotifications _notifications;
     private readonly OrderedDictionary<string, PdfRegion> _regions = [];
@@ -55,6 +59,10 @@ public sealed partial class FakePdfViewer : IViewerBackend
     private int _pageNumber = 1;
     private int _openingPage;
     private int? _requestedPage;
+    private string _searchQuery = "";
+    /// <summary>The page of each of the search's matches, in document order.</summary>
+    private List<int> _matchPages = [];
+    private int _matchIndex = -1;
     /// <summary>Completes when the document being opened has loaded, failed or been replaced.</summary>
     private TaskCompletionSource _opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _opening;
@@ -111,6 +119,15 @@ public sealed partial class FakePdfViewer : IViewerBackend
     /// The bytes <see cref="PdfViewerController.CopyDocumentToAsync"/> copies while a document is open.
     /// </summary>
     public byte[] DocumentBytes { get; set; } = [];
+
+    /// <summary>
+    /// The text of each page, in page order, which searches match. A page past the end of the list has no text. Join
+    /// lines with a line break, as the browser joins the runs of text it extracts.
+    /// </summary>
+    public IReadOnlyList<string> PageText { get; set; } = [];
+
+    /// <summary>Where the search stands, or null when there's no search.</summary>
+    public PdfSearchResult? SearchResult { get; private set; }
 
     /// <summary>Every region, in the order added.</summary>
     public IReadOnlyList<PdfRegion> Regions => [.. _regions.Values];
@@ -569,6 +586,37 @@ public sealed partial class FakePdfViewer : IViewerBackend
         return ids;
     }
 
+    async Task<PdfSearchResult> IViewerBackend.SearchAsync(string query, PdfSearchOptions? options,
+        CancellationToken cancellationToken)
+    {
+        var result = NoSearch;
+        await CommandAsync(nameof(PdfViewerController.SearchAsync), [query, options], async notifications =>
+        {
+            if (SearchPattern(query, options ?? new()) is not { } pattern)
+            {
+                await EndSearchAsync(notifications);
+                return;
+            }
+            await WaitForDocumentAsync(cancellationToken);
+            _searchQuery = query;
+            _matchPages = [.. Enumerable.Range(1, PageCount)
+                .SelectMany(page => Enumerable.Repeat(page, pattern.Count(TextOf(page))))];
+            var after = _matchPages.FindIndex(page => page >= _pageNumber);
+            _matchIndex = _matchPages.Count == 0 ? -1 : Math.Max(after, 0);
+            result = await ShowMatchAsync(notifications, cancellationToken);
+        });
+        return result;
+    }
+
+    Task<PdfSearchResult> IViewerBackend.NextMatchAsync(CancellationToken cancellationToken) =>
+        StepAsync(nameof(PdfViewerController.NextMatchAsync), 1, cancellationToken);
+
+    Task<PdfSearchResult> IViewerBackend.PreviousMatchAsync(CancellationToken cancellationToken) =>
+        StepAsync(nameof(PdfViewerController.PreviousMatchAsync), -1, cancellationToken);
+
+    Task IViewerBackend.ClearSearchAsync() =>
+        CommandAsync(nameof(PdfViewerController.ClearSearchAsync), [], EndSearchAsync);
+
     /// <summary>Discards the drafts whose handlers were still running, as the browser does.</summary>
     ValueTask IAsyncDisposable.DisposeAsync()
     {
@@ -625,17 +673,19 @@ public sealed partial class FakePdfViewer : IViewerBackend
             await work(notifications);
         });
 
+    private void Send(ChangesNotification pending) => SendLater(notifications => notifications.NotifyChanges(pending));
+
     /// <summary>
     /// Sends a notification after the current call has returned, and tracks it for <see cref="SettleAsync"/>.
     /// </summary>
-    private void Send(ChangesNotification pending)
+    private void SendLater(Func<ViewerNotifications, Task> notify)
     {
         _sent = Task.WhenAll(_sent, SendLaterAsync());
 
         async Task SendLaterAsync()
         {
             await Task.Yield();
-            await _notifications.DispatchAsync(notifications => notifications.NotifyChanges(pending));
+            await _notifications.DispatchAsync(notify);
         }
     }
 
@@ -798,11 +848,106 @@ public sealed partial class FakePdfViewer : IViewerBackend
         _userChanges.Clear();
         _drafts.Clear();
         _heldDrafts.Clear();
+        if (ForgetSearch())
+        {
+            SendLater(notifications => notifications.NotifySearchChanged(NoSearch));
+        }
         PageCount = 0;
         _opening = false;
         _opened.TrySetResult();
         _opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
+
+    private async Task<PdfSearchResult> StepAsync(string name, int by, CancellationToken cancellationToken)
+    {
+        var result = NoSearch;
+        await CommandAsync(name, [], async notifications =>
+        {
+            if (SearchResult is null)
+            {
+                return;
+            }
+            if (_matchPages.Count > 0)
+            {
+                _matchIndex = (_matchIndex + by + _matchPages.Count) % _matchPages.Count;
+            }
+            result = await ShowMatchAsync(notifications, cancellationToken);
+        });
+        return result;
+    }
+
+    /// <summary>Turns to the current match's page if it isn't mounted, then reports the result.</summary>
+    private async Task<PdfSearchResult> ShowMatchAsync(ViewerNotifications notifications,
+        CancellationToken cancellationToken)
+    {
+        int? page = _matchIndex < 0 ? null : _matchPages[_matchIndex];
+        if (page is { } shown && !IsMounted(shown))
+        {
+            await TurnToAsync(notifications, shown, cancellationToken);
+        }
+        var result = SearchResult = new PdfSearchResult(_searchQuery, _matchIndex + 1, _matchPages.Count, page);
+        await notifications.NotifySearchChanged(result);
+        return result;
+    }
+
+    private async Task EndSearchAsync(ViewerNotifications notifications)
+    {
+        if (ForgetSearch())
+        {
+            await notifications.NotifySearchChanged(NoSearch);
+        }
+    }
+
+    /// <summary>Ends the search, and returns whether there was one.</summary>
+    private bool ForgetSearch()
+    {
+        var searching = SearchResult is not null;
+        SearchResult = null;
+        _matchPages = [];
+        _matchIndex = -1;
+        return searching;
+    }
+
+    /// <summary>
+    /// A page's text, normalized as in the browser: each character with the marks that follow it, so a ligature such as
+    /// "ﬁ" matches "fi" and "e" with a combining accent matches "é".
+    /// </summary>
+    private string TextOf(int page) => CharacterWithMarks().Replace(page <= PageText.Count ? PageText[page - 1] : "",
+        character => character.Value.Normalize(NormalizationForm.FormKC));
+
+    /// <summary>
+    /// The pattern a query matches, as the browser builds it, or null for a query with nothing but whitespace.
+    /// Whitespace in the query matches any run of whitespace, and every other character matches itself.
+    /// </summary>
+    private static Regex? SearchPattern(string query, PdfSearchOptions options)
+    {
+        var words = query.Normalize(NormalizationForm.FormKC)
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0)
+        {
+            return null;
+        }
+        var pattern = string.Join(@"\s+", words.Select(Regex.Escape));
+        if (options.WholeWord && StartsWithWordCharacter().IsMatch(words[0]))
+        {
+            pattern = $@"(?<![\p{{L}}\p{{M}}\p{{N}}_]){pattern}";
+        }
+        if (options.WholeWord && EndsWithWordCharacter().IsMatch(words[^1]))
+        {
+            pattern = $@"{pattern}(?![\p{{L}}\p{{M}}\p{{N}}_])";
+        }
+        return new Regex(pattern, options.CaseSensitive ? RegexOptions.CultureInvariant
+            : RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    }
+
+    [GeneratedRegex(@"(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|\P{M})\p{M}*|\p{M}+")]
+    private static partial Regex CharacterWithMarks();
+
+    [GeneratedRegex(@"^[\p{L}\p{M}\p{N}_]")]
+    private static partial Regex StartsWithWordCharacter();
+
+    [GeneratedRegex(@"[\p{L}\p{M}\p{N}_]$")]
+    private static partial Regex EndsWithWordCharacter();
 
     /// <summary>Rounds to whole units, keeping the rectangle on the page, when the options ask for it.</summary>
     private PageRect Round(PageRect rect)

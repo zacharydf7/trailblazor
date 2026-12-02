@@ -66,6 +66,14 @@ internal interface IViewerBackend : IAsyncDisposable
     Task SelectRegionsAsync(IEnumerable<string> ids);
 
     Task<IReadOnlyList<string>> GetSelectedRegionIdsAsync(CancellationToken cancellationToken);
+
+    Task<PdfSearchResult> SearchAsync(string query, PdfSearchOptions? options, CancellationToken cancellationToken);
+
+    Task<PdfSearchResult> NextMatchAsync(CancellationToken cancellationToken);
+
+    Task<PdfSearchResult> PreviousMatchAsync(CancellationToken cancellationToken);
+
+    Task ClearSearchAsync();
 }
 
 /// <summary>Attaches a backend to a viewer once it has rendered.</summary>
@@ -197,6 +205,18 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
         await using var source = await data.OpenReadStreamAsync(MaximumSelectionSize, cancellationToken);
         return await JsonSerializer.DeserializeAsync<string[]>(source, cancellationToken: cancellationToken) ?? [];
     }
+
+    public Task<PdfSearchResult> SearchAsync(string query, PdfSearchOptions? options,
+        CancellationToken cancellationToken) =>
+        bridge.InvokeAsync<PdfSearchResult>("search", cancellationToken, query, options).AsTask();
+
+    public Task<PdfSearchResult> NextMatchAsync(CancellationToken cancellationToken) =>
+        bridge.InvokeAsync<PdfSearchResult>("nextMatch", cancellationToken, []).AsTask();
+
+    public Task<PdfSearchResult> PreviousMatchAsync(CancellationToken cancellationToken) =>
+        bridge.InvokeAsync<PdfSearchResult>("previousMatch", cancellationToken, []).AsTask();
+
+    public Task ClearSearchAsync() => SendAsync("clearSearch");
 
     /// <summary>
     /// The custom element destroys the document itself when it leaves the page, which also works if the circuit is

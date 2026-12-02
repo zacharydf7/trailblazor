@@ -185,6 +185,14 @@ public partial class TbPdfViewer
     /// </summary>
     [Parameter] public EventCallback<SelectionChangedArgs> OnSelectionChanged { get; set; }
 
+    /// <summary>
+    /// Raised when a search started with <see cref="PdfViewerController.SearchAsync"/> has found its matches, after each
+    /// move to the next or previous match, even when there's one match or none, and when the search ends, which a new
+    /// document also does. An ended search's result has
+    /// an empty <see cref="PdfSearchResult.Query"/>.
+    /// </summary>
+    [Parameter] public EventCallback<PdfSearchResult> OnSearchChanged { get; set; }
+
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
@@ -225,6 +233,7 @@ public partial class TbPdfViewer
         // its waiting commands run only after any new source has started opening, so they apply to that document.
         var next = _attachedController = ActiveController;
         next.SetState(previous.PageCount, previous.CurrentPage);
+        next.SetSearchResult(previous.SearchResult);
         previous.Detach(this);
         await SendChangesAsync(_backend);
         // If the viewer was disposed or swapped controllers again during the wait, this controller never takes over
@@ -232,6 +241,7 @@ public partial class TbPdfViewer
         if (_disposed || _attachedController != next)
         {
             next.SetState(0, 0);
+            next.SetSearchResult(null);
             return;
         }
         next.Attach(this, _backend);
@@ -307,6 +317,7 @@ public partial class TbPdfViewer
             // the browser's regions and selection, so whatever the list holds is sent again for the next document, and
             // so is the selected region.
             ActiveController.SetState(0, 0);
+            ActiveController.SetSearchResult(null);
             _knownRegions = [];
             _requestedSelectedId = null;
             _knownSelectedId = null;
@@ -464,6 +475,13 @@ public partial class TbPdfViewer
     {
         ActiveController.SetState(ActiveController.PageCount, args.Page);
         await OnPageChanged.InvokeAsync(args.Page);
+        StateHasChanged();
+    }
+
+    internal async Task HandleSearchChangedAsync(PdfSearchResult result)
+    {
+        ActiveController.SetSearchResult(result);
+        await OnSearchChanged.InvokeAsync(result);
         StateHasChanged();
     }
 

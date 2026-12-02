@@ -28,12 +28,15 @@ Trailblazor.PdfViewer.Testing.FakePdfViewer.Options.get -> Trailblazor.PdfViewer
 Trailblazor.PdfViewer.Testing.FakePdfViewer.PageCount.get -> int
 Trailblazor.PdfViewer.Testing.FakePdfViewer.PageHeight.get -> double
 Trailblazor.PdfViewer.Testing.FakePdfViewer.PageHeight.set -> void
+Trailblazor.PdfViewer.Testing.FakePdfViewer.PageText.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.PageText.set -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.PageWidth.get -> double
 Trailblazor.PdfViewer.Testing.FakePdfViewer.PageWidth.set -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Pages.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.Testing.FakePdfPage!>!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.ReadOnly.get -> bool
 Trailblazor.PdfViewer.Testing.FakePdfViewer.Regions.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfRegion!>!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.ReportErrorAsync(Trailblazor.PdfViewer.PdfErrorCode code = Trailblazor.PdfViewer.PdfErrorCode.Render, string! message = "The page couldn't be painted.") -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.SearchResult.get -> Trailblazor.PdfViewer.PdfSearchResult?
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SelectedRegionIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SettleAsync() -> System.Threading.Tasks.Task!
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateClickAsync(string? id) -> System.Threading.Tasks.Task!

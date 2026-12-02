@@ -35,6 +35,18 @@
                     @onclick="@(() => _controller.AnnounceAsync("Sample announcement"))">
                 Announce
             </button>
+            <button type="button" data-testid="search-sample" @onclick="@(() => _controller.SearchAsync("sample"))">
+                Search for sample
+            </button>
+            <button type="button" data-testid="next-match" @onclick="() => _controller.NextMatchAsync()">
+                Next match
+            </button>
+            <button type="button" data-testid="previous-match" @onclick="() => _controller.PreviousMatchAsync()">
+                Previous match
+            </button>
+            <button type="button" data-testid="clear-search" @onclick="_controller.ClearSearchAsync">
+                Clear search
+            </button>
         </div>
 
         @if (_deleteRequest is not null)
@@ -83,6 +95,8 @@
             <dd data-testid="document-bytes">@_documentBytes</dd>
             <dt>Page shown after turning</dt>
             <dd data-testid="shown-page">@_shownPage</dd>
+            <dt>Search</dt>
+            <dd data-testid="search-result">@_searchResult</dd>
         </dl>
     </aside>
 
@@ -95,7 +109,7 @@
                    OnSelectionChanged="ShowSelectedIds" OnRegionDrawn="DrawnRegionHandler"
                    OnDeleteRequested="DeleteRequestHandler" ReadOnly="_readOnly"
                    KeyboardScope="@(KeyboardScope ? _panel : null)"
-                   OnError="error => _lastError = error.Code.ToString()" />
+                   OnSearchChanged="ShowSearchResult" OnError="error => _lastError = error.Code.ToString()" />
     </main>
 </div>
 
@@ -121,6 +135,7 @@
     private int _loadCount;
     private long _documentBytes;
     private string _shownPage = "";
+    private string _searchResult = "none";
     private int _nextRegion = 1;
     private bool _readOnly;
     private string? _deleteRequest;
@@ -260,6 +275,10 @@
         _regions.RemoveAll(region => region.Id == _deleteRequest);
         _deleteRequest = null;
     }
+
+    private void ShowSearchResult(PdfSearchResult result) => _searchResult = result.Query == ""
+        ? "none"
+        : $"{result.Index} of {result.Total} on page {result.Page}";
 
     private void UseBorderHitArea() => _options = _options with { RegionHitArea = PdfRegionHitArea.Border };
 

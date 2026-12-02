@@ -5,6 +5,7 @@ import type { PageGeometry, Rotation, Size } from "./geometry.js";
 import { displaySize } from "./geometry.js";
 import type { RegionStore } from "./region-store.js";
 import { RegionView } from "./region-view.js";
+import type { PageMatch } from "./search.js";
 import type { ToolPresentation } from "./tool.js";
 
 const maximumPixels = maximumCanvasPixels();
@@ -60,6 +61,10 @@ export class PageView {
   #textReady = false;
   #pageState: PageState | undefined;
   #textState: TextState | undefined;
+  /** The search matches on this page, which are highlighted once its text is ready. */
+  #matches: readonly PageMatch[] = [];
+  /** The text layer's elements that hold highlights. */
+  readonly #highlighted = new Set<HTMLElement>();
 
   /**
    * Fills the page's element, which stays in place once the view is disposed. Regions that aren't tied to a page show
@@ -191,6 +196,22 @@ export class PageView {
     }
   }
 
+  /** Resolves once the text layer is ready, or once laying it out has failed or been canceled. */
+  async whenTextSettled(): Promise<void> {
+    await this.#textRender?.done.catch(() => {});
+  }
+
+  /** Highlights a search's matches on this page, replacing any highlighted before. */
+  showMatches(matches: readonly PageMatch[]): void {
+    if (matches.length === 0 && this.#matches.length === 0) {
+      return;
+    }
+    this.#matches = matches;
+    if (this.#textReady) {
+      this.#highlight();
+    }
+  }
+
   /** Marks the page as failed to paint, dropping any canvas being painted, and reports the error. */
   failPaint(error: unknown): void {
     this.#cancelCanvasRender();
@@ -233,6 +254,7 @@ export class PageView {
       if (render === this.#textRender) {
         this.regions.element.before(container);
         this.#textReady = true;
+        this.#highlight();
         this.#setTextState("ready");
         // The page may have been shown at another zoom while its text was laid out.
         const { scale: shownScale, viewRotation: shownRotation } = this.#display ?? { scale, viewRotation };
@@ -246,6 +268,55 @@ export class PageView {
         this.#listener.onRenderError(error);
       }
     });
+  }
+
+  /**
+   * Wraps each part of a match in a mark inside its run's element. The marks are inline, so they move with the text
+   * at any zoom or rotation.
+   */
+  #highlight(): void {
+    for (const element of this.#highlighted) {
+      // Setting the text it already has puts back a single text node.
+      element.textContent = element.textContent;
+    }
+    this.#highlighted.clear();
+    const elements = this.#textRender!.runElements;
+    const partsByRun = new Map<number, { start: number; end: number; match: PageMatch }[]>();
+    for (const match of this.#matches) {
+      for (const { run, start, end } of match.parts) {
+        const parts = partsByRun.get(run) ?? [];
+        parts.push({ start, end, match });
+        partsByRun.set(run, parts);
+      }
+    }
+    for (const [run, parts] of partsByRun) {
+      const element = elements[run];
+      if (element === undefined) {
+        continue;
+      }
+      const text = element.textContent ?? "";
+      const nodes: (Node | string)[] = [];
+      let at = 0;
+      for (const { start, end, match } of parts.sort((first, second) => first.start - second.start)) {
+        // Two matches can end in one ligature, and its characters are highlighted only once.
+        if (end <= at) {
+          continue;
+        }
+        nodes.push(text.slice(at, start));
+        const mark = document.createElement("mark");
+        mark.className = "tb-pdf-match";
+        mark.dataset.matchIndex = String(match.index);
+        if (match.current) {
+          mark.dataset.current = "true";
+        }
+        mark.textContent = text.slice(Math.max(start, at), end);
+        nodes.push(mark);
+        at = end;
+      }
+      nodes.push(text.slice(at));
+      element.replaceChildren(...nodes.filter((node) => node !== ""));
+      this.#highlighted.add(element);
+    }
   }
 
   #setPageState(state: PageState): void {

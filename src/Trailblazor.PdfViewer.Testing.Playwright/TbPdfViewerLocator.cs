@@ -49,6 +49,14 @@ public sealed class TbPdfViewerLocator
     public ILocator Selected => Host.Locator("[data-region-id][aria-selected=\"true\"]");
 
     /// <summary>
+    /// The highlights of the search's matches on the mounted pages. A match that spans runs of text has one for each.
+    /// </summary>
+    public ILocator Matches => Host.Locator("[data-match-index]");
+
+    /// <summary>The highlights of the current match, while its page is mounted.</summary>
+    public ILocator CurrentMatch => Host.Locator("[data-match-index][data-current]");
+
+    /// <summary>
     /// Waits until the document is open and a page is rendered with its text ready: the given page, or else whichever
     /// page is current once the document is open. Right after choosing a new document, the old one still counts as
     /// open until the new one starts loading, so first wait on something only the new document has, such as its
@@ -87,6 +95,38 @@ public sealed class TbPdfViewerLocator
         await action();
         await Expect(Host).Not.ToHaveAttributeAsync("data-last-change", before.ToString(CultureInfo.InvariantCulture));
         return await LastChangeAsync();
+    }
+
+    /// <summary>
+    /// Runs an action that searches or moves between matches, such as a click on the application's find button, and
+    /// waits until the viewer has reported the outcome. Returns where the search then stands, or null when there's none.
+    /// </summary>
+    public async Task<PdfSearchResult?> RunAndWaitForSearchAsync(Func<Task> action)
+    {
+        var before = await Host.GetAttributeAsync("data-search-changes");
+        await action();
+        await Expect(Host).Not.ToHaveAttributeAsync("data-search-changes", before ?? "0");
+        return await SearchResultAsync();
+    }
+
+    /// <summary>
+    /// Where the search stands, or null when there's no search. Waits first until no search is still reading the pages,
+    /// but not for a search that hasn't reached the browser yet: start one with
+    /// <see cref="RunAndWaitForSearchAsync"/> to wait for it.
+    /// </summary>
+    public async Task<PdfSearchResult?> SearchResultAsync()
+    {
+        await Expect(Host).Not.ToHaveAttributeAsync("data-search-state", "pending");
+        var values = await Host.EvaluateAsync<JsonElement?>(
+            "host => host.searchResult && [host.searchResult.query, host.searchResult.index, host.searchResult.total, " +
+            "host.searchResult.page]");
+        if (values is not { ValueKind: JsonValueKind.Array } result)
+        {
+            return null;
+        }
+        var page = result[3];
+        return new PdfSearchResult(result[0].GetString()!, result[1].GetInt32(), result[2].GetInt32(),
+            page.ValueKind == JsonValueKind.Null ? null : page.GetInt32());
     }
 
     /// <summary>The region's rectangle, read from the page without rounding or culture-dependent parsing.</summary>

@@ -29,6 +29,9 @@ internal sealed class ViewerNotifications(TbPdfViewer viewer)
     [JSInvokable]
     public Task NotifyDeleteRequested(DeleteRequestedArgs args) => viewer.HandleDeleteRequestedAsync(args);
 
+    [JSInvokable]
+    public Task NotifySearchChanged(PdfSearchResult result) => viewer.HandleSearchChangedAsync(result);
+
     /// <summary>
     /// Runs work on the viewer's renderer, where notifications from the browser arrive. A backend in .NET, such as a
     /// test's fake, sends its notifications through this instead of interop.
