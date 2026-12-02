@@ -82,6 +82,13 @@ export interface EnginePage {
   release(): void;
 }
 
+/** An entry in a document's outline, its table of contents: a title, the page it goes to if any, and its entries. */
+export interface OutlineItem {
+  title: string;
+  page: number | null;
+  items: OutlineItem[];
+}
+
 export interface EngineDocument {
   readonly pageCount: number;
   /** Each page's label in page order, or null if the document defines none. */
@@ -94,6 +101,8 @@ export interface EngineDocument {
   getPage(pageNumber: number): Promise<EnginePage>;
   /** The original document's bytes. For a URL source, this fetches whatever hasn't been fetched yet. */
   getData(): Promise<Uint8Array>;
+  /** The document's outline, empty if it has none. An entry whose destination isn't a page has a null page. */
+  getOutline(): Promise<OutlineItem[]>;
   destroy(): Promise<void>;
 }
 
@@ -196,6 +205,19 @@ export async function openDocument(source: DocumentSource, askPassword?: Passwor
         (destination) => pageOf(document, destination), document.numPages);
     },
     getData: () => document.getData(),
+    async getOutline() {
+      type Entry = { title: string; dest: unknown; items: Entry[] };
+      const pageFor = async (destination: unknown) => {
+        const page = destination === null || destination === undefined ? null : await pageOf(document, destination);
+        return page !== null && page >= 1 && page <= document.numPages ? page : null;
+      };
+      const read = (entries: Entry[]): Promise<OutlineItem[]> => Promise.all(entries.map(async (entry) => ({
+        title: entry.title,
+        page: await pageFor(entry.dest),
+        items: await read(entry.items),
+      })));
+      return read((await document.getOutline() ?? []) as Entry[]);
+    },
     destroy: () => task.destroy(),
   };
 }

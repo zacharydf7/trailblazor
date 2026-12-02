@@ -1129,6 +1129,18 @@ public static class TbStrings
     /// <summary>"Go to page {0}": names a link in a PDF to another of its pages; {0} is the page's number.</summary>
     public const string PdfViewerPageLink = "PdfViewer.PageLink";
 
+    /// <summary>"Pages and outline": names a PDF viewer's side panel and the toolbar button that shows it.</summary>
+    public const string PdfViewerSidePanel = "PdfViewer.SidePanel";
+
+    /// <summary>"Pages": names a PDF viewer's tab of page thumbnails.</summary>
+    public const string PdfViewerPages = "PdfViewer.Pages";
+
+    /// <summary>"Outline": names a PDF viewer's tab with the document's outline.</summary>
+    public const string PdfViewerOutline = "PdfViewer.Outline";
+
+    /// <summary>"This document has no outline.": says a PDF viewer's document has no outline to show.</summary>
+    public const string PdfViewerNoOutline = "PdfViewer.NoOutline";
+
     /// <summary>"Match": names a query builder group's list that picks whether an item must meet all of its conditions or any of them.</summary>
     public const string QueryBuilderMatch = "QueryBuilder.Match";
 
@@ -2999,6 +3011,10 @@ public static class TbStrings
         [PdfViewerPasswordSubmit] = "Open",
         [PdfViewerLink] = "Link to {0}",
         [PdfViewerPageLink] = "Go to page {0}",
+        [PdfViewerSidePanel] = "Pages and outline",
+        [PdfViewerPages] = "Pages",
+        [PdfViewerOutline] = "Outline",
+        [PdfViewerNoOutline] = "This document has no outline.",
         [RangeSliderStart] = "Minimum",
         [RangeSliderEnd] = "Maximum",
         [RatingStar] = "1 star",

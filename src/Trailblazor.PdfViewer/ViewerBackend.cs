@@ -53,6 +53,8 @@ internal interface IViewerBackend : IAsyncDisposable
     Task AnnounceAsync(string message);
 
     Task<PageInfo> GetPageInfoAsync(int page, CancellationToken cancellationToken);
+    Task<IReadOnlyList<PdfOutlineItem>> GetOutlineAsync(CancellationToken cancellationToken);
+    Task<string> GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken);
 
     Task SetToolAsync(PdfTool tool, PdfDrawDefaults? drawDefaults);
 
@@ -195,6 +197,12 @@ internal sealed class JsViewerBackend(IJSObjectReference module, IJSObjectRefere
 
     public Task<PageInfo> GetPageInfoAsync(int page, CancellationToken cancellationToken) =>
         bridge.InvokeAsync<PageInfo>("getPageInfo", cancellationToken, page).AsTask();
+
+    public Task<IReadOnlyList<PdfOutlineItem>> GetOutlineAsync(CancellationToken cancellationToken) =>
+        bridge.InvokeAsync<IReadOnlyList<PdfOutlineItem>>("getOutline", cancellationToken).AsTask();
+
+    public Task<string> GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken) =>
+        bridge.InvokeAsync<string>("thumbnail", cancellationToken, page, width).AsTask();
 
     public Task SetToolAsync(PdfTool tool, PdfDrawDefaults? drawDefaults) =>
         SendAsync("setTool", tool, drawDefaults);

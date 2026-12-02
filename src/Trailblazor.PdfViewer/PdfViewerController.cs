@@ -144,6 +144,24 @@ public sealed class PdfViewerController
         RunAsync(backend => backend.GetPageInfoAsync(page, cancellationToken), cancellationToken);
 
     /// <summary>
+    /// The open document's outline, its table of contents, which is empty if the document has none. It waits for a
+    /// document being opened, and the task fails, rather than reporting through <see cref="TbPdfViewer.OnError"/>, if the
+    /// outline can't be read.
+    /// </summary>
+    public Task<IReadOnlyList<PdfOutlineItem>> GetOutlineAsync(CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.GetOutlineAsync(cancellationToken), cancellationToken);
+
+    /// <summary>
+    /// The address of an image of page <paramref name="page"/>, counting from 1, <paramref name="width"/> CSS pixels wide,
+    /// for an <c>img</c>. The browser draws it and keeps it until the document closes, so no image crosses a Blazor
+    /// Server circuit. It shows the page as the document has it, without the viewing rotation. It waits for a document
+    /// being opened, and the task fails, rather than reporting through <see cref="TbPdfViewer.OnError"/>, for a page the
+    /// document doesn't have.
+    /// </summary>
+    public Task<string> GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken = default) =>
+        RunAsync(backend => backend.GetThumbnailUrlAsync(page, width, cancellationToken), cancellationToken);
+
+    /// <summary>
     /// Chooses what the pointer does: <see cref="PdfTool.Select"/>, <see cref="PdfTool.DrawRectangle"/> or
     /// <see cref="PdfTool.None"/>. With the draw tool, <paramref name="drawDefaults"/> gives the regions the user draws
     /// their kind, label and style.

@@ -9930,3 +9930,7 @@ const Trailblazor.TbStrings.PdfViewerPasswordIncorrect = "PdfViewer.PasswordInco
 const Trailblazor.TbStrings.PdfViewerPasswordSubmit = "PdfViewer.PasswordSubmit" -> string!
 const Trailblazor.TbStrings.PdfViewerLink = "PdfViewer.Link" -> string!
 const Trailblazor.TbStrings.PdfViewerPageLink = "PdfViewer.PageLink" -> string!
+const Trailblazor.TbStrings.PdfViewerSidePanel = "PdfViewer.SidePanel" -> string!
+const Trailblazor.TbStrings.PdfViewerPages = "PdfViewer.Pages" -> string!
+const Trailblazor.TbStrings.PdfViewerOutline = "PdfViewer.Outline" -> string!
+const Trailblazor.TbStrings.PdfViewerNoOutline = "PdfViewer.NoOutline" -> string!

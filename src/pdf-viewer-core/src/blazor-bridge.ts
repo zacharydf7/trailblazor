@@ -1,4 +1,4 @@
-import type { DocumentSource } from "./engine.js";
+import type { DocumentSource, OutlineItem } from "./engine.js";
 import type { RegionDrawn, PageInfo, TbPdfEventMap } from "./events.js";
 import { errorMessage } from "./events.js";
 import type { ChangeOrigin, RegionBatch, RegionUpdate, PageRegion } from "./region-store.js";
@@ -153,6 +153,8 @@ export class ViewerBridge {
 
   /** Returned to .NET as a stream, which arrives in chunks and so isn't limited by the hub's message size. */
   getDocumentData = (): Promise<Uint8Array> => this.#host.getDocumentData();
+  getOutline = (): Promise<OutlineItem[]> => this.#host.getOutline();
+  thumbnail = (page: number, width: number): Promise<string> => this.#host.thumbnail(page, width);
 
   close = (): void => this.#run(this.#host.close());
   /** Resolves once the page is shown, or the turn has failed or been replaced by another, so .NET can await it. */

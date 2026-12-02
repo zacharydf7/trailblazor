@@ -1163,6 +1163,18 @@
   <data name="PdfViewer.PageLink" xml:space="preserve">
     <value>Przejdź do strony {0}</value>
   </data>
+  <data name="PdfViewer.SidePanel" xml:space="preserve">
+    <value>Strony i konspekt</value>
+  </data>
+  <data name="PdfViewer.Pages" xml:space="preserve">
+    <value>Strony</value>
+  </data>
+  <data name="PdfViewer.Outline" xml:space="preserve">
+    <value>Konspekt</value>
+  </data>
+  <data name="PdfViewer.NoOutline" xml:space="preserve">
+    <value>Ten dokument nie ma konspektu.</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Dopasowanie</value>
   </data>

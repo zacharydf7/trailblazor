@@ -1037,6 +1037,18 @@
   <data name="PdfViewer.PageLink" xml:space="preserve">
     <value>Zu Seite {0}</value>
   </data>
+  <data name="PdfViewer.SidePanel" xml:space="preserve">
+    <value>Seiten und Gliederung</value>
+  </data>
+  <data name="PdfViewer.Pages" xml:space="preserve">
+    <value>Seiten</value>
+  </data>
+  <data name="PdfViewer.Outline" xml:space="preserve">
+    <value>Gliederung</value>
+  </data>
+  <data name="PdfViewer.NoOutline" xml:space="preserve">
+    <value>Dieses Dokument hat keine Gliederung.</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Übereinstimmung</value>
   </data>

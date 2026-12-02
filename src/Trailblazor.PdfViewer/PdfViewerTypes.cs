@@ -524,6 +524,12 @@ public sealed record DeleteRequestedArgs(PdfRegion Region);
 /// </summary>
 public sealed record SelectionChangedArgs(long Sequence, ChangeOrigin Origin, string? PrimaryId, int Count);
 
+/// <summary>An entry in a document's outline, its table of contents.</summary>
+/// <param name="Title">The entry's title.</param>
+/// <param name="Page">The page it goes to, or null for one that goes elsewhere, such as a web address.</param>
+/// <param name="Items">The entries nested under it, in order.</param>
+public sealed record PdfOutlineItem(string Title, int? Page, IReadOnlyList<PdfOutlineItem> Items);
+
 /// <summary>A document needs a password to open, and the viewer waits for one.</summary>
 /// <param name="Incorrect">Whether the password tried last was wrong.</param>
 public sealed record PasswordRequiredArgs(bool Incorrect);

@@ -1100,6 +1100,18 @@
   <data name="PdfViewer.PageLink" xml:space="preserve">
     <value>Vai alla pagina {0}</value>
   </data>
+  <data name="PdfViewer.SidePanel" xml:space="preserve">
+    <value>Pagine e struttura</value>
+  </data>
+  <data name="PdfViewer.Pages" xml:space="preserve">
+    <value>Pagine</value>
+  </data>
+  <data name="PdfViewer.Outline" xml:space="preserve">
+    <value>Struttura</value>
+  </data>
+  <data name="PdfViewer.NoOutline" xml:space="preserve">
+    <value>Questo documento non ha una struttura.</value>
+  </data>
   <data name="QueryBuilder.Match" xml:space="preserve">
     <value>Corrispondenza</value>
   </data>

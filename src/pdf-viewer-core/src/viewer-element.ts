@@ -1,7 +1,7 @@
 import type { BudgetedPage } from "./canvas-budget.js";
-import { pagesToEvict } from "./canvas-budget.js";
+import { maximumCanvasPixels, pagesToEvict } from "./canvas-budget.js";
 import { DocumentSession } from "./document-session.js";
-import type { DocumentSource, EngineDocument, EnginePage, PasswordProvider } from "./engine.js";
+import type { DocumentSource, EngineDocument, EnginePage, OutlineItem, PasswordProvider } from "./engine.js";
 import { DocumentError, openDocument } from "./engine.js";
 import type { PageInfo, TbPdfEventMap } from "./events.js";
 import { errorMessage } from "./events.js";
@@ -112,6 +112,8 @@ export class PdfViewerElement extends HTMLElement {
   #passwordProvider: PasswordProvider | undefined;
   /** Gives up a password question that's waiting, when its document is replaced or closed. */
   #cancelPassword: (() => void) | undefined;
+  /** Each thumbnail drawn for the open document, by page and width. */
+  readonly #thumbnails = new Map<string, Promise<string>>();
   /** The print being prepared, which a second print call waits for instead of starting another. */
   #printing: Promise<void> | undefined;
   /** Stops the print being prepared, when its document closes. */
@@ -540,6 +542,39 @@ export class PdfViewerElement extends HTMLElement {
   /** The original document's bytes. For a URL source, this fetches whatever hasn't been fetched yet. */
   async getDocumentData(): Promise<Uint8Array> {
     return (await this.#requireSession()).getData();
+  }
+
+  /** The document's outline, its table of contents, empty if it has none. */
+  async getOutline(): Promise<OutlineItem[]> {
+    return (await this.#requireSession()).getOutline();
+  }
+
+  /**
+   * An image of a page, `width` CSS pixels wide, as an object URL that stays valid until the document closes. It shows
+   * the page as the document has it, without the viewing rotation or one set for the page, so it stays right as either
+   * changes. Each page is drawn once at each width.
+   */
+  async thumbnail(pageNumber: number, width: number): Promise<string> {
+    const session = await this.#requireSession();
+    if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > session.pageCount) {
+      throw new RangeError(`There's no page ${pageNumber}: pages run from 1 to ${session.pageCount}.`);
+    }
+    if (!(width > 0)) {
+      throw new RangeError(`A thumbnail's width must be more than 0, not ${width}.`);
+    }
+    const key = `${pageNumber} ${width}`;
+    let thumbnail = this.#thumbnails.get(key);
+    if (thumbnail === undefined) {
+      thumbnail = drawThumbnail(session, pageNumber, width, this.#options.hideFormFields);
+      this.#thumbnails.set(key, thumbnail);
+      // A failure isn't kept, so asking again tries again.
+      thumbnail.catch(() => {
+        if (this.#thumbnails.get(key) === thumbnail) {
+          this.#thumbnails.delete(key);
+        }
+      });
+    }
+    return thumbnail;
   }
 
   /**
@@ -1544,6 +1579,10 @@ export class PdfViewerElement extends HTMLElement {
     this.#clearPages();
     this.#store.clear("api");
     this.#printStop?.abort();
+    for (const thumbnail of this.#thumbnails.values()) {
+      thumbnail.then(URL.revokeObjectURL, () => {});
+    }
+    this.#thumbnails.clear();
     const closing = this.#session;
     this.#session = undefined;
     this.#scale = undefined;
@@ -1636,4 +1675,25 @@ function nameOf(source: DocumentSource): string {
     // A URL that doesn't parse, or has a malformed escape, keeps the default name; opening it reports the problem.
   }
   return name === "" ? "document.pdf" : /\.pdf$/i.test(name) ? name : `${name}.pdf`;
+}
+
+/** Draws a page at a width, sharp at the screen's pixel ratio, and returns it as an object URL. */
+async function drawThumbnail(session: DocumentSession, pageNumber: number, width: number, hideFormFields: boolean,
+): Promise<string> {
+  const page = await session.getPage(pageNumber);
+  const canvas = document.createElement("canvas");
+  try {
+    // The page's own rotation only: neither the viewing rotation nor one set for this page alone.
+    const scale = width / page.cssSize(1, 0).width;
+    await page.renderCanvas(canvas, scale, 0, { maximumPixels: maximumCanvasPixels(), hideFormFields }).done;
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
+    if (blob === null) {
+      throw new Error(`The browser couldn't make an image of page ${pageNumber}.`);
+    }
+    return URL.createObjectURL(blob);
+  } finally {
+    page.release();
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }

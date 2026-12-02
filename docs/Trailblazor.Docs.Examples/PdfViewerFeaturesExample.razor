@@ -5,13 +5,15 @@
         <TbSwitch Label="Open a PDF" @bind-Value="_open" />
         <TbSwitch Label="Download" @bind-Value="_download" />
         <TbSwitch Label="Print" @bind-Value="_print" />
+        <TbSwitch Label="Pages and outline" @bind-Value="_sidePanel" />
     </TbStack>
     <TbPdfViewer Source="ExampleDocuments.TrailGuide" ShowOpen="_open" ShowDownload="_download" ShowPrint="_print"
-                 style="height: 480px" />
+                 ShowSidePanel="_sidePanel" style="height: 480px" />
 </TbStack>
 
 @code {
     private bool _open = true;
     private bool _download = true;
     private bool _print = true;
+    private bool _sidePanel = true;
 }

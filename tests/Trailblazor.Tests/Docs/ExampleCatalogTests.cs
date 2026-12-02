@@ -459,7 +459,8 @@ public partial class ExampleCatalogTests
                 .ToHashSet());
         // The PDF viewer is a side package, with its component's files at its root.
         var viewer = Path.Combine(Repository.Root, "src", "Trailblazor.PdfViewer");
-        parts["PdfViewer"] = Directory.EnumerateFiles(viewer, "*.razor")
+        parts["PdfViewer"] = Directory.EnumerateFiles(viewer)
+            .Where(file => file.EndsWith(".razor") || file.EndsWith(".cs"))
             .SelectMany(file => part.Matches(comments.Replace(File.ReadAllText(file), "")))
             .Select(match => match.Groups.Values.Skip(1).First(group => group.Success).Value).ToHashSet();
         return parts;

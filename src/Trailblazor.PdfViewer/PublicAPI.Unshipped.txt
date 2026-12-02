@@ -597,3 +597,35 @@ Trailblazor.PdfViewer.PdfViewerLabels.Link.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.Link.init -> void
 Trailblazor.PdfViewer.PdfViewerLabels.PageLink.get -> string?
 Trailblazor.PdfViewer.PdfViewerLabels.PageLink.init -> void
+Trailblazor.PdfViewer.PdfOutlineItem
+Trailblazor.PdfViewer.PdfOutlineItem.Items.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfOutlineItem!>!
+Trailblazor.PdfViewer.PdfOutlineItem.Items.init -> void
+Trailblazor.PdfViewer.PdfOutlineItem.Page.get -> int?
+Trailblazor.PdfViewer.PdfOutlineItem.Page.init -> void
+Trailblazor.PdfViewer.PdfOutlineItem.PdfOutlineItem(string! Title, int? Page, System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfOutlineItem!>! Items) -> void
+Trailblazor.PdfViewer.PdfOutlineItem.Title.get -> string!
+Trailblazor.PdfViewer.PdfOutlineItem.Title.init -> void
+Trailblazor.PdfViewer.PdfViewerController.GetOutlineAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfOutlineItem!>!>!
+Trailblazor.PdfViewer.PdfViewerController.GetThumbnailUrlAsync(int page, int width, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Trailblazor.PdfViewer.PdfViewerLabels.NoOutline.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.NoOutline.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Outline.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Outline.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.Pages.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.Pages.init -> void
+Trailblazor.PdfViewer.PdfViewerLabels.SidePanel.get -> string?
+Trailblazor.PdfViewer.PdfViewerLabels.SidePanel.init -> void
+Trailblazor.PdfViewer.TbPdfViewer.ShowSidePanel.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.ShowSidePanel.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.SidePanelOpen.get -> bool
+Trailblazor.PdfViewer.TbPdfViewer.SidePanelOpen.set -> void
+Trailblazor.PdfViewer.TbPdfViewer.SidePanelOpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Trailblazor.PdfViewer.TbPdfViewer.SidePanelOpenChanged.set -> void
+Trailblazor.PdfViewer.PdfOutlineItem.<Clone>$() -> Trailblazor.PdfViewer.PdfOutlineItem!
+Trailblazor.PdfViewer.PdfOutlineItem.Deconstruct(out string! Title, out int? Page, out System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfOutlineItem!>! Items) -> void
+Trailblazor.PdfViewer.PdfOutlineItem.Equals(Trailblazor.PdfViewer.PdfOutlineItem? other) -> bool
+override Trailblazor.PdfViewer.PdfOutlineItem.Equals(object? obj) -> bool
+override Trailblazor.PdfViewer.PdfOutlineItem.GetHashCode() -> int
+override Trailblazor.PdfViewer.PdfOutlineItem.ToString() -> string!
+static Trailblazor.PdfViewer.PdfOutlineItem.operator !=(Trailblazor.PdfViewer.PdfOutlineItem? left, Trailblazor.PdfViewer.PdfOutlineItem? right) -> bool
+static Trailblazor.PdfViewer.PdfOutlineItem.operator ==(Trailblazor.PdfViewer.PdfOutlineItem? left, Trailblazor.PdfViewer.PdfOutlineItem? right) -> bool

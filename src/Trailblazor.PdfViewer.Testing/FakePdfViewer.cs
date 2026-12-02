@@ -124,6 +124,12 @@ public sealed partial class FakePdfViewer : IViewerBackend
     /// </summary>
     public double FitZoom { get; set; } = 1;
 
+    /// <summary>
+    /// The outline <see cref="PdfViewerController.GetOutlineAsync"/> gives while a document is open, empty unless a test
+    /// sets one.
+    /// </summary>
+    public IReadOnlyList<PdfOutlineItem> Outline { get; set; } = [];
+
     /// <summary>The size of every page, in the coordinates regions use. US Letter unless a test sets another.</summary>
     public double PageWidth { get; set; } = 612;
 
@@ -592,6 +598,25 @@ public sealed partial class FakePdfViewer : IViewerBackend
                 await TurnToAsync(notifications, page, cancellationToken);
             }
         });
+
+    async Task<IReadOnlyList<PdfOutlineItem>> IViewerBackend.GetOutlineAsync(CancellationToken cancellationToken)
+    {
+        await CommandAsync(nameof(PdfViewerController.GetOutlineAsync), [], _ => WaitForDocumentAsync(cancellationToken));
+        return Outline;
+    }
+
+    async Task<string> IViewerBackend.GetThumbnailUrlAsync(int page, int width, CancellationToken cancellationToken)
+    {
+        await CommandAsync(nameof(PdfViewerController.GetThumbnailUrlAsync), [page, width], async _ =>
+        {
+            await WaitForDocumentAsync(cancellationToken);
+            if (page < 1 || page > PageCount)
+            {
+                throw new JSException($"There's no page {page}: pages run from 1 to {PageCount}.");
+            }
+        });
+        return $"fake-thumbnail:{page}:{width}";
+    }
 
     async Task<PageInfo> IViewerBackend.GetPageInfoAsync(int page, CancellationToken cancellationToken)
     {

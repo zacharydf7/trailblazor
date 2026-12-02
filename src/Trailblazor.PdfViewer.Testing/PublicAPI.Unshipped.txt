@@ -77,3 +77,5 @@ Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulateWheelZoomAsync() -> System.T
 Trailblazor.PdfViewer.Testing.FakePdfViewer.FitZoom.get -> double
 Trailblazor.PdfViewer.Testing.FakePdfViewer.FitZoom.set -> void
 Trailblazor.PdfViewer.Testing.FakePdfViewer.SimulatePasswordRequiredAsync(bool incorrect = false) -> System.Threading.Tasks.Task!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Outline.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.PdfViewer.PdfOutlineItem!>!
+Trailblazor.PdfViewer.Testing.FakePdfViewer.Outline.set -> void

@@ -34,6 +34,8 @@ const fixtures = {
   // four that go nowhere (a page past the end, a missing name, a script and a font), the last page by a named action,
   // and the page before the first, which isn't there. pdf.js draws no ink for a link.
   links: { links: true, pages: [page(letter), page(letter)] },
+  // An outline: Chapter 1 (page 1) with Section 1.1 (page 2), Chapter 2 (page 3), and Trail map, a web address.
+  outline: { outline: true, pages: [page(letter), page(letter), page(letter)] },
   // Long enough for pdf.js to use range requests, and with filler so that loading one page fetches little of it.
   "range-large": Array.from({ length: 40 }, () => page(letter, { filler: 12_000 })),
   // Long enough that the continuous layout can mount only a few of its pages, and a canvas budget has to give some up.
@@ -124,7 +126,7 @@ const fonts = {
   },
 };
 
-function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageLabels, links }) {
+function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageLabels, links, outline }) {
   const objects = [];
   const encryption = ownerPassword === undefined ? undefined : standardEncryption(ownerPassword, userPassword);
   const add = (body) => objects.push(body) && objects.length;
@@ -174,9 +176,22 @@ function buildPdf({ pages, font = "standard", ownerPassword, userPassword, pageL
   const encryptId = encryption && add(encryption.dictionary);
   const acroForm = annotationsOnPage ? ` /AcroForm << /Fields [${firstAnnotationId} 0 R] >>` : "";
   const names = links ? ` /Names << /Dests << /Names [(first) [${pageIds[0]} 0 R /Fit]] >> >>` : "";
+  let outlines = "";
+  if (outline) {
+    const [root, chapter1, section, chapter2, map] = [add(""), add(""), add(""), add(""), add("")];
+    add.set(root, `<< /Type /Outlines /First ${chapter1} 0 R /Last ${map} 0 R /Count 4 >>`);
+    add.set(chapter1, `<< /Title (Chapter 1) /Parent ${root} 0 R /Next ${chapter2} 0 R /First ${section} 0 R `
+      + `/Last ${section} 0 R /Count 1 /Dest [${pageIds[0]} 0 R /Fit] >>`);
+    add.set(section, `<< /Title (Section 1.1) /Parent ${chapter1} 0 R /Dest [${pageIds[1]} 0 R /Fit] >>`);
+    add.set(chapter2, `<< /Title (Chapter 2) /Parent ${root} 0 R /Prev ${chapter1} 0 R /Next ${map} 0 R `
+      + `/Dest [${pageIds[2]} 0 R /Fit] >>`);
+    add.set(map, `<< /Title (Trail map) /Parent ${root} 0 R /Prev ${chapter2} 0 R `
+      + `/A << /S /URI /URI (https://example.com/map) >> >>`);
+    outlines = ` /Outlines ${root} 0 R`;
+  }
   // One numbering style for the whole document, starting at its first page.
   const labels = pageLabels ? ` /PageLabels << /Nums [0 << /S ${pageLabels} >>] >>` : "";
-  objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R${acroForm}${labels}${names} >>`;
+  objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R${acroForm}${labels}${names}${outlines} >>`;
   objects[pagesId - 1] = `<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] >>`;
 
   let output = "%PDF-1.7\n";

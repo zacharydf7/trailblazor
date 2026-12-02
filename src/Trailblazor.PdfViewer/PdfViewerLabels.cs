@@ -139,6 +139,22 @@ public sealed record PdfViewerLabels
     /// <summary>Names a link in the document to another of its pages, such as "Go to page {0}": {0} is the page's
     /// number. Leave it null for the app's text for <see cref="TbStrings.PdfViewerPageLink"/>.</summary>
     public string? PageLink { get; init; }
+
+    /// <summary>Names the side panel and the toolbar button that shows it. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerSidePanel"/>.</summary>
+    public string? SidePanel { get; init; }
+
+    /// <summary>Names the side panel's tab of page thumbnails. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerPages"/>.</summary>
+    public string? Pages { get; init; }
+
+    /// <summary>Names the side panel's tab with the document's outline. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerOutline"/>.</summary>
+    public string? Outline { get; init; }
+
+    /// <summary>Says the document has no outline. Leave it null for the app's text for
+    /// <see cref="TbStrings.PdfViewerNoOutline"/>.</summary>
+    public string? NoOutline { get; init; }
 }
 
 /// <summary>The words the viewer's script shows and says, each resolved from the labels or the app's text.</summary>

@@ -21,6 +21,8 @@ internal static class PdfViewerIcons
 
     public static Icon Download { get; } = new($"<path {Lines} d=\"M12 4v11M7 10l5 5 5-5M5 20h14\" />");
 
+    public static Icon SidePanel { get; } = new($"<path {Lines} d=\"M4 5h16v14H4zM9 5v14\" />");
+
     public static Icon Print { get; } = new($"<path {Lines} d=\"M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 "
         + "0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z\" />");
 }

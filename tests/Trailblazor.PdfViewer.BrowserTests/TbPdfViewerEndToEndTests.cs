@@ -253,6 +253,36 @@ public sealed class TbPdfViewerEndToEndTests(TestHostFixture app) : IAsyncDispos
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SidePanel_ShouldDrawThumbnailsOfALongFile_WhenOpened(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/range-large.pdf");
+
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Pages and outline" }).ClickAsync();
+
+        var first = _page.GetByRole(AriaRole.Button, new() { Name = "Page 1 of 40", Exact = true });
+        await Expect(first).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(first.Locator("img")).ToHaveJSPropertyAsync("complete", true);
+        Assert.True(await first.Locator("img").EvaluateAsync<int>("image => image.naturalWidth") > 0);
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Page 3 of 40", Exact = true }).ClickAsync();
+        await _viewer.WaitForReadyAsync(3);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task SidePanelOutline_ShouldGoToAnEntrysPage_WhenItIsChosen(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("documents/outline.pdf");
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Pages and outline" }).ClickAsync();
+
+        await _page.GetByRole(AriaRole.Tab, new() { Name = "Outline" }).ClickAsync();
+        await _page.GetByRole(AriaRole.Treeitem, new() { Name = "Chapter 2" }).ClickAsync();
+
+        await _viewer.WaitForReadyAsync(3);
+        await ExpectToolbarPageAsync(3, 3);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task PageLink_ShouldGoToItsPage_WhenClicked(string browser)
     {
         await StartAsync(browser);

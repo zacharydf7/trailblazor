@@ -13,6 +13,13 @@
         var noDocument = !controller.IsDocumentOpen;
         <TbToolbar AriaLabel="@Text(Labels.Toolbar, TbStrings.PdfViewerToolbar)" Size="Size.Small"
                    Class="tb-pdf-toolbar">
+            @if (ShowSidePanel)
+            {
+                <TbToolbarButton AriaLabel="@Text(Labels.SidePanel, TbStrings.PdfViewerSidePanel)"
+                                 Icon="PdfViewerIcons.SidePanel" Size="Size.Small" Disabled="@noDocument"
+                                 aria-pressed="@(SidePanelOpen ? "true" : "false")" OnClick="ToggleSidePanelAsync" />
+                <TbToolbarSeparator />
+            }
             <TbToolbarButton AriaLabel="@Text(Labels.PreviousPage, TbStrings.PdfViewerPreviousPage)"
                              Icon="PdfViewerIcons.PreviousPage" class="tb-pdf-toolbar__arrow" Size="Size.Small"
                              Disabled="@(controller.CurrentPage <= 1)" OnClick="() => TurnByAsync(-1)" />
@@ -104,6 +111,37 @@
             </form>
         </TbDialog>
     }
-    @* Blazor renders only this empty element. Everything inside it belongs to the viewer's JavaScript. *@
-    <tb-pdf-viewer @ref="_host"></tb-pdf-viewer>
+    <div class="tb-pdf-body">
+        @if (ShowSidePanel && SidePanelOpen && RendererInfo.IsInteractive && ActiveController.IsDocumentOpen)
+        {
+            var panel = Text(Labels.SidePanel, TbStrings.PdfViewerSidePanel);
+            var outline = Text(Labels.Outline, TbStrings.PdfViewerOutline);
+            var pages = Text(Labels.Pages, TbStrings.PdfViewerPages);
+            <aside class="tb-pdf-side" data-part="side-panel" aria-label="@panel">
+                <TbTabs AriaLabel="@panel">
+                    <TbTab Text="@pages">
+                        <TbVirtualList TItem="int" Items="Pages" ItemSize="ThumbnailRowHeight" Height="100%"
+                                       AriaLabel="@pages" ItemLabel="PageName">
+                            @Thumbnail(context)
+                        </TbVirtualList>
+                    </TbTab>
+                    <TbTab Text="@outline">
+                        @if (_outline is { Count: 0 })
+                        {
+                            <TbText>@Text(Labels.NoOutline, TbStrings.PdfViewerNoOutline)</TbText>
+                        }
+                        else if (_outline is not null)
+                        {
+                            <TbTreeView TItem="OutlineNode" TKey="string" AriaLabel="@outline" Items="_outline"
+                                        KeySelector="node => node.Key" ItemText="node => node.Item.Title"
+                                        ChildrenSelector="node => node.Children" SelectedKeys="_outlineSelection"
+                                        SelectedKeysChanged="FollowOutlineAsync" />
+                        }
+                    </TbTab>
+                </TbTabs>
+            </aside>
+        }
+        @* Blazor renders only this empty element. Everything inside it belongs to the viewer's JavaScript. *@
+        <tb-pdf-viewer @ref="_host"></tb-pdf-viewer>
+    </div>
 </div>

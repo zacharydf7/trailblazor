@@ -105,6 +105,19 @@ public sealed class TbPdfViewerTelemetryTests : BunitContext
     }
 
     [Fact]
+    public async Task Telemetry_ShouldCountTheSidePanel_WhenTheToolbarOpensIt()
+    {
+        using var used = Collect<long>("trailblazor.control.used");
+        var viewer = RenderViewer("panel-viewer", new PdfViewerController());
+        await Viewer.LoadDocumentAsync(pageCount: 1);
+
+        await ClickAsync(viewer, "Pages and outline");
+        await ClickAsync(viewer, "Pages and outline");
+
+        Assert.Equal(["open", "side-panel"], Actions(used));
+    }
+
+    [Fact]
     public async Task Telemetry_ShouldCountEachDrawAndDeleteOnce_WhenHandlersDecide()
     {
         using var used = Collect<long>("trailblazor.control.used");

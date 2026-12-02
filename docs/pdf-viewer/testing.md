@@ -133,6 +133,8 @@ Assert.Single(page.Instance.Regions);
 - **State.** `Regions`, `Drafts`, `SelectedRegionIds`, `Tool`, `ReadOnly`, `Layout`, `CurrentPage` and `SearchResult`
   show what the viewer has, and `Commands` lists what your code sent through the controller, such as zoom changes,
   and what the toolbar asked for, such as `DownloadAsync`, `PrintAsync` and `ChooseFile`.
+- **Outline and thumbnails.** `Outline`, empty unless a test sets one, is what `GetOutlineAsync` and the side panel
+  show. `GetThumbnailUrlAsync` gives `fake-thumbnail:{page}:{width}`, which the panel's thumbnails show.
 - **Zoom.** The controller's zoom methods change the fake's zoom, between 10% and 1000%, and report it through
   `OnZoomChanged` and `PdfViewerController.Zoom`. A fit mode works out to `FitZoom`, 1 unless a test sets another.
 - **Passwords.** `SimulatePasswordRequiredAsync` asks for the opening document's password, as a protected file does,

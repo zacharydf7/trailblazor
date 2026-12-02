@@ -1,6 +1,6 @@
 %PDF-1.7
 1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
+<< /Type /Catalog /Pages 2 0 R /Outlines 13 0 R >>
 endobj
 2 0 obj
 << /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
@@ -70,23 +70,55 @@ endobj
 12 0 obj
 << /Type /Annot /Subtype /Link /Rect [72 436 212 452] /Border [0 0 0] /Dest [10 0 R /Fit] >>
 endobj
+13 0 obj
+<< /Type /Outlines /First 14 0 R /Last 16 0 R /Count 3 >>
+endobj
+14 0 obj
+<< /Title (Ridge Trail Guide) /Parent 13 0 R /Next 15 0 R /First 17 0 R /Last 18 0 R /Count 2 /Dest [6 0 R /Fit] >>
+endobj
+15 0 obj
+<< /Title (Trail sections) /Parent 13 0 R /Prev 14 0 R /Next 16 0 R /First 19 0 R /Last 19 0 R /Count 1 /Dest [8 0 R /Fit] >>
+endobj
+16 0 obj
+<< /Title (At the lookout) /Parent 13 0 R /Prev 15 0 R /First 20 0 R /Last 20 0 R /Count 1 /Dest [10 0 R /Fit] >>
+endobj
+17 0 obj
+<< /Title (Before you go) /Parent 14 0 R /Next 18 0 R /Dest [6 0 R /Fit] >>
+endobj
+18 0 obj
+<< /Title (In this guide) /Parent 14 0 R /Prev 17 0 R /Dest [6 0 R /Fit] >>
+endobj
+19 0 obj
+<< /Title (Water) /Parent 15 0 R  /Dest [8 0 R /Fit] >>
+endobj
+20 0 obj
+<< /Title (Coming down) /Parent 16 0 R  /Dest [10 0 R /Fit] >>
+endobj
 xref
-0 13
+0 21
 0000000000 65535 f 
 0000000009 00000 n 
-0000000058 00000 n 
-0000000128 00000 n 
-0000000225 00000 n 
-0000000327 00000 n 
-0000001344 00000 n 
-0000001504 00000 n 
-0000002125 00000 n 
-0000002261 00000 n 
-0000002911 00000 n 
-0000003048 00000 n 
-0000003156 00000 n 
+0000000075 00000 n 
+0000000145 00000 n 
+0000000242 00000 n 
+0000000344 00000 n 
+0000001361 00000 n 
+0000001521 00000 n 
+0000002142 00000 n 
+0000002278 00000 n 
+0000002928 00000 n 
+0000003065 00000 n 
+0000003173 00000 n 
+0000003282 00000 n 
+0000003356 00000 n 
+0000003488 00000 n 
+0000003630 00000 n 
+0000003760 00000 n 
+0000003852 00000 n 
+0000003944 00000 n 
+0000004016 00000 n 
 trailer
-<< /Size 13 /Root 1 0 R >>
+<< /Size 21 /Root 1 0 R >>
 startxref
-3265
+4095
 %%EOF

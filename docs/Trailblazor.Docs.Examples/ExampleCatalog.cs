@@ -3189,6 +3189,20 @@ public static class ExampleCatalog
                     + "- A region drawn over a link takes the pointer, and while the draw tool is on, the page takes "
                     + "it, so links answer only to the keyboard.",
                     typeof(PdfViewerLinksExample)),
+                new("side-panel", "Pages and outline", "The toolbar's Pages and outline button opens a side panel "
+                    + "beside the document, which this example opens from the start with `@bind-SidePanelOpen`.\n\n"
+                    + "- Pages shows a thumbnail of each page, which the browser draws as it scrolls into view. The "
+                    + "current page is marked, and choosing a thumbnail goes to its page. A thumbnail shows the page "
+                    + "as the document has it, so it doesn't turn with Rotate.\n"
+                    + "- Outline shows the document's table of contents as a tree. Choosing an entry goes to its page; "
+                    + "one that goes elsewhere, such as to a web address, does nothing. A document without an outline "
+                    + "says so, as the guide in Password-protected documents does.\n"
+                    + "- Drag the grip at the panel's bottom corner to widen it. `ShowSidePanel=\"false\"` takes away "
+                    + "the button and the panel.\n"
+                    + "- `PdfViewerController.GetOutlineAsync` and `GetThumbnailUrlAsync` give the same outline and "
+                    + "images for a panel of your own. `GetThumbnailUrlAsync` gives an address that the browser keeps "
+                    + "until the document closes, so no image crosses a Blazor Server circuit.",
+                    typeof(PdfViewerPanelExample)),
                 new("features", "Choosing features", "These parameters choose the toolbar's features. `ShowDownload`, "
                     + "`ShowOpen` and `ShowPrint` also turn their keyboard shortcuts on and off, while hiding the "
                     + "toolbar leaves every shortcut working. The controller's methods still work with a feature off."
@@ -3199,7 +3213,9 @@ public static class ExampleCatalog
                     + "browsers' own PDF viewers do. `DownloadFileName` names the app's document. |\n"
                     + "| `ShowOpen` | Off | A button that opens a PDF from the user's device, shown until `Source` "
                     + "changes. The browser reads the file, so its bytes never cross the circuit. |\n"
-                    + "| `ShowPrint` | On | A button that prints the document; see Printing. |\n\n"
+                    + "| `ShowPrint` | On | A button that prints the document; see Printing. |\n"
+                    + "| `ShowSidePanel` | On | A button that opens a side panel of page thumbnails and the document's "
+                    + "outline; see Pages and outline. |\n\n"
                     + "The zoom menu offers fit width, fit page and preset levels from 50% to 400%, and shows any other "
                     + "zoom, such as one from Ctrl and the wheel, as it is.",
                     typeof(PdfViewerFeaturesExample)),
@@ -3281,31 +3297,40 @@ public static class ExampleCatalog
             Api = [typeof(TbPdfViewer), typeof(PdfViewerController), typeof(PdfSource), typeof(PdfViewerOptions),
                 typeof(PdfViewerShortcuts), typeof(PdfViewerLabels), typeof(PdfRegion), typeof(PdfRegionStyle),
                 typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(RegionsChangedArgs),
-                typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfError)],
+                typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfOutlineItem), typeof(PdfError)],
             Anatomy = """
                 <div class="tb-pdf-root">                         the component's element, which takes class and style
                     <div class="tb-pdf-toolbar" role="toolbar">   unless ShowToolbar is false
-                        page buttons, the page field, zoom buttons and menu, rotate, open, download and print
+                        the side panel button, page buttons, the page field, zoom buttons and menu, rotate, open,
+                        download and print
                     <input type="file" data-part="open-input" hidden>   with ShowOpen
                     <dialog data-part="dialog"> "Password needed"  while a document waits for its password
                         <form data-part="password">                the field, Cancel and Open
-                    <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
-                        <div class="tb-pdf-viewport">              the scrolling area, a tab stop
-                            <div class="tb-pdf-page" role="group" data-page-number="3" data-mounted="true">
-                                <canvas>, the text layer
-                                <div class="tb-pdf-links">         the page's links, one tab stop each
-                                    <a class="tb-pdf-link" data-link-page="2" aria-label="Go to page 2">
-                                <div role="listbox">               the page's regions, one tab stop
-                                    <div role="option" data-region-id="water" data-page-rect="66,202,470,24">
-                                <div data-handle="nw" data-handle-for="water">   the selected region's handles
+                    <div class="tb-pdf-body">                       the side panel and the document, side by side
+                        <aside data-part="side-panel">              while the side panel is open on a document
+                            tabs: Pages, a feed of <button data-part="thumbnail">, aria-current on the current page;
+                            Outline, a tree
+                        <tb-pdf-viewer role="region" data-document-state="ready" data-current-page="3">
+                            <div class="tb-pdf-viewport">              the scrolling area, a tab stop
+                                <div class="tb-pdf-page" role="group" data-page-number="3" data-mounted="true">
+                                    <canvas>, the text layer
+                                    <div class="tb-pdf-links">         the page's links, one tab stop each
+                                        <a class="tb-pdf-link" data-link-page="2" aria-label="Go to page 2">
+                                    <div role="listbox">               the page's regions, one tab stop
+                                        <div role="option" data-region-id="water" data-page-rect="66,202,470,24">
+                                    <div data-handle="nw" data-handle-for="water">   the selected region's handles
                 """,
             Keyboard =
             [
-                new(["Tab"], "Reaches the toolbar, then the scrolling area, then each link on a page in turn and its "
-                    + "regions as one stop. The toolbar is one stop: Left and Right move between its controls, and "
-                    + "Home and End go to the first or last."),
+                new(["Tab"], "Reaches the toolbar, then the side panel while it's open (its tabs, then each "
+                    + "thumbnail shown or the outline tree), then the scrolling area, then each link on a page in turn "
+                    + "and its regions as one stop. The toolbar is one stop: Left and Right move between its controls, "
+                    + "and Home and End go to the first or last."),
+                new(["Page Down", "Page Up"], "Moves between thumbnails.") { When = "In the side panel's Pages tab" },
                 new(["Enter"], "Follows the focused link: to its page, or to a web address in a new tab.")
                     { When = "On a link in the document" },
+                new(["Enter", "Space"], "Goes to the focused thumbnail's or outline entry's page; the tabs and the "
+                    + "outline tree take their usual keys.") { When = "In the side panel" },
                 new(["Arrow keys"], "In the scrolling area, scrolls. On a region, moves focus to the next or previous "
                     + "region without selecting it."),
                 new(["Home", "End"], "Moves focus to a page's first or last region."),
@@ -3351,6 +3376,11 @@ public static class ExampleCatalog
                     + "takes focus when it opens. A wrong password shows as the field's error.",
                 "A link in the document is named for where it goes, such as \"Go to page 2\" or \"Link to "
                     + "https://example.com\". A description the PDF gives a link isn't used.",
+                "The side panel is named \"Pages and outline\", like the button that opens it, which says whether "
+                    + "it's pressed. Each thumbnail is named for its page, such as \"Page 3 of 12\", and the "
+                    + "current one has `aria-current=\"page\"`. Its tabs are named \"Pages\" and \"Outline\", and so "
+                    + "are the thumbnail feed and the outline's tree; the tab list takes the panel's name. "
+                    + "`Labels.Pages`, `Outline` and `SidePanel` rename them.",
                 "In the toolbar, the page field is named \"Page\" and the zoom menu \"Zoom\", and each button by "
                     + "what it does, such as \"Next page\".",
                 "`Labels` changes every word the viewer shows and says. Any it leaves null come from the app's text "
@@ -3378,6 +3408,11 @@ public static class ExampleCatalog
                 "Drawing a new region needs a pointer; there is no keyboard way to draw one. Moving and resizing have "
                     + "keyboard alternatives, but no single-pointer one.",
                 "A document's links are real links, which screen readers list and Tab reaches, with a focus ring.",
+                "The side panel is a complementary landmark. Its Pages tab is a feed of thumbnail buttons, which "
+                    + "Page Down and Page Up move between, and its Outline tab is a tree with the usual tree keys. The "
+                    + "current thumbnail has an outline.",
+                "Widening the side panel needs a pointer. There's no keyboard or touch way, and its default width "
+                    + "fits a thumbnail.",
                 "In forced colors, regions, handles and search highlights keep visible outlines in system colors, "
                     + "and links keep their focus rings.",
             ],
@@ -3413,8 +3448,8 @@ public static class ExampleCatalog
                     + "`Content-Encoding`. Without them, a large document loads whole, and the viewer logs a warning "
                     + "that says what to change.") { Pitfall = true },
                 new("A strict Content Security Policy needs `worker-src 'self'` and `'wasm-unsafe-eval'` for the "
-                    + "viewer's worker and image decoders, and `img-src blob:` for printing, which shows each page as "
-                    + "a `blob:` image."),
+                    + "viewer's worker and image decoders, and `img-src blob:` for printing and the side panel's "
+                    + "thumbnails, which show pages as `blob:` images."),
                 new("On Blazor Server, `PdfSource.FromStream` opens a document your server reads, through the "
                     + "`Trailblazor.PdfViewer.Server` package's `AddPdfViewerStreams()` and `MapPdfViewerStreams()`. "
                     + "Add authorization to the endpoint as you would for any file."),
@@ -3445,6 +3480,9 @@ public static class ExampleCatalog
                     + "open."),
                 new("zoom", "The toolbar's zoom menu."),
                 new("open-input", "The hidden file input the Open button clicks, with `ShowOpen`."),
+                new("side-panel", "The side panel, while it's open and a document is showing."),
+                new("thumbnail", "A page's thumbnail button in the side panel, with `data-page-number`; only those "
+                    + "near the panel's view are drawn."),
                 new("password", "The password prompt's form, inside its dialog."),
             ],
             TestingTips =
@@ -3468,6 +3506,10 @@ public static class ExampleCatalog
                 "A print shows as a `PrintAsync` entry in `FakePdfViewer.Commands`. A browser test can't drive the "
                     + "print dialog, so replace `window.print` with a function that records what's in "
                     + "`.tb-pdf-print`, which holds the page images that get printed.",
+                "`FakePdfViewer.Outline` sets the outline the side panel shows in bUnit, and a thumbnail's address "
+                    + "there is `fake-thumbnail:{page}:{width}`.",
+                "`Tb().Tabs(\"Pages and outline\")` and `Tb().Tree(\"Outline\")` reach the side panel in both kits. "
+                    + "Only thumbnails near the panel's view are drawn, so scroll the list to reach a far page's.",
                 "In a browser test, find a link in the document by role and name, such as `GetByRole(AriaRole.Link, "
                     + "new() { Name = \"Go to page 2\" })`. The fake viewer has no links, so bUnit can't follow one.",
                 "Both kits work through the viewer's test contract, `data-*` attributes such as "
@@ -3478,8 +3520,9 @@ public static class ExampleCatalog
                 "With a `TelemetryName`, such as `\"statement-viewer\"`, it counts `trailblazor.control.shown` once, "
                     + "and `trailblazor.control.used` for each document it opens (`open`), page change (`page`), "
                     + "zoom from the toolbar, a shortcut or Ctrl+wheel (`zoom`, once a wheel gesture rests, trackpad "
-                    + "pinches included), download or print from the toolbar or a shortcut (`download`, `print`) and "
-                    + "region the user draws (`draw`), moves (`move`), resizes (`resize`) or deletes (`delete`).",
+                    + "pinches included), download or print from the toolbar or a shortcut (`download`, `print`), "
+                    + "time the side panel opens from the toolbar (`side-panel`) and region the user draws (`draw`), "
+                    + "moves (`move`), resizes (`resize`) or deletes (`delete`).",
                 "Each document's load is timed in `trailblazor.load.duration`, in a span, and a document that can't "
                     + "open counts in `trailblazor.control.failed`, with the action `load` and its error code. "
                     + "The load's time includes any wait for a password, and a password that's given up counts as "

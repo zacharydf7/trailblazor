@@ -31,6 +31,12 @@ public partial class TbPdfViewer
     private PdfSource? _lastSource;
     private ElementReference _openInput;
     private PasswordRequiredArgs? _passwordPrompt;
+    // The open document's outline, once the side panel has read it.
+    private IReadOnlyList<OutlineNode>? _outline;
+    private bool _outlineFailed;
+    private bool _readingOutline;
+    private IReadOnlyCollection<string> _outlineSelection = [];
+    private int? _outlinePage;
     private string _password = "";
     private PdfViewerOptions? _sentOptions;
     private ViewerLabelTexts? _sentLabels;
@@ -137,6 +143,20 @@ public partial class TbPdfViewer
     /// <see cref="PdfErrorCode.PasswordRequired"/>.
     /// </summary>
     [Parameter] public bool ShowPasswordPrompt { get; set; } = true;
+
+    /// <summary>
+    /// Whether the toolbar offers a side panel with a thumbnail of each page and the document's outline. On by default.
+    /// </summary>
+    [Parameter] public bool ShowSidePanel { get; set; } = true;
+
+    /// <summary>
+    /// Whether the side panel is open. Bind it with <c>@bind-SidePanelOpen</c> to open or close it from code and to know
+    /// when the user does; the toolbar's button changes it too. It shows while a document is open and <see cref="ShowSidePanel"/> is on.
+    /// </summary>
+    [Parameter] public bool SidePanelOpen { get; set; }
+
+    /// <summary>Raised when the toolbar's button opens or closes the side panel.</summary>
+    [Parameter] public EventCallback<bool> SidePanelOpenChanged { get; set; }
 
     /// <summary>
     /// Whether the viewer offers to open a PDF from the user's device, with a toolbar button and its shortcut. The file
@@ -380,6 +400,11 @@ public partial class TbPdfViewer
         Telemetry.Rendered(TelemetryName);
         if (!firstRender)
         {
+            // The one place the outline is read, so it's read however the side panel came to show.
+            if (OutlineWanted)
+            {
+                await ReadOutlineAsync();
+            }
             return;
         }
         var factory = Services.GetService<IViewerBackendFactory>() ?? new JsViewerBackendFactory(JS);
@@ -449,6 +474,11 @@ public partial class TbPdfViewer
         {
             _openedSource = shown;
             _passwordPrompt = null;
+            _outline = null;
+            _outlineFailed = false;
+            // A read still running for the last document mustn't hold up this one's.
+            _readingOutline = false;
+            _outlineSelection = [];
             // Opening or closing ends the document on display at once, so there's nothing to wait for. It also clears
             // the browser's regions and selection, so whatever the list holds is sent again for the next document, and
             // so is the selected region.
@@ -605,6 +635,115 @@ public partial class TbPdfViewer
         // A file the user opened keeps its own name.
         await ActiveController.DownloadAsync(_chosenSource is null ? DownloadFileName : null);
     }
+
+    // A thumbnail's width in CSS pixels, which fits the side panel at its usual size, and the height of its row, number
+    // included.
+    private const int ThumbnailWidth = 120;
+    private const float ThumbnailRowHeight = 200;
+
+    private IReadOnlyList<int> Pages => [.. Enumerable.Range(1, ActiveController.PageCount)];
+
+    // Rendered from C#, since markup can't name an internal component.
+    private RenderFragment Thumbnail(int page) => builder =>
+    {
+        builder.OpenComponent<PdfViewerThumbnail>(0);
+        builder.SetKey(page);
+        builder.AddComponentParameter(1, nameof(PdfViewerThumbnail.Page), page);
+        builder.AddComponentParameter(2, nameof(PdfViewerThumbnail.Name), PageName(page));
+        builder.AddComponentParameter(3, nameof(PdfViewerThumbnail.Current), page == ActiveController.CurrentPage);
+        builder.AddComponentParameter(4, nameof(PdfViewerThumbnail.Load), (Func<int, Task<string?>>)LoadThumbnailAsync);
+        builder.AddComponentParameter(5, nameof(PdfViewerThumbnail.OnChoose),
+            EventCallback.Factory.Create(this, () => GoToPageAsync(page)));
+        builder.CloseComponent();
+    };
+
+    private async Task ToggleSidePanelAsync()
+    {
+        SidePanelOpen = !SidePanelOpen;
+        if (SidePanelOpen)
+        {
+            Telemetry.Used(TelemetryName, "side-panel");
+        }
+        await SidePanelOpenChanged.InvokeAsync(SidePanelOpen);
+    }
+
+    // Whether the side panel shows and its outline has yet to be read, however the panel came to show.
+    private bool OutlineWanted => ShowSidePanel && SidePanelOpen && ActiveController.IsDocumentOpen && _outline is null
+        && !_outlineFailed && !_readingOutline;
+
+    /// <summary>
+    /// Reads the open document's outline once, the first time the side panel shows it. One that can't be read shows
+    /// nothing, rather than an outline the document doesn't have.
+    /// </summary>
+    private async Task ReadOutlineAsync()
+    {
+        _readingOutline = true;
+        var source = _openedSource;
+        IReadOnlyList<PdfOutlineItem>? items;
+        try
+        {
+            items = await ActiveController.GetOutlineAsync();
+        }
+        catch (Exception exception) when (exception is JSException or OperationCanceledException)
+        {
+            items = null;
+        }
+        finally
+        {
+            if (source == _openedSource)
+            {
+                _readingOutline = false;
+            }
+        }
+        // Another document may have opened meanwhile. Its own read starts on the render this one asks for.
+        if (source == _openedSource)
+        {
+            _outline = items is null ? null : OutlineNode.From(items, "");
+            _outlineFailed = items is null;
+        }
+        StateHasChanged();
+    }
+
+    // Choosing an entry, by click, Space or Enter, goes to its page, as in PDF readers. The entry stays selected only
+    // while its page shows, so choosing it again after the page has moved is a change the tree reports.
+    private async Task FollowOutlineAsync(IReadOnlyCollection<string> keys)
+    {
+        _outlineSelection = keys;
+        _outlinePage = null;
+        if (keys.Count == 1 && Find(_outline ?? [], keys.First()) is { Item.Page: { } page })
+        {
+            _outlinePage = page;
+            await GoToPageAsync(page);
+        }
+
+        static OutlineNode? Find(IReadOnlyList<OutlineNode> nodes, string key) =>
+            nodes.Select(node => node.Key == key ? node : Find(node.Children, key))
+                .FirstOrDefault(found => found is not null);
+    }
+
+    /// <summary>An outline entry with a key from its place in the tree, as the tree view needs.</summary>
+    private sealed record OutlineNode(string Key, PdfOutlineItem Item, IReadOnlyList<OutlineNode> Children)
+    {
+        public static IReadOnlyList<OutlineNode> From(IReadOnlyList<PdfOutlineItem> items, string prefix) =>
+            [.. items.Select((item, index) => new OutlineNode($"{prefix}{index}", item,
+                From(item.Items, $"{prefix}{index}.")))];
+    }
+
+    // A thumbnail that can't be drawn, such as one for a document that closed meanwhile, shows its number alone.
+    private async Task<string?> LoadThumbnailAsync(int page)
+    {
+        try
+        {
+            return await ActiveController.GetThumbnailUrlAsync(page, ThumbnailWidth);
+        }
+        catch (JSException)
+        {
+            return null;
+        }
+    }
+
+    private string PageName(int page) => string.Format(CultureInfo.CurrentCulture,
+        Text(Labels.PageOf, TbStrings.PdfViewerPageOf), page, ActiveController.PageCount);
 
     private async Task PrintAsync()
     {
@@ -861,6 +1000,10 @@ public partial class TbPdfViewer
             Telemetry.Used(TelemetryName, "page");
         }
         ActiveController.SetState(ActiveController.PageCount, args.Page);
+        if (_outlineSelection.Count > 0 && args.Page != _outlinePage)
+        {
+            _outlineSelection = [];
+        }
         await OnPageChanged.InvokeAsync(args.Page);
         StateHasChanged();
     }

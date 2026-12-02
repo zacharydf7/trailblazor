@@ -1,0 +1,9 @@
+@using Trailblazor.PdfViewer
+
+<TbPdfViewer Source="ExampleDocuments.TrailGuide" @bind-SidePanelOpen="_panelOpen" Labels="GuideLabels"
+             style="height: 480px" />
+
+@code {
+    private static readonly PdfViewerLabels GuideLabels = new() { Viewer = "Guide with its pages" };
+    private bool _panelOpen = true;
+}

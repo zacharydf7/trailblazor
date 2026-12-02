@@ -273,6 +273,8 @@ selection, so it tells which of two events is newer.
 - **Wait for the tool.** On Blazor Server, a button that switches tools goes through the circuit, so a drag that starts
   at once can begin with the old tool. Wait for `data-tool` to show the new value first, and `data-tool-kind` when draw
   tools differ only in kind. The same goes for `ReadOnly` and `data-readonly`.
+- **Read the outline and thumbnails.** `getOutline()` gives the document's outline, and `thumbnail(page, width)` an
+  object URL of a page's image, which stays valid until the document closes.
 - **Wait for the password.** A document waiting for its password stays `data-document-state="loading"` until the
   provider set with `setPasswordProvider(incorrect => Promise<string | null>)` answers. `null` gives up, with
   `password-required`, and with no provider the document fails at once. The viewer itself never reports

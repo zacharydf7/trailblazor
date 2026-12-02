@@ -55,10 +55,45 @@ function content([title, lines], pageNumber) {
     `BT /F1 9 Tf 72 48 Td (Page ${pageNumber} of ${pages.length}) Tj ET`].join("\n");
 }
 
+// The guide's outline: each page's sections, by their titles and the page each is on.
+const outlineEntries = [
+  {
+    title: "Ridge Trail Guide", page: 1,
+    items: [{ title: "Before you go", page: 1 }, { title: "In this guide", page: 1 }],
+  },
+  { title: "Trail sections", page: 2, items: [{ title: "Water", page: 2 }] },
+  { title: "At the lookout", page: 3, items: [{ title: "Coming down", page: 3 }] },
+];
+
+/** Adds the outline's objects, each entry linked to its parent and siblings, and returns the outline's own object. */
+function addOutline(add, kids) {
+  const root = add("");
+  const place = (entries, parent) => {
+    const ids = entries.map(() => add(""));
+    entries.forEach(({ title, page, items = [] }, index) => {
+      const children = place(items, ids[index]);
+      const siblings = [index > 0 && `/Prev ${ids[index - 1]} 0 R`,
+        index < ids.length - 1 && `/Next ${ids[index + 1]} 0 R`];
+      const nested = children.length === 0 ? []
+        : [`/First ${children[0]} 0 R`, `/Last ${children.at(-1)} 0 R`, `/Count ${children.length}`];
+      const links = [...siblings, ...nested].filter(Boolean).join(" ");
+      add.set(ids[index], `<< /Title (${escape(title)}) /Parent ${parent} 0 R ${links} `
+        + `/Dest [${kids[page - 1]} 0 R /Fit] >>`);
+    });
+    return ids;
+  };
+  const top = place(outlineEntries, root);
+  add.set(root, `<< /Type /Outlines /First ${top[0]} 0 R /Last ${top.at(-1)} 0 R /Count ${top.length} >>`);
+  return root;
+}
+
 /** The guide as a PDF, encrypted when given an `encryption` from standardEncryption. */
 function buildGuide(encryption) {
   const objects = [];
   const add = (body) => objects.push(body) && objects.length;
+  add.set = (id, body) => {
+    objects[id - 1] = body;
+  };
   const catalog = add("");
   const pageTree = add("");
   const regular = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
@@ -79,7 +114,9 @@ function buildGuide(encryption) {
   });
   const annots = links.map((id) => `${id} 0 R`).join(" ");
   objects[kids[0] - 1] = objects[kids[0] - 1].replace(/ >>$/, ` /Annots [${annots}] >>`);
-  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R >>`;
+  // The outline's titles are strings, which the protected copy would have to encrypt, so only the plain guide has one.
+  const outline = encryption === undefined ? ` /Outlines ${addOutline(add, kids)} 0 R` : "";
+  objects[catalog - 1] = `<< /Type /Catalog /Pages ${pageTree} 0 R${outline} >>`;
   objects[pageTree - 1] = `<< /Type /Pages /Kids [${kids.map((id) => `${id} 0 R`).join(" ")}] /Count ${kids.length} >>`;
   const encrypt = encryption === undefined ? ""
     : ` /Encrypt ${add(encryption.dictionary)} 0 R /ID [${encryption.id} ${encryption.id}]`;

@@ -1,4 +1,4 @@
-import type { EngineDocument, EnginePage } from "./engine.js";
+import type { EngineDocument, EnginePage, OutlineItem } from "./engine.js";
 import type { Rotation, Size } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
 import type { SearchableText } from "./search.js";
@@ -12,6 +12,7 @@ export class DocumentSession {
   readonly #shapes = new Map<number, Size & { rotation: Rotation }>();
   /** Each page's text as searches read it, extracted the first time one asks. */
   readonly #texts = new Map<number, Promise<SearchableText>>();
+  #outline: Promise<OutlineItem[]> | undefined;
 
   constructor(document: EngineDocument) {
     this.#document = document;
@@ -78,6 +79,12 @@ export class DocumentSession {
   /** The original document's bytes. For a URL source, this fetches whatever hasn't been fetched yet. */
   getData(): Promise<Uint8Array> {
     return this.#document.getData();
+  }
+
+  /** The document's outline, read once and kept until the document closes. */
+  getOutline(): Promise<OutlineItem[]> {
+    this.#outline ??= this.#document.getOutline();
+    return this.#outline;
   }
 
   /** Sets the rotation one page ends up with. Null returns the page to its own rotation plus the viewing rotation. */
