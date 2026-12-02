@@ -16,11 +16,7 @@
     </Header>
     <ChildContent>
         <DocsHeading Id="try-it" Text="Try it" Class="docs-section" />
-        <div class="docs-example">
-            <RecipeEditExample />
-        </div>
-        <CodeBlock Label="RecipeEditExample.razor" Code="@RecipeEditExampleSource" />
-        <CodeBlock Label="RecipeEditDialog.razor" Code="@RecipeEditDialogSource" />
+        <ExampleFrame Section="Demo" FullWidth />
 
         <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
         <ul>
@@ -58,6 +54,6 @@
 </DocsArticle>
 
 @code {
-    private static readonly string RecipeEditExampleSource = ExampleSource.Of(typeof(RecipeEditExample)).Text;
-    private static readonly string RecipeEditDialogSource = ExampleSource.Of(typeof(RecipeEditDialog)).Text;
+    private static readonly ExampleSection Demo =
+        new("try-it", "Try it", "", typeof(RecipeEditExample), typeof(RecipeEditDialog));
 }

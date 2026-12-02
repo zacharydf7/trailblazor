@@ -16,10 +16,7 @@
     </Header>
     <ChildContent>
         <DocsHeading Id="try-it" Text="Try it" Class="docs-section" />
-        <div class="docs-example">
-            <RecipeFilterGridExample />
-        </div>
-        <CodeBlock Label="RecipeFilterGridExample.razor" Code="@RecipeFilterGridExampleSource" />
+        <ExampleFrame Section="Demo" FullWidth />
 
         <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
         <ul>
@@ -62,6 +59,5 @@
 </DocsArticle>
 
 @code {
-    private static readonly string RecipeFilterGridExampleSource =
-        ExampleSource.Of(typeof(RecipeFilterGridExample)).Text;
+    private static readonly ExampleSection Demo = new("try-it", "Try it", "", typeof(RecipeFilterGridExample));
 }

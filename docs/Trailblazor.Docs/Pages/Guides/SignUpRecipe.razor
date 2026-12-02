@@ -16,10 +16,7 @@
     </Header>
     <ChildContent>
         <DocsHeading Id="try-it" Text="Try it" Class="docs-section" />
-        <div class="docs-example">
-            <FormExample />
-        </div>
-        <CodeBlock Label="FormExample.razor" Code="@FormExampleSource" />
+        <ExampleFrame Section="Demo" FullWidth />
 
         <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
         <ul>
@@ -49,5 +46,5 @@
 </DocsArticle>
 
 @code {
-    private static readonly string FormExampleSource = ExampleSource.Of(typeof(FormExample)).Text;
+    private static readonly ExampleSection Demo = new("try-it", "Try it", "", typeof(FormExample));
 }

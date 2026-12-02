@@ -17,7 +17,10 @@
             @(_showCode ? "Hide code" : "Show code")
         </TbButton>
         <TbCopyButton Text="@CodeOf(Section.Sources[_file])" Size="Size.Small" Labels="CopyLabels" />
-        <TbLink Href="@($"preview/{Name}/{Section.Id}")" NewTab class="docs-example__alone">Open on its own</TbLink>
+        @if (Name is not null)
+        {
+            <TbLink Href="@($"preview/{Name}/{Section.Id}")" NewTab class="docs-example__alone">Open on its own</TbLink>
+        }
     </div>
     <div id="@CodeId" class="docs-example__code" hidden="@(!_showCode)">
         @* Tabs can't switch before the app runs, so a statically rendered page shows every file. *@
@@ -45,9 +48,12 @@
     private int _file;
     private IReadOnlyDictionary<string, object?>? _values;
 
-    /// <summary>The component's name in the catalog, used in the URL of the section's preview page.</summary>
-    [Parameter, EditorRequired]
-    public string Name { get; set; } = "";
+    /// <summary>
+    /// The component's name in the catalog, used in the URL of the section's preview page. A frame without one, as
+    /// on a recipe, has no Open on its own link.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
 
     [Parameter, EditorRequired]
     public ExampleSection Section { get; set; } = null!;

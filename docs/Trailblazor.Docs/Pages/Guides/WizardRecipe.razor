@@ -17,10 +17,7 @@
     </Header>
     <ChildContent>
         <DocsHeading Id="try-it" Text="Try it" Class="docs-section" />
-        <div class="docs-example">
-            <RecipeWizardExample />
-        </div>
-        <CodeBlock Label="RecipeWizardExample.razor" Code="@RecipeWizardExampleSource" />
+        <ExampleFrame Section="Demo" FullWidth />
 
         <DocsHeading Id="how-it-works" Text="How it works" Class="docs-section" />
         <ul>
@@ -76,5 +73,5 @@
 </DocsArticle>
 
 @code {
-    private static readonly string RecipeWizardExampleSource = ExampleSource.Of(typeof(RecipeWizardExample)).Text;
+    private static readonly ExampleSection Demo = new("try-it", "Try it", "", typeof(RecipeWizardExample));
 }

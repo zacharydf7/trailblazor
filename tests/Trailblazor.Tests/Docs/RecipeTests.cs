@@ -28,6 +28,25 @@ public class RecipeTests : DocsTest
             recipes.Select(link => link.GetAttribute("href")));
     }
 
+    public static TheoryData<string> Recipes =>
+        new(GuideCatalog.All.Where(guide => guide.IsRecipe).Select(guide => guide.Path));
+
+    [Theory, MemberData(nameof(Recipes))]
+    public void Recipe_ShouldKeepItsDemosCodeBehindShowCode_WhenRendered(string path)
+    {
+        var cut = PageAt(path);
+
+        var framed = cut.FindAll(".docs-example__code pre").Select(block => block.GetAttribute("aria-label")).ToList();
+        var loose = cut.FindAll(".docs-code pre").Where(block => block.Closest(".docs-example__code") is null)
+            .Select(block => block.GetAttribute("aria-label"));
+
+        Assert.All(cut.FindAll(".docs-example"), demo => Assert.Contains("docs-example--frame", demo.ClassList));
+        Assert.All(cut.FindAll(".docs-example__code"), code => Assert.True(code.HasAttribute("hidden")));
+        Assert.Empty(loose.Intersect(framed));
+        // A recipe's demo has no preview page of its own.
+        Assert.Empty(cut.FindAll(".docs-example__alone"));
+    }
+
     [Fact]
     public void GridDatabaseRecipe_ShouldShowCodeThatQueriesAndRefreshes_WhenRendered()
     {
