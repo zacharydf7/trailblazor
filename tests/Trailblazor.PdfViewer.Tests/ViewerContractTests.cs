@@ -72,11 +72,8 @@ public class ViewerContractTests : BunitContext, IViewerDriver
         return drawing.IsCompleted ? await drawing : Viewer.Drafts[^1].Id;
     }
 
-    Task IViewerDriver.DragRegionByAsync(string id, double deltaX, double deltaY)
-    {
-        var rect = Viewer.Regions.Single(region => region.Id == id).Rect;
-        return Viewer.SimulateEditAsync(id, rect with { X = rect.X + deltaX, Y = rect.Y + deltaY }, EditGesture.Move);
-    }
+    Task IViewerDriver.DragRegionByAsync(string id, double deltaX, double deltaY) =>
+        Viewer.SimulateDragRegionByAsync(id, deltaX, deltaY);
 
     Task IViewerDriver.ClickRegionAsync(string id) => Viewer.SimulateClickAsync(id);
 

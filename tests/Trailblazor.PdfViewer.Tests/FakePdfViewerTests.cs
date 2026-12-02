@@ -311,6 +311,29 @@ public class FakePdfViewerTests : BunitContext
     }
 
     [Fact]
+    public async Task SimulateDragRegionByAsync_ShouldReportMoveByTheDistance_WhenCalled()
+    {
+        var page = await OpenAsync(regions: Region);
+        var before = Assert.Single(page.Instance.Regions).Rect;
+
+        await Viewer.SimulateDragRegionByAsync("region", 30, 20);
+
+        var update = Assert.Single(page.Instance.Events.OfType<RegionsChangedArgs>().Single().Updated);
+        Assert.Equal((before with { X = before.X + 30, Y = before.Y + 20 }, EditGesture.Move),
+            (update.Region.Rect, update.Gesture));
+    }
+
+    [Fact]
+    public async Task SimulateDragRegionByAsync_ShouldStopAtThePageEdge_WhenTheDistanceGoesPastIt()
+    {
+        var page = await OpenAsync(regions: Region);
+
+        await Viewer.SimulateDragRegionByAsync("region", 10000, -10000);
+
+        Assert.Equal(new PageRect(Viewer.PageWidth - 150, 0, 150, 80), Assert.Single(page.Instance.Regions).Rect);
+    }
+
+    [Fact]
     public async Task SimulateEditAsync_ShouldMoveRegion_WhenDrawToolIsActive()
     {
         var page = await OpenAsync(regions: Region);

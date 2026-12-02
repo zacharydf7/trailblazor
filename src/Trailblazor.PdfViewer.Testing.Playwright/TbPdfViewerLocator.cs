@@ -169,7 +169,8 @@ public sealed class TbPdfViewerLocator
 
     /// <summary>
     /// Drags a region with the real mouse by a distance in the coordinates regions use, so its rectangle moves by that
-    /// much at any zoom or rotation. The region must be on a mounted page and able to catch the pointer.
+    /// much at any zoom or rotation. The region must be able to catch the pointer. Throws at once if its page isn't
+    /// mounted.
     /// </summary>
     public async Task DragRegionByAsync(string id, double deltaX, double deltaY)
     {
@@ -189,7 +190,8 @@ public sealed class TbPdfViewerLocator
     /// <summary>
     /// Clicks a region with the real mouse where it catches the pointer: at its center when that reaches it, as it
     /// does for a selected region with the select tool, and otherwise just inside its edge, clear of the resize
-    /// handles, which also works with the border hit area.
+    /// handles, which also works with the border hit area. Throws at once if the region is on a page that isn't
+    /// mounted.
     /// </summary>
     public async Task ClickRegionAsync(string id)
     {
@@ -200,9 +202,97 @@ public sealed class TbPdfViewerLocator
     }
 
     /// <summary>
+    /// Resizes a region with the real mouse to the rectangle given, in the coordinates regions use, at any zoom or
+    /// rotation, by dragging its corner handles. Each drag is one change, as it is for a user, so the application can
+    /// hear of two or three. The region must be the only selected region, with the select tool active, and must not be
+    /// locked or read-only, since only then does it have handles. Throws at once without handles, or if the region's
+    /// page isn't mounted.
+    /// </summary>
+    public async Task ResizeRegionAsync(string id, PageRect rect)
+    {
+        var pageNumber = await PageOfRegionAsync(id);
+        if (await Host.Locator($"[data-handle-for={CssString(id)}]").CountAsync() == 0)
+        {
+            throw new InvalidOperationException(
+                $"Region '{id}' has no resize handles. A region has them only while it's the only selected region, " +
+                "with the select tool active, and isn't locked or read-only.");
+        }
+        var before = await PageRectAsync(id);
+        var left = Math.Min(before.X, rect.X);
+        var top = Math.Min(before.Y, rect.Y);
+        await ScrollIntoViewAsync(pageNumber, new PageRect(left, top,
+            Math.Max(before.X + before.Width, rect.X + rect.Width) - left,
+            Math.Max(before.Y + before.Height, rect.Y + rect.Height) - top));
+        // Handles are named by where they show, and a rotated page shows any corner of the rectangle at the top left.
+        var first = await PageToClientAsync(pageNumber, rect.X, rect.Y);
+        var second = await PageToClientAsync(pageNumber, rect.X + rect.Width, rect.Y + rect.Height);
+        var (screenLeft, screenTop) = (Math.Min(first.X, second.X), Math.Min(first.Y, second.Y));
+        var (screenRight, screenBottom) = (Math.Max(first.X, second.X), Math.Max(first.Y, second.Y));
+        // The viewer stops an edge at the one opposite, so the region grows first when its new corner is past the old.
+        var shown = (await Region(id).BoundingBoxAsync())!;
+        if (screenLeft > shown.X + shown.Width || screenTop > shown.Y + shown.Height)
+        {
+            await DragHandleAsync(id, "se", Math.Max(screenRight, shown.X + shown.Width),
+                Math.Max(screenBottom, shown.Y + shown.Height));
+        }
+        await DragHandleAsync(id, "nw", screenLeft, screenTop);
+        await DragHandleAsync(id, "se", screenRight, screenBottom);
+    }
+
+    /// <summary>
+    /// Focuses a region and presses Delete, as a keyboard user does. With keyboard editing off, or on a locked region,
+    /// nothing is deleted and it doesn't throw; wrap it in <see cref="RunAndWaitForChangeAsync"/> to wait for the
+    /// change to reach .NET. Throws at once if the region's page isn't mounted.
+    /// </summary>
+    public async Task PressDeleteKeyAsync(string id)
+    {
+        await PageOfRegionAsync(id);
+        await Region(id).PressAsync("Delete");
+    }
+
+    /// <summary>
+    /// Scrolls the viewer, as the user does, until a page's top is at the top of the view, then waits until the page
+    /// is current and ready. Throws at once in the single-page layout, which doesn't scroll between pages, and when the
+    /// page's top can't reach the top of the view, as for the last page when two pages fit in it.
+    /// </summary>
+    public async Task ScrollToPageAsync(int page)
+    {
+        if (await Host.GetAttributeAsync("data-layout") == "single-page")
+        {
+            throw new InvalidOperationException(
+                "The single-page layout doesn't scroll between pages. Turn pages through the application instead.");
+        }
+        // The page becomes current only once its top reaches the view's, which the end of the document can prevent.
+        var outcome = await Host.EvaluateAsync<string>(
+            """
+            (host, page) => {
+              const viewport = host.querySelector(".tb-pdf-viewport");
+              const element = host.querySelector(`.tb-pdf-page[data-page-number="${page}"]`);
+              if (!element) return "missing";
+              if (host.currentPage === page) return "current";
+              viewport.scrollTop += element.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+              const gap = element.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+              return Math.abs(gap) <= 1 ? "reached" : "unreachable";
+            }
+            """, page);
+        if (outcome == "missing")
+        {
+            throw new InvalidOperationException($"The document has no page {page}.");
+        }
+        if (outcome == "unreachable")
+        {
+            throw new InvalidOperationException(
+                $"Page {page} can't reach the top of the view at this zoom, so scrolling doesn't make it current. " +
+                "Turn to it through the application or the element's goToPage instead.");
+        }
+        await Expect(Host).ToHaveAttributeAsync("data-current-page", page.ToString(CultureInfo.InvariantCulture));
+        await WaitForReadyAsync(page);
+    }
+
+    /// <summary>
     /// Moves the mouse to a point in the browser viewport and waits until the topmost element there is the target or
-    /// inside it, for a gesture with the real mouse that the locator has no method for, such as dragging a resize
-    /// handle. The pointer methods do this because a tooltip or dialog can cover the target for a moment, and a
+    /// inside it, for a gesture with the real mouse that the locator has no method for, such as dragging an edge handle
+    /// alone. The pointer methods do this because a tooltip or dialog can cover the target for a moment, and a
     /// tooltip shown while the mouse is over its button stays until the mouse leaves. A point outside the browser
     /// viewport never reaches anything, so scroll the target into view first.
     /// </summary>
@@ -254,9 +344,34 @@ public sealed class TbPdfViewerLocator
         return int.Parse(value, CultureInfo.InvariantCulture);
     }
 
-    /// <summary>The number of the page a region is shown on.</summary>
-    private async Task<int> PageOfRegionAsync(string id) =>
-        await Region(id).EvaluateAsync<int>("region => Number(region.closest('.tb-pdf-page').dataset.pageNumber)");
+    /// <summary>
+    /// The number of the page a region is shown on. Once the viewer is idle, a gesture on a region whose page isn't
+    /// mounted fails at once, as in the fake. While a page is still mounting, and for a region the viewer doesn't have
+    /// yet, the locator waits.
+    /// </summary>
+    private async Task<int> PageOfRegionAsync(string id)
+    {
+        var unmounted = await Host.EvaluateAsync<int[]?>(
+            """
+            (host, id) => {
+              const region = host.getRegion(id);
+              const shown = host.querySelector(`[data-region-id="${CSS.escape(id)}"]`);
+              return region && region.page !== null && !shown && !host.hasAttribute("data-busy")
+                ? [region.page, host.currentPage] : null;
+            }
+            """, id);
+        if (unmounted is [var page, var current])
+        {
+            var where = await Host.GetAttributeAsync("data-layout") == "single-page"
+                ? $"but page {current} is displayed. Turn to it first, through the application or"
+                : $"which isn't mounted while page {current} is current. Bring it into view first, through the " +
+                    "application, ScrollToPageAsync or";
+            throw new InvalidOperationException(
+                $"Region '{id}' is on page {page}, {where} the element's scrollRegionIntoView.");
+        }
+        return await Region(id)
+            .EvaluateAsync<int>("region => Number(region.closest('.tb-pdf-page').dataset.pageNumber)");
+    }
 
     private async Task<int> LastChangeAsync() =>
         int.Parse((await Host.GetAttributeAsync("data-last-change"))!, CultureInfo.InvariantCulture);
@@ -351,6 +466,17 @@ public sealed class TbPdfViewerLocator
                 $"The pointer never reached {target} {where}. Something may cover it, or the active tool or " +
                 "read-only mode may keep it from catching the pointer.", exception);
         }
+    }
+
+    // A handle is centered on the region's corner, so dragging its center moves the corner to the point.
+    private async Task DragHandleAsync(string id, string handle, double x, double y)
+    {
+        var target = Host.Locator($"[data-handle-for={CssString(id)}][data-handle={CssString(handle)}]");
+        var box = await target.BoundingBoxAsync()
+            ?? throw new InvalidOperationException($"Region '{id}' has no {handle} handle shown.");
+        var from = (box.X + box.Width / 2, box.Y + box.Height / 2);
+        await WaitForPointerTargetAsync(target, from.Item1, from.Item2);
+        await DragAsync(from, (x, y));
     }
 
     private async Task DragAsync((double X, double Y) from, (double X, double Y) to)

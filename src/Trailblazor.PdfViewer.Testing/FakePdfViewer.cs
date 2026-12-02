@@ -362,6 +362,20 @@ public sealed partial class FakePdfViewer : IViewerBackend
     });
 
     /// <summary>
+    /// Drags a region by a distance in the coordinates regions use, as the locator's <c>DragRegionByAsync</c> does in
+    /// the browser. It's <see cref="SimulateEditAsync"/> with <see cref="EditGesture.Move"/> and the region's rectangle
+    /// shifted by that distance, stopping at the page's edges as the browser does.
+    /// </summary>
+    public Task SimulateDragRegionByAsync(string id, double deltaX, double deltaY)
+    {
+        var rect = (_regions.GetValueOrDefault(id)
+            ?? throw new InvalidOperationException($"No region with ID \"{id}\" exists.")).Rect;
+        var x = Math.Clamp(rect.X + deltaX, 0, Math.Max(0, PageWidth - rect.Width));
+        var y = Math.Clamp(rect.Y + deltaY, 0, Math.Max(0, PageHeight - rect.Height));
+        return SimulateEditAsync(id, rect with { X = x, Y = y }, EditGesture.Move);
+    }
+
+    /// <summary>
     /// Focuses a region and presses Delete, which needs keyboard editing on. Focusing selects the region only with
     /// <see cref="PdfViewerOptions.SelectOnFocus"/> on, and a locked region isn't deleted. With a
     /// <see cref="TbPdfViewer.OnDeleteRequested"/> handler, the handler decides, and this completes once it has finished.

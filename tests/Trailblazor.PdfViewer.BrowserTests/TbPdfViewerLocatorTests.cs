@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Playwright;
 using Trailblazor.PdfViewer.Testing.Playwright;
 using static Microsoft.Playwright.Assertions;
@@ -94,6 +95,53 @@ public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposa
 
         RectAssert.Near(new PageRect(80, 70, 150, 80), await _viewer.PageRectAsync("code-1"));
         await Expect(_page.GetByTestId("last-change")).ToHaveTextAsync("Updated User code-1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DragRegionByAsync_ShouldThrowAtOnce_WhenRegionsPageIsNotMounted(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false, layout: "single-page");
+        await _page.GetByTestId("add-region").ClickAsync();
+        await Expect(_viewer.Page(1).Locator("[data-region-id='code-1']")).ToHaveCountAsync(1);
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Next page" }).ClickAsync();
+        await _viewer.WaitForReadyAsync(2);
+        var clock = Stopwatch.StartNew();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _viewer.DragRegionByAsync("code-1", 30, 20));
+
+        Assert.Contains("is on page 1, but page 2 is displayed", error.Message);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"It took {clock.Elapsed} to fail.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ClickRegionAsync_ShouldReachTheRegion_WhenCalledAsItsPageStartsMounting(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false, layout: "single-page");
+        await _viewer.Host.EvaluateAsync(
+            "host => host.addRegion({ id: 'far', page: 3, rect: { x: 50, y: 50, width: 150, height: 80 } })");
+        await _viewer.Host.EvaluateAsync("host => { void host.goToPage(3); }");
+
+        await _viewer.ClickRegionAsync("far");
+
+        await Expect(_viewer.Region("far")).ToHaveAttributeAsync("aria-selected", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ClickRegionAsync_ShouldThrowAtOnce_WhenRegionsPageIsNotMounted(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false, layout: "single-page");
+        await _page.GetByTestId("add-region").ClickAsync();
+        await Expect(_viewer.Page(1).Locator("[data-region-id='code-1']")).ToHaveCountAsync(1);
+        await _page.GetByRole(AriaRole.Button, new() { Name = "Next page" }).ClickAsync();
+        await _viewer.WaitForReadyAsync(2);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => _viewer.ClickRegionAsync("code-1"));
+
+        Assert.Contains("is on page 1, but page 2 is displayed", error.Message);
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
@@ -205,6 +253,83 @@ public sealed class TbPdfViewerLocatorTests(TestHostFixture app) : IAsyncDisposa
         var rect = await _viewer.PageRectAsync("code-1");
         Assert.Equal((50, 50), (rect.X, rect.Y));
         Assert.True(rect.Width > 150 && rect.Height > 80, $"Expected the region to grow, but it is {rect}.");
+    }
+
+    [Theory, MemberData(nameof(RotatedPagesInEitherCoordinates))]
+    public async Task ResizeRegionAsync_ShouldGiveRegionTheRect_WhenGivenRotatedPageInEitherCoordinates(
+        string browser, string document, bool headless)
+    {
+        await StartAsync(browser);
+        await OpenAsync(document, headless);
+        await _page.GetByTestId("add-region").ClickAsync();
+        await _viewer.ClickRegionAsync("code-1");
+
+        await _viewer.ResizeRegionAsync("code-1", new PageRect(40, 45, 200, 120));
+
+        RectAssert.Near(new PageRect(40, 45, 200, 120), await _viewer.PageRectAsync("code-1"));
+        await Expect(_page.GetByTestId("last-change")).ToHaveTextAsync("Updated User code-1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ResizeRegionAsync_ShouldGiveRegionTheRect_WhenTheNewRectIsPastTheOldCorner(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false);
+        await _page.GetByTestId("add-region").ClickAsync();
+        await _viewer.ClickRegionAsync("code-1");
+
+        await _viewer.ResizeRegionAsync("code-1", new PageRect(250, 200, 60, 40));
+
+        RectAssert.Near(new PageRect(250, 200, 60, 40), await _viewer.PageRectAsync("code-1"));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ResizeRegionAsync_ShouldThrowAtOnce_WhenRegionIsNotSelected(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false);
+        await _page.GetByTestId("add-region").ClickAsync();
+        await Expect(_viewer.Region("code-1")).ToHaveCountAsync(1);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _viewer.ResizeRegionAsync("code-1", new PageRect(40, 45, 200, 120)));
+
+        Assert.Contains("has no resize handles", error.Message);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task PressDeleteKeyAsync_ShouldRemoveRegion_WhenItIsNotLocked(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false);
+        await _page.GetByTestId("add-region").ClickAsync();
+        await Expect(_viewer.Region("code-1")).ToHaveCountAsync(1);
+
+        await _viewer.PressDeleteKeyAsync("code-1");
+
+        await Expect(_viewer.Region("code-1")).ToHaveCountAsync(0);
+        await Expect(_page.GetByTestId("last-change")).ToHaveTextAsync("Removed User code-1");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ScrollToPageAsync_ShouldMakeThePageCurrent_WhenLayoutIsContinuous(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false);
+
+        await _viewer.ScrollToPageAsync(3);
+
+        await Expect(_viewer.Host).ToHaveAttributeAsync("data-current-page", "3");
+        await Expect(_viewer.Page(3)).ToHaveAttributeAsync("data-mounted", "true");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task ScrollToPageAsync_ShouldThrowAtOnce_WhenLayoutIsSinglePage(string browser)
+    {
+        await StartAsync(browser);
+        await OpenAsync("letter", headless: false, layout: "single-page");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _viewer.ScrollToPageAsync(2));
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

@@ -31,6 +31,9 @@ await Expect(viewer.Regions("heading")).ToHaveCountAsync(1);
 | `DrawAsync(rect, page)` | Draws a rectangle with the real mouse, on the page you give, or else the current one. The page must be mounted |
 | `DragRegionByAsync(id, x, y)` | Drags a region on a mounted page with the real mouse so that its rectangle moves by that much |
 | `ClickRegionAsync(id)` | Clicks a region where it catches the pointer, including with the border hit area |
+| `ResizeRegionAsync(id, rect)` | Drags the selected region's handles with the real mouse until it has that rectangle |
+| `PressDeleteKeyAsync(id)` | Focuses a region and presses Delete |
+| `ScrollToPageAsync(page)` | Scrolls the continuous layout until a page is current and ready |
 | `WaitForPointerTargetAsync(target, x, y)` | Waits until a point is over an element, for a gesture the kit has no method for |
 | `RunAndWaitForChangeAsync(action)` | Runs an action and waits until the viewer has recorded a region change |
 | `TextRectAsync(text, page)` | Where a run of the document's own text is, for drawing around it |
@@ -44,8 +47,9 @@ application code it checks and works at any zoom, rotation or viewport.
 
 The pointer methods scroll what they press into view, then wait until the point is really over their target, because a
 tooltip or dialog can cover it for a moment. If a region never catches the pointer, they throw a `TimeoutException`
-naming it: check the tool, read-only mode and anything drawn on top. `DrawAsync` first waits for the draw tool and for
-read-only mode to be off.
+naming it: check the tool, read-only mode and anything drawn on top. For a region on a page that isn't mounted, they
+throw an `InvalidOperationException` at once instead, so bring the page in first (see **Long documents** below).
+`DrawAsync` first waits for the draw tool and for read-only mode to be off.
 
 ## The document's text is in the page
 
@@ -63,12 +67,13 @@ await Expect(page.GetByText("Invoice total").OutsideViewers()).ToBeVisibleAsync(
   an empty part of the page clears the selection.
 - **Keyboard.** Focus the region, then press keys: `await viewer.Region(id).FocusAsync();` and
   `await page.Keyboard.PressAsync("Alt+ArrowRight");` to move it. Arrow keys alone move focus between regions, and
-  Space selects. `data-page-rect` changes at once, and .NET hears of it shortly after.
+  Space selects. `data-page-rect` changes at once, and .NET hears of it shortly after. `PressDeleteKeyAsync(id)` focuses
+  a region and presses Delete.
 - **Long documents.** In the continuous layout, the default, only the pages near the view are mounted, with their
   canvas, text and regions; the rest are placeholders (`data-mounted="false"`). Before acting on a page far from the
-  view, bring it in as a user would, through your application's own controls or the toolbar's Next page button, or call
-  the element's method, such as `await viewer.Host.EvaluateAsync("(host, n) => host.goToPage(n)", 50);`, then
-  `WaitForReadyAsync(50)`. Locators such as `Regions` and the text layer now cover every mounted page, so scope a count
+  view, bring it in as a user would: through your application's own controls, the toolbar's Next page button, or
+  `ScrollToPageAsync(50)`, which scrolls there and waits for the page. You can also call the element's method, such as
+  `await viewer.Host.EvaluateAsync("(host, n) => host.goToPage(n)", 50);`, then `WaitForReadyAsync(50)`. Locators such as `Regions` and the text layer now cover every mounted page, so scope a count
   to one page with `viewer.Page(n).Locator(...)` or read its `data-region-count`. A test written for one page at a time
   can give the viewer `Layout="PdfLayout.SinglePage"`.
 - **Rotation.** Nothing changes: `DrawAsync` and `DragRegionByAsync` take the same values at every rotation. With page
@@ -108,10 +113,10 @@ Assert.Single(page.Instance.Regions);
 - **Opening.** A document doesn't open by itself. After your component sets a source, call `LoadDocumentAsync`, or
   `FailDocumentAsync` to test how it handles a document that can't open. `ReportErrorAsync` reports an error that
   leaves the document open, such as a page that couldn't be painted.
-- **The user.** `SimulateDrawAsync`, `SimulateClickAsync`, `SimulateEditAsync` (a move, resize or nudge) and
-  `SimulateDeleteKeyAsync` act as the user does. Each completes once your component has handled what it caused,
-  including an `OnRegionDrawn` handler that waits on a dialog. When the test has to close that dialog, start the draw
-  without awaiting it.
+- **The user.** `SimulateDrawAsync`, `SimulateClickAsync`, `SimulateEditAsync` (a move, resize or nudge),
+  `SimulateDragRegionByAsync` and `SimulateDeleteKeyAsync` act as the user does. Each completes once your component
+  has handled what it caused, including an `OnRegionDrawn` handler that waits on a dialog. When the test has to close
+  that dialog, start the draw without awaiting it.
 - **What can't happen.** The `Simulate` methods throw when the user couldn't do what they ask, such as moving a locked
   region, drawing while the viewer is read-only, or resizing a region that isn't the one selected.
 - **Commands.** As in the browser, a command that names a region the viewer doesn't have, or that the viewer refuses,
@@ -133,6 +138,27 @@ Assert.Single(page.Instance.Regions);
 
 The library runs the same scenarios against the fake and in a browser, to check that the fake behaves like the viewer it
 stands in for.
+
+### The same gestures in both kits
+
+Most gestures have a method in each kit, so a test moves between bUnit and Playwright with few changes. Both throw at
+once for a region whose page isn't mounted. The fake also throws for any other gesture the user couldn't make, such as
+moving a locked region; in the browser most such gestures do nothing, or time out when the pointer can't reach the
+region. After a control that turns pages through the circuit, wait for the page with `WaitForReadyAsync(page)` before
+acting on its regions, since the turn may not have started when the next gesture runs.
+
+| Gesture | bUnit fake | Playwright locator |
+|---|---|---|
+| Draw a rectangle | `SimulateDrawAsync(rect)`, on the current page | `DrawAsync(rect, page)` |
+| Click a region | `SimulateClickAsync(id)` | `ClickRegionAsync(id)` |
+| Click an empty part of the page | `SimulateClickAsync(null)` | An ordinary click on the page |
+| Move a region by a distance | `SimulateDragRegionByAsync(id, x, y)` | `DragRegionByAsync(id, x, y)` |
+| Resize the selected region | `SimulateEditAsync(id, rect, EditGesture.Resize)` | `ResizeRegionAsync(id, rect)` |
+| Nudge a region with the keyboard | `SimulateEditAsync(id, rect, EditGesture.Nudge)` | Focus it, then press `Alt+Arrow` keys |
+| Press Delete on a region | `SimulateDeleteKeyAsync(id)` | `PressDeleteKeyAsync(id)` |
+| Scroll to a page | `SimulateScrollToPageAsync(page)` | `ScrollToPageAsync(page)` |
+| Press outside the viewer | `SimulatePressOutsideAsync()` | An ordinary click elsewhere on the page |
+| Find text on a page | `PageText`, which you set to each page's text | `TextRectAsync(text, page)`, which returns where the text is drawn |
 
 ## What can change
 

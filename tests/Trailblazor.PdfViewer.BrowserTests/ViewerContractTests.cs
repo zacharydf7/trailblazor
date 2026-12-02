@@ -82,11 +82,7 @@ public sealed class ViewerContractTests(TestHostFixture app) : IAsyncDisposable,
         await _page.Mouse.ClickAsync(box.X + box.Width - 20, box.Y + 20);
     }
 
-    async Task IViewerDriver.PressDeleteAsync(string id)
-    {
-        await _viewer.Region(id).FocusAsync();
-        await _page.Keyboard.PressAsync("Delete");
-    }
+    Task IViewerDriver.PressDeleteAsync(string id) => _viewer.PressDeleteKeyAsync(id);
 
     Task IViewerDriver.ExpectTextAsync(string testId, string text) =>
         Expect(_page.GetByTestId(testId)).ToHaveTextAsync(text);
