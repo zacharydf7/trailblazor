@@ -6,6 +6,7 @@ import { canvasSize, maximumCanvasPixels } from "./canvas-budget.js";
 import type { PageGeometry, Rect, Rotation } from "./geometry.js";
 import { normalizeRotation } from "./geometry.js";
 import { UseCounter } from "./use-counter.js";
+import { windowOf } from "./windows.js";
 
 type PdfJs = typeof import("pdfjs-dist");
 
@@ -129,11 +130,14 @@ function loadPdfJs(): Promise<PdfJs> {
  */
 export type PasswordProvider = (incorrect: boolean) => Promise<string | null>;
 
-/** Opens a document. One that needs a password asks `askPassword`, or fails with password-required without it. */
-export async function openDocument(source: DocumentSource, askPassword?: PasswordProvider): Promise<EngineDocument> {
+/**
+ * Opens a document. A relative URL is relative to `baseUri`, the base of the page the viewer is on, as a link's is.
+ * One that needs a password asks `askPassword`, or fails with password-required without it.
+ */
+export async function openDocument(source: DocumentSource, baseUri: string, askPassword?: PasswordProvider)
+  : Promise<EngineDocument> {
   const pdfJs = await loadPdfJs();
-  // A relative URL is relative to the document's base, as a link's is, rather than to the page's own address.
-  const url = source.kind === "url" ? new URL(source.url, globalThis.document.baseURI) : undefined;
+  const url = source.kind === "url" ? new URL(source.url, baseUri) : undefined;
   const location = source.kind === "url"
     ? { url: url!.href, httpHeaders: source.headers, withCredentials: source.withCredentials }
     : { data: source.kind === "file" ? new Uint8Array(await source.file.arrayBuffer()) : source.data };
@@ -276,7 +280,7 @@ function wrapPage(pdfJs: PdfJs, page: PDFPageProxy, textCache: Map<number, Promi
     totalScale: (scale) => scale * page.userUnit,
     renderCanvas(canvas, scale, viewRotation, { maximumPixels, hideFormFields }) {
       const target = viewport(scale, viewRotation);
-      const size = canvasSize(target, window.devicePixelRatio || 1, maximumPixels);
+      const size = canvasSize(target, windowOf(canvas).devicePixelRatio || 1, maximumPixels);
       canvas.width = size.width;
       canvas.height = size.height;
       return handle(page.render({

@@ -3,7 +3,7 @@ namespace Trailblazor.PdfViewer.Tests;
 /// <summary>What the package ships beside its code, and which projects may depend on it.</summary>
 public class PackageTests
 {
-    private static readonly string Root = FindRoot();
+    internal static readonly string Root = FindRoot();
     private static readonly string PdfJsFolder = Path.Combine(Root, "src", "Trailblazor.PdfViewer", "wwwroot", "pdfjs");
 
     [Fact]

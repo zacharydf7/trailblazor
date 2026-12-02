@@ -76,6 +76,8 @@ A test named after a `*.spec.ts` or `*.test.ts` file comes from the script's own
 - [x] Zoom, fit width and fit page, and rotation of the view or of one page. `document.spec.ts zoom_ShouldReportDisplayedScale_WhenZoomIsFitMode`, `options.spec.ts setPageRotation_ShouldGiveFinalRotation_WhenPageAlreadyHasOne`
 - [x] Text in a font the document doesn't embed is drawn in the device's fonts, and CJK text reads through character maps. `fonts.spec.ts page_ShouldDrawEveryLine_WhenStandardFontsAreNotEmbedded`, `fonts.spec.ts textLayer_ShouldHaveJapaneseText_WhenFontNeedsCMapFiles`
 - [x] The viewer keeps working when the circuit is lost. `TbPdfViewerEndToEndTests.Viewer_ShouldKeepWorking_WhenCircuitIsLost`
+- [x] When an app's handler throws for something the script reported, such as `OnDocumentLoaded`, the failure goes to the renderer, where an error boundary shows it, and not to the browser's console. The bUnit fake throws it where the test made its call. `TbPdfViewerTests.DocumentLoaded_ShouldShowTheErrorBoundarysContent_WhenTheAppsHandlerThrows`, `TbPdfViewerFailureTests.Notification_ShouldHandTheFailureToTheViewer_WhenHandlingItThrows`, `TbPdfViewerFailureTests.FakeCall_ShouldThrowTheAppsFailure_WhenItsHandlerThrows`, `TbPdfViewerTests.PasswordRequired_ShouldGiveUpTheQuestion_WhenTheAppsHandlerThrows`
+- [ ] The viewer works in a dock panel's window of its own: keys, resizing, fonts, focus and printing act in that window. #916
 
 ## Render modes
 

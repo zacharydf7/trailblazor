@@ -287,7 +287,8 @@ export class ViewerBridge {
         return;
       }
       this.#passwordAnswer = resolve;
-      // A question .NET never got, or whose handler failed, is given up, so the document fails rather than waits.
+      // A question .NET never got is given up, so the document fails rather than waits. .NET gives up one whose
+      // handler failed.
       this.#dotNet.invokeMethodAsync("NotifyPasswordRequired", { incorrect }).catch((error: unknown) => {
         console.warn("The viewer's NotifyPasswordRequired notification failed.", error);
         if (this.#passwordAnswer === resolve) {
@@ -306,8 +307,8 @@ export class ViewerBridge {
 
   /** Resolves once .NET has finished handling the notification, whether or not that worked. */
   #notify(method: string, ...args: unknown[]): Promise<void> {
-    // Warn rather than rethrow: a lost circuit also ends up here and the element keeps working without it. Staying
-    // silent would hide a failing handler.
+    // Warn rather than rethrow: a lost circuit ends up here, and the element keeps working without it. An app
+    // handler's failure doesn't reach here, since .NET hands it to the renderer.
     return this.#dotNet.invokeMethodAsync(method, ...args).then(() => {}, (error: unknown) => {
       console.warn(`The viewer's ${method} notification failed.`, error);
     });

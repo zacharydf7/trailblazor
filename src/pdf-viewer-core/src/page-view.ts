@@ -7,14 +7,15 @@ import type { PageGeometry, Rotation, Size } from "./geometry.js";
 import { displaySize, pageRectToPercent } from "./geometry.js";
 import type { RegionStore } from "./region-store.js";
 import { RegionView } from "./region-view.js";
+import { windowOf } from "./windows.js";
 import type { PageMatch } from "./search.js";
 import type { ToolPresentation } from "./tool.js";
 
 const maximumPixels = maximumCanvasPixels();
 
-/** The bytes a page's canvas takes when the page is shown at a CSS size. */
-export function canvasBytesAt(cssSize: Size): number {
-  return canvasBytes(canvasSize(cssSize, window.devicePixelRatio || 1, maximumPixels));
+/** The bytes a page's canvas takes when the page is shown at a CSS size in the window `node` shows in. */
+export function canvasBytesAt(cssSize: Size, node: Node): number {
+  return canvasBytes(canvasSize(cssSize, windowOf(node).devicePixelRatio || 1, maximumPixels));
 }
 
 /** The page's render state, as data-page-state shows it. */
@@ -126,7 +127,7 @@ export class PageView {
       return 0;
     }
     const { scale, viewRotation } = this.#display;
-    return canvasBytesAt(this.page.cssSize(scale, viewRotation));
+    return canvasBytesAt(this.page.cssSize(scale, viewRotation), this.element);
   }
 
   /** The bytes its canvases hold, plus the next painting's when one is due and hasn't started. */
@@ -185,7 +186,8 @@ export class PageView {
     }
     this.#cancelCanvasRender();
     const { scale, viewRotation, hideFormFields } = display;
-    const canvas = document.createElement("canvas");
+    // Made in the page element's document, so it's drawn at the pixel ratio of the window it shows in.
+    const canvas = this.element.ownerDocument.createElement("canvas");
     canvas.className = "tb-pdf-canvas";
     canvas.setAttribute("role", "presentation");
     const handle = this.page.renderCanvas(canvas, scale, viewRotation, { maximumPixels, hideFormFields });

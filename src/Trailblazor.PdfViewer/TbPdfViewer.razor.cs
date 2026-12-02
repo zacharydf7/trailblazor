@@ -411,8 +411,8 @@ public partial class TbPdfViewer
         _sentOptions = CurrentOptions;
         _sentSubscriptions = CurrentSubscriptions;
         // Attaching releases what it set up itself if the viewer is disposed meanwhile, and then returns null.
-        var backend = await factory.AttachAsync(_host, new ViewerNotifications(this), _sentOptions,
-            _sentSubscriptions, _disposing.Token);
+        var backend = await factory.AttachAsync(_host, new ViewerNotifications(this, DispatchExceptionAsync),
+            _sentOptions, _sentSubscriptions, _disposing.Token);
         if (backend is null)
         {
             return;
@@ -560,7 +560,20 @@ public partial class TbPdfViewer
         _password = "";
         // Shown first, so a handler that takes a while doesn't hold the prompt back.
         StateHasChanged();
-        await OnPasswordRequired.InvokeAsync(args);
+        try
+        {
+            await OnPasswordRequired.InvokeAsync(args);
+        }
+        catch
+        {
+            // The document fails rather than waits for an answer that won't come, and the renderer gets the failure. A
+            // disposed viewer has no document to give up, and a command to it would wait for a viewer that never comes.
+            if (!_disposed)
+            {
+                await CancelPasswordAsync();
+            }
+            throw;
+        }
     }
 
     private async Task SubmitPasswordAsync()

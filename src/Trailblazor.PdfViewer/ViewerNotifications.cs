@@ -4,48 +4,73 @@ namespace Trailblazor.PdfViewer;
 
 /// <summary>
 /// Receives the browser's notifications for one viewer. They arrive here rather than on <see cref="TbPdfViewer"/>, so
-/// its public surface carries no methods meant only for JavaScript.
+/// its public surface carries no methods meant only for JavaScript. What the app's handlers throw goes to the viewer's
+/// renderer, as an event handler's failure does, rather than back to the script.
 /// </summary>
-internal sealed class ViewerNotifications(TbPdfViewer viewer)
+internal sealed class ViewerNotifications(TbPdfViewer viewer, Func<Exception, Task> onException)
 {
     [JSInvokable]
     public Task NotifyDocumentLoaded(DocumentLoadedNotification notification) =>
-        viewer.HandleDocumentLoadedAsync(notification);
+        Run(() => viewer.HandleDocumentLoadedAsync(notification));
 
     [JSInvokable]
-    public Task NotifyPageChanged(PageChangedArgs args) => viewer.HandlePageChangedAsync(args);
+    public Task NotifyPageChanged(PageChangedArgs args) => Run(() => viewer.HandlePageChangedAsync(args));
 
     [JSInvokable]
-    public Task NotifyError(PdfError error) => viewer.HandleErrorAsync(error);
+    public Task NotifyError(PdfError error) => Run(() => viewer.HandleErrorAsync(error));
 
     [JSInvokable]
-    public Task NotifyChanges(ChangesNotification notification) => viewer.HandleChangesAsync(notification);
+    public Task NotifyChanges(ChangesNotification notification) => Run(() => viewer.HandleChangesAsync(notification));
 
     /// <summary>The browser keeps the drawn region as a draft until this completes.</summary>
     [JSInvokable]
     public Task NotifyRegionDrawn(RegionDrawnNotification notification) =>
-        viewer.HandleRegionDrawnAsync(notification);
+        Run(() => viewer.HandleRegionDrawnAsync(notification));
 
     [JSInvokable]
-    public Task NotifyDeleteRequested(DeleteRequestedArgs args) => viewer.HandleDeleteRequestedAsync(args);
+    public Task NotifyDeleteRequested(DeleteRequestedArgs args) => Run(() => viewer.HandleDeleteRequestedAsync(args));
 
     [JSInvokable]
-    public Task NotifySearchChanged(PdfSearchResult result) => viewer.HandleSearchChangedAsync(result);
+    public Task NotifySearchChanged(PdfSearchResult result) => Run(() => viewer.HandleSearchChangedAsync(result));
 
     [JSInvokable]
-    public void NotifyWheelZoom() => viewer.HandleWheelZoom();
+    public Task NotifyWheelZoom() => Run(() =>
+    {
+        viewer.HandleWheelZoom();
+        return Task.CompletedTask;
+    });
 
     [JSInvokable]
-    public Task NotifyZoomChanged(ZoomChangedArgs args) => viewer.HandleZoomChangedAsync(args);
+    public Task NotifyZoomChanged(ZoomChangedArgs args) => Run(() => viewer.HandleZoomChangedAsync(args));
 
     [JSInvokable]
-    public Task NotifyPasswordRequired(PasswordRequiredArgs args) => viewer.HandlePasswordRequiredAsync(args);
+    public Task NotifyPasswordRequired(PasswordRequiredArgs args) =>
+        Run(() => viewer.HandlePasswordRequiredAsync(args));
+
+    // A canceled call ends quietly, as a canceled event handler does, and so does one cut short by a circuit that is
+    // gone. The script still gets its answer.
+    private async Task Run(Func<Task> call)
+    {
+        try
+        {
+            await call();
+        }
+        catch (Exception exception)
+        {
+            if (exception is not (OperationCanceledException or JSDisconnectedException))
+            {
+                await onException(exception);
+            }
+        }
+    }
 
     /// <summary>
     /// Runs work on the viewer's renderer, where notifications from the browser arrive. A backend in .NET, such as a
-    /// test's fake, sends its notifications through this instead of interop.
+    /// test's fake, sends its notifications through this instead of interop, and what the app's handlers throw goes
+    /// back to it, so a test sees the failure at the call that caused it.
     /// </summary>
-    internal Task DispatchAsync(Func<ViewerNotifications, Task> work) => viewer.DispatchAsync(() => work(this));
+    internal Task DispatchAsync(Func<ViewerNotifications, Task> work) =>
+        viewer.DispatchAsync(() => work(new ViewerNotifications(viewer, Task.FromException)));
 }
 
 /// <summary>

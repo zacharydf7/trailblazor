@@ -2,6 +2,7 @@ using System.Reflection;
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
@@ -429,6 +430,44 @@ public class TbPdfViewerTests : BunitContext
         await viewer.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(3, 1)));
 
         Assert.Empty(logs.GetSnapshot());
+    }
+
+    [Fact]
+    public async Task DocumentLoaded_ShouldShowTheErrorBoundarysContent_WhenTheAppsHandlerThrows()
+    {
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent<ErrorBoundary>(0);
+            builder.AddAttribute(1, nameof(ErrorBoundary.ChildContent), (RenderFragment)(inner =>
+            {
+                inner.OpenComponent<TbPdfViewer>(0);
+                inner.AddAttribute(1, nameof(TbPdfViewer.Source), PdfSource.FromUrl("/a.pdf"));
+                inner.AddAttribute(2, nameof(TbPdfViewer.OnDocumentLoaded), EventCallback.Factory
+                    .Create<DocumentLoadedArgs>(this, _ => throw new InvalidOperationException("The handler failed.")));
+                inner.CloseComponent();
+            }));
+            builder.AddAttribute(2, nameof(ErrorBoundary.ErrorContent), (RenderFragment<Exception>)(failure =>
+                content => content.AddContent(0, failure.Message)));
+            builder.CloseComponent();
+        });
+
+        // The script's call still gets its answer.
+        await cut.InvokeAsync(() => Notifications.NotifyDocumentLoaded(new DocumentLoadedNotification(3, 1)));
+
+        Assert.Equal("The handler failed.", cut.Markup);
+    }
+
+    [Fact]
+    public async Task PasswordRequired_ShouldGiveUpTheQuestion_WhenTheAppsHandlerThrows()
+    {
+        var viewer = Render<TbPdfViewer>(parameters => parameters.Add(component => component.Source, "/a.pdf")
+            .Add(component => component.ShowPasswordPrompt, false)
+            .Add(component => component.OnPasswordRequired, (PasswordRequiredArgs _) => throw new FormatException()));
+
+        await viewer.InvokeAsync(() => Notifications.NotifyPasswordRequired(new PasswordRequiredArgs(false)));
+
+        Assert.Contains("cancelPassword", BridgeCalls);
+        Assert.IsType<FormatException>(await Renderer.UnhandledException);
     }
 
     [Fact]
@@ -1581,10 +1620,10 @@ public class TbPdfViewerTests : BunitContext
         var drawn = new PdfRegion("a", 1, new PageRect(1, 2, 3, 4));
         var changes = new ChangesNotification(3, new RegionChanges([drawn], [], []), new(ChangeOrigin.User, "a", 1));
 
-        await Assert.ThrowsAsync<FormatException>(
-            () => viewer.InvokeAsync(() => Notifications.NotifyChanges(changes)));
+        await viewer.InvokeAsync(() => Notifications.NotifyChanges(changes));
 
         Assert.NotNull(selection);
+        Assert.IsType<FormatException>(await Renderer.UnhandledException);
     }
 
     [Fact]

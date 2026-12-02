@@ -290,7 +290,7 @@ export class RegionView {
   }
 
   #removeElement(id: string, element: HTMLElement): void {
-    if (element.contains(document.activeElement)) {
+    if (element.contains(element.ownerDocument.activeElement)) {
       this.#lostFocusAt = { rect: parseRect(element.dataset.pageRect), focusOrder: Number(element.dataset.focusOrder) };
     }
     element.remove();
@@ -412,7 +412,7 @@ export class RegionView {
     // Once focus is in the list, the tab stop follows it.
     const tabStop = this.#tabStop;
     const valid = tabStop !== undefined && this.#canFocus(tabStop);
-    if (this.#regionsElement.contains(document.activeElement)) {
+    if (this.#regionsElement.contains(this.#regionsElement.ownerDocument.activeElement)) {
       if (!valid) {
         this.#setTabStop(this.#firstFocusable(this.#regionElements.keys()), "first");
       }

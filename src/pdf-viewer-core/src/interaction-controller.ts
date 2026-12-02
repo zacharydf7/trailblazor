@@ -4,6 +4,7 @@ import { keyAction } from "./keyboard-editing.js";
 import type { RegionStore } from "./region-store.js";
 import type { RegionView } from "./region-view.js";
 import { SelectTool } from "./select-tool.js";
+import { windowOf } from "./windows.js";
 import type { DrawDefaults, PointerInput, Preview, Tool, ToolContext, ToolOptions, ToolPresentation, ViewerTool }
   from "./tool.js";
 
@@ -23,6 +24,7 @@ export interface InteractivePage {
  * way.
  */
 export class InteractionController {
+  readonly #root: HTMLElement;
   readonly #pages = new Set<InteractivePage>();
   readonly #context: ToolContext & { options: ToolOptions };
   #tool: Tool | undefined;
@@ -39,6 +41,7 @@ export class InteractionController {
    */
   constructor(root: HTMLElement, store: RegionStore, options: ToolOptions,
     { requestDelete, announceEdit }: Pick<ToolContext, "requestDelete" | "announceEdit">) {
+    this.#root = root;
     this.#context = { store, show: (preview) => this.#show(preview), options, requestDelete, announceEdit };
     root.addEventListener("pointerdown", (event) => this.#onPointerDown(event));
     root.addEventListener("pointermove", (event) => this.#onPointerMove(event));
@@ -189,7 +192,8 @@ export class InteractionController {
     this.#endGesture();
     const listener = new AbortController();
     const { signal } = listener;
-    window.addEventListener("keydown", (event) => this.#onWindowKeyDown(event), { signal, capture: true });
+    windowOf(this.#root).addEventListener("keydown", (event) => this.#onWindowKeyDown(event),
+      { signal, capture: true });
     this.#gesture = { page, listener };
   }
 
@@ -286,19 +290,20 @@ export class InteractionController {
     const listener = this.#keyEditListener = new AbortController();
     const options = { signal: listener.signal, capture: true };
     const end = () => this.#endKeyEdit();
-    window.addEventListener("keyup", (event) => {
+    const view = windowOf(this.#root);
+    view.addEventListener("keyup", (event) => {
       if (!event[`${this.#context.options.keyboardMoveModifier}Key`]) {
         end();
       }
     }, options);
-    window.addEventListener("keydown", (event) => {
+    view.addEventListener("keydown", (event) => {
       if (!modifierKeys.has(event.key) && keyAction(event, this.#context.options)?.kind !== "edit") {
         end();
       }
     }, options);
-    window.addEventListener("pointerdown", end, options);
+    view.addEventListener("pointerdown", end, options);
     // Not in the capture phase, which would also catch each element that loses focus, not just the window.
-    window.addEventListener("blur", end, { signal: listener.signal });
+    view.addEventListener("blur", end, { signal: listener.signal });
   }
 
   #endKeyEdit(): void {
@@ -349,12 +354,14 @@ const inputsWithoutArrowKeys = new Set(["button", "checkbox", "color", "file", "
  * Alt modifier, other widgets, such as a tree, don't conflict, because they use arrow keys without it.
  */
 function takesArrowKeys(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
+  // By name, since instanceof fails for an element of another window.
+  const element = target as HTMLElement | null;
+  if (element?.nodeType !== Node.ELEMENT_NODE) {
     return false;
   }
-  if (target instanceof HTMLInputElement) {
-    return !inputsWithoutArrowKeys.has(target.type);
+  if (element.localName === "input") {
+    return !inputsWithoutArrowKeys.has((element as HTMLInputElement).type);
   }
-  return target.isContentEditable || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement
-    || target.getAttribute("role") === "combobox";
+  return element.isContentEditable || element.localName === "textarea" || element.localName === "select"
+    || element.getAttribute("role") === "combobox";
 }

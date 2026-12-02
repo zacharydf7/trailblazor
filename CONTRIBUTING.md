@@ -500,8 +500,14 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
   Chromium, where `PolicyWatch` fails a test on any violation.
 - The viewer counts itself with a `TelemetryName`, and `BehaviorChecklistTests` checks its checklist,
   `docs/behavior/pdf-viewer.md`. The telemetry contract tests don't scan the viewer, so its actions and log events go
-  into `TelemetryCatalog` by hand. Three of the Definition of done's rules don't hold for it yet, until #914: app
-  callbacks don't go through `ScriptListener`, its script uses `window`, and no parity test compares its two kits.
+  into `TelemetryCatalog` by hand.
+- The Definition of done's script rules hold for the viewer through its own tests, since it can't use the core's
+  internals. `TbPdfViewerFailureTests` checks that each notification from the script hands the app's failure to the
+  renderer. `ScriptWindowsTests` checks that the script asks its element for its window, through `windowOf` in
+  `windows.ts`, and `KitParityTests` that each member of one testing kit has its twin in the other or a reason it has
+  none. Until
+  #916, a viewer moved into a dock panel's window of its own isn't supported: its resize observer stays with the window
+  it started in, and pdf.js loads a document's fonts into the page's document.
 
 ## Releasing
 

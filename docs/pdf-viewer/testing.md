@@ -123,6 +123,9 @@ Assert.Single(page.Instance.Regions);
   that dialog, start the draw without awaiting it.
 - **What can't happen.** The `Simulate` methods throw when the user couldn't do what they ask, such as moving a locked
   region, drawing while the viewer is read-only, or resizing a region that isn't the one selected.
+- **Failing handlers.** When your handler throws, such as an `OnDocumentLoaded` that fails, the fake's call throws
+  that exception, so the test fails where it made the call. In the browser it goes to the nearest `ErrorBoundary`, as
+  an event handler's does.
 - **Commands.** As in the browser, a command that names a region the viewer doesn't have, or that the viewer refuses,
   fails with a `JSException`, and a command that needs a document waits for one that is opening.
 - **Search.** Set `PageText`, one string per page, and the controller's `SearchAsync`, `NextMatchAsync`,

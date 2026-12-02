@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\docs\Trailblazor.Docs.Examples\Trailblazor.Docs.Examples.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.PdfViewer\Trailblazor.PdfViewer.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.PdfViewer.Testing\Trailblazor.PdfViewer.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Trailblazor.PdfViewer.Testing.Playwright\Trailblazor.PdfViewer.Testing.Playwright.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.PdfViewer.Server\Trailblazor.PdfViewer.Server.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.Testing\Trailblazor.Testing.csproj" />
     <ProjectReference Include="..\Trailblazor.PdfViewer.TestHost\Trailblazor.PdfViewer.TestHost.csproj" />

@@ -23,6 +23,7 @@ import { createMatcher, describeResult, DocumentSearch, findInPages, noSearch } 
 import type { DrawDefaults, ToolOptions, ViewerTool } from "./tool.js";
 import { commitRect } from "./tool.js";
 import type { ResolvedOptions, ViewerOptions, ZoomSetting } from "./viewer-options.js";
+import { windowOf } from "./windows.js";
 import { defaultOptions, mergeOptions, needsRepaint, normalizeZoom } from "./viewer-options.js";
 
 /** How long scrolling has to rest on a page before it's announced, in milliseconds. */
@@ -46,6 +47,7 @@ function loadStyles(): Promise<void> {
       stylesLoaded = undefined;
       reject(new Error(`Could not load ${stylesUrl}.`));
     };
+    // On the page, whose styles the library copies to any other window a viewer shows in.
     document.head.append(link);
   });
   return stylesLoaded;
@@ -177,7 +179,7 @@ export class PdfViewerElement extends HTMLElement {
     this.#announcer.className = "tb-pdf-announcer";
     this.#announcer.setAttribute("aria-live", "polite");
     this.append(this.#viewport, this.#announcer);
-    this.#resizeObserver = new ResizeObserver(() => this.#onResize());
+    this.#resizeObserver = new (windowOf(this).ResizeObserver)(() => this.#onResize());
     this.#resizeObserver.observe(this.#viewport);
     // Not passive, because it has to stop the browser from zooming the whole page.
     this.#viewport.addEventListener("wheel", (event) => this.#onWheel(event), { passive: false });
@@ -300,7 +302,7 @@ export class PdfViewerElement extends HTMLElement {
    */
   open(source: DocumentSource, initialPage = 1): Promise<void> {
     this.#requestedPage = undefined;
-    this.#sourceName = nameOf(source);
+    this.#sourceName = nameOf(source, this.ownerDocument.baseURI);
     this.#opening = this.#open(source, initialPage);
     return this.#opening;
   }
@@ -323,7 +325,8 @@ export class PdfViewerElement extends HTMLElement {
         return;
       }
       await loadStyles();
-      opened = await openDocument(source, this.#passwordProvider && this.#askPassword(this.#passwordProvider));
+      opened = await openDocument(source, this.ownerDocument.baseURI,
+        this.#passwordProvider && this.#askPassword(this.#passwordProvider));
     } catch (error) {
       if (attempt === this.#openAttempt) {
         this.#fail(error);
@@ -405,14 +408,14 @@ export class PdfViewerElement extends HTMLElement {
       return;
     }
     if (this.#pendingAnnouncement !== undefined) {
-      cancelAnimationFrame(this.#pendingAnnouncement);
+      windowOf(this).cancelAnimationFrame(this.#pendingAnnouncement);
       this.#pendingAnnouncement = undefined;
     }
     // A screen reader may not speak a live region again when its text stays the same, so a repeated message is cleared
     // first and set again on the next frame.
     if (announcer.textContent === message) {
       announcer.textContent = "";
-      this.#pendingAnnouncement = requestAnimationFrame(() => {
+      this.#pendingAnnouncement = windowOf(this).requestAnimationFrame(() => {
         this.#pendingAnnouncement = undefined;
         announcer.textContent = message;
       });
@@ -612,7 +615,7 @@ export class PdfViewerElement extends HTMLElement {
     const stop = this.#printStop = new AbortController();
     try {
       const session = await this.#requireSession();
-      await printPages(session.pageCount, async (pageNumber) => {
+      await printPages(this, session.pageCount, async (pageNumber) => {
         const page = await session.getPage(pageNumber);
         return { page, rotation: session.viewRotation(page, pageNumber, this.#rotation) };
       }, stop.signal);
@@ -895,7 +898,7 @@ export class PdfViewerElement extends HTMLElement {
       this.#unassignedPage = this.#pageNumber;
       return;
     }
-    const focused = keepFocused ? holder?.regions.targetOf(document.activeElement) : undefined;
+    const focused = keepFocused ? holder?.regions.targetOf(this.ownerDocument.activeElement) : undefined;
     if (focused?.kind === "region" && this.#store.get(focused.id)?.page === null) {
       return;
     }
@@ -1063,7 +1066,7 @@ export class PdfViewerElement extends HTMLElement {
       } else if (!this.#mounting.has(pageNumber) && !this.#failedPages.has(pageNumber)) {
         const size = session.displaySize(pageNumber, this.#rotation)
           ?? session.displaySize(this.#fallbackPage, this.#rotation)!;
-        const bytes = canvasBytesAt({ width: size.width * this.#scale, height: size.height * this.#scale });
+        const bytes = canvasBytesAt({ width: size.width * this.#scale, height: size.height * this.#scale }, this);
         if (this.#makeRoom(pageNumber, distance, bytes)) {
           this.#mount(session, pageNumber, bytes);
         }
@@ -1110,7 +1113,7 @@ export class PdfViewerElement extends HTMLElement {
   /** Whether focus is on a page, or in it, which keeps the page mounted so keyboard users don't lose their place. */
   #holdsFocus(pageNumber: number): boolean {
     const element = this.#views.get(pageNumber)?.element;
-    return element !== undefined && element.contains(document.activeElement);
+    return element !== undefined && element.contains(this.ownerDocument.activeElement);
   }
 
   /**
@@ -1156,7 +1159,7 @@ export class PdfViewerElement extends HTMLElement {
 
   /** The page under a point, if it belongs to this viewer. */
   #pageAt(target: EventTarget | null): HTMLElement | undefined {
-    const page = target instanceof Element ? target.closest<HTMLElement>(".tb-pdf-page") : null;
+    const page = target instanceof windowOf(this).Element ? target.closest<HTMLElement>(".tb-pdf-page") : null;
     return page !== null && this.contains(page) ? page : undefined;
   }
 
@@ -1316,7 +1319,7 @@ export class PdfViewerElement extends HTMLElement {
 
   #onScroll(): void {
     if (this.#column !== undefined && this.#scrollFrame === undefined) {
-      this.#scrollFrame = requestAnimationFrame(() => this.#onScrollFrame());
+      this.#scrollFrame = windowOf(this).requestAnimationFrame(() => this.#onScrollFrame());
     }
   }
 
@@ -1573,7 +1576,7 @@ export class PdfViewerElement extends HTMLElement {
     clearTimeout(this.#pageAnnouncement);
     clearTimeout(this.#wheelZoomEnd);
     if (this.#scrollFrame !== undefined) {
-      cancelAnimationFrame(this.#scrollFrame);
+      windowOf(this).cancelAnimationFrame(this.#scrollFrame);
       this.#scrollFrame = undefined;
     }
     this.#clearPages();
@@ -1661,13 +1664,13 @@ function clampPage(page: number, pageCount: number): number {
 }
 
 /** A document's own file name: the one its source gives, a URL's last segment or a chosen file's name, ending in .pdf. */
-function nameOf(source: DocumentSource): string {
+function nameOf(source: DocumentSource, baseUri: string): string {
   if (source.kind === "url" && source.fileName) {
     return source.fileName;
   }
   let name = "";
   try {
-    const url = source.kind === "url" ? new URL(source.url, document.baseURI) : undefined;
+    const url = source.kind === "url" ? new URL(source.url, baseUri) : undefined;
     name = url !== undefined && /^https?:$/.test(url.protocol)
       ? decodeURIComponent(url.pathname.split("/").pop() ?? "")
       : source.kind === "file" && source.file instanceof File ? source.file.name : "";

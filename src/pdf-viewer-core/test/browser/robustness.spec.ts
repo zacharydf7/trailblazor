@@ -897,10 +897,10 @@ test.describe("wheel zoom that .NET counts", () => {
     await viewer.goto();
     await viewer.host.evaluate(async (element: PdfViewerElement) => {
       const { attach } = await import("/dist/tb-pdf-viewer.js" as string) as typeof import("../../src/index.js");
-      // As when the app's OnPasswordRequired handler throws.
+      // As when the circuit is lost before the question reaches .NET.
       const dotNet = {
         invokeMethodAsync: (method: unknown) =>
-          method === "NotifyPasswordRequired" ? Promise.reject(new Error("The handler failed.")) : Promise.resolve(),
+          method === "NotifyPasswordRequired" ? Promise.reject(new Error("The circuit is gone.")) : Promise.resolve(),
       };
       attach(element, dotNet, {}, { regions: false, selection: false, drawn: false, deleteRequested: false,
         wheelZoom: false, password: true });

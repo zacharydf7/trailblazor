@@ -3510,6 +3510,9 @@ public static class ExampleCatalog
                     + "there is `fake-thumbnail:{page}:{width}`.",
                 "`Tb().Tabs(\"Pages and outline\")` and `Tb().Tree(\"Outline\")` reach the side panel in both kits. "
                     + "Only thumbnails near the panel's view are drawn, so scroll the list to reach a far page's.",
+                "When your handler throws, such as an `OnDocumentLoaded` that fails, the fake's call throws that "
+                    + "exception, so the test fails where it made the call. In the browser, it goes to the nearest "
+                    + "`ErrorBoundary`.",
                 "In a browser test, find a link in the document by role and name, such as `GetByRole(AriaRole.Link, "
                     + "new() { Name = \"Go to page 2\" })`. The fake viewer has no links, so bUnit can't follow one.",
                 "Both kits work through the viewer's test contract, `data-*` attributes such as "

@@ -1,5 +1,6 @@
 import type { EnginePage } from "./engine.js";
 import type { Rotation } from "./geometry.js";
+import { windowOf } from "./windows.js";
 
 /** Pixels per inch that pages print at, as in pdf.js's own viewer. A PDF unit is 1/72 inch. */
 const printResolution = 150;
@@ -11,16 +12,20 @@ export interface PrintPage {
 }
 
 /**
- * Prints a document through the browser's print dialog. Each page is drawn to an image at print resolution, in a
- * container that appears only in print, and all of it is removed once the dialog closes. Pages a range-loaded document hasn't
- * fetched are fetched first. Rejects with the signal's reason, without printing, once the signal aborts.
+ * Prints a document through the print dialog of the window `host` shows in. Each page is drawn to an image at print
+ * resolution, in a container that appears only in print, and all of it is removed once the dialog closes. Pages a
+ * range-loaded document hasn't fetched are fetched first. Rejects with the signal's reason, without printing, once the
+ * signal aborts.
  */
-export async function printPages(pageCount: number, getPage: (pageNumber: number) => Promise<PrintPage>,
-  signal: AbortSignal): Promise<void> {
-  const root = document.createElement("div");
+export async function printPages(host: Element, pageCount: number,
+  getPage: (pageNumber: number) => Promise<PrintPage>, signal: AbortSignal): Promise<void> {
+  const view = windowOf(host);
+  const owner = host.ownerDocument;
+  const root = owner.createElement("div");
   root.className = "tb-pdf-print";
-  // A constructed sheet, since a strict Content Security Policy blocks a style element without the page's nonce.
-  const sheet = new CSSStyleSheet();
+  // A constructed sheet, since a strict Content Security Policy blocks a style element without the page's nonce. A
+  // document adopts only a sheet made in its own window.
+  const sheet = new view.CSSStyleSheet();
   const urls: string[] = [];
   try {
     for (let pageNumber = 1; pageNumber <= pageCount; pageNumber++) {
@@ -36,22 +41,22 @@ export async function printPages(pageCount: number, getPage: (pageNumber: number
       }
     }
     for (const url of urls) {
-      const sheetOfPaper = document.createElement("div");
+      const sheetOfPaper = owner.createElement("div");
       sheetOfPaper.className = "tb-pdf-print__page";
-      const image = document.createElement("img");
+      const image = owner.createElement("img");
       image.alt = "";
       image.src = url;
       sheetOfPaper.append(image);
       root.append(sheetOfPaper);
     }
-    document.body.append(root);
+    owner.body.append(root);
     await unlessAborted(Promise.all([...root.querySelectorAll("img")].map((image) => image.decode())), signal);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-    document.documentElement.dataset.tbPdfPrinting = "";
-    await printAndWait(signal);
+    owner.adoptedStyleSheets = [...owner.adoptedStyleSheets, sheet];
+    owner.documentElement.dataset.tbPdfPrinting = "";
+    await printAndWait(view, signal);
   } finally {
-    delete document.documentElement.dataset.tbPdfPrinting;
-    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((adopted) => adopted !== sheet);
+    delete owner.documentElement.dataset.tbPdfPrinting;
+    owner.adoptedStyleSheets = owner.adoptedStyleSheets.filter((adopted) => adopted !== sheet);
     root.remove();
     for (const url of urls) {
       URL.revokeObjectURL(url);
@@ -82,22 +87,22 @@ async function drawPage(page: EnginePage, rotation: Rotation, signal: AbortSigna
  * Opens the print dialog and resolves once it closes. Most browsers wait in print until then, but some, such as Safari
  * on iOS, return with the dialog still open, which beforeprint without afterprint shows.
  */
-async function printAndWait(signal: AbortSignal): Promise<void> {
+async function printAndWait(view: Window, signal: AbortSignal): Promise<void> {
   let open = false;
   const controller = new AbortController();
   const closed = new Promise<void>((resolve) => {
-    window.addEventListener("afterprint", () => {
+    view.addEventListener("afterprint", () => {
       open = false;
       resolve();
     }, { signal: controller.signal });
     // The page getting focus back also ends the wait, in case a browser never sends afterprint.
-    window.addEventListener("focus", () => resolve(), { signal: controller.signal });
+    view.addEventListener("focus", () => resolve(), { signal: controller.signal });
   });
-  window.addEventListener("beforeprint", () => {
+  view.addEventListener("beforeprint", () => {
     open = true;
   }, { signal: controller.signal });
   try {
-    window.print();
+    view.print();
     if (open) {
       await unlessAborted(closed, signal);
     }

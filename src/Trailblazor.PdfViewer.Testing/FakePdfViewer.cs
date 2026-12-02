@@ -439,11 +439,7 @@ public sealed partial class FakePdfViewer : IViewerBackend
         {
             throw new InvalidOperationException("Wheel zoom is off, so Ctrl and the wheel don't zoom.");
         }
-        if (_subscriptions.WheelZoom)
-        {
-            notifications.NotifyWheelZoom();
-        }
-        return Task.CompletedTask;
+        return _subscriptions.WheelZoom ? notifications.NotifyWheelZoom() : Task.CompletedTask;
     });
 
     /// <summary>
