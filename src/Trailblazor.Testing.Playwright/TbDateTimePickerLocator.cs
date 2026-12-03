@@ -28,8 +28,9 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
     public ILocator TimeInput => Group.Locator("[data-part=time-input]");
 
     /// <summary>Types the date in the field's own format and the time in 24-hour form, which the box reads in every
-    /// culture, and waits until the field has taken both; null
-    /// clears the date. A statically rendered field gets the value in the browser's own date and time box.</summary>
+    /// culture, and waits until the field has taken both and, for a date in another month, until the app's
+    /// <c>MonthChanged</c> has run; null clears the date. A statically rendered field gets the value in the browser's
+    /// own date and time box.</summary>
     public async Task ChooseAsync(DateTime? value)
     {
         await FoundAsync();
@@ -80,8 +81,9 @@ public sealed class TbDateTimePickerLocator(ILocator scope, ILocator field) : Tb
     }
 
     /// <summary>Types this text in the date box as it is, leaves the box and waits until the field has taken it, so a
-    /// test can enter text the field can't read and see its error; the time is left unchanged. A statically rendered
-    /// field throws, and so does a read-only or disabled one.</summary>
+    /// test can enter text the field can't read and see its error; the time is left unchanged. For a date in another
+    /// month, it also waits until the app's <c>MonthChanged</c> has run. A statically rendered field throws, and so
+    /// does a read-only or disabled one.</summary>
     public async Task EnterAsync(string text)
     {
         await FoundAsync();

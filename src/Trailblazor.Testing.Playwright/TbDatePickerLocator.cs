@@ -12,8 +12,9 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
     /// <summary>The box the date is typed in.</summary>
     public ILocator Input => input.And(scope.Locator("input"));
 
-    /// <summary>Types the date in the field's own format and waits until the field has taken it; null clears it. A
-    /// statically rendered field gets it in the browser's own date box.</summary>
+    /// <summary>Types the date in the field's own format and waits until the field has taken it and, for a date in
+    /// another month, until the app's <c>MonthChanged</c> has run; null clears it. A statically rendered field gets it
+    /// in the browser's own date box.</summary>
     public async Task ChooseAsync(DateOnly? date)
     {
         await FoundAsync();
@@ -48,8 +49,9 @@ public sealed class TbDatePickerLocator(ILocator scope, ILocator input) : TbFiel
     }
 
     /// <summary>Types this text in the field as it is, leaves the field and waits until the field has taken it, so a
-    /// test can enter text the field can't read and see its error. A statically rendered field, whose date box is the
-    /// browser's own, throws, and so does a read-only or disabled one.</summary>
+    /// test can enter text the field can't read and see its error. For a date in another month, it also waits until
+    /// the app's <c>MonthChanged</c> has run. A statically rendered field, whose date box is the browser's own, throws,
+    /// and so does a read-only or disabled one.</summary>
     public Task EnterAsync(string text) => OnceFoundAsync(() => Dates.EnterAsync(Input, text,
         () => Assertions.Expect(Input).ToHaveAttributeAsync("data-format", new Regex(".+"))));
 

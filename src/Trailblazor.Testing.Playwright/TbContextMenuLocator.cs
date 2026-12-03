@@ -36,9 +36,10 @@ public sealed class TbContextMenuLocator
             + "' tb-context-menu ')][1]"), element, _named);
 
     /// <summary>Right-clicks the element and clicks the menu item with this name, through the submenus named before
-    /// it, as in <c>ChooseAsync("Move to", "Archive")</c>. Waits until the app has run the item's handler, or until a
-    /// dialog opens, in case the handler awaits the dialog's answer. Throws for a disabled context menu or item, and on
-    /// a statically rendered page, where the browser's own menu opens instead.</summary>
+    /// it, as in <c>ChooseAsync("Move to", "Archive")</c>. Waits until the app has run the item's handler and the
+    /// menu's <c>OpenChanged</c> for the open and the close, or until a dialog opens, in case the handler awaits the
+    /// dialog's answer. Throws for a disabled context menu or item, and on a statically rendered page, where the
+    /// browser's own menu opens instead.</summary>
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
@@ -70,12 +71,22 @@ public sealed class TbContextMenuLocator
         // A data-open left from the last opening would pass the wait below before this opening's items are drawn.
         if (await Scope.IsOpenAsync(menu))
         {
-            await menu.PressAsync("Escape");
+            await Commit.ToggledAsync(menu, async () =>
+            {
+                await menu.PressAsync("Escape");
+                return true;
+            });
             await Assertions.Expect(menu).ToBeHiddenAsync();
         }
 
         await Assertions.Expect(menu).Not.ToHaveAttributeAsync("data-open", "");
-        await _at.ClickAsync(new() { Button = MouseButton.Right });
+        // The menu closes as the page scrolls, so a scroll that brings the element into view would close it as it opens.
+        await _at.ScrollIntoViewIfNeededAsync();
+        await Commit.ToggledAsync(menu, async () =>
+        {
+            await _at.ClickAsync(new() { Button = MouseButton.Right });
+            return true;
+        });
         await Assertions.Expect(menu).ToHaveAttributeAsync("data-open", "");
         await TbMenuLocator.ChooseFromAsync(_scope, menu, path);
     }

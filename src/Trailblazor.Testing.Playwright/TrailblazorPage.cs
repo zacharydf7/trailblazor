@@ -667,28 +667,38 @@ public sealed class TbPopoverLocator(ILocator scope, string trigger)
     /// <summary>The popover, around its trigger and panel.</summary>
     public ILocator Element => Scope.Closest(Trigger, "tb-popover");
 
-    /// <summary>Opens the popover, if it isn't open, and returns its panel. On a statically rendered page it opens
-    /// natively, without the script.</summary>
+    /// <summary>Opens the popover, if it isn't open, waits for the app's <c>OpenChanged</c> to finish, and returns its
+    /// panel. On a statically rendered page it opens natively, without the script.</summary>
     public async Task<ILocator> OpenAsync()
     {
         var panel = await ReadyPanelAsync();
-        if (!await Scope.IsOpenAsync(panel))
+        await Commit.ToggledAsync(Element, async () =>
         {
-            await Trigger.ClickAsync();
-        }
+            if (await Scope.IsOpenAsync(panel))
+            {
+                return false;
+            }
 
+            await Trigger.ClickAsync();
+            return true;
+        });
         await Assertions.Expect(panel).ToBeVisibleAsync();
         await SettledAsync(open: true);
         return panel;
     }
 
-    /// <summary>Closes the popover with Escape, as a keyboard user would, if it is open.</summary>
+    /// <summary>Closes the popover with Escape, as a keyboard user would, if it is open, and waits for the app's
+    /// <c>OpenChanged</c> to finish.</summary>
     public async Task CloseAsync()
     {
         var panel = await ReadyPanelAsync();
         if (await Scope.IsOpenAsync(panel))
         {
-            await scope.Page.Keyboard.PressAsync("Escape");
+            await Commit.ToggledAsync(Element, async () =>
+            {
+                await scope.Page.Keyboard.PressAsync("Escape");
+                return true;
+            });
             await Assertions.Expect(panel).ToBeHiddenAsync();
             await SettledAsync(open: false);
         }
@@ -888,10 +898,11 @@ public abstract class TbFieldLocator
 public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLocator
 {
     /// <summary>Chooses the options with these names: the one option of a select, or each one not yet chosen in a
-    /// multiple select, keeping what is already chosen. A statically rendered select is a native one, and is chosen
-    /// the native way; one still prerendering is waited for. A disabled or read-only select throws, and so do a
-    /// disabled option and a name it doesn't have, listing the options it does have; in a list long enough to show only
-    /// those in view, a missing name times out instead.</summary>
+    /// multiple select, keeping what is already chosen. It waits until the app has each option, and until the app's
+    /// <c>OpenChanged</c> has finished for each open and close of the list. A statically rendered select is a native
+    /// one, and is chosen the native way; one still prerendering is waited for. A disabled or read-only select throws,
+    /// and so do a disabled option and a name it doesn't have, listing the options it does have; in a list long enough
+    /// to show only those in view, a missing name times out instead.</summary>
     public async Task ChooseAsync(params string[] options)
     {
         ArgumentOutOfRangeException.ThrowIfZero(options.Length, nameof(options));
@@ -905,9 +916,10 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
     }
 
     /// <summary>Unchooses the options with these names in a multiple select, as clicking them again does, leaving the
-    /// others chosen. A select that takes one option throws; clear it with <see cref="ClearAsync"/>. On a static page
-    /// this throws too, since a native select posts with its form. A disabled or read-only select throws as well, and
-    /// so does a disabled option.
+    /// others chosen. It opens and closes the list as <see cref="OpenAsync"/> and <see cref="CloseAsync"/> do, so the
+    /// app's <c>OpenChanged</c> has finished. A select that takes one option throws; clear it with
+    /// <see cref="ClearAsync"/>. On a static page this throws too, since a native select posts with its form. A
+    /// disabled or read-only select throws as well, and so does a disabled option.
     /// </summary>
     public async Task UnchooseAsync(params string[] options)
     {
@@ -970,11 +982,11 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
         return await Scope.IsOpenAsync(await ListboxAsync(Control));
     }
 
-    /// <summary>Types the text in the box above the list, opening the list first, and waits for the options: the
-    /// results of a <c>TbMultiSelect</c>'s <c>Search</c>, or with <c>NewItem</c> the option that adds the text. On a
-    /// <c>Filterable</c> select the box narrows the options in the browser. Choose one of them next with
-    /// <see cref="ChooseAsync"/>, which keeps the list as it is. A statically rendered select, and one with no box,
-    /// throw.</summary>
+    /// <summary>Types the text in the box above the list, opening the list first as <see cref="OpenAsync"/> does, so
+    /// the app's <c>OpenChanged</c> has finished, and waits for the options: the results of a <c>TbMultiSelect</c>'s
+    /// <c>Search</c>, or with <c>NewItem</c> the option that adds the text. On a <c>Filterable</c> select the box
+    /// narrows the options in the browser. Choose one of them next with <see cref="ChooseAsync"/>, which keeps the list
+    /// as it is. A statically rendered select, and one with no box, throw.</summary>
     public async Task SearchAsync(string text)
     {
         await FoundAsync();
@@ -1002,9 +1014,9 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
 
     /// <summary>Types the text in the box above a <c>TbMultiSelect</c>'s list, as <see cref="SearchAsync"/> does,
     /// chooses the option that adds it as a new value through the select's <c>NewItem</c>, waits until the app has
-    /// it, and closes the list. It throws when the list offers no such option, as when the select has no
-    /// <c>NewItem</c> or an option already has that text, and when the option is disabled, as at
-    /// <c>MaxSelected</c>.</summary>
+    /// it, and closes the list as <see cref="CloseAsync"/> does, so the app's <c>OpenChanged</c> has finished. It
+    /// throws when the list offers no such option, as when the select has no <c>NewItem</c> or an option already has
+    /// that text, and when the option is disabled, as at <c>MaxSelected</c>.</summary>
     public async Task AddAsync(string text)
     {
         await SearchAsync(text);
@@ -1029,8 +1041,9 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
         await CloseAsync();
     }
 
-    /// <summary>Opens the select's list, as pressing Down on it does, and waits until it shows. A statically rendered,
-    /// disabled or read-only select throws, since its list can't open.</summary>
+    /// <summary>Opens the select's list, as pressing Down on it does, and waits until it shows and the app's
+    /// <c>OpenChanged</c> has finished. A statically rendered, disabled or read-only select throws, since its list
+    /// can't open.</summary>
     public async Task OpenAsync()
     {
         await FoundAsync();
@@ -1046,27 +1059,38 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
 
         var listbox = await ListboxAsync(control);
         // The keyboard opens the list, since a click could land on a chip's remove button.
-        if (!await Scope.IsOpenAsync(listbox))
+        await Commit.ToggledAsync(control, async () =>
         {
+            if (await Scope.IsOpenAsync(listbox))
+            {
+                return false;
+            }
+
             await control.FocusAsync();
             await control.PressAsync("ArrowDown");
-        }
-
+            return true;
+        });
         await Assertions.Expect(listbox).ToBeVisibleAsync();
     }
 
-    /// <summary>Closes the select's list, as pressing Escape does, and waits until it's hidden. A closed list is left
-    /// as it is.</summary>
+    /// <summary>Closes the select's list, as pressing Escape does, and waits until it's hidden and the app's
+    /// <c>OpenChanged</c> has finished. A closed list is left as it is.</summary>
     public async Task CloseAsync()
     {
         await FoundAsync();
-        var listbox = await ListboxAsync(Control);
-        if (await Scope.IsOpenAsync(listbox))
+        var control = Control;
+        var listbox = await ListboxAsync(control);
+        await Commit.ToggledAsync(control, async () =>
         {
+            if (!await Scope.IsOpenAsync(listbox))
+            {
+                return false;
+            }
+
             // Focus may be in a filterable select's filter box, which closes the list on Escape too.
             await scope.Page.Keyboard.PressAsync("Escape");
-        }
-
+            return true;
+        });
         await Assertions.Expect(listbox).ToBeHiddenAsync();
     }
 
@@ -1171,19 +1195,30 @@ public sealed class TbSelectLocator(ILocator scope, ILocator field) : TbFieldLoc
             {
                 await Choices.ThrowIfDisabledAsync(option, name);
                 // The server applies the choice, so wait for its answer before reading the next option's state.
-                await Commit.WaitAsync(control, async () =>
+                // A select that takes one option closes its list as it takes it, so that close is waited for too.
+                Func<Task<bool>> click = async () =>
                 {
                     await option.ClickAsync();
                     return true;
-                });
+                };
+                var counter = Commit.CounterOf(control);
+                await (multiple ? Commit.WaitAsync(control, click)
+                    : Commit.CountedAsync(counter, "data-commits", control, "data-open-commits", click));
             }
         }
 
         // A multiple select stays open for more choices.
-        if (await Scope.IsOpenAsync(await ListboxAsync(control)))
+        var open = await ListboxAsync(control);
+        await Commit.ToggledAsync(control, async () =>
         {
+            if (!await Scope.IsOpenAsync(open))
+            {
+                return false;
+            }
+
             await control.PressAsync("Escape");
-        }
+            return true;
+        });
     }
 }
 
@@ -1204,13 +1239,14 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
     /// suggestion or more than one has this name.</summary>
     public async Task<OptionInfo> SuggestionAsync(string name) => await Choices.DescribeAsync(await ListboxAsync(), name);
 
-    /// <summary>Types the text and waits for the suggestions and the app's <c>OnTextChanged</c>, without choosing one.
-    /// A statically rendered field is a plain input, which just gets the text.</summary>
+    /// <summary>Types the text and waits for the suggestions and the app's <c>OnTextChanged</c> and <c>OpenChanged</c>,
+    /// without choosing one. A statically rendered field is a plain input, which just gets the text.</summary>
     public async Task TypeAsync(string text) => await TypeAndSearchAsync(text);
 
     /// <summary>Types the text, waits for the suggestions, and chooses the option with this name, waiting until the
-    /// field has taken it and the app's <c>ValueChanged</c> and <c>OnTextChanged</c> have run. A statically rendered
-    /// field is a plain input, which just gets the text. It throws for a disabled suggestion.</summary>
+    /// field has taken it and the app's <c>ValueChanged</c>, <c>OnTextChanged</c> and <c>OpenChanged</c> have run. A
+    /// statically rendered field is a plain input, which just gets the text. It throws for a disabled
+    /// suggestion.</summary>
     public async Task ChooseAsync(string text, string option)
     {
         if (!await TypeAndSearchAsync(text))
@@ -1226,7 +1262,7 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
 
         // The server takes the choice a round trip later. An app may re-key the field as it does, replacing the list
         // and its id, which ends the wait too.
-        await Commit.CountedAsync(listbox, "data-handled", async () =>
+        await HandledAsync(listbox, async () =>
         {
             await listbox.GetByRole(AriaRole.Option, new() { Name = option, Exact = true }).ClickAsync();
             return true;
@@ -1235,8 +1271,8 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
 
     /// <summary>Types the text, waits for the suggestions, and leaves the field without choosing one, which commits the
     /// text: a suggestion it matches is taken; failing that, a <c>FreeText</c> field takes the text itself, and any
-    /// other field puts back its value's text. Then waits until the app's <c>ValueChanged</c> and
-    /// <c>OnTextChanged</c> have run. A statically rendered field just gets the text.</summary>
+    /// other field puts back its value's text. Then waits until the app's <c>ValueChanged</c>, <c>OnTextChanged</c>
+    /// and <c>OpenChanged</c> have run. A statically rendered field just gets the text.</summary>
     public async Task EnterAsync(string text)
     {
         if (await TypeAndSearchAsync(text))
@@ -1245,9 +1281,9 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
         }
     }
 
-    /// <summary>Clears the field with its clear button, as a user does, and waits until the app's <c>ValueChanged</c>
-    /// and <c>OnTextChanged</c> have run. A field that isn't <c>Clearable</c>, shows no text, or is read-only or
-    /// disabled has no clear button, so this throws.</summary>
+    /// <summary>Clears the field with its clear button, as a user does, and waits until the app's <c>ValueChanged</c>,
+    /// <c>OnTextChanged</c> and <c>OpenChanged</c> have run. A field that isn't <c>Clearable</c>, shows no text, or is
+    /// read-only or disabled has no clear button, so this throws.</summary>
     public async Task ClearAsync()
     {
         await FoundAsync();
@@ -1275,7 +1311,7 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
             return;
         }
 
-        await Commit.CountedAsync(await ListboxAsync(), "data-handled", async () =>
+        await HandledAsync(await ListboxAsync(), async () =>
         {
             await clear.ClickAsync();
             return true;
@@ -1285,7 +1321,7 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
     // Leaving commits only when the text differs from what the field held as it took focus, which the browser tells
     // with a change event during the blur.
     private async Task CommitTypedAsync() =>
-        await Commit.CountedAsync(await ListboxAsync(), "data-handled", () => Control.EvaluateAsync<bool>("""
+        await HandledAsync(await ListboxAsync(), () => Control.EvaluateAsync<bool>("""
             input => {
                 let changed = false;
                 const mark = () => changed = true;
@@ -1295,6 +1331,14 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
                 return changed;
             }
             """));
+
+    // The list counts each answered change in data-handled. It also opens and closes as the user types, and the script
+    // reports those separately, so the wait also covers the app's OpenChanged for each.
+    private static async Task HandledAsync(ILocator listbox, Func<Task<bool>> act)
+    {
+        await Commit.CountedAsync(listbox, "data-handled", act);
+        await Commit.ReportedAsync(listbox);
+    }
 
     private async Task<ILocator> ListboxAsync()
     {
@@ -1318,7 +1362,7 @@ public sealed class TbAutocompleteLocator(ILocator scope, ILocator field) : TbFi
         // A user types only into a field in view, and the list opens beside it. WebKit's fill doesn't scroll the field
         // into view, and a list in the top layer can't be scrolled to, so its options would be out of reach.
         await input.ScrollIntoViewIfNeededAsync();
-        await Commit.CountedAsync(await ListboxAsync(), "data-handled", async () =>
+        await HandledAsync(await ListboxAsync(), async () =>
         {
             // Filling raises an input even with the text the field holds, unless both are empty.
             var changes = text.Length > 0 || await input.InputValueAsync() != "";
@@ -1571,8 +1615,9 @@ public sealed class TbDateRangePickerLocator(ILocator scope, ILocator field) : T
             + "' tb-date-range__boxes ')][1]")
         .And(scope.Locator(".tb-date-range__boxes"));
 
-    /// <summary>Types both dates in the field's own format and waits until the field has taken them; null leaves a
-    /// box empty. A statically rendered field gets them in the browser's own date boxes.</summary>
+    /// <summary>Types both dates in the field's own format and waits until the field has taken them and, for a range
+    /// that starts in another month, until the app's <c>MonthChanged</c> has run; null leaves a box empty. A
+    /// statically rendered field gets them in the browser's own date boxes.</summary>
     public async Task ChooseAsync(DateOnly? start, DateOnly? end)
     {
         await FoundAsync();
@@ -1608,8 +1653,9 @@ public sealed class TbDateRangePickerLocator(ILocator scope, ILocator field) : T
     }
 
     /// <summary>Types this text in each box as it is, leaving the box, and waits until the field has taken it, so a
-    /// test can enter text the field can't read and see its error; null leaves that box unchanged. A statically
-    /// rendered field throws, and so does a read-only or disabled one.</summary>
+    /// test can enter text the field can't read and see its error; null leaves that box unchanged. For a range that
+    /// starts in another month, it also waits until the app's <c>MonthChanged</c> has run. A statically rendered field
+    /// throws, and so does a read-only or disabled one.</summary>
     public async Task EnterAsync(string? start, string? end)
     {
         await FoundAsync();

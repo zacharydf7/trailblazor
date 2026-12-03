@@ -80,6 +80,10 @@ Familiar apps: Windows and macOS menus, VS Code's and Google Docs' menus
 - [x] When the chosen item's handler removes the trigger, such as a Delete item that removes the trigger's row, focus moves to the first control in what took its place, such as the next row, instead of falling to the page; focus the user has moved elsewhere stays there. `FocusFallbackTests.Menu_ShouldFocusTheNextRow_WhenItsItemRemovesTheRowItWasOpenedFrom`, `FocusFallbackTests.Menu_ShouldLeaveFocusAlone_WhenTheTriggerGoesAfterFocusHasMovedOn`
 - [x] The menu fades in. In Chrome and Edge it fades out once closed, inert and hidden from screen readers and role queries, with focus already back on the trigger and the testing helpers reading it as closed; other browsers take it away at once. With reduced motion it opens and closes at once. `MotionTests.Popup_ShouldStartFaded_WhenItOpens`, `MotionTests.Popup_ShouldStayShownButInertHiddenAndClosedWhileItFadesOut_WhenEscapeIsPressed`, `MotionTests.Popup_ShouldCloseAtOnce_WhenTheBrowserCantHoldItWhileItFades`, `MotionTests.Popup_ShouldOpenAndCloseAtOnce_WhenMotionIsReduced`
 
+## Testing helpers
+
+- [x] The menu counts each open and close in `data-open-commits` on its list once the app's `OpenChanged` has finished, and Playwright's `OpenAsync` and `CloseAsync` wait for it, as `ChooseAsync` does for the close a choice causes, unless the item has `KeepOpen`. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
+
 ## Not applicable
 
 - Guarding a long menu against the move a browser sends after the menu scrolls under a resting pointer, as the lists are guarded: WebKit's move for such a scroll was seen to land on the menu's own element, not on an item, so it takes nothing from the keys, and no test could be written that fails without such a guard.

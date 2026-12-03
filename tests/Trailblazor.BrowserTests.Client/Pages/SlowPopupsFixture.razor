@@ -1,0 +1,90 @@
+@page "/slow-popups"
+
+@* Components whose callbacks are slow and come apart from the change the user sees: a popup's OpenChanged, a picker's
+   MonthChanged, a form's IsValidChanged, IsDirtyChanged and OnReset, a code's OnComplete and the like. Each handler adds its name to
+   the log once it has finished. *@
+<TbStack Gap="3" Style="max-inline-size: 40rem">
+    <TbSelect TValue="string" Label="Slow pick" Items="Trails" Value="@_pick" ValueChanged="PickAsync"
+              OpenChanged="@(open => SlowlyAsync($"pick open {open}"))" />
+    <TbPopover Label="Slow share" OpenChanged="@(open => SlowlyAsync($"share open {open}"))">Copy the link.</TbPopover>
+    <TbMenu Label="Slow actions" OpenChanged="@(open => SlowlyAsync($"menu open {open}"))">
+        <TbMenuItem OnClick="@(() => SlowlyAsync("archive"))">Archive</TbMenuItem>
+    </TbMenu>
+    <TbAutocomplete TValue="string" Label="Slow trail" Items="Trails" @bind-Value="_trail"
+                    OpenChanged="@(open => SlowlyAsync($"trail open {open}"))" />
+    <TbTreeSelect TItem="string" TKey="string" Label="Slow town" Items="Trails" ItemText="town => town"
+                  OpenChanged="@(open => SlowlyAsync($"town open {open}"))" />
+    <TbDateRangePicker TDate="DateOnly" Label="Slow trip" @bind-Value="_trip"
+                       MonthChanged="@(month => SlowlyAsync($"trip month {month:yyyy-MM}"))" />
+    <TbDatePicker TDate="DateOnly" Label="Slow day" @bind-Value="_day"
+                  MonthChanged="@(month => SlowlyAsync($"day month {month:yyyy-MM}"))" />
+    <TbDateTimePicker TDateTime="DateTime" Label="Slow start" @bind-Value="_start"
+                      MonthChanged="@(month => SlowlyAsync($"start month {month:yyyy-MM}"))" />
+    <TbForm aria-label="Slow form" IsValid="_valid" IsValidChanged="ValidAsync" OnReset="@(() => SlowlyAsync("reset"))"
+            IsDirtyChanged="@(dirty => SlowlyAsync($"dirty {dirty}"))">
+        <TbNumberField TValue="int?" Label="Slow count" @bind-Value="_count" UpdateOnInput />
+        <TbTextField Label="Slow name" @bind-Value="_name" Required />
+        <TbButton Type="ButtonType.Reset">Reset</TbButton>
+    </TbForm>
+    <TbCodeField Label="Slow code" Length="4" @bind-Value="_code" OnComplete="@(code => SlowlyAsync($"code {code}"))" />
+    <TbRibbon AriaLabel="Slow ribbon" Collapsible CollapsedChanged="@(collapsed => SlowlyAsync($"ribbon {collapsed}"))">
+        <TbRibbonTab Title="Home" />
+    </TbRibbon>
+    <TbNavMenu>
+        <TbNavLink Href="slow-popups#map" OnClick="@(() => SlowlyAsync("link"))">Slow link</TbNavLink>
+    </TbNavMenu>
+    <TbSplitter Style="block-size: 6rem">
+        <TbSplitterPane Label="Trails" Size="30" SizeChanged="@(size => SlowlyAsync($"size {size}"))">
+            Trails
+        </TbSplitterPane>
+        <TbSplitterPane Label="Map">Map</TbSplitterPane>
+    </TbSplitter>
+    <TbContextMenu AriaLabel="Slow pins" OpenChanged="@(open => SlowlyAsync($"pins open {open}"))">
+        <ChildContent><p>Pinned trails</p></ChildContent>
+        <Items><TbMenuItem OnClick="@(() => SlowlyAsync("pin"))">Pin</TbMenuItem></Items>
+    </TbContextMenu>
+    <TbCommandPalette TItem="string" Label="Slow palette" Items="Trails" Open="_paletteOpen" OpenChanged="PaletteAsync" />
+    <TbSpeechToText Label="Slow speech" Continuous OnInterimText="@(text => SlowlyAsync($"heard [{text}]"))" />
+    <output data-testid="slow">@string.Join(", ", _done)</output>
+</TbStack>
+
+@code {
+    private static readonly string[] Trails = ["Ridge loop", "Creek path"];
+
+    private readonly List<string> _done = [];
+    private string? _pick;
+    private string? _trail;
+    private DateRange<DateOnly> _trip;
+    private DateOnly? _day;
+    private DateTime? _start;
+    private bool _valid;
+    private int? _count;
+    private string? _name;
+    private string? _code;
+
+    private Task PickAsync(string? pick)
+    {
+        _pick = pick;
+        return SlowlyAsync($"pick {pick}");
+    }
+
+    private bool _paletteOpen;
+
+    private Task PaletteAsync(bool open)
+    {
+        _paletteOpen = open;
+        return SlowlyAsync($"palette open {open}");
+    }
+
+    private Task ValidAsync(bool valid)
+    {
+        _valid = valid;
+        return SlowlyAsync($"valid {valid}");
+    }
+
+    private async Task SlowlyAsync(string what)
+    {
+        await Task.Delay(1000);
+        _done.Add(what);
+    }
+}

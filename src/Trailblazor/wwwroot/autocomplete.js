@@ -47,6 +47,12 @@ export function createAutocomplete(input, listbox, events) {
             input.removeAttribute('aria-activedescendant');
         }
     };
+    // Each open and close is counted in data-open-sent as it's reported, so a test can wait until the server has
+    // answered all of them.
+    const report = opened => {
+        listbox.dataset.openSent = String(Number(listbox.dataset.openSent ?? 0) + 1);
+        callDotNet(events, 'OnToggle', opened);
+    };
     // Typing searches by itself, so only an open from the keys asks the server to browse.
     const open = browse => {
         if (input.disabled || input.readOnly || isOpen()) {
@@ -61,7 +67,7 @@ export function createAutocomplete(input, listbox, events) {
         document.addEventListener('keydown', onDocumentKeyDown, true);
         position = createAnchoredPosition(popup, control, { side: 'Bottom', align: 'Start', offset: 4 });
         input.setAttribute('aria-expanded', 'true');
-        callDotNet(events, 'OnToggle', true);
+        report(true);
         if (browse) {
             callDotNet(events, 'OnBrowse');
         }
@@ -84,7 +90,7 @@ export function createAutocomplete(input, listbox, events) {
         position = null;
         setActive(null);
         input.setAttribute('aria-expanded', 'false');
-        callDotNet(events, 'OnToggle', false);
+        report(false);
     };
     const move = step => {
         const list = options();

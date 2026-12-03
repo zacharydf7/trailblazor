@@ -61,6 +61,10 @@ Familiar apps: VS Code's sidebar and panel, the navigation pane in File Explorer
 - [x] Collapsing a pane leaves focus alone when focus is outside that pane. `SplitterTests.Splitter_ShouldLeaveFocusAlone_WhenAnotherPaneCollapses`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 
+## Testing helpers
+
+- [x] The grip menu's Larger and Smaller items count their choice once the app's `SizeChanged` has finished, so Playwright's menu `ChooseAsync` waits for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
+
 ## Not applicable
 
 - F6 between panes: the pattern makes it optional, and a page's panes aren't the only regions F6 would need to visit.

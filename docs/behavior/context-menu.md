@@ -49,6 +49,10 @@ Familiar apps: Windows and macOS context menus, VS Code's editor and explorer, G
 - [x] When the chosen item's handler removes what the menu was opened on, focus moves to the control that took its place, or the one before it, instead of falling to the page. `FocusFallbackTests.ContextMenu_ShouldFocusTheNextControl_WhenItsItemRemovesWhatItWasOpenedOn`
 - [x] The menu fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
+## Testing helpers
+
+- [x] The menu counts each open and close in `data-open-commits` on its list once the app's `OpenChanged` has finished, and Playwright's `ChooseAsync` waits for it as the menu opens and as the choice closes it, unless the item has `KeepOpen`. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
+
 ## Not applicable
 
 - A trigger button, `aria-haspopup` and `aria-expanded`: nothing on screen opens a context menu.

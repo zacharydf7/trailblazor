@@ -191,6 +191,9 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
 
     private DateOnly? ChosenDate => Chosen is { } chosen ? DateOnly.FromDateTime(chosen) : null;
 
+    private protected override Task ValueDeliveredAsync(TDateTime? value) =>
+        ChosenDate is { } date && _calendar is not null ? _calendar.ShowDateAsync(date) : Task.CompletedTask;
+
     private string? DateText => _dateText ?? ChosenDate?.ToString(DateFormat, DateCulture);
 
     // The most characters a date or a time takes in the field's formats, so each box can make room for its text in a

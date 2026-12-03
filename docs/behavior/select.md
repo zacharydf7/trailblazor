@@ -90,6 +90,10 @@ Familiar apps: a native `<select>`, the dropdowns in Windows and macOS settings
 - [x] As the filter changes how many options match, the new count is read out, such as "Results: 3"; "No matches" is read when none do. A virtualized list's count isn't read. `SelectExtrasTests.Filter_ShouldReadOutHowManyOptionsMatch_WhenTheCountChanges`
 - [x] The list fades in. In Chrome and Edge it fades out once closed, inert and hidden from screen readers and role queries, with focus still on the field and the testing helpers reading it as closed; other browsers take it away at once. With reduced motion it opens and closes at once. `MotionTests.Popup_ShouldStartFaded_WhenItOpens`, `MotionTests.Popup_ShouldStayShownButInertHiddenAndClosedWhileItFadesOut_WhenEscapeIsPressed`, `MotionTests.Popup_ShouldCloseAtOnce_WhenTheBrowserCantHoldItWhileItFades`, `MotionTests.Popup_ShouldOpenAndCloseAtOnce_WhenMotionIsReduced`
 
+## Testing helpers
+
+- [x] The list counts each open and close in `data-open-commits` on the combobox once the app's `OpenChanged` has finished, and Playwright's `OpenAsync`, `CloseAsync` and `ChooseAsync` wait for it, as does every helper that opens the list. For a single select, `ChooseAsync` waits for both the new value and the close the choice causes. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
+
 ## Telemetry
 
 - [x] With a `TelemetryName`, a choice counts one `change` with `trailblazor.input`, only when it changes the value; a removed chip, Select all and an added value count `remove`, `select_all` and `add` instead. `FieldTelemetryTests.Select_ShouldCountAChoiceWithItsInputOnlyWhenItChangesTheValue_WhenAnOptionIsChosenTwice`

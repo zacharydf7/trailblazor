@@ -54,6 +54,8 @@
     private bool _stale = true;
     // How many submits the form has finished handling; the Playwright driver waits for it to change.
     private int _submits;
+    // The resets whose OnReset has finished, shown as data-resets.
+    private int _resets;
     // IsSubmitting is a parameter the parent can overwrite, so the form tracks the real state here.
     private bool _submitting;
     private string? _registeredId;
@@ -266,6 +268,7 @@
             if (RendererInfo.IsInteractive)
             {
                 attributes["data-submits"] = _submits;
+                attributes["data-resets"] = _resets;
             }
             else if (AssignedRenderMode is null)
             {
@@ -482,6 +485,21 @@
     /// becomes the value once it's committed.</summary>
     public async Task ResetAsync()
     {
+        // Counted in finally, after the app's OnReset, since the fields show their values again before it runs.
+        try
+        {
+            await ResetFieldsAsync();
+            await ReportAsync();
+            await OnReset.InvokeAsync();
+        }
+        finally
+        {
+            _resets++;
+        }
+    }
+
+    private async Task ResetFieldsAsync()
+    {
         _modelPasses = null;
         _edits++;
         try
@@ -508,9 +526,6 @@
         {
             _edits--;
         }
-
-        await ReportAsync();
-        await OnReset.InvokeAsync();
     }
 
     /// <summary>Call after a save: makes every field's current value the one <see cref="IsDirty"/> compares against
@@ -551,8 +566,11 @@
         // The field's own problems may have changed even if no event marked the form stale. Another field's edit may
         // still be open, waiting on a slow handler, but this one's report doesn't wait for it.
         _stale = true;
-        _reporter!.Queue();
+        Reported = _reporter!.Queue();
     }
+
+    // The last queued report, the app's IsValidChanged included, which a field waits for before it counts its commit.
+    internal Task Reported { get; private set; } = Task.CompletedTask;
 
     internal async Task ReportIfStaleAsync()
     {

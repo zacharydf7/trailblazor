@@ -38,6 +38,10 @@ Familiar apps: the sign-in code steps of banking apps, GitHub's two-factor promp
 - [x] A code that arrives without typing, such as from a static form post, is invalid when it's short or holds other characters. `TbCodeFieldTests.Form_ShouldBeInvalid_WhenTheCodeArrivesShortOrWithOtherCharacters`
 - [x] Removing the field from a form takes its errors with it. `TbCodeFieldTests.Dispose_ShouldLeaveTheFormValid_WhenAFieldWithAnErrorIsRemoved`
 
+## Testing helpers
+
+- [x] A complete code's commit counts once the app's `OnComplete` has finished, so Playwright's `EnterAsync` waits for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
+
 ## Telemetry
 
 - [x] With a `TelemetryName`, typed text counts one `change` once it's committed, when the field is left or Enter is pressed, not one for each key, even with `UpdateOnInput`, or once the whole code is typed, before `OnComplete`, with nothing more on leaving; text typed back to what it was, a value the app sets, a form reset or a smart paste counts nothing. `FieldTelemetryTests.CodeField_ShouldCountACompleteCodeOnce_WhenItIsTypedAndTheFieldIsLeftLater`, `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, and for the field base's rule `FieldTelemetryTests.TextField_ShouldCountNothing_WhenTheAppSetsTheValue`, `FieldTelemetryTests.TextField_ShouldCountNothingForAFormResetAndCountTypingAfterIt_WhenTheResetCutTypingShort`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenASmartPasteFillsIt`

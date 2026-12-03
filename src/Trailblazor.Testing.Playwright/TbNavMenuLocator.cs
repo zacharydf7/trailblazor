@@ -25,7 +25,7 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
     /// <c>FollowAsync("Settings", "Profile")</c>. Each closed group opens as clicking it does, once the page is
     /// interactive, and the app's <c>ExpandedChanged</c> runs before the link is clicked. Throws for a link in a
     /// closed group the path doesn't name, a closed group on a static page, which can't open, or a disabled link or
-    /// group.</summary>
+    /// group. It waits for the link's <c>OnClick</c> to finish, unless the link leaves the page first.</summary>
     public async Task FollowAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
@@ -41,7 +41,8 @@ public sealed class TbNavMenuLocator(ILocator scope, string? name)
             throw new InvalidOperationException($"The link \"{path[^1]}\" is disabled.");
         }
 
-        await link.ClickAsync();
+        // The link counts its click once the app's OnClick has finished; a link that leaves the page ends the wait.
+        await Commit.ClickedAsync(link);
     }
 
     /// <summary>Whether the group at the end of this path is open, as in <c>IsExpandedAsync("Settings", "Advanced")

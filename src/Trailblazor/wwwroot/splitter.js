@@ -107,7 +107,7 @@ export function attachSplitter(root, reporter) {
             reports++;
             reporting++;
             root.dataset.reporting = '';
-            callDotNet(reporter, 'OnResize', panes().map(pane => pane.id),
+            return callDotNet(reporter, 'OnResize', panes().map(pane => pane.id),
                 sizes.map(size => Math.round(size * 100) / 100), reports).finally(() => {
                 if (--reporting === 0) {
                     delete root.dataset.reporting;
@@ -269,9 +269,10 @@ export function attachSplitter(root, reporter) {
                 return null;
             }
         },
-        // The grip's menu moves a separator by delta percent, as its keys do.
+        // The grip's menu moves a separator by delta percent, as its keys do, and returns once the app has the sizes,
+        // so the menu counts the choice after the app's SizeChanged.
         step(separator, delta) {
-            report(move(separator, shares(), delta));
+            return report(move(separator, shares(), delta));
         },
         save(key, sizes, collapsed) {
             // Storage can be full or turned off, and then the layout just isn't kept.

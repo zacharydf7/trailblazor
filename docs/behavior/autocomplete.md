@@ -73,6 +73,10 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 - [x] A search still running after half a second says "Searching…" once, politely; a faster one stays quiet. `TbAutocompleteTests.Search_ShouldSaySearchingOnce_WhenItTakesLongerThanHalfASecond`, `TbAutocompleteTests.Search_ShouldStayQuietAboutSearching_WhenItFinishesWithinHalfASecond`
 - [x] The list fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
+## Testing helpers
+
+- [x] The list counts each open and close its script reports in `data-open-sent`, and each one whose `OpenChanged` has finished in `data-open-commits`; Playwright's `TypeAsync`, `ChooseAsync`, `EnterAsync` and `ClearAsync` wait until the two match. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
+
 ## Telemetry
 
 - [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. Typing searches without counting; choosing a suggestion, or committing free text, counts. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, and for the field base's rule `FieldTelemetryTests.TextField_ShouldCountNothing_WhenTheAppSetsTheValue`, `FieldTelemetryTests.TextField_ShouldCountNothingForAFormResetAndCountTypingAfterIt_WhenTheResetCutTypingShort`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenASmartPasteFillsIt`, `FieldTelemetryTests.Autocomplete_ShouldCountAChoiceButNotTheTyping_WhenTheUserTypesAndChooses`

@@ -21,9 +21,10 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
     /// <summary>Whether the palette is open.</summary>
     public Task<bool> IsOpenAsync() => Search.IsVisibleAsync();
 
-    /// <summary>Presses the palette's shortcut, such as Ctrl+K, and waits until its search box has focus and its keys
-    /// work. For an open palette it only waits for the keys, since pressing the shortcut again would close it. Throws
-    /// for a palette with no shortcut; click the app's own button instead.</summary>
+    /// <summary>Presses the palette's shortcut, such as Ctrl+K, and waits until the app's <c>OpenChanged</c> has
+    /// finished, its search box has focus and its keys work. For an open palette it only waits for the keys, since
+    /// pressing the shortcut again would close it. Throws for a palette with no shortcut; click the app's own button
+    /// instead.</summary>
     public async Task OpenAsync()
     {
         if (await Marker.GetAttributeAsync("data-shortcut") is null)
@@ -44,7 +45,15 @@ public sealed class TbCommandPaletteLocator(ILocator scope, string? name)
         await Assertions.Expect(hotkey).ToHaveAttributeAsync("data-ready", new Regex("."));
         var shortcut = (await Marker.GetAttributeAsync("data-shortcut"))!;
         await Assertions.Expect(hotkey).ToHaveAttributeAsync("data-ready", shortcut);
+        var presses = await hotkey.GetAttributeAsync("data-commits");
         await scope.Page.Keyboard.PressAsync(string.Join('+', shortcut.Split('+').Select(KeyOf)));
+        // The hotkey counts its press once the app's OpenChanged has finished. Commit's waits would end as the
+        // palette's own dialog opens, so this one waits on the count alone.
+        if (int.TryParse(presses, out var count))
+        {
+            await Assertions.Expect(hotkey).ToHaveAttributeAsync("data-commits", $"{count + 1}");
+        }
+
         await Assertions.Expect(Search).ToBeFocusedAsync();
         await Assertions.Expect(Search).ToHaveAttributeAsync("data-ready", "");
     }

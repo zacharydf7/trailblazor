@@ -969,4 +969,75 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         Assert.Equal("eagle", await page.GetByLabel("Slow checks", new() { Exact = true }).TextContentAsync());
     }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow(string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-popups");
+        var tb = page.Tb();
+
+        await ExpectEachLoggedAsync(page,
+            (() => tb.Select("Slow pick").OpenAsync(), ["pick open True"]),
+            (() => tb.Select("Slow pick").CloseAsync(), ["pick open False"]),
+            (() => tb.Select("Slow pick").ChooseAsync("Ridge loop"),
+                ["pick open True", "pick Ridge loop", "pick open False"]),
+            (() => tb.Popover("Slow share").OpenAsync(), ["share open True"]),
+            (() => tb.Popover("Slow share").CloseAsync(), ["share open False"]),
+            (() => tb.Menu("Slow actions").OpenAsync(), ["menu open True"]),
+            (() => tb.Menu("Slow actions").ChooseAsync("Archive"), ["archive", "menu open False"]),
+            (() => tb.Autocomplete("Slow trail").TypeAsync("Ri"), ["trail open True"]),
+            (() => tb.Autocomplete("Slow trail").ChooseAsync("Ri", "Ridge loop"), ["trail open False"]),
+            (() => tb.TreeSelect("Slow town").OpenAsync(), ["town open True"]),
+            (() => tb.TreeSelect("Slow town").CloseAsync(), ["town open False"]),
+            (() => tb.ContextMenu("Slow pins").ChooseAsync("Pin"), ["pins open True", "pin", "pins open False"]),
+            (() => tb.CommandPalette("Slow palette").OpenAsync(), ["palette open True"]),
+            (() => tb.CommandPalette("Slow palette").ChooseAsync("Creek path"), ["palette open False"]));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-popups");
+        await page.UseFakeSpeechAsync();
+        await page.ReloadAsync();
+        var tb = page.Tb();
+
+        await ExpectEachLoggedAsync(page,
+            (() => tb.DateRangePicker("Slow trip").ChooseAsync(new(2031, 5, 3), new(2031, 5, 9)),
+                ["trip month 2031-05"]),
+            (() => tb.DatePicker("Slow day").ChooseAsync(new(2032, 7, 4)), ["day month 2032-07"]),
+            (() => tb.DateTimePicker("Slow start").ChooseAsync(new(2033, 3, 1, 9, 30, 0)), ["start month 2033-03"]),
+            (() => tb.NumberField("Slow count").EnterAsync("3"), ["dirty True"]),
+            (() => tb.TextField("Slow name").EnterAsync("Ann"), ["valid True"]),
+            (() => tb.Button("Reset").ClickAsync(), ["valid False", "dirty False", "reset"]),
+            (() => tb.TextField("Slow code").EnterAsync("1234"), ["code 1234"]),
+            (() => tb.Ribbon("Slow ribbon").CollapseAsync(), ["ribbon True"]),
+            (() => tb.NavMenu().FollowAsync("Slow link"), ["link"]),
+            (() => tb.Menu("Size of Trails").ChooseAsync("Make Trails larger"), ["size 40"]),
+            (async () =>
+            {
+                await tb.SpeechToText("Slow speech").StartAsync();
+                await tb.SpeechToText("Slow speech").SayInterimAsync("Rid");
+            }, ["heard [Rid]"]),
+            (() => tb.SpeechToText("Slow speech").StopAsync(), ["heard []"]));
+    }
+
+    // Runs each step and reads the log at once, with no wait of the test's own, so each step's entries are there as
+    // soon as its helper returns. A step lists only the entries it adds.
+    private static async Task ExpectEachLoggedAsync(IPage page, params (Func<Task> Act, string[] Adds)[] steps)
+    {
+        var expected = new List<string>();
+        var missing = new List<string>();
+        foreach (var (act, adds) in steps)
+        {
+            await act();
+            var log = (await page.GetByTestId("slow").TextContentAsync())!
+                .Split(", ", StringSplitOptions.RemoveEmptyEntries).ToList();
+            expected.AddRange(adds);
+            missing.Add(string.Join(", ", expected.Where(entry => !log.Remove(entry))));
+        }
+
+        Assert.Equal(steps.Select(_ => ""), missing);
+    }
 }

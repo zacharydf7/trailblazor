@@ -38,6 +38,7 @@
     @* data-open comes with the items drawn as the menu opened, which tests wait for. *@
     <div @ref="_menu" id="@MenuId" popover="auto" role="menu" aria-labelledby="@TriggerId" data-part="menu"
          data-open="@(_open ? "" : null)" data-commits="@(RendererInfo.IsInteractive ? Commits.Count : null)"
+         data-open-commits="@(RendererInfo.IsInteractive ? _openCommits : null)"
          class="@ClassNames.Join("tb-menu__list", ClassNames.Modifier("tb-menu__list", ListSize), Classes?.Menu)">
         <CascadingValue Value="Commits" IsFixed>
             <CascadingValue Value="Classes">@ChildContent</CascadingValue>
@@ -57,6 +58,8 @@
     private (Placement, PlacementAlign) _attachedWith;
     private DotNetObjectReference<MenuEvents>? _events;
     private bool _open;
+    // The opens and closes the script reported whose OpenChanged has finished, shown as data-open-commits.
+    private int _openCommits;
     private bool _lastOpen;
     private bool _openFromParent;
     private bool _attaching;
@@ -385,13 +388,22 @@
             Telemetry.Used(TelemetryName);
         }
 
-        // Set before the render, which can run at once, outside any event.
+        // Set before the render, which can run at once, outside any event. Each report is counted in finally, after
+        // the app's callback, since that render shows the menu open before it runs.
         var changed = open != _open;
         _open = open;
         StateHasChanged();
-        if (changed)
+        try
         {
-            await OpenChanged.InvokeAsync(open);
+            if (changed)
+            {
+                await OpenChanged.InvokeAsync(open);
+            }
+        }
+        finally
+        {
+            _openCommits++;
+            StateHasChanged();
         }
     }
 

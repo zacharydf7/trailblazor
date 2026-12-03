@@ -36,6 +36,8 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
     private IJSObjectReference? _handle;
     private DotNetObjectReference<SelectToggle>? _toggle;
     private bool _open;
+    // The opens and closes the script reported whose OpenChanged has finished, shown as data-open-commits.
+    private int _openCommits;
     private bool _lastOpen;
     private bool _openFromParent;
     private bool _attaching;
@@ -527,19 +529,27 @@ public abstract partial class TbSelectBase<[DynamicallyAccessedMembers(Dynamical
 
     void ISelect.Refresh() => _display?.Refresh();
 
+    // Each report is counted in finally, after the app's callback, since the script shows the list before it runs.
     private async Task OnToggleAsync(bool open)
     {
-        if (open == _open)
+        try
         {
-            return;
-        }
+            if (open == _open)
+            {
+                return;
+            }
 
-        _open = open;
-        await OpenChanged.InvokeAsync(open);
-        await OnListToggledAsync(open);
-        // The script shows the list; the render marks the combobox data-open for tests that have no script, and drops
-        // what closing the list cleared.
-        StateHasChanged();
+            _open = open;
+            await OpenChanged.InvokeAsync(open);
+            await OnListToggledAsync(open);
+        }
+        finally
+        {
+            _openCommits++;
+            // The script shows the list; the render marks the combobox data-open for tests that have no script, and
+            // drops what closing the list cleared.
+            StateHasChanged();
+        }
     }
 
     // The script reports a chip removed by its button or by Backspace, with the text the chip shows, which is said

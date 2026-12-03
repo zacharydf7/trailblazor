@@ -64,6 +64,11 @@ An issue is done when all of these hold:
   reason. Every driver has `Element` for its component's root: an `IElement` in bUnit and an `ILocator` in
   Playwright. The test fails for a driver without one, and a locator for the whole page rather than one component
   goes in its own exemption list, with the reason.
+- A component with a public `EventCallback` renders a count that goes up once the app's callback has finished, such as
+  a field's `data-commits` or a button's `data-clicks`, and its Playwright helper waits on it. A component with
+  `OpenChanged` also renders `data-open-commits`, which counts each open and close once `OpenChanged` has finished.
+  `CallbackCountTests` fails for a component whose source, or a base class's, renders no such count, unless it's
+  listed with the reason, such as where its callbacks are counted instead.
 - A component can be counted: it takes a `TelemetryName` (its own, from a base class, or through its items), and when
   given one it counts `trailblazor.control.shown` as it first renders and `trailblazor.control.used` for each thing a
   user does with it. Only layout pieces, such as a stack or a spacer, go without. Its docs page says what it counts.

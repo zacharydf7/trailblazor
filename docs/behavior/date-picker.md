@@ -42,6 +42,10 @@ Familiar apps: the date field of a booking or travel form, a due-date field in a
 - [x] The calendar button is described by the field's label, so several pickers' buttons can be told apart. `TbDatePickerTests.Render_ShouldDescribeTheCalendarButtonByTheFieldsLabel_WhenLabeled`
 - [x] The panel fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
+## Testing helpers
+
+- [x] A typed date in another month reports that month in `MonthChanged` before the commit counts, so Playwright's `ChooseAsync` and `EnterAsync` wait for the app's handler. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
+
 ## Telemetry
 
 - [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. A typed date counts when the box is left or Enter is pressed, and each pick counts. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, and for the field base's rule `FieldTelemetryTests.TextField_ShouldCountNothing_WhenTheAppSetsTheValue`, `FieldTelemetryTests.TextField_ShouldCountNothingForAFormResetAndCountTypingAfterIt_WhenTheResetCutTypingShort`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenASmartPasteFillsIt`

@@ -1636,15 +1636,20 @@
                     <tr>
                         <th scope="row">A button's handler</th>
                         <td>
-                            <code>data-clicks</code> to change on the <code>TbButton</code>, <code>TbIconButton</code>
-                            or <code>TbLink</code>; it counts the clicks whose <code>OnClick</code> has finished. A
+                            <code>data-clicks</code> to change on the <code>TbButton</code>, <code>TbIconButton</code>,
+                            <code>TbLink</code> or <code>TbNavLink</code>; it counts the clicks whose
+                            <code>OnClick</code> has finished. A
                             tab's header counts its clicks and close-mark clicks the same way, once the tabs' callbacks
                             and its <code>OnClick</code> or <code>OnClose</code> have finished. A handler that awaits a
                             dialog's answer finishes only once the dialog is answered, so also end the wait when a
                             dialog opens, as the helpers do. The helpers that press a component's own
                             button wait this way too: an alert's or banner's close, an insert divider, a popconfirm's
                             buttons, a viewport's zoom buttons, a toolbar button, a toggle item, a carousel's Next and
-                            Previous, a lightbox's Next and Previous, and a signature pad's Undo and Clear.
+                            Previous, a lightbox's Next and Previous, a ribbon's collapse button, a speech-to-text's
+                            stop, and a signature pad's Undo and Clear, and the nav menu's <code>FollowAsync</code>
+                            waits on the link's count. <code>ClickAsync</code> on a submit or reset button also waits
+                            for its form's <code>data-submits</code> or <code>data-resets</code>, which count once the
+                            form's submit handlers or its <code>OnReset</code> have finished.
                         </td>
                     </tr>
                     <tr>
@@ -1678,7 +1683,40 @@
                             <code>data-text-commits</code> on its input, once <code>ValueChanged</code> and
                             <code>MentionsChanged</code> have run, and a tour counts each step and end in
                             <code>data-tour-commits</code> on a hidden span beside it, which stays while the tour is
-                            closed.
+                            closed. Some counts also wait for other callbacks:
+                            <ul>
+                                <li>
+                                    A field inside a <code>TbForm</code> counts its commit once the form's
+                                    <code>IsValidChanged</code> and its other callbacks have run too.
+                                </li>
+                                <li>
+                                    A date, date-time or date range picker counts its commit once
+                                    <code>MonthChanged</code> has run for the month the new value shows.
+                                </li>
+                                <li>A code field counts its commit once <code>OnComplete</code> has run.</li>
+                                <li>
+                                    A menu counts a choice from a splitter's grip once the panes'
+                                    <code>SizeChanged</code> has run.
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">A popup opening or closing</th>
+                        <td>
+                            <code>data-open-commits</code> to change on a select's combobox, a popover's root, a menu's
+                            or context menu's list, or an autocomplete's list; it counts the opens and closes whose
+                            <code>OpenChanged</code> has finished. A popover renders it only when it has an
+                            <code>OpenChanged</code>. An autocomplete's list opens and closes as the user types, so its
+                            script also counts each open and close it reports in <code>data-open-sent</code>: wait until
+                            <code>data-open-commits</code> has caught up. These helpers wait this way: the select's,
+                            popover's, menu's and tree select's <code>OpenAsync</code> and <code>CloseAsync</code>;
+                            every other select or tree select helper that opens the list or tree; a select's, menu's or
+                            context menu's <code>ChooseAsync</code>; the popconfirm's <code>ConfirmAsync</code> and
+                            <code>CancelAsync</code>, as they open it; and the autocomplete's <code>TypeAsync</code>,
+                            <code>ChooseAsync</code>, <code>EnterAsync</code> and <code>ClearAsync</code>. A command
+                            palette's <code>OpenAsync</code> waits for its hotkey's <code>data-commits</code> instead,
+                            which counts the press once <code>OpenChanged</code> has finished.
                         </td>
                     </tr>
                     <tr>
@@ -2359,17 +2397,17 @@
             + "what it shows, `SelectedAsync()` reads the selected options, `ExpectSelectedAsync(options)` waits until "
             + "the selected options are those, and `OptionsAsync()` reads them all. "
             + "`OptionAsync(name)` reads an option's group and whether it is disabled and chosen, and "
-            + "`IsDisabledAsync()` reads the select. `OpenAsync()` and `CloseAsync()` open and close its list, and "
-            + "`IsOpenAsync()` reads whether "
-            + "it's open. `ChooseAsync` and `OptionAsync` throw for a name the select doesn't have, listing the "
-            + "options it does have, and `ChooseAsync` throws for a disabled option. `ChooseAsync` first waits as long as a click would, so an app that loads its "
-            + "options as the list opens has time to show them; in a long list that shows only the options in view, it "
-            + "times out on a missing name instead. `SearchAsync(text)` types in the box of a multi-select with "
-            + "`Search` or `NewItem`, or a `Filterable` one, and waits for the results, and `AddAsync(text)` types the "
-            + "text and chooses the \"Add\" option."),
+            + "`IsDisabledAsync()` reads the select. `OpenAsync()` and `CloseAsync()` open and close its list and wait "
+            + "for the app's `OpenChanged`, as every helper that opens the list does, and `IsOpenAsync()` reads "
+            + "whether it's open. `ChooseAsync` and `OptionAsync` throw for a name the select doesn't have, listing "
+            + "the options it does have, and `ChooseAsync` throws for a disabled option. `ChooseAsync` first waits as "
+            + "long as a click would, so an app that loads its options as the list opens has time to show them; in a "
+            + "long list that shows only the options in view, it times out on a missing name instead. "
+            + "`SearchAsync(text)` types in the box of a multi-select with `Search` or `NewItem`, or a `Filterable` "
+            + "one, and waits for the results, and `AddAsync(text)` types the text and chooses the \"Add\" option."),
         new("Text field or code field", "Its label", "`TextField(label).EnterAsync(text)` types the text and waits "
-            + "until the app has it, `TextAsync()` reads what the field shows, and `ExpectTextAsync(text)` waits until "
-            + "it shows that text."),
+            + "until the app has it, a code field's `OnComplete` included, `TextAsync()` reads what the field shows, "
+            + "and `ExpectTextAsync(text)` waits until it shows that text."),
         new("Checkbox and switch", "Its label", "`Checkbox(label).CheckAsync()` and `UncheckAsync()` wait until the "
             + "app has the value, `IsCheckedAsync()` reads it, and `IsIndeterminateAsync()` reads a `bool?` checkbox's "
             + "mixed state. `Switch(label)` works the same way."),
@@ -2389,9 +2427,10 @@
         new("Autocomplete", "Its label", "`Autocomplete(label).ChooseAsync(text, option)` types and picks an option, "
             + "and `TypeAsync(text)` types without choosing. `EnterAsync(text)` types and leaves the field, which "
             + "commits the text, and `ClearAsync()` uses the clear button. Each waits until the app's handlers, "
-            + "`OnTextChanged` included, have run. `TextAsync()` reads the field's text and `SuggestionsAsync()` the "
-            + "suggestions in its list. `SuggestionAsync(name)` reads a suggestion's group and whether it is "
-            + "disabled and chosen, and throws for a name the list doesn't have, or has more than once."),
+            + "`OnTextChanged` and `OpenChanged` included, have run. `TextAsync()` reads the field's text and "
+            + "`SuggestionsAsync()` the suggestions in its list. `SuggestionAsync(name)` reads a suggestion's group "
+            + "and whether it is disabled and chosen, and throws for a name the list doesn't have, or has more than "
+            + "once."),
         new("List box", "Its label", "`ListBox(label).ChooseAsync(options)` chooses by option names, "
             + "`SelectedAsync()` reads the selected ones, and `OptionsAsync()` reads them all. In a multiple list box, "
             + "`UnchooseAsync(options)` unchooses some and `ClearAsync()` unchooses all. `OptionAsync(name)` and "
@@ -2406,15 +2445,16 @@
             + "Upload, cancel and retry buttons and wait until the app has handled the press."),
         new("Date picker", "Its label", "`DatePicker(label).ChooseAsync(date)` types the date in the field's format "
             + "and waits until the field has it, and `ValueAsync()` reads it. `EnterAsync(text)` types text as it is, "
-            + "such as a date the field can't read, to test its error."),
+            + "such as a date the field can't read, to test its error. Both also wait for the app's `MonthChanged` "
+            + "when the date is in another month."),
         new("Time picker", "Its label", "`TimePicker(label).ChooseAsync(time)` fills the time and waits until the app "
             + "has it, and `ValueAsync()` reads it."),
         new("Date-time picker", "Its label", "`DateTimePicker(label).ChooseAsync(value)` types the date in the field's "
             + "format and the time in 24-hour form, and `ValueAsync()` reads them. `EnterAsync(text)` types text as it "
-            + "is in the date box."),
+            + "is in the date box. Both also wait for the app's `MonthChanged` when the date is in another month."),
         new("Date range picker", "Its label", "`DateRangePicker(label).ChooseAsync(start, end)` picks the dates, and "
             + "`RangeAsync()` reads them. `EnterAsync(start, end)` types text as it is in each box, and null leaves a "
-            + "box unchanged."),
+            + "box unchanged. Both also wait for the app's `MonthChanged` when the range starts in another month."),
         new("Number field", "Its label", "`NumberField(label).EnterAsync(text)` types a number and waits until the "
             + "app has it, `TextAsync()` reads what the field shows, and `ValueAsync()` reads its number as a "
             + "`decimal?`, whatever culture shows it."),
@@ -2459,7 +2499,8 @@
         new("Tree select", "Its label", "`TreeSelect(label)` chooses, checks and unchecks items by the texts along "
             + "their path and waits until the app has them; `FilterAsync(text)` types in its filter box, and "
             + "`TextAsync()` reads what the field shows. `IsDisabledAsync()` reads whether it's disabled, "
-            + "`OpenAsync()` and `CloseAsync()` open and close its tree, and `IsOpenAsync()` reads whether it's open. "
+            + "`OpenAsync()` and `CloseAsync()` open and close its tree and wait for the app's `OpenChanged`, as the "
+            + "other helpers do when they open it, and `IsOpenAsync()` reads whether it's open. "
             + "`OptionAsync(path)` reads an item's text, and whether it's disabled and chosen."),
         new("Data grid", "Its name", "`Grid(name)` finds rows and cells by their text, and sorts, filters, selects "
             + "and pages, and `ClickRowAsync(cell)` clicks a row. `MoveRowAsync(row, index)` moves a row through its "
@@ -2478,7 +2519,8 @@
             + "`RowCountAsync()` counts the rows shown, `ExpectRowsAsync(rows)` and `ExpectRowCountAsync(count)` wait "
             + "until it shows those rows or that many, `IsBusyAsync()` reads whether rows are loading, and "
             + "`WaitForRowsAsync()` waits until they've loaded."),
-        new("Command palette", "Its label", "`CommandPalette(name).OpenAsync()` presses its shortcut, "
+        new("Command palette", "Its label", "`CommandPalette(name).OpenAsync()` presses its shortcut and waits until "
+            + "the app's `OpenChanged` has run, "
             + "`SearchAsync(text)` types and waits for the results, `ResultsAsync()` reads them, "
             + "`ChooseAsync(command)` runs one and waits until the app's `OnChoose` has run, and `IsOpenAsync()` says "
             + "whether it's open."),
@@ -2501,7 +2543,9 @@
             + "with the separator's keys and waits until the app has the size, and `SizeAsync()` reads it. "
             + "`CollapseAsync()` and `RestoreAsync()` press Enter on the separator, unless the pane it toggles is "
             + "already collapsed or open as asked, and wait until the app's `CollapsedChanged` has run; "
-            + "`IsCollapsedAsync()` reads whether that pane is collapsed."),
+            + "`IsCollapsedAsync()` reads whether that pane is collapsed. Choosing from a separator's grip menu, as in "
+            + "`Menu(\"Size of Trails\").ChooseAsync(\"Make Trails larger\")`, waits until the app's `SizeChanged` "
+            + "has run."),
         new("Dock manager", "Its name, or none for the only one", "`Dock(name).SelectAsync(panel)` clicks a panel's "
             + "tab, by the panel's title, and `CloseAsync(panel)` its close mark; both wait until the app's "
             + "`LayoutChanged` has run. `PanelsAsync()` reads every tab's title and `ShowingAsync()` the panels that "
@@ -2541,7 +2585,9 @@
             + "button once the page is interactive, and `TextAsync()` reads its message."),
         new("Form", "Its name, or none for the only one", "`Form(name).SubmitAsync()` submits it once the page is "
             + "interactive and waits until the form has handled it, or until a dialog opens, in case the handler "
-            + "awaits the dialog's answer; `ErrorsAsync()` reads the messages its fields show."),
+            + "awaits the dialog's answer; `ErrorsAsync()` reads the messages its fields show. A reset button's "
+            + "`Button(name).ClickAsync()` waits until the form's `OnReset` has run, and a field's helper until the "
+            + "form's `IsValidChanged` and its other callbacks have run."),
         new("Carousel", "Its AriaLabel, or none for the only one", "`Carousel(name).NextAsync()` shows the next "
             + "slide and waits until it appears and the app's `ActiveIndexChanged` has run, as `PreviousAsync()` "
             + "and `GoToAsync(index)` do; "
@@ -2566,16 +2612,19 @@
             + "`IsSelectedAsync()` reads whether it's selected. `ChipGroup(name)` finds a group by its `AriaLabel`, "
             + "or the only one when no name is given, and `ChipsAsync()` reads its chips' texts."),
         new("Popover", "Its trigger", "`Popover(trigger).OpenAsync()` opens it and hands back its panel, and "
+            + "`CloseAsync()` closes it; with an `OpenChanged`, each waits until the app's handler has finished. "
             + "`Panel` reads the panel without opening the popover."),
         new("Popconfirm", "Its trigger",
             "`Popconfirm(trigger).ConfirmAsync()` opens it, confirms and waits until it closes, which it does once "
-            + "the app's `OnConfirm` has run; `CancelAsync()` cancels and waits until it closes, though an async "
-            + "`OnCancel` may still be running. An `OnConfirm` that waits for the user, such as one that opens a "
-            + "dialog, would keep the helper waiting, so click the confirm button instead."),
+            + "the app's `OnConfirm` has run; `CancelAsync()` cancels and waits until it closes and the app's "
+            + "`OnCancel` has run. Both open it as `Popover(trigger).OpenAsync()` does, waiting for the app's "
+            + "`OpenChanged`. An `OnConfirm` that waits for the user, such as one that opens a dialog, would keep "
+            + "the helper waiting, so click the confirm button instead."),
         new("Menu or speed dial", "Its trigger", "`Menu(trigger).ChooseAsync(path)` chooses an item through its "
-            + "submenus and waits until the app has run the item's handler. `OpenAsync()` and `CloseAsync()` open and "
-            + "close the menu, `IsOpenAsync()` reads whether it's open, and `IsCheckedAsync(path)` reads whether a "
-            + "checkbox or radio item is checked, without opening the menu."),
+            + "submenus and waits until the app has run the item's handler and the menu's `OpenChanged`. `OpenAsync()` "
+            + "and `CloseAsync()` open and close the menu and wait for `OpenChanged` too, `IsOpenAsync()` reads "
+            + "whether it's open, and `IsCheckedAsync(path)` reads whether a checkbox or radio item is checked, "
+            + "without opening the menu."),
         new("Hotkey", "Its keys", "`Hotkey(keys).PressAsync()` presses its keys once the hotkey listens, with Mod as "
             + "`ControlOrMeta`, then waits until the app has run the `OnPress` of the hotkey that fired, or a dialog "
             + "opens. A press where no hotkey fires returns at once. Name one of its alternates to press that one; "
@@ -2593,7 +2642,8 @@
             + "the property with that path, such as `Address.City`, once its object's button is clicked."),
         new("Context menu", "Its menu's name", "`ContextMenu(name).On(key).ChooseAsync(path)` right-clicks the "
             + "element with that `data-context-key` and chooses an item through its submenus, from the items drawn for "
-            + "that key, and waits until the app has run the item's handler. `On(element)` right-clicks a given "
+            + "that key, and waits until the app has run the item's handler and the menu's `OpenChanged` for the open "
+            + "and the close. `On(element)` right-clicks a given "
             + "element instead, and without `On` it right-clicks the whole area."),
         new("Tabs", "Their list's name", "`Tabs(name).SelectAsync(tab)` selects a tab by its name, `TabsAsync()` "
             + "reads the tabs and `SelectedAsync()` the selected one. `Panel(tab)` scopes the helpers to that tab's "
@@ -2617,7 +2667,8 @@
         new("Button, icon button or floating action button", "Its name",
             "`Button(name).ClickAsync()` clicks it once the page is interactive and it's no longer busy, then waits "
             + "until the app has run its `OnClick`, or until a dialog opens, in case the handler awaits the dialog's "
-            + "answer; for a `TbForm`'s submit button it then waits until the form has handled the submit. "
+            + "answer; for a `TbForm`'s submit button it then waits until the form has handled the submit, and for its "
+            + "reset button until the form's `OnReset` has run. "
             + "`IsBusyAsync()` reads whether it's busy, and `IsPressedAsync()` and `IsMixedAsync()` whether a toggle "
             + "is pressed or mixed. With no button of that name after five seconds, each throws, listing the buttons "
             + "there."),
@@ -2634,7 +2685,8 @@
             + "hasn't said where they end."),
         new("Nav menu", "Its navigation landmark's name, or none for the only one shown",
             "`NavMenu(name).FollowAsync(path)` opens the closed groups named before a link once the page is "
-            + "interactive, waiting for each group's `ExpandedChanged`, then follows the link; `CurrentAsync()` reads "
+            + "interactive, waiting for each group's `ExpandedChanged`, then follows the link and waits for its "
+            + "`OnClick`, unless the link leaves the page first; `CurrentAsync()` reads "
             + "the current page's link. `ExpandAsync(path)` opens the groups on a path and `CollapseAsync(path)` "
             + "closes the last one, each waiting for `ExpandedChanged`; `IsExpandedAsync(path)` reads whether the last "
             + "one is open."),
@@ -2695,7 +2747,8 @@
             + "filled. It first makes the page's clipboard refuse, so the box opens in every browser. "
             + "`StatusAsync()` reads what it last showed beside the button."),
         new("Speech to text", "Its button's Label", "`SpeechToText(label).StartAsync()` and `StopAsync()` press "
-            + "the button and wait for it to change. `IsListeningAsync()` reads whether it's listening, and "
+            + "the button and wait for it to change, and `StopAsync()` also waits until the app's `OnInterimText` "
+            + "has cleared any partial words. `IsListeningAsync()` reads whether it's listening, and "
             + "`IsAvailableAsync()` whether the button shows, which it does where the browser recognizes "
             + "speech or, with `Recognize`, can record. A test browser has no microphone, so call "
             + "`page.UseFakeSpeechAsync()` before the page opens the app, or reload the page after. Then "
@@ -2748,10 +2801,10 @@
             + "reach it. It waits until that tab's commands are ready and the row has fitted its groups, after a "
             + "resize too. `TabsAsync()`, `SelectedAsync()` and `GroupsAsync()` read the tabs' titles, the selected "
             + "one's, and its groups' names. `CollapseAsync()` and `ExpandAsync()` press a `Collapsible` ribbon's "
-            + "collapse button and wait for the change, `IsCollapsedAsync()` reads whether the ribbon is collapsed "
-            + "to its tabs, and `ClickAsync` chooses a collapsed ribbon's selected tab first, to show its commands. "
-            + "`PressKeyTipsAsync(\"H\", \"B\")` presses Alt and then each key tip, waiting for its badge first; "
-            + "each call starts over from Alt."),
+            + "collapse button and wait for the change and the app's `CollapsedChanged`, `IsCollapsedAsync()` reads "
+            + "whether the ribbon is collapsed to its tabs, and `ClickAsync` chooses a collapsed ribbon's selected tab "
+            + "first, to show its commands. `PressKeyTipsAsync(\"H\", \"B\")` presses Alt and then each key tip, "
+            + "waiting for its badge first; each call starts over from Alt."),
         new("Toast", "Its text", "`Toasts.WaitForAsync(text)` finds it once it shows, `DismissAsync(text)` closes "
             + "it, and `ChooseAsync(text, action)` clicks its action and waits until the app has run it."),
         new("Announcements", "Nothing: it reads TbRoot's live regions and any open modal's",

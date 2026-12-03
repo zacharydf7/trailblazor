@@ -8,7 +8,23 @@ internal static class Commit
     // helper waits until the one its action raised lands. The action says whether it raised one: text the field already
     // holds raises no change.
     public static Task WaitAsync(ILocator control, Func<Task<bool>> act, int handlers = 1) =>
-        CountedAsync(control.Locator("xpath=ancestor-or-self::*[@data-commits][1]"), "data-commits", act, handlers);
+        CountedAsync(CounterOf(control), "data-commits", act, handlers);
+
+    // The element that counts a control's commits: the control itself, or the nearest one around it.
+    public static ILocator CounterOf(ILocator control) =>
+        control.Locator("xpath=ancestor-or-self::*[@data-commits][1]");
+
+    // A popover, select, menu, context menu or autocomplete counts each open and close once the app's OpenChanged has
+    // finished.
+    public static Task ToggledAsync(ILocator counter, Func<Task<bool>> act) =>
+        CountedAsync(counter, "data-open-commits", act);
+
+    // Waits until data-open-commits catches up with data-open-sent, where a script counts each open and close as it
+    // reports it, for a list that opens and closes by itself as the user types. A counter that left the page has
+    // nothing left to wait for.
+    public static Task ReportedAsync(ILocator counter) => Assertions.Expect(counter.Locator(
+        "xpath=self::*[@data-open-sent and not(number(@data-open-commits) >= number(@data-open-sent))]"))
+        .ToHaveCountAsync(0);
 
     // Marks the counter a wait is on and the dialogs open before the action, and reads the count so far.
     private const string MarkAndRead = """
@@ -47,7 +63,9 @@ internal static class Commit
     }
 
     // Waits as CountedAsync does on a counter, and then on a second one the same action also moves, as a submit
-    // button's click moves its form's count once the form has handled the submit. A dialog that opens ends both waits.
+    // button's click moves its form's count once the form has handled the submit. The second may be the same element,
+    // as a menu counts both a choice and its close, so its mark goes in an attribute of its own. A dialog that opens
+    // ends both waits.
     public static async Task CountedAsync(ILocator counter, string count, ILocator next, string nextCount,
         Func<Task<bool>> act)
     {
@@ -55,10 +73,10 @@ internal static class Commit
         var before = await counter.EvaluateAsync<string?>(MarkAndRead, new[] { mark, count });
         var nextBefore = await next.EvaluateAsync<string?>("""
             (next, [mark, count]) => {
-                next.dataset.tbAwaited = mark;
+                next.dataset.tbAwaitedNext = mark;
                 return next.getAttribute(count);
             }
-            """, new[] { $"{mark}-next", nextCount });
+            """, new[] { mark, nextCount });
         var frame = await FrameAsync(counter);
         if (!await act())
         {
@@ -73,7 +91,7 @@ internal static class Commit
 
         if (int.TryParse(nextBefore, out var nextStart))
         {
-            await EndAsync(frame, $"{mark}-next", $"number(@{nextCount}) >= {nextStart + 1}", mark);
+            await EndAsync(frame, mark, $"number(@{nextCount}) >= {nextStart + 1}", "data-tb-awaited-next");
         }
     }
 
@@ -111,10 +129,9 @@ internal static class Commit
     }
 
     // Ends when the awaited element meets the landed condition or leaves the page, or when a dialog opens. The wait
-    // looks through the frame rather than the element, so it can still see the element leave. The dialogs that were
-    // open before carry the mark of the action's first wait.
-    private static Task EndAsync(IFrame frame, string mark, string landed, string? openBefore = null) =>
-        Assertions.Expect(frame.Locator($"xpath=/html[not(.//*[@data-tb-awaited='{mark}'])]"
-            + $" | //*[@data-tb-awaited='{mark}'][{landed}]"
-            + $" | //dialog[@open][not(@data-tb-open-before='{openBefore ?? mark}')]").First).ToBeAttachedAsync();
+    // looks through the frame rather than the element, so it can still see the element leave.
+    private static Task EndAsync(IFrame frame, string mark, string landed, string awaited = "data-tb-awaited") =>
+        Assertions.Expect(frame.Locator($"xpath=/html[not(.//*[@{awaited}='{mark}'])]"
+            + $" | //*[@{awaited}='{mark}'][{landed}]"
+            + $" | //dialog[@open][not(@data-tb-open-before='{mark}')]").First).ToBeAttachedAsync();
 }

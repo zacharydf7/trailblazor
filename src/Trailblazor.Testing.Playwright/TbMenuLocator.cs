@@ -11,21 +11,22 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
     public ILocator Element => Scope.Closest(Trigger, "tb-menu");
 
     /// <summary>Opens the menu and clicks the item with this name, through the submenus named before it, as in
-    /// <c>ChooseAsync("Export", "PDF")</c>. Waits until the app has run the item's handler, or until a dialog opens,
-    /// in case the handler awaits the dialog's answer. Throws for a disabled item. On a statically rendered page the
-    /// menu opens natively, and only its links work.</summary>
+    /// <c>ChooseAsync("Export", "PDF")</c>. Waits until the app has run the item's handler and the menu's
+    /// <c>OpenChanged</c>, or until a dialog opens, in case the handler awaits the dialog's answer. Throws for a
+    /// disabled item. On a statically rendered page the menu opens natively, and only its links work.</summary>
     public async Task ChooseAsync(params string[] path)
     {
         ArgumentOutOfRangeException.ThrowIfZero(path.Length, nameof(path));
         await ChooseFromAsync(scope, await OpenMenuAsync(), path);
     }
 
-    /// <summary>Opens the menu, as clicking its trigger does, and waits until its items show. An open menu is left as
-    /// it is. On a statically rendered page the menu opens natively.</summary>
+    /// <summary>Opens the menu, as clicking its trigger does, and waits until its items show and the app's
+    /// <c>OpenChanged</c> has finished. An open menu is left as it is. On a statically rendered page the menu opens
+    /// natively.</summary>
     public Task OpenAsync() => OpenMenuAsync();
 
     /// <summary>Closes the menu by pressing Escape once for each open submenu and once for the menu, then waits until
-    /// it's hidden. A closed menu is left as it is.</summary>
+    /// it's hidden and the app's <c>OpenChanged</c> has finished. A closed menu is left as it is.</summary>
     public async Task CloseAsync()
     {
         var menu = await MenuAsync();
@@ -33,15 +34,22 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
         // back on the page and another Escape would reach it.
         const string OpenLists =
             "menu => menu.matches(':popover-open') + menu.querySelectorAll(':popover-open').length";
-        for (var open = await menu.EvaluateAsync<int>(OpenLists); open > 0; open--)
+        // Only the menu's own close is counted, not its submenus'.
+        await Commit.ToggledAsync(menu, async () =>
         {
-            if (await menu.EvaluateAsync<int>(OpenLists) == 0)
+            var lists = await menu.EvaluateAsync<int>(OpenLists);
+            for (var open = lists; open > 0; open--)
             {
-                break;
+                if (await menu.EvaluateAsync<int>(OpenLists) == 0)
+                {
+                    break;
+                }
+
+                await scope.Page.Keyboard.PressAsync("Escape");
             }
 
-            await scope.Page.Keyboard.PressAsync("Escape");
-        }
+            return lists > 0;
+        });
 
         await Assertions.Expect(menu).ToBeHiddenAsync();
     }
@@ -105,8 +113,13 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
         }
 
         var menu = await MenuAsync();
-        if (!await Scope.IsOpenAsync(menu))
+        await Commit.ToggledAsync(menu, async () =>
         {
+            if (await Scope.IsOpenAsync(menu))
+            {
+                return false;
+            }
+
             // A data-open left from the last open would pass the wait below before this open's items are drawn.
             if (scripted)
             {
@@ -114,7 +127,8 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
             }
 
             await Trigger.ClickAsync();
-        }
+            return true;
+        });
 
         // The menu redraws its items as it opens and sets data-open with them; a static menu has no script to set it.
         if (scripted)
@@ -146,12 +160,15 @@ public sealed class TbMenuLocator(ILocator scope, ILocator trigger)
         var item = Item(list, path[^1]);
         await ThrowIfDisabledAsync(item, path[^1]);
         // The menu closes in the browser as the item is clicked, before the app's handler has run, so the wait follows
-        // the menu's count of finished handlers.
-        await Commit.CountedAsync(menu, "data-commits", async () =>
+        // the menu's count of finished handlers, and its count of closes unless the item keeps the menu open.
+        Func<Task<bool>> click = async () =>
         {
             await item.ClickAsync();
             return true;
-        });
+        };
+        await (await item.GetAttributeAsync("data-keep-open") is null
+            ? Commit.CountedAsync(menu, "data-commits", menu, "data-open-commits", click)
+            : Commit.CountedAsync(menu, "data-commits", click));
     }
 
     // A checkbox or radio item is chosen the same way as a plain one.

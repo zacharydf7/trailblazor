@@ -69,6 +69,10 @@ Familiar apps: the folder picker in Google Drive's move dialog, the category pic
 - [x] Down Arrow in the filter box has its default prevented as it moves into the tree. `TreeSelectTests.Filter_ShouldMoveToTheFirstMatch_WhenDownArrowIsPressed`
 - [x] In forced colors, the open tree has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 
+## Testing helpers
+
+- [x] The tree's popover counts each open and close in `data-open-commits` once the app's `OpenChanged` has finished, and Playwright's `OpenAsync` and `CloseAsync` wait for it, as `ChooseAsync`, `CheckAsync`, `UncheckAsync`, `FilterAsync` and `OptionAsync` do when they open the tree. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
+
 ## Telemetry
 
 - [x] With a `TelemetryName`, each new value the user commits counts one `change` in `trailblazor.control.used`, never the value; a value the app sets, a form reset or a smart paste counts nothing. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, and for the field base's rule `FieldTelemetryTests.TextField_ShouldCountNothing_WhenTheAppSetsTheValue`, `FieldTelemetryTests.TextField_ShouldCountNothingForAFormResetAndCountTypingAfterIt_WhenTheResetCutTypingShort`, `FieldTelemetryTests.TextField_ShouldCountNothing_WhenASmartPasteFillsIt`

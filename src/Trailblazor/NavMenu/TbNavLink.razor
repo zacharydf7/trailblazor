@@ -11,7 +11,7 @@
        rel="@RelAttribute" role="@(Disabled ? "link" : AdditionalAttributes?.GetValueOrDefault("role"))"
        tabindex="@(Disabled ? "0" : AdditionalAttributes?.GetValueOrDefault("tabindex"))"
        aria-disabled="@(Disabled ? "true" : null)" aria-current="@(_current ? "page" : null)" data-part="link"
-       data-tb-force-load="@(ForceLoad ? "" : null)"
+       data-tb-force-load="@(ForceLoad ? "" : null)" data-clicks="@(RendererInfo.IsInteractive ? _clicks : null)"
        data-enhance-nav="@(ForceLoad ? "false" : AdditionalAttributes?.GetValueOrDefault("data-enhance-nav"))"
        @onclick="ClickAsync"
        class="@ClassNames.Join("tb-nav-menu__link", _current ? "tb-nav-menu__link--current" : null,
@@ -34,6 +34,8 @@
 
 @code {
     private bool _current;
+    // The clicks whose handlers have finished, the app's OnClick included, shown as data-clicks.
+    private int _clicks;
 
     /// <summary>The address of the page the link goes to.</summary>
     [Parameter, EditorRequired]
@@ -139,18 +141,25 @@
 
     private async Task ClickAsync(MouseEventArgs args)
     {
-        if (Disabled)
+        try
         {
-            return;
-        }
+            if (Disabled)
+            {
+                return;
+            }
 
-        Menu!.Followed();
-        if (Group is not null)
+            Menu!.Followed();
+            if (Group is not null)
+            {
+                await Group.FollowedAsync();
+            }
+
+            await OnClick.InvokeAsync(args);
+        }
+        finally
         {
-            await Group.FollowedAsync();
+            _clicks++;
         }
-
-        await OnClick.InvokeAsync(args);
     }
 
     // These come after the app's attributes, so they carry its own target and rel along.

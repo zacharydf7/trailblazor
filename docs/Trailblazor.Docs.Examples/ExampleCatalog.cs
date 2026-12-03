@@ -4471,7 +4471,8 @@ public static class ExampleCatalog
                     + "opens, since a handler that awaits the dialog's answer finishes only after the test answers "
                     + "it.",
                 "For a `TbForm`'s submit button, the Playwright `ClickAsync()` also waits until the form has handled "
-                    + "the submit, so the fields' errors can be read straight after the click.",
+                    + "the submit, so the fields' errors can be read straight after the click. For its reset button, "
+                    + "it waits until the form's `OnReset` has finished.",
                 "Check a `DisabledReason` with `ToHaveAccessibleDescriptionAsync` in Playwright, or in bUnit with the "
                     + "text of the element the button's `aria-describedby` names.",
                 "A reason's tooltip is hidden from screen readers, so find it with "
@@ -5106,6 +5107,8 @@ public static class ExampleCatalog
                 "In either kit, `SayInterimAsync(\"...\")` hands the app the words of a phrase still being "
                     + "recognized, which raises `OnInterimText`, and waits until the app has handled them; it keeps "
                     + "listening.",
+                "In Playwright, `StopAsync()` returns once your `OnInterimText` has cleared any partial words, which "
+                    + "the button counts in `data-clicks`.",
                 "With `Recognize`, `RecordAsync(bytes)` in either kit hands the button audio as what it recorded and "
                     + "presses it to stop, which calls `Recognize` with that audio as `audio/webm`, and waits until "
                     + "the app has handled the text. Pass bytes your fake recognizer understands, such as UTF-8 text.",
@@ -5971,6 +5974,8 @@ public static class ExampleCatalog
                     + "the ribbon, such as `GetByRole(AriaRole.Button, new() { Name = \"Save\" })`.",
                 "`CollapseAsync()` and `ExpandAsync()` press a `Collapsible` ribbon's collapse button, and "
                     + "`IsCollapsedAsync()` or `IsCollapsed` reads whether it is collapsed.",
+                "In Playwright, `CollapseAsync()` and `ExpandAsync()` return once your `CollapsedChanged` has "
+                    + "finished, which the collapse button counts in `data-clicks`.",
                 "In Playwright, `ClickAsync` chooses the selected tab of a collapsed ribbon first, to show its "
                     + "commands; bUnit runs no script, so there it clicks the button directly, without showing the "
                     + "commands first.",
@@ -7721,6 +7726,8 @@ public static class ExampleCatalog
                 "`CollapseAsync()` and `RestoreAsync()` act on the pane that Enter on the separator toggles.",
                 "In Playwright, `CollapseAsync()` and `RestoreAsync()` wait until the app's `CollapsedChanged` has "
                     + "run, which the splitter counts in `data-commits`.",
+                "In Playwright, choosing from a separator's grip menu, as in `page.Tb().Menu(\"Size of Trails\")"
+                    + ".ChooseAsync(\"Make Trails larger\")`, returns once your `SizeChanged` has run.",
                 "A stacked splitter has no separators, so resize it in a test at a width above `StackBelow`.",
                 "After changing the viewport, wait for `data-stacked` on `[data-part=splitter]` to be set or gone.",
                 "bUnit runs no script, so there a splitter never stacks.",
@@ -8269,7 +8276,8 @@ public static class ExampleCatalog
                 "`page.Tb().NavMenu(\"Main\")` from `Trailblazor.Testing.Playwright`, or `cut.Tb().NavMenu(...)` in "
                     + "bUnit, finds a nav menu by its navigation landmark's name.",
                 "`FollowAsync(\"Settings\", \"Profile\")` opens each closed group named before the link and follows "
-                    + "it.",
+                    + "it. In Playwright it then waits until your `OnClick` on the link has finished, which the link "
+                    + "counts in `data-clicks`, unless the link leaves the page first.",
                 "Opening a group waits until the app's `ExpandedChanged` has run, which the group's button counts in "
                     + "`data-commits`.",
                 "`ExpandAsync(\"Settings\")` and `CollapseAsync(\"Settings\")` open and close a group the same way, "
@@ -9912,6 +9920,9 @@ public static class ExampleCatalog
                     + "by its accessible name.",
                 "`SubmitAsync()` submits the form, and `ErrorsAsync()` or `Errors` reads the messages its fields "
                     + "show.",
+                "In Playwright, a field's helper returns once the form's `IsValidChanged`, `IsTouchedChanged`, "
+                    + "`IsDirtyChanged` and `ErrorsChanged` have run, and a reset button's `ClickAsync()` once "
+                    + "`OnReset` has finished, which the form counts in `data-resets`.",
                 "To check one field, look at its input: `ToHaveAttributeAsync(\"aria-invalid\", \"true\")`, and its "
                     + "message with `ToHaveAccessibleDescriptionAsync`.",
                 "A `ValidationAsync` or `Validator` message shows only once its check answers, so wait for it: use "
@@ -12596,6 +12607,9 @@ public static class ExampleCatalog
                 "\"Select all\" is an option like the others, so `ChooseAsync(\"Select all\")` chooses it.",
                 "`OpenAsync()` and `CloseAsync()` open and close the list, so a Playwright test can open it once and "
                     + "look at several options, and a bUnit test can run the app's `OpenChanged`.",
+                "In Playwright, `OpenAsync()`, `CloseAsync()` and `ChooseAsync` return once your `OpenChanged` has "
+                    + "finished, which the combobox counts in `data-open-commits`; on a single select, `ChooseAsync` "
+                    + "also waits for the close its choice causes.",
                 "`IsOpenAsync()` (`IsOpen` in bUnit) reads whether the list is open.",
                 "`Option(\"Overnight\")` reads whether an option is `Disabled`, one `MaxSelected` blocks included, and "
                     + "`Chosen`, and `IsDisabled` reads the select; in Playwright they're `OptionAsync` and "
@@ -12827,7 +12841,8 @@ public static class ExampleCatalog
                 "In bUnit, `await cut.Tb().TreeSelect(\"Trail\").ChooseAsync(\"River valley\", \"Cedar Flats\")` "
                     + "from `Trailblazor.Testing` does the same, and `Text` reads the field.",
                 "`IsDisabled` reads whether the field is disabled (`IsDisabledAsync()` in Playwright).",
-                "Playwright also has `OpenAsync()`, `CloseAsync()` and `IsOpenAsync()` for the tree.",
+                "Playwright also has `OpenAsync()`, `CloseAsync()` and `IsOpenAsync()` for the tree. `OpenAsync()`, "
+                    + "`CloseAsync()` and each helper that opens the tree return once your `OpenChanged` has finished.",
                 "In both packages, `OptionAsync(\"River valley\", \"Cedar Flats\")` opens the rows above the item "
                     + "and reads its text, and whether it's disabled and chosen, which in a `TbMultiTreeSelect` means "
                     + "checked.",
@@ -13085,6 +13100,8 @@ public static class ExampleCatalog
                     + "which shows the results are for it.",
                 "In Playwright, `ChooseAsync`, `TypeAsync`, `EnterAsync` and `ClearAsync` also wait until the app's "
                     + "handlers, `OnTextChanged` included, have run, which the list counts in `data-handled`.",
+                "They also wait until your `OpenChanged` has finished for each open and close of the list, which is "
+                    + "when the list's `data-open-commits` has caught up with its `data-open-sent`.",
                 "With a `Search`, the browser waits out `DebounceDelay`, so in bUnit, which has no browser, `Search` "
                     + "runs and `OnTextChanged` fires on each input.",
                 "Without a `Search`, `OnTextChanged` fires once `DebounceDelay` has passed on the app's "
@@ -14052,6 +14069,8 @@ public static class ExampleCatalog
                 "`await page.Tb().DatePicker(\"Start date\").ChooseAsync(date)` from "
                     + "`Trailblazor.Testing.Playwright` types the date in the field's own format and waits until the "
                     + "field has taken it.",
+                "In Playwright, when the date is in another month, `ChooseAsync` and `EnterAsync` also wait until "
+                    + "your `MonthChanged` has run.",
                 "In bUnit, `cut.Tb().DatePicker(\"Start date\")` from `Trailblazor.Testing` has the same "
                     + "`ChooseAsync(date)`.",
                 "With `Pick`, `ChooseAsync` types the month or the year in the field's format, and the field holds "
@@ -14509,6 +14528,8 @@ public static class ExampleCatalog
                 "`await page.Tb().DateTimePicker(\"Guided hike starts\").ChooseAsync(start)` from "
                     + "`Trailblazor.Testing.Playwright` types the date in the field's own format and the time in "
                     + "24-hour form, which the box reads in every culture, and waits until the field has taken both.",
+                "In Playwright, when the date is in another month, `ChooseAsync` and `EnterAsync` also wait until "
+                    + "your `MonthChanged` has run.",
                 "Before pressing keys in the time box, wait for its `data-ready`, which it gets once its list's keys "
                     + "work.",
                 "In bUnit, `cut.Tb().DateTimePicker(\"Guided hike starts\")` from `Trailblazor.Testing` has the same "
@@ -14710,6 +14731,8 @@ public static class ExampleCatalog
                 "`await page.Tb().DateRangePicker(\"Trip dates\").ChooseAsync(start, end)` from "
                     + "`Trailblazor.Testing.Playwright` types both dates in the field's own format and waits until "
                     + "the field has taken them.",
+                "In Playwright, when the range starts in another month, `ChooseAsync` and `EnterAsync` also wait "
+                    + "until your `MonthChanged` has run.",
                 "In bUnit, `cut.Tb().DateRangePicker(\"Trip dates\")` from `Trailblazor.Testing` has the same "
                     + "`ChooseAsync(start, end)`.",
                 "`RangeAsync()`, or `Range` in bUnit, reads both dates.",
@@ -15095,7 +15118,7 @@ public static class ExampleCatalog
             TestingTips =
             [
                 "In Playwright, `EnterAsync` waits until the page is interactive and the field filters what's typed, "
-                    + "then returns once the app has the code.",
+                    + "then returns once the app has the code and, for a whole code, your `OnComplete` has finished.",
                 "By hand in Playwright, wait for the input's `data-ready`, then fill it by its label: `var code = "
                     + "page.GetByLabel(\"Verification code\"); await "
                     + "Expect(code).ToHaveAttributeAsync(\"data-ready\", \"\"); await code.FillAsync(\"246810\");`.",
@@ -16052,6 +16075,9 @@ public static class ExampleCatalog
                     + "clicks the item, and waits until the app has run the item's handler.",
                 "The menu closes before the handler runs, so the Playwright `ChooseAsync` waits on the menu's count "
                     + "of finished handlers in `data-commits`.",
+                "In Playwright, `OpenAsync()`, `CloseAsync()` and `ChooseAsync` also return once your `OpenChanged` "
+                    + "has finished, which the menu counts in `data-open-commits`; a `KeepOpen` item leaves the menu "
+                    + "open, so there's no close to wait for.",
                 "With `AttachOnFirstUse`, the trigger gets `data-ready` only once it's first focused, pointed at or "
                     + "clicked, so `ChooseAsync` focuses it first.",
                 "In both packages, `OpenAsync()` and `CloseAsync()` open and close the menu, and `IsOpen` "
@@ -16280,6 +16306,8 @@ public static class ExampleCatalog
                     + "clicks the item.",
                 "The Playwright `ChooseAsync` then waits until the app has run the item's handler, which the menu "
                     + "counts in `data-commits`.",
+                "It also waits for your `OpenChanged` as the menu opens and as the choice closes it, which the menu "
+                    + "counts in `data-open-commits`.",
                 "In bUnit, `await cut.Tb().ContextMenu().On(\"Ridge loop\").ChooseAsync(\"Remove\")` draws the items "
                     + "for that key and clicks one.",
                 "By hand, right-click with `ClickAsync(new() { Button = MouseButton.Right })`, then find the menu "
@@ -16394,7 +16422,8 @@ public static class ExampleCatalog
                 + "keywords, runs it, and checks what the app ran."),
             TestingTips =
             [
-                "`page.Tb().CommandPalette().OpenAsync()` presses the palette's shortcut to open it.",
+                "`page.Tb().CommandPalette().OpenAsync()` presses the palette's shortcut to open it, and returns once "
+                    + "your `OpenChanged` has finished, which its hotkey counts in `data-commits`.",
                 "`SearchAsync(\"trail\")` and `ChooseAsync(\"New trail\")` wait for the results and for `OnChoose`.",
                 "In bUnit, `cut.Tb().CommandPalette()` has the same `OpenAsync`, `SearchAsync` and `ChooseAsync`.",
                 "Without the helpers, wait until `[data-command-palette] [data-part=hotkey]` has `data-ready` set to "
@@ -17484,7 +17513,8 @@ public static class ExampleCatalog
             [
                 "`await page.Tb().Popover(\"Filters\").OpenAsync()` opens the popover and returns the panel, a "
                     + "`dialog` named by its title or trigger, and `CloseAsync()` closes it.",
-                "In Playwright, `OpenAsync` and `CloseAsync` wait for the popover to be ready.",
+                "In Playwright, `OpenAsync` and `CloseAsync` wait for the popover to be ready and, when it has an "
+                    + "`OpenChanged`, until yours has finished, which the popover counts in `data-open-commits`.",
                 "With `AttachOnFirstUse`, the trigger gets `data-ready` only when it's first focused, pointed at or "
                     + "clicked, so the Playwright `OpenAsync` and `CloseAsync` focus it first.",
                 "In bUnit, `cut.Tb().Popover(\"Filters\").OpenAsync()` tells a bound `Open` that it opened and "
@@ -17586,6 +17616,7 @@ public static class ExampleCatalog
                 "`await page.Tb().Popconfirm(\"Delete trail\").ConfirmAsync()` opens the popconfirm, confirms and "
                     + "waits until it closes, which it does once `OnConfirm` has run.",
                 "`CancelAsync()` cancels and waits until the popconfirm has closed and `OnCancel` has run.",
+                "Both open it as `Popover(trigger).OpenAsync()` does, waiting for your `OpenChanged`.",
                 "An `OnConfirm` that waits for the user, such as one that opens a dialog, would keep the helper "
                     + "waiting, so click `[data-part=confirm]` instead.",
                 "In bUnit, `cut.Tb().Popconfirm(\"Delete trail\")` from `Trailblazor.Testing` has `ConfirmAsync` and "

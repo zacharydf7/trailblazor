@@ -378,6 +378,14 @@ public abstract partial class TbCalendarBase<[DynamicallyAccessedMembers(Dynamic
         return year is < 1 or > 9999 ? null : SameDayIn(new DateOnly(year, months % 12 + 1, 1), _focus.Day);
     }
 
+    // A picker shows its new value's month and reports it before the value's commit counts, so a test that waits for
+    // the commit waits for the app's MonthChanged too.
+    internal Task ShowDateAsync(DateOnly date)
+    {
+        _focus = Clamp(date);
+        return ReportMonthAsync();
+    }
+
     // Only the days view shows a month, so paging through years or decades reports nothing until a month shows.
     private async Task ReportMonthAsync()
     {

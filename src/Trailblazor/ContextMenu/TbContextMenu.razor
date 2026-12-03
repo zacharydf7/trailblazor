@@ -18,6 +18,7 @@
     <div @ref="_menu" popover="manual" role="menu" aria-label="@AriaLabel" data-part="menu"
          data-key="@(_context.Key ?? "")" data-request="@_request" data-open="@(_open ? "" : null)"
          data-commits="@(RendererInfo.IsInteractive ? Commits.Count : null)"
+         data-open-commits="@(RendererInfo.IsInteractive ? _openCommits : null)"
          class="@ClassNames.Join("tb-menu__list", ClassNames.Modifier("tb-menu__list", ItemSize), Classes?.Menu)">
         <CascadingValue Value="Commits" IsFixed>
             <CascadingValue Value="Classes">@Items?.Invoke(_context)</CascadingValue>
@@ -35,6 +36,8 @@
     private ContextMenuContext _context = new();
     private int _request;
     private bool _open;
+    // The opens and closes the script reported whose OpenChanged has finished, shown as data-open-commits.
+    private int _openCommits;
     private bool _disposed;
 
     /// <summary>The area the menu opens on. Put <c>data-context-key</c> on the elements inside it that each need
@@ -138,9 +141,18 @@
         var changed = open != _open;
         _open = open;
         StateHasChanged();
-        if (changed)
+        // Counted in finally, after the app's callback, since that render shows the menu open before it runs.
+        try
         {
-            await OpenChanged.InvokeAsync(open);
+            if (changed)
+            {
+                await OpenChanged.InvokeAsync(open);
+            }
+        }
+        finally
+        {
+            _openCommits++;
+            StateHasChanged();
         }
     }
 

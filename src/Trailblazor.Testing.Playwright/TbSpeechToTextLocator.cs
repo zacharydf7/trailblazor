@@ -26,10 +26,12 @@ public sealed class TbSpeechToTextLocator(ILocator scope, string label)
         await Assertions.Expect(Button).ToHaveAttributeAsync("aria-pressed", "true");
     }
 
-    /// <summary>Presses the button to stop listening, and waits until it has.</summary>
+    /// <summary>Presses the button to stop listening, and waits until it has and the app's <c>OnInterimText</c> has
+    /// cleared any partial words.</summary>
     public async Task StopAsync()
     {
-        await Button.ClickAsync();
+        // The button shows unpressed before the app's OnInterimText clears its preview, which the count waits for.
+        await Commit.ClickedAsync(Button);
         await Assertions.Expect(Button).ToHaveAttributeAsync("aria-pressed", "false");
     }
 

@@ -20,6 +20,8 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
     private bool _typedSinceReport;
     private int _reports;
     private int _handled;
+    // The opens and closes the script reported whose OpenChanged has finished, shown as data-open-commits.
+    private int _openCommits;
     private IJSObjectReference? _handle;
     private DotNetObjectReference<AutocompleteEvents>? _events;
     private bool _open;
@@ -505,20 +507,29 @@ public partial class TbAutocomplete<[DynamicallyAccessedMembers(DynamicallyAcces
         }
     }
 
+    // Each report is counted in finally, after the app's callback, since the script shows the list before it runs.
     private async Task OnToggleAsync(bool open)
     {
-        if (!open)
+        try
         {
-            Runner.ForgetCount();
-        }
+            if (!open)
+            {
+                Runner.ForgetCount();
+            }
 
-        if (open == _open)
+            if (open == _open)
+            {
+                return;
+            }
+
+            _open = open;
+            await OpenChanged.InvokeAsync(open);
+        }
+        finally
         {
-            return;
+            _openCommits++;
+            StateHasChanged();
         }
-
-        _open = open;
-        await OpenChanged.InvokeAsync(open);
     }
 
     // Opening the list without typing, by the keys or from code, shows suggestions for the text already there. The

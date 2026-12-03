@@ -39,10 +39,10 @@ public sealed class TbButtonLocator(ILocator scope, string name)
     /// waits until the app has run its <c>OnClick</c>, or until a dialog opens, since a handler that awaits the
     /// dialog's answer finishes only once the test answers it. For a <c>TbForm</c>'s submit button, it then waits
     /// until the form has handled the submit, so its <c>OnValidSubmit</c> or <c>OnInvalidSubmit</c> has run and the
-    /// fields show their errors. On a static page, a link button is followed and a form's submit or reset button is
-    /// clicked, without the wait. Throws for a disabled button, or for any other button on a static page, where it
-    /// does nothing. When no button has the name within five seconds, it throws a <see cref="TimeoutException"/> that
-    /// lists the buttons there.</summary>
+    /// fields show their errors, and for its reset button until the form's <c>OnReset</c> has finished. On a static
+    /// page, a link button is followed and a form's submit or reset button is clicked, without the wait. Throws for a
+    /// disabled button, or for any other button on a static page, where it does nothing. When no button has the name
+    /// within five seconds, it throws a <see cref="TimeoutException"/> that lists the buttons there.</summary>
     public async Task ClickAsync()
     {
         await FoundAsync();
@@ -80,14 +80,17 @@ public sealed class TbButtonLocator(ILocator scope, string name)
             return true;
         }
 
-        // A submit button submits its form after the click, and a TbForm counts a submit once it has handled it. The
-        // form is the button's owner, which a form attribute can name from outside it or from inside another form.
-        var form = await Element.EvaluateAsync<string?>("button => button.type === 'submit' "
-            + "&& button.form?.hasAttribute('data-submits') ? button.form.id : null");
-        if (form is not null)
+        // A submit or reset button submits or resets its form after the click, and a TbForm counts each once it has
+        // handled it. The form is the button's owner, which a form attribute can name from outside it or from inside
+        // another form.
+        var form = await Element.EvaluateAsync<string[]?>("""
+            button => (button.type === 'submit' || button.type === 'reset') && button.form?.hasAttribute('data-submits')
+                ? [button.form.id, button.type === 'submit' ? 'data-submits' : 'data-resets'] : null
+            """);
+        if (form is [var id, var count])
         {
-            await Commit.CountedAsync(Element, "data-clicks", Scope.Document(scope).Locator($"[id='{form}']"),
-                "data-submits", ClickAsync);
+            await Commit.CountedAsync(Element, "data-clicks", Scope.Document(scope).Locator($"[id='{id}']"), count,
+                ClickAsync);
             return;
         }
 

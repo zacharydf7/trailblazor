@@ -6,7 +6,8 @@
 @inject JsModuleLoader Modules
 
 @* popovertarget opens the panel natively before the script attaches; the script adds focus, hover and aria-expanded. *@
-<div @ref="_root" @attributes="AttributesWithoutId" style="@RootStyle" class="@ClassNames.Join("tb-popover", Class)">
+<div @ref="_root" @attributes="AttributesWithoutId" style="@RootStyle" class="@ClassNames.Join("tb-popover", Class)"
+     data-open-commits="@(RendererInfo.IsInteractive && OpenChanged.HasDelegate ? _openCommits : null)">
     @if (Trigger is not null)
     {
         @Trigger(new PopoverTrigger { Attributes = TriggerAttributes })
@@ -48,6 +49,9 @@
     private bool _lastOpen;
     // Whether the panel is open, as the script last reported it or was told; a script attached again reports it again.
     private bool _panelOpen;
+    // The opens and closes the script reported whose OpenChanged has finished, shown as data-open-commits. Without an
+    // OpenChanged the script reports none, so there's no count.
+    private int _openCommits;
     // What the script was attached with, so a change attaches it again.
     private (Placement, PlacementAlign, bool, double) _attachedWith;
     private bool _attaching;
@@ -347,8 +351,22 @@
         }
     }
 
-    // The popover's script reports the panel opening or closing, as a click or Escape changes it.
+    // The popover's script reports the panel opening or closing, as a click or Escape changes it. Each report is
+    // counted in finally, after the app's callback, since the panel shows before it runs.
     internal async Task OnToggleAsync(bool open)
+    {
+        try
+        {
+            await ReportToggleAsync(open);
+        }
+        finally
+        {
+            _openCommits++;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ReportToggleAsync(bool open)
     {
         if (open == _panelOpen || (OpenChanged.HasDelegate && open == Open))
         {

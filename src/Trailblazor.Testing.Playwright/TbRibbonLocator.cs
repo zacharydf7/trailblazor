@@ -51,12 +51,13 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
     }
 
     /// <summary>Collapses the ribbon to its tabs with its collapse button, unless it already is, and waits until it
-    /// has. Throws for a ribbon without <c>Collapsible</c>, which has no such button, or on a static page.</summary>
+    /// has and the app's <c>CollapsedChanged</c> has finished. Throws for a ribbon without <c>Collapsible</c>, which
+    /// has no such button, or on a static page.</summary>
     public Task CollapseAsync() => SetCollapsedAsync(true);
 
     /// <summary>Shows a collapsed ribbon's commands again with its collapse button, unless they already show, and
-    /// waits until they do. Throws for a ribbon without <c>Collapsible</c>, which has no such button, or on a static
-    /// page.</summary>
+    /// waits until they do and the app's <c>CollapsedChanged</c> has finished. Throws for a ribbon without
+    /// <c>Collapsible</c>, which has no such button, or on a static page.</summary>
     public Task ExpandAsync() => SetCollapsedAsync(false);
 
     private async Task<bool> IsStaticAsync()
@@ -85,7 +86,8 @@ public sealed class TbRibbonLocator(ILocator scope, string? name)
             return;
         }
 
-        await button.ClickAsync();
+        // The ribbon shows the change before the app's CollapsedChanged runs, which the button's count waits for.
+        await Commit.ClickedAsync(button);
         var marked = Assertions.Expect(Element);
         await (collapsed ? marked : marked.Not).ToHaveAttributeAsync("data-collapsed", "");
     }

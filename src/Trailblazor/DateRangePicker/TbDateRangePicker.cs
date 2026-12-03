@@ -324,6 +324,19 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
         return ReportMonthAsync();
     }
 
+    // A closed picker shows the new range's months and reports the first before the commit counts, so a test that
+    // waits for the commit waits for the app's MonthChanged too.
+    private protected override Task ValueDeliveredAsync(DateRange<TDate> value)
+    {
+        if (_open)
+        {
+            return Task.CompletedTask;
+        }
+
+        ShowValue();
+        return ReportMonthAsync();
+    }
+
     // The months show only once the page is interactive, so a static or prerendered page reports none.
     private async Task ReportMonthAsync()
     {
@@ -441,10 +454,11 @@ public partial class TbDateRangePicker<TDate> : IAsyncDisposable where TDate : s
     private async Task ClearAsync()
     {
         ClearTexts();
+        // The clear button goes once the dates do, so focus moves to the first box instead of the page. It moves
+        // before the value is set, so a slow MonthChanged can't hold it up.
+        await _startInput.FocusAsync();
         await SetValueAsync(default);
         ShowValue();
-        // The clear button goes once the dates do, so focus moves to the first box instead of the page.
-        await _startInput.FocusAsync();
         await ReportMonthAsync();
     }
 

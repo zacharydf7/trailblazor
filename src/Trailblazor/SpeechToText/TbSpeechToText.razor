@@ -33,6 +33,8 @@
     private int _session;
     private int _heard;
     private int _interims;
+    // The app's clearing of its preview, which a stop the browser reports and the button's own stop both wait for.
+    private Task _clearing = Task.CompletedTask;
     // Whether the app has partial words to clear: some were reported and no phrase or stop has come since.
     private bool _interimShown;
     private bool _stopsAfterPhrase;
@@ -387,8 +389,10 @@
         if (_interimShown)
         {
             _interimShown = false;
-            await OnInterimText.InvokeAsync("");
+            _clearing = OnInterimText.InvokeAsync("");
         }
+
+        await _clearing;
     }
 
     /// <inheritdoc />

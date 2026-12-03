@@ -84,6 +84,10 @@ Familiar apps: the ribbon in Word and Excel, the command bar in File Explorer
 - [x] Of the three ways weighed for letting a screen reader user learn the key tips (#581), the description was chosen: it is how a desktop ribbon reads its access keys, it needs no mode, and it can be checked without a screen reader. Arrow keys that keep the badges showing would change what the arrows do today, and a message listing a level's keys would be long and could be cut off by the focus moving to the tab. None of the three was tried with a screen reader. `ribbon-key-tips.js`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 
+## Testing helpers
+
+- [x] Playwright's `CollapseAsync` and `ExpandAsync` wait for the collapse button's `data-clicks`, which counts once the app's `CollapsedChanged` has finished. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
+
 ## Not applicable
 
 - A menu for tabs that don't fit: the row of tabs scrolls, as tabs do.

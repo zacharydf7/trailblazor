@@ -4,28 +4,42 @@ namespace Trailblazor;
 
 // Renders nothing. After an edit the form re-renders it, so the report waits for the edit's render batch; if that batch
 // renders the form too, only one of them reports.
-internal sealed class FormReporter : ComponentBase
+internal sealed class FormReporter : ComponentBase, IDisposable
 {
-    private bool _queued;
+    // Set while a report is queued; it completes once the report has run.
+    private TaskCompletionSource? _queued;
 
     [Parameter, EditorRequired]
     public TbForm Form { get; set; } = default!;
 
-    internal void Queue()
+    // Returns once the queued report has run, the app's callbacks included.
+    internal Task Queue()
     {
-        _queued = true;
+        // A synchronous render can report, and clear _queued, before StateHasChanged returns.
+        var queued = _queued ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
         StateHasChanged();
+        return queued.Task;
     }
 
     // It renders with the form too, but reports only when an edit queued it.
-    protected override Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!_queued)
+        if (_queued is not { } queued)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        _queued = false;
-        return Form.ReportIfStaleAsync();
+        _queued = null;
+        try
+        {
+            await Form.ReportIfStaleAsync();
+        }
+        finally
+        {
+            queued.TrySetResult();
+        }
     }
+
+    // A form that leaves the page before its report runs lets the edits waiting on it end.
+    public void Dispose() => _queued?.TrySetResult();
 }

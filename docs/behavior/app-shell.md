@@ -63,6 +63,10 @@ Familiar apps: the sidebar and top bar of a mail app, and of a cloud provider's 
 - [x] In forced-colors mode, the button of a closed group holding the current page takes the system's highlight. `NavMenuRowTests.Group_ShouldHighlightItsButton_WhenItHoldsTheCurrentPageAndColorsAreForced`
 - [x] With reduced motion, nothing on it moves: its transitions and animations take no time, apart from an animation that only fades. `ReducedMotionTests.Example_ShouldHaveNoMotion_WhenMotionIsReduced`, `AccessibilityStatusTests.Stylesheet_ShouldOverrideEveryOtherDuration_WhenMotionIsReduced`
 
+## Testing helpers
+
+- [x] A `TbNavLink` counts its clicks in `data-clicks` once the app's `OnClick` has finished, and Playwright's `FollowAsync` waits for it, unless the link leaves the page first. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
+
 ## Not applicable
 
 - Arrow keys between the links: the disclosure navigation pattern leaves them optional, and Tab reaches every link.

@@ -49,11 +49,13 @@
         builder.CloseElement();
     };
 
-    private Task OnTypedAsync(ChangeEventArgs args) => OnInputAsync(args.Value as string);
+    // The latest input's handling, OnComplete included, which a commit waits for before it counts.
+    private Task OnTypedAsync(ChangeEventArgs args) => _typing = OnInputAsync(args.Value as string);
 
     private ElementReference _input;
     private IJSObjectReference? _handle;
     private bool _disposed;
+    private Task _typing = Task.CompletedTask;
 
     /// <summary>How many characters the code has. Defaults to 6.</summary>
     [Parameter]
@@ -139,8 +141,14 @@
         }
     }
 
-    private Task OnCommitAsync(ChangeEventArgs e) =>
-        Editable ? SetTextAsync(CodeOf(e.Value as string)) : Task.CompletedTask;
+    private async Task OnCommitAsync(ChangeEventArgs e)
+    {
+        if (Editable)
+        {
+            await _typing;
+            await SetTextAsync(CodeOf(e.Value as string));
+        }
+    }
 
     private bool Editable => !Disabled && !ReadOnly;
 

@@ -750,7 +750,7 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
             if (typedText is null)
             {
                 await _typedChange;
-                _commits++;
+                CountWhenReported();
             }
 
             return;
@@ -767,10 +767,37 @@ public abstract partial class TbFieldBase<[DynamicallyAccessedMembers(Dynamicall
         }
 
         await change;
-        _commits += typedText is null ? 1 : 0;
+        if (typedText is null)
+        {
+            CountWhenReported();
+        }
+
         if (!_disposed)
         {
             AnnounceNewErrors(before);
+        }
+    }
+
+    // In a form, the commit counts once the form's report has run, the app's IsValidChanged included, without holding
+    // up what the field does next, such as closing a picker or moving focus.
+    private void CountWhenReported()
+    {
+        if (_form?.Reported is not { IsCompleted: false } report)
+        {
+            _commits++;
+            return;
+        }
+
+        _ = CountAfterAsync(report);
+    }
+
+    private async Task CountAfterAsync(Task report)
+    {
+        await report;
+        _commits++;
+        if (!_disposed)
+        {
+            StateHasChanged();
         }
     }
 

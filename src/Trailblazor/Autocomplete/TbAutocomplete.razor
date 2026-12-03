@@ -29,7 +29,8 @@
     private RenderFragment Listbox(bool popup) =>
         @<div @ref="_listbox" id="@ListboxId" popover="@(popup ? "manual" : null)" role="listbox" data-part="listbox"
               aria-labelledby="@(ShownLabel is null ? null : LabelId)" aria-busy="@(Runner.Searching ? "true" : null)"
-              data-results-for="@Runner.ResultsFor" data-handled="@_handled" data-columns="@(ShowsColumns ? "" : null)"
+              data-results-for="@Runner.ResultsFor" data-handled="@_handled" data-open-commits="@_openCommits"
+              data-columns="@(ShowsColumns ? "" : null)"
               class="tb-select__listbox tb-autocomplete__listbox">
             @if (ShowsColumns)
             {

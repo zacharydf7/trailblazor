@@ -11,8 +11,9 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
     // The field's locator finds its button, which also carries the chosen text.
     private ILocator Trigger => @field.And(scope.Locator(".tb-tree-select__trigger"));
 
-    /// <summary>Opens the tree, opens the rows above the item at this path, and chooses it, waiting until the app has
-    /// the value and the field has closed.</summary>
+    /// <summary>Opens the tree as <see cref="OpenAsync"/> does, so the app's <c>OpenChanged</c> has finished, opens the
+    /// rows above the item at this path, and chooses it, waiting until the app has the value and the field has
+    /// closed.</summary>
     public async Task ChooseAsync(params string[] path)
     {
         var tree = await OpenTreeAsync();
@@ -29,8 +30,9 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
     }
 
     /// <summary>Opens the tree and the rows above the item at this path, and reads its text and whether it's disabled
-    /// and chosen, which in a multi tree select means checked. A tree that was closed is closed again. A disabled or
-    /// read-only tree select throws, since it has no tree to read.</summary>
+    /// and chosen, which in a multi tree select means checked. A tree that was closed is closed again. It opens and
+    /// closes the tree as <see cref="OpenAsync"/> and <see cref="CloseAsync"/> do, so the app's <c>OpenChanged</c> has
+    /// finished. A disabled or read-only tree select throws, since it has no tree to read.</summary>
     public async Task<OptionInfo> OptionAsync(params string[] path)
     {
         var open = await IsOpenAsync();
@@ -46,15 +48,18 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
     }
 
     /// <summary>Opens the tree, checks the item at this path in a multi tree select unless it is checked already,
-    /// waits until the app has the value, and closes the tree again.</summary>
+    /// waits until the app has the value, and closes the tree again. It opens and closes the tree as
+    /// <see cref="OpenAsync"/> and <see cref="CloseAsync"/> do, so the app's <c>OpenChanged</c> has finished.</summary>
     public Task CheckAsync(params string[] path) => SetCheckedAsync(path, "true");
 
     /// <summary>Opens the tree, unchecks the item at this path in a multi tree select unless it is unchecked already,
-    /// waits until the app has the value, and closes the tree again.</summary>
+    /// waits until the app has the value, and closes the tree again. It opens and closes the tree as
+    /// <see cref="OpenAsync"/> and <see cref="CloseAsync"/> do, so the app's <c>OpenChanged</c> has finished.</summary>
     public Task UncheckAsync(params string[] path) => SetCheckedAsync(path, "false");
 
-    /// <summary>Opens the tree and types this text in its filter box, waiting until the tree shows what matches. The
-    /// tree stays open, so its items can then be chosen.</summary>
+    /// <summary>Opens the tree as <see cref="OpenAsync"/> does, so the app's <c>OpenChanged</c> has finished, and types
+    /// this text in its filter box, waiting until the tree shows what matches. The tree stays open, so its items can
+    /// then be chosen.</summary>
     public async Task FilterAsync(string text)
     {
         await OpenTreeAsync();
@@ -68,18 +73,22 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
         await Assertions.Expect(filter).ToHaveAttributeAsync("data-filtered", text.Trim());
     }
 
-    /// <summary>Opens the tree and waits until it shows. A disabled or read-only tree select throws, since it has no
-    /// tree to open.</summary>
+    /// <summary>Opens the tree and waits until it shows and the app's <c>OpenChanged</c> has finished. A disabled or
+    /// read-only tree select throws, since it has no tree to open.</summary>
     public Task OpenAsync() => OpenTreeAsync();
 
-    /// <summary>Closes the tree, as pressing Escape does, and waits until it's hidden. A closed tree is left as it
-    /// is.</summary>
+    /// <summary>Closes the tree, as pressing Escape does, and waits until it's hidden and the app's
+    /// <c>OpenChanged</c> has finished. A closed tree is left as it is.</summary>
     public async Task CloseAsync()
     {
         await FoundAsync();
         if (await Trigger.GetAttributeAsync("aria-expanded") == "true")
         {
-            await scope.Page.Keyboard.PressAsync("Escape");
+            await Commit.ToggledAsync(Popover, async () =>
+            {
+                await scope.Page.Keyboard.PressAsync("Escape");
+                return true;
+            });
             await Assertions.Expect(Trigger).ToHaveAttributeAsync("aria-expanded", "false");
         }
     }
@@ -149,10 +158,17 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
             throw Closed();
         }
 
-        if (await Trigger.GetAttributeAsync("aria-expanded") != "true")
+        // The tree's popover counts each open once the app's OpenChanged has finished.
+        await Commit.ToggledAsync(Popover, async () =>
         {
+            if (await Trigger.GetAttributeAsync("aria-expanded") == "true")
+            {
+                return false;
+            }
+
             await Trigger.ClickAsync();
-        }
+            return true;
+        });
 
         var panel = await PanelAsync();
         await Assertions.Expect(panel).ToBeVisibleAsync();
@@ -160,6 +176,8 @@ public sealed class TbTreeSelectLocator(ILocator scope, ILocator field) : TbFiel
         await Assertions.Expect(Trigger).ToHaveAttributeAsync("aria-expanded", "true");
         return new TbTreeLocator(panel, panel.Locator(".tb-tree"));
     }
+
+    private ILocator Popover => Scope.Closest(Trigger, "tb-popover");
 
     private static InvalidOperationException Closed() =>
         new("This tree select is disabled or read-only, so its tree can't be used.");

@@ -59,6 +59,10 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 - [x] Its page says what it counts with a `TelemetryName`: shown, and each time the user opens its panel. `ExampleCatalogTests.Example_ShouldDocumentTelemetry_WhenAComponentCountsUses`
 - [x] The panel fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
+## Testing helpers
+
+- [x] With an `OpenChanged`, the popover counts each open and close in `data-open-commits` on its root once it has finished, and Playwright's `OpenAsync` and `CloseAsync` wait for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAPopupsOpenChangedIsSlow`
+
 ## Not applicable
 
 - Keeping Tab inside the panel: it's non-modal, so Tab moves on and closes it. For a decision that blocks the page, use a dialog.

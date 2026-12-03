@@ -42,6 +42,10 @@ Familiar apps: the microphone buttons in Google Docs' voice typing and Gmail's s
 - [x] Where the browser recognizes no speech, the button stays hidden, and with `Recognize`, where it can't record. `SpeechToTextTests.SpeechToText_ShouldStayHidden_WhenTheBrowserRecognizesNoSpeech`, `SpeechToTextTests.SpeechToText_ShouldHideTheRecordingButton_WhenTheBrowserCantRecord`, `TbSpeechToTextTests.Render_ShouldStayHidden_WhenTheScriptHasntFoundSpeechRecognition`
 - [x] In forced colors, the button keeps a border, and while it listens it takes the system's highlight, as a pressed button does. `ForcedColorsTests.Example_ShouldDrawABorderAroundEachButtonAndSurface_WhenColorsAreForced`, `ToggleGroupTests.ToggleGroup_ShouldFillThePressedItemWithTheHighlight_WhenColorsAreForced`
 
+## Testing helpers
+
+- [x] Playwright's `StopAsync` waits for the button's `data-clicks`, which counts once the app's `OnInterimText` has cleared any partial words. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
+
 ## Telemetry
 
 - [x] With a `TelemetryName`, each `Recognize` call is traced and timed with the action `recognize`, and one that throws counts in `trailblazor.control.failed` and is still said and logged. `TbSpeechToTextTests.RecordAsync_ShouldCountTraceTimeSayAndLogTheFailure_WhenRecognizeThrows`, `TbSpeechToTextTests.RecordAsync_ShouldTimeTheRecognitionAsSucceeded_WhenRecognizeReturnsText`

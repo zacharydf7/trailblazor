@@ -78,6 +78,10 @@ Familiar apps: sign-in and checkout forms on the web, the settings forms in clou
 - [x] A `TbLeaveGuard` asks only while `When` is true, in the words `Labels` gives. `TbLeaveGuardTests.Navigate_ShouldAskAndGoOnlyWhenTheUserLeaves_WhenTheGuardIsOn`, `TbLeaveGuardTests.Navigate_ShouldGoWithoutAsking_WhenTheGuardIsOff`, `TbLeaveGuardTests.Labels_ShouldWordTheDialog_WhenGiven`
 - [x] With `RequiredMarkers="false"`, required fields show no asterisk but still tell screen readers they're required and still show their message when left empty. `TbFormTests.Render_ShouldHideTheRequiredMarksButKeepTheFieldsRequired_WhenRequiredMarkersIsOff`
 
+## Testing helpers
+
+- [x] A field's commit counts once the form's `IsValidChanged`, `IsTouchedChanged`, `IsDirtyChanged` and `ErrorsChanged` have run, and the form counts each reset in `data-resets` once `OnReset` has finished, which a reset button's Playwright `ClickAsync` waits for. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenACallbackComesApartFromTheChange`
+
 ## Not applicable
 
 - Checking a field as focus leaves it: the fields check on change and on submit, and an app can use a field's `OnBlur`.
