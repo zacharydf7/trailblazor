@@ -244,6 +244,14 @@ public sealed class ComponentAnalyzer : DiagnosticAnalyzer
     // popover may set a Label beside its Icon instead. When the Icon may be null at run time, either name will do.
     private static void CheckLabelOrIcon(OperationAnalysisContext context, ComponentUsage usage)
     {
+        // A popover opened beside an anchor needs no trigger, and then its Title or PanelLabelledBy names its panel.
+        if ((usage.Has("Anchor") || usage.Has("AnchorPoint")) && !usage.Has("Label") && !usage.Has("Icon"))
+        {
+            CheckName(context, usage, ["Title", "PanelLabelledBy"], Rules.NoAccessibleName, usage.Component.Name,
+                "Title or PanelLabelledBy");
+            return;
+        }
+
         var besideLabel = usage.Has("Label") && IconBesideLabel.Contains(usage.Component.ToDisplayString());
         string[] names = !usage.Has("Icon") || besideLabel ? ["Label"]
             : IsSurelyAnIcon(usage.Parameters["Icon"].Value) ? ["AriaLabel"] : ["Label", "AriaLabel"];

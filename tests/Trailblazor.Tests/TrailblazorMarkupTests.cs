@@ -2514,6 +2514,26 @@ public class TrailblazorMarkupTests : BunitContext
     }
 
     [Fact]
+    public async Task Popover_ShouldFindAPopoverWithoutATriggerByItsTitle_WhenItOpensBesideAnAnchor()
+    {
+        JSInterop.SetupModule("./_content/Trailblazor/popover.js").SetupModule("createPopover", _ => true).Mode =
+            JSRuntimeMode.Loose;
+        var opens = new List<bool>();
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.AnchorPoint, new(40, 60))
+            .Add(popover => popover.Title, "Mark this spot").Add(popover => popover.Open, true)
+            .Add(popover => popover.OpenChanged, (bool open) => opens.Add(open)).AddChildContent("A note"));
+        var popover = cut.Tb().Popover("Mark this spot");
+
+        await popover.CloseAsync();
+        var opening = await Assert.ThrowsAsync<InvalidOperationException>(() => popover.OpenAsync());
+
+        Assert.Contains("A note", popover.Panel.TextContent);
+        Assert.Equal("tb-popover tb-popover--anchored", popover.Element.ClassName);
+        Assert.Equal([false], opens);
+        Assert.Contains("no trigger", opening.Message);
+    }
+
+    [Fact]
     public async Task Toasts_ShouldReturnTheNewestToastWithTheText_WhenItShows()
     {
         var cut = Render<TbRoot>();

@@ -17400,14 +17400,16 @@ public static class ExampleCatalog
             ],
         },
         new("popover", "Popover", ExampleCategory.Overlays,
-            "A panel of content that opens beside a trigger, such as filters or a share form, and closes on Escape or "
-                + "a click elsewhere.")
+            "A panel of content that opens beside a trigger or another element, such as filters or a share form, and "
+                + "closes on Escape or a click elsewhere.")
         {
             FullWidth = true,
             WhenToUse =
             [
                 "Use it for a little content that opens beside its button and that people can work in, such as filters "
                     + "or a share form.",
+                "Use it with an `Anchor` or `AnchorPoint` for details your code opens beside something that isn't a "
+                    + "button, such as a word, a table cell or a spot on a map.",
             ],
             WhenNotToUse =
             [
@@ -17443,12 +17445,29 @@ public static class ExampleCatalog
                     + "stays reachable.",
                     typeof(PopoverPlacementExample)),
                 new("size", "Width, height and gap", "`MatchTriggerWidth` makes the panel exactly as wide as its "
-                    + "trigger, which suits a panel that drops down from a wide button. The built-in trigger is as wide "
-                    + "as the popover, so here the popover's `style` makes it a 20rem grid that the trigger fills. "
-                    + "`MaxHeight`, a CSS length, sets how tall the panel grows before its content scrolls, and it never "
-                    + "grows past the room left in the window; `--tb-popover-max-height` sets a height for every "
-                    + "popover. `Offset` sets the gap between the trigger and the panel in CSS pixels, and is 8 by "
-                    + "default.", typeof(PopoverSizeExample)),
+                    + "trigger, or its `Anchor`, which suits a panel that drops down from a wide button. The built-in "
+                    + "trigger is as wide as the popover, so here the popover's `style` makes it a 20rem grid that the "
+                    + "trigger fills. `MaxHeight`, a CSS length, sets how tall the panel grows before its content "
+                    + "scrolls, and it never grows past the room left in the window; `--tb-popover-max-height` sets a "
+                    + "height for every popover. `Offset` sets the gap between the trigger and the panel in CSS "
+                    + "pixels, and is 8 by default.", typeof(PopoverSizeExample)),
+                new("arrow", "Arrow", "`ShowArrow` adds an arrow that points from the panel at the middle of its "
+                    + "trigger or anchor, from whichever side the panel opens on, and keeps pointing there when the "
+                    + "panel flips or shifts to fit. The panel's title and content then scroll in a body inside it, so "
+                    + "the arrow stays in view, as in Water, whose `MaxHeight` is shorter than its list. `Offset` is "
+                    + "the gap to the arrow's tip.", typeof(PopoverArrowExample)),
+                new("anchor", "Opening beside another element", "`Anchor` takes an element, such as a word your "
+                    + "code found, and the panel opens beside it instead of beside a trigger. A popover with an anchor "
+                    + "needs no trigger: open it with `@bind-Open`, and name its panel with `Title` or "
+                    + "`PanelLabelledBy`. It flips like any popover, and Escape gives focus back to what had it "
+                    + "before the panel opened. Here, Show the warnings opens it at the first warning, and Next "
+                    + "warning moves the open panel to the next.", typeof(PopoverAnchorExample)),
+                new("anchor-point", "Opening at a point", "`AnchorPoint` takes a point in the window, in CSS pixels "
+                    + "from its top-left corner, such as a click's `ClientX` and `ClientY`, and opens the panel there. "
+                    + "The panel stays at that point when the page scrolls. `AnchorPoint` wins over `Anchor`, so set "
+                    + "both, as here, to open beside the map when a key press clicks it, since a key press has no "
+                    + "point.",
+                    typeof(PopoverPointExample)),
                 new("custom-trigger", "A custom trigger", "Put `@attributes=\"context.Attributes\"` on your own "
                     + "button inside `Trigger`. It takes the place of the popover's button and gets the built-in "
                     + "trigger's behavior and attributes.", typeof(PopoverTriggerExample)),
@@ -17459,33 +17478,47 @@ public static class ExampleCatalog
                     + "a click, the keyboard nor the pointer resting on it opens the panel.",
                     typeof(PopoverDisabledExample)),
             ],
-            Api = [typeof(TbPopover), typeof(PopoverTrigger)],
+            Api = [typeof(TbPopover), typeof(PopoverTrigger), typeof(ViewportPoint)],
             Keyboard =
             [
                 new(["Enter", "Space"], "Opens the panel and moves focus into it.") { When = "On the trigger" },
-                new(["Escape"], "Closes the panel, and focus goes back to the trigger if it was in the panel.")
+                new(["Escape"], "Closes the panel. Focus in the panel goes back to the trigger, or, without one, to "
+                    + "what had it before the panel opened.")
                 {
                     When = "While open",
                 },
                 new(["Tab"], "Closes the panel when focus moves past its last control.") { When = "While open" },
+                new(["Up", "Down", "Page Up", "Page Down", "Home", "End"], "Scrolls the panel's title and content, as "
+                    + "in any box that scrolls.")
+                {
+                    When = "With ShowArrow, while the panel has nothing to tab to",
+                },
             ],
             Labeling =
             [
                 "The panel is a non-modal `dialog`, named by its `Title`, or by the trigger without one.",
+                "A popover without a trigger is named by its `Title` or `PanelLabelledBy`, and throws without either.",
             ],
             Announcements =
             [
                 "The trigger is a button with `aria-haspopup=\"dialog\"`, `aria-controls` and `aria-expanded`.",
+                "A popover without a trigger has none of these; screen readers hear the panel's name as focus moves "
+                    + "into it.",
             ],
             Accessibility =
             [
                 "A click elsewhere closes the panel. Escape works on a panel opened by `OpenOnHover` too, as WCAG "
                     + "1.4.13 asks.",
                 "The panel fades in, and in Chrome and Edge fades out too; reduced motion makes both immediate.",
+                "With `ShowArrow`, a panel with nothing to tab to gives focus to the body that scrolls its title and "
+                    + "content.",
+                "In forced colors, the arrow takes the panel's system colors and border.",
             ],
             AppDuties =
             [
                 "Give the trigger a `Label`, or an `AriaLabel` for an icon trigger, that says what the panel holds.",
+                "Open a popover without a trigger from something a keyboard can reach too, such as a button, like the "
+                    + "map in Opening at a point.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -17493,12 +17526,14 @@ public static class ExampleCatalog
                 "The trigger already opens the panel on click, Enter or Space, and Escape closes it. Until the page is "
                     + "interactive, hover doesn't open it, focus doesn't move into it, and it shows at the corner of "
                     + "the window rather than beside the button.",
+                "A popover without a trigger opens only from code, so it can't open until the page is interactive.",
             ],
             Notes =
             [
                 new("The panel is at most 24rem wide. Set `--tb-popover-max-width` to change that, in your stylesheet "
                     + "for every popover or through `Style` for one. With `MatchTriggerWidth`, it's as wide as its "
-                    + "trigger instead, up to the window's width."),
+                    + "trigger, or its `Anchor`, instead, up to the window's width; a panel at an `AnchorPoint` keeps "
+                    + "its own width."),
             ],
             Ready = new("[data-part=trigger]", "the trigger"),
             Target = new("dialog", "Filter the report") { OpenedBy = new("button", "Filters") },
@@ -17507,7 +17542,9 @@ public static class ExampleCatalog
             [
                 new("trigger", "The button that opens the popover."),
                 new("panel", "The popover panel."),
-                new("title", "The panel's title."),
+                new("body", "With `ShowArrow`, the box inside the panel that holds and scrolls its title and content."),
+                new("title", "The panel's title, inside the body with `ShowArrow`."),
+                new("arrow", "With `ShowArrow`, the arrow that points at the trigger or anchor."),
             ],
             Scenario = new("opening-from-code", "it opens the filters, ticks one, closes the popover with Apply, "
                 + "checks the filter the app shows, and opens the popover again from the app's own button."),
@@ -17523,12 +17560,16 @@ public static class ExampleCatalog
                     + "returns the panel.",
                 "In both packages, `Panel` reads the panel without opening the popover, since the panel renders "
                     + "while closed.",
+                "A popover without a trigger is found by its panel's name, as in `Popover(\"Note this spot\")`. "
+                    + "`Panel` and `CloseAsync()` work as usual, and `OpenAsync()` throws, since only your app opens "
+                    + "it. Its panel, not a trigger, gets `data-ready` once its script is ready.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"filter-options\"`, it counts `trailblazor.control.shown` as it "
                     + "first renders, and `trailblazor.control.used` each time the user opens its panel. What the "
-                    + "panel shows is never recorded.",
+                    + "panel shows is never recorded. A popover without a trigger opens only from your code, so it "
+                    + "counts no use.",
             ],
         },
         new("popconfirm", "Popconfirm", ExampleCategory.Overlays,

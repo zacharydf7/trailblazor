@@ -8,17 +8,32 @@ const showDelay = 300;
 const hideDelay = 300;
 
 // Opening, closing and focus stay in the browser; only a bound Open or a TelemetryName reaches the server. A panel that
-// doesn't take focus as it opens, such as a nav menu group's links, leaves it on the trigger.
-export function createPopover(root, panel, options, hover, dotNetReference, takesFocus = true) {
+// doesn't take focus as it opens, such as a nav menu group's links, leaves it on the trigger. An anchor, { element,
+// point }, places the panel beside that element or viewport point instead, and lets the popover go without a trigger.
+export function createPopover(root, panel, options, hover, dotNetReference, takesFocus = true, anchor = null) {
     // Blazor passes null for an element that was removed before this call arrived.
     if (!root || !panel) {
         return null;
     }
 
     const trigger = root.querySelector(`[aria-controls="${panel.id}"]`);
-    if (!trigger) {
+    // Only a popover without a trigger holds nothing but its panel.
+    if (!trigger && (!anchor || panel.previousElementSibling)) {
         throw new Error('A custom TbPopover trigger needs context.Attributes on its button.');
     }
+
+    // Tests wait for this mark: on the trigger, or on the panel of a popover without one.
+    const marked = trigger ?? panel;
+    // A point has no element to measure, so the panel is placed against a box of no size there.
+    const place = () => {
+        const point = anchor?.point;
+        if (point) {
+            const box = { left: point.x, right: point.x, top: point.y, bottom: point.y, width: 0, height: 0 };
+            return createAnchoredPosition(panel, root, { ...options, box: () => box });
+        }
+
+        return createAnchoredPosition(panel, anchor?.element ?? trigger ?? root, options);
+    };
 
     let position = null;
     // A panel opened by hovering closes when the pointer leaves, until the user starts working in it.
@@ -35,18 +50,22 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     let reported = false;
 
     // A part marked data-tb-popover-focus, such as a date picker's calendar grid, takes focus instead of the first
-    // tabbable control. It isn't autofocus, which a dialog or focus scope around a closed popover would look for.
+    // tabbable control. It isn't autofocus, which a dialog or focus scope around a closed popover would look for. With
+    // nothing to tab to, a panel with an arrow gives focus to the box that scrolls its content, so keys scroll it.
     const focusMark = () => panel.querySelector('[data-tb-popover-focus]');
-    const takeFocus = () => ((focusMark() && markedTarget(focusMark())) ?? firstTabbable(panel) ?? panel).focus();
+    const scroller = () => panel.querySelector(':scope > [data-part="body"]');
+    const takeFocus = () => ((focusMark() && markedTarget(focusMark())) ?? firstTabbable(panel) ?? scroller() ?? panel)
+        .focus();
     const onBeforeToggle = event => {
         // Not on toggle, which runs a task later: a hover timer firing in between would reopen what Escape closed.
         cancel();
         if (event.newState === 'closed') {
             // Focus inside the panel goes back to the trigger before the panel hides: the browser would return it to
             // what had it at opening, which after a hover isn't the trigger, and WebKit on Linux rings that even after
-            // a click. Focus that has left the panel stays put.
+            // a click. Focus that has left the panel stays put. Without a trigger, the browser's own return, to what
+            // had focus at opening, is the right one.
             if (panel.contains(panel.ownerDocument.activeElement)) {
-                trigger.focus();
+                trigger?.focus();
             }
 
             return;
@@ -55,7 +74,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
         // toggle fires a task later, possibly after a paint, so the panel is placed in the next frame.
         viewOf(panel).requestAnimationFrame(() => {
             if (panel.matches(':popover-open') && !position) {
-                position = createAnchoredPosition(panel, trigger, options);
+                position = place();
             }
         });
     };
@@ -78,7 +97,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
         }
 
         shown = open;
-        trigger.setAttribute('aria-expanded', String(open));
+        trigger?.setAttribute('aria-expanded', String(open));
         if (open) {
             if (!openedByHover && takesFocus) {
                 takeFocus();
@@ -144,7 +163,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     };
     const stayOpen = cancel;
 
-    trigger.setAttribute('aria-expanded', String(panel.matches(':popover-open')));
+    trigger?.setAttribute('aria-expanded', String(panel.matches(':popover-open')));
     panel.addEventListener('beforetoggle', onBeforeToggle);
     panel.addEventListener('toggle', onToggle);
     panel.addEventListener('focusin', onPanelFocusIn);
@@ -171,7 +190,7 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
     }
 
     // Tests wait for this before using the keyboard, which needs the handlers above.
-    trigger.dataset.ready = '';
+    marked.dataset.ready = '';
     return {
         setOpen(open) {
             reported = open;
@@ -182,9 +201,17 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
                 panel.hidePopover();
             }
         },
+        // An open panel moves to the new anchor at once.
+        setAnchor(newAnchor) {
+            anchor = newAnchor;
+            if (position) {
+                position.dispose();
+                position = place();
+            }
+        },
         dispose() {
             // Cleared so tests can wait for a script attached in its place to mark it ready again.
-            delete trigger.dataset.ready;
+            delete marked.dataset.ready;
             cancel();
             position?.dispose();
             panel.removeEventListener('beforetoggle', onBeforeToggle);
@@ -192,8 +219,8 @@ export function createPopover(root, panel, options, hover, dotNetReference, take
             panel.removeEventListener('focusin', onPanelFocusIn);
             root.removeEventListener('keydown', onKeyDown);
             root.removeEventListener('focusout', onFocusOut);
-            trigger.removeEventListener('click', onTriggerClick);
-            trigger.removeEventListener('pointerenter', showSoon);
+            trigger?.removeEventListener('click', onTriggerClick);
+            trigger?.removeEventListener('pointerenter', showSoon);
             root.removeEventListener('pointerleave', hideSoon);
             panel.removeEventListener('pointerenter', stayOpen);
         },

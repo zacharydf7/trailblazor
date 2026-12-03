@@ -300,6 +300,134 @@ public class TbPopoverTests : BunitContext
     }
 
     [Fact]
+    public void ShowArrow_ShouldMoveTheContentIntoABodyBesideAnArrow_WhenSet()
+    {
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.Label, "Elevation")
+            .Add(popover => popover.Title, "Elevation gain").Add(popover => popover.ShowArrow, true)
+            .AddChildContent("<p>About 800 m.</p>"));
+
+        var panel = cut.Find("[data-part=panel]");
+        Assert.Contains("tb-popover__panel--arrow", panel.ClassList);
+        Assert.Equal(["body", "arrow"], panel.Children.Select(child => child.GetAttribute("data-part")));
+        var body = panel.Children[0];
+        Assert.Equal(("tb-popover__body", "-1"), (body.ClassName, body.GetAttribute("tabindex")));
+        Assert.Equal(["title", null], body.Children.Select(child => child.GetAttribute("data-part")));
+        Assert.Equal("tb-popover__arrow", panel.Children[1].ClassName);
+    }
+
+    [Fact]
+    public void ShowArrow_ShouldLeaveTheContentInThePanel_WhenNotSet()
+    {
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.Label, "Elevation")
+            .Add(popover => popover.Title, "Elevation gain").AddChildContent("<p>About 800 m.</p>"));
+
+        var panel = cut.Find("[data-part=panel]");
+        Assert.DoesNotContain("tb-popover__panel--arrow", panel.ClassList);
+        Assert.Equal(["title", null], panel.Children.Select(child => child.GetAttribute("data-part")));
+    }
+
+    [Fact]
+    public void ShowArrow_ShouldAttachTheScriptAgainWithRoomForTheArrow_WhenTurnedOn()
+    {
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.Label, "Elevation")
+            .Add(popover => popover.Offset, 4).AddChildContent("About 800 m."));
+
+        cut.Render(parameters => parameters.Add(popover => popover.ShowArrow, true));
+
+        Assert.Equal([4d, 11d], JSInterop.Invocations["createPopover"]
+            .Select(call => ((AnchoredPositionOptions)call.Arguments[2]!).Offset));
+    }
+
+    [Fact]
+    public void Anchor_ShouldLeaveOutTheTriggerAndNameThePanelByItsTitle_WhenThePopoverHasNoTrigger()
+    {
+        var cut = Render<TbPopover>(parameters => parameters
+            .Add(popover => popover.Anchor, new ElementReference("cell"))
+            .Add(popover => popover.Title, "Closure details").Add(popover => popover.OpenChanged, (bool _) => { })
+            .AddChildContent("Closed for repairs."));
+
+        Assert.Empty(cut.FindAll("[data-part=trigger], button"));
+        Assert.Contains("tb-popover--anchored", cut.Find(".tb-popover").ClassList);
+        Assert.Equal(cut.Find("[data-part=title]").Id, cut.Find("[data-part=panel]").GetAttribute("aria-labelledby"));
+        var anchor = Assert.IsType<PopoverAnchor>(JSInterop.Invocations["createPopover"].Single().Arguments[6]);
+        Assert.Equal("cell", anchor.Element?.Id);
+        Assert.Null(anchor.Point);
+    }
+
+    [Fact]
+    public void Anchor_ShouldPutAGivenIdOnThePanelAndNameItByPanelLabelledBy_WhenThePopoverHasNoTrigger()
+    {
+        var cut = Render<TbPopover>(parameters => parameters.AddUnmatched("id", "closure")
+            .Add(popover => popover.Anchor, new ElementReference("cell"))
+            .Add(popover => popover.PanelLabelledBy, "closure-heading")
+            .Add(popover => popover.OpenChanged, (bool _) => { }));
+
+        var panel = cut.Find("[data-part=panel]");
+        Assert.Equal(("closure", "closure-heading"), (panel.Id, panel.GetAttribute("aria-labelledby")));
+    }
+
+    [Fact]
+    public void AnchorPoint_ShouldPassThePointWithTheElementAndKeepThePanelsOwnWidth_WhenBothAreSet()
+    {
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.AnchorPoint, new(120, 340))
+            .Add(popover => popover.Anchor, new ElementReference("map")).Add(popover => popover.Title, "Mark this spot")
+            .Add(popover => popover.MatchTriggerWidth, true).Add(popover => popover.OpenChanged, (bool _) => { }));
+
+        var anchor = Assert.IsType<PopoverAnchor>(JSInterop.Invocations["createPopover"].Single().Arguments[6]);
+        Assert.Equal("map", anchor.Element?.Id);
+        Assert.Equal(new ViewportPoint(120, 340), anchor.Point);
+        Assert.DoesNotContain("tb-popover__panel--match-width", cut.Find("[data-part=panel]").ClassList);
+    }
+
+    [Fact]
+    public void Anchor_ShouldMoveThePanelBeforeOpeningItWithoutAttachingAgain_WhenTheAppCapturesTheElementLater()
+    {
+        var module = JSInterop.SetupModule("./_content/Trailblazor/popover.js");
+        var handle = module.SetupModule("createPopover", _ => true);
+        handle.Mode = JSRuntimeMode.Loose;
+        // An element the app captures in the same render as the popover is still a reference without an id here.
+        var cut = Render<TbPopover>(parameters => parameters.Add(popover => popover.Anchor, default(ElementReference))
+            .Add(popover => popover.Title, "Closure details").Add(popover => popover.OpenChanged, (bool _) => { }));
+
+        cut.Render(parameters => parameters.Add(popover => popover.Anchor, new ElementReference("cell"))
+            .Add(popover => popover.Open, true));
+
+        var first = Assert.IsType<PopoverAnchor>(module.Invocations["createPopover"].Single().Arguments[6]);
+        Assert.Null(first.Element);
+        Assert.Equal(["setAnchor", "setOpen"], handle.Invocations.Select(call => call.Identifier));
+        Assert.Equal("cell", ((PopoverAnchor)handle.Invocations["setAnchor"].Single().Arguments[0]!).Element?.Id);
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenThePopoverHasNoTriggerAndNothingNamesItsPanel()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbPopover>(parameters => parameters
+            .Add(popover => popover.AnchorPoint, new(10, 10))));
+
+        Assert.Contains("PanelLabelledBy", error.Message);
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenItOpensOnHoverWithoutATrigger()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbPopover>(parameters => parameters
+            .Add(popover => popover.Anchor, new ElementReference("cell")).Add(popover => popover.Title, "Details")
+            .Add(popover => popover.OpenOnHover, true)));
+
+        Assert.Contains("OpenOnHover", error.Message);
+    }
+
+    [Fact]
+    public void Render_ShouldThrow_WhenThePopoverHasNoTriggerAndNoOpenChanged()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Render<TbPopover>(parameters => parameters
+            .Add(popover => popover.Anchor, new ElementReference("cell")).Add(popover => popover.Title, "Details")
+            .Add(popover => popover.Open, true)));
+
+        Assert.Contains("OpenChanged", error.Message);
+    }
+
+    [Fact]
     public void Placement_ShouldCloseThePanelFirst_WhenTheParentClosesItAlongWithAPlacementChange()
     {
         var module = JSInterop.SetupModule("./_content/Trailblazor/popover.js");

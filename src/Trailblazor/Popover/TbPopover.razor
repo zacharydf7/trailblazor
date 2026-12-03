@@ -6,7 +6,8 @@
 @inject JsModuleLoader Modules
 
 @* popovertarget opens the panel natively before the script attaches; the script adds focus, hover and aria-expanded. *@
-<div @ref="_root" @attributes="AttributesWithoutId" style="@RootStyle" class="@ClassNames.Join("tb-popover", Class)"
+<div @ref="_root" @attributes="AttributesWithoutId" style="@RootStyle"
+     class="@ClassNames.Join("tb-popover", HasTrigger ? null : "tb-popover--anchored", Class)"
      data-open-commits="@(RendererInfo.IsInteractive && OpenChanged.HasDelegate ? _openCommits : null)">
     @if (Trigger is not null)
     {
@@ -17,7 +18,7 @@
         <TbIconButton Icon="icon" AriaLabel="@(AriaLabel ?? "")" Variant="TriggerVariant" Size="TriggerSize"
                       Disabled="Disabled" @attributes="TriggerAttributes" />
     }
-    else
+    else if (!string.IsNullOrWhiteSpace(Label))
     {
         <TbButton Variant="TriggerVariant" Size="TriggerSize" Disabled="Disabled" StartIcon="Icon"
                   @attributes="TriggerAttributes">
@@ -25,8 +26,25 @@
         </TbButton>
     }
     <div @ref="_panel" id="@PanelId" popover="auto" role="dialog" tabindex="-1" data-part="panel"
-         aria-labelledby="@(Title is null ? PanelLabelledBy ?? TriggerId : TitleId)" aria-describedby="@Described?.Id"
-         class="@ClassNames.Join("tb-popover__panel", MatchTriggerWidth ? "tb-popover__panel--match-width" : null)">
+         aria-labelledby="@(Title is null ? PanelLabelledBy ?? (HasTrigger ? TriggerId : null) : TitleId)"
+         aria-describedby="@Described?.Id" class="@ClassNames.Join("tb-popover__panel",
+             MatchTriggerWidth && AnchorPoint is null ? "tb-popover__panel--match-width" : null,
+             ShowArrow ? "tb-popover__panel--arrow" : null)">
+        @if (ShowArrow)
+        {
+            @* A panel that scrolls would clip the arrow outside it, so its content scrolls in here instead. *@
+            <div data-part="body" tabindex="-1" class="tb-popover__body">@Content</div>
+            <span data-part="arrow" class="tb-popover__arrow"></span>
+        }
+        else
+        {
+            @Content
+        }
+    </div>
+</div>
+
+@code {
+    private RenderFragment Content => @<text>
         @if (Title is not null)
         {
             <p id="@TitleId" data-part="title" class="tb-popover__title">@Title</p>
@@ -36,10 +54,8 @@
         <CascadingValue TValue="TbButtonGroup" Value="null">
             <CascadingValue TValue="PopoverDescription" Value="null">@ChildContent</CascadingValue>
         </CascadingValue>
-    </div>
-</div>
+    </text>;
 
-@code {
     private ControlTelemetry? _telemetry;
     private string Id => field ??= $"tb-popover-{ElementIds.For(Services).Next()}";
     private ElementReference _root;
@@ -54,11 +70,17 @@
     private int _openCommits;
     // What the script was attached with, so a change attaches it again.
     private (Placement, PlacementAlign, bool, double) _attachedWith;
+    // The anchor the script last placed the panel by, so a change moves the panel without attaching again.
+    private (string?, ViewportPoint?) _anchoredTo;
     private bool _attaching;
     private bool _disposed;
 
+    // How far the arrow reaches out of the panel: half the diagonal of its 10px square in trailblazor.css.
+    private const double ArrowLength = 7;
+
     /// <summary>The text on the trigger button. Required unless an <see cref="Icon"/> or a <see cref="Trigger"/>
-    /// gives the trigger.</summary>
+    /// gives the trigger, or the popover has an <see cref="Anchor"/> or <see cref="AnchorPoint"/> and no trigger.
+    /// </summary>
     [Parameter]
     public string? Label { get; set; }
 
@@ -86,7 +108,7 @@
     public Size Size { get; set; } = Size.Medium;
 
     /// <summary>A title at the top of the panel, which also names it for screen readers. Without it, the trigger
-    /// names the panel.</summary>
+    /// names the panel. A popover with no trigger needs a title or a <see cref="PanelLabelledBy"/>.</summary>
     [Parameter]
     public string? Title { get; set; }
 
@@ -96,23 +118,44 @@
     [Parameter]
     public string? PanelLabelledBy { get; set; }
 
-    /// <summary>Which side of the trigger the panel opens on. It flips to the other side
+    /// <summary>An element the panel opens beside in place of the trigger, such as a word in some text or a cell
+    /// your code found. With it, the popover needs no trigger and opens from code through <c>@bind-Open</c>; if it
+    /// also has a trigger, the trigger opens the panel beside the anchor.</summary>
+    [Parameter]
+    public ElementReference? Anchor { get; set; }
+
+    /// <summary>A point in the window's viewport that the panel opens beside in place of the trigger, such as where
+    /// a click landed, from the click's <c>ClientX</c> and <c>ClientY</c>. The panel stays at that point when the page
+    /// scrolls. With it, the popover needs no trigger and opens from code through <c>@bind-Open</c>. It wins over an
+    /// <see cref="Anchor"/>, so set both to open beside the element when there's no point, as after a key press.
+    /// </summary>
+    [Parameter]
+    public ViewportPoint? AnchorPoint { get; set; }
+
+    /// <summary>Which side of the trigger, or the anchor, the panel opens on. It flips to the other side
     /// when there's no room. Placed to the side in a narrow window, it wraps to fit or else overlaps the trigger.
     /// Defaults to <see cref="Placement.Bottom"/>.</summary>
     [Parameter]
     public Placement Placement { get; set; } = Placement.Bottom;
 
-    /// <summary>How the panel lines up with the trigger along that side. Defaults to
+    /// <summary>How the panel lines up with the trigger, or the anchor, along that side. Defaults to
     /// <see cref="PlacementAlign.Start"/>.</summary>
     [Parameter]
     public PlacementAlign Align { get; set; } = PlacementAlign.Start;
 
-    /// <summary>The gap between the trigger and the panel, in CSS pixels. Defaults to 8.</summary>
+    /// <summary>The gap between the trigger and the panel, or the tip of its arrow with <see cref="ShowArrow"/>, in
+    /// CSS pixels. Defaults to 8.</summary>
     [Parameter]
     public double Offset { get; set; } = 8;
 
-    /// <summary>Makes the panel exactly as wide as its trigger, which suits a panel that drops down from a wide
-    /// button. Its content still sets how tall it is.</summary>
+    /// <summary>Adds an arrow to the panel that points at the middle of the trigger, or of the anchor, from whichever
+    /// side the panel opens on.</summary>
+    [Parameter]
+    public bool ShowArrow { get; set; }
+
+    /// <summary>Makes the panel exactly as wide as its trigger, or its <see cref="Anchor"/>, which suits a panel that
+    /// drops down from a wide button. Its content still sets how tall it is. A panel opened at an
+    /// <see cref="AnchorPoint"/> keeps its own width.</summary>
     [Parameter]
     public bool MatchTriggerWidth { get; set; }
 
@@ -125,7 +168,7 @@
         : Styles.Join($"--_tb-popover-max-height: {MaxHeight}", Style);
 
     /// <summary>Also opens the panel when the pointer rests on the trigger, and closes it a moment after the pointer
-    /// leaves both. Clicks and the keyboard still open it.</summary>
+    /// leaves both. Clicks and the keyboard still open it. It needs a trigger.</summary>
     [Parameter]
     public bool OpenOnHover { get; set; }
 
@@ -181,10 +224,20 @@
         return base.SetParametersAsync(parameters);
     }
 
+    private bool HasTrigger => Trigger is not null || Icon is not null || !string.IsNullOrWhiteSpace(Label);
+
     // A given id names the trigger, built in or the app's own, since Attributes sets a custom trigger's id.
     private string TriggerId => GivenId ?? $"{Id}-trigger";
 
-    private string PanelId => $"{Id}-panel";
+    // Without a trigger, a given id names the panel.
+    private string PanelId => HasTrigger ? $"{Id}-panel" : GivenId ?? $"{Id}-panel";
+
+    private PopoverAnchor? AnchorArgument => Anchor is null && AnchorPoint is null ? null
+        : new(Anchor?.Id is null ? null : Anchor, AnchorPoint);
+
+    private (string?, ViewportPoint?) AnchorKey => (Anchor?.Id, AnchorPoint);
+
+    private double PositionOffset => ShowArrow ? Offset + ArrowLength : Offset;
 
     private string TitleId => $"{Id}-title";
 
@@ -243,10 +296,34 @@
                 + $"{nameof(Label)} to show beside it, or an {nameof(AriaLabel)} to name the icon button.");
         }
 
-        if (Trigger is null && Icon is null && string.IsNullOrWhiteSpace(Label))
+        if (HasTrigger)
+        {
+            return;
+        }
+
+        if (Anchor is null && AnchorPoint is null)
+        {
+            throw new InvalidOperationException($"{nameof(TbPopover)} needs a {nameof(Label)} or a "
+                + $"{nameof(Trigger)}, or an {nameof(Anchor)} or {nameof(AnchorPoint)} to open beside.");
+        }
+
+        if (string.IsNullOrWhiteSpace(Title) && string.IsNullOrWhiteSpace(PanelLabelledBy))
+        {
+            throw new InvalidOperationException($"{nameof(TbPopover)} without a trigger needs a {nameof(Title)} or "
+                + $"a {nameof(PanelLabelledBy)} to name its panel.");
+        }
+
+        if (OpenOnHover)
         {
             throw new InvalidOperationException(
-                $"{nameof(TbPopover)} needs a {nameof(Label)} or a {nameof(Trigger)}.");
+                $"{nameof(TbPopover)}'s {nameof(OpenOnHover)} needs a trigger for the pointer to rest on.");
+        }
+
+        // Without a trigger, only the app can open the panel again after the user closes it.
+        if (!OpenChanged.HasDelegate)
+        {
+            throw new InvalidOperationException($"{nameof(TbPopover)} without a trigger needs {nameof(OpenChanged)}, "
+                + "such as through @bind-Open, to hear the user close it.");
         }
     }
 
@@ -261,7 +338,7 @@
                 _attaching = true;
                 await AttachAsync();
             }
-            else if (_handle is not null && _attachedWith != (Placement, Align, OpenOnHover, Offset))
+            else if (_handle is not null && _attachedWith != (Placement, Align, OpenOnHover, PositionOffset))
             {
                 // Taken out first, so a render during the awaits neither disposes it twice nor skips the new one.
                 var old = _handle;
@@ -277,10 +354,20 @@
                 _reference?.Dispose();
                 await AttachAsync();
             }
-            else if (_handle is not null && Open != _lastOpen)
+            else if (_handle is not null)
             {
-                _lastOpen = _panelOpen = Open;
-                await _handle.InvokeVoidAsync("setOpen", Open);
+                // The anchor moves first, so a panel opened in the same render opens beside the new one.
+                if (_anchoredTo != AnchorKey)
+                {
+                    _anchoredTo = AnchorKey;
+                    await _handle.InvokeVoidAsync("setAnchor", AnchorArgument);
+                }
+
+                if (Open != _lastOpen)
+                {
+                    _lastOpen = _panelOpen = Open;
+                    await _handle.InvokeVoidAsync("setOpen", Open);
+                }
             }
         }
         catch (JSDisconnectedException)
@@ -321,11 +408,12 @@
             ? DotNetObjectReference.Create(new PopoverEvents(DispatchExceptionAsync, OnToggleAsync, PanelId)) : null;
         var options = new AnchoredPositionOptions
         {
-            Side = Anchors.Side(Placement), Align = Anchors.Align(Align), Offset = Offset,
+            Side = Anchors.Side(Placement), Align = Anchors.Align(Align), Offset = PositionOffset,
         };
-        _attachedWith = (Placement, Align, OpenOnHover, Offset);
+        _attachedWith = (Placement, Align, OpenOnHover, PositionOffset);
+        _anchoredTo = AnchorKey;
         var handle = await module.InvokeAsync<IJSObjectReference?>("createPopover", _root, _panel, options,
-            OpenOnHover, _reference);
+            OpenOnHover, _reference, true, AnchorArgument);
         if (handle is null)
         {
             return;
@@ -345,7 +433,8 @@
         }
 
         // An option or Open that changed during the awaits takes effect on the next render.
-        if (_attachedWith != (Placement, Align, OpenOnHover, Offset) || Open != _lastOpen)
+        if (_attachedWith != (Placement, Align, OpenOnHover, PositionOffset) || _anchoredTo != AnchorKey
+            || Open != _lastOpen)
         {
             StateHasChanged();
         }

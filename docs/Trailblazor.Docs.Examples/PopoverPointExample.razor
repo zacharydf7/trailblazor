@@ -1,0 +1,43 @@
+<TbStack Gap="3" Align="Align.Start">
+    <div @ref="_map">
+        <TbButton Variant="Variant.Outlined" OnClick="Mark">
+            <TbImage Src="@ExampleImages.Trail" Alt="Note a spot on the trail map" Width="240" Height="135" />
+        </TbButton>
+    </div>
+    @if (_notes.Count > 0)
+    {
+        <TbText>Noted: @string.Join(", ", _notes)</TbText>
+    }
+</TbStack>
+<TbPopover Anchor="_map" AnchorPoint="_spot" Title="Note this spot" @bind-Open="_open">
+    <TbStack Gap="3">
+        <TbTextField Label="Note" @bind-Value="_note" />
+        <TbButton OnClick="Save">Save</TbButton>
+    </TbStack>
+</TbPopover>
+
+@code {
+    private readonly List<string> _notes = [];
+    private ElementReference _map;
+    private ViewportPoint? _spot;
+    private string? _note;
+    private bool _open;
+
+    private void Mark(MouseEventArgs click)
+    {
+        // A click from a key press has no point, so the popover opens beside the map instead.
+        _spot = click.Detail == 0 ? null : new ViewportPoint(click.ClientX, click.ClientY);
+        _open = true;
+    }
+
+    private void Save()
+    {
+        if (!string.IsNullOrWhiteSpace(_note))
+        {
+            _notes.Add(_note);
+        }
+
+        _note = null;
+        _open = false;
+    }
+}

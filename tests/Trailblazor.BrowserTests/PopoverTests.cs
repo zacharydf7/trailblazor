@@ -452,4 +452,194 @@ public class PopoverTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
     }
+
+    [Theory, MemberData(nameof(BrowsersAndArrowSides))]
+    public async Task Arrow_ShouldPointAtTheTriggerFromThePanelsEdge_WhenThePanelOpensOnEachSide(string browser,
+        string name, string side)
+    {
+        var page = await OpenAsync(browser, "/popover-arrow");
+        var panel = await page.Tb().Popover(name).OpenAsync();
+        await Expect(panel).ToHaveAttributeAsync("data-side", side);
+
+        var trigger = (await Trigger(page, name).BoundingBoxAsync())!;
+        var box = (await panel.BoundingBoxAsync())!;
+        var arrow = (await panel.Locator("[data-part=arrow]").BoundingBoxAsync())!;
+        var (tipX, tipY) = AssertPointsAcrossTheGap(trigger, box, arrow);
+
+        // A point just inside the tip, outside the panel, shows the arrow rather than whatever is under it.
+        Assert.Equal("arrow", await ArrowPartAtAsync(page, tipX, tipY));
+    }
+
+    public static TheoryData<string, string, string> BrowsersAndArrowSides()
+    {
+        var data = new TheoryData<string, string, string>();
+        foreach (var browser in AllBrowsers.Names)
+        {
+            data.Add(browser, "Above", "top");
+            data.Add(browser, "Below", "bottom");
+            data.Add(browser, "Before", "start");
+            data.Add(browser, "After", "end");
+            data.Add(browser, "Onward", "end");
+        }
+
+        return data;
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Arrow_ShouldStayVisibleAndInPlace_WhenThePanelsContentScrollsWithTheKeyboard(string browser)
+    {
+        var page = await OpenAsync(browser, "/popover-arrow");
+        var panel = await page.Tb().Popover("Trail log").OpenAsync();
+        await Expect(panel).ToHaveAttributeAsync("data-side", "bottom");
+        var body = panel.Locator("[data-part=body]");
+        var before = (await panel.Locator("[data-part=arrow]").BoundingBoxAsync())!;
+        // With nothing to tab to, the body that scrolls takes focus, so the keys scroll it.
+        await Expect(body).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("End");
+
+        await page.WaitForFunctionAsync("body => body.scrollTop > 0", await body.ElementHandleAsync());
+        Assert.Equal(0, await panel.EvaluateAsync<double>("panel => panel.scrollTop"));
+        var after = (await panel.Locator("[data-part=arrow]").BoundingBoxAsync())!;
+        Assert.Equal((before.X, before.Y), (after.X, after.Y));
+        Assert.Equal("arrow", await ArrowPartAtAsync(page, after.X + after.Width / 2, after.Y + 2.5));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Arrow_ShouldTakeThePanelsSystemColors_WhenColorsAreForced(string browser)
+    {
+        var page = await OpenAsync(browser, "/popover-arrow", new() { ForcedColors = ForcedColors.Active });
+        var panel = await page.Tb().Popover("Below").OpenAsync();
+        var arrow = panel.Locator("[data-part=arrow]");
+
+        await Expect(arrow).ToBeVisibleAsync();
+
+        // The panel's own colors are the system's in forced colors, and the arrow carries them with its border.
+        Assert.True(await arrow.EvaluateAsync<bool>("""
+            arrow => {
+                const [own, panel] = [getComputedStyle(arrow), getComputedStyle(arrow.parentElement)];
+                return own.backgroundColor === panel.backgroundColor && own.borderTopColor === panel.borderTopColor
+                    && own.borderTopStyle === 'solid' && own.borderLeftStyle === 'solid';
+            }
+            """));
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Popover_ShouldOpenBesideItsAnchorAndGiveFocusBack_WhenOpenedFromCodeWithoutATrigger(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/popover-anchor");
+        var opener = page.GetByRole(AriaRole.Button, new() { Name = "Show the closure" });
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Closure details" });
+
+        await opener.PressAsync("Enter");
+
+        await Expect(panel).ToHaveAttributeAsync("data-side", "bottom");
+        var (anchor, box) = ((await page.GetByTestId("bridge").BoundingBoxAsync())!, (await panel.BoundingBoxAsync())!);
+        Assert.Equal(anchor.X, box.X, tolerance: 1);
+        Assert.Equal(anchor.Y + anchor.Height + 8, box.Y, tolerance: 1);
+        await Expect(panel.GetByRole(AriaRole.Button, new() { Name = "Got it" })).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("Escape");
+
+        await Expect(panel).ToBeHiddenAsync();
+        await Expect(opener).ToBeFocusedAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Popover_ShouldMoveBesideTheNewAnchor_WhenTheAnchorChangesWhileItIsOpen(string browser)
+    {
+        var page = await OpenAsync(browser, "/popover-anchor");
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = "Closure details" });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Show the closure" }).ClickAsync();
+        await Expect(panel).ToHaveAttributeAsync("data-side", "bottom");
+
+        await panel.GetByRole(AriaRole.Button, new() { Name = "Next closure" }).ClickAsync();
+
+        // The panel stays open and moves under the ford, 8 pixels below it.
+        await page.WaitForFunctionAsync("""
+            () => {
+                const panel = document.querySelector('[role=dialog]:popover-open').getBoundingClientRect();
+                const ford = document.querySelector('[data-testid=ford]').getBoundingClientRect();
+                return Math.abs(panel.left - ford.left) < 1 && Math.abs(panel.top - (ford.bottom + 8)) < 1;
+            }
+            """);
+        await Expect(panel).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Popover_ShouldOpenAtThePointAndCloseThroughTheHelper_WhenGivenAnAnchorPoint(string browser)
+    {
+        var page = await OpenAsync(browser, "/popover-anchor");
+        await page.SetViewportSizeAsync(1000, 600);
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Show the spot" }).ClickAsync();
+
+        var panel = page.Tb().Popover("Spot details").Panel;
+        await Expect(panel).ToHaveAttributeAsync("data-side", "bottom");
+        var box = (await panel.BoundingBoxAsync())!;
+        Assert.Equal(200, box.X, tolerance: 1);
+        Assert.Equal(150 + 8, box.Y, tolerance: 1);
+        await page.Tb().Popover("Spot details").CloseAsync();
+        await Expect(panel).ToBeHiddenAsync();
+    }
+
+    [Theory, MemberData(nameof(BrowsersAndLowAnchors))]
+    public async Task Popover_ShouldFlipAboveItsAnchor_WhenThereIsNoRoomBelowIt(string browser, string opener,
+        string name)
+    {
+        var page = await OpenAsync(browser, "/popover-anchor");
+        await page.SetViewportSizeAsync(1000, 600);
+        var panel = page.GetByRole(AriaRole.Dialog, new() { Name = name });
+
+        await page.GetByRole(AriaRole.Button, new() { Name = opener }).ClickAsync();
+
+        await Expect(panel).ToHaveAttributeAsync("data-side", "top");
+        var box = (await panel.BoundingBoxAsync())!;
+        var anchorTop = name == "Hut details" ? (await page.GetByTestId("hut").BoundingBoxAsync())!.Y : 590;
+        Assert.Equal(anchorTop - 8, box.Y + box.Height, tolerance: 1);
+    }
+
+    public static TheoryData<string, string, string> BrowsersAndLowAnchors()
+    {
+        var data = new TheoryData<string, string, string>();
+        foreach (var browser in AllBrowsers.Names)
+        {
+            data.Add(browser, "Show the hut", "Hut details");
+            data.Add(browser, "Show the low spot", "Spot details");
+        }
+
+        return data;
+    }
+
+    // The arrow's middle lines up with the trigger's middle along the panel's edge that faces it, sits on that edge,
+    // and its tip reaches into the gap without touching the trigger. Returns a point just inside the tip.
+    private static (double X, double Y) AssertPointsAcrossTheGap(LocatorBoundingBoxResult trigger,
+        LocatorBoundingBoxResult box, LocatorBoundingBoxResult arrow)
+    {
+        var middle = (X: arrow.X + arrow.Width / 2, Y: arrow.Y + arrow.Height / 2);
+        if (box.Y >= trigger.Y + trigger.Height || box.Y + box.Height <= trigger.Y)
+        {
+            var below = box.Y >= trigger.Y + trigger.Height;
+            var edge = below ? box.Y : box.Y + box.Height;
+            var tip = below ? arrow.Y : arrow.Y + arrow.Height;
+            Assert.Equal(trigger.X + trigger.Width / 2, middle.X, tolerance: 1.5);
+            Assert.Equal(edge, middle.Y, tolerance: 1.5);
+            Assert.True(below ? tip < edge && tip > trigger.Y + trigger.Height : tip > edge && tip < trigger.Y,
+                $"The arrow's tip is at {tip}, the panel's edge at {edge}.");
+            return (middle.X, below ? tip + 2.5 : tip - 2.5);
+        }
+
+        var right = box.X >= trigger.X + trigger.Width;
+        var side = right ? box.X : box.X + box.Width;
+        var point = right ? arrow.X : arrow.X + arrow.Width;
+        Assert.Equal(trigger.Y + trigger.Height / 2, middle.Y, tolerance: 1.5);
+        Assert.Equal(side, middle.X, tolerance: 1.5);
+        Assert.True(right ? point < side && point > trigger.X + trigger.Width : point > side && point < trigger.X,
+            $"The arrow's tip is at {point}, the panel's edge at {side}.");
+        return (right ? point + 2.5 : point - 2.5, middle.Y);
+    }
+
+    private static Task<string?> ArrowPartAtAsync(IPage page, double x, double y) => page.EvaluateAsync<string?>(
+        "([x, y]) => document.elementFromPoint(x, y)?.dataset.part ?? null", new[] { x, y });
 }

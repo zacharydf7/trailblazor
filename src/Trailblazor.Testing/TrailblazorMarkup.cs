@@ -1053,7 +1053,8 @@ public sealed class TrailblazorMarkup
 
     /// <summary>The toasts from <c>IToastService</c>, which the rendered <c>TbRoot</c> shows.</summary>
     public TbToastsDriver Toasts => new(_findAll, _scripts);
-    /// <summary>The <c>TbPopover</c> whose trigger has this name.</summary>
+    /// <summary>The <c>TbPopover</c> whose trigger has this name, or, for a popover without a trigger, whose panel
+    /// does.</summary>
     public TbPopoverDriver Popover(string trigger) => new(trigger, _findAll, _scripts);
 
     /// <summary>The <c>TbMenu</c> whose trigger has this name.</summary>
@@ -2348,23 +2349,23 @@ public sealed class TbToastsDriver
         string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }
 
-/// <summary>A <c>TbPopover</c>, found by its trigger's name.</summary>
+/// <summary>A <c>TbPopover</c>, found by its trigger's name, or by its panel's name when it has no trigger.</summary>
 public sealed class TbPopoverDriver
 {
-    private readonly string _trigger;
+    private readonly string _name;
     private readonly Func<string, IReadOnlyList<IElement>> _findAll;
     private readonly ScriptCalls _scripts;
 
-    internal TbPopoverDriver(string trigger, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
-        (_trigger, _findAll, _scripts) = (trigger, findAll, scripts);
+    internal TbPopoverDriver(string name, Func<string, IReadOnlyList<IElement>> findAll, ScriptCalls scripts) =>
+        (_name, _findAll, _scripts) = (name, findAll, scripts);
 
     /// <summary>The popover, around its trigger and panel.</summary>
-    public IElement Element =>
-        PopoverTriggers.Find(_findAll, _trigger, "popover", refuseDisabled: false).Closest(".tb-popover")!;
+    public IElement Element => Find(refuseDisabled: false).Panel.Closest(".tb-popover")!;
 
     /// <summary>Opens the popover, as clicking its trigger does, and returns its panel. bUnit's markup holds the panel
     /// whether it's open or not, so this tells a bound <c>Open</c> and the popover's telemetry that it opened. A
-    /// disabled trigger throws, since a user can't open it.</summary>
+    /// disabled trigger throws, since a user can't open it, and so does a popover without a trigger, which the app
+    /// opens.</summary>
     public async Task<IElement> OpenAsync()
     {
         await ToggleAsync(open: true);
@@ -2373,32 +2374,45 @@ public sealed class TbPopoverDriver
 
     /// <summary>The popover's panel, open or not, to read what it holds without opening it. The panel renders while
     /// closed, so this reads what the markup holds, not what a user sees.</summary>
-    public IElement Panel
-    {
-        get
-        {
-            var trigger = PopoverTriggers.Find(_findAll, _trigger, "popover", refuseDisabled: false);
-            return _findAll($"[id='{trigger.GetAttribute("aria-controls")}']").Single();
-        }
-    }
+    public IElement Panel => Find(refuseDisabled: false).Panel;
 
     /// <summary>Closes the popover, as Escape does, which tells a bound <c>Open</c> that it closed.</summary>
     public Task CloseAsync() => ToggleAsync(open: false);
 
     private async Task ToggleAsync(bool open)
     {
-        var trigger = PopoverTriggers.Find(_findAll, _trigger, "popover", refuseDisabled: open);
+        var (trigger, panel) = Find(refuseDisabled: open);
+        if (trigger is null && open)
+        {
+            throw new InvalidOperationException($"The popover \"{_name}\" has no trigger, so open it as the app does, "
+                + "then read its Panel.");
+        }
 
         // A popover that attaches on first use does so when its trigger is first focused.
-        if (trigger.HasAttribute("data-attach-on-use"))
+        if (trigger?.HasAttribute("data-attach-on-use") == true)
         {
             await trigger.FocusAsync(new FocusEventArgs());
         }
 
-        if (_scripts.Popover(trigger.GetAttribute("aria-controls")!) is { } events)
+        if (_scripts.Popover(panel.Id!) is { } events)
         {
             await _scripts.InvokeAsync(() => events.OnToggle(open));
         }
+    }
+
+    // A popover without a trigger, such as one opened beside an anchor, goes by its panel's name.
+    private (IElement? Trigger, IElement Panel) Find(bool refuseDisabled)
+    {
+        var panels = _findAll(".tb-popover > [data-part=panel]").Where(panel => Choices.NameOf(panel) == _name
+            && !panel.ParentElement!.QuerySelectorAll("[aria-controls]")
+                .Any(control => control.GetAttribute("aria-controls") == panel.Id)).ToList();
+        if (panels.Count == 1)
+        {
+            return (null, panels[0]);
+        }
+
+        var trigger = PopoverTriggers.Find(_findAll, _name, "popover", refuseDisabled);
+        return (trigger, _findAll($"[id='{trigger.GetAttribute("aria-controls")}']").Single());
     }
 }
 

@@ -14,6 +14,7 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 - [x] Shift+Tab from the first control goes to the trigger and leaves the panel open. `popover.js`
 - [x] A natively disabled trigger opens nothing. `PopoverTests.Popover_ShouldOpenNeitherOnAClickNorOnHover_WhenDisabled`
 - [x] Tab past the last control closes the panel when nothing on the page follows it. `PopoverTests.Popover_ShouldClose_WhenTabLeavesItsLastControlAndNothingFollowsOnThePage`
+- [x] With `ShowArrow`, a panel with nothing to tab to gives focus to the body that scrolls its content, so the keys scroll it while the arrow stays put. `PopoverTests.Arrow_ShouldStayVisibleAndInPlace_WhenThePanelsContentScrollsWithTheKeyboard`
 
 ## Pointer
 
@@ -31,6 +32,30 @@ Familiar apps: filter panels in Google Sheets and GitHub, Slack's profile cards
 - [x] A panel placed to the side in a narrow window stays on screen, overlapping its trigger if it must. `NarrowPlacementTests.Popover_ShouldStayInsideTheWindow_WhenNeitherSideHasRoom`
 - [x] A panel wrapped to fit that scrolls keeps its place when the page moves it. `NarrowPlacementTests.Popover_ShouldKeepItsScrollPlace_WhenPlacedAgainWhileWrapped`
 - [x] A trigger that's off opens on no hover, including a custom one that stays focusable. `OffTriggerTests.Popover_ShouldStayClosed_WhenTheMouseRestsOnACustomTriggerThatIsOff`
+
+## Arrow
+
+- [x] `ShowArrow` puts the panel's content in a body beside an arrow, and leaves the markup as it was without it. `TbPopoverTests.ShowArrow_ShouldMoveTheContentIntoABodyBesideAnArrow_WhenSet`, `TbPopoverTests.ShowArrow_ShouldLeaveTheContentInThePanel_WhenNotSet`
+- [x] The arrow sits on the panel's edge that faces the trigger, on every side and in right-to-left text, points at the trigger's middle, and shows outside the panel. `PopoverTests.Arrow_ShouldPointAtTheTriggerFromThePanelsEdge_WhenThePanelOpensOnEachSide`
+- [x] `Offset` is the gap to the arrow's tip, so the script places the panel farther out by the arrow's length. `TbPopoverTests.ShowArrow_ShouldAttachTheScriptAgainWithRoomForTheArrow_WhenTurnedOn`
+- [x] The panel's content scrolls in its body, and the arrow stays visible and in place. `PopoverTests.Arrow_ShouldStayVisibleAndInPlace_WhenThePanelsContentScrollsWithTheKeyboard`
+- [x] A body scrolled to a place keeps it when the page moves the panel. `anchored-position.js`
+- [x] The arrow hides until the panel is placed, and when a narrow window forces the panel over its trigger. `trailblazor.css`
+- [x] In forced colors, the arrow takes the panel's system colors and keeps its border on its two outer edges. `PopoverTests.Arrow_ShouldTakeThePanelsSystemColors_WhenColorsAreForced`
+
+## Anchor
+
+- [x] With an `Anchor` and no `Label`, `Icon` or `Trigger`, the popover renders no trigger, its panel is named by its `Title`, and the script gets the anchor. `TbPopoverTests.Anchor_ShouldLeaveOutTheTriggerAndNameThePanelByItsTitle_WhenThePopoverHasNoTrigger`
+- [x] Without a trigger, a given id goes on the panel, and `PanelLabelledBy` can name it. `TbPopoverTests.Anchor_ShouldPutAGivenIdOnThePanelAndNameItByPanelLabelledBy_WhenThePopoverHasNoTrigger`
+- [x] A popover without a trigger and without a `Title` or `PanelLabelledBy` throws, and so does one that opens on hover. `TbPopoverTests.Render_ShouldThrow_WhenThePopoverHasNoTriggerAndNothingNamesItsPanel`, `TbPopoverTests.Render_ShouldThrow_WhenItOpensOnHoverWithoutATrigger`
+- [x] TB001 asks a popover with an anchor and no trigger for a `Title` or `PanelLabelledBy`. `ComponentAnalyzerTests.ComponentAnalyzer_ShouldAskForThePanelsName_WhenAPopoverHasAnAnchorAndNoTrigger`
+- [x] An anchor element the app captures after the popover's first render reaches the script before the panel opens, without attaching the script again. `TbPopoverTests.Anchor_ShouldMoveThePanelBeforeOpeningItWithoutAttachingAgain_WhenTheAppCapturesTheElementLater`
+- [x] Opened from code, the panel sits beside its anchor, takes focus, and Escape gives focus back to what had it before. `PopoverTests.Popover_ShouldOpenBesideItsAnchorAndGiveFocusBack_WhenOpenedFromCodeWithoutATrigger`
+- [x] A panel beside an anchor with no room below flips above it, for an element and for a point. `PopoverTests.Popover_ShouldFlipAboveItsAnchor_WhenThereIsNoRoomBelowIt`
+- [x] `AnchorPoint` opens the panel at a viewport point, and the testing helper closes it. `PopoverTests.Popover_ShouldOpenAtThePointAndCloseThroughTheHelper_WhenGivenAnAnchorPoint`
+- [x] `AnchorPoint` wins over `Anchor`, both reach the script, and a panel at a point keeps its own width under `MatchTriggerWidth`. `TbPopoverTests.AnchorPoint_ShouldPassThePointWithTheElementAndKeepThePanelsOwnWidth_WhenBothAreSet`
+- [x] An open panel moves when its anchor changes. `popover.js`
+- [x] Both testing helpers find a popover without a trigger by its panel's name, close it, and refuse to open it. `TrailblazorMarkupTests.Popover_ShouldFindAPopoverWithoutATriggerByItsTitle_WhenItOpensBesideAnAnchor`, `PopoverTests.Popover_ShouldOpenAtThePointAndCloseThroughTheHelper_WhenGivenAnAnchorPoint`
 
 ## Touch
 

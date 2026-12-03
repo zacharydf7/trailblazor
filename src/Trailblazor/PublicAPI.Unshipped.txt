@@ -10208,3 +10208,23 @@ Trailblazor.TbBreadcrumb.OnClick.get -> Microsoft.AspNetCore.Components.EventCal
 Trailblazor.TbBreadcrumb.OnClick.set -> void
 Trailblazor.ToastOptions.Position.get -> Trailblazor.ToastPosition?
 Trailblazor.ToastOptions.Position.init -> void
+Trailblazor.TbPopover.Anchor.get -> Microsoft.AspNetCore.Components.ElementReference?
+Trailblazor.TbPopover.Anchor.set -> void
+Trailblazor.TbPopover.AnchorPoint.get -> Trailblazor.ViewportPoint?
+Trailblazor.TbPopover.AnchorPoint.set -> void
+Trailblazor.TbPopover.ShowArrow.get -> bool
+Trailblazor.TbPopover.ShowArrow.set -> void
+Trailblazor.ViewportPoint
+Trailblazor.ViewportPoint.Deconstruct(out double X, out double Y) -> void
+Trailblazor.ViewportPoint.Equals(Trailblazor.ViewportPoint other) -> bool
+Trailblazor.ViewportPoint.ViewportPoint() -> void
+Trailblazor.ViewportPoint.ViewportPoint(double X, double Y) -> void
+Trailblazor.ViewportPoint.X.get -> double
+Trailblazor.ViewportPoint.X.init -> void
+Trailblazor.ViewportPoint.Y.get -> double
+Trailblazor.ViewportPoint.Y.init -> void
+override Trailblazor.ViewportPoint.GetHashCode() -> int
+static Trailblazor.ViewportPoint.operator !=(Trailblazor.ViewportPoint left, Trailblazor.ViewportPoint right) -> bool
+static Trailblazor.ViewportPoint.operator ==(Trailblazor.ViewportPoint left, Trailblazor.ViewportPoint right) -> bool
+~override Trailblazor.ViewportPoint.Equals(object obj) -> bool
+~override Trailblazor.ViewportPoint.ToString() -> string

@@ -1,0 +1,38 @@
+@page "/popover-arrow"
+
+@* Each trigger has room on every side, so each panel opens where it's placed and its arrow points across the gap. *@
+<div style="display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 4rem 16rem;
+            padding: 10rem 0 6rem">
+    <TbPopover Label="Above" Title="Above" Placement="Placement.Top" ShowArrow>Opens on top.</TbPopover>
+    <TbPopover Label="Below" Title="Below" ShowArrow>Opens underneath.</TbPopover>
+    <TbPopover Label="Before" Title="Before" Placement="Placement.Start" Align="PlacementAlign.Center" ShowArrow>
+        Opens first.
+    </TbPopover>
+    <TbPopover Label="After" Title="After" Placement="Placement.End" Align="PlacementAlign.Center" ShowArrow>
+        Opens next.
+    </TbPopover>
+</div>
+<div dir="rtl" style="display: grid; justify-content: center">
+    <TbPopover Label="Onward" Title="Onward" Placement="Placement.End" Align="PlacementAlign.Center" ShowArrow>
+        Opens on the left.
+    </TbPopover>
+</div>
+
+@* Taller than its MaxHeight, so its content scrolls under a panel that keeps its arrow. *@
+<div style="padding: 2rem 0 16rem">
+    <TbPopover Label="Trail log" Title="Trail log" MaxHeight="8rem" ShowArrow>
+        @foreach (var day in Days)
+        {
+            <TbText>@day</TbText>
+        }
+    </TbPopover>
+</div>
+
+@code {
+    private static readonly string[] Days =
+    [
+        "Day 1: up to the ridge hut.", "Day 2: across the scree.", "Day 3: rest at the lake.",
+        "Day 4: over the pass.", "Day 5: down through the forest.", "Day 6: out to the road.",
+        "Day 7: the bus home.",
+    ];
+}

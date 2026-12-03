@@ -52,8 +52,9 @@ export function createAnchoredPosition(floating, anchor, options) {
 function position(floating, anchor, options) {
     const anchorRect = options.box?.() ?? anchor.getBoundingClientRect();
     // The popup is measured at its natural size, so a cap from the last placement doesn't decide this one. Uncapped,
-    // a scrolled popup or a list in it would lose its place, so each place is put back once the new cap is on.
-    const scrollers = [floating, ...floating.querySelectorAll('[role="listbox"]')];
+    // a scrolled popup, a list in it or the body that scrolls its content would lose its place, so each place is put
+    // back once the new cap is on.
+    const scrollers = [floating, ...floating.querySelectorAll('[role="listbox"], [data-part="body"]')];
     const scrolled = scrollers.map(scroller => scroller.scrollTop);
     floating.style.removeProperty('--_tb-available-block-size');
     if (wrapped.delete(floating)) {

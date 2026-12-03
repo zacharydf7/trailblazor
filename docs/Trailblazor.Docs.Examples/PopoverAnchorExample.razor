@@ -1,0 +1,33 @@
+<TbStack Gap="3" Align="Align.Start">
+    <TbText>
+        The route crosses <mark @ref="_marks[0]">a washed-out bridge</mark> after the second hut, then climbs
+        <mark @ref="_marks[1]">loose scree</mark> to the pass, where <mark @ref="_marks[2]">snow</mark> lingers into
+        July.
+    </TbText>
+    <TbButton OnClick="() => Show(0)">Show the warnings</TbButton>
+</TbStack>
+<TbPopover Anchor="_marks[_shown]" Title="@Warnings[_shown].Title" ShowArrow @bind-Open="_open">
+    <TbStack Gap="3" Align="Align.Start">
+        <TbText>@Warnings[_shown].Advice</TbText>
+        <TbButton Variant="Variant.Text" OnClick="() => Show((_shown + 1) % Warnings.Length)">Next warning</TbButton>
+    </TbStack>
+</TbPopover>
+
+@code {
+    private static readonly (string Title, string Advice)[] Warnings =
+    [
+        ("Bridge out", "Ford the stream 200 m upstream, where it runs shallow."),
+        ("Loose scree", "Keep to the cairns and leave room between walkers."),
+        ("Snow on the pass", "Bring microspikes until mid-July."),
+    ];
+
+    private readonly ElementReference[] _marks = new ElementReference[3];
+    private int _shown;
+    private bool _open;
+
+    private void Show(int warning)
+    {
+        _shown = warning;
+        _open = true;
+    }
+}

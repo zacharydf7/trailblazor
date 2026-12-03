@@ -85,6 +85,25 @@ public class ComponentAnalyzerTests
     }
 
     [Theory]
+    [InlineData("Anchor", "Title", "")]
+    [InlineData("AnchorPoint", "PanelLabelledBy", "")]
+    [InlineData("AnchorPoint", "", "TbPopover has no accessible name. Set Title or PanelLabelledBy.")]
+    [InlineData("Anchor", "Label", "")]
+    public async Task ComponentAnalyzer_ShouldAskForThePanelsName_WhenAPopoverHasAnAnchorAndNoTrigger(string anchor,
+        string name, string expected)
+    {
+        var value = anchor == "Anchor" ? "default(ElementReference)" : "new ViewportPoint(10, 20)";
+        var diagnostics = await RunAsync($$"""
+            __builder.OpenComponent<TbPopover>(0);
+            __builder.AddComponentParameter(1, "{{anchor}}", {{value}});
+            {{(name == "" ? "" : $"__builder.AddComponentParameter(2, \"{name}\", \"Trail\");")}}
+            __builder.CloseComponent();
+            """);
+
+        Assert.Equal(expected == "" ? [] : [expected], diagnostics.Select(diagnostic => diagnostic.GetMessage()));
+    }
+
+    [Theory]
     [InlineData("Label", "")]
     [InlineData("AriaLabel", "")]
     [InlineData("", "TbToggleGroup has no accessible name. Set Label or AriaLabel.")]

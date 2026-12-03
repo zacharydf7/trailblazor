@@ -371,7 +371,8 @@ public sealed class TrailblazorPage(ILocator scope)
     /// given.</summary>
     public TbChipGroupLocator ChipGroup(string? name = null) => new(scope, name);
 
-    /// <summary>The <c>TbPopover</c> whose trigger has this name.</summary>
+    /// <summary>The <c>TbPopover</c> whose trigger has this name, or, for a popover without a trigger, whose panel
+    /// does.</summary>
     public TbPopoverLocator Popover(string trigger) => new(scope, trigger);
 
     /// <summary>The <c>TbPopconfirm</c> whose trigger has this name.</summary>
@@ -659,18 +660,32 @@ public sealed class TrailblazorPage(ILocator scope)
     public TbMarkdownEditorLocator MarkdownEditor(ILocator input) => new(scope, input);
 }
 
-/// <summary>A <c>TbPopover</c>, found by its trigger's name.</summary>
+/// <summary>A <c>TbPopover</c>, found by its trigger's name, or by its panel's name when it has no trigger.</summary>
 public sealed class TbPopoverLocator(ILocator scope, string trigger)
 {
     private ILocator Trigger => scope.GetByRole(AriaRole.Button, new() { Name = trigger, Exact = true });
 
+    // A popover without a trigger, such as one opened beside an anchor, goes by its panel's name: a panel whose id no
+    // control in its popover names.
+    private ILocator PanelWithoutTrigger => scope
+        .Locator("xpath=//*[contains(concat(' ', @class, ' '), ' tb-popover ')]/*[@data-part='panel']"
+            + "[not(@id = ..//@aria-controls)]")
+        .And(scope.GetByRole(AriaRole.Dialog, new() { Name = trigger, Exact = true, IncludeHidden = true }));
+
     /// <summary>The popover, around its trigger and panel.</summary>
-    public ILocator Element => Scope.Closest(Trigger, "tb-popover");
+    public ILocator Element => Scope.Closest(Trigger, "tb-popover").Or(PanelWithoutTrigger.Locator("xpath=.."));
 
     /// <summary>Opens the popover, if it isn't open, waits for the app's <c>OpenChanged</c> to finish, and returns its
-    /// panel. On a statically rendered page it opens natively, without the script.</summary>
+    /// panel. On a statically rendered page it opens natively, without the script. A popover without a trigger throws,
+    /// since the app opens it.</summary>
     public async Task<ILocator> OpenAsync()
     {
+        if (!await HasTriggerAsync())
+        {
+            throw new InvalidOperationException(
+                $"The popover \"{trigger}\" has no trigger, so open it as the app does, then read its Panel.");
+        }
+
         var panel = await ReadyPanelAsync();
         await Commit.ToggledAsync(Element, async () =>
         {
@@ -716,7 +731,7 @@ public sealed class TbPopoverLocator(ILocator scope, string trigger)
     // waited for.
     private async Task SettledAsync(bool open)
     {
-        if (await Trigger.GetAttributeAsync("data-static") is null)
+        if (await HasTriggerAsync() && await Trigger.GetAttributeAsync("data-static") is null)
         {
             await Assertions.Expect(Trigger).ToHaveAttributeAsync("aria-expanded", open ? "true" : "false");
         }
@@ -728,17 +743,27 @@ public sealed class TbPopoverLocator(ILocator scope, string trigger)
     /// <c>Expect(Panel).ToContainTextAsync(...)</c>. The panel is on the page while closed, so text assertions see it;
     /// visibility assertions see what a user does.</summary>
     public ILocator Panel => Trigger.Locator(
-        "xpath=ancestor::*[contains(concat(' ', @class, ' '), ' tb-popover ')][1]/*[@data-part='panel']");
+        "xpath=ancestor::*[contains(concat(' ', @class, ' '), ' tb-popover ')][1]/*[@data-part='panel']")
+        .Or(PanelWithoutTrigger);
 
-    // Focus and hover work once the popover's script has attached, and a static page has no script to wait for.
+    // Focus and hover work once the popover's script has attached, and a static page has no script to wait for. A
+    // popover without a trigger is open only once its script has opened it.
     private async Task<ILocator> ReadyPanelAsync()
     {
-        if (await Trigger.GetAttributeAsync("data-static") is null)
+        if (await HasTriggerAsync() && await Trigger.GetAttributeAsync("data-static") is null)
         {
             await Scope.ReadyAsync(scope, Trigger);
         }
 
         return Panel;
+    }
+
+    // Waits for the trigger, or for the panel of a popover without one, so a page still rendering isn't taken for one
+    // without a trigger.
+    private async Task<bool> HasTriggerAsync()
+    {
+        await Trigger.Or(PanelWithoutTrigger).First.WaitForAsync(new() { State = WaitForSelectorState.Attached });
+        return await Trigger.CountAsync() > 0;
     }
 }
 

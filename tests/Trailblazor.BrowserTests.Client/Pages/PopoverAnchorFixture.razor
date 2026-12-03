@@ -1,0 +1,46 @@
+@page "/popover-anchor"
+
+@* Popovers without triggers, opened from code beside an element or a point. *@
+<TbText>The trail is closed past <span @ref="_bridge" data-testid="bridge">the old bridge</span> until spring.</TbText>
+<TbText>The <span @ref="_ford" data-testid="ford">river ford</span> is closed after rain.</TbText>
+<TbButton OnClick="() => _bridgeOpen = true">Show the closure</TbButton>
+<TbPopover Anchor="@(_atFord ? _ford : _bridge)" Title="Closure details" @bind-Open="_bridgeOpen">
+    <TbText>The bridge is being rebuilt.</TbText>
+    <TbButton OnClick="() => _bridgeOpen = false">Got it</TbButton>
+    <TbButton OnClick="() => _atFord = true">Next closure</TbButton>
+</TbPopover>
+
+@* At the bottom of the window, with no room below for a panel. *@
+<span @ref="_hut" data-testid="hut" style="position: fixed; bottom: 0.5rem; left: 20rem">the last hut</span>
+<TbButton OnClick="() => _hutOpen = true">Show the hut</TbButton>
+<TbPopover Anchor="_hut" Title="Hut details" @bind-Open="_hutOpen">
+    <TbText>Sleeps six.</TbText>
+</TbPopover>
+
+@* The tests size the window 600 pixels tall, so the second point is near its bottom. Until a point is set, the
+   panel would open beside the buttons. *@
+<div @ref="_spots">
+    <TbButton OnClick="() => Show(new(200, 150))">Show the spot</TbButton>
+    <TbButton OnClick="() => Show(new(200, 590))">Show the low spot</TbButton>
+</div>
+<TbPopover Anchor="_spots" AnchorPoint="_spot" Title="Spot details" @bind-Open="_spotOpen">
+    <TbText>A viewpoint.</TbText>
+</TbPopover>
+
+@code {
+    private ElementReference _bridge;
+    private ElementReference _ford;
+    private bool _atFord;
+    private ElementReference _hut;
+    private ElementReference _spots;
+    private ViewportPoint? _spot;
+    private bool _bridgeOpen;
+    private bool _hutOpen;
+    private bool _spotOpen;
+
+    private void Show(ViewportPoint spot)
+    {
+        _spot = spot;
+        _spotOpen = true;
+    }
+}

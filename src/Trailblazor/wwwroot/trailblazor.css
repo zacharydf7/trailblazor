@@ -6042,6 +6042,11 @@
         --_tb-popover-max-height: initial;
     }
 
+    /* Without a trigger the root holds only the panel, so it takes no room where it sits. */
+    .tb-popover--anchored {
+        display: contents;
+    }
+
     .tb-popover__panel {
         box-sizing: border-box;
         max-inline-size: min(var(--tb-popover-max-width, 24rem), calc(100vw - 2 * var(--tb-space-4)));
@@ -6069,7 +6074,7 @@
         outline-offset: var(--tb-focus-ring-offset);
     }
 
-    .tb-popover__panel:focus-visible {
+    :is(.tb-popover__panel, .tb-popover__body):focus-visible {
         outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
         outline-offset: var(--tb-focus-ring-offset);
     }
@@ -6085,6 +6090,85 @@
     .tb-popover__panel--match-width {
         inline-size: var(--_tb-anchor-width, auto);
         max-inline-size: calc(100vw - 2 * var(--tb-space-4));
+    }
+
+    /* A panel with an arrow lets it hang outside, so its body scrolls instead. The column is set only while open, so
+       the browser's own rule still hides a closed popover. */
+    .tb-popover__panel--arrow {
+        overflow: visible;
+        padding: 0;
+    }
+
+    .tb-popover__panel--arrow:popover-open {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tb-popover__body {
+        min-block-size: 0;
+        overflow-y: auto;
+        padding: var(--tb-space-4);
+        border-radius: inherit;
+    }
+
+    /* A square turned on its corner, in the panel's colors and with the panel's border on its two outer edges, kept
+       clear of the rounded corners as it follows the anchor's middle. The script measures that middle from the panel's
+       outer edge, and the arrow is placed from inside its 1px border. */
+    .tb-popover__arrow {
+        --_tb-popover-arrow-size: 10px;
+        --_tb-popover-arrow-along: clamp(var(--tb-popover-radius, var(--tb-radius-md)),
+            calc(var(--_tb-anchor-center, 50%) - var(--_tb-popover-arrow-size) / 2 - 1px),
+            calc(100% - var(--tb-popover-radius, var(--tb-radius-md)) - var(--_tb-popover-arrow-size)));
+        --_tb-popover-arrow-out: calc(-1px - var(--_tb-popover-arrow-size) / 2);
+        position: absolute;
+        box-sizing: border-box;
+        width: var(--_tb-popover-arrow-size);
+        height: var(--_tb-popover-arrow-size);
+        border: inherit;
+        /* Before the square turns, its top-left corner is the tip. */
+        border-right-style: none;
+        border-bottom-style: none;
+        background: inherit;
+        /* Only the outer half shows, with the band that covers the panel's border, so it never hides the content. */
+        clip-path: polygon(0 0, calc(100% + 1.5px) 0, 0 calc(100% + 1.5px));
+    }
+
+    /* Until the panel is placed, or while a narrow window forces it over its anchor, the arrow has nowhere to point. */
+    .tb-popover__panel:is(:not([data-side]), [data-overlaps-anchor]) > .tb-popover__arrow {
+        display: none;
+    }
+
+    .tb-popover__panel[data-side="bottom"] > .tb-popover__arrow {
+        top: var(--_tb-popover-arrow-out);
+        left: var(--_tb-popover-arrow-along);
+        rotate: 45deg;
+    }
+
+    .tb-popover__panel[data-side="top"] > .tb-popover__arrow {
+        bottom: var(--_tb-popover-arrow-out);
+        left: var(--_tb-popover-arrow-along);
+        rotate: 225deg;
+    }
+
+    .tb-popover__panel[data-side="start"] > .tb-popover__arrow {
+        inset-inline-end: var(--_tb-popover-arrow-out);
+        top: var(--_tb-popover-arrow-along);
+        rotate: 135deg;
+    }
+
+    .tb-popover__panel[data-side="end"] > .tb-popover__arrow {
+        inset-inline-start: var(--_tb-popover-arrow-out);
+        top: var(--_tb-popover-arrow-along);
+        rotate: -45deg;
+    }
+
+    /* Right to left, the start side is on the right, so the arrow turns the other way. */
+    .tb-popover__panel[data-side="start"]:dir(rtl) > .tb-popover__arrow {
+        rotate: -45deg;
+    }
+
+    .tb-popover__panel[data-side="end"]:dir(rtl) > .tb-popover__arrow {
+        rotate: 135deg;
     }
 
     /* A confirmation stays narrow, so its question and buttons read as one short line or two, whatever width the app

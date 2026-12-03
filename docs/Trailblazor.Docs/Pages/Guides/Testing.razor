@@ -768,7 +768,9 @@
                         <td>
                             Opens the popover, telling a bound <code>Open</code> that it opened, and hands back its
                             panel; <code>CloseAsync()</code> closes it. <code>Panel</code> reads the panel without
-                            opening the popover, since the panel renders while closed.
+                            opening the popover, since the panel renders while closed. A popover without a trigger is
+                            found by its panel's name, and <code>OpenAsync()</code> throws for it, since your app opens
+                            it.
                         </td>
                     </tr>
                     <tr>
@@ -2225,7 +2227,7 @@
                     <tr>
                         <th scope="row">Popover's panel</th>
                         <td><code>dialog</code></td>
-                        <td>Its title or trigger</td>
+                        <td>Its title or trigger, or its <code>PanelLabelledBy</code></td>
                     </tr>
                     <tr>
                         <th scope="row">Tabs</th>
@@ -2280,6 +2282,7 @@
                     <tr><th scope="row">Option</th><td>Itself</td></tr>
                     <tr><th scope="row">Tab</th><td>Its tab button, not its panel</td></tr>
                     <tr><th scope="row">Menu and popover</th><td>Its trigger, built in or your own</td></tr>
+                    <tr><th scope="row">Popover without a trigger</th><td>Its panel</td></tr>
                     <tr><th scope="row">List item</th><td>Its link or button when it acts, otherwise the item</td></tr>
                 </tbody>
             </table>
@@ -2611,9 +2614,10 @@
             + "the app's handlers have run; `RemoveAsync()` presses its remove button and waits for `OnRemove`, and "
             + "`IsSelectedAsync()` reads whether it's selected. `ChipGroup(name)` finds a group by its `AriaLabel`, "
             + "or the only one when no name is given, and `ChipsAsync()` reads its chips' texts."),
-        new("Popover", "Its trigger", "`Popover(trigger).OpenAsync()` opens it and hands back its panel, and "
-            + "`CloseAsync()` closes it; with an `OpenChanged`, each waits until the app's handler has finished. "
-            + "`Panel` reads the panel without opening the popover."),
+        new("Popover", "Its trigger, or its panel's name without one", "`Popover(trigger).OpenAsync()` opens it and "
+            + "hands back its panel, and `CloseAsync()` closes it; with an `OpenChanged`, each waits until the app's "
+            + "handler has finished. `Panel` reads the panel without opening the popover. One without a trigger opens "
+            + "only from your app, so `OpenAsync()` throws for it."),
         new("Popconfirm", "Its trigger",
             "`Popconfirm(trigger).ConfirmAsync()` opens it, confirms and waits until it closes, which it does once "
             + "the app's `OnConfirm` has run; `CancelAsync()` cancels and waits until it closes and the app's "
