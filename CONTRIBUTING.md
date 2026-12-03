@@ -12,7 +12,10 @@ An issue is done when all of these hold:
   computed styles, and axe.
 - `dotnet build` passes with warnings as errors, and `dotnet test` passes locally in every browser. CI runs the
   browser tests in chromium on each push to save minutes, and in all three every Monday or when run by hand;
-  `TRAILBLAZOR_BROWSERS=chromium` narrows a local run the same way. If five minutes pass with no test finishing, the run
+  `TRAILBLAZOR_BROWSERS=chromium` narrows a local run the same way. `TRAILBLAZOR_EXAMPLES=data-grid,kanban` skips every
+  page of the other examples, in the test host and on the docs site, so the classes that check each example
+  (`AxeTests`, `ExampleLayoutTests`, `ZoomTests` and the rest) can run for just the examples a change touched; CI runs
+  them all. If five minutes pass with no test finishing, the run
   stops and writes a hang dump and a `TestResults/*_hang.log` that lists the tests still running. In CI, when a
   test step's only failures are browser tests in at most 10 test methods,
   `tests/Trailblazor.BrowserTests/rerun-failed.sh` runs those methods once more, and the step passes if they all pass.

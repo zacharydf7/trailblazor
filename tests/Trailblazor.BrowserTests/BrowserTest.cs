@@ -264,6 +264,7 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
 
     private async Task<IPage> OpenAtAsync(string browser, Uri address, BrowserNewContextOptions? options)
     {
+        ChosenExamples.SkipWhenLeftOut(address);
         var context = await NewContextAsync(browser, options);
         _contexts.Add(context);
         if (StrictPolicy && browser == "chromium")
