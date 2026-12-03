@@ -5,7 +5,7 @@ namespace Trailblazor.Docs.Examples;
 /// <summary>A public name that changed or went away, and what to use in its place.</summary>
 public sealed record ApiChange(string Old, string New);
 
-/// <summary>The public names changed on one date, before the first release.</summary>
+/// <summary>The public names changed on one date, before 1.0.</summary>
 public sealed record ApiChanges(string Date, IReadOnlyList<ApiChange> Changes)
 {
     /// <summary>The id of the date's heading on the Upgrading page.</summary>

@@ -1,1 +1,4 @@
 #nullable enable
+Trailblazor.Testing.Server.TrailblazorTestClockExtensions
+static Trailblazor.Testing.Server.TrailblazorTestClockExtensions.AddTrailblazorTestClock(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Trailblazor.Testing.Server.TrailblazorTestClockExtensions.MapTrailblazorTestClock(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, string! pattern = "/_trailblazor/test-clock") -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!

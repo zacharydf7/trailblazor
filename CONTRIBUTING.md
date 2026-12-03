@@ -532,8 +532,11 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
 All fourteen packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
 of the others it uses, since some read each other's internals. Before tagging, move the entries in each
 `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt` and the analyzer's `AnalyzerReleases.Unshipped.md` entries into
-`AnalyzerReleases.Shipped.md` under the new version, and put the CHANGELOG's Unreleased lists under it too. Tag a
-commit on main whose CI run passed, since the Release workflow runs no tests. Pushing a tag such as `v1.2.3` runs the
+`AnalyzerReleases.Shipped.md` under the new version, and put the CHANGELOG's Unreleased lists under it too. A
+prerelease such as `1.0.0-rc.1` skips two of these steps. Analyzer release tracking takes only plain versions such as
+`1.2.0`, so the analyzer entries wait for the next plain version. The CHANGELOG's lists stay under Unreleased, its
+intro names the last date the prerelease holds, and entries added after the tag start on the next date. Tag a commit
+on main whose CI run passed, since the Release workflow runs no tests. Pushing a tag such as `v1.2.3` runs the
 Release workflow: it packs each package with package validation and uploads the packages and their symbol packages
 as an artifact of the run. Its publish job then signs in to nuget.org through trusted publishing and pushes them, so no
 API key is stored. That job runs in the `release` environment, which holds the nuget.org user name in its `NUGET_USER`

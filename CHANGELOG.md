@@ -1,8 +1,9 @@
 # Changelog
 
-Trailblazor hasn't had a release yet. Until it does, two lists below run by date, newest first: renamed and removed
-public API, and changes to markup and behavior that tests, styles or scripts can depend on. After the first release
-they run by version. The docs site's Upgrading page is built from both.
+The first release candidate, 1.0.0-rc.1, holds every change dated 2026-12-03 or earlier; later changes are dated
+2026-12-04 or after. Until 1.0.0, two lists below run by date, newest first: renamed and removed public API, and
+changes to markup and behavior that tests, styles or scripts can depend on. From 1.0.0 they run by version. The docs
+site's Upgrading page is built from both.
 
 ## Unreleased
 

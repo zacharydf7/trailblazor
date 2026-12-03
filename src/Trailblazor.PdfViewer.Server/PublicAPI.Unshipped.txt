@@ -1,4 +1,1 @@
 #nullable enable
-static Trailblazor.PdfViewer.Server.PdfViewerStreamExtensions.AddPdfViewerStreams(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static Trailblazor.PdfViewer.Server.PdfViewerStreamExtensions.MapPdfViewerStreams(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints) -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
-Trailblazor.PdfViewer.Server.PdfViewerStreamExtensions
