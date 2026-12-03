@@ -14,6 +14,7 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
     [
         ("app-shell", ".tb-nav-menu__link:not(.tb-nav-menu__link--current)"),
         ("segmented-control", ".tb-radio-group--segmented .tb-radio:not(:has(:checked, :disabled))"),
+        ("tabs", ".tb-tabs--soft > .tb-tabs__list > .tb-tabs__tab:not([aria-selected=true], :disabled)"),
         ("stepper", "button.tb-stepper__header"),
         ("tree-view", ".tb-tree__item:not(.tb-tree__item--selected, [aria-disabled=true])"),
         ("chip", "button.tb-chip__action:not(:disabled)"),
@@ -182,6 +183,88 @@ public class MotionTests(BrowserFixture fixture) : BrowserTest(fixture)
         var (_, to, moved) = await SelectAndWatchAsync(page);
 
         Assert.Equal(to, moved, tolerance: 0.5);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabPill_ShouldSlideFromTheOldTabToTheNew_WhenAnotherIsSelected(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs");
+        await page.EvaluateAsync(
+            "() => document.documentElement.style.setProperty('--tb-motion-duration-normal', '3s')");
+
+        var (from, to, moved) = await SelectPillAndWatchAsync(page);
+
+        // Firefox doesn't animate anchored edges, so there the fill moves at once.
+        if (browser == "firefox")
+        {
+            Assert.Equal(to, moved, tolerance: 0.5);
+            return;
+        }
+
+        Assert.True(moved > from && moved < to - 1,
+            $"The fill was at {moved} in the first frame it moved, not between {from} and {to}.");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabPill_ShouldMoveAtOnce_WhenMotionIsReduced(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs", new() { ReducedMotion = ReducedMotion.Reduce });
+
+        var (_, to, moved) = await SelectPillAndWatchAsync(page);
+
+        Assert.Equal(to, moved, tolerance: 0.5);
+    }
+
+    // The arrow keys select, so no hover shade shows on the tab while its fill waits. Both durations are long, so a
+    // fill that faded instead of changing at once would still show when read.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabPill_ShouldTakeItsOwnFillOnlyWhenTheSlideLands_WhenSelected(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs");
+        await page.EvaluateAsync("""
+            () => ['--tb-motion-duration-normal', '--tb-motion-duration-fast']
+                .forEach(token => document.documentElement.style.setProperty(token, '2s'))
+            """);
+        var layers = page.GetByRole(AriaRole.Tablist, new() { Name = "Map layers" });
+        // The arrow keys move the selection once the list's script is ready.
+        await Expect(page.Locator("[role=tablist]:not([data-ready])")).ToHaveCountAsync(0);
+        await layers.GetByRole(AriaRole.Tab, new() { Name = "Terrain" }).FocusAsync();
+
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        // The app selects the tab, so the old tab's fill is timed from the selection, not the key.
+        await Expect(layers.GetByRole(AriaRole.Tab, new() { Name = "Satellite" }))
+            .ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(layers.GetByRole(AriaRole.Tab, new() { Name = "Terrain" }))
+            .ToHaveCSSAsync("background-color", Clear, new() { Timeout = 500 });
+        Assert.Matches(@"(, 0| / 0)\)$", await layers.GetByRole(AriaRole.Tab, new() { Name = "Satellite" })
+            .EvaluateAsync<string>("tab => getComputedStyle(tab).backgroundColor"));
+        await Expect(layers.GetByRole(AriaRole.Tab, new() { Name = "Satellite" }))
+            .Not.ToHaveCSSAsync("background-color", new Regex(@"(, 0| / 0)\)$"));
+    }
+
+    // A pill's fill goes at once when another is selected, and the browser can't tell that from the pointer leaving.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task TabPill_ShouldDropItsHoverShadeAtOnce_WhenThePointerLeaves(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs");
+        var trails = page.GetByRole(AriaRole.Tablist, new() { Name = "Map layers" })
+            .GetByRole(AriaRole.Tab, new() { Name = "Trails" });
+        await trails.HoverAsync();
+        await Expect(trails).Not.ToHaveCSSAsync("background-color", Clear);
+        await WatchTransitionsAsync(page);
+
+        await page.Mouse.MoveAsync(0, 0);
+
+        await Expect(trails).ToHaveCSSAsync("background-color", Clear);
+        Assert.False(await RanAsync(trails, "background-color", frames: 5));
+    }
+
+    private static Task<(double From, double To, double Moved)> SelectPillAndWatchAsync(IPage page)
+    {
+        var layers = page.GetByRole(AriaRole.Tablist, new() { Name = "Map layers" });
+        return PickAndWatchAsync(page, layers.GetByRole(AriaRole.Tab, new() { Name = "Terrain" }),
+            layers.GetByRole(AriaRole.Tab, new() { Name = "Trails" }));
     }
 
     // Selects Details after Summary and returns where the line started and should end, and where it was in the first

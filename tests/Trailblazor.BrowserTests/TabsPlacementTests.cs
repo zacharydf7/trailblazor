@@ -89,8 +89,9 @@ public class TabsPlacementTests(BrowserFixture fixture) : BrowserTest(fixture)
     private static readonly Dictionary<string, int> ListsWithAPanel =
         new() { ["/tabs-placement"] = 10, ["/tab-variants"] = 3 };
 
-    // Each list's line is checked against the side its shown panel is on, and a pill list draws no line. Reduced
-    // motion, so a line moved by the change of direction is read where it lands.
+    // Each list's line is checked against the side its shown panel is on, and a pill list's copy of the fill against
+    // the selected tab, 1px inside it. Reduced motion, so a line moved by the change of direction is read where it
+    // lands.
     [Theory, MemberData(nameof(PagesInEachDirection))]
     public async Task Tabs_ShouldLineTheSelectedTabsEdgeThatFacesThePanel_WhenPlacedOnEachSide(string browser,
         string path, string direction)
@@ -117,11 +118,9 @@ public class TabsPlacementTests(BrowserFixture fixture) : BrowserTest(fixture)
                     }
 
                     const line = getComputedStyle(list, '::after');
-                    if (list.parentElement.matches('.tb-tabs--soft, .tb-tabs--filled')) {
-                        if (line.content !== 'none') {
-                            misplaced.push(`${name}: a list of pills draws a line`);
-                        }
-
+                    const pill = list.parentElement.matches('.tb-tabs--soft, .tb-tabs--filled');
+                    if (line.content === 'none') {
+                        misplaced.push(`${name}: the list draws no ${pill ? 'fill' : 'line'}`);
                         continue;
                     }
 
@@ -131,20 +130,22 @@ public class TabsPlacementTests(BrowserFixture fixture) : BrowserTest(fixture)
                         parseFloat(line.width), parseFloat(line.height)];
                     const edge = shown.top >= box.bottom - 1 ? 'bottom' : shown.bottom <= box.top + 1 ? 'top'
                         : shown.left >= box.right - 1 ? 'right' : 'left';
-                    const expected = {
-                        bottom: [selected.left, selected.bottom - 2, selected.width, 2],
-                        top: [selected.left, selected.top, selected.width, 2],
-                        right: [selected.right - 2, selected.top, 2, selected.height],
-                        left: [selected.left, selected.top, 2, selected.height],
-                    }[edge];
+                    const expected = pill
+                        ? [selected.left + 1, selected.top + 1, selected.width - 2, selected.height - 2]
+                        : {
+                            bottom: [selected.left, selected.bottom - 2, selected.width, 2],
+                            top: [selected.left, selected.top, selected.width, 2],
+                            right: [selected.right - 2, selected.top, 2, selected.height],
+                            left: [selected.left, selected.top, 2, selected.height],
+                        }[edge];
                     // In a right-to-left row that scrolls sideways, Chromium reports the line's left and right from
                     // another origin, though it draws the line in the right place.
                     const skewed = browser === 'chromium' && list.scrollWidth > list.clientWidth
                         && getComputedStyle(list).direction === 'rtl';
                     const compared = skewed ? [1, 2, 3] : [0, 1, 2, 3];
                     if (compared.some(index => Math.abs(drawn[index] - expected[index]) > 0.5)) {
-                        misplaced.push(`${name}: the line is at ${drawn.map(Math.round)}, not along the ${edge} edge `
-                            + `at ${expected.map(Math.round)}`);
+                        misplaced.push(`${name}: the ${pill ? 'fill' : 'line'} is at ${drawn.map(Math.round)}, not `
+                            + `${pill ? 'over the tab' : `along the ${edge} edge`} at ${expected.map(Math.round)}`);
                     }
                 }
 

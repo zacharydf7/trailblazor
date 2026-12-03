@@ -96,6 +96,32 @@ public class AxeTests(BrowserFixture fixture) : BrowserTest(fixture)
         Assert.NotEmpty(SegmentTexts(result.Passes));
     }
 
+    public static TheoryData<string, string> PillPagesInEveryBrowser => new(
+        from browser in AllBrowsers.Names
+        from path in new[] { "/tab-variants", "/examples/tabs" }
+        select (browser, path));
+
+    // Pill tabs slide a copy of their fill as a pseudo-element too, drawn as a shadow so axe sees the tab's own fill.
+    [Theory, MemberData(nameof(PillPagesInEveryBrowser))]
+    public async Task PillTabText_ShouldPassTheContrastCheck_WhenAxeMeasuresIt(string browser, string path)
+    {
+        var page = await OpenAsync(browser, path);
+        var lists = page.Locator(".tb-tabs--soft > .tb-tabs__list, .tb-tabs--filled > .tb-tabs__list");
+        await Expect(lists.First).ToBeVisibleAsync();
+
+        foreach (var list in await lists.AllAsync())
+        {
+            var result = await list.RunAxe(WcagAA);
+            var name = await list.GetAttributeAsync("aria-label");
+            Assert.True(Count(result.Incomplete) == 0, $"{name}: axe couldn't measure a tab's contrast.");
+            Assert.True(Count(result.Violations) == 0, $"{name}: a tab's text fails the contrast check.");
+            Assert.True(Count(result.Passes) > 0, $"{name}: axe measured no tab's contrast.");
+        }
+
+        static int Count(IEnumerable<AxeResultItem> rules) =>
+            rules.Where(rule => rule.Id == "color-contrast").Sum(rule => rule.Nodes.Length);
+    }
+
     public static TheoryData<string> AllExamples => new(ExampleCatalog.All.Select(example => example.Name));
 
     // Compact density shrinks controls toward the 24px target size, so every example is checked in it in chromium, and

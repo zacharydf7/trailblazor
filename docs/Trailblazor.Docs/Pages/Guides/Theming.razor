@@ -566,9 +566,9 @@
         <ul>
             <li>
                 <code>--tb-motion-duration-fast</code> (100ms): the fills of buttons, switches and items, such as menu
-                items, options, nav links, tabs, tree rows, stepper and accordion headers, chips and calendar days, as
-                they are hovered, pressed or chosen, and of segments as they are hovered; and the chevrons of trees and
-                nav menus as they turn.
+                items, options, nav links, tree rows, stepper and accordion headers, chips and calendar days, as they
+                are hovered, pressed or chosen, and of segments and pill tabs as they are hovered; and the chevrons of
+                trees and nav menus as they turn.
             </li>
             <li>
                 <code>--tb-motion-duration-fast</code> also times popups: menus, popovers, tooltips, and the lists and
@@ -583,11 +583,10 @@
             </li>
             <li>
                 <code>--tb-motion-duration-normal</code> also times the selected tab's line in <code>Text</code> and
-                <code>Outlined</code> tabs, and a segmented radio group's fill and its text color. The line and the
-                fill slide to a newly selected tab or segment in Chrome, Edge and Safari 26 or later, even to a
-                segment on another row. Firefox can't
-                animate them, so they move at once there, and in forced colors they stay on the selected tab or
-                segment. Pill tabs switch their fill without sliding.
+                <code>Outlined</code> tabs, and the fill and text color of <code>Soft</code> and <code>Filled</code>
+                tabs and of a segmented radio group. The line and the fill slide to a newly selected tab or
+                segment in Chrome, Edge and Safari 26 or later, even to a segment on another row. Firefox can't animate
+                them, so they move at once there, and in forced colors they stay on the selected tab or segment.
             </li>
             <li>
                 <code>--tb-motion-duration-slow</code> (300ms): a carousel's turn, unless its
@@ -604,8 +603,8 @@
         <TbText>When the device asks for reduced motion:</TbText>
         <ul>
             <li>
-                Transitions finish at once, so popups open and close without fading, and the selected tab's line
-                and a segmented control's fill move without sliding.
+                Transitions finish at once, so popups open and close without fading, and the selected tab's line or
+                pill and a segmented control's fill move without sliding.
             </li>
             <li>A busy button's spinner stops, and so does a tree row's spinner while its children load.</li>
             <li>A skeleton stops its pulse or wave and shows as a still placeholder.</li>

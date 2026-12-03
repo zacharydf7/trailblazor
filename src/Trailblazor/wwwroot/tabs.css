@@ -343,13 +343,22 @@
         background: var(--tb-color-hover);
     }
 
+    /* The selected pill's fill, which the copy that slides to it takes too. */
+    .tb-tabs--soft > .tb-tabs__list {
+        --_tb-tabs-pill-fill: var(--tb-color-primary-subtle);
+    }
+
+    .tb-tabs--filled > .tb-tabs__list {
+        --_tb-tabs-pill-fill: var(--tb-color-primary);
+    }
+
     .tb-tabs--soft > .tb-tabs__list > .tb-tabs__tab[aria-selected="true"] {
-        background: var(--tb-color-primary-subtle);
+        background: var(--_tb-tabs-pill-fill);
         color: var(--tb-color-primary-text);
     }
 
     .tb-tabs--filled > .tb-tabs__list > .tb-tabs__tab[aria-selected="true"] {
-        background: var(--tb-color-primary);
+        background: var(--_tb-tabs-pill-fill);
         color: var(--tb-color-on-primary);
     }
 
@@ -444,8 +453,7 @@
 
     /* The list draws the selected tab's line as its ::after, anchored to the selected tab and painted behind the tabs,
        so it slides to a newly selected one. A browser that can't animate anchored edges moves the line at once, and
-       forced colors mark the tab itself. Pills keep their fill on the tab, where a checker can measure their text's
-       contrast. */
+       forced colors mark the tab itself. */
     @supports (position-anchor: --_tb-tabs-selected) and (inset: anchor(inside)) {
         @media (forced-colors: none) {
             :is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list {
@@ -481,6 +489,42 @@
 
             .tb-tabs--placement-end:is(.tb-tabs--text, .tb-tabs--outlined) > .tb-tabs__list::after {
                 inset-inline: anchor(inside) auto;
+            }
+
+            /* Pills slide a copy of the selected tab's fill the same way, as a segmented radio group does. The tab
+               takes its own fill only when the slide lands, and drops it at once when another is selected. */
+            :is(.tb-tabs--soft, .tb-tabs--filled) > .tb-tabs__list {
+                position: relative;
+                isolation: isolate;
+            }
+
+            :is(.tb-tabs--soft, .tb-tabs--filled) > .tb-tabs__list > .tb-tabs__tab {
+                transition: background-color 0s,
+                    color var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
+            }
+
+            :is(.tb-tabs--soft, .tb-tabs--filled) > .tb-tabs__list > .tb-tabs__tab:hover {
+                transition: background-color var(--tb-motion-duration-fast) var(--tb-motion-easing-standard),
+                    color var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
+            }
+
+            :is(.tb-tabs--soft, .tb-tabs--filled) > .tb-tabs__list > .tb-tabs__tab[aria-selected="true"] {
+                anchor-name: --_tb-tabs-selected;
+                transition: background-color 0s var(--tb-motion-duration-normal),
+                    color var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
+            }
+
+            :is(.tb-tabs--soft, .tb-tabs--filled) > .tb-tabs__list::after {
+                content: "";
+                position: absolute;
+                z-index: -1;
+                position-anchor: --_tb-tabs-selected;
+                /* 1px inside, so the copy's smoothed edges stay hidden under the tab's own fill. */
+                inset: calc(anchor(inside) + 1px);
+                border-radius: var(--tb-radius-full);
+                /* A shadow, not a background, so axe looks past the copy to the tab's own fill. */
+                box-shadow: inset 0 0 0 100vmax var(--_tb-tabs-pill-fill);
+                transition: inset var(--tb-motion-duration-normal) var(--tb-motion-easing-standard);
             }
         }
     }

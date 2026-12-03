@@ -17819,7 +17819,8 @@ public static class ExampleCatalog
                     + "line on the edge facing the panels (an underline with the default `Top`), and `Soft` and "
                     + "`Filled` make it a pill, in vertical lists too. `--tb-tabs-indicator-color` and "
                     + "`--tb-tabs-indicator-size`, set on `TbTabs` or an element around it, not on a single tab, "
-                    + "restyle that line. The line slides to a newly selected tab (Chrome, Edge, Safari 26 or later).",
+                    + "restyle that line. The line, or the pill's fill, slides to a newly selected tab (Chrome, Edge, "
+                    + "Safari 26 or later).",
                     typeof(TabsVariantExample)),
                 new("vertical", "Vertical", "`Vertical` stands a tab list beside its panel, and `Icon` adds an icon to "
                     + "a tab. The icon isn't read out.", typeof(TabsVerticalExample)),
@@ -17970,7 +17971,7 @@ public static class ExampleCatalog
                 "A change `CanChange` refuses puts focus back on the selected tab, so a screen reader announces it "
                     + "again.",
                 "A tab moved with its keys keeps focus in its new place, and is scrolled into view.",
-                "With reduced motion, the selected tab's line moves at once instead of sliding.",
+                "With reduced motion, the selected tab's line or pill moves at once instead of sliding.",
             ],
             AppDuties =
             [
@@ -18009,9 +18010,10 @@ public static class ExampleCatalog
             DataParts =
             [
                 new("list", "The row of tabs, with `data-more-left` and `data-more-right` on the sides that fade, "
-                    + "and `data-reorderable` with `Reorderable` once the page is interactive. In `Text` and "
-                    + "`Outlined` tabs, where the browser supports anchor positioning, its `::after` is the selected "
-                    + "tab's line."),
+                    + "and `data-reorderable` with `Reorderable` once the page is interactive. Where the browser "
+                    + "supports anchor positioning and colors aren't forced, its `::after` is the selected tab's line "
+                    + "in `Text` and `Outlined` tabs, and the copy of the pill's fill that slides to a newly selected "
+                    + "tab in `Soft` and `Filled` tabs."),
                 new("tab", "One tab, with `data-clicks` counting its clicks and close-mark clicks once the app has "
                     + "handled them. While a tab is dragged, it and the tabs' root have `data-dragging`, and the tab "
                     + "it would land beside has `data-drop`, `before` or `after`."),
@@ -18037,6 +18039,9 @@ public static class ExampleCatalog
             [
                 "Find tabs with `GetByRole(AriaRole.Tab, new() { Name = \"Summary\" })` and check `aria-selected`; "
                     + "the shown panel is `GetByRole(AriaRole.Tabpanel)`.",
+                "Before an axe scan right after selecting a `Soft` or `Filled` tab, wait for its own fill (its "
+                    + "`background-color` is no longer transparent), or run with reduced motion. While the fill "
+                    + "slides, the tab's text sits on a copy axe can't see.",
                 "`await cut.Tb().Tabs().SelectAsync(\"Summary\")` from `Trailblazor.Testing` picks a tab by its text "
                     + "in bUnit.",
                 "`await page.Tb().Tabs(\"Report sections\").SelectAsync(\"Summary\")` from "
