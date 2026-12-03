@@ -1,9 +1,9 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { focusWentElsewhere } from '../Trailblazor.Primitives/focus-scope.js';
-import { frames, viewOf, watchSizes } from '../Trailblazor.Primitives/pages.js';
-import { createRovingFocus } from '../Trailblazor.Primitives/roving-focus.js';
+import { createAnchoredPosition } from './anchored-position.js';
+import { isComposing } from './composing.js';
+import { callDotNet } from './dotnet-call.js';
+import { focusWentElsewhere } from './focus-scope.js';
+import { frames, viewOf, watchSizes } from './pages.js';
+import { createRovingFocus } from './roving-focus.js';
 import { attachKeyTips } from './ribbon-key-tips.js';
 import { controls } from './toolbar.js';
 

@@ -1,5 +1,5 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { swallowedClicks } from '../Trailblazor.Primitives/pointer-drag.js';
+import { callDotNet } from './dotnet-call.js';
+import { swallowedClicks } from './pointer-drag.js';
 
 // Times each click on a control marked data-tb-telemetry, or the key a script clicks it for, from the click or key to
 // the first paint after the app has handled it, and sends the times to .NET in batches. On Interactive Server the

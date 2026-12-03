@@ -4,12 +4,12 @@ using Microsoft.Extensions.Options;
 namespace Trailblazor;
 
 /// <summary>An <see cref="ITbLocalizer"/> that answers in the language of <see cref="CultureInfo.CurrentUICulture"/>
-/// from the translations this package ships, listed in <see cref="Languages"/>. The app's overrides from
+/// from the translations Trailblazor ships, listed in <see cref="Languages"/>. The app's overrides from
 /// <see cref="TrailblazorOptions.Strings"/> come first, and English answers for any key a translation lacks and in
 /// every other language. <c>AddTrailblazorLocalization()</c> registers it.</summary>
 public sealed class TbResourceLocalizer(IOptions<TrailblazorOptions> options) : ITbLocalizer
 {
-    /// <summary>The languages this package translates Trailblazor into, as neutral culture names such as <c>de</c>.
+    /// <summary>The languages Trailblazor is translated into, as neutral culture names such as <c>de</c>.
     /// A regional culture such as <c>de-AT</c> reads its language's translation. Traditional Chinese cultures such as
     /// <c>zh-TW</c> read English, since only Simplified Chinese ships.</summary>
     public static IReadOnlyList<string> Languages { get; } = ["de", "es", "fr", "it", "ja", "nl", "pl", "pt", "zh-Hans"];

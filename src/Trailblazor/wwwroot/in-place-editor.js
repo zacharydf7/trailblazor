@@ -1,6 +1,6 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { firstTabbable } from '../Trailblazor.Primitives/focus-scope.js';
+import { isComposing } from './composing.js';
+import { callDotNet } from './dotnet-call.js';
+import { firstTabbable } from './focus-scope.js';
 
 // While editing, Enter saves and Escape cancels. Both are kept from the page, so a form around the editor doesn't
 // submit and a dialog around it doesn't close.

@@ -1,7 +1,7 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { pointerMoved } from '../Trailblazor.Primitives/resting-pointer.js';
+import { createAnchoredPosition } from './anchored-position.js';
+import { isComposing } from './composing.js';
+import { callDotNet } from './dotnet-call.js';
+import { pointerMoved } from './resting-pointer.js';
 
 // The longest mention text looked back over for a trigger.
 export const longestMention = 50;

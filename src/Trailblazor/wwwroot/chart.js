@@ -1,6 +1,6 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { frames, viewOf } from '../Trailblazor.Primitives/pages.js';
+import { isComposing } from './composing.js';
+import { callDotNet } from './dotnet-call.js';
+import { frames, viewOf } from './pages.js';
 
 // Follows the pointer and the keys over a chart that .NET has already drawn. Every place, value and position is read
 // from the markup, so moving over the chart costs the server nothing; .NET hears only that a point was activated.

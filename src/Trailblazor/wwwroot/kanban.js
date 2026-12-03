@@ -1,4 +1,4 @@
-import { markScrollEdges } from '../Trailblazor.Primitives/scroll-edges.js';
+import { markScrollEdges } from './scroll-edges.js';
 
 // Marks the sides of the board that have more columns past them, which the board fades. Space on a card's body selects
 // or opens the card, so it doesn't scroll the page too.

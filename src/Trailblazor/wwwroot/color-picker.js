@@ -1,4 +1,4 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { callDotNet } from './dotnet-call.js';
 // The pad follows the pointer at once; the server hears the new saturation and brightness when the drag ends, and at
 // most every reportEvery milliseconds before then, with whether the drag has ended. While dragging, the position goes
 // on the thumb, whose style the server's renders never overwrite, until the server has the final position.

@@ -1,5 +1,5 @@
-import { onEachPage } from '../Trailblazor.Primitives/pages.js';
-import { watchSwipe } from '../Trailblazor.Primitives/swipe.js';
+import { onEachPage } from './pages.js';
+import { watchSwipe } from './swipe.js';
 
 // A lightbox's keys, dragging and swiping, and the sizes its images fit at. It acts on every lightbox through the
 // document, so it needs no setup when a lightbox opens. The keys and gestures press the lightbox's own buttons, so the

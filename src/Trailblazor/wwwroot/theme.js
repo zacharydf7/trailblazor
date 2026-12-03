@@ -1,4 +1,4 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { callDotNet } from './dotnet-call.js';
 
 // The theme lives on <html>, which Blazor doesn't render; theme-head.js puts a remembered one back on the next visit.
 const root = document.documentElement;

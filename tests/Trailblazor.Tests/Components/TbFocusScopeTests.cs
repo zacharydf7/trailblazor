@@ -7,7 +7,7 @@ namespace Trailblazor.Tests.Components;
 
 public class TbFocusScopeTests : BunitContext
 {
-    private const string ModulePath = "./_content/Trailblazor.Primitives/focus-scope.js";
+    private const string ModulePath = "./_content/Trailblazor/focus-scope.js";
     private const string BlockingPath = "./_content/Trailblazor/blocking-region.js";
 
     [Fact]

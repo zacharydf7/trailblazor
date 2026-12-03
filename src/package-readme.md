@@ -7,8 +7,9 @@ Apache 2.0 with BSD, MIT and CC0 parts.
 
 The packages ship together, at one version:
 
-- **Trailblazor**: the components, their styles and scripts, and an analyzer that checks your markup.
-- **Trailblazor.Primitives**: the headless behaviors the components share.
+- **Trailblazor**: the components, their styles and scripts, and an analyzer that checks your markup. It also
+  translates the built-in strings into German, French, Spanish, Dutch, Polish, Italian, Portuguese, Japanese and
+  Simplified Chinese, with plural rules, once `AddTrailblazorLocalization()` is called.
 - **Trailblazor.Testing**: bUnit setup and a driver for each component, for testing apps built with Trailblazor.
 - **Trailblazor.Testing.Playwright**: Playwright helpers that find components by role and label.
 - **Trailblazor.Testing.Server**: a test clock for the app's server, so Playwright tests of an app running in its own
@@ -17,8 +18,6 @@ The packages ship together, at one version:
 - **Trailblazor.Icons.Tabler**: Tabler Icons for `TbIcon`, outline and filled.
 - **Trailblazor.Icons.Generator**: `trailblazor-icons`, a dotnet tool that turns a folder of SVG files into a class of
   icons for `TbIcon`.
-- **Trailblazor.Localization**: German, French, Spanish, Dutch, Polish, Italian, Portuguese, Japanese and Simplified
-  Chinese text for the components' built-in strings, with plural rules, set up with `AddTrailblazorLocalization()`.
 - **Trailblazor.Templates**: `dotnet new trailblazor-app`, a Blazor Web App set up with Trailblazor, with optional tests
   and telemetry. Install it with `dotnet new install Trailblazor.Templates`.
 - **Trailblazor.PdfViewer**: an optional side package with `TbPdfViewer`, a PDF viewer that draws pages with pdf.js.

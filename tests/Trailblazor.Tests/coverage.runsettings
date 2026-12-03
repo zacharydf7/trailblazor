@@ -6,7 +6,6 @@
     <ModulePaths>
       <Include>
         <ModulePath>.*[\\/]Trailblazor\.dll$</ModulePath>
-        <ModulePath>.*[\\/]Trailblazor\.Primitives\.dll$</ModulePath>
         <ModulePath>.*[\\/]Trailblazor\.Testing\.dll$</ModulePath>
         <ModulePath>.*[\\/]Trailblazor\.Icons\.Material\.dll$</ModulePath>
       </Include>

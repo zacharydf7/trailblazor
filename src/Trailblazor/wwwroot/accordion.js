@@ -1,4 +1,4 @@
-import { onEachPage } from '../Trailblazor.Primitives/pages.js';
+import { onEachPage } from './pages.js';
 
 // Focus inside a panel that turns inert would fall to the page, so it moves to the panel's header instead, and from a
 // TbCollapse to the control whose aria-controls names it. An item or a collapse marked opening or closing is marked

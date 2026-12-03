@@ -1,4 +1,4 @@
-import { isApple } from '../_content/Trailblazor.Primitives/platform.js';
+import { isApple } from '../_content/Trailblazor/platform.js';
 
 // "/" outside a field, or Ctrl+K (Cmd+K on Apple devices) anywhere, asks the layout to open and focus the search. On
 // Apple devices Ctrl+K is left to text fields, where it deletes to the end of the line. On a page with a command

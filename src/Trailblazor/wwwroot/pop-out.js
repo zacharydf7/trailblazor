@@ -1,6 +1,6 @@
 // Shows an element in a browser window of its own while it stays part of the page that made it: Blazor keeps
 // rendering it there, and its components keep their state.
-import { addPage, otherPages } from '../Trailblazor.Primitives/pages.js';
+import { addPage, otherPages } from './pages.js';
 
 // The events Blazor has handlers for, and those the library's scripts hear on the page's document, as they bubble up
 // to it, or happen on it as `selectionchange` does. The library's own events, such as the one a tag input sends for a

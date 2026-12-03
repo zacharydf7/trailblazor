@@ -22,9 +22,9 @@
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
             Every word Trailblazor's components say or show on their own, such as "Close", "Next page" or "Quantity
             must be a number.", comes from <code>ITbLocalizer</code>. It answers in English unless you change it, one
-            key at a time, or a whole language at once with the translations in
-            <code>Trailblazor.Localization</code>. Numbers and dates follow the current culture already; the
-            <a href="guides/right-to-left">right-to-left and culture guide</a> covers them and the page's direction.
+            key at a time, or a whole language at once with the translations Trailblazor ships. Numbers and dates
+            follow the current culture already; the <a href="guides/right-to-left">right-to-left and culture guide</a>
+            covers them and the page's direction.
         </TbText>
     </Header>
     <ChildContent>
@@ -45,13 +45,12 @@
 
         <DocsHeading Id="shipped-translations" Text="Shipped translations" Class="docs-section" />
         <TbText>
-            The <code>Trailblazor.Localization</code> package translates every built-in string. Add it once it's
-            available to install, and call <code>AddTrailblazorLocalization()</code>, before or after
-            <code>AddTrailblazor()</code>. In an app with a <code>.Client</code> project, reference the package and
-            call it in both projects.
+            Trailblazor ships translations of every built-in string. To use them, call
+            <code>AddTrailblazorLocalization()</code>, before or after <code>AddTrailblazor()</code>. In an app with a
+            <code>.Client</code> project, call it in both projects.
         </TbText>
         <CodeBlock Label="Program.cs" Code="@Setup" />
-        <TbText>It ships these languages:</TbText>
+        <TbText>Trailblazor is translated into these languages:</TbText>
         <ul>
             <li>German (<code>de</code>)</li>
             <li>French (<code>fr</code>)</li>
@@ -86,6 +85,13 @@
                 <code>&lt;BlazorWebAssemblyLoadAllGlobalizationData&gt;true&lt;/BlazorWebAssemblyLoadAllGlobalizationData&gt;</code>
                 in the project file, or Blazor stops the app at startup.
             </li>
+            <li>
+                Each language is a satellite assembly. A WebAssembly app whose culture is one of these languages
+                downloads that language's assembly as it starts, even if it never calls
+                <code>AddTrailblazorLocalization()</code>. An app that doesn't use the translations can leave them out
+                by listing its own languages in its project's <code>SatelliteResourceLanguages</code> property, such as
+                <code>&lt;SatelliteResourceLanguages&gt;en&lt;/SatelliteResourceLanguages&gt;</code>.
+            </li>
             <li><code>TbResourceLocalizer.Languages</code> lists the languages, for a language picker.</li>
         </ul>
 
@@ -98,7 +104,7 @@
         <CodeBlock Label="Program.cs" Code="@Overrides" />
 
         <DocsHeading Id="other-languages" Text="Other languages" Class="docs-section" />
-        <TbText>For a language the package doesn't ship:</TbText>
+        <TbText>For a language Trailblazor doesn't ship:</TbText>
         <ol>
             <li>Write an <code>ITbLocalizer</code> that gives your text for the keys you translate.</li>
             <li>Fall back on <code>TbStrings.English</code> for the keys you haven't translated.</li>
@@ -187,7 +193,7 @@
         <DocsHeading Id="api" Text="API" Class="docs-section" />
         <ApiTable Type="typeof(ITbLocalizer)" />
         <TbText>
-            <code>Trailblazor.Localization</code> adds these. <code>CategoryOf</code> returns a
+            These set up and use the shipped translations. <code>CategoryOf</code> returns a
             <code>PluralCategory</code>: <code>Zero</code>, <code>One</code>, <code>Two</code>, <code>Few</code>,
             <code>Many</code> or <code>Other</code>.
         </TbText>

@@ -1,5 +1,5 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { watchSwipe } from '../Trailblazor.Primitives/swipe.js';
+import { callDotNet } from './dotnet-call.js';
+import { watchSwipe } from './swipe.js';
 // Tells the server when focus enters or leaves a carousel whose slides turn by themselves, and when keyboard focus lands
 // anywhere in it, which stops the turning until the user starts it again (WAI-ARIA carousel pattern). Focus from a
 // pointer press only pauses it. It also tells the server when a move between slides ends, and turns the slides when a

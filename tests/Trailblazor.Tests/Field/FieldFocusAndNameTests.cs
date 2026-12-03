@@ -123,7 +123,7 @@ public class FieldFocusAndNameTests : BunitContext
     [Fact]
     public void Render_ShouldFocusTheField_WhenItsFocusScopeHasOpened()
     {
-        JSInterop.SetupModule("./_content/Trailblazor.Primitives/focus-scope.js")
+        JSInterop.SetupModule("./_content/Trailblazor/focus-scope.js")
             .SetupModule("createFocusScope", _ => true);
 
         var cut = RenderScope(scopeAutoFocus: false);

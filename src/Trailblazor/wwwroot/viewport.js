@@ -1,6 +1,6 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { callDotNet } from './dotnet-call.js';
+import { isComposing } from './composing.js';
+import { watchSizes } from './pages.js';
 
 // How much a pixel of wheel movement zooms, as a power, so each notch zooms by the same ratio.
 const wheelZoom = 0.002;

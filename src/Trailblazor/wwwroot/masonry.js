@@ -1,4 +1,4 @@
-import { frames, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { frames, watchSizes } from './pages.js';
 
 // Places each card, in the order given, under the shortest column, so cards of different heights leave no gaps. The
 // stylesheet's grid works out the columns; the script then positions each card absolutely in one of them and gives the

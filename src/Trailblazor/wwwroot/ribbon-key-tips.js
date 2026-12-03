@@ -1,4 +1,4 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
+import { isComposing } from './composing.js';
 import { controls } from './toolbar.js';
 
 // Key tips. Alt, pressed and let go on its own, shows a badge on each control in the tabs' row that has data-key-tip:

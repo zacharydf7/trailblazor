@@ -11,7 +11,6 @@ public partial class TokensContractTests
     private static readonly string[] Sources =
     [
         Path.Combine(Repository.Root, "src", "Trailblazor"),
-        Path.Combine(Repository.Root, "src", "Trailblazor.Primitives"),
     ];
 
     private static readonly string[] Kinds = [".css", ".razor", ".cs", ".js"];

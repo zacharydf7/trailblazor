@@ -8,12 +8,10 @@
     <Project Path="src/Trailblazor.Analyzers/Trailblazor.Analyzers.csproj" />
     <Project Path="src/Trailblazor.Icons.Material/Trailblazor.Icons.Material.csproj" />
     <Project Path="src/Trailblazor.Icons.Tabler/Trailblazor.Icons.Tabler.csproj" />
-    <Project Path="src/Trailblazor.Localization/Trailblazor.Localization.csproj" />
     <Project Path="src/Trailblazor.PdfViewer/Trailblazor.PdfViewer.csproj" />
     <Project Path="src/Trailblazor.PdfViewer.Server/Trailblazor.PdfViewer.Server.csproj" />
     <Project Path="src/Trailblazor.PdfViewer.Testing/Trailblazor.PdfViewer.Testing.csproj" />
     <Project Path="src/Trailblazor.PdfViewer.Testing.Playwright/Trailblazor.PdfViewer.Testing.Playwright.csproj" />
-    <Project Path="src/Trailblazor.Primitives/Trailblazor.Primitives.csproj" />
     <Project Path="src/Trailblazor.Templates/Trailblazor.Templates.csproj" />
     <Project Path="src/Trailblazor.Testing.Playwright/Trailblazor.Testing.Playwright.csproj" />
     <Project Path="src/Trailblazor.Testing.Server/Trailblazor.Testing.Server.csproj" />

@@ -1,4 +1,4 @@
-import { createRovingFocus } from '../Trailblazor.Primitives/roving-focus.js';
+import { createRovingFocus } from './roving-focus.js';
 
 // The group is one tab stop, starting on the first pressed item; the arrow keys move between its items.
 export function attachToggleGroup(group) {

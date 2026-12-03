@@ -1,4 +1,4 @@
-import { createRovingFocus } from '../Trailblazor.Primitives/roving-focus.js';
+import { createRovingFocus } from './roving-focus.js';
 
 // A menubar's keys (WAI-ARIA menubar pattern): Tab reaches the bar at one item, Left and Right move along it, Home and
 // End go to its ends, and Left and Right in an open menu close it and open the menu beside it. Each menu's own script

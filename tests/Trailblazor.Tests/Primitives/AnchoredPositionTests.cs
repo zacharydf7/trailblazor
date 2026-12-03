@@ -10,7 +10,7 @@ public class AnchoredPositionTests : BunitContext
     [Fact]
     public async Task CreateAsync_ShouldPassElementsAndOptionsToJs_WhenCalled()
     {
-        var module = JSInterop.SetupModule("./_content/Trailblazor.Primitives/anchored-position.js");
+        var module = JSInterop.SetupModule("./_content/Trailblazor/anchored-position.js");
         module.SetupModule("createAnchoredPosition", _ => true);
         var floating = new ElementReference("floating");
         var anchor = new ElementReference("anchor");
@@ -25,7 +25,7 @@ public class AnchoredPositionTests : BunitContext
     [Fact]
     public async Task DisposeAsync_ShouldDisposeJsPositionOnce_WhenCalledTwice()
     {
-        var handle = JSInterop.SetupModule("./_content/Trailblazor.Primitives/anchored-position.js")
+        var handle = JSInterop.SetupModule("./_content/Trailblazor/anchored-position.js")
             .SetupModule("createAnchoredPosition", _ => true);
         handle.SetupVoid("dispose").SetVoidResult();
         var loader = new JsModuleLoader(JSInterop.JSRuntime);

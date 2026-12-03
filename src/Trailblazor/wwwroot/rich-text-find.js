@@ -1,5 +1,5 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { isApple } from '../Trailblazor.Primitives/platform.js';
+import { isComposing } from './composing.js';
+import { isApple } from './platform.js';
 
 // A rich text editor's find bar. It searches each paragraph's text, marks the matches with the CSS Custom Highlight
 // API without changing the value, and replaces through the editor's own edits, so undo takes a replacement back.

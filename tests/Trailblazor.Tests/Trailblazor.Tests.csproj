@@ -28,7 +28,6 @@
     <ProjectReference Include="..\..\docs\Trailblazor.Docs.Examples\Trailblazor.Docs.Examples.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.Icons.Material\Trailblazor.Icons.Material.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.Icons.Tabler\Trailblazor.Icons.Tabler.csproj" />
-    <ProjectReference Include="..\..\src\Trailblazor.Localization\Trailblazor.Localization.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.PdfViewer.Testing\Trailblazor.PdfViewer.Testing.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.Testing\Trailblazor.Testing.csproj" />
     <ProjectReference Include="..\..\src\Trailblazor.Testing.Playwright\Trailblazor.Testing.Playwright.csproj" />
@@ -40,7 +39,7 @@
   <ItemGroup>
     <None Include="..\RichTextCorpus\*.html" LinkBase="RichTextCorpus" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\TextMaskCases.json" Link="TextMaskCases.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\src\Trailblazor.Localization\Translations\*.resx" LinkBase="Translations"
+    <None Include="..\..\src\Trailblazor\Localization\Translations\*.resx" LinkBase="Translations"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

@@ -1,7 +1,7 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { viewOf } from '../Trailblazor.Primitives/pages.js';
-import { isApple } from '../Trailblazor.Primitives/platform.js';
+import { isComposing } from './composing.js';
+import { callDotNet } from './dotnet-call.js';
+import { viewOf } from './pages.js';
+import { isApple } from './platform.js';
 import { createMentionSuggestions, longestMention } from './mention-suggestions.js';
 import { createFind } from './rich-text-find.js';
 import { createFloatingToolbar } from './rich-text-floating-toolbar.js';

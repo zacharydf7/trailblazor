@@ -3738,7 +3738,7 @@ public static class ExampleCatalog
                 "In the toolbar, the page field is named \"Page\" and the zoom menu \"Zoom\", and each button by "
                     + "what it does, such as \"Next page\".",
                 "`Labels` changes every word the viewer shows and says. Any it leaves null come from the app's text "
-                    + "for the `TbStrings.PdfViewer*` keys, which Trailblazor.Localization translates.",
+                    + "for the `TbStrings.PdfViewer*` keys, which [Trailblazor's translations](guides/localization) cover.",
             ],
             Announcements =
             [
@@ -14293,7 +14293,8 @@ public static class ExampleCatalog
             ],
             AppDuties =
             [
-                "Give the unit words your users' language, through Trailblazor.Localization or your own strings, so "
+                "Give the unit words your users' language, through [Trailblazor's translations](guides/localization) or your "
+                    + "own strings, so "
                     + "the field writes and reads durations the way they do.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),

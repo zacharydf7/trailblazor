@@ -21,8 +21,6 @@
   <!-- The API tables describe every public member by reflection, so trimming keeps the libraries whole. -->
   <ItemGroup>
     <TrimmerRootAssembly Include="Trailblazor" />
-    <TrimmerRootAssembly Include="Trailblazor.Primitives" />
-    <TrimmerRootAssembly Include="Trailblazor.Localization" />
   </ItemGroup>
 
   <!-- The icons guide finds icons by reflection, so trimming keeps the icon packs whole too. -->

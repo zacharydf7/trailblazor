@@ -8,7 +8,7 @@ namespace Trailblazor.Tests.Primitives;
 
 public class DismissableLayerTests : BunitContext
 {
-    private const string ModulePath = "./_content/Trailblazor.Primitives/dismissable-layer.js";
+    private const string ModulePath = "./_content/Trailblazor/dismissable-layer.js";
 
     // No call in these tests fails, and one that did would fail its test.
     private static Task Rethrow(Exception exception) => Task.FromException(exception);

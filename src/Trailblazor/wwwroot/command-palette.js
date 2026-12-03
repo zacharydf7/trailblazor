@@ -1,5 +1,5 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { pointerMoved } from '../Trailblazor.Primitives/resting-pointer.js';
+import { isComposing } from './composing.js';
+import { pointerMoved } from './resting-pointer.js';
 
 // Focus stays in the search box while the arrow keys move an active option, which Enter clicks, as in a combobox. The
 // first option turns active whenever the results change, so Enter right after typing runs the best match.

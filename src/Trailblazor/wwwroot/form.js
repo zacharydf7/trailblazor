@@ -1,4 +1,4 @@
-import { findById } from '../Trailblazor.Primitives/pages.js';
+import { findById } from './pages.js';
 import { focusCheckbox, focusRadio } from './field.js';
 
 // A field only marked Invalid has no message to fix, so focus goes to the first one an error message describes.

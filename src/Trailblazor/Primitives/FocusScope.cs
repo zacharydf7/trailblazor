@@ -5,7 +5,7 @@ namespace Trailblazor.Primitives;
 
 internal sealed class FocusScope : IAsyncDisposable
 {
-    private const string ModulePath = "./_content/Trailblazor.Primitives/focus-scope.js";
+    private const string ModulePath = "./_content/Trailblazor/focus-scope.js";
 
     private readonly IJSObjectReference _handle;
     private bool _disposed;

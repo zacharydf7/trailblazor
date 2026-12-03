@@ -1,6 +1,6 @@
 // Blazor runs this initializer itself, so consumers add no script tags.
-import '../Trailblazor.Primitives/pointer-origin.js';
-import '../Trailblazor.Primitives/resting-pointer.js';
+import './pointer-origin.js';
+import './resting-pointer.js';
 import './read-only.js';
 import './select-early-click.js';
 import { watchPageWidths } from './number-field.js';
@@ -29,18 +29,18 @@ import './message-hold.js';
 import { measurePageScrollbar } from './page-scroll.js';
 import { restorePaletteStyle } from './theme.js';
 import { keepStylesheets } from './component-stylesheets.js';
-import { isApple } from '../Trailblazor.Primitives/platform.js';
+import { isApple } from './platform.js';
 // Every module that another one imports loads here too, so a component's module finds its imports already loaded.
-import '../Trailblazor.Primitives/anchored-position.js';
-import '../Trailblazor.Primitives/composing.js';
-import '../Trailblazor.Primitives/dotnet-call.js';
-import '../Trailblazor.Primitives/focus-scope.js';
-import '../Trailblazor.Primitives/grip-drag.js';
-import '../Trailblazor.Primitives/pages.js';
-import '../Trailblazor.Primitives/pointer-drag.js';
-import '../Trailblazor.Primitives/roving-focus.js';
-import '../Trailblazor.Primitives/scroll-edges.js';
-import '../Trailblazor.Primitives/swipe.js';
+import './anchored-position.js';
+import './composing.js';
+import './dotnet-call.js';
+import './focus-scope.js';
+import './grip-drag.js';
+import './pages.js';
+import './pointer-drag.js';
+import './roving-focus.js';
+import './scroll-edges.js';
+import './swipe.js';
 import './autocomplete.js';
 import './browser.js';
 import './date-grid.js';

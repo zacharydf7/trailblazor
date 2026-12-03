@@ -1,4 +1,4 @@
-import { typedInSelector } from '../Trailblazor.Primitives/pointer-origin.js';
+import { typedInSelector } from './pointer-origin.js';
 import { frontModal } from './dialog.js';
 import { matchesShortcut, parseShortcut } from './shortcuts.js';
 

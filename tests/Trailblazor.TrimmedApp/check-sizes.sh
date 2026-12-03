@@ -4,8 +4,7 @@
 set -euo pipefail
 
 # Budgets in bytes.
-trailblazor_wasm_budget=1513000
-primitives_wasm_budget=14300
+trailblazor_wasm_budget=1527300
 css_gzip_budget=71000
 component_css_gzip_budget=24000
 js_gzip_budget=315400
@@ -25,10 +24,9 @@ gzip_of() { find "$www/_content/Trailblazor" -name "$1.css.gz" -exec stat -c %s 
 sum_of() { find "$@" -exec stat -c %s {} + | awk '{ total += $1 } END { print total + 0 }'; }
 
 trailblazor_wasm=$(size_of Trailblazor)
-primitives_wasm=$(size_of 'Trailblazor\.Primitives')
 # Every page loads trailblazor.css. The bundle repeats it and the components' own stylesheets, so it isn't counted.
 css_gzip=$(gzip_of trailblazor)
-js_gzip=$(sum_of "$www/_content/Trailblazor" "$www/_content/Trailblazor.Primitives" -name '*.js.gz')
+js_gzip=$(sum_of "$www/_content/Trailblazor" -name '*.js.gz')
 
 failed=0
 report="| What | Bytes | Budget |
@@ -49,7 +47,6 @@ check() {
 }
 
 check "Trailblazor.wasm" "$trailblazor_wasm" "$trailblazor_wasm_budget"
-check "Trailblazor.Primitives.wasm" "$primitives_wasm" "$primitives_wasm_budget"
 check "trailblazor.css, gzipped" "$css_gzip" "$css_gzip_budget"
 component_css_gzip=0
 for component in "${components[@]}"; do

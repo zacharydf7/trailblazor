@@ -1,5 +1,5 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { viewOf } from '../Trailblazor.Primitives/pages.js';
+import { callDotNet } from './dotnet-call.js';
+import { viewOf } from './pages.js';
 
 // Shows the button once the page, or the element that scrolls, is past the threshold, and takes it back to the top.
 // It tells .NET the first time the button shows, which is when people can first see it.

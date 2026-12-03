@@ -1,4 +1,4 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
+import { isComposing } from './composing.js';
 
 // Fits a field's text to its masks as it is typed, the way TextMask.cs fits it on the server: 0 takes a digit, a a
 // letter and * either, a ? after a token lets its slot stay empty, \ makes the next character literal, and every other

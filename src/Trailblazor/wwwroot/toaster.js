@@ -1,5 +1,5 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { currentPage, onPagesChange } from '../Trailblazor.Primitives/pages.js';
+import { callDotNet } from './dotnet-call.js';
+import { currentPage, onPagesChange } from './pages.js';
 // Toasts never take focus themselves, so F8 brings focus to the newest one and Escape sends it back.
 export function attachToaster(toaster, events) {
     // Blazor passes null for an element that was removed before this call arrived.

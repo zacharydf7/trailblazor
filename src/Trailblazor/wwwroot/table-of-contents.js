@@ -1,6 +1,6 @@
 import { scrollIntoView } from './browser.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { frames, viewOf as windowOf } from '../Trailblazor.Primitives/pages.js';
+import { callDotNet } from './dotnet-call.js';
+import { frames, viewOf as windowOf } from './pages.js';
 
 const settleDelay = 150;
 

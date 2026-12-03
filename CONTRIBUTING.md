@@ -379,9 +379,9 @@ browsers that other projects' Playwright versions still use.
 ## Download size budgets
 
 CI's `sizes` job runs `tests/Trailblazor.TrimmedApp/check-sizes.sh`. It publishes the trimmed test app in Release and
-measures what Trailblazor adds to its download: `Trailblazor.wasm` and `Trailblazor.Primitives.wasm` after trimming, and
-the gzipped stylesheets and scripts. The sizes go in the run's summary, and any over its budget fails the run. Run
-`bash tests/Trailblazor.TrimmedApp/check-sizes.sh` from the repository root to check locally.
+measures what Trailblazor adds to its download: `Trailblazor.wasm` after trimming, and the gzipped stylesheets and
+scripts. The sizes go in the run's summary, and any over its budget fails the run. Run `bash
+tests/Trailblazor.TrimmedApp/check-sizes.sh` from the repository root to check locally.
 
 The stylesheet budget is for `trailblazor.css`, which every page loads. The data grid, charts, dock manager, rich text
 editor and tabs keep their styles in stylesheets of their own, such as `data-grid.css`, which each links through
@@ -455,11 +455,10 @@ interactive page.
 
 ## Translations
 
-`src/Trailblazor.Localization/Translations` holds a `Strings.<language>.resx` for each language the
-`Trailblazor.Localization` package ships, keyed by the `TbStrings` constants. `TranslationFilesTests` checks that each
-file has every key and no key `TbStrings` lacks, that each text keeps its English text's placeholders, and that its
-plural forms are ones its language uses. The translations are machine-assisted, and each file's header says so until a
-native speaker has reviewed it.
+`src/Trailblazor/Localization/Translations` holds a `Strings.<language>.resx` for each language Trailblazor ships,
+keyed by the `TbStrings` constants. `TranslationFilesTests` checks that each file has every key and no key `TbStrings`
+lacks, that each text keeps its English text's placeholders, and that its plural forms are ones its language uses.
+The translations are machine-assisted, and each file's header says so until a native speaker has reviewed it.
 
 - **A new key** ships in English. Add it to `TbStrings`, then add it to every file: translated if you can, or else
   with the English text and `<comment>Untranslated</comment>`, so the language reads English for that key and
@@ -529,7 +528,7 @@ stylesheet and source map, and the pdf.js files the package ships, with `THIRD-P
 
 ## Releasing
 
-All fourteen packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
+All twelve packages share one version, which MinVer reads from the latest `v*` tag, and each depends on the exact version
 of the others it uses, since some read each other's internals. Before tagging, move the entries in each
 `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt` and the analyzer's `AnalyzerReleases.Unshipped.md` entries into
 `AnalyzerReleases.Shipped.md` under the new version, and put the CHANGELOG's Unreleased lists under it too. A

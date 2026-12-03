@@ -499,6 +499,6 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
             : null;
     }
 
-    [GeneratedRegex(@"/_content/Trailblazor(\.Primitives)?/")]
+    [GeneratedRegex("/_content/Trailblazor/")]
     private static partial Regex LibraryScript();
 }

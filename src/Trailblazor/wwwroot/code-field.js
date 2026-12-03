@@ -1,4 +1,4 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
+import { isComposing } from './composing.js';
 
 // Any decimal digit becomes its ASCII digit, as TbCodeField does. Each run of digits in Unicode counts 0 to 9 in order,
 // so a digit's value is its distance from the start of its run, modulo 10.

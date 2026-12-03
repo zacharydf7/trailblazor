@@ -1,5 +1,5 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { isApple } from '../Trailblazor.Primitives/platform.js';
+import { isComposing } from './composing.js';
+import { isApple } from './platform.js';
 
 // Keys a shortcut names by a word, as their own character would be a separator or blank.
 const named = { space: ' ', plus: '+' };

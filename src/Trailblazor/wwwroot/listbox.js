@@ -1,8 +1,8 @@
 import { createTypeahead } from './typeahead.js';
 import { watchForUnnamedOptions } from './unnamed-options.js';
 import { filterOptions } from './option-filter.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
+import { callDotNet } from './dotnet-call.js';
+import { isComposing } from './composing.js';
 
 // How many option ids go to the server in one call, to stay within a circuit's message size limit.
 const rangeBatch = 100;

@@ -1,5 +1,5 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { isApple } from '../Trailblazor.Primitives/platform.js';
+import { isComposing } from './composing.js';
+import { isApple } from './platform.js';
 
 // A markdown editor's toolbar and shortcuts. Each edit replaces the text area's selection through insertText, so the
 // browser's undo history keeps it and the text area raises input as it does for typing.

@@ -1,6 +1,6 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
+import { createAnchoredPosition } from './anchored-position.js';
 import { browserToday, createRangePreview, dayTarget, toDate, toIso } from './date-grid.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { callDotNet } from './dotnet-call.js';
 
 // The calendar's focus moves here among the days on show; the server is told, and shows another month when needed.
 export function createDateRangePicker(panel, events) {

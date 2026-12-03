@@ -1,13 +1,13 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
+import { createAnchoredPosition } from './anchored-position.js';
 import { createTypeahead } from './typeahead.js';
 import { watchForUnnamedOptions } from './unnamed-options.js';
 import { filterOptions, localeOf } from './option-filter.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { viewOf } from '../Trailblazor.Primitives/pages.js';
-import { pointerMoved } from '../Trailblazor.Primitives/resting-pointer.js';
+import { isComposing } from './composing.js';
+import { callDotNet } from './dotnet-call.js';
+import { viewOf } from './pages.js';
+import { pointerMoved } from './resting-pointer.js';
 import { inAppControl } from './field-slots.js';
-import { firstTabbable } from '../Trailblazor.Primitives/focus-scope.js';
+import { firstTabbable } from './focus-scope.js';
 import { discard } from './debounced-input.js';
 
 // Keys, typing and the open list stay in the browser; choosing clicks the option, which reaches the server.

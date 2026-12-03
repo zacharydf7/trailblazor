@@ -9,7 +9,7 @@ public class FocusScopeTests : BunitContext
     [Fact]
     public async Task CreateAsync_ShouldPassContainerAndOptionsToJs_WhenCalled()
     {
-        var module = JSInterop.SetupModule("./_content/Trailblazor.Primitives/focus-scope.js");
+        var module = JSInterop.SetupModule("./_content/Trailblazor/focus-scope.js");
         module.SetupModule("createFocusScope", _ => true);
         var container = new ElementReference("container");
         var options = new FocusScopeOptions { Trapped = true };
@@ -23,7 +23,7 @@ public class FocusScopeTests : BunitContext
     [Fact]
     public async Task DisposeAsync_ShouldDisposeJsScopeOnce_WhenCalledTwice()
     {
-        var handle = JSInterop.SetupModule("./_content/Trailblazor.Primitives/focus-scope.js")
+        var handle = JSInterop.SetupModule("./_content/Trailblazor/focus-scope.js")
             .SetupModule("createFocusScope", _ => true);
         handle.SetupVoid("dispose").SetVoidResult();
         var scope = await FocusScope.CreateAsync(new JsModuleLoader(JSInterop.JSRuntime), default, new());

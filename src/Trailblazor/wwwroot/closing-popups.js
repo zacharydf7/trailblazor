@@ -1,4 +1,4 @@
-import { onEachPage } from '../Trailblazor.Primitives/pages.js';
+import { onEachPage } from './pages.js';
 
 // A closed popup stays on screen while it fades out, so it's hidden from screen readers, and from tests' role queries,
 // as it closes, and shown to them again as it reopens. One hidden already, as a disabled button's reason is, stays

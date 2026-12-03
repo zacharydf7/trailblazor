@@ -1,5 +1,5 @@
-import { getTabbables } from '../Trailblazor.Primitives/focus-scope.js';
-import { typedInSelector } from '../Trailblazor.Primitives/pointer-origin.js';
+import { getTabbables } from './focus-scope.js';
+import { typedInSelector } from './pointer-origin.js';
 
 // Fields inside an item that use the feed's keys themselves keep them, as do controls that already handled them.
 const usesKeys = `${typedInSelector}, select, input[type=range]`;

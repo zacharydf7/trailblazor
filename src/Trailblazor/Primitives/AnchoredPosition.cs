@@ -5,7 +5,7 @@ namespace Trailblazor.Primitives;
 
 internal sealed class AnchoredPosition : IAsyncDisposable
 {
-    private const string ModulePath = "./_content/Trailblazor.Primitives/anchored-position.js";
+    private const string ModulePath = "./_content/Trailblazor/anchored-position.js";
 
     private readonly IJSObjectReference _handle;
     private bool _disposed;

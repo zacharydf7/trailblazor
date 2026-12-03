@@ -1,5 +1,5 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { viewOf } from '../Trailblazor.Primitives/pages.js';
+import { callDotNet } from './dotnet-call.js';
+import { viewOf } from './pages.js';
 
 // The browser's speech recognition, under its standard name or Safari's and Chrome's prefixed one.
 const Recognition = () => window.SpeechRecognition ?? window.webkitSpeechRecognition;

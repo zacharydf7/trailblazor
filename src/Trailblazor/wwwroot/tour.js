@@ -1,6 +1,6 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
-import { createFocusScope } from '../Trailblazor.Primitives/focus-scope.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { createAnchoredPosition } from './anchored-position.js';
+import { createFocusScope } from './focus-scope.js';
+import { callDotNet } from './dotnet-call.js';
 import { blockBehind } from './overlay.js';
 
 // The space between the highlight and the target it rings.

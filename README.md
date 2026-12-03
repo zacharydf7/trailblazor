@@ -18,9 +18,9 @@ beside what opens them.
   use it. The counts go through OpenTelemetry to the dashboard you already have, so features that are shown but never
   used stand out. Nothing is recorded until the app listens, and nothing about the user is recorded at all.
 
-Trailblazor is in development, and there are no packages yet. Try the components on the documentation site:
-https://trailblazor.dev/. Once the packages are out, `dotnet new install Trailblazor.Templates` and
-`dotnet new trailblazor-app` start an app set up with Trailblazor; Getting Started lists the options. For a coding
+Trailblazor is in development, and its first release candidate, 1.0.0-rc.1, is on nuget.org. Try the components on
+the documentation site: https://trailblazor.dev/. `dotnet new trailblazor-app`, from the Trailblazor.Templates
+package, starts an app set up with Trailblazor; Getting Started lists the options. For a coding
 assistant, every page is also published as Markdown, listed in https://trailblazor.dev/llms.txt (or all in one file,
 llms-full.txt).
 
@@ -34,11 +34,9 @@ browser has them.
 ```text
 src/
   Trailblazor/               styled components, CSS, JS module
-  Trailblazor.Primitives/    headless behaviors (focus scope, dismissable layer, anchored positioning)
   Trailblazor.Analyzers/     build warnings for accessibility and usage mistakes
   Trailblazor.Icons.Material/  Google's Material Symbols as icons for TbIcon (paths under Apache 2.0)
   Trailblazor.Icons.Tabler/  Tabler Icons' outline and filled icons for TbIcon (MIT)
-  Trailblazor.Localization/  translations of the built-in strings and CLDR plural rules: AddTrailblazorLocalization()
   Trailblazor.PdfViewer/     TbPdfViewer, a side package with pdf.js (Apache 2.0) and its built script
   Trailblazor.PdfViewer.Server/  the endpoint that serves PdfSource.FromStream documents: MapPdfViewerStreams()
   Trailblazor.PdfViewer.Testing/  a fake PDF viewer for bUnit tests of apps that use TbPdfViewer

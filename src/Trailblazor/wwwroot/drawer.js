@@ -1,4 +1,4 @@
-import { watchDragOut } from '../Trailblazor.Primitives/swipe.js';
+import { watchDragOut } from './swipe.js';
 
 // The edge of the window each side of a drawer leaves by, in left-to-right and in right-to-left text.
 const edges = { start: ['left', 'right'], end: ['right', 'left'], top: ['top', 'top'], bottom: ['bottom', 'bottom'] };

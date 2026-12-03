@@ -1,8 +1,8 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { isTabbable } from '../Trailblazor.Primitives/focus-scope.js';
-import { watchSizes } from '../Trailblazor.Primitives/pages.js';
-import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
-import { markScrollEdges } from '../Trailblazor.Primitives/scroll-edges.js';
+import { callDotNet } from './dotnet-call.js';
+import { isTabbable } from './focus-scope.js';
+import { watchSizes } from './pages.js';
+import { createPointerDrag } from './pointer-drag.js';
+import { markScrollEdges } from './scroll-edges.js';
 // The arrow keys, Home and End move focus between enabled tabs; with automatic activation they also select it, through
 // `order` rather than a click, so the tab's OnClick hears only clicks. The headers follow the order in which tabs
 // register, so the tabs' order in the markup is reported to `order` too. Delete or Backspace on a closable tab closes

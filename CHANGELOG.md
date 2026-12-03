@@ -9,6 +9,11 @@ site's Upgrading page is built from both.
 
 ### Renamed and removed
 
+#### 2026-12-04
+
+- The Trailblazor.Localization package → the Trailblazor package, which holds its translations, TbResourceLocalizer, TbPluralRules, PluralCategory and AddTrailblazorLocalization() in the same namespaces; remove the package reference
+- The Trailblazor.Primitives package → the Trailblazor package, which holds its scripts and internal behaviors; remove the package reference
+
 #### 2026-12-03
 
 - TbLightbox.Index and IndexChanged → TbLightbox.ActiveIndex and ActiveIndexChanged
@@ -159,6 +164,11 @@ site's Upgrading page is built from both.
 - new TbSelectLocator or TbColorPickerLocator with a label → page.Tb().Select(label) or ColorPicker(label)
 
 ### Markup and behavior
+
+#### 2026-12-04
+
+- The scripts that were served from `_content/Trailblazor.Primitives/` are served from `_content/Trailblazor/` (#923), since the `Trailblazor` package now holds them. A Content Security Policy or a test that names the old path needs the new one.
+- The translations that were in `Trailblazor.Localization` ship in `Trailblazor` as satellite assemblies (#923). A WebAssembly app whose culture is one of the nine languages downloads that language's assembly, about 22 KB gzipped, as it starts, even without `AddTrailblazorLocalization()`. Listing the app's own languages in `<SatelliteResourceLanguages>` in its project leaves the others out.
 
 #### 2026-12-03
 

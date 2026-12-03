@@ -1,4 +1,4 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
+import { isComposing } from './composing.js';
 import { flush } from './debounced-input.js';
 
 // Down Arrow in a tree select's filter box moves into the tree, so it's the only one of the box's keys that reaches the

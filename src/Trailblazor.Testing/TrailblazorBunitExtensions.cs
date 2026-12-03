@@ -46,8 +46,7 @@ public static class TrailblazorBunitExtensions
         context.Services.TryAddSingleton(context.JSInterop);
         var modules = context.JSInterop.SetupModule(
             invocation => invocation.Arguments.FirstOrDefault() is string path
-                && (path.StartsWith("./_content/Trailblazor/", StringComparison.Ordinal)
-                    || path.StartsWith("./_content/Trailblazor.Primitives/", StringComparison.Ordinal)),
+                && path.StartsWith("./_content/Trailblazor/", StringComparison.Ordinal),
             isCatchAllHandler: true);
         modules.Mode = JSRuntimeMode.Loose;
         // Showing a dialog, toast or announcement with no TbRoot calls console.warn, so plan for that call.

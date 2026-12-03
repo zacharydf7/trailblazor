@@ -1,5 +1,5 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { getTabbables } from '../Trailblazor.Primitives/focus-scope.js';
+import { callDotNet } from './dotnet-call.js';
+import { getTabbables } from './focus-scope.js';
 
 // A chat's feed keys (WAI-ARIA feed pattern), Enter to send, the view that stays on the newest message while the user
 // is there and on the message they were on otherwise, and older messages loaded as the user nears the top.

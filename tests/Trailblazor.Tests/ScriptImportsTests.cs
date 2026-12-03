@@ -10,9 +10,8 @@ public partial class ScriptImportsTests
     [Fact]
     public void Initializer_ShouldImportEveryModuleThatAModuleImports_WhenCalled()
     {
-        var scripts = new[] { "Trailblazor", "Trailblazor.Primitives" }.SelectMany(project =>
-            Directory.GetFiles(Path.Combine(Repository.Root, "src", project, "wwwroot"), "*.js")
-                .Select(file => new Uri($"https://app.test/_content/{project}/{Path.GetFileName(file)}")));
+        var scripts = Directory.GetFiles(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot"), "*.js")
+            .Select(file => new Uri($"https://app.test/_content/Trailblazor/{Path.GetFileName(file)}"));
 
         var loadedAtStartup = ImportsOf(Initializer).ToHashSet();
         var missing = scripts.SelectMany(script => ImportsOf(script).Where(import => !loadedAtStartup.Contains(import))

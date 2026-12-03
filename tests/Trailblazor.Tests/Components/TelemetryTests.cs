@@ -87,11 +87,11 @@ public class TelemetryTests : BunitContext
     [Fact]
     public void AppAssemblies_ShouldReachTheLibrariesAnAssemblyReferences_WhenGivenOnlyThatAssembly()
     {
-        var found = TelemetryInstruments.AppAssemblies([typeof(TelemetryCatalog).Assembly]);
+        var found = TelemetryInstruments.AppAssemblies([typeof(TrailblazorBunitExtensions).Assembly]);
 
-        // The examples reference Trailblazor, which references its primitives, so the walk goes two levels deep.
+        // Trailblazor.Testing references bUnit, which references AngleSharp.Diffing, so the walk goes two levels deep.
         Assert.Contains(typeof(TbButton).Assembly, found);
-        Assert.Contains(typeof(Trailblazor.Primitives.JsModuleLoader).Assembly, found);
+        Assert.Contains(found, assembly => assembly.GetName().Name == "AngleSharp.Diffing");
         Assert.DoesNotContain(typeof(object).Assembly, found);
     }
 

@@ -1,7 +1,7 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
-import { firstTabbable, markedTarget } from '../Trailblazor.Primitives/focus-scope.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { viewOf } from '../Trailblazor.Primitives/pages.js';
+import { createAnchoredPosition } from './anchored-position.js';
+import { firstTabbable, markedTarget } from './focus-scope.js';
+import { callDotNet } from './dotnet-call.js';
+import { viewOf } from './pages.js';
 
 const showDelay = 300;
 // The pointer crosses the gap between the trigger and the panel; this keeps the panel open on the way (WCAG 1.4.13).

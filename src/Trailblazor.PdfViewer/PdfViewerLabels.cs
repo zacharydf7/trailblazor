@@ -3,7 +3,7 @@ namespace Trailblazor.PdfViewer;
 /// <summary>
 /// The words a <see cref="TbPdfViewer"/> shows and says, as whole sentences, since putting a number into a sentence
 /// doesn't work in every language. Each one left null uses the app's text for its <see cref="TbStrings"/> key, which
-/// Trailblazor.Localization translates. Placeholders such as <c>{0}</c> are filled in as each one describes.
+/// Trailblazor's translations cover. Placeholders such as <c>{0}</c> are filled in as each one describes.
 /// </summary>
 public sealed record PdfViewerLabels
 {

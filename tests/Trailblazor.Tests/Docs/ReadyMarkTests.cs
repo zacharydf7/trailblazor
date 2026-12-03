@@ -7,12 +7,14 @@ public partial class ReadyMarkTests
 {
     // Classes no docs page lists in its API: ToastHost, CommandPaletteKeys and RibbonPanel are checked through the
     // toast, command palette and ribbon pages; DialogFrame needs no mark, since its script is what opens the dialog,
-    // so a test waits for the dialog itself; BrowserService is a service; ThemeWatch only reports the device's theme,
-    // and InteractionWatch only times clicks.
+    // so a test waits for the dialog itself; BrowserService and JsModuleLoader are services; ThemeWatch only reports
+    // the device's theme, and InteractionWatch only times clicks; the headless behaviors (AnchoredPosition,
+    // DismissableLayer and FocusScope) are created by the components that use them, whose marks cover them.
     private static readonly Dictionary<string, string?> Hosts = new()
     {
         ["ToastHost"] = "toast", ["CommandPaletteKeys"] = "command-palette", ["DialogFrame"] = null,
         ["BrowserService"] = null, ["RibbonPanel"] = "ribbon", ["ThemeWatch"] = null, ["InteractionWatch"] = null,
+        ["AnchoredPosition"] = null, ["DismissableLayer"] = null, ["FocusScope"] = null, ["JsModuleLoader"] = null,
     };
 
     [GeneratedRegex(@"InvokeAsync<(IJSObjectReference|TabsAttachment)\??>\(")]

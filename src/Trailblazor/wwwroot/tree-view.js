@@ -1,8 +1,8 @@
-import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
+import { createPointerDrag } from './pointer-drag.js';
 import { createTypeahead } from './typeahead.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { frames, rowsNearView, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { callDotNet } from './dotnet-call.js';
+import { isComposing } from './composing.js';
+import { frames, rowsNearView, watchSizes } from './pages.js';
 import { createGroupDrop, createReasons, groupListAt } from './move-group.js';
 import { treeDrop } from './tree-drop.js';
 

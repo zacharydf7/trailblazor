@@ -1,7 +1,7 @@
-import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { frames, viewOf, watchSizes } from '../Trailblazor.Primitives/pages.js';
-import { markScrollEdges } from '../Trailblazor.Primitives/scroll-edges.js';
+import { createPointerDrag } from './pointer-drag.js';
+import { isComposing } from './composing.js';
+import { frames, viewOf, watchSizes } from './pages.js';
+import { markScrollEdges } from './scroll-edges.js';
 import { matchesShortcut, parseShortcut } from './shortcuts.js';
 
 const resizeShortcut = parseShortcut('Alt+R');

@@ -1,6 +1,6 @@
-import { markedTarget } from '../Trailblazor.Primitives/focus-scope.js';
-import { onEachPage } from '../Trailblazor.Primitives/pages.js';
-import { typedInSelector } from '../Trailblazor.Primitives/pointer-origin.js';
+import { markedTarget } from './focus-scope.js';
+import { onEachPage } from './pages.js';
+import { typedInSelector } from './pointer-origin.js';
 
 let handled = new WeakSet();
 // A checkbox or radio isn't typing, so one that reveals a field gives focus up to it.

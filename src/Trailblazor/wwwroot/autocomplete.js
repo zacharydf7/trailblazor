@@ -1,10 +1,10 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
+import { createAnchoredPosition } from './anchored-position.js';
 import { discard, flush } from './debounced-input.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { pointerMoved } from '../Trailblazor.Primitives/resting-pointer.js';
-import { firstTabbable } from '../Trailblazor.Primitives/focus-scope.js';
-import { viewOf } from '../Trailblazor.Primitives/pages.js';
+import { isComposing } from './composing.js';
+import { callDotNet } from './dotnet-call.js';
+import { pointerMoved } from './resting-pointer.js';
+import { firstTabbable } from './focus-scope.js';
+import { viewOf } from './pages.js';
 
 // The list opens as the user types and the server fills it; the keys move an active option in the browser, and
 // choosing clicks it, which reaches the server. Focus stays in the input, unless Tab takes it to a control in the

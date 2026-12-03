@@ -1,6 +1,6 @@
-import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { frames, rowsNearView, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { createPointerDrag } from './pointer-drag.js';
+import { callDotNet } from './dotnet-call.js';
+import { frames, rowsNearView, watchSizes } from './pages.js';
 import { beforeMiddle, createGroupDrop, createReasons, groupListAt, inRow, nearest, onBothAxes, rightToLeft }
     from './move-group.js';
 import { treeDrop } from './tree-drop.js';

@@ -1,5 +1,5 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { createAnchoredPosition } from './anchored-position.js';
+import { callDotNet } from './dotnet-call.js';
 
 // An AI prompt's keys: Enter in the box generates, Shift+Enter starts a new line, and Escape stops a response while it
 // streams. A suggestion puts focus back in the box, ready to change it. An inline prompt is a popover over its field,

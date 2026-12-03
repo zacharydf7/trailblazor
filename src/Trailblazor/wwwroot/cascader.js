@@ -1,8 +1,8 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
+import { createAnchoredPosition } from './anchored-position.js';
+import { isComposing } from './composing.js';
 import { inAppControl } from './field-slots.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { pointerMoved } from '../Trailblazor.Primitives/resting-pointer.js';
+import { callDotNet } from './dotnet-call.js';
+import { pointerMoved } from './resting-pointer.js';
 
 // The lists open under the field, one for each level. Focus never leaves the input: the keys move an active option
 // across the lists in the browser, and opening or choosing clicks it, which reaches the server.

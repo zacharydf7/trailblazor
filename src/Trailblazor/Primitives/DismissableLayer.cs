@@ -5,7 +5,7 @@ namespace Trailblazor.Primitives;
 
 internal sealed class DismissableLayer : ScriptListener, IAsyncDisposable
 {
-    private const string ModulePath = "./_content/Trailblazor.Primitives/dismissable-layer.js";
+    private const string ModulePath = "./_content/Trailblazor/dismissable-layer.js";
 
     private readonly EventCallback<DismissReason> _onDismiss;
     private readonly DotNetObjectReference<DismissableLayer> _reference;

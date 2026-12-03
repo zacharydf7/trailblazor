@@ -1,6 +1,6 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { frames, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { isComposing } from './composing.js';
+import { callDotNet } from './dotnet-call.js';
+import { frames, watchSizes } from './pages.js';
 // Enter in a compact pagination's box goes to the typed page, and mustn't also submit a form around it. Canceling the key
 // also cancels the change event that commits typed text, so this sends one itself. The JS initializer imports this at
 // startup, so static pages are covered too.

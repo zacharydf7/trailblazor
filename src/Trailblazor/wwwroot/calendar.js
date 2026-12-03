@@ -1,5 +1,5 @@
 import { addMonths, browserToday, createRangePreview, dayTarget, toDate, toIso } from './date-grid.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { callDotNet } from './dotnet-call.js';
 
 // Months and years sit in rows of four.
 const columns = 4;

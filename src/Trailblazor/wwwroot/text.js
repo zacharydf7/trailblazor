@@ -1,5 +1,5 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { callDotNet } from './dotnet-call.js';
+import { watchSizes } from './pages.js';
 import { textHolders } from './tooltip.js';
 
 const characters = new Intl.Segmenter();

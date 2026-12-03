@@ -56,8 +56,7 @@ public partial class ScriptWindowsTests
     [Fact]
     public void Scripts_ShouldAskTheirElementForItsWindow_WhenCalled()
     {
-        var asked = new[] { "Trailblazor", "Trailblazor.Primitives" }
-            .SelectMany(project => Directory.GetFiles(Path.Combine(Repository.Root, "src", project, "wwwroot"), "*.js"))
+        var asked = Directory.GetFiles(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot"), "*.js")
             .Where(file => !PageScripts.ContainsKey(Path.GetFileName(file)))
             .SelectMany(file => File.ReadLines(file).Select(line => line.Trim())
                 .Where(line => !line.StartsWith("//") && OfThePage().IsMatch(line))
@@ -82,8 +81,7 @@ public partial class ScriptWindowsTests
         var popOut = File.ReadAllText(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot", "pop-out.js"));
         var sentOn = SentOnLists().Matches(popOut).SelectMany(list => Quoted().Matches(list.Groups["list"].Value))
             .Select(type => type.Groups["type"].Value).ToHashSet();
-        var scripts = new[] { "Trailblazor", "Trailblazor.Primitives" }
-            .SelectMany(project => Directory.GetFiles(Path.Combine(Repository.Root, "src", project, "wwwroot"), "*.js"))
+        var scripts = Directory.GetFiles(Path.Combine(Repository.Root, "src", "Trailblazor", "wwwroot"), "*.js")
             .Select(file => (Name: Path.GetFileName(file), Text: File.ReadAllText(file))).ToList();
         // A listener whose type is a loop's variable takes each type the loop lists.
         var heard = scripts.SelectMany(script => OnThePage().Matches(script.Text)

@@ -22,10 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Trailblazor.Primitives\Trailblazor.Primitives.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
     <!-- The analyzer ships in the package, so an app's build checks its markup. -->
     <None Include="..\Trailblazor.Analyzers\bin\$(Configuration)\netstandard2.0\Trailblazor.Analyzers.dll" Pack="true"
           PackagePath="analyzers/dotnet/cs" Visible="false" />
@@ -94,6 +90,8 @@
     <InternalsVisibleTo Include="Trailblazor.BrowserTests.Client" />
     <!-- So the benchmarks can time a telemetry count and a select's filter, which have no public entry point. -->
     <InternalsVisibleTo Include="Trailblazor.Benchmarks" />
+    <!-- Debug only: the package is packed in Release, so it doesn't open its internals to a spike. -->
+    <InternalsVisibleTo Include="Trailblazor.Spikes.Client" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
 
 </Project>

@@ -1,5 +1,5 @@
-import { autofocusTarget, getTabbables } from '../Trailblazor.Primitives/focus-scope.js';
-import { onPagesChange, otherPages } from '../Trailblazor.Primitives/pages.js';
+import { autofocusTarget, getTabbables } from './focus-scope.js';
+import { onPagesChange, otherPages } from './pages.js';
 import { setRegionWindow } from './dialog.js';
 import { alwaysUsable, hold, release } from './inert.js';
 import { collect, ownParts } from './overlay.js';

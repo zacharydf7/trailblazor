@@ -1,6 +1,6 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { onEachPage } from '../Trailblazor.Primitives/pages.js';
+import { createAnchoredPosition } from './anchored-position.js';
+import { isComposing } from './composing.js';
+import { onEachPage } from './pages.js';
 import { hiddenWhileClosed } from './closing-popups.js';
 
 // Hover, focus and Escape stay in the browser, and one set of listeners serves every tooltip, so a tooltip costs the

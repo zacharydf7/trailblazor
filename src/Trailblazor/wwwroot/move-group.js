@@ -1,5 +1,5 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
-import { viewOf } from '../Trailblazor.Primitives/pages.js';
+import { createAnchoredPosition } from './anchored-position.js';
+import { viewOf } from './pages.js';
 import { treeDrop } from './tree-drop.js';
 
 // Drags between the lists of a move group: sortable lists, grids' bodies, tree views and drop zones. sortable.js and

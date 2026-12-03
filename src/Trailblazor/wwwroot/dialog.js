@@ -1,11 +1,11 @@
-import { autofocusTarget, firstTabbable, giveFocusBack, pathOf } from '../Trailblazor.Primitives/focus-scope.js';
-import { focusForLastInput, focusOrigin } from '../Trailblazor.Primitives/pointer-origin.js';
+import { autofocusTarget, firstTabbable, giveFocusBack, pathOf } from './focus-scope.js';
+import { focusForLastInput, focusOrigin } from './pointer-origin.js';
 import { alwaysUsable, hold, release } from './inert.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { isComposing } from './composing.js';
+import { callDotNet } from './dotnet-call.js';
 import { watchDrawerSwipe } from './drawer.js';
 import { currentPage, frames, onPagesChange, otherPages, pagesChanged, watchSizes }
-    from '../Trailblazor.Primitives/pages.js';
+    from './pages.js';
 
 // Open dialogs, back to front; keys go to the frontmost, or to a modeless one that has focus, so a nested dialog closes
 // before the one beneath it.

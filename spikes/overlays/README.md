@@ -9,7 +9,7 @@ portal provider and no z-index stack?
 - A modal dialog (`showModal()`), a non-modal dialog, and a modal nested two deep.
 - A menu (`popover="auto"`) opened from inside a modal, and a tooltip (`popover="manual"`).
 - Both positioning paths for the menu and tooltip: native CSS anchor positioning, and the JS fallback in
-  `Trailblazor.Primitives` (`anchored-position.js`).
+  `Trailblazor` (`anchored-position.js`).
 - Repro layouts for the two kinds of misalignment the first consumer hit after a library upgrade:
   - **Edge tooltips:** a toolbar of icon buttons flush with the left edge of the viewport, inside a container with
     `overflow: hidden`, each button with a tooltip.

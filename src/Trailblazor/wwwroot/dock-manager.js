@@ -1,8 +1,8 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { createGripDrag } from '../Trailblazor.Primitives/grip-drag.js';
-import { viewOf, watchSizes } from '../Trailblazor.Primitives/pages.js';
-import { createPointerDrag } from '../Trailblazor.Primitives/pointer-drag.js';
-import { markScrollEdges } from '../Trailblazor.Primitives/scroll-edges.js';
+import { callDotNet } from './dotnet-call.js';
+import { createGripDrag } from './grip-drag.js';
+import { viewOf, watchSizes } from './pages.js';
+import { createPointerDrag } from './pointer-drag.js';
+import { markScrollEdges } from './scroll-edges.js';
 import { hold, release } from './inert.js';
 import { showInWindow } from './pop-out.js';
 import { nextTab, scrollTabIntoRow, startsWithControl } from './tabs.js';

@@ -1,4 +1,4 @@
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
+import { callDotNet } from './dotnet-call.js';
 // The browser may still be reading a download's blob once the link's click returns, so it is let go well after.
 const revokeDelay = 40_000;
 

@@ -1,7 +1,7 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { viewOf } from '../Trailblazor.Primitives/pages.js';
-import { giveFocusBack, pathOf } from '../Trailblazor.Primitives/focus-scope.js';
+import { createAnchoredPosition } from './anchored-position.js';
+import { callDotNet } from './dotnet-call.js';
+import { viewOf } from './pages.js';
+import { giveFocusBack, pathOf } from './focus-scope.js';
 
 const itemSelector = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 // A pointer passing over an item on its way elsewhere doesn't open or close a submenu.

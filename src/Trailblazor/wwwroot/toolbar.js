@@ -1,6 +1,6 @@
-import { createRovingFocus } from '../Trailblazor.Primitives/roving-focus.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { frames, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { createRovingFocus } from './roving-focus.js';
+import { callDotNet } from './dotnet-call.js';
+import { frames, watchSizes } from './pages.js';
 
 // A disabled link stays out unless it was kept focusable, and a select's combobox is its control unless it's turned off.
 export const controls = 'button, a[href], a[data-kept-focusable], input:not([type="hidden"]), select, textarea, '

@@ -1,5 +1,5 @@
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { onEachPage, watchSizes } from '../Trailblazor.Primitives/pages.js';
+import { isComposing } from './composing.js';
+import { onEachPage, watchSizes } from './pages.js';
 // A formatted number field is a text box acting as a spin button, so Up and Down step it rather than move the caret.
 // Text the user edited commits first, so the step starts from it; unedited text matches the rendered aria-valuetext,
 // and committing that would round the value to what the format shows. A duration field says its value in words, so it

@@ -18,8 +18,7 @@ public partial class ScriptListenerContractTests
     // made by its own CreateAsync, which passes on the handler its caller gives.
     private static readonly HashSet<string> Exempt = ["BrowserService.cs", "DismissableLayer.cs"];
 
-    private static readonly Type[] Called = [.. new[] { typeof(TbButton).Assembly, typeof(ScriptListener).Assembly }
-        .SelectMany(assembly => assembly.GetTypes()).Where(type => Calls(type).Any())
+    private static readonly Type[] Called = [.. typeof(TbButton).Assembly.GetTypes().Where(type => Calls(type).Any())
         .OrderBy(type => type.Name, StringComparer.Ordinal)];
 
     public static TheoryData<Type, string> Entries => new(Called.Where(type => type.IsSubclassOf(typeof(ScriptListener)))
@@ -54,9 +53,8 @@ public partial class ScriptListenerContractTests
         var listeners = Called.Where(type => type.IsSubclassOf(typeof(ScriptListener)))
             .Select(type => type.Name.Split('`')[0]).ToHashSet();
         var built = $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}";
-        var sources = new[] { "Trailblazor", "Trailblazor.Primitives" }
-            .SelectMany(project => Directory.EnumerateFiles(Path.Combine(Repository.Root, "src", project), "*.*",
-                SearchOption.AllDirectories))
+        var sources = Directory.EnumerateFiles(Path.Combine(Repository.Root, "src", "Trailblazor"), "*.*",
+                SearchOption.AllDirectories)
             .Where(file => Path.GetExtension(file) is ".cs" or ".razor"
                 && !file.Contains(built, StringComparison.Ordinal) && !Exempt.Contains(Path.GetFileName(file)))
             .Select(file => (Name: Path.GetFileName(file), Text: File.ReadAllText(file))).ToList();

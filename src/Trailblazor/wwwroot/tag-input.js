@@ -1,8 +1,8 @@
-import { createAnchoredPosition } from '../Trailblazor.Primitives/anchored-position.js';
+import { createAnchoredPosition } from './anchored-position.js';
 import { discard, flush } from './debounced-input.js';
-import { isComposing } from '../Trailblazor.Primitives/composing.js';
-import { callDotNet } from '../Trailblazor.Primitives/dotnet-call.js';
-import { pointerMoved } from '../Trailblazor.Primitives/resting-pointer.js';
+import { isComposing } from './composing.js';
+import { callDotNet } from './dotnet-call.js';
+import { pointerMoved } from './resting-pointer.js';
 // A tag input's keys. Enter or a separator adds what was typed, pasted text is split into tags, Backspace in an empty
 // input removes the last tag, and the arrow keys move between the tags' remove buttons. Each change reaches the server
 // as an event on the input, which a test can raise the same way.
