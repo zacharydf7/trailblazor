@@ -2313,14 +2313,11 @@ public sealed class TbToastsDriver
     public async Task<IElement> WaitForAsync(string text)
     {
         var wanted = Collapsed(text);
-        // A toast that is leaving stays in the markup while it fades; newer toasts come later in it, unless the app
-        // lists the newest first.
-        IElement? Newest()
-        {
-            var matches = _findAll("[data-part=toast]:not([data-leaving])")
-                .Where(toast => Collapsed(toast.TextContent).Contains(wanted, StringComparison.OrdinalIgnoreCase));
-            return _findAll("[data-newest-first]").Count > 0 ? matches.FirstOrDefault() : matches.LastOrDefault();
-        }
+        // A toast that is leaving stays in the markup while it fades. The newest has the highest order, whichever
+        // position's list it is in.
+        IElement? Newest() => _findAll("[data-part=toast]:not([data-leaving])")
+            .Where(toast => Collapsed(toast.TextContent).Contains(wanted, StringComparison.OrdinalIgnoreCase))
+            .MaxBy(toast => long.Parse(toast.GetAttribute("data-order")!, CultureInfo.InvariantCulture));
         await _scripts.WaitForAsync(() => Newest() is not null);
         return Newest()!;
     }

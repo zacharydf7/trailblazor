@@ -21588,6 +21588,11 @@ public static class ExampleCatalog
                 new("filled", "Filled", "`Filled` draws a toast in its tone's color, in place of the raised surface "
                     + "with a colored edge; `ToastSettings.Filled` makes it the app's look.",
                     typeof(ToastFilledExample)),
+                new("position", "Position", "`Position` shows a toast somewhere other than the app's position, such "
+                    + "as an upload's progress at the bottom while confirmations stay at the top. Each position in use "
+                    + "has its own list, which shows up to `MaxVisible` toasts, and F8 still goes to the newest toast, "
+                    + "wherever it is. An update, through `Key` or `Update`, replaces the options, so give `Position` "
+                    + "again or the toast moves to the app's position.", typeof(ToastPositionExample)),
                 new("count", "Counting open toasts", "`Changed` is raised whenever a toast opens, changes or closes, "
                     + "so a bell or badge can show how many are open. It can be raised off the renderer's thread, so "
                     + "render with `InvokeAsync(StateHasChanged)`.", typeof(ToastCountExample)),
@@ -21595,7 +21600,7 @@ public static class ExampleCatalog
             Api = [typeof(IToastService), typeof(ToastOptions), typeof(ToastSettings)],
             Keyboard =
             [
-                new(["F8"], "Moves focus to the newest toast's first button."),
+                new(["F8"], "Moves focus to the newest toast's first button, at whichever position it shows."),
                 new(["Escape"], "Sends focus from the toast back to where it was."),
             ],
             Labeling =
@@ -21617,6 +21622,8 @@ public static class ExampleCatalog
             Accessibility =
             [
                 "Toasts never take focus themselves.",
+                "Each position in use has a list of its own, the top ones first, so Tab and screen readers go down "
+                    + "the window.",
                 "Toasts fade in and out; with reduced motion they appear and go at once.",
                 "With `ClickRunsAction`, a click on the title or message is only a pointer shortcut: it adds no role "
                     + "or tab stop, and the action's button is how keyboards and screen readers reach the action.",
@@ -21630,16 +21637,17 @@ public static class ExampleCatalog
             ],
             Notes =
             [
-                new("`--tb-toaster-offset-block` and `--tb-toaster-offset-inline` set how far the toaster sits from the "
-                    + "window's edges, so it can clear an app bar or a toolbar. Both are `--tb-space-4` by default."),
+                new("`--tb-toaster-offset-block` and `--tb-toaster-offset-inline` set how far each position's toasts "
+                    + "sit from the window's edges, so they can clear an app bar or a toolbar. Both are `--tb-space-4` "
+                    + "by default."),
                 new("A toast stays when the app goes to another page, so \"Saved\" still shows after the page "
                     + "that follows a save. Dialogs opened through `IDialogService` close on navigation; toasts "
                     + "don't."),
                 new("`options.Toasts` in `AddTrailblazor` sets, for the whole app, where toasts appear (`Position`, "
-                    + "top end unless set), how many show at once (`MaxVisible`, 3 unless set) and how long they stay "
-                    + "(`Duration`, 5 seconds unless set, or until dismissed when null). `NewestFirst` lists the "
-                    + "newest toast at the top, where F8 still finds it, and `Filled` fills every toast whose own "
-                    + "`Filled` isn't set."),
+                    + "top end unless set, and a toast's own `Position` overrides it), how many show at once at each "
+                    + "position (`MaxVisible`, 3 unless set) and how long they stay (`Duration`, 5 seconds unless "
+                    + "set, or until dismissed when null). `NewestFirst` lists the newest toast at the top, where F8 "
+                    + "still finds it, and `Filled` fills every toast whose own `Filled` isn't set."),
                 new("While a [dock](components/dock-manager) panel is in a browser window of its own, the toasts "
                     + "show in the window the user is working in, the one their last key, press or focus was in. "
                     + "A toast keeps the time it has left as it moves, and F8 and Escape work in that window. The "
@@ -21674,7 +21682,8 @@ public static class ExampleCatalog
                 "A closed toast fades out with `data-leaving` for a moment, so wait for it to go, as with "
                     + "`ToHaveCountAsync(0)`.",
                 "`await page.Tb().Toasts.WaitForAsync(\"Report archived\")` from `Trailblazor.Testing.Playwright` "
-                    + "returns the toast that shows the text, to click its action, or its text for `ClickRunsAction`.",
+                    + "returns the newest toast that shows the text, at whichever position, to click its action, or "
+                    + "its text for `ClickRunsAction`.",
                 "`root.Tb().Toasts.WaitForAsync` does the same in bUnit, called on the markup of the `TbRoot` that "
                     + "shows the toasts.",
                 "In both packages, `DismissAsync(\"Report archived\")` closes the newest toast with the text, and "

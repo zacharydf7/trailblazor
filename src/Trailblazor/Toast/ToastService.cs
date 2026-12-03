@@ -15,6 +15,7 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
     // is replaced rather than changed.
     private readonly Lock _lock = new();
     private ImmutableList<ToastReference> _toasts = [];
+    private long _shownCount;
 
     public IReadOnlyList<ToastReference> Toasts => _toasts;
 
@@ -43,7 +44,8 @@ internal sealed class ToastService(IOptions<TrailblazorOptions> trailblazorOptio
         lock (_lock)
         {
             var existing = options.Key is { } key ? _toasts.Find(open => open.Options.Key == key) : null;
-            toast = existing ?? new ToastReference(this, message, tone, options, LifetimeOf(tone, options));
+            toast = existing
+                ?? new ToastReference(this, ++_shownCount, message, tone, options, LifetimeOf(tone, options));
             added = existing is null;
             if (added)
             {

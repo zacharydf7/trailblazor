@@ -35,7 +35,30 @@ public class ToastServiceTests : BunitContext
 
         var toasts = host.WaitForElements("[data-part=toast]", 3);
         Assert.Equal(order, toasts.Select(toast => toast.QuerySelector("[data-part=message]")!.TextContent));
-        Assert.Equal(newestFirst, host.Find("[data-part=toaster]").HasAttribute("data-newest-first"));
+        Assert.Equal(newestFirst ? ["3", "2", "1"] : ["1", "2", "3"],
+            toasts.Select(toast => toast.GetAttribute("data-order")));
+    }
+
+    [Fact]
+    public void Position_ShouldShowEachPositionsToastsInAListOfItsOwn_WhenToastsAskForOtherPositions()
+    {
+        Services.Configure<TrailblazorOptions>(options => options.Toasts.MaxVisible = 2);
+        var host = Render<ToastHost>();
+
+        foreach (var (message, position) in new (string, ToastPosition?)[] { ("Saved", null),
+            ("Uploading", ToastPosition.BottomCenter), ("Shared", null), ("Copied", null),
+            ("Converting", ToastPosition.BottomCenter), ("Signed in", ToastPosition.TopStart),
+            ("Indexing", ToastPosition.BottomCenter) })
+        {
+            Toasts.Show(message, options: new() { Position = position });
+        }
+
+        host.WaitForElements("[data-part=toast]", 5);
+        var lists = host.FindAll("[data-part=toaster] > ol");
+        Assert.Equal(["tb-toaster__list--topstart", "tb-toaster__list--topend", "tb-toaster__list--bottomcenter"],
+            lists.Select(list => list.ClassList.Single(name => name.StartsWith("tb-toaster__list--"))));
+        Assert.Equal([["Signed in"], ["Saved", "Shared"], ["Uploading", "Converting"]], lists.Select(list =>
+            list.QuerySelectorAll("[data-part=message]").Select(message => message.TextContent).ToArray()));
     }
 
     [Theory]
@@ -534,13 +557,29 @@ public class ToastServiceTests : BunitContext
     }
 
     [Fact]
+    public void Update_ShouldMoveTheToastToTheAppsPosition_WhenItsNewOptionsGiveNone()
+    {
+        var host = Render<ToastHost>();
+
+        Toasts.Show("Uploading", options: new() { Key = "upload", Position = ToastPosition.BottomStart });
+        Assert.Contains("tb-toaster__list--bottomstart", host.WaitForElement("[data-part=toaster] > ol").ClassList);
+        Toasts.Show("Uploaded", options: new() { Key = "upload" });
+
+        host.WaitForAssertion(() => Assert.Contains("tb-toaster__list--topend",
+            host.Find("[data-part=toaster] > ol").ClassList));
+        Assert.Single(host.FindAll("[data-part=toaster] > ol"));
+    }
+
+    [Fact]
     public void Toaster_ShouldUseTheAppWidePosition_WhenConfigured()
     {
         Services.GetRequiredService<IOptions<TrailblazorOptions>>().Value.Toasts.Position = ToastPosition.BottomCenter;
 
         var host = Render<ToastHost>();
 
-        Assert.Contains("tb-toaster--bottomcenter", host.Find("[data-part=toaster]").ClassList);
+        Toasts.Show("Saved");
+
+        Assert.Contains("tb-toaster__list--bottomcenter", host.WaitForElement("[data-part=toaster] > ol").ClassList);
     }
 
     [Fact]

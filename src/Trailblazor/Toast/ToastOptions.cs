@@ -30,6 +30,11 @@ public sealed record ToastOptions
     /// null, it follows <see cref="ToastSettings.Filled"/>.</summary>
     public bool? Filled { get; init; }
 
+    /// <summary>Where the toast appears, such as an upload's progress at the bottom while other toasts stay at the top.
+    /// Left null, it follows <see cref="ToastSettings.Position"/>. Each position shows up to
+    /// <see cref="ToastSettings.MaxVisible"/> toasts of its own.</summary>
+    public ToastPosition? Position { get; init; }
+
     /// <summary>A heading above the message, such as "Upload failed". It is read out with the message.</summary>
     public string? Title { get; init; }
 

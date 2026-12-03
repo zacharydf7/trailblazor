@@ -10206,3 +10206,5 @@ static Trailblazor.DurationFieldLabels.operator ==(Trailblazor.DurationFieldLabe
 ~override Trailblazor.TbDurationField<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
 Trailblazor.TbBreadcrumb.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs!>
 Trailblazor.TbBreadcrumb.OnClick.set -> void
+Trailblazor.ToastOptions.Position.get -> Trailblazor.ToastPosition?
+Trailblazor.ToastOptions.Position.init -> void

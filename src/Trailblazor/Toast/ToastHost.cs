@@ -64,28 +64,34 @@ internal sealed class ToastHost : ComponentBase, IAsyncDisposable
         builder.AddAttribute(2, "aria-label", Localizer[TbStrings.ToastRegion]);
         builder.AddAttribute(3, "aria-keyshortcuts", "F8");
         builder.AddAttribute(4, "data-part", "toaster");
-        builder.AddAttribute(5, "class",
-            ClassNames.Join("tb-toaster", ClassNames.Modifier("tb-toaster", Toasts.Settings.Position)));
+        builder.AddAttribute(5, "class", "tb-toaster");
         builder.AddAttribute(6, "data-commits", RendererInfo.IsInteractive ? Toasts.ActionsRun : null);
-        // F8 and the testing helpers look for the newest toast first rather than last.
-        builder.AddAttribute(7, "data-newest-first", Toasts.Settings.NewestFirst ? "" : null);
         // Marks the one host that shows toasts, for the testing helpers.
         builder.AddAttribute(8, "data-active", IsActive ? "" : null);
         builder.AddElementReferenceCapture(9, element => _element = element);
-        builder.OpenElement(10, "ol");
-        builder.AddAttribute(11, "class", "tb-toaster__list");
-        // Newest first in the markup too, so Tab and screen readers meet the toasts in the order they show.
-        foreach (var toast in Toasts.Settings.NewestFirst ? Enumerable.Reverse(_shown) : _shown)
+        // A list for each position in use, the top ones first, so Tab and screen readers go down the window.
+        foreach (var list in _shown.GroupBy(PositionOf).OrderBy(list => list.Key))
         {
-            builder.OpenComponent<ToastFrame>(12);
-            builder.SetKey(toast);
-            builder.AddComponentParameter(13, nameof(ToastFrame.Toast), toast);
-            builder.AddComponentParameter(14, nameof(ToastFrame.Leaving), _leaving.ContainsKey(toast));
-            builder.AddComponentParameter(15, nameof(ToastFrame.Paused), _paused);
-            builder.CloseComponent();
+            builder.OpenElement(10, "ol");
+            builder.SetKey(list.Key);
+            builder.AddAttribute(11, "class",
+                ClassNames.Join("tb-toaster__list", ClassNames.Modifier("tb-toaster__list", list.Key)));
+            // In the order they were shown, newest first in the markup too with NewestFirst, so Tab and screen readers
+            // meet the toasts in the order they show, even one an update moved here.
+            foreach (var toast in Toasts.Settings.NewestFirst ? list.OrderByDescending(toast => toast.Order)
+                : list.OrderBy(toast => toast.Order))
+            {
+                builder.OpenComponent<ToastFrame>(12);
+                builder.SetKey(toast);
+                builder.AddComponentParameter(13, nameof(ToastFrame.Toast), toast);
+                builder.AddComponentParameter(14, nameof(ToastFrame.Leaving), _leaving.ContainsKey(toast));
+                builder.AddComponentParameter(15, nameof(ToastFrame.Paused), _paused);
+                builder.CloseComponent();
+            }
+
+            builder.CloseElement();
         }
 
-        builder.CloseElement();
         builder.CloseElement();
     }
 
@@ -161,7 +167,8 @@ internal sealed class ToastHost : ComponentBase, IAsyncDisposable
     // A closed toast fades out where it was. One still open that moves to a modal's toaster goes at once.
     private void Reconcile()
     {
-        var open = IsActive ? Toasts.Toasts.Take(Toasts.Settings.MaxVisible).ToList() : [];
+        List<ToastReference> open = IsActive
+            ? [.. Toasts.Toasts.GroupBy(PositionOf).SelectMany(list => list.Take(Toasts.Settings.MaxVisible))] : [];
         foreach (var toast in _shown.Where(toast => !open.Contains(toast) && !_leaving.ContainsKey(toast)).ToList())
         {
             if (toast.IsOpen)
@@ -177,6 +184,8 @@ internal sealed class ToastHost : ComponentBase, IAsyncDisposable
 
         _shown.AddRange(open.Except(_shown));
     }
+
+    private ToastPosition PositionOf(ToastReference toast) => toast.Options.Position ?? Toasts.Settings.Position;
 
     private void Remove(ToastReference toast)
     {

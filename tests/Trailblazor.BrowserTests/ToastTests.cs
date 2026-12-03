@@ -24,6 +24,20 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator("[data-part=toast]:not([data-leaving])")).ToHaveCountAsync(1);
     }
 
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldFindTheNewestToast_WhenItShowsAtAPositionThatComesFirst(string browser)
+    {
+        var page = await OpenAsync(browser, "/toasts");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Save twice" }).ClickAsync();
+        await Expect(page.Locator("[data-part=toast]")).ToHaveCountAsync(2);
+
+        var toast = await page.Tb().Toasts.WaitForAsync("Route saved");
+
+        await Expect(toast).ToContainTextAsync("again");
+        Assert.True(await toast.EvaluateAsync<bool>(
+            "toast => document.querySelector('[data-part=toast]') === toast"));
+    }
+
     private static ILocator Toast(IPage page, string message) =>
         page.Locator("[data-part=toast]").Filter(new() { HasText = message });
 
@@ -227,6 +241,38 @@ public class ToastTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(delete).ToBeFocusedAsync();
         await Expect(Toast(page, "Deleted")).ToBeVisibleAsync();
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Toaster_ShouldTakeFocusToTheNewestToastAtAnyPosition_WhenF8IsPressed(string browser)
+    {
+        var page = await OpenAsync(browser, "/toasts");
+        var delete = page.GetByRole(AriaRole.Button, new() { Name = "Delete" });
+        var upload = page.GetByRole(AriaRole.Button, new() { Name = "Upload" });
+        await delete.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await upload.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        var uploading = Toast(page, "Uploading");
+        await Expect(uploading).ToBeVisibleAsync();
+
+        var (deleted, uploaded) = ((await Toast(page, "Deleted").BoundingBoxAsync())!,
+            (await uploading.BoundingBoxAsync())!);
+        await page.Keyboard.PressAsync("F8");
+        await Expect(uploading.GetByRole(AriaRole.Button, new() { Name = "Dismiss" })).ToBeFocusedAsync();
+        await page.Keyboard.PressAsync("Escape");
+        await Expect(upload).ToBeFocusedAsync();
+        await delete.FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+        await Expect(Toast(page, "Deleted")).ToHaveCountAsync(2);
+        await page.Keyboard.PressAsync("F8");
+
+        await Expect(Toast(page, "Deleted").Last.GetByRole(AriaRole.Button, new() { Name = "Undo" })).ToBeFocusedAsync();
+        var viewport = page.ViewportSize!;
+        Assert.True(deleted.Y < viewport.Height / 2 && deleted.X > viewport.Width / 2,
+            $"Deleted is at {deleted.X}, {deleted.Y}.");
+        Assert.True(uploaded.Y > viewport.Height / 2 && uploaded.X < viewport.Width / 2,
+            $"Uploading is at {uploaded.X}, {uploaded.Y}.");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

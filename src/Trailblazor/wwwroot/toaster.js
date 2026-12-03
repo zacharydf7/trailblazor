@@ -10,11 +10,10 @@ export function attachToaster(toaster, events) {
     let returnFocus = null;
     let focused = null;
 
-    // A toast fading out after it closed can't take focus. The newest is last unless the app lists it first.
-    const newestButton = () => {
-        const toasts = [...toaster.querySelectorAll('[data-part="toast"]:not([data-leaving])')];
-        return (toaster.hasAttribute('data-newest-first') ? toasts[0] : toasts.at(-1))?.querySelector('button');
-    };
+    // The newest toast has the highest order, whichever position's list it is in. One fading out after it closed can't
+    // take focus.
+    const newestButton = () => [...toaster.querySelectorAll('[data-part="toast"]:not([data-leaving])')]
+        .sort((first, second) => second.dataset.order - first.dataset.order)[0]?.querySelector('button');
 
     const onKeyDown = event => {
         if (event.key === 'F8' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {

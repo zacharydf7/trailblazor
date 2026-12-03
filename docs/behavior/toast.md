@@ -7,7 +7,7 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 
 ## Keyboard
 
-- [x] F8 moves focus to the newest toast's first button. The toaster says when the newest toast is listed first, so F8 finds it with `NewestFirst` too. `ToastTests.Toaster_ShouldTakeFocusOnF8AndGiveItBackOnEscape_WhenAToastIsOpen`, `ToastServiceTests.NewestFirst_ShouldOrderTheToasts_WhenSetOrNot`, `toaster.js`
+- [x] F8 moves focus to the newest toast's first button. Each toast carries the order it was shown in, so F8 finds the newest with `NewestFirst` too, and at whichever position it shows. `ToastTests.Toaster_ShouldTakeFocusOnF8AndGiveItBackOnEscape_WhenAToastIsOpen`, `ToastTests.Toaster_ShouldTakeFocusToTheNewestToastAtAnyPosition_WhenF8IsPressed`, `ToastServiceTests.NewestFirst_ShouldOrderTheToasts_WhenSetOrNot`, `toaster.js`
 - [x] Escape sends focus back to where it was and leaves the toast open. `ToastTests.Toaster_ShouldTakeFocusOnF8AndGiveItBackOnEscape_WhenAToastIsOpen`
 - [x] F8 with no toast open, or with a modifier key, is left to the browser. `toaster.js`
 - [x] Enter on Dismiss closes the toast and gives focus back. `ToastTests.Toaster_ShouldGiveFocusBack_WhenTheFocusedToastIsDismissed`
@@ -27,6 +27,8 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 - [x] A toast with an action stays until dismissed, so the action can't time out unseen. `ToastServiceTests.Toast_ShouldStayOpenAndSayItsActionAndKey_WhenGivenAnAction`
 - [x] With the app's `Toasts.Duration` null, as `UseTestDefaults()` sets it, a toast stays until dismissed. `TrailblazorOptionsTests.UseTestDefaults_ShouldShowTooltipsAtOnceKeepToastsAndStopCarousels_WhenCalled`
 - [x] Toasts past the maximum wait their turn. `ToastServiceTests.Show_ShouldQueueToastsBeyondTheMaximum_WhenMoreAreOpen`
+- [x] A toast with its own `Position` shows there, in a list of its own with its own maximum, while the others stay at the app's position. `ToastServiceTests.Position_ShouldShowEachPositionsToastsInAListOfItsOwn_WhenToastsAskForOtherPositions`, `ToastTests.Toaster_ShouldTakeFocusToTheNewestToastAtAnyPosition_WhenF8IsPressed`
+- [x] An update replaces a toast's options, so one updated without a `Position` moves to the app's position. `ToastServiceTests.Update_ShouldMoveTheToastToTheAppsPosition_WhenItsNewOptionsGiveNone`
 - [x] A toast with the same key updates in place and gets its full time again. `ToastServiceTests.Show_ShouldUpdateTheOpenToastAndRestartItsTimer_WhenGivenTheKeyOfOne`
 - [x] Dismissing a toast with the mouse leaves focus alone, so the other toasts' timers keep running. `ToastTests.Toasts_ShouldKeepTiming_WhenAnotherIsDismissedWithTheMouse`
 - [x] With `ClickRunsAction`, a click on a toast's title or message runs its action and closes it; without it, or without an action, a click there does nothing. `ToastServiceTests.ClickRunsAction_ShouldRunTheActionAndCloseTheToast_WhenItsMessageIsClicked`, `ToastServiceTests.ClickRunsAction_ShouldLeaveTheMessageUnclickable_WhenOffOrTheToastHasNoAction`
@@ -56,4 +58,4 @@ Familiar apps: Gmail's Undo bar, Android snackbars, Windows and macOS notificati
 ## Not applicable
 
 - Escape dismissing a toast: it only sends focus back, so it can't close a message by accident.
-- F8 moving on to older toasts: from the newest one's button, Shift+Tab goes through the older toasts, or Tab with `NewestFirst`.
+- F8 moving on to older toasts: from the newest one's button, Shift+Tab goes through the older toasts, or Tab with `NewestFirst`, and Tab or Shift+Tab reaches the other positions' lists, which come top positions first.

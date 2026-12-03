@@ -176,9 +176,10 @@ public class ScrollLockTests(BrowserFixture fixture) : BrowserTest(fixture)
             position => {
                 document.documentElement.dir = 'rtl';
                 const toaster = document.body.appendChild(document.createElement('section'));
-                toaster.className = `tb-toaster tb-toaster--${position}`;
+                toaster.className = 'tb-toaster';
                 toaster.dataset.testid = 'stand-in';
-                toaster.textContent = 'Stand-in';
+                toaster.innerHTML = `<ol class="tb-toaster__list tb-toaster__list--${position}"
+                    data-testid="stand-in-list"><li>Stand-in</li></ol>`;
             }
             """, position);
         // Set after the direction change, since the page measures its scrollbar again then and would clear the mark.
@@ -231,7 +232,7 @@ public class ScrollLockTests(BrowserFixture fixture) : BrowserTest(fixture)
     {
         var page = await GrowAsync(await OpenPageAsync());
         await Button(page, "Toast").ClickAsync();
-        var toaster = page.Locator(".tb-toaster", new() { Has = page.GetByText("Draft saved") });
+        var toaster = page.Locator(".tb-toaster__list", new() { Has = page.GetByText("Draft saved") });
         await Expect(toaster).ToBeVisibleAsync();
         var before = (await toaster.BoundingBoxAsync())!;
 
@@ -239,13 +240,13 @@ public class ScrollLockTests(BrowserFixture fixture) : BrowserTest(fixture)
         await WaitForNoScrollbarAsync(page);
 
         // The toast moves into the modal's own toaster, which has to land where the page's was.
-        var moved = page.GetByRole(AriaRole.Dialog).Locator(".tb-toaster");
+        var moved = page.GetByRole(AriaRole.Dialog).Locator(".tb-toaster__list");
         await Expect(moved).ToContainTextAsync("Draft saved");
         await Expect(moved).ToBeVisibleAsync();
         Assert.Equal(before.X, (await moved.BoundingBoxAsync())!.X);
     }
 
-    // The host app puts every toaster at one position, so an element with a toaster's classes stands in for the others.
+    // The host app shows its toasts at one position, so a list with a position's classes stands in for the others.
     [Theory]
     [InlineData("bottomend", "ltr")]
     [InlineData("bottomcenter", "ltr")]
@@ -258,12 +259,13 @@ public class ScrollLockTests(BrowserFixture fixture) : BrowserTest(fixture)
             ([position, direction]) => {
                 document.documentElement.dir = direction;
                 const toaster = document.body.appendChild(document.createElement('section'));
-                toaster.className = `tb-toaster tb-toaster--${position}`;
+                toaster.className = 'tb-toaster';
                 toaster.dataset.testid = 'stand-in';
-                toaster.textContent = 'Stand-in';
+                toaster.innerHTML = `<ol class="tb-toaster__list tb-toaster__list--${position}"
+                    data-testid="stand-in-list"><li>Stand-in</li></ol>`;
             }
             """, new[] { position, direction });
-        var toaster = page.GetByTestId("stand-in");
+        var toaster = page.GetByTestId("stand-in-list");
         var before = (await toaster.BoundingBoxAsync())!;
 
         await OpenModalAsync(page);

@@ -1,0 +1,19 @@
+@inject IToastService Toasts
+
+<TbStack Row Gap="2" Wrap>
+    <TbButton Variant="Variant.Outlined" OnClick="UploadAsync">Upload the map</TbButton>
+    <TbButton Variant="Variant.Outlined" OnClick="Save">Save the route</TbButton>
+</TbStack>
+
+@code {
+    private async Task UploadAsync()
+    {
+        var upload = Toasts.Show("Uploading the map…",
+            options: new() { StayOpen = true, Position = ToastPosition.BottomStart });
+        await Task.Delay(TimeSpan.FromSeconds(3));
+        // An update replaces the options, so it gives the position again.
+        upload.Update("Map uploaded", Tone.Success, new() { Position = ToastPosition.BottomStart });
+    }
+
+    private void Save() => Toasts.Show("Route saved", Tone.Success);
+}

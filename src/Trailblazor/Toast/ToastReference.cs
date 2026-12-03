@@ -7,10 +7,11 @@ public sealed class ToastReference
     private readonly TaskCompletionSource<ToastCloseReason> _closed =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    internal ToastReference(ToastService service, string message, Tone tone, ToastOptions options,
+    internal ToastReference(ToastService service, long order, string message, Tone tone, ToastOptions options,
         TimeSpan? lifetime)
     {
         _service = service;
+        Order = order;
         Message = message;
         Tone = tone;
         Options = options;
@@ -32,6 +33,9 @@ public sealed class ToastReference
     /// <summary>Finishes when the toast closes, saying why: its time ran out, the user closed it or pressed its
     /// action, or the app dismissed it.</summary>
     public Task<ToastCloseReason> Closed => _closed.Task;
+
+    // Counts up with each toast shown, so the newest has the highest, whichever position it shows at.
+    internal long Order { get; }
 
     // How long the toast stays from when it shows; null keeps it until dismissed.
     internal TimeSpan? Lifetime { get; private set; }

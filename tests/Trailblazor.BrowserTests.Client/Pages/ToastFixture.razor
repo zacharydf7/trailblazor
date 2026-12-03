@@ -14,6 +14,8 @@
     <TbButton OnClick="ShowTwoQuick">Show a pair</TbButton>
     <TbButton OnClick='() => Dialogs.ShowAsync<ToastingDialog, bool>("Toasting")'>Dialog</TbButton>
     <TbButton OnClick="Restore">Restore</TbButton>
+    <TbButton OnClick="Upload">Upload</TbButton>
+    <TbButton OnClick="SaveTwice">Save twice</TbButton>
 </TbStack>
 <output data-testid="result">@_result</output>
 
@@ -24,6 +26,16 @@
     {
         _ = Dialogs.ShowAsync<ToastingDialog, bool>("Toasting");
         Toasts.Show("Draft restored");
+    }
+
+    private void Upload() =>
+        Toasts.Show("Uploading", options: new() { Position = ToastPosition.BottomStart, StayOpen = true });
+
+    // The newer toast shows at a position whose list comes first on the page.
+    private void SaveTwice()
+    {
+        Toasts.Show("Route saved");
+        Toasts.Show("Route saved again", options: new() { Position = ToastPosition.TopStart });
     }
 
     private void ShowTwoQuick()

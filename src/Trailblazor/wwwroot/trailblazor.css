@@ -9317,11 +9317,14 @@
         padding: var(--tb-space-2) var(--tb-space-3) var(--tb-space-4);
     }
 
+    /* The toaster covers the window, clear of the padding a locked page adds for the scrollbar it hid, so its lists hold
+       still. */
     .tb-toaster {
         position: fixed;
-        inset: auto;
-        width: min(calc(100vw - 2 * var(--tb-toaster-offset-inline, var(--tb-space-4))), 22rem);
-        margin: var(--tb-toaster-offset-block, var(--tb-space-4)) var(--tb-toaster-offset-inline, var(--tb-space-4));
+        inset: 0 var(--tb-scroll-lock-offset, 0px) 0 var(--tb-scroll-lock-offset-left, 0px);
+        width: auto;
+        height: auto;
+        margin: 0;
         padding: 0;
         overflow: visible;
         border: 0;
@@ -9332,63 +9335,43 @@
         pointer-events: none;
     }
 
-    .tb-toaster--topstart,
-    .tb-toaster--topcenter,
-    .tb-toaster--topend {
-        inset-block-start: 0;
-    }
-
-    .tb-toaster--bottomstart,
-    .tb-toaster--bottomcenter,
-    .tb-toaster--bottomend {
-        inset-block-end: 0;
-    }
-
-    .tb-toaster--topstart,
-    .tb-toaster--bottomstart {
-        inset-inline-start: 0;
-    }
-
-    .tb-toaster--topend,
-    .tb-toaster--bottomend {
-        inset-inline-end: 0;
-    }
-
-    .tb-toaster--topcenter,
-    .tb-toaster--bottomcenter {
-        inset-inline: 0;
-        margin-inline: auto;
-    }
-
-    /* A locked page pads its right edge for the scrollbar it hid, in either text direction, so a toaster against that
-       edge, or centered, keeps clear of the padding and holds still. */
-    .tb-toaster--topend:dir(ltr),
-    .tb-toaster--bottomend:dir(ltr),
-    .tb-toaster--topstart:dir(rtl),
-    .tb-toaster--bottomstart:dir(rtl),
-    .tb-toaster--topcenter,
-    .tb-toaster--bottomcenter {
-        right: var(--tb-scroll-lock-offset, 0px);
-    }
-
-    /* When Firefox drew the scrollbar on the left, the locked page pads its left edge instead, so these toasters keep
-       clear of it. */
-    .tb-toaster--topstart:dir(ltr),
-    .tb-toaster--bottomstart:dir(ltr),
-    .tb-toaster--topend:dir(rtl),
-    .tb-toaster--bottomend:dir(rtl),
-    .tb-toaster--topcenter,
-    .tb-toaster--bottomcenter {
-        left: var(--tb-scroll-lock-offset-left, 0px);
-    }
-
     .tb-toaster__list {
+        position: absolute;
         display: flex;
         flex-direction: column;
         gap: var(--tb-space-2);
-        margin: 0;
+        width: min(calc(100% - 2 * var(--tb-toaster-offset-inline, var(--tb-space-4))), 22rem);
+        margin: var(--tb-toaster-offset-block, var(--tb-space-4)) var(--tb-toaster-offset-inline, var(--tb-space-4));
         padding: 0;
         list-style: none;
+    }
+
+    .tb-toaster__list--topstart,
+    .tb-toaster__list--topcenter,
+    .tb-toaster__list--topend {
+        inset-block-start: 0;
+    }
+
+    .tb-toaster__list--bottomstart,
+    .tb-toaster__list--bottomcenter,
+    .tb-toaster__list--bottomend {
+        inset-block-end: 0;
+    }
+
+    .tb-toaster__list--topstart,
+    .tb-toaster__list--bottomstart {
+        inset-inline-start: 0;
+    }
+
+    .tb-toaster__list--topend,
+    .tb-toaster__list--bottomend {
+        inset-inline-end: 0;
+    }
+
+    .tb-toaster__list--topcenter,
+    .tb-toaster__list--bottomcenter {
+        inset-inline: 0;
+        margin-inline: auto;
     }
 
     .tb-toast {

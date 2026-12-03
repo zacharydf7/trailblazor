@@ -3,7 +3,8 @@ namespace Trailblazor;
 /// <summary>App-wide toast settings, set in <c>AddTrailblazor(options => ...)</c>.</summary>
 public sealed class ToastSettings
 {
-    /// <summary>Where toasts appear. Defaults to <see cref="ToastPosition.TopEnd"/>.</summary>
+    /// <summary>Where toasts appear, unless a toast's <see cref="ToastOptions.Position"/> says otherwise. Defaults to
+    /// <see cref="ToastPosition.TopEnd"/>.</summary>
     public ToastPosition Position { get; set; } = ToastPosition.TopEnd;
 
     /// <summary>Lists the newest toast first, at the top, in place of the oldest. F8 still reaches the newest one.
@@ -14,7 +15,8 @@ public sealed class ToastSettings
     /// unless a toast's <see cref="ToastOptions.Filled"/> says otherwise.</summary>
     public bool Filled { get; set; }
 
-    /// <summary>How many toasts show at once, at least 1. Later ones wait until one closes. Defaults to 3.</summary>
+    /// <summary>How many toasts show at once at each position, at least 1. Later ones at that position wait until one
+    /// there closes. Defaults to 3.</summary>
     public int MaxVisible
     {
         get;

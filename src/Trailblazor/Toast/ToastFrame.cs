@@ -56,6 +56,8 @@ internal sealed class ToastFrame : ComponentBase, IDisposable
             Toast.Options.Filled ?? Toasts.Settings.Filled ? "tb-toast--filled" : null));
         builder.AddAttribute(3, "data-leaving", Leaving ? "" : null);
         builder.AddAttribute(4, "inert", Leaving);
+        // F8 and the testing helpers find the newest toast by it, since each position has a list of its own.
+        builder.AddAttribute(5, "data-order", Toast.Order);
         builder.AddAttribute(7, "onfocusin",
             EventCallback.Factory.Create<FocusEventArgs>(this, () => Hold(focused: true)));
         builder.AddAttribute(8, "onfocusout",

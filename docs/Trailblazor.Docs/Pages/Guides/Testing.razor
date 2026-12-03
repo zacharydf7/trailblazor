@@ -757,10 +757,10 @@
                     <tr>
                         <th scope="row"><code>Toasts.WaitForAsync(text)</code></th>
                         <td>
-                            Waits for a toast with this text and hands it back. <code>DismissAsync(text)</code> closes
-                            it with its dismiss button, and <code>ChooseAsync(text, action)</code> clicks its action,
-                            such as <code>Undo</code>. Call them on the markup of the <code>TbRoot</code> that shows
-                            the toasts.
+                            Waits for the newest toast with this text, at whichever position it shows, and hands it
+                            back. <code>DismissAsync(text)</code> closes it with its dismiss button, and
+                            <code>ChooseAsync(text, action)</code> clicks its action, such as <code>Undo</code>. Call
+                            them on the markup of the <code>TbRoot</code> that shows the toasts.
                         </td>
                     </tr>
                     <tr>
