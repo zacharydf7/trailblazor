@@ -2023,9 +2023,9 @@ public sealed class TbBreadcrumbsDriver
     public string? Current => Labels().FirstOrDefault(label => label.GetAttribute("aria-current") == "page")
         ?.TextContent.Trim();
 
-    /// <summary>Follows the link of the item with this text, as clicking it does: its click handler runs, and the
-    /// test's <c>NavigationManager</c> goes to its address. A step folded into the "…" button is chosen from its menu.
-    /// It throws for an item without a link.</summary>
+    /// <summary>Clicks the item with this text, as a person does: its click handler runs, and for a link the test's
+    /// <c>NavigationManager</c> goes to its address. A step folded into the "…" button is chosen from its menu. It
+    /// throws for a plain-text item.</summary>
     public async Task FollowAsync(string item)
     {
         var labels = Labels().Where(label => label.TextContent.Trim() == item).ToList();
@@ -2038,18 +2038,19 @@ public sealed class TbBreadcrumbsDriver
 
         var label = labels.Count == 1 ? labels[0] : throw new InvalidOperationException(labels.Count == 0
             ? $"The breadcrumb trail has no item that reads \"{item}\"." : $"{labels.Count} items read \"{item}\".");
-        if (label.GetAttribute("data-part") != "link")
+        if (label.GetAttribute("data-part") == "text")
         {
-            throw new InvalidOperationException($"\"{item}\" isn't a link; only an item with an Href is.");
+            throw new InvalidOperationException(
+                $"\"{item}\" is plain text; only an item with an Href or an OnClick can be followed.");
         }
 
         await label.ClickAsync(new MouseEventArgs { Detail = 1 });
         _scripts.Follow(label);
     }
 
-    // Each item holds its separator, then its link or its text.
-    private IEnumerable<IElement> Labels() => _find().QuerySelectorAll(
-        "[data-part=breadcrumb] > [data-part=link], [data-part=breadcrumb] > [data-part=text]");
+    // Each item holds its separator, then its link, its button or its text.
+    private IEnumerable<IElement> Labels() => _find().QuerySelectorAll("[data-part=breadcrumb] > [data-part=link], "
+        + "[data-part=breadcrumb] > [data-part=button], [data-part=breadcrumb] > [data-part=text]");
 }
 
 /// <summary>A <c>TbStepper</c>, found by its name.</summary>

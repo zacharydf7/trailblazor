@@ -1,0 +1,67 @@
+<TbStack Gap="2">
+    <TbBreadcrumbs AriaLabel="Folder trail">
+        @for (var i = 0; i < _path.Count; i++)
+        {
+            var depth = i;
+            if (depth == _path.Count - 1)
+            {
+                <TbBreadcrumb @key="depth" Current>@_path[depth]</TbBreadcrumb>
+            }
+            else
+            {
+                <TbBreadcrumb @key="depth" OnClick="() => GoUpTo(depth)">@_path[depth]</TbBreadcrumb>
+            }
+        }
+    </TbBreadcrumbs>
+
+    @* The step or folder clicked goes away as the trail changes, so focus moves to the folder's heading. *@
+    <h3 @ref="_heading" tabindex="-1">@_path[^1]</h3>
+    @if (Folders.TryGetValue(_path[^1], out var inside))
+    {
+        <TbList aria-label="Folders" Dividers>
+            @foreach (var folder in inside)
+            {
+                <TbListItem @key="folder" OnClick="() => Open(folder)">@folder</TbListItem>
+            }
+        </TbList>
+    }
+    else
+    {
+        <TbEmptyState Compact HeadingLevel="4" Title="This folder is empty" />
+    }
+</TbStack>
+
+@code {
+    private static readonly Dictionary<string, string[]> Folders = new()
+    {
+        ["Files"] = ["Parks", "Maps"],
+        ["Parks"] = ["North", "South"],
+        ["North"] = ["Pine Hollow"],
+        ["Maps"] = ["Topographic"],
+    };
+
+    private readonly List<string> _path = ["Files", "Parks", "North"];
+    private ElementReference _heading;
+    private bool _moved;
+
+    private void GoUpTo(int depth)
+    {
+        _path.RemoveRange(depth + 1, _path.Count - depth - 1);
+        _moved = true;
+    }
+
+    private void Open(string folder)
+    {
+        _path.Add(folder);
+        _moved = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_moved)
+        {
+            _moved = false;
+            await _heading.FocusAsync();
+        }
+    }
+}

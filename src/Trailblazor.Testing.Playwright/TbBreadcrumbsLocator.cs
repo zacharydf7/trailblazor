@@ -6,9 +6,9 @@ namespace Trailblazor.Testing.Playwright;
 /// <summary>A <c>TbBreadcrumbs</c> trail, found by its name.</summary>
 public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
 {
-    // Each item holds its separator, then its link or its text.
-    private const string Labels =
-        "[data-part=breadcrumb] > [data-part=link], [data-part=breadcrumb] > [data-part=text]";
+    // Each item holds its separator, then its link, its button or its text.
+    private const string Labels = "[data-part=breadcrumb] > [data-part=link], "
+        + "[data-part=breadcrumb] > [data-part=button], [data-part=breadcrumb] > [data-part=text]";
 
     /// <summary>The trail's navigation landmark.</summary>
     public ILocator Element => Scope.ByRole(scope, AriaRole.Navigation, name).And(scope.Locator(".tb-breadcrumbs"));
@@ -29,8 +29,11 @@ public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
         return await current.CountAsync() == 0 ? null : (await current.TextContentAsync())?.Trim();
     }
 
-    /// <summary>Follows the link of the item with this text, as clicking it does. A step folded into the "…" button
-    /// is chosen from its menu. It throws for an item without a link.</summary>
+    /// <summary>Clicks the item with this text, which follows its link or runs its <c>OnClick</c>, as
+    /// <c>TbLinkLocator.ClickAsync</c> does: once the page is interactive, and then it waits until the app has run its
+    /// <c>OnClick</c> or the page the link goes to has replaced this one. On a static page it follows a link without
+    /// the wait and throws for an item with only <c>OnClick</c>, which does nothing there. A step folded into the "…"
+    /// button is chosen from its menu. It throws for a plain-text item.</summary>
     public async Task FollowAsync(string item)
     {
         await Element.WaitForAsync();
@@ -49,11 +52,12 @@ public sealed class TbBreadcrumbsLocator(ILocator scope, string? name)
                 ? $"The breadcrumb trail has no item that reads \"{item}\"." : $"{count} items read \"{item}\".");
         }
 
-        if (await label.GetAttributeAsync("data-part") != "link")
+        if (await label.GetAttributeAsync("data-part") == "text")
         {
-            throw new InvalidOperationException($"\"{item}\" isn't a link; only an item with an Href is.");
+            throw new InvalidOperationException(
+                $"\"{item}\" is plain text; only an item with an Href or an OnClick can be followed.");
         }
 
-        await label.ClickAsync();
+        await new TbLinkLocator(Element, label).ClickAsync();
     }
 }

@@ -171,6 +171,25 @@ public class TelemetryNameTests : BunitContext
     }
 
     [Fact]
+    public async Task Breadcrumbs_ShouldCountEachClickItemUsedOnce_WhenItShowsOrIsFolded()
+    {
+        var cut = Render<TbBreadcrumbs>(parameters =>
+        {
+            parameters.Add(trail => trail.TelemetryName, "folder-trail").Add(trail => trail.MaxItems, 3);
+            foreach (var folder in new[] { "Files", "Parks", "North", "Pine Hollow" })
+            {
+                parameters.AddChildContent<TbBreadcrumb>(item => item.Add(crumb => crumb.OnClick, () => { })
+                    .AddChildContent(folder));
+            }
+        });
+
+        await cut.Tb().Breadcrumbs().FollowAsync("Files");
+        await cut.Tb().Breadcrumbs().FollowAsync("Parks");
+
+        Assert.Equal([("folder-trail", "TbBreadcrumbs", null), ("folder-trail", "TbBreadcrumbs", null)], Uses());
+    }
+
+    [Fact]
     public async Task Menu_ShouldCountItsOpensAndItsItemsChosen_WhenTheyHaveTelemetryNames()
     {
         var cut = Render<TbMenu>(parameters => parameters.Add(menu => menu.Label, "Actions")

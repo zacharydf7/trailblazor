@@ -63,6 +63,44 @@ public class BreadcrumbsTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Breadcrumbs_ShouldRunAClickItemWithTheKeyboard_WhenItHasNoAddress(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/breadcrumbs");
+        var trail = page.Tb().Breadcrumbs("Folder trail");
+        var folders = page.GetByRole(AriaRole.List, new() { Name = "Folders" });
+        Assert.Equal(["Files", "Parks", "North"], await trail.ItemsAsync());
+
+        await trail.Element.GetByRole(AriaRole.Button, new() { Name = "Parks" }).FocusAsync();
+        await page.Keyboard.PressAsync("Space");
+        await Expect(folders).ToContainTextAsync(new Regex("North.*South", RegexOptions.Singleline));
+        await Expect(Heading(page, "Parks")).ToBeFocusedAsync();
+        await folders.GetByText("South").ClickAsync();
+        await Expect(Heading(page, "South")).ToBeFocusedAsync();
+        await trail.Element.GetByRole(AriaRole.Button, new() { Name = "Files" }).FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(folders).ToContainTextAsync(new Regex("Parks.*Maps", RegexOptions.Singleline));
+        await Expect(Heading(page, "Files")).ToBeFocusedAsync();
+        Assert.Equal(["Files"], await trail.ItemsAsync());
+
+        static ILocator Heading(IPage page, string folder) =>
+            page.GetByRole(AriaRole.Heading, new() { Name = folder, Exact = true, Level = 3 });
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helper_ShouldRunAClickItem_WhenItHasNoAddress(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/breadcrumbs");
+        var trail = page.Tb().Breadcrumbs("Folder trail");
+
+        await trail.FollowAsync("Parks");
+
+        await Expect(page.GetByRole(AriaRole.List, new() { Name = "Folders" })).ToContainTextAsync("South");
+        Assert.Equal(["Files", "Parks"], await trail.ItemsAsync());
+        Assert.Equal("Parks", await trail.CurrentAsync());
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldWaitForTheTrailAndTimeOut_WhenNoTrailHasTheName(string browser)
     {
         var page = await OpenAsync(browser, "/examples/breadcrumbs");

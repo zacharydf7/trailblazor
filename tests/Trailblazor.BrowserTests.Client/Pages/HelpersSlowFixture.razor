@@ -43,6 +43,10 @@
     <TbFileUpload Label="Slow map" Value="_map" ValueChanged="MapAsync" />
     <TbAutocomplete TValue="string" Label="Slow town" Items="Towns" OnTextChanged="TownAsync" Clearable />
     <TbLink OnClick="@(() => SlowlyAsync("guide copied"))">Copy guide</TbLink>
+    <TbBreadcrumbs AriaLabel="Slow trail">
+        <TbBreadcrumb OnClick="@(() => SlowlyAsync("trail up"))">Files</TbBreadcrumb>
+        <TbBreadcrumb Current>Maps</TbBreadcrumb>
+    </TbBreadcrumbs>
     <TbHotkey Keys="Alt+K" OnPress="@(() => SlowlyAsync("hotkey pressed"))" />
     @* The page's hotkey comes first, but the section's wins while focus is in the section. *@
     <TbHotkey Keys="Alt+J" OnPress="@(() => SlowlyAsync("page jump"))" />

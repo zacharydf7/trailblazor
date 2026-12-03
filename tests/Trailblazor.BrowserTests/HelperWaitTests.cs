@@ -685,6 +685,7 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
             () => tb.Autocomplete("Slow town").TypeAsync("Ashland"),
             () => tb.Autocomplete("Slow town").ClearAsync(),
             () => tb.Link("Copy guide").ClickAsync(),
+            () => tb.Breadcrumbs("Slow trail").FollowAsync("Files"),
             () => tb.Hotkey("Alt+K").PressAsync(),
             async () =>
             {
@@ -709,7 +710,7 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
             "step gear", "slide 0", "hike 2026-05-02", "map ridge.gpx",
             "paced 40", "town Be", "town Ashland", "climb 20-60",
             "town Ashland", "town Bend", "town ", "town Ashland", "town ",
-            "guide copied", "hotkey pressed", "section jump", "point Lake 4", "vowels hidden True",
+            "guide copied", "trail up", "hotkey pressed", "section jump", "point Lake 4", "vowels hidden True",
             "vowels hidden False", "chart view 5-15", "chart view 8-18", "chart view -"], seen);
     }
 

@@ -20587,6 +20587,8 @@ public static class ExampleCatalog
             [
                 "Use it on pages nested a few levels deep, such as a project's settings, so people can go back up to "
                     + "any level above.",
+                "Use it with `OnClick` for a trail inside a component, such as the folder trail above a file list, "
+                    + "where each step changes what the component shows rather than the page.",
             ],
             WhenNotToUse =
             [
@@ -20606,6 +20608,11 @@ public static class ExampleCatalog
                     + "`AriaLabel` names the trail, \"Breadcrumb\" unless set; when a page has more than one trail, give "
                     + "each its own name.",
                     typeof(BreadcrumbsTextExample)),
+                new("click", "Clicks inside a component", "An item with `OnClick` and no `Href` is a button that runs "
+                    + "it, for a trail inside a component rather than between pages, such as the folder trail above a "
+                    + "file list. It looks like a link, and a click counts as a use in the trail's telemetry, as "
+                    + "following a link does. An item with both is a link that also runs `OnClick`.",
+                    typeof(BreadcrumbsClickExample)),
                 new("separator", "Separator and icons", "`Separator` changes what goes between the items, a chevron "
                     + "unless set; screen readers skip it. An item can hold an icon beside its text.",
                     typeof(BreadcrumbsSeparatorExample)),
@@ -20622,25 +20629,28 @@ public static class ExampleCatalog
                     <Separator>…</Separator>
                     <ChildContent>
                         <TbBreadcrumb Href="…">…</TbBreadcrumb>
+                        <TbBreadcrumb OnClick="…">…</TbBreadcrumb>
                         <TbBreadcrumb Current>…</TbBreadcrumb>
                     </ChildContent>
                 </TbBreadcrumbs>
                 """,
             Keyboard =
             [
-                new(["Tab"], "Moves between the links, each its own tab stop."),
-                new(["Enter"], "Follows the link."),
+                new(["Tab"], "Moves between the links and buttons, each its own tab stop."),
+                new(["Enter"], "Follows the link, or runs the button's `OnClick`."),
+                new(["Space"], "Runs the button's `OnClick`.") { When = "On an item with `OnClick` and no `Href`" },
                 new(["Enter", "Space", "Down"], "Opens the menu of folded steps, where the arrow keys move between "
-                    + "them, Enter follows one and Escape closes it.") { When = "On the \"…\" button" },
+                    + "them, Enter chooses one and Escape closes it.") { When = "On the \"…\" button" },
                 new(["Up"], "Opens the menu on its last folded step.") { When = "On the \"…\" button" },
             ],
             Labeling =
             [
                 "A `navigation` landmark named by `AriaLabel` (\"Breadcrumb\" by default), holding a list with one "
                     + "item for each step.",
-                "Each link is named by its text.",
+                "Each link or button is named by its text.",
                 "The \"…\" button of a folded trail is named \"More steps\", or `MoreLabel`, and each folded step in "
-                    + "its menu by its text; a folded step without an address is listed but disabled.",
+                    + "its menu by its text; a folded step with neither an address nor `OnClick` is listed but "
+                    + "disabled.",
             ],
             Announcements =
             [
@@ -20656,6 +20666,8 @@ public static class ExampleCatalog
             AppDuties =
             [
                 "Mark the page people are on with `Current`, on the last item when the trail ends at it.",
+                "With `OnClick`, move focus when a click changes what shows, such as to the heading of the folder it "
+                    + "opened: the clicked item becomes the current one, which isn't a button, so it loses focus.",
             ],
             Modes = new(ModeSupport.Full, ModeSupport.Full),
             BeforeInteractive =
@@ -20663,7 +20675,8 @@ public static class ExampleCatalog
                 "It renders as plain HTML, and its links already work. A trail with `MaxItems` arrives folded, and "
                     + "its \"…\" button already opens its menu and the links in it work. Until the page is "
                     + "interactive, the menu shows at the corner of the window rather than beside the button, and the "
-                    + "arrow keys don't move through it.",
+                    + "arrow keys don't move through it. An item with `OnClick` and no `Href` does nothing until "
+                    + "then, and one with both follows its link without running `OnClick`.",
             ],
             Target = new("navigation", "Breadcrumb"),
             Blocks = ["tb-breadcrumbs"],
@@ -20672,7 +20685,8 @@ public static class ExampleCatalog
                 new("breadcrumbs", "The trail's navigation landmark."),
                 new("breadcrumb", "One item in the trail."),
                 new("link", "An item's link."),
-                new("text", "An item without an address, shown as plain text."),
+                new("button", "An item with `OnClick` and no address, shown as a button that looks like a link."),
+                new("text", "An item with neither an address nor `OnClick`, shown as plain text."),
                 new("separator", "What goes before each item; the stylesheet hides the first item's."),
                 new("breadcrumb-fold", "The item holding the \"…\" button and its menu of folded steps."),
             ],
@@ -20682,16 +20696,16 @@ public static class ExampleCatalog
             [
                 "`page.Tb().Breadcrumbs()` in Playwright, or `cut.Tb().Breadcrumbs()` in bUnit, finds the only "
                     + "trail, or the one you name.",
-                "`FollowAsync(\"Guides\")` follows an item's link, or chooses a folded step from the \"…\" "
-                    + "button's menu.",
+                "`FollowAsync(\"Guides\")` follows an item's link or runs its `OnClick`, and in Playwright waits "
+                    + "until the app has run it, or chooses a folded step from the \"…\" button's menu.",
                 "`ItemsAsync()` or `Items` reads the text of each item that shows, leaving out folded steps, and "
                     + "`CurrentAsync()` or `Current` reads the item marked as the current page.",
             ],
             Telemetry =
             [
                 "With a `TelemetryName`, such as `\"project-breadcrumbs\"`, it counts `trailblazor.control.shown` as "
-                    + "it first renders and `trailblazor.control.used` for each link followed. Which link was followed "
-                    + "is never recorded.",
+                    + "it first renders and `trailblazor.control.used` for each link followed or button clicked. Which "
+                    + "item was used is never recorded.",
             ],
         },
         new("stepper", "Stepper", ExampleCategory.Navigation,

@@ -2954,7 +2954,7 @@ public class TrailblazorMarkupTests : BunitContext
         Assert.Equal("Trails", trail.Current);
         Assert.EndsWith("/projects", Services.GetRequiredService<NavigationManager>().Uri);
         var plain = await Assert.ThrowsAsync<InvalidOperationException>(() => trail.FollowAsync("Trails"));
-        Assert.Contains("isn't a link", plain.Message);
+        Assert.Contains("is plain text", plain.Message);
     }
 
     [Fact]

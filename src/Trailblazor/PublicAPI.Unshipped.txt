@@ -10204,3 +10204,5 @@ override Trailblazor.TbDurationField<TValue>.OnParametersSet() -> void
 static Trailblazor.DurationFieldLabels.operator !=(Trailblazor.DurationFieldLabels? left, Trailblazor.DurationFieldLabels? right) -> bool
 static Trailblazor.DurationFieldLabels.operator ==(Trailblazor.DurationFieldLabels? left, Trailblazor.DurationFieldLabels? right) -> bool
 ~override Trailblazor.TbDurationField<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+Trailblazor.TbBreadcrumb.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs!>
+Trailblazor.TbBreadcrumb.OnClick.set -> void

@@ -12,7 +12,8 @@
             <TbMenu AriaLabel="@Trail.More" Icon="BuiltInIcons.More" Size="Size.Small" Class="tb-breadcrumbs__fold">
                 @foreach (var step in folded)
                 {
-                    <TbMenuItem Href="@step.Href" Disabled="@(step.Href is null)" OnClick="Trail.Followed">
+                    <TbMenuItem Href="@step.Href" Disabled="@(step.Href is null && !step.OnClick.HasDelegate)"
+                                OnClick="step.ClickedAsync">
                         @step.ChildContent
                     </TbMenuItem>
                 }
@@ -25,14 +26,20 @@ else
     <li @attributes="AdditionalAttributes" data-part="breadcrumb" style="@Style"
         class="@ClassNames.Join("tb-breadcrumbs__item", Current ? "tb-breadcrumbs__item--current" : null, Class)">
         @SeparatorMark
-        @if (Href is null)
+        @if (Href is not null)
         {
-            <span aria-current="@CurrentAttribute" data-part="text" class="tb-breadcrumbs__text">@ChildContent</span>
+            <TbLink Href="@Href" OnClick="ClickedAsync" aria-current="@CurrentAttribute" data-part="link"
+                    Class="tb-breadcrumbs__link">@ChildContent</TbLink>
+        }
+        else if (OnClick.HasDelegate)
+        {
+            @* Without an address, the link is a button. *@
+            <TbLink OnClick="ClickedAsync" aria-current="@CurrentAttribute" data-part="button"
+                    Class="tb-breadcrumbs__link">@ChildContent</TbLink>
         }
         else
         {
-            <TbLink Href="@Href" OnClick="Trail.Followed" aria-current="@CurrentAttribute" data-part="link"
-                    Class="tb-breadcrumbs__link">@ChildContent</TbLink>
+            <span aria-current="@CurrentAttribute" data-part="text" class="tb-breadcrumbs__text">@ChildContent</span>
         }
     </li>
 }
@@ -44,10 +51,15 @@ else
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    /// <summary>The address of the page. Without one, the item is plain text, as for a section with no page of its
-    /// own.</summary>
+    /// <summary>The address of the page. With neither this nor an <see cref="OnClick"/>, the item is plain text, as for
+    /// a section with no page of its own.</summary>
     [Parameter]
     public string? Href { get; set; }
+
+    /// <summary>Raised when the item is clicked, or chosen with the keyboard. Without an <see cref="Href"/>, the item is
+    /// a button that runs it, for a trail inside a component, such as the folder trail above a file list.</summary>
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClick { get; set; }
 
     /// <summary>Marks the item as the page people are on, which screen readers hear as "current page". Set it on
     /// the last item when the trail ends at the current page.</summary>
@@ -71,6 +83,13 @@ else
             @Trail.Separator
         }
     </span>;
+
+    // Following a link and clicking a button both count as a use of the trail.
+    internal Task ClickedAsync(MouseEventArgs args)
+    {
+        Trail!.Followed();
+        return OnClick.InvokeAsync(args);
+    }
 
     /// <inheritdoc />
     protected override void OnInitialized()

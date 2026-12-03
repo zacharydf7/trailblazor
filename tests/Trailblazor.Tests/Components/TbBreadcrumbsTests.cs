@@ -267,6 +267,69 @@ public class TbBreadcrumbsTests : BunitContext
         }
     }
 
+    private IRenderedComponent<TbBreadcrumbs> RenderFolderTrail(List<string> opened, int? maxItems = null) =>
+        Render<TbBreadcrumbs>(parameters =>
+        {
+            parameters.Add(trail => trail.MaxItems, maxItems);
+            foreach (var folder in new[] { "Files", "Parks", "North" })
+            {
+                parameters.AddChildContent<TbBreadcrumb>(item => item
+                    .Add(crumb => crumb.OnClick, () => opened.Add(folder)).AddChildContent(folder));
+            }
+
+            parameters.AddChildContent<TbBreadcrumb>(item => item.Add(crumb => crumb.Current, true)
+                .Add(crumb => crumb.OnClick, () => opened.Add("Pine Hollow")).AddChildContent("Pine Hollow"));
+        });
+
+    [Fact]
+    public async Task OnClick_ShouldRenderAButtonThatRunsTheClick_WhenTheItemHasNoAddress()
+    {
+        var opened = new List<string>();
+        var cut = RenderFolderTrail(opened);
+        var trail = cut.Tb().Breadcrumbs();
+
+        await trail.FollowAsync("Parks");
+        await trail.FollowAsync("Pine Hollow");
+
+        var buttons = cut.FindAll("[data-part=breadcrumb] > button");
+        Assert.Equal(["Files", "Parks", "North", "Pine Hollow"], trail.Items);
+        Assert.All(buttons, button => Assert.Equal(("button", "button"),
+            (button.GetAttribute("type"), button.GetAttribute("data-part"))));
+        Assert.All(buttons, button => Assert.Contains("tb-breadcrumbs__link", button.ClassList));
+        Assert.Equal([null, null, null, "page"], buttons.Select(button => button.GetAttribute("aria-current")));
+        Assert.Equal("Pine Hollow", trail.Current);
+        Assert.Equal(["Parks", "Pine Hollow"], opened);
+        Assert.Empty(cut.FindAll("a"));
+    }
+
+    [Fact]
+    public async Task OnClick_ShouldRunFromTheFoldedMenu_WhenTheItemIsFolded()
+    {
+        var opened = new List<string>();
+        var cut = RenderFolderTrail(opened, maxItems: 3);
+
+        var folded = cut.FindAll("[data-part=breadcrumb-fold] [role=menuitem]");
+        await cut.Tb().Breadcrumbs().FollowAsync("Parks");
+
+        Assert.Equal(["Parks", "North"], folded.Select(item => item.TextContent.Trim()));
+        Assert.All(folded, item => Assert.Null(item.GetAttribute("aria-disabled")));
+        Assert.Equal(["Parks"], opened);
+    }
+
+    [Fact]
+    public async Task OnClick_ShouldRunAndFollowTheLink_WhenTheItemAlsoHasAnAddress()
+    {
+        var clicks = 0;
+        var cut = Render<TbBreadcrumbs>(parameters => parameters.AddChildContent<TbBreadcrumb>(item => item
+            .Add(crumb => crumb.Href, "/trails").Add(crumb => crumb.OnClick, () => clicks++).AddChildContent("Trails")));
+
+        await cut.Tb().Breadcrumbs().FollowAsync("Trails");
+
+        Assert.Equal("link", cut.Find("a").GetAttribute("data-part"));
+        Assert.Equal(1, clicks);
+        Assert.Equal("http://localhost/trails", Services.GetRequiredService<NavigationManager>().Uri);
+    }
+
     [Fact]
     public void MaxItems_ShouldThrow_WhenBelowThree()
     {
