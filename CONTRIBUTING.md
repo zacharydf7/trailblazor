@@ -534,9 +534,14 @@ of the others it uses, since some read each other's internals. Before tagging, m
 `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt` and the analyzer's `AnalyzerReleases.Unshipped.md` entries into
 `AnalyzerReleases.Shipped.md` under the new version, and put the CHANGELOG's Unreleased lists under it too. Tag a
 commit on main whose CI run passed, since the Release workflow runs no tests. Pushing a tag such as `v1.2.3` runs the
-Release workflow: it packs each package with package validation, uploads the packages and their symbol packages
-as an artifact of the run, and publishes them to nuget.org with the `NUGET_API_KEY` secret. Starting the workflow by
-hand packs them only, as a dry run.
+Release workflow: it packs each package with package validation and uploads the packages and their symbol packages
+as an artifact of the run. Its publish job then signs in to nuget.org through trusted publishing and pushes them, so no
+API key is stored. That job runs in the `release` environment, which holds the nuget.org user name in its `NUGET_USER`
+secret. nuget.org's trusted publishing policy names the repository, `release.yml` and that environment. Starting the
+workflow by hand packs the packages only, as a dry run.
+
+The packages link to trailblazor.dev, not to the repository. Their symbols embed the sources instead of using Source
+Link, which would point debuggers at the repository, so debugging into a package still shows its code.
 
 From 1.0, package validation also compares each package with the last stable release of the same major version,
 which the workflow finds from the `v*` tags and sets as `PackageValidationBaselineVersion`, so a break to shipped API

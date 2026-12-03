@@ -13,8 +13,6 @@
     <Copyright>Copyright (c) 2026 Zachary Fry</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://trailblazor.dev/</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/zacharydf7/trailblazor</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
     <MinVerTagPrefix>v</MinVerTagPrefix>
     <PackageIcon>icon.png</PackageIcon>
   </PropertyGroup>
@@ -38,6 +36,9 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- The symbols carry the sources themselves rather than links to the repository, which won't stay public. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EmbedAllSources>true</EmbedAllSources>
     <EnablePackageValidation>true</EnablePackageValidation>
     <!-- What ships, built in CI, maps its source paths, so they don't depend on the runner; tests keep their real
          paths. It's set here for the packages under src, by folder, since the compiler's targets read it before a
