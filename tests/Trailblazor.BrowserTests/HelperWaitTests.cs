@@ -640,6 +640,65 @@ public class HelperWaitTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow(
+        string browser)
+    {
+        var page = await OpenAsync(browser, "/slow-callbacks");
+        var tb = page.Tb();
+        var slow = page.GetByTestId("slow");
+        var seen = new List<string?>();
+
+        async Task SaveNameAsync()
+        {
+            await tb.InPlaceEditor("Slow name").EditAsync();
+            await page.Keyboard.TypeAsync("Ridge");
+            await tb.InPlaceEditor("Slow name").SaveAsync();
+        }
+
+        async Task MentionAsync()
+        {
+            await tb.MentionInput("Slow comment").TypeAsync("Hi @an");
+            await tb.MentionInput("Slow comment").ChooseAsync("Ana Lopez");
+        }
+
+        // Each read follows its helper at once, with no wait of the test's own.
+        foreach (var act in new Func<Task>[]
+        {
+            SaveNameAsync,
+            () => tb.QueryBuilder("Slow search").AddConditionAsync(),
+            () => tb.QueryBuilder("Slow search").RemoveConditionAsync(1),
+            async () =>
+            {
+                await tb.Button("Take the tour").ClickAsync();
+                await tb.Tour().NextAsync();
+            },
+            () => tb.Tour().BackAsync(),
+            async () =>
+            {
+                await tb.Tour().NextAsync();
+                await tb.Tour().NextAsync();
+            },
+            async () =>
+            {
+                await tb.Button("Show photos").ClickAsync();
+                await tb.Lightbox("Slow photos").NextAsync();
+            },
+            async () =>
+            {
+                await tb.Lightbox("Slow photos").CloseAsync();
+                await MentionAsync();
+            },
+        })
+        {
+            await act();
+            seen.Add(await slow.TextContentAsync());
+        }
+
+        Assert.Equal(["name Ridge", "query 1", "query 0", "step 1", "step 0", "tour Completed", "photo 1",
+            "mentions 1"], seen);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenTheirButtonOrFieldIsSlow(string browser)
     {
         var page = await OpenAsync(browser, "/helpers-slow");

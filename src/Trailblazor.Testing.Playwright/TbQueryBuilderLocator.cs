@@ -4,7 +4,8 @@ namespace Trailblazor.Testing.Playwright;
 
 /// <summary>A <c>TbQueryBuilder</c>, found by its <c>Label</c>. A group is named by its path of group numbers from
 /// the outer group, so no numbers is the outer group itself and <c>2, 1</c> is the first group inside the outer
-/// group's second group. Each change waits until the app has drawn it.</summary>
+/// group's second group. Each change waits until the app has drawn it, and the add and remove methods and
+/// <see cref="NotAsync"/> also wait for the app's <c>ValueChanged</c> to finish.</summary>
 public sealed class TbQueryBuilderLocator(ILocator scope, string? label)
 {
     private ILocator Root => Scope.ByRole(scope, AriaRole.Group, label).And(scope.Locator("[data-part=query-builder]"));
@@ -21,7 +22,7 @@ public sealed class TbQueryBuilderLocator(ILocator scope, string? label)
     {
         var conditions = Conditions(group);
         var count = await conditions.CountAsync();
-        await GroupOf(group).Locator(":scope > [data-part=group-actions] [data-part=add-condition]").ClickAsync();
+        await ClickAsync(GroupOf(group).Locator(":scope > [data-part=group-actions] [data-part=add-condition]"));
         await Assertions.Expect(conditions).ToHaveCountAsync(count + 1);
     }
 
@@ -30,7 +31,7 @@ public sealed class TbQueryBuilderLocator(ILocator scope, string? label)
     {
         var groups = Groups(group);
         var count = await groups.CountAsync();
-        await GroupOf(group).Locator(":scope > [data-part=group-actions] [data-part=add-group]").ClickAsync();
+        await ClickAsync(GroupOf(group).Locator(":scope > [data-part=group-actions] [data-part=add-group]"));
         await Assertions.Expect(groups).ToHaveCountAsync(count + 1);
     }
 
@@ -38,7 +39,7 @@ public sealed class TbQueryBuilderLocator(ILocator scope, string? label)
     public async Task RemoveConditionAsync(int number, params int[] group)
     {
         var count = await Conditions(group).CountAsync();
-        await ConditionOf(number, group).Locator("[data-part=remove-condition]").ClickAsync();
+        await ClickAsync(ConditionOf(number, group).Locator("[data-part=remove-condition]"));
         await Assertions.Expect(Conditions(group)).ToHaveCountAsync(count - 1);
     }
 
@@ -49,7 +50,7 @@ public sealed class TbQueryBuilderLocator(ILocator scope, string? label)
         ArgumentOutOfRangeException.ThrowIfZero(group.Length, nameof(group));
         var siblings = Groups(group[..^1]);
         var count = await siblings.CountAsync();
-        await GroupOf(group).Locator(":scope > [data-part=group-header] [data-part=remove-group]").ClickAsync();
+        await ClickAsync(GroupOf(group).Locator(":scope > [data-part=group-header] [data-part=remove-group]"));
         await Assertions.Expect(siblings).ToHaveCountAsync(count - 1);
     }
 
@@ -69,11 +70,18 @@ public sealed class TbQueryBuilderLocator(ILocator scope, string? label)
         var pressed = not ? "true" : "false";
         if (await button.GetAttributeAsync("aria-pressed") != pressed)
         {
-            await button.ClickAsync();
+            await ClickAsync(button);
         }
 
         await Assertions.Expect(button).ToHaveAttributeAsync("aria-pressed", pressed);
     }
+
+    // Waits until the app's ValueChanged has finished, which the builder counts.
+    private Task ClickAsync(ILocator button) => Commit.WaitAsync(Root, async () =>
+    {
+        await button.ClickAsync();
+        return true;
+    });
 
     private ILocator Conditions(int[] group) =>
         GroupOf(group).Locator(":scope > [data-part=conditions] > li > [data-part=condition]");

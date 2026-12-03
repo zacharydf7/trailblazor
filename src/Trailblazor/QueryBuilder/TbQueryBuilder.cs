@@ -13,6 +13,8 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     private Group _root = new();
     private QueryGroup? _valueFromParent;
     private QueryGroup? _raised;
+    // The changes whose handlers have finished, shown as data-commits.
+    private int _commits;
     // What takes focus next: the condition or group just added, or the Add condition button of a group that lost one.
     private object? _added;
     private Group? _focusAfterRemove;
@@ -147,7 +149,15 @@ public sealed partial class TbQueryBuilder : TbComponentBase
     {
         Telemetry.Used(TelemetryName, action);
         _raised = QueryOf(_root);
-        await ValueChanged.InvokeAsync(_raised);
+        // Counted in finally, after the app's callback, since the builder shows the change before it runs.
+        try
+        {
+            await ValueChanged.InvokeAsync(_raised);
+        }
+        finally
+        {
+            _commits++;
+        }
     }
 
     private Condition NewCondition() => new() { Field = Fields[0], Operator = OperatorsOf(Fields[0])[0] };

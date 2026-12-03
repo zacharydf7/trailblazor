@@ -40,6 +40,10 @@ Familiar apps: mentioning someone with @ in GitHub, Slack or Google Docs comment
 - [x] In forced colors, the suggestions have a border on every side, and the active one keeps its outline. `MentionInputTests.Suggestions_ShouldKeepTheirBorderAndTheActiveOutline_WhenColorsAreForced`
 - [x] The list fades in, and in Chrome and Edge fades out, inert and hidden from screen readers, once closed; with reduced motion it opens and closes at once. `trailblazor.css`
 
+## Testing helpers
+
+- [x] The input counts each change of its text in `data-text-commits` once the app's `ValueChanged` and `MentionsChanged` have finished, and Playwright's `TypeAsync` and `ChooseAsync` wait for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`
+
 ## Telemetry
 
 - [x] With a `TelemetryName`, typed text, mentions chosen included, counts one `change` when focus leaves the field, not one for each key. `TelemetryUseContractTests.TelemetryName_ShouldCountAUse_WhenAUserDrivesTheComponent`, `FieldTelemetryTests.MentionInput_ShouldCountTheTypingOnce_WhenTheUserLeavesIt`

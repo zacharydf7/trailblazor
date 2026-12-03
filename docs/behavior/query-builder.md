@@ -38,6 +38,10 @@ Familiar apps: Jira's advanced search builder, Notion's and Airtable's filter gr
 - [x] Removing a group moves focus to its parent group's Add condition button. `TbQueryBuilderTests.Remove_ShouldTakeOutTheConditionOrGroupAndFocusItsGroupsAddButton_WhenClicked`
 - [x] In forced colors, each condition's fields keep their borders. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`
 
+## Testing helpers
+
+- [x] The builder counts each change in `data-commits` once the app's `ValueChanged` has finished, and Playwright's helpers that add and remove conditions and groups, and `NotAsync`, wait for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`
+
 ## Not applicable
 
 - Dragging conditions between groups: a condition is quick to remove and add again, and the keyboard reaches every button.

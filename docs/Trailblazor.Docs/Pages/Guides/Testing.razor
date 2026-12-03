@@ -1644,7 +1644,7 @@
                             dialog opens, as the helpers do. The helpers that press a component's own
                             button wait this way too: an alert's or banner's close, an insert divider, a popconfirm's
                             buttons, a viewport's zoom buttons, a toolbar button, a toggle item, a carousel's Next and
-                            Previous, and a signature pad's Undo and Clear.
+                            Previous, a lightbox's Next and Previous, and a signature pad's Undo and Clear.
                         </td>
                     </tr>
                     <tr>
@@ -1652,10 +1652,10 @@
                         <td>
                             <code>data-commits</code> to change on the field's root, tab list, sortable list, data grid,
                             pagination, menu, tree, toaster, chip, list item, accordion item's header, nav group's
-                            button, stepper, carousel's picker, hotkey's marker or in-place editor; it counts the
-                            changes the app has
-                            answered. An app that changes a component's <code>@@key</code> replaces it, and the new
-                            component counts from 0 again, so the count can look unchanged after the app has answered.
+                            button, stepper, carousel's picker, hotkey's marker, in-place editor or query builder; it
+                            counts the changes the app has answered. An app that changes a component's <code>@@key</code>
+                            replaces it, and the new component counts from 0 again, so the count can look unchanged
+                            after the app has answered.
                             Also end the wait when the old element leaves the page or a dialog opens; the helpers stop
                             on whichever comes first. The field helpers wait this way, the select, autocomplete, list box
                             and transfer list ones included, so when a choice makes the app re-key the field, the helper
@@ -1673,7 +1673,12 @@
                             slides once <code>ActiveIndexChanged</code> has run, a hotkey's marker counts its
                             presses once <code>OnPress</code> has run, and an in-place editor counts each save and
                             cancel it handles, refused and failed ones too, once <code>OnSave</code> and
-                            <code>ValueChanged</code> have run.
+                            <code>ValueChanged</code> have run. A query builder counts each change once
+                            <code>ValueChanged</code> has run. A mention input counts each change of its text in
+                            <code>data-text-commits</code> on its input, once <code>ValueChanged</code> and
+                            <code>MentionsChanged</code> have run, and a tour counts each step and end in
+                            <code>data-tour-commits</code> on a hidden span beside it, which stays while the tour is
+                            closed.
                         </td>
                     </tr>
                     <tr>

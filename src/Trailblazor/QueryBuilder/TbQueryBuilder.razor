@@ -2,6 +2,7 @@
 @inherits TbComponentBase
 
 <div @attributes="AdditionalAttributes" role="group" aria-label="@Label" data-part="query-builder" style="@Style"
+     data-commits="@(RendererInfo.IsInteractive ? _commits : null)"
      class="@ClassNames.Join("tb-query-builder", Class)">
     @GroupContent(_root, null, 1, 0)
 </div>

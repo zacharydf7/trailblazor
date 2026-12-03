@@ -154,6 +154,10 @@ they run by version. The docs site's Upgrading page is built from both.
 
 ### Markup and behavior
 
+#### 2026-12-03
+
+- Three components render a count of the changes whose app handlers have finished, for tests to wait on: `TbQueryBuilder` has `data-commits` on its root, as fields do; `TbMentionInput`'s input has `data-text-commits`; and `TbTour` renders a hidden `<span data-tour-commits>` where it sits, which stays while the tour is closed. In `Trailblazor.Testing.Playwright`, these helpers now return once the app's callback has finished, where they used to return as soon as the change showed: the query builder's add and remove methods and `NotAsync`, the tour's `NextAsync`, `BackAsync` and `SkipAsync`, the lightbox's `NextAsync` and `PreviousAsync`, and the mention input's `TypeAsync` and `ChooseAsync` (#616).
+
 #### 2026-12-02
 
 - `Soft` and `Filled` tabs slide their pill to a newly selected tab (#903), as `Text` and `Outlined` tabs slide their line and a segmented radio group its fill. Where anchor positioning is supported, the list draws a copy of the pill's fill as its `::after`, painted with an inset `box-shadow` so axe still measures the tab's text against the tab's own fill. The selected tab takes its own background only once the copy lands, a pill list is `position: relative` with `isolation: isolate`, a pill's text color changes over `--tb-motion-duration-normal`, and a pill's hover shade still fades in but goes at once when the pointer leaves. Forced colors and browsers without anchor positioning keep the fill on the tab.

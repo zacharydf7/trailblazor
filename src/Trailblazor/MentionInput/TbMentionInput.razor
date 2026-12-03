@@ -48,9 +48,10 @@
         builder.AddAttribute(18, "aria-invalid", ShowsInvalid ? "true" : null);
         builder.AddAttribute(19, "aria-describedby", InputDescribedBy);
         builder.AddAttribute(20, "data-triggers", Triggers);
-        builder.AddAttribute(21, "class",
+        builder.AddAttribute(21, "data-text-commits", interactive ? _textCommits : null);
+        builder.AddAttribute(22, "class",
             ClassNames.Join("tb-field__input", "tb-mention-input__input", Classes?.Input));
-        builder.AddElementReferenceCapture(22, input => _input = input);
+        builder.AddElementReferenceCapture(23, input => _input = input);
         builder.CloseElement();
     };
 
@@ -67,6 +68,8 @@
     // The mentions chosen, and those last reported to the app: the chosen ones still in the text.
     private List<Mention> _chosen = [];
     private IReadOnlyList<Mention> _reported = [];
+    // The changes of text whose handlers, MentionsChanged included, have finished, shown as data-text-commits.
+    private int _textCommits;
 
     /// <summary>The characters that start a mention, such as <c>"@"</c>, or <c>"@#"</c> for people and tags. A trigger
     /// counts at the start of the text, after a space or line break, or after an opening bracket or quote. Defaults to
@@ -155,9 +158,17 @@
     // A mention whose text is gone is forgotten, so typing its text again later doesn't bring it back.
     private async Task OnTextAsync(ChangeEventArgs change)
     {
-        await SetTextAsync(change.Value as string, ValueEdit.Ongoing);
-        _chosen = Present();
-        await ReportMentionsAsync();
+        // Counted in finally, after the app's callbacks, since the field shows the text before they run.
+        try
+        {
+            await SetTextAsync(change.Value as string, ValueEdit.Ongoing);
+            _chosen = Present();
+            await ReportMentionsAsync();
+        }
+        finally
+        {
+            _textCommits++;
+        }
     }
 
     private async Task OnQueryAsync(string? trigger, string text, int number)

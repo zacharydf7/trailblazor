@@ -10,6 +10,11 @@
 @inject IServiceProvider Services
 @inject IOptions<TrailblazorOptions> Settings
 
+@* The steps and ends whose handlers have finished. It stays when the tour closes, for a test to wait on. *@
+@if (RendererInfo.IsInteractive)
+{
+    <span hidden data-tour-commits="@_commits"></span>
+}
 @if (Open && Shown is { } step)
 {
     @* The tour covers the page and takes its clicks, and the page behind it is inert until the tour ends; the shade
@@ -55,6 +60,7 @@
     private IJSObjectReference? _handle;
     private DotNetObjectReference<TourEvents>? _events;
     private int _current;
+    private int _commits;
     private int _stepGiven;
     private bool _wasOpen;
     private bool _starting;
@@ -132,25 +138,42 @@
         _wasOpen = Open;
     }
 
-    private async Task GoToAsync(int index)
+    private Task GoToAsync(int index)
     {
         _current = index;
-        await StepChanged.InvokeAsync(index);
+        return CountedAsync(() => StepChanged.InvokeAsync(index));
+    }
+
+    // Counts in finally, after the app's callbacks, since the tour shows the change before they run.
+    private async Task CountedAsync(Func<Task> callbacks)
+    {
+        try
+        {
+            await callbacks();
+        }
+        finally
+        {
+            _commits++;
+            StateHasChanged();
+        }
     }
 
     private Task NextAsync() => Last ? EndAsync(TourEnd.Completed) : GoToAsync(Current + 1);
 
-    private async Task EndAsync(TourEnd end)
+    private Task EndAsync(TourEnd end)
     {
         if (!Open)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         Open = false;
         Telemetry.Used(TelemetryName, end == TourEnd.Completed ? "complete" : "skip");
-        await OpenChanged.InvokeAsync(false);
-        await OnFinished.InvokeAsync(end);
+        return CountedAsync(async () =>
+        {
+            await OpenChanged.InvokeAsync(false);
+            await OnFinished.InvokeAsync(end);
+        });
     }
 
     /// <inheritdoc />

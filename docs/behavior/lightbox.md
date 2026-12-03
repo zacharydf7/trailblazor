@@ -29,6 +29,10 @@ Familiar apps: photo viewers in Google Photos, GitHub's image previews, online s
 - [x] Zooming back out while the image's area has focus keeps focus there, so the keys go on working. `LightboxTests.Lightbox_ShouldKeepFocusOnTheStage_WhenItsImageIsZoomedBackOut`
 - [x] In forced colors, the lightbox has a border on every side, which sets it off from the page. `ForcedColorsTests.Popup_ShouldHaveABorderOnEverySide_WhenColorsAreForced`
 
+## Testing helpers
+
+- [x] Playwright's `NextAsync` and `PreviousAsync` return once the app's `IndexChanged` has finished, which the buttons count in `data-clicks`. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`
+
 ## Telemetry
 
 - [x] With a `TelemetryName`, its previous, next, zoom, rotate and fit buttons, and a double click's zoom, count `show_previous`, `show_next`, `zoom`, `rotate` and `fit`. `TbLightboxTests.TelemetryName_ShouldCountEachButtonPressed_WhenGiven`, `TbLightboxTests.TelemetryName_ShouldCountADoubleClicksZoom_WhenGiven`

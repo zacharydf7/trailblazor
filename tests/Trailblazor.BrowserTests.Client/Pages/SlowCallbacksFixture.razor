@@ -1,0 +1,80 @@
+@page "/slow-callbacks"
+
+@* An in-place editor, a query builder, a tour, a lightbox and a mention input whose callbacks are slow, so each shows
+   the user's change well before the app's handler has finished. *@
+<TbStack Gap="3" Style="max-inline-size: 40rem">
+    <TbInPlaceEditor Label="Slow name" Value="@_name" ValueChanged="@((string? name) => NameAsync(name))">
+        <Editor>
+            <TbTextField TValue="string" @bind-Value="context.Draft" AriaLabel="Slow name" />
+        </Editor>
+    </TbInPlaceEditor>
+    <TbQueryBuilder Label="Slow search" Fields="Fields" Value="_query" ValueChanged="QueryAsync" />
+    <TbButton id="slow-tour-target" OnClick="() => _touring = true">Take the tour</TbButton>
+    <TbTour Steps="Steps" Open="_touring" OpenChanged="open => _touring = open" Step="_step" StepChanged="StepAsync"
+            OnFinished="FinishedAsync" />
+    <TbButton OnClick="() => _viewing = true">Show photos</TbButton>
+    <TbLightbox Title="Slow photos" Images="Photos" @bind-Open="_viewing" Index="_photo" IndexChanged="PhotoAsync" />
+    <TbMentionInput Label="Slow comment" Value="@_comment" ValueChanged="CommentAsync" Mentions="_mentions"
+                    MentionsChanged="MentionsAsync" Search="FindAsync" />
+    <output data-testid="slow">@_slow</output>
+</TbStack>
+
+@code {
+    private const string Photo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' "
+        + "height='30'%3E%3Crect width='40' height='30' fill='%234f7d5b'/%3E%3C/svg%3E";
+
+    private static readonly IReadOnlyList<QueryField> Fields = QueryField.For<Trail>();
+
+    private static readonly TourStep[] Steps =
+    [
+        new("#slow-tour-target", "Start here") { Body = "The first step." },
+        new("#slow-tour-target", "And again") { Body = "The last step." },
+    ];
+
+    private static readonly LightboxImage[] Photos = [new(Photo, "The ridge"), new(Photo, "The lake")];
+
+    private static readonly MentionItem[] People = [new("Ana Lopez") { Id = "u1" }, new("Dan Ng") { Id = "u2" }];
+
+    private string? _name = "Pine Hollow";
+    private QueryGroup _query = new();
+    private bool _touring;
+    private int _step;
+    private bool _viewing;
+    private int _photo;
+    private string? _comment;
+    private IReadOnlyList<Mention>? _mentions;
+    private string _slow = "";
+
+    public sealed record Trail(string Name, double LengthKm);
+
+    private Task NameAsync(string? name) => SlowlyAsync($"name {name}", () => _name = name);
+
+    private Task QueryAsync(QueryGroup query) =>
+        SlowlyAsync($"query {query.Conditions.Count}", () => _query = query);
+
+    private Task StepAsync(int step) => SlowlyAsync($"step {step}", () => _step = step);
+
+    private Task FinishedAsync(TourEnd end) => SlowlyAsync($"tour {end}", () => _step = 0);
+
+    // The photo moves at once, as with @bind-Index, so the new image shows while the handler still runs.
+    private Task PhotoAsync(int photo)
+    {
+        _photo = photo;
+        return SlowlyAsync($"photo {photo}", () => { });
+    }
+
+    private Task CommentAsync(string? comment) => SlowlyAsync($"comment {comment}", () => _comment = comment);
+
+    private Task MentionsAsync(IReadOnlyList<Mention> mentions) =>
+        SlowlyAsync($"mentions {mentions.Count}", () => _mentions = mentions);
+
+    private static Task<IEnumerable<MentionItem>> FindAsync(MentionQuery query, CancellationToken cancellation) =>
+        Task.FromResult(People.Where(item => item.Text.Contains(query.Text, StringComparison.OrdinalIgnoreCase)));
+
+    private async Task SlowlyAsync(string what, Action apply)
+    {
+        await Task.Delay(1000);
+        _slow = what;
+        apply();
+    }
+}

@@ -22,15 +22,22 @@ public sealed class TbMentionInputLocator(ILocator scope, ILocator field) : TbFi
         return await Listbox.CountAsync() == 0 ? [] : await Listbox.EvaluateAsync<string[]>(Choices.OptionNames);
     }
 
-    /// <summary>Types this text, as a user does with the caret at its end. When it ends with a trigger and the start of
-    /// a mention, such as <c>"Thanks @an"</c>, this waits for the suggestions.</summary>
+    /// <summary>Types this text, as a user does with the caret at its end, and waits until the app's <c>ValueChanged</c>
+    /// and <c>MentionsChanged</c> have finished. When it ends with a trigger and the start of a mention, such as
+    /// <c>"Thanks @an"</c>, this waits for the suggestions too.</summary>
     public async Task TypeAsync(string text)
     {
         await FoundAsync();
         await Assertions.Expect(Input).ToHaveAttributeAsync("data-ready", "");
         var listbox = scope.Page.Locator($"[id='{await Input.GetAttributeAsync("aria-controls")}']");
         var searched = await listbox.GetAttributeAsync("data-results-for");
-        await Input.FillAsync(text);
+        // Filling raises an input even with the text the field holds, unless both are empty.
+        await Commit.CountedAsync(Input, "data-text-commits", async () =>
+        {
+            var changes = text.Length > 0 || await Input.InputValueAsync() != "";
+            await Input.FillAsync(text);
+            return changes;
+        });
         if (EndsWithMention(text, await Input.GetAttributeAsync("data-triggers") ?? "@"))
         {
             await Assertions.Expect(listbox).Not.ToHaveAttributeAsync("data-results-for", searched ?? "");
@@ -58,13 +65,19 @@ public sealed class TbMentionInputLocator(ILocator scope, ILocator field) : TbFi
     }
 
     /// <summary>Chooses the suggestion with this name in the open list, as clicking it does, and waits until the field
-    /// shows the mention. Type the start of the mention first with <see cref="TypeAsync"/>.</summary>
+    /// shows the mention and the app's <c>ValueChanged</c> and <c>MentionsChanged</c> have finished. Type the start of
+    /// the mention first with <see cref="TypeAsync"/>.</summary>
     public async Task ChooseAsync(string suggestion)
     {
         await FoundAsync();
         var option = Listbox.GetByRole(AriaRole.Option, new() { Name = suggestion, Exact = true });
         var insert = await option.GetAttributeAsync("data-insert");
-        await option.ClickAsync();
+        // The input counts each change of text once the app's ValueChanged and MentionsChanged have finished.
+        await Commit.CountedAsync(Input, "data-text-commits", async () =>
+        {
+            await option.ClickAsync();
+            return true;
+        });
         await Assertions.Expect(Input).ToHaveValueAsync(new System.Text.RegularExpressions.Regex(
             System.Text.RegularExpressions.Regex.Escape(insert + " ")));
     }

@@ -36,12 +36,13 @@ public sealed class TbLightboxLocator(ILocator scope, string? title)
     public async Task<int> RotationAsync() => 90 * int.Parse((await Part("stage").GetAttributeAsync("data-turns"))!,
         CultureInfo.InvariantCulture);
 
-    /// <summary>Shows the next image, as pressing Next does, and waits for it. On the last image of a lightbox that
-    /// doesn't loop, Next is off, so this throws.</summary>
+    /// <summary>Shows the next image, as pressing Next does, and waits for it and for the app's <c>IndexChanged</c> to
+    /// finish. On the last image of a lightbox that doesn't loop, Next is off, so this throws.</summary>
     public Task NextAsync() => PressAsync("next", "frame", "data-index");
 
-    /// <summary>Shows the previous image, as pressing Previous does, and waits for it. On the first image of a
-    /// lightbox that doesn't loop, Previous is off, so this throws.</summary>
+    /// <summary>Shows the previous image, as pressing Previous does, and waits for it and for the app's
+    /// <c>IndexChanged</c> to finish. On the first image of a lightbox that doesn't loop, Previous is off, so this
+    /// throws.</summary>
     public Task PreviousAsync() => PressAsync("previous", "frame", "data-index");
 
     /// <summary>Zooms in one step, as pressing Zoom in does, and waits for it. At the closest zoom it's off, so this
@@ -88,7 +89,8 @@ public sealed class TbLightboxLocator(ILocator scope, string? title)
             throw new InvalidOperationException($"The lightbox's {part} button is off right now, so it can't be pressed.");
         }
 
-        await button.ClickAsync();
+        // The button counts its click once the lightbox's handler has finished, the app's IndexChanged included.
+        await Commit.ClickedAsync(button);
     }
 
     private ILocator Part(string part) => Element.Locator($"[data-part={part}]");

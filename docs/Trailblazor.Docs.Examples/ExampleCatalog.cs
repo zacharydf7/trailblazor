@@ -11097,7 +11097,9 @@ public static class ExampleCatalog
                 "In bUnit, `cut.Tb().MentionInput(label)` finds the field: `TypeAsync(\"Thanks @an\")` types and waits "
                     + "for the suggestions; `Suggestions` reads them; and `ChooseAsync(\"Ana Lopez\")` puts one in, "
                     + "as clicking it does.",
-                "In Playwright, `page.Tb().MentionInput(label)` does the same, with `SuggestionsAsync()`.",
+                "In Playwright, `page.Tb().MentionInput(label)` does the same, with `SuggestionsAsync()`, and "
+                    + "`TypeAsync` and `ChooseAsync` return once your `ValueChanged` and `MentionsChanged` have "
+                    + "finished.",
                 "Read the mentions from your `@bind-Mentions` field, or from what your component does with them.",
             ],
             Telemetry =
@@ -15550,7 +15552,9 @@ public static class ExampleCatalog
                     + "`JoinAsync(QueryJoin.Or, 1)` sets that group's join, and `NotAsync(true, 1)` presses its Not "
                     + "button. A range's end is `Condition(1).NumberField(\"To\")`, and a `ValueTemplate`'s editor is "
                     + "found the same way, such as `Condition(1).Autocomplete(\"Value\")`. `RemoveConditionAsync` and "
-                    + "`RemoveGroupAsync` remove them.",
+                    + "`RemoveGroupAsync` remove them. The add and remove methods and `NotAsync` return once your "
+                    + "`ValueChanged` has finished, and `JoinAsync` and a condition's field helpers wait the same way, "
+                    + "through the field.",
                 "In bUnit, `cut.Tb().QueryBuilder(\"Trail search\")` from `Trailblazor.Testing` has the same methods, "
                     + "and the bound `Value` holds the query to assert on.",
                 "To test the filter itself, run `ToExpression<T>()` on a list of your own items, or compare "
@@ -17212,9 +17216,9 @@ public static class ExampleCatalog
             [
                 "In Playwright, `page.Tb().Lightbox(\"Trail photos\")` from `Trailblazor.Testing.Playwright` finds the "
                     + "open lightbox by its title: `NextAsync()`, `ZoomInAsync()` and `RotateRightAsync()` press its "
-                    + "buttons and wait for the change; `ActiveIndexAsync()`, `AltAsync()`, `CaptionAsync()`, "
-                    + "`ZoomAsync()` and `RotationAsync()` read what it shows; and `CloseAsync()` closes it with "
-                    + "Escape.",
+                    + "buttons and wait for the change, and `NextAsync()` and `PreviousAsync()` also for your "
+                    + "`IndexChanged` to finish; `ActiveIndexAsync()`, `AltAsync()`, `CaptionAsync()`, `ZoomAsync()` "
+                    + "and `RotationAsync()` read what it shows; and `CloseAsync()` closes it with Escape.",
                 "In bUnit, `cut.Tb().Lightbox(\"Trail photos\")` from `Trailblazor.Testing` does the same, with "
                     + "`ActiveIndex`, `Alt`, `Caption`, `Zoom` and `Rotation` as properties.",
                 "The images are sized to fit in the browser, so test the fit and the gestures in Playwright.",
@@ -17673,7 +17677,8 @@ public static class ExampleCatalog
             [
                 "In bUnit, `cut.Tb().Tour()` finds the tour: `NextAsync()`, `BackAsync()` and `SkipAsync()` press its "
                     + "buttons, and `ActiveIndex`, `Title` and `IsOpen` read it.",
-                "In Playwright, `page.Tb().Tour()` does the same, and waits for each step to show.",
+                "In Playwright, `page.Tb().Tour()` does the same, and waits for each step to show and for your "
+                    + "`StepChanged`, `OpenChanged` and `OnFinished` to finish.",
                 "Test what your app does with `OnFinished`, such as not showing the tour again.",
             ],
             Telemetry =

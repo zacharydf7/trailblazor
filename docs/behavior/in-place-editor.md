@@ -34,3 +34,7 @@ Familiar apps: the editable titles and fields in Jira, Trello and Notion
 - [x] In forced colors, the value keeps a border, so it reads as editable. `ForcedColorsTests.Example_ShouldBoxEachField_WhenColorsAreForced`
 - [x] A refused save moves focus to the first field with an error, whose message the screen reader reads with it, as a form's submit does. `TbInPlaceEditorTests.SaveAsync_ShouldKeepTheEditorOpen_WhenARequiredFieldIsEmpty`
 - [x] A failed save's error is announced, and describes the editor's group. `TbInPlaceEditorTests.OnSave_ShouldKeepTheDraftAndShowTheError_WhenItReturnsFalse`
+
+## Testing helpers
+
+- [x] The editor counts each save in `data-commits` once the app's `OnSave` and `ValueChanged` have finished, and each cancel at once, and Playwright's `SaveAsync` and `CancelAsync` wait for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`
