@@ -82,6 +82,114 @@ public class DocsPageLoadTests(BrowserFixture fixture) : BrowserTest(fixture)
         await Expect(page.Locator(Waiting).First).ToBeAttachedAsync();
     }
 
+    // The page has settled once no frame in or near the view is waiting to mount and the heading has stayed put for
+    // longer than scrolling takes to rest.
+    private static Task SettleAsync(IPage page, string section) => page.WaitForFunctionAsync("""
+        id => {
+            const waiting = [...document.querySelectorAll('.docs-example__demo[data-waiting]')].some(demo => {
+                const frame = demo.closest('.docs-example').getBoundingClientRect();
+                return frame.bottom >= 0 && frame.top <= 2 * innerHeight;
+            });
+            const top = document.getElementById(id).getBoundingClientRect().top;
+            if (waiting || top !== window.headingTop) {
+                window.headingTop = top;
+                window.headingSince = performance.now();
+            }
+
+            return performance.now() - window.headingSince > 500;
+        }
+        """, section);
+
+    // How far the section's heading is from where a same-page link puts it.
+    private static Task<double> OffsetFromTheLinkAsync(IPage page, string section) => page.EvaluateAsync<double>("""
+        id => {
+            const heading = document.getElementById(id);
+            return heading.getBoundingClientRect().top
+                - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+                - parseFloat(getComputedStyle(heading).scrollMarginBlockStart);
+        }
+        """, section);
+
+    // The data grid's page is the longest, and both its section and the link page's have demos above them still to
+    // mount. The guide has no demos, only headings whose font arrives late.
+    public static TheoryData<string, string, string> DeepLinks => new(
+        from browser in AllBrowsers.Names
+        from link in new[] { ("components/data-grid", "labels"), ("components/link", "moving-focus"),
+            ("guides/telemetry", "log-events") }
+        select (browser, link.Item1, link.Item2));
+
+    [Theory, MemberData(nameof(DeepLinks))]
+    public async Task DeepLink_ShouldLeaveTheSectionsHeadingJustBelowTheHeader_WhenThePageHasSettled(string browser,
+        string path, string section)
+    {
+        var page = await OpenDocsAsync(browser, $"{path}#{section}", everyDemo: false);
+
+        await SettleAsync(page, section);
+
+        Assert.InRange(await OffsetFromTheLinkAsync(page, section), -2, 2);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task DeepLink_ShouldLetTheSectionGo_WhenThePageIsScrolledWithoutInput(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "components/data-grid#labels", everyDemo: false);
+        await SettleAsync(page, "labels");
+
+        // Upward, so the demos that come into view mount and change size above the section.
+        await page.EvaluateAsync("() => scrollBy(0, -600)");
+
+        await SettleAsync(page, "labels");
+        Assert.InRange(await OffsetFromTheLinkAsync(page, "labels"), 550, 650);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RailLink_ShouldLeaveTheSectionsHeadingJustBelowTheHeader_WhenThePageHasSettled(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "components/data-grid", everyDemo: false);
+        await Expect(page.Locator(".docs-example__demo").First).Not.ToHaveAttributeAsync("data-waiting", "");
+
+        await page.Locator(".docs-article__rail").GetByRole(AriaRole.Link, new() { Name = "Built-in text" })
+            .ClickAsync();
+
+        await SettleAsync(page, "labels");
+        Assert.InRange(await OffsetFromTheLinkAsync(page, "labels"), -2, 2);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RailLink_ShouldLeaveThePageWhereTheReaderTookIt_WhenTheWheelTurnsDuringItsScroll(string browser)
+    {
+        var page = await OpenDocsAsync(browser, "components/data-grid", everyDemo: false);
+        await Expect(page.Locator(".docs-example__demo").First).Not.ToHaveAttributeAsync("data-waiting", "");
+        var main = (await page.Locator(".docs-main").BoundingBoxAsync())!;
+
+        await page.Locator(".docs-article__rail").GetByRole(AriaRole.Link, new() { Name = "Built-in text" })
+            .ClickAsync();
+        await page.Mouse.MoveAsync(main.X + main.Width / 2, 400);
+        await page.Mouse.WheelAsync(0, -600);
+
+        await SettleAsync(page, "labels");
+        Assert.True(Math.Abs(await OffsetFromTheLinkAsync(page, "labels")) > 2,
+            "The page should stay where the wheel took it, not go back to the linked section.");
+    }
+
+    // A guide has no demos to start the hold, so this checks that a rail link's own scroll does.
+    [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task RailLink_ShouldLeaveThePageWhereTheReaderTookIt_WhenAGuideIsScrolledWithoutInputThenResized(
+        string browser)
+    {
+        var page = await OpenDocsAsync(browser, "guides/telemetry", everyDemo: false);
+        await page.Locator(".docs-article__rail").GetByRole(AriaRole.Link, new() { Name = "Log events" }).ClickAsync();
+        await SettleAsync(page, "log-events");
+
+        await page.EvaluateAsync("() => scrollBy(0, -600)");
+        await SettleAsync(page, "log-events");
+        await page.SetViewportSizeAsync(page.ViewportSize!.Width - 100, page.ViewportSize.Height);
+
+        await SettleAsync(page, "log-events");
+        Assert.True(Math.Abs(await OffsetFromTheLinkAsync(page, "log-events")) > 100,
+            "The resize should leave the page where the reader took it, not go back to the linked section.");
+    }
+
     [Theory, ClassData(typeof(AllBrowsers))]
     public async Task ComponentPage_ShouldMountEveryDemo_WhenAboutToPrint(string browser)
     {

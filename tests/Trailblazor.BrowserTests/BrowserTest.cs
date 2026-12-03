@@ -194,11 +194,6 @@ public abstract partial class BrowserTest(BrowserFixture fixture) : IAsyncDispos
         if (everyDemo)
         {
             await ShowEveryDemoAsync(page);
-            // Demos mounting above a linked section move it, so the page scrolls back to it, as the link did.
-            if (new Uri(Fixture.DocsAddress, path).Fragment is { Length: > 1 } fragment)
-            {
-                await page.EvaluateAsync("id => document.getElementById(id)?.scrollIntoView()", fragment[1..]);
-            }
         }
 
         return page;

@@ -107,7 +107,9 @@ on an entry whose demos need the frame's width, such as a grid or a layout compo
 A demo mounts once its frame is in view or within a screen below it, after scrolling rests, so a page with many
 sections appears right away; until then the frame holds its place. An example mustn't assume it renders with the page.
 A link to a section mounts that section's demo at once, printing mounts them all, and the `preview/<name>/<section>`
-page always shows its demo. A browser test that works with demos anywhere on a page opens it with `OpenDocsAsync`,
+page always shows its demo. On every page of the site, not only component pages, a link to a section holds it just
+below the header, where the link put it, while demos and fonts above it change size, until the reader scrolls, clicks
+or presses a key. A browser test that works with demos anywhere on a page opens it with `OpenDocsAsync`,
 which mounts every demo; pass `everyDemo: false` to test the mounting itself. `DocsPageLoadTests` times the data
 grid page from a nav click to its first demo, once with demos mounting as they near the view and once with every demo
 mounted, as the page did before, and fails unless the first takes under half as long as the second. Locally the page

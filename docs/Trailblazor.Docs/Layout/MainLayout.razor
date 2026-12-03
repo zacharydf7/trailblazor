@@ -112,6 +112,8 @@
     {
         if (firstRender)
         {
+            // Imported for what it does on load: it holds a linked section in place on every page.
+            await using var held = await JS.InvokeAsync<IJSObjectReference>("import", "./js/linked-section.js");
             _self = DotNetObjectReference.Create(this);
             await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/shortcuts.js");
             _shortcuts = await module.InvokeAsync<IJSObjectReference>("listen", _self);

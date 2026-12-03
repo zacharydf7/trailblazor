@@ -1,3 +1,5 @@
+import { holdLink } from './linked-section.js';
+
 // Mounts each example's demo once its frame is in view, or within a screen below it, so a page with many demos appears
 // right away and builds the rest as they're reached. Frames mount only once scrolling rests: one passed on the way to a
 // section, or one above the view, would otherwise change size and move what the reader is looking at. Before
@@ -20,6 +22,8 @@ const observer = new IntersectionObserver(entries => {
 
 // One call for all the frames, so their demos mount in one go.
 function show(frames) {
+    // A section a link has just scrolled to is held before the demos around it mount.
+    holdLink();
     const ids = frames.filter(frame => waiting.has(frame)).map(frame => {
         const id = waiting.get(frame);
         unwatch(frame);
