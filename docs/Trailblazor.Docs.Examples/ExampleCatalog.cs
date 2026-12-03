@@ -7939,8 +7939,8 @@ public static class ExampleCatalog
                     + "`NotMatchedContent` while it doesn't, and leaves the other out, so a phone gets the cards "
                     + "without the table's markup. `Below` and `From` use the same widths as on `TbHide`, but here "
                     + "they say where `ChildContent` shows, not where it hides. Only the browser knows the width, so "
-                    + "`InitialMatches=\"false\"` renders the table until the page is interactive; without it, neither "
-                    + "renders until then.", typeof(MediaQueryExample)),
+                    + "`InitialMatches=\"true\"` renders the cards, which fit any width, until the page is "
+                    + "interactive; without it, neither renders until then.", typeof(MediaQueryExample)),
                 new("query", "Any media query", "`Query` takes any CSS media query, such as `(hover: none)`, "
                     + "`(pointer: coarse)` or `(prefers-reduced-motion: reduce)`. Here a hint shows while the window "
                     + "is taller than it is wide; make it narrow and tall to see it. `NotMatchedContent` is optional.",

@@ -1,6 +1,6 @@
 @* Only one of the two is rendered: the cards below 768px and the table from there up. Before the page is
-   interactive, the table renders, since most visitors have a wide screen. *@
-<TbMediaQuery Below="Breakpoint.Md" InitialMatches="false">
+   interactive, the cards render, since they fit any width. *@
+<TbMediaQuery Below="Breakpoint.Md" InitialMatches="true">
     <ChildContent>
         <TbStack As="LayoutElement.Ul" Gap="3" aria-label="Trail conditions">
             @foreach (var trail in Trails)

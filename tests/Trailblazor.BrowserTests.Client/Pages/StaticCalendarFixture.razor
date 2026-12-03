@@ -4,12 +4,16 @@
 <EditForm Model="Model" FormName="static-calendar" OnValidSubmit="Post">
     <TbCalendar TDate="DateOnly" Label="Hike date" @bind-Value="Model!.Date" />
     <TbRangeCalendar TDate="DateOnly" Label="Stay" @bind-Value="Model!.Stay" />
-    <TbMultiCalendar TDate="DateOnly" Label="Volunteer days" @bind-Value="Model!.Days" />
+    @* A fixed culture, so the dates it lists read the same on any machine. *@
+    <TbMultiCalendar TDate="DateOnly" Label="Volunteer days" @bind-Value="Model!.Days" Culture="UsEnglish" />
     <TbButton Type="ButtonType.Submit">Send</TbButton>
 </EditForm>
 <output data-testid="posted">@_posted</output>
 
 @code {
+    private static readonly System.Globalization.CultureInfo UsEnglish =
+        System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
     private string? _posted;
 
     [SupplyParameterFromForm]
