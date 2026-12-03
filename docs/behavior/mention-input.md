@@ -26,6 +26,7 @@ Familiar apps: mentioning someone with @ in GitHub, Slack or Google Docs comment
 ## Touch
 
 - [x] Tapping a suggestion does what clicking does, and nothing needs hover. `TbMentionInput.razor`
+- [x] In a short window, as at 400% zoom, the suggestions open above the caret when there's more room there, and shrink to the room on that side and scroll. The list shares the select's list styles, which the test covers through the select and the time picker. `CrampedListTests.List_ShouldFitTheRoomierSideAndScrollToItsLastOption_WhenNeitherSideHasRoomForAll`
 
 ## Focus
 

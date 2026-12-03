@@ -35,6 +35,7 @@ Familiar apps: the topics field of a GitHub repository, the recipient field of a
 ## Touch
 
 - [ ] Tapping a remove button removes its tag, and the on-screen keyboard's Enter or comma adds one. UNCONFIRMED
+- [x] In a short window, as at 400% zoom, the suggestions open above the box when there's more room there, and shrink to the room on that side and scroll. The list shares the select's list styles, which the test covers through the select and the time picker. `CrampedListTests.List_ShouldFitTheRoomierSideAndScrollToItsLastOption_WhenNeitherSideHasRoomForAll`
 
 ## Focus
 

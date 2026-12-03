@@ -8,9 +8,6 @@ public class ZoomTests(BrowserFixture fixture) : BrowserTest(fixture)
     private const int Width = 320;
     private const int Height = 256;
 
-    // The select's listbox runs past the bottom of the viewport (#897).
-    private static readonly string[] Known = ["select"];
-
     public static TheoryData<string> Examples => new(ExampleCatalog.All.Select(example => example.Name));
 
     // Layout doesn't differ enough between engines to run every example in each.
@@ -25,8 +22,7 @@ public class ZoomTests(BrowserFixture fixture) : BrowserTest(fixture)
         // Text can stick out of a box that fits, so the page itself is measured too.
         Assert.True(await page.Locator("html").EvaluateAsync<bool>("html => html.scrollWidth <= html.clientWidth"),
             "The page shouldn't scroll sideways.");
-        if (AxeTests.OpeningsOf(ExampleCatalog.Find(example)!).FirstOrDefault() is not { } opening
-            || Known.Contains(example))
+        if (AxeTests.OpeningsOf(ExampleCatalog.Find(example)!).FirstOrDefault() is not { } opening)
         {
             return;
         }

@@ -49,6 +49,7 @@ Familiar apps: a browser's address bar, the search boxes in Google and GitHub
 
 - [ ] A tap on the box's padding focuses the input. UNCONFIRMED
 - [x] A tap on a suggestion chooses it through the same pointer and click handlers. `autocomplete.js`
+- [x] In a short window, as at 400% zoom, the list opens above the box when there's more room there, and shrinks to the room on that side and scrolls. The test uses the time picker, whose list is an autocomplete's. `CrampedListTests.List_ShouldFitTheRoomierSideAndScrollToItsLastOption_WhenNeitherSideHasRoomForAll`
 
 ## Focus
 

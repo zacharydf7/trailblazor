@@ -26,6 +26,7 @@ Familiar apps: the country, region and city pickers on shipping forms, Ant Desig
 ## Touch
 
 - [x] The same taps work; nothing needs hover. `TbCascader.razor`
+- [x] In a short window, as at 400% zoom, the lists open above the box when there's more room there, and shrink to the room on that side and scroll. `CrampedListTests.List_ShouldFitTheRoomierSideAndScrollToItsLastOption_WhenNeitherSideHasRoomForAll`
 
 ## Focus
 

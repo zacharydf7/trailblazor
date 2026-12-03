@@ -23,6 +23,7 @@ Familiar apps: the start time of a calendar event, a pickup slot in a booking fo
 ## Touch
 
 - [ ] Tapping the clock button opens the list, and tapping a time picks it. UNCONFIRMED
+- [x] In a short window, as at 400% zoom, the list of times opens above the box when there's more room there, and shrinks to the room on that side and scrolls. `CrampedListTests.List_ShouldFitTheRoomierSideAndScrollToItsLastOption_WhenNeitherSideHasRoomForAll`
 
 ## Focus
 

@@ -8144,6 +8144,8 @@
     /* The list is the popup, or a filterable select's popup holds the filter and the list, which scrolls. */
     .tb-select__listbox[popover],
     .tb-select__popup {
+        /* The room is the popup's own, so one inside another popup, such as a filter popover, starts without it. */
+        --_tb-available-block-size: initial;
         box-sizing: border-box;
         min-width: var(--_tb-anchor-width, 0px);
         margin: 0;
@@ -8155,15 +8157,24 @@
         box-shadow: var(--tb-shadow-md);
     }
 
+    /* The positioning script writes the room on the side the list opens, so a list that can't fit scrolls. */
     .tb-select__listbox {
-        max-height: min(20rem, 50vh);
+        max-height: min(20rem, 50vh, var(--_tb-available-block-size, 100vh));
         padding: var(--tb-space-1);
         overflow-y: auto;
     }
 
     .tb-select__popup {
+        max-block-size: var(--_tb-available-block-size, none);
         padding: 0;
         overflow: hidden;
+    }
+
+    /* Only while open, so the browser's own rule still hides a closed popover. The list shrinks to the room the filter,
+       header and footer leave it. */
+    .tb-select__popup:popover-open {
+        display: flex;
+        flex-direction: column;
     }
 
     /* A tree select's trigger is a button drawn as the field's box, which fills the field and shows the choice. */
@@ -8268,6 +8279,7 @@
     /* Only while open, so the browser's own rule still hides a closed popover. */
     .tb-cascader__popup:popover-open {
         display: flex;
+        flex-direction: row;
     }
 
     .tb-cascader__list {
