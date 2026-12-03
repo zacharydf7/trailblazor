@@ -81,6 +81,21 @@ public sealed class TbDataGridPasteReadTests : BunitContext
             ? change.Value is null ? "null" : Convert.ToString(change.Value, CultureInfo.InvariantCulture) : null;
     }
 
+    // New York's clocks went back from 2:00 to 1:00 on November 1, 2026, and forward from 2:00 to 3:00 on March 8.
+    [Theory]
+    [InlineData("2026-11-01 01:30", "11/01/2026 01:30:00 -04:00")]
+    [InlineData("2026-03-08 02:30", "03/08/2026 03:30:00 -04:00")]
+    public async Task PasteAsync_ShouldTakeTheFirstTimeOrMovePastTheGap_WhenTheClocksChangeAtThePastedTime(string text,
+        string expected)
+    {
+        Services.Configure<TrailblazorOptions>(options =>
+            options.Times.TimeZone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
+
+        var value = await PastedAsync("Booked", text);
+
+        Assert.Equal(expected, value);
+    }
+
     [Theory]
     [InlineData("Open", "Yes", "True")]
     [InlineData("Open", "false", null)]

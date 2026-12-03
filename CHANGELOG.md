@@ -167,6 +167,7 @@ site's Upgrading page is built from both.
 
 #### 2026-12-04
 
+- On a day the clocks change, `TbDateTimePicker` and a data grid's paste into a `DateTimeOffset` cell now read a repeated time as its first occurrence, in daylight time, instead of the second (#836). A skipped time still moves past the gap, now with the offset from after it. In a zone whose standard offset has changed since the gap, such as Samoa's in 2011, a skipped time used to land before the gap and now moves past it too.
 - The scripts that were served from `_content/Trailblazor.Primitives/` are served from `_content/Trailblazor/` (#923), since the `Trailblazor` package now holds them. A Content Security Policy or a test that names the old path needs the new one.
 - The translations that were in `Trailblazor.Localization` ship in `Trailblazor` as satellite assemblies (#923). A WebAssembly app whose culture is one of the nine languages downloads that language's assembly, about 22 KB gzipped, as it starts, even without `AddTrailblazorLocalization()`. Listing the app's own languages in `<SatelliteResourceLanguages>` in its project leaves the others out.
 

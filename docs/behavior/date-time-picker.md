@@ -19,6 +19,7 @@ Familiar apps: the start of a calendar event, a ride or shuttle booking
 - [x] Tab moves from the date box to the calendar button, then to the time box, which is named after the label. `DateTimePickerTests.Picker_ShouldMoveFromTheDateToTheCalendarButtonToTheTime_WhenTabIsPressed`
 - [x] A DateTime keeps its kind. `TbDateTimePickerTests.Change_ShouldKeepTheKind_WhenTheDateTimeIsUtc`
 - [x] A DateTimeOffset shows in the shared zone (the picker's own TimeZone, then a cascaded zone, then the app's, then the TimeProvider's local zone), and a chosen value takes that zone's offset for its date. `TbDateTimePickerTests.Change_ShouldShowAndSetTheTimeInTheCascadedZone_WhenOneIsCascaded`, `TbDateTimePickerTests.Change_ShouldShowAndSetTheTimeInTheAppsZone_WhenTheOptionsGiveOne`, `TbDateTimePickerTests.TimeZone_ShouldWin_WhenAZoneIsAlsoCascadedAndInTheOptions`, `TbDateTimePickerTests.Change_ShouldTakeTheOffsetOfTheAppsTimeZone_WhenTheFirstValueIsChosen`, `TbDateTimePickerTests.Change_ShouldTakeTheZonesOffsetForThatDate_WhenGivenATimeZone`
+- [x] On a day the clocks change, a chosen time they skip moves past the gap by its length (2:30 becomes 3:30), and a chosen time they repeat is the first one, in daylight time, following RFC 5545. `TbDateTimePickerTests.Change_ShouldTakeTheFirstTimeOrMovePastTheGap_WhenTheClocksChangeAtTheChosenTime`
 
 ## Pointer
 

@@ -14419,7 +14419,11 @@ public static class ExampleCatalog
                     typeof(DateTimePickerCultureExample)),
                 new("time-zone", "Another time zone", "`TimeZone` shows a `DateTimeOffset` in a set zone, such as a "
                     + "park's, whatever the app's zone is. A date and time the user chooses takes that zone's offset, "
-                    + "as the text under the field shows.", typeof(DateTimePickerZoneExample)),
+                    + "as the text under the field shows. On a day the clocks change, the picker reads times the way "
+                    + "calendar apps do. A time they skip moves past the gap: 2:30 becomes 3:30 when they go forward "
+                    + "from 2:00 to 3:00. A time they repeat is the first one: 1:30 when they go back from 2:00 to 1:00 "
+                    + "is the first 1:30.",
+                    typeof(DateTimePickerZoneExample)),
                 new("read-only-and-disabled", "Read-only and disabled", "`ReadOnly` keeps the value from changing: the "
                     + "boxes can't be edited and the calendar button turns off. `Disabled` takes the field out of the "
                     + "tab order and the post.", typeof(DateTimePickerStatesExample)),

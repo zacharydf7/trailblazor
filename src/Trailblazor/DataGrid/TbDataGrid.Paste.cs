@@ -226,7 +226,7 @@ public partial class TbDataGrid<TItem>
                 return true;
             case ColumnEditor.DateAndTimeWithOffset when TryReadMoment(text, format, culture, out var moment):
                 value = moment.Kind == DateTimeKind.Unspecified
-                    ? new DateTimeOffset(moment, ShownTimeZone.GetUtcOffset(moment))
+                    ? WallTime.ToInstant(moment, ShownTimeZone)
                     : DateTimeOffset.Parse(text, culture);
                 return true;
             default:

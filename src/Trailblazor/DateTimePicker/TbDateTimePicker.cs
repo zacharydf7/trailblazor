@@ -428,7 +428,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
     private DateTime WallClock(TDateTime value) => value is DateTimeOffset offset
         ? TimeZoneInfo.ConvertTime(offset, Zone).DateTime : (DateTime)(object)value;
 
-    // A DateTime keeps its kind. A DateTimeOffset takes the zone's offset for that time.
+    // A DateTime keeps its kind. A DateTimeOffset is the moment that wall time names in the zone.
     private TDateTime Combine(DateOnly date, TimeOnly time)
     {
         var local = date.ToDateTime(time);
@@ -437,7 +437,7 @@ public partial class TbDateTimePicker<[DynamicallyAccessedMembers(DynamicallyAcc
             return (TDateTime)(object)(Value is DateTime old ? DateTime.SpecifyKind(local, old.Kind) : local);
         }
 
-        return (TDateTime)(object)new DateTimeOffset(local, Zone.GetUtcOffset(local));
+        return (TDateTime)(object)WallTime.ToInstant(local, Zone);
     }
 
     private string DateLabel => Labels.Date ?? Localizer[TbStrings.DateTimePickerDate];

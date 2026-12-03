@@ -471,6 +471,25 @@ public class TbDateTimePickerTests : BunitContext
         Assert.Equal([new DateTimeOffset(2026, 12, 3, 14, 30, 0, TimeSpan.FromHours(-8))], changes);
     }
 
+    // New York's clocks went forward from 2:00 to 3:00 on March 8, 2026, and back from 2:00 to 1:00 on November 1.
+    [Theory]
+    [InlineData("2026-11-01T00:00-04:00", "01:30", "2026-11-01T01:30-04:00")]
+    [InlineData("2026-03-08T00:00-05:00", "02:30", "2026-03-08T03:30-04:00")]
+    public async Task Change_ShouldTakeTheFirstTimeOrMovePastTheGap_WhenTheClocksChangeAtTheChosenTime(string value,
+        string time, string expected)
+    {
+        var changes = new List<DateTimeOffset?>();
+        var cut = RenderOffsetPicker(DateTimeOffset.Parse(value, CultureInfo.InvariantCulture), changes,
+            parameters => parameters.Add(picker => picker.TimeZone,
+                TimeZoneInfo.FindSystemTimeZoneById("America/New_York")));
+
+        await TimeBox(cut).ChangeAsync(new ChangeEventArgs { Value = time });
+
+        var chosen = Assert.Single(changes);
+        Assert.Equal(DateTimeOffset.Parse(expected, CultureInfo.InvariantCulture), chosen);
+        Assert.Equal(DateTimeOffset.Parse(expected, CultureInfo.InvariantCulture).Offset, chosen?.Offset);
+    }
+
     [Fact]
     public void Render_ShouldShowTheBrowsersDateAndTimeBox_WhenStatic()
     {
