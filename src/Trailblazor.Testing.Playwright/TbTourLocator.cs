@@ -22,9 +22,9 @@ public sealed class TbTourLocator(ILocator scope)
     /// <summary>The shown step's title, read once the tour shows.</summary>
     public async Task<string> TitleAsync() => (await Element.Locator("[data-part=title]").TextContentAsync())!.Trim();
 
-    /// <summary>Goes to the next step, as pressing Next does, and waits for it and for the app's <c>StepChanged</c> to
-    /// finish; on the last step, ends the tour as completed, as pressing Done does, and waits for it to close and for
-    /// the app's <c>OpenChanged</c> and <c>OnFinished</c> to finish.</summary>
+    /// <summary>Goes to the next step, as pressing Next does, and waits for it and for the app's
+    /// <c>ActiveIndexChanged</c> to finish; on the last step, ends the tour as completed, as pressing Done does, and
+    /// waits for it to close and for the app's <c>OpenChanged</c> and <c>OnFinished</c> to finish.</summary>
     public async Task NextAsync()
     {
         var step = await ActiveIndexAsync();
@@ -34,8 +34,8 @@ public sealed class TbTourLocator(ILocator scope)
             : Assertions.Expect(Element).ToHaveAttributeAsync("data-step", (step + 1).ToString(CultureInfo.InvariantCulture)));
     }
 
-    /// <summary>Goes back a step, as pressing Back does, and waits for it and for the app's <c>StepChanged</c> to
-    /// finish. The first step has no Back button, so this throws there.</summary>
+    /// <summary>Goes back a step, as pressing Back does, and waits for it and for the app's
+    /// <c>ActiveIndexChanged</c> to finish. The first step has no Back button, so this throws there.</summary>
     public async Task BackAsync()
     {
         var step = await ActiveIndexAsync();

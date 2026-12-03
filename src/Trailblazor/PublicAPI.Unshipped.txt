@@ -6675,10 +6675,10 @@ Trailblazor.LightboxLabels.ZoomOut.init -> void
 Trailblazor.TbLightbox
 Trailblazor.TbLightbox.Images.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.LightboxImage!>!
 Trailblazor.TbLightbox.Images.set -> void
-Trailblazor.TbLightbox.Index.get -> int
-Trailblazor.TbLightbox.Index.set -> void
-Trailblazor.TbLightbox.IndexChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
-Trailblazor.TbLightbox.IndexChanged.set -> void
+Trailblazor.TbLightbox.ActiveIndex.get -> int
+Trailblazor.TbLightbox.ActiveIndex.set -> void
+Trailblazor.TbLightbox.ActiveIndexChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
+Trailblazor.TbLightbox.ActiveIndexChanged.set -> void
 Trailblazor.TbLightbox.Labels.get -> Trailblazor.LightboxLabels!
 Trailblazor.TbLightbox.Labels.set -> void
 Trailblazor.TbLightbox.Loop.get -> bool
@@ -6902,10 +6902,10 @@ Trailblazor.TbTour.Open.get -> bool
 Trailblazor.TbTour.Open.set -> void
 Trailblazor.TbTour.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
 Trailblazor.TbTour.OpenChanged.set -> void
-Trailblazor.TbTour.Step.get -> int
-Trailblazor.TbTour.Step.set -> void
-Trailblazor.TbTour.StepChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
-Trailblazor.TbTour.StepChanged.set -> void
+Trailblazor.TbTour.ActiveIndex.get -> int
+Trailblazor.TbTour.ActiveIndex.set -> void
+Trailblazor.TbTour.ActiveIndexChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
+Trailblazor.TbTour.ActiveIndexChanged.set -> void
 Trailblazor.TbTour.Steps.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.TourStep!>!
 Trailblazor.TbTour.Steps.set -> void
 Trailblazor.TbTour.TbTour() -> void

@@ -58,7 +58,7 @@ public class TbLightboxTests : BunitContext
         var cut = RenderLightbox(index: 0);
         await cut.Tb().Lightbox().ZoomInAsync();
 
-        cut.Render(parameters => parameters.Add(lightbox => lightbox.Index, 2));
+        cut.Render(parameters => parameters.Add(lightbox => lightbox.ActiveIndex, 2));
 
         Assert.Equal((2, 1d), (cut.Tb().Lightbox().ActiveIndex, cut.Tb().Lightbox().Zoom));
         Assert.Empty(_indexes);
@@ -236,7 +236,8 @@ public class TbLightboxTests : BunitContext
     private IRenderedComponent<TbLightbox> RenderLightbox(int index, bool loop = true) =>
         Render<TbLightbox>(parameters => parameters.Add(lightbox => lightbox.Open, true)
             .Add(lightbox => lightbox.OpenChanged, open => _opens.Add(open))
-            .Add(lightbox => lightbox.Index, index).Add(lightbox => lightbox.IndexChanged, i => _indexes.Add(i))
+            .Add(lightbox => lightbox.ActiveIndex, index)
+            .Add(lightbox => lightbox.ActiveIndexChanged, i => _indexes.Add(i))
             .Add(lightbox => lightbox.Title, "Trail photos").Add(lightbox => lightbox.Images, Photos)
             .Add(lightbox => lightbox.Loop, loop).Add(lightbox => lightbox.TelemetryName, "trail-photos"));
 }

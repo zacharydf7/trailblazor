@@ -17169,10 +17169,11 @@ public static class ExampleCatalog
             Sections =
             [
                 new("basic", "Lightbox", "`Images` takes `LightboxImage` records, each with its address, alt text and "
-                    + "an optional `Caption`. Set `@bind-Index` to the thumbnail's position and `@bind-Open` to true "
-                    + "to open it there. Its header holds the zoom and rotation buttons; previous and next sit over "
-                    + "the image, and wrap around unless `Loop` is off. A double click zooms to twice the fitted size "
-                    + "and back, a zoomed image pans by dragging, and on a touch screen a swipe moves between images.",
+                    + "an optional `Caption`. Set `@bind-ActiveIndex` to the thumbnail's position and `@bind-Open` to "
+                    + "true to open it there. Its header holds the zoom and rotation buttons; previous and next sit "
+                    + "over the image, and wrap around unless `Loop` is off. A double click zooms to twice the fitted "
+                    + "size and back, a zoomed image pans by dragging, and on a touch screen a swipe moves between "
+                    + "images.",
                     typeof(LightboxExample)),
             ],
             Api = [typeof(TbLightbox), typeof(LightboxImage), typeof(LightboxLabels)],
@@ -17246,8 +17247,9 @@ public static class ExampleCatalog
                 "In Playwright, `page.Tb().Lightbox(\"Trail photos\")` from `Trailblazor.Testing.Playwright` finds the "
                     + "open lightbox by its title: `NextAsync()`, `ZoomInAsync()` and `RotateRightAsync()` press its "
                     + "buttons and wait for the change, and `NextAsync()` and `PreviousAsync()` also for your "
-                    + "`IndexChanged` to finish; `ActiveIndexAsync()`, `AltAsync()`, `CaptionAsync()`, `ZoomAsync()` "
-                    + "and `RotationAsync()` read what it shows; and `CloseAsync()` closes it with Escape.",
+                    + "`ActiveIndexChanged` to finish; `ActiveIndexAsync()`, `AltAsync()`, `CaptionAsync()`, "
+                    + "`ZoomAsync()` and `RotationAsync()` read what it shows; and `CloseAsync()` closes it with "
+                    + "Escape.",
                 "In bUnit, `cut.Tb().Lightbox(\"Trail photos\")` from `Trailblazor.Testing` does the same, with "
                     + "`ActiveIndex`, `Alt`, `Caption`, `Zoom` and `Rotation` as properties.",
                 "The images are sized to fit in the browser, so test the fit and the gestures in Playwright.",
@@ -17649,10 +17651,10 @@ public static class ExampleCatalog
             [
                 new("basic", "Product tour", "`Steps` takes `TourStep` records, each with a CSS selector for its "
                     + "`Target`, a `Title`, and a `Body` or richer `Content`. Setting `Open` to true starts the tour, "
-                    + "and with `@bind-Open` it turns false again when the tour ends; `@bind-Step` follows the step "
-                    + "shown. Each step is placed by its target, on its `Placement` side, while the rest of the page "
-                    + "is dimmed around it. `OnFinished` says whether the tour was completed or skipped, so the app "
-                    + "can remember not to show it again.",
+                    + "and with `@bind-Open` it turns false again when the tour ends; `@bind-ActiveIndex` follows the "
+                    + "step shown. Each step is placed by its target, on its `Placement` side, while the rest of the "
+                    + "page is dimmed around it. `OnFinished` says whether the tour was completed or skipped, so the "
+                    + "app can remember not to show it again.",
                     typeof(TourExample)),
             ],
             Api = [typeof(TbTour), typeof(TourStep), typeof(TourEnd), typeof(TourLabels)],
@@ -17709,7 +17711,7 @@ public static class ExampleCatalog
                 "In bUnit, `cut.Tb().Tour()` finds the tour: `NextAsync()`, `BackAsync()` and `SkipAsync()` press its "
                     + "buttons, and `ActiveIndex`, `Title` and `IsOpen` read it.",
                 "In Playwright, `page.Tb().Tour()` does the same, and waits for each step to show and for your "
-                    + "`StepChanged`, `OpenChanged` and `OnFinished` to finish.",
+                    + "`ActiveIndexChanged`, `OpenChanged` and `OnFinished` to finish.",
                 "Test what your app does with `OnFinished`, such as not showing the tour again.",
             ],
             Telemetry =

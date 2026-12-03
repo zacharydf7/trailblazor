@@ -50,7 +50,7 @@ public partial class CallbackCountTests
         ["TbImage"] = "OnLoad and OnError come from the browser loading the image",
         ["TbInsertDivider"] = "its button is a TbButton, whose data-clicks counts after OnInsert",
         ["TbLightbox"] = "its Next and Previous buttons are TbIconButtons, whose data-clicks counts after "
-            + "IndexChanged, and it closes as a dialog",
+            + "ActiveIndexChanged, and it closes as a dialog",
         ["TbMediaQuery"] = "MatchesChanged comes from the window's size",
         ["TbMenuItem"] = MenuPart, ["TbMenuCheckboxItem"] = MenuPart, ["TbMenuRadioGroup"] = MenuPart,
         ["TbModelFields"] = Editors, ["TbPropertyGrid"] = Editors,

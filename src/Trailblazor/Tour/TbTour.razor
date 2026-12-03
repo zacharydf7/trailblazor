@@ -80,13 +80,14 @@
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
 
-    /// <summary>The shown step's position in <see cref="Steps"/>, from 0. Bind it with <c>@bind-Step</c>.</summary>
+    /// <summary>The shown step's position in <see cref="Steps"/>, from 0. Bind it with <c>@bind-ActiveIndex</c>.
+    /// </summary>
     [Parameter]
-    public int Step { get; set; }
+    public int ActiveIndex { get; set; }
 
     /// <summary>Raised when another step shows.</summary>
     [Parameter]
-    public EventCallback<int> StepChanged { get; set; }
+    public EventCallback<int> ActiveIndexChanged { get; set; }
 
     /// <summary>Raised when the tour ends, with whether it was completed or skipped, so an app can remember not to
     /// show it again.</summary>
@@ -128,20 +129,20 @@
                 + $"{nameof(TourStep.Title)}.");
         }
 
-        // A new Step from the parent, or opening again, shows that step.
-        if (Step != _stepGiven || (Open && !_wasOpen))
+        // A new ActiveIndex from the parent, or opening again, shows that step.
+        if (ActiveIndex != _stepGiven || (Open && !_wasOpen))
         {
-            _current = Step;
+            _current = ActiveIndex;
         }
 
-        _stepGiven = Step;
+        _stepGiven = ActiveIndex;
         _wasOpen = Open;
     }
 
     private Task GoToAsync(int index)
     {
         _current = index;
-        return CountedAsync(() => StepChanged.InvokeAsync(index));
+        return CountedAsync(() => ActiveIndexChanged.InvokeAsync(index));
     }
 
     // Counts in finally, after the app's callbacks, since the tour shows the change before they run.

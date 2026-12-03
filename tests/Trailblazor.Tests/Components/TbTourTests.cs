@@ -112,7 +112,7 @@ public class TbTourTests : BunitContext
     public void Labels_ShouldWordTheButtonsAndPosition_WhenGiven()
     {
         var cut = Render<TbTour>(parameters => parameters.Add(tour => tour.Steps, Steps)
-            .Add(tour => tour.Open, true).Add(tour => tour.Step, 1)
+            .Add(tour => tour.Open, true).Add(tour => tour.ActiveIndex, 1)
             .Add(tour => tour.Labels, new TourLabels { Next = "Onward", Skip = "Not now", Position = "{0}/{1}" }));
 
         Assert.Equal(("Onward", "Not now", "Back", "2/3"), (cut.Find("[data-part=next]").TextContent.Trim(),
@@ -219,7 +219,7 @@ public class TbTourTests : BunitContext
     private IRenderedComponent<TbTour> RenderTour(int step = 0) =>
         Render<TbTour>(parameters => parameters.Add(tour => tour.Steps, Steps)
             .Add(tour => tour.Open, true).Add(tour => tour.OpenChanged, open => _opens.Add(open))
-            .Add(tour => tour.Step, step).Add(tour => tour.StepChanged, index => _steps.Add(index))
+            .Add(tour => tour.ActiveIndex, step).Add(tour => tour.ActiveIndexChanged, index => _steps.Add(index))
             .Add(tour => tour.OnFinished, end => _ends.Add(end)));
 
     // The tour's script, whose createTour waits until the test lets it return.

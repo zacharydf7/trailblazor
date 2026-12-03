@@ -299,9 +299,8 @@ The same idea gets the same name on every component.
   is the app's whole button and its context is the action that goes back to the top.
 - A slot before or after a component's main content, such as an icon in a button or a unit in a field, is `Start` or
   `End`.
-- The current item is `ActiveIndex` when it is a position, as on the carousel, tabs and ribbon, and `ActiveKey` when it
-  is a key, as on the tabs, stepper, ribbon and table of contents. The lightbox's `Index` and the tour's `Step` are
-  still to be renamed (#623).
+- The current item is `ActiveIndex` when it is a position, as on the carousel, tabs, ribbon, lightbox and tour, and
+  `ActiveKey` when it is a key, as on the tabs, stepper, ribbon and table of contents.
 - A component that lays its items in a column unless told otherwise, such as the stack and the radio and checkbox
   groups, takes `Row`. One that lays them in a row unless told otherwise, such as the toolbar, tabs, stepper, splitter
   and button and toggle groups, takes `Vertical`, and so does the divider, whose line runs across unless told otherwise.

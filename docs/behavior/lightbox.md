@@ -6,7 +6,7 @@ Familiar apps: photo viewers in Google Photos, GitHub's image previews, online s
 
 ## Keyboard
 
-- [x] Left and Right show the previous and next image, swapped in right-to-left text, and a new `Index` from the app shows that image fitted. `TbLightboxTests.Render_ShouldShowTheParentsIndexFitted_WhenItChangesWhileOpen`, `LightboxTests.Lightbox_ShouldMoveBetweenImagesWithTheArrowKeys_WhenFocusIsInIt`
+- [x] Left and Right show the previous and next image, swapped in right-to-left text, and a new `ActiveIndex` from the app shows that image fitted. `TbLightboxTests.Render_ShouldShowTheParentsIndexFitted_WhenItChangesWhileOpen`, `LightboxTests.Lightbox_ShouldMoveBetweenImagesWithTheArrowKeys_WhenFocusIsInIt`
 - [x] On a zoomed image, the arrow keys scroll it instead. `LightboxTests.Lightbox_ShouldPanAZoomedImage_WhenItsStageHasFocus`
 - [x] + and - zoom a step, 0 fits the image again, R and Shift+R turn it. `LightboxTests.Lightbox_ShouldZoomAndTurnWithKeys_WhenFocusIsInIt`
 - [x] Escape closes the lightbox, and focus goes back to the thumbnail that opened it. `LightboxTests.Lightbox_ShouldGiveFocusBack_WhenClosedWithEscape`
@@ -31,7 +31,7 @@ Familiar apps: photo viewers in Google Photos, GitHub's image previews, online s
 
 ## Testing helpers
 
-- [x] Playwright's `NextAsync` and `PreviousAsync` return once the app's `IndexChanged` has finished, which the buttons count in `data-clicks`. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`
+- [x] Playwright's `NextAsync` and `PreviousAsync` return once the app's `ActiveIndexChanged` has finished, which the buttons count in `data-clicks`. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`
 
 ## Telemetry
 

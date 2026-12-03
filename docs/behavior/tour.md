@@ -30,4 +30,4 @@ Familiar apps: the first-run walkthroughs in Figma and Notion, GitHub's tours of
 
 ## Testing helpers
 
-- [x] The tour counts each step and end in a hidden `span` with `data-tour-commits` once the app's `StepChanged`, `OpenChanged` and `OnFinished` have finished. The span stays while the tour is closed, and Playwright's `NextAsync`, `BackAsync` and `SkipAsync` wait for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`
+- [x] The tour counts each step and end in a hidden `span` with `data-tour-commits` once the app's `ActiveIndexChanged`, `OpenChanged` and `OnFinished` have finished. The span stays while the tour is closed, and Playwright's `NextAsync`, `BackAsync` and `SkipAsync` wait for it. `HelperWaitTests.Helpers_ShouldReturnOnceTheAppHasRunItsCallback_WhenAnEditorBuilderTourLightboxOrMentionIsSlow`

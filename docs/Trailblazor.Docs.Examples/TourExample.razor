@@ -9,7 +9,7 @@
     </div>
     <output>@_result</output>
 </TbStack>
-<TbTour Steps="Steps" @bind-Open="_open" @bind-Step="_step" OnFinished="Finished" />
+<TbTour Steps="Steps" @bind-Open="_open" @bind-ActiveIndex="_step" OnFinished="Finished" />
 
 @code {
     private static readonly TourStep[] Steps =

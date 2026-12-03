@@ -8,6 +8,11 @@ they run by version. The docs site's Upgrading page is built from both.
 
 ### Renamed and removed
 
+#### 2026-12-03
+
+- TbLightbox.Index and IndexChanged → TbLightbox.ActiveIndex and ActiveIndexChanged
+- TbTour.Step and StepChanged → TbTour.ActiveIndex and ActiveIndexChanged
+
 #### 2026-12-02
 
 - FakePdfViewers.Viewer → AddFakePdfViewer(), which returns the fake for a test's one viewer, or AddFakePdfViewers().All for a page with several

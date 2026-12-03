@@ -6,7 +6,7 @@ namespace Trailblazor;
 /// <summary>Shows images one at a time over the whole window, such as a gallery's photos at full size, with zoom,
 /// rotation and previous and next buttons. It's a modal dialog: focus stays inside it, and Escape or its close button
 /// closes it, giving focus back to what opened it. Open it from a thumbnail with <c>@bind-Open</c> and
-/// <c>@bind-Index</c>.</summary>
+/// <c>@bind-ActiveIndex</c>.</summary>
 public partial class TbLightbox
 {
     // Zoom steps, as multiples of the size that fits the image to the window.
@@ -33,14 +33,14 @@ public partial class TbLightbox
     [Parameter]
     public EventCallback<bool> OpenChanged { get; set; }
 
-    /// <summary>The shown image's position in <see cref="Images"/>, from 0. Bind it with <c>@bind-Index</c>, and set
-    /// it to the thumbnail's position before opening the lightbox.</summary>
+    /// <summary>The shown image's position in <see cref="Images"/>, from 0. Bind it with <c>@bind-ActiveIndex</c>, and
+    /// set it to the thumbnail's position before opening the lightbox.</summary>
     [Parameter]
-    public int Index { get; set; }
+    public int ActiveIndex { get; set; }
 
     /// <summary>Raised when another image is shown.</summary>
     [Parameter]
-    public EventCallback<int> IndexChanged { get; set; }
+    public EventCallback<int> ActiveIndexChanged { get; set; }
 
     /// <summary>The lightbox's title, such as "Trail photos", shown in its header and naming it for screen readers.
     /// Required.</summary>
@@ -118,10 +118,10 @@ public partial class TbLightbox
                 + $"{nameof(LightboxImage.Alt)} text.");
         }
 
-        // A new Index from the parent, or opening again, shows the image as it first fits the window.
-        if (Index != _current)
+        // A new ActiveIndex from the parent, or opening again, shows the image as it first fits the window.
+        if (ActiveIndex != _current)
         {
-            _current = Index;
+            _current = ActiveIndex;
             ResetView();
         }
 
@@ -140,7 +140,7 @@ public partial class TbLightbox
         Telemetry.Used(TelemetryName, by < 0 ? "show_previous" : "show_next");
         _current = (Current + by + Images.Count) % Images.Count;
         ResetView();
-        await IndexChanged.InvokeAsync(_current);
+        await ActiveIndexChanged.InvokeAsync(_current);
     }
 
     private void ZoomBy(int steps)

@@ -10,10 +10,11 @@
     </TbInPlaceEditor>
     <TbQueryBuilder Label="Slow search" Fields="Fields" Value="_query" ValueChanged="QueryAsync" />
     <TbButton id="slow-tour-target" OnClick="() => _touring = true">Take the tour</TbButton>
-    <TbTour Steps="Steps" Open="_touring" OpenChanged="open => _touring = open" Step="_step" StepChanged="StepAsync"
-            OnFinished="FinishedAsync" />
+    <TbTour Steps="Steps" Open="_touring" OpenChanged="open => _touring = open" ActiveIndex="_step"
+            ActiveIndexChanged="StepAsync" OnFinished="FinishedAsync" />
     <TbButton OnClick="() => _viewing = true">Show photos</TbButton>
-    <TbLightbox Title="Slow photos" Images="Photos" @bind-Open="_viewing" Index="_photo" IndexChanged="PhotoAsync" />
+    <TbLightbox Title="Slow photos" Images="Photos" @bind-Open="_viewing" ActiveIndex="_photo"
+                ActiveIndexChanged="PhotoAsync" />
     <TbMentionInput Label="Slow comment" Value="@_comment" ValueChanged="CommentAsync" Mentions="_mentions"
                     MentionsChanged="MentionsAsync" Search="FindAsync" />
     <output data-testid="slow">@_slow</output>
@@ -56,7 +57,7 @@
 
     private Task FinishedAsync(TourEnd end) => SlowlyAsync($"tour {end}", () => _step = 0);
 
-    // The photo moves at once, as with @bind-Index, so the new image shows while the handler still runs.
+    // The photo moves at once, as with @bind-ActiveIndex, so the new image shows while the handler still runs.
     private Task PhotoAsync(int photo)
     {
         _photo = photo;
