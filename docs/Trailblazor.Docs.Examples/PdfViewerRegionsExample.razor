@@ -9,7 +9,7 @@
         <TbText>@_regions.Count boxes. Selected: @(_regions.Find(box => box.Id == _selected)?.Label ?? "none")</TbText>
     </TbStack>
     <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" Regions="_regions"
-                 @bind-SelectedRegionId="_selected" OnRegionsChanged="Apply" style="height: 480px" />
+                 @bind-SelectedRegionId="_selected" OnRegionsChanged="Apply" style="height: min(85vh, 60rem)" />
 </TbStack>
 
 @code {

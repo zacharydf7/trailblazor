@@ -3,7 +3,7 @@
 <TbStack Gap="2">
     <TbSwitch Label="Lock the boxes" @bind-Value="_locked" />
     <TbPdfViewer Source="ExampleDocuments.TrailGuide" Regions="_regions" ReadOnly="_locked"
-                 OnRegionsChanged="Apply" style="height: 480px" />
+                 OnRegionsChanged="Apply" style="height: min(85vh, 60rem)" />
 </TbStack>
 
 @code {

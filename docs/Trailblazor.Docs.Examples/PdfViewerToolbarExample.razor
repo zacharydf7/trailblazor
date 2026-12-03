@@ -17,7 +17,7 @@
     <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" ShowToolbar="false"
                  Layout="PdfLayout.SinglePage" OnDocumentLoaded="loaded => _pageCount = loaded.PageCount"
                  OnPageChanged="page => _page = page" OnZoomChanged="args => _zoom = args.Zoom"
-                 style="height: 480px" />
+                 style="height: min(85vh, 60rem)" />
 </TbStack>
 
 @code {

@@ -11,7 +11,7 @@
         <TbText>@Describe(_result)</TbText>
     </TbStack>
     <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer"
-                 OnSearchChanged="result => _result = result" style="height: 480px" />
+                 OnSearchChanged="result => _result = result" style="height: min(85vh, 60rem)" />
 </TbStack>
 
 @code {

@@ -5,11 +5,11 @@
         <label for="pdf-file">Open a PDF from your device</label>
         <input id="pdf-file" type="file" accept="application/pdf" @ref="_input" @onchange="OpenFile" />
     </TbStack>
-    <TbPdfViewer Source="_source" OnError="error => _error = error.Code" style="height: 480px" />
     @if (_error is not null)
     {
         <TbAlert Tone="Tone.Warning" Title="That file didn't open">It isn't a PDF, or it's damaged.</TbAlert>
     }
+    <TbPdfViewer Source="_source" OnError="error => _error = error.Code" style="height: min(85vh, 60rem)" />
 </TbStack>
 
 @code {

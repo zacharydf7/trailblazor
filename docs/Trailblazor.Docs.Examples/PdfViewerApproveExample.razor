@@ -15,7 +15,7 @@
         <TbText>@_regions.Count kept</TbText>
     </TbStack>
     <TbPdfViewer Source="ExampleDocuments.TrailGuide" Controller="_viewer" Regions="_regions"
-                 OnRegionDrawn="ConfirmAsync" OnRegionsChanged="Apply" style="height: 480px" />
+                 OnRegionDrawn="ConfirmAsync" OnRegionsChanged="Apply" style="height: min(85vh, 60rem)" />
 </TbStack>
 
 @code {
