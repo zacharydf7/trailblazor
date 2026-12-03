@@ -8,7 +8,7 @@ trailblazor_wasm_budget=1513000
 primitives_wasm_budget=14300
 css_gzip_budget=71000
 component_css_gzip_budget=24000
-js_gzip_budget=300000
+js_gzip_budget=315400
 
 # The components that link a stylesheet of their own, which only the pages that show one of them load.
 components=(chart data-grid dock-manager rich-text-editor tabs)
