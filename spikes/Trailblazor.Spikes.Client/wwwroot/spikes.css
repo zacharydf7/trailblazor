@@ -566,3 +566,134 @@
         background: CanvasText;
     }
 }
+
+/* Scheduler spike (#828): a week of half-hour cells, and a month of resource rows. */
+.sched-week {
+    --slot-height: 2.5rem;
+    display: grid;
+    grid-template-columns: 4rem repeat(7, minmax(6rem, 1fr));
+    block-size: 36rem;
+    overflow: auto;
+    border: 1px solid #c8ccd2;
+}
+
+/* Rows group cells for assistive technology; the cells themselves sit in the week's grid. */
+.sched-row {
+    display: contents;
+}
+
+.sched-corner,
+.sched-day-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    padding: 0.25rem;
+    background: #f4f5f7;
+    border-block-end: 1px solid #c8ccd2;
+}
+
+.sched-time {
+    block-size: var(--slot-height);
+    padding-inline-end: 0.25rem;
+    font-size: 0.75rem;
+    text-align: end;
+    color: #555b63;
+}
+
+.sched-cell {
+    position: relative;
+    block-size: var(--slot-height);
+    border-inline-start: 1px solid #e3e5e8;
+    border-block-start: 1px solid #eef0f2;
+}
+
+.sched-event,
+.sched-bar {
+    position: absolute;
+    z-index: 1;
+    overflow: hidden;
+    padding: 0 0.25rem;
+    border: 1px solid #1d4ed8;
+    border-radius: 0.25rem;
+    background: #dbe5fb;
+    color: #10255c;
+    font: inherit;
+    font-size: 0.75rem;
+    text-align: start;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sched-event {
+    inset-block-start: calc(var(--offset) * var(--slot-height));
+    block-size: calc(var(--span) * var(--slot-height) - 2px);
+    inset-inline-start: calc(100% * var(--lane) / var(--lanes));
+    inline-size: calc(100% / var(--lanes) - 2px);
+    touch-action: none;
+}
+
+.sched-event.dragging {
+    z-index: 3;
+    opacity: 0.8;
+}
+
+.sched-event:focus-visible,
+.sched-bar:focus-visible {
+    z-index: 3;
+    outline: 2px solid #1d4ed8;
+    outline-offset: 1px;
+}
+
+.sched-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.sched-timeline {
+    --day-width: 6rem;
+    --row-height: 40px;
+    block-size: 36rem;
+    overflow: auto;
+    border: 1px solid #c8ccd2;
+}
+
+.sched-timeline-row {
+    display: grid;
+    grid-template-columns: 8rem repeat(var(--days), var(--day-width));
+    inline-size: calc(8rem + var(--days) * var(--day-width));
+    block-size: var(--row-height);
+    /* A row's layout can't change another's, so a new row lays out alone. */
+    contain: layout style paint;
+}
+
+.sched-timeline-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #f4f5f7;
+}
+
+.sched-resource {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    padding: 0.25rem;
+    background: #f4f5f7;
+    border-inline-end: 1px solid #c8ccd2;
+}
+
+.sched-timeline-cell {
+    position: relative;
+    border-inline-start: 1px solid #e3e5e8;
+    border-block-end: 1px solid #eef0f2;
+}
+
+.sched-bar {
+    inset-inline-start: calc(var(--offset) * var(--day-width));
+    inline-size: calc(var(--span) * var(--day-width) - 2px);
+    inset-block-start: calc(100% * var(--lane) / var(--lanes));
+    block-size: calc(100% / var(--lanes) - 2px);
+}

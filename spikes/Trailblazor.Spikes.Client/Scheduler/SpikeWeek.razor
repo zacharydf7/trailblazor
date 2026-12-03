@@ -1,0 +1,59 @@
+@* A week as a CSS grid of half-hour cells. Each event is a button inside the cell where it starts, stretched by CSS over
+   its length, so no event sits outside a cell and the grid's reading order is the events' order. *@
+<div class="sched-week" role="grid" aria-label="Week of @Monday.ToString("MMMM d", CultureInfo.InvariantCulture)"
+     aria-rowcount="@(Slots + 1)" aria-colcount="8">
+    <div role="row" class="sched-row" aria-rowindex="1">
+        <div role="columnheader" class="sched-corner"><span class="sched-hidden">Time</span></div>
+        @for (var day = 0; day < 7; day++)
+        {
+            <div role="columnheader" class="sched-day-header">
+                @Monday.AddDays(day).ToString("ddd d", CultureInfo.InvariantCulture)
+            </div>
+        }
+    </div>
+    @for (var slot = 0; slot < Slots; slot++)
+    {
+        <SpikeWeekRow @key="slot" Slot="slot" Cells="_rows[slot]" />
+    }
+</div>
+
+@code {
+    public const int FirstHour = 7;
+    public const int SlotMinutes = 30;
+    public const int Slots = 30;
+
+    private PlacedEvent[][][] _rows = [];
+
+    [Parameter, EditorRequired] public DateTime Monday { get; set; }
+
+    [Parameter, EditorRequired] public List<SpikeEvent> Events { get; set; } = [];
+
+    // Bumped by the page when an event moves, so the layout is worked out again only then.
+    [Parameter] public int Version { get; set; }
+
+    private int _laidOut = -1;
+
+    protected override void OnParametersSet()
+    {
+        if (_laidOut == Version)
+        {
+            return;
+        }
+
+        _laidOut = Version;
+        var rows = Enumerable.Range(0, Slots)
+            .Select(_ => Enumerable.Range(0, 7).Select(_ => new List<PlacedEvent>()).ToArray()).ToArray();
+        foreach (var day in Events.GroupBy(e => (e.Start.Date - Monday).Days))
+        {
+            foreach (var (item, lane, lanes) in Lanes.Assign(day))
+            {
+                var minutes = (item.Start - Monday.AddDays(day.Key).AddHours(FirstHour)).TotalMinutes;
+                var slot = (int)(minutes / SlotMinutes);
+                rows[slot][day.Key].Add(new(item, minutes / SlotMinutes - slot,
+                    (item.End - item.Start).TotalMinutes / SlotMinutes, lane, lanes));
+            }
+        }
+
+        _rows = [.. rows.Select(row => row.Select(cell => cell.ToArray()).ToArray())];
+    }
+}

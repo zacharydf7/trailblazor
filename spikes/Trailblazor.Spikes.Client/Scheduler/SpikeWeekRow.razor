@@ -1,0 +1,47 @@
+@* One half-hour row of the week. It renders again only when an event in it moved, or changed lanes, so a drop
+   renders the rows it touched instead of the whole week. *@
+<div role="row" class="sched-row" aria-rowindex="@(Slot + 2)">
+    <div role="rowheader" class="sched-time">@($"{Minutes / 60:00}:{Minutes % 60:00}")</div>
+    @for (var day = 0; day < 7; day++)
+    {
+        <div role="gridcell" class="sched-cell" data-day="@day" data-slot="@Slot">
+            @foreach (var item in Cells[day])
+            {
+                <button @key="item.Event.Id" type="button" class="sched-event" data-event="@item.Event.Id"
+                        style="--offset: @Css(item.Offset); --span: @Css(item.Span); --lane: @item.Lane; --lanes: @item.Lanes"
+                        aria-label="@Describe(item.Event)">
+                    @item.Event.Title
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private PlacedEvent[][] _rendered = [];
+
+    [Parameter, EditorRequired] public int Slot { get; set; }
+
+    // The events that start in this row, one list per day.
+    [Parameter, EditorRequired] public PlacedEvent[][] Cells { get; set; } = [];
+
+    private int Minutes => SpikeWeek.FirstHour * 60 + Slot * SpikeWeek.SlotMinutes;
+
+    protected override void OnInitialized() => _rendered = Cells;
+
+    protected override bool ShouldRender()
+    {
+        if (_rendered.Zip(Cells).All(pair => pair.First.SequenceEqual(pair.Second)))
+        {
+            return false;
+        }
+
+        _rendered = Cells;
+        return true;
+    }
+
+    private static string Css(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private static string Describe(SpikeEvent item) => string.Create(CultureInfo.InvariantCulture,
+        $"{item.Title}, {item.Start:dddd h:mm tt} to {item.End:h:mm tt}");
+}

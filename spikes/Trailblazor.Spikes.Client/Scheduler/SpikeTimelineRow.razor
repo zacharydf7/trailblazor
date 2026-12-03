@@ -1,0 +1,36 @@
+@* One resource's row. Its events don't change while it's shown, so it renders once: scrolling renders only the rows
+   that came into view. *@
+<div role="row" class="sched-timeline-row" aria-rowindex="@(Resource + 2)" data-resource="@Resource">
+    <div role="rowheader" class="sched-resource">Crew @(Resource + 1)</div>
+    @for (var day = 0; day < Days; day++)
+    {
+        <div role="gridcell" class="sched-timeline-cell">
+            @if (Cells.TryGetValue((Resource, day), out var placed))
+            {
+                @foreach (var item in placed)
+                {
+                    <button type="button" class="sched-bar" data-event="@item.Event.Id"
+                            style="--offset: @Css(item.Offset); --span: @Css(item.Span); --lane: @item.Lane; --lanes: @item.Lanes"
+                            aria-label="@Describe(item.Event)">
+                        @item.Event.Title
+                    </button>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int Resource { get; set; }
+
+    [Parameter, EditorRequired] public int Days { get; set; }
+
+    [Parameter, EditorRequired] public Dictionary<(int Resource, int Day), List<PlacedEvent>> Cells { get; set; } = [];
+
+    protected override bool ShouldRender() => false;
+
+    private static string Css(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private static string Describe(SpikeEvent item) => string.Create(CultureInfo.InvariantCulture,
+        $"{item.Title}, {item.Start:MMMM d h:mm tt} to {item.End:MMMM d h:mm tt}");
+}

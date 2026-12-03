@@ -1,0 +1,77 @@
+@page "/scheduler"
+@using Trailblazor.Spikes.Client.Scheduler
+@implements IAsyncDisposable
+@inject JsModuleLoader Modules
+
+<button type="button" data-testid="show" @onclick="() => _shown = true">Show</button>
+@if (_shown && View == "timeline")
+{
+    <SpikeTimeline First="Monday" Resources="ResourceCount" Events="_events" />
+}
+else if (_shown)
+{
+    <SpikeWeek Monday="Monday" Events="_events" Version="_version" />
+}
+<output data-testid="attached">@_attached</output>
+
+@code {
+    // A week and a month with no DST change, so every slot is 30 minutes long.
+    private static readonly DateTime Monday = new(2026, 6, 1);
+
+    private List<SpikeEvent> _events = [];
+    private DotNetObjectReference<SchedulerSpike>? _reference;
+    private IJSObjectReference? _handle;
+    private bool _shown;
+    private bool _attached;
+    private int _version;
+
+    // "timeline" shows a month of resources; anything else shows a week.
+    [SupplyParameterFromQuery]
+    public string? View { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? Events { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? Resources { get; set; }
+
+    private int ResourceCount => Resources ?? 1_000;
+
+    protected override void OnInitialized() => _events = View == "timeline"
+        ? SpikeEvent.Month(ResourceCount, Events ?? 20_000, Monday)
+        : SpikeEvent.Week(Events ?? 500, Monday);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _reference = DotNetObjectReference.Create(this);
+            var module = await Modules.ImportAsync("./scheduler.js");
+            _handle = await module.InvokeAsync<IJSObjectReference>("attachScheduler", _reference);
+            _attached = true;
+            StateHasChanged();
+        }
+    }
+
+    // A drop moves the event to the start of the cell it landed on, keeping its length.
+    [JSInvokable]
+    public void Move(int id, int day, int slot)
+    {
+        var moved = _events.First(e => e.Id == id);
+        var length = moved.End - moved.Start;
+        moved.Start = Monday.AddDays(day).AddHours(SpikeWeek.FirstHour).AddMinutes(slot * SpikeWeek.SlotMinutes);
+        moved.End = moved.Start + length;
+        _version++;
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_handle is not null)
+        {
+            await _handle.DisposeHandleAsync();
+        }
+
+        _reference?.Dispose();
+    }
+}

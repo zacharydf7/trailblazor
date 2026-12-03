@@ -1,0 +1,49 @@
+@* A month of resources as rows and days as columns. Only the rows near the view render; each event is a button inside
+   the day cell where it starts, stretched by CSS over the days it runs (SpikeTimelineRow). *@
+<div class="sched-timeline" role="grid" aria-label="@First.ToString("MMMM yyyy", CultureInfo.InvariantCulture)"
+     aria-rowcount="@(Resources + 1)" aria-colcount="@(_days + 1)" style="--days: @_days">
+    <div role="row" class="sched-timeline-row sched-timeline-header" aria-rowindex="1">
+        <div role="columnheader" class="sched-resource">Crew</div>
+        @for (var day = 0; day < _days; day++)
+        {
+            <div role="columnheader" class="sched-timeline-day">@(day + 1)</div>
+        }
+    </div>
+    <Virtualize Items="_resources" ItemSize="RowHeight" OverscanCount="6" Context="resource">
+        <SpikeTimelineRow @key="resource" Resource="resource" Days="_days" Cells="_cells" />
+    </Virtualize>
+</div>
+
+@code {
+    public const float RowHeight = 40;
+
+    private readonly Dictionary<(int Resource, int Day), List<PlacedEvent>> _cells = [];
+    private List<int> _resources = [];
+    private int _days;
+
+    [Parameter, EditorRequired] public DateTime First { get; set; }
+
+    [Parameter, EditorRequired] public int Resources { get; set; }
+
+    [Parameter, EditorRequired] public List<SpikeEvent> Events { get; set; } = [];
+
+    protected override void OnInitialized()
+    {
+        _days = DateTime.DaysInMonth(First.Year, First.Month);
+        _resources = [.. Enumerable.Range(0, Resources)];
+        foreach (var resource in Events.GroupBy(e => e.Resource))
+        {
+            foreach (var (item, lane, lanes) in Lanes.Assign(resource))
+            {
+                var days = (item.Start - First).TotalDays;
+                var day = (int)days;
+                if (!_cells.TryGetValue((resource.Key, day), out var list))
+                {
+                    _cells[(resource.Key, day)] = list = [];
+                }
+
+                list.Add(new(item, days - day, (item.End - item.Start).TotalDays, lane, lanes));
+            }
+        }
+    }
+}
