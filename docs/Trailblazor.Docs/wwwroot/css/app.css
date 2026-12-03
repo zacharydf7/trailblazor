@@ -787,7 +787,8 @@ code {
 }
 
 .docs-source:focus-visible,
-.docs-api:focus-visible {
+.docs-api:focus-visible,
+.docs-scrollbar-demo:focus-visible {
     outline: var(--tb-focus-ring-width) solid var(--tb-focus-ring-color);
     outline-offset: var(--tb-focus-ring-offset);
 }
@@ -1029,6 +1030,15 @@ code {
     gap: var(--tb-space-3);
     max-inline-size: 28rem;
     margin-block: var(--tb-space-3);
+}
+
+.docs-scrollbar-demo {
+    max-inline-size: 28rem;
+    max-block-size: 10rem;
+    margin-block: var(--tb-space-3);
+    overflow-y: auto;
+    border: 1px solid var(--tb-border-subtle);
+    border-radius: var(--tb-radius-md);
 }
 
 .docs-tokens {

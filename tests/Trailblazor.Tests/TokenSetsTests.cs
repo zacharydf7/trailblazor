@@ -72,7 +72,8 @@ public class TokenSetsTests
     [Fact]
     public void Write_ShouldKeepOnlyCssWithNoDtcgFormAsCss_WhenGivenTheStylesheet()
     {
-        Assert.Equal(["--tb-control-height-lg", "--tb-control-height-sm", "--tb-letter-spacing-tight"],
+        Assert.Equal(
+            ["--tb-control-height-lg", "--tb-control-height-sm", "--tb-letter-spacing-tight", "--tb-scrollbar-width"],
             Files.Values.SelectMany(Css).Select(entry => entry.Key).Distinct().Order());
     }
 

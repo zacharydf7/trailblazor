@@ -21,6 +21,7 @@ public static partial class TokenValue
         _ when name.Contains("color", StringComparison.Ordinal)
             || name.StartsWith("--tb-border-", StringComparison.Ordinal)
             || name.StartsWith("--tb-chart-", StringComparison.Ordinal)
+            || name is "--tb-scrollbar-thumb" or "--tb-scrollbar-track"
             || value.StartsWith("oklch(", StringComparison.Ordinal) => "color",
         _ when name.StartsWith("--tb-font-family", StringComparison.Ordinal) => "fontFamily",
         _ when name.StartsWith("--tb-font-weight-", StringComparison.Ordinal) => "fontWeight",
@@ -94,6 +95,11 @@ public static partial class TokenValue
         if (value == "white")
         {
             return new JsonObject { ["colorSpace"] = "srgb", ["components"] = new JsonArray(1, 1, 1) };
+        }
+
+        if (value == "transparent")
+        {
+            return new JsonObject { ["colorSpace"] = "srgb", ["components"] = new JsonArray(0, 0, 0), ["alpha"] = 0 };
         }
 
         if (Resolve(value, lookup, dark, ref source) is not { } color)

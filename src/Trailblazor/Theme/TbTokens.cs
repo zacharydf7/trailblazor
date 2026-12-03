@@ -5,8 +5,8 @@ namespace Trailblazor;
 public static class TbTokens
 {
     /// <summary>The theme's tokens, which the root, a palette or a density sets: colors and their tonal ramps, type,
-    /// spacing, radii, shadows, motion, density and breakpoints. Set any of them on the root or an element to restyle
-    /// everything under it.</summary>
+    /// spacing, radii, shadows, motion, density, breakpoints and scrollbars. Set any of them on the root or an element
+    /// to restyle everything under it.</summary>
     public static IReadOnlyList<string> Theme { get; } =
     [
         "--tb-gray-50", "--tb-gray-100", "--tb-gray-200", "--tb-gray-300", "--tb-gray-400", "--tb-gray-500",
@@ -78,7 +78,7 @@ public static class TbTokens
         "--tb-color-neutral-subtle", "--tb-color-neutral-text", "--tb-color-primary-hover", "--tb-color-primary-active",
         "--tb-color-primary-subtle", "--tb-color-primary-text", "--tb-focus-ring-color", "--tb-color-secondary-hover",
         "--tb-color-secondary-active", "--tb-color-secondary-subtle", "--tb-color-secondary-text", "--tb-color-hover",
-        "--tb-color-pressed",
+        "--tb-color-pressed", "--tb-scrollbar-width", "--tb-scrollbar-thumb", "--tb-scrollbar-track",
     ];
 
     /// <summary>The tokens an app may set to restyle one kind of component, such as <c>--tb-button-height</c>. Each

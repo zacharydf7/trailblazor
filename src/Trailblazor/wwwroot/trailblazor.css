@@ -388,6 +388,9 @@
         --tb-breakpoint-md: 768px;
         --tb-breakpoint-lg: 1024px;
         --tb-breakpoint-xl: 1280px;
+
+        /* auto or thin. Set only here, not per palette, so a palette region keeps the app's choice. */
+        --tb-scrollbar-width: auto;
     }
 
     /* No attribute keeps the host page's color-scheme, so adding Trailblazor never darkens an app by itself. */
@@ -948,6 +951,12 @@
             --tb-color-text-disabled: GrayText !important;
         }
     }
+
+    /* Derived again wherever a palette is set, so a region's scrollbars take its own palette's colors. */
+    :where(:root, [data-tb-palette]) {
+        --tb-scrollbar-thumb: var(--tb-border-strong);
+        --tb-scrollbar-track: transparent;
+    }
 }
 
 @layer tb.components {
@@ -959,6 +968,20 @@
     .tb-rich-text-editor,
     .tb-tabs {
         opacity: 0;
+    }
+
+    /* tb- and data-tb-scrollbars elements take the scrollbar tokens; the colors inherit, as the text color does. */
+    :where([class^="tb-"], [class*=" tb-"], [data-tb-scrollbars]) {
+        scrollbar-color: var(--tb-scrollbar-thumb) var(--tb-scrollbar-track);
+        scrollbar-width: var(--tb-scrollbar-width);
+    }
+
+    /* Forced colors keep the system's own scrollbar. */
+    @media (forced-colors: active) {
+        :where([class^="tb-"], [class*=" tb-"], [data-tb-scrollbars]) {
+            scrollbar-color: auto;
+            scrollbar-width: auto;
+        }
     }
 
     /* A base stylesheet's :focus outline would show after a click; components ring keyboard focus themselves. */

@@ -16,6 +16,7 @@
         <TbTableOfContentsItem TargetId="seeded-palette" Text="A palette from seed colors" />
         <TbTableOfContentsItem TargetId="custom-palette" Text="Your own palette" />
         <TbTableOfContentsItem TargetId="chart-colors" Text="Chart colors" />
+        <TbTableOfContentsItem TargetId="scrollbars" Text="Scrollbars" />
         <TbTableOfContentsItem TargetId="motion" Text="Motion" />
         <TbTableOfContentsItem TargetId="reduced-motion" Text="Reduced motion" />
         <TbTableOfContentsItem TargetId="design-tools" Text="Tokens for design tools" />
@@ -513,6 +514,53 @@
         </TbText>
         <CodeBlock Label="Program.cs" Code="@ChartSeeds" />
 
+        <DocsHeading Id="scrollbars" Text="Scrollbars" Class="docs-section" />
+        <TbText>
+            Trailblazor's own scroll boxes, such as a select's list, a dialog's body or a data grid, draw the browser's
+            native scrollbar in the theme's colors. Three tokens set it:
+        </TbText>
+        <ul>
+            <li><code>--tb-scrollbar-thumb</code>: the part you drag, in the palette's strong border color.</li>
+            <li><code>--tb-scrollbar-track</code>: behind the thumb, transparent so the surface shows through.</li>
+            <li>
+                <code>--tb-scrollbar-width</code>: <code>auto</code> for the platform's width, or <code>thin</code>. A
+                thin bar is a smaller target to drag, so keep <code>auto</code> where people drag the bar, such as in
+                long lists.
+            </li>
+        </ul>
+        <TbText>
+            Scrollbar colors are inherited, but the width isn't. So your own scroll boxes inside any Trailblazor
+            component, layout ones such as <code>TbAppShell</code> and <code>TbStack</code> included, already take the
+            colors, though not the width. To style your bars, set the tokens rather than <code>scrollbar-color</code>
+            on <code>&lt;html&gt;</code>, which the components would override inside them. To give a box the browser's
+            default colors instead, set <code>scrollbar-color: auto</code> on it in your stylesheet.
+        </TbText>
+        <TbText>
+            The page's own bar keeps the browser's look until you add <code>data-tb-scrollbars</code> to
+            <code>&lt;html&gt;</code>. Then the page's bar takes all three tokens, and every scroll box in your app
+            takes the colors. On any other element, the attribute themes that element's bar, and the bars inside it
+            take its colors. The thumb follows a palette set with <code>data-tb-palette</code>; to change it for part
+            of a page without a palette, set <code>--tb-scrollbar-thumb</code> there.
+        </TbText>
+        <CodeBlock Label="App.razor" Code="@ScrollbarPage" />
+        <CodeBlock Label="app.css" Code="@ScrollbarWidth" Language="CodeLanguage.Css" />
+        <TbText>This region opts in on its own, with a thin bar and the primary color as its thumb:</TbText>
+        <div data-tb-scrollbars class="docs-scrollbar-demo docs-demo" tabindex="0" role="region" aria-label="Trails"
+             style="--tb-scrollbar-width: thin; --tb-scrollbar-thumb: var(--tb-color-primary)">
+            <TbList aria-label="Trail names">
+                @foreach (var trail in ScrollbarTrails)
+                {
+                    <TbListItem>@trail</TbListItem>
+                }
+            </TbList>
+        </div>
+        <CodeBlock Label="A region with its own scrollbar" Code="@ScrollbarRegion" />
+        <TbText>
+            The bar stays the browser's own, so it keeps overlay scrollbars on macOS and scrolls as it always does. In
+            forced colors, every bar goes back to the system's. A bar Trailblazor hides, such as on a dock's row of
+            tabs, stays hidden.
+        </TbText>
+
         <DocsHeading Id="motion" Text="Motion" Class="docs-section" />
         <TbText>Three duration tokens time every move, and two easing tokens shape it:</TbText>
         <ul>
@@ -628,9 +676,9 @@
         <TbText>Limits:</TbText>
         <ul>
             <li>
-                Colors are written in oklch, white in srgb, with no hex fallback. A tool that needs hex has to convert
-                them. A tool built for an older draft of the format, which wrote colors, sizes and durations as
-                strings, needs a version that reads DTCG 2025.10, such as Style Dictionary 5.7 or later.
+                Colors are written in oklch, white and transparent in srgb, with no hex fallback. A tool that needs hex
+                has to convert them. A tool built for an older draft of the format, which wrote colors, sizes and
+                durations as strings, needs a version that reads DTCG 2025.10, such as Style Dictionary 5.7 or later.
             </li>
             <li>
                 The hover, pressed, subtle and text colors of the primary, the secondary and each status color, the
@@ -639,9 +687,10 @@
                 the formula, so changing a tone in a design tool doesn't change them.
             </li>
             <li>
-                <code>--tb-letter-spacing-tight</code> is in em, and <code>--tb-control-height-sm</code> and
+                <code>--tb-letter-spacing-tight</code> is in em, <code>--tb-control-height-sm</code> and
                 <code>--tb-control-height-lg</code> are worked out from <code>--tb-control-height</code> with calc()
-                and max(). DTCG can express neither, so <code>tokens.json</code> keeps them as CSS in its
+                and max(), and <code>--tb-scrollbar-width</code> is a keyword, <code>auto</code> or <code>thin</code>.
+                DTCG can express none of these, so <code>tokens.json</code> keeps them as CSS in its
                 <code>$extensions</code>, under <code>dev.trailblazor.css</code>, and Style Dictionary leaves them out
                 of what it writes.
             </li>
@@ -813,6 +862,26 @@
         ("--tb-item-height", "32px", "28px", "Menu items, options in a select or list box, and tree rows"),
         ("--tb-row-height", "44px", "32px", "Table and data grid rows, list items and accordion headers"),
     ];
+
+    private static readonly string[] ScrollbarTrails =
+        ["Ridge loop", "Creek path", "Pine Hollow", "North rim", "Lakeshore", "Summit trail", "Fern gully", "Old mill"];
+
+    private const string ScrollbarPage = """
+        <html lang="en" data-tb-scrollbars>
+        """;
+
+    private const string ScrollbarWidth = """
+        :root {
+            --tb-scrollbar-width: thin;
+        }
+        """;
+
+    private const string ScrollbarRegion = """
+        <div data-tb-scrollbars tabindex="0" role="region" aria-label="Trails"
+             style="--tb-scrollbar-width: thin; --tb-scrollbar-thumb: var(--tb-color-primary)">
+            <TbList aria-label="Trail names">...</TbList>
+        </div>
+        """;
 
     private const string DensityOption = """
         builder.Services.AddTrailblazor(options =>

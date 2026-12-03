@@ -48,7 +48,8 @@ public static partial class DesignTokens
 
     public static bool IsColor(string name) =>
         name.Contains("color", StringComparison.Ordinal) || name.StartsWith("--tb-border-", StringComparison.Ordinal)
-        || name.StartsWith("--tb-chart-", StringComparison.Ordinal);
+        || name.StartsWith("--tb-chart-", StringComparison.Ordinal)
+        || name is "--tb-scrollbar-thumb" or "--tb-scrollbar-track";
 
     // What a theme token is for, from its name: the page's colors one by one, a tone's family by its suffix and the
     // scales by their prefix. A token none of these knows gets no role, which a test catches.
@@ -101,13 +102,18 @@ public static partial class DesignTokens
         _ when name.StartsWith("--tb-motion-easing", StringComparison.Ordinal) => "Animation curve",
         _ when name.StartsWith("--tb-focus-ring", StringComparison.Ordinal) => "The focus ring's width and offset",
         _ when name.StartsWith("--tb-breakpoint", StringComparison.Ordinal) => "Viewport width for layouts",
+        "--tb-scrollbar-thumb" => "The scrollbar's thumb, the part you drag",
+        "--tb-scrollbar-track" => "The scrollbar's track, behind the thumb",
+        "--tb-scrollbar-width" => "The scrollbar's width: auto, or thin",
         _ => "",
     };
 
+    // The scrollbar's tokens come last and together, though the stylesheet declares its width apart from its colors.
     private static int Group(string name) =>
         Array.FindIndex(Tones, tone => name.StartsWith($"--tb-color-{tone}", StringComparison.Ordinal)
             || name == $"--tb-color-on-{tone}") is var tone and >= 0 ? 1 + tone
         : PageColors.Any(color => name.StartsWith(color, StringComparison.Ordinal)) ? 0
+        : name.StartsWith("--tb-scrollbar-", StringComparison.Ordinal) ? Tones.Length + 2
         : Tones.Length + 1;
 
     // A block's own rules, its modifiers and its elements: tb-button, tb-button--small, tb-button__label.
