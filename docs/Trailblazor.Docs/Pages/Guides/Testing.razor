@@ -32,8 +32,8 @@
         <DocsHeading Id="bunit" Text="Set up bUnit" Class="docs-section" />
         <ol>
             <li>
-                Reference <code>Trailblazor.Testing</code> from the test project, once it's available to install. It
-                works with bUnit 2.12.5 or later and Microsoft.Extensions.TimeProvider.Testing 8.0.0 or later.
+                Reference <code>Trailblazor.Testing</code> from the test project. It works with bUnit 2.12.5 or later
+                and Microsoft.Extensions.TimeProvider.Testing 8.0.0 or later.
             </li>
             <li>Register any services of your own, such as a <code>FakeTimeProvider</code>.</li>
             <li>
@@ -1518,10 +1518,10 @@
 
         <DocsHeading Id="playwright" Text="Drive components in Playwright" Class="docs-section" />
         <TbText>
-            Reference <code>Trailblazor.Testing.Playwright</code>, once it's available to install, and
-            <code>page.Tb()</code> drives components the way a person does. The package builds against
-            Microsoft.Playwright 1.48.0 or later, and its helpers are tested on the current release and smoke-tested on
-            the minimum. Each helper waits for its component to be ready before it clicks or types. A helper the
+            With <code>Trailblazor.Testing.Playwright</code> referenced, <code>page.Tb()</code> drives components the
+            way a person does. The package builds against Microsoft.Playwright 1.48.0 or later, and its helpers are
+            tested on the current release and smoke-tested on the minimum. Each helper waits for its component to be
+            ready before it clicks or types. A helper the
             <a href="guides/testing#bunit-fields">bUnit helpers</a> also have goes by the same name there, and the same
             ones can be found without a name. <code>dotnet new trailblazor-app --tests</code> creates a project with
             this setup; see <a href="guides/getting-started#template">Start from the template</a>.
@@ -1888,8 +1888,8 @@
             </li>
             <li>
                 In Playwright under Blazor Server, against an app that runs in its own process, as with
-                <code>dotnet run</code>, reference <code>Trailblazor.Testing.Server</code> from the app, once it's
-                available to install, and call <code>builder.Services.AddTrailblazorTestClock()</code> and
+                <code>dotnet run</code>, reference <code>Trailblazor.Testing.Server</code> from the app and call
+                <code>builder.Services.AddTrailblazorTestClock()</code> and
                 <code>app.MapTrailblazorTestClock()</code> only in a test build or a test environment; each throws in
                 Production. It replaces the app's whole <code>TimeProvider</code>, so whatever else in the app reads it
                 moves too. An app that requires sign-in for every page lets the test in with

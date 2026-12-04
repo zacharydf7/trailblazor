@@ -26,10 +26,9 @@
     <ChildContent>
         <DocsHeading Id="template" Text="Start from the template" Class="docs-section" />
         <TbText>
-            The <code>Trailblazor.Templates</code> package, once it's available to install, adds a
-            <code>dotnet new</code> template that creates a Blazor Web App already set up as the steps under
-            <a href="guides/getting-started#set-up">Set up an app</a> describe. Install it once, then create an app and
-            run it:
+            The <code>Trailblazor.Templates</code> package adds a <code>dotnet new</code> template that creates a
+            Blazor Web App already set up as the steps under <a href="guides/getting-started#set-up">Set up an app</a>
+            describe. The template needs the .NET 10 SDK. Install the package once, then create an app and run it:
         </TbText>
         <CodeBlock Label="Create an app" Code="@Template" Language="CodeLanguage.Shell" />
         <TbText>Or create one with every option, which the list below explains:</TbText>
@@ -96,8 +95,7 @@
 
         <DocsHeading Id="set-up" Text="Set up an app" Class="docs-section" />
         <TbText>
-            Trailblazor is in development and isn't available to install yet, so these steps show the setup you'll
-            follow once it is. To add it to an app of your own, start from a Blazor app with interactive server
+            To add Trailblazor to an app of your own, start from a Blazor app for .NET 10 with interactive server
             rendering, as <code>dotnet new blazor --interactivity Server</code> creates. Six steps add Trailblazor to it
             and check that it works. If your app's pages run in WebAssembly or Auto, or it's a standalone WebAssembly
             app, steps 2, 4 and 5 differ; <a href="guides/getting-started#other-setups">Other setups</a> shows how.
@@ -105,8 +103,26 @@
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">1. Add the library</TbText>
         <TbText>
-            This step will show how to add the library once it's available to install.
+            Trailblazor is on nuget.org. Until 1.0.0, its packages are prereleases, so add them with
+            <code>--prerelease</code>:
         </TbText>
+        <CodeBlock Label="Add the package" Code="@AddPackage" Language="CodeLanguage.Shell" />
+        <TbText>Add the companion packages your app needs the same way. They ship at the same version:</TbText>
+        <ul>
+            <li>
+                <code>Trailblazor.Icons.Material</code> or <code>Trailblazor.Icons.Tabler</code>: an icon set for
+                <code>TbIcon</code>.
+            </li>
+            <li><code>Trailblazor.Testing</code>: bUnit setup and a driver for each component, in a test project.</li>
+            <li>
+                <code>Trailblazor.Testing.Playwright</code>: Playwright helpers that find components by role and label,
+                in a test project.
+            </li>
+            <li>
+                <code>Trailblazor.PdfViewer</code>: <a href="components/pdf-viewer">TbPdfViewer</a>, a PDF viewer that
+                draws pages with pdf.js, in its own package so apps without it don't carry pdf.js.
+            </li>
+        </ul>
 
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">2. Register the services</TbText>
         <TbText>
@@ -488,6 +504,10 @@
 
     private const string TemplateOptions = """
         dotnet new trailblazor-app --name TrailLog --interactivity Auto --tests --telemetry
+        """;
+
+    private const string AddPackage = """
+        dotnet add package Trailblazor --prerelease
         """;
 
     private const string Services = """

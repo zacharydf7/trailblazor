@@ -66,8 +66,9 @@
         <DocsHeading Id="use-one" Text="Use one" Class="docs-section" />
         <ol>
             <li>
-                Add the <code>Trailblazor.Icons.Material</code> or <code>Trailblazor.Icons.Tabler</code> package once
-                it's available to install. Trailblazor is still in development.
+                Add the <code>Trailblazor.Icons.Material</code> or <code>Trailblazor.Icons.Tabler</code> package, with
+                <code>--prerelease</code> until 1.0.0, as <a href="guides/getting-started#set-up">Set up an app</a>
+                shows.
             </li>
             <li>Pass an icon to <code>TbIcon</code>, or to any component that takes an icon.</li>
         </ol>
@@ -126,8 +127,8 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">A folder of SVG files</TbText>
         <TbText>
             The <code>Trailblazor.Icons.Generator</code> dotnet tool writes a class like the <code>Icons.cs</code>
-            one above from a folder of SVG files, with an icon for each file. Once it's available, install it and run
-            it as below, then run <code>dotnet trailblazor-icons</code> again whenever the folder changes.
+            one above from a folder of SVG files, with an icon for each file. Install it and run it as below, then run
+            <code>dotnet trailblazor-icons</code> again whenever the folder changes.
         </TbText>
         <CodeBlock Label="A terminal, in the app's folder" Code="@Tool" />
         <ul>
@@ -252,7 +253,7 @@
         """;
 
     private const string Tool = """
-        dotnet tool install Trailblazor.Icons.Generator
+        dotnet tool install Trailblazor.Icons.Generator --prerelease
         dotnet trailblazor-icons svg Icons/Svg Icons/AppIcons.g.cs --class AppIcons --namespace MyApp.Icons
         """;
 
