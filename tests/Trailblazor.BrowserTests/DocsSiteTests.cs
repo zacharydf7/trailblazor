@@ -533,7 +533,8 @@ public class DocsSiteTests(BrowserFixture fixture) : BrowserTest(fixture)
 
         await Expect(contents.GetByRole(AriaRole.Link)).ToHaveTextAsync(["Usage", "Try it", "Filter, select and open",
             "Keep what's inside a match", "Multiple selection", "Checkboxes", "Independent checks", "Disabled rows",
-            "Item template", "Row classes and attributes", "Flat data", "Data that loads again", "Type-ahead",
+            "Item template", "Row classes and attributes", "Rows that read page state", "Flat data",
+            "Data that loads again", "Type-ahead",
             "Children that load when opened", "Open rows on a prerendered page", "Empty", "Move and insert",
             "Moving without dragging", "Your own move buttons", "No drops into a row", "Drop onto a row",
             "Moving rows to and from other lists", "Rename in place", "Many rows", "Content instead of rows",
