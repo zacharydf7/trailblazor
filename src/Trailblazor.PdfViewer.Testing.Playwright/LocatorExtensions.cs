@@ -6,8 +6,9 @@ namespace Trailblazor.PdfViewer.Testing.Playwright;
 public static class LocatorExtensions
 {
     /// <summary>
-    /// Leaves out matches inside any PDF viewer. A viewer puts the document's text in the DOM as its text layer, so
-    /// <c>GetByText</c> can otherwise find the PDF's words instead of the application's.
+    /// Leaves out matches in any PDF viewer's pages. A viewer puts the document's text in the DOM as its text layer,
+    /// so <c>GetByText</c> can otherwise find the PDF's words instead of the application's. The viewer's toolbar and
+    /// side panel aren't left out, so an outline entry can still match.
     /// </summary>
     public static ILocator OutsideViewers(this ILocator locator) =>
         locator.Locator("xpath=self::*[not(ancestor-or-self::tb-pdf-viewer)]");

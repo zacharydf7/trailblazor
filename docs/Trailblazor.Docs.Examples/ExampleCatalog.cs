@@ -3463,9 +3463,13 @@ public static class ExampleCatalog
                     + "pixels tall. Most examples here are `min(85vh, 60rem)` tall, so most of a page shows at Fit "
                     + "width; the printing example is 480 pixels, as a viewer in a card might be.\n"
                     + "- A relative URL resolves against the page's base address, as a link's does.\n"
-                    + "- The browser fetches the file itself, in ranges when the server offers them, so no PDF bytes "
-                    + "cross a Blazor Server circuit.\n"
-                    + "- `Layout=\"PdfLayout.SinglePage\"` shows one page at a time instead.",
+                    + "- The browser fetches the file itself, in ranges when the server offers them, so showing it "
+                    + "sends no PDF bytes across a Blazor Server circuit. When the server needs the bytes, "
+                    + "`PdfViewerController.CopyDocumentToAsync` sends them; see Sources.\n"
+                    + "- `Layout=\"PdfLayout.SinglePage\"` shows one page at a time instead.\n"
+                    + "- `PdfViewerController.SetPageRotationAsync` gives one page the rotation you choose, in place "
+                    + "of its own rotation and the viewing rotation, such as for a scan your server found sideways. "
+                    + "Rotate then leaves that page as it is, and null gives it back.",
                     typeof(PdfViewerExample)),
                 new("regions", "Regions", "Regions are the app's own rectangles on pages. Users select them, and with "
                     + "the draw tool they draw new ones; they move and resize them with the pointer or the "
@@ -3483,7 +3487,15 @@ public static class ExampleCatalog
                     + "- With the draw tool chosen, D in the viewer, or `PdfViewerController.StartKeyboardDrawAsync`, "
                     + "draws from the keyboard: a rectangle appears in the middle of the page's visible part, arrow "
                     + "keys move it, Shift with them resizes it, and Enter keeps it as a drawn region.\n"
-                    + "- Rectangles are in page units from the page's top-left corner, at any zoom or rotation.",
+                    + "- Rectangles are in page units from the page's top-left corner, at any zoom or rotation.\n"
+                    + "- `PdfViewerController.GetPageInfoAsync` gives a page's size in those units, and its rotation, "
+                    + "whether or not the page is drawn, such as to keep a region your app places inside its page.\n"
+                    + "- `PdfViewerController.MoveRegionByAsync` moves a region as an arrow key does, such as from "
+                    + "buttons of your own. Each call that moves it reports its own `EditGesture.Nudge` update "
+                    + "through `OnRegionsChanged`, and that update's `Previous` is the region before the call.\n"
+                    + "- To undo a burst of nudges in one step, hold on to the first update's `Previous` until an "
+                    + "update for another region or gesture arrives or a short pause passes, then record one undo "
+                    + "entry from it to the last update's `Region`.",
                     typeof(PdfViewerRegionsExample)),
                 new("approving", "Approving drawn regions", "With an `OnRegionDrawn` handler, a region the user draws "
                     + "stays a dashed draft while the handler runs. Add it to `Regions` to keep it; finish without "
@@ -3604,7 +3616,11 @@ public static class ExampleCatalog
                     + "- `PdfSource.FromFileInput` opens the file chosen in an `input type=\"file\"`; the browser "
                     + "reads it, so its bytes never cross the circuit.\n"
                     + "- `PdfSource.FromStream` opens a document the server reads, through the "
-                    + "`Trailblazor.PdfViewer.Server` package (see the notes below).",
+                    + "`Trailblazor.PdfViewer.Server` package (see the notes below).\n"
+                    + "- Whatever the source, `PdfViewerController.CopyDocumentToAsync` copies the original document "
+                    + "to a stream on the server, such as an upload to your own storage. The bytes cross the circuit "
+                    + "in chunks, so it needs no larger message limit, but it's slower than fetching the file over "
+                    + "HTTP.",
                     typeof(PdfViewerSourcesExample)),
                 new("errors", "When a document can't open", "`OnError` reports a document that can't open, with a "
                     + "`PdfErrorCode` such as `Network` or `InvalidPdf`. The viewer then shows no page and announces "
@@ -3631,7 +3647,10 @@ public static class ExampleCatalog
             Api = [typeof(TbPdfViewer), typeof(PdfViewerController), typeof(PdfSource), typeof(PdfViewerOptions),
                 typeof(PdfViewerShortcuts), typeof(PdfViewerLabels), typeof(PdfRegion), typeof(PdfRegionStyle),
                 typeof(PdfDrawDefaults), typeof(PdfSearchOptions), typeof(PdfSearchResult), typeof(RegionsChangedArgs),
-                typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfOutlineItem), typeof(PdfError)],
+                typeof(ZoomChangedArgs), typeof(PasswordRequiredArgs), typeof(PdfOutlineItem), typeof(PdfError),
+                typeof(RegionUpdate), typeof(EditGesture), typeof(SelectionChangedArgs), typeof(ChangeOrigin),
+                typeof(RegionDrawnArgs), typeof(DeleteRequestedArgs), typeof(DocumentLoadedArgs),
+                typeof(PageChangedArgs), typeof(PageInfo), typeof(PageRotation), typeof(PdfCoordinates)],
             Anatomy = """
                 <div class="tb-pdf-root">                         the component's element, which takes class and style
                     <div class="tb-pdf-toolbar" role="toolbar">   unless ShowToolbar is false
@@ -3890,6 +3909,9 @@ public static class ExampleCatalog
                     + "with the real mouse and reads regions in page units.",
                 "In a browser test, find a tagged document's parts by role, such as `GetByRole(AriaRole.Heading, new() "
                     + "{ Level = 1, Name = \"Ridge Trail Guide\" })`. The fake viewer has no structure.",
+                "The viewer puts the document's text in the page, so `GetByText` or a heading role can match the "
+                    + "PDF's words instead of your app's. In Playwright, `OutsideViewers()` leaves out matches in a "
+                    + "viewer's pages: `page.GetByText(\"Invoice total\").OutsideViewers()`.",
                 "To test touch in a browser, give the context `HasTouch = true`: `Touchscreen.TapAsync` works as a "
                     + "click, and finger drags and pinches need a Chromium debugging protocol session "
                     + "(`Input.dispatchTouchEvent`).",

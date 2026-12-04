@@ -59,7 +59,10 @@ export interface ViewerOptions {
    * focused region, and so does moving it with a key. Clicking selects either way. Defaults to false.
    */
   selectOnFocus?: boolean;
-  /** Rounds rectangles the user creates or changes to whole page units. Defaults to false. */
+  /**
+   * Rounds the edges of rectangles the user creates or changes to whole page units, keeping them on the page. The width
+   * and height are the distances between the rounded edges. Defaults to false.
+   */
   roundCoordinates?: boolean;
   /** Whether a region the user draws is selected once it's one of the viewer's regions. Defaults to false. */
   selectOnCreate?: boolean;

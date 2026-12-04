@@ -376,7 +376,10 @@ public sealed record PdfViewerOptions
     /// </summary>
     public bool SelectOnFocus { get; init; }
 
-    /// <summary>Rounds rectangles the user creates or changes to whole page units.</summary>
+    /// <summary>
+    /// Rounds the edges of rectangles the user creates or changes to whole page units, keeping them on the page. The
+    /// width and height are the distances between the rounded edges, not rounded on their own.
+    /// </summary>
     public bool RoundCoordinates { get; init; }
 
     /// <summary>
@@ -456,10 +459,12 @@ public enum PageRotation
     Clockwise270 = 270,
 }
 
-/// <summary>
-/// A page's label, and its size and total clockwise rotation in the coordinates regions use.
-/// <paramref name="Label"/> is the page's label, such as "iv" or "A-3", or null if the document defines none.
-/// </summary>
+/// <summary>A page's label, and its size and total clockwise rotation in the coordinates regions use.</summary>
+/// <param name="Page">The page's number, counting from 1.</param>
+/// <param name="Label">The page's label, such as "iv" or "A-3", or null if the document defines none.</param>
+/// <param name="Width">The page's width in the coordinates regions use.</param>
+/// <param name="Height">The page's height in the coordinates regions use.</param>
+/// <param name="Rotation">The page's total clockwise rotation, as it's displayed.</param>
 public sealed record PageInfo(int Page, string? Label, double Width, double Height, PageRotation Rotation);
 
 /// <summary>How <see cref="PdfViewerController.SearchAsync"/> matches text.</summary>
@@ -484,16 +489,18 @@ public sealed record PdfSearchOptions
 /// <param name="Page">The current match's page, or null with no match.</param>
 public sealed record PdfSearchResult(string Query, int Index, int Total, int? Page);
 
-/// <summary>
-/// A region the user changed. <paramref name="Previous"/> is the region as it was before, and
-/// <paramref name="Gesture"/> is set when the user changed its rectangle.
-/// </summary>
+/// <summary>A region the user changed.</summary>
+/// <param name="Region">The region as it is now.</param>
+/// <param name="Previous">The region as it was before.</param>
+/// <param name="Gesture">How the user changed its rectangle, or null when the change left the rectangle as it was.
+/// </param>
 public sealed record RegionUpdate(PdfRegion Region, PdfRegion Previous, EditGesture? Gesture = null);
 
 /// <summary>
 /// What the user changed in one step: regions drawn, moved, resized or deleted. Removed regions are as they were.
 /// Asynchronous handlers can finish out of order, so <paramref name="Sequence"/>, which counts every change to regions
-/// and selection, tells which change is newest. Changes your own code makes aren't reported. A change the user makes
+/// and selection, tells which change is newest. Changes your own code makes aren't reported, except moves from
+/// <see cref="PdfViewerController.MoveRegionByAsync"/>, which arrive as the user's nudges. A change the user makes
 /// while one of yours is on its way to the browser wins over yours, so an update can arrive for a region you've just
 /// removed from your list. Ignore it, and the next render removes the region again.
 /// </summary>
@@ -504,25 +511,27 @@ public sealed record RegionUpdate(PdfRegion Region, PdfRegion Previous, EditGest
 public sealed record RegionsChangedArgs(long Sequence, IReadOnlyList<PdfRegion> Added,
     IReadOnlyList<RegionUpdate> Updated, IReadOnlyList<PdfRegion> Removed);
 
-/// <summary>
-/// The user finished drawing <paramref name="Region"/>, which has the draw tool's defaults. It's a draft, not yet one
-/// of the viewer's regions. <paramref name="CancellationToken"/> is canceled if the draft is discarded while your
-/// handler is still running, because its document closed or the viewer was disposed. Don't keep the region after
-/// that, or it's added to whatever document is open by then.
-/// </summary>
+/// <summary>The user finished drawing a region. It's a draft, not yet one of the viewer's regions.</summary>
+/// <param name="Region">The region drawn, with the draw tool's defaults.</param>
+/// <param name="CancellationToken">Canceled if the draft is discarded while your handler is still running, because its
+/// document closed or the viewer was disposed. Don't keep the region after that, or it's added to whatever document is
+/// open by then.</param>
 public sealed record RegionDrawnArgs(PdfRegion Region, CancellationToken CancellationToken);
 
-/// <summary>
-/// The user pressed Delete on <paramref name="Region"/>, which is still one of the viewer's regions.
-/// </summary>
+/// <summary>The user pressed Delete on a region.</summary>
+/// <param name="Region">The region, which is still one of the viewer's regions.</param>
 public sealed record DeleteRequestedArgs(PdfRegion Region);
 
 /// <summary>
-/// The selection changed. <paramref name="PrimaryId"/> is the region selected last, or null when nothing is selected,
-/// and <paramref name="Count"/> is how many are selected. The IDs themselves aren't sent, because any number of
-/// regions can be selected. <see cref="PdfViewerController.GetSelectedRegionIdsAsync"/> returns the current
-/// selection's IDs, which can be newer than this notification.
+/// The selection changed. The user selects one region at a time, but
+/// <see cref="PdfViewerController.SelectRegionsAsync"/> can select any number, so the IDs themselves aren't sent.
+/// <see cref="PdfViewerController.GetSelectedRegionIdsAsync"/> returns the current selection's IDs, which can be newer
+/// than this notification.
 /// </summary>
+/// <param name="Sequence">Counts every change to regions and selection, so the largest is the newest.</param>
+/// <param name="Origin">Whether the user or your code made the change.</param>
+/// <param name="PrimaryId">The region selected last, or null when nothing is selected.</param>
+/// <param name="Count">How many regions are selected.</param>
 public sealed record SelectionChangedArgs(long Sequence, ChangeOrigin Origin, string? PrimaryId, int Count);
 
 /// <summary>An entry in a document's outline, its table of contents.</summary>
@@ -540,10 +549,12 @@ public sealed record PasswordRequiredArgs(bool Incorrect);
 /// <param name="Mode">The fit mode that worked the zoom out, or null for a zoom set as a number.</param>
 public sealed record ZoomChangedArgs(double Zoom, PdfZoomMode? Mode);
 
-/// <summary>A document opened, with <paramref name="PageCount"/> pages.</summary>
+/// <summary>A document opened.</summary>
+/// <param name="PageCount">How many pages it has.</param>
 public sealed record DocumentLoadedArgs(int PageCount);
 
-/// <summary>The current page changed to <paramref name="Page"/>, counting from 1.</summary>
+/// <summary>The current page changed.</summary>
+/// <param name="Page">The new current page, counting from 1.</param>
 public sealed record PageChangedArgs(int Page);
 
 /// <summary>What went wrong, in a <see cref="PdfError"/>.</summary>

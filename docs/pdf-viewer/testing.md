@@ -40,7 +40,7 @@ await Expect(viewer.Regions("heading")).ToHaveCountAsync(1);
 | `Matches`, `CurrentMatch` | Locators for the search's highlights on the mounted pages, and the current match's |
 | `RunAndWaitForSearchAsync(action)` | Runs an action that searches or moves between matches, waits until the viewer reports the outcome, and returns it |
 | `SearchResultAsync()` | Where the search stands, as a `PdfSearchResult`, or null without one. Waits while a search reads the pages, but not for one that hasn't reached the browser yet |
-| `OutsideViewers()` | On any locator: leaves out elements inside a viewer |
+| `OutsideViewers()` | On any locator: leaves out elements in a viewer's pages, though not its toolbar or side panel |
 
 Rectangles and distances are in the coordinates your regions use, page or display, so a test reads like the
 application code it checks and works at any zoom, rotation or viewport.
