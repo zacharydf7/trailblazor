@@ -51,7 +51,8 @@
                     aria-describedby="@WithTheirs(tab, "aria-describedby", HintsOf(tab))"
                     data-ready="@(RendererInfo.IsInteractive ? "" : null)"
                     data-clicks="@(RendererInfo.IsInteractive ? tab.Clicks : null)" data-tb-telemetry="@tab.TimedName"
-                    class="@ClassNames.Join("tb-tabs__tab", Classes?.Tab, tab.HeaderClass)"
+                    class="@ClassNames.Join("tb-tabs__tab", tab.HasError ? "tb-tabs__tab--error" : null, Classes?.Tab,
+                               tab.HeaderClass)"
                     @onclick="_click.For(tab)">@tab.HeaderContent</button>
         }
     </div>
@@ -71,6 +72,12 @@
     @if (CanReorder)
     {
         <span id="@MoveHintId" hidden>@(Labels.MoveHint ?? Localizer[TbStrings.TabsMoveHint])</span>
+    }
+    @foreach (var tab in _tabs.Where(tab => tab.HasError))
+    {
+        <span id="@tab.ErrorId" hidden data-part="error">
+            @(tab.Error ?? Labels.HasErrors ?? Localizer[TbStrings.HasErrors])
+        </span>
     }
     @* A tab list holds only tabs, so the add button and the End content follow it. *@
     @if (HasActions)
@@ -309,8 +316,9 @@
     private string? ShortcutsOf(TbTab tab) => ClassNames.Joined([tab.CanClose ? "Delete Backspace" : null,
         CanReorder && !tab.Disabled ? (InColumn ? ColumnMoveKeys : RowMoveKeys) : null], " ");
 
-    private string? HintsOf(TbTab tab) =>
-        ClassNames.Joined([tab.CanClose ? CloseHintId : null, CanReorder && !tab.Disabled ? MoveHintId : null], " ");
+    // The error comes first because it matters most to hear.
+    private string? HintsOf(TbTab tab) => ClassNames.Joined([tab.HasError ? tab.ErrorId : null,
+        tab.CanClose ? CloseHintId : null, CanReorder && !tab.Disabled ? MoveHintId : null], " ");
 
     private const string RowMoveKeys = "Alt+Shift+ArrowLeft Alt+Shift+ArrowRight Alt+Shift+Home Alt+Shift+End";
 

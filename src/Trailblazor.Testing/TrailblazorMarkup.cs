@@ -2279,6 +2279,10 @@ public sealed class TbAccordionItemDriver
     /// <summary>The item, around its header and panel.</summary>
     public IElement Element => Trigger.Closest(".tb-accordion__item")!;
 
+    /// <summary>The error the item shows: its <c>Error</c>, "Has errors" for an <c>Invalid</c> item without one, or
+    /// null when it shows none.</summary>
+    public string? Error => ShownError.Of(Trigger, _findAll);
+
     /// <summary>The header's button, whose <c>aria-expanded</c> says whether the item is open.</summary>
     public IElement Trigger
     {
@@ -8082,6 +8086,10 @@ public sealed class TbTabsDriver
 
     /// <summary>The selected tab's text.</summary>
     public string? Selected => _find().QuerySelector("[role=tab][aria-selected=true]")?.TextContent.Trim();
+
+    /// <summary>The error the tab with this text shows: its <c>Error</c>, "Has errors" for an <c>Invalid</c> tab
+    /// without one, or null when it shows none.</summary>
+    public string? ErrorOf(string tab) => ShownError.Of(Find(tab), _findAll);
 
     /// <summary>Selects the tab with this text, as clicking it does. Throws when the tab stays unselected, as when the
     /// tabs' <c>CanChange</c> refuses it.</summary>

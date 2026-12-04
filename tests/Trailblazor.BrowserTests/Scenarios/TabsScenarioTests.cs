@@ -12,19 +12,20 @@ public class TabsScenarioTests(BrowserFixture fixture) : BrowserTest(fixture)
         var plan = page.Tb().Tabs("Trip plan");
         var save = page.Tb().Button("Save trip");
 
-        // Saving an empty form marks each tab whose panel holds a problem.
+        // Saving an empty form marks each tab whose panel holds a problem, without renaming it.
         await save.ClickAsync();
-        Assert.Equal(["Leader (needs attention)", "Itinerary (needs attention)"], await plan.TabsAsync());
+        Assert.Equal("Has errors", await plan.ErrorOfAsync("Leader"));
+        Assert.Equal("Add a trail", await plan.ErrorOfAsync("Itinerary"));
 
         // A tab loses its mark once its panel's field is filled in.
         await page.Tb().TextField("Leader's name").EnterAsync("Ada");
-        Assert.Equal(["Leader", "Itinerary (needs attention)"], await plan.TabsAsync());
+        Assert.Null(await plan.ErrorOfAsync("Leader"));
 
-        await plan.SelectAsync("Itinerary (needs attention)");
+        await plan.SelectAsync("Itinerary");
         await page.Tb().TextField("Trail").EnterAsync("Eagle Ridge");
         await save.ClickAsync();
 
-        Assert.Equal(["Leader", "Itinerary"], await plan.TabsAsync());
+        Assert.Null(await plan.ErrorOfAsync("Itinerary"));
         Assert.Equal("Itinerary", await plan.SelectedAsync());
         await Expect(page.GetByText("Saved Ada's trip on Eagle Ridge.")).ToBeVisibleAsync();
     }

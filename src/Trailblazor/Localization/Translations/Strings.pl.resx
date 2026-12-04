@@ -1016,6 +1016,9 @@
   <data name="NewTabHint" xml:space="preserve">
     <value>otwiera się w nowej karcie</value>
   </data>
+  <data name="HasErrors" xml:space="preserve">
+    <value>Zawiera błędy</value>
+  </data>
   <data name="NumberField.Decrease" xml:space="preserve">
     <value>Zmniejsz</value>
   </data>

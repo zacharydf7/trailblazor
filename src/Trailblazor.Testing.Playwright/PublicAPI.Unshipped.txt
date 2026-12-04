@@ -18,3 +18,5 @@ Trailblazor.Testing.Playwright.SavedFile.ExcludeAcceptAll.get -> bool
 Trailblazor.Testing.Playwright.SavedFile.ExcludeAcceptAll.init -> void
 Trailblazor.Testing.Playwright.SavedFile.Types.get -> System.Collections.Generic.IReadOnlyList<Trailblazor.SaveFileType!>!
 Trailblazor.Testing.Playwright.SavedFile.Types.init -> void
+Trailblazor.Testing.Playwright.TbAccordionItemLocator.ErrorAsync() -> System.Threading.Tasks.Task<string?>!
+Trailblazor.Testing.Playwright.TbTabsLocator.ErrorOfAsync(string! tab) -> System.Threading.Tasks.Task<string?>!

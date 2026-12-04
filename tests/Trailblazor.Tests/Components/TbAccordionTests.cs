@@ -26,6 +26,39 @@ public class TbAccordionTests : BunitContext
     }
 
     [Fact]
+    public async Task Error_ShouldDescribeTheItemWithoutRenamingIt_WhenAnItemHasOne()
+    {
+        var cut = Render<TbAccordionItem>(parameters => parameters.Add(item => item.Title, "Shipping")
+            .Add(item => item.Error, "2 fields need attention")
+            .Add(item => item.ChildContent, (RenderFragment)(panel => panel.AddContent(0, "Address"))));
+
+        var trigger = cut.Find("[data-part=trigger]");
+        Assert.Contains("tb-accordion__item--error", cut.Find("[data-part=item]").ClassList);
+        Assert.NotNull(trigger.QuerySelector("[data-part=error-icon][aria-hidden=true]"));
+        Assert.Equal("2 fields need attention", cut.Find($"#{trigger.GetAttribute("aria-describedby")}").TextContent);
+        Assert.Equal("Shipping", trigger.TextContent.Trim());
+        Assert.Equal("2 fields need attention", cut.Tb().AccordionItem("Shipping").Error);
+        await cut.Tb().AccordionItem("Shipping").ExpandAsync();
+    }
+
+    [Fact]
+    public void Error_ShouldFollowTheItem_WhenItIsSetInvalidOrCleared()
+    {
+        var cut = Render<TbAccordionItem>(parameters => parameters.Add(item => item.Title, "Shipping"));
+        Assert.Null(cut.Tb().AccordionItem("Shipping").Error);
+
+        cut.Render(parameters => parameters.Add(item => item.Invalid, true));
+        Assert.Equal("Has errors", cut.Tb().AccordionItem("Shipping").Error);
+
+        cut.Render(parameters => parameters.Add(item => item.Invalid, false));
+        var trigger = cut.Find("[data-part=trigger]");
+        Assert.Null(cut.Tb().AccordionItem("Shipping").Error);
+        Assert.Null(trigger.GetAttribute("aria-describedby"));
+        Assert.Null(trigger.QuerySelector("[data-part=error-icon]"));
+        Assert.DoesNotContain("tb-accordion__item--error", cut.Find("[data-part=item]").ClassList);
+    }
+
+    [Fact]
     public void Click_ShouldOpenTheItemAndCloseTheOpenOne_WhenOnlyOneMayBeOpen()
     {
         var changes = new List<string>();

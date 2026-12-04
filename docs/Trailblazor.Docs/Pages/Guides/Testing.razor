@@ -359,6 +359,8 @@
                             <code>CloseAsync(tab)</code> clicks a tab's close mark and <code>AddAsync()</code> the add
                             button. <code>MoveAsync(tab, index)</code> moves a tab to a place, counting from 0, with
                             Alt+Shift and the keys, and returns once the tabs show the app's new order.
+                            <code>ErrorOf(tab)</code> reads the error a tab shows: its <code>Error</code>, "Has errors"
+                            for an <code>Invalid</code> tab, or null.
                         </td>
                     </tr>
                     <tr>
@@ -413,7 +415,8 @@
                         <th scope="row"><code>AccordionItem(header).ExpandAsync()</code></th>
                         <td>
                             Opens the item and hands back its panel; <code>CollapseAsync()</code> closes it. The header
-                            is its full name, or just its title when the header also shows a badge.
+                            is its full name, or just its title when the header also shows a badge. <code>Error</code>
+                            reads the item's error the same way as <code>ErrorOf</code> on tabs.
                         </td>
                     </tr>
                     <tr>
@@ -2603,7 +2606,8 @@
             + "helpers, such as `Sortable(name).MoveToListAsync(item, \"Trash\")`."),
         new("Accordion", "An item's header, or its title alone beside a badge",
             "`AccordionItem(header).ExpandAsync()` opens the item, waits until the app's `ExpandedChanged` has run "
-            + "and it is open, and hands back its panel; `CollapseAsync()` closes it."),
+            + "and it is open, and hands back its panel; `CollapseAsync()` closes it. `ErrorAsync()` reads the "
+            + "item's error: its `Error`, \"Has errors\" for an `Invalid` item, or null."),
         new("Tooltip", "Its trigger, or its trigger's name", "`Tooltip(trigger).TextAsync()` rests the pointer on "
             + "the trigger and returns the tooltip's text once it shows; the trigger is a locator, or a button's or "
             + "link's name."),
@@ -2721,7 +2725,8 @@
             + "the visible tab list, so name the outer list when a shown panel holds another. `CloseAsync(tab)` "
             + "clicks a tab's close mark and `AddAsync()` the add button, each waiting for the app's handler. "
             + "`MoveAsync(tab, index)` moves a tab to a place, counting from 0, with Alt+Shift and the keys, and "
-            + "returns once the tabs show the app's new order."),
+            + "returns once the tabs show the app's new order. `ErrorOfAsync(tab)` reads the error a tab shows: its "
+            + "`Error`, \"Has errors\" for an `Invalid` tab, or null."),
         new("Dialog, drawer or hotkeys help", "Its title, or none for the only open one",
             "`Dialog(title).ChooseAsync(button)` answers it with a button's name, `CloseAsync()` clicks the close "
             + "button in its header, however it's labeled, and `CancelAsync()` dismisses it with Escape; each waits "

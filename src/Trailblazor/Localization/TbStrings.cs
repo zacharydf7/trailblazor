@@ -988,6 +988,9 @@ public static class TbStrings
     /// <summary>"opens in a new tab": read after the text of a link or menu item that opens a new tab.</summary>
     public const string NewTabHint = "NewTabHint";
 
+    /// <summary>"Has errors": describes a tab or accordion item marked invalid without a message of its own.</summary>
+    public const string HasErrors = "HasErrors";
+
     /// <summary>"Decrease": names a number field's step-down button.</summary>
     public const string NumberFieldDecrease = "NumberField.Decrease";
 
@@ -3155,6 +3158,7 @@ public static class TbStrings
         [TransferListFilter] = "Filter {0}",
         [PropertyGridSearch] = "Search properties",
         [NewTabHint] = "opens in a new tab",
+        [HasErrors] = "Has errors",
         [NumberFieldDecrease] = "Decrease",
         [NumberFieldIncrease] = "Increase",
         [NumberFieldNotANumber] = "{0} must be a number.",

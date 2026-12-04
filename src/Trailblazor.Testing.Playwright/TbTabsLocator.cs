@@ -32,6 +32,11 @@ public sealed class TbTabsLocator(ILocator scope, ILocator tabs)
         return await selected.CountAsync() == 0 ? null : (await selected.TextContentAsync())?.Trim();
     }
 
+    /// <summary>The error the tab with this name shows: its <c>Error</c>, "Has errors" for an <c>Invalid</c> tab
+    /// without one, or null when it shows none.</summary>
+    public Task<string?> ErrorOfAsync(string tab) =>
+        ShownError.OfAsync(List.GetByRole(AriaRole.Tab, new() { Name = tab, Exact = true }));
+
     /// <summary>Clicks the tab with this name and waits until it is selected and the app has run its callbacks, such
     /// as <c>ActiveKeyChanged</c> and the tab's <c>OnClick</c>. When the tabs' <c>CanChange</c> opens a dialog to ask,
     /// this returns once the dialog opens, so the test can answer it. Throws when the tab stays unselected, as when

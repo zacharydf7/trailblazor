@@ -38,18 +38,27 @@ internal sealed class TabHeader : ComponentBase
             builder.AddContent(6, Tab.TextContent);
         }
 
+        if (Tab.HasError)
+        {
+            builder.OpenComponent<TbIcon>(7);
+            builder.AddComponentParameter(8, nameof(TbIcon.Icon), BuiltInIcons.Warning);
+            builder.AddComponentParameter(9, nameof(TbIcon.Size), Size.Small);
+            builder.AddAttribute(10, "data-part", "error-icon");
+            builder.CloseComponent();
+        }
+
         // A tab can't hold a button, so the mark serves the pointer, and the keys in aria-keyshortcuts the keyboard.
         if (Tab.CanClose)
         {
-            builder.OpenElement(7, "span");
-            builder.AddAttribute(8, "data-part", "close");
-            builder.AddAttribute(9, "aria-hidden", "true");
-            builder.AddAttribute(10, "class", ClassNames.Join("tb-tabs__close", classes?.Close));
-            builder.AddAttribute(11, "onclick", EventCallback.Factory.Create(this, Tab.CloseClickedAsync));
-            builder.AddEventStopPropagationAttribute(12, "onclick", true);
-            builder.OpenComponent<TbIcon>(13);
-            builder.AddComponentParameter(14, nameof(TbIcon.Icon), BuiltInIcons.Close);
-            builder.AddComponentParameter(15, nameof(TbIcon.Size), Size.Small);
+            builder.OpenElement(11, "span");
+            builder.AddAttribute(12, "data-part", "close");
+            builder.AddAttribute(13, "aria-hidden", "true");
+            builder.AddAttribute(14, "class", ClassNames.Join("tb-tabs__close", classes?.Close));
+            builder.AddAttribute(15, "onclick", EventCallback.Factory.Create(this, Tab.CloseClickedAsync));
+            builder.AddEventStopPropagationAttribute(16, "onclick", true);
+            builder.OpenComponent<TbIcon>(17);
+            builder.AddComponentParameter(18, nameof(TbIcon.Icon), BuiltInIcons.Close);
+            builder.AddComponentParameter(19, nameof(TbIcon.Size), Size.Small);
             builder.CloseComponent();
             builder.CloseElement();
         }

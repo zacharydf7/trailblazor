@@ -146,6 +146,55 @@ public class TbTabsTests : BunitContext
     }
 
     [Fact]
+    public async Task Error_ShouldDescribeTheTabWithoutRenamingIt_WhenATabHasOne()
+    {
+        var cut = Render<TbTabs>(parameters =>
+            parameters.Add(tabs => tabs.ChildContent, ErrorTab("2 fields need attention")));
+
+        var tab = cut.FindAll("[role=tab]")[1];
+        Assert.Contains("tb-tabs__tab--error", tab.ClassList);
+        Assert.NotNull(tab.QuerySelector("[data-part=error-icon][aria-hidden=true]"));
+        Assert.Equal("2 fields need attention", cut.Find($"#{tab.GetAttribute("aria-describedby")}").TextContent);
+        Assert.Equal("Labels", tab.TextContent);
+        Assert.Equal("2 fields need attention", cut.Tb().Tabs().ErrorOf("Labels"));
+        await cut.Tb().Tabs().SelectAsync("Labels");
+    }
+
+    [Fact]
+    public void Error_ShouldFollowTheTab_WhenItIsSetInvalidOrCleared()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ChildContent, ErrorTab(null)));
+        Assert.Null(cut.Tb().Tabs().ErrorOf("Labels"));
+
+        cut.Render(parameters => parameters.Add(tabs => tabs.ChildContent, ErrorTab(null, invalid: true)));
+        Assert.Equal("Has errors", cut.Tb().Tabs().ErrorOf("Labels"));
+        Assert.Contains("tb-tabs__tab--error", cut.FindAll("[role=tab]")[1].ClassList);
+
+        cut.Render(parameters => parameters.Add(tabs => tabs.ChildContent, ErrorTab(null)));
+        var tab = cut.FindAll("[role=tab]")[1];
+        Assert.Null(cut.Tb().Tabs().ErrorOf("Labels"));
+        Assert.Null(tab.GetAttribute("aria-describedby"));
+        Assert.Null(tab.QuerySelector("[data-part=error-icon]"));
+        Assert.Empty(cut.FindAll("[data-part=error]"));
+    }
+
+    [Fact]
+    public void Error_ShouldComeBeforeTheCloseHint_WhenAClosableTabHasOne()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ChildContent, (RenderFragment)(builder =>
+        {
+            builder.OpenComponent<TbTab>(0);
+            builder.AddAttribute(1, nameof(TbTab.Text), "Labels");
+            builder.AddAttribute(2, nameof(TbTab.Error), "Name is required");
+            builder.AddAttribute(3, nameof(TbTab.OnClose), EventCallback.Factory.Create(this, () => { }));
+            builder.CloseComponent();
+        })));
+
+        var ids = cut.Find("[role=tab]").GetAttribute("aria-describedby")!.Split(' ');
+        Assert.Equal(["Name is required", "Press Delete to close"], ids.Select(id => cut.Find($"#{id}").TextContent));
+    }
+
+    [Fact]
     public void Click_ShouldRaiseTheTabsOnClickOnceItIsSelected_WhenItsHeaderIsClickedSelectedOrNot()
     {
         var events = new List<string>();
@@ -1145,6 +1194,18 @@ public class TbTabsTests : BunitContext
         builder.CloseComponent();
     };
 
+    private static RenderFragment ErrorTab(string? error, bool invalid = false) => builder =>
+    {
+        AddTab(builder, 0, "Overview", "Overview panel");
+        builder.OpenComponent<TbTab>(10);
+        builder.AddAttribute(11, nameof(TbTab.Text), "Labels");
+        builder.AddAttribute(12, nameof(TbTab.Error), error);
+        builder.AddAttribute(13, nameof(TbTab.Invalid), invalid);
+        builder.AddAttribute(14, nameof(TbTab.ChildContent),
+            (RenderFragment)(panel => panel.AddContent(0, "Label fields")));
+        builder.CloseComponent();
+    };
+
     private static RenderFragment SpecsTab(string id) => builder =>
     {
         builder.OpenComponent<TbTab>(0);
@@ -1240,6 +1301,15 @@ public class TbTabsTests : BunitContext
 
         Assert.Equal("Delete closes this tab",
             cut.Find($"#{cut.FindAll("[role=tab]")[1].GetAttribute("aria-describedby")}").TextContent);
+    }
+
+    [Fact]
+    public void Labels_ShouldWordTheErrorOfAnInvalidTab_WhenGiven()
+    {
+        var cut = Render<TbTabs>(parameters => parameters.Add(tabs => tabs.ChildContent, ErrorTab(null, invalid: true))
+            .Add(tabs => tabs.Labels, new TabsLabels { HasErrors = "Fix this tab" }));
+
+        Assert.Equal("Fix this tab", cut.Tb().Tabs().ErrorOf("Labels"));
     }
 
     [Fact]

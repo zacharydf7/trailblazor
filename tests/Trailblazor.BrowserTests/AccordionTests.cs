@@ -32,6 +32,26 @@ public class AccordionTests(BrowserFixture fixture) : BrowserTest(fixture)
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Error_ShouldDescribeTheHeaderAndTakeTheDangerTone_WhenAnItemHasOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/accordion/errors");
+        var delivery = page.Tb().AccordionItem("Delivery");
+
+        await page.Tb().Button("Place order").ClickAsync();
+
+        await Expect(delivery.Trigger).ToHaveAccessibleNameAsync("Delivery");
+        await Expect(delivery.Trigger).ToHaveAccessibleDescriptionAsync("Add a postal code");
+        Assert.Equal("Add a postal code", await delivery.ErrorAsync());
+        // The header's color slides, so the check retries until it settles on the token's color.
+        var danger = await SystemColorAsync(page, "var(--tb-color-danger-text)");
+        await Expect(delivery.Trigger).ToHaveCSSAsync("color", danger);
+        await delivery.ExpandAsync();
+        await page.Tb().TextField("Postal code").EnterAsync("98101");
+        Assert.Null(await delivery.ErrorAsync());
+        await Expect(delivery.Trigger).ToHaveAccessibleDescriptionAsync("");
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Helper_ShouldFindAnItemByItsTitleOrFullName_WhenItsHeaderShowsABadge(string browser)
     {
         var page = await OpenAsync(browser, "/accordion-item");

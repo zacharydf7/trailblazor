@@ -893,6 +893,9 @@
   <data name="NewTabHint" xml:space="preserve">
     <value>新しいタブで開きます</value>
   </data>
+  <data name="HasErrors" xml:space="preserve">
+    <value>エラーがあります</value>
+  </data>
   <data name="NumberField.Decrease" xml:space="preserve">
     <value>減らす</value>
   </data>

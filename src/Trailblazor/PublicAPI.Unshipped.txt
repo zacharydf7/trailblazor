@@ -203,3 +203,14 @@ override Trailblazor.SaveFileType.ToString() -> string!
 static Trailblazor.SaveFileType.operator !=(Trailblazor.SaveFileType? left, Trailblazor.SaveFileType? right) -> bool
 static Trailblazor.SaveFileType.operator ==(Trailblazor.SaveFileType? left, Trailblazor.SaveFileType? right) -> bool
 Trailblazor.IBrowserService.CanPickFolderAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.TbAccordionItem.Error.get -> string?
+Trailblazor.TbAccordionItem.Error.set -> void
+Trailblazor.TbAccordionItem.Invalid.get -> bool
+Trailblazor.TbAccordionItem.Invalid.set -> void
+const Trailblazor.TbStrings.HasErrors = "HasErrors" -> string!
+Trailblazor.TbTab.Error.get -> string?
+Trailblazor.TbTab.Error.set -> void
+Trailblazor.TbTab.Invalid.get -> bool
+Trailblazor.TbTab.Invalid.set -> void
+Trailblazor.TabsLabels.HasErrors.get -> string?
+Trailblazor.TabsLabels.HasErrors.init -> void

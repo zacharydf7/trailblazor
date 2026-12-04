@@ -1013,6 +1013,9 @@
   <data name="NewTabHint" xml:space="preserve">
     <value>abre em uma nova guia</value>
   </data>
+  <data name="HasErrors" xml:space="preserve">
+    <value>Contém erros</value>
+  </data>
   <data name="NumberField.Decrease" xml:space="preserve">
     <value>Diminuir</value>
   </data>

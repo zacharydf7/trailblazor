@@ -896,6 +896,9 @@
   <data name="NewTabHint" xml:space="preserve">
     <value>wordt geopend in een nieuw tabblad</value>
   </data>
+  <data name="HasErrors" xml:space="preserve">
+    <value>Bevat fouten</value>
+  </data>
   <data name="NumberField.Decrease" xml:space="preserve">
     <value>Verlagen</value>
   </data>

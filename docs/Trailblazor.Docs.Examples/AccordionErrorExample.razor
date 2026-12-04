@@ -1,0 +1,32 @@
+@* An accordion holding a form: saving marks each item whose fields need fixing, with Error to give the message or
+   Invalid alone, so a closed item still shows where the errors are. *@
+<TbForm OnValidSubmit="PlaceOrder" OnInvalidSubmit="() => _checked = true" aria-label="Checkout"
+        Style="max-inline-size: 24rem">
+    <TbAccordion Multiple>
+        <TbAccordionItem Title="Delivery" Error="@ErrorFor(_postalCode, "Add a postal code")">
+            <TbTextField Label="Postal code" @bind-Value="_postalCode" Required />
+        </TbAccordionItem>
+        <TbAccordionItem Title="Payment" Invalid="@Missing(_cardName)">
+            <TbTextField Label="Name on card" @bind-Value="_cardName" Required />
+        </TbAccordionItem>
+    </TbAccordion>
+    <TbButton Type="ButtonType.Submit">Place order</TbButton>
+    <TbText>@_status</TbText>
+</TbForm>
+
+@code {
+    private string? _postalCode;
+    private string? _cardName;
+    private bool _checked;
+    private string? _status;
+
+    private bool Missing(string? value) => _checked && string.IsNullOrWhiteSpace(value);
+
+    private string? ErrorFor(string? value, string message) => Missing(value) ? message : null;
+
+    private void PlaceOrder()
+    {
+        _checked = false;
+        _status = $"Order placed for {_cardName}, delivering to {_postalCode}.";
+    }
+}

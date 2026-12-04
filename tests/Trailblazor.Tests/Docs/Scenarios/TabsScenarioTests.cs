@@ -16,20 +16,21 @@ public class TabsScenarioTests : BunitContext
         var plan = cut.Tb().Tabs("Trip plan");
         var save = cut.Tb().Button("Save trip");
 
-        // Saving an empty form marks each tab whose panel holds a problem.
+        // Saving an empty form marks each tab whose panel holds a problem, without renaming it.
         await save.ClickAsync();
-        Assert.Equal(["Leader (needs attention)", "Itinerary (needs attention)"], plan.Tabs);
+        Assert.Equal("Has errors", plan.ErrorOf("Leader"));
+        Assert.Equal("Add a trail", plan.ErrorOf("Itinerary"));
 
         // A tab loses its mark once its panel's field is filled in.
         await cut.Tb().TextField("Leader's name").EnterAsync("Ada");
-        Assert.Equal(["Leader", "Itinerary (needs attention)"], plan.Tabs);
+        Assert.Null(plan.ErrorOf("Leader"));
 
-        await plan.SelectAsync("Itinerary (needs attention)");
+        await plan.SelectAsync("Itinerary");
         await cut.Tb().TextField("Trail").EnterAsync("Eagle Ridge");
         await save.ClickAsync();
 
         Assert.Contains("Saved Ada's trip on Eagle Ridge.", cut.Markup);
-        Assert.Equal(["Leader", "Itinerary"], plan.Tabs);
+        Assert.Null(plan.ErrorOf("Itinerary"));
         Assert.Equal("Itinerary", plan.Selected);
     }
 }

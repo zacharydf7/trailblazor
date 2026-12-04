@@ -21,3 +21,5 @@ Trailblazor.Testing.FakeBrowserService.SaveAsync(System.IO.Stream! content, stri
 Trailblazor.Testing.FakeBrowserService.CanPickFolder.get -> bool
 Trailblazor.Testing.FakeBrowserService.CanPickFolder.set -> void
 Trailblazor.Testing.FakeBrowserService.CanPickFolderAsync() -> System.Threading.Tasks.Task<bool>!
+Trailblazor.Testing.TbAccordionItemDriver.Error.get -> string?
+Trailblazor.Testing.TbTabsDriver.ErrorOf(string! tab) -> string?

@@ -6,6 +6,22 @@ namespace Trailblazor.BrowserTests;
 public class TabsTests(BrowserFixture fixture) : BrowserTest(fixture)
 {
     [Theory, ClassData(typeof(AllBrowsers))]
+    public async Task Error_ShouldDescribeTheTabAndTakeTheDangerTone_WhenATabHasOne(string browser)
+    {
+        var page = await OpenAsync(browser, "/examples/tabs/forms");
+        var itinerary = page.GetByRole(AriaRole.Tab, new() { Name = "Itinerary", Exact = true });
+
+        await page.Tb().Button("Save trip").ClickAsync();
+
+        await Expect(itinerary).ToHaveAccessibleDescriptionAsync("Add a trail");
+        // The header's color slides, so the check retries until it settles on the token's color.
+        var danger = await SystemColorAsync(page, "var(--tb-color-danger-text)");
+        await Expect(itinerary).ToHaveCSSAsync("color", danger);
+        await itinerary.HoverAsync();
+        await Expect(itinerary).ToHaveCSSAsync("color", danger);
+    }
+
+    [Theory, ClassData(typeof(AllBrowsers))]
     public async Task Tabs_ShouldTakeTheIndicatorSizeFromAroundThem_WhenThePageSetsIt(string browser)
     {
         Assert.SkipWhen(Popped, ChangesThePagesMain);
@@ -643,25 +659,28 @@ public class TabsTests(BrowserFixture fixture) : BrowserTest(fixture)
     private static readonly Regex NoLine = new(@"^(none|rgba\(0, 0, 0, 0\).*)$");
 
     [Theory, ClassData(typeof(AllBrowsers))]
-    public async Task Tabs_ShouldCheckEveryPanelsFieldsAndNameTheTabsToFix_WhenRenderAllPanelsIsSet(string browser)
+    public async Task Tabs_ShouldCheckEveryPanelsFieldsAndMarkTheTabsToFix_WhenRenderAllPanelsIsSet(string browser)
     {
         var page = await OpenAsync(browser, "/examples/tabs");
         var plan = page.GetByRole(AriaRole.Tablist, new() { Name = "Trip plan" });
+        var itinerary = plan.GetByRole(AriaRole.Tab, new() { Name = "Itinerary", Exact = true });
         var save = page.GetByRole(AriaRole.Button, new() { Name = "Save trip" });
 
         await page.GetByLabel("Leader's name").FillAsync("Ada");
         await save.ClickAsync();
-        await plan.GetByRole(AriaRole.Tab, new() { Name = "Itinerary (needs attention)" }).ClickAsync();
+        await Expect(itinerary).ToHaveAccessibleDescriptionAsync("Add a trail");
+        await itinerary.ClickAsync();
         await Expect(page.GetByText("Saved")).ToHaveCountAsync(0);
         var trail = page.GetByRole(AriaRole.Tabpanel, new() { Name = "Itinerary" }).GetByRole(AriaRole.Textbox);
         await trail.FillAsync("Pine Hollow");
         // Committing the trail clears its message and moves Save, so clicking Save before it's committed can miss.
         await trail.PressAsync("Tab");
-        await Expect(plan.GetByRole(AriaRole.Tab, new() { Name = "Itinerary", Exact = true })).ToBeVisibleAsync();
+        await Expect(itinerary).ToHaveAccessibleDescriptionAsync("");
         await save.ClickAsync();
 
         await Expect(page.GetByText("Saved Ada's trip on Pine Hollow.")).ToBeVisibleAsync();
-        await Expect(plan.GetByRole(AriaRole.Tab, new() { Name = "Leader", Exact = true })).ToBeVisibleAsync();
+        await Expect(plan.GetByRole(AriaRole.Tab, new() { Name = "Leader", Exact = true }))
+            .ToHaveAccessibleDescriptionAsync("");
     }
 
     [Theory, ClassData(typeof(AllBrowsers))]

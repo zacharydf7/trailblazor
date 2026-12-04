@@ -1,12 +1,12 @@
-@* A form across tabs: every panel renders from the start, so saving checks them all, and a tab with a problem says
-   so in its name and its look. *@
+@* A form across tabs: every panel renders from the start, so saving checks them all, and a tab with a problem is
+   marked with Invalid, or with Error to give the message, which leaves the tab's name as it is. *@
 <TbForm OnValidSubmit="SaveTrip" OnInvalidSubmit="() => _checked = true" aria-label="Plan a trip"
         Style="max-inline-size: 24rem">
     <TbTabs AriaLabel="Trip plan" RenderAllPanels>
-        <TbTab Text="@TabName("Leader", _leader)" HeaderClass="@AttentionClass(_leader)">
+        <TbTab Text="Leader" Invalid="@Missing(_leader)">
             <TbTextField Label="Leader's name" @bind-Value="_leader" Required />
         </TbTab>
-        <TbTab Text="@TabName("Itinerary", _trail)" HeaderClass="@AttentionClass(_trail)">
+        <TbTab Text="Itinerary" Error="@ErrorFor(_trail, "Add a trail")">
             <TbTextField Label="Trail" @bind-Value="_trail" Required />
         </TbTab>
     </TbTabs>
@@ -20,11 +20,9 @@
     private bool _checked;
     private string? _tripStatus;
 
-    private bool NeedsAttention(string? value) => _checked && string.IsNullOrWhiteSpace(value);
+    private bool Missing(string? value) => _checked && string.IsNullOrWhiteSpace(value);
 
-    private string TabName(string name, string? value) => NeedsAttention(value) ? $"{name} (needs attention)" : name;
-
-    private string? AttentionClass(string? value) => NeedsAttention(value) ? "docs-tab-attention" : null;
+    private string? ErrorFor(string? value, string message) => Missing(value) ? message : null;
 
     private void SaveTrip()
     {

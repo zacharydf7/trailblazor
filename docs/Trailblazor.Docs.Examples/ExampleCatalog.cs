@@ -18178,8 +18178,8 @@ public static class ExampleCatalog
                     + "interactive, only the selected panel renders. An `id` on a `TbTab` goes on its tab, the button "
                     + "people click, while `Class`, `Style` and other attributes go on its panel. `HeaderClass` and "
                     + "`HeaderAttributes` reach the tab itself, for a class or a `data-*` attribute of your own. An "
-                    + "`aria-describedby` or `aria-keyshortcuts` in `HeaderAttributes` is kept, and a closable or "
-                    + "movable tab adds its hints and its keys after it.",
+                    + "`aria-describedby` or `aria-keyshortcuts` in `HeaderAttributes` is kept, with the tab's own "
+                    + "error, hints and keys after it.",
                     typeof(TabsExample)),
                 new("sizes", "Sizes", "`Size` is `Small`, `Medium` or `Large`, and sets the tabs' height and text "
                     + "size, the same steps as a button's.", typeof(TabsSizeExample)),
@@ -18233,8 +18233,15 @@ public static class ExampleCatalog
                     typeof(TabsScrollButtonsExample)),
                 new("forms", "A form across tabs", "`RenderAllPanels` renders every panel from the start, hidden, so a "
                     + "form across the tabs validates and saves every field. A hidden panel's fields can't take focus, "
-                    + "so name the tab that needs attention with `Text` and a `HeaderClass`; a class alone changes "
-                    + "only the look, which screen readers don't announce.",
+                    + "so mark a tab that needs fixing with `Error`. Its header takes the danger tone and a warning "
+                    + "mark, and the message describes the tab without renaming it, so a test still selects "
+                    + "\"Itinerary\" by its name. `Invalid` marks a tab without a message of its own, as on Leader "
+                    + "here; it's described as \"Has errors\", which `Labels.HasErrors` rewords. Press Save trip "
+                    + "with the fields empty to see the marks.\n\n"
+                    + "Details:\n"
+                    + "- A selected `Soft` or `Filled` tab keeps its own text color, and a disabled tab its gray, so "
+                    + "they show only the warning mark.\n"
+                    + "- An empty `Error` still marks the tab; set it to null to clear the mark.",
                     typeof(TabsFormExample)),
                 new("on-click", "Clicks on a tab", "A tab's `OnClick` is raised each time its header is clicked, or "
                     + "Enter or Space is pressed on it, even if it was already selected. It is raised after the tab is "
@@ -18325,6 +18332,10 @@ public static class ExampleCatalog
                     + "\"Alt+Shift and the arrow keys move this tab.\", which `Labels.MoveHint` rewords. After a move, "
                     + "a message such as \"Falls moved to position 3 of 4.\" is read out politely once the app has "
                     + "made the move, which `Labels.Moved` rewords. A move the app doesn't make says nothing.",
+                "A tab with an `Error` or `Invalid` is described by its message, or \"Has errors\", which "
+                    + "`Labels.HasErrors` rewords, before its close and move hints. It isn't part of the tab's name, "
+                    + "and it's heard when the tab gets focus, not when the error appears. The warning mark is "
+                    + "hidden from screen readers.",
             ],
             Accessibility =
             [
@@ -18333,7 +18344,8 @@ public static class ExampleCatalog
                 "A screen reader on a touch screen can't reach a tab's close mark, and a double tap selects the tab.",
                 "In forced-colors mode, such as Windows high contrast, the selected tab keeps its line, on the edge "
                     + "facing the panels, in the system's highlight color, and a selected pill keeps an outline in it. "
-                    + "The line that marks where a dragged tab would land takes that color too.",
+                    + "The line that marks where a dragged tab would land takes that color too. A tab with an error "
+                    + "keeps its warning mark.",
                 "Whatever the `Placement`, the tab list comes before the panels in the page, so screen readers read "
                     + "the tabs first and Tab moves from them into the panel.",
                 "A change `CanChange` refuses puts focus back on the selected tab, so a screen reader announces it "
@@ -18349,6 +18361,9 @@ public static class ExampleCatalog
                 "When tabs can close, also offer a way to close one from its panel or a menu, since a screen reader "
                     + "on a touch screen can't reach the close mark.",
                 "When `CanChange` refuses without asking, tell the user why, such as with a message beside the tabs.",
+                "Word `Error` to say what needs fixing. A failed save can't move focus into a hidden panel and the "
+                    + "mark isn't read out when it appears, so also say which tabs need fixing, such as with a "
+                    + "validation summary.",
                 "With `Reorderable`, also offer a way to move a tab without dragging or keys, such as Move left and "
                     + "Move right buttons in the tab's panel, for people who can't drag or use the keys; moving the "
                     + "tab in your list is all it takes.",
@@ -18388,6 +18403,8 @@ public static class ExampleCatalog
                 new("tab-anchor", "A hidden marker that keeps a tab's place when tabs move."),
                 new("icon", "A tab's icon."),
                 new("close", "The close mark of a tab with an `OnClose`."),
+                new("error-icon", "The warning mark of a tab with an `Error` or `Invalid`."),
+                new("error", "The hidden message that describes a tab with an `Error` or `Invalid`."),
                 new("add", "The add button that `OnAdd` shows."),
                 new("scroll-start", "The button that scrolls the row toward its start, or a column up, with "
                     + "`ScrollButtons`."),
@@ -18426,6 +18443,8 @@ public static class ExampleCatalog
                 "With `Reorderable`, both `Tabs` helpers have `MoveAsync(\"Summary\", 0)`, which moves a tab to a "
                     + "place counting from 0, with Alt+Shift and the keys as a user would: Home or End for the first "
                     + "or last place, otherwise the arrow a place at a time, so `OnReorder` sees each step.",
+                "`ErrorOf(\"Leader\")` in bUnit and `ErrorOfAsync(\"Leader\")` in Playwright read a tab's `Error`, "
+                    + "\"Has errors\" for an `Invalid` tab, or null.",
                 "`MoveAsync` throws when the tabs can't move or the tab is disabled, and stops when the app doesn't "
                     + "make a step.",
                 "In a browser, `MoveAsync` waits until the tabs show the app's new order. In bUnit, it reports that "
@@ -18508,6 +18527,16 @@ public static class ExampleCatalog
                 new("actions", "Header actions", "`HeaderActions` sit at the end of an accordion item's header, beside "
                     + "its button and not in it, so they stay usable and out of the title's name.",
                     typeof(AccordionActionsExample)),
+                new("errors", "Errors in closed items", "`Error` marks an accordion item whose fields need fixing, so "
+                    + "a closed item still shows where the errors are. Its header takes the danger tone and a warning "
+                    + "mark, and the message describes the header's button without renaming it. `Invalid` marks an "
+                    + "item without a message of its own, as on Payment here; it's described as \"Has errors\", or "
+                    + "the app's text for `TbStrings.HasErrors` ([translations](guides/localization)). Press Place "
+                    + "order with the fields empty to see the marks.\n\n"
+                    + "Details:\n"
+                    + "- A disabled item keeps its gray title and shows only the warning mark.\n"
+                    + "- An empty `Error` still marks the item; set it to null to clear the mark.",
+                    typeof(AccordionErrorExample)),
                 new("title-content", "A richer title", "`TitleContent` shows content, such as a count, in place of an "
                     + "accordion item's `Title`, and it's read as part of the name.", typeof(AccordionTitleExample)),
                 new("nested", "Nested items", "An item nested in another item's panel belongs only to an accordion "
@@ -18536,6 +18565,9 @@ public static class ExampleCatalog
             [
                 "Each title is a button with `aria-expanded` inside a heading, level 3 unless `HeadingLevel` says "
                     + "otherwise. Choose the level that fits the page's outline.",
+                "An item with an `Error` or `Invalid` describes its header's button by its message, or \"Has "
+                    + "errors\". It isn't part of the button's name, and it's heard when the button gets focus, not "
+                    + "when the error appears. The warning mark is hidden from screen readers.",
             ],
             Accessibility =
             [
@@ -18544,11 +18576,15 @@ public static class ExampleCatalog
                 "When code closes a section while focus is in its panel, focus moves to that section's title, unless "
                     + "that title is disabled.",
                 "A header's hover and press fills fade in briefly; with reduced motion they change at once.",
+                "In forced-colors mode, such as Windows high contrast, an item with an error keeps its warning mark.",
             ],
             AppDuties =
             [
                 "Pick a `HeadingLevel` that fits the page's outline, and give each item a `Title` that says what its "
                     + "panel holds.",
+                "Word `Error` to say what needs fixing. A failed save can't move focus into a closed item and the "
+                    + "mark isn't read out when it appears, so also say which items need fixing, such as with a "
+                    + "validation summary.",
             ],
             Modes = new(ModeSupport.Partial, ModeSupport.Partial),
             BeforeInteractive =
@@ -18569,6 +18605,9 @@ public static class ExampleCatalog
                 new("heading", "The heading that holds a section's button."),
                 new("trigger", "The button that opens and closes a section."),
                 new("chevron", "The arrow that shows whether a section is open."),
+                new("error-icon", "The warning mark of a section with an `Error` or `Invalid`."),
+                new("error", "The hidden message that describes a section's trigger when it has an `Error` or "
+                    + "`Invalid`."),
                 new("actions", "The buttons beside a section's trigger."),
                 new("panel", "A section's content."),
             ],
@@ -18598,6 +18637,8 @@ public static class ExampleCatalog
                 "In both packages, `Trigger` is the header's button, whose `aria-expanded` says whether the item is "
                     + "open.",
                 "To test an app's Expand all button, click it, then read each item's `Trigger` `aria-expanded`.",
+                "The item helper's `Error` in bUnit and `ErrorAsync()` in Playwright return the item's `Error`, "
+                    + "\"Has errors\" for an `Invalid` item, or null.",
             ],
             Telemetry =
             [

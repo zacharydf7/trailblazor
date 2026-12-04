@@ -3,7 +3,7 @@
 <TbForm OnValidSubmit="Save" OnInvalidSubmit="() => _checked = true" aria-label="Settings"
         Style="max-inline-size: 28rem">
     <TbTabs AriaLabel="Settings sections" RenderAllPanels>
-        <TbTab Text="@(_checked && string.IsNullOrWhiteSpace(_name) ? "Profile, needs attention" : "Profile")">
+        <TbTab Text="Profile" Invalid="@(_checked && string.IsNullOrWhiteSpace(_name))">
             <TbTextField Label="Display name" @bind-Value="_name" Required RequiredMessage="Enter a display name." />
         </TbTab>
         <TbTab Text="Notifications">

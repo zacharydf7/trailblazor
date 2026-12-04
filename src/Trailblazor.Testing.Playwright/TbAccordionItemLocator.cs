@@ -15,6 +15,10 @@ public sealed class TbAccordionItemLocator(ILocator scope, ILocator item)
     /// <summary>The item, around its header and panel.</summary>
     public ILocator Element => Scope.Closest(Trigger, "tb-accordion__item");
 
+    /// <summary>The error the item shows: its <c>Error</c>, "Has errors" for an <c>Invalid</c> item without one, or
+    /// null when it shows none.</summary>
+    public Task<string?> ErrorAsync() => ShownError.OfAsync(Trigger);
+
     /// <summary>Opens the item, if it's closed, and waits until the app's <c>ExpandedChanged</c> has run and its panel
     /// has finished opening. Returns its panel. Throws for a disabled item that is closed.</summary>
     public async Task<ILocator> ExpandAsync()

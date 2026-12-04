@@ -893,6 +893,9 @@
   <data name="NewTabHint" xml:space="preserve">
     <value>在新标签页中打开</value>
   </data>
+  <data name="HasErrors" xml:space="preserve">
+    <value>有错误</value>
+  </data>
   <data name="NumberField.Decrease" xml:space="preserve">
     <value>减少</value>
   </data>

@@ -351,14 +351,14 @@ public class RecipeTests : DocsTest
     }
 
     [Fact]
-    public async Task SettingsExample_ShouldNameTheTabThatNeedsAttention_WhenASaveFails()
+    public async Task SettingsExample_ShouldMarkTheTabThatNeedsFixing_WhenASaveFails()
     {
         var cut = Render<RecipeSettingsExample>();
 
         await cut.Find("form").SubmitAsync();
 
-        Assert.Contains(cut.FindAll("[role=tab]"), tab => tab.TextContent.Contains("Profile, needs attention"));
-        Assert.Equal("Enter a display name.", cut.Find("[data-part=error]").TextContent.Trim());
+        Assert.Equal("Has errors", cut.Tb().Tabs("Settings sections").ErrorOf("Profile"));
+        Assert.Equal("Enter a display name.", cut.Tb().TextField("Display name").Error);
     }
 
     [Fact]

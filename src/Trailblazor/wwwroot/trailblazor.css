@@ -9349,6 +9349,12 @@
         cursor: default;
     }
 
+    /* Only the item's own header, not those of items nested in its panel. */
+    .tb-accordion__item--error > :is(.tb-accordion__heading, .tb-accordion__header)
+        .tb-accordion__trigger:not(:disabled) {
+        color: var(--tb-color-danger-text);
+    }
+
     .tb-accordion__title {
         flex: 1 1 auto;
         min-width: 0;

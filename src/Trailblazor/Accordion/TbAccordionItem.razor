@@ -1,11 +1,13 @@
 @namespace Trailblazor
 @inherits TbComponentBase
+@inject ITbLocalizer Localizer
 @implements IDisposable
 
 @* data-state shows opening or closing while the panel moves, and accordion.js marks it open or closed once it stops.
    A render that changes nothing keeps the value, so it doesn't undo the script's. *@
 <div @attributes="AdditionalAttributes" data-part="item" data-state="@_state" style="@Style"
-     class="@ClassNames.Join("tb-accordion__item", _expanded ? "tb-accordion__item--expanded" : null, Class)">
+     class="@ClassNames.Join("tb-accordion__item", _expanded ? "tb-accordion__item--expanded" : null,
+                HasError ? "tb-accordion__item--error" : null, Class)">
     @if (HeaderActions is null)
     {
         @Heading
@@ -17,6 +19,10 @@
             @Heading
             <div data-part="actions" class="tb-accordion__actions">@HeaderActions</div>
         </div>
+    }
+    @if (HasError)
+    {
+        <span id="@ErrorId" hidden data-part="error">@(Error ?? Localizer[TbStrings.HasErrors])</span>
     }
     @* The content stays rendered while closed, so fields inside keep what was typed; inert keeps it out of reach.
        Until the page is interactive, an enabled item's panel is hidden until found instead, so find-in-page can
@@ -71,6 +77,19 @@
     [Parameter]
     public EventCallback<bool> ExpandedChanged { get; set; }
 
+    /// <summary>A message that something in the item's panel needs fixing, such as "2 fields need attention", so a
+    /// closed item still shows where the errors are. The header takes the danger tone and a warning mark, and the
+    /// message describes its button without changing its name, so lookups by its text still find it. Null clears the
+    /// mark; an empty message still marks the item.</summary>
+    [Parameter]
+    public string? Error { get; set; }
+
+    /// <summary>Marks the header as <see cref="Error"/> does, for an item whose panel needs fixing but has no message
+    /// of its own; the item is described as "Has errors", or the app's text for <see cref="TbStrings.HasErrors"/>.
+    /// </summary>
+    [Parameter]
+    public bool Invalid { get; set; }
+
     /// <summary>Stops the item from being opened or closed.</summary>
     [Parameter]
     public bool Disabled { get; set; }
@@ -97,6 +116,10 @@
 
     private string TriggerId => $"{Id}-trigger";
 
+    private string ErrorId => $"{Id}-error";
+
+    private bool HasError => Error is not null || Invalid;
+
     private bool FindsPanel => !_expanded && !Disabled && !RendererInfo.IsInteractive;
 
     private string PanelId => $"{Id}-panel";
@@ -113,7 +136,8 @@
 
     private RenderFragment Trigger =>
         @<button type="button" id="@TriggerId" aria-expanded="@(_expanded ? "true" : "false")"
-                 aria-controls="@PanelId" disabled="@Disabled" data-part="trigger" class="tb-accordion__trigger"
+                 aria-controls="@PanelId" aria-describedby="@(HasError ? ErrorId : null)" disabled="@Disabled"
+                 data-part="trigger" class="tb-accordion__trigger"
                  data-ready="@(RendererInfo.IsInteractive ? "" : null)"
                  data-commits="@(RendererInfo.IsInteractive ? _commits : null)" @onclick="ToggleAsync">
             <span class="tb-accordion__title">
@@ -126,6 +150,10 @@
                     @Title
                 }
             </span>
+            @if (HasError)
+            {
+                <TbIcon Icon="BuiltInIcons.Warning" Size="Size.Small" data-part="error-icon" />
+            }
             <TbIcon Icon="BuiltInIcons.ChevronDown" Size="Size.Small" data-part="chevron"
                     Class="tb-accordion__chevron" />
         </button>;

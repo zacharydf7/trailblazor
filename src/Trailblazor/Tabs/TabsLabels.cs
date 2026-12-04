@@ -15,6 +15,10 @@ public sealed record TabsLabels
     /// </summary>
     public string? MoveHint { get; init; }
 
+    /// <summary>Describes a tab with <see cref="TbTab.Invalid"/> set and no <see cref="TbTab.Error"/>. Leave it null
+    /// for the app's text for <see cref="TbStrings.HasErrors"/>.</summary>
+    public string? HasErrors { get; init; }
+
     /// <summary>Read out after the user moves a tab, with <c>{0}</c> for the tab's name, <c>{1}</c> for its new
     /// position, counting from 1, and <c>{2}</c> for the number of tabs. Leave it null for the app's text for
     /// <see cref="TbStrings.SortableMoved"/>, which a sortable list reads out too.</summary>
