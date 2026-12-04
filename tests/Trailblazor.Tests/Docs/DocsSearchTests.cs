@@ -183,6 +183,18 @@ public class DocsSearchTests
         Assert.All(notes, result => Assert.NotEmpty(result.Snippet));
     }
 
+    [Theory]
+    [InlineData("CS1503")]
+    [InlineData("CS8669")]
+    [InlineData("RZ9996")]
+    public void Find_ShouldLinkTheTroubleshootingBuildSection_WhenGivenABuildErrorCode(string code)
+    {
+        var results = DocsSearch.Find(code);
+
+        Assert.Contains(results, result => result is { Page: "Troubleshooting",
+            Path: "guides/troubleshooting#build" });
+    }
+
     [Fact]
     public void Find_ShouldLinkAPalettesSection_WhenItsNameIsSearched()
     {

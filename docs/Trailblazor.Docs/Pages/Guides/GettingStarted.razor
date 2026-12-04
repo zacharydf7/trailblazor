@@ -134,8 +134,8 @@
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">3. Import the namespace</TbText>
         <CodeBlock Label="_Imports.razor" Code="@Imports" />
         <TbText>
-            If another namespace imported there also has a <code>Size</code>, <code>Icon</code> or <code>Variant</code>
-            type, such as another component library's, those names become ambiguous (error CS0104). Choose
+            If another namespace imported there also has a <code>Size</code>, <code>Icon</code>, <code>Variant</code> or
+            <code>DialogOptions</code> type, such as another component library's, those names become ambiguous (error CS0104). Choose
             Trailblazor's with an alias in <code>_Imports.razor</code> too. A <code>global using</code> alias in a
             <code>.cs</code> file doesn't help while the namespaces are imported here, because these imports are
             searched first. It works only when both namespaces are imported with <code>global using</code> as well.
@@ -616,6 +616,7 @@
         @using Size = Trailblazor.Size
         @using Icon = Trailblazor.Icon
         @using Variant = Trailblazor.Variant
+        @using DialogOptions = Trailblazor.DialogOptions
         """;
 
     private const string LightOnly = """

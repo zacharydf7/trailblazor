@@ -13,7 +13,8 @@
     <Header>
         <TbText TextStyle="TextStyle.Headline" As="TextElement.H1">Troubleshooting</TbText>
         <TbText TextStyle="TextStyle.Subtitle" class="docs-lead">
-            Find what's wrong from what you see. Each entry names the cause and links to the page that explains the fix.
+            Find what's wrong from what you see. Each entry names the cause and gives the fix or links to the page that
+            explains it.
         </TbText>
     </Header>
     <ChildContent>
@@ -98,8 +99,44 @@
         </TbText>
         <TbText>
             Another namespace imported in <code>_Imports.razor</code>, such as another component library's, also has a
-            <code>Size</code>, <code>Icon</code> or <code>Variant</code>. Choose Trailblazor's with an alias in
-            <code>_Imports.razor</code>, as step 3 of <a href="guides/getting-started#set-up">Getting started</a> shows.
+            <code>Size</code>, <code>Icon</code>, <code>Variant</code> or <code>DialogOptions</code>. Choose
+            Trailblazor's with an alias in <code>_Imports.razor</code>, as step 3 of
+            <a href="guides/getting-started#set-up">Getting started</a> shows.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Error CS1503, cannot convert from 'method group', or CS0029 and CS1662 on a ValueChanged lambda
+        </TbText>
+        <TbText>
+            When a component such as <code>TbCheckbox</code>, <code>TbTextField</code> or <code>TbSelect</code> is given
+            <code>Value</code> and a method, or a lambda whose parameter has no type, for <code>ValueChanged</code>
+            instead of <code>@@bind-Value</code>, the compiler can't work out its <code>TValue</code>. Set it yourself,
+            such as <code>TValue="bool"</code>, give the lambda's parameter its type, as in
+            <code>(bool on) =&gt; ...</code>, or use <code>@@bind-Value</code> with <code>@@bind-Value:after</code> to run code
+            after each change.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Error CS1503, cannot convert from 'double' to 'decimal', on a number field's Step, Min or Max
+        </TbText>
+        <TbText>
+            <code>TbNumberField</code>'s <code>Min</code>, <code>Max</code>, <code>Step</code> and <code>LargeStep</code>
+            are <code>decimal</code> whatever the field's type, so a fraction needs the <code>m</code> suffix:
+            <code>Step="0.5m"</code>. A whole number, such as <code>Step="5"</code>, needs none.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Warning CS8669 on a TValue such as TValue="Trail?"
+        </TbText>
+        <TbText>
+            In a project without nullable reference types turned on, a <code>?</code> on a class in the code Razor
+            generates raises this warning. Drop the <code>?</code>, since a class can be null without it, or turn
+            nullable reference types on with <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code>.
+        </TbText>
+        <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
+            Error RZ9996: Unrecognized child content inside component 'TbCard'
+        </TbText>
+        <TbText>
+            Once a named slot, such as a card's <code>&lt;End&gt;</code> or <code>&lt;Actions&gt;</code>, is written as a
+            tag inside the component, the rest of its content needs a <code>&lt;ChildContent&gt;</code> tag of its own,
+            as on any component with more than one slot.
         </TbText>
         <TbText TextStyle="TextStyle.Subtitle" As="TextElement.H3">
             Warning TB003, or a value snaps back after the user changes it
